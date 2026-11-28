@@ -6,23 +6,23 @@
     "version": "1.3.0"
   },
   "registry": {
-    "fingerprint": "5891c8366f518ad53f451107c437f7cd6c307a707819c703b03d8631cb3a99da",
+    "fingerprint": "dfb724d62eae35077db51cbe1f10a9f9b8f563cfc7136a0b8e2b4b0e0e66f526",
     "summary": {
-      "total": 4124,
+      "total": 4125,
       "builtin": 233,
-      "declarative": 3891,
+      "declarative": 3892,
       "by_kind": {
         "command": 42,
         "query": 191,
-        "resource": 3891
+        "resource": 3892
       },
       "by_stability": {
         "behaviorally_verified": 153,
         "experimental": 70,
-        "implemented": 3901
+        "implemented": 3902
       },
       "mcp_tools": 217,
-      "mcp_resources": 3948,
+      "mcp_resources": 3949,
       "http_routes": 221,
       "cli_commands": 128,
       "modules": 96,
@@ -86727,7 +86727,7 @@
                   "path",
                   "enforcement"
                 ],
-                "description": "One rule, as the repository canonically declares it.\n# Example\n\nBuilt by `definitions` from the index rather than by hand. Its ordering is the one\nthe crate has, so a report over the same tree reads the same twice.\n\n```\nuse majordomus_cli::rules::{Class, RuleDefinition};\n# use majordomus_cli::rules::{Enforcement, Mode};\nlet d = RuleDefinition {\n    id: \"project.scope-is-declared\".into(),\n    identity: \"project.scope-is-declared@1\".into(),\n    uri: \"majordomus://rule/project.scope-is-declared@1\".into(),\n    version: 1,\n    title: \"Scope is declared\".into(),\n    description: None,\n    statement: None,\n    status: \"active\".into(),\n    class: Class::Blocking,\n    namespace: \"project\".into(),\n    depends_on: vec![],\n    tags: vec![],\n    path: \".ai/repo/rules/project/scope-is-declared.v1.md\".into(),\n    enforcement: Enforcement {\n        mode: Mode::Declarative, validator: None, category: None, exit_code: None,\n        enforced_by: None, tests: vec![], reviewed_because: None,\n    },\n};\nassert_eq!(d.class, Class::Blocking);\n```"
+                "description": "One rule, as the repository canonically declares it.\n# Example\n\nBuilt by `definitions` from the index rather than by hand. Its ordering is the one\nthe crate has, so a report over the same tree reads the same twice.\n\n```\nuse majordomus_cli::rules::{Class, RuleDefinition};\n# use majordomus_cli::rules::{Enforcement, Mode};\nlet d = RuleDefinition {\n    id: \"project.scope-is-declared\".into(),\n    identity: \"project.scope-is-declared@1\".into(),\n    uri: \"majordomus://rule/project.scope-is-declared@1\".into(),\n    version: 1,\n    title: \"Scope is declared\".into(),\n    description: None,\n    statement: None,\n    status: \"active\".into(),\n    class: Class::Blocking,\n    namespace: \"project\".into(),\n    depends_on: vec![],\n    tags: vec![],\n    path: \".ai/repo/rules/project/scope-is-declared.v1.md\".into(),\n    enforcement: Enforcement {\n        mode: Mode::Declarative, validator: None, category: None, exit_code: None,\n        enforced_by: None, tests: vec![], reviewed_because: None, entry: None,\n    },\n};\nassert_eq!(d.class, Class::Blocking);\n```"
               },
               "RuleClass": {
                 "oneOf": [
@@ -86798,12 +86798,19 @@
                       "null"
                     ],
                     "description": "Why nothing executable can express this rule, when the mode is reviewed. Required\nthere: a declared exemption with no reason is the debt it exists to replace."
+                  },
+                  "entry": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The name of the policy's enforcement entry that checks this rule, when the mode is\nentry. doctor resolves the name against the policy and verifies the entry's wiring."
                   }
                 },
                 "required": [
                   "mode"
                 ],
-                "description": "The enforcement block of a rule, read from `x-majordomus`.\n# Example\n\nRead from front matter rather than built by hand; this is the shape a gated rule\nproduces, and the mode is decided by what the block actually names.\n\n```\nuse majordomus_cli::rules::{Enforcement, Mode};\nlet e = Enforcement {\n    mode: Mode::Gated,\n    validator: None,\n    category: None,\n    exit_code: None,\n    enforced_by: None,\n    tests: vec![\"test/cases/07_scope.sh\".into()],\n    reviewed_because: None,\n};\nassert_eq!(e.mode, Mode::Gated);\n```"
+                "description": "The enforcement block of a rule, read from `x-majordomus`.\n# Example\n\nRead from front matter rather than built by hand; this is the shape a gated rule\nproduces, and the mode is decided by what the block actually names.\n\n```\nuse majordomus_cli::rules::{Enforcement, Mode};\nlet e = Enforcement {\n    mode: Mode::Gated,\n    validator: None,\n    category: None,\n    exit_code: None,\n    enforced_by: None,\n    tests: vec![\"test/cases/07_scope.sh\".into()],\n    reviewed_because: None,\n    entry: None,\n};\nassert_eq!(e.mode, Mode::Gated);\n```"
               },
               "RuleMode": {
                 "oneOf": [
@@ -86821,6 +86828,11 @@
                     "type": "string",
                     "const": "reviewed",
                     "description": "Carries a reason why nothing executable can express it, and so declares that a\nreader enforces it. An honest declaration, not an absence: the reason *is* the\ndeclaration — there is no flag beside it, because a flag can be set and a reason\ncannot be set without writing one — it is counted apart from every executable mode,\nand it separates a rule nobody could automate from a rule nobody got round to."
+                  },
+                  {
+                    "type": "string",
+                    "const": "entry",
+                    "description": "Names the policy's enforcement entry that checks it: the repository's own command,\nwired into a hook or a CI job that doctor verifies. How a project's rule is enforced,\nsince it can name no validator of this tool's source."
                   },
                   {
                     "type": "string",
@@ -87619,7 +87631,7 @@
                   "path",
                   "enforcement"
                 ],
-                "description": "One rule, as the repository canonically declares it.\n# Example\n\nBuilt by `definitions` from the index rather than by hand. Its ordering is the one\nthe crate has, so a report over the same tree reads the same twice.\n\n```\nuse majordomus_cli::rules::{Class, RuleDefinition};\n# use majordomus_cli::rules::{Enforcement, Mode};\nlet d = RuleDefinition {\n    id: \"project.scope-is-declared\".into(),\n    identity: \"project.scope-is-declared@1\".into(),\n    uri: \"majordomus://rule/project.scope-is-declared@1\".into(),\n    version: 1,\n    title: \"Scope is declared\".into(),\n    description: None,\n    statement: None,\n    status: \"active\".into(),\n    class: Class::Blocking,\n    namespace: \"project\".into(),\n    depends_on: vec![],\n    tags: vec![],\n    path: \".ai/repo/rules/project/scope-is-declared.v1.md\".into(),\n    enforcement: Enforcement {\n        mode: Mode::Declarative, validator: None, category: None, exit_code: None,\n        enforced_by: None, tests: vec![], reviewed_because: None,\n    },\n};\nassert_eq!(d.class, Class::Blocking);\n```"
+                "description": "One rule, as the repository canonically declares it.\n# Example\n\nBuilt by `definitions` from the index rather than by hand. Its ordering is the one\nthe crate has, so a report over the same tree reads the same twice.\n\n```\nuse majordomus_cli::rules::{Class, RuleDefinition};\n# use majordomus_cli::rules::{Enforcement, Mode};\nlet d = RuleDefinition {\n    id: \"project.scope-is-declared\".into(),\n    identity: \"project.scope-is-declared@1\".into(),\n    uri: \"majordomus://rule/project.scope-is-declared@1\".into(),\n    version: 1,\n    title: \"Scope is declared\".into(),\n    description: None,\n    statement: None,\n    status: \"active\".into(),\n    class: Class::Blocking,\n    namespace: \"project\".into(),\n    depends_on: vec![],\n    tags: vec![],\n    path: \".ai/repo/rules/project/scope-is-declared.v1.md\".into(),\n    enforcement: Enforcement {\n        mode: Mode::Declarative, validator: None, category: None, exit_code: None,\n        enforced_by: None, tests: vec![], reviewed_because: None, entry: None,\n    },\n};\nassert_eq!(d.class, Class::Blocking);\n```"
               },
               "RuleClass": {
                 "oneOf": [
@@ -87690,12 +87702,19 @@
                       "null"
                     ],
                     "description": "Why nothing executable can express this rule, when the mode is reviewed. Required\nthere: a declared exemption with no reason is the debt it exists to replace."
+                  },
+                  "entry": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The name of the policy's enforcement entry that checks this rule, when the mode is\nentry. doctor resolves the name against the policy and verifies the entry's wiring."
                   }
                 },
                 "required": [
                   "mode"
                 ],
-                "description": "The enforcement block of a rule, read from `x-majordomus`.\n# Example\n\nRead from front matter rather than built by hand; this is the shape a gated rule\nproduces, and the mode is decided by what the block actually names.\n\n```\nuse majordomus_cli::rules::{Enforcement, Mode};\nlet e = Enforcement {\n    mode: Mode::Gated,\n    validator: None,\n    category: None,\n    exit_code: None,\n    enforced_by: None,\n    tests: vec![\"test/cases/07_scope.sh\".into()],\n    reviewed_because: None,\n};\nassert_eq!(e.mode, Mode::Gated);\n```"
+                "description": "The enforcement block of a rule, read from `x-majordomus`.\n# Example\n\nRead from front matter rather than built by hand; this is the shape a gated rule\nproduces, and the mode is decided by what the block actually names.\n\n```\nuse majordomus_cli::rules::{Enforcement, Mode};\nlet e = Enforcement {\n    mode: Mode::Gated,\n    validator: None,\n    category: None,\n    exit_code: None,\n    enforced_by: None,\n    tests: vec![\"test/cases/07_scope.sh\".into()],\n    reviewed_because: None,\n    entry: None,\n};\nassert_eq!(e.mode, Mode::Gated);\n```"
               },
               "RuleMode": {
                 "oneOf": [
@@ -87713,6 +87732,11 @@
                     "type": "string",
                     "const": "reviewed",
                     "description": "Carries a reason why nothing executable can express it, and so declares that a\nreader enforces it. An honest declaration, not an absence: the reason *is* the\ndeclaration — there is no flag beside it, because a flag can be set and a reason\ncannot be set without writing one — it is counted apart from every executable mode,\nand it separates a rule nobody could automate from a rule nobody got round to."
+                  },
+                  {
+                    "type": "string",
+                    "const": "entry",
+                    "description": "Names the policy's enforcement entry that checks it: the repository's own command,\nwired into a hook or a CI job that doctor verifies. How a project's rule is enforced,\nsince it can name no validator of this tool's source."
                   },
                   {
                     "type": "string",
@@ -99871,7 +99895,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 710,
+        "capabilities": 711,
         "capability_ids": []
       },
       {
@@ -99964,7 +99988,7 @@
     ]
   },
   "index": {
-    "fingerprint": "03868e2ba9e212c92b3c6ea3ed360866f0dd5508835e4fb3f6580ad7584eb675",
+    "fingerprint": "e4d2db5f1b58b4fadddc1e531d6d8c6a73e059417bacf9e5b66d5ecede15e759",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100018,7 +100042,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 710,
+      "test": 711,
       "use-case": 49,
       "workspace": 1
     },
@@ -107340,7 +107364,7 @@
         "title": "Doctrine",
         "path": "docs/DOCTRINE.md",
         "source_class": "document",
-        "bytes": 24460
+        "bytes": 25252
       },
       {
         "uri": "majordomus://document/docs/DOGFOODING.md",
@@ -107772,7 +107796,7 @@
         "title": "How Majordomus derives its surfaces — one typed reality, many projections",
         "path": "docs/SURFACES.md",
         "source_class": "document",
-        "bytes": 82736
+        "bytes": 82735
       },
       {
         "uri": "majordomus://document/docs/TWO_FOLDER_CONSOLIDATION.md",
@@ -110846,7 +110870,7 @@
         "identity": "lib/doctor.sh",
         "path": "lib/doctor.sh",
         "source_class": "library",
-        "bytes": 121666
+        "bytes": 122882
       },
       {
         "uri": "majordomus://implementation/lib/doctrine.sh",
@@ -111038,7 +111062,7 @@
         "identity": "lib/rules.sh",
         "path": "lib/rules.sh",
         "source_class": "library",
-        "bytes": 33842
+        "bytes": 34447
       },
       {
         "uri": "majordomus://implementation/lib/runnable.sh",
@@ -137241,7 +137265,7 @@
         "identity": "test/cases/125_rule_proof.sh",
         "path": "test/cases/125_rule_proof.sh",
         "source_class": "case",
-        "bytes": 14578
+        "bytes": 14600
       },
       {
         "uri": "majordomus://test/test/cases/127_briefing_freshness.sh",
@@ -140138,6 +140162,14 @@
         "path": "test/cases/4253_every_skill_remedy_runs.sh",
         "source_class": "case",
         "bytes": 2298
+      },
+      {
+        "uri": "majordomus://test/test/cases/4255_a_project_rule_runs_its_command.sh",
+        "kind": "test",
+        "identity": "test/cases/4255_a_project_rule_runs_its_command.sh",
+        "path": "test/cases/4255_a_project_rule_runs_its_command.sh",
+        "source_class": "case",
+        "bytes": 3386
       },
       {
         "uri": "majordomus://test/test/cases/4257_init_keeps_a_hand_written_provider_file.sh",
@@ -143096,7 +143128,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 710
+      "objects": 711
     },
     {
       "name": "use-case",

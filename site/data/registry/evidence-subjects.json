@@ -14620,6 +14620,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4255_a_project_rule_runs_its_command",
+          "path": "test/cases/4255_a_project_rule_runs_its_command.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:4265_the_adopter_hook_runs_doctor_in_commit_context",
           "path": "test/cases/4265_the_adopter_hook_runs_doctor_in_commit_context.sh",
           "category": "e2e"
@@ -18396,6 +18402,12 @@
           "via": "behaviour",
           "test": "suite:4225_the_fleet_pack_installs_only_what_it_lists",
           "path": "test/cases/4225_the_fleet_pack_installs_only_what_it_lists.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4255_a_project_rule_runs_its_command",
+          "path": "test/cases/4255_a_project_rule_runs_its_command.sh",
           "category": "e2e"
         },
         {

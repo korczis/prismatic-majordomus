@@ -113275,6 +113275,13 @@
         "source": "test/cases/4253_every_skill_remedy_runs.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4255_a_project_rule_runs_its_command.sh",
+        "kind": "test",
+        "label": "test/cases/4255_a_project_rule_runs_its_command.sh",
+        "route": "/cockpit/objects/test/test-cases-4255-a-project-rule-runs-its-command-sh",
+        "source": "test/cases/4255_a_project_rule_runs_its_command.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/4257_init_keeps_a_hand_written_provider_file.sh",
         "kind": "test",
         "label": "test/cases/4257_init_keeps_a_hand_written_provider_file.sh",
@@ -164078,6 +164085,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4255_a_project_rule_runs_its_command.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4257_init_keeps_a_hand_written_provider_file.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -169384,8 +169396,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4602,
-      "edges": 10364,
+      "nodes": 4603,
+      "edges": 10365,
       "acyclic": false,
       "truncated": false
     }
