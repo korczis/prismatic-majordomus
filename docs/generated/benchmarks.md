@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 235 | 189 | 0 | 46 |
-| http | 223 | 187 | 0 | 36 |
-| mcp | 219 | 184 | 0 | 35 |
+| direct | 238 | 190 | 0 | 48 |
+| http | 226 | 188 | 0 | 38 |
+| mcp | 222 | 185 | 0 | 37 |
 | system | 14 | 14 | 0 | 0 |
-| total | 691 | 574 | 0 | 117 |
+| total | 700 | 577 | 0 | 123 |
 
 ## Capabilities
 
@@ -133,6 +133,9 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `lifecycle.providers` | lifecycle | query | process, 2 entries | covered | covered | covered | `default` |
 | `lifecycle.recovery` | lifecycle | query | process, 2 entries, 2s | covered | covered | covered | `default` |
 | `lifecycle.runtime` | lifecycle | query | process, 2 entries, 2s | covered | covered | covered | `default` |
+| `machine.slot.acquire` | machine | command | — | waived | waived | waived | — |
+| `machine.slot.release` | machine | command | — | waived | waived | waived | — |
+| `machine.slot.status` | machine | query | — | covered | covered | covered | `the-machine`, `a-build-directory` |
 | `mcp.projection` | mcp | query | — | covered | covered | covered | `every-tool`, `writers` |
 | `mesh.beat` | mesh | command | — | waived | waived | waived | — |
 | `mesh.build_cache.ensure` | mesh | command | — | waived | — | — | — |

@@ -13,7 +13,7 @@
     "features_all": 29,
     "featured": 16,
     "providers": 6,
-    "modules": 62,
+    "modules": 63,
     "modules_covered": 59,
     "commands": 30,
     "commands_covered": 30,
@@ -17303,6 +17303,11 @@
         ]
       },
       {
+        "id": "machine",
+        "title": "Machine",
+        "features": []
+      },
+      {
         "id": "mcp",
         "title": "MCP projection",
         "features": [
@@ -18906,17 +18911,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4128,
-    "builtin": 235,
-    "declarative": 3893,
-    "modules": 62,
-    "mcp_tools": 219,
-    "mcp_resources": 3951,
-    "http_routes": 223,
-    "cli_commands": 231,
+    "capabilities": 4132,
+    "builtin": 238,
+    "declarative": 3894,
+    "modules": 63,
+    "mcp_tools": 222,
+    "mcp_resources": 3952,
+    "http_routes": 226,
+    "cli_commands": 234,
     "shell_commands": 30,
     "kinds": 34,
-    "objects": 3893,
+    "objects": 3894,
     "by_kind": {
       "adr": 170,
       "application": 5,
@@ -18949,7 +18954,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 712,
+      "test": 713,
       "use-case": 49,
       "workspace": 1
     },
