@@ -89518,6 +89518,26 @@
         }
       },
       {
+        "id": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
+        "kind": "knowledge",
+        "label": "six-open-design-questions-reasoned-2026-11-28",
+        "summary": "Six open design questions of 2026-11-28, reasoned through majordomus reasoning before any reached the owner: five settled, three of them with an act for a lane, and one for the owner",
+        "route": "/cockpit/objects/knowledge/six-open-design-questions-reasoned-2026-11-28",
+        "source": ".ai/repo/knowledge/curated/six-open-design-questions-reasoned-2026-11-28.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-11-28",
+          "epistemics": "inferred",
+          "tags": [
+            "reasoning",
+            "release",
+            "intent",
+            "plan"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/start-here",
         "kind": "knowledge",
         "label": "start-here",
@@ -157483,6 +157503,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/start-here",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -169384,8 +169409,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4602,
-      "edges": 10364,
+      "nodes": 4603,
+      "edges": 10365,
       "acyclic": false,
       "truncated": false
     }
