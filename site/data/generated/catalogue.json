@@ -6976,7 +6976,7 @@
             "stdin": null,
             "exit": 0,
             "expected_exit": 0,
-            "output": "<date>T11:37:17.655928Z  INFO repository found repository_root=<repo>\n<date>T11:37:17.656071Z  INFO share directory share=<home>/dev/prismatic-majordomus-wt/feature/plan-reconcile-and-claim-collisions/share origin=\"MAJORDOMUS_SHARE\"\n<date>T11:37:17.738449Z  INFO scope origin=Repository path=\".ai/repo/scope.yaml\"\n<date>T11:37:17.770772Z  INFO index built objects=105 diagnostics=2 state=Ok\n<date>T11:37:17.771500Z  WARN discovered by class 'readme' but out of the repository scope (undeclared); not read code=out_of_scope source_path=\"CLAUDE.md\"\n<date>T11:37:17.771557Z  WARN discovered by class 'readme' but out of the repository scope (undeclared); not read code=out_of_scope source_path=\"GEMINI.md\"\n<date>T11:37:17.803093Z  INFO registry built capabilities=340\nplan reconcile — live at main b9437812659 (<time>)\n  unsettled    the forge was not read (the forge has never been observed from this checkout; `majordomus prs refresh` records it): no open pull request naming an issue can be ruled out\nclasses: recordable 0 · acceptable 0 · held 0 · unaccepted 0 · pending_pr 0",
+            "output": "<date>T14:49:33.733799Z  INFO repository found repository_root=<repo>\n<date>T14:49:33.734116Z  INFO share directory share=<home>/dev/prismatic-majordomus-wt/offload-f5ee4842ea/share origin=\"MAJORDOMUS_SHARE\"\n<date>T14:49:34.064016Z  INFO scope origin=Repository path=\".ai/repo/scope.yaml\"\n<date>T14:49:34.351479Z  INFO index built objects=105 diagnostics=2 state=Ok\n<date>T14:49:34.352846Z  WARN discovered by class 'readme' but out of the repository scope (undeclared); not read code=out_of_scope source_path=\"CLAUDE.md\"\n<date>T14:49:34.352934Z  WARN discovered by class 'readme' but out of the repository scope (undeclared); not read code=out_of_scope source_path=\"GEMINI.md\"\n<date>T14:49:35.225247Z  INFO registry built capabilities=342\nplan reconcile — live at main ba7aae232f4 (<time>)\n  unsettled    the forge was not read (the forge has never been observed from this checkout; `majordomus prs refresh` records it): no open pull request naming an issue can be ruled out\nclasses: recordable 0 · acceptable 0 · held 0 · unaccepted 0 · pending_pr 0",
             "assertions": [
               {
                 "kind": "exit",
@@ -7014,7 +7014,7 @@
             "stdin": null,
             "exit": 0,
             "expected_exit": 0,
-            "output": "<date>T11:37:19.419454Z  INFO repository found repository_root=<repo>\n<date>T11:37:19.419632Z  INFO share directory share=<home>/dev/prismatic-majordomus-wt/feature/plan-reconcile-and-claim-collisions/share origin=\"MAJORDOMUS_SHARE\"\n<date>T11:37:19.495789Z  INFO scope origin=Repository path=\".ai/repo/scope.yaml\"\n<date>T11:37:19.530935Z  INFO index built objects=105 diagnostics=2 state=Ok\n<date>T11:37:19.531626Z  WARN discovered by class 'readme' but out of the repository scope (undeclared); not read code=out_of_scope source_path=\"CLAUDE.md\"\n<date>T11:37:19.531657Z  WARN discovered by class 'readme' but out of the repository scope (undeclared); not read code=out_of_scope source_path=\"GEMINI.md\"\n<date>T11:37:19.560583Z  INFO registry built capabilities=340\nplan collisions — b9437812659 main against main\n  history      read    0 issue record(s) added since the merge-base b9437812659\n  forge        unread  the forge has never been observed from this checkout; `majordomus prs refresh` records it\n  claims       unread  no shared server answers for this checkout\nexecutes:  · authors: \nplan collisions: clean",
+            "output": "<date>T14:49:36.116510Z  INFO repository found repository_root=<repo>\n<date>T14:49:36.116841Z  INFO share directory share=<home>/dev/prismatic-majordomus-wt/offload-f5ee4842ea/share origin=\"MAJORDOMUS_SHARE\"\n<date>T14:49:36.592813Z  INFO scope origin=Repository path=\".ai/repo/scope.yaml\"\n<date>T14:49:36.896124Z  INFO index built objects=105 diagnostics=2 state=Ok\n<date>T14:49:36.899730Z  WARN discovered by class 'readme' but out of the repository scope (undeclared); not read code=out_of_scope source_path=\"CLAUDE.md\"\n<date>T14:49:36.899830Z  WARN discovered by class 'readme' but out of the repository scope (undeclared); not read code=out_of_scope source_path=\"GEMINI.md\"\n<date>T14:49:38.056726Z  INFO registry built capabilities=342\nplan collisions — ba7aae232f4 main against main\n  history      read    0 issue record(s) added since the merge-base ba7aae232f4\n  forge        unread  the forge has never been observed from this checkout; `majordomus prs refresh` records it\n  claims       unread  no shared server answers for this checkout\nexecutes:  · authors: \nplan collisions: clean",
             "assertions": [
               {
                 "kind": "exit",
@@ -16018,6 +16018,15 @@
       },
       {
         "class": "mcp_tool",
+        "id": "majordomus_runtimes",
+        "use_cases": 0,
+        "executable": 0,
+        "evidence": 0,
+        "status": "gap",
+        "policy": "advisory"
+      },
+      {
+        "class": "mcp_tool",
         "id": "majordomus_scope",
         "use_cases": 1,
         "executable": 1,
@@ -16252,6 +16261,15 @@
       },
       {
         "class": "mcp_tool",
+        "id": "majordomus_worktree_liveness",
+        "use_cases": 0,
+        "executable": 0,
+        "evidence": 0,
+        "status": "gap",
+        "policy": "advisory"
+      },
+      {
+        "class": "mcp_tool",
         "id": "majordomus_worktree_migration_plan",
         "use_cases": 1,
         "executable": 1,
@@ -16296,7 +16314,7 @@
         "policy": "advisory"
       }
     ],
-    "total": 374,
+    "total": 376,
     "covered": 148,
     "partial": 3,
     "gaps_required": 0

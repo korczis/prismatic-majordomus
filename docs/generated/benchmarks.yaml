@@ -6,20 +6,20 @@ generated: "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the benchmark proje
 generator: majordomus-cli 1.4.0
 coverage:
   - scope: direct
-    required: 235
-    covered: 189
+    required: 237
+    covered: 191
     missing: 0
     waived: 46
     inapplicable: 0
   - scope: http
-    required: 223
-    covered: 187
+    required: 225
+    covered: 189
     missing: 0
     waived: 36
     inapplicable: 0
   - scope: mcp
-    required: 219
-    covered: 184
+    required: 221
+    covered: 186
     missing: 0
     waived: 35
     inapplicable: 0
@@ -30,8 +30,8 @@ coverage:
     waived: 0
     inapplicable: 0
   - scope: total
-    required: 691
-    covered: 574
+    required: 697
+    covered: 580
     missing: 0
     waived: 117
     inapplicable: 0
@@ -1966,6 +1966,15 @@ capabilities:
     cases:
       - head
       - pages-against-head
+  - id: server.runtimes
+    module: server
+    kind: query
+    cache: "—"
+    direct: covered
+    mcp: covered
+    http: covered
+    cases:
+      - default
   - id: server.status
     module: server
     kind: query
@@ -2141,6 +2150,15 @@ capabilities:
     http: covered
     cases:
       - feature-branch
+  - id: worktree.liveness
+    module: worktree
+    kind: query
+    cache: "—"
+    direct: covered
+    mcp: covered
+    http: covered
+    cases:
+      - absent-path
   - id: worktree.migration_plan
     module: worktree
     kind: query
