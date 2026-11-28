@@ -253,7 +253,8 @@ mj_render_current() {
 # share/skeleton/ai/repo/skills/<id>/SKILL.md) reaches every layer (I4820, the owner's answer
 # of 2026-11-28): init seeds it, and update adds one only where the layer has no file of that
 # name, refreshes a copy whose bytes are still the ones it wrote, and keeps every other file of
-# that name, saying so. Each file written is a row of the stamp rules/vendor/shipped/MANIFEST,
+# that name, saying so: a file with no row is the layer's own even when its bytes are the
+# tool's, and is never stamped. Each file written is a row of the stamp rules/vendor/shipped/MANIFEST,
 # the fleet stamp's shape (lib/fleet.sh) with a provenance of its own:
 #   # ai-shipped-stamp/v1
 #   <sha256> TAB <repository-relative path> TAB profile|skill TAB <source under share/skeleton>
@@ -295,8 +296,8 @@ mj_shipped_rows() {
 # mj_shipped_plan OUT — one `<verdict> TAB <kind> TAB <source> TAB <destination> TAB <sha of
 # the source>` per shipped file, and the valid rows in OUT.rows. The verdicts: add (no file, no
 # row), removed (a row, no file), current (the row's bytes, which are the tool's), refresh (the
-# row's bytes, and the tool ships others), edited (a row, other bytes), adopt (no row, the
-# tool's bytes), own (no row, other bytes)
+# row's bytes, and the tool ships others), edited (a row, other bytes), own (no row, whatever
+# its bytes: the layer's own file, which nothing here writes or stamps)
 mj_shipped_plan() {
   local out="$1" kind src dst new have row v
   mj_shipped_rows > "$out.rows"
@@ -309,7 +310,6 @@ mj_shipped_plan() {
       have="$(mj_sha256_hex "$MJ_ROOT/$dst")"
       if [ -n "$row" ]; then
         if [ "$have" != "$row" ]; then v=edited; elif [ "$have" = "$new" ]; then v=current; else v=refresh; fi
-      elif [ "$have" = "$new" ]; then v=adopt
       else v=own; fi
     fi
     printf '%s\t%s\t%s\t%s\t%s\n' "$v" "$kind" "$src" "$dst" "$new" >> "$out"
@@ -317,8 +317,8 @@ mj_shipped_plan() {
 }
 
 # mj_shipped_deliver MODE [STAGE] — MODE init adds what is absent and says nothing else (init
-# overwrites nothing; what it created goes into MJ_INIT_CREATED); update also refreshes and
-# adopts, and names every file it keeps; dry says what update would do and writes nothing but,
+# overwrites nothing; what it created goes into MJ_INIT_CREATED); update also refreshes, and
+# names every file it keeps; dry says what update would do and writes nothing but,
 # when STAGE is given, a copy of the profiles with the planned ones in it, so that a dry run
 # hashes the policy the real run would stamp
 mj_shipped_deliver() {
@@ -331,24 +331,21 @@ mj_shipped_deliver() {
   while IFS=$'\t' read -r v kind src dst new; do
     [ "$mode" = init ] && [ "$v" != add ] && continue
     case "$v" in
-      add|refresh|adopt)
+      add|refresh)
         if [ "$mode" = dry ]; then
-          printf 'shipped: would %s %s\n' "$([ "$v" = adopt ] && printf stamp || printf '%s' "$v")" "$dst"
+          printf 'shipped: would %s %s\n' "$v" "$dst"
           [ -z "$stage" ] || [ "$kind" != profile ] || cp "$MJ_SKELETON_DIR/$src" "$stage/${dst##*/}"
           continue
         fi
-        if [ "$v" != adopt ]; then
-          mkdir -p "$(dirname "$MJ_ROOT/$dst")"
-          cp "$MJ_SKELETON_DIR/$src" "$MJ_ROOT/$dst.mj-tmp" && mv "$MJ_ROOT/$dst.mj-tmp" "$MJ_ROOT/$dst"
-        fi
+        mkdir -p "$(dirname "$MJ_ROOT/$dst")"
+        cp "$MJ_SKELETON_DIR/$src" "$MJ_ROOT/$dst.mj-tmp" && mv "$MJ_ROOT/$dst.mj-tmp" "$MJ_ROOT/$dst"
         d="$dst" awk -F'\t' '$2 != ENVIRON["d"]' "$tmp/rows" > "$tmp/rows.next"
         printf '%s\t%s\t%s\t%s\n' "$new" "$dst" "$kind" "$src" >> "$tmp/rows.next"
         mv "$tmp/rows.next" "$tmp/rows"; n=$((n + 1))
         case "$mode:$v" in
           init:*) MJ_INIT_CREATED="$MJ_INIT_CREATED $dst" ;;
           *:add) printf 'shipped: added %s\n' "$dst" ;;
-          *:refresh) printf 'shipped: refreshed %s\n' "$dst" ;;
-          *) printf 'shipped: stamped %s (already the tool'"'"'s bytes)\n' "$dst" ;;
+          *) printf 'shipped: refreshed %s\n' "$dst" ;;
         esac ;;
       own) printf 'shipped: kept %s (the layer'"'"'s own)\n' "$dst" ;;
       edited) printf 'shipped: kept %s (edited since it was added)\n' "$dst" ;;

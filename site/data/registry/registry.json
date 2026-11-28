@@ -6,7 +6,7 @@
     "version": "1.3.0"
   },
   "registry": {
-    "fingerprint": "10d696c61bfb7401b5d14ded377b7e1130da782f9daa5869c6e255a85a1171ab",
+    "fingerprint": "960b2865c3d3d6f203f9bd87d0395eea868cea57cecdc16b48b008e0155f559b",
     "summary": {
       "total": 4137,
       "builtin": 233,
@@ -100039,7 +100039,7 @@
     ]
   },
   "index": {
-    "fingerprint": "c47998d614e7c6dc1977809f642de03b08f606da73570ab7bea22459de6de96b",
+    "fingerprint": "81eaf3f7e5a8283ae937ded65b6459816c535dc55bff7d0ed2f4f80aa811fd8a",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -111196,7 +111196,7 @@
         "identity": "lib/update.sh",
         "path": "lib/update.sh",
         "source_class": "library",
-        "bytes": 22340
+        "bytes": 22211
       },
       {
         "uri": "majordomus://implementation/lib/usecase.sh",
@@ -126344,11 +126344,11 @@
         "kind": "issue",
         "identity": "I4820",
         "title": "A profile or skill the tool ships reaches every layer: init seeds both, and update adds one only where the layer has no file of that name, says so and stamps it",
-        "description": "Seed share/skeleton/ai/repo/skills/<id>/ directories on init (mj_init_tree copies only top-level files today); on majordomus update, add a shipped profile or skill only when the layer has no file of that name, report it and stamp it with its sha256 in rules/vendor/shipped/MANIFEST (ai-shipped-stamp/v1, the fleet stamp's shape with a provenance of its own; not under rules/vendor/majordomus/, which rules vendor update replaces whole and doctor and rules vendor status diff against the distribution); refresh a stamped copy whose bytes still match its row when the tool ships newer ones; keep and name a same-named or edited local file; never add again a stamped file the layer removed until its row is deleted; extend the proof waiver of lib/skills.sh (today fleet- only) and the executable's skills verify to a stamped, unedited shipped skill; move the brainstorm skill's canonical copy to share/skeleton/ai/repo/skills/brainstorm/ and let share/skeleton/profiles/explore.yaml name majordomus://skill/brainstorm in the same change; ship the exploration exemption class in share/skeleton/policy.yaml; amend I4505 to the same delivery rule.",
+        "description": "Seed share/skeleton/ai/repo/skills/<id>/ directories on init (mj_init_tree copies only top-level files today); on majordomus update, add a shipped profile or skill only when the layer has no file of that name, report it and stamp it with its sha256 in rules/vendor/shipped/MANIFEST (ai-shipped-stamp/v1, the fleet stamp's shape with a provenance of its own; not under rules/vendor/majordomus/, which rules vendor update replaces whole and doctor and rules vendor status diff against the distribution); refresh a stamped copy whose bytes still match its row when the tool ships newer ones; keep and name a same-named or edited local file, and never stamp a file update did not add, even one whose bytes are the tool's (it is the layer's own, and a later version must not overwrite it); never add again a stamped file the layer removed until its row is deleted; extend the proof waiver of lib/skills.sh (today fleet- only) and the executable's skills verify to a stamped, unedited shipped skill; move the brainstorm skill's canonical copy to share/skeleton/ai/repo/skills/brainstorm/ and let share/skeleton/profiles/explore.yaml name majordomus://skill/brainstorm in the same change; ship the exploration exemption class in share/skeleton/policy.yaml; amend I4505 to the same delivery rule.",
         "path": ".ai/repo/project/issues/I4820.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5227
+        "bytes": 5482
       },
       {
         "uri": "majordomus://issue/I4821",
@@ -140643,7 +140643,7 @@
         "identity": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
         "path": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
         "source_class": "case",
-        "bytes": 10120
+        "bytes": 11527
       },
       {
         "uri": "majordomus://test/test/cases/47_mutation.sh",
