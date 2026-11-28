@@ -46421,6 +46421,7 @@
             "scripts/derive in a worktree with MERGE_HEAD present exits non-zero before stage A and names MERGE_HEAD",
             "The same derive after the merge is committed runs as before"
           ],
+          "cancelled": true,
           "created_at": "2026-10-21",
           "depends_on": [],
           "evidence_required": [
@@ -46439,7 +46440,7 @@
             ".ai/repo/project/issues/I2863.yaml"
           ],
           "slug": "a-derive-does-not-run-mid-merge",
-          "updated_at": "2026-10-21",
+          "updated_at": "2026-10-30",
           "validation": [
             "bin/majordomus plan validate"
           ]
@@ -68431,6 +68432,8 @@
             "homepage-check fails when the built title lowercases or rewords the sentence",
             "The Czech homepage's title, description and og:description are Czech, and site-translate reach names the page each new key reaches"
           ],
+          "completed_at": "2026-10-30T11:08:14Z",
+          "completed_event": "sha256:ed33d0eedcad57a1d4dd69e17b8eb1de6fd098d0f747423378c452c418e3fd40",
           "created_at": "2026-10-22",
           "depends_on": [
             "I3134"
@@ -68453,7 +68456,9 @@
             "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
           ],
           "slug": "the-homepage-title-says-the-sentence-in-every-language",
-          "updated_at": "2026-10-22T05:42:22Z",
+          "started_at": "2026-10-30T11:07:29Z",
+          "started_event": "sha256:8852f869f6455267e5fb284ab702bfdb2441726d8181fe90154928e2ba41dcdc",
+          "updated_at": "2026-10-30T11:08:14Z",
           "validation": [
             "scripts/ci/homepage-check",
             "bash test/run.sh 333_homepage_narrative",
@@ -69253,6 +69258,8 @@
             "On a branch the audit is skipped after a failed earlier step; on integration/* it runs unless the job was cancelled",
             "Every case that reads .github/workflows/validate.yml passes"
           ],
+          "completed_at": "2026-10-30T19:05:17Z",
+          "completed_event": "sha256:dee6b0ff1e4d79ed97754d26b4b91ea8e2f3f7afc26a693e465f9e96e0303546",
           "created_at": "2026-10-22",
           "current_state": "The ui job runs the warm-screen budget, then `scripts/ui audit --report`, which checks the bar, audits every page, and fails at the end when the bar is stale.",
           "depends_on": [],
@@ -69273,7 +69280,9 @@
             ".ai/repo/project/issues/I3931.yaml"
           ],
           "slug": "the-ui-bar-is-judged-before-the-audit",
-          "updated_at": "2026-10-22",
+          "started_at": "2026-10-30T19:04:38Z",
+          "started_event": "sha256:43d41922b310a80b5af36d4b838c96d6f9f083524b5a3c3b3eb3cd462330e6fd",
+          "updated_at": "2026-10-30T19:05:17Z",
           "validation": [
             "bash test/run.sh $(grep -lE 'validate\\\\.yml' test/cases/*.sh | sed 's#test/cases/##; s/\\\\.sh$//')",
             "actionlint .github/workflows/validate.yml"
@@ -69467,6 +69476,8 @@
             "Every case that reads .github/workflows/validate.yml passes, and actionlint is clean",
             "The next master run's pages-live passes without a rerun, or names a deploy that is slower than the heavy jobs"
           ],
+          "completed_at": "2026-10-30T19:06:30Z",
+          "completed_event": "sha256:da8ec428ee3ddd1ed1b3a5bdb6d4e9991fe2675c8be3d0804b7fcfb5fc6c3391",
           "created_at": "2026-10-22",
           "current_state": "The pages job needs only plan, so it starts in the first wave beside about nineteen jobs and its wait expires while the deploy is still queued behind them.",
           "depends_on": [],
@@ -69488,7 +69499,9 @@
             ".ai/repo/project/issues/I3936.yaml"
           ],
           "slug": "the-pages-gate-waits-behind-the-heavy-jobs",
-          "updated_at": "2026-10-22",
+          "started_at": "2026-10-30T19:05:43Z",
+          "started_event": "sha256:79e6d53ebeb92e5f0409dbe15f3690a621ff432d497d8a9d0978fce092c2d5d1",
+          "updated_at": "2026-10-30T19:06:30Z",
           "validation": [
             "actionlint .github/workflows/validate.yml"
           ]
@@ -80683,6 +80696,50 @@
             "bash test/run.sh 4524_telemetry_does_not_run_for_a_cancelled_validate_run",
             "actionlint .github/workflows/telemetry.yml",
             "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4525",
+        "kind": "issue",
+        "label": "I4525",
+        "summary": "The deployed stage reads unknown, not 0, while the forge's deployment record is absent or older than the pointer majordomus.dev serves",
+        "route": "/cockpit/objects/issue/i4525",
+        "source": ".ai/repo/project/issues/I4525.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "With no forge observation, plan delivery reports the deployed stage unknown with the reason 'forge not observed' and names `majordomus served forge`, and no tally reports deployed 0",
+            "With a forge observation older than the newest successful Pages deployment, the deployed stage is unknown with the reason naming both times",
+            "With an observation that covers the served deployment, the deployed count is reported as today, with the observation's time",
+            "The derived delivery data and the site render unknown as unknown, never as 0"
+          ],
+          "created_at": "2026-10-30",
+          "current_state": "With no forge observation, or one older than the newest Pages deployment, plan delivery counts every issue below deployed and reports deployed 0, with no reason attached to the stage.",
+          "depends_on": [
+            "I4315"
+          ],
+          "evidence_required": [
+            "test"
+          ],
+          "milestone": "truthful-plan-surfaces",
+          "non_scope": [
+            "Observing deployments inside `prs refresh` or `plan delivery` itself (3e8225a4329 separated them on purpose)",
+            "How `served forge` reads the forge"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/plan/delivery.rs",
+            "apps/majordomus-cli/tests/plan_delivery.rs",
+            "docs/PLANNING.md",
+            ".ai/repo/project/issues/I4525.yaml"
+          ],
+          "serves": [],
+          "slug": "the-deployed-stage-is-unknown-until-the-forge-is-observed",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test plan_delivery",
+            "majordomus plan delivery on a fresh clone (deployed unknown), then after majordomus served forge (deployed > 0)"
           ]
         }
       },
@@ -155313,6 +155370,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4525",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4525",
+        "target": "majordomus://issue/I4315",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4525",
+        "target": "majordomus://milestone/truthful-plan-surfaces",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I4527",
         "target": "kind:issue",
         "kind": "is_a"
@@ -169499,8 +169571,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4606,
-      "edges": 10377,
+      "nodes": 4607,
+      "edges": 10380,
       "acyclic": false,
       "truncated": false
     }
