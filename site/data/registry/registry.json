@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "2b70e5b6167965d49a77cbb146e9a430c72df18e64b06e5136034a774824404f",
+    "fingerprint": "0fd7668cc79b67ac182846d4203137ea3e6bbff0f6e8882ea4a1a082894ccd08",
     "summary": {
-      "total": 4128,
+      "total": 4129,
       "builtin": 235,
-      "declarative": 3893,
+      "declarative": 3894,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3893
+        "resource": 3894
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3903
+        "implemented": 3904
       },
       "mcp_tools": 219,
-      "mcp_resources": 3951,
+      "mcp_resources": 3952,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 712,
+        "capabilities": 713,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "f2e462831c3f4b0a09225fbe8acd4d98378c4180caa8b33c0f541c6f003e3701",
+    "fingerprint": "ac55460c9fbadda525484b24d548d951c8f0fb2b4133b68892b51560ce540716",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100900,7 +100900,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 712,
+      "test": 713,
       "use-case": 49,
       "workspace": 1
     },
@@ -108123,7 +108123,7 @@
         "title": "The commit",
         "path": "docs/COMMIT.md",
         "source_class": "document",
-        "bytes": 15832
+        "bytes": 16965
       },
       {
         "uri": "majordomus://document/docs/CONCEPTS.md",
@@ -111792,7 +111792,7 @@
         "identity": "lib/init.sh",
         "path": "lib/init.sh",
         "source_class": "library",
-        "bytes": 25854
+        "bytes": 26330
       },
       {
         "uri": "majordomus://implementation/lib/intent_binding.sh",
@@ -141047,6 +141047,14 @@
         "bytes": 3785
       },
       {
+        "uri": "majordomus://test/test/cases/4262_an_adopter_commit_is_judged.sh",
+        "kind": "test",
+        "identity": "test/cases/4262_an_adopter_commit_is_judged.sh",
+        "path": "test/cases/4262_an_adopter_commit_is_judged.sh",
+        "source_class": "case",
+        "bytes": 2381
+      },
+      {
         "uri": "majordomus://test/test/cases/4264_adr_check_names_what_it_skipped.sh",
         "kind": "test",
         "identity": "test/cases/4264_adr_check_names_what_it_skipped.sh",
@@ -143995,7 +144003,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 712
+      "objects": 713
     },
     {
       "name": "use-case",
