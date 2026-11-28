@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.3.0"
   },
-  "fingerprint": "a2541e020d2588d6b92eeb86ce068681db926909b5df09b9ee6a95aef4f3cb89",
+  "fingerprint": "da537311e44f511b98f8b35a4f968772a1066ee362d165c355f2b9f06ec497b2",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -3509,7 +3509,7 @@
         },
         {
           "name": "claim",
-          "objects": 250
+          "objects": 251
         }
       ],
       "rule_refs": [
@@ -3782,11 +3782,11 @@
       "counts": {
         "capabilities": 12,
         "mcp_tools": 12,
-        "mcp_resources": 323,
+        "mcp_resources": 324,
         "http_routes": 12,
         "cli_paths": 11,
         "commands": 2,
-        "objects": 316,
+        "objects": 317,
         "rules": 5,
         "enforced_rules": 4,
         "docs": 3,
@@ -7569,7 +7569,7 @@
         },
         {
           "name": "document",
-          "objects": 362
+          "objects": 363
         }
       ],
       "rule_refs": [
@@ -7842,11 +7842,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 757,
+        "mcp_resources": 758,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 754,
+        "objects": 755,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -17741,7 +17741,7 @@
       },
       {
         "id": "claim",
-        "title": "claim (250)",
+        "title": "claim (251)",
         "features": [
           "declare-once"
         ]
@@ -18878,30 +18878,30 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4124,
+    "capabilities": 4126,
     "builtin": 233,
-    "declarative": 3891,
+    "declarative": 3893,
     "modules": 62,
     "mcp_tools": 217,
-    "mcp_resources": 3948,
+    "mcp_resources": 3950,
     "http_routes": 221,
     "cli_commands": 229,
     "shell_commands": 30,
     "kinds": 34,
-    "objects": 3891,
+    "objects": 3893,
     "by_kind": {
       "adr": 170,
       "application": 5,
       "area": 9,
       "audience": 8,
-      "claim": 250,
+      "claim": 251,
       "command": 31,
       "context": 39,
       "critique": 41,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 362,
+      "document": 363,
       "domain": 6,
       "feature": 29,
       "gap": 6,
@@ -18939,7 +18939,7 @@
       "executions": 14,
       "newest": "2026-09-17T01:14:59Z"
     },
-    "declared": 232,
+    "declared": 233,
     "supported": 0,
     "claims": {
       "a-candidate-is-routed-by-what-it-is-about": {
@@ -20047,6 +20047,12 @@
         "supported": false
       },
       "reasoning-works-with-no-advisor": {
+        "status": "guaranteed",
+        "state": "not-run",
+        "label": "not run",
+        "supported": false
+      },
+      "record-attribution": {
         "status": "guaranteed",
         "state": "not-run",
         "label": "not run",
