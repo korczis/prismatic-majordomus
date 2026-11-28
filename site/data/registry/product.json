@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.4.0"
   },
-  "fingerprint": "4190f38d3a67fd3e8cf403a89c1e96814d6ff22c336bfb52c91b5e988dbf54cb",
+  "fingerprint": "73c1c0853c0a3b5410e550f35dc4129160a98dd91d16e8fc870117343219fa93",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -13,7 +13,7 @@
     "features_all": 29,
     "featured": 16,
     "providers": 6,
-    "modules": 62,
+    "modules": 63,
     "modules_covered": 59,
     "commands": 30,
     "commands_covered": 30,
@@ -7589,7 +7589,7 @@
       "kind_refs": [
         {
           "name": "adr",
-          "objects": 170
+          "objects": 171
         },
         {
           "name": "knowledge",
@@ -7870,11 +7870,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 757,
+        "mcp_resources": 758,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 754,
+        "objects": 755,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -17445,6 +17445,11 @@
         ]
       },
       {
+        "id": "self",
+        "title": "Self-update",
+        "features": []
+      },
+      {
         "id": "served",
         "title": "Served deployments",
         "features": [
@@ -17741,7 +17746,7 @@
     "kinds": [
       {
         "id": "adr",
-        "title": "adr (170)",
+        "title": "adr (171)",
         "features": [
           "knowledge"
         ]
@@ -18906,19 +18911,19 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4128,
-    "builtin": 235,
-    "declarative": 3893,
-    "modules": 62,
+    "capabilities": 4132,
+    "builtin": 236,
+    "declarative": 3896,
+    "modules": 63,
     "mcp_tools": 219,
-    "mcp_resources": 3951,
+    "mcp_resources": 3954,
     "http_routes": 223,
-    "cli_commands": 231,
+    "cli_commands": 232,
     "shell_commands": 30,
     "kinds": 34,
-    "objects": 3893,
+    "objects": 3896,
     "by_kind": {
-      "adr": 170,
+      "adr": 171,
       "application": 5,
       "area": 9,
       "audience": 8,
@@ -18949,7 +18954,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 712,
+      "test": 714,
       "use-case": 49,
       "workspace": 1
     },

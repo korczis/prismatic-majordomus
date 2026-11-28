@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.4.0",
-  "source_hash": "acc4be30d9ee744e8613b740a6d7f42a9937501b9da33bde4d4d2c6081b12f68",
+  "source_hash": "4fb2bb414b856c3ffdd6b185496b6821ede97d7daeb02cac66817216d5a9c30b",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -611,6 +611,8 @@
     "test/cases/25_continuity_lifecycle.sh",
     "test/cases/26_ci_wiring.sh",
     "test/cases/271_adr_allocation.sh",
+    "test/cases/2720_self_update_wraps_the_installer.sh",
+    "test/cases/2721_a_node_follows_the_stable_release.sh",
     "test/cases/272_diagrams_are_drawn.sh",
     "test/cases/273_navigation_is_declared_once.sh",
     "test/cases/274_commit_policy.sh",
