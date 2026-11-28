@@ -113332,6 +113332,13 @@
         "source": "test/cases/4261_issues_trace_outward.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4262_an_adopter_commit_is_judged.sh",
+        "kind": "test",
+        "label": "test/cases/4262_an_adopter_commit_is_judged.sh",
+        "route": "/cockpit/objects/test/test-cases-4262-an-adopter-commit-is-judged-sh",
+        "source": "test/cases/4262_an_adopter_commit_is_judged.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/4264_adr_check_names_what_it_skipped.sh",
         "kind": "test",
         "label": "test/cases/4264_adr_check_names_what_it_skipped.sh",
@@ -164188,6 +164195,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4262_an_adopter_commit_is_judged.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4264_adr_check_names_what_it_skipped.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -169499,8 +169511,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4606,
-      "edges": 10377,
+      "nodes": 4607,
+      "edges": 10378,
       "acyclic": false,
       "truncated": false
     }
