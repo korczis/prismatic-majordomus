@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "4b0a767c33effa6d8b80f7fa6a556fbdd1b025654be6de651c60ea141fedc063",
+    "fingerprint": "08111c3737c3879a0784c8e0d8ee7e1f791dc34e1e000f5da9d43e42b7677358",
     "summary": {
-      "total": 4150,
+      "total": 4151,
       "builtin": 235,
-      "declarative": 3915,
+      "declarative": 3916,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3915
+        "resource": 3916
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3925
+        "implemented": 3926
       },
       "mcp_tools": 219,
-      "mcp_resources": 3973,
+      "mcp_resources": 3974,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 715,
+        "capabilities": 716,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "5c0abf73ccdf979eb87904c030f17f160fe76482132a9f4220ea25f539701f94",
+    "fingerprint": "ea4348b392418f7d4098f8cf7d178dde9d8035dc789e89b84d9ae71187542cb9",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100900,7 +100900,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 715,
+      "test": 716,
       "use-case": 49,
       "workspace": 1
     },
@@ -108498,7 +108498,7 @@
         "title": "`majordomus ui` — the product",
         "path": "docs/MAJORDOMUS_UI.md",
         "source_class": "document",
-        "bytes": 44548
+        "bytes": 44815
       },
       {
         "uri": "majordomus://document/docs/MCP.md",
@@ -108597,7 +108597,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 144820
+        "bytes": 144720
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -118122,7 +118122,7 @@
         "path": ".ai/repo/project/issues/I2910.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1146
+        "bytes": 1276
       },
       {
         "uri": "majordomus://issue/I2911",
@@ -138961,6 +138961,14 @@
         "bytes": 18658
       },
       {
+        "uri": "majordomus://test/test/cases/2910_a_published_move_reads_live_only.sh",
+        "kind": "test",
+        "identity": "test/cases/2910_a_published_move_reads_live_only.sh",
+        "path": "test/cases/2910_a_published_move_reads_live_only.sh",
+        "source_class": "case",
+        "bytes": 7757
+      },
+      {
         "uri": "majordomus://test/test/cases/2978_an_intent_is_proposed_by_a_capability.sh",
         "kind": "test",
         "identity": "test/cases/2978_an_intent_is_proposed_by_a_capability.sh",
@@ -144221,7 +144229,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 715
+      "objects": 716
     },
     {
       "name": "use-case",
