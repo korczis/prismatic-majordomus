@@ -44106,7 +44106,7 @@
             "test/cases"
           ],
           "slug": "a-node-follows-the-stable-pointer",
-          "updated_at": "2026-11-22",
+          "updated_at": "2026-11-28",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=4 bash test/run.sh <the case this issue adds>"
@@ -44190,7 +44190,7 @@
             "test/cases"
           ],
           "slug": "the-mesh-shows-the-rollout",
-          "updated_at": "2026-11-22",
+          "updated_at": "2026-11-28",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=4 bash test/run.sh <the case this issue adds>"
@@ -84188,7 +84188,7 @@
           "traces": [
             "https://github.com/korczis/prismatic-majordomus/pull/3110"
           ],
-          "updated_at": "2026-11-25",
+          "updated_at": "2026-11-28",
           "validation": [
             "majordomus plan validate",
             "MJ_TEST_JOBS=4 bash test/run.sh 85_installer <the case this issue adds>"

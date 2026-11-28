@@ -259,6 +259,11 @@ fn mesh_doctor(ctx: &Context, _: Empty) -> Result<MeshDoctorReport, CapabilityEr
     report
         .checks
         .extend(crate::mesh::cache_provision::this_host_check());
+    // what this node's follow setting does, and how far the stable release has rolled out
+    // over the runtimes it knows (I2721, I2723)
+    report
+        .checks
+        .push(crate::capability::builtin::self_update::rollout_check(ctx));
     // one conjunction over every check, so neither added check's failure can be lost
     report.ok = report.checks.iter().all(|c| c.ok);
     Ok(report)
@@ -683,6 +688,10 @@ pub struct RuntimeNode {
     /// absent for a runtime known only from the journal (I2723).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub version: Option<String>,
+    /// Whether it follows the stable release (`stable`, `pinned`, `off`): this process's own
+    /// setting, or what its link's card says; absent when the card says nothing (I2723).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub follow: Option<String>,
     /// Its newest live claim, told briefly.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub newest_claim: Option<ClaimBrief>,
@@ -774,6 +783,7 @@ pub fn peer_tree(c: &Cooperation, query: &Query) -> PeerTree {
                 last_beat_ms: age,
                 link: None,
                 version: None,
+                follow: None,
                 newest_claim: None,
                 sessions: Vec::new(),
             });
@@ -799,6 +809,14 @@ pub fn peer_tree(c: &Cooperation, query: &Query) -> PeerTree {
                 .as_ref()
                 .map(|l| l.version.clone())
                 .filter(|v| !v.is_empty())
+        };
+        node.follow = if node.this_runtime {
+            crate::release::follow::follow_feature()
+                .and_then(|f| crate::release::follow::follow_of(&[f]))
+        } else {
+            node.link
+                .as_ref()
+                .and_then(|l| crate::release::follow::follow_of(&l.features))
         };
     }
     for claim in state.claims.iter().filter(|cl| cl.state.is_live()) {
@@ -2878,6 +2896,39 @@ mod tests {
         assert_eq!(
             missing.reason.as_deref(),
             Some("no runtime nobody is linked or heard here")
+        );
+    }
+
+    /// mesh_reports_versions_test, for the follow setting (I2723): this runtime's comes from
+    /// the setting it advertises, a linked one's from the feature its card carries.
+    #[test]
+    fn every_runtime_in_the_tree_names_its_version_and_follow_setting() {
+        crate::release::follow::advertise(crate::release::follow::Follow::Pinned);
+        let advertised = crate::release::follow::follow_feature()
+            .and_then(|f| crate::release::follow::follow_of(&[f]));
+        let net = std::sync::Arc::new(crate::mesh::testing::Net::default());
+        let here = crate::mesh::testing::runtime(&net, "here:1");
+        let there = crate::mesh::testing::runtime_at_version(&net, "there:1", "9.9.9");
+        there.journal().beat_own();
+        here.dial(&["there:1".into()]).expect("linked");
+        here.sync_with(there.runtime_key()).expect("synced");
+        let tree = peer_tree(&here, &Query::default());
+        let nodes: Vec<&RuntimeNode> = tree
+            .machines
+            .iter()
+            .flat_map(|m| m.runtimes.iter())
+            .collect();
+        let own = nodes.iter().find(|r| r.this_runtime).expect("this runtime");
+        assert_eq!(own.follow, advertised);
+        assert!(own.follow.is_some(), "a process that advertised says so");
+        let linked = nodes
+            .iter()
+            .find(|r| !r.this_runtime)
+            .expect("the linked runtime is in the tree");
+        assert_eq!(linked.version.as_deref(), Some("9.9.9"));
+        assert_eq!(
+            linked.follow, advertised,
+            "its card carries the same process's word"
         );
     }
 

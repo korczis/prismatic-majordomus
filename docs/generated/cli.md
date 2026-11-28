@@ -6024,6 +6024,7 @@ majordomus self update [OPTIONS]
 | `--apply` | flag | — | Install the target by re-running the published install.sh with this installation's prefix |
 | `--base-url` | `<BASE_URL>` | — | The release base to read from (default: MAJORDOMUS_RELEASE_BASE_URL, else the installer base of share/distribution.yaml) |
 | `--timeout` | `<TIMEOUT>` | — | Bound on each metadata read, in seconds (default 20) |
+| `--require-provenance` | flag | — | Install only an archive whose provenance was verified (MAJORDOMUS_REQUIRE_PROVENANCE=1, whatever the environment says); what every unattended caller passes |
 | `--repo` | `<PATH>` | — | Start the search for the repository root here (default: the current directory) (accepted by every subcommand) |
 | `--discovery` | `vcs` \| `filesystem` | `vcs` | How declarative files are enumerated (accepted by every subcommand) — `vcs`: Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree; `filesystem`: A walk of the work tree with the same glob semantics; untracked files included |
 | `--strict` | flag | — | Refuse to proceed when any file of the layer carries an error diagnostic (accepted by every subcommand) |

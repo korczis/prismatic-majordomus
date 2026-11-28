@@ -28,6 +28,9 @@ Reads the release metadata the installation's share/distribution.yaml names (rel
 | `base_url` | string or null | no | The release base to read the metadata and the installer from; when absent,
 `MAJORDOMUS_RELEASE_BASE_URL`, else the installer base of share/distribution.yaml. |
 | `timeout_seconds` | integer or null | no | The bound on each metadata read, in seconds; twenty when absent. |
+| `require_provenance` | boolean | no | Install only an archive whose provenance the installer verified: it runs with
+`MAJORDOMUS_REQUIRE_PROVENANCE=1` whatever the environment says. Every unattended
+caller (the follower, a hub's service) sets it (I4728). |
 
 Output: `UpdateReport`.
 

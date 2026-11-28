@@ -3659,6 +3659,9 @@ pub enum SelfCommand {
         /// Bound on each metadata read, in seconds (default 20)
         #[arg(long)]
         timeout: Option<u64>,
+        /// Install only an archive whose provenance was verified (MAJORDOMUS_REQUIRE_PROVENANCE=1, whatever the environment says); what every unattended caller passes
+        #[arg(long)]
+        require_provenance: bool,
     },
 }
 

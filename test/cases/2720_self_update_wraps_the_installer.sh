@@ -9,7 +9,8 @@
 # and writes nothing; --apply runs the installer with this installation's own prefix and
 # launcher directory and reads the new version back from the launcher; then nothing applies; a
 # downgrade, a pre-release and a version the metadata does not list are each refused with exit
-# 10 and their reason, and none of them changes the installation.
+# 10 and their reason, and none of them changes the installation. A person's --apply over a
+# release whose provenance cannot be verified installs on the checksum and says so (I4728).
 . "$ROOT/test/lib.sh"
 MJB="$(rust_bin)" || rust_bin_exit $?
 command -v curl >/dev/null 2>&1 || skip "no curl"
@@ -65,6 +66,15 @@ rc=0; out="$(su)" || rc=$?
 printf '%s\n' "$out" | grep -qF "verdict      upgrade" || { echo "    the bare command did not report: $out"; exit 1; }
 [ "$(ls -laR "$PREFIX" "$BIN")" = "$before" ] || { echo "    the bare command changed the installation"; exit 1; }
 
+# --- one applier per installation: a live holder of the lock is not waited on -----------------
+# (the follower of a server and a hub's update service run the same --apply)
+printf '%s' "$$" > "$PREFIX/self-update.lock"
+rc=0; out="$(su --apply)" || rc=$?
+rm -f "$PREFIX/self-update.lock"
+[ "$rc" -eq 12 ] || { echo "    --apply under a held lock exited $rc, not 12: $out"; exit 1; }
+printf '%s\n' "$out" | grep -qF "being applied here already" || { echo "    the held lock was not named: $out"; exit 1; }
+[ "$("$BIN/majordomus" version)" = "majordomus $older" ] || { echo "    --apply under a held lock installed"; exit 1; }
+
 # --- --apply installs through install.sh, and the new launcher says so --------------------------
 rc=0; out="$(su --apply)" || rc=$?
 [ "$rc" -eq 0 ] || { echo "    --apply exited $rc: $out"; exit 1; }
@@ -72,6 +82,11 @@ printf '%s\n' "$out" | grep -qF "ran          sh " || { echo "    --apply did no
 printf '%s\n' "$out" | squash | grep -qF -- "$(printf '%s' "--version v$VERSION --prefix $PREFIX --install-dir $BIN" | squash)" \
   || { echo "    the installer was not handed this installation's places: $out"; exit 1; }
 printf '%s\n' "$out" | grep -qF "installed    v$VERSION" || { echo "    no version was read back: $out"; exit 1; }
+# a plain-HTTP fixture carries no attestation: a person's update installs on the checksum and
+# says it verified nothing more (I4728)
+for want in "verified     checksum only" "warning      installed on the checksum alone"; do
+  printf '%s\n' "$out" | grep -qF "$want" || { echo "    --apply did not say '$want': $out"; exit 1; }
+done
 [ "$("$BIN/majordomus" version)" = "majordomus $VERSION" ] || { echo "    the upgrade did not take"; exit 1; }
 expect_file "$PREFIX/versions/$VERSION/libexec/majordomus-cli"
 

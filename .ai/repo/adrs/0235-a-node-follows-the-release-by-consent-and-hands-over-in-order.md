@@ -98,7 +98,11 @@ narrowed back, and `mesh doctor` names the line.
 which runs the published `install.sh`. The installer refuses an archive whose digest, size or
 attestation does not match the metadata, and swaps nothing. The follower reads the version
 back from the new launcher, and anything other than the target counts as a failure under
-consent 4.
+consent 4. Unattended, provenance is required: the follower runs `self update --apply
+--require-provenance`, which runs the installer with `MAJORDOMUS_REQUIRE_PROVENANCE=1` whatever
+the environment says, so nothing is installed on the checksum alone (owner decision of
+2026-11-24, I4728). A provenance refusal is not a failed release: it is recorded as
+`provenance_refused` and the same version is tried again after twelve intervals.
 
 **7. One applier per installation.** An exclusive lock file in the installation's prefix
 holds the applying process's pid. A live holder means another server is applying, and this
@@ -117,7 +121,14 @@ its activation, health check and rollback.
 the running and the stable version, the step, the reason, what was installed, how the server
 was handed over, and the versions that failed. `majordomus self update --check` prints the
 follower's mode and that record. `majordomus mesh peers` prints the version each runtime runs
-(I2723).
+(I2723), and its follow setting, which a runtime's card carries as the link feature
+`follow:<mode>`; `mesh doctor`'s `self-update` check names every runtime more than one minor
+release behind the stable version and every one left alone by `pinned` or `off`.
+
+**9a. A peer's version is a trigger, never an instruction.** A linked runtime whose card names
+a newer version than this one runs starts the next round at once. The round still reads the
+stable pointer itself, so nothing a peer sends is trusted as a version or a digest, and a
+version the metadata does not list changes nothing.
 
 **10. The repository's own declaration names the section only once the fleet can read it.**
 The mesh declaration refuses a key it does not know, so committing `self_update:` while any
@@ -148,9 +159,9 @@ anyway.
 ## Consequences
 
 - I2720 (`self update`) is complete. I2721 is implemented for checkout servers: the check,
-  the interval, the consent and the hand-over. Its "mesh announcement triggers a check"
-  criterion is open. I2723 is partly done: versions are printed; follow settings and
-  `mesh doctor`'s "more than one release behind" are not.
+  the interval, the consent, the provenance requirement (I4728), the hand-over and the early
+  round a newer peer triggers. I2723: versions and follow settings are printed, and
+  `mesh doctor` names a runtime more than one release behind.
 - I2722 (a hub's activation under its service manager, its health check and rollback), I2724
   (an archive taken from a peer), I3177 (two adjacent versions keep linking) and I3178
   (a killed update leaves a usable installation) remain as planned.

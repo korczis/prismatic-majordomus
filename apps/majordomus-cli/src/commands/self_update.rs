@@ -25,9 +25,11 @@ pub fn run(args: SelfArgs) -> Result<u8> {
         version,
         base_url,
         timeout,
+        require_provenance,
     } = args.command;
     let mut input = json!({
         "apply": apply, "version": version, "base_url": base_url, "timeout_seconds": timeout,
+        "require_provenance": require_provenance,
     });
     if let Some(m) = input.as_object_mut() {
         m.retain(|_, x| !x.is_null());
@@ -123,6 +125,25 @@ fn text(v: &Value) -> String {
                 .as_str()
                 .map_or("nothing read back".to_string(), |x| format!("v{x}"))
         ));
+        if let Some(verified) = a["verified"].as_str() {
+            lines.push(format!("verified     {verified}"));
+        }
+        if a["status"].as_i64() == Some(0)
+            && crate::release::self_update::checksum_only(a["verified"].as_str())
+        {
+            lines.push(
+                "warning      installed on the checksum alone: provenance was not verified; \
+                 --require-provenance refuses instead (I4728)"
+                    .into(),
+            );
+        }
+        if a["provenance_refused"] == json!(true) {
+            lines.push(
+                "refused      the archive's provenance could not be verified, and provenance \
+                 was required: nothing was installed (I4728)"
+                    .into(),
+            );
+        }
         if a["status"].as_i64() != Some(0) {
             for l in a["output"]
                 .as_array()
@@ -190,6 +211,27 @@ mod tests {
             "{t}"
         );
         assert!(t.contains("installed    v1.0.0"), "{t}");
+        assert!(
+            !t.contains("warning"),
+            "no verification report, no warning: {t}"
+        );
+
+        // a person's update on the checksum alone installs and says so
+        let mut checksum = v.clone();
+        checksum["applied"]["verified"] = json!("checksum only — provenance not verified: no gh");
+        let t = text(&checksum);
+        assert!(t.contains("verified     checksum only"), "{t}");
+        assert!(
+            t.contains("warning      installed on the checksum alone"),
+            "{t}"
+        );
+        // a run that required provenance and did not get it says why nothing was installed
+        let mut refused = v.clone();
+        refused["applied"] = json!({"argv": ["sh"], "status": 1, "provenance_refused": true,
+            "output": ["the archive's provenance could not be verified"]});
+        let t = text(&refused);
+        assert!(t.contains("refused      the archive's provenance"), "{t}");
+        assert!(!t.contains("warning"), "{t}");
     }
 
     #[test]

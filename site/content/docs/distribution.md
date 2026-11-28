@@ -683,6 +683,25 @@ version has not already failed to install here; and the served checkout has no u
 changes, or the declaration or the machine consented to applying over them. A person who runs
 `self update --apply` has consented by running it.
 
+**Provenance, unattended.** The follower runs `self update --apply --require-provenance`: the
+installer runs with `MAJORDOMUS_REQUIRE_PROVENANCE=1` whatever the environment says, so an
+archive whose provenance cannot be verified (the GitHub CLI missing or signed out, or the
+attestation refused) is installed nowhere, and the round records the refusal in
+`provenance_refused` with the installer's reason (owner decision of 2026-11-24, I4728). It is
+not a failed release: the same version is tried again after twelve intervals, an hour at the
+default. A person's `self update --apply` keeps the installer's default and, when it installed
+on the checksum alone, says so on a `warning` line. Every other unattended caller (a hub's
+service, I2722) passes `--require-provenance` too: exit 0 with `applied.installed` the version
+asked for is success, 10 (or `applied.provenance_refused`) is a refusal, 12 is not answered —
+also when another applier holds the installation's `<prefix>/self-update.lock`, which every
+`--apply` takes, so a person, a server's follower and a hub's update service never install at
+once.
+
+**When it checks.** Shortly after the server starts, then every interval, jittered. A linked
+runtime whose card names a newer version than this one runs starts the next round at once:
+that is a trigger and nothing more, because the round reads the stable pointer itself, so a
+version a peer names and the metadata does not list changes nothing.
+
 **What a node trusts.** Only `releases/latest.json` and `releases/<tag>.json` on the site, and
 only an archive whose digest and size match them. A mesh announcement of a release means
 "check now" and nothing more. A node with no route to the site may take the archive
@@ -705,9 +724,14 @@ stable version, the step and its reason, what was installed and read back, how t
 handed over, and the versions that failed, which are not retried until a newer one is
 published. `self update --check` prints the follower's mode and that record.
 
-**Where it shows.** `majordomus mesh peers` prints the version every runtime runs, its own and
-each linked one's (I2723). Each runtime's follow setting and `mesh doctor` naming a node more
-than one release behind are still the design.
+**Where it shows.** Each runtime's card carries its follow setting as the link feature
+`follow:stable`, `follow:pinned` or `follow:off`, which a runtime of an older release reads
+past; `majordomus mesh peers` prints the version and the follow setting of every runtime, its
+own and each linked one's (I2723). `mesh doctor`'s `self-update` check says what this node's
+setting does (a pinned node and a node with follow off are left alone, and it says so), how
+many known runtimes reached the stable version (the follower's last record of the pointer, or
+the newest version on the mesh when there is none), and names every runtime more than one
+minor release behind it; it fails when one of those follows the release.
 
 `test/cases/85_installer.sh` covers the risky part, and `test/cases/2720_self_update_wraps_the_installer.sh`
 covers `self update` against the same kind of served release: a check that writes nothing, an
@@ -716,9 +740,10 @@ pre-release and the unlisted version each refused with nothing changed.
 `test/cases/2721_a_node_follows_the_stable_release.sh` runs an installed, enrolled server
 against a served release: over a dirty checkout it defers and installs nothing, once the
 checkout is clean it installs the stable release within an interval and hands over, and the
-record says each. Still the design: a check triggered by a mesh release announcement, a peer's
-archive for a node without a route to the site (I2724), a hub's activation, health check and
-rollback (I2722), and an update killed at any stage (I3178).
+record says each; with the GitHub CLI signed out it refuses on provenance and keeps its
+version, although the server's environment says `MAJORDOMUS_REQUIRE_PROVENANCE=0`. Still the
+design: a peer's archive for a node without a route to the site (I2724), a hub's activation,
+health check and rollback (I2722), and an update killed at any stage (I3178).
 
 ## Package managers
 

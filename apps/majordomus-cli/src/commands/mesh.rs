@@ -1182,6 +1182,19 @@ fn render_session(sess: &Value, indent: &str, out: &mut String) {
     }
 }
 
+/// A runtime's version and follow setting as `mesh peers` prints them: ` v1.3.0 follow
+/// stable`, each half only when the runtime said it (I2723).
+fn version_and_follow(r: &Value) -> String {
+    let mut out = String::new();
+    if let Some(v) = r["version"].as_str() {
+        out.push_str(&format!(" v{v}"));
+    }
+    if let Some(f) = r["follow"].as_str() {
+        out.push_str(&format!(" follow {f}"));
+    }
+    out
+}
+
 fn render_peers(v: &Value) -> String {
     if let Some(text) = inactive(v) {
         return text;
@@ -1206,10 +1219,7 @@ fn render_peers(v: &Value) -> String {
                 "  runtime  {} {}{}{}{}{}\n",
                 short(s(r, "runtime")),
                 s(r, "liveness"),
-                r["version"]
-                    .as_str()
-                    .map(|v| format!(" v{v}"))
-                    .unwrap_or_default(),
+                version_and_follow(r),
                 if link.is_object() {
                     format!(" link {}", s(link, "state"))
                 } else {
@@ -2076,6 +2086,22 @@ mod tests {
                 "runtime  bbbbbbbb…-0000000000000002 live link linked beat 0.8s ago rtt 12ms"
             ),
             "a linked runtime shows the link state and the round trip:\n{text}"
+        );
+    }
+
+    #[test]
+    fn a_runtime_in_the_tree_names_its_version_and_its_follow_setting() {
+        let mut v = two_machines();
+        let runtime = v
+            .pointer_mut("/machines/0/runtimes/0")
+            .and_then(Value::as_object_mut)
+            .expect("the first machine has a runtime");
+        runtime.insert("version".into(), json!("1.3.0"));
+        runtime.insert("follow".into(), json!("pinned"));
+        let text = render_peers(&v);
+        assert!(
+            text.contains("v1.3.0 follow pinned"),
+            "mesh peers prints each runtime's version and follow setting (I2723):\n{text}"
         );
     }
 

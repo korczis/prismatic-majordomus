@@ -64258,6 +64258,13 @@
             ],
             "description": "The Majordomus version it runs: this process's own, or what its link's card says;\nabsent for a runtime known only from the journal (I2723)."
           },
+          "follow": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Whether it follows the stable release (`stable`, `pinned`, `off`): this process's own\nsetting, or what its link's card says; absent when the card says nothing (I2723)."
+          },
           "newest_claim": {
             "anyOf": [
               {

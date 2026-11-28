@@ -315,12 +315,55 @@ pub struct Applied {
     /// The version the launcher reports after the run (`majordomus version`), when it ran.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub installed: Option<String>,
+    /// What the installer says it verified, from its `Verified:` block: provenance and
+    /// checksum, or the checksum alone and why (I4728). Absent when it said nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub verified: Option<String>,
+    /// Whether the installer refused because the archive's provenance could not be
+    /// verified, which only a run with provenance required does (I4728).
+    #[serde(default)]
+    pub provenance_refused: bool,
+}
+
+/// The sentence `install.sh` fails with when provenance is required and not verified.
+pub const PROVENANCE_REFUSED: &str = "the archive's provenance could not be verified";
+
+/// What the installer says it verified: the line under its `Verified:` heading.
+///
+/// ```
+/// use majordomus_cli::release::self_update::verified_of;
+/// let out = "Installed:\n  /p\n\nVerified:\n  checksum only — provenance not verified: no gh\n";
+/// assert_eq!(verified_of(out).as_deref(), Some("checksum only — provenance not verified: no gh"));
+/// assert_eq!(verified_of("installed\n"), None);
+/// ```
+pub fn verified_of(output: &str) -> Option<String> {
+    let mut lines = output.lines();
+    lines.find(|l| l.trim() == "Verified:")?;
+    lines
+        .map(str::trim)
+        .find(|l| !l.is_empty())
+        .map(str::to_string)
+}
+
+/// Whether what the installer verified is the checksum alone, which a manual update warns
+/// about and an unattended one never installs on (I4728).
+///
+/// ```
+/// use majordomus_cli::release::self_update::checksum_only;
+/// assert!(checksum_only(Some("checksum only — provenance not verified: no gh")));
+/// assert!(!checksum_only(Some("provenance (built by github.com/x/y) and checksum")));
+/// assert!(!checksum_only(None));
+/// ```
+pub fn checksum_only(verified: Option<&str>) -> bool {
+    verified.is_some_and(|v| v.starts_with("checksum only"))
 }
 
 /// Run `installer` (a file holding `install.sh`) for `tag` into `at`, then ask the launcher
-/// it wrote which version it now runs. The environment is inherited unchanged, so a release
-/// base an operator or a test exported (`MAJORDOMUS_RELEASE_BASE_URL`) reaches the installer
-/// as it would reach a person's own run of it.
+/// it wrote which version it now runs. The environment is inherited, so a release base an
+/// operator or a test exported (`MAJORDOMUS_RELEASE_BASE_URL`) reaches the installer as it
+/// would reach a person's own run of it — except that `require_provenance` sets
+/// `MAJORDOMUS_REQUIRE_PROVENANCE=1` whatever the environment says, so that an unattended
+/// update installs nothing on the checksum alone (I4728).
 ///
 /// ```
 /// use majordomus_cli::release::self_update::{apply, Installation};
@@ -334,12 +377,12 @@ pub struct Applied {
 ///     prefix: root.path().join("prefix"), install_dir: root.path().join("bin"),
 ///     tree: root.path().join("prefix/versions/0.9.0"), version: "0.9.0".into(),
 /// };
-/// let got = apply(&script, "v1.0.0", &at);
+/// let got = apply(&script, "v1.0.0", &at, false);
 /// assert_eq!(got.status, Some(0), "{:?}", got.output);
 /// assert_eq!(got.argv[2..4], ["--version".to_string(), "v1.0.0".to_string()]);
 /// assert_eq!(got.installed.as_deref(), Some("1.0.0"));
 /// ```
-pub fn apply(installer: &Path, tag: &str, at: &Installation) -> Applied {
+pub fn apply(installer: &Path, tag: &str, at: &Installation, require_provenance: bool) -> Applied {
     let argv: Vec<String> = vec![
         "sh".into(),
         installer.display().to_string(),
@@ -350,17 +393,26 @@ pub fn apply(installer: &Path, tag: &str, at: &Installation) -> Applied {
         "--install-dir".into(),
         at.install_dir.display().to_string(),
     ];
-    let run = Command::new(&argv[0]).args(&argv[1..]).output();
-    let (status, output) = match run {
-        Err(e) => (None, vec![format!("sh could not be run: {e}")]),
+    let mut command = Command::new(&argv[0]);
+    command.args(&argv[1..]);
+    if require_provenance {
+        command.env("MAJORDOMUS_REQUIRE_PROVENANCE", "1");
+    }
+    let (status, output, text) = match command.output() {
+        Err(e) => {
+            let why = format!("sh could not be run: {e}");
+            (None, vec![why.clone()], why)
+        }
         Ok(o) => {
             let mut text = String::from_utf8_lossy(&o.stdout).into_owned();
             text.push_str(&String::from_utf8_lossy(&o.stderr));
             let lines: Vec<String> = text.lines().map(str::to_string).collect();
             let tail = lines[lines.len().saturating_sub(20)..].to_vec();
-            (o.status.code(), tail)
+            (o.status.code(), tail, text)
         }
     };
+    let verified = verified_of(&text);
+    let provenance_refused = status != Some(0) && text.contains(PROVENANCE_REFUSED);
     let installed = (status == Some(0))
         .then(|| read_back(&at.install_dir.join("majordomus")))
         .flatten();
@@ -369,6 +421,8 @@ pub fn apply(installer: &Path, tag: &str, at: &Installation) -> Applied {
         status,
         output,
         installed,
+        verified,
+        provenance_refused,
     }
 }
 
@@ -438,7 +492,7 @@ mod tests {
             tree: root.path().join("p/versions/0.9.0"),
             version: "0.9.0".into(),
         };
-        let got = apply(&script, "v1.0.0", &at);
+        let got = apply(&script, "v1.0.0", &at, false);
         assert_eq!(got.status, Some(0), "{:?}", got.output);
         let argv = std::fs::read_to_string(&seen).unwrap();
         let want = format!(
@@ -454,9 +508,61 @@ mod tests {
 
         // an installer that fails reports its status and installs nothing it can read back
         std::fs::write(&script, "echo 'the digest does not match' >&2\nexit 10\n").unwrap();
-        let failed = apply(&script, "v1.0.0", &at);
+        let failed = apply(&script, "v1.0.0", &at, false);
         assert_eq!(failed.status, Some(10));
         assert!(failed.installed.is_none());
         assert!(failed.output.iter().any(|l| l.contains("digest")));
+        assert!(
+            !failed.provenance_refused,
+            "a digest refusal is not a provenance refusal"
+        );
+    }
+
+    /// The evidence I4728 names: an unattended run requires provenance whatever the
+    /// environment says, an installer that refuses for provenance is reported as such, and
+    /// what an installer verified is read from its own report.
+    #[test]
+    fn follower_refuses_unverified_provenance_test() {
+        let root = tempfile::tempdir().unwrap();
+        let script = root.path().join("install.sh");
+        // a stand-in that behaves as install.sh does without verifiable provenance
+        std::fs::write(
+            &script,
+            format!(
+                "if [ \"${{MAJORDOMUS_REQUIRE_PROVENANCE:-0}}\" = 1 ]; then\n\
+                 echo \"{PROVENANCE_REFUSED}\" >&2; exit 1; fi\n\
+                 mkdir -p \"$6\"\n\
+                 printf '#!/bin/sh\\necho \"majordomus 1.0.0\"\\n' > \"$6/majordomus\"\n\
+                 chmod 755 \"$6/majordomus\"\n\
+                 printf 'Verified:\\n  checksum only — provenance not verified: no gh\\n' >&2\n"
+            ),
+        )
+        .unwrap();
+        let at = Installation {
+            prefix: root.path().join("p"),
+            install_dir: root.path().join("b"),
+            tree: root.path().join("p/versions/0.9.0"),
+            version: "0.9.0".into(),
+        };
+        // an unattended run requires provenance (case 2721 proves an environment's
+        // MAJORDOMUS_REQUIRE_PROVENANCE=0 does not weaken it)
+        let refused = apply(&script, "v1.0.0", &at, true);
+        assert_eq!(refused.status, Some(1));
+        assert!(refused.provenance_refused, "{:?}", refused.output);
+        assert!(refused.installed.is_none());
+        assert!(
+            !at.install_dir.join("majordomus").exists(),
+            "nothing installed"
+        );
+        // a person's run installs on the checksum and says so
+        let manual = apply(&script, "v1.0.0", &at, false);
+        assert_eq!(manual.status, Some(0), "{:?}", manual.output);
+        assert!(!manual.provenance_refused);
+        assert!(
+            checksum_only(manual.verified.as_deref()),
+            "{:?}",
+            manual.verified
+        );
+        assert_eq!(manual.installed.as_deref(), Some("1.0.0"));
     }
 }

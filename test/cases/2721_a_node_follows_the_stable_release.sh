@@ -14,6 +14,9 @@
 #      launcher's `serve ensure` — the server still answers and its mesh is still open;
 #   3. a release whose archive the installer's verification refuses is installed nowhere, is
 #      recorded as failed, and is not tried again.
+# And for I4728, before 2: with the GitHub CLI signed out the follower refuses the release on
+# provenance, keeps its version and records why, although the server's environment says
+# MAJORDOMUS_REQUIRE_PROVENANCE=0; signed in (a stub CLI that verifies), it installs.
 . "$ROOT/test/lib.sh"
 MJB="$(rust_bin)" || rust_bin_exit $?
 command -v curl >/dev/null 2>&1 || skip "no curl"
@@ -45,6 +48,11 @@ cp "$FIX/releases/latest.json" "$T/latest.good"
 cp "$ROOT/site/static/install.sh" "$FIX/install.sh"
 older="0.0.9"
 fixture --version "$older"
+
+# a GitHub CLI stand-in: signed out until the case writes "ok" into its mode file, then every
+# question it is asked (auth status, attestation verify) is answered yes
+GH="$T/gh"; printf 'signed-out\n' > "$T/gh.mode"
+printf '#!/bin/sh\n[ "$(cat %s)" = ok ]\n' "$T/gh.mode" > "$GH"; chmod 755 "$GH"
 
 HOMEDIR="$T/home"; mkdir -p "$HOMEDIR"
 BIN="$HOMEDIR/.local/bin"; PREFIX="$HOMEDIR/.local/share/majordomus"
@@ -83,6 +91,7 @@ serve() { # name
   ( cd "$R" && exec env -u MAJORDOMUS_SHARE -u MAJORDOMUS_BIN -u MAJORDOMUS_LAUNCHER -u MAJORDOMUS_SELF_UPDATE \
       HOME="$HOMEDIR" MAJORDOMUS_NO_BUILD=1 MAJORDOMUS_RELEASE_BASE_URL="$HTTP_BASE" MAJORDOMUS_INSECURE_BASE_URL=1 \
       HUB_SEED="$SEED" XDG_STATE_HOME="$T/state" MAJORDOMUS_SELF_UPDATE_INTERVAL=2 \
+      MAJORDOMUS_GH="$GH" MAJORDOMUS_REQUIRE_PROVENANCE=0 \
       "$BIN/majordomus" serve --port 0 --idle 3600 --discovery filesystem --node-seed-env HUB_SEED \
       </dev/null >"$T/$1.log" 2>&1 ) &
   PIDS="$PIDS $!"
@@ -128,9 +137,21 @@ for want in "follower     stable every 2s, dirty checkout defers" "last round   
   printf '%s\n' "$out" | grep -qF "$want" || { echo "    self update --check did not say '$want': $out"; exit 1; }
 done
 
-# --- 2. a clean checkout is upgraded and handed over -----------------------------------------
+# --- 1b. provenance that cannot be verified is refused, and the version is kept (I4728) -------
 git -C "$R" checkout -q notes.txt
-wait_state ".installed == \"$VERSION\" and (.handover // \"\" | contains(\"serve ensure\"))" 120
+wait_state ".step == \"hold\" and (.provenance_refused.version // \"\") == \"$VERSION\"" 120
+jq -e '.reason | contains("checksum alone")' "$STATE" >/dev/null \
+  || { echo "    the round does not say provenance held it: $(cat "$STATE")"; exit 1; }
+jq -e "(.failed // []) | index(\"$VERSION\") == null" "$STATE" >/dev/null \
+  || { echo "    a provenance refusal was recorded as a failed release: $(cat "$STATE")"; exit 1; }
+[ "$("$BIN/majordomus" version)" = "majordomus $older" ] || { echo "    the follower installed without provenance"; exit 1; }
+[ ! -d "$PREFIX/versions/$VERSION" ] || { echo "    a provenance refusal left a version tree"; exit 1; }
+
+# --- 2. signed in, a clean checkout is upgraded and handed over ------------------------------
+printf 'ok\n' > "$T/gh.mode"
+wait_state ".installed == \"$VERSION\" and (.handover // \"\" | contains(\"serve ensure\"))" 150
+jq -e '.reason | contains("provenance (built by")' "$STATE" >/dev/null \
+  || { echo "    the install does not say provenance was verified: $(cat "$STATE")"; exit 1; }
 [ "$("$BIN/majordomus" version)" = "majordomus $VERSION" ] || { echo "    the follower did not install v$VERSION"; exit 1; }
 expect_file "$PREFIX/versions/$VERSION/libexec/majordomus-cli"
 curl -fsS --max-time 5 "$URL/api/v1/live" >/dev/null 2>&1 || { echo "    no server answers after the hand-over"; exit 1; }
@@ -150,4 +171,4 @@ wait_state ".failed | index(\"$bad\") != null" 120
 [ "$("$BIN/majordomus" version)" = "majordomus $VERSION" ] || { echo "    a refused archive moved the installation"; exit 1; }
 [ ! -d "$PREFIX/versions/$bad" ] || { echo "    a refused archive left a version tree"; exit 1; }
 wait_state ".step == \"hold\" and (.reason | contains(\"failed to install here\"))" 30
-echo "    a dirty checkout defers, a clean one is upgraded and handed over, and a refused archive is recorded and never retried"
+echo "    a dirty checkout defers, unverified provenance is refused, a clean verified one is upgraded and handed over, and a refused archive is recorded and never retried"

@@ -31797,6 +31797,20 @@
           "value_name": "TIMEOUT"
         },
         {
+          "defaults": [
+            "false"
+          ],
+          "global": false,
+          "help": "Install only an archive whose provenance was verified (MAJORDOMUS_REQUIRE_PROVENANCE=1, whatever the environment says); what every unattended caller passes",
+          "long": "require-provenance",
+          "name": "require_provenance",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "REQUIRE_PROVENANCE"
+        },
+        {
           "defaults": [],
           "global": true,
           "help": "Start the search for the repository root here (default: the current directory)",
@@ -42306,7 +42320,7 @@
     }
   ],
   "counts": {
-    "arguments": 1836,
+    "arguments": 1837,
     "commands": 266,
     "examples": 264,
     "runnable": 230

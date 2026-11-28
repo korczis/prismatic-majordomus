@@ -318,11 +318,11 @@ pub enum Step {
 /// The step, with the sentence that says why.
 ///
 /// ```
-/// use majordomus_cli::release::follow::{gate, Facts, FollowConfig, Mode, Step};
+/// use majordomus_cli::release::follow::{gate, Facts, FollowConfig, Gated, Mode, Step};
 /// use majordomus_cli::release::self_update::Verdict;
 /// let clean = Facts { verdict: Verdict::Upgrade, target: "1.3.0".into(), installed: Ok(()),
 ///     dirty: Some(false), failed_before: false };
-/// let gated = gate(&Mode::resolve(&FollowConfig::default(), None), &clean);
+/// let gated: Gated = gate(&Mode::resolve(&FollowConfig::default(), None), &clean);
 /// assert_eq!(gated.step, Step::Apply);
 /// assert!(!gated.reason.is_empty());
 /// ```
@@ -443,7 +443,39 @@ pub struct FollowState {
     /// Versions that failed to install here, never retried.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub failed: Vec<String>,
+    /// The last version the installer refused because its provenance could not be
+    /// verified: not a failure of the release, so it is tried again, but only after
+    /// [`PROVENANCE_RETRY_INTERVALS`] intervals (I4728).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provenance_refused: Option<ProvenanceRefusal>,
+    /// What started this round early, when something did: a linked runtime that runs a
+    /// newer version. It is a trigger only; the version applied is the stable pointer's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub triggered_by: Option<String>,
 }
+
+/// A version an unattended round did not install because its provenance could not be
+/// verified, and when (I4728).
+///
+/// ```
+/// use majordomus_cli::release::follow::ProvenanceRefusal;
+/// let r: ProvenanceRefusal = serde_json::from_str(
+///     r#"{"version":"1.3.0","at_unix":5,"why":"gh is not signed in"}"#).unwrap();
+/// assert_eq!((r.version.as_str(), r.at_unix), ("1.3.0", 5));
+/// ```
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct ProvenanceRefusal {
+    /// The version refused.
+    pub version: String,
+    /// When, seconds since the Unix epoch.
+    pub at_unix: u64,
+    /// The installer's words.
+    pub why: String,
+}
+
+/// How many check intervals a provenance refusal holds the same version back before the
+/// follower downloads it again: an hour at the default interval.
+pub const PROVENANCE_RETRY_INTERVALS: u64 = 12;
 
 /// Where an installation's follower record lives.
 ///
@@ -504,6 +536,11 @@ pub struct ApplyLock {
     path: PathBuf,
 }
 
+/// How long an apply lock is honoured: an hour, far beyond any install. The file holds the
+/// holder's decimal pid and nothing else; a lock older than this, or whose pid is gone, is
+/// taken over, so a reused pid never holds an installation for longer than this.
+pub const APPLY_LOCK_STALE: Duration = Duration::from_secs(3600);
+
 impl ApplyLock {
     /// Take the lock, or say who holds it.
     ///
@@ -535,8 +572,15 @@ impl ApplyLock {
                     let holder = std::fs::read_to_string(&path)
                         .ok()
                         .and_then(|s| s.trim().parse::<i32>().ok());
+                    // a pid is reused: a lock older than any install takes is stale whoever
+                    // holds the number now
+                    let fresh = std::fs::metadata(&path)
+                        .and_then(|m| m.modified())
+                        .ok()
+                        .and_then(|t| t.elapsed().ok())
+                        .is_some_and(|age| age < APPLY_LOCK_STALE);
                     match holder {
-                        Some(pid) if pid > 0 && alive(pid) => {
+                        Some(pid) if pid > 0 && fresh && alive(pid) => {
                             return Err(format!("process {pid} is applying an update here"))
                         }
                         _ => {
@@ -629,6 +673,289 @@ pub fn client_owned(args: &[String], stdin_is_a_pipe: bool) -> bool {
     false
 }
 
+/// Whether a provenance refusal still holds `target` back at `now`: the reason when it does.
+/// A refusal of another version, or one older than [`PROVENANCE_RETRY_INTERVALS`] intervals,
+/// does not.
+///
+/// ```
+/// use majordomus_cli::release::follow::{provenance_hold, FollowState, ProvenanceRefusal};
+/// let state = FollowState { provenance_refused: Some(ProvenanceRefusal {
+///     version: "1.3.0".into(), at_unix: 1_000, why: "gh is not signed in".into() }),
+///     ..FollowState::default() };
+/// assert!(provenance_hold(&state, "1.3.0", 1_100, 300).unwrap().contains("not signed in"));
+/// assert!(provenance_hold(&state, "1.3.0", 1_000 + 12 * 300, 300).is_none(), "tried again");
+/// assert!(provenance_hold(&state, "1.4.0", 1_100, 300).is_none(), "another version");
+/// ```
+pub fn provenance_hold(
+    state: &FollowState,
+    target: &str,
+    now: u64,
+    interval_seconds: u64,
+) -> Option<String> {
+    let r = state.provenance_refused.as_ref()?;
+    let retry = interval_seconds.saturating_mul(PROVENANCE_RETRY_INTERVALS);
+    let at = r.at_unix.saturating_add(retry);
+    (r.version == target && now < at).then(|| {
+        format!(
+            "v{target} was refused {}s ago because its provenance could not be verified ({}); an \
+             unattended follower installs nothing on the checksum alone, and tries again in {}s",
+            now.saturating_sub(r.at_unix),
+            r.why,
+            at - now
+        )
+    })
+}
+
+/// The newest version a linked runtime announces that is newer than `running` and not yet
+/// acted on: the trigger for an early round. Nothing a peer says is trusted as what to
+/// install — the round reads the stable pointer itself, so a version the metadata does not
+/// list changes nothing — and a version that does not parse is no trigger.
+///
+/// ```
+/// use majordomus_cli::release::follow::announced_newer;
+/// let peers = vec!["1.3.0".to_string(), "1.4.0".into(), "garbage".into()];
+/// assert_eq!(announced_newer("1.3.0", &peers, &[]).as_deref(), Some("1.4.0"));
+/// assert_eq!(announced_newer("1.3.0", &peers, &["1.4.0".into()]), None, "acted on once");
+/// assert_eq!(announced_newer("1.4.0", &peers, &[]), None, "nothing newer");
+/// ```
+pub fn announced_newer(running: &str, announced: &[String], seen: &[String]) -> Option<String> {
+    let running = super::version::Version::parse(running)?;
+    announced
+        .iter()
+        .filter(|v| !seen.contains(v))
+        .filter_map(|v| super::version::Version::parse(v).map(|p| (p, v)))
+        .filter(|(p, _)| *p > running && !p.is_prerelease())
+        .max_by(|a, b| a.0.cmp(&b.0))
+        .map(|(_, v)| v.clone())
+}
+
+/// The prefix of the link feature a runtime's card carries its follow setting in
+/// (`follow:stable`, `follow:pinned`, `follow:off`): a feature string, so that a runtime
+/// of a release before it reads the card as it always did (I2723, I3177).
+pub const FOLLOW_FEATURE: &str = "follow:";
+
+static ADVERTISED: std::sync::OnceLock<Follow> = std::sync::OnceLock::new();
+
+/// Record the follow setting this process's runtime advertises on its card. The first word
+/// a process says is the one it keeps: a server resolves its mode once, at start.
+///
+/// ```
+/// use majordomus_cli::release::follow::{advertise, follow_feature, Follow};
+/// advertise(Follow::Pinned);
+/// advertise(Follow::Stable);
+/// assert_eq!(follow_feature().as_deref(), Some("follow:pinned"));
+/// ```
+pub fn advertise(follow: Follow) {
+    let _ = ADVERTISED.set(follow);
+}
+
+/// The feature this process's card carries, once [`advertise`] was called.
+///
+/// ```
+/// // a process that resolved no mode advertises none
+/// assert_eq!(majordomus_cli::release::follow::follow_feature(), None);
+/// ```
+pub fn follow_feature() -> Option<String> {
+    ADVERTISED
+        .get()
+        .map(|f| format!("{FOLLOW_FEATURE}{}", f.as_str()))
+}
+
+/// The follow setting a card's features name, when they name one.
+///
+/// ```
+/// use majordomus_cli::release::follow::follow_of;
+/// let f = vec!["claims".to_string(), "follow:off".into()];
+/// assert_eq!(follow_of(&f).as_deref(), Some("off"));
+/// assert_eq!(follow_of(&["claims".to_string()]), None);
+/// ```
+pub fn follow_of(features: &[String]) -> Option<String> {
+    features
+        .iter()
+        .find_map(|f| f.strip_prefix(FOLLOW_FEATURE))
+        .map(str::to_string)
+}
+
+impl Follow {
+    /// The word the declaration and the card spell it with.
+    ///
+    /// ```
+    /// use majordomus_cli::release::follow::Follow;
+    /// assert_eq!(Follow::Off.as_str(), "off");
+    /// ```
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Follow::Stable => "stable",
+            Follow::Pinned => "pinned",
+            Follow::Off => "off",
+        }
+    }
+}
+
+/// How many releases `running` is behind `reference`, counted in minor releases: 0 when it
+/// is the same minor release or newer, the difference of the minors within one major, and
+/// a major release behind counts as more than any minor difference can.
+///
+/// ```
+/// use majordomus_cli::release::follow::releases_behind;
+/// use majordomus_cli::release::version::Version;
+/// let v = |s| Version::parse(s).unwrap();
+/// assert_eq!(releases_behind(&v("1.4.1"), &v("1.4.2")), 0, "a patch is the same release");
+/// assert_eq!(releases_behind(&v("1.3.0"), &v("1.4.0")), 1);
+/// assert_eq!(releases_behind(&v("1.2.0"), &v("1.4.0")), 2);
+/// assert!(releases_behind(&v("0.9.0"), &v("1.0.0")) > 1, "a major release behind");
+/// assert_eq!(releases_behind(&v("1.5.0"), &v("1.4.0")), 0, "ahead is not behind");
+/// ```
+pub fn releases_behind(
+    running: &super::version::Version,
+    reference: &super::version::Version,
+) -> u64 {
+    if running.major < reference.major {
+        return u64::MAX;
+    }
+    if running.major > reference.major {
+        return 0;
+    }
+    reference.minor.saturating_sub(running.minor)
+}
+
+/// One runtime of the mesh, as the rollout check reads it.
+///
+/// ```
+/// use majordomus_cli::release::follow::RolloutNode;
+/// let n = RolloutNode { name: "hub".into(), version: Some("1.3.0".into()),
+///     follow: Some("stable".into()), this_node: true };
+/// assert!(n.this_node);
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RolloutNode {
+    /// Its display name, or its runtime key when it has none.
+    pub name: String,
+    /// The version it runs, when known.
+    pub version: Option<String>,
+    /// Its follow setting, when known: this node's own, or what a link's card says.
+    pub follow: Option<String>,
+    /// Whether it is the runtime that answers.
+    pub this_node: bool,
+}
+
+/// The `self-update` check of `mesh doctor` (I2721, I2723): what this node's follow setting
+/// does — a pinned node and a node with follow off are left alone, and the check says so —
+/// and how far the stable release has rolled out over the runtimes this one knows. It names
+/// every runtime more than one release behind the stable pointer (the follower's last
+/// record of it, or the newest version on the mesh when this node has none), and fails when
+/// one of them follows the release, because then something keeps it from following.
+///
+/// ```
+/// use majordomus_cli::release::follow::{doctor_check, RolloutNode};
+/// let node = |name: &str, v: &str, follow: &str| RolloutNode { name: name.into(),
+///     version: Some(v.into()), follow: Some(follow.into()), this_node: name == "here" };
+/// let behind = doctor_check(Ok("stable"), Some("1.4.0"),
+///     &[node("here", "1.4.0", "stable"), node("old", "1.2.0", "stable")]);
+/// assert!(!behind.ok && behind.detail.contains("old v1.2.0 is 2 releases behind"), "{}", behind.detail);
+/// let pinned = doctor_check(Ok("pinned"), Some("1.4.0"), &[node("here", "1.2.0", "pinned")]);
+/// assert!(pinned.ok && pinned.detail.contains("left alone"), "{}", pinned.detail);
+/// ```
+pub fn doctor_check(
+    own_follow: Result<&str, String>,
+    stable: Option<&str>,
+    nodes: &[RolloutNode],
+) -> crate::mesh::doctor::DoctorCheck {
+    use super::version::Version;
+    let mut parts = vec![match &own_follow {
+        Ok("stable") => "this node follows the stable release".to_string(),
+        Ok("pinned") => {
+            "this node is pinned: it checks and reports, and is left alone until a person runs \
+             `majordomus self update --apply`"
+                .to_string()
+        }
+        Ok(other) => format!("follow is {other}: this node is left alone"),
+        Err(why) => format!("this node follows nothing: {why}"),
+    }];
+    let known: Vec<(&RolloutNode, Version)> = nodes
+        .iter()
+        .filter_map(|n| {
+            n.version
+                .as_deref()
+                .and_then(Version::parse)
+                .map(|v| (n, v))
+        })
+        .collect();
+    let (reference, measured) = match stable.and_then(Version::parse) {
+        Some(v) => (Some(v), "the stable pointer"),
+        None => (
+            known.iter().map(|(_, v)| v.clone()).max(),
+            "the newest version on the mesh (no follower record of the stable pointer here)",
+        ),
+    };
+    let mut lagging_followers = Vec::new();
+    if let Some(reference) = &reference {
+        let reached = known.iter().filter(|(_, v)| v >= reference).count();
+        parts.push(format!(
+            "v{reference} ({measured}) reached {reached} of {} known runtime(s)",
+            known.len()
+        ));
+        for (n, v) in &known {
+            let behind = releases_behind(v, reference);
+            if behind <= 1 {
+                continue;
+            }
+            let count = if behind == u64::MAX {
+                "a major release".to_string()
+            } else {
+                format!("{behind} releases")
+            };
+            let left_alone = matches!(n.follow.as_deref(), Some("pinned") | Some("off"));
+            parts.push(format!(
+                "{} v{v} is {count} behind{}",
+                n.name,
+                if left_alone {
+                    format!(
+                        " (follow {}: left alone)",
+                        n.follow.as_deref().unwrap_or("")
+                    )
+                } else {
+                    String::new()
+                }
+            ));
+            if !left_alone {
+                lagging_followers.push(n.name.clone());
+            }
+        }
+    }
+    for n in nodes.iter().filter(|n| !n.this_node) {
+        if let Some(f @ ("pinned" | "off")) = n.follow.as_deref() {
+            parts.push(format!("{} is {f}: left alone", n.name));
+        }
+    }
+    let detail = parts.join("; ");
+    if lagging_followers.is_empty() {
+        crate::mesh::doctor::DoctorCheck {
+            check: "self-update".into(),
+            ok: true,
+            detail,
+            impact: None,
+            remediation: None,
+        }
+    } else {
+        crate::mesh::doctor::DoctorCheck {
+            check: "self-update".into(),
+            ok: false,
+            detail,
+            impact: Some(format!(
+                "{} follow(s) the release and still run(s) more than one release behind: \
+                 what the newer nodes send may be answered only in part (I3177)",
+                lagging_followers.join(", ")
+            )),
+            remediation: Some(
+                "on each node named, `majordomus self update --check` says why its follower \
+                 holds (its last round), and `majordomus self update --apply` upgrades it"
+                    .into(),
+            ),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -711,6 +1038,30 @@ mod tests {
     }
 
     #[test]
+    fn an_apply_lock_older_than_any_install_is_taken_over_whoever_holds_its_pid() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("self-update.lock");
+        // this process is alive, so a fresh lock naming it is held
+        std::fs::write(&path, format!("{}\n", std::process::id())).unwrap();
+        assert!(ApplyLock::take(dir.path()).is_err(), "a live, fresh holder");
+        // the same pid an hour and more ago is a reused number, not a holder
+        let old = std::time::SystemTime::now() - APPLY_LOCK_STALE - Duration::from_secs(60);
+        std::fs::File::options()
+            .write(true)
+            .open(&path)
+            .unwrap()
+            .set_modified(old)
+            .unwrap();
+        let taken = ApplyLock::take(dir.path()).expect("a stale lock is taken over");
+        assert_eq!(
+            std::fs::read_to_string(&path).unwrap(),
+            std::process::id().to_string()
+        );
+        drop(taken);
+        assert!(!path.exists());
+    }
+
+    #[test]
     fn the_record_round_trips_and_is_replaced_whole() {
         let dir = tempfile::tempdir().unwrap();
         assert!(read_state(dir.path()).is_none());
@@ -723,6 +1074,8 @@ mod tests {
             installed: Some("1.3.0".into()),
             handover: Some("serve ensure".into()),
             failed: vec![],
+            provenance_refused: None,
+            triggered_by: Some("a linked runtime runs v1.3.0".into()),
         };
         write_state(dir.path(), &s).unwrap();
         assert_eq!(read_state(dir.path()), Some(s));
@@ -732,5 +1085,111 @@ mod tests {
             .map(|e| e.file_name().to_string_lossy().into_owned())
             .collect();
         assert_eq!(leftovers, vec!["self-update.json".to_string()]);
+    }
+
+    /// The evidence I2721 names for announcements: a linked runtime that says it runs a
+    /// newer version only starts a round early; what is applied is the stable pointer's
+    /// version, so an announced version the metadata does not list changes nothing.
+    #[test]
+    fn peer_announcement_not_trusted_test() {
+        let announced = vec!["9.9.9".to_string()];
+        let trigger = announced_newer("1.3.0", &announced, &[]);
+        assert_eq!(
+            trigger.as_deref(),
+            Some("9.9.9"),
+            "a newer runtime starts a round"
+        );
+        // the round's facts come from the stable pointer: it names 1.3.0, the running
+        // version, so the verdict is current and nothing is applied, whatever was announced
+        let mode = Mode::resolve(&FollowConfig::default(), None);
+        let round = Facts {
+            verdict: Verdict::Current,
+            target: "1.3.0".into(),
+            ..facts()
+        };
+        assert_eq!(gate(&mode, &round).step, Step::Hold);
+        // a trigger is acted on once, and a pre-release or a garbled version is none
+        assert_eq!(announced_newer("1.3.0", &announced, &announced), None);
+        let odd = vec!["2.0.0-alpha.1".to_string(), "v-x".into()];
+        assert_eq!(announced_newer("1.3.0", &odd, &[]), None);
+        assert_eq!(announced_newer("not a version", &announced, &[]), None);
+    }
+
+    #[test]
+    fn a_provenance_refusal_holds_its_version_for_twelve_intervals() {
+        let mut state = FollowState::default();
+        assert!(
+            provenance_hold(&state, "1.3.0", 10, 300).is_none(),
+            "no refusal"
+        );
+        state.provenance_refused = Some(ProvenanceRefusal {
+            version: "1.3.0".into(),
+            at_unix: 100,
+            why: "the GitHub CLI is not signed in".into(),
+        });
+        let held = provenance_hold(&state, "1.3.0", 400, 300).unwrap();
+        assert!(
+            held.contains("checksum alone") && held.contains("300s ago"),
+            "{held}"
+        );
+        assert!(provenance_hold(&state, "1.3.0", 100 + 12 * 300 - 1, 300).is_some());
+        assert!(provenance_hold(&state, "1.3.0", 100 + 12 * 300, 300).is_none());
+    }
+
+    #[test]
+    fn the_doctor_names_every_runtime_behind_and_every_one_left_alone() {
+        let node = |name: &str, v: Option<&str>, follow: Option<&str>, here: bool| RolloutNode {
+            name: name.into(),
+            version: v.map(str::to_string),
+            follow: follow.map(str::to_string),
+            this_node: here,
+        };
+        let nodes = [
+            node("here", Some("1.4.0"), Some("stable"), true),
+            node("major", Some("0.9.0"), None, false),
+            node("frozen", Some("1.1.0"), Some("off"), false),
+            node("pinned", Some("1.4.0"), Some("pinned"), false),
+            node("unknown", None, None, false),
+        ];
+        let c = doctor_check(Ok("stable"), Some("1.4.0"), &nodes);
+        assert!(
+            !c.ok,
+            "a runtime of unknown follow a major release behind fails"
+        );
+        for want in [
+            "this node follows the stable release",
+            "v1.4.0 (the stable pointer) reached 2 of 4 known runtime(s)",
+            "major v0.9.0 is a major release behind",
+            "frozen v1.1.0 is 3 releases behind (follow off: left alone)",
+            "frozen is off: left alone",
+            "pinned is pinned: left alone",
+        ] {
+            assert!(c.detail.contains(want), "{want}: {}", c.detail);
+        }
+        assert!(c.impact.as_deref().unwrap().starts_with("major follow"));
+        assert!(c
+            .remediation
+            .as_deref()
+            .unwrap()
+            .contains("self update --check"));
+        // without a record of the stable pointer, the newest version on the mesh is the bar
+        let c = doctor_check(Ok("off"), None, &nodes[..1]);
+        assert!(c.ok);
+        assert!(
+            c.detail.contains("follow is off: this node is left alone"),
+            "{}",
+            c.detail
+        );
+        assert!(
+            c.detail.contains("the newest version on the mesh"),
+            "{}",
+            c.detail
+        );
+        let c = doctor_check(Err("the mesh declaration is disabled".into()), None, &[]);
+        assert!(
+            c.ok && c
+                .detail
+                .contains("follows nothing: the mesh declaration is disabled")
+        );
     }
 }
