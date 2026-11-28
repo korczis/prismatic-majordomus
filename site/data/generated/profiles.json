@@ -100,7 +100,8 @@
       "verification": {
         "verify_command_required": "if_files_changed",
         "regression_test_required": false,
-        "decision_record_required": true
+        "decision_record_required": true,
+        "writes": "records"
       },
       "output_contract": [
         "outcome",

@@ -85525,6 +85525,7 @@
             "An explore start whose scope names a path outside the record sections is refused, naming it",
             "An explore task with a touched path outside the record sections is refused completed, with the path and the way out",
             "An explore task that wrote only records finishes as before",
+            "context tells an explore task's worker that it writes records only",
             "docs/PROFILES.md traces the new reader to its line"
           ],
           "created_at": "2026-11-28",
@@ -85547,10 +85548,14 @@
             "lib/check.sh",
             "lib/finish.sh",
             "lib/common.sh",
+            "lib/context.sh",
+            "share/schemas/majordomus/profile/profile.v1.schema.json",
+            "share/allow/profile.txt",
             "share/skeleton/profiles/explore.yaml",
             ".ai/repo/profiles/explore.yaml",
             "test/cases/16_profiles.sh",
             "test/cases/4788_an_explore_task_closes_into_a_record.sh",
+            "test/cases/4789_an_explore_task_changes_no_source.sh",
             "docs/PROFILES.md",
             ".ai/repo/project/issues/I4821.yaml"
           ],
@@ -85559,7 +85564,7 @@
           ],
           "slug": "an-explore-task-changes-no-source",
           "validation": [
-            "bash test/run.sh 4788_an_explore_task_closes_into_a_record 16_profiles 04_start_check"
+            "bash test/run.sh 4788_an_explore_task_closes_into_a_record 4789_an_explore_task_changes_no_source 16_profiles 04_start_check 23_context"
           ]
         }
       },
@@ -113965,6 +113970,13 @@
         "label": "test/cases/4788_an_explore_task_closes_into_a_record.sh",
         "route": "/cockpit/objects/test/test-cases-4788-an-explore-task-closes-into-a-record-sh",
         "source": "test/cases/4788_an_explore_task_closes_into_a_record.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4789_an_explore_task_changes_no_source.sh",
+        "kind": "test",
+        "label": "test/cases/4789_an_explore_task_changes_no_source.sh",
+        "route": "/cockpit/objects/test/test-cases-4789-an-explore-task-changes-no-source-sh",
+        "source": "test/cases/4789_an_explore_task_changes_no_source.sh"
       },
       {
         "id": "majordomus://test/test/cases/47_mutation.sh",
@@ -164818,6 +164830,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4789_an_explore_task_changes_no_source.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/47_mutation.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -169944,8 +169961,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4614,
-      "edges": 10388,
+      "nodes": 4615,
+      "edges": 10389,
       "acyclic": false,
       "truncated": false
     }

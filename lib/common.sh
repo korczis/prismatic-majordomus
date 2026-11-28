@@ -186,6 +186,32 @@ MJ_PROVIDERS_DIR=""; MJ_TEMPLATES_DIR=""; MJ_CACHE_DIR=""
 mj_rel() { printf '%s' "${1#"$MJ_ROOT/"}"; }
 # is repository-relative path $1 inside the AI layer (the tool's own files)?
 mj_is_ai_path() { local ai="${MJ_AI_DIR#"$MJ_ROOT/"}"; case "$1" in "$ai"|"$ai"/*) return 0 ;; esac; return 1; }
+# The layer's record sections, one repository-relative path per line: the manifest's project,
+# adrs and sessions, where the plan, the decisions and the closed episodes are written. The rest
+# of the layer (policy, rules, profiles, skills) is not a record. The manifest must declare
+# project and adrs (mj_load_manifest); sessions is optional, and a layer that declares none has
+# no such record section, never an empty path that would contain everything (I4821).
+mj_record_sections() {
+  local d
+  for d in "$MJ_PROJECT_DIR" "$MJ_ADRS_DIR" "$MJ_SESSIONS_DIR"; do
+    [ -n "$d" ] || continue
+    printf '%s\n' "${d#"$MJ_ROOT/"}"
+  done
+}
+# Is repository-relative path $1 inside one of the record sections? The sections are read once
+# per process, not once per path: a caller asks it of every touched file.
+mj_is_record_path() {
+  [ -n "${MJ_RECORD_SECTIONS+x}" ] || MJ_RECORD_SECTIONS="$(mj_record_sections)"
+  local s
+  while IFS= read -r s; do
+    [ -n "$s" ] && mj_path_contains "$s" "$1" && return 0
+  done <<< "$MJ_RECORD_SECTIONS"
+  return 1
+}
+# Does the loaded profile let a task change records only (verification.writes, I4821)? Absent
+# or `any` lets it change anything; every other value restricts, so a misspelt value never
+# loosens the constraint.
+mj_profile_writes_records() { case "$(mj_pro verification.writes)" in ""|any) return 1 ;; esac; return 0; }
 
 # Resolve the repository layout. Never fails: a repository with no AI layer resolves to
 # the paths init would create, so init and doctor can name them.
@@ -1533,10 +1559,14 @@ mj_pol_req() {
 }
 mj_load_profile() {
   local name="$1"
-  # cleared first: a failed load must not leave the previous profile readable as this one
-  rm -f "${MJ_PRO_FLAT:-}" 2>/dev/null || true; MJ_PRO_FLAT=""
+  # cleared first: a failed load must not leave the previous profile readable as this one.
+  # Only the process that made the file removes it: a subshell inherits the name, and watch's
+  # `( mj_cmd_context )` removed the task's profile from under the scope doctrine that read
+  # it next (I4821). The subshell forgets the name and keeps a file of its own.
+  if [ "${MJ_PRO_FLAT_PID:-}" = "$BASHPID" ]; then rm -f "${MJ_PRO_FLAT:-}" 2>/dev/null || true; fi
+  MJ_PRO_FLAT=""
   [ -f "$MJ_PROFILES_DIR/$name.yaml" ] || return 1
-  MJ_PRO_FLAT="$(mktemp "${TMPDIR:-/tmp}/mj.pro.XXXXXX")"
+  MJ_PRO_FLAT="$(mktemp "${TMPDIR:-/tmp}/mj.pro.XXXXXX")"; MJ_PRO_FLAT_PID="$BASHPID"
   mj_yaml_flatten "$MJ_PROFILES_DIR/$name.yaml" > "$MJ_PRO_FLAT" || return 2
 }
 mj_pro() { [ -n "${MJ_PRO_FLAT:-}" ] || return 0; mj_yget "$MJ_PRO_FLAT" "$1"; }

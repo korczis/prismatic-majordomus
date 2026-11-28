@@ -6,23 +6,23 @@
     "version": "1.3.0"
   },
   "registry": {
-    "fingerprint": "6541e217aee40d7b6e96e9eac19ed065afc200192320f56af1a5c34cb343c08c",
+    "fingerprint": "a39390eb32687db8a55e62f43e645a1a2f2fd3e6d337a7b81bc2c22b645d4c01",
     "summary": {
-      "total": 4136,
+      "total": 4137,
       "builtin": 233,
-      "declarative": 3903,
+      "declarative": 3904,
       "by_kind": {
         "command": 42,
         "query": 191,
-        "resource": 3903
+        "resource": 3904
       },
       "by_stability": {
         "behaviorally_verified": 153,
         "experimental": 70,
-        "implemented": 3913
+        "implemented": 3914
       },
       "mcp_tools": 217,
-      "mcp_resources": 3960,
+      "mcp_resources": 3961,
       "http_routes": 221,
       "cli_commands": 128,
       "modules": 96,
@@ -99871,7 +99871,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 711,
+        "capabilities": 712,
         "capability_ids": []
       },
       {
@@ -99964,7 +99964,7 @@
     ]
   },
   "index": {
-    "fingerprint": "c162f30bef537a12fa853a72bb1b3a0fc9108923f60bca33d8c947a1c8d01edc",
+    "fingerprint": "b79d5ec619e1dab3279e8fd3ab4cc872ac984c388f517b473377d2f92d925d4c",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100018,7 +100018,7 @@
       "session": 95,
       "skill": 12,
       "taxonomy": 10,
-      "test": 711,
+      "test": 712,
       "use-case": 49,
       "workspace": 1
     },
@@ -107675,7 +107675,7 @@
         "title": "Profiles: the trace from the file to finish",
         "path": "docs/PROFILES.md",
         "source_class": "document",
-        "bytes": 21341
+        "bytes": 23705
       },
       {
         "uri": "majordomus://document/docs/QUALITY.md",
@@ -110785,7 +110785,7 @@
         "identity": "lib/check.sh",
         "path": "lib/check.sh",
         "source_class": "library",
-        "bytes": 22101
+        "bytes": 23541
       },
       {
         "uri": "majordomus://implementation/lib/checkpoint.sh",
@@ -110809,7 +110809,7 @@
         "identity": "lib/common.sh",
         "path": "lib/common.sh",
         "source_class": "library",
-        "bytes": 124325
+        "bytes": 126044
       },
       {
         "uri": "majordomus://implementation/lib/context.sh",
@@ -110817,7 +110817,7 @@
         "identity": "lib/context.sh",
         "path": "lib/context.sh",
         "source_class": "library",
-        "bytes": 58437
+        "bytes": 58549
       },
       {
         "uri": "majordomus://implementation/lib/context_docs.sh",
@@ -111113,7 +111113,7 @@
         "identity": "lib/start.sh",
         "path": "lib/start.sh",
         "source_class": "library",
-        "bytes": 13667
+        "bytes": 14705
       },
       {
         "uri": "majordomus://implementation/lib/update.sh",
@@ -126280,11 +126280,11 @@
         "kind": "issue",
         "identity": "I4821",
         "title": "An explore task changes no source: start refuses a scope outside the record sections, and every other touched path refuses completed",
-        "description": "Under the explore profile, start refuses a --scope entry outside the record sections (.ai/repo/project, .ai/repo/adrs), and check and finish --outcome completed count every touched path outside them, the rest of .ai/ included (mj_is_ai_path admits all of .ai/ today), as a change that refuses, naming the path and the way out: finish partial, then implement under its own profile. Declare it through the profile file the way I4505's grants.effects will be read, without a second effect mechanism; the executor-level refusal stays I4506's.",
+        "description": "Under the explore profile, start refuses a --scope entry outside the record sections (.ai/repo/project, .ai/repo/adrs, and .ai/repo/sessions when the manifest declares it), and check and finish --outcome completed count every touched path outside them, the rest of .ai/ included (mj_is_ai_path admits all of .ai/ today), as a change that refuses, naming the path and the way out: finish partial, then implement under its own profile. Declare it through the profile file the way I4505's grants.effects will be read, without a second effect mechanism; the executor-level refusal stays I4506's.",
         "path": ".ai/repo/project/issues/I4821.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2861
+        "bytes": 3209
       },
       {
         "uri": "majordomus://issue/I4822",
@@ -131693,7 +131693,7 @@
         "path": ".ai/repo/profiles/explore.yaml",
         "section": "profiles",
         "source_class": "profile",
-        "bytes": 712
+        "bytes": 730
       },
       {
         "uri": "majordomus://profile/implementation",
@@ -137616,7 +137616,7 @@
         "identity": "test/cases/16_profiles.sh",
         "path": "test/cases/16_profiles.sh",
         "source_class": "case",
-        "bytes": 2975
+        "bytes": 3710
       },
       {
         "uri": "majordomus://test/test/cases/170_provider_lifecycle_declared.sh",
@@ -140560,7 +140560,15 @@
         "identity": "test/cases/4788_an_explore_task_closes_into_a_record.sh",
         "path": "test/cases/4788_an_explore_task_closes_into_a_record.sh",
         "source_class": "case",
-        "bytes": 4362
+        "bytes": 4841
+      },
+      {
+        "uri": "majordomus://test/test/cases/4789_an_explore_task_changes_no_source.sh",
+        "kind": "test",
+        "identity": "test/cases/4789_an_explore_task_changes_no_source.sh",
+        "path": "test/cases/4789_an_explore_task_changes_no_source.sh",
+        "source_class": "case",
+        "bytes": 7454
       },
       {
         "uri": "majordomus://test/test/cases/47_mutation.sh",
@@ -143231,7 +143239,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 711
+      "objects": 712
     },
     {
       "name": "use-case",

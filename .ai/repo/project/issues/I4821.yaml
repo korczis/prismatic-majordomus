@@ -5,7 +5,7 @@ slug: an-explore-task-changes-no-source
 priority: p2
 profile: implementation
 parallel_safe: false
-objective: "Under the explore profile, start refuses a --scope entry outside the record sections (.ai/repo/project, .ai/repo/adrs), and check and finish --outcome completed count every touched path outside them, the rest of .ai/ included (mj_is_ai_path admits all of .ai/ today), as a change that refuses, naming the path and the way out: finish partial, then implement under its own profile. Declare it through the profile file the way I4505's grants.effects will be read, without a second effect mechanism; the executor-level refusal stays I4506's."
+objective: "Under the explore profile, start refuses a --scope entry outside the record sections (.ai/repo/project, .ai/repo/adrs, and .ai/repo/sessions when the manifest declares it), and check and finish --outcome completed count every touched path outside them, the rest of .ai/ included (mj_is_ai_path admits all of .ai/ today), as a change that refuses, naming the path and the way out: finish partial, then implement under its own profile. Declare it through the profile file the way I4505's grants.effects will be read, without a second effect mechanism; the executor-level refusal stays I4506's."
 why: "Intent exploration-closes-into-records (the owner, 2026-11-28, session 4873c434-768a-41e5-b893-858b3beef7a0). The owner's proposal D. The critique of 2026-11-28 found the scope doctrine already refuses a path outside the claimed scope (lib/check.sh:224-236), so the gap is a scope that names source and the .ai/ paths that are not records (policy, rules, profiles, skills)."
 current_state: "lib/check.sh:226 skips every .ai/ path before scope is judged; the explore profile asks only for a verify command when a non-layer file changed (I4819); test/cases/16_profiles.sh starts every shipped profile with --scope lib,test and writes lib/touched.txt."
 desired_state: "An explore start with a scope outside the record sections is refused naming the entry; an explore task that touched .ai/repo/policy.yaml or a source file is refused completed whatever the verify command; one that wrote only records finishes as before; 16_profiles runs explore under a record section."
@@ -14,10 +14,14 @@ scope:
   - "lib/check.sh"
   - "lib/finish.sh"
   - "lib/common.sh"
+  - "lib/context.sh"
+  - "share/schemas/majordomus/profile/profile.v1.schema.json"
+  - "share/allow/profile.txt"
   - "share/skeleton/profiles/explore.yaml"
   - ".ai/repo/profiles/explore.yaml"
   - "test/cases/16_profiles.sh"
   - "test/cases/4788_an_explore_task_closes_into_a_record.sh"
+  - "test/cases/4789_an_explore_task_changes_no_source.sh"
   - "docs/PROFILES.md"
   - ".ai/repo/project/issues/I4821.yaml"
 non_scope:
@@ -27,9 +31,10 @@ acceptance_criteria:
   - "An explore start whose scope names a path outside the record sections is refused, naming it"
   - "An explore task with a touched path outside the record sections is refused completed, with the path and the way out"
   - "An explore task that wrote only records finishes as before"
+  - "context tells an explore task's worker that it writes records only"
   - "docs/PROFILES.md traces the new reader to its line"
 validation:
-  - "bash test/run.sh 4788_an_explore_task_closes_into_a_record 16_profiles 04_start_check"
+  - "bash test/run.sh 4788_an_explore_task_closes_into_a_record 4789_an_explore_task_changes_no_source 16_profiles 04_start_check 23_context"
 evidence_required:
   - "an_explore_task_changes_no_source"
 depends_on:

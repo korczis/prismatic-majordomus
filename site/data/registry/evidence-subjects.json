@@ -13311,6 +13311,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4789_an_explore_task_changes_no_source",
+          "path": "test/cases/4789_an_explore_task_changes_no_source.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:578_an_unknown_gate_refuses_completed",
           "path": "test/cases/578_an_unknown_gate_refuses_completed.sh",
           "category": "e2e"
@@ -13397,6 +13403,12 @@
           "via": "negative",
           "test": "suite:32_refusal_lifecycle",
           "path": "test/cases/32_refusal_lifecycle.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4789_an_explore_task_changes_no_source",
+          "path": "test/cases/4789_an_explore_task_changes_no_source.sh",
           "category": "e2e"
         },
         {
@@ -13822,6 +13834,12 @@
           "via": "behaviour",
           "test": "suite:3160_a_scope_entry_is_one_path",
           "path": "test/cases/3160_a_scope_entry_is_one_path.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4789_an_explore_task_changes_no_source",
+          "path": "test/cases/4789_an_explore_task_changes_no_source.sh",
           "category": "e2e"
         },
         {
@@ -15677,6 +15695,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4789_an_explore_task_changes_no_source",
+          "path": "test/cases/4789_an_explore_task_changes_no_source.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:572_verification_records_the_tree_it_proved",
           "path": "test/cases/572_verification_records_the_tree_it_proved.sh",
           "category": "e2e"
@@ -15757,6 +15781,12 @@
           "via": "negative",
           "test": "suite:4788_an_explore_task_closes_into_a_record",
           "path": "test/cases/4788_an_explore_task_closes_into_a_record.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4789_an_explore_task_changes_no_source",
+          "path": "test/cases/4789_an_explore_task_changes_no_source.sh",
           "category": "e2e"
         },
         {
@@ -19236,6 +19266,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4789_an_explore_task_changes_no_source",
+          "path": "test/cases/4789_an_explore_task_changes_no_source.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:821_a_session_moves_between_machines",
           "path": "test/cases/821_a_session_moves_between_machines.sh",
           "category": "e2e"
@@ -19274,6 +19310,18 @@
           "via": "negative",
           "test": "suite:32_refusal_lifecycle",
           "path": "test/cases/32_refusal_lifecycle.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4788_an_explore_task_closes_into_a_record",
+          "path": "test/cases/4788_an_explore_task_closes_into_a_record.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4789_an_explore_task_changes_no_source",
+          "path": "test/cases/4789_an_explore_task_changes_no_source.sh",
           "category": "e2e"
         }
       ],
