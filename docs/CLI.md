@@ -393,8 +393,8 @@ Regenerate provider projections from policy. Deterministic: same policy, same ou
 byte for byte.
 
 **Reads:** policy, profiles, `providers/*.tmpl`.
-**Writes:** every `projections[].target`, one `projections.updated` ledger line. Nothing
-else: each target carries its own provenance.
+**Writes:** every `projections[].target`, one `projections.updated` ledger line, and the
+workflow-skill pointers below. Nothing else: each target carries its own provenance.
 
 **Behaviour:**
 - `--dry-run` prints what would change; `--diff <target>` shows the diff for one. For a
@@ -421,6 +421,18 @@ else: each target carries its own provenance.
   runs) exits `10` naming every target that differs from the policy or is missing. `update`
   is the interactive writer with its refusals; `generate --check` is the gate. Test case 93
   proves the two agree in both directions.
+- Last, a workflow skill is made reachable by its name (I4823): one pointer per active
+  skill of the layer for each provider the projections name, `.claude/skills/<id>/SKILL.md`
+  for `claude-code` and `.agents/skills/<id>/SKILL.md` for any other, and none for a
+  command or a module. The executable writes them (`majordomus-cli generate skills`, the
+  same bytes `generate editors` commits, read from the work tree so that a skill just seeded
+  counts); each is printed as `create`, `update` or `unchanged`, and a second run writes
+  nothing. A file of the same name without the generated banner is never overwritten: it is
+  printed as `keep <path> — written by hand (no generated banner)` with the skill it hides,
+  and `update` still succeeds. `--dry-run` lists the pointers too and writes none. Without
+  the executable, or under a personal layer (whose skill directories are the project's,
+  ADR 0145), `update` prints a `skip workflow-skill pointers:` line saying why and writes
+  none. Test case 4794 proves each.
 
 ## `majordomus handover`
 

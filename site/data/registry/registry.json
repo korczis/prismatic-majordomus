@@ -6,23 +6,23 @@
     "version": "1.3.0"
   },
   "registry": {
-    "fingerprint": "a39390eb32687db8a55e62f43e645a1a2f2fd3e6d337a7b81bc2c22b645d4c01",
+    "fingerprint": "603c64c743777e8a9e16acc1e0beadc870003d261157662ebf5d627f1b2b5a18",
     "summary": {
-      "total": 4137,
+      "total": 4138,
       "builtin": 233,
-      "declarative": 3904,
+      "declarative": 3905,
       "by_kind": {
         "command": 42,
         "query": 191,
-        "resource": 3904
+        "resource": 3905
       },
       "by_stability": {
         "behaviorally_verified": 153,
         "experimental": 70,
-        "implemented": 3914
+        "implemented": 3915
       },
       "mcp_tools": 217,
-      "mcp_resources": 3961,
+      "mcp_resources": 3962,
       "http_routes": 221,
       "cli_commands": 128,
       "modules": 96,
@@ -99871,7 +99871,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 712,
+        "capabilities": 713,
         "capability_ids": []
       },
       {
@@ -99964,7 +99964,7 @@
     ]
   },
   "index": {
-    "fingerprint": "b79d5ec619e1dab3279e8fd3ab4cc872ac984c388f517b473377d2f92d925d4c",
+    "fingerprint": "0ab7efea2b87ca347dd502a39a35920f570be659a3ce17ed9c4f50810eb88017",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100018,7 +100018,7 @@
       "session": 95,
       "skill": 12,
       "taxonomy": 10,
-      "test": 712,
+      "test": 713,
       "use-case": 49,
       "workspace": 1
     },
@@ -107216,7 +107216,7 @@
         "title": "CLI specification — `majordomus`",
         "path": "docs/CLI.md",
         "source_class": "document",
-        "bytes": 145759
+        "bytes": 146824
       },
       {
         "uri": "majordomus://document/docs/COCKPIT.md",
@@ -111121,7 +111121,7 @@
         "identity": "lib/update.sh",
         "path": "lib/update.sh",
         "source_class": "library",
-        "bytes": 14547
+        "bytes": 16965
       },
       {
         "uri": "majordomus://implementation/lib/usecase.sh",
@@ -126306,7 +126306,7 @@
         "path": ".ai/repo/project/issues/I4823.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2337
+        "bytes": 2414
       },
       {
         "uri": "majordomus://issue/I4824",
@@ -140571,6 +140571,14 @@
         "bytes": 7454
       },
       {
+        "uri": "majordomus://test/test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh",
+        "kind": "test",
+        "identity": "test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh",
+        "path": "test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh",
+        "source_class": "case",
+        "bytes": 6393
+      },
+      {
         "uri": "majordomus://test/test/cases/47_mutation.sh",
         "kind": "test",
         "identity": "test/cases/47_mutation.sh",
@@ -143239,7 +143247,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 712
+      "objects": 713
     },
     {
       "name": "use-case",
@@ -145084,6 +145092,10 @@
               {
                 "name": "editors",
                 "help": "The files Zed and Google Antigravity read: `.agents/skills/<id>/SKILL.md` for every active skill, and `.zed/tasks.json` from the tracked justfile"
+              },
+              {
+                "name": "skills",
+                "help": "The workflow-skill pointers of the providers the policy's projections name, as `majordomus update` writes them: `.claude/skills/<id>/SKILL.md` for Claude Code, `.agents/skills/<id>/SKILL.md` for the others; a hand-written file is kept and named"
               },
               {
                 "name": "site",

@@ -19423,6 +19423,12 @@
           "category": "e2e"
         },
         {
+          "via": "behaviour",
+          "test": "suite:4794_update_reaches_a_skill_by_name_in_every_provider",
+          "path": "test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh",
+          "category": "e2e"
+        },
+        {
           "via": "negative",
           "test": "suite:03_update",
           "path": "test/cases/03_update.sh",
@@ -19432,6 +19438,12 @@
           "via": "negative",
           "test": "suite:13_region_projection",
           "path": "test/cases/13_region_projection.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4794_update_reaches_a_skill_by_name_in_every_provider",
+          "path": "test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh",
           "category": "e2e"
         }
       ],

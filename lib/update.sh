@@ -35,6 +35,11 @@ usage: majordomus update [--dry-run] [--diff <target>] [--force]
               else ~/.config/majordomus/fleet) and applies here, its listed files are refreshed
               as \`rules vendor update\` does, after the projections; with no pack, update reads
               nothing else and writes exactly what it wrote before packs existed
+  skills      last, one pointer per workflow skill of the layer for each provider the
+              projections name (.claude/skills/<id>/SKILL.md for claude-code,
+              .agents/skills/<id>/SKILL.md for the others), through the executable's
+              \`generate skills\`; a hand-written file of the same name is kept and named;
+              --dry-run lists them too; without the executable it says what it skipped
 H
       return 0 ;;
     *) mj_die "$MJ_EX_USAGE" "update: unknown option $1" ;;
@@ -135,6 +140,7 @@ H
 
   local p
   for p in $plan; do printf '%s %s\n' "${p%%:*}" "${p#*:}"; done
+  [ "$dry" = 1 ] && mj_update_skill_pointers check
   if [ "$dry" = 1 ]; then rm -rf "$tmp"; return 0; fi
 
   # Under a personal layer every target is covered before any is written, and a target the
@@ -168,6 +174,39 @@ H
   local frc=0
   mj_fleet_present && { mj_fleet_install update || frc=$?; }
   [ "$frc" = 0 ] || exit "$frc"
+  mj_update_skill_pointers
+}
+
+# The workflow-skill pointers (I4823): one per workflow skill of the layer in the directory of
+# each provider the policy's projections name, .claude/skills for Claude Code and
+# .agents/skills for the others, so that /<skill> is reached by its name. The executable plans
+# and writes them (`generate skills`), with the projection `generate editors` commits, read
+# from the work tree because a skill just seeded is not tracked yet; a hand-written file of
+# the same name is kept and named, and a second run writes nothing. It never fails update:
+# without the executable, or under a personal layer, it says what it skipped.
+# mj_update_skill_pointers [check] — check prints what would be written and writes nothing.
+mj_update_skill_pointers() {
+  local check="${1:-}" bin share rc=0
+  if mj_personal_active; then
+    printf "skip workflow-skill pointers: this layer is personal, and .claude/skills and .agents/skills are the project's (ADR 0145)\n"
+    return 0
+  fi
+  # shellcheck source=rust_bin.sh
+  . "$MJ_LIB_DIR/rust_bin.sh"
+  bin="$(mj_rust_bin "$MJ_HOME")"
+  if [ ! -x "$bin" ]; then
+    printf 'skip workflow-skill pointers: the executable is not here (%s), so no /<skill> is projected into .claude/skills or .agents/skills; install the release or set MAJORDOMUS_BIN, then run majordomus update\n' "$bin"
+    return 0
+  fi
+  # the tool's own share, not the layer's: an adopter carries no kinds.yaml of its own
+  share="$(mj_rust_share "$MJ_HOME")"
+  ( [ -z "$share" ] || export MAJORDOMUS_SHARE="$share"
+    "$bin" generate skills --discovery filesystem --repo "$MJ_ROOT" ${check:+--check} ) 2>/dev/null || rc=$?
+  # 10 under check is the answer "something would be written", which the lines above named
+  if [ "$rc" != 0 ] && { [ "$rc" != 10 ] || [ -z "$check" ]; }; then
+    printf 'skip workflow-skill pointers: majordomus-cli generate skills exited %s; nothing written\n' "$rc"
+  fi
+  return 0
 }
 
 # builds multi-line fragment files in $1: PROFILE_TABLE, FINISH_CONTRACT, REQUIRED_SECTIONS.
