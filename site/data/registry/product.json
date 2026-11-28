@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.4.0"
   },
-  "fingerprint": "4190f38d3a67fd3e8cf403a89c1e96814d6ff22c336bfb52c91b5e988dbf54cb",
+  "fingerprint": "011d6cd62dca61d03e2d51b4173321655f66fc851da27a23bc428f29a32c429a",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -17,8 +17,8 @@
     "modules_covered": 59,
     "commands": 30,
     "commands_covered": 30,
-    "kinds": 31,
-    "kinds_covered": 31
+    "kinds": 30,
+    "kinds_covered": 30
   },
   "surfaces": [
     {
@@ -37,7 +37,7 @@
       "id": "mcp",
       "title": "MCP",
       "route": "/registry/mcp/",
-      "features": 28
+      "features": 27
     },
     {
       "id": "cockpit",
@@ -1729,7 +1729,7 @@
           "surfaces": {
             "cli": true,
             "api": false,
-            "mcp": true,
+            "mcp": false,
             "cockpit": true,
             "docs": true
           },
@@ -3509,7 +3509,7 @@
         },
         {
           "name": "claim",
-          "objects": 250
+          "objects": 252
         }
       ],
       "rule_refs": [
@@ -3782,11 +3782,11 @@
       "counts": {
         "capabilities": 12,
         "mcp_tools": 12,
-        "mcp_resources": 323,
+        "mcp_resources": 325,
         "http_routes": 12,
         "cli_paths": 11,
         "commands": 2,
-        "objects": 316,
+        "objects": 318,
         "rules": 5,
         "enforced_rules": 4,
         "docs": 3,
@@ -6669,7 +6669,6 @@
         "recover"
       ],
       "kinds": [
-        "session",
         "prompt"
       ],
       "rules": [
@@ -7011,10 +7010,6 @@
         }
       ],
       "kind_refs": [
-        {
-          "name": "session",
-          "objects": 95
-        },
         {
           "name": "prompt",
           "objects": 5
@@ -7367,11 +7362,11 @@
       "counts": {
         "capabilities": 20,
         "mcp_tools": 20,
-        "mcp_resources": 105,
+        "mcp_resources": 10,
         "http_routes": 20,
         "cli_paths": 8,
         "commands": 7,
-        "objects": 100,
+        "objects": 5,
         "rules": 8,
         "enforced_rules": 7,
         "docs": 2,
@@ -7597,7 +7592,7 @@
         },
         {
           "name": "document",
-          "objects": 362
+          "objects": 364
         }
       ],
       "rule_refs": [
@@ -7870,11 +7865,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 757,
+        "mcp_resources": 759,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 754,
+        "objects": 756,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -12515,9 +12510,7 @@
         "capture",
         "watch"
       ],
-      "kinds": [
-        "session"
-      ],
+      "kinds": [],
       "rules": [
         "majordomus.ledger-integrity",
         "project.never-author-identity",
@@ -12565,7 +12558,7 @@
       "surfaces": {
         "cli": true,
         "api": false,
-        "mcp": true,
+        "mcp": false,
         "cockpit": true,
         "docs": true
       },
@@ -12596,12 +12589,7 @@
           "read_only": true
         }
       ],
-      "kind_refs": [
-        {
-          "name": "session",
-          "objects": 95
-        }
-      ],
+      "kind_refs": [],
       "rule_refs": [
         {
           "id": "majordomus.ledger-integrity",
@@ -12832,11 +12820,11 @@
       "counts": {
         "capabilities": 0,
         "mcp_tools": 0,
-        "mcp_resources": 95,
+        "mcp_resources": 0,
         "http_routes": 0,
         "cli_paths": 0,
         "commands": 4,
-        "objects": 95,
+        "objects": 0,
         "rules": 4,
         "enforced_rules": 4,
         "docs": 2,
@@ -16801,13 +16789,12 @@
         "surfaces": {
           "cli": true,
           "api": false,
-          "mcp": true,
+          "mcp": false,
           "cockpit": true,
           "docs": true
         },
         "exposed": [
           "cli",
-          "mcp",
           "cockpit",
           "docs"
         ],
@@ -17769,7 +17756,7 @@
       },
       {
         "id": "claim",
-        "title": "claim (250)",
+        "title": "claim (252)",
         "features": [
           "declare-once"
         ]
@@ -17919,14 +17906,6 @@
         "title": "scope (1)",
         "features": [
           "context"
-        ]
-      },
-      {
-        "id": "session",
-        "title": "session (95)",
-        "features": [
-          "continuity",
-          "provenance"
         ]
       },
       {
@@ -18906,30 +18885,30 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4128,
+    "capabilities": 4038,
     "builtin": 235,
-    "declarative": 3893,
+    "declarative": 3803,
     "modules": 62,
     "mcp_tools": 219,
-    "mcp_resources": 3951,
+    "mcp_resources": 3861,
     "http_routes": 223,
     "cli_commands": 231,
     "shell_commands": 30,
-    "kinds": 34,
-    "objects": 3893,
+    "kinds": 33,
+    "objects": 3803,
     "by_kind": {
       "adr": 170,
       "application": 5,
       "area": 9,
       "audience": 8,
-      "claim": 250,
+      "claim": 252,
       "command": 31,
       "context": 39,
       "critique": 41,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 362,
+      "document": 364,
       "domain": 6,
       "feature": 29,
       "gap": 6,
@@ -18946,10 +18925,9 @@
       "release-record": 45,
       "rule": 192,
       "scope": 1,
-      "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 712,
+      "test": 713,
       "use-case": 49,
       "workspace": 1
     },
@@ -18967,10 +18945,16 @@
       "executions": 14,
       "newest": "2026-09-17T01:14:59Z"
     },
-    "declared": 232,
+    "declared": 234,
     "supported": 0,
     "claims": {
       "a-candidate-is-routed-by-what-it-is-about": {
+        "status": "guaranteed",
+        "state": "not-run",
+        "label": "not run",
+        "supported": false
+      },
+      "a-closed-session-is-a-node-that-references-what-it-touched": {
         "status": "guaranteed",
         "state": "not-run",
         "label": "not run",
@@ -18995,6 +18979,12 @@
         "supported": false
       },
       "a-skipped-case-is-not-a-proof": {
+        "status": "guaranteed",
+        "state": "not-run",
+        "label": "not run",
+        "supported": false
+      },
+      "a-worker-is-handed-a-bounded-knowledge-slice": {
         "status": "guaranteed",
         "state": "not-run",
         "label": "not run",
