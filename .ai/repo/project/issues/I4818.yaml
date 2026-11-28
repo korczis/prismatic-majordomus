@@ -1,0 +1,36 @@
+id: I4818
+milestone: M002
+title: "An owner's answer is captured below the model, relayed by hops that carry no text, found by id across linked runtimes, and governs several repositories as one record per repository"
+slug: an-owner-answer-is-captured-relayed-and-shared
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Four extensions of the owner-answer record kind of I4669, each named in its non_scope. (1) Provider-hook capture: a provider hook writes the owner-answer record from the question tool's own payload, with text_source provider-payload, so neither the question nor the answer passes through the model before it is recorded. (2) Relay hops: a record carries the sessions an answer was passed through as hops of from, to and at, never text, appended by a command of the receiving or sending session and validated so that a hop names sessions that could reach each other. (3) Lookup by id over the mesh: a session on a linked runtime reads owner-answer:<id> from the runtime that holds the record, and the reader says where the record came from. (4) Several repositories under an NDA: one answer that governs several repositories is recorded as an independently generated record in each repository, with its own id and digests, linked by a shared id or digest; no record quotes another repository's private text, and literal-substring redaction is not used as a confidentiality boundary."
+why: "I4669 delivers the owner-answer kind, its writer (question record, which checks typed text against a provider transcript), its readers and its validator, and names these four as later issues in its non_scope. Without (1) a record of a provider-asked question is still written by the model from what it read, checked against the transcript after the fact; without (2) a subagent that receives an answer relayed by its lead has no committed proof of the path the answer took; without (3) a session on another machine has to retype or copy the record; without (4) an adopter that works across several repositories under an NDA either retypes the answer in each or leaks one repository's text into another."
+current_state: "Measured at origin/master 649e41282d4 on 2026-11-28. The owner-answer kind is not on master: it is delivered by PR #3136 (branch feature/I4669-an-owner-answer-carries-its-provenance), where question record writes text_source transcript-checked or typed and the schema has no relay field. lib/capture.sh records the person's raw prompts from a provider hook and writes no owner-answer record. The mesh journal (I4665) carries typed coordination records and no owner answer."
+desired_state: "A question asked through a provider's question tool is recorded by the provider hook with text_source provider-payload; a relayed answer's record lists its hops and the validator refuses a hop between sessions that could not reach each other; owner-answer:<id> resolves from a linked runtime; one answer governing several repositories is one record in each, and no record carries another repository's private text."
+scope:
+  - "lib/question.sh"
+  - "lib/capture.sh"
+  - "share/schemas/majordomus/owner-answer"
+  - "share/standard/majordomus/rules/owner-answers-are-recorded.v1.md"
+  - "apps/majordomus-cli/src/mesh"
+  - "docs/CLI.md"
+  - ".ai/repo/project/issues/I4818.yaml"
+non_scope:
+  - "The owner-answer kind, its writer, its readers and its validator: I4669"
+  - "ADR acceptance through a record (adr accept --answer <id>): planned by another session on top of the kind"
+  - "Typed coordination records in the mesh journal: I4665"
+depends_on:
+  - I4669
+acceptance_criteria:
+  - "A fixture provider-hook payload of a question tool yields a record with text_source provider-payload whose question, options and answer are the payload's bytes"
+  - "A relay hop of from, to and at is appended and read back; a hop that carries text, or one between sessions that could not reach each other, is refused"
+  - "owner-answer:<id> held by one linked runtime resolves from another, and the reader names the runtime it came from"
+  - "One answer recorded in two fixture repositories gives two records with their own ids and digests linked by a shared digest, and neither carries the other's private text"
+validation:
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "an_owner_answer_is_captured_relayed_and_shared"
+serves: []
+created_at: 2026-11-28

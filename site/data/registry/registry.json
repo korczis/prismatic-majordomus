@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "2b70e5b6167965d49a77cbb146e9a430c72df18e64b06e5136034a774824404f",
+    "fingerprint": "84473e2a81482fde1d8b7ea32212f14c517a58534780460e399d17356b95dbdd",
     "summary": {
-      "total": 4128,
+      "total": 4129,
       "builtin": 235,
-      "declarative": 3893,
+      "declarative": 3894,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3893
+        "resource": 3894
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3903
+        "implemented": 3904
       },
       "mcp_tools": 219,
-      "mcp_resources": 3951,
+      "mcp_resources": 3952,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1327,
+        "capabilities": 1328,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "f2e462831c3f4b0a09225fbe8acd4d98378c4180caa8b33c0f541c6f003e3701",
+    "fingerprint": "45ea7a82585fca70749c4df4184897b6e79bf08097554b0350dc6ee21e450abb",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1327,
+      "issue": 1328,
       "knowledge": 222,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 146281
+        "bytes": 146288
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127114,6 +127114,17 @@
         "bytes": 5843
       },
       {
+        "uri": "majordomus://issue/I4818",
+        "kind": "issue",
+        "identity": "I4818",
+        "title": "An owner's answer is captured below the model, relayed by hops that carry no text, found by id across linked runtimes, and governs several repositories as one record per repository",
+        "description": "Four extensions of the owner-answer record kind of I4669, each named in its non_scope. (1) Provider-hook capture: a provider hook writes the owner-answer record from the question tool's own payload, with text_source provider-payload, so neither the question nor the answer passes through the model before it is recorded. (2) Relay hops: a record carries the sessions an answer was passed through as hops of from, to and at, never text, appended by a command of the receiving or sending session and validated so that a hop names sessions that could reach each other. (3) Lookup by id over the mesh: a session on a linked runtime reads owner-answer:<id> from the runtime that holds the record, and the reader says where the record came from. (4) Several repositories under an NDA: one answer that governs several repositories is recorded as an independently generated record in each repository, with its own id and digests, linked by a shared id or digest; no record quotes another repository's private text, and literal-substring redaction is not used as a confidentiality boundary.",
+        "path": ".ai/repo/project/issues/I4818.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4387
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -143833,7 +143844,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1327
+      "objects": 1328
     },
     {
       "name": "knowledge",

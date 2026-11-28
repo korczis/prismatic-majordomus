@@ -85397,6 +85397,52 @@
         }
       },
       {
+        "id": "majordomus://issue/I4818",
+        "kind": "issue",
+        "label": "I4818",
+        "summary": "An owner's answer is captured below the model, relayed by hops that carry no text, found by id across linked runtimes, and governs several repositories as one record per repository",
+        "route": "/cockpit/objects/issue/i4818",
+        "source": ".ai/repo/project/issues/I4818.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A fixture provider-hook payload of a question tool yields a record with text_source provider-payload whose question, options and answer are the payload's bytes",
+            "A relay hop of from, to and at is appended and read back; a hop that carries text, or one between sessions that could not reach each other, is refused",
+            "owner-answer:<id> held by one linked runtime resolves from another, and the reader names the runtime it came from",
+            "One answer recorded in two fixture repositories gives two records with their own ids and digests linked by a shared digest, and neither carries the other's private text"
+          ],
+          "created_at": "2026-11-28",
+          "depends_on": [
+            "I4669"
+          ],
+          "evidence_required": [
+            "an_owner_answer_is_captured_relayed_and_shared"
+          ],
+          "milestone": "M002",
+          "non_scope": [
+            "The owner-answer kind, its writer, its readers and its validator: I4669",
+            "ADR acceptance through a record (adr accept --answer <id>): planned by another session on top of the kind",
+            "Typed coordination records in the mesh journal: I4665"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "lib/question.sh",
+            "lib/capture.sh",
+            "share/schemas/majordomus/owner-answer",
+            "share/standard/majordomus/rules/owner-answers-are-recorded.v1.md",
+            "apps/majordomus-cli/src/mesh",
+            "docs/CLI.md",
+            ".ai/repo/project/issues/I4818.yaml"
+          ],
+          "serves": [],
+          "slug": "an-owner-answer-is-captured-relayed-and-shared",
+          "validation": [
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -156508,6 +156554,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4818",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4818",
+        "target": "majordomus://issue/I4669",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4818",
+        "target": "majordomus://milestone/M002",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -169499,8 +169560,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4606,
-      "edges": 10377,
+      "nodes": 4607,
+      "edges": 10380,
       "acyclic": false,
       "truncated": false
     }
