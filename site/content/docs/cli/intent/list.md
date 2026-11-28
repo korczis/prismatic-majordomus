@@ -1,7 +1,7 @@
 +++
 title = "majordomus intent list"
 description = "Every intent, with the stage derived from its milestones and its evidence"
-weight = 205
+weight = 209
 [extra]
 route = "/docs/cli/intent/list/"
 command = "majordomus intent list"
