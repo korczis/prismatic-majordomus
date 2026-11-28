@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "2b70e5b6167965d49a77cbb146e9a430c72df18e64b06e5136034a774824404f",
+    "fingerprint": "523119f7d9a7d2cdfd7c9267d8c5c690b17c979a24d2bcf704e7bc97c985ff55",
     "summary": {
-      "total": 4128,
+      "total": 4129,
       "builtin": 235,
-      "declarative": 3893,
+      "declarative": 3894,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3893
+        "resource": 3894
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3903
+        "implemented": 3904
       },
       "mcp_tools": 219,
-      "mcp_resources": 3951,
+      "mcp_resources": 3952,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1327,
+        "capabilities": 1328,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "f2e462831c3f4b0a09225fbe8acd4d98378c4180caa8b33c0f541c6f003e3701",
+    "fingerprint": "c3c44e3e39b644e7d5b7cf7b1da22fd90457556a5d180b3865aa16111dda9cf4",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1327,
+      "issue": 1328,
       "knowledge": 222,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 146281
+        "bytes": 146027
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -117761,7 +117761,7 @@
         "path": ".ai/repo/project/issues/I2863.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2418
+        "bytes": 2969
       },
       {
         "uri": "majordomus://issue/I2864",
@@ -123085,7 +123085,7 @@
         "path": ".ai/repo/project/issues/I3843.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3923
+        "bytes": 4167
       },
       {
         "uri": "majordomus://issue/I3860",
@@ -123283,7 +123283,7 @@
         "path": ".ai/repo/project/issues/I3931.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2267
+        "bytes": 3215
       },
       {
         "uri": "majordomus://issue/I3932",
@@ -123338,7 +123338,7 @@
         "path": ".ai/repo/project/issues/I3936.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2163
+        "bytes": 2938
       },
       {
         "uri": "majordomus://issue/I3937",
@@ -125913,6 +125913,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 4525
+      },
+      {
+        "uri": "majordomus://issue/I4525",
+        "kind": "issue",
+        "identity": "I4525",
+        "title": "The deployed stage reads unknown, not 0, while the forge's deployment record is absent or older than the pointer majordomus.dev serves",
+        "description": "plan delivery reports the deployed stage as unknown, naming why, whenever no `served forge` observation exists or the newest one predates the deployment that published the pointer the site serves; it reports a count only from an observation that covers that deployment.",
+        "path": ".ai/repo/project/issues/I4525.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2929
       },
       {
         "uri": "majordomus://issue/I4527",
@@ -143833,7 +143844,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1327
+      "objects": 1328
     },
     {
       "name": "knowledge",
