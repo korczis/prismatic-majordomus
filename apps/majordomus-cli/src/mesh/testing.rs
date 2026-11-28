@@ -62,8 +62,18 @@ impl LinkTransport for Net {
 /// A runtime at `endpoint` on `net` whose links expire three seconds after their last
 /// exchange: the shortest expiry the declaration admits (three heartbeats).
 pub(crate) fn runtime(net: &Arc<Net>, endpoint: &str) -> Arc<Cooperation> {
+    runtime_of(net, endpoint, Arc::new(NodeIdentity::ephemeral().unwrap()))
+}
+
+/// [`runtime`] with the node identity given: two runtimes of one node are one machine's two
+/// streams, as a restart makes them.
+pub(crate) fn runtime_of(
+    net: &Arc<Net>,
+    endpoint: &str,
+    identity: Arc<NodeIdentity>,
+) -> Arc<Cooperation> {
     let c = Cooperation::new(CooperationSetup {
-        identity: Arc::new(NodeIdentity::ephemeral().unwrap()),
+        identity,
         runtime: runtime_id(endpoint),
         repository: of_root_commits(&["root".into()]),
         endpoints: vec![endpoint.into()],

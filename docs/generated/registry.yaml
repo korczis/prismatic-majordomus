@@ -39979,6 +39979,11 @@ capabilities:
                 format: uint64
                 minimum: 0
                 description: "Since when the restart has been deferred, while it is."
+              broadcast:
+                anyOf:
+                  - "$ref": "#/$defs/BroadcastRun"
+                  - type: "null"
+                description: "The last broadcast of a run to the mesh (I4817): whether its record was written."
             description: What the update remembers between runs.
           UpdateRun:
             type: object
@@ -39999,6 +40004,25 @@ capabilities:
               - result
               - detail
             description: One run of the update.
+          BroadcastRun:
+            type: object
+            properties:
+              at:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: "When it ran, in seconds since the epoch."
+              ok:
+                type: boolean
+                description: Whether the record was written.
+              detail:
+                type: string
+                description: "The record's key, or what went wrong."
+            required:
+              - at
+              - ok
+              - detail
+            description: "What the update remembers of its last broadcast, so status can say it failed."
           HubCheck:
             type: object
             properties:

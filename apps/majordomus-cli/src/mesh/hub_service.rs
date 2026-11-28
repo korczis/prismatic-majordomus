@@ -1116,6 +1116,9 @@ pub(crate) struct UpdateState {
     /// Since when the restart has been deferred, while it is.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) deferred_since: Option<u64>,
+    /// The last broadcast of a run to the mesh (I4817): whether its record was written.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) broadcast: Option<fleet::BroadcastRun>,
 }
 
 /// One run of the update.
@@ -1523,6 +1526,12 @@ pub(crate) fn update(
             spec.executable.display()
         );
         out.ok = false;
+        // the mesh hears of it too; the state file is not written without the lock. A busy
+        // run broadcasts nothing: the run that holds the lock writes this node's record
+        if !host.staging {
+            let after = fleet::after_run(host, spec, published_v.clone(), "skipped", &out.detail);
+            out.steps = fleet::broadcast(host, spec.port, after, false).steps;
+        }
         return out;
     }
     if let Err(why) = take_lock(host, &spec.home) {
@@ -1613,15 +1622,6 @@ pub(crate) fn update(
         result: result.to_string(),
         detail: detail.clone(),
     });
-    let recorded = write_state(&spec.home, &state);
-    if let Err(e) = &recorded {
-        run.steps.push(Step {
-            line: format!("record {}", state_path(&spec.home).display()),
-            ran: true,
-            ok: Some(false),
-            output: e.to_string(),
-        });
-    }
     // a release may render its units differently: the new executable writes them again
     if result == "updated" {
         let mut words = vec![spec.executable.display().to_string()];
@@ -1637,11 +1637,24 @@ pub(crate) fn update(
         ]));
         run.run(words);
     }
-    // every linked runtime hears how the run ended (I4817); a broadcast is never the result
+    // every linked runtime hears how the run ended (I4817), and the state file whether it
+    // did; a broadcast is never the result. A restarted hub's mesh may not run yet
     if !host.staging {
         let after = fleet::after_run(host, spec, published_v.clone(), result, &detail);
-        run.steps
-            .extend(fleet::broadcast(host, spec.port, after, (host.now)()));
+        let restart_line = restart(host).join(" ");
+        let restarted = run.steps.iter().any(|s| s.line == restart_line);
+        let cast = fleet::broadcast(host, spec.port, after, restarted);
+        run.steps.extend(cast.steps);
+        state.broadcast = Some(cast.run);
+    }
+    let recorded = write_state(&spec.home, &state);
+    if let Err(e) = &recorded {
+        run.steps.push(Step {
+            line: format!("record {}", state_path(&spec.home).display()),
+            ran: true,
+            ok: Some(false),
+            output: e.to_string(),
+        });
     }
     let _ = std::fs::remove_file(lock_path(&spec.home));
     out.steps = run.steps;
@@ -2058,7 +2071,12 @@ pub(crate) fn status(
         });
     }
     if hub.answering {
-        checks.push(fleet::fleet_check(host, spec.port, now));
+        checks.extend(fleet::fleet_checks(
+            host,
+            spec.port,
+            now,
+            update.broadcast.as_ref(),
+        ));
     }
     let ok = checks.iter().all(|c| c.level != Level::Fail);
     HubStatusReport {

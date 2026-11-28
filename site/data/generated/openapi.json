@@ -304,6 +304,7 @@
     "schema-BriefReleaseSection": "docs/api/brief/",
     "schema-BriefSectionState": "docs/api/brief/",
     "schema-BriefSessionSection": "docs/api/brief/",
+    "schema-BroadcastRun": "docs/api/mesh/",
     "schema-BrowserSource": "docs/api/product/",
     "schema-Budget": "docs/api/devcontext/",
     "schema-Budgets": "docs/api/deploy/",
@@ -1438,7 +1439,7 @@
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
     "operations": 222,
-    "schemas": 1150,
+    "schemas": 1151,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -1843,6 +1844,7 @@
     "BriefReleaseSection": "brief",
     "BriefSectionState": "brief",
     "BriefSessionSection": "brief",
+    "BroadcastRun": "mesh",
     "BrowserSource": "product",
     "Budget": "devcontext",
     "Budgets": "deploy",
@@ -7284,6 +7286,42 @@
       "used_by": [],
       "used_by_schemas": [
         "SessionBrief"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "What the update remembers of its last broadcast, so status can say it failed.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "BroadcastRun",
+      "properties": [
+        {
+          "description": "When it ran, in seconds since the epoch.",
+          "name": "at",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "Whether the record was written.",
+          "name": "ok",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "The record's key, or what went wrong.",
+          "name": "detail",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "UpdateState"
       ],
       "values": [],
       "variants": []
@@ -66020,6 +66058,15 @@
           "refs": [],
           "required": false,
           "type": "integer | null"
+        },
+        {
+          "description": "The last broadcast of a run to the mesh (I4817): whether its record was written.",
+          "name": "broadcast",
+          "refs": [
+            "BroadcastRun"
+          ],
+          "required": false,
+          "type": "BroadcastRun | null"
         }
       ],
       "type": "object",

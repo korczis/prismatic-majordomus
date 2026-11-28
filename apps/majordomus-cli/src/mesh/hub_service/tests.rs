@@ -1,7 +1,7 @@
 //! Every branch of the hub service, against a host whose service manager, network and release
 //! origin are a script.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 
 use super::*;
 
@@ -23,7 +23,21 @@ struct Fake {
     posts: RefCell<Vec<(String, String)>>,
     /// The paths whose POST the hub refuses.
     refuse: RefCell<Vec<String>>,
+    /// The clock: a sleep and a request advance it.
+    clock: Cell<u64>,
+    /// The seconds every GET and POST of the hub takes.
+    cost: Cell<u64>,
+    /// From when on the hub's mesh runs.
+    mesh_from: Cell<u64>,
+    /// Why the hub's mesh does not run, while it does not.
+    reason: RefCell<Option<String>>,
+    /// What the hub answers a narrowed `mesh.state` with.
+    held: RefCell<String>,
 }
+
+/// The node the fake hub runs, and its stream.
+const NODE: &str = "641bdb94aa";
+const STREAM: &str = "641bdb94aa-r-i1";
 
 impl Fake {
     fn new() -> Self {
@@ -39,7 +53,16 @@ impl Fake {
             machine: RefCell::new(Some("641bdb94".into())),
             posts: RefCell::new(Vec::new()),
             refuse: RefCell::new(Vec::new()),
+            clock: Cell::new(1_000_000),
+            cost: Cell::new(0),
+            mesh_from: Cell::new(0),
+            reason: RefCell::new(Some("starting".into())),
+            held: RefCell::new("{\"state\":{\"claims\":[]}}".into()),
         }
+    }
+
+    fn sleep(&self, d: Duration) {
+        self.clock.set(self.clock.get() + d.as_secs());
     }
 
     fn answer(&self, prefix: &str, ok: bool, out: &str) -> &Self {
@@ -105,6 +128,7 @@ impl Fake {
     }
 
     fn get(&self, _base: &str, path: &str) -> Option<String> {
+        self.clock.set(self.clock.get() + self.cost.get());
         let served = self.served.borrow().clone()?;
         Some(match path {
             "/" => format!("{{\"version\":\"{served}\"}}"),
@@ -118,6 +142,7 @@ impl Fake {
                 None => "{\"present\":false}".into(),
             },
             p if p.starts_with("/api/v1/mesh/records") => self.records.borrow().clone(),
+            p if p.starts_with("/api/v1/mesh/state") => self.held.borrow().clone(),
             _ => {
                 let peers: Vec<String> = self
                     .linked
@@ -129,13 +154,24 @@ impl Fake {
                         "{\"name\":\"gone\",\"version\":\"0.1.0\",\"state\":\"expired\"}".to_string(),
                     ))
                     .collect();
-                format!("{{\"peers\":[{}]}}", peers.join(","))
+                let active = self.clock.get() >= self.mesh_from.get();
+                let reason = self
+                    .reason
+                    .borrow()
+                    .as_deref()
+                    .map(|r| format!(",\"reason\":\"{r}\""))
+                    .unwrap_or_default();
+                format!(
+                    "{{\"active\":{active},\"stream\":\"{STREAM}\",\"runtime\":\"{NODE}-r\"{reason},\"peers\":[{}]}}",
+                    peers.join(",")
+                )
             }
         })
     }
 
     /// A POST: refused for a path in `refuse`, else a key of the kind the path writes.
     fn post(&self, _base: &str, path: &str, body: &str) -> Result<String, String> {
+        self.clock.set(self.clock.get() + self.cost.get());
         self.posts
             .borrow_mut()
             .push((path.to_string(), body.to_string()));
@@ -168,8 +204,8 @@ macro_rules! with_fake {
             get: &get,
             post: &post,
             alive: &|pid| pid == 7,
-            now: &|| 1_000_000,
-            sleep: &|_| {},
+            now: &|| $fake.clock.get(),
+            sleep: &|d| $fake.sleep(d),
         };
     };
 }

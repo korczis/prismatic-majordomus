@@ -6,7 +6,7 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "1b5d8f2b6a0af5203d8aa880a9400f9972fa3d1722ab655b1fbd0f87501f77e2",
+    "fingerprint": "eb02ae6f79b3d2b4b00d1fdb6537b70764855d39fed68a8cbefd51f04378cc25",
     "summary": {
       "total": 4131,
       "builtin": 237,
@@ -56138,6 +56138,17 @@
                     "format": "uint64",
                     "minimum": 0,
                     "description": "Since when the restart has been deferred, while it is."
+                  },
+                  "broadcast": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/BroadcastRun"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The last broadcast of a run to the mesh (I4817): whether its record was written."
                   }
                 },
                 "description": "What the update remembers between runs."
@@ -56166,6 +56177,31 @@
                   "detail"
                 ],
                 "description": "One run of the update."
+              },
+              "BroadcastRun": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "When it ran, in seconds since the epoch."
+                  },
+                  "ok": {
+                    "type": "boolean",
+                    "description": "Whether the record was written."
+                  },
+                  "detail": {
+                    "type": "string",
+                    "description": "The record's key, or what went wrong."
+                  }
+                },
+                "required": [
+                  "at",
+                  "ok",
+                  "detail"
+                ],
+                "description": "What the update remembers of its last broadcast, so status can say it failed."
               },
               "HubCheck": {
                 "type": "object",
@@ -101304,7 +101340,7 @@
     ]
   },
   "index": {
-    "fingerprint": "11a5f158e463fde0054cb6cd67c394d67d2f8f5df8b4496592064149e91c1f66",
+    "fingerprint": "11e264d23b2153e0d867f46f537c06101b7b2414c77460842dbdc630aba9b3a1",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -108887,7 +108923,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 108134
+        "bytes": 109553
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -127587,11 +127623,11 @@
         "kind": "issue",
         "identity": "I4817",
         "title": "Every hub broadcasts the result of each update as a typed mesh record, mesh hub status reads every machine's last result back, and mesh doctor says on a declared hub whether its service is installed",
-        "description": "After every mesh hub update --apply run, the update writes one outcome record to the mesh through its own hub's HTTP API: as the named session hub-update it takes an advisory claim of .ai/local/state/hub-update (POST /api/v1/mesh/claims), writes a new record of kind outcome for task mesh.hub.update inside it (POST /api/v1/mesh/records) naming the machine, the published, installed, served and checkout versions after the run, the result and the detail, with a tool source, a lease of two update intervals (expires_at) and supersedes set to the newest record of the same machine that is not yet superseded, and lets the claim go again (POST /api/v1/mesh/claims/release). Every linked runtime replicates the record. A broadcast that cannot be written is a failed step of the report and never changes the run's result or ok. mesh hub status gains a fleet_updates check read from GET /api/v1/mesh/records on the hub: every machine's last result and versions, a warning when one ended failed, rolled_back or unknown or is older than two hours, never a failure. mesh doctor gains a hub_service check on a machine that is a declared hub (the rule of port_for): it passes when the hub units are written as this release renders them for the repository and executable the installed hub unit names, loaded and enabled, and the hub answers on its port; otherwise it warns with the remedy majordomus mesh hub install --apply, and it says nothing on any other machine. Design: Admission (mesh/records.rs admit) requires a named session over HTTP, a non-empty repository-relative scope inside a live claim of that very session, and refuses a revision of a record of another stream; a hub restart is a new stream. So each run writes a new record, revision 1, superseding the machine's previous one, rather than revising it: the restart an update makes would otherwise refuse the revision. The claim is advisory, which admission never refuses, and is released after the write, so the board carries no standing claim of the hubs; the session stays open and its record live while the hub's runtime beats. The scope is .ai/local/state/hub-update, the hub checkout's local half, which no committed change touches, so it meets no worker's task scope. The lease is two update intervals (7200 s), the age at which status warns: a hub that stops updating leaves a record that reads stale everywhere. The machine is the node's display name from GET /api/v1/mesh/identity, the name the links carry.",
+        "description": "After every mesh hub update --apply run, the update writes one outcome record to the mesh through its own hub's HTTP API: as the named session hub-update it takes an advisory claim of .ai/local/state/hub-update (POST /api/v1/mesh/claims), writes a new record of kind outcome for task mesh.hub.update inside it (POST /api/v1/mesh/records) naming the machine, the published, installed, served and checkout versions after the run, the result and the detail, with a tool source, a lease of two update intervals (expires_at) and supersedes set to the newest record of the same machine that is not yet superseded, and lets the claim go again (POST /api/v1/mesh/claims/release). Every linked runtime replicates the record. A broadcast that cannot be written is a failed step of the report and never changes the run's result or ok. mesh hub status gains a fleet_updates check read from GET /api/v1/mesh/records on the hub: every machine's last result and versions, a warning when one ended failed, rolled_back or unknown or is older than two hours, never a failure. mesh doctor gains a hub_service check on a machine that is a declared hub (the rule of port_for): it passes when the hub units are written as this release renders them for the repository and executable the installed hub unit names, loaded and enabled, and the hub answers on its port; otherwise it warns with the remedy majordomus mesh hub install --apply, and it says nothing on any other machine. Design: Admission (mesh/records.rs admit) requires a named session over HTTP, a non-empty repository-relative scope inside a live claim of that very session, and refuses a revision of a record of another stream; a hub restart is a new stream. So each run revises the node's own record while the hub's stream is the one that wrote it, and writes a new record superseding it once the stream changed (a restart): one live record per node, found by node id and never by display name. The claim is advisory, which admission never refuses, and is released after the write together with any claim of the session an earlier run left, so the board carries no standing claim of the hubs. The session is not closed after a run, because the fold ignores a revision made after its author's session closed; it holds nothing between runs and ends with the hub's stream. A broadcast takes 45 s at most to the write, waits for the hub's mesh only after a restart, strips control characters and cuts free text at a character boundary under the journal's 2048 bytes, is also made by a run skipped for not being the launcher (not by a busy one, whose lock holder writes), and its outcome is kept as broadcast in the state file. Status warns when this node's own record, matched by node id, is missing or stale or the last broadcast failed; records past their lease by more than a day are a retired machine's and are not listed. The doctor also requires the hub unit to be running and its checkout and executable to exist. The scope is .ai/local/state/hub-update, the hub checkout's local half, which no committed change touches, so it meets no worker's task scope. The lease is two update intervals (7200 s), the age at which status warns: a hub that stops updating leaves a record that reads stale everywhere. The machine is the node's display name from GET /api/v1/mesh/identity, the name the links carry.",
         "path": ".ai/repo/project/issues/I4817.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 6150
+        "bytes": 7185
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -141795,7 +141831,7 @@
         "identity": "test/cases/4783_the_hub_service_is_written_by_a_capability.sh",
         "path": "test/cases/4783_the_hub_service_is_written_by_a_capability.sh",
         "source_class": "case",
-        "bytes": 10859
+        "bytes": 11031
       },
       {
         "uri": "majordomus://test/test/cases/47_mutation.sh",

@@ -973,35 +973,54 @@ their files.
 
 **Every hub broadcasts its update.** The state file is this machine's alone, and the versions
 the links carry say nothing about an update that failed. So every `mesh hub update --apply`
-run ends by writing one [typed record](#typed-records) through its own hub's HTTP API (I4817):
-as the session `hub-update` it takes an advisory claim of `.ai/local/state/hub-update` (`POST
+run ends by writing one [typed record](#typed-records) through its own hub's HTTP API (I4817),
+and so does a run that is skipped because its executable is not the installer's launcher. A
+run that finds another update holding the lock writes nothing: the run that holds it writes
+this node's record. As the session `hub-update` the update lets go any claim an earlier run of
+it left (`GET /api/v1/mesh/state?kind=claims&open=true&session=…`, one whose answer was lost to
+a timeout), takes an advisory claim of `.ai/local/state/hub-update` (`POST
 /api/v1/mesh/claims`), writes an `outcome` of task `mesh.hub.update` inside it (`POST
 /api/v1/mesh/records`), and lets the claim go (`POST /api/v1/mesh/claims/release`). The record
-names the machine (the node's display name, as the links carry it), the published, installed,
-served and checkout versions after the run, the result and the detail, with the run as a tool
-source. Admission shaped it: a record over HTTP names its session, its scope lies in a live
-claim of that session, and only its author's stream revises it, while an update that restarts
-the hub starts a new stream. So each run writes a new record that supersedes the machine's
-previous one instead of revising it; the advisory claim refuses nobody and is gone a moment
-later; the scope is the hub checkout's local half, which no committed change touches; and the
-lease (`expires_at`) is two update intervals, so the record of a hub that stopped updating
-reads stale on every runtime. After a restart the update asks the hub for its records every
-3 seconds, 30 seconds at most, until its mesh runs. A broadcast that cannot be written — no
-mesh, no node name, a refused claim or record — is a `FAILED` step of the update's report and
-never changes its result or its exit.
+names the machine (the node's display name, a label only), the published, installed, served
+and checkout versions after the run, the result and the detail, with the run as a tool source;
+its free text is one line, cut at a character boundary under the journal's 2048 bytes, with
+ANSI escapes and control characters removed.
 
-`mesh hub` reads them back from the hub (`GET /api/v1/mesh/records?task=mesh.hub.update&kind=outcome`)
-in its `fleet_updates` check: per machine the newest record not superseded, with its result,
-served and installed versions and age. It warns when a machine's last result is `failed`,
-`rolled_back` or `unknown`, when it is older than two hours, when no hub has broadcast yet, or
-when the hub's mesh answers no records; it never fails this machine's status for another
-machine. `mesh doctor`, on a machine that is a declared hub (an address of it under
+Admission shaped it: a record over HTTP names its session, its scope lies in a live claim of
+that session, and only its author revises it, while a hub restart starts a new stream. So the
+update revises its own record while the hub's stream is the one that wrote it (one live record
+per node, a revision per run) and writes a new record superseding it once the stream changed;
+the previous record is found by node id, never by display name, so two machines with one label
+stay two. The session is not closed after a run: the fold ignores a revision made after its
+author's session closed, so the session lives as long as the hub's stream, holds no claim
+between runs, and ends with the stream. The lease (`expires_at`) is two update intervals, so
+the record of a hub that stopped updating reads stale on every runtime. A broadcast takes 45
+seconds at most from its first request to the write, read on the update's own clock; after a
+run that restarted the hub it asks the hub's mesh every 3 seconds within that time, and
+otherwise once, so a hub whose mesh is off costs one request. A broadcast that cannot be
+written (no mesh, no records, a refused claim or record, the deadline) is a `FAILED` step of the
+update's report, is remembered as `broadcast` in the state file, and never changes the run's
+result or its exit.
+
+`mesh hub` reads the records back from the hub (`GET
+/api/v1/mesh/records?task=mesh.hub.update&kind=outcome`) in two checks. `fleet_updates` lists
+per node id the newest record not superseded, with its label, result, served and installed
+versions and age, leaving out a record past its lease by more than a day (a retired machine);
+it warns when a node's last result is `failed`, `rolled_back` or `unknown`, when it is older
+than two hours, when no hub has broadcast yet, or when the hub's mesh answers no records.
+`broadcast` looks for this node's own record by node id and warns when it is missing or older
+than two hours, or when the state file remembers the last broadcast as failed. Neither fails
+this machine's status: another machine's update is news, not this machine's fault.
+
+`mesh doctor`, on a machine that is a declared hub (an address of it under
 `rendezvous.endpoints`, the rule install uses), adds a `hub_service` check: it reads the
 checkout and the executable the installed hub unit names, renders the units for them, and
-passes when both are written as this release renders them, loaded and enabled, and the hub
-answers on its port. Otherwise it warns, naming each unit that is missing, drifted or not
-loaded and a hub that does not answer, with the remedy `majordomus mesh hub install --apply`.
-On any other machine it says nothing.
+passes when both are written as this release renders them, loaded and enabled, the hub running
+and answering on its port, and the checkout and the executable still there. Otherwise it warns,
+naming each unit that is missing, drifted, not loaded or not running, a checkout or executable
+that is gone (a unit that points at a deleted checkout, as on 2026-11-05) and a hub that does
+not answer, with the remedy `majordomus mesh hub install --apply`. On any other machine it says
+nothing.
 
 Before 2026-11-28 these units were written by hand, and they drifted. On 2026-11-05 this
 MacBook's agent pointed at a deleted checkout, and the hub was dead for eleven days. On

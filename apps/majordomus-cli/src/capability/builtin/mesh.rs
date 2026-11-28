@@ -3234,91 +3234,166 @@ mod tests {
         }
     }
 
-    /// The answer of a handler as the HTTP layer would send it.
-    fn json_of<T: Serialize>(r: Result<T, CapabilityError>) -> Result<String, String> {
-        r.map(|v| serde_json::to_string(&v).unwrap())
-            .map_err(|e| e.to_string())
-    }
-
-    /// What `mesh hub update` broadcasts (I4817) is admitted by the real claim, record and
-    /// release handlers over a cooperation runtime: a second run supersedes the first, the
-    /// claim is let go, and `mesh.records` gives one live record per machine back.
+    /// A hub's update broadcast (I4817) over real HTTP, through the router and the real
+    /// cooperation, state, records, claim, record and release handlers: a claim an earlier
+    /// run left is let go, a second run of one stream revises its record, a run of another
+    /// stream of the same node (a restart) supersedes it, and status reads this node's own
+    /// record back by node id.
     #[test]
-    fn a_hubs_update_record_is_admitted_superseded_and_read_back() {
+    fn a_hubs_update_broadcast_over_http_revises_and_supersedes_across_a_restart() {
+        use super::super::hub_service::{get_json, post_json};
         use crate::mesh::hub_service::fleet::{self, FleetUpdate};
-        use crate::mesh::hub_service::{Host, Manager};
-        let (_repo, ctx) = context(false);
-        let c = cooperation();
-        ctx.mesh.attach_cooperation(std::sync::Arc::clone(&c));
-        let query = RecordQuery {
-            task: Some(fleet::TASK.into()),
-            kind: Some(RecordKind::Outcome),
-            ..RecordQuery::default()
+        use crate::mesh::hub_service::{Host, Level, Manager};
+        use std::sync::Arc;
+        let net = Arc::new(crate::mesh::testing::Net::default());
+        let node = Arc::new(crate::mesh::NodeIdentity::ephemeral().unwrap());
+        let before = crate::mesh::testing::runtime_of(&net, "before:1", Arc::clone(&node));
+        let after = crate::mesh::testing::runtime_of(&net, "after:1", node);
+        let serve = |c: &Arc<Cooperation>| {
+            let (repo, ctx) = context(false);
+            ctx.mesh.attach_cooperation(Arc::clone(c));
+            let ctx = Arc::new(ctx);
+            let running = crate::http::server::bind("127.0.0.1", 0).unwrap().start(
+                crate::http::router::Router::new(Arc::clone(&ctx), crate::VERSION),
+            );
+            let port: u16 = running
+                .address()
+                .rsplit(':')
+                .next()
+                .unwrap()
+                .parse()
+                .unwrap();
+            (repo, ctx, running, port)
         };
-        let get = |_: &str, path: &str| match path {
-            "/api/v1/mesh/identity" => Some("{\"identity\":{\"display_name\":\"hub-a\"}}".into()),
-            _ => json_of(mesh_records(&ctx, query.clone())).ok(),
+        let now = || {
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_secs()
         };
-        let post = |_: &str, path: &str, body: &str| match path {
-            "/api/v1/mesh/claims" => json_of(mesh_claim(&ctx, serde_json::from_str(body).unwrap())),
-            "/api/v1/mesh/records" => {
-                json_of(mesh_record_write(&ctx, serde_json::from_str(body).unwrap()))
-            }
-            _ => json_of(mesh_release(&ctx, serde_json::from_str(body).unwrap())),
-        };
+        let exec = |_: &[String]| (false, String::new());
         let h = Host {
             manager: Manager::Launchd,
             uid: 501,
             user: "owner".into(),
             pid: 1,
             staging: false,
-            exec: &|_| (false, String::new()),
-            get: &get,
-            post: &post,
+            exec: &exec,
+            get: &get_json,
+            post: &post_json,
             alive: &|_| false,
-            now: &|| 0,
-            sleep: &|_| {},
+            now: &now,
+            sleep: &std::thread::sleep,
         };
-        let now = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_secs();
         let run = |result: &str| FleetUpdate {
             result: result.into(),
             served: "1.4.0".into(),
             ..FleetUpdate::default()
         };
-        let first = fleet::broadcast(&h, 8791, run("current"), now);
-        assert!(first.iter().all(|s| s.ok == Some(true)), "{first:?}");
-        let second = fleet::broadcast(&h, 8791, run("updated"), now + 1);
-        assert!(second.iter().all(|s| s.ok == Some(true)), "{second:?}");
-        assert!(second[1].line.contains("superseding"), "{second:?}");
 
-        let list = mesh_records(&ctx, query.clone()).unwrap();
-        assert_eq!(list.records.len(), 2);
-        assert_eq!(list.records.iter().filter(|r| r.is_live()).count(), 1);
-        let fleet = fleet::fleet(&serde_json::to_value(&list).unwrap());
-        assert_eq!(fleet.len(), 1);
-        assert_eq!(
-            (fleet[0].machine.as_str(), fleet[0].result.as_str()),
-            ("hub-a", "updated")
-        );
-        assert_eq!(fleet[0].served, "1.4.0");
+        let (_r1, ctx1, srv1, port1) = serve(&before);
+        let left = before
+            .claim(
+                &SessionInfo::named(fleet::SESSION, "cli"),
+                vec![fleet::SCOPE.into()],
+                None,
+                ClaimMode::Advisory,
+                None,
+            )
+            .unwrap()
+            .key;
+        let first = fleet::broadcast(&h, port1, run("current"), false);
+        assert!(first.run.ok, "{:?}", first.steps);
         assert!(
-            !c.state()
+            first.steps.iter().all(|s| s.ok == Some(true)),
+            "{:?}",
+            first.steps
+        );
+        assert!(
+            first.steps[0].line.contains(&left),
+            "the claim left behind is let go first: {:?}",
+            first.steps
+        );
+        let second = fleet::broadcast(&h, port1, run("current"), false);
+        assert!(second.run.ok, "{:?}", second.steps);
+        assert!(
+            second.steps[1].line.contains("revising"),
+            "{:?}",
+            second.steps
+        );
+        let written = before.state().records;
+        assert_eq!(written.len(), 1, "one record per node and stream");
+        assert_eq!(written[0].revision, 2);
+        assert!(
+            !before
+                .state()
                 .claims
                 .iter()
                 .any(|cl| cl.session.ends_with("/hub-update") && cl.state.is_live()),
             "no standing claim of the hub"
         );
+
+        // a restart: another stream of the same node, which has heard the first
+        let link = after.dial(&["before:1".into()]).unwrap();
+        for _ in 0..3 {
+            before.journal().beat_own();
+            after.journal().beat_own();
+            after.sync_with(&link).unwrap();
+        }
+        let (_r2, _ctx2, srv2, port2) = serve(&after);
+        let third = fleet::broadcast(&h, port2, run("updated"), true);
+        assert!(third.run.ok, "{:?}", third.steps);
+        assert!(
+            third
+                .steps
+                .iter()
+                .any(|s| s.line.contains(&format!("superseding {}", written[0].key))),
+            "{:?}",
+            third.steps
+        );
+
+        // read back through the real GET of the records, by node id
+        let checks = fleet::fleet_checks(&h, port2, now(), Some(&third.run));
+        assert_eq!(checks[1].level, Level::Pass, "{checks:?}");
+        let answer: serde_json::Value =
+            serde_json::from_str(&get_json(&srv2.url(), fleet::RECORDS).unwrap()).unwrap();
+        let fleet = fleet::fleet(&answer, now());
+        assert_eq!(
+            fleet.len(),
+            1,
+            "the superseded record is not this node's last"
+        );
+        assert_eq!(fleet[0].result, "updated");
+
         // the host's other effects are never reached by a broadcast
         assert_eq!((h.exec)(&[]), (false, String::new()));
         assert!(!(h.alive)(1));
-        assert_eq!((h.now)(), 0);
-        (h.sleep)(std::time::Duration::ZERO);
         // and the doctor of a machine that is no declared hub says nothing of a hub service
-        let report = mesh_doctor(&ctx, Empty {}).unwrap();
+        let report = mesh_doctor(&ctx1, Empty {}).unwrap();
         assert!(!report.checks.iter().any(|c| c.check == "hub_service"));
+        srv1.stop();
+        srv2.stop();
+    }
+
+    /// The display name the broadcast reads is where `mesh.identity` answers it.
+    #[test]
+    fn the_identity_answer_carries_the_label_the_broadcast_reads() {
+        let identity = crate::mesh::NodeIdentity::ephemeral().unwrap();
+        let report = MeshIdentityReport {
+            path: None,
+            present: true,
+            identity: Some(identity.public.clone()),
+            error: None,
+        };
+        let v = serde_json::to_value(&report).unwrap();
+        assert_eq!(
+            crate::mesh::hub_service::fleet::label_of(&v).as_deref(),
+            Some(identity.public.display_name.as_str())
+        );
+        assert_eq!(
+            crate::mesh::hub_service::fleet::label_of(&serde_json::json!({ "present": false })),
+            None
+        );
     }
 
     /// Over MCP a session writes records as itself alone (I4665): naming another session is
