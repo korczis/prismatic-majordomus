@@ -82,7 +82,7 @@ expect_grep '^  locator: "toolu_4669#0"$' "$F"
 expect_grep '^  transcript: "session.jsonl"$' "$F"
 expect_grep '^  by: ".+ <.+>"$' "$F"
 expect_no_grep "$T" "$F"          # the transcript's path is never written, only its name
-sha="$( { sed -n 1p "$TR"; sed -n 3p "$TR"; } | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-64)"
+sha="$( { sed -n 1p "$TR"; sed -n 3p "$TR"; } | mj_sha256_hex)"
 expect_grep "^  sha256: \"$sha\"\$" "$F"
 # the registry reads the kind from this tree's distribution (its share/, whichever executable
 # answers) and finds nothing wrong with the record
@@ -207,7 +207,7 @@ rm -f .ai/repo/answers/A-20261129-broken.yaml
 # negative control: the label check alone, with digests left consistent
 python_free_label() { sed 's/^  - "No"$/  - "Maybe"/' "$1"; }
 python_free_label .ai/repo/answers/A-20261125-second.yaml > "$T/second.yaml" && mv "$T/second.yaml" .ai/repo/answers/A-20261125-second.yaml
-d="$(printf '{"selected":["Maybe"],"free_text":""}' | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-64)"
+d="$(printf '{"selected":["Maybe"],"free_text":""}' | mj_sha256_hex)"
 sed -i.bak "s/^  answer: .*/  answer: \"$d\"/" .ai/repo/answers/A-20261125-second.yaml; rm -f .ai/repo/answers/*.bak
 doctrine check
 expect_grep 'A-20261125-second.yaml — it selects a label that was not offered'

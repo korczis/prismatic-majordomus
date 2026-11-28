@@ -193,6 +193,11 @@ projection = "none"
 reason = "The mesh declaration is one checkout's identity on the local network. It is operational state of an installation, not a fact about the product."
 
 [[kinds]]
+kind = "owner-answer"
+projection = "none"
+reason = "An owner's answer is provenance for the records that cite it (owner-answer:<id>), read by `question answer` and the validator; its verbatim text may be private to the repository, so no public page quotes it."
+
+[[kinds]]
 kind = "prompt"
 projection = "none"
 reason = "A prompt is an input to a provider, rendered with the repository's own state. Published on its own it would read as documentation of something a visitor cannot run."
