@@ -180,6 +180,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `release/v1.1.0` | `json` | — | the release record v1.1.0 |
 | `release/v1.2.0` | `json` | — | the release record v1.2.0 |
 | `release/v1.3.0` | `json` | — | the release record v1.3.0 |
+| `release/v1.4.0` | `json` | — | the release record v1.4.0 |
 | `schemas/majordomus.adr/v1` | `json` | — | the document schema `share/schemas/majordomus/adr/adr.v1.proto` |
 | `schemas/majordomus.application/v1` | `json` | — | the document schema `share/schemas/majordomus/application/application.v1.proto` |
 | `schemas/majordomus.capture/v1` | `json` | — | the document schema `share/schemas/majordomus/capture/capture.v1.proto` |
@@ -314,7 +315,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `deploy/gigalixir/bin/compile` | `deployment` | text | 432 | `ec41143398e3794a` |
 | `deploy/gigalixir/bin/detect` | `deployment` | text | 345 | `60601c82b8b7adb3` |
 | `deploy/gigalixir/bin/release` | `deployment` | text | 354 | `1a9af0500bbe3fc3` |
-| `docs/INSTALL.md` | `install-guide` | markdown | 16959 | `4a14c95661bd0984` |
+| `docs/INSTALL.md` | `install-guide` | markdown | 17061 | `6687a388751794f0` |
 | `docs/generated/artifacts.json` | `artifacts` | json | — | — (this file) |
 | `docs/generated/artifacts.md` | `artifacts` | markdown | — | — (this file) |
 | `docs/generated/artifacts.yaml` | `artifacts` | yaml | — | — (this file) |
@@ -322,9 +323,9 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/benchmarks.md` | `benchmarks` | markdown | 28664 | `f8137e0703d1da0f` |
 | `docs/generated/benchmarks.yaml` | `benchmarks` | yaml | 46247 | `0efb9e19aaccfee4` |
 | `docs/generated/capabilities.md` | `capabilities` | markdown | 49882 | `c6644adc5410e7b0` |
-| `docs/generated/changelog.json` | `changelog` | json | 2076390 | `7fc1432d447a32ab` |
-| `docs/generated/changelog.md` | `changelog` | markdown | 381156 | `d72d95f7b1acaff9` |
-| `docs/generated/changelog.yaml` | `changelog` | yaml | 1632715 | `ed66a857d8622f72` |
+| `docs/generated/changelog.json` | `changelog` | json | 2100666 | `ba03c0a5e408c24a` |
+| `docs/generated/changelog.md` | `changelog` | markdown | 384874 | `24449206b5a85fe7` |
+| `docs/generated/changelog.yaml` | `changelog` | yaml | 1651644 | `398ab6204c42b540` |
 | `docs/generated/cli.json` | `cli` | json | 1405925 | `00fae42c6c283a6c` |
 | `docs/generated/cli.md` | `cli` | markdown | 620456 | `7c5463b66eb6676a` |
 | `docs/generated/cli.yaml` | `cli` | yaml | 1102844 | `495fbdb3a0f8bf48` |
@@ -335,8 +336,8 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/economics.json` | `economics` | json | 56203 | `36704311bc48b4d0` |
 | `docs/generated/economics.md` | `economics` | markdown | 15763 | `54838550e08d4166` |
 | `docs/generated/economics.yaml` | `economics` | yaml | 46587 | `6e65a29ee713cc8e` |
-| `docs/generated/entities.json` | `entities` | json | 736951 | `ef1348709b9e1e66` |
-| `docs/generated/graph.json` | `graph` | json | 6842068 | `1993b9e74e356807` |
+| `docs/generated/entities.json` | `entities` | json | 736951 | `5604fc748a998722` |
+| `docs/generated/graph.json` | `graph` | json | 6843001 | `8b0f9ca74d997aef` |
 | `docs/generated/graph.schema.json` | `graph-schema` | json | 7616 | `6602c5951cb841e2` |
 | `docs/generated/modules/artifacts.md` | `modules/artifacts` | markdown | 1741 | `dc440f25aebcd5c2` |
 | `docs/generated/modules/blackboard.md` | `modules/blackboard` | markdown | 2710 | `f3192c5863e19fc1` |
@@ -464,18 +465,18 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `share/ui/favicon.svg` | `design-mark` | text | 903 | `b994e39b5c565e7d` |
 | `share/version.txt` | `version` | text | 229 | `e91a3e201d9e66b9` |
 | `site/data/registry/design.json` | `site-design` | json | 11586 | `bad5b3fa1745542f` |
-| `site/data/registry/distribution.json` | `site-distribution` | json | 3001 | `0826f402a737d7fe` |
+| `site/data/registry/distribution.json` | `site-distribution` | json | 3001 | `8c39b26c985419e7` |
 | `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 886546 | `9751e260246814ed` |
-| `site/data/registry/product-graph.json` | `site-product-graph` | json | 112747 | `6d53caca52eba9ce` |
-| `site/data/registry/product.json` | `site-product` | json | 789295 | `f570a2f1b6dcad5a` |
-| `site/data/registry/registry.json` | `site-registry` | json | 9318406 | `181b5baed406496f` |
+| `site/data/registry/product-graph.json` | `site-product-graph` | json | 112747 | `4277a831eebfb27c` |
+| `site/data/registry/product.json` | `site-product` | json | 789295 | `939b1bacdc281d80` |
+| `site/data/registry/registry.json` | `site-registry` | json | 9318704 | `0f8b127849d0aa4d` |
 | `site/data/registry/why-graph.json` | `site-why-graph` | json | 180162 | `0e114c4c23dea371` |
 | `site/data/registry/why.json` | `site-why` | json | 349923 | `39f8685c9b896c75` |
 | `site/static/favicon.svg` | `design-mark` | text | 903 | `b994e39b5c565e7d` |
 | `site/static/images/logo-mark.svg` | `design-mark` | text | 903 | `b994e39b5c565e7d` |
 | `site/static/images/logo.svg` | `design-logo` | text | 1058 | `ed9c4125aedc4574` |
 | `site/static/install.sh` | `installer` | text | 37694 | `ab92544291fdbe9c` |
-| `site/static/releases/latest.json` | `release/latest` | json | 2375 | `8c31b77f62f23dfd` |
+| `site/static/releases/latest.json` | `release/latest` | json | 2375 | `bb4a4a58d31f3858` |
 | `site/static/releases/v0.10.0.json` | `release/v0.10.0` | json | 2397 | `d5d062b81a621263` |
 | `site/static/releases/v0.11.0.json` | `release/v0.11.0` | json | 2397 | `d314f8a7caa0916f` |
 | `site/static/releases/v0.12.0.json` | `release/v0.12.0` | json | 2397 | `e3d6bf49c49ac776` |
@@ -521,3 +522,4 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `site/static/releases/v1.1.0.json` | `release/v1.1.0` | json | 2375 | `7bd03d267b283920` |
 | `site/static/releases/v1.2.0.json` | `release/v1.2.0` | json | 2375 | `8f9172aeb78f2974` |
 | `site/static/releases/v1.3.0.json` | `release/v1.3.0` | json | 2375 | `8c31b77f62f23dfd` |
+| `site/static/releases/v1.4.0.json` | `release/v1.4.0` | json | 2375 | `bb4a4a58d31f3858` |

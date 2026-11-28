@@ -7,6 +7,62 @@ Every entry below is derived: a section per release the layer records, its decis
 
 Current version: **1.4.0**
 
+## v1.4.0 — 2026-11-28
+
+### Added
+
+- **server**: a host lists every Majordomus runtime of its user, with no checkout open (I3184) (`535d36e4b`)
+- **worktree**: every deleting sweep asks one liveness predicate, failing closed (I4346) (`82d02e42d`)
+- **intent**: a criterion cites the repository's own check (I3395) (`0cf73335a`)
+
+### Fixed
+
+- **test**: case 3991 waits for the released state as it waits for the release event (`a83174d78`)
+- **worktree**: a bounded fetch runs ssh in batch mode unless the person chose the ssh (`55fdd713e`)
+- **integration**: a drain's second signal ends the groups it leads before it ends the process (`5583f7f64`)
+- **process**: name the macOS boot by its session uuid and bound the reader past the kill (`cb00b23fe`)
+- **evidence**: declared_verifications owns a discovery; case 367 lints clean (I3395, #2973) (`9e4d9abba`)
+- **docs**: the build host's guard section has an anchor zola and GitHub both resolve (I4343, #2745) (`78122fc3c`)
+- **mesh**: BuildHostObserved links the check that judges it (I4343) (`375e828a3`)
+- **mesh**: the build-host observation's public items carry examples and are formatted (I4343) (`d977e8fb3`)
+- **mesh**: the build-host observation event lists its fields for the mesh check (`38a00c7fa`)
+- **intent**: verification runs are ordered canonically and documented (I3395) (`d85662cc2`)
+- **ci**: plan-record-cases runs case 4266, which reads the plan (#2611) (`7a5ae8558`)
+- **derive**: a lock path that cannot be made is named and given up on (`8cbb25cc2`)
+- **mesh**: a build host observes its own guard every five minutes (I4343) (`58b9d705d`)
+- **plan**: plan show names why a root issue waits and reads milestone counts by name (I4266) (`af5337aeb`)
+
+### Tests
+
+- **runtimes**: the host's version question and the test log writer are run (`98c508fff`)
+- **runtimes**: cover every changed line of the host inventory (I3184) (`0c8d53a23`)
+- **mesh**: mesh.doctor not asked for the build host observes none (I4343, #2745) (`9551f8a9a`)
+- **worktree**: a path no tree holds and a mesh that names nothing are judged (I4346, #2979) (`d7c95a86e`)
+- **mesh**: every changed line of the build host observation is run by a test (I4343, #2745) (`67cf9d4fd`)
+- **worktree**: every line the liveness predicate adds runs under a test (I4346, #2979) (`0cfca8700`)
+- **evidence**: every line of --verify is run by a test (I3395, #2973) (`038324350`)
+- **server**: the host inventory's public items carry examples, lease::host a test (I3184) (`47112a3f8`)
+- **worktree**: the environment holder is a process macOS lets anyone read (I4346) (`494eb8d23`)
+
+### Housekeeping
+
+- **derive**: top 20261128a's derived data follows its last merge (`aa4aec40e`)
+- **release**: top 20261128a declares 1.4.0; server.rs owns its second discovery (I3184) (`0f0c83cd0`)
+- **plan**: record I4634, I4721, I4810 done from merged work (merged_not_recorded drift) (`5befc37a4`)
+- **release**: record v1.3.0 and the metadata it publishes (`ff07ab53f`)
+- **derive**: train 21b's delivery observes its own head (`b6b64de28`)
+- **derive**: the derived data of #2745 observes its committed merge da92be066b5 (`43c578375`)
+
+### Published
+
+- `macos-aarch64` — majordomus-v1.4.0-aarch64-apple-darwin.tar.gz (`55dab21f813e`)
+- `macos-x86_64` — majordomus-v1.4.0-x86_64-apple-darwin.tar.gz (`74d54936ad6b`)
+- `linux-x86_64-gnu` — majordomus-v1.4.0-x86_64-unknown-linux-gnu.tar.gz (`ca10b5ba89e8`)
+- `linux-x86_64-musl` — majordomus-v1.4.0-x86_64-unknown-linux-musl.tar.gz (`6d59e91bc29e`)
+- `linux-aarch64-gnu` — majordomus-v1.4.0-aarch64-unknown-linux-gnu.tar.gz (`e462f0f3cb45`)
+- `linux-aarch64-musl` — majordomus-v1.4.0-aarch64-unknown-linux-musl.tar.gz (`4ed4714f4791`)
+
+
 ## v1.3.0 — 2026-11-27
 
 ### Added
