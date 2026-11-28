@@ -39058,6 +39058,8 @@
             "--follow --count N exits after N signals",
             "--format ndjson prints one JSON document per line"
           ],
+          "completed_at": "2026-11-28T14:34:22Z",
+          "completed_event": "sha256:2ac19b25d9aa92f4e46d45f5c01bafa178c8b956179cb2ec4c7622b6cda32d19",
           "created_at": "2026-10-10",
           "current_state": "No command.",
           "depends_on": [
@@ -39079,7 +39081,9 @@
             "test/cases/1051_a_followed_stream_can_be_waited_on.sh"
           ],
           "slug": "monitor-cli",
-          "updated_at": "2026-10-10",
+          "started_at": "2026-11-28T14:32:54Z",
+          "started_event": "sha256:547c9aef9269133793b6d21ddde728d905547a5e865ac5ae241f4eda85e73d01",
+          "updated_at": "2026-11-28T14:34:22Z",
           "validation": [
             "MJ_TEST_JOBS=4 bash test/run.sh 1050 1051"
           ],
@@ -39142,6 +39146,8 @@
             "The home page and the mesh page link it",
             "It works at phone width"
           ],
+          "completed_at": "2026-11-28T14:36:34Z",
+          "completed_event": "sha256:1bc722a24641bd8c39a04eb5204273e3728323a153ca011699313dd81a59b871",
           "created_at": "2026-10-10",
           "current_state": "No page.",
           "depends_on": [
@@ -39161,7 +39167,9 @@
             "test/cases/1053_the_cockpit_follows_the_stream.sh"
           ],
           "slug": "monitor-cockpit",
-          "updated_at": "2026-10-10",
+          "started_at": "2026-11-28T14:35:12Z",
+          "started_event": "sha256:baaf523931f2dd17aafcd47ce882376a6b454722c2c8357e3eb30347afa2d32a",
+          "updated_at": "2026-11-28T14:36:34Z",
           "validation": [
             "MJ_TEST_JOBS=4 bash test/run.sh 1053"
           ],
@@ -39222,6 +39230,8 @@
             "docs/MONITOR.md documents every option and every signal kind",
             "The site carries the docs page and the article and site-check passes"
           ],
+          "completed_at": "2026-11-28T14:39:41Z",
+          "completed_event": "sha256:8d6533513ee07b4a98ce4e171fe01f1f0b9a550f07689c48e99260708f2a2f66",
           "created_at": "2026-10-10",
           "current_state": "Nothing documents it.",
           "depends_on": [
@@ -39243,7 +39253,9 @@
             "site"
           ],
           "slug": "monitor-docs",
-          "updated_at": "2026-10-10",
+          "started_at": "2026-11-28T14:37:18Z",
+          "started_event": "sha256:7625f16e57b860b4cb29b1ccc29049618fcd44a5ddedd2122fcace82c24e9c88",
+          "updated_at": "2026-11-28T14:39:41Z",
           "validation": [
             "bin/majordomus plan validate"
           ],
@@ -43912,6 +43924,8 @@
             "The evidence job on a plan without suite and crate lanes records a planned-empty report and passes",
             "The record PR shows that verdict as a check on its head without a person approving a run"
           ],
+          "completed_at": "2026-11-28T14:43:49Z",
+          "completed_event": "sha256:6f51eb17418b9a622c56d31e77322a7260a57a4f8253ab14f7f2ecb3b8257231",
           "created_at": "2026-10-14",
           "depends_on": [],
           "evidence_required": [
@@ -43937,7 +43951,9 @@
             "test/cases"
           ],
           "slug": "a-record-pr-gets-a-passing-verdict",
-          "updated_at": "2026-11-09",
+          "started_at": "2026-11-28T14:40:52Z",
+          "started_event": "sha256:6e738cd72faa8c1961eb18c2bee7349999c9a023ef65d03109b1f85ced81632c",
+          "updated_at": "2026-11-28T14:43:49Z",
           "validation": [
             "bin/majordomus plan validate"
           ]
@@ -62509,6 +62525,8 @@
             "A failing run, or a passing run at another tree, does not",
             "Case 367's existing assertions still hold"
           ],
+          "completed_at": "2026-11-28T14:47:27Z",
+          "completed_event": "sha256:9f899e4d63ac1e9645b63089cfc50444ff3c4e197c28ed25e7bf8b908f80a6fb",
           "created_at": "2026-10-19",
           "desired_state": "In a foreign fixture, a verify: criterion goes from unresolved to current after a recorded passing run, and to stale after the tree changes.",
           "evidence_required": [
@@ -62543,7 +62561,9 @@
             "the-product-proves-it-pays#a-criterion-can-cite-the-repositorys-own-check"
           ],
           "slug": "a-criterion-cites-the-repositorys-own-check",
-          "updated_at": "2026-11-07",
+          "started_at": "2026-11-28T14:45:04Z",
+          "started_event": "sha256:c6c1803d48784057a0bb6a4bebf6800117e29424055b3bffd9e07788e9029aad",
+          "updated_at": "2026-11-28T14:47:27Z",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test intent",
             "bash test/run.sh 367_an_intent_is_satisfied_only_by_evidence",
@@ -70260,7 +70280,7 @@
             "a-build-reuses-what-the-mesh-already-built#reuse-is-measured-on-real-nodes"
           ],
           "slug": "a-build-directory-archive-is-measured-before-it-is-built",
-          "updated_at": "2026-10-22",
+          "updated_at": "2026-11-28T14:54:50Z",
           "validation": [
             "bin/majordomus plan validate"
           ]
@@ -71828,6 +71848,8 @@
             "A push of any non-deletion ref runs the plan as before",
             "The exemption sits beside the refs/majordomus/* one in the hook, covers a push of deletions plus refs/majordomus/* refs, and exits before finish --check, case-numbers and run-plan"
           ],
+          "completed_at": "2026-11-28T14:25:02Z",
+          "completed_event": "sha256:5aa58750a528efe82b1eccb0d8c122cac3def537717a71e2910a86a943cf1f7b",
           "created_at": "2026-10-23",
           "current_state": "Not built: this issue is planned by the milestone a-session-proceeds-through-the-mesh and nothing of it exists.",
           "desired_state": "The acceptance criteria below hold and case 4008 proves them.",
@@ -71849,7 +71871,9 @@
             "a-session-proceeds-through-the-mesh#heavy-work-shares-the-machine"
           ],
           "slug": "a-push-that-only-deletes-runs-no-plan",
-          "updated_at": "2026-10-23",
+          "started_at": "2026-11-28T14:21:58Z",
+          "started_event": "sha256:7fa60a83a6b61b1fe2ba0835263e34c606a4945d4377040090f8bb44817838bf",
+          "updated_at": "2026-11-28T14:25:02Z",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4008_a_push_that_only_deletes_runs_no_plan"
           ],
@@ -76160,6 +76184,8 @@
         "route": "/cockpit/objects/issue/i4346",
         "source": ".ai/repo/project/issues/I4346.yaml",
         "facts": {
+          "completed_at": "2026-11-28T14:50:14Z",
+          "completed_event": "sha256:e8896e08e5f69f79a077c9fc438810fb78b65879887daf2fcc60e4b21fc1fbd2",
           "created_at": "2026-10-29",
           "depends_on": [],
           "evidence_required": [
@@ -76193,7 +76219,9 @@
           ],
           "serves": [],
           "slug": "every-deleting-sweep-asks-one-liveness-predicate",
-          "updated_at": "2026-11-07",
+          "started_at": "2026-11-28T14:48:11Z",
+          "started_event": "sha256:94c1a020d09e4525d8aef42acc0e4cd287df39f1c4dc945ae5380bcc4a38e245",
+          "updated_at": "2026-11-28T14:50:14Z",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib worktree::liveness",
             "bash test/run.sh 611_the_reclaim_refuses_what_it_cannot_prove 276_disk_is_bounded",
@@ -77543,6 +77571,8 @@
             "PREPARE run against a git whose fetch is refused twice prepares the worktree and fetches exactly three times",
             "PREPARE run against a git whose fetch is always refused fails after exactly MJ_OFFLOAD_FETCH_TRIES fetches, with git's refusal on stderr"
           ],
+          "completed_at": "2026-11-28T14:27:36Z",
+          "completed_event": "sha256:d29e5f63c3e75135a04e6bacb358eebb1c0018abbbe0f596e7815f3a3c9cb4b8",
           "created_at": "2026-10-29",
           "current_state": "On master 5370ee63d19 PREPARE fetches origin, and the uploaded bundle, once each under set -e; a refused fetch fails the prepare and the offload with exit 12.",
           "depends_on": [],
@@ -77563,7 +77593,9 @@
             "apps/majordomus-cli/src/offload/run.rs"
           ],
           "slug": "an-offload-fetch-waits-its-turn",
-          "updated_at": "2026-10-29",
+          "started_at": "2026-11-28T14:26:27Z",
+          "started_event": "sha256:3a9ab5d1ad66557e3f8e086a16c62911aec3c9a3c8943659c16fc03fd7b66a33",
+          "updated_at": "2026-11-28T14:27:36Z",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload::run"
           ]
@@ -77583,6 +77615,8 @@
             "Cases 190, 3723, 12c, 107 and 1072 pass",
             "scripts/cockpit-assets --check passes: the built stylesheets match their sources"
           ],
+          "completed_at": "2026-11-28T14:53:09Z",
+          "completed_event": "sha256:6fcc83fed852a433927c9719a1764bb989924eb6142213195967553b086836b5",
           "created_at": "2026-10-29",
           "depends_on": [],
           "evidence_required": [
@@ -77616,7 +77650,9 @@
             "docs/UI.md"
           ],
           "slug": "the-graphs-read-at-a-glance-and-answer-a-hand",
-          "updated_at": "2026-10-29",
+          "started_at": "2026-11-28T14:51:28Z",
+          "started_event": "sha256:144db8af71c68cd96acd6ba1bd4c0e276edd6191fb3cb03a436540bb0c02881a",
+          "updated_at": "2026-11-28T14:53:09Z",
           "validation": [
             "scripts/ci/design-check",
             "scripts/interaction-probe --spec graph",
@@ -80858,6 +80894,8 @@
         "route": "/cockpit/objects/issue/i4531",
         "source": ".ai/repo/project/issues/I4531.yaml",
         "facts": {
+          "completed_at": "2026-11-28T14:30:40Z",
+          "completed_event": "sha256:3610c154080a7e781e7d568fe6c7f4e1fe7ff472ad269c372a5578ee0eb3fc03",
           "created_at": "2026-11-06",
           "depends_on": [],
           "evidence_required": [
@@ -80883,7 +80921,10 @@
             "site/content/plan/I4531.md"
           ],
           "serves": [],
-          "slug": "the-pages-name-the-pre-release-that-was-published"
+          "slug": "the-pages-name-the-pre-release-that-was-published",
+          "started_at": "2026-11-28T14:28:50Z",
+          "started_event": "sha256:dfbcfcee5941d2b7c716094b6070a13755382961406e0cfde1a81554dd9535f2",
+          "updated_at": "2026-11-28T14:30:40Z"
         }
       },
       {
