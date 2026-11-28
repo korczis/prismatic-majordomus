@@ -6,7 +6,8 @@
 #
 # What is proved: a first install, an idempotent second, an upgrade, a refused downgrade,
 # a pinned version, --init, the PATH hint, an upgrade that keeps a superseded tree a process
-# still runs from (and removes it once nothing does), and — the half that matters — that every failure
+# still runs from (and removes it once nothing does), the firewall step an upgrade on a Mac with
+# the application firewall on names (I4683), and — the half that matters — that every failure
 # leaves a working installation working: a wrong digest, no digest tool or a malformed digest,
 # a truncated download, an archive that escapes its own directory, an archive that carries a
 # link, a missing release, and a destination that cannot be written. And the closing report
@@ -242,6 +243,61 @@ kill "$holder"; wait "$holder" 2>/dev/null || true
 trap 'stop_http' EXIT INT TERM HUP
 install_run --force >/dev/null 2>&1 || { echo "    a forced reinstall failed"; exit 1; }
 [ -d "$old_tree" ] && { echo "    an unused superseded tree was left behind"; exit 1; }
+
+# --- on a Mac with the application firewall on, an upgrade names the step that re-admits it ---
+# The firewall admits a program by its path and each version has its own (I4683). A fixture
+# socketfilterfw stands in for the real one and records every call: the installer only
+# reads it, and names `mesh firewall apply` exactly when an earlier version of this
+# installation is listed and this one is not.
+FWT="$T/fw"; mkdir -p "$FWT"
+cat > "$FWT/socketfilterfw" <<FIXTURE
+#!/bin/sh
+printf '%s\n' "\$*" >> "$FWT/calls"
+case "\$1" in
+  --getglobalstate) cat "$FWT/state" ;;
+  --listapps) cat "$FWT/apps" ;;
+  *) echo "the installer changed the firewall: \$*" >&2; exit 9 ;;
+esac
+FIXTURE
+chmod 0755 "$FWT/socketfilterfw"
+fw_listing() { # <paths...>: --listapps as socketfilterfw prints it
+  printf 'ALF: total number of apps = %s \n\n' "$#"
+  n=0
+  for p in "$@"; do
+    n=$((n + 1))
+    printf '%s :  %s \n \t ( Allow incoming connections ) \n' "$n" "$p"
+  done
+}
+fw_install() { # -> $out
+  : > "$FWT/calls"
+  out="$(env MAJORDOMUS_SOCKETFILTERFW="$FWT/socketfilterfw" HOME="$HOMEDIR" \
+    MAJORDOMUS_RELEASE_BASE_URL="$HTTP_BASE" MAJORDOMUS_INSECURE_BASE_URL=1 \
+    sh "$ROOT/site/static/install.sh" --force 2>&1)" \
+    || { echo "    the install with a firewall failed: $out"; exit 1; }
+}
+tool_at() { printf '%s' "$HOMEDIR/.local/share/majordomus/versions/$1/libexec/majordomus-cli"; }
+echo 'Firewall is enabled. (State = 1)' > "$FWT/state"
+fw_listing "$(tool_at "$older")" /Applications/Other.app > "$FWT/apps"
+fw_install
+printf '%s\n' "$out" | grep -q "admits an earlier version of this installation by its path" \
+  || { echo "    an upgrade the firewall no longer admits did not say so: $out"; exit 1; }
+printf '%s\n' "$out" | grep -qF "sudo $BIN/majordomus mesh firewall apply" \
+  || { echo "    the firewall step was not named: $out"; exit 1; }
+[ "$(sort -u "$FWT/calls" | tr '\n' ' ')" = "--getglobalstate --listapps " ] \
+  || { echo "    the installer did more than read the firewall:"; cat "$FWT/calls"; exit 1; }
+# admitted at this version already, the firewall off, or only another installation listed: silence
+fw_listing "$(tool_at "$older")" "$(tool_at "$VERSION")" > "$FWT/apps"
+fw_install
+if printf '%s\n' "$out" | grep -q "^Firewall:"; then echo "    an admitted version was told to apply the firewall: $out"; exit 1; fi
+fw_listing "$(tool_at "$older")" > "$FWT/apps"
+echo 'Firewall is disabled. (State = 0)' > "$FWT/state"
+fw_install
+if printf '%s\n' "$out" | grep -q "^Firewall:"; then echo "    a firewall that is off was told to be applied: $out"; exit 1; fi
+echo 'Firewall is enabled. (State = 1)' > "$FWT/state"
+fw_listing /opt/other/versions/0.0.1/libexec/majordomus-cli /Applications/Other.app > "$FWT/apps"
+fw_install
+if printf '%s\n' "$out" | grep -q "^Firewall:"; then echo "    another installation's entry was taken for this one's: $out"; exit 1; fi
+[ "$("$BIN/majordomus" version)" = "majordomus $VERSION" ] || { echo "    the firewall checks changed the installation"; exit 1; }
 
 # --- a destination that cannot be written is named, and sudo is never reached -------------------------
 mkdir -p "$T/readonly" && chmod 500 "$T/readonly"

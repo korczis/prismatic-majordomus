@@ -123,6 +123,8 @@ environment:
   MAJORDOMUS_GH         the GitHub CLI to verify provenance with (default: gh)
   MAJORDOMUS_LOCK_WAIT  seconds to wait for another installation into the same prefix
                         that is still running (default: 120)
+  MAJORDOMUS_SOCKETFILTERFW  the macOS application firewall tool the closing report
+                        reads (default: /usr/libexec/ApplicationFirewall/socketfilterfw)
   NO_COLOR, CI — plain output
 
 Documentation: $MJ_BASE_URL/docs/install/
@@ -772,6 +774,32 @@ tree_holders() {
   printf '%s\n' "$procs" | grep -F -- "$1/"
 }
 
+# --------------------------------------------------------------------------- firewall
+
+# The macOS application firewall admits a program by its path, and every version has a path
+# of its own, so a hub or a server serving the LAN whose earlier version the firewall
+# admitted is not admitted at this one until `mesh firewall apply` runs again, as root
+# (I4683). The installer never uses sudo and never changes the firewall: it reads the
+# firewall's state and list, and when an earlier version of this installation is listed
+# and this one is not, the closing report names the step. A firewall it cannot read, or
+# one that is off, says nothing.
+MJ_FIREWALL_STEP=0
+firewall_check() {
+  fw=${MAJORDOMUS_SOCKETFILTERFW:-/usr/libexec/ApplicationFirewall/socketfilterfw}
+  [ -x "$fw" ] || return 0
+  fw_state=$("$fw" --getglobalstate 2>/dev/null) || return 0
+  case "$fw_state" in *"State = 0"* | *disabled*) return 0 ;; esac
+  fw_apps=$("$fw" --listapps 2>/dev/null) || return 0
+  fw_tool="libexec/$MJ_BINARY-cli"
+  if printf '%s\n' "$fw_apps" | grep -qF -- "$MJ_PREFIX/versions/$MJ_VERSION/$fw_tool"; then
+    return 0
+  fi
+  if printf '%s\n' "$fw_apps" | grep -F -- "$MJ_PREFIX/versions/" | grep -qF -- "/$fw_tool"; then
+    MJ_FIREWALL_STEP=1
+  fi
+  return 0
+}
+
 # --------------------------------------------------------------------------- path
 
 path_hint() {
@@ -918,10 +946,14 @@ REPORT
 
   step "Installing ..."
   install_tree
+  firewall_check
 
   printf '\n%s%s v%s installed successfully.%s\n\n' "$mj_colour_on" "$MJ_BINARY" "$MJ_VERSION" "$mj_colour_off" >&2
   printf 'Binary:\n  %s\n\n' "$MJ_INSTALL_DIR/$MJ_BINARY" >&2
   printf 'Verified:\n  %s\n\n' "$MJ_VERIFIED" >&2
+  if [ "$MJ_FIREWALL_STEP" = 1 ]; then
+    printf 'Firewall:\n  the macOS application firewall admits an earlier version of this installation by its path,\n  and not this one. A hub, or a server that serves the LAN, needs it admitted again:\n\n    sudo %s mesh firewall apply\n\n  which also removes the entries of the earlier versions.\n\n' "$MJ_INSTALL_DIR/$MJ_BINARY" >&2
+  fi
   if path_hint; then
     printf 'Verify:\n  %s --version\n\nStart:\n  %s init\n' "$MJ_BINARY" "$MJ_BINARY" >&2
   else

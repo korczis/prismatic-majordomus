@@ -83580,13 +83580,18 @@
             "apps/majordomus-cli/src/mesh/firewall.rs",
             "share/install/install.sh.in",
             "docs/MESH.md",
-            "test/cases/495_the_firewall_admits_the_mesh.sh"
+            "test/cases/495_the_firewall_admits_the_mesh.sh",
+            "test/cases/85_installer.sh",
+            "site/static/install.sh"
           ],
           "serves": [],
           "slug": "an-upgrade-keeps-the-firewall-admission",
+          "updated_at": "2026-11-28",
           "validation": [
             "bin/majordomus plan validate",
-            "MJ_TEST_JOBS=2 bash test/run.sh 495_the_firewall_admits_the_mesh"
+            "MJ_TEST_JOBS=2 bash test/run.sh 495_the_firewall_admits_the_mesh",
+            "bash test/run.sh 85_installer",
+            "cargo test --lib mesh::firewall"
           ]
         }
       },

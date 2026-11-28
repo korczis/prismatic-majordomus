@@ -1164,10 +1164,15 @@ verdict     the kernel logged 109 inbound datagram(s) or connection(s) toward th
 ```
 
 **What it is not.** A firewall manager: it admits the mesh's ports from the fleet's private
-networks and touches no other rule, never widens a source to a public range, and never
-removes anything. On macOS the application firewall admits an executable, not a port, so the
-plan there is the server's executable allowed inbound, and a machine whose application
-firewall is off needs nothing. Where no backend is found nothing is observed and the check
+networks and touches no other rule, never widens a source to a public range, and removes
+nothing but its own leftovers. On macOS the application firewall admits an executable, not a
+port, so the plan there is the server's executable allowed inbound, and a machine whose
+application firewall is off needs nothing. Because the installer gives every version a path of
+its own, each upgrade leaves the earlier version's entry behind and the new one unadmitted:
+the installer's closing report names `sudo majordomus mesh firewall apply` when it finds that,
+and apply then also removes the entries of this installation's other versions and of this
+tool's binaries under the per-user temporary folder (`/var/folders/*/*/T/mj*/`), and no other
+entry (I4683). Where no backend is found nothing is observed and the check
 holds as an absence, like `runtime` in a process no server runs in.
 
 **Recorded, 2026-10-08.** On lundra the report above was taken as the owner, then as root

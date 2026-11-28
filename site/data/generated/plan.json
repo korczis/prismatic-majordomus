@@ -83151,7 +83151,9 @@
         "apps/majordomus-cli/src/mesh/firewall.rs",
         "share/install/install.sh.in",
         "docs/MESH.md",
-        "test/cases/495_the_firewall_admits_the_mesh.sh"
+        "test/cases/495_the_firewall_admits_the_mesh.sh",
+        "test/cases/85_installer.sh",
+        "site/static/install.sh"
       ],
       "non_scope": [
         "Activating the new version under the service manager and rolling back: I2722",
@@ -83162,13 +83164,15 @@
       "current_state": "Observed as above. apps/majordomus-cli/src/mesh/firewall.rs drives /usr/libexec/ApplicationFirewall/socketfilterfw; share/install/install.sh.in is the installer template. Every upgrade on a macOS hub with the firewall on therefore loses inbound admission until a person runs firewall apply with sudo.",
       "desired_state": "After an upgrade on a macOS hub with the firewall on, mesh doctor's firewall check passes without a further sudo step, or the installer's output names that step; after firewall apply the list holds one entry for the current version and none for earlier versions or temporary binaries.",
       "acceptance_criteria": [
-        "Case 495, with a fixture socketfilterfw that records its calls, shows that after an install of a second version the admitted path still runs the current version, or that the installer prints the firewall step",
-        "firewall apply over a fixture list holding entries for two earlier versions and a temporary test binary leaves only the current entry",
+        "Case 85, with a fixture socketfilterfw that records its calls, shows that after an install of a second version the installer prints the firewall step, only reads the firewall, and says nothing when this version is admitted, the firewall is off or only another installation is listed (case 85 holds the two-version fixture release; case 495 has none)",
+        "firewall apply over a fixture list holding entries for two earlier versions and a temporary test binary leaves only the current entry (and the operator's own entries): firewall.rs an_upgrade_keeps_the_firewall_admission",
         "Negative control: both assertions fail against master"
       ],
       "validation": [
         "bin/majordomus plan validate",
-        "MJ_TEST_JOBS=2 bash test/run.sh 495_the_firewall_admits_the_mesh"
+        "MJ_TEST_JOBS=2 bash test/run.sh 495_the_firewall_admits_the_mesh",
+        "bash test/run.sh 85_installer",
+        "cargo test --lib mesh::firewall"
       ],
       "evidence_required": [
         "an_upgrade_keeps_the_firewall_admission"

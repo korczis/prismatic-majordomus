@@ -336,7 +336,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/economics.md` | `economics` | markdown | 15763 | `54838550e08d4166` |
 | `docs/generated/economics.yaml` | `economics` | yaml | 46587 | `6e65a29ee713cc8e` |
 | `docs/generated/entities.json` | `entities` | json | 736951 | `ef1348709b9e1e66` |
-| `docs/generated/graph.json` | `graph` | json | 6841202 | `06e6c84f6fa5626e` |
+| `docs/generated/graph.json` | `graph` | json | 6841412 | `c4919c9c794865f1` |
 | `docs/generated/graph.schema.json` | `graph-schema` | json | 7616 | `6602c5951cb841e2` |
 | `docs/generated/modules/artifacts.md` | `modules/artifacts` | markdown | 1741 | `dc440f25aebcd5c2` |
 | `docs/generated/modules/blackboard.md` | `modules/blackboard` | markdown | 2710 | `f3192c5863e19fc1` |
@@ -468,13 +468,13 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 885892 | `d5e6c6f8938256ba` |
 | `site/data/registry/product-graph.json` | `site-product-graph` | json | 112747 | `6d53caca52eba9ce` |
 | `site/data/registry/product.json` | `site-product` | json | 789295 | `f570a2f1b6dcad5a` |
-| `site/data/registry/registry.json` | `site-registry` | json | 9317926 | `79b4787416a0b028` |
+| `site/data/registry/registry.json` | `site-registry` | json | 9317926 | `61e1348254de3265` |
 | `site/data/registry/why-graph.json` | `site-why-graph` | json | 180162 | `0e114c4c23dea371` |
 | `site/data/registry/why.json` | `site-why` | json | 349923 | `39f8685c9b896c75` |
 | `site/static/favicon.svg` | `design-mark` | text | 903 | `b994e39b5c565e7d` |
 | `site/static/images/logo-mark.svg` | `design-mark` | text | 903 | `b994e39b5c565e7d` |
 | `site/static/images/logo.svg` | `design-logo` | text | 1058 | `ed9c4125aedc4574` |
-| `site/static/install.sh` | `installer` | text | 43102 | `e44745faa41cd2fd` |
+| `site/static/install.sh` | `installer` | text | 44936 | `7f02d4ca067e5561` |
 | `site/static/releases/latest.json` | `release/latest` | json | 2375 | `8c31b77f62f23dfd` |
 | `site/static/releases/v0.10.0.json` | `release/v0.10.0` | json | 2397 | `d5d062b81a621263` |
 | `site/static/releases/v0.11.0.json` | `release/v0.11.0` | json | 2397 | `d314f8a7caa0916f` |

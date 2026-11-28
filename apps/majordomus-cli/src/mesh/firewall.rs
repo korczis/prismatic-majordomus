@@ -945,6 +945,88 @@ pub fn judge_application_firewall(
     }
 }
 
+/// The entries of the application firewall's list that the mesh left behind and no longer
+/// needs: the same installation's executable at another version, and executables of this
+/// tool under a temporary directory a test ran from. The firewall admits a program by its
+/// path and the installer gives every version a path of its own (I4683), so each upgrade
+/// that is admitted adds an entry and none is ever taken out unless [`apply`] takes it.
+///
+/// Another version is a sibling of the executable's own version tree, named the same:
+/// `<prefix>/versions/<v>/libexec/<name>` beside `<prefix>/versions/<w>/libexec/<name>`. A
+/// temporary binary is under macOS's per-user temporary folder (`/var/folders/<a>/<b>/T/`),
+/// in a directory whose name starts with `mj`, and is named like the tool. Anything else on
+/// the list — another program, another installation of this one — is the operator's and
+/// is left alone. Pure.
+///
+/// ```
+/// use std::path::Path;
+/// use majordomus_cli::mesh::firewall::stale_application_entries;
+///
+/// let exe = Path::new("/Users/me/.local/share/majordomus/versions/1.2.0/libexec/majordomus-cli");
+/// let apps = "ALF: total number of apps = 4 \n\n\
+///     1 :  /Users/me/.local/share/majordomus/versions/1.1.0/libexec/majordomus-cli \n \t ( Allow incoming connections ) \n\
+///     2 :  /Users/me/.local/share/majordomus/versions/1.2.0/libexec/majordomus-cli \n \t ( Allow incoming connections ) \n\
+///     3 :  /private/var/folders/x1/abc/T/mj-test.Q2/target/debug/majordomus \n \t ( Allow incoming connections ) \n\
+///     4 :  /Applications/Other.app \n \t ( Allow incoming connections ) \n";
+/// assert_eq!(stale_application_entries(apps, exe), [
+///     "/Users/me/.local/share/majordomus/versions/1.1.0/libexec/majordomus-cli",
+///     "/private/var/folders/x1/abc/T/mj-test.Q2/target/debug/majordomus",
+/// ]);
+/// assert!(stale_application_entries("", exe).is_empty());
+/// ```
+pub fn stale_application_entries(apps: &str, executable: &Path) -> Vec<String> {
+    let versions = executable
+        .parent()
+        .and_then(Path::parent)
+        .and_then(Path::parent)
+        .filter(|dir| dir.file_name().is_some_and(|n| n == "versions"));
+    let name = executable.file_name();
+    let mut stale = Vec::new();
+    for line in apps.lines() {
+        let Some((number, path)) = line.trim().split_once(':') else {
+            continue;
+        };
+        let path = path.trim();
+        if number.trim().is_empty()
+            || !number.trim().chars().all(|c| c.is_ascii_digit())
+            || !path.starts_with('/')
+            || Path::new(path) == executable
+        {
+            continue;
+        }
+        let entry = Path::new(path);
+        let other_version = versions.is_some_and(|versions| {
+            entry.file_name() == name
+                && entry.parent().and_then(Path::parent).and_then(Path::parent) == Some(versions)
+        });
+        if other_version || is_temporary_tool(entry) {
+            stale.push(path.to_string());
+        }
+    }
+    stale
+}
+
+/// A binary of this tool under macOS's per-user temporary folder, in a directory a test
+/// named `mj...`: `/var/folders/<a>/<b>/T/mj.../.../majordomus*` (or under `/private`).
+fn is_temporary_tool(entry: &Path) -> bool {
+    let words: Vec<&str> = entry
+        .components()
+        .filter_map(|c| match c {
+            std::path::Component::Normal(w) => w.to_str(),
+            _ => None,
+        })
+        .collect();
+    let rest = match words.as_slice() {
+        ["private", "var", "folders", _, _, "T", rest @ ..] => rest,
+        ["var", "folders", _, _, "T", rest @ ..] => rest,
+        _ => return false,
+    };
+    let Some((file, dirs)) = rest.split_last() else {
+        return false;
+    };
+    file.starts_with("majordomus") && dirs.first().is_some_and(|d| d.starts_with("mj"))
+}
+
 fn judge_with(
     plan: &FirewallPlan,
     admitted: impl Fn(&FirewallRule) -> bool,
@@ -1227,15 +1309,38 @@ fn report_with(
         run,
     } = host;
     let plan = plan(config, local, server_port);
-    let commands = render(backend, &plan, executable.as_deref());
+    let mut commands = render(backend, &plan, executable.as_deref());
+    // The list the observation reads is kept, so that the entries it holds for earlier
+    // versions and temporary binaries are removed by the same apply that admits this one,
+    // without asking the firewall a second time.
+    let listed: std::cell::RefCell<Option<String>> = std::cell::RefCell::new(None);
+    let keeping = |program: &str, args: &[&str]| {
+        let answer = run(program, args);
+        if program == SOCKETFILTERFW && args == ["--listapps"] {
+            *listed.borrow_mut() = answer.as_ref().ok().cloned();
+        }
+        answer
+    };
     let observation = if plan.rules.is_empty() {
         FirewallObservation::of(
             FirewallObservationState::Present,
             "the mesh needs no inbound admission on this host: no enabled declaration, or nothing declared that reaches this machine",
         )
     } else {
-        observe_with(backend, &plan, executable.as_deref(), run)
+        observe_with(backend, &plan, executable.as_deref(), &keeping)
     };
+    if let (Some(apps), Some(exe), Some(rule)) = (
+        listed.borrow().as_deref(),
+        executable.as_deref(),
+        plan.rules.first(),
+    ) {
+        for path in stale_application_entries(apps, exe) {
+            commands.push(command(
+                rule,
+                vec![SOCKETFILTERFW.into(), "--remove".into(), path],
+            ));
+        }
+    }
     let blocked_recently = kernel_blocks_with(&plan, os, run);
     let dropped: u64 = blocked_recently
         .as_ref()
@@ -2957,5 +3062,179 @@ mod tests {
         assert_eq!(a.observation, a.before.observation);
         assert_eq!(a.before.platform, std::env::consts::OS);
         assert_eq!(a.before.backend, detect_here());
+    }
+
+    // ------------------------------------------------------------ stale entries (I4683)
+
+    const VERSIONED: &str =
+        "/Users/me/.local/share/majordomus/versions/1.2.0/libexec/majordomus-cli";
+
+    /// `--listapps` as socketfilterfw prints it, every entry allowed.
+    fn listing(paths: &[&str]) -> String {
+        let mut out = format!("ALF: total number of apps = {} \n\n", paths.len());
+        for (i, p) in paths.iter().enumerate() {
+            out.push_str(&format!(
+                "{} :  {p} \n \t ( Allow incoming connections ) \n",
+                i + 1
+            ));
+        }
+        out
+    }
+
+    #[test]
+    fn only_this_installations_other_versions_and_temporary_binaries_are_stale() {
+        let exe = Path::new(VERSIONED);
+        let apps = listing(&[
+            "/Users/me/.local/share/majordomus/versions/1.0.2/libexec/majordomus-cli",
+            "/Users/me/.local/share/majordomus/versions/1.1.0/libexec/majordomus-cli",
+            VERSIONED,
+            "/var/folders/x1/abc/T/mjtest.1/debug/majordomus",
+            "/private/var/folders/x1/abc/T/mj-test.Q2/target/debug/majordomus-cli",
+            // left alone: another installation, another name, another layout, another
+            // temporary directory, another program, an entry that is not a path
+            "/opt/other/versions/1.1.0/libexec/majordomus-cli",
+            "/Users/me/.local/share/majordomus/versions/1.1.0/libexec/other-tool",
+            "/Users/me/.local/share/majordomus/versions/1.1.0/bin/majordomus-cli",
+            "/var/folders/x1/abc/T/cargo-build/debug/majordomus",
+            "/var/folders/x1/abc/T/mj-test.Q3/debug/helper",
+            "/var/folders/x1/abc/C/mj-test.Q4/majordomus",
+            "/var/folders/x1/abc/T/majordomus",
+            "/Applications/Other.app",
+            "relative/majordomus",
+        ]);
+        assert_eq!(
+            stale_application_entries(&apps, exe),
+            [
+                "/Users/me/.local/share/majordomus/versions/1.0.2/libexec/majordomus-cli",
+                "/Users/me/.local/share/majordomus/versions/1.1.0/libexec/majordomus-cli",
+                "/var/folders/x1/abc/T/mjtest.1/debug/majordomus",
+                "/private/var/folders/x1/abc/T/mj-test.Q2/target/debug/majordomus-cli",
+            ]
+        );
+        // a line with a colon that is not a numbered entry is no entry
+        assert!(stale_application_entries(": /var/folders/a/b/T/mj/majordomus", exe).is_empty());
+        // an executable outside a versions tree has no sibling versions, only temporary ones
+        let loose = Path::new("/opt/majordomus");
+        assert_eq!(
+            stale_application_entries(&apps, loose),
+            [
+                "/var/folders/x1/abc/T/mjtest.1/debug/majordomus",
+                "/private/var/folders/x1/abc/T/mj-test.Q2/target/debug/majordomus-cli",
+            ]
+        );
+    }
+
+    #[test]
+    fn a_report_on_a_mac_removes_the_entries_earlier_versions_left_without_asking_twice() {
+        let apps = listing(&[
+            "/Users/me/.local/share/majordomus/versions/1.0.2/libexec/majordomus-cli",
+            "/Users/me/.local/share/majordomus/versions/1.1.0/libexec/majordomus-cli",
+            "/var/folders/x1/abc/T/mjtest.1/debug/majordomus",
+        ]);
+        let apps: &'static str = Box::leak(apps.into_boxed_str());
+        let host = Script::new(&[("--getglobalstate", FIREWALL_ON), ("--listapps", apps)]);
+        let r = hub_report(
+            "macos",
+            Backend::ApplicationFirewall,
+            Some(VERSIONED),
+            &host,
+        );
+        // the upgraded executable is not admitted: the incident of 2026-11-22
+        assert!(!r.ok);
+        assert_eq!(r.observation.state, FirewallObservationState::Missing);
+        let argv: Vec<Vec<&str>> = r
+            .commands
+            .iter()
+            .map(|c| c.argv.iter().map(String::as_str).collect())
+            .collect();
+        assert_eq!(
+            argv,
+            [
+                vec![SOCKETFILTERFW, "--add", VERSIONED],
+                vec![SOCKETFILTERFW, "--unblockapp", VERSIONED],
+                vec![
+                    SOCKETFILTERFW,
+                    "--remove",
+                    "/Users/me/.local/share/majordomus/versions/1.0.2/libexec/majordomus-cli"
+                ],
+                vec![
+                    SOCKETFILTERFW,
+                    "--remove",
+                    "/Users/me/.local/share/majordomus/versions/1.1.0/libexec/majordomus-cli"
+                ],
+                vec![
+                    SOCKETFILTERFW,
+                    "--remove",
+                    "/var/folders/x1/abc/T/mjtest.1/debug/majordomus"
+                ],
+            ]
+        );
+        assert!(r.commands.iter().all(|c| c.rule == r.commands[0].rule));
+        assert_eq!(host.asked().len(), 2, "{:?}", host.asked());
+
+        // a list that cannot be read removes nothing
+        let unreadable = Script::new(&[("--getglobalstate", FIREWALL_ON)]);
+        let r = hub_report(
+            "macos",
+            Backend::ApplicationFirewall,
+            Some(VERSIONED),
+            &unreadable,
+        );
+        assert_eq!(r.commands.len(), 2);
+        assert_eq!(r.observation.state, FirewallObservationState::Unobservable);
+    }
+
+    #[test]
+    fn an_upgrade_keeps_the_firewall_admission() {
+        use std::cell::RefCell;
+        // a firewall that keeps its list: --add appends, --remove takes out
+        let list: RefCell<Vec<String>> = RefCell::new(vec![
+            "/Users/me/.local/share/majordomus/versions/1.0.2/libexec/majordomus-cli".into(),
+            "/Users/me/.local/share/majordomus/versions/1.1.0/libexec/majordomus-cli".into(),
+            "/private/var/folders/x1/abc/T/mj-test.Q2/target/debug/majordomus".into(),
+            "/Applications/Other.app".into(),
+        ]);
+        let firewall = |_program: &str, args: &[&str]| -> std::result::Result<String, String> {
+            match args {
+                ["--getglobalstate"] => Ok(FIREWALL_ON.to_string()),
+                ["--listapps"] => {
+                    let paths = list.borrow();
+                    Ok(listing(
+                        &paths.iter().map(String::as_str).collect::<Vec<_>>(),
+                    ))
+                }
+                ["--add", path] => {
+                    list.borrow_mut().push((*path).to_string());
+                    Ok(format!(
+                        "Application at path ( {path} ) added to firewall\n"
+                    ))
+                }
+                ["--unblockapp", _] => {
+                    Ok("Incoming connection to the application is permitted\n".into())
+                }
+                ["--remove", path] => {
+                    list.borrow_mut().retain(|p| p.as_str() != *path);
+                    Ok(format!(
+                        "Application at path ( {path} ) removed from firewall\n"
+                    ))
+                }
+                other => Err(format!("unexpected {other:?}")),
+            }
+        };
+        let host = Host {
+            os: "macos",
+            backend: Backend::ApplicationFirewall,
+            executable: Some(PathBuf::from(VERSIONED)),
+            run: &firewall,
+        };
+        let before = report_with(Some(&fleet()), &[HUB], None, host);
+        assert_eq!(before.commands.len(), 5);
+        let a = apply_with(before, true, &firewall, &|program, args| {
+            firewall(program, args).map(|text| (true, text))
+        });
+        assert!(a.ok, "{a:?}");
+        assert_eq!(a.applied.len(), 5);
+        assert_eq!(a.observation.state, FirewallObservationState::Present);
+        assert_eq!(*list.borrow(), ["/Applications/Other.app", VERSIONED]);
     }
 }
