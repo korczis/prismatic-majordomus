@@ -452,10 +452,13 @@ workflow-skill pointers below. Nothing else: each target carries its own provena
   counts); each is printed as `create`, `update` or `unchanged`, and a second run writes
   nothing. A file of the same name without the generated banner is never overwritten: it is
   printed as `keep <path> — written by hand (no generated banner)` with the skill it hides,
-  and `update` still succeeds. `--dry-run` lists the pointers too and writes none. Without
-  the executable, or under a personal layer (whose skill directories are the project's,
-  ADR 0145), `update` prints a `skip workflow-skill pointers:` line saying why and writes
-  none. Test case 4794 proves each.
+  and `update` still succeeds. `--dry-run` lists the pointers of the skills already in the
+  layer and writes none; a skill the shipped step would add gets its pointers on the real
+  run. Without the executable, or under a personal layer (whose skill directories are the
+  project's, ADR 0145), `update` prints a `skip workflow-skill pointers:` line saying why and
+  writes none. Any other exit of the executable (an invalid policy, a refused generation, a
+  write that failed half way) prints a `failed workflow-skill pointers:` line with the exit
+  code and the executable's own reason; `update` still exits `0`. Test case 4794 proves each.
 
 ## `majordomus handover`
 
