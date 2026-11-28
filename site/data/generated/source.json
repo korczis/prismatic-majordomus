@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.4.0",
-  "source_hash": "f90d3b066257d562fca7f141c4bc61cd2889c6ebb5bec30cb668bf5c55e83954",
+  "source_hash": "abfe123158c295231251cfedd7afabca72cda476429824ecca01d435e134ea4a",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -36,8 +36,10 @@
     "share/skeleton/profiles/deep-work.yaml",
     "share/skeleton/profiles/implementation.yaml",
     "share/skeleton/profiles/routine.yaml",
+    "share/standard/majordomus/rules/a-slow-test-is-made-cheaper.v1.md",
     "share/standard/majordomus/rules/adr-integrity.v1.md",
     "share/standard/majordomus/rules/ai-layout-integrity.v1.md",
+    "share/standard/majordomus/rules/an-equivalence-proof-keeps-a-failing-mutation.v1.md",
     "share/standard/majordomus/rules/blocker-resolution.v1.md",
     "share/standard/majordomus/rules/bootstrap-integrity.v1.md",
     "share/standard/majordomus/rules/candidates-reviewed.v1.md",
@@ -2928,6 +2930,7 @@
     ".ai/repo/project/issues/I4806.yaml",
     ".ai/repo/project/issues/I4807.yaml",
     ".ai/repo/project/issues/I4808.yaml",
-    ".ai/repo/project/issues/I4810.yaml"
+    ".ai/repo/project/issues/I4810.yaml",
+    ".ai/repo/project/issues/I4832.yaml"
   ]
 }

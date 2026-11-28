@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "936e730dc883347b5fa755e5f4f28acdeec61f573d01122e00c029741b65f0fc",
+    "fingerprint": "c2799755e8993f2eb2209482089b7f7bc2866635c810c937bab15faf2870fcd3",
     "summary": {
-      "total": 4129,
+      "total": 4132,
       "builtin": 235,
-      "declarative": 3894,
+      "declarative": 3897,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3894
+        "resource": 3897
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3904
+        "implemented": 3907
       },
       "mcp_tools": 219,
-      "mcp_resources": 3952,
+      "mcp_resources": 3955,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1327,
+        "capabilities": 1328,
         "capability_ids": []
       },
       {
@@ -100607,7 +100607,7 @@
         "title": "rule",
         "description": "Declarative objects of kind 'rule' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 192,
+        "capabilities": 194,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "679dada1e77cbfcf1941fc944e162dcae258ce0b503d459bd72861b69510d491",
+    "fingerprint": "29922c69bbc97091d0c7d32ff300ffe13388e3d39fcf8d2ddde1883d530aeeca",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1327,
+      "issue": 1328,
       "knowledge": 222,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -100895,7 +100895,7 @@
       "profile": 4,
       "prompt": 5,
       "release-record": 46,
-      "rule": 192,
+      "rule": 194,
       "scope": 1,
       "session": 95,
       "skill": 11,
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 146281
+        "bytes": 146497
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127114,6 +127114,17 @@
         "bytes": 5843
       },
       {
+        "uri": "majordomus://issue/I4832",
+        "kind": "issue",
+        "identity": "I4832",
+        "title": "Two testing lessons ship in the baseline: an equivalence proof keeps a failing mutation, and a slow test is made cheaper rather than given more time",
+        "description": "The standard rule package carries two advisory rules with no validator, normative for every adopter: majordomus.an-equivalence-proof-keeps-a-failing-mutation@1 (an \\\"identical to before\\\" test keeps a permanent control: a planted change fails it, and a vacuous copy of the test fails the control) and majordomus.a-slow-test-is-made-cheaper@1 (a test stays well inside its limit on the slowest runner that judges it and records its runtime; it is made cheaper only where a re-derived band holds and a mutation still fails, otherwise split; a raised timeout or a hand-loosened band is not a fix).",
+        "path": ".ai/repo/project/issues/I4832.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3596
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -133005,6 +133016,21 @@
         "bytes": 2421
       },
       {
+        "uri": "majordomus://rule/majordomus.a-slow-test-is-made-cheaper@1",
+        "kind": "rule",
+        "identity": "majordomus.a-slow-test-is-made-cheaper@1",
+        "title": "A slow test is made cheaper, never given a longer timeout",
+        "description": "A test stays well inside its limit on the slowest runner that judges it and records its runtime; a slow one is reduced where its statistics still hold, or split.",
+        "path": ".ai/repo/rules/vendor/majordomus/rules/a-slow-test-is-made-cheaper.v1.md",
+        "section": "rules",
+        "source_class": "rule",
+        "bytes": 3869,
+        "tags": [
+          "testing",
+          "ci"
+        ]
+      },
+      {
         "uri": "majordomus://rule/majordomus.adr-integrity@1",
         "kind": "rule",
         "identity": "majordomus.adr-integrity@1",
@@ -133032,6 +133058,21 @@
         "tags": [
           "layout",
           "ai"
+        ]
+      },
+      {
+        "uri": "majordomus://rule/majordomus.an-equivalence-proof-keeps-a-failing-mutation@1",
+        "kind": "rule",
+        "identity": "majordomus.an-equivalence-proof-keeps-a-failing-mutation@1",
+        "title": "An equivalence proof keeps a recorded mutation that fails it",
+        "description": "A test that claims new code behaves exactly as old code did carries a permanent control, a planted change that must fail it.",
+        "path": ".ai/repo/rules/vendor/majordomus/rules/an-equivalence-proof-keeps-a-failing-mutation.v1.md",
+        "section": "rules",
+        "source_class": "rule",
+        "bytes": 3901,
+        "tags": [
+          "testing",
+          "evidence"
         ]
       },
       {
@@ -143843,7 +143884,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1327
+      "objects": 1328
     },
     {
       "name": "knowledge",
@@ -143940,7 +143981,7 @@
         "id",
         "version"
       ],
-      "objects": 192
+      "objects": 194
     },
     {
       "name": "scope",
