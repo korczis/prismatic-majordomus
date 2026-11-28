@@ -1211,6 +1211,7 @@
     "schema-SkillFindingLevel": "docs/api/skills/",
     "schema-SkillInvocation": "docs/api/skills/",
     "schema-SkillProvenance": "docs/api/skills/",
+    "schema-SkillShipped": "docs/api/skills/",
     "schema-SkillStanding": "docs/api/skills/",
     "schema-SkillStatus": "docs/api/skills/",
     "schema-SkillStatusList": "docs/api/skills/",
@@ -1426,7 +1427,7 @@
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
     "operations": 221,
-    "schemas": 1139,
+    "schemas": 1140,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -2738,6 +2739,7 @@
     "SkillFindingLevel": "skills",
     "SkillInvocation": "skills",
     "SkillProvenance": "skills",
+    "SkillShipped": "skills",
     "SkillStanding": "skills",
     "SkillStatus": "skills",
     "SkillStatusList": "skills",
@@ -59033,12 +59035,41 @@
       "variants": []
     },
     {
+      "description": "The stamp row that makes a skill a copy the tool ships.\n\n```\nuse majordomus_cli::skill::SkillShipped;\nlet s = SkillShipped {\n    stamp: \".ai/repo/rules/vendor/shipped/MANIFEST\".into(),\n    sha256: \"0\".repeat(64),\n};\nassert!(s.stamp.ends_with(\"MANIFEST\"));\n```",
+      "home": "skills",
+      "is_enum": false,
+      "name": "SkillShipped",
+      "properties": [
+        {
+          "description": "The stamp that lists it, repository-relative.",
+          "name": "stamp",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The sha256 the stamp names, which is the sha256 of the file in the tree.",
+          "name": "sha256",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "SkillStatus"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "Where a skill stands, derived from the four facts.\n\n```\nuse majordomus_cli::skill::SkillStanding;\nassert_eq!(SkillStanding::Orphan.label(), \"orphan\");\n```",
       "home": "skills",
       "is_enum": true,
       "name": "SkillStanding",
       "properties": [],
-      "type": "\"proven\" | \"partial\" | \"orphan\" | \"invalid\" | \"not_required\"",
+      "type": "\"proven\" | \"shipped\" | \"partial\" | \"orphan\" | \"invalid\" | \"not_required\"",
       "used_by": [],
       "used_by_schemas": [
         "SkillStatus"
@@ -59047,6 +59078,10 @@
         {
           "description": "Active, and tested with current evidence, documented, enforced and used.",
           "value": "proven"
+        },
+        {
+          "description": "Active, and a copy the tool ships, stamped with the bytes in the tree: proved by the\ntool, which holds its test, its gate and its invocation.",
+          "value": "shipped"
         },
         {
           "description": "Active, named by a test and invoked, with at least one debt a warning names.",
@@ -59068,7 +59103,7 @@
       "variants": []
     },
     {
-      "description": "One skill with everything derived about it.\n\n```\nuse majordomus_cli::skill::SkillStatus;\n// every fact is always present in the answer, so a client never has to tell \"absent\"\n// from \"false\"; only the provenance is optional\nlet schema = serde_json::to_value(schemars::schema_for!(SkillStatus)).unwrap();\nlet required = schema[\"required\"].as_array().unwrap();\nfor field in [\"id\", \"valid\", \"tested\", \"documented\", \"enforced\", \"used\", \"standing\"] {\n    assert!(required.iter().any(|f| f == field), \"{field}\");\n}\nassert!(!required.iter().any(|f| f == \"provenance\"));\n```",
+      "description": "One skill with everything derived about it.\n\n```\nuse majordomus_cli::skill::SkillStatus;\n// every fact is always present in the answer, so a client never has to tell \"absent\"\n// from \"false\"; only the provenance and the shipped stamp are optional\nlet schema = serde_json::to_value(schemars::schema_for!(SkillStatus)).unwrap();\nlet required = schema[\"required\"].as_array().unwrap();\nfor field in [\"id\", \"valid\", \"tested\", \"documented\", \"enforced\", \"used\", \"standing\"] {\n    assert!(required.iter().any(|f| f == field), \"{field}\");\n}\nassert!(!required.iter().any(|f| f == \"provenance\"));\n```",
       "home": "skills",
       "is_enum": false,
       "name": "SkillStatus",
@@ -59130,6 +59165,15 @@
           ],
           "required": false,
           "type": "SkillProvenance | null"
+        },
+        {
+          "description": "The stamp row that makes it a copy the tool ships, when one does.",
+          "name": "shipped",
+          "refs": [
+            "SkillShipped"
+          ],
+          "required": false,
+          "type": "SkillShipped | null"
         },
         {
           "description": "Whether the file satisfies the skill contract, as the index judged it.",
@@ -59358,7 +59402,7 @@
       "variants": []
     },
     {
-      "description": "The verdict over every skill: valid when no finding refuses.\n\n```\nuse majordomus_cli::capability::builtin::skills::SkillVerification;\nlet v = SkillVerification { valid: true, skills: 3, failures: 0, warnings: 2, findings: vec![] };\n// warnings are debts, reported; they do not make the verdict false\nassert!(v.valid);\n```",
+      "description": "The verdict over every skill: valid when no finding refuses.\n\n```\nuse majordomus_cli::capability::builtin::skills::SkillVerification;\nlet v = SkillVerification {\n    valid: true,\n    skills: 3,\n    failures: 0,\n    warnings: 2,\n    findings: vec![],\n    shipped: vec![],\n};\n// warnings are debts, reported; they do not make the verdict false\nassert!(v.valid);\n```",
       "home": "skills",
       "is_enum": false,
       "name": "SkillVerification",
@@ -59399,6 +59443,13 @@
           ],
           "required": true,
           "type": "array of SkillFinding"
+        },
+        {
+          "description": "The skills proved by the tool: copies it ships, stamped with the bytes in the tree, that\nowe no test, gate or invocation here.",
+          "name": "shipped",
+          "refs": [],
+          "required": false,
+          "type": "array of string"
         }
       ],
       "type": "object",
@@ -81669,7 +81720,7 @@
           "cache_detail": "",
           "cli": "skills status",
           "curl": "curl -s \"http://127.0.0.1:8741/api/v1/skills\"",
-          "description": "Every skill the index holds, each with the tests that name it and the evidence state of their latest runs, its page projection, the doctrine and gates that hold it, every invocation that references it, and the standing those derive: proven, partial, orphan, invalid, or not_required for a draft or deprecated skill.",
+          "description": "Every skill the index holds, each with the tests that name it and the evidence state of their latest runs, its page projection, the doctrine and gates that hold it, every invocation that references it, and the standing those derive: proven, shipped for a stamped, unedited copy the tool ships, partial, orphan, invalid, or not_required for a draft or deprecated skill.",
           "home": "skills",
           "id": "skills.status",
           "kind": "query",
@@ -81793,7 +81844,7 @@
           "cache_detail": "",
           "cli": "skills verify",
           "curl": "curl -s \"http://127.0.0.1:8741/api/v1/skills/verify\"",
-          "description": "Every finding over the skills: a file that breaks the skill contract, an active skill no test names or nothing invokes, a test whose latest run failed, a test or an invocation naming a skill that does not exist — each a failure — and evidence that is not current, a missing page or a missing gate, each a warning.",
+          "description": "Every finding over the skills: a file that breaks the skill contract, an active skill no test names or nothing invokes, a test whose latest run failed, a test or an invocation naming a skill that does not exist — each a failure — and evidence that is not current, a missing page or a missing gate, each a warning. A stamped, unedited copy the tool ships owes no test, gate or invocation here and is listed as shipped.",
           "home": "skills",
           "id": "skills.verify",
           "kind": "query",

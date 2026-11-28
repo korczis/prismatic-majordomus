@@ -58,7 +58,8 @@ skill fleet-examplekit
 stamp "$F"
 commit "a fleet skill, installed and stamped"
 expect_exit 0 "$MJ" skills check
-expect_grep 'skills: 1 discovered, 1 valid'
+# beside it, the brainstorm skill every install receives from the tool (I4820)
+expect_grep 'skills: 2 discovered, 2 valid'
 doctor
 expect_no_grep '^FAIL skill '
 expect_grep "^OK +skill +\.ai/repo/skills/fleet-examplekit/SKILL\.md — proved by the fleet pack"

@@ -72,7 +72,8 @@
           "4226_ci_judges_from_the_kit_evidence_secret",
           "4257_init_keeps_a_hand_written_provider_file",
           "4258_documents_below_docs_are_discovered",
-          "4265_the_adopter_hook_runs_doctor_in_commit_context"
+          "4265_the_adopter_hook_runs_doctor_in_commit_context",
+          "4790_a_shipped_profile_or_skill_reaches_every_layer"
         ],
         "negative": [
           "01_init",
@@ -199,11 +200,13 @@
           "3405_a_misplaced_artifact_is_refused",
           "4225_the_fleet_pack_installs_only_what_it_lists",
           "4257_init_keeps_a_hand_written_provider_file",
+          "4790_a_shipped_profile_or_skill_reaches_every_layer",
           "4794_update_reaches_a_skill_by_name_in_every_provider"
         ],
         "negative": [
           "03_update",
           "13_region_projection",
+          "4790_a_shipped_profile_or_skill_reaches_every_layer",
           "4794_update_reaches_a_skill_by_name_in_every_provider"
         ]
       },
@@ -346,6 +349,7 @@
           "4226_ci_judges_from_the_kit_evidence_secret",
           "4227_a_fleet_skill_is_proved_by_its_pack",
           "4400_a_profile_axis_names_the_limit_it_derives",
+          "4790_a_shipped_profile_or_skill_reaches_every_layer",
           "54_session_lifecycle_hooks",
           "55_session_context",
           "56_derived_current_gate",
@@ -1885,11 +1889,13 @@
           "4227_a_fleet_skill_is_proved_by_its_pack",
           "4253_every_skill_remedy_runs",
           "4337_a_changed_skill_raises_its_version",
+          "4790_a_shipped_profile_or_skill_reaches_every_layer",
           "95_skills"
         ],
         "negative": [
           "391_skills_are_proven_capabilities",
           "4227_a_fleet_skill_is_proved_by_its_pack",
+          "4790_a_shipped_profile_or_skill_reaches_every_layer",
           "95_skills"
         ]
       },
@@ -1937,7 +1943,7 @@
               "exit": 0,
               "stdout_contains": [
                 "OK   skill",
-                "skills: 1 discovered, 1 valid",
+                "skills: 2 discovered, 2 valid",
                 "references: 1 checked"
               ]
             },

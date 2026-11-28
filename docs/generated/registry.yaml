@@ -64271,6 +64271,11 @@ capabilities:
               - "$ref": "#/$defs/SkillProvenance"
               - type: "null"
             description: "Where it came from, when it declares that."
+          shipped:
+            anyOf:
+              - "$ref": "#/$defs/SkillShipped"
+              - type: "null"
+            description: "The stamp row that makes it a copy the tool ships, when one does."
           valid:
             type: boolean
             description: "Whether the file satisfies the skill contract, as the index judged it."
@@ -64309,7 +64314,7 @@ capabilities:
           - used
           - standing
           - findings
-        description: "One skill with everything derived about it.\n\n```\nuse majordomus_cli::skill::SkillStatus;\n// every fact is always present in the answer, so a client never has to tell \"absent\"\n// from \"false\"; only the provenance is optional\nlet schema = serde_json::to_value(schemars::schema_for!(SkillStatus)).unwrap();\nlet required = schema[\"required\"].as_array().unwrap();\nfor field in [\"id\", \"valid\", \"tested\", \"documented\", \"enforced\", \"used\", \"standing\"] {\n    assert!(required.iter().any(|f| f == field), \"{field}\");\n}\nassert!(!required.iter().any(|f| f == \"provenance\"));\n```"
+        description: "One skill with everything derived about it.\n\n```\nuse majordomus_cli::skill::SkillStatus;\n// every fact is always present in the answer, so a client never has to tell \"absent\"\n// from \"false\"; only the provenance and the shipped stamp are optional\nlet schema = serde_json::to_value(schemars::schema_for!(SkillStatus)).unwrap();\nlet required = schema[\"required\"].as_array().unwrap();\nfor field in [\"id\", \"valid\", \"tested\", \"documented\", \"enforced\", \"used\", \"standing\"] {\n    assert!(required.iter().any(|f| f == field), \"{field}\");\n}\nassert!(!required.iter().any(|f| f == \"provenance\"));\n```"
         title: SkillStatus
         "$defs":
           SkillProvenance:
@@ -64329,6 +64334,19 @@ capabilities:
               - ledger
               - decision
             description: "Where a skill came from, when it was not written here first: an opaque marker into a\nledger kept outside the repository. The committed half names no source; the ledger entry\nit points at does, locally.\n\n```\nuse majordomus_cli::skill::SkillProvenance;\nlet p = SkillProvenance {\n    origin: \"prior-art\".into(),\n    ledger: \"import-2026-09-09#1\".into(),\n    decision: \"adapted\".into(),\n};\nassert!(p.ledger.starts_with(\"import-\"));\n```"
+          SkillShipped:
+            type: object
+            properties:
+              stamp:
+                type: string
+                description: "The stamp that lists it, repository-relative."
+              sha256:
+                type: string
+                description: "The sha256 the stamp names, which is the sha256 of the file in the tree."
+            required:
+              - stamp
+              - sha256
+            description: "The stamp row that makes a skill a copy the tool ships.\n\n```\nuse majordomus_cli::skill::SkillShipped;\nlet s = SkillShipped {\n    stamp: \".ai/repo/rules/vendor/shipped/MANIFEST\".into(),\n    sha256: \"0\".repeat(64),\n};\nassert!(s.stamp.ends_with(\"MANIFEST\"));\n```"
           SkillTested:
             type: object
             properties:
@@ -64492,6 +64510,9 @@ capabilities:
               - type: string
                 const: proven
                 description: "Active, and tested with current evidence, documented, enforced and used."
+              - type: string
+                const: shipped
+                description: "Active, and a copy the tool ships, stamped with the bytes in the tree: proved by the\ntool, which holds its test, its gate and its invocation."
               - type: string
                 const: partial
                 description: "Active, named by a test and invoked, with at least one debt a warning names."
@@ -64576,7 +64597,7 @@ capabilities:
     module: skills
     kind: query
     title: "Every skill, with its derived standing"
-    description: "Every skill the index holds, each with the tests that name it and the evidence state of their latest runs, its page projection, the doctrine and gates that hold it, every invocation that references it, and the standing those derive: proven, partial, orphan, invalid, or not_required for a draft or deprecated skill."
+    description: "Every skill the index holds, each with the tests that name it and the evidence state of their latest runs, its page projection, the doctrine and gates that hold it, every invocation that references it, and the standing those derive: proven, shipped for a stamped, unedited copy the tool ships, partial, orphan, invalid, or not_required for a draft or deprecated skill."
     input:
       name: Empty
       schema:
@@ -64644,6 +64665,11 @@ capabilities:
                   - "$ref": "#/$defs/SkillProvenance"
                   - type: "null"
                 description: "Where it came from, when it declares that."
+              shipped:
+                anyOf:
+                  - "$ref": "#/$defs/SkillShipped"
+                  - type: "null"
+                description: "The stamp row that makes it a copy the tool ships, when one does."
               valid:
                 type: boolean
                 description: "Whether the file satisfies the skill contract, as the index judged it."
@@ -64682,7 +64708,7 @@ capabilities:
               - used
               - standing
               - findings
-            description: "One skill with everything derived about it.\n\n```\nuse majordomus_cli::skill::SkillStatus;\n// every fact is always present in the answer, so a client never has to tell \"absent\"\n// from \"false\"; only the provenance is optional\nlet schema = serde_json::to_value(schemars::schema_for!(SkillStatus)).unwrap();\nlet required = schema[\"required\"].as_array().unwrap();\nfor field in [\"id\", \"valid\", \"tested\", \"documented\", \"enforced\", \"used\", \"standing\"] {\n    assert!(required.iter().any(|f| f == field), \"{field}\");\n}\nassert!(!required.iter().any(|f| f == \"provenance\"));\n```"
+            description: "One skill with everything derived about it.\n\n```\nuse majordomus_cli::skill::SkillStatus;\n// every fact is always present in the answer, so a client never has to tell \"absent\"\n// from \"false\"; only the provenance and the shipped stamp are optional\nlet schema = serde_json::to_value(schemars::schema_for!(SkillStatus)).unwrap();\nlet required = schema[\"required\"].as_array().unwrap();\nfor field in [\"id\", \"valid\", \"tested\", \"documented\", \"enforced\", \"used\", \"standing\"] {\n    assert!(required.iter().any(|f| f == field), \"{field}\");\n}\nassert!(!required.iter().any(|f| f == \"provenance\"));\n```"
           SkillProvenance:
             type: object
             properties:
@@ -64700,6 +64726,19 @@ capabilities:
               - ledger
               - decision
             description: "Where a skill came from, when it was not written here first: an opaque marker into a\nledger kept outside the repository. The committed half names no source; the ledger entry\nit points at does, locally.\n\n```\nuse majordomus_cli::skill::SkillProvenance;\nlet p = SkillProvenance {\n    origin: \"prior-art\".into(),\n    ledger: \"import-2026-09-09#1\".into(),\n    decision: \"adapted\".into(),\n};\nassert!(p.ledger.starts_with(\"import-\"));\n```"
+          SkillShipped:
+            type: object
+            properties:
+              stamp:
+                type: string
+                description: "The stamp that lists it, repository-relative."
+              sha256:
+                type: string
+                description: "The sha256 the stamp names, which is the sha256 of the file in the tree."
+            required:
+              - stamp
+              - sha256
+            description: "The stamp row that makes a skill a copy the tool ships.\n\n```\nuse majordomus_cli::skill::SkillShipped;\nlet s = SkillShipped {\n    stamp: \".ai/repo/rules/vendor/shipped/MANIFEST\".into(),\n    sha256: \"0\".repeat(64),\n};\nassert!(s.stamp.ends_with(\"MANIFEST\"));\n```"
           SkillTested:
             type: object
             properties:
@@ -64863,6 +64902,9 @@ capabilities:
               - type: string
                 const: proven
                 description: "Active, and tested with current evidence, documented, enforced and used."
+              - type: string
+                const: shipped
+                description: "Active, and a copy the tool ships, stamped with the bytes in the tree: proved by the\ntool, which holds its test, its gate and its invocation."
               - type: string
                 const: partial
                 description: "Active, named by a test and invoked, with at least one debt a warning names."
@@ -64950,7 +64992,7 @@ capabilities:
     module: skills
     kind: query
     title: What the skills owe and do not have
-    description: "Every finding over the skills: a file that breaks the skill contract, an active skill no test names or nothing invokes, a test whose latest run failed, a test or an invocation naming a skill that does not exist — each a failure — and evidence that is not current, a missing page or a missing gate, each a warning."
+    description: "Every finding over the skills: a file that breaks the skill contract, an active skill no test names or nothing invokes, a test whose latest run failed, a test or an invocation naming a skill that does not exist — each a failure — and evidence that is not current, a missing page or a missing gate, each a warning. A stamped, unedited copy the tool ships owes no test, gate or invocation here and is listed as shipped."
     input:
       name: Empty
       schema:
@@ -64986,13 +65028,18 @@ capabilities:
             items:
               "$ref": "#/$defs/SkillFinding"
             description: Every finding.
+          shipped:
+            type: array
+            items:
+              type: string
+            description: "The skills proved by the tool: copies it ships, stamped with the bytes in the tree, that\nowe no test, gate or invocation here."
         required:
           - valid
           - skills
           - failures
           - warnings
           - findings
-        description: "The verdict over every skill: valid when no finding refuses.\n\n```\nuse majordomus_cli::capability::builtin::skills::SkillVerification;\nlet v = SkillVerification { valid: true, skills: 3, failures: 0, warnings: 2, findings: vec![] };\n// warnings are debts, reported; they do not make the verdict false\nassert!(v.valid);\n```"
+        description: "The verdict over every skill: valid when no finding refuses.\n\n```\nuse majordomus_cli::capability::builtin::skills::SkillVerification;\nlet v = SkillVerification {\n    valid: true,\n    skills: 3,\n    failures: 0,\n    warnings: 2,\n    findings: vec![],\n    shipped: vec![],\n};\n// warnings are debts, reported; they do not make the verdict false\nassert!(v.valid);\n```"
         title: SkillVerification
         "$defs":
           SkillFinding:

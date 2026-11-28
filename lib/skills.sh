@@ -460,6 +460,11 @@ mj_skills_proof_doctrine() {
   for subject in $fleet; do
     mj_doctrine_ok skill "$subject" "proved by the fleet pack: $(mj_rel "$(mj_fleet_stamp)") lists it with these bytes" "majordomus skills status"
   done
+  # a copy the tool ships (init and update, lib/update.sh) is proved by the tool: the
+  # executable owes it nothing and lists it, so the verdict is read, never derived again here
+  while IFS= read -r subject; do
+    [ -n "$subject" ] && mj_doctrine_ok skill "$subject" "proved by the tool: its shipped stamp lists it with these bytes" "majordomus skills explain"
+  done < <(printf '%s' "$out" | jq -r '.shipped[]?')
   [ "$fails" = 0 ] && mj_doctrine_ok skill "proof of $(printf '%s' "$out" | jq -r '.skills') skill(s)" "no orphan and no binding to nothing; $((n - fails)) debt(s) reported" "majordomus skills status"
   return 0
 }

@@ -85490,6 +85490,11 @@
             "lib/skills.sh",
             "lib/fleet.sh",
             "lib/common.sh",
+            ".ai/repo/rules/README.md",
+            ".ai/repo/rules/vendor/shipped",
+            "apps/majordomus-cli/src/commands/skills.rs",
+            "apps/majordomus-cli/src/capability/builtin/skills.rs",
+            "apps/majordomus-cli/tests/skills.rs",
             "share/skeleton/ai/repo/skills",
             "share/skeleton/profiles/explore.yaml",
             "share/skeleton/policy.yaml",
@@ -85507,10 +85512,7 @@
           "serves": [
             "exploration-closes-into-records#every-layer-receives-it"
           ],
-          "slug": "shipped-profiles-and-skills-reach-every-layer",
-          "validation": [
-            "bash test/run.sh 01_init 95_skills 391_skills_are_proven_capabilities 4788_an_explore_task_closes_into_a_record"
-          ]
+          "slug": "shipped-profiles-and-skills-reach-every-layer"
         }
       },
       {
@@ -113978,6 +113980,13 @@
         "label": "test/cases/4789_an_explore_task_changes_no_source.sh",
         "route": "/cockpit/objects/test/test-cases-4789-an-explore-task-changes-no-source-sh",
         "source": "test/cases/4789_an_explore_task_changes_no_source.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
+        "kind": "test",
+        "label": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
+        "route": "/cockpit/objects/test/test-cases-4790-a-shipped-profile-or-skill-reaches-every-layer-sh",
+        "source": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh"
       },
       {
         "id": "majordomus://test/test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh",
@@ -164843,6 +164852,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -169974,8 +169988,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4616,
-      "edges": 10390,
+      "nodes": 4617,
+      "edges": 10391,
       "acyclic": false,
       "truncated": false
     }

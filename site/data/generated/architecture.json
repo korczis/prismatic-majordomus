@@ -1652,6 +1652,11 @@
       "kind": "sources"
     },
     {
+      "source": "lib/init.sh",
+      "target": "lib/update.sh",
+      "kind": "sources"
+    },
+    {
       "source": "lib/intent_binding.sh",
       "target": "lib/rust_bin.sh",
       "kind": "sources"
@@ -2329,6 +2334,11 @@
     {
       "source": "lib/update.sh",
       "target": ".ai/repo/providers",
+      "kind": "uses"
+    },
+    {
+      "source": "lib/update.sh",
+      "target": ".ai/repo/skills",
       "kind": "uses"
     },
     {
