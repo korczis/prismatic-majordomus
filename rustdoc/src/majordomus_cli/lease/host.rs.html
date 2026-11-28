@@ -1,0 +1,841 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `src/lease/host.rs`."><title>host.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-1ed95124.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="majordomus_cli" data-themes="" data-resource-suffix="" data-rustdoc-version="1.98.1 (48a229cea 2026-09-01)" data-channel="1.98.1" data-search-js="search-9944d736.js" data-stringdex-js="stringdex-2da4960a.js" data-settings-js="settings-170eb4bf.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../static.files/src-script-813739b1.js"></script><script defer src="../../../src-files.js"></script><script defer src="../../../static.files/main-417ebf0a.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-f7c3ffd8.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">majordomus_cli/lease/</div>host.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! The host's half of the lease: where the servers of this user on this machine are, found
+<a href=#2 id=2 data-nosnippet>2</a>//! by a reader that runs no process of its own (I3184; ADR 0199, amendment of 2026-11-24:
+<a href=#3 id=3 data-nosnippet>3</a>//! "the host's context inventory is a process inventory built from leases").
+<a href=#4 id=4 data-nosnippet>4</a>//!
+<a href=#5 id=5 data-nosnippet>5</a>//! A lease is a file of one checkout, and nothing said which checkouts a host has. Two
+<a href=#6 id=6 data-nosnippet>6</a>//! sources answer that here, and neither is a registry:
+<a href=#7 id=7 data-nosnippet>7</a>//!
+<a href=#8 id=8 data-nosnippet>8</a>//! - **The index**, `checkout-roots` in the user's state directory beside `node.json`
+<a href=#9 id=9 data-nosnippet>9</a>//!   ([`crate::mesh::identity::default_state_dir`]): the root of every checkout whose server
+<a href=#10 id=10 data-nosnippet>10</a>//!   published a lease, appended by that server ([`remember`], from
+<a href=#11 id=11 data-nosnippet>11</a>//!   [`crate::lease::Lease::publish`]). It is a cache of roots and nothing else. No row is
+<a href=#12 id=12 data-nosnippet>12</a>//!   believed: the reader re-reads every root's lease, so a row whose server is gone is
+<a href=#13 id=13 data-nosnippet>13</a>//!   listed as its lease says (stale, or not running), and deleting the file loses nothing
+<a href=#14 id=14 data-nosnippet>14</a>//!   but speed.
+<a href=#15 id=15 data-nosnippet>15</a>//! - **The process table**: every `majordomus serve` and `majordomus mcp` of this machine,
+<a href=#16 id=16 data-nosnippet>16</a>//!   identified by executable path and subcommand the way `scripts/reap-orphans` identifies
+<a href=#17 id=17 data-nosnippet>17</a>//!   them, never by a bare name match ([`read_process_table`]). It finds the servers the
+<a href=#18 id=18 data-nosnippet>18</a>//!   index cannot: those of an executable older than the index (0.29.0 and earlier), and
+<a href=#19 id=19 data-nosnippet>19</a>//!   those whose state directory is not the reader's.
+<a href=#20 id=20 data-nosnippet>20</a>//!
+<a href=#21 id=21 data-nosnippet>21</a>//! Nothing here starts a server, stops one, takes a lease or holds a peer: peers stay
+<a href=#22 id=22 data-nosnippet>22</a>//! `mesh/registry.rs`'s alone. The inventory itself is composed in
+<a href=#23 id=23 data-nosnippet>23</a>//! [`crate::capability::builtin::server::host_runtimes`].
+<a href=#24 id=24 data-nosnippet>24</a>//!
+<a href=#25 id=25 data-nosnippet>25</a>//! ```
+<a href=#26 id=26 data-nosnippet>26</a>//! use majordomus_cli::lease::host::{read_index, remember_at};
+<a href=#27 id=27 data-nosnippet>27</a>//! let state = tempfile::tempdir().unwrap();
+<a href=#28 id=28 data-nosnippet>28</a>//! let index = state.path().join("checkout-roots");
+<a href=#29 id=29 data-nosnippet>29</a>//! let checkout = tempfile::tempdir().unwrap();
+<a href=#30 id=30 data-nosnippet>30</a>//! assert!(read_index(&amp;index).unwrap().is_empty(), "no index is an empty cache, not an error");
+<a href=#31 id=31 data-nosnippet>31</a>//! assert!(remember_at(&amp;index, checkout.path()).unwrap());
+<a href=#32 id=32 data-nosnippet>32</a>//! assert!(!remember_at(&amp;index, checkout.path()).unwrap(), "a root already listed is not written twice");
+<a href=#33 id=33 data-nosnippet>33</a>//! assert_eq!(read_index(&amp;index).unwrap(), vec![checkout.path().to_path_buf()]);
+<a href=#34 id=34 data-nosnippet>34</a>//! ```
+<a href=#35 id=35 data-nosnippet>35</a>
+<a href=#36 id=36 data-nosnippet>36</a></span><span class="kw">use </span>std::collections::BTreeMap;
+<a href=#37 id=37 data-nosnippet>37</a><span class="kw">use </span>std::fs;
+<a href=#38 id=38 data-nosnippet>38</a><span class="kw">use </span>std::io;
+<a href=#39 id=39 data-nosnippet>39</a><span class="kw">use </span>std::path::{Path, PathBuf};
+<a href=#40 id=40 data-nosnippet>40</a><span class="kw">use </span>std::process::{Command, Stdio};
+<a href=#41 id=41 data-nosnippet>41</a><span class="kw">use </span>std::time::{Duration, Instant};
+<a href=#42 id=42 data-nosnippet>42</a>
+<a href=#43 id=43 data-nosnippet>43</a><span class="kw">use </span>schemars::JsonSchema;
+<a href=#44 id=44 data-nosnippet>44</a><span class="kw">use </span>serde::{Deserialize, Serialize};
+<a href=#45 id=45 data-nosnippet>45</a>
+<a href=#46 id=46 data-nosnippet>46</a><span class="doccomment">/// The index's file name, in the user's state directory beside `node.json`.
+<a href=#47 id=47 data-nosnippet>47</a></span><span class="kw">pub const </span>INDEX_FILE: <span class="kw-2">&amp;</span>str = <span class="string">"checkout-roots"</span>;
+<a href=#48 id=48 data-nosnippet>48</a>
+<a href=#49 id=49 data-nosnippet>49</a><span class="doccomment">/// The first line of the index: what it is, for a person who opens it.
+<a href=#50 id=50 data-nosnippet>50</a></span><span class="kw">const </span>INDEX_HEADER: <span class="kw-2">&amp;</span>str = <span class="string">"# majordomus host index (I3184): a disposable cache of the \
+<a href=#51 id=51 data-nosnippet>51</a>checkout roots whose servers published a lease. Every row is re-read from that checkout's \
+<a href=#52 id=52 data-nosnippet>52</a>lease; deleting this file loses nothing but speed."</span>;
+<a href=#53 id=53 data-nosnippet>53</a>
+<a href=#54 id=54 data-nosnippet>54</a><span class="doccomment">/// How long an executable is given to say its version.
+<a href=#55 id=55 data-nosnippet>55</a></span><span class="kw">pub const </span>VERSION_TIMEOUT: Duration = Duration::from_secs(<span class="number">3</span>);
+<a href=#56 id=56 data-nosnippet>56</a>
+<a href=#57 id=57 data-nosnippet>57</a><span class="doccomment">/// Where this user's index lives on this machine; `None` when there is no state directory
+<a href=#58 id=58 data-nosnippet>58</a>/// (neither `XDG_STATE_HOME` nor `HOME` is set).
+<a href=#59 id=59 data-nosnippet>59</a>///
+<a href=#60 id=60 data-nosnippet>60</a>/// ```
+<a href=#61 id=61 data-nosnippet>61</a>/// use majordomus_cli::lease::host::{index_path, INDEX_FILE};
+<a href=#62 id=62 data-nosnippet>62</a>/// if let Some(path) = index_path() {
+<a href=#63 id=63 data-nosnippet>63</a>///     assert!(path.ends_with(INDEX_FILE));
+<a href=#64 id=64 data-nosnippet>64</a>///     assert_eq!(path.parent(), majordomus_cli::mesh::identity::default_state_dir().as_deref());
+<a href=#65 id=65 data-nosnippet>65</a>/// }
+<a href=#66 id=66 data-nosnippet>66</a>/// ```
+<a href=#67 id=67 data-nosnippet>67</a></span><span class="kw">pub fn </span>index_path() -&gt; <span class="prelude-ty">Option</span>&lt;PathBuf&gt; {
+<a href=#68 id=68 data-nosnippet>68</a>    <span class="kw">crate</span>::mesh::identity::default_state_dir().map(|dir| dir.join(INDEX_FILE))
+<a href=#69 id=69 data-nosnippet>69</a>}
+<a href=#70 id=70 data-nosnippet>70</a>
+<a href=#71 id=71 data-nosnippet>71</a><span class="doccomment">/// The roots the index at `path` lists, in the order they were added, each once. An absent
+<a href=#72 id=72 data-nosnippet>72</a>/// file is an empty cache; a file that cannot be read is the reason, for the reader to say.
+<a href=#73 id=73 data-nosnippet>73</a>/// A line that is blank, a comment or not an absolute path is not a root.
+<a href=#74 id=74 data-nosnippet>74</a>///
+<a href=#75 id=75 data-nosnippet>75</a>/// ```
+<a href=#76 id=76 data-nosnippet>76</a>/// use majordomus_cli::lease::host::read_index;
+<a href=#77 id=77 data-nosnippet>77</a>/// let dir = tempfile::tempdir().unwrap();
+<a href=#78 id=78 data-nosnippet>78</a>/// let path = dir.path().join("checkout-roots");
+<a href=#79 id=79 data-nosnippet>79</a>/// std::fs::write(&amp;path, "# header\n/a\n\nrelative\n/b\n/a\n").unwrap();
+<a href=#80 id=80 data-nosnippet>80</a>/// let roots = read_index(&amp;path).unwrap();
+<a href=#81 id=81 data-nosnippet>81</a>/// assert_eq!(roots, vec![std::path::PathBuf::from("/a"), std::path::PathBuf::from("/b")]);
+<a href=#82 id=82 data-nosnippet>82</a>/// // a directory where the file should be cannot be read, and says so
+<a href=#83 id=83 data-nosnippet>83</a>/// assert!(read_index(dir.path()).unwrap_err().contains("cannot be read"));
+<a href=#84 id=84 data-nosnippet>84</a>/// ```
+<a href=#85 id=85 data-nosnippet>85</a></span><span class="kw">pub fn </span>read_index(path: <span class="kw-2">&amp;</span>Path) -&gt; <span class="prelude-ty">Result</span>&lt;Vec&lt;PathBuf&gt;, String&gt; {
+<a href=#86 id=86 data-nosnippet>86</a>    <span class="kw">let </span>text = <span class="kw">match </span>fs::read_to_string(path) {
+<a href=#87 id=87 data-nosnippet>87</a>        <span class="prelude-val">Ok</span>(text) =&gt; text,
+<a href=#88 id=88 data-nosnippet>88</a>        <span class="prelude-val">Err</span>(e) <span class="kw">if </span>e.kind() == io::ErrorKind::NotFound =&gt; <span class="kw">return </span><span class="prelude-val">Ok</span>(Vec::new()),
+<a href=#89 id=89 data-nosnippet>89</a>        <span class="prelude-val">Err</span>(e) =&gt; <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">format!</span>(<span class="string">"{} cannot be read ({e})"</span>, path.display())),
+<a href=#90 id=90 data-nosnippet>90</a>    };
+<a href=#91 id=91 data-nosnippet>91</a>    <span class="kw">let </span><span class="kw-2">mut </span>roots: Vec&lt;PathBuf&gt; = Vec::new();
+<a href=#92 id=92 data-nosnippet>92</a>    <span class="kw">for </span>line <span class="kw">in </span>text.lines() {
+<a href=#93 id=93 data-nosnippet>93</a>        <span class="kw">let </span>line = line.trim_end();
+<a href=#94 id=94 data-nosnippet>94</a>        <span class="kw">if </span>line.is_empty() || line.starts_with(<span class="string">'#'</span>) {
+<a href=#95 id=95 data-nosnippet>95</a>            <span class="kw">continue</span>;
+<a href=#96 id=96 data-nosnippet>96</a>        }
+<a href=#97 id=97 data-nosnippet>97</a>        <span class="kw">let </span>root = PathBuf::from(line);
+<a href=#98 id=98 data-nosnippet>98</a>        <span class="kw">if </span>root.is_absolute() &amp;&amp; !roots.contains(<span class="kw-2">&amp;</span>root) {
+<a href=#99 id=99 data-nosnippet>99</a>            roots.push(root);
+<a href=#100 id=100 data-nosnippet>100</a>        }
+<a href=#101 id=101 data-nosnippet>101</a>    }
+<a href=#102 id=102 data-nosnippet>102</a>    <span class="prelude-val">Ok</span>(roots)
+<a href=#103 id=103 data-nosnippet>103</a>}
+<a href=#104 id=104 data-nosnippet>104</a>
+<a href=#105 id=105 data-nosnippet>105</a><span class="doccomment">/// Add `root` to the index at `path`: `Ok(false)` when it is listed already, which writes
+<a href=#106 id=106 data-nosnippet>106</a>/// nothing. A new root is written with the roots whose directory still exists, through a
+<a href=#107 id=107 data-nosnippet>107</a>/// file of this process renamed into place, so that a reader never sees half an index and
+<a href=#108 id=108 data-nosnippet>108</a>/// the cache does not grow with checkouts that were deleted. Two servers adding at the same
+<a href=#109 id=109 data-nosnippet>109</a>/// moment can lose one of the two roots: that costs the reader nothing it cannot find in the
+<a href=#110 id=110 data-nosnippet>110</a>/// process table, which is why a cache may be this simple.
+<a href=#111 id=111 data-nosnippet>111</a>///
+<a href=#112 id=112 data-nosnippet>112</a>/// ```
+<a href=#113 id=113 data-nosnippet>113</a>/// use majordomus_cli::lease::host::{read_index, remember_at};
+<a href=#114 id=114 data-nosnippet>114</a>/// let state = tempfile::tempdir().unwrap();
+<a href=#115 id=115 data-nosnippet>115</a>/// let index = state.path().join("nested").join("checkout-roots");
+<a href=#116 id=116 data-nosnippet>116</a>/// let kept = tempfile::tempdir().unwrap();
+<a href=#117 id=117 data-nosnippet>117</a>/// let gone = tempfile::tempdir().unwrap();
+<a href=#118 id=118 data-nosnippet>118</a>/// let gone_path = gone.path().to_path_buf();
+<a href=#119 id=119 data-nosnippet>119</a>/// remember_at(&amp;index, kept.path()).unwrap();
+<a href=#120 id=120 data-nosnippet>120</a>/// remember_at(&amp;index, &amp;gone_path).unwrap();
+<a href=#121 id=121 data-nosnippet>121</a>/// drop(gone);
+<a href=#122 id=122 data-nosnippet>122</a>/// let third = tempfile::tempdir().unwrap();
+<a href=#123 id=123 data-nosnippet>123</a>/// remember_at(&amp;index, third.path()).unwrap();
+<a href=#124 id=124 data-nosnippet>124</a>/// assert_eq!(read_index(&amp;index).unwrap(), vec![kept.path().to_path_buf(), third.path().to_path_buf()]);
+<a href=#125 id=125 data-nosnippet>125</a>/// ```
+<a href=#126 id=126 data-nosnippet>126</a></span><span class="kw">pub fn </span>remember_at(path: <span class="kw-2">&amp;</span>Path, root: <span class="kw-2">&amp;</span>Path) -&gt; io::Result&lt;bool&gt; {
+<a href=#127 id=127 data-nosnippet>127</a>    <span class="kw">let </span>known = read_index(path).unwrap_or_default();
+<a href=#128 id=128 data-nosnippet>128</a>    <span class="kw">if </span>known.iter().any(|r| r == root) {
+<a href=#129 id=129 data-nosnippet>129</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="bool-val">false</span>);
+<a href=#130 id=130 data-nosnippet>130</a>    }
+<a href=#131 id=131 data-nosnippet>131</a>    <span class="kw">let </span>dir = path
+<a href=#132 id=132 data-nosnippet>132</a>        .parent()
+<a href=#133 id=133 data-nosnippet>133</a>        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, <span class="string">"the index has no directory"</span>))<span class="question-mark">?</span>;
+<a href=#134 id=134 data-nosnippet>134</a>    <span class="kw">let </span><span class="kw-2">mut </span>text = <span class="macro">format!</span>(<span class="string">"{INDEX_HEADER}\n"</span>);
+<a href=#135 id=135 data-nosnippet>135</a>    <span class="kw">for </span>kept <span class="kw">in </span>known
+<a href=#136 id=136 data-nosnippet>136</a>        .iter()
+<a href=#137 id=137 data-nosnippet>137</a>        .filter(|r| r.is_dir())
+<a href=#138 id=138 data-nosnippet>138</a>        .chain(std::iter::once(<span class="kw-2">&amp;</span>root.to_path_buf()))
+<a href=#139 id=139 data-nosnippet>139</a>    {
+<a href=#140 id=140 data-nosnippet>140</a>        <span class="kw">match </span>kept.to_str() {
+<a href=#141 id=141 data-nosnippet>141</a>            <span class="prelude-val">Some</span>(line) <span class="kw">if </span>!line.contains(<span class="string">'\n'</span>) =&gt; {
+<a href=#142 id=142 data-nosnippet>142</a>                text.push_str(line);
+<a href=#143 id=143 data-nosnippet>143</a>                text.push(<span class="string">'\n'</span>);
+<a href=#144 id=144 data-nosnippet>144</a>            }
+<a href=#145 id=145 data-nosnippet>145</a>            <span class="kw">_ </span>=&gt; {}
+<a href=#146 id=146 data-nosnippet>146</a>        }
+<a href=#147 id=147 data-nosnippet>147</a>    }
+<a href=#148 id=148 data-nosnippet>148</a>    fs::create_dir_all(dir)<span class="question-mark">?</span>;
+<a href=#149 id=149 data-nosnippet>149</a>    <span class="kw">let </span>tmp = dir.join(<span class="macro">format!</span>(<span class="string">".{INDEX_FILE}.{}"</span>, std::process::id()));
+<a href=#150 id=150 data-nosnippet>150</a>    fs::write(<span class="kw-2">&amp;</span>tmp, text)<span class="question-mark">?</span>;
+<a href=#151 id=151 data-nosnippet>151</a>    fs::rename(<span class="kw-2">&amp;</span>tmp, path).inspect_err(|<span class="kw">_</span>| {
+<a href=#152 id=152 data-nosnippet>152</a>        <span class="kw">let _ </span>= fs::remove_file(<span class="kw-2">&amp;</span>tmp);
+<a href=#153 id=153 data-nosnippet>153</a>    })<span class="question-mark">?</span>;
+<a href=#154 id=154 data-nosnippet>154</a>    <span class="prelude-val">Ok</span>(<span class="bool-val">true</span>)
+<a href=#155 id=155 data-nosnippet>155</a>}
+<a href=#156 id=156 data-nosnippet>156</a>
+<a href=#157 id=157 data-nosnippet>157</a><span class="doccomment">/// Add `root` to this user's index, as a server does once it has published its lease. Never
+<a href=#158 id=158 data-nosnippet>158</a>/// fails the caller: a server that cannot write the cache is still found by the process
+<a href=#159 id=159 data-nosnippet>159</a>/// table, so the reason goes to the log at debug level and nowhere else.
+<a href=#160 id=160 data-nosnippet>160</a>///
+<a href=#161 id=161 data-nosnippet>161</a>/// ```
+<a href=#162 id=162 data-nosnippet>162</a>/// use majordomus_cli::lease::host::{index_path, read_index, remember};
+<a href=#163 id=163 data-nosnippet>163</a>/// let state = tempfile::tempdir().unwrap();
+<a href=#164 id=164 data-nosnippet>164</a>/// let (one, two) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+<a href=#165 id=165 data-nosnippet>165</a>/// // this doctest is its own process: the state directory is the temporary one
+<a href=#166 id=166 data-nosnippet>166</a>/// std::env::set_var("XDG_STATE_HOME", state.path());
+<a href=#167 id=167 data-nosnippet>167</a>/// let index = index_path().unwrap();
+<a href=#168 id=168 data-nosnippet>168</a>/// assert!(index.starts_with(state.path()));
+<a href=#169 id=169 data-nosnippet>169</a>/// remember(one.path());
+<a href=#170 id=170 data-nosnippet>170</a>/// remember(one.path());
+<a href=#171 id=171 data-nosnippet>171</a>/// remember(two.path());
+<a href=#172 id=172 data-nosnippet>172</a>/// // each root once, in the order the servers added themselves
+<a href=#173 id=173 data-nosnippet>173</a>/// assert_eq!(read_index(&amp;index).unwrap(), vec![one.path(), two.path()]);
+<a href=#174 id=174 data-nosnippet>174</a>/// ```
+<a href=#175 id=175 data-nosnippet>175</a></span><span class="kw">pub fn </span>remember(root: <span class="kw-2">&amp;</span>Path) {
+<a href=#176 id=176 data-nosnippet>176</a>    remember_in(index_path(), root);
+<a href=#177 id=177 data-nosnippet>177</a>}
+<a href=#178 id=178 data-nosnippet>178</a>
+<a href=#179 id=179 data-nosnippet>179</a><span class="doccomment">/// [`remember`] into the index at `path`, when there is one.
+<a href=#180 id=180 data-nosnippet>180</a></span><span class="kw">fn </span>remember_in(path: <span class="prelude-ty">Option</span>&lt;PathBuf&gt;, root: <span class="kw-2">&amp;</span>Path) {
+<a href=#181 id=181 data-nosnippet>181</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(path) = path <span class="kw">else </span>{
+<a href=#182 id=182 data-nosnippet>182</a>        <span class="kw">return</span>;
+<a href=#183 id=183 data-nosnippet>183</a>    };
+<a href=#184 id=184 data-nosnippet>184</a>    <span class="kw">if let </span><span class="prelude-val">Err</span>(e) = remember_at(<span class="kw-2">&amp;</span>path, root) {
+<a href=#185 id=185 data-nosnippet>185</a>        <span class="macro">tracing::debug!</span>(
+<a href=#186 id=186 data-nosnippet>186</a>            index = %path.display(),
+<a href=#187 id=187 data-nosnippet>187</a>            <span class="string">"the host index was not updated: {e}; the process table still finds this server"
+<a href=#188 id=188 data-nosnippet>188</a>        </span>);
+<a href=#189 id=189 data-nosnippet>189</a>    }
+<a href=#190 id=190 data-nosnippet>190</a>}
+<a href=#191 id=191 data-nosnippet>191</a>
+<a href=#192 id=192 data-nosnippet>192</a><span class="doccomment">/// Which Majordomus process a row of the process table is.
+<a href=#193 id=193 data-nosnippet>193</a>///
+<a href=#194 id=194 data-nosnippet>194</a>/// ```
+<a href=#195 id=195 data-nosnippet>195</a>/// use majordomus_cli::lease::host::Subcommand;
+<a href=#196 id=196 data-nosnippet>196</a>/// assert_eq!(serde_json::to_value(Subcommand::Serve).unwrap(), "serve");
+<a href=#197 id=197 data-nosnippet>197</a>/// ```
+<a href=#198 id=198 data-nosnippet>198</a></span><span class="attr">#[derive(
+<a href=#199 id=199 data-nosnippet>199</a>    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema,
+<a href=#200 id=200 data-nosnippet>200</a>)]
+<a href=#201 id=201 data-nosnippet>201</a>#[serde(rename_all = <span class="string">"snake_case"</span>)]
+<a href=#202 id=202 data-nosnippet>202</a></span><span class="kw">pub enum </span>Subcommand {
+<a href=#203 id=203 data-nosnippet>203</a>    <span class="doccomment">/// `majordomus serve`: a server and nothing else.
+<a href=#204 id=204 data-nosnippet>204</a>    </span>Serve,
+<a href=#205 id=205 data-nosnippet>205</a>    <span class="doccomment">/// `majordomus mcp`: a client's session, which serves its checkout when it won the
+<a href=#206 id=206 data-nosnippet>206</a>    /// election and attaches to the server that did otherwise.
+<a href=#207 id=207 data-nosnippet>207</a>    </span>Mcp,
+<a href=#208 id=208 data-nosnippet>208</a>}
+<a href=#209 id=209 data-nosnippet>209</a>
+<a href=#210 id=210 data-nosnippet>210</a><span class="doccomment">/// A `majordomus serve` or `majordomus mcp` process of this machine, as the process table
+<a href=#211 id=211 data-nosnippet>211</a>/// shows it. Only a Majordomus executable running `serve`, or `mcp` serving, is one: any
+<a href=#212 id=212 data-nosnippet>212</a>/// other command line is not a row.
+<a href=#213 id=213 data-nosnippet>213</a>///
+<a href=#214 id=214 data-nosnippet>214</a>/// ```
+<a href=#215 id=215 data-nosnippet>215</a>/// use majordomus_cli::lease::host::{server_of, HostProcess, Subcommand};
+<a href=#216 id=216 data-nosnippet>216</a>/// use std::path::PathBuf;
+<a href=#217 id=217 data-nosnippet>217</a>/// let p: HostProcess =
+<a href=#218 id=218 data-nosnippet>218</a>///     server_of(42, &amp;["/opt/bin/majordomus", "serve", "--repo", "/srv/one"]).unwrap();
+<a href=#219 id=219 data-nosnippet>219</a>/// assert_eq!((p.pid, p.subcommand), (42, Subcommand::Serve));
+<a href=#220 id=220 data-nosnippet>220</a>/// assert_eq!(p.repo, Some(PathBuf::from("/srv/one")));
+<a href=#221 id=221 data-nosnippet>221</a>/// assert!(p.cwd.is_none(), "the process table does not say where a process works");
+<a href=#222 id=222 data-nosnippet>222</a>/// assert!(server_of(43, &amp;["/usr/bin/vim", "serve"]).is_none());
+<a href=#223 id=223 data-nosnippet>223</a>/// ```
+<a href=#224 id=224 data-nosnippet>224</a></span><span class="attr">#[derive(Debug, Clone, PartialEq, Eq)]
+<a href=#225 id=225 data-nosnippet>225</a></span><span class="kw">pub struct </span>HostProcess {
+<a href=#226 id=226 data-nosnippet>226</a>    <span class="doccomment">/// The process id.
+<a href=#227 id=227 data-nosnippet>227</a>    </span><span class="kw">pub </span>pid: u32,
+<a href=#228 id=228 data-nosnippet>228</a>    <span class="doccomment">/// Which of the two it is.
+<a href=#229 id=229 data-nosnippet>229</a>    </span><span class="kw">pub </span>subcommand: Subcommand,
+<a href=#230 id=230 data-nosnippet>230</a>    <span class="doccomment">/// The executable, as the process table names it (the first word of its command line).
+<a href=#231 id=231 data-nosnippet>231</a>    </span><span class="kw">pub </span>executable: PathBuf,
+<a href=#232 id=232 data-nosnippet>232</a>    <span class="doccomment">/// What its `--repo` names, when it was given one.
+<a href=#233 id=233 data-nosnippet>233</a>    </span><span class="kw">pub </span>repo: <span class="prelude-ty">Option</span>&lt;PathBuf&gt;,
+<a href=#234 id=234 data-nosnippet>234</a>    <span class="doccomment">/// Its working directory, when the system says.
+<a href=#235 id=235 data-nosnippet>235</a>    </span><span class="kw">pub </span>cwd: <span class="prelude-ty">Option</span>&lt;PathBuf&gt;,
+<a href=#236 id=236 data-nosnippet>236</a>}
+<a href=#237 id=237 data-nosnippet>237</a>
+<a href=#238 id=238 data-nosnippet>238</a><span class="kw">impl </span>HostProcess {
+<a href=#239 id=239 data-nosnippet>239</a>    <span class="doccomment">/// The directory the process works on: what `--repo` names (against its working
+<a href=#240 id=240 data-nosnippet>240</a>    /// directory when relative), else its working directory.
+<a href=#241 id=241 data-nosnippet>241</a>    ///
+<a href=#242 id=242 data-nosnippet>242</a>    /// ```
+<a href=#243 id=243 data-nosnippet>243</a>    /// use majordomus_cli::lease::host::{HostProcess, Subcommand};
+<a href=#244 id=244 data-nosnippet>244</a>    /// use std::path::{Path, PathBuf};
+<a href=#245 id=245 data-nosnippet>245</a>    /// let mut p = HostProcess { pid: 1, subcommand: Subcommand::Serve, executable: "/bin/majordomus".into(),
+<a href=#246 id=246 data-nosnippet>246</a>    ///     repo: Some("r".into()), cwd: Some("/home/u".into()) };
+<a href=#247 id=247 data-nosnippet>247</a>    /// assert_eq!(p.works_on(), Some(PathBuf::from("/home/u/r")));
+<a href=#248 id=248 data-nosnippet>248</a>    /// p.repo = Some("/abs".into());
+<a href=#249 id=249 data-nosnippet>249</a>    /// assert_eq!(p.works_on(), Some(PathBuf::from("/abs")));
+<a href=#250 id=250 data-nosnippet>250</a>    /// p.repo = None;
+<a href=#251 id=251 data-nosnippet>251</a>    /// assert_eq!(p.works_on().as_deref(), Some(Path::new("/home/u")));
+<a href=#252 id=252 data-nosnippet>252</a>    /// p.cwd = None;
+<a href=#253 id=253 data-nosnippet>253</a>    /// assert_eq!(p.works_on(), None);
+<a href=#254 id=254 data-nosnippet>254</a>    /// ```
+<a href=#255 id=255 data-nosnippet>255</a>    </span><span class="kw">pub fn </span>works_on(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;PathBuf&gt; {
+<a href=#256 id=256 data-nosnippet>256</a>        <span class="kw">match </span>(<span class="kw-2">&amp;</span><span class="self">self</span>.repo, <span class="kw-2">&amp;</span><span class="self">self</span>.cwd) {
+<a href=#257 id=257 data-nosnippet>257</a>            (<span class="prelude-val">Some</span>(repo), <span class="kw">_</span>) <span class="kw">if </span>repo.is_absolute() =&gt; <span class="prelude-val">Some</span>(repo.clone()),
+<a href=#258 id=258 data-nosnippet>258</a>            (<span class="prelude-val">Some</span>(repo), <span class="prelude-val">Some</span>(cwd)) =&gt; <span class="prelude-val">Some</span>(cwd.join(repo)),
+<a href=#259 id=259 data-nosnippet>259</a>            (<span class="prelude-val">Some</span>(repo), <span class="prelude-val">None</span>) =&gt; <span class="prelude-val">Some</span>(repo.clone()),
+<a href=#260 id=260 data-nosnippet>260</a>            (<span class="prelude-val">None</span>, cwd) =&gt; cwd.clone(),
+<a href=#261 id=261 data-nosnippet>261</a>        }
+<a href=#262 id=262 data-nosnippet>262</a>    }
+<a href=#263 id=263 data-nosnippet>263</a>}
+<a href=#264 id=264 data-nosnippet>264</a>
+<a href=#265 id=265 data-nosnippet>265</a><span class="doccomment">/// The server a command line is, when it is one: its executable is a Majordomus executable
+<a href=#266 id=266 data-nosnippet>266</a>/// by its file name (`majordomus`, `majordomus-cli`, or the copy a server runs from,
+<a href=#267 id=267 data-nosnippet>267</a>/// `majordomus-&lt;mtime&gt;-&lt;size&gt;`), and its subcommand is `serve` or `mcp` serving — not
+<a href=#268 id=268 data-nosnippet>268</a>/// `serve status`, `serve ensure` or `serve stop`, which are short-lived readers, and not
+<a href=#269 id=269 data-nosnippet>269</a>/// `mcp --inspect` or a request for help, which serve nothing.
+<a href=#270 id=270 data-nosnippet>270</a>///
+<a href=#271 id=271 data-nosnippet>271</a>/// ```
+<a href=#272 id=272 data-nosnippet>272</a>/// use majordomus_cli::lease::host::{server_of, Subcommand};
+<a href=#273 id=273 data-nosnippet>273</a>/// let p = server_of(7, &amp;["/opt/bin/majordomus", "serve", "--repo", "/r", "--idle", "900"]).unwrap();
+<a href=#274 id=274 data-nosnippet>274</a>/// assert_eq!((p.pid, p.subcommand), (7, Subcommand::Serve));
+<a href=#275 id=275 data-nosnippet>275</a>/// assert_eq!(p.repo.as_deref(), Some(std::path::Path::new("/r")));
+<a href=#276 id=276 data-nosnippet>276</a>/// assert!(server_of(7, &amp;["/t/debug/served/majordomus-1700000000-42", "mcp", "--repo=/r"]).unwrap().repo.is_some());
+<a href=#277 id=277 data-nosnippet>277</a>/// assert!(server_of(7, &amp;["majordomus", "serve", "status"]).is_none());
+<a href=#278 id=278 data-nosnippet>278</a>/// assert!(server_of(7, &amp;["/opt/bin/majordomus", "mcp", "--inspect"]).is_none());
+<a href=#279 id=279 data-nosnippet>279</a>/// assert!(server_of(7, &amp;["/usr/bin/vim", "serve"]).is_none(), "another program is not one");
+<a href=#280 id=280 data-nosnippet>280</a>/// assert!(server_of(7, &amp;["/opt/bin/majordomus-env", "serve"]).is_none(), "nor is another Majordomus tool");
+<a href=#281 id=281 data-nosnippet>281</a>/// assert!(server_of(7, &amp;["/opt/bin/majordomus", "plan", "status"]).is_none());
+<a href=#282 id=282 data-nosnippet>282</a>/// assert!(server_of(7, &amp;["/opt/bin/majordomus"]).is_none());
+<a href=#283 id=283 data-nosnippet>283</a>/// ```
+<a href=#284 id=284 data-nosnippet>284</a></span><span class="kw">pub fn </span>server_of(pid: u32, argv: <span class="kw-2">&amp;</span>[<span class="kw-2">&amp;</span>str]) -&gt; <span class="prelude-ty">Option</span>&lt;HostProcess&gt; {
+<a href=#285 id=285 data-nosnippet>285</a>    <span class="kw">let </span>(executable, rest) = argv.split_first()<span class="question-mark">?</span>;
+<a href=#286 id=286 data-nosnippet>286</a>    <span class="comment">// a word of a `&amp;str` command line is UTF-8, so its file name reads without loss
+<a href=#287 id=287 data-nosnippet>287</a>    </span><span class="kw">let </span>name = Path::new(executable).file_name()<span class="question-mark">?</span>.to_string_lossy();
+<a href=#288 id=288 data-nosnippet>288</a>    <span class="kw">if </span>!is_majordomus_executable(<span class="kw-2">&amp;</span>name) {
+<a href=#289 id=289 data-nosnippet>289</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#290 id=290 data-nosnippet>290</a>    }
+<a href=#291 id=291 data-nosnippet>291</a>    <span class="kw">let </span>subcommand = <span class="kw">match </span>rest.first() {
+<a href=#292 id=292 data-nosnippet>292</a>        <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span><span class="string">"serve"</span>) =&gt; Subcommand::Serve,
+<a href=#293 id=293 data-nosnippet>293</a>        <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span><span class="string">"mcp"</span>) =&gt; Subcommand::Mcp,
+<a href=#294 id=294 data-nosnippet>294</a>        <span class="kw">_ </span>=&gt; <span class="kw">return </span><span class="prelude-val">None</span>,
+<a href=#295 id=295 data-nosnippet>295</a>    };
+<a href=#296 id=296 data-nosnippet>296</a>    <span class="kw">let </span>readers = [
+<a href=#297 id=297 data-nosnippet>297</a>        <span class="string">"status"</span>,
+<a href=#298 id=298 data-nosnippet>298</a>        <span class="string">"ensure"</span>,
+<a href=#299 id=299 data-nosnippet>299</a>        <span class="string">"stop"</span>,
+<a href=#300 id=300 data-nosnippet>300</a>        <span class="string">"--inspect"</span>,
+<a href=#301 id=301 data-nosnippet>301</a>        <span class="string">"--help"</span>,
+<a href=#302 id=302 data-nosnippet>302</a>        <span class="string">"-h"</span>,
+<a href=#303 id=303 data-nosnippet>303</a>        <span class="string">"--version"</span>,
+<a href=#304 id=304 data-nosnippet>304</a>        <span class="string">"-V"</span>,
+<a href=#305 id=305 data-nosnippet>305</a>    ];
+<a href=#306 id=306 data-nosnippet>306</a>    <span class="kw">if </span>rest[<span class="number">1</span>..].iter().any(|a| readers.contains(a)) {
+<a href=#307 id=307 data-nosnippet>307</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#308 id=308 data-nosnippet>308</a>    }
+<a href=#309 id=309 data-nosnippet>309</a>    <span class="kw">let </span><span class="kw-2">mut </span>repo = <span class="prelude-val">None</span>;
+<a href=#310 id=310 data-nosnippet>310</a>    <span class="kw">let </span><span class="kw-2">mut </span>words = rest[<span class="number">1</span>..].iter();
+<a href=#311 id=311 data-nosnippet>311</a>    <span class="kw">while let </span><span class="prelude-val">Some</span>(word) = words.next() {
+<a href=#312 id=312 data-nosnippet>312</a>        <span class="kw">if </span><span class="kw-2">*</span>word == <span class="string">"--repo" </span>{
+<a href=#313 id=313 data-nosnippet>313</a>            repo = words.next().map(PathBuf::from);
+<a href=#314 id=314 data-nosnippet>314</a>        } <span class="kw">else if let </span><span class="prelude-val">Some</span>(value) = word.strip_prefix(<span class="string">"--repo="</span>) {
+<a href=#315 id=315 data-nosnippet>315</a>            repo = <span class="prelude-val">Some</span>(PathBuf::from(value));
+<a href=#316 id=316 data-nosnippet>316</a>        }
+<a href=#317 id=317 data-nosnippet>317</a>    }
+<a href=#318 id=318 data-nosnippet>318</a>    <span class="prelude-val">Some</span>(HostProcess {
+<a href=#319 id=319 data-nosnippet>319</a>        pid,
+<a href=#320 id=320 data-nosnippet>320</a>        subcommand,
+<a href=#321 id=321 data-nosnippet>321</a>        executable: PathBuf::from(executable),
+<a href=#322 id=322 data-nosnippet>322</a>        repo,
+<a href=#323 id=323 data-nosnippet>323</a>        cwd: <span class="prelude-val">None</span>,
+<a href=#324 id=324 data-nosnippet>324</a>    })
+<a href=#325 id=325 data-nosnippet>325</a>}
+<a href=#326 id=326 data-nosnippet>326</a>
+<a href=#327 id=327 data-nosnippet>327</a><span class="doccomment">/// `majordomus`, `majordomus-cli`, and either followed by the `-&lt;mtime&gt;-&lt;size&gt;` of the copy
+<a href=#328 id=328 data-nosnippet>328</a>/// a server runs from (`served_executable`).
+<a href=#329 id=329 data-nosnippet>329</a></span><span class="kw">fn </span>is_majordomus_executable(name: <span class="kw-2">&amp;</span>str) -&gt; bool {
+<a href=#330 id=330 data-nosnippet>330</a>    <span class="kw">let </span>rest = name
+<a href=#331 id=331 data-nosnippet>331</a>        .strip_prefix(<span class="string">"majordomus-cli"</span>)
+<a href=#332 id=332 data-nosnippet>332</a>        .or_else(|| name.strip_prefix(<span class="string">"majordomus"</span>));
+<a href=#333 id=333 data-nosnippet>333</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(rest) = rest <span class="kw">else </span>{
+<a href=#334 id=334 data-nosnippet>334</a>        <span class="kw">return </span><span class="bool-val">false</span>;
+<a href=#335 id=335 data-nosnippet>335</a>    };
+<a href=#336 id=336 data-nosnippet>336</a>    <span class="kw">if </span>rest.is_empty() {
+<a href=#337 id=337 data-nosnippet>337</a>        <span class="kw">return </span><span class="bool-val">true</span>;
+<a href=#338 id=338 data-nosnippet>338</a>    }
+<a href=#339 id=339 data-nosnippet>339</a>    <span class="kw">let </span><span class="kw-2">mut </span>parts = rest.split(<span class="string">'-'</span>);
+<a href=#340 id=340 data-nosnippet>340</a>    parts.next() == <span class="prelude-val">Some</span>(<span class="string">""</span>)
+<a href=#341 id=341 data-nosnippet>341</a>        &amp;&amp; <span class="macro">matches!</span>(
+<a href=#342 id=342 data-nosnippet>342</a>            (parts.next(), parts.next(), parts.next()),
+<a href=#343 id=343 data-nosnippet>343</a>            (<span class="prelude-val">Some</span>(a), <span class="prelude-val">Some</span>(b), <span class="prelude-val">None</span>)
+<a href=#344 id=344 data-nosnippet>344</a>                <span class="kw">if </span>!a.is_empty() &amp;&amp; !b.is_empty()
+<a href=#345 id=345 data-nosnippet>345</a>                    &amp;&amp; a.bytes().all(|c| c.is_ascii_digit())
+<a href=#346 id=346 data-nosnippet>346</a>                    &amp;&amp; b.bytes().all(|c| c.is_ascii_digit())
+<a href=#347 id=347 data-nosnippet>347</a>        )
+<a href=#348 id=348 data-nosnippet>348</a>}
+<a href=#349 id=349 data-nosnippet>349</a>
+<a href=#350 id=350 data-nosnippet>350</a><span class="doccomment">/// Every server [`server_of`] finds in `ps -A -o pid=,args=` output: one process a line,
+<a href=#351 id=351 data-nosnippet>351</a>/// its id and then its command line, split on white space (a path with a space in it is
+<a href=#352 id=352 data-nosnippet>352</a>/// read as two words, and such a process is not found here).
+<a href=#353 id=353 data-nosnippet>353</a>///
+<a href=#354 id=354 data-nosnippet>354</a>/// ```
+<a href=#355 id=355 data-nosnippet>355</a>/// use majordomus_cli::lease::host::parse_process_table;
+<a href=#356 id=356 data-nosnippet>356</a>/// let table = "  1 /sbin/launchd\n 42 /opt/bin/majordomus serve --repo /r\n 43 /opt/bin/majordomus serve status\nnot a row\n";
+<a href=#357 id=357 data-nosnippet>357</a>/// let found = parse_process_table(table);
+<a href=#358 id=358 data-nosnippet>358</a>/// assert_eq!(found.len(), 1);
+<a href=#359 id=359 data-nosnippet>359</a>/// assert_eq!(found[0].pid, 42);
+<a href=#360 id=360 data-nosnippet>360</a>/// ```
+<a href=#361 id=361 data-nosnippet>361</a></span><span class="kw">pub fn </span>parse_process_table(text: <span class="kw-2">&amp;</span>str) -&gt; Vec&lt;HostProcess&gt; {
+<a href=#362 id=362 data-nosnippet>362</a>    text.lines()
+<a href=#363 id=363 data-nosnippet>363</a>        .filter_map(|line| {
+<a href=#364 id=364 data-nosnippet>364</a>            <span class="kw">let </span><span class="kw-2">mut </span>words = line.split_whitespace();
+<a href=#365 id=365 data-nosnippet>365</a>            <span class="kw">let </span>pid: u32 = words.next()<span class="question-mark">?</span>.parse().ok()<span class="question-mark">?</span>;
+<a href=#366 id=366 data-nosnippet>366</a>            <span class="kw">let </span>argv: Vec&lt;<span class="kw-2">&amp;</span>str&gt; = words.collect();
+<a href=#367 id=367 data-nosnippet>367</a>            server_of(pid, <span class="kw-2">&amp;</span>argv)
+<a href=#368 id=368 data-nosnippet>368</a>        })
+<a href=#369 id=369 data-nosnippet>369</a>        .collect()
+<a href=#370 id=370 data-nosnippet>370</a>}
+<a href=#371 id=371 data-nosnippet>371</a>
+<a href=#372 id=372 data-nosnippet>372</a><span class="doccomment">/// Every `majordomus serve` and `majordomus mcp` of this machine, with its working
+<a href=#373 id=373 data-nosnippet>373</a>/// directory where the system says. `Err` is the reason the table could not be read, which
+<a href=#374 id=374 data-nosnippet>374</a>/// the inventory reports rather than calling the host empty.
+<a href=#375 id=375 data-nosnippet>375</a>///
+<a href=#376 id=376 data-nosnippet>376</a>/// ```
+<a href=#377 id=377 data-nosnippet>377</a>/// use majordomus_cli::lease::host::read_process_table;
+<a href=#378 id=378 data-nosnippet>378</a>/// // this test process is no server, so whatever is listed is somebody else's
+<a href=#379 id=379 data-nosnippet>379</a>/// let table = read_process_table().unwrap();
+<a href=#380 id=380 data-nosnippet>380</a>/// assert!(table.iter().all(|p| p.pid != std::process::id()));
+<a href=#381 id=381 data-nosnippet>381</a>/// ```
+<a href=#382 id=382 data-nosnippet>382</a></span><span class="kw">pub fn </span>read_process_table() -&gt; <span class="prelude-ty">Result</span>&lt;Vec&lt;HostProcess&gt;, String&gt; {
+<a href=#383 id=383 data-nosnippet>383</a>    read_process_table_with(<span class="string">"ps"</span>)
+<a href=#384 id=384 data-nosnippet>384</a>}
+<a href=#385 id=385 data-nosnippet>385</a>
+<a href=#386 id=386 data-nosnippet>386</a><span class="doccomment">/// [`read_process_table`], asking the `ps` at `program`.
+<a href=#387 id=387 data-nosnippet>387</a></span><span class="kw">fn </span>read_process_table_with(program: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Result</span>&lt;Vec&lt;HostProcess&gt;, String&gt; {
+<a href=#388 id=388 data-nosnippet>388</a>    <span class="kw">let </span>out = <span class="kw">crate</span>::process::retrying_busy(|| {
+<a href=#389 id=389 data-nosnippet>389</a>        Command::new(program)
+<a href=#390 id=390 data-nosnippet>390</a>            .env(<span class="string">"LC_ALL"</span>, <span class="string">"C"</span>)
+<a href=#391 id=391 data-nosnippet>391</a>            .args([<span class="string">"-A"</span>, <span class="string">"-o"</span>, <span class="string">"pid=,args="</span>])
+<a href=#392 id=392 data-nosnippet>392</a>            .stdin(Stdio::null())
+<a href=#393 id=393 data-nosnippet>393</a>            .stderr(Stdio::null())
+<a href=#394 id=394 data-nosnippet>394</a>            .output()
+<a href=#395 id=395 data-nosnippet>395</a>    })
+<a href=#396 id=396 data-nosnippet>396</a>    .map_err(|e| <span class="macro">format!</span>(<span class="string">"the process table cannot be read: {program}: {e}"</span>))<span class="question-mark">?</span>;
+<a href=#397 id=397 data-nosnippet>397</a>    <span class="kw">if </span>!out.status.success() {
+<a href=#398 id=398 data-nosnippet>398</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">format!</span>(
+<a href=#399 id=399 data-nosnippet>399</a>            <span class="string">"the process table cannot be read: {program} exited {}"</span>,
+<a href=#400 id=400 data-nosnippet>400</a>            out.status
+<a href=#401 id=401 data-nosnippet>401</a>        ));
+<a href=#402 id=402 data-nosnippet>402</a>    }
+<a href=#403 id=403 data-nosnippet>403</a>    <span class="kw">let </span><span class="kw-2">mut </span>processes = parse_process_table(<span class="kw-2">&amp;</span>String::from_utf8_lossy(<span class="kw-2">&amp;</span>out.stdout));
+<a href=#404 id=404 data-nosnippet>404</a>    <span class="kw">let </span>pids: Vec&lt;u32&gt; = processes.iter().map(|p| p.pid).collect();
+<a href=#405 id=405 data-nosnippet>405</a>    <span class="kw">let </span>cwds = working_directories(<span class="kw-2">&amp;</span>pids);
+<a href=#406 id=406 data-nosnippet>406</a>    <span class="kw">for </span>p <span class="kw">in </span><span class="kw-2">&amp;mut </span>processes {
+<a href=#407 id=407 data-nosnippet>407</a>        p.cwd = cwds.get(<span class="kw-2">&amp;</span>p.pid).cloned();
+<a href=#408 id=408 data-nosnippet>408</a>    }
+<a href=#409 id=409 data-nosnippet>409</a>    <span class="prelude-val">Ok</span>(processes)
+<a href=#410 id=410 data-nosnippet>410</a>}
+<a href=#411 id=411 data-nosnippet>411</a>
+<a href=#412 id=412 data-nosnippet>412</a><span class="doccomment">/// The working directory of each of `pids` the system will say: `/proc/&lt;pid&gt;/cwd` where
+<a href=#413 id=413 data-nosnippet>413</a>/// there is a `/proc`, else one `lsof` for all of them. A process the system says nothing
+<a href=#414 id=414 data-nosnippet>414</a>/// about is absent from the answer.
+<a href=#415 id=415 data-nosnippet>415</a>///
+<a href=#416 id=416 data-nosnippet>416</a>/// ```
+<a href=#417 id=417 data-nosnippet>417</a>/// use majordomus_cli::lease::host::working_directories;
+<a href=#418 id=418 data-nosnippet>418</a>/// let me = std::process::id();
+<a href=#419 id=419 data-nosnippet>419</a>/// let found = working_directories(&amp;[me]);
+<a href=#420 id=420 data-nosnippet>420</a>/// if let Some(cwd) = found.get(&amp;me) {
+<a href=#421 id=421 data-nosnippet>421</a>///     assert_eq!(cwd.canonicalize().unwrap(), std::env::current_dir().unwrap().canonicalize().unwrap());
+<a href=#422 id=422 data-nosnippet>422</a>/// }
+<a href=#423 id=423 data-nosnippet>423</a>/// assert!(working_directories(&amp;[]).is_empty());
+<a href=#424 id=424 data-nosnippet>424</a>/// ```
+<a href=#425 id=425 data-nosnippet>425</a></span><span class="kw">pub fn </span>working_directories(pids: <span class="kw-2">&amp;</span>[u32]) -&gt; BTreeMap&lt;u32, PathBuf&gt; {
+<a href=#426 id=426 data-nosnippet>426</a>    working_directories_from(pids, Path::new(<span class="string">"/proc"</span>), <span class="string">"lsof"</span>)
+<a href=#427 id=427 data-nosnippet>427</a>}
+<a href=#428 id=428 data-nosnippet>428</a>
+<a href=#429 id=429 data-nosnippet>429</a><span class="doccomment">/// [`working_directories`], reading the `proc` file system mounted at `proc` when it has a
+<a href=#430 id=430 data-nosnippet>430</a>/// `self/cwd`, else asking the `lsof` at `lsof`: the seam that lets each of the two ways be
+<a href=#431 id=431 data-nosnippet>431</a>/// exercised on any system.
+<a href=#432 id=432 data-nosnippet>432</a></span><span class="kw">fn </span>working_directories_from(pids: <span class="kw-2">&amp;</span>[u32], proc: <span class="kw-2">&amp;</span>Path, lsof: <span class="kw-2">&amp;</span>str) -&gt; BTreeMap&lt;u32, PathBuf&gt; {
+<a href=#433 id=433 data-nosnippet>433</a>    <span class="kw">if </span>pids.is_empty() {
+<a href=#434 id=434 data-nosnippet>434</a>        <span class="kw">return </span>BTreeMap::new();
+<a href=#435 id=435 data-nosnippet>435</a>    }
+<a href=#436 id=436 data-nosnippet>436</a>    <span class="kw">if </span>proc.join(<span class="string">"self"</span>).join(<span class="string">"cwd"</span>).exists() {
+<a href=#437 id=437 data-nosnippet>437</a>        <span class="kw">return </span>pids
+<a href=#438 id=438 data-nosnippet>438</a>            .iter()
+<a href=#439 id=439 data-nosnippet>439</a>            .filter_map(|pid| {
+<a href=#440 id=440 data-nosnippet>440</a>                fs::read_link(proc.join(pid.to_string()).join(<span class="string">"cwd"</span>))
+<a href=#441 id=441 data-nosnippet>441</a>                    .ok()
+<a href=#442 id=442 data-nosnippet>442</a>                    .map(|cwd| (<span class="kw-2">*</span>pid, cwd))
+<a href=#443 id=443 data-nosnippet>443</a>            })
+<a href=#444 id=444 data-nosnippet>444</a>            .collect();
+<a href=#445 id=445 data-nosnippet>445</a>    }
+<a href=#446 id=446 data-nosnippet>446</a>    <span class="kw">let </span>list = pids
+<a href=#447 id=447 data-nosnippet>447</a>        .iter()
+<a href=#448 id=448 data-nosnippet>448</a>        .map(u32::to_string)
+<a href=#449 id=449 data-nosnippet>449</a>        .collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;()
+<a href=#450 id=450 data-nosnippet>450</a>        .join(<span class="string">","</span>);
+<a href=#451 id=451 data-nosnippet>451</a>    <span class="kw">let </span><span class="prelude-val">Ok</span>(out) = Command::new(lsof)
+<a href=#452 id=452 data-nosnippet>452</a>        .args([<span class="string">"-a"</span>, <span class="string">"-d"</span>, <span class="string">"cwd"</span>, <span class="string">"-Fn"</span>, <span class="string">"-p"</span>, <span class="kw-2">&amp;</span>list])
+<a href=#453 id=453 data-nosnippet>453</a>        .stdin(Stdio::null())
+<a href=#454 id=454 data-nosnippet>454</a>        .stderr(Stdio::null())
+<a href=#455 id=455 data-nosnippet>455</a>        .output()
+<a href=#456 id=456 data-nosnippet>456</a>    <span class="kw">else </span>{
+<a href=#457 id=457 data-nosnippet>457</a>        <span class="kw">return </span>BTreeMap::new();
+<a href=#458 id=458 data-nosnippet>458</a>    };
+<a href=#459 id=459 data-nosnippet>459</a>    parse_lsof_cwds(<span class="kw-2">&amp;</span>String::from_utf8_lossy(<span class="kw-2">&amp;</span>out.stdout))
+<a href=#460 id=460 data-nosnippet>460</a>}
+<a href=#461 id=461 data-nosnippet>461</a>
+<a href=#462 id=462 data-nosnippet>462</a><span class="doccomment">/// `lsof -Fn` output: a `p&lt;pid&gt;` line starts each process, an `n&lt;path&gt;` line names its file.
+<a href=#463 id=463 data-nosnippet>463</a>///
+<a href=#464 id=464 data-nosnippet>464</a>/// ```
+<a href=#465 id=465 data-nosnippet>465</a>/// use majordomus_cli::lease::host::parse_lsof_cwds;
+<a href=#466 id=466 data-nosnippet>466</a>/// let cwds = parse_lsof_cwds("p42\nfcwd\nn/r\np43\nfcwd\nn/s\nn/ignored\nq\n");
+<a href=#467 id=467 data-nosnippet>467</a>/// assert_eq!(cwds.get(&amp;42).unwrap().to_str(), Some("/r"));
+<a href=#468 id=468 data-nosnippet>468</a>/// assert_eq!(cwds.get(&amp;43).unwrap().to_str(), Some("/s"));
+<a href=#469 id=469 data-nosnippet>469</a>/// assert!(parse_lsof_cwds("n/orphan\n").is_empty(), "a name before any process belongs to none");
+<a href=#470 id=470 data-nosnippet>470</a>/// ```
+<a href=#471 id=471 data-nosnippet>471</a></span><span class="kw">pub fn </span>parse_lsof_cwds(text: <span class="kw-2">&amp;</span>str) -&gt; BTreeMap&lt;u32, PathBuf&gt; {
+<a href=#472 id=472 data-nosnippet>472</a>    <span class="kw">let </span><span class="kw-2">mut </span>cwds = BTreeMap::new();
+<a href=#473 id=473 data-nosnippet>473</a>    <span class="kw">let </span><span class="kw-2">mut </span>current: <span class="prelude-ty">Option</span>&lt;u32&gt; = <span class="prelude-val">None</span>;
+<a href=#474 id=474 data-nosnippet>474</a>    <span class="kw">for </span>line <span class="kw">in </span>text.lines() {
+<a href=#475 id=475 data-nosnippet>475</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(pid) = line.strip_prefix(<span class="string">'p'</span>) {
+<a href=#476 id=476 data-nosnippet>476</a>            current = pid.parse().ok();
+<a href=#477 id=477 data-nosnippet>477</a>        } <span class="kw">else if let </span>(<span class="prelude-val">Some</span>(name), <span class="prelude-val">Some</span>(pid)) = (line.strip_prefix(<span class="string">'n'</span>), current) {
+<a href=#478 id=478 data-nosnippet>478</a>            cwds.entry(pid).or_insert_with(|| PathBuf::from(name));
+<a href=#479 id=479 data-nosnippet>479</a>        }
+<a href=#480 id=480 data-nosnippet>480</a>    }
+<a href=#481 id=481 data-nosnippet>481</a>    cwds
+<a href=#482 id=482 data-nosnippet>482</a>}
+<a href=#483 id=483 data-nosnippet>483</a>
+<a href=#484 id=484 data-nosnippet>484</a><span class="doccomment">/// The version the executable at `exe` reports: the last word of the first line of
+<a href=#485 id=485 data-nosnippet>485</a>/// `&lt;exe&gt; --version`, given [`VERSION_TIMEOUT`]. `None` when it cannot be run, does not
+<a href=#486 id=486 data-nosnippet>486</a>/// answer in time, fails, or prints nothing. A read: the process asked is the executable
+<a href=#487 id=487 data-nosnippet>487</a>/// saying what it is and exiting, and one that does not exit in time is killed.
+<a href=#488 id=488 data-nosnippet>488</a>///
+<a href=#489 id=489 data-nosnippet>489</a>/// ```
+<a href=#490 id=490 data-nosnippet>490</a>/// use majordomus_cli::lease::host::executable_version;
+<a href=#491 id=491 data-nosnippet>491</a>/// use std::time::Duration;
+<a href=#492 id=492 data-nosnippet>492</a>/// assert_eq!(executable_version(std::path::Path::new("/nonexistent/majordomus"), Duration::from_secs(1)), None);
+<a href=#493 id=493 data-nosnippet>493</a>/// ```
+<a href=#494 id=494 data-nosnippet>494</a></span><span class="kw">pub fn </span>executable_version(exe: <span class="kw-2">&amp;</span>Path, timeout: Duration) -&gt; <span class="prelude-ty">Option</span>&lt;String&gt; {
+<a href=#495 id=495 data-nosnippet>495</a>    <span class="kw">let </span><span class="kw-2">mut </span>child = <span class="kw">crate</span>::process::retrying_busy(|| {
+<a href=#496 id=496 data-nosnippet>496</a>        Command::new(exe)
+<a href=#497 id=497 data-nosnippet>497</a>            .arg(<span class="string">"--version"</span>)
+<a href=#498 id=498 data-nosnippet>498</a>            .stdin(Stdio::null())
+<a href=#499 id=499 data-nosnippet>499</a>            .stdout(Stdio::piped())
+<a href=#500 id=500 data-nosnippet>500</a>            .stderr(Stdio::null())
+<a href=#501 id=501 data-nosnippet>501</a>            .spawn()
+<a href=#502 id=502 data-nosnippet>502</a>    })
+<a href=#503 id=503 data-nosnippet>503</a>    .ok()<span class="question-mark">?</span>;
+<a href=#504 id=504 data-nosnippet>504</a>    <span class="kw">let </span>deadline = Instant::now() + timeout;
+<a href=#505 id=505 data-nosnippet>505</a>    <span class="kw">let </span>status = <span class="kw">loop </span>{
+<a href=#506 id=506 data-nosnippet>506</a>        <span class="kw">match </span>child.try_wait() {
+<a href=#507 id=507 data-nosnippet>507</a>            <span class="prelude-val">Ok</span>(<span class="prelude-val">Some</span>(status)) =&gt; <span class="kw">break </span>status,
+<a href=#508 id=508 data-nosnippet>508</a>            <span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>) <span class="kw">if </span>Instant::now() &lt; deadline =&gt; std::thread::sleep(Duration::from_millis(<span class="number">20</span>)),
+<a href=#509 id=509 data-nosnippet>509</a>            <span class="kw">_ </span>=&gt; {
+<a href=#510 id=510 data-nosnippet>510</a>                <span class="kw">let _ </span>= child.kill();
+<a href=#511 id=511 data-nosnippet>511</a>                <span class="kw">let _ </span>= child.wait();
+<a href=#512 id=512 data-nosnippet>512</a>                <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#513 id=513 data-nosnippet>513</a>            }
+<a href=#514 id=514 data-nosnippet>514</a>        }
+<a href=#515 id=515 data-nosnippet>515</a>    };
+<a href=#516 id=516 data-nosnippet>516</a>    <span class="comment">// output that is not UTF-8 is no version
+<a href=#517 id=517 data-nosnippet>517</a>    </span><span class="kw">let </span>text = child
+<a href=#518 id=518 data-nosnippet>518</a>        .stdout
+<a href=#519 id=519 data-nosnippet>519</a>        .take()
+<a href=#520 id=520 data-nosnippet>520</a>        .and_then(|stdout| io::read_to_string(stdout).ok())<span class="question-mark">?</span>;
+<a href=#521 id=521 data-nosnippet>521</a>    <span class="kw">if </span>!status.success() {
+<a href=#522 id=522 data-nosnippet>522</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#523 id=523 data-nosnippet>523</a>    }
+<a href=#524 id=524 data-nosnippet>524</a>    text.lines()
+<a href=#525 id=525 data-nosnippet>525</a>        .next()<span class="question-mark">?
+<a href=#526 id=526 data-nosnippet>526</a>        </span>.split_whitespace()
+<a href=#527 id=527 data-nosnippet>527</a>        .last()
+<a href=#528 id=528 data-nosnippet>528</a>        .map(str::to_string)
+<a href=#529 id=529 data-nosnippet>529</a>}
+<a href=#530 id=530 data-nosnippet>530</a>
+<a href=#531 id=531 data-nosnippet>531</a><span class="attr">#[cfg(all(test, unix))]
+<a href=#532 id=532 data-nosnippet>532</a></span><span class="kw">mod </span>tests {
+<a href=#533 id=533 data-nosnippet>533</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
+<a href=#534 id=534 data-nosnippet>534</a>
+<a href=#535 id=535 data-nosnippet>535</a>    <span class="kw">fn </span>script(dir: <span class="kw-2">&amp;</span>Path, name: <span class="kw-2">&amp;</span>str, body: <span class="kw-2">&amp;</span>str) -&gt; PathBuf {
+<a href=#536 id=536 data-nosnippet>536</a>        <span class="kw">use </span>std::os::unix::fs::PermissionsExt;
+<a href=#537 id=537 data-nosnippet>537</a>        <span class="kw">let </span>path = dir.join(name);
+<a href=#538 id=538 data-nosnippet>538</a>        fs::write(<span class="kw-2">&amp;</span>path, <span class="macro">format!</span>(<span class="string">"#!/bin/sh\n{body}\n"</span>)).unwrap();
+<a href=#539 id=539 data-nosnippet>539</a>        fs::set_permissions(<span class="kw-2">&amp;</span>path, fs::Permissions::from_mode(<span class="number">0o755</span>)).unwrap();
+<a href=#540 id=540 data-nosnippet>540</a>        path
+<a href=#541 id=541 data-nosnippet>541</a>    }
+<a href=#542 id=542 data-nosnippet>542</a>
+<a href=#543 id=543 data-nosnippet>543</a>    <span class="doccomment">/// A runtime that predates the index is listed with the version its executable reports,
+<a href=#544 id=544 data-nosnippet>544</a>    /// and an executable that fails, prints nothing or never answers gives no version
+<a href=#545 id=545 data-nosnippet>545</a>    /// rather than a guess.
+<a href=#546 id=546 data-nosnippet>546</a>    </span><span class="attr">#[test]
+<a href=#547 id=547 data-nosnippet>547</a>    </span><span class="kw">fn </span>an_executable_says_its_version_or_nothing() {
+<a href=#548 id=548 data-nosnippet>548</a>        <span class="kw">let </span>dir = tempfile::tempdir().unwrap();
+<a href=#549 id=549 data-nosnippet>549</a>        <span class="kw">let </span>old = script(dir.path(), <span class="string">"majordomus"</span>, <span class="string">"echo 'majordomus 0.29.0'"</span>);
+<a href=#550 id=550 data-nosnippet>550</a>        <span class="macro">assert_eq!</span>(
+<a href=#551 id=551 data-nosnippet>551</a>            executable_version(<span class="kw-2">&amp;</span>old, VERSION_TIMEOUT).as_deref(),
+<a href=#552 id=552 data-nosnippet>552</a>            <span class="prelude-val">Some</span>(<span class="string">"0.29.0"</span>)
+<a href=#553 id=553 data-nosnippet>553</a>        );
+<a href=#554 id=554 data-nosnippet>554</a>        <span class="kw">let </span>failing = script(dir.path(), <span class="string">"failing"</span>, <span class="string">"echo 'majordomus 9'; exit 3"</span>);
+<a href=#555 id=555 data-nosnippet>555</a>        <span class="macro">assert_eq!</span>(executable_version(<span class="kw-2">&amp;</span>failing, VERSION_TIMEOUT), <span class="prelude-val">None</span>);
+<a href=#556 id=556 data-nosnippet>556</a>        <span class="kw">let </span>silent = script(dir.path(), <span class="string">"silent"</span>, <span class="string">"true"</span>);
+<a href=#557 id=557 data-nosnippet>557</a>        <span class="macro">assert_eq!</span>(executable_version(<span class="kw-2">&amp;</span>silent, VERSION_TIMEOUT), <span class="prelude-val">None</span>);
+<a href=#558 id=558 data-nosnippet>558</a>        <span class="kw">let </span>hung = script(dir.path(), <span class="string">"hung"</span>, <span class="string">"exec sleep 30"</span>);
+<a href=#559 id=559 data-nosnippet>559</a>        <span class="kw">let </span>t0 = Instant::now();
+<a href=#560 id=560 data-nosnippet>560</a>        <span class="macro">assert_eq!</span>(executable_version(<span class="kw-2">&amp;</span>hung, Duration::from_millis(<span class="number">200</span>)), <span class="prelude-val">None</span>);
+<a href=#561 id=561 data-nosnippet>561</a>        <span class="macro">assert!</span>(
+<a href=#562 id=562 data-nosnippet>562</a>            t0.elapsed() &lt; Duration::from_secs(<span class="number">10</span>),
+<a href=#563 id=563 data-nosnippet>563</a>            <span class="string">"a hung executable is not waited on"
+<a href=#564 id=564 data-nosnippet>564</a>        </span>);
+<a href=#565 id=565 data-nosnippet>565</a>    }
+<a href=#566 id=566 data-nosnippet>566</a>
+<a href=#567 id=567 data-nosnippet>567</a>    <span class="doccomment">/// A `ps` that cannot be run, or that fails, is a reason and never an empty host.
+<a href=#568 id=568 data-nosnippet>568</a>    </span><span class="attr">#[test]
+<a href=#569 id=569 data-nosnippet>569</a>    </span><span class="kw">fn </span>a_process_table_that_cannot_be_read_says_why() {
+<a href=#570 id=570 data-nosnippet>570</a>        <span class="kw">let </span>missing = read_process_table_with(<span class="string">"/nonexistent/ps"</span>).unwrap_err();
+<a href=#571 id=571 data-nosnippet>571</a>        <span class="macro">assert!</span>(missing.contains(<span class="string">"cannot be read"</span>), <span class="string">"{missing}"</span>);
+<a href=#572 id=572 data-nosnippet>572</a>        <span class="kw">let </span>dir = tempfile::tempdir().unwrap();
+<a href=#573 id=573 data-nosnippet>573</a>        <span class="kw">let </span>failing = script(dir.path(), <span class="string">"ps"</span>, <span class="string">"exit 1"</span>);
+<a href=#574 id=574 data-nosnippet>574</a>        <span class="kw">let </span>failed = read_process_table_with(failing.to_str().unwrap()).unwrap_err();
+<a href=#575 id=575 data-nosnippet>575</a>        <span class="macro">assert!</span>(failed.contains(<span class="string">"exited"</span>), <span class="string">"{failed}"</span>);
+<a href=#576 id=576 data-nosnippet>576</a>        <span class="kw">let </span>listing = script(
+<a href=#577 id=577 data-nosnippet>577</a>            dir.path(),
+<a href=#578 id=578 data-nosnippet>578</a>            <span class="string">"ps-listing"</span>,
+<a href=#579 id=579 data-nosnippet>579</a>            <span class="kw-2">&amp;</span><span class="macro">format!</span>(
+<a href=#580 id=580 data-nosnippet>580</a>                <span class="string">"echo '{} /opt/bin/majordomus serve --repo /r'"</span>,
+<a href=#581 id=581 data-nosnippet>581</a>                std::process::id()
+<a href=#582 id=582 data-nosnippet>582</a>            ),
+<a href=#583 id=583 data-nosnippet>583</a>        );
+<a href=#584 id=584 data-nosnippet>584</a>        <span class="kw">let </span>found = read_process_table_with(listing.to_str().unwrap()).unwrap();
+<a href=#585 id=585 data-nosnippet>585</a>        <span class="macro">assert_eq!</span>(found.len(), <span class="number">1</span>);
+<a href=#586 id=586 data-nosnippet>586</a>        <span class="macro">assert!</span>(found[<span class="number">0</span>].cwd.is_some() || !Path::new(<span class="string">"/proc/self/cwd"</span>).exists());
+<a href=#587 id=587 data-nosnippet>587</a>    }
+<a href=#588 id=588 data-nosnippet>588</a>
+<a href=#589 id=589 data-nosnippet>589</a>    <span class="doccomment">/// The copy a server runs from is a Majordomus executable; names that merely begin the
+<a href=#590 id=590 data-nosnippet>590</a>    /// same way are not.
+<a href=#591 id=591 data-nosnippet>591</a>    </span><span class="attr">#[test]
+<a href=#592 id=592 data-nosnippet>592</a>    </span><span class="kw">fn </span>only_majordomus_executables_are_servers() {
+<a href=#593 id=593 data-nosnippet>593</a>        <span class="kw">for </span>name <span class="kw">in </span>[
+<a href=#594 id=594 data-nosnippet>594</a>            <span class="string">"majordomus"</span>,
+<a href=#595 id=595 data-nosnippet>595</a>            <span class="string">"majordomus-cli"</span>,
+<a href=#596 id=596 data-nosnippet>596</a>            <span class="string">"majordomus-1700000000-42"</span>,
+<a href=#597 id=597 data-nosnippet>597</a>            <span class="string">"majordomus-cli-1-2"</span>,
+<a href=#598 id=598 data-nosnippet>598</a>        ] {
+<a href=#599 id=599 data-nosnippet>599</a>            <span class="macro">assert!</span>(is_majordomus_executable(name), <span class="string">"{name}"</span>);
+<a href=#600 id=600 data-nosnippet>600</a>        }
+<a href=#601 id=601 data-nosnippet>601</a>        <span class="kw">for </span>name <span class="kw">in </span>[
+<a href=#602 id=602 data-nosnippet>602</a>            <span class="string">"majordomus-env"</span>,
+<a href=#603 id=603 data-nosnippet>603</a>            <span class="string">"majordomus-mcp"</span>,
+<a href=#604 id=604 data-nosnippet>604</a>            <span class="string">"majordomus-1"</span>,
+<a href=#605 id=605 data-nosnippet>605</a>            <span class="string">"majordomus-1-2-3"</span>,
+<a href=#606 id=606 data-nosnippet>606</a>            <span class="string">"majordomus-a-1"</span>,
+<a href=#607 id=607 data-nosnippet>607</a>            <span class="string">"majordomus--1"</span>,
+<a href=#608 id=608 data-nosnippet>608</a>            <span class="string">"vim"</span>,
+<a href=#609 id=609 data-nosnippet>609</a>        ] {
+<a href=#610 id=610 data-nosnippet>610</a>            <span class="macro">assert!</span>(!is_majordomus_executable(name), <span class="string">"{name}"</span>);
+<a href=#611 id=611 data-nosnippet>611</a>        }
+<a href=#612 id=612 data-nosnippet>612</a>    }
+<a href=#613 id=613 data-nosnippet>613</a>
+<a href=#614 id=614 data-nosnippet>614</a>    <span class="doccomment">/// A writer whose every clone appends to one buffer: what a test reads the log from.
+<a href=#615 id=615 data-nosnippet>615</a>    </span><span class="attr">#[derive(Clone, Default)]
+<a href=#616 id=616 data-nosnippet>616</a>    </span><span class="kw">struct </span>Logged(std::sync::Arc&lt;std::sync::Mutex&lt;Vec&lt;u8&gt;&gt;&gt;);
+<a href=#617 id=617 data-nosnippet>617</a>
+<a href=#618 id=618 data-nosnippet>618</a>    <span class="kw">impl </span>io::Write <span class="kw">for </span>Logged {
+<a href=#619 id=619 data-nosnippet>619</a>        <span class="kw">fn </span>write(<span class="kw-2">&amp;mut </span><span class="self">self</span>, bytes: <span class="kw-2">&amp;</span>[u8]) -&gt; io::Result&lt;usize&gt; {
+<a href=#620 id=620 data-nosnippet>620</a>            <span class="self">self</span>.<span class="number">0</span>.lock().unwrap().extend_from_slice(bytes);
+<a href=#621 id=621 data-nosnippet>621</a>            <span class="prelude-val">Ok</span>(bytes.len())
+<a href=#622 id=622 data-nosnippet>622</a>        }
+<a href=#623 id=623 data-nosnippet>623</a>        <span class="kw">fn </span>flush(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; io::Result&lt;()&gt; {
+<a href=#624 id=624 data-nosnippet>624</a>            <span class="prelude-val">Ok</span>(())
+<a href=#625 id=625 data-nosnippet>625</a>        }
+<a href=#626 id=626 data-nosnippet>626</a>    }
+<a href=#627 id=627 data-nosnippet>627</a>
+<a href=#628 id=628 data-nosnippet>628</a>    <span class="doccomment">/// A root that cannot be written into the index is a logged reason, never a failure of
+<a href=#629 id=629 data-nosnippet>629</a>    /// the server that tried; and an index whose directory cannot be made is an error from
+<a href=#630 id=630 data-nosnippet>630</a>    /// `remember_at`.
+<a href=#631 id=631 data-nosnippet>631</a>    </span><span class="attr">#[test]
+<a href=#632 id=632 data-nosnippet>632</a>    </span><span class="kw">fn </span>an_index_that_cannot_be_written_fails_nobody() {
+<a href=#633 id=633 data-nosnippet>633</a>        <span class="kw">let </span>dir = tempfile::tempdir().unwrap();
+<a href=#634 id=634 data-nosnippet>634</a>        <span class="kw">let </span>blocker = dir.path().join(<span class="string">"file"</span>);
+<a href=#635 id=635 data-nosnippet>635</a>        fs::write(<span class="kw-2">&amp;</span>blocker, <span class="string">""</span>).unwrap();
+<a href=#636 id=636 data-nosnippet>636</a>        <span class="macro">assert!</span>(remember_at(<span class="kw-2">&amp;</span>blocker.join(<span class="string">"checkout-roots"</span>), dir.path()).is_err());
+<a href=#637 id=637 data-nosnippet>637</a>        <span class="macro">assert!</span>(
+<a href=#638 id=638 data-nosnippet>638</a>            remember_at(Path::new(<span class="string">"/"</span>), dir.path()).is_err(),
+<a href=#639 id=639 data-nosnippet>639</a>            <span class="string">"the root directory has no parent"
+<a href=#640 id=640 data-nosnippet>640</a>        </span>);
+<a href=#641 id=641 data-nosnippet>641</a>        <span class="comment">// and the writer a server calls never fails it: no state directory, or one that
+<a href=#642 id=642 data-nosnippet>642</a>        // cannot be written, is a line in the log at debug level. This test is the only one
+<a href=#643 id=643 data-nosnippet>643</a>        // of the library that reaches that line, so no other thread caches its interest
+<a href=#644 id=644 data-nosnippet>644</a>        // while the subscriber is being registered (see `crate::logging::with_scoped`).
+<a href=#645 id=645 data-nosnippet>645</a>        </span><span class="kw">let </span>logged = Logged::default();
+<a href=#646 id=646 data-nosnippet>646</a>        <span class="kw">let </span>writer = logged.clone();
+<a href=#647 id=647 data-nosnippet>647</a>        <span class="kw">let </span>subscriber = tracing_subscriber::fmt()
+<a href=#648 id=648 data-nosnippet>648</a>            .with_max_level(tracing::Level::DEBUG)
+<a href=#649 id=649 data-nosnippet>649</a>            .with_writer(<span class="kw">move </span>|| writer.clone())
+<a href=#650 id=650 data-nosnippet>650</a>            .finish();
+<a href=#651 id=651 data-nosnippet>651</a>        <span class="kw">crate</span>::logging::with_scoped(subscriber, || {
+<a href=#652 id=652 data-nosnippet>652</a>            remember_in(<span class="prelude-val">None</span>, dir.path());
+<a href=#653 id=653 data-nosnippet>653</a>            remember_in(<span class="prelude-val">Some</span>(blocker.join(<span class="string">"checkout-roots"</span>)), dir.path());
+<a href=#654 id=654 data-nosnippet>654</a>        });
+<a href=#655 id=655 data-nosnippet>655</a>        io::Write::flush(<span class="kw-2">&amp;mut </span>logged.clone()).unwrap();
+<a href=#656 id=656 data-nosnippet>656</a>        <span class="kw">let </span>log = String::from_utf8(logged.<span class="number">0</span>.lock().unwrap().clone()).unwrap();
+<a href=#657 id=657 data-nosnippet>657</a>        <span class="macro">assert!</span>(log.contains(<span class="string">"the host index was not updated"</span>), <span class="string">"{log}"</span>);
+<a href=#658 id=658 data-nosnippet>658</a>        <span class="macro">assert!</span>(log.contains(<span class="kw-2">&amp;</span>blocker.display().to_string()), <span class="string">"{log}"</span>);
+<a href=#659 id=659 data-nosnippet>659</a>        <span class="kw">let </span>index = dir.path().join(<span class="string">"state"</span>).join(INDEX_FILE);
+<a href=#660 id=660 data-nosnippet>660</a>        remember_in(<span class="prelude-val">Some</span>(index.clone()), dir.path());
+<a href=#661 id=661 data-nosnippet>661</a>        <span class="macro">assert_eq!</span>(read_index(<span class="kw-2">&amp;</span>index).unwrap(), <span class="macro">vec!</span>[dir.path().to_path_buf()]);
+<a href=#662 id=662 data-nosnippet>662</a>    }
+<a href=#663 id=663 data-nosnippet>663</a>
+<a href=#664 id=664 data-nosnippet>664</a>    <span class="doccomment">/// An index whose temporary file cannot be written, or cannot be renamed into place, is
+<a href=#665 id=665 data-nosnippet>665</a>    /// an error from `remember_at` that leaves no temporary file behind; a root no line can
+<a href=#666 id=666 data-nosnippet>666</a>    /// hold is not written, and the roots around it are.
+<a href=#667 id=667 data-nosnippet>667</a>    </span><span class="attr">#[test]
+<a href=#668 id=668 data-nosnippet>668</a>    </span><span class="kw">fn </span>an_index_written_in_place_or_not_at_all() {
+<a href=#669 id=669 data-nosnippet>669</a>        <span class="kw">let </span>dir = tempfile::tempdir().unwrap();
+<a href=#670 id=670 data-nosnippet>670</a>        <span class="comment">// a directory where the temporary file would go: nothing can be written
+<a href=#671 id=671 data-nosnippet>671</a>        </span><span class="kw">let </span>index = dir.path().join(<span class="string">"blocked"</span>).join(INDEX_FILE);
+<a href=#672 id=672 data-nosnippet>672</a>        <span class="kw">let </span>tmp = dir
+<a href=#673 id=673 data-nosnippet>673</a>            .path()
+<a href=#674 id=674 data-nosnippet>674</a>            .join(<span class="string">"blocked"</span>)
+<a href=#675 id=675 data-nosnippet>675</a>            .join(<span class="macro">format!</span>(<span class="string">".{INDEX_FILE}.{}"</span>, std::process::id()));
+<a href=#676 id=676 data-nosnippet>676</a>        fs::create_dir_all(<span class="kw-2">&amp;</span>tmp).unwrap();
+<a href=#677 id=677 data-nosnippet>677</a>        <span class="macro">assert!</span>(remember_at(<span class="kw-2">&amp;</span>index, dir.path()).is_err());
+<a href=#678 id=678 data-nosnippet>678</a>        <span class="macro">assert!</span>(!index.exists());
+<a href=#679 id=679 data-nosnippet>679</a>        <span class="comment">// a directory where the index stands: written, then not renamed, then removed
+<a href=#680 id=680 data-nosnippet>680</a>        </span><span class="kw">let </span>standing = dir.path().join(<span class="string">"standing"</span>);
+<a href=#681 id=681 data-nosnippet>681</a>        fs::create_dir_all(standing.join(<span class="string">"occupied"</span>)).unwrap();
+<a href=#682 id=682 data-nosnippet>682</a>        <span class="macro">assert!</span>(remember_at(<span class="kw-2">&amp;</span>standing, dir.path()).is_err());
+<a href=#683 id=683 data-nosnippet>683</a>        <span class="kw">let </span>left: Vec&lt;<span class="kw">_</span>&gt; = fs::read_dir(dir.path())
+<a href=#684 id=684 data-nosnippet>684</a>            .unwrap()
+<a href=#685 id=685 data-nosnippet>685</a>            .map(|e| e.unwrap().file_name().into_string().unwrap())
+<a href=#686 id=686 data-nosnippet>686</a>            .filter(|name| name.starts_with(<span class="string">'.'</span>))
+<a href=#687 id=687 data-nosnippet>687</a>            .collect();
+<a href=#688 id=688 data-nosnippet>688</a>        <span class="macro">assert!</span>(
+<a href=#689 id=689 data-nosnippet>689</a>            left.is_empty(),
+<a href=#690 id=690 data-nosnippet>690</a>            <span class="string">"a temporary file was left behind: {left:?}"
+<a href=#691 id=691 data-nosnippet>691</a>        </span>);
+<a href=#692 id=692 data-nosnippet>692</a>        <span class="comment">// a root with a line break in its name cannot be a line of the index
+<a href=#693 id=693 data-nosnippet>693</a>        </span><span class="kw">let </span>index = dir.path().join(<span class="string">"state"</span>).join(INDEX_FILE);
+<a href=#694 id=694 data-nosnippet>694</a>        <span class="macro">assert!</span>(remember_at(<span class="kw-2">&amp;</span>index, dir.path()).unwrap());
+<a href=#695 id=695 data-nosnippet>695</a>        <span class="macro">assert!</span>(remember_at(<span class="kw-2">&amp;</span>index, Path::new(<span class="string">"/a\nb"</span>)).unwrap());
+<a href=#696 id=696 data-nosnippet>696</a>        <span class="macro">assert_eq!</span>(read_index(<span class="kw-2">&amp;</span>index).unwrap(), <span class="macro">vec!</span>[dir.path().to_path_buf()]);
+<a href=#697 id=697 data-nosnippet>697</a>    }
+<a href=#698 id=698 data-nosnippet>698</a>
+<a href=#699 id=699 data-nosnippet>699</a>    <span class="doccomment">/// What a process works on, from its `--repo` and its working directory.
+<a href=#700 id=700 data-nosnippet>700</a>    </span><span class="attr">#[test]
+<a href=#701 id=701 data-nosnippet>701</a>    </span><span class="kw">fn </span>a_process_works_on_its_repo_or_its_directory() {
+<a href=#702 id=702 data-nosnippet>702</a>        <span class="kw">let </span><span class="kw-2">mut </span>p = HostProcess {
+<a href=#703 id=703 data-nosnippet>703</a>            pid: <span class="number">1</span>,
+<a href=#704 id=704 data-nosnippet>704</a>            subcommand: Subcommand::Mcp,
+<a href=#705 id=705 data-nosnippet>705</a>            executable: <span class="string">"/bin/majordomus"</span>.into(),
+<a href=#706 id=706 data-nosnippet>706</a>            repo: <span class="prelude-val">Some</span>(<span class="string">"r"</span>.into()),
+<a href=#707 id=707 data-nosnippet>707</a>            cwd: <span class="prelude-val">Some</span>(<span class="string">"/home/u"</span>.into()),
+<a href=#708 id=708 data-nosnippet>708</a>        };
+<a href=#709 id=709 data-nosnippet>709</a>        <span class="macro">assert_eq!</span>(p.works_on(), <span class="prelude-val">Some</span>(PathBuf::from(<span class="string">"/home/u/r"</span>)));
+<a href=#710 id=710 data-nosnippet>710</a>        p.cwd = <span class="prelude-val">None</span>;
+<a href=#711 id=711 data-nosnippet>711</a>        <span class="macro">assert_eq!</span>(
+<a href=#712 id=712 data-nosnippet>712</a>            p.works_on(),
+<a href=#713 id=713 data-nosnippet>713</a>            <span class="prelude-val">Some</span>(PathBuf::from(<span class="string">"r"</span>)),
+<a href=#714 id=714 data-nosnippet>714</a>            <span class="string">"a relative --repo, no cwd"
+<a href=#715 id=715 data-nosnippet>715</a>        </span>);
+<a href=#716 id=716 data-nosnippet>716</a>        p.repo = <span class="prelude-val">Some</span>(<span class="string">"/abs"</span>.into());
+<a href=#717 id=717 data-nosnippet>717</a>        <span class="macro">assert_eq!</span>(p.works_on(), <span class="prelude-val">Some</span>(PathBuf::from(<span class="string">"/abs"</span>)));
+<a href=#718 id=718 data-nosnippet>718</a>        p.repo = <span class="prelude-val">None</span>;
+<a href=#719 id=719 data-nosnippet>719</a>        <span class="macro">assert_eq!</span>(p.works_on(), <span class="prelude-val">None</span>);
+<a href=#720 id=720 data-nosnippet>720</a>        p.cwd = <span class="prelude-val">Some</span>(<span class="string">"/w"</span>.into());
+<a href=#721 id=721 data-nosnippet>721</a>        <span class="macro">assert_eq!</span>(p.works_on(), <span class="prelude-val">Some</span>(PathBuf::from(<span class="string">"/w"</span>)));
+<a href=#722 id=722 data-nosnippet>722</a>    }
+<a href=#723 id=723 data-nosnippet>723</a>
+<a href=#724 id=724 data-nosnippet>724</a>    <span class="doccomment">/// A command line is a server only when it is a Majordomus executable serving; its
+<a href=#725 id=725 data-nosnippet>725</a>    /// `--repo` is read in both spellings, the last one winning.
+<a href=#726 id=726 data-nosnippet>726</a>    </span><span class="attr">#[test]
+<a href=#727 id=727 data-nosnippet>727</a>    </span><span class="kw">fn </span>a_command_line_is_a_server_or_not() {
+<a href=#728 id=728 data-nosnippet>728</a>        <span class="macro">assert!</span>(server_of(<span class="number">1</span>, <span class="kw-2">&amp;</span>[]).is_none(), <span class="string">"an empty command line"</span>);
+<a href=#729 id=729 data-nosnippet>729</a>        <span class="macro">assert!</span>(
+<a href=#730 id=730 data-nosnippet>730</a>            server_of(<span class="number">1</span>, <span class="kw-2">&amp;</span>[<span class="string">"/"</span>]).is_none(),
+<a href=#731 id=731 data-nosnippet>731</a>            <span class="string">"an executable with no file name"
+<a href=#732 id=732 data-nosnippet>732</a>        </span>);
+<a href=#733 id=733 data-nosnippet>733</a>        <span class="macro">assert!</span>(server_of(<span class="number">1</span>, <span class="kw-2">&amp;</span>[<span class="string">"/opt/bin/majordomus"</span>]).is_none());
+<a href=#734 id=734 data-nosnippet>734</a>        <span class="macro">assert!</span>(server_of(<span class="number">1</span>, <span class="kw-2">&amp;</span>[<span class="string">"/opt/bin/vim"</span>, <span class="string">"serve"</span>]).is_none());
+<a href=#735 id=735 data-nosnippet>735</a>        <span class="macro">assert!</span>(server_of(<span class="number">1</span>, <span class="kw-2">&amp;</span>[<span class="string">"/opt/bin/majordomus"</span>, <span class="string">"plan"</span>]).is_none());
+<a href=#736 id=736 data-nosnippet>736</a>        <span class="kw">for </span>reader <span class="kw">in </span>[
+<a href=#737 id=737 data-nosnippet>737</a>            <span class="string">"status"</span>,
+<a href=#738 id=738 data-nosnippet>738</a>            <span class="string">"ensure"</span>,
+<a href=#739 id=739 data-nosnippet>739</a>            <span class="string">"stop"</span>,
+<a href=#740 id=740 data-nosnippet>740</a>            <span class="string">"--help"</span>,
+<a href=#741 id=741 data-nosnippet>741</a>            <span class="string">"-h"</span>,
+<a href=#742 id=742 data-nosnippet>742</a>            <span class="string">"--version"</span>,
+<a href=#743 id=743 data-nosnippet>743</a>            <span class="string">"-V"</span>,
+<a href=#744 id=744 data-nosnippet>744</a>        ] {
+<a href=#745 id=745 data-nosnippet>745</a>            <span class="macro">assert!</span>(
+<a href=#746 id=746 data-nosnippet>746</a>                server_of(<span class="number">1</span>, <span class="kw-2">&amp;</span>[<span class="string">"/opt/bin/majordomus"</span>, <span class="string">"serve"</span>, reader]).is_none(),
+<a href=#747 id=747 data-nosnippet>747</a>                <span class="string">"{reader}"
+<a href=#748 id=748 data-nosnippet>748</a>            </span>);
+<a href=#749 id=749 data-nosnippet>749</a>        }
+<a href=#750 id=750 data-nosnippet>750</a>        <span class="macro">assert!</span>(server_of(<span class="number">1</span>, <span class="kw-2">&amp;</span>[<span class="string">"majordomus"</span>, <span class="string">"mcp"</span>, <span class="string">"--inspect"</span>]).is_none());
+<a href=#751 id=751 data-nosnippet>751</a>        <span class="kw">let </span>p = server_of(<span class="number">7</span>, <span class="kw-2">&amp;</span>[<span class="string">"/t/majordomus-1-2"</span>, <span class="string">"mcp"</span>, <span class="string">"--repo=/r"</span>]).unwrap();
+<a href=#752 id=752 data-nosnippet>752</a>        <span class="macro">assert_eq!</span>(
+<a href=#753 id=753 data-nosnippet>753</a>            (p.pid, p.subcommand, p.repo.as_deref()),
+<a href=#754 id=754 data-nosnippet>754</a>            (<span class="number">7</span>, Subcommand::Mcp, <span class="prelude-val">Some</span>(Path::new(<span class="string">"/r"</span>)))
+<a href=#755 id=755 data-nosnippet>755</a>        );
+<a href=#756 id=756 data-nosnippet>756</a>        <span class="kw">let </span>p = server_of(<span class="number">8</span>, <span class="kw-2">&amp;</span>[<span class="string">"majordomus-cli"</span>, <span class="string">"serve"</span>, <span class="string">"--repo"</span>, <span class="string">"/a"</span>, <span class="string">"--repo=/b"</span>]).unwrap();
+<a href=#757 id=757 data-nosnippet>757</a>        <span class="macro">assert_eq!</span>(p.repo.as_deref(), <span class="prelude-val">Some</span>(Path::new(<span class="string">"/b"</span>)));
+<a href=#758 id=758 data-nosnippet>758</a>        <span class="macro">assert_eq!</span>(p.executable, PathBuf::from(<span class="string">"majordomus-cli"</span>));
+<a href=#759 id=759 data-nosnippet>759</a>        <span class="kw">let </span>p = server_of(<span class="number">9</span>, <span class="kw-2">&amp;</span>[<span class="string">"majordomus"</span>, <span class="string">"serve"</span>, <span class="string">"--repo"</span>]).unwrap();
+<a href=#760 id=760 data-nosnippet>760</a>        <span class="macro">assert!</span>(p.repo.is_none(), <span class="string">"a --repo with no value names nothing"</span>);
+<a href=#761 id=761 data-nosnippet>761</a>    }
+<a href=#762 id=762 data-nosnippet>762</a>
+<a href=#763 id=763 data-nosnippet>763</a>    <span class="doccomment">/// A process table's rows: an id and a command line; anything else is not a row.
+<a href=#764 id=764 data-nosnippet>764</a>    </span><span class="attr">#[test]
+<a href=#765 id=765 data-nosnippet>765</a>    </span><span class="kw">fn </span>a_process_table_has_rows_and_nothing_else() {
+<a href=#766 id=766 data-nosnippet>766</a>        <span class="kw">let </span>table = <span class="string">"\n  1 /sbin/launchd\n 42 /opt/bin/majordomus serve --repo /r\n\
+<a href=#767 id=767 data-nosnippet>767</a>                     43 /opt/bin/majordomus serve status\nnot a row\n-1 majordomus serve\n\
+<a href=#768 id=768 data-nosnippet>768</a>                     44 majordomus mcp\n"</span>;
+<a href=#769 id=769 data-nosnippet>769</a>        <span class="kw">let </span>found = parse_process_table(table);
+<a href=#770 id=770 data-nosnippet>770</a>        <span class="kw">let </span>pids: Vec&lt;u32&gt; = found.iter().map(|p| p.pid).collect();
+<a href=#771 id=771 data-nosnippet>771</a>        <span class="macro">assert_eq!</span>(pids, <span class="macro">vec!</span>[<span class="number">42</span>, <span class="number">44</span>]);
+<a href=#772 id=772 data-nosnippet>772</a>        <span class="macro">assert!</span>(found.iter().all(|p| p.cwd.is_none()));
+<a href=#773 id=773 data-nosnippet>773</a>    }
+<a href=#774 id=774 data-nosnippet>774</a>
+<a href=#775 id=775 data-nosnippet>775</a>    <span class="doccomment">/// `lsof -Fn` lines: each name belongs to the process line before it, the first name
+<a href=#776 id=776 data-nosnippet>776</a>    /// of each process wins, and a name before any process, or after an unreadable one,
+<a href=#777 id=777 data-nosnippet>777</a>    /// belongs to none.
+<a href=#778 id=778 data-nosnippet>778</a>    </span><span class="attr">#[test]
+<a href=#779 id=779 data-nosnippet>779</a>    </span><span class="kw">fn </span>lsof_names_belong_to_their_process() {
+<a href=#780 id=780 data-nosnippet>780</a>        <span class="kw">let </span>cwds = parse_lsof_cwds(<span class="string">"n/orphan\np42\nfcwd\nn/r\nn/second\npx\nn/lost\np43\nn/s\n"</span>);
+<a href=#781 id=781 data-nosnippet>781</a>        <span class="macro">assert_eq!</span>(
+<a href=#782 id=782 data-nosnippet>782</a>            cwds,
+<a href=#783 id=783 data-nosnippet>783</a>            BTreeMap::from([(<span class="number">42</span>, PathBuf::from(<span class="string">"/r"</span>)), (<span class="number">43</span>, PathBuf::from(<span class="string">"/s"</span>))])
+<a href=#784 id=784 data-nosnippet>784</a>        );
+<a href=#785 id=785 data-nosnippet>785</a>        <span class="macro">assert!</span>(parse_lsof_cwds(<span class="string">""</span>).is_empty());
+<a href=#786 id=786 data-nosnippet>786</a>    }
+<a href=#787 id=787 data-nosnippet>787</a>
+<a href=#788 id=788 data-nosnippet>788</a>    <span class="doccomment">/// Working directories come from a `proc` file system where there is one, else from
+<a href=#789 id=789 data-nosnippet>789</a>    /// one `lsof` for every process; an `lsof` that cannot be run says nothing, and no
+<a href=#790 id=790 data-nosnippet>790</a>    /// process asked is no question.
+<a href=#791 id=791 data-nosnippet>791</a>    </span><span class="attr">#[test]
+<a href=#792 id=792 data-nosnippet>792</a>    </span><span class="kw">fn </span>working_directories_from_proc_or_from_lsof() {
+<a href=#793 id=793 data-nosnippet>793</a>        <span class="kw">use </span>std::os::unix::fs::symlink;
+<a href=#794 id=794 data-nosnippet>794</a>        <span class="kw">let </span>dir = tempfile::tempdir().unwrap();
+<a href=#795 id=795 data-nosnippet>795</a>        <span class="kw">let </span>none = dir.path().join(<span class="string">"no-proc"</span>);
+<a href=#796 id=796 data-nosnippet>796</a>        <span class="macro">assert!</span>(working_directories_from(<span class="kw-2">&amp;</span>[], <span class="kw-2">&amp;</span>none, <span class="string">"/nonexistent/lsof"</span>).is_empty());
+<a href=#797 id=797 data-nosnippet>797</a>        <span class="comment">// a proc file system: a self/cwd that resolves says there is one, and &lt;pid&gt;/cwd is
+<a href=#798 id=798 data-nosnippet>798</a>        // each answer, read as a link whether or not it resolves
+<a href=#799 id=799 data-nosnippet>799</a>        </span><span class="kw">let </span>proc = dir.path().join(<span class="string">"proc"</span>);
+<a href=#800 id=800 data-nosnippet>800</a>        fs::create_dir_all(proc.join(<span class="string">"self"</span>)).unwrap();
+<a href=#801 id=801 data-nosnippet>801</a>        fs::create_dir_all(proc.join(<span class="string">"42"</span>)).unwrap();
+<a href=#802 id=802 data-nosnippet>802</a>        symlink(dir.path(), proc.join(<span class="string">"self"</span>).join(<span class="string">"cwd"</span>)).unwrap();
+<a href=#803 id=803 data-nosnippet>803</a>        symlink(<span class="string">"/w/42"</span>, proc.join(<span class="string">"42"</span>).join(<span class="string">"cwd"</span>)).unwrap();
+<a href=#804 id=804 data-nosnippet>804</a>        <span class="macro">assert_eq!</span>(
+<a href=#805 id=805 data-nosnippet>805</a>            working_directories_from(<span class="kw-2">&amp;</span>[<span class="number">42</span>, <span class="number">43</span>], <span class="kw-2">&amp;</span>proc, <span class="string">"/nonexistent/lsof"</span>),
+<a href=#806 id=806 data-nosnippet>806</a>            BTreeMap::from([(<span class="number">42</span>, PathBuf::from(<span class="string">"/w/42"</span>))])
+<a href=#807 id=807 data-nosnippet>807</a>        );
+<a href=#808 id=808 data-nosnippet>808</a>        <span class="comment">// no proc: one lsof, asked for every process at once
+<a href=#809 id=809 data-nosnippet>809</a>        </span><span class="kw">let </span>args = dir.path().join(<span class="string">"lsof-args"</span>);
+<a href=#810 id=810 data-nosnippet>810</a>        <span class="kw">let </span>lsof = script(
+<a href=#811 id=811 data-nosnippet>811</a>            dir.path(),
+<a href=#812 id=812 data-nosnippet>812</a>            <span class="string">"lsof"</span>,
+<a href=#813 id=813 data-nosnippet>813</a>            <span class="kw-2">&amp;</span><span class="macro">format!</span>(
+<a href=#814 id=814 data-nosnippet>814</a>                <span class="string">"echo \"$@\" &gt; '{}'\nprintf 'p42\\nfcwd\\nn/l/42\\np43\\nfcwd\\nn/l/43\\n'"</span>,
+<a href=#815 id=815 data-nosnippet>815</a>                args.display()
+<a href=#816 id=816 data-nosnippet>816</a>            ),
+<a href=#817 id=817 data-nosnippet>817</a>        );
+<a href=#818 id=818 data-nosnippet>818</a>        <span class="macro">assert_eq!</span>(
+<a href=#819 id=819 data-nosnippet>819</a>            working_directories_from(<span class="kw-2">&amp;</span>[<span class="number">42</span>, <span class="number">43</span>], <span class="kw-2">&amp;</span>none, lsof.to_str().unwrap()),
+<a href=#820 id=820 data-nosnippet>820</a>            BTreeMap::from([(<span class="number">42</span>, PathBuf::from(<span class="string">"/l/42"</span>)), (<span class="number">43</span>, PathBuf::from(<span class="string">"/l/43"</span>))])
+<a href=#821 id=821 data-nosnippet>821</a>        );
+<a href=#822 id=822 data-nosnippet>822</a>        <span class="macro">assert_eq!</span>(
+<a href=#823 id=823 data-nosnippet>823</a>            fs::read_to_string(<span class="kw-2">&amp;</span>args).unwrap().trim(),
+<a href=#824 id=824 data-nosnippet>824</a>            <span class="string">"-a -d cwd -Fn -p 42,43"
+<a href=#825 id=825 data-nosnippet>825</a>        </span>);
+<a href=#826 id=826 data-nosnippet>826</a>        <span class="macro">assert!</span>(working_directories_from(<span class="kw-2">&amp;</span>[<span class="number">42</span>], <span class="kw-2">&amp;</span>none, <span class="string">"/nonexistent/lsof"</span>).is_empty());
+<a href=#827 id=827 data-nosnippet>827</a>    }
+<a href=#828 id=828 data-nosnippet>828</a>
+<a href=#829 id=829 data-nosnippet>829</a>    <span class="doccomment">/// An executable that cannot be started, or whose answer is not text, gives no version.
+<a href=#830 id=830 data-nosnippet>830</a>    </span><span class="attr">#[test]
+<a href=#831 id=831 data-nosnippet>831</a>    </span><span class="kw">fn </span>an_executable_that_cannot_answer_has_no_version() {
+<a href=#832 id=832 data-nosnippet>832</a>        <span class="macro">assert_eq!</span>(
+<a href=#833 id=833 data-nosnippet>833</a>            executable_version(Path::new(<span class="string">"/nonexistent/majordomus"</span>), VERSION_TIMEOUT),
+<a href=#834 id=834 data-nosnippet>834</a>            <span class="prelude-val">None
+<a href=#835 id=835 data-nosnippet>835</a>        </span>);
+<a href=#836 id=836 data-nosnippet>836</a>        <span class="kw">let </span>dir = tempfile::tempdir().unwrap();
+<a href=#837 id=837 data-nosnippet>837</a>        <span class="kw">let </span>binary = script(dir.path(), <span class="string">"binary"</span>, <span class="string">"printf 'majordomus \\377\\n'"</span>);
+<a href=#838 id=838 data-nosnippet>838</a>        <span class="macro">assert_eq!</span>(executable_version(<span class="kw-2">&amp;</span>binary, VERSION_TIMEOUT), <span class="prelude-val">None</span>);
+<a href=#839 id=839 data-nosnippet>839</a>    }
+<a href=#840 id=840 data-nosnippet>840</a>}
+</code></pre></div></section></main></body></html>

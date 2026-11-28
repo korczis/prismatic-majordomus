@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"constant":["SUCCESSION_SCHEMA"],"fn":["default_identity_path","node_id_of_key","relabel","verify"],"struct":["InstanceId","NodeId","NodeIdentity","PublicIdentity","Succession"]};
+window.SIDEBAR_ITEMS = {"constant":["SUCCESSION_SCHEMA"],"fn":["default_identity_path","default_state_dir","node_id_at","node_id_of_key","relabel","verify"],"struct":["InstanceId","NodeId","NodeIdentity","PublicIdentity","Succession"]};

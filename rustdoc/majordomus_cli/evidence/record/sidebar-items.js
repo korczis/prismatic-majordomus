@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["parse_crate_binaries","read_crate_output","record"],"struct":["CrateBinary","CrateRead","RecordOutcome","RecordRequest","SuiteCoverage"]};
+window.SIDEBAR_ITEMS = {"constant":["VERIFY_REF"],"fn":["declared_verifications","parse_crate_binaries","read_crate_output","record","record_verification","tree_digest"],"struct":["CrateBinary","CrateRead","DeclaredVerifications","RecordOutcome","RecordRequest","SuiteCoverage","VerifyRequest"]};

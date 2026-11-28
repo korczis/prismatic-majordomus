@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["INDEX_FILE","VERSION_TIMEOUT"],"enum":["Subcommand"],"fn":["executable_version","index_path","parse_lsof_cwds","parse_process_table","read_index","read_process_table","remember","remember_at","server_of","working_directories"],"struct":["HostProcess"]};
