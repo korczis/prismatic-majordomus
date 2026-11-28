@@ -2056,7 +2056,7 @@ claims:
     note: The closed-session class is declared in share/knowledge-sources.yaml with discovery vcs, so its scope is operational though the record file is tracked (ADR 0014). Checkpoints and handovers are referenced by the id their own extraction would use rather than becoming one node each, so a high-volume record kind does not dominate the graph. The case plants a marker word in a session body and proves it reaches no node and no edge (I0813).
 
   - id: a-worker-is-handed-a-bounded-knowledge-slice
-    claim: When the profile sets context.knowledge, majordomus context carries pointers to the task's issue, its dependencies, its milestone, the claims that milestone declares and the nodes its scope names, and nothing selected by similarity; the item limit cuts it with a count, a tight budget drops it before git, the task, the profile and open questions with the drop named, and a stale graph is reported rather than the section vanishing
+    claim: When the profile sets context.knowledge, majordomus context carries pointers to the task's issue, its dependencies, its milestone, the claims that milestone declares and the nodes its scope names, and nothing selected by similarity; the item limit caps it at a count, a tight budget drops it before git, the task, the profile and open questions with the drop named, and a stale graph is reported rather than the section vanishing
     source: docs/KNOWLEDGE.md
     implementation: lib/context.sh
     test: test/cases/3073_context_knowledge_slice.sh
