@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.4.0"
   },
-  "fingerprint": "c7d197663d1835bc1bda1584cef827e722ffc6d215bfa67b06fd14782490a98a",
+  "fingerprint": "53634ccc20fe3a8ad3ee0627c3361e72bbc1ecc16f396c1fb44c4193468e5970",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -1162,7 +1162,7 @@
         "use_cases": 6,
         "rules": 13,
         "enforced_rules": 11,
-        "capabilities": 95,
+        "capabilities": 97,
         "moments": 17
       },
       "evidence": {
@@ -4750,10 +4750,20 @@
         {
           "id": "server",
           "title": "Server",
-          "description": "The shared server of this checkout and of every other checkout of the same git repository: what each lease says, whether the server it names answers, whether what answers is the code on disk at this executable's version, where each runtime stands and how it got there, and how many peers each one holds.",
+          "description": "The shared server of this checkout and of every other checkout of the same git repository: what each lease says, whether the server it names answers, whether what answers is the code on disk at this executable's version, where each runtime stands and how it got there, and how many peers each one holds; and every Majordomus runtime of this user on this host, read from leases with no checkout open.",
           "stability": "behaviorally_verified",
           "source_path": "apps/majordomus-cli/src/capability/builtin/server.rs",
           "capabilities": [
+            {
+              "id": "server.runtimes",
+              "title": "Every Majordomus runtime of this user on this host",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_runtimes",
+              "resource": "majordomus://runtimes",
+              "route": "GET /api/v1/runtimes",
+              "cli": "majordomus runtimes"
+            },
             {
               "id": "server.status",
               "title": "The shared server, and every server of the repository",
@@ -4790,6 +4800,15 @@
               "tool": "majordomus_worktree_inspect",
               "route": "GET /api/v1/worktrees/inspect",
               "cli": "majordomus worktree inspect"
+            },
+            {
+              "id": "worktree.liveness",
+              "title": "Whether anybody uses a tree or build directory: keep or reclaim",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_worktree_liveness",
+              "route": "POST /api/v1/worktrees/liveness",
+              "cli": "majordomus worktree liveness"
             },
             {
               "id": "worktree.migration_plan",
@@ -5202,11 +5221,11 @@
         "worktrees"
       ],
       "counts": {
-        "capabilities": 19,
-        "mcp_tools": 19,
-        "mcp_resources": 2,
-        "http_routes": 19,
-        "cli_paths": 13,
+        "capabilities": 21,
+        "mcp_tools": 21,
+        "mcp_resources": 3,
+        "http_routes": 21,
+        "cli_paths": 15,
         "commands": 3,
         "objects": 0,
         "rules": 5,
@@ -5318,6 +5337,15 @@
               "tool": "majordomus_worktree_inspect",
               "route": "GET /api/v1/worktrees/inspect",
               "cli": "majordomus worktree inspect"
+            },
+            {
+              "id": "worktree.liveness",
+              "title": "Whether anybody uses a tree or build directory: keep or reclaim",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_worktree_liveness",
+              "route": "POST /api/v1/worktrees/liveness",
+              "cli": "majordomus worktree liveness"
             },
             {
               "id": "worktree.migration_plan",
@@ -5486,11 +5514,11 @@
         "planning"
       ],
       "counts": {
-        "capabilities": 8,
-        "mcp_tools": 8,
+        "capabilities": 9,
+        "mcp_tools": 9,
         "mcp_resources": 2,
-        "http_routes": 8,
-        "cli_paths": 8,
+        "http_routes": 9,
+        "cli_paths": 9,
         "commands": 0,
         "objects": 0,
         "rules": 2,
@@ -18968,17 +18996,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4130,
-    "builtin": 237,
-    "declarative": 3893,
+    "capabilities": 4134,
+    "builtin": 239,
+    "declarative": 3895,
     "modules": 62,
-    "mcp_tools": 218,
-    "mcp_resources": 3950,
-    "http_routes": 222,
-    "cli_commands": 233,
+    "mcp_tools": 220,
+    "mcp_resources": 3953,
+    "http_routes": 224,
+    "cli_commands": 235,
     "shell_commands": 30,
     "kinds": 34,
-    "objects": 3893,
+    "objects": 3895,
     "by_kind": {
       "adr": 170,
       "application": 5,
@@ -19011,7 +19039,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 711,
+      "test": 713,
       "use-case": 49,
       "workspace": 1
     },

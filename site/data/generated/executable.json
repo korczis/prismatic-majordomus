@@ -3792,6 +3792,23 @@
       "tool": "majordomus_served"
     },
     {
+      "api_anchor": "/docs/api/server/#op-server-runtimes",
+      "claims": [],
+      "cli": "majordomus runtimes",
+      "id": "server.runtimes",
+      "kind": "query",
+      "module": "server",
+      "module_route": "/registry/modules/server/",
+      "resource": "majordomus://runtimes",
+      "route": "/registry/capabilities/server-runtimes/",
+      "slug": "server-runtimes",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/server.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/server.rs",
+      "tests": [],
+      "title": "Every Majordomus runtime of this user on this host",
+      "tool": "majordomus_runtimes"
+    },
+    {
       "api_anchor": "/docs/api/server/#op-server-status",
       "claims": [],
       "cli": "majordomus serve status",
@@ -4113,6 +4130,23 @@
       "tests": [],
       "title": "One branch: where its worktree belongs and what is there",
       "tool": "majordomus_worktree_inspect"
+    },
+    {
+      "api_anchor": "/docs/api/worktree/#op-worktree-liveness",
+      "claims": [],
+      "cli": "majordomus worktree liveness",
+      "id": "worktree.liveness",
+      "kind": "query",
+      "module": "worktree",
+      "module_route": "/registry/modules/worktree/",
+      "resource": null,
+      "route": "/registry/capabilities/worktree-liveness/",
+      "slug": "worktree-liveness",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/worktree.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/worktree.rs",
+      "tests": [],
+      "title": "Whether anybody uses a tree or build directory: keep or reclaim",
+      "tool": "majordomus_worktree_liveness"
     },
     {
       "api_anchor": "/docs/api/worktree/#op-worktree-migration_plan",
@@ -4836,7 +4870,7 @@
     ]
   },
   "counts": {
-    "capabilities": 237,
+    "capabilities": 239,
     "claims": 93,
     "modules": 62
   },
@@ -6536,6 +6570,11 @@
     {
       "capabilities": [
         {
+          "id": "server.runtimes",
+          "route": "/registry/capabilities/server-runtimes/",
+          "slug": "server-runtimes"
+        },
+        {
           "id": "server.status",
           "route": "/registry/capabilities/server-status/",
           "slug": "server-status"
@@ -6706,6 +6745,11 @@
           "id": "worktree.inspect",
           "route": "/registry/capabilities/worktree-inspect/",
           "slug": "worktree-inspect"
+        },
+        {
+          "id": "worktree.liveness",
+          "route": "/registry/capabilities/worktree-liveness/",
+          "slug": "worktree-liveness"
         },
         {
           "id": "worktree.migration_plan",

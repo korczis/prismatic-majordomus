@@ -1,7 +1,7 @@
 +++
 title = "majordomus reasoning check"
 description = "Check that reasoning stays provider-independent and that every record is consistent; exit 10 on a finding"
-weight = 187
+weight = 188
 [extra]
 route = "/docs/cli/reasoning/check/"
 command = "majordomus reasoning check"

@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 237 | 187 | 0 | 50 |
-| http | 222 | 185 | 0 | 37 |
-| mcp | 218 | 182 | 0 | 36 |
+| direct | 239 | 189 | 0 | 50 |
+| http | 224 | 187 | 0 | 37 |
+| mcp | 220 | 184 | 0 | 36 |
 | system | 14 | 14 | 0 | 0 |
-| total | 691 | 568 | 0 | 123 |
+| total | 697 | 574 | 0 | 123 |
 
 ## Capabilities
 
@@ -232,6 +232,7 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `served.forge` | served | command | — | waived | — | — | — |
 | `served.observe` | served | command | — | waived | — | — | — |
 | `served.show` | served | query | — | covered | covered | covered | `head`, `pages-against-head` |
+| `server.runtimes` | server | query | — | covered | covered | covered | `default` |
 | `server.status` | server | query | — | covered | covered | covered | `repository`, `this-checkout` |
 | `session_domain.identity` | session_domain | query | process, 2 entries, 2s | covered | covered | covered | `default` |
 | `session_domain.machine` | session_domain | query | process, 1 entries, 600s | covered | covered | covered | `default` |
@@ -251,6 +252,7 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `why.validate` | why | query | process, 2 entries | covered | covered | covered | `default` |
 | `worktree.create` | worktree | command | — | covered | covered | covered | `refused-name` |
 | `worktree.inspect` | worktree | query | — | covered | covered | covered | `feature-branch` |
+| `worktree.liveness` | worktree | query | — | covered | covered | covered | `absent-path` |
 | `worktree.migration_plan` | worktree | query | — | covered | covered | covered | `default` |
 | `worktree.status` | worktree | query | — | covered | covered | covered | `default`, `primary-checkout` |
 | `worktree.topology` | worktree | query | — | covered | covered | covered | `default` |

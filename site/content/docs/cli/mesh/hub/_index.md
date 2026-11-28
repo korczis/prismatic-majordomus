@@ -4,7 +4,7 @@ description = "The hub as a service of this host: its units, its manager, its an
 sort_by = "weight"
 template = "docs-cli-group.html"
 page_template = "docs-cli-command.html"
-weight = 148
+weight = 149
 [extra]
 route = "/docs/cli/mesh/hub/"
 command = "majordomus mesh hub"
