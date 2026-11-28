@@ -32,10 +32,18 @@ repository writes itself still owes one.
 project/                  rules this repository wrote
 vendor/majordomus/        the pinned Majordomus baseline; do not edit, upgrade explicitly
 vendor/fleet/             the owner's fleet pack, when one applies: rules/, kits/ and MANIFEST
+vendor/shipped/MANIFEST   the stamp of the profiles and skills the tool ships that init and update wrote
 ```
 
 The vendored package carries `manifest.yaml` naming every rule file with its identity and
 content hash. A hand edit under `vendor/` is detected against that manifest and refused.
+
+`vendor/shipped/MANIFEST` (an `# ai-shipped-stamp/v1` line, then one
+`<sha256><TAB><path><TAB>profile|skill<TAB><source>` row per file) lists every profile and
+skill the tool ships that `init` or `update` wrote into this layer. `update` adds a shipped
+file only where the layer has no file of that name, refreshes a copy whose bytes still match
+its row, keeps and names every other file of that name, and does not add again a stamped file
+that was removed until its row is deleted.
 
 The fleet pack is the owner's own package, kept outside every repository
 (`MAJORDOMUS_FLEET_PACK`, else `$XDG_CONFIG_HOME/majordomus/fleet`, else

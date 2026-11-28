@@ -60,7 +60,14 @@ pub struct SkillStatusList {
 ///
 /// ```
 /// use majordomus_cli::capability::builtin::skills::SkillVerification;
-/// let v = SkillVerification { valid: true, skills: 3, failures: 0, warnings: 2, findings: vec![] };
+/// let v = SkillVerification {
+///     valid: true,
+///     skills: 3,
+///     failures: 0,
+///     warnings: 2,
+///     findings: vec![],
+///     shipped: vec![],
+/// };
 /// // warnings are debts, reported; they do not make the verdict false
 /// assert!(v.valid);
 /// ```
@@ -76,6 +83,10 @@ pub struct SkillVerification {
     pub warnings: usize,
     /// Every finding.
     pub findings: Vec<SkillFinding>,
+    /// The skills proved by the tool: copies it ships, stamped with the bytes in the tree, that
+    /// owe no test, gate or invocation here.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub shipped: Vec<String>,
 }
 
 // ---------------------------------------------------------------- inputs
@@ -156,6 +167,12 @@ fn skills_verify(ctx: &Context, _: Empty) -> Result<SkillVerification, Capabilit
         skills: skills.skills.len(),
         failures: skills.failures(),
         warnings: skills.warnings(),
+        shipped: skills
+            .skills
+            .iter()
+            .filter(|s| s.shipped.is_some())
+            .map(|s| s.path.clone())
+            .collect(),
         findings: skills.findings,
     })
 }
@@ -179,7 +196,7 @@ pub fn module() -> ModuleDescriptor {
             capability! {
                 id: "skills.status",
                 title: "Every skill, with its derived standing",
-                description: "Every skill the index holds, each with the tests that name it and the evidence state of their latest runs, its page projection, the doctrine and gates that hold it, every invocation that references it, and the standing those derive: proven, partial, orphan, invalid, or not_required for a draft or deprecated skill.",
+                description: "Every skill the index holds, each with the tests that name it and the evidence state of their latest runs, its page projection, the doctrine and gates that hold it, every invocation that references it, and the standing those derive: proven, shipped for a stamped, unedited copy the tool ships, partial, orphan, invalid, or not_required for a draft or deprecated skill.",
                 input: Empty,
                 output: SkillStatusList,
                 stability: Stability::BehaviorallyVerified,
@@ -214,7 +231,7 @@ pub fn module() -> ModuleDescriptor {
             capability! {
                 id: "skills.verify",
                 title: "What the skills owe and do not have",
-                description: "Every finding over the skills: a file that breaks the skill contract, an active skill no test names or nothing invokes, a test whose latest run failed, a test or an invocation naming a skill that does not exist — each a failure — and evidence that is not current, a missing page or a missing gate, each a warning.",
+                description: "Every finding over the skills: a file that breaks the skill contract, an active skill no test names or nothing invokes, a test whose latest run failed, a test or an invocation naming a skill that does not exist — each a failure — and evidence that is not current, a missing page or a missing gate, each a warning. A stamped, unedited copy the tool ships owes no test, gate or invocation here and is listed as shipped.",
                 input: Empty,
                 output: SkillVerification,
                 stability: Stability::BehaviorallyVerified,

@@ -35,6 +35,11 @@ usage: majordomus update [--dry-run] [--diff <target>] [--force]
               else ~/.config/majordomus/fleet) and applies here, its listed files are refreshed
               as \`rules vendor update\` does, after the projections; with no pack, update reads
               nothing else and writes exactly what it wrote before packs existed
+  shipped     first, every profile and skill the tool ships (share/skeleton/profiles,
+              share/skeleton/ai/repo/skills/<id>/SKILL.md) is added where the layer has no file
+              of that name, refreshed where the layer's copy is still the one it wrote, and
+              stamped in rules/vendor/shipped/MANIFEST; any other file of that name is kept and
+              named, and a stamped file removed later is not added again until its row goes
 H
       return 0 ;;
     *) mj_die "$MJ_EX_USAGE" "update: unknown option $1" ;;
@@ -44,6 +49,13 @@ H
   [ "$dry" = 1 ] || mj_ensure_layout
 
   local tmp; tmp="$(mktemp -d "${TMPDIR:-/tmp}/mj.up.XXXXXX")"
+  # The profiles and skills the tool ships, before the policy hash: a profile added or
+  # refreshed here is part of the policy every projection below is stamped with, and a skill
+  # is in place before anything is projected from the layer. A dry run or a diff writes
+  # nothing and hashes a staged copy of the profiles instead.
+  if [ -n "$diff_target" ]; then mj_shipped_deliver dry "$tmp/profiles" > /dev/null; MJ_PROFILES_DIR="$tmp/profiles"
+  elif [ "$dry" = 1 ]; then mj_shipped_deliver dry "$tmp/profiles"; MJ_PROFILES_DIR="$tmp/profiles"
+  else mj_shipped_deliver update; fi
   # policy hash: policy + profiles, in that order, concatenated
   mj_policy_cat > "$tmp/policy.cat"
   local psha; psha="$(mj_sha256 "$tmp/policy.cat")"
@@ -168,6 +180,8 @@ H
   local frc=0
   mj_fleet_present && { mj_fleet_install update || frc=$?; }
   [ "$frc" = 0 ] || exit "$frc"
+  # (after the fleet pack: the place for steps that read the delivered layer, e.g. I4823's
+  # per-provider skill pointers)
 }
 
 # builds multi-line fragment files in $1: PROFILE_TABLE, FINISH_CONTRACT, REQUIRED_SECTIONS.
@@ -232,6 +246,125 @@ mj_render_current() {
   mj_build_fragments "$tmp"
   mj_render "$tpl" "$tmp" "$psha"
   rm -rf "$tmp"
+}
+
+# ---------------------------------------------------------------- the shipped copies
+# A profile or skill the tool ships (share/skeleton/profiles/*.yaml and
+# share/skeleton/ai/repo/skills/<id>/SKILL.md) reaches every layer (I4820, the owner's answer
+# of 2026-11-28): init seeds it, and update adds one only where the layer has no file of that
+# name, refreshes a copy whose bytes are still the ones it wrote, and keeps every other file of
+# that name, saying so. Each file written is a row of the stamp rules/vendor/shipped/MANIFEST,
+# the fleet stamp's shape (lib/fleet.sh) with a provenance of its own:
+#   # ai-shipped-stamp/v1
+#   <sha256> TAB <repository-relative path> TAB profile|skill TAB <source under share/skeleton>
+# A row is the memory of a delivery: a stamped file removed afterwards is not added again until
+# its row is deleted, and a stamped skill whose bytes match its row is proved by the tool
+# (apps/majordomus-cli/src/skill, standing `shipped`). A row is data, never a path to trust:
+# one that names anything but the place its kind is delivered to is ignored.
+MJ_SHIPPED_STAMP_FORMAT="ai-shipped-stamp/v1"
+mj_shipped_stamp() { printf '%s/vendor/shipped/MANIFEST' "$MJ_RULES_DIR"; }
+
+# what the tool ships, one `<kind> TAB <source under the skeleton> TAB <destination>` per file
+mj_shipped_sources() {
+  local f id
+  for f in "$MJ_SKELETON_DIR"/profiles/*.yaml; do
+    [ -f "$f" ] && printf 'profile\tprofiles/%s\t%s/%s\n' "${f##*/}" "$(mj_rel "$MJ_PROFILES_DIR")" "${f##*/}"
+  done
+  for f in "$MJ_SKELETON_DIR"/ai/repo/skills/*/SKILL.md; do
+    [ -f "$f" ] || continue
+    id="${f%/SKILL.md}"; id="${id##*/}"
+    printf 'skill\tai/repo/skills/%s/SKILL.md\t%s/%s/SKILL.md\n' "$id" "$(mj_rel "$MJ_SKILLS_DIR")" "$id"
+  done
+  return 0
+}
+
+# the stamp's valid rows, `<sha> TAB <path> TAB <kind> TAB <source>`: a profile delivered as
+# <profiles>/<name>.yaml from profiles/<name>.yaml, a skill as <skills>/<id>/SKILL.md from
+# ai/repo/skills/<id>/SKILL.md (never a fleet- id, which is the fleet pack's); nothing else
+mj_shipped_rows() {
+  local stamp; stamp="$(mj_shipped_stamp)"
+  [ -f "$stamp" ] && [ "$(head -n 1 "$stamp")" = "# $MJ_SHIPPED_STAMP_FORMAT" ] || return 0
+  # through the environment, not -v: a path is data, and awk expands escapes in a -v value
+  p="$(mj_rel "$MJ_PROFILES_DIR")" s="$(mj_rel "$MJ_SKILLS_DIR")" LC_ALL=C awk -F'\t' '
+    /^#/ || NF != 4 || length($1) != 64 || $1 ~ /[^0-9a-f]/ { next }
+    $3 == "profile" && $4 ~ /^profiles\/[a-z0-9][a-z0-9_-]*\.yaml$/ && $2 == ENVIRON["p"] "/" substr($4, 10) { print; next }
+    $3 == "skill" && $4 ~ /^ai\/repo\/skills\/[a-z][a-z0-9-]*\/SKILL\.md$/ && $4 !~ /^ai\/repo\/skills\/fleet-/ \
+      && $2 == ENVIRON["s"] "/" substr($4, 16) { print }' "$stamp"
+}
+
+# mj_shipped_plan OUT — one `<verdict> TAB <kind> TAB <source> TAB <destination> TAB <sha of
+# the source>` per shipped file, and the valid rows in OUT.rows. The verdicts: add (no file, no
+# row), removed (a row, no file), current (the row's bytes, which are the tool's), refresh (the
+# row's bytes, and the tool ships others), edited (a row, other bytes), adopt (no row, the
+# tool's bytes), own (no row, other bytes)
+mj_shipped_plan() {
+  local out="$1" kind src dst new have row v
+  mj_shipped_rows > "$out.rows"
+  : > "$out"
+  while IFS=$'\t' read -r kind src dst; do
+    new="$(mj_sha256_hex "$MJ_SKELETON_DIR/$src")"
+    row="$(d="$dst" awk -F'\t' '$2 == ENVIRON["d"] { print $1; exit }' "$out.rows")"
+    if [ ! -e "$MJ_ROOT/$dst" ]; then v=add; [ -z "$row" ] || v=removed
+    else
+      have="$(mj_sha256_hex "$MJ_ROOT/$dst")"
+      if [ -n "$row" ]; then
+        if [ "$have" != "$row" ]; then v=edited; elif [ "$have" = "$new" ]; then v=current; else v=refresh; fi
+      elif [ "$have" = "$new" ]; then v=adopt
+      else v=own; fi
+    fi
+    printf '%s\t%s\t%s\t%s\t%s\n' "$v" "$kind" "$src" "$dst" "$new" >> "$out"
+  done < <(mj_shipped_sources)
+}
+
+# mj_shipped_deliver MODE [STAGE] — MODE init adds what is absent and says nothing else (init
+# overwrites nothing; what it created goes into MJ_INIT_CREATED); update also refreshes and
+# adopts, and names every file it keeps; dry says what update would do and writes nothing but,
+# when STAGE is given, a copy of the profiles with the planned ones in it, so that a dry run
+# hashes the policy the real run would stamp
+mj_shipped_deliver() {
+  local mode="$1" stage="${2:-}" tmp v kind src dst new stamp rel n=0
+  tmp="$(mktemp -d "${TMPDIR:-/tmp}/mj.ship.XXXXXX")"
+  stamp="$(mj_shipped_stamp)"; rel="$(mj_rel "$stamp")"
+  mj_shipped_plan "$tmp/plan"
+  if [ -n "$stage" ]; then mkdir -p "$stage"; cp "$MJ_PROFILES_DIR"/*.yaml "$stage/" 2>/dev/null || true; fi
+  cp "$tmp/plan.rows" "$tmp/rows"
+  while IFS=$'\t' read -r v kind src dst new; do
+    [ "$mode" = init ] && [ "$v" != add ] && continue
+    case "$v" in
+      add|refresh|adopt)
+        if [ "$mode" = dry ]; then
+          printf 'shipped: would %s %s\n' "$([ "$v" = adopt ] && printf stamp || printf '%s' "$v")" "$dst"
+          [ -z "$stage" ] || [ "$kind" != profile ] || cp "$MJ_SKELETON_DIR/$src" "$stage/${dst##*/}"
+          continue
+        fi
+        if [ "$v" != adopt ]; then
+          mkdir -p "$(dirname "$MJ_ROOT/$dst")"
+          cp "$MJ_SKELETON_DIR/$src" "$MJ_ROOT/$dst.mj-tmp" && mv "$MJ_ROOT/$dst.mj-tmp" "$MJ_ROOT/$dst"
+        fi
+        d="$dst" awk -F'\t' '$2 != ENVIRON["d"]' "$tmp/rows" > "$tmp/rows.next"
+        printf '%s\t%s\t%s\t%s\n' "$new" "$dst" "$kind" "$src" >> "$tmp/rows.next"
+        mv "$tmp/rows.next" "$tmp/rows"; n=$((n + 1))
+        case "$mode:$v" in
+          init:*) MJ_INIT_CREATED="$MJ_INIT_CREATED $dst" ;;
+          *:add) printf 'shipped: added %s\n' "$dst" ;;
+          *:refresh) printf 'shipped: refreshed %s\n' "$dst" ;;
+          *) printf 'shipped: stamped %s (already the tool'"'"'s bytes)\n' "$dst" ;;
+        esac ;;
+      own) printf 'shipped: kept %s (the layer'"'"'s own)\n' "$dst" ;;
+      edited) printf 'shipped: kept %s (edited since it was added)\n' "$dst" ;;
+      removed) printf 'shipped: %s was removed after it was added; delete its row in %s to take it again\n' "$dst" "$rel" ;;
+    esac
+  done < "$tmp/plan"
+  if [ "$n" -gt 0 ]; then
+    [ -f "$stamp" ] || [ "$mode" != init ] || MJ_INIT_CREATED="$MJ_INIT_CREATED $rel"
+    mkdir -p "$(dirname "$stamp")"
+    { printf '# %s\n' "$MJ_SHIPPED_STAMP_FORMAT"
+      printf '# written by majordomus init and update for each profile or skill the tool ships that they wrote here\n'
+      LC_ALL=C sort -t"$(printf '\t')" -k2,2 "$tmp/rows"
+    } > "$stamp.mj-tmp" && mv "$stamp.mj-tmp" "$stamp"
+  fi
+  rm -rf "$tmp"
+  return 0
 }
 
 # Bring an installation created by an older version up to the current layout: create the

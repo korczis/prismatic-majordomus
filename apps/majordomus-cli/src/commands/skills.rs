@@ -157,6 +157,12 @@ fn explain_text(v: &Value) -> String {
             p.get("decision").and_then(Value::as_str).unwrap_or("")
         ));
     }
+    if let Some(sh) = v["shipped"].as_object() {
+        out.push(format!(
+            "  shipped     proved by the tool: {} lists it with these bytes",
+            sh.get("stamp").and_then(Value::as_str).unwrap_or("")
+        ));
+    }
     out.push(format!(
         "  tested      {}",
         v["tested"]["state"].as_str().unwrap_or("")
@@ -222,6 +228,12 @@ fn findings_text(out: &mut Vec<String>, findings: &Value) {
 fn verify_text(v: &Value) -> String {
     let mut out = Vec::new();
     findings_text(&mut out, &v["findings"]);
+    for p in v["shipped"].as_array().into_iter().flatten() {
+        out.push(format!(
+            "SHIPPED {}: proved by the tool",
+            p.as_str().unwrap_or("")
+        ));
+    }
     out.push(format!(
         "{} skill(s), {} failure(s), {} warning(s): {}",
         v["skills"],
@@ -347,6 +359,13 @@ mod tests {
             ]
             .join("\n")
         );
+        // a copy the tool ships says what proves it
+        let mut shipped = v.clone();
+        shipped["shipped"] = json!({ "stamp": ".ai/repo/rules/vendor/shipped/MANIFEST", "sha256": "0" });
+        assert!(explain_text(&shipped).contains(
+            "  shipped     proved by the tool: .ai/repo/rules/vendor/shipped/MANIFEST lists it with these bytes\n  tested"
+        ));
+        assert!(!explain_text(&v).contains("shipped"));
         // no provenance, no doctrine and no gate: nothing invented in their place
         let bare =
             json!({ "id": "beta", "tested": {}, "documented": {}, "enforced": {}, "used": {} });
@@ -365,6 +384,12 @@ mod tests {
         assert_eq!(
             verify_text(&invalid),
             "FAIL unused  a: m  [reproduce: r]\n1 skill(s), 1 failure(s), 0 warning(s): invalid"
+        );
+        let shipped = json!({ "skills": 1, "failures": 0, "warnings": 0, "valid": true,
+            "shipped": [".ai/repo/skills/brainstorm/SKILL.md"] });
+        assert_eq!(
+            verify_text(&shipped),
+            "SHIPPED .ai/repo/skills/brainstorm/SKILL.md: proved by the tool\n1 skill(s), 0 failure(s), 0 warning(s): valid"
         );
         let valid = json!({ "skills": 0, "failures": 0, "warnings": 0, "valid": true });
         assert_eq!(

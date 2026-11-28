@@ -15,6 +15,9 @@
 . "$ROOT/test/lib.sh"
 SKILL="$ROOT/.ai/repo/skills/brainstorm/SKILL.md"
 [ -f "$SKILL" ] || { echo "    the brainstorm skill is missing"; exit 1; }
+# the canonical copy ships with the tool; this repository's is the copy update installed (I4820)
+cmp -s "$ROOT/share/skeleton/ai/repo/skills/brainstorm/SKILL.md" "$SKILL" \
+  || { echo "    this repository's brainstorm skill is not the copy the tool ships"; exit 1; }
 grep -q 'majordomus start ".*" --profile explore' "$SKILL" \
   || { echo "    the brainstorm skill does not open its task under the explore profile"; exit 1; }
 grep -q 'majordomus://skill/brainstorm' "$ROOT/.ai/repo/profiles/explore.yaml" \
@@ -31,6 +34,7 @@ done
 # the installed layer is committed, so that what a task writes is the task's own change
 git add -A >/dev/null 2>&1; git commit -qm "the installed layer" >/dev/null 2>&1 || true
 [ -f .ai/repo/profiles/explore.yaml ] || { echo "    init did not seed the explore profile"; exit 1; }
+[ -f .ai/repo/skills/brainstorm/SKILL.md ] || { echo "    init did not seed the brainstorm skill"; exit 1; }
 note() { printf '# Objective\no\n\n# Current State\ns\n\n# Next Action\nn\n' | "$MJ" handover >/dev/null; }
 
 # 1-2: nothing written, no decision: refused for the missing decision, not for a verify command

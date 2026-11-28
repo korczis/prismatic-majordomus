@@ -6,23 +6,23 @@
     "version": "1.3.0"
   },
   "registry": {
-    "fingerprint": "6541e217aee40d7b6e96e9eac19ed065afc200192320f56af1a5c34cb343c08c",
+    "fingerprint": "10d696c61bfb7401b5d14ded377b7e1130da782f9daa5869c6e255a85a1171ab",
     "summary": {
-      "total": 4136,
+      "total": 4137,
       "builtin": 233,
-      "declarative": 3903,
+      "declarative": 3904,
       "by_kind": {
         "command": 42,
         "query": 191,
-        "resource": 3903
+        "resource": 3904
       },
       "by_stability": {
         "behaviorally_verified": 153,
         "experimental": 70,
-        "implemented": 3913
+        "implemented": 3914
       },
       "mcp_tools": 217,
-      "mcp_resources": 3960,
+      "mcp_resources": 3961,
       "http_routes": 221,
       "cli_commands": 128,
       "modules": 96,
@@ -90264,6 +90264,17 @@
                 ],
                 "description": "Where it came from, when it declares that."
               },
+              "shipped": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SkillShipped"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The stamp row that makes it a copy the tool ships, when one does."
+              },
               "valid": {
                 "type": "boolean",
                 "description": "Whether the file satisfies the skill contract, as the index judged it."
@@ -90312,7 +90323,7 @@
               "standing",
               "findings"
             ],
-            "description": "One skill with everything derived about it.\n\n```\nuse majordomus_cli::skill::SkillStatus;\n// every fact is always present in the answer, so a client never has to tell \"absent\"\n// from \"false\"; only the provenance is optional\nlet schema = serde_json::to_value(schemars::schema_for!(SkillStatus)).unwrap();\nlet required = schema[\"required\"].as_array().unwrap();\nfor field in [\"id\", \"valid\", \"tested\", \"documented\", \"enforced\", \"used\", \"standing\"] {\n    assert!(required.iter().any(|f| f == field), \"{field}\");\n}\nassert!(!required.iter().any(|f| f == \"provenance\"));\n```",
+            "description": "One skill with everything derived about it.\n\n```\nuse majordomus_cli::skill::SkillStatus;\n// every fact is always present in the answer, so a client never has to tell \"absent\"\n// from \"false\"; only the provenance and the shipped stamp are optional\nlet schema = serde_json::to_value(schemars::schema_for!(SkillStatus)).unwrap();\nlet required = schema[\"required\"].as_array().unwrap();\nfor field in [\"id\", \"valid\", \"tested\", \"documented\", \"enforced\", \"used\", \"standing\"] {\n    assert!(required.iter().any(|f| f == field), \"{field}\");\n}\nassert!(!required.iter().any(|f| f == \"provenance\"));\n```",
             "title": "SkillStatus",
             "$defs": {
               "SkillProvenance": {
@@ -90337,6 +90348,24 @@
                   "decision"
                 ],
                 "description": "Where a skill came from, when it was not written here first: an opaque marker into a\nledger kept outside the repository. The committed half names no source; the ledger entry\nit points at does, locally.\n\n```\nuse majordomus_cli::skill::SkillProvenance;\nlet p = SkillProvenance {\n    origin: \"prior-art\".into(),\n    ledger: \"import-2026-09-09#1\".into(),\n    decision: \"adapted\".into(),\n};\nassert!(p.ledger.starts_with(\"import-\"));\n```"
+              },
+              "SkillShipped": {
+                "type": "object",
+                "properties": {
+                  "stamp": {
+                    "type": "string",
+                    "description": "The stamp that lists it, repository-relative."
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "description": "The sha256 the stamp names, which is the sha256 of the file in the tree."
+                  }
+                },
+                "required": [
+                  "stamp",
+                  "sha256"
+                ],
+                "description": "The stamp row that makes a skill a copy the tool ships.\n\n```\nuse majordomus_cli::skill::SkillShipped;\nlet s = SkillShipped {\n    stamp: \".ai/repo/rules/vendor/shipped/MANIFEST\".into(),\n    sha256: \"0\".repeat(64),\n};\nassert!(s.stamp.ends_with(\"MANIFEST\"));\n```"
               },
               "SkillTested": {
                 "type": "object",
@@ -90576,6 +90605,11 @@
                     "type": "string",
                     "const": "proven",
                     "description": "Active, and tested with current evidence, documented, enforced and used."
+                  },
+                  {
+                    "type": "string",
+                    "const": "shipped",
+                    "description": "Active, and a copy the tool ships, stamped with the bytes in the tree: proved by the\ntool, which holds its test, its gate and its invocation."
                   },
                   {
                     "type": "string",
@@ -90702,7 +90736,7 @@
         "module": "skills",
         "kind": "query",
         "title": "Every skill, with its derived standing",
-        "description": "Every skill the index holds, each with the tests that name it and the evidence state of their latest runs, its page projection, the doctrine and gates that hold it, every invocation that references it, and the standing those derive: proven, partial, orphan, invalid, or not_required for a draft or deprecated skill.",
+        "description": "Every skill the index holds, each with the tests that name it and the evidence state of their latest runs, its page projection, the doctrine and gates that hold it, every invocation that references it, and the standing those derive: proven, shipped for a stamped, unedited copy the tool ships, partial, orphan, invalid, or not_required for a draft or deprecated skill.",
         "input": {
           "name": "Empty",
           "schema": {
@@ -90792,6 +90826,17 @@
                     ],
                     "description": "Where it came from, when it declares that."
                   },
+                  "shipped": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/SkillShipped"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The stamp row that makes it a copy the tool ships, when one does."
+                  },
                   "valid": {
                     "type": "boolean",
                     "description": "Whether the file satisfies the skill contract, as the index judged it."
@@ -90840,7 +90885,7 @@
                   "standing",
                   "findings"
                 ],
-                "description": "One skill with everything derived about it.\n\n```\nuse majordomus_cli::skill::SkillStatus;\n// every fact is always present in the answer, so a client never has to tell \"absent\"\n// from \"false\"; only the provenance is optional\nlet schema = serde_json::to_value(schemars::schema_for!(SkillStatus)).unwrap();\nlet required = schema[\"required\"].as_array().unwrap();\nfor field in [\"id\", \"valid\", \"tested\", \"documented\", \"enforced\", \"used\", \"standing\"] {\n    assert!(required.iter().any(|f| f == field), \"{field}\");\n}\nassert!(!required.iter().any(|f| f == \"provenance\"));\n```"
+                "description": "One skill with everything derived about it.\n\n```\nuse majordomus_cli::skill::SkillStatus;\n// every fact is always present in the answer, so a client never has to tell \"absent\"\n// from \"false\"; only the provenance and the shipped stamp are optional\nlet schema = serde_json::to_value(schemars::schema_for!(SkillStatus)).unwrap();\nlet required = schema[\"required\"].as_array().unwrap();\nfor field in [\"id\", \"valid\", \"tested\", \"documented\", \"enforced\", \"used\", \"standing\"] {\n    assert!(required.iter().any(|f| f == field), \"{field}\");\n}\nassert!(!required.iter().any(|f| f == \"provenance\"));\n```"
               },
               "SkillProvenance": {
                 "type": "object",
@@ -90864,6 +90909,24 @@
                   "decision"
                 ],
                 "description": "Where a skill came from, when it was not written here first: an opaque marker into a\nledger kept outside the repository. The committed half names no source; the ledger entry\nit points at does, locally.\n\n```\nuse majordomus_cli::skill::SkillProvenance;\nlet p = SkillProvenance {\n    origin: \"prior-art\".into(),\n    ledger: \"import-2026-09-09#1\".into(),\n    decision: \"adapted\".into(),\n};\nassert!(p.ledger.starts_with(\"import-\"));\n```"
+              },
+              "SkillShipped": {
+                "type": "object",
+                "properties": {
+                  "stamp": {
+                    "type": "string",
+                    "description": "The stamp that lists it, repository-relative."
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "description": "The sha256 the stamp names, which is the sha256 of the file in the tree."
+                  }
+                },
+                "required": [
+                  "stamp",
+                  "sha256"
+                ],
+                "description": "The stamp row that makes a skill a copy the tool ships.\n\n```\nuse majordomus_cli::skill::SkillShipped;\nlet s = SkillShipped {\n    stamp: \".ai/repo/rules/vendor/shipped/MANIFEST\".into(),\n    sha256: \"0\".repeat(64),\n};\nassert!(s.stamp.ends_with(\"MANIFEST\"));\n```"
               },
               "SkillTested": {
                 "type": "object",
@@ -91103,6 +91166,11 @@
                     "type": "string",
                     "const": "proven",
                     "description": "Active, and tested with current evidence, documented, enforced and used."
+                  },
+                  {
+                    "type": "string",
+                    "const": "shipped",
+                    "description": "Active, and a copy the tool ships, stamped with the bytes in the tree: proved by the\ntool, which holds its test, its gate and its invocation."
                   },
                   {
                     "type": "string",
@@ -91233,7 +91301,7 @@
         "module": "skills",
         "kind": "query",
         "title": "What the skills owe and do not have",
-        "description": "Every finding over the skills: a file that breaks the skill contract, an active skill no test names or nothing invokes, a test whose latest run failed, a test or an invocation naming a skill that does not exist — each a failure — and evidence that is not current, a missing page or a missing gate, each a warning.",
+        "description": "Every finding over the skills: a file that breaks the skill contract, an active skill no test names or nothing invokes, a test whose latest run failed, a test or an invocation naming a skill that does not exist — each a failure — and evidence that is not current, a missing page or a missing gate, each a warning. A stamped, unedited copy the tool ships owes no test, gate or invocation here and is listed as shipped.",
         "input": {
           "name": "Empty",
           "schema": {
@@ -91276,6 +91344,13 @@
                   "$ref": "#/$defs/SkillFinding"
                 },
                 "description": "Every finding."
+              },
+              "shipped": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The skills proved by the tool: copies it ships, stamped with the bytes in the tree, that\nowe no test, gate or invocation here."
               }
             },
             "required": [
@@ -91285,7 +91360,7 @@
               "warnings",
               "findings"
             ],
-            "description": "The verdict over every skill: valid when no finding refuses.\n\n```\nuse majordomus_cli::capability::builtin::skills::SkillVerification;\nlet v = SkillVerification { valid: true, skills: 3, failures: 0, warnings: 2, findings: vec![] };\n// warnings are debts, reported; they do not make the verdict false\nassert!(v.valid);\n```",
+            "description": "The verdict over every skill: valid when no finding refuses.\n\n```\nuse majordomus_cli::capability::builtin::skills::SkillVerification;\nlet v = SkillVerification {\n    valid: true,\n    skills: 3,\n    failures: 0,\n    warnings: 2,\n    findings: vec![],\n    shipped: vec![],\n};\n// warnings are debts, reported; they do not make the verdict false\nassert!(v.valid);\n```",
             "title": "SkillVerification",
             "$defs": {
               "SkillFinding": {
@@ -99871,7 +99946,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 711,
+        "capabilities": 712,
         "capability_ids": []
       },
       {
@@ -99964,7 +100039,7 @@
     ]
   },
   "index": {
-    "fingerprint": "c162f30bef537a12fa853a72bb1b3a0fc9108923f60bca33d8c947a1c8d01edc",
+    "fingerprint": "c47998d614e7c6dc1977809f642de03b08f606da73570ab7bea22459de6de96b",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100018,7 +100093,7 @@
       "session": 95,
       "skill": 12,
       "taxonomy": 10,
-      "test": 711,
+      "test": 712,
       "use-case": 49,
       "workspace": 1
     },
@@ -106237,7 +106312,7 @@
         "path": ".ai/repo/rules/README.md",
         "section": "rules",
         "source_class": "context",
-        "bytes": 3095
+        "bytes": 3200
       },
       {
         "uri": "majordomus://context/ai.repo.rules.project",
@@ -107675,7 +107750,7 @@
         "title": "Profiles: the trace from the file to finish",
         "path": "docs/PROFILES.md",
         "source_class": "document",
-        "bytes": 21341
+        "bytes": 22077
       },
       {
         "uri": "majordomus://document/docs/QUALITY.md",
@@ -110921,7 +110996,7 @@
         "identity": "lib/init.sh",
         "path": "lib/init.sh",
         "source_class": "library",
-        "bytes": 25854
+        "bytes": 26343
       },
       {
         "uri": "majordomus://implementation/lib/intent_binding.sh",
@@ -111105,7 +111180,7 @@
         "identity": "lib/skills.sh",
         "path": "lib/skills.sh",
         "source_class": "library",
-        "bytes": 28124
+        "bytes": 28541
       },
       {
         "uri": "majordomus://implementation/lib/start.sh",
@@ -111121,7 +111196,7 @@
         "identity": "lib/update.sh",
         "path": "lib/update.sh",
         "source_class": "library",
-        "bytes": 14547
+        "bytes": 22340
       },
       {
         "uri": "majordomus://implementation/lib/usecase.sh",
@@ -124931,7 +125006,7 @@
         "path": ".ai/repo/project/issues/I4505.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5076
+        "bytes": 5118
       },
       {
         "uri": "majordomus://issue/I4506",
@@ -126269,11 +126344,11 @@
         "kind": "issue",
         "identity": "I4820",
         "title": "A profile or skill the tool ships reaches every layer: init seeds both, and update adds one only where the layer has no file of that name, says so and stamps it",
-        "description": "Seed share/skeleton/ai/repo/skills/<id>/ directories on init (mj_init_tree copies only top-level files today); on majordomus update, add a shipped profile or skill only when the layer has no file of that name, report it and stamp it with its sha256 under rules/vendor/majordomus/ (the fleet stamp's shape, a provenance of its own); keep and name a same-named or edited local file; extend the proof waiver of lib/skills.sh (today fleet- only) and the executable's skills verify to a stamped, unedited shipped skill; move the brainstorm skill's canonical copy to share/skeleton/ai/repo/skills/brainstorm/ and let share/skeleton/profiles/explore.yaml name majordomus://skill/brainstorm in the same change; ship the exploration exemption class in share/skeleton/policy.yaml; amend I4505 to the same delivery rule.",
+        "description": "Seed share/skeleton/ai/repo/skills/<id>/ directories on init (mj_init_tree copies only top-level files today); on majordomus update, add a shipped profile or skill only when the layer has no file of that name, report it and stamp it with its sha256 in rules/vendor/shipped/MANIFEST (ai-shipped-stamp/v1, the fleet stamp's shape with a provenance of its own; not under rules/vendor/majordomus/, which rules vendor update replaces whole and doctor and rules vendor status diff against the distribution); refresh a stamped copy whose bytes still match its row when the tool ships newer ones; keep and name a same-named or edited local file; never add again a stamped file the layer removed until its row is deleted; extend the proof waiver of lib/skills.sh (today fleet- only) and the executable's skills verify to a stamped, unedited shipped skill; move the brainstorm skill's canonical copy to share/skeleton/ai/repo/skills/brainstorm/ and let share/skeleton/profiles/explore.yaml name majordomus://skill/brainstorm in the same change; ship the exploration exemption class in share/skeleton/policy.yaml; amend I4505 to the same delivery rule.",
         "path": ".ai/repo/project/issues/I4820.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4480
+        "bytes": 5227
       },
       {
         "uri": "majordomus://issue/I4821",
@@ -136672,7 +136747,7 @@
         "identity": "test/cases/01_init.sh",
         "path": "test/cases/01_init.sh",
         "source_class": "case",
-        "bytes": 5223
+        "bytes": 5309
       },
       {
         "uri": "majordomus://test/test/cases/02_doctor_basic.sh",
@@ -139808,7 +139883,7 @@
         "identity": "test/cases/391_skills_are_proven_capabilities.sh",
         "path": "test/cases/391_skills_are_proven_capabilities.sh",
         "source_class": "case",
-        "bytes": 11021
+        "bytes": 11333
       },
       {
         "uri": "majordomus://test/test/cases/3932_the_coverage_export_is_its_one_measurement.sh",
@@ -140232,7 +140307,7 @@
         "identity": "test/cases/4227_a_fleet_skill_is_proved_by_its_pack.sh",
         "path": "test/cases/4227_a_fleet_skill_is_proved_by_its_pack.sh",
         "source_class": "case",
-        "bytes": 10341
+        "bytes": 10420
       },
       {
         "uri": "majordomus://test/test/cases/4232_a_core_build_keeps_its_own_rlib.sh",
@@ -140560,7 +140635,15 @@
         "identity": "test/cases/4788_an_explore_task_closes_into_a_record.sh",
         "path": "test/cases/4788_an_explore_task_closes_into_a_record.sh",
         "source_class": "case",
-        "bytes": 4362
+        "bytes": 4739
+      },
+      {
+        "uri": "majordomus://test/test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
+        "kind": "test",
+        "identity": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
+        "path": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
+        "source_class": "case",
+        "bytes": 10120
       },
       {
         "uri": "majordomus://test/test/cases/47_mutation.sh",
@@ -142104,7 +142187,7 @@
         "identity": "test/cases/95_skills.sh",
         "path": "test/cases/95_skills.sh",
         "source_class": "case",
-        "bytes": 19437
+        "bytes": 19714
       },
       {
         "uri": "majordomus://test/test/cases/960_a_task_starts_bound_to_what_it_serves.sh",
@@ -142520,7 +142603,7 @@
         "path": ".ai/repo/use-cases/follow-a-skill-the-repository-defines.md",
         "section": "use-cases",
         "source_class": "use_case",
-        "bytes": 3126
+        "bytes": 3203
       },
       {
         "uri": "majordomus://use-case/gate-ci-on-the-tool-itself",
@@ -143231,7 +143314,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 711
+      "objects": 712
     },
     {
       "name": "use-case",
@@ -182765,7 +182848,7 @@
         "name": "majordomus_skills",
         "id": "skills.status",
         "title": "Every skill, with its derived standing",
-        "description": "Every skill the index holds, each with the tests that name it and the evidence state of their latest runs, its page projection, the doctrine and gates that hold it, every invocation that references it, and the standing those derive: proven, partial, orphan, invalid, or not_required for a draft or deprecated skill.",
+        "description": "Every skill the index holds, each with the tests that name it and the evidence state of their latest runs, its page projection, the doctrine and gates that hold it, every invocation that references it, and the standing those derive: proven, shipped for a stamped, unedited copy the tool ships, partial, orphan, invalid, or not_required for a draft or deprecated skill.",
         "kind": "query",
         "read_only": true,
         "effect": "read",
@@ -182782,7 +182865,7 @@
         "name": "majordomus_skills_verify",
         "id": "skills.verify",
         "title": "What the skills owe and do not have",
-        "description": "Every finding over the skills: a file that breaks the skill contract, an active skill no test names or nothing invokes, a test whose latest run failed, a test or an invocation naming a skill that does not exist — each a failure — and evidence that is not current, a missing page or a missing gate, each a warning.",
+        "description": "Every finding over the skills: a file that breaks the skill contract, an active skill no test names or nothing invokes, a test whose latest run failed, a test or an invocation naming a skill that does not exist — each a failure — and evidence that is not current, a missing page or a missing gate, each a warning. A stamped, unedited copy the tool ships owes no test, gate or invocation here and is listed as shipped.",
         "kind": "query",
         "read_only": true,
         "effect": "read",

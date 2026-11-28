@@ -1,6 +1,6 @@
 # majordomus-covers: skills
 # majordomus-negative: skills doctor
-# majordomus-skill: deploy-site implement repo-review assess-before-deleting report-verification-state pack-for-review pack-for-chatgpt evolve rebaser integrator
+# majordomus-skill: deploy-site implement repo-review assess-before-deleting report-verification-state pack-for-review pack-for-chatgpt evolve rebaser integrator brainstorm
 # A skill is a capability only when something proves it (project.skills-are-proven-capabilities,
 # ADR 0076). This case drives the real commands over a disposable repository: a skill that a
 # test names and a workflow invokes stands as partial until a recorded passing run makes its
@@ -39,8 +39,12 @@ printf '# %s alpha\ntrue\n' "$M" > test/cases/01_alpha.sh
 commit "alpha, invoked and named"
 expect_exit 0 "$RB" skills status
 expect_grep '^alpha +active +partial +not_run +no +no +yes$'
+# the brainstorm skill the install received from the tool is proved by the tool (I4820): it owes
+# this fixture no test, gate or invocation, so it adds a skill and no finding
+expect_grep '^brainstorm +active +shipped '
 expect_exit 0 "$RB" skills verify
-expect_grep '1 skill\(s\), 0 failure\(s\), 2 warning\(s\): valid'
+expect_grep '2 skill\(s\), 0 failure\(s\), 2 warning\(s\): valid'
+expect_grep '^SHIPPED \.ai/repo/skills/brainstorm/SKILL\.md: proved by the tool$'
 # a page is owed only where the repository publishes skill pages (I4256): none here, then one
 verify; lacks warn:undocumented
 mkdir -p site/content/skills && printf '# Beta\n' > site/content/skills/beta.md && commit "a published skill page"

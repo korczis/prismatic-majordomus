@@ -66,7 +66,8 @@ Path is the file and line at d7fd9a36170. "Reads" is what it takes from a profil
 
 | Path | Reads | Does | Consumer | Standing |
 |---|---|---|---|---|
-| `lib/init.sh:94`, `lib/init.sh:98` | `share/skeleton/profiles/*.yaml` | copies the shipped profiles and the README into the new layer | the adopting repository | proven: `test/cases/01_init.sh`, `test/cases/16_profiles.sh` (a fresh install's profiles all run) |
+| `lib/init.sh:101` (`mj_shipped_deliver init`), `lib/init.sh:105` | `share/skeleton/profiles/*.yaml` | copies the shipped profiles, each stamped in `rules/vendor/shipped/MANIFEST`, and the README into the new layer | the adopting repository | proven: `test/cases/01_init.sh`, `test/cases/16_profiles.sh` (a fresh install's profiles all run), `test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh` |
+| `lib/update.sh:58` (`mj_shipped_deliver update`, before the policy hash) | `share/skeleton/profiles/*.yaml`, the stamp's rows | adds a shipped profile the layer has no file of, refreshes a stamped copy whose bytes match its row, keeps and names every other file of that name, never re-adds a stamped one that was removed (I4820) | every existing layer | proven: `test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh` |
 | `lib/migrate.sh:113`, `lib/migrate.sh:239` | a legacy `profiles/` tree; the skeleton | moves legacy profiles into `sections.profiles`, then seeds what is missing | a migrated repository | proven: `test/cases/66_migrate_legacy.sh` |
 | `lib/doctor.sh:110` to `lib/doctor.sh:123` | every `<profiles>/*.yaml`, through `mj_load_profile` | parse, unknown keys against `share/allow/profile.txt`, `name` equals the file name, `profiles.default` has a file | `doctor` | proven: `test/cases/02_doctor_basic.sh` (name mismatch, `bogus_key`, missing default) |
 | `lib/doctor.sh:133` to `lib/doctor.sh:196` (`mj_profile_limits_reconcile`) | `share/profile-limits.yaml`; the declared axes of every profile; `# majordomus-limit:` markers under `lib/` | every declared axis set on every profile; every adapter carries its marker; prints each profile's limits | `doctor` | proven: `test/cases/4400_a_profile_axis_names_the_limit_it_derives.sh` |
@@ -151,7 +152,7 @@ programs.
 | `lib/common.sh:1463` (`mj_record_attribution`), `lib/common.sh:1818` (`mj_record_front_matter`), `lib/checkpoint.sh:47`, `lib/handover.sh:45`, `lib/session.sh:621`, `lib/session_context.sh:146`, `lib/session_context.sh:280`, `lib/recover.sh:335`, `lib/derive.sh:243`, `lib/prompt.sh:112` | the task's profile name | copies the name into a record's front matter or a prompt's `{{PROFILE}}`; never opens the file | the next worker | advisory: name carriers. No test asserts the name a record carries |
 | `apps/majordomus-cli/src/continuity/record.rs:109`, `apps/majordomus-cli/src/continuity/local.rs:315`, `apps/majordomus-cli/src/continuity/mod.rs:1598`, `apps/majordomus-cli/src/capability/builtin/continuity.rs:1044`, `apps/majordomus-cli/src/mesh/handover.rs:416`, `apps/majordomus-cli/src/cockpit/pages.rs:2588` | a task's profile name | carried on a handover record and suggested as `start --profile` on resume. A mesh-published handover always writes `profile: none` | continuity, the Cockpit | advisory: carried by name, with a unit test of the carrier (`continuity/local.rs:677`) and none of the value |
 | `apps/majordomus-cli/src/session/episode.rs:347` | nothing, by design | refuses `profile` on an episode: it belongs to the task | episodes | proven: the unit test at that line |
-| `apps/majordomus-cli/src/skill/mod.rs:972` | `<profiles>/**` as an invocation surface | a skill a profile names counts as used | `skills` | advisory: shipped profiles name no skill |
+| `apps/majordomus-cli/src/skill/mod.rs:1078` | `<profiles>/**` as an invocation surface | a skill a profile names counts as used | `skills` | proven: the shipped explore profile names `majordomus://skill/brainstorm`, which every install receives (`test/cases/4788_an_explore_task_closes_into_a_record.sh`, `test/cases/391_skills_are_proven_capabilities.sh`) |
 | `scripts/generate-site-data:395`, `scripts/site-check:1390` | `share/skeleton/profiles/*.yaml`, not this repository's | the site's profile pages | the website | advisory: the site shows the skeleton, which lacks `reasoning:` |
 
 </div>
@@ -173,7 +174,7 @@ and against the schema:
 
 | | debugging | deep-work | explore | implementation | routine |
 |---|---|---|---|---|---|
-| `.ai/repo/profiles/` equals `share/skeleton/profiles/` | no: the repository adds `reasoning: standard` | no: adds `reasoning: strict` | no: adds `reasoning: strict`, and its description names `majordomus://skill/brainstorm`, which only this repository has until I4820 ships it | no: adds `reasoning: standard` | no: adds `reasoning: fast` |
+| `.ai/repo/profiles/` equals `share/skeleton/profiles/` | no: the repository adds `reasoning: standard` | no: adds `reasoning: strict` | no: adds `reasoning: strict`, and its description names `majordomus://skill/brainstorm`, which the tool ships with it | no: adds `reasoning: standard` | no: adds `reasoning: fast` |
 | keys within `share/allow/profile.txt` | yes | yes | yes | yes | yes |
 | `effort_escalation` set | `after_blocked_attempts: 2`, `to: xhigh` | `1`, `xhigh` | no | no | no |
 | `verification.verify_command_required` | `true` | `true` | `if_files_changed` | `true` | `if_files_changed` |

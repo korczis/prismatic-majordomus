@@ -14848,6 +14848,12 @@
         },
         {
           "via": "negative",
+          "test": "suite:4790_a_shipped_profile_or_skill_reaches_every_layer",
+          "path": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
           "test": "suite:54_session_lifecycle_hooks",
           "path": "test/cases/54_session_lifecycle_hooks.sh",
           "category": "e2e"
@@ -16092,6 +16098,12 @@
           "via": "behaviour",
           "test": "suite:4265_the_adopter_hook_runs_doctor_in_commit_context",
           "path": "test/cases/4265_the_adopter_hook_runs_doctor_in_commit_context.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4790_a_shipped_profile_or_skill_reaches_every_layer",
+          "path": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
           "category": "e2e"
         },
         {
@@ -19064,6 +19076,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4790_a_shipped_profile_or_skill_reaches_every_layer",
+          "path": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:95_skills",
           "path": "test/cases/95_skills.sh",
           "category": "e2e"
@@ -19078,6 +19096,12 @@
           "via": "negative",
           "test": "suite:4227_a_fleet_skill_is_proved_by_its_pack",
           "path": "test/cases/4227_a_fleet_skill_is_proved_by_its_pack.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4790_a_shipped_profile_or_skill_reaches_every_layer",
+          "path": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
           "category": "e2e"
         },
         {
@@ -19375,6 +19399,12 @@
           "category": "e2e"
         },
         {
+          "via": "behaviour",
+          "test": "suite:4790_a_shipped_profile_or_skill_reaches_every_layer",
+          "path": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
+          "category": "e2e"
+        },
+        {
           "via": "negative",
           "test": "suite:03_update",
           "path": "test/cases/03_update.sh",
@@ -19384,6 +19414,12 @@
           "via": "negative",
           "test": "suite:13_region_projection",
           "path": "test/cases/13_region_projection.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4790_a_shipped_profile_or_skill_reaches_every_layer",
+          "path": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
           "category": "e2e"
         }
       ],
