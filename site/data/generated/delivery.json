@@ -2,8 +2,8 @@
   "schema": 1,
   "observed": {
     "mode": "at",
-    "trunk": "c9c99f399744ef156496f82192550b345679173e",
-    "commit": "c9c99f399744ef156496f82192550b345679173e",
+    "trunk": "cf1a65da9a09014f1ea6d15b3325feed7a3ebbf3",
+    "commit": "cf1a65da9a09014f1ea6d15b3325feed7a3ebbf3",
     "observed_at": "2026-11-28T22:35:11Z"
   },
   "stages": [
@@ -18,7 +18,7 @@
     {
       "name": "history",
       "state": "read",
-      "detail": "2251 merge commit(s) and 3753 other commit(s) in the history of c9c99f399744ef156496f82192550b345679173e",
+      "detail": "2254 merge commit(s) and 3757 other commit(s) in the history of cf1a65da9a09014f1ea6d15b3325feed7a3ebbf3",
       "observed_at": "2026-11-28T22:35:11Z"
     },
     {
@@ -57,12 +57,12 @@
   "tallies": {
     "branch": 0,
     "deployed": 0,
-    "merged": 2,
+    "merged": 3,
     "none": 1058,
     "pr_open": 0,
-    "released": 267
+    "released": 266
   },
-  "unsettled": 1325,
+  "unsettled": 1324,
   "issues": [
     {
       "issue": "I0001",
@@ -7589,22 +7589,16 @@
       "title": "a briefing resolves one handover and one checkpoint with one git call each, not one per record",
       "milestone": "development-runtime",
       "status": "DONE",
-      "stage": "released",
-      "settled": false,
-      "unread": [
-        "publication"
-      ],
+      "stage": "merged",
+      "settled": true,
+      "unread": [],
       "merged": {
-        "commit": "316b3cc64271a351989de753b747e053e8aeb160",
-        "title": "fix(continuity): the handover resolver asks git once, for the record it returns (I2858)",
-        "via": "subject",
-        "merged_at": "2026-11-05T15:01:09Z",
-        "merges": 1,
-        "observed_at": "2026-11-28T22:35:11Z"
-      },
-      "released": {
-        "tag": "v1.0.0",
-        "commit": "e3dd08606fa661a7b4bc60efb34d0ba6b082de06",
+        "commit": "cf1a65da9a09014f1ea6d15b3325feed7a3ebbf3",
+        "pull_request": 2963,
+        "branch": "I2858",
+        "via": "title_or_branch",
+        "merged_at": "2026-11-28T22:35:11Z",
+        "merges": 2,
         "observed_at": "2026-11-28T22:35:11Z"
       }
     },
