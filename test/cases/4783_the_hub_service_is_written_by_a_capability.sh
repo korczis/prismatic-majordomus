@@ -139,7 +139,9 @@ fi
 change install --apply --format json > "$T/again.json" 2>/dev/null || { echo "    the second install failed"; cat "$T/again.json"; exit 1; }
 jq -e '.ok and .steps == [] and all(.units[]; .state == "current" and .loaded)' "$T/again.json" >/dev/null \
   || { echo "    a second install changed something:"; jq '{steps, units}' "$T/again.json"; exit 1; }
-! grep -qE 'bootstrap|enable|start' "$STUB_LOG" || { echo "    a second install ran the manager:"; cat "$STUB_LOG"; exit 1; }
+# only a command that changes the manager counts; `systemctl --user is-enabled` is a read
+! grep -qE 'launchctl (bootstrap|bootout|enable|kickstart)|systemctl --user (daemon-reload|enable|start|restart)' "$STUB_LOG" \
+  || { echo "    a second install ran the manager:"; cat "$STUB_LOG"; exit 1; }
 
 # ---------------------------------------------------------------- 3. status reads it back
 rc=0; hub --format json > "$T/status.json" 2> "$T/status.err" || rc=$?
