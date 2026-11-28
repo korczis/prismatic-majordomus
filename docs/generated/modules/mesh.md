@@ -391,7 +391,7 @@ service manager is asked and no hub is reached. |
 | `port` | integer or null | no | The hub port; default the port the declaration gives this machine's address, else 8791. |
 | `executable` | string or null | no | The executable the units run; default the installer's launcher, else this executable. |
 | `release_base` | string or null | no | Where the published release and the installer are read; default
-`MAJORDOMUS_RELEASE_BASE_URL`, else https://majordomus.dev. |
+`MAJORDOMUS_RELEASE_BASE_URL`, else `https://majordomus.dev`. |
 | `retry` | boolean | no | Update: try again the versions that failed on this node. |
 
 Output: `HubServiceReport`.
@@ -418,7 +418,7 @@ service manager is asked and no hub is reached. |
 | `port` | integer or null | no | The hub port; default the port the declaration gives this machine's address, else 8791. |
 | `executable` | string or null | no | The executable the units run; default the installer's launcher, else this executable. |
 | `release_base` | string or null | no | Where the published release and the installer are read; default
-`MAJORDOMUS_RELEASE_BASE_URL`, else https://majordomus.dev. |
+`MAJORDOMUS_RELEASE_BASE_URL`, else `https://majordomus.dev`. |
 | `retry` | boolean | no | Update: try again the versions that failed on this node. |
 
 Output: `HubServiceReport`.
@@ -445,7 +445,7 @@ service manager is asked and no hub is reached. |
 | `port` | integer or null | no | The hub port; default the port the declaration gives this machine's address, else 8791. |
 | `executable` | string or null | no | The executable the units run; default the installer's launcher, else this executable. |
 | `release_base` | string or null | no | Where the published release and the installer are read; default
-`MAJORDOMUS_RELEASE_BASE_URL`, else https://majordomus.dev. |
+`MAJORDOMUS_RELEASE_BASE_URL`, else `https://majordomus.dev`. |
 | `retry` | boolean | no | Update: try again the versions that failed on this node. |
 
 Output: `HubUpdateReport`.

@@ -58,7 +58,7 @@ pub struct HubInput {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub executable: Option<String>,
     /// Where the published release and the installer are read; default
-    /// `MAJORDOMUS_RELEASE_BASE_URL`, else https://majordomus.dev.
+    /// `MAJORDOMUS_RELEASE_BASE_URL`, else `https://majordomus.dev`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub release_base: Option<String>,
     /// Update: try again the versions that failed on this node.

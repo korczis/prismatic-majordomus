@@ -6,7 +6,7 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "ad106f892eb07d30f19b4abdaa5e73cbd857189694efc25b3ba483926183d6e9",
+    "fingerprint": "ddac2b43849e64214ff2e27a5833f72424a9cb1258be683765fbd0ed5a590dd6",
     "summary": {
       "total": 4130,
       "builtin": 237,
@@ -56309,7 +56309,7 @@
                   "string",
                   "null"
                 ],
-                "description": "Where the published release and the installer are read; default\n`MAJORDOMUS_RELEASE_BASE_URL`, else https://majordomus.dev."
+                "description": "Where the published release and the installer are read; default\n`MAJORDOMUS_RELEASE_BASE_URL`, else `https://majordomus.dev`."
               },
               "retry": {
                 "type": "boolean",
@@ -56611,7 +56611,7 @@
                   "string",
                   "null"
                 ],
-                "description": "Where the published release and the installer are read; default\n`MAJORDOMUS_RELEASE_BASE_URL`, else https://majordomus.dev."
+                "description": "Where the published release and the installer are read; default\n`MAJORDOMUS_RELEASE_BASE_URL`, else `https://majordomus.dev`."
               },
               "retry": {
                 "type": "boolean",
@@ -56913,7 +56913,7 @@
                   "string",
                   "null"
                 ],
-                "description": "Where the published release and the installer are read; default\n`MAJORDOMUS_RELEASE_BASE_URL`, else https://majordomus.dev."
+                "description": "Where the published release and the installer are read; default\n`MAJORDOMUS_RELEASE_BASE_URL`, else `https://majordomus.dev`."
               },
               "retry": {
                 "type": "boolean",
@@ -101303,7 +101303,7 @@
     ]
   },
   "index": {
-    "fingerprint": "cc301328997734d4d1a9e89718eccd8c00f3809190415033c8318b433f4e3b93",
+    "fingerprint": "e2a787acac5b72a5d2b739f123bea56122d493ab362d48451e7468f9f3631099",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -165401,7 +165401,7 @@
                     "name": "release_base",
                     "long": "release-base",
                     "positional": false,
-                    "help": "The release origin; default MAJORDOMUS_RELEASE_BASE_URL, else https://majordomus.dev",
+                    "help": "The release origin; default MAJORDOMUS_RELEASE_BASE_URL, else `https://majordomus.dev`",
                     "value_name": "RELEASE_BASE",
                     "takes_value": true,
                     "required": false,
@@ -165593,7 +165593,7 @@
                     "name": "release_base",
                     "long": "release-base",
                     "positional": false,
-                    "help": "The release origin; default MAJORDOMUS_RELEASE_BASE_URL, else https://majordomus.dev",
+                    "help": "The release origin; default MAJORDOMUS_RELEASE_BASE_URL, else `https://majordomus.dev`",
                     "value_name": "RELEASE_BASE",
                     "takes_value": true,
                     "required": false,
@@ -165785,7 +165785,7 @@
                     "name": "release_base",
                     "long": "release-base",
                     "positional": false,
-                    "help": "The release origin; default MAJORDOMUS_RELEASE_BASE_URL, else https://majordomus.dev",
+                    "help": "The release origin; default MAJORDOMUS_RELEASE_BASE_URL, else `https://majordomus.dev`",
                     "value_name": "RELEASE_BASE",
                     "takes_value": true,
                     "required": false,
