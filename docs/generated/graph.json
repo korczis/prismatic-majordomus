@@ -54490,7 +54490,6 @@
             "Two concurrent updates end with one winner and no torn prefix"
           ],
           "created_at": "2026-10-18",
-          "current_state": "Verified: case 85_installer tests the installer's happy path; I2720 READY and I2722 BLOCKED on it (majordomus plan show, 2026-10-18); no case kills install.sh mid-stage.",
           "depends_on": [
             "I2720",
             "I2722"
@@ -54507,13 +54506,17 @@
           "profile": "verification",
           "scope": [
             "share/install/install.sh.in",
-            "scripts/ci/install-check"
+            "scripts/ci/install-check",
+            "site/static/install.sh",
+            "test/cases/4798_an_interrupted_update_recovers.sh",
+            "docs/DISTRIBUTION.md"
           ],
           "slug": "an-interrupted-update-recovers",
-          "updated_at": "2026-10-18",
+          "updated_at": "2026-11-28",
           "validation": [
             "majordomus plan validate",
-            "bash test/run.sh 85_installer"
+            "bash test/run.sh 85_installer",
+            "bash test/run.sh 4798_an_interrupted_update_recovers"
           ]
         }
       },
@@ -113793,6 +113796,13 @@
         "source": "test/cases/4783_the_hub_service_is_written_by_a_capability.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4798_an_interrupted_update_recovers.sh",
+        "kind": "test",
+        "label": "test/cases/4798_an_interrupted_update_recovers.sh",
+        "route": "/cockpit/objects/test/test-cases-4798-an-interrupted-update-recovers-sh",
+        "source": "test/cases/4798_an_interrupted_update_recovers.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/47_mutation.sh",
         "kind": "test",
         "label": "test/cases/47_mutation.sh",
@@ -164789,6 +164799,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4798_an_interrupted_update_recovers.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/47_mutation.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -169950,8 +169965,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4623,
-      "edges": 10423,
+      "nodes": 4624,
+      "edges": 10424,
       "acyclic": false,
       "truncated": false
     }

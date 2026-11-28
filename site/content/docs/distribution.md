@@ -130,6 +130,18 @@ Each arrow is checked by the step after it. The installer never reads GitHub's A
 it reads two JSON documents that this repository generates, so a change in GitHub's pages
 cannot break an installation.
 
+An installation stopped at any point, by a kill, a reboot or the timeout of the `self update`
+that ran it, leaves launchers that run the previous version or the new one, never neither.
+Nothing in the prefix is touched before the digest is verified; the lock it then takes,
+`<prefix>/.lock`, names its process, so the next run takes over a lock whose process is gone
+at once instead of waiting on it (`MAJORDOMUS_LOCK_WAIT` bounds the wait for one that is still
+running, default 120 seconds). While a version is reinstalled over itself the launchers point
+at both the tree and the one moved aside, because the path is empty between the two renames,
+and the next run under the lock puts a tree moved aside back and sweeps every staging tree and
+half-written launcher a stopped run left. `test/cases/4798_an_interrupted_update_recovers.sh`
+stops the real installer at every stage and before every rename and removal of the swap, with
+SIGKILL and SIGTERM, and races two updates (I3178).
+
 ## What is protected, and what is trusted
 
 Protected:

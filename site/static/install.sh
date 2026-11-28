@@ -17,7 +17,8 @@
 # the unpacked tree is inspected and its executable is run once, in a temporary directory,
 # to prove it reports the version that was resolved; only then is a launcher replaced, by
 # an atomic rename. A failure anywhere before that leaves the previous installation exactly
-# as it was.
+# as it was, and a kill at any point at all leaves launchers that run the previous version or
+# the new one; the next run takes over the lock and the leftovers a stopped one left.
 #
 # Read it before running it, if you like:
 #
@@ -120,6 +121,8 @@ environment:
   MAJORDOMUS_REQUIRE_PROVENANCE=1 — refuse to install unless the archive's provenance
                         is verified (needs the GitHub CLI, signed in)
   MAJORDOMUS_GH         the GitHub CLI to verify provenance with (default: gh)
+  MAJORDOMUS_LOCK_WAIT  seconds to wait for another installation into the same prefix
+                        that is still running (default: 120)
   NO_COLOR, CI — plain output
 
 Documentation: $MJ_BASE_URL/docs/install/
@@ -584,30 +587,133 @@ validate_archive() {
 
 # --------------------------------------------------------------------------- install
 
+# An installation can be stopped at any point — a kill, a reboot, a timeout in the self
+# update that ran it — and no trap runs then. What it leaves must neither break the
+# installation that was there nor stop the next one: the lock names the process that holds
+# it, so a lock whose holder is gone is taken over at once rather than waited on, and
+# everything an installation writes beside the installed trees carries its process id and
+# is swept by the next one that holds the lock (I3178).
 lock_prefix() {
   MJ_LOCK="$MJ_PREFIX/.lock"
+  lock_wait=${MAJORDOMUS_LOCK_WAIT:-120}
+  is_digits "$lock_wait" || fail "MAJORDOMUS_LOCK_WAIT is not a number of seconds: $lock_wait"
   waited=0
   while ! mkdir "$MJ_LOCK" 2>/dev/null; do
-    [ "$waited" -ge 60 ] && fail "another installation is in progress" \
-      "$MJ_LOCK has been held for over a minute." \
-      "If no other installer is running, remove that directory and try again."
+    if lock_stale "$MJ_LOCK"; then
+      break_stale_lock
+      continue
+    fi
+    lock_by='an installation that names no process'
+    [ -n "$MJ_LOCK_HOLDER" ] && lock_by="process $MJ_LOCK_HOLDER, which is still running"
+    [ "$waited" -ge "$lock_wait" ] && fail "another installation is in progress" \
+      "$MJ_LOCK has been held for $waited seconds by $lock_by." \
+      "Wait for it to finish, or stop it: a lock whose process is gone is taken over by itself."
+    if [ "$waited" = 0 ]; then
+      say "waiting for another installation into $MJ_PREFIX (held by $lock_by) ..."
+    fi
     sleep 1
     waited=$((waited + 1))
   done
   MJ_HOLD_LOCK=1
+  printf '%s\n' "$$" > "$MJ_LOCK/pid"
 }
 
+# The process a lock names, or nothing when it names none (an installer older than the pid,
+# or one stopped between taking the lock and writing it).
+lock_holder() {
+  lock_line=$(sed -n 1p "$1/pid" 2>/dev/null || true)
+  if is_digits "$lock_line"; then printf '%s\n' "$lock_line"; fi
+}
+
+# A process is alive when a signal can be sent to it, or when the process table still
+# lists it (a process of another user refuses the signal and is no less alive).
+pid_alive() {
+  kill -0 "$1" 2>/dev/null && return 0
+  if have ps; then
+    ps -p "$1" >/dev/null 2>&1
+    return
+  fi
+  [ -d "/proc/$1" ]
+}
+
+# Answers 0 when the lock's holder is gone: the process it names is not running, or it
+# names none and is over a minute old, which no running installer leaves it for.
+lock_stale() {
+  MJ_LOCK_HOLDER=$(lock_holder "$1")
+  if [ -n "$MJ_LOCK_HOLDER" ]; then
+    if pid_alive "$MJ_LOCK_HOLDER"; then return 1; fi
+    return 0
+  fi
+  [ -n "$(find "$1" -prune -mmin +1 2>/dev/null)" ]
+}
+
+# Breaking a lock is itself serialised, by a second lock held for one decision: two
+# installations that both found the lock stale must not both remove it, or the second
+# removes the one the first has just taken. Under it the staleness is decided again, since
+# the lock may have changed hands between the two looks. A breaker stopped mid-decision
+# leaves its own lock behind, and that one is taken over once it is a minute old.
+break_stale_lock() {
+  if ! mkdir "$MJ_LOCK.break" 2>/dev/null; then
+    if [ -n "$(find "$MJ_LOCK.break" -prune -mmin +1 2>/dev/null)" ]; then
+      say "took over the lock of a lock breaker that was stopped: $MJ_LOCK.break"
+      rmdir "$MJ_LOCK.break" 2>/dev/null || true
+    fi
+    sleep 1
+    return 0
+  fi
+  MJ_HOLD_BREAK=1
+  if lock_stale "$MJ_LOCK"; then
+    lock_gone='it names no process'
+    [ -n "$MJ_LOCK_HOLDER" ] && lock_gone="process $MJ_LOCK_HOLDER is gone"
+    say "took over the lock of an installation that was stopped: $MJ_LOCK ($lock_gone)"
+    rm -rf "$MJ_LOCK"
+  fi
+  rmdir "$MJ_LOCK.break"
+  MJ_HOLD_BREAK=0
+}
+
+# Under the lock, every staging tree, replaced tree and half-written launcher that is not
+# this run's own was left by an installation that was stopped. A replaced tree with no tree
+# at its version is the one the launchers fall back to — its installation was stopped
+# between its two renames — and is put back; every other leftover is removed.
+sweep_interrupted() {
+  for leftover in "$MJ_PREFIX"/.staging.* "$MJ_PREFIX"/versions/.*.replaced.* \
+                  "$MJ_INSTALL_DIR/.$MJ_BINARY".[0-9]* "$MJ_INSTALL_DIR/.$MJ_BINARY-mcp".[0-9]*; do
+    [ -e "$leftover" ] || continue
+    case "$leftover" in *".$$") continue ;; esac
+    case "$leftover" in
+      */versions/.*.replaced.*)
+        left_version=${leftover##*/versions/.}
+        left_version=${left_version%.replaced.*}
+        if [ ! -e "$MJ_PREFIX/versions/$left_version" ]; then
+          say "restoring $MJ_PREFIX/versions/$left_version, which an installation that was stopped had moved aside"
+          mv "$leftover" "$MJ_PREFIX/versions/$left_version"
+          continue
+        fi
+        ;;
+    esac
+    say "removing $leftover, left by an installation that was stopped"
+    rm -rf "$leftover"
+  done
+}
+
+# A launcher names the tree it runs by its path. While a version is reinstalled over itself
+# that path is empty between two renames, so the launchers are first pointed at both: the
+# tree at the version, and failing that the one moved aside.
 write_launcher() {
-  name=$1 target=$2
+  name=$1 target=$2 fallback=${3:-}
   tmp="$MJ_INSTALL_DIR/.$name.$$"
-  cat > "$tmp" <<LAUNCHER
-#!/bin/sh
-# Generated by the Majordomus installer. Reinstalling rewrites it.
-# MAJORDOMUS_LAUNCHER is the path that does not move when the version does: it is what the
-# tool writes into the git hook lines it asks you to add.
-MAJORDOMUS_LAUNCHER="$MJ_INSTALL_DIR/$name"; export MAJORDOMUS_LAUNCHER
-exec "$target" "\$@"
-LAUNCHER
+  {
+    printf '%s\n' '#!/bin/sh' \
+      '# Generated by the Majordomus installer. Reinstalling rewrites it.' \
+      '# MAJORDOMUS_LAUNCHER is the path that does not move when the version does: it is what the' \
+      '# tool writes into the git hook lines it asks you to add.' \
+      "MAJORDOMUS_LAUNCHER=\"$MJ_INSTALL_DIR/$name\"; export MAJORDOMUS_LAUNCHER"
+    if [ -n "$fallback" ]; then
+      printf '[ -x "%s" ] || exec "%s" "$@"\n' "$target" "$fallback"
+    fi
+    printf 'exec "%s" "$@"\n' "$target"
+  } > "$tmp"
   chmod 0755 "$tmp"
   mv -f "$tmp" "$MJ_INSTALL_DIR/$name"
 }
@@ -615,11 +721,13 @@ LAUNCHER
 install_tree() {
   version_dir="$MJ_PREFIX/versions/$MJ_VERSION"
   replaced=''
+  mkdir -p "$MJ_PREFIX/versions"
   if [ -e "$version_dir" ]; then
     replaced="$MJ_PREFIX/versions/.$MJ_VERSION.replaced.$$"
+    write_launcher "$MJ_BINARY" "$version_dir/bin/$MJ_BINARY" "$replaced/bin/$MJ_BINARY"
+    write_launcher "$MJ_BINARY-mcp" "$version_dir/bin/$MJ_BINARY-mcp" "$replaced/bin/$MJ_BINARY-mcp"
     mv "$version_dir" "$replaced"
   fi
-  mkdir -p "$MJ_PREFIX/versions"
   mv "$MJ_STAGE/$MJ_ROOT" "$version_dir"
   MJ_INSTALLED_ANYTHING=1
   write_launcher "$MJ_BINARY" "$version_dir/bin/$MJ_BINARY"
@@ -678,13 +786,19 @@ path_hint() {
 MJ_TMP=''
 MJ_STAGE=''
 MJ_HOLD_LOCK=0
+MJ_HOLD_BREAK=0
 MJ_LOCK=''
+MJ_LOCK_HOLDER=''
 
 cleanup() {
   code=$?
   [ -n "$MJ_STAGE" ] && [ -d "$MJ_STAGE" ] && rm -rf "$MJ_STAGE"
   [ -n "$MJ_TMP" ] && [ -d "$MJ_TMP" ] && rm -rf "$MJ_TMP"
-  [ "$MJ_HOLD_LOCK" = 1 ] && [ -n "$MJ_LOCK" ] && rmdir "$MJ_LOCK" 2>/dev/null
+  [ "$MJ_HOLD_BREAK" = 1 ] && [ -n "$MJ_LOCK" ] && rmdir "$MJ_LOCK.break" 2>/dev/null
+  if [ "$MJ_HOLD_LOCK" = 1 ] && [ -n "$MJ_LOCK" ]; then
+    rm -f "$MJ_LOCK/pid"
+    rmdir "$MJ_LOCK" 2>/dev/null || true
+  fi
   exit "$code"
 }
 
@@ -785,6 +899,7 @@ REPORT
     "Choose another with --install-dir, or make it writable. This installer never uses sudo."
 
   lock_prefix
+  sweep_interrupted
   MJ_STAGE="$MJ_PREFIX/.staging.$$"
   rm -rf "$MJ_STAGE"; mkdir -p "$MJ_STAGE"
   step "Unpacking ..."

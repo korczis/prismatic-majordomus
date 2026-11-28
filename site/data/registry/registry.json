@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "5c9c206f23a02d1f612baef292aa65c01a3afc4f5f28764848877fd6a3dc5f94",
+    "fingerprint": "6ecd97581df574fdb8239ee8a5c711a498d516e9019c55565ff55888558505f2",
     "summary": {
-      "total": 4141,
+      "total": 4142,
       "builtin": 240,
-      "declarative": 3901,
+      "declarative": 3902,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 3901
+        "resource": 3902
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 3911
+        "implemented": 3912
       },
       "mcp_tools": 220,
-      "mcp_resources": 3959,
+      "mcp_resources": 3960,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 717,
+        "capabilities": 718,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "027e3e93176e9a90a3a7cb5bb5a3cab4e2c4d635bff762ac3c4c06a1e21cdad1",
+    "fingerprint": "c27a3d380f615ee9a5903962e59e7edd6d21b21d3633261236f943f894a70b83",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102823,7 +102823,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 717,
+      "test": 718,
       "use-case": 49,
       "workspace": 1
     },
@@ -110169,7 +110169,7 @@
         "title": "Distribution",
         "path": "docs/DISTRIBUTION.md",
         "source_class": "document",
-        "bytes": 48771
+        "bytes": 49755
       },
       {
         "uri": "majordomus://document/docs/DOCTRINE.md",
@@ -121686,7 +121686,7 @@
         "path": ".ai/repo/project/issues/I3178.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1559
+        "bytes": 2069
       },
       {
         "uri": "majordomus://issue/I3179",
@@ -143334,6 +143334,14 @@
         "bytes": 10859
       },
       {
+        "uri": "majordomus://test/test/cases/4798_an_interrupted_update_recovers.sh",
+        "kind": "test",
+        "identity": "test/cases/4798_an_interrupted_update_recovers.sh",
+        "path": "test/cases/4798_an_interrupted_update_recovers.sh",
+        "source_class": "case",
+        "bytes": 17960
+      },
+      {
         "uri": "majordomus://test/test/cases/47_mutation.sh",
         "kind": "test",
         "identity": "test/cases/47_mutation.sh",
@@ -146002,7 +146010,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 717
+      "objects": 718
     },
     {
       "name": "use-case",

@@ -1584,14 +1584,14 @@ artifacts:
     format: json
     source: the composed graph under site/data/publication.toml
     bytes: 742805
-    sha256: f435b79e152c649db01239621cef543a1192471673e64969d4c2fd4f69957518
+    sha256: 63043263513684ab9a02c875bb528a13d2136254d4e194d88f24fa8ff07cd1e5
   - path: docs/generated/graph.json
     document: graph
     format: json
     schema: majordomus/capability-graph/v1
     source: the composed graph of the registry and the index
-    bytes: 6857700
-    sha256: dc4ac5b09b05be959700b2ee37a6911d4895958f9fa32309ceb6ff76c3951954
+    bytes: 6858225
+    sha256: a8fbb33e1cbcc4b09077f7827fba9e38fc8dc74740394121d17d9130bfe68f28
   - path: docs/generated/graph.schema.json
     document: graph-schema
     format: json
@@ -2378,8 +2378,8 @@ artifacts:
     format: json
     schema: majordomus-site-evidence-subjects/v1
     source: "the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases"
-    bytes: 891848
-    sha256: 05fae35d0598ae50235a783d3d6ef521628c10a1c6a06829d588370c55030980
+    bytes: 891897
+    sha256: f7a3d32b0a02e3b4944090f9f61ed3d23a1caf48419b11968198d81ca64e87a7
   - path: site/data/registry/product-graph.json
     document: site-product-graph
     format: json
@@ -2392,14 +2392,14 @@ artifacts:
     schema: majordomus-site-product/v1
     source: "the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology"
     bytes: 792746
-    sha256: 65b484129231730129be6835d6208ce537b7b86d919b1413f14d1cb5b57dd15f
+    sha256: ff11a56a9f5e971140edef7012e12c6f60b83ba12f6d6371cb03054d4f86554d
   - path: site/data/registry/registry.json
     document: site-registry
     format: json
     schema: majordomus-site-registry/v2
     source: "the capability registry and the index of this repository's layer"
-    bytes: 9445525
-    sha256: c1d8795827940649197646c4cf89fcee5731699d3be22c50ec246d4fda538e34
+    bytes: 9445849
+    sha256: 098b532fd6c52f5ef82bab776d2ab0b3cb2694d00d3a3e5b5ebb320a263a1759
   - path: site/data/registry/why-graph.json
     document: site-why-graph
     format: json
@@ -2435,8 +2435,8 @@ artifacts:
     document: installer
     format: text
     source: share/distribution.yaml and the release records
-    bytes: 37694
-    sha256: ab92544291fdbe9c0cda040821a05cc5cd7368f5f9b75ef2e0413c3e54ac9343
+    bytes: 43102
+    sha256: e44745faa41cd2fde80e8b0123147cadf39710ce2fff39a9d61aec0c880674a6
   - path: site/static/releases/latest.json
     document: release/latest
     format: json
