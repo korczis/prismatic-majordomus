@@ -1072,6 +1072,16 @@
       "kind": "reads"
     },
     {
+      "source": "lib/finish.sh",
+      "target": ".ai/local/state/decisions.md",
+      "kind": "reads"
+    },
+    {
+      "source": "lib/finish.sh",
+      "target": ".ai/local/state/ledger.jsonl",
+      "kind": "reads"
+    },
+    {
       "source": "lib/fleet.sh",
       "target": ".ai/repo/policy.yaml",
       "kind": "reads"
@@ -1979,11 +1989,6 @@
     {
       "source": "lib/evidence.sh",
       "target": ".ai/local/state/sessions-open",
-      "kind": "uses"
-    },
-    {
-      "source": "lib/finish.sh",
-      "target": ".ai/local/state/decisions.md",
       "kind": "uses"
     },
     {

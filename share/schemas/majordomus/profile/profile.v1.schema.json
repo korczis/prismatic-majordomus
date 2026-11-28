@@ -147,6 +147,10 @@
         "decision_record_required": {
           "type": "boolean"
         },
+        "tracked_record_required": {
+          "type": "boolean",
+          "description": "true: finish --outcome completed, partial or blocked requires a record the task wrote that travels with the repository, an intent directly under the project section's intents/ or an ADR directly under the adrs section, attributed by the files touched since the task's head; a decision or a question, which stay checkout-local, never satisfies it, and finish lists every record the task wrote. Absent means false (I4824)."
+        },
         "writes": {
           "enum": [
             "any",

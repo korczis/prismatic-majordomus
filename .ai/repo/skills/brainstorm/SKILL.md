@@ -85,32 +85,60 @@ decide, and record the answer word for word with its date in the record it settl
 
 ## 6. Close every option into a record
 
+What proves a brainstorm closed is a record that travels with the repository: an intent or an
+ADR the task wrote. Decisions, questions and reasoning positions stay checkout-local under
+`.ai/local`, so the profile refuses `finish --outcome completed`, `partial` and `blocked` until
+the task has written at least one intent or ADR, and carries the substance of the local
+records into it.
+
 - Chosen: `majordomus intent propose --title "<one line>" --statement "<what must become
-  true>"`, one intent each. Planning it into milestones and issues is later work.
-- Undecided, and blocking a decision: `majordomus question add "<question>"`. An unresolved
-  question refuses `finish --outcome completed`, so a brainstorm that leaves one open finishes
-  `partial` and its next action is whoever must answer it.
-- Rejected: named in the decision, with the reason.
-- The decision itself: `majordomus decision add "<what was decided>" --why "<the ranking and
-  its criteria>" --rejected "<each rejected option and why>"`.
+  true>"`, one intent each. Then give its file, `.ai/repo/project/intents/<id>.yaml`, a
+  `non_goals:` list with one `"<option>: rejected - <reason>"` per rejected option. Planning it
+  into milestones and issues is later work.
+- An architectural decision the person accepts: an ADR, `.ai/repo/adrs/<nnnn>-<slug>.md`, with
+  Context, Decision, Alternatives (each rejected option and why) and Consequences. Whether a
+  decision is durable enough for an ADR is the person's judgement.
+- Undecided, and blocking a decision: `majordomus question add "<question>"`, and the question
+  written into the record it blocks, as the intent statement's closing "Open: ..." or the ADR's
+  Consequences. The question is checkout-local: it counts toward `partial` only and never
+  stands in for the record. An unresolved question refuses `finish --outcome completed`, so a
+  brainstorm that leaves one open finishes `partial` and its next action is whoever must
+  answer it.
+- Rejected: in the intent's `non_goals` or the ADR's Alternatives, and named in the decision,
+  each with its reason.
+- The decision itself, still required before `completed`: `majordomus decision add "<what was
+  decided>" --why "<the ranking and its criteria>" --rejected "<each rejected option and
+  why>"`.
+- Nothing worth recording: `majordomus finish --outcome no_match --note <note>`, the note's
+  `# Reason` saying why. It is the one way out that asks for no record.
 
 ## 7. Finish
 
 ```bash
 majordomus check
 majordomus finish --outcome completed --verify-command "majordomus intent validate"
+# or, with a question still open
+majordomus finish --outcome partial --note <note>
+majordomus continuity publish
+majordomus continuity sync
 ```
 
 Records under `.ai/` are the layer's, not changed files, so a brainstorm that kept to them is
-asked for no verify command; one that changed a file outside the layer is, and should not
-have. When a verify command is given, any check of the records written will do. Report with `majordomus://skill/report-verification-state` when the
-repository has that skill.
+asked for no verify command; a file changed outside the record sections refuses `completed`.
+When a verify command is given, any check of the records written will do. `finish` lists every
+record the task wrote (`record intent`, `record adr`, `record decision`, `record question`);
+check that it names each one you meant to write. `continuity publish` carries the newest
+handover and the task's decisions to another machine, and refuses a secret or a machine path;
+it carries no question and no reasoning position, so their substance belongs in the intent or
+the ADR. `continuity sync` exchanges what was published with the remote. Report with
+`majordomus://skill/report-verification-state` when the repository has that skill.
 
 # Output
 
 - The question, constraints and criteria, as framed before the options.
 - The options with mechanism, reuse, cost, risk and proof, ranked, and the recommendation with
   what would change it.
-- The records written: each intent's id, each question, the decision, and the task id they
-  belong to.
+- The records written, as `finish` listed them: each intent and ADR by its path, with the
+  rejected options in its `non_goals` or Alternatives; the decision and each question, which
+  stay checkout-local; and the task id they belong to.
 - The next action: who decides what remains, or which intent is planned first.

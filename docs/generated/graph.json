@@ -85685,6 +85685,7 @@
           "milestone": "exploration-closes-into-records",
           "non_scope": [
             "The decision record requirement of deep-work",
+            "Requiring the decision record on partial and blocked: decision_record_required stays completed-only (decided 2026-11-28)",
             "A new record kind or an intent event"
           ],
           "parallel_safe": false,
@@ -85699,15 +85700,18 @@
             "share/skeleton/ai/repo/skills/brainstorm/SKILL.md",
             "test/cases/4788_an_explore_task_closes_into_a_record.sh",
             "test/cases/16_profiles.sh",
+            "test/cases/4789_an_explore_task_changes_no_source.sh",
             "docs/PROFILES.md",
-            ".ai/repo/project/issues/I4824.yaml"
+            ".ai/repo/project/issues/I4824.yaml",
+            "share/standard/majordomus/rules/profile-requirements.v1.md",
+            ".ai/repo/rules/vendor/majordomus/rules/profile-requirements.v1.md"
           ],
           "serves": [
             "exploration-closes-into-records#every-option-is-closed"
           ],
           "slug": "an-explore-finish-requires-a-tracked-record",
           "validation": [
-            "bash test/run.sh 16_profiles 4788_an_explore_task_closes_into_a_record"
+            "bash test/run.sh 16_profiles 4788_an_explore_task_closes_into_a_record 4789_an_explore_task_changes_no_source"
           ]
         }
       },

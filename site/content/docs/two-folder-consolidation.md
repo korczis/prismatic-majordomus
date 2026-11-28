@@ -118,7 +118,7 @@ running.
 |---|---|---|---|---|---|
 | A commit on the current branch carrying the episode's record under `.ai/repo/sessions/`: `git add` into the real index, then `commit-tree` and `update-ref HEAD` | the SessionEnd shim → `capture session --event end`: `lib/capture.sh:1908-1949` | plumbing, so **no commit hook runs**; gated by `session.commit_record_on_end` (true in the skeleton, `share/skeleton/policy.yaml:85`); skipped in personal mode (`:1915`) | the commit message `chore(session): record <id>` and the reflog entry `session record` | `runtime` (history mutation) | the path is inside `.ai/`; the **branch history and the index** are outside it, and the ledger has to name this as a mutation of history, not a file |
 | `git fetch`, then `git push <remote> HEAD:refs/heads/<branch>` | `lib/capture.sh:1957-1986` | fast-forward only, through the repository's own pre-push hook | none | `runtime` | as above; it is gated by `session.push_record_on_end` (true in the skeleton, `:86`) |
-| Loose objects from a temporary index | `finish --verify-command`: `lib/common.sh:68-79` (`mj_worktree_tree_id`), `lib/finish.sh:195-201` | adds unreachable objects; refs and the real index are not touched | the tree id in `MJ_FINISH_VTREE` | `cache` | stays: `git gc` collects them |
+| Loose objects from a temporary index | `finish --verify-command`: `lib/common.sh:68-79` (`mj_worktree_tree_id`), `lib/finish.sh:199-205` | adds unreachable objects; refs and the real index are not touched | the tree id in `MJ_FINISH_VTREE` | `cache` | stays: `git gc` collects them |
 
 </div>
 

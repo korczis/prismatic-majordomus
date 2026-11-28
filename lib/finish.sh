@@ -145,6 +145,10 @@ H
   local fields="\"task_id\":\"$id\",\"outcome\":\"$outcome\",\"contract\":$contract"
   mj_ledger_append task.finished "$fields,\"verify\":$vj,\"checkpoints\":$cps" "$sid"
   mj_mesh_task_release "$id"
+  # a profile that asks for a tracked record is told every record the task wrote (I4824)
+  if [ "$MJ_JSON" != 1 ] && [ "$(mj_pro verification.tracked_record_required)" = true ]; then
+    mj_finish_records_report "$id"
+  fi
   [ "$MJ_JSON" = 1 ] || printf 'finish: %s %s\n' "$id" "$outcome"
 }
 
@@ -243,9 +247,100 @@ mj_validate_note() {
   return 0
 }
 
+# The tracked records this task wrote, one "<kind><TAB><path>" per line, sorted (I4824): an
+# intent directly under the project section's intents/, an ADR directly under the adrs section
+# (its README is the section's index, not a record). Attributed as the scope is, by the files
+# touched since the task's head (mj_git_touched), and kept to the record sections
+# (mj_is_record_path). git status names a wholly new directory once, as `dir/` (a fresh
+# install has no intents/), so such an entry is expanded to the files under it; a path that
+# no longer exists was deleted, and a deletion is no record.
+mj_task_tracked_records() {
+  local f proj adrs
+  proj="$(mj_rel "$MJ_PROJECT_DIR")"; adrs="$(mj_rel "$MJ_ADRS_DIR")"
+  mj_git_touched "$(mj_cur head)" | while IFS= read -r f; do
+    case "$f" in
+      */) mj_git ls-files --others --exclude-standard -- "$f" ;;
+      *) printf '%s\n' "$f" ;;
+    esac
+  done | while IFS= read -r f; do
+    [ -f "$MJ_ROOT/$f" ] && mj_is_record_path "$f" || continue
+    case "$f" in
+      "$proj"/intents/*/*) ;;
+      "$proj"/intents/*.yaml) printf 'intent\t%s\n' "$f" ;;
+      "$adrs"/README.md | "$adrs"/*/*) ;;
+      "$adrs"/*.md) printf 'adr\t%s\n' "$f" ;;
+    esac
+  done | LC_ALL=C sort -u
+}
+# The text of every question task <id> opened, one per line, from its question.opened events.
+# The ledger and the question store are checkout-local, so a question is never the record.
+mj_task_questions_opened() {
+  local led="$MJ_STATE_DIR/ledger.jsonl"
+  [ -f "$led" ] || return 0
+  awk -v id="$1" "$MJ_LEDGER_FIELD_AWK"'
+    mjfield($0, "event") == "question.opened" && mjfield($0, "task_id") == id {
+      print mjfield($0, "question") }' "$led"
+}
+# The title of every decision task <id> recorded, oldest first, by its `Task:` line.
+mj_task_decisions() {
+  local f="$MJ_STATE_DIR/decisions.md"
+  [ -f "$f" ] || return 0
+  mj_decision_entries "$f" "$1" | sed -n 's/^## [^ ]* — //p' | sed '1!G;h;$!d'
+}
+
+# verification.tracked_record_required (I4824): a completed, partial or blocked finish needs a
+# record the task wrote that travels with the repository. A decision and a question live under
+# .ai/local and travel with nothing, so neither satisfies it; an open question is what lets a
+# task with its record close partial instead of completed, never a record of its own.
+mj_tracked_record_judge() {
+  local id="$1" profile="$2" recs n nq msg head adrs
+  recs="$(mj_task_tracked_records)"
+  if [ -n "$recs" ]; then
+    n="$(printf '%s\n' "$recs" | grep -c .)"
+    mj_doctrine_ok record "$id" "$n tracked record(s) this task wrote: $(printf '%s\n' "$recs" \
+      | cut -f2 | paste -sd, - | sed 's/,/, /g')"
+    return 0
+  fi
+  head="$(mj_cur head)"; adrs="$(mj_rel "$MJ_ADRS_DIR")"
+  msg="profile $profile requires a tracked record this task wrote — an intent under"
+  msg="$msg $(mj_rel "$MJ_PROJECT_DIR")/intents/ or an ADR under $adrs/ — and none is among"
+  msg="$msg the files touched since ${head:0:12}"
+  nq="$(mj_task_questions_opened "$id" | grep -c . || true)"
+  [ "${nq:-0}" -gt 0 ] \
+    && msg="$msg; its $nq question(s) are checkout-local and count toward partial only: carry each into the record"
+  mj_doctrine_fail record "$id" "$msg" \
+    "majordomus intent propose --title \"<one line>\" --statement \"<what must become true>\" (or write $adrs/<nnnn>-<slug>.md with its alternatives), then majordomus finish --outcome $MJ_FINISH_OUTCOME"
+  return 0
+}
+
+# Every record task <id> wrote, after a finish whose profile asks for a tracked record: the
+# tracked ones by path, then the checkout-local ones by their text, each saying how it travels.
+mj_finish_records_report() {
+  local id="$1" kind path t
+  while IFS="$(printf '\t')" read -r kind path; do
+    [ -n "$kind" ] && printf 'record %-8s %s\n' "$kind" "$path"
+  done <<< "$(mj_task_tracked_records)"
+  while IFS= read -r t; do
+    [ -n "$t" ] && printf 'record %-8s %s (checkout-local; majordomus continuity publish carries it)\n' decision "$t"
+  done <<< "$(mj_task_decisions "$id")"
+  while IFS= read -r t; do
+    [ -n "$t" ] && printf 'record %-8s %s (checkout-local)\n' question "$t"
+  done <<< "$(mj_task_questions_opened "$id")"
+  return 0
+}
+
 mj_validate_profile_requirements() {
   local id profile any=0; id="$(mj_cur id)"; profile="$(mj_cur profile)"
+  # the tracked record is asked of every outcome that says where the work went; no_match and
+  # failed say it went nowhere, and are not judged
+  if [ "$(mj_pro verification.tracked_record_required)" = true ]; then
+    case "$MJ_FINISH_OUTCOME" in
+      completed|partial|blocked) any=1; mj_tracked_record_judge "$id" "$profile" ;;
+    esac
+  fi
+  # the regression test and the decision record are asked of completed only
   if [ "$MJ_FINISH_OUTCOME" != completed ]; then
+    [ "$any" = 1 ] && return 0
     mj_doctrine_skip regression "$id" "profile requirements apply to completed only"; MJ_DOCTRINE_SKIPPED=1; return 0; fi
   if [ "$(mj_pro verification.regression_test_required)" = true ]; then
     any=1
