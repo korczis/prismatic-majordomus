@@ -79,6 +79,35 @@ the places where they disagree as findings.
 
 ## 5. Converge
 
+Gather every advisor's position before yours is shown, then rank. The reasoning records hold
+the positions and the disagreement between them, and `majordomus reasoning` derives the rest.
+
+1. See who is declared: `majordomus reasoning advisors` lists each advisor the catalogue
+   (`share/advisors.yaml`) and the mesh declare, with its status.
+2. When it reports `0 available`, say so in the output and in the record this brainstorm
+   closes into: "no advisor was declared" (or none of those declared was available), so the
+   ranking is the worker's alone. Never skip this silently; go on to the ranking.
+3. Otherwise record the framed question as an assessment, with its facts and evidence and
+   without a `hypothesis`, so that no advisor is shown your position:
+   `majordomus reasoning record` with `{"kind":"assessment","subject":"<the framed question>",
+   "materiality":"high","facts":[...],"evidence":[...]}`.
+4. Gather each advisor's position: `scripts/advisor-consult --assessment <id> --question
+   "<the framed question>"`, where the checkout carries that transport, records the plan and
+   one consultation per advisor the plan selected. Without it, record the plan with
+   `majordomus reasoning record` (`{"kind":"plan","assessment":"<id>"}`), ask each advisor it
+   selected through the channel that reaches it (a mesh review for a peer), and record each
+   answer as a `consultation` the same way. Pass no prior opinion.
+5. Only now state your own position. Where the positions diverge, record the disagreement:
+   `majordomus reasoning record` with `{"kind":"disagreement","assessment":"<id>",
+   "positions":[{"source":"<consultation id>","position":"..."},{"source":"primary",
+   "position":"<yours>"}],"divergent_assumptions":[...],"discriminating_question":"..."}`;
+   `majordomus reasoning status` then shows the assessment `disputed`. Read each advisor's
+   assumptions with `majordomus reasoning explain <consultation id>`.
+6. The positions stay under `.ai/local/state/reasoning/<task>/`, checkout state that is never
+   published. Carry the divergent assumptions and the discriminating question into the intent
+   or ADR this brainstorm closes into, and settle a disagreement by evidence, never by
+   counting who agrees.
+
 Rank the options against the criteria from step 3, recommend one (or a combination with an
 order), and say what fact would change the ranking. Ask the person what only the person can
 decide, and record the answer word for word with its date in the record it settles.

@@ -85612,7 +85612,8 @@
           ],
           "slug": "a-brainstorm-gathers-positions-before-converging",
           "validation": [
-            "majordomus skills check"
+            "majordomus skills check",
+            "bash test/run.sh 4799_a_brainstorm_gathers_positions_before_converging 4788_an_explore_task_closes_into_a_record 4790_a_shipped_profile_or_skill_reaches_every_layer"
           ]
         }
       },
@@ -113999,6 +114000,13 @@
         "label": "test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh",
         "route": "/cockpit/objects/test/test-cases-4794-update-reaches-a-skill-by-name-in-every-provider-sh",
         "source": "test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4799_a_brainstorm_gathers_positions_before_converging.sh",
+        "kind": "test",
+        "label": "test/cases/4799_a_brainstorm_gathers_positions_before_converging.sh",
+        "route": "/cockpit/objects/test/test-cases-4799-a-brainstorm-gathers-positions-before-converging-sh",
+        "source": "test/cases/4799_a_brainstorm_gathers_positions_before_converging.sh"
       },
       {
         "id": "majordomus://test/test/cases/47_mutation.sh",
@@ -164867,6 +164875,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4799_a_brainstorm_gathers_positions_before_converging.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/47_mutation.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -169993,8 +170006,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4617,
-      "edges": 10391,
+      "nodes": 4618,
+      "edges": 10392,
       "acyclic": false,
       "truncated": false
     }

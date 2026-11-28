@@ -85547,7 +85547,8 @@
         "A test runs it with a fixture advisor"
       ],
       "validation": [
-        "majordomus skills check"
+        "majordomus skills check",
+        "bash test/run.sh 4799_a_brainstorm_gathers_positions_before_converging 4788_an_explore_task_closes_into_a_record 4790_a_shipped_profile_or_skill_reaches_every_layer"
       ],
       "evidence_required": [
         "positions_gathered_before_converging"
