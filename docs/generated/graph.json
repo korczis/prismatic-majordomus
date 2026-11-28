@@ -113289,6 +113289,13 @@
         "source": "test/cases/4258_documents_below_docs_are_discovered.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4259_a_wrapped_value_is_named.sh",
+        "kind": "test",
+        "label": "test/cases/4259_a_wrapped_value_is_named.sh",
+        "route": "/cockpit/objects/test/test-cases-4259-a-wrapped-value-is-named-sh",
+        "source": "test/cases/4259_a_wrapped_value_is_named.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/4261_issues_trace_outward.sh",
         "kind": "test",
         "label": "test/cases/4261_issues_trace_outward.sh",
@@ -164088,6 +164095,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4259_a_wrapped_value_is_named.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4261_issues_trace_outward.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -169384,8 +169396,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4602,
-      "edges": 10364,
+      "nodes": 4603,
+      "edges": 10365,
       "acyclic": false,
       "truncated": false
     }
