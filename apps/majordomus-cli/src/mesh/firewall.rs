@@ -981,6 +981,7 @@ pub fn stale_application_entries(apps: &str, executable: &Path) -> Vec<String> {
         .and_then(Path::parent)
         .filter(|dir| dir.file_name().is_some_and(|n| n == "versions"));
     let name = executable.file_name();
+    let within = executable.parent().and_then(Path::file_name);
     let mut stale = Vec::new();
     for line in apps.lines() {
         let Some((number, path)) = line.trim().split_once(':') else {
@@ -997,6 +998,7 @@ pub fn stale_application_entries(apps: &str, executable: &Path) -> Vec<String> {
         let entry = Path::new(path);
         let other_version = versions.is_some_and(|versions| {
             entry.file_name() == name
+                && entry.parent().and_then(Path::file_name) == within
                 && entry.parent().and_then(Path::parent).and_then(Path::parent) == Some(versions)
         });
         if other_version || is_temporary_tool(entry) {
