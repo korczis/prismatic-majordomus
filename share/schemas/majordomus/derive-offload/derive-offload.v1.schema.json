@@ -35,6 +35,11 @@
       "type": "integer",
       "minimum": 0
     },
+    "min_available_mem_gib": {
+      "description": "GiB of memory the host must report available for it to be chosen (default 6, one rustc of majordomus_cli and a margin); 0 asks nothing. A host may state its own.",
+      "type": "integer",
+      "minimum": 0
+    },
     "queue": {
       "description": "The FIFO queue on every host: one ticket file per waiter, named <arrival>-<pid>-<tag>, served oldest first; the lock is a directory made by mkdir holding one file per process of the derive that holds it.",
       "type": "object",
@@ -73,6 +78,7 @@
           "address": { "description": "user@host, as ssh takes it.", "type": "string", "pattern": "^[^-@\\s][^@\\s]*@[^@\\s]+$" },
           "identity_file": { "description": "The ssh identity file, when the host needs one; ~/ is the invoking user's home.", "type": "string", "minLength": 1 },
           "min_free_gib": { "description": "This host's own free-space minimum in GiB.", "type": "integer", "minimum": 0 },
+          "min_available_mem_gib": { "description": "This host's own available-memory minimum in GiB.", "type": "integer", "minimum": 0 },
           "description": { "description": "What the machine is, for a person.", "type": "string" }
         }
       }

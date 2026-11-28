@@ -82,8 +82,9 @@ address.
 
 | field | holds | default |
 |---|---|---|
-| `hosts[]` | `id`, `address` (`user@host`), optional `identity_file`, `min_free_gib`, `description`; the order breaks ties | — (one is required) |
+| `hosts[]` | `id`, `address` (`user@host`), optional `identity_file`, `min_free_gib`, `min_available_mem_gib`, `description`; the order breaks ties | — (one is required) |
 | `min_free_gib` | GiB that must be free under a host's home for it to be chosen | 10 |
+| `min_available_mem_gib` | GiB of memory a host must report available for it to be chosen; 0 asks nothing | 6 |
 | `base` | the ref the bundle is cut against | `origin/master` |
 | `queue.directory`, `queue.lock` | the ticket directory and the lock, absolute on the host | `/tmp/offload-queue`, `/tmp/offload-derive.lock` |
 | `queue.poll_seconds`, `queue.wait_max_seconds` | between looks, and in all | 5, 14400 |
@@ -101,12 +102,22 @@ toolchain `scripts/derive` builds with. `offload probe` is the check that it ans
 
 ## Choosing a host
 
-Every declared host is asked once, over ssh, for the free space under its home and for its
-queue. A host is skipped, and the probe says why, when it:
+Every declared host is asked once, over ssh, for the free space under its home, the memory
+it has available and its queue. The memory is `vm_stat`'s free, inactive and speculative
+pages where `vm_stat` exists (macOS), and `MemAvailable` from `/proc/meminfo` otherwise
+(Linux). A host is skipped, and the probe says why, when it:
 
 - does not answer, or answers something the queue does not read, such as a login banner;
 - has less free space than its minimum;
-- reports no free-space figure, because unknown is never enough.
+- reports no free-space figure, because unknown is never enough;
+- has less memory available than its memory minimum;
+- reports no memory figure while a memory minimum is asked, for the same reason.
+
+The disk is judged first, so a host short of both is named for its disk. The memory
+minimum exists because the disk does not show the limit a build meets first: one `rustc` of
+`majordomus_cli` peaks near 5.3 GB, and on 2026-11-28 lundra had 125 GiB free and 4 GiB
+available under five of them (I4829). A derive sent there by its disk alone would have
+swapped the machine until ssh no longer answered.
 
 Of the hosts left, the derive takes the one with the fewest derives running or waiting:
 every live ticket, plus one when the lock is held. A tie goes to the host declared first.

@@ -17059,6 +17059,7 @@
         "source": ".ai/repo/offload/derive.yaml",
         "facts": {
           "base": "origin/master",
+          "min_available_mem_gib": 7,
           "min_free_gib": 10
         }
       },
@@ -85393,6 +85394,142 @@
           "validation": [
             "bash test/run.sh 4779_homepage_check_compares_the_delivery_the_page_renders",
             "bash test/run.sh 333_homepage_narrative 3742_a_published_page_reads_delivery_at_its_build_commit"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4829",
+        "kind": "issue",
+        "label": "I4829",
+        "summary": "An offload host is chosen only when it reports the memory a build needs as well as the disk: offload probe and derive skip a host under its available-memory minimum and say why",
+        "route": "/cockpit/objects/issue/i4829",
+        "source": ".ai/repo/project/issues/I4829.yaml",
+        "facts": {
+          "created_at": "2026-11-28",
+          "depends_on": [],
+          "evidence_required": [
+            "a_host_short_of_memory_is_skipped_and_says_why",
+            "the_probe_skips_a_host_short_of_memory"
+          ],
+          "milestone": "a-session-proceeds-through-the-mesh",
+          "non_scope": [
+            "Re-checking memory while a waiter waits in a host's queue: the host is judged when it is chosen",
+            "Counting rustc processes or reserving memory for a run: the kernel's available figure is the measure",
+            "Which hosts can run headless workers, and with which logins: I4830",
+            "Reconciling the offload disk minimum with the 35 GiB machine floor: I4831"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/offload/declaration.rs",
+            "apps/majordomus-cli/src/offload/queue.rs",
+            "apps/majordomus-cli/src/offload/host.rs",
+            "apps/majordomus-cli/src/offload/run.rs",
+            "apps/majordomus-cli/src/commands/offload.rs",
+            "apps/majordomus-cli/tests/offload.rs",
+            "share/schemas/majordomus/derive-offload/derive-offload.v1.schema.json",
+            "share/allow/derive-offload.txt",
+            ".ai/repo/offload/derive.yaml",
+            "docs/OFFLOAD.md",
+            ".ai/repo/project/issues/I4829.yaml"
+          ],
+          "serves": [
+            "a-session-proceeds-through-the-mesh#heavy-work-shares-the-machine"
+          ],
+          "slug": "an-offload-host-is-judged-by-its-memory",
+          "validation": [
+            "bin/majordomus plan validate",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload::",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test offload"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4830",
+        "kind": "issue",
+        "label": "I4830",
+        "summary": "The offload declaration says which hosts may run headless workers, and offload probe reports each host's Claude and gh login state, so a worker is never launched where its login has expired",
+        "route": "/cockpit/objects/issue/i4830",
+        "source": ".ai/repo/project/issues/I4830.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "With stand-in claude and gh on a fixture host, probe reports login valid, expired and missing for three hosts, names the renewal command for the expired one, and sends no prompt"
+          ],
+          "created_at": "2026-11-28",
+          "depends_on": [
+            "I4829"
+          ],
+          "desired_state": "A session that wants a headless worker asks one read-only command and learns which host may take it now and which needs the owner's login first.",
+          "evidence_required": [
+            "a_host_says_whether_it_can_run_a_headless_worker"
+          ],
+          "milestone": "a-session-proceeds-through-the-mesh",
+          "non_scope": [
+            "Logging in, renewing a token or storing a credential: always the owner's act",
+            "Launching or supervising the worker"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/offload/declaration.rs",
+            "apps/majordomus-cli/src/offload/host.rs",
+            "apps/majordomus-cli/src/commands/offload.rs",
+            "share/schemas/majordomus/derive-offload/derive-offload.v1.schema.json",
+            ".ai/repo/offload/derive.yaml",
+            "docs/OFFLOAD.md",
+            ".ai/repo/project/issues/I4830.yaml"
+          ],
+          "serves": [
+            "a-session-proceeds-through-the-mesh#heavy-work-shares-the-machine"
+          ],
+          "slug": "a-host-says-whether-it-can-run-a-headless-worker",
+          "validation": [
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4831",
+        "kind": "issue",
+        "label": "I4831",
+        "summary": "The offload disk minimum is read from the machine floor the policy declares for heavy work, not a separate 10 GiB, so a derive is not sent to a host that a local build would refuse",
+        "route": "/cockpit/objects/issue/i4831",
+        "source": ".ai/repo/project/issues/I4831.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A fixture policy with a 35 GiB floor makes a host with 19 GiB free under_minimum, naming the policy as the source; a declaration that lowers it with a reason is obeyed and the reason printed"
+          ],
+          "created_at": "2026-11-28",
+          "depends_on": [
+            "I4829"
+          ],
+          "desired_state": "One floor for heavy work, read from one place, applies to a local build and to an offloaded derive alike.",
+          "evidence_required": [
+            "the_offload_disk_minimum_is_the_machine_floor"
+          ],
+          "milestone": "a-session-proceeds-through-the-mesh",
+          "non_scope": [
+            "Changing the floor's value: the owner's decision",
+            "Memory: I4829"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/offload/declaration.rs",
+            "apps/majordomus-cli/src/offload/host.rs",
+            ".ai/repo/offload/derive.yaml",
+            "docs/OFFLOAD.md",
+            ".ai/repo/project/issues/I4831.yaml"
+          ],
+          "serves": [
+            "a-session-proceeds-through-the-mesh#heavy-work-shares-the-machine"
+          ],
+          "slug": "the-offload-disk-minimum-is-the-machine-floor",
+          "validation": [
+            "bin/majordomus plan validate"
           ]
         }
       },
@@ -156508,6 +156645,46 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4829",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4829",
+        "target": "majordomus://milestone/a-session-proceeds-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4830",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4830",
+        "target": "majordomus://issue/I4829",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4830",
+        "target": "majordomus://milestone/a-session-proceeds-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4831",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4831",
+        "target": "majordomus://issue/I4829",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4831",
+        "target": "majordomus://milestone/a-session-proceeds-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -169499,8 +169676,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4606,
-      "edges": 10377,
+      "nodes": 4609,
+      "edges": 10385,
       "acyclic": false,
       "truncated": false
     }

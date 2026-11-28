@@ -1,6 +1,6 @@
 //! Which declared host a derive goes to: of the hosts that answer and have at least their
-//! free-space minimum, the one with the fewest derives running or waiting; a tie goes to the
-//! host declared first.
+//! free-space minimum and their available-memory minimum (I4829), the one with the fewest
+//! derives running or waiting; a tie goes to the host declared first.
 
 use serde::Serialize;
 
@@ -20,6 +20,11 @@ pub enum Standing {
     UnderMinimum,
     /// It answered without a free-space figure, and unknown is never enough.
     UnknownSpace,
+    /// It has less memory available than its minimum: a build there would swap (I4829).
+    UnderMemory,
+    /// It answered without a memory figure while a minimum is asked, and unknown is never
+    /// enough.
+    UnknownMemory,
 }
 
 /// One host's measurement and verdict.
@@ -34,6 +39,11 @@ pub struct HostReport {
     /// GiB free, when measured.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub free_gib: Option<u64>,
+    /// The available-memory minimum that applies to it, GiB.
+    pub min_available_mem_gib: u64,
+    /// GiB of memory available, when measured.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mem_available_gib: Option<u64>,
     /// Derives running or waiting, when measured.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub load: Option<usize>,
@@ -62,11 +72,14 @@ pub fn choose(
         .zip(observations)
         .map(|(h, o)| {
             let min = h.min_free_gib(d);
+            let min_mem = h.min_available_mem_gib(d);
             let mut r = HostReport {
                 id: h.id.clone(),
                 address: h.address.clone(),
                 min_free_gib: min,
                 free_gib: None,
+                min_available_mem_gib: min_mem,
+                mem_available_gib: None,
                 load: None,
                 standing: Standing::Eligible,
                 reason: None,
@@ -79,17 +92,29 @@ pub fn choose(
                 }
                 Ok(o) => {
                     r.free_gib = o.free_gib();
+                    r.mem_available_gib = o.mem_available_gib();
                     r.load = Some(o.load());
-                    match r.free_gib {
-                        None => {
+                    match (r.free_gib, r.mem_available_gib) {
+                        (None, _) => {
                             r.standing = Standing::UnknownSpace;
                             r.reason = Some("df reported no free space figure".into());
                         }
-                        Some(f) if f < min => {
+                        (Some(f), _) if f < min => {
                             r.standing = Standing::UnderMinimum;
                             r.reason = Some(format!("{f} GiB free, under {min}"));
                         }
-                        Some(_) => {}
+                        (_, None) if min_mem > 0 => {
+                            r.standing = Standing::UnknownMemory;
+                            r.reason = Some(format!(
+                                "the host reported no available memory figure, and {min_mem} GiB is asked"
+                            ));
+                        }
+                        (_, Some(m)) if m < min_mem => {
+                            r.standing = Standing::UnderMemory;
+                            r.reason =
+                                Some(format!("{m} GiB memory available, under {min_mem}"));
+                        }
+                        _ => {}
                     }
                 }
             }
@@ -147,7 +172,7 @@ mod tests {
         Ok(Observation::parse(text).unwrap())
     }
 
-    const ROOMY: &str = "free 104857600\n";
+    const ROOMY: &str = "free 104857600\nmem 16777216\n";
 
     #[test]
     fn the_least_loaded_eligible_host_is_chosen() {
@@ -209,6 +234,67 @@ mod tests {
         let reports = choose(&d, vec![o(ROOMY), o(ROOMY)]);
         assert_eq!(reports[0].standing, Standing::UnderMinimum);
         assert!(reports[1].chosen);
+    }
+
+    /// lundra on 2026-11-28: 125 GiB free, 4 GiB available under five rustc of
+    /// majordomus_cli. The disk alone would have chosen it; the memory skips it, says why,
+    /// and the derive goes to the host that can build.
+    #[test]
+    fn a_host_short_of_memory_is_skipped_and_says_why() {
+        let reports = choose(
+            &declaration(4),
+            vec![
+                o("free 131072000\nmem 4194304\n"), // 125 GiB free, 4 GiB available
+                o("free 131072000\nmem unknown\n"),
+                o("free 131072000\n"), // an old host script: no mem line at all
+                o("free 38797312\nmem 14680064\nticket 1-1-a alive\n"),
+            ],
+        );
+        assert_eq!(reports[0].standing, Standing::UnderMemory);
+        assert_eq!(reports[0].mem_available_gib, Some(4));
+        assert_eq!(reports[0].min_available_mem_gib, 6);
+        assert_eq!(
+            reports[0].reason.as_deref(),
+            Some("4 GiB memory available, under 6")
+        );
+        assert_eq!(reports[1].standing, Standing::UnknownMemory);
+        assert!(reports[1]
+            .reason
+            .as_deref()
+            .unwrap()
+            .contains("no available memory figure, and 6 GiB is asked"));
+        assert_eq!(reports[2].standing, Standing::UnknownMemory);
+        assert!(reports[3].chosen, "the busy host with memory is the one");
+        assert_eq!(reports[3].mem_available_gib, Some(14));
+    }
+
+    /// Zero asks nothing: a host whose memory is short or unknown stays eligible, and a
+    /// host may hold its own minimum beside the declaration's.
+    #[test]
+    fn a_memory_minimum_of_zero_asks_nothing_and_a_host_may_carry_its_own() {
+        let mut d = declaration(3);
+        d.min_available_mem_gib = 0;
+        d.hosts[2].own_min_available_mem_gib = Some(32);
+        let reports = choose(
+            &d,
+            vec![
+                o("free 104857600\nmem 1048576\nlock\nholder 7 alive\n"),
+                o("free 104857600\nmem unknown\nticket 1-1-a alive\nlock\n"),
+                o(ROOMY),
+            ],
+        );
+        assert_eq!(reports[0].standing, Standing::Eligible);
+        assert_eq!(reports[1].standing, Standing::Eligible);
+        assert_eq!(reports[2].standing, Standing::UnderMemory);
+        assert_eq!(reports[2].min_available_mem_gib, 32);
+        assert!(reports[0].chosen);
+    }
+
+    /// Space is judged before memory: a host short of both says the disk.
+    #[test]
+    fn a_host_short_of_disk_and_memory_names_the_disk() {
+        let reports = choose(&declaration(1), vec![o("free 1048576\nmem 1048576\n")]);
+        assert_eq!(reports[0].standing, Standing::UnderMinimum);
     }
 
     #[test]

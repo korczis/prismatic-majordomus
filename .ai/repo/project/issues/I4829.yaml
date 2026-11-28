@@ -1,0 +1,45 @@
+id: I4829
+milestone: a-session-proceeds-through-the-mesh
+title: "An offload host is chosen only when it reports the memory a build needs as well as the disk: offload probe and derive skip a host under its available-memory minimum and say why"
+slug: an-offload-host-is-judged-by-its-memory
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "The derive-offload declaration carries min_available_mem_gib (default 6, per host too; 0 asks nothing). The host observation script reports the memory available (vm_stat free, inactive and speculative pages where vm_stat exists, /proc/meminfo MemAvailable otherwise) as a `mem <KiB>` line. offload probe and offload derive judge it after the disk: a host under its memory minimum is under_memory, a host that cannot say while a minimum is asked is unknown_memory, each with its reason, and neither is chosen. offload hosts and offload probe print the memory beside the disk."
+why: "Observed 2026-11-28 by the mesh-organizer lane of the landing seat: lundra (25c9758f, 8 cores, 15 GB) had 125 GiB free and 4 GiB available under five rustc of majordomus_cli and a headless worker. offload probe judged it by its disk alone, so the next derive would have gone to the machine with the most free space and the least memory; one rustc of majordomus_cli peaks near 5.3 GB, and lundra has swapped itself unreachable before (memory note: lundra fits two Rust jobs). The landing seat already gates lundra's tests by hand on `free -g` available >= 7."
+current_state: "Measured at origin/master a6ec54678de on 2026-11-28. apps/majordomus-cli/src/offload/queue.rs OBSERVE prints `free <KiB>` from df and the queue; offload/host.rs choose() judges reachability and free space only (Standing: eligible, unreachable, under_minimum, unknown_space). .ai/repo/offload/derive.yaml declares min_free_gib 10 and nothing about memory; the schema share/schemas/majordomus/derive-offload/derive-offload.v1.schema.json refuses any other limit."
+desired_state: "A derive is never sent to a host that has the disk but not the memory; the probe names such a host with its measured and its asked memory, and the declaration holds the gate the seat used to apply by hand."
+scope:
+  - "apps/majordomus-cli/src/offload/declaration.rs"
+  - "apps/majordomus-cli/src/offload/queue.rs"
+  - "apps/majordomus-cli/src/offload/host.rs"
+  - "apps/majordomus-cli/src/offload/run.rs"
+  - "apps/majordomus-cli/src/commands/offload.rs"
+  - "apps/majordomus-cli/tests/offload.rs"
+  - "share/schemas/majordomus/derive-offload/derive-offload.v1.schema.json"
+  - "share/allow/derive-offload.txt"
+  - ".ai/repo/offload/derive.yaml"
+  - "docs/OFFLOAD.md"
+  - ".ai/repo/project/issues/I4829.yaml"
+non_scope:
+  - "Re-checking memory while a waiter waits in a host's queue: the host is judged when it is chosen"
+  - "Counting rustc processes or reserving memory for a run: the kernel's available figure is the measure"
+  - "Which hosts can run headless workers, and with which logins: I4830"
+  - "Reconciling the offload disk minimum with the 35 GiB machine floor: I4831"
+depends_on: []
+acceptance_criteria:
+  - "host::tests a_host_short_of_memory_is_skipped_and_says_why: a host with 125 GiB free and 4 GiB available is under_memory with the reason '4 GiB memory available, under 6'; hosts with `mem unknown` or no mem line are unknown_memory; the host with memory is chosen"
+  - "host::tests a_memory_minimum_of_zero_asks_nothing_and_a_host_may_carry_its_own and a_host_short_of_disk_and_memory_names_the_disk"
+  - "queue::tests a_host_reports_the_memory_it_has_available: the real OBSERVE script on the machine running the test prints a positive mem figure, and a stand-in vm_stat of 4096-byte pages yields exactly 4 GiB"
+  - "tests/offload.rs the_probe_skips_a_host_short_of_memory: through the built executable and the ssh stand-in, probe chooses the host with memory, reports under_memory and unknown_memory in JSON and text, and exits 12 when no host has memory"
+  - "declaration::tests: min_available_mem_gib defaults to 6 and a host's own value wins"
+validation:
+  - "bin/majordomus plan validate"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload::"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test offload"
+evidence_required:
+  - "a_host_short_of_memory_is_skipped_and_says_why"
+  - "the_probe_skips_a_host_short_of_memory"
+serves:
+  - a-session-proceeds-through-the-mesh#heavy-work-shares-the-machine
+created_at: 2026-11-28

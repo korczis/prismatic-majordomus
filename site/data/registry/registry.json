@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "2b70e5b6167965d49a77cbb146e9a430c72df18e64b06e5136034a774824404f",
+    "fingerprint": "218d3cd3ce20e2570fa5a45052f23af65c6d00bae0b907ee201a5a1b2cddf035",
     "summary": {
-      "total": 4128,
+      "total": 4131,
       "builtin": 235,
-      "declarative": 3893,
+      "declarative": 3896,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3893
+        "resource": 3896
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3903
+        "implemented": 3906
       },
       "mcp_tools": 219,
-      "mcp_resources": 3951,
+      "mcp_resources": 3954,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1327,
+        "capabilities": 1330,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "f2e462831c3f4b0a09225fbe8acd4d98378c4180caa8b33c0f541c6f003e3701",
+    "fingerprint": "19f31cb9c0fc430538b3a957df062a16e36930d5c97a9ffbe457536b0732286a",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1327,
+      "issue": 1330,
       "knowledge": 222,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -107666,7 +107666,7 @@
         "description": "The cluster machines that derive a branch for a session, and the limits each must meet.",
         "path": ".ai/repo/offload/derive.yaml",
         "source_class": "derive-offload",
-        "bytes": 2269
+        "bytes": 2687
       },
       {
         "uri": "majordomus://distribution-model/share/distribution.yaml",
@@ -108456,7 +108456,7 @@
         "title": "The derive offload",
         "path": "docs/OFFLOAD.md",
         "source_class": "document",
-        "bytes": 20486
+        "bytes": 21339
       },
       {
         "uri": "majordomus://document/docs/OWNER_PACKS.md",
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 146281
+        "bytes": 146539
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127114,6 +127114,39 @@
         "bytes": 5843
       },
       {
+        "uri": "majordomus://issue/I4829",
+        "kind": "issue",
+        "identity": "I4829",
+        "title": "An offload host is chosen only when it reports the memory a build needs as well as the disk: offload probe and derive skip a host under its available-memory minimum and say why",
+        "description": "The derive-offload declaration carries min_available_mem_gib (default 6, per host too; 0 asks nothing). The host observation script reports the memory available (vm_stat free, inactive and speculative pages where vm_stat exists, /proc/meminfo MemAvailable otherwise) as a `mem <KiB>` line. offload probe and offload derive judge it after the disk: a host under its memory minimum is under_memory, a host that cannot say while a minimum is asked is unknown_memory, each with its reason, and neither is chosen. offload hosts and offload probe print the memory beside the disk.",
+        "path": ".ai/repo/project/issues/I4829.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4487
+      },
+      {
+        "uri": "majordomus://issue/I4830",
+        "kind": "issue",
+        "identity": "I4830",
+        "title": "The offload declaration says which hosts may run headless workers, and offload probe reports each host's Claude and gh login state, so a worker is never launched where its login has expired",
+        "description": "Each declared host may carry `headless: true` (a host the owner consented to run `claude -p` workers on). offload probe gains a readiness section per host, read over the same ssh path and with no prompt: whether claude is on the non-interactive PATH, its version, whether a bounded `claude auth status` (or an equivalent that sends no prompt) reports a valid login, whether `gh auth status` is valid, and whether `git ls-remote origin` works. A headless host whose login has expired is reported as such with the command the owner runs to renew it. Nothing logs in, refreshes a token or writes a credential.",
+        "path": ".ai/repo/project/issues/I4830.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3168
+      },
+      {
+        "uri": "majordomus://issue/I4831",
+        "kind": "issue",
+        "identity": "I4831",
+        "title": "The offload disk minimum is read from the machine floor the policy declares for heavy work, not a separate 10 GiB, so a derive is not sent to a host that a local build would refuse",
+        "description": "offload probe judges a host's free space against the heavy-work floor the policy already declares for builds (35 GiB, with the test margin where the derive runs tests), unless the declaration states a lower value with a written reason. The probe prints which floor applied and where it came from.",
+        "path": ".ai/repo/project/issues/I4831.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2232
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -143833,7 +143866,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1327
+      "objects": 1330
     },
     {
       "name": "knowledge",

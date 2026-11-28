@@ -60,6 +60,8 @@ impl LockState {
 pub struct Observation {
     /// KiB free under the host's home directory, when `df` answered.
     pub free_kib: Option<u64>,
+    /// KiB of memory the host reports available, when it could say (I4829).
+    pub mem_available_kib: Option<u64>,
     /// The lock.
     pub lock: LockState,
     /// The tickets, oldest first (sorted by name, which is how v2 sorts them).
@@ -75,6 +77,7 @@ impl Observation {
             let w: Vec<&str> = line.split_whitespace().collect();
             match w.as_slice() {
                 ["free", n] => o.free_kib = n.parse().ok(),
+                ["mem", n] => o.mem_available_kib = n.parse().ok(),
                 ["lock"] => o.lock.present = true,
                 ["holder", pid, state] => {
                     let pid = pid
@@ -105,6 +108,11 @@ impl Observation {
     /// GiB free, rounded down, as v2 computed it.
     pub fn free_gib(&self) -> Option<u64> {
         self.free_kib.map(|k| k / 1_048_576)
+    }
+
+    /// GiB of memory available, rounded down.
+    pub fn mem_available_gib(&self) -> Option<u64> {
+        self.mem_available_kib.map(|k| k / 1_048_576)
     }
 }
 
@@ -180,11 +188,23 @@ pub fn ticket_name(arrival_nanos: u128, pid: u32, tag: &str) -> String {
     format!("{arrival_nanos:019}-{pid}-{tag}")
 }
 
-/// Report the host: free KiB under `$HOME`, the lock and each holder file, each ticket.
-/// Arguments: the queue directory, the lock directory.
+/// Report the host: free KiB under `$HOME`, the KiB of memory available, the lock and each
+/// holder file, each ticket. Arguments: the queue directory, the lock directory.
+///
+/// The memory is `vm_stat`'s free, inactive and speculative pages where `vm_stat` exists
+/// (macOS), else `/proc/meminfo`'s `MemAvailable` (Linux): what the kernel can hand a build
+/// without swapping. A host that can say neither reports `unknown`.
 pub const OBSERVE: &str = r#"q=$1; l=$2
 f=$(df -Pk "$HOME" 2>/dev/null | awk 'NR==2{print $4}')
 echo "free ${f:-unknown}"
+if command -v vm_stat >/dev/null 2>&1; then
+  m=$(vm_stat 2>/dev/null | awk '/page size of/{for(i=1;i<=NF;i++) if($i=="of") p=$(i+1)}
+    /^Pages (free|inactive|speculative):/{v=$NF; sub(/\.$/,"",v); n+=v}
+    END{if(p>0) printf "%d\n", n*p/1024}')
+else
+  m=$(awk '/^MemAvailable:/{print $2}' /proc/meminfo 2>/dev/null)
+fi
+echo "mem ${m:-unknown}"
 if [ -d "$l" ]; then
   echo lock
   for p in "$l"/*; do
@@ -659,6 +679,54 @@ mod tests {
         assert!(Observation::parse("holder x alive\n").is_err());
         assert_eq!(obs("free unknown\n").free_kib, None);
         assert_eq!(obs("free 20971520\n").free_gib(), Some(20));
+        assert_eq!(obs("mem unknown\n").mem_available_kib, None);
+        assert_eq!(obs("free 1\n").mem_available_gib(), None);
+        assert_eq!(obs("mem 7340032\n").mem_available_gib(), Some(7));
+    }
+
+    /// The observation this machine gives of itself carries a memory figure: the script's
+    /// branch for this platform (`vm_stat` on macOS, `/proc/meminfo` on Linux) runs and
+    /// answers a number, and a stand-in `vm_stat` first on the `PATH` is the one asked.
+    #[test]
+    fn a_host_reports_the_memory_it_has_available() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (dir, lock) = (tmp.path().join("queue"), tmp.path().join("lock"));
+        let local = Remote::local();
+        let o = on_disk(&local, &dir, &lock).observe().unwrap();
+        let mem = o.mem_available_kib.expect("this machine says its memory");
+        assert!(mem > 0, "{o:?}");
+
+        // 4096-byte pages: 1 GiB free, 2 GiB inactive, 1 GiB speculative, active ignored
+        let bin = tmp.path().join("bin");
+        std::fs::create_dir_all(&bin).unwrap();
+        let vm_stat = bin.join("vm_stat");
+        std::fs::write(
+            &vm_stat,
+            "#!/bin/sh\ncat <<'E'\nMach Virtual Memory Statistics: (page size of 4096 bytes)\n\
+             Pages free:                              262144.\n\
+             Pages active:                           9999999.\n\
+             Pages inactive:                          524288.\n\
+             Pages speculative:                       262144.\nE\n",
+        )
+        .unwrap();
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&vm_stat, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let path = format!(
+            "{}:{}",
+            bin.display(),
+            std::env::var("PATH").unwrap_or_default()
+        );
+        let out = std::process::Command::new("sh")
+            .arg("-c")
+            .arg(OBSERVE)
+            .arg("sh")
+            .arg(&dir)
+            .arg(&lock)
+            .env("PATH", path)
+            .output()
+            .unwrap();
+        let o = Observation::parse(&String::from_utf8_lossy(&out.stdout)).unwrap();
+        assert_eq!(o.mem_available_gib(), Some(4), "{o:?}");
     }
 
     #[test]

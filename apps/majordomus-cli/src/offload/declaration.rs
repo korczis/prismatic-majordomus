@@ -40,6 +40,13 @@ pub struct OffloadDeclaration {
     /// chosen. A host may raise or lower it for itself.
     #[serde(default = "default_min_free")]
     pub min_free_gib: u64,
+    /// The memory, in GiB the host reports available (`MemAvailable` on Linux; free,
+    /// inactive and speculative pages on macOS), below which a host is not chosen (I4829). A
+    /// derive builds the crate, and one `rustc` of `majordomus_cli` peaks near 5.3 GB: a host
+    /// with the disk but not the memory swaps until it is unreachable. Zero asks nothing,
+    /// not even that the memory be known. A host may raise or lower it for itself.
+    #[serde(default = "default_min_available_mem")]
+    pub min_available_mem_gib: u64,
     /// The FIFO queue and the lock on every host.
     #[serde(default)]
     pub queue: QueueConfig,
@@ -143,6 +150,13 @@ pub struct OffloadHost {
         skip_serializing_if = "Option::is_none"
     )]
     pub own_min_free_gib: Option<u64>,
+    /// This host's own available-memory minimum, in GiB; absent means the declaration's.
+    #[serde(
+        default,
+        rename = "min_available_mem_gib",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub own_min_available_mem_gib: Option<u64>,
     /// What the machine is, for a person.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
@@ -153,6 +167,12 @@ impl OffloadHost {
     pub fn min_free_gib(&self, declaration: &OffloadDeclaration) -> u64 {
         self.own_min_free_gib.unwrap_or(declaration.min_free_gib)
     }
+
+    /// The available-memory minimum that applies to this host.
+    pub fn min_available_mem_gib(&self, declaration: &OffloadDeclaration) -> u64 {
+        self.own_min_available_mem_gib
+            .unwrap_or(declaration.min_available_mem_gib)
+    }
 }
 
 fn default_base() -> String {
@@ -160,6 +180,9 @@ fn default_base() -> String {
 }
 fn default_min_free() -> u64 {
     10
+}
+fn default_min_available_mem() -> u64 {
+    6
 }
 fn default_queue_dir() -> String {
     "/tmp/offload-queue".into()
@@ -343,9 +366,16 @@ mod tests {
         let d = declaration(serde_json::json!([
             { "id": "lundra", "address": "korczis@100.65.22.118" },
             { "id": "macbook", "address": "korczis@100.108.237.68",
-              "identity_file": "~/.ssh/cluster_ed25519", "min_free_gib": 20 }
+              "identity_file": "~/.ssh/cluster_ed25519", "min_free_gib": 20,
+              "min_available_mem_gib": 2 }
         ]));
         d.validate().unwrap();
+        assert_eq!(
+            d.min_available_mem_gib, 6,
+            "the default memory minimum holds one rustc of majordomus_cli"
+        );
+        assert_eq!(d.hosts[0].min_available_mem_gib(&d), 6);
+        assert_eq!(d.hosts[1].min_available_mem_gib(&d), 2);
         assert_eq!(d.hosts[0].id, "lundra");
         assert_eq!(d.hosts[1].min_free_gib(&d), 20);
         assert_eq!(d.host("korczis@100.108.237.68").unwrap().id, "macbook");

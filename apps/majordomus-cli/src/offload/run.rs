@@ -492,15 +492,18 @@ fn pick_host(
     let Some(chosen) = reports.iter().find(|r| r.chosen) else {
         return Err(refuse(
             EXIT_UNAVAILABLE,
-            "no declared host answers with its free-space minimum free",
+            "no declared host answers with its free-space minimum free and its memory minimum available",
         ));
     };
     let _ = writeln!(
         log,
-        "derive-offload: chose {} ({} running or waiting there, {} GiB free)",
+        "derive-offload: chose {} ({} running or waiting there, {} GiB free, {} GiB memory available)",
         chosen.id,
         chosen.load.unwrap_or(0),
-        chosen.free_gib.unwrap_or(0)
+        chosen.free_gib.unwrap_or(0),
+        chosen
+            .mem_available_gib
+            .map_or("unknown".to_string(), |m| m.to_string())
     );
     let host = d
         .host(&chosen.id)

@@ -6,7 +6,8 @@
 //! `MAJORDOMUS_OFFLOAD_SSH` pointing at a stand-in that runs the remote command locally under
 //! a fake host's home: every byte that would cross ssh crosses a process boundary here
 //! instead, and the suite needs no network. A host's free space is what its stand-in `df`
-//! reports, and a host that is "down" refuses the connection the way ssh does (exit 255).
+//! reports, its available memory what its stand-in `vm_stat` reports (I4829), and a host
+//! that is "down" refuses the connection the way ssh does (exit 255).
 //!
 //! The host's derive is a stand-in `scripts/derive` committed in the fixture repository: it
 //! builds an "executable" into `$CARGO_TARGET_DIR`, can wait for the test to build into the
@@ -82,6 +83,16 @@ echo "Filesystem 1024-blocks Used Available Capacity Mounted on"
 echo "fake 1 1 $(cat "$(dirname "$0")/../free_kib") 1% /"
 "#;
 
+/// A host's memory: `mem_kib` beside its `bin/`, as free pages of 1 KiB; an empty file is a
+/// `vm_stat` that fails and says nothing.
+const VM_STAT_SHIM: &str = r#"#!/bin/sh
+m=$(cat "$(dirname "$0")/../mem_kib")
+[ -n "$m" ] || exit 1
+echo "Mach Virtual Memory Statistics: (page size of 1024 bytes)"
+echo "Pages free:                     $m."
+echo "Pages active:                   999999999."
+"#;
+
 /// The derive a host runs. It builds into $CARGO_TARGET_DIR, optionally waits while the test
 /// builds into the shared directory, then writes what it saw.
 const FAKE_DERIVE: &str = r#"#!/bin/sh
@@ -154,6 +165,8 @@ impl Cluster {
             std::fs::create_dir_all(h.join("home/dev")).unwrap();
             exec(&h.join("bin/df"), DF_SHIM);
             std::fs::write(h.join("free_kib"), (free_gib * 1_048_576).to_string()).unwrap();
+            exec(&h.join("bin/vm_stat"), VM_STAT_SHIM);
+            std::fs::write(h.join("mem_kib"), (64u64 * 1_048_576).to_string()).unwrap();
             c.git(
                 &h.join("home/dev"),
                 &[
@@ -327,6 +340,62 @@ fn the_probe_skips_a_host_that_is_down_or_short_of_space() {
         "no eligible host is not a success"
     );
     assert!(text(&out.stdout).contains("no declared host can take a derive"));
+}
+
+/// lundra on 2026-11-28 had 125 GiB free and 4 GiB of memory available under five rustc of
+/// majordomus_cli (I4829): the disk alone chose it. The probe skips a host short of memory
+/// and says so, a derive goes to the host that can build, and a host whose memory cannot be
+/// read is never enough.
+#[test]
+fn the_probe_skips_a_host_short_of_memory() {
+    let c = Cluster::new(&[("u@swapping", 125), ("u@blind", 125), ("u@able", 37)]);
+    std::fs::write(
+        c.root.join("hosts/u@swapping/mem_kib"),
+        (4u64 * 1_048_576).to_string(),
+    )
+    .unwrap();
+    std::fs::write(c.root.join("hosts/u@blind/mem_kib"), "").unwrap();
+    std::fs::write(
+        c.root.join("hosts/u@able/mem_kib"),
+        (14u64 * 1_048_576).to_string(),
+    )
+    .unwrap();
+    let d = c.declaration(&["u@swapping", "u@blind", "u@able"]);
+    let out = c.offload(
+        &[
+            "probe",
+            "--format",
+            "json",
+            "--declaration",
+            d.to_str().unwrap(),
+        ],
+        None,
+    );
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(v["chosen"], "h2", "{v}");
+    assert_eq!(v["hosts"][0]["standing"], "under_memory");
+    assert_eq!(v["hosts"][0]["mem_available_gib"], 4);
+    assert_eq!(v["hosts"][0]["min_available_mem_gib"], 6);
+    assert_eq!(v["hosts"][0]["reason"], "4 GiB memory available, under 6");
+    assert_eq!(v["hosts"][1]["standing"], "unknown_memory");
+    assert_eq!(v["hosts"][2]["mem_available_gib"], 14);
+
+    let out = c.offload(&["probe", "--declaration", d.to_str().unwrap()], None);
+    let t = text(&out.stdout);
+    assert!(
+        t.contains("under its available-memory minimum  (4 GiB memory available, under 6)"),
+        "{t}"
+    );
+    assert!(t.contains("a derive would go to h2"), "{t}");
+
+    std::fs::write(c.root.join("hosts/u@able/mem_kib"), "1048576").unwrap();
+    let out = c.offload(&["probe", "--declaration", d.to_str().unwrap()], None);
+    assert_eq!(
+        out.status.code(),
+        Some(12),
+        "no host with memory is not a success"
+    );
 }
 
 /// The round trip: the uncommitted change travels, the host derives it, and the derived
@@ -788,7 +857,10 @@ fn a_host_step_that_fails_is_named_with_its_host() {
     let err = refused(&out, 12);
     assert!(
         err.contains("derive-offload: h0 skipped: ")
-            && err.contains("no declared host answers with its free-space minimum free"),
+            && err.contains(
+                "no declared host answers with its free-space minimum free and its memory \
+                 minimum available"
+            ),
         "{err}"
     );
     let out = c.derive(

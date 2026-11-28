@@ -6,9 +6,14 @@
 # turn in the host's FIFO queue, derives in a build directory of its own and stages what the
 # derive changed; nothing is committed or pushed.
 #
-# A host is chosen when it answers and has at least `min_free_gib` free under its home: of
-# those, the one with the fewest derives running or waiting, a tie going to the host listed
-# first. The queue's paths are the ones ~/dev/.derive-offload-v2.sh used, so waiters of both
+# A host is chosen when it answers, has at least `min_free_gib` free under its home and at
+# least `min_available_mem_gib` of memory available (I4829): of those, the one with the
+# fewest derives running or waiting, a tie going to the host listed first.
+#
+# The memory is the limit the disk does not show. One rustc of majordomus_cli peaks near
+# 5.3 GB; on 2026-11-28 lundra had 125 GiB free and 4 GiB available under five of them, and
+# a derive sent there would have swapped it unreachable. 7 GiB is the gate the landing seat
+# runs lundra's tests under (`free -g` available >= 7). The queue's paths are the ones ~/dev/.derive-offload-v2.sh used, so waiters of both
 # kinds see each other while sessions move over.
 #
 # The addresses are tailnet addresses (docs/MESH.md lists the machines). Nothing secret
@@ -19,6 +24,7 @@ id: derive
 description: The cluster machines that derive a branch for a session, and the limits each must meet.
 base: origin/master
 min_free_gib: 10
+min_available_mem_gib: 7
 queue:
   directory: /tmp/offload-queue
   lock: /tmp/offload-derive.lock
