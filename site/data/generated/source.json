@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.4.0",
-  "source_hash": "acc4be30d9ee744e8613b740a6d7f42a9937501b9da33bde4d4d2c6081b12f68",
+  "source_hash": "b70ea87d12e46e05d7c4cda956d78b3627717ba11cfabc65baf46f704747673d",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -95,6 +95,7 @@
     "share/standard/majordomus/rules/state-consistency.v1.md",
     "share/standard/majordomus/rules/task-continuity.v1.md",
     "share/standard/majordomus/rules/task-on-the-mesh.v1.md",
+    "share/standard/majordomus/rules/tool-usage-contract.v1.md",
     "share/standard/majordomus/rules/use-case-coverage.v1.md",
     "share/standard/majordomus/rules/verification-integrity.v1.md",
     "docs/ADOPTION.md",
@@ -1165,6 +1166,7 @@
     "test/cases/994_a_panel_that_did_not_appear_is_not_a_hidden_region.sh",
     "test/cases/995_a_case_leaves_no_git_housekeeping_behind.sh",
     "test/cases/996_the_record_pull_request_gets_its_verdict.sh",
+    "test/cases/998_shipped_front_matter_is_portable_yaml.sh",
     "test/cases/999_a_parser_that_cannot_run_is_not_a_verdict.sh",
     "test/cases/99_adr.sh",
     "test/cases/99_canonical_order.sh",
