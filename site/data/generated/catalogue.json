@@ -2625,7 +2625,7 @@
             "stdin": null,
             "exit": 0,
             "expected_exit": 0,
-            "output": "update AGENTS.md\nupdate CLAUDE.md\nupdate GEMINI.md\ngenerated 3 target(s) from policy 2d3d0736ae61; each carries its own stamp\nskip workflow-skill pointers: majordomus-cli generate skills exited 10; nothing written",
+            "output": "update AGENTS.md\nupdate CLAUDE.md\nupdate GEMINI.md\ngenerated 3 target(s) from policy 2d3d0736ae61; each carries its own stamp\nfailed workflow-skill pointers: majordomus-cli generate skills exited 10; some of the pointers named above may not have been written; run majordomus update again once the reason below is fixed\n  majordomus: policy <repo>/.ai/repo/policy.yaml is invalid: 'ledger' is given twice, on line 237",
             "assertions": [
               {
                 "kind": "exit",

@@ -16,6 +16,10 @@
 #   5  --dry-run names the pointer it would create and writes nothing
 #   6  without the executable, update says what it skipped; under a personal layer it writes
 #      nothing into the project's directories and says why
+#   7  any other exit is a `failed` line with the executable's own reason: an exit 10 under
+#      --dry-run that names nothing to write is an error (an invalid policy exits 10 too), not
+#      "nothing to do"; a write that failed half way is not called "nothing written"; and
+#      update still exits 0. --help says --dry-run lists only the skills already in the layer
 . "$ROOT/test/lib.sh"
 RB="$(rust_bin)" || rust_bin_exit $?
 export MAJORDOMUS_BIN="$RB"
@@ -114,3 +118,33 @@ P="$T/personal"; mkdir -p "$P" && G -C "$P" init -q . && printf 'a project\n' > 
 ( cd "$P" && "$MJ" init --personal >/dev/null 2>&1 ) && add_skill "$P"
 ( cd "$P" && expect_exit 0 "$MJ" update && expect_grep "^skip workflow-skill pointers: this layer is personal" ) || exit 1
 [ ! -e "$P/.claude/skills" ] && [ ! -e "$P/.agents/skills" ] || { echo "    a personal layer wrote into the project's skill directories"; exit 1; }
+
+# ------------------------------------------------------------------ 7 a failure says so, and why
+# fixture executables: what the real one prints when the policy is invalid (10, no line on
+# stdout), and when a write fails after it named its pointers (13)
+F="$T/fixtures"; mkdir -p "$F"
+cat > "$F/invalid-policy" <<'X'
+#!/bin/sh
+echo '2026-11-28T00:00:00.000000Z  INFO repository found' >&2
+echo 'majordomus: policy .ai/repo/policy.yaml is invalid: unknown field `bogus`' >&2
+exit 10
+X
+cat > "$F/half-written" <<'X'
+#!/bin/sh
+echo 'create .agents/skills/sorting/SKILL.md'
+echo 'create .claude/skills/sorting/SKILL.md'
+echo 'majordomus: io error at .claude/skills/sorting/SKILL.md: permission denied' >&2
+exit 13
+X
+chmod +x "$F/invalid-policy" "$F/half-written"
+expect_exit 0 env MAJORDOMUS_BIN="$F/invalid-policy" "$MJ" update --dry-run
+expect_grep '^failed workflow-skill pointers: majordomus-cli generate skills exited 10; nothing written'
+expect_grep '^  majordomus: policy \.ai/repo/policy\.yaml is invalid: unknown field'
+expect_no_grep 'INFO repository found'
+expect_exit 0 env MAJORDOMUS_BIN="$F/half-written" "$MJ" update
+expect_grep '^create \.claude/skills/sorting/SKILL\.md$'
+expect_grep '^failed workflow-skill pointers: majordomus-cli generate skills exited 13; some of the pointers named above may not have been written'
+expect_grep '^  majordomus: io error at \.claude/skills/sorting/SKILL\.md: permission denied$'
+expect_no_grep 'nothing written'
+expect_exit 0 "$MJ" update --help
+expect_grep 'lists the pointers of the skills already in the layer'

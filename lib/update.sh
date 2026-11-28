@@ -44,7 +44,9 @@ usage: majordomus update [--dry-run] [--diff <target>] [--force]
               projections name (.claude/skills/<id>/SKILL.md for claude-code,
               .agents/skills/<id>/SKILL.md for the others), through the executable's
               \`generate skills\`; a hand-written file of the same name is kept and named;
-              --dry-run lists them too; without the executable it says what it skipped
+              --dry-run lists the pointers of the skills already in the layer, and a skill
+              the shipped step would add gets its pointers on the real run; without the
+              executable it says what it skipped, and a failure is named with its reason
 H
       return 0 ;;
     *) mj_die "$MJ_EX_USAGE" "update: unknown option $1" ;;
@@ -195,10 +197,11 @@ H
 # and writes them (`generate skills`), with the projection `generate editors` commits, read
 # from the work tree because a skill just seeded is not tracked yet; a hand-written file of
 # the same name is kept and named, and a second run writes nothing. It never fails update:
-# without the executable, or under a personal layer, it says what it skipped.
+# without the executable, or under a personal layer, it says what it skipped, and any other
+# exit is a `failed` line with the executable's own reason.
 # mj_update_skill_pointers [check] — check prints what would be written and writes nothing.
 mj_update_skill_pointers() {
-  local check="${1:-}" bin share rc=0
+  local check="${1:-}" bin share rc=0 out err what why
   if mj_personal_active; then
     printf "skip workflow-skill pointers: this layer is personal, and .claude/skills and .agents/skills are the project's (ADR 0145)\n"
     return 0
@@ -212,12 +215,24 @@ mj_update_skill_pointers() {
   fi
   # the tool's own share, not the layer's: an adopter carries no kinds.yaml of its own
   share="$(mj_rust_share "$MJ_HOME")"
-  ( [ -z "$share" ] || export MAJORDOMUS_SHARE="$share"
-    "$bin" generate skills --discovery filesystem --repo "$MJ_ROOT" ${check:+--check} ) 2>/dev/null || rc=$?
-  # 10 under check is the answer "something would be written", which the lines above named
-  if [ "$rc" != 0 ] && { [ "$rc" != 10 ] || [ -z "$check" ]; }; then
-    printf 'skip workflow-skill pointers: majordomus-cli generate skills exited %s; nothing written\n' "$rc"
+  err="$(mktemp "${TMPDIR:-/tmp}/mj.sp.XXXXXX")"
+  out="$( ( [ -z "$share" ] || export MAJORDOMUS_SHARE="$share"
+    "$bin" generate skills --discovery filesystem --repo "$MJ_ROOT" ${check:+--check} ) 2>"$err" )" || rc=$?
+  [ -z "$out" ] || printf '%s\n' "$out"
+  # 10 is also what an invalid policy, manifest or schema exits with: under check it is the
+  # answer "something would be written" only when a line above says what
+  if [ "$rc" = 10 ] && [ -n "$check" ] && printf '%s\n' "$out" | grep -qE '^(create|update) '; then rc=0; fi
+  if [ "$rc" != 0 ]; then
+    # check writes nothing; a failed write may have written some of the pointers it named
+    if [ -n "$check" ]; then what='nothing written'
+    else what='some of the pointers named above may not have been written'; fi
+    printf 'failed workflow-skill pointers: majordomus-cli generate skills exited %s; %s; run majordomus update again once the reason below is fixed\n' "$rc" "$what"
+    # the reason, without the executable's progress log (lines that open with a timestamp)
+    why="$(grep -vE '^[0-9]{4}-[0-9]{2}-[0-9]{2}T' "$err" || true)"
+    [ -n "$why" ] || why="$(tail -n 1 "$err")"
+    [ -z "$why" ] || printf '%s\n' "$why" | sed 's/^/  /'
   fi
+  rm -f "$err"
   return 0
 }
 
