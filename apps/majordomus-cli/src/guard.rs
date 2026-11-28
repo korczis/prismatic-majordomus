@@ -956,6 +956,27 @@ mod tests {
     }
 
     #[test]
+    fn a_bare_repository_and_a_plain_directory_have_no_primary_checkout() {
+        let dir = tempfile::tempdir().unwrap();
+        let bare = dir.path().join("bare.git");
+        let ok = std::process::Command::new("git")
+            .args(["init", "-q", "--bare"])
+            .arg(&bare)
+            .status()
+            .unwrap()
+            .success();
+        assert!(ok, "git init --bare");
+        assert_eq!(
+            primary_checkout(&bare),
+            None,
+            "a bare repository has no checkout"
+        );
+        let plain = dir.path().join("plain");
+        std::fs::create_dir(&plain).unwrap();
+        assert_eq!(primary_checkout(&plain), None, "not a repository");
+    }
+
+    #[test]
     fn the_mode_is_read_from_the_policy_and_absent_is_advisory() {
         assert_eq!(
             session_policy(repository(true, true).path()).map(|s| s.edit_guard_mode),

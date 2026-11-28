@@ -25,6 +25,7 @@ use crate::cli::{GuardArgs, GuardCommand, GuardHookArgs};
 use crate::error::Result;
 use crate::guard::remote_build::{declared_hosts, from_payload as from_command, RemoteBuild};
 use crate::guard::{from_payload, judge, server_claims, ClaimSource, EditVerdict};
+use crate::offload::declaration::OffloadHost;
 
 /// The code a provider's pre-tool hook reads as "do not run this tool".
 const EXIT_REFUSED: u8 = 2;
@@ -56,20 +57,41 @@ fn hook(args: GuardHookArgs) -> Result<u8> {
     let mut payload = String::new();
     let _ = std::io::stdin().read_to_string(&mut payload);
     let base = args.repo.clone().or_else(|| std::env::current_dir().ok());
-    let build = from_command(&payload, base.as_deref(), declared_hosts);
+    let at = crate::peers::rfc3339(std::time::SystemTime::now());
     let mut err = std::io::stderr();
-    if let Some(code) = report_build(build.as_ref(), &mut err) {
-        return Ok(code);
+    let hosts = declared_hosts;
+    Ok(decide(
+        &args.provider,
+        base,
+        &payload,
+        &at,
+        &mut err,
+        hosts,
+        server_claims,
+    ))
+}
+
+/// The hook's whole answer to one payload, its inputs given: a build the shell command would
+/// start on a declared host is refused first; then the edit is judged, an advisory let-through
+/// is recorded at `at`, and the verdict is said on `err` as the exit code the provider reads.
+fn decide(
+    provider: &str,
+    base: Option<PathBuf>,
+    payload: &str,
+    at: &str,
+    err: &mut dyn Write,
+    hosts: impl FnOnce(&Path) -> Vec<OffloadHost>,
+    claims: impl FnOnce(&Path) -> ClaimSource,
+) -> u8 {
+    let build = from_command(payload, base.as_deref(), hosts);
+    if let Some(code) = report_build(build.as_ref(), err) {
+        return code;
     }
-    let judged = answer(&args.provider, base, &payload, server_claims);
+    let judged = answer(provider, base, payload, claims);
     if let Some(j) = judged.as_ref().filter(|j| advised(&j.verdict)) {
-        record(
-            j,
-            &crate::peers::rfc3339(std::time::SystemTime::now()),
-            &mut err,
-        );
+        record(j, at, err);
     }
-    Ok(report(judged.as_ref().map(|j| &j.verdict), &mut err))
+    report(judged.as_ref().map(|j| &j.verdict), err)
 }
 
 /// Whether `verdict` is an unclaimed edit an advisory guard let through.
@@ -275,6 +297,77 @@ mod tests {
             "2026-11-01T10:00:00Z\tclaude-code-s1\tdocs/new.md\n\
              2026-11-01T10:05:00Z\tclaude-code-s1\tdocs/new.md\n",
             "one line per edit, appended"
+        );
+    }
+
+    #[test]
+    fn the_hook_records_an_advisory_let_through_and_refuses_a_remote_build_first() {
+        let dir = repository_in("advisory");
+        let base = Some(dir.path().to_path_buf());
+        let no_hosts = |_: &Path| Vec::new();
+        let none = |_: &Path| ClaimSource::Claims(vec![]);
+        let mut err = Vec::new();
+        let at = "2026-11-28T12:00:00Z";
+        let code = decide(
+            "claude-code",
+            base.clone(),
+            &edit("docs/new.md"),
+            at,
+            &mut err,
+            no_hosts,
+            none,
+        );
+        assert_eq!(code, 0, "advisory lets the unclaimed edit through");
+        let text = String::from_utf8(err).unwrap();
+        assert!(text.contains("no claim covers docs/new.md"), "{text}");
+        let root = dir.path().canonicalize().unwrap();
+        let log = std::fs::read_to_string(root.join(UNCLAIMED_LOG)).unwrap();
+        assert_eq!(log, "2026-11-28T12:00:00Z\tclaude-code-s1\tdocs/new.md\n");
+
+        // a refusing guard records nothing and exits 2
+        let refusing = repository();
+        let mut err = Vec::new();
+        let edit_new = edit("docs/new.md");
+        let code = decide(
+            "claude-code",
+            Some(refusing.path().to_path_buf()),
+            &edit_new,
+            at,
+            &mut err,
+            no_hosts,
+            none,
+        );
+        assert_eq!(code, EXIT_REFUSED);
+        let refused_root = refusing.path().canonicalize().unwrap();
+        assert!(
+            !refused_root.join(UNCLAIMED_LOG).exists(),
+            "a refusal is not recorded"
+        );
+
+        // a raw build on a declared host is refused before any claim is asked
+        let lundra = || {
+            vec![serde_json::from_value(
+                serde_json::json!({ "id": "lundra", "address": "u@10.0.0.1" }),
+            )
+            .unwrap()]
+        };
+        let build = serde_json::json!({ "tool_input": { "command": "ssh lundra cargo test" } });
+        let mut err = Vec::new();
+        let asked = |_: &Path| -> ClaimSource { panic!("the claims are not asked for a build") };
+        let code = decide(
+            "claude-code",
+            base,
+            &build.to_string(),
+            at,
+            &mut err,
+            |_: &Path| lundra(),
+            asked,
+        );
+        assert_eq!(code, EXIT_REFUSED);
+        let text = String::from_utf8(err).unwrap();
+        assert!(
+            text.contains("majordomus offload derive --host lundra"),
+            "{text}"
         );
     }
 

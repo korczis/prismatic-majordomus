@@ -653,6 +653,29 @@ mod tests {
         assert!(read(r#"{"stranded_after": tru}"#).is_err());
     }
 
+    /// `session.edit_guard_mode` refuses only on the word `refuse`: any other word or value is
+    /// advisory, and a value that is not even well-formed is the parse failure it is.
+    #[test]
+    fn an_edit_guard_mode_refuses_only_on_its_word() {
+        let read = |json: &str| serde_json::from_str::<SessionPolicy>(json);
+        let mode = |json: &str| read(json).unwrap().edit_guard_mode;
+        assert_eq!(
+            mode(r#"{"edit_guard_mode": "refuse"}"#),
+            EditGuardMode::Refuse
+        );
+        assert_eq!(
+            mode(r#"{"edit_guard_mode": "advisory"}"#),
+            EditGuardMode::Advisory
+        );
+        assert_eq!(
+            mode(r#"{"edit_guard_mode": "enforce"}"#),
+            EditGuardMode::Advisory
+        );
+        assert_eq!(mode(r#"{"edit_guard_mode": 2}"#), EditGuardMode::Advisory);
+        assert_eq!(mode("{}"), EditGuardMode::Advisory);
+        assert!(read(r#"{"edit_guard_mode": tru}"#).is_err());
+    }
+
     #[test]
     fn a_comment_or_a_blank_line_is_not_part_of_the_normal_form() {
         let plain = "version: 1\ncontext:\n  budget: 150\n  list: [a, b]\n";
