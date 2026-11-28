@@ -157,6 +157,9 @@ H
     printf 'id: %s\ntask: "%s"\nprofile: %s\nowner: "%s"\nscope:\n' "$id" "$(printf '%s' "$task" | sed 's/"/\\"/g')" "$profile" "$owner"
     for p in $norm; do printf '  - %s\n' "$p"; done
     if [ -n "$req_norm" ]; then printf 'requires:\n'; for tok in $req_norm; do printf '  - %s\n' "$tok"; done; fi
+    # what the profile let the task write, as it started: check and finish judge by it as well
+    # as by the profile now, so a profile edited mid-task loosens nothing (I4821)
+    [ "$records_only" = 0 ] || printf 'writes: %s\n' "$(mj_pro verification.writes)"
     # what the worker named, and two pins; never the intent's stage, verdict or criteria
     [ -z "$issue" ]  || printf 'issue: %s\n' "$issue"
     [ -z "$intent" ] || printf 'intent: %s\n' "$intent"
