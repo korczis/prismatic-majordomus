@@ -1,5 +1,5 @@
 # majordomus-covers: start finish decision
-# majordomus-negative: finish
+# majordomus-negative: start finish
 # majordomus-skill: brainstorm
 # A brainstorm closes into records (I4819, intent exploration-closes-into-records).
 #
@@ -9,9 +9,10 @@
 #      shipped profile invokes a skill the install does not ship
 #   2  a task that wrote nothing still cannot finish completed without a decision record
 #   3  a record written under .ai/ is the layer's, not a changed file: no verify command is
-#      asked for; a file changed outside the layer cannot finish completed without one
-#   4  with the decision recorded through `majordomus decision add` (and a verify command when
-#      a file outside the layer changed), it finishes completed
+#      asked for; an explore task changes no source (I4821): a scope outside the record sections
+#      does not start, and a file changed outside them refuses completed whatever the verify
+#      command, and closes partial with the file named (case 4789 holds the rest)
+#   4  with the decision recorded through `majordomus decision add`, it finishes completed
 . "$ROOT/test/lib.sh"
 SKILL="$ROOT/.ai/repo/skills/brainstorm/SKILL.md"
 [ -f "$SKILL" ] || { echo "    the brainstorm skill is missing"; exit 1; }
@@ -61,16 +62,20 @@ expect_grep "verification $id — not required by profile explore"
 expect_grep "finish: $id completed"
 git add -A >/dev/null 2>&1; git commit -qm "the record" >/dev/null 2>&1 || true
 
-# 3 (outside the layer): a changed file refuses a finish without a verify command
-expect_exit 0 "$MJ" start "where the queue lives" --scope .ai/repo/project,notes --profile explore
+# 3 (outside the layer): a scope that names source does not start (I4821)
+expect_exit 15 "$MJ" start "where the queue lives" --scope .ai/repo/project,notes --profile explore
+expect_grep "scope entry 'notes' is outside the record sections"
+# a changed file refuses completed, verify command or not, and is the only finding for it
+expect_exit 0 "$MJ" start "where the queue lives" --scope .ai/repo/project --profile explore
 id="$(sed -n 's/^id: //p' .ai/local/state/current.yaml)"
-mkdir -p notes; printf 'a sketch\n' > notes/sketch.md
+printf 'a sketch\n' > sketch.md
 expect_exit 0 "$MJ" decision add "the queue stays local" --why "ranked first on latency"
 note
-expect_exit 10 "$MJ" finish --outcome completed
-expect_grep "profile explore requires --verify-command"
-
-# 4 (outside the layer): with a verify command it finishes completed
+expect_exit 10 "$MJ" finish --outcome completed --verify-command "test -f sketch.md"
+expect_grep 'FAIL scope +sketch\.md — outside the record sections .*: profile explore writes records only'
+expect_no_grep 'sketch\.md — outside claimed scope'
+# partial closes it, with the file named
 note
-expect_exit 0 "$MJ" finish --outcome completed --verify-command "test -f notes/sketch.md"
-expect_grep "finish: $id completed"
+expect_exit 0 "$MJ" finish --outcome partial
+expect_grep 'WARN scope +sketch\.md — outside the record sections'
+expect_grep "finish: $id partial"

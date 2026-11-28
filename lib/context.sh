@@ -412,6 +412,7 @@ mj_ctx_verification() {
   case "$r" in true) v="verify command" ;; if_files_changed) v="verify command if files changed" ;; *) v="none" ;; esac
   [ "$(mj_pro verification.regression_test_required)" = true ] && v="$v, regression test"
   [ "$(mj_pro verification.decision_record_required)" = true ] && v="$v, decision record"
+  mj_profile_writes_records && v="$v, writes records only (verification.writes: $(mj_pro verification.writes))"
   printf '%s' "$v"
 }
 

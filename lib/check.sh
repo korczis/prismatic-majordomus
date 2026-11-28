@@ -185,8 +185,15 @@ mj_validate_scope() {
        MJ_DOCTRINE_SKIPPED=1; return 0 ;;
   esac
   local id f inside n_out=0 n_in=0 n_derived=0 s allow_gen scope_list scope_words soft=0 repro
-  local touched derived canonical=0
+  local touched derived canonical=0 n_rec=0 records_only=0 rec_sections="" rec_why=""
   id="$(mj_cur id)"; allow_gen="$(mj_projection_targets | tr '\n' ' ')"
+  # A profile that writes records only (verification.writes, I4821) changes no source: every
+  # touched path outside the record sections is refused, the rest of the layer included,
+  # whatever the scope says. One finding per path, the more specific one.
+  if mj_profile_writes_records; then
+    records_only=1; rec_sections="$(mj_record_sections | paste -sd, - | sed 's/,/, /g')"
+    rec_why="outside the record sections ($rec_sections): profile $(mj_cur profile) writes records only (verification.writes: $(mj_pro verification.writes))"
+  fi
   # Only a *completed* finish is refused by scope, for the reason the blocker gate below
   # gives and one more that is specific to this gate: `start` will not begin a task while
   # one is active, and `finish` is the only way to close one, so refusing every outcome
@@ -223,6 +230,14 @@ mj_validate_scope() {
   # paths outside every scope
   while IFS= read -r f; do
     [ -n "$f" ] || continue
+    # a projection a derive wrote beside a record is the record's, as it is under any scope
+    if [ "$records_only" = 1 ] && ! mj_is_record_path "$f" \
+      && ! { [ "$canonical" = 1 ] && grep -qxF -- "$f" "$derived"; }; then
+      n_rec=$((n_rec+1))
+      if [ "$soft" = 1 ]; then mj_warn scope "$f" "$rec_why" "$repro"
+      else mj_doctrine_fail scope "$f" "$rec_why" "$repro"; fi
+      continue
+    fi
     mj_is_ai_path "$f" && continue
     case " $allow_gen " in *" $f "*) continue ;; esac
     inside=0
@@ -248,11 +263,14 @@ mj_validate_scope() {
   if [ "$n_out" -gt 0 ] && [ "$soft" = 0 ]; then
     mj_info scope "$id" "a path outside the scope: if a generator writes it from a file in scope, mark it merge=derived in .gitattributes and it is admitted beside that change; if the work grew, finish --outcome partial and start again with the wider scope; in-place widening is planned (I4260)" "git check-attr merge -- <path>; majordomus finish --outcome partial"
   fi
-  if [ "$n_out" = 0 ] && [ "$n_derived" -gt 0 ]; then
+  if [ "$n_rec" -gt 0 ] && [ "$soft" = 0 ]; then
+    mj_info scope "$id" "profile $(mj_cur profile) changes no source: finish --outcome partial, naming what changed, then implement it under its own profile" "majordomus finish --outcome partial; majordomus start \"<task>\" --profile $(mj_pol profiles.default) --scope <paths>"
+  fi
+  if [ "$n_out" = 0 ] && [ "$n_rec" = 0 ] && [ "$n_derived" -gt 0 ]; then
     mj_doctrine_ok scope "$id" "$n_in touched file(s) within scope, and $n_derived derived from them (merge=derived)" "git check-attr merge -- <path>"
-  elif [ "$n_out" = 0 ]; then mj_doctrine_ok scope "$id" "$n_in touched file(s), all within scope"
+  elif [ "$n_out" = 0 ] && [ "$n_rec" = 0 ]; then mj_doctrine_ok scope "$id" "$n_in touched file(s), all within scope"
   elif [ "$soft" = 1 ]; then
-    mj_doctrine_skip scope "$id" "$n_out file(s) outside scope; outcome is $MJ_FINISH_OUTCOME, not completed, so scope does not refuse it"
+    mj_doctrine_skip scope "$id" "$((n_out+n_rec)) file(s) outside scope$([ "$n_rec" = 0 ] || printf ' or the record sections'); outcome is $MJ_FINISH_OUTCOME, not completed, so scope does not refuse it"
     MJ_DOCTRINE_SKIPPED=1
   fi
   MJ_TOUCHED_IN="$n_in"

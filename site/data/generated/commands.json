@@ -552,6 +552,7 @@
           "33_event_registry",
           "3995_a_task_started_before_the_first_commit_finishes",
           "4788_an_explore_task_closes_into_a_record",
+          "4789_an_explore_task_changes_no_source",
           "821_a_session_moves_between_machines",
           "824_separate_work_on_two_machines_is_not_a_conflict"
         ],
@@ -560,7 +561,9 @@
           "05_handover",
           "16_profiles",
           "3160_a_scope_entry_is_one_path",
-          "32_refusal_lifecycle"
+          "32_refusal_lifecycle",
+          "4788_an_explore_task_closes_into_a_record",
+          "4789_an_explore_task_changes_no_source"
         ]
       },
       "demo_data": {
@@ -664,6 +667,7 @@
           "25_continuity_lifecycle",
           "3073_context_knowledge_slice",
           "3160_a_scope_entry_is_one_path",
+          "4789_an_explore_task_changes_no_source",
           "710_briefing_names_the_candidates",
           "886_the_timing_report_is_json"
         ],
@@ -983,6 +987,7 @@
           "32_refusal_lifecycle",
           "3995_a_task_started_before_the_first_commit_finishes",
           "4598_the_scope_refusal_names_its_remedies",
+          "4789_an_explore_task_changes_no_source",
           "578_an_unknown_gate_refuses_completed",
           "707_knowledge_check_refuses_malformed_records"
         ],
@@ -1000,6 +1005,7 @@
           "3049_a_second_workers_record_lands_on_the_first_workers_task",
           "3190_a_scope_of_dot_is_the_repository",
           "32_refusal_lifecycle",
+          "4789_an_explore_task_changes_no_source",
           "707_knowledge_check_refuses_malformed_records"
         ]
       },
@@ -1112,6 +1118,7 @@
           "3995_a_task_started_before_the_first_commit_finishes",
           "4598_the_scope_refusal_names_its_remedies",
           "4788_an_explore_task_closes_into_a_record",
+          "4789_an_explore_task_changes_no_source",
           "572_verification_records_the_tree_it_proved",
           "578_an_unknown_gate_refuses_completed"
         ],
@@ -1128,6 +1135,7 @@
           "3049_a_second_workers_record_lands_on_the_first_workers_task",
           "32_refusal_lifecycle",
           "4788_an_explore_task_closes_into_a_record",
+          "4789_an_explore_task_changes_no_source",
           "572_verification_records_the_tree_it_proved",
           "578_an_unknown_gate_refuses_completed"
         ]

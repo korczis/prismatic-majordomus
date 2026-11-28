@@ -39,6 +39,8 @@ usage: majordomus start "<task>" --scope <path>[,<path>...] [--requires <token>[
   --requires  what this task owes before it may be called completed: tokens of
               share/obligations.yaml, listed by \`majordomus evidence\` with no arguments.
               A scope says where a worker may write; requires says what the worker owes.
+              Under a profile with verification.writes: records (explore) every scope entry
+              lies inside a record section (the manifest's project, adrs and sessions).
               \`check\` reports each one, \`evidence --covers\` discharges the ones a worker
               records, and \`finish --outcome completed\` refuses while any is outstanding.
   --issue     the issue this task executes; --intent the intent it serves, named directly;
@@ -77,6 +79,14 @@ H
     fi
   fi
 
+  # A profile that writes records only (verification.writes, I4821) changes no source, so a
+  # scope that names source is refused here, before anything is written, rather than at the
+  # finish after the work. Containment is one way: `.ai` holds the records and the policy too.
+  local records_only=0 rec_sections=""
+  if mj_profile_writes_records; then
+    records_only=1; rec_sections="$(mj_record_sections | paste -sd, - | sed 's/,/, /g')"
+  fi
+
   # normalise scope
   local raw p norm="" IFS_save="$IFS"; IFS=','
   for raw in $scope; do
@@ -91,6 +101,9 @@ H
     esac
     p="$(mj_norm_path "$raw")" || mj_die "$MJ_EX_USAGE" "start: scope path '$raw' is empty, absolute, or escapes the repository"
     mj_ctxd_judge "$p" || mj_die "$MJ_EX_USAGE" "start: scope entry '$raw' is refused by context: $MJ_CTXD_REFUSAL"
+    if [ "$records_only" = 1 ] && ! mj_is_record_path "$p"; then
+      mj_die "$MJ_EX_REFUSED" "start: scope entry '$raw' is outside the record sections ($rec_sections): profile $profile writes records only (verification.writes: $(mj_pro verification.writes)) and changes no source; implement it under its own profile: majordomus start \"<task>\" --profile $(mj_pol profiles.default) --scope <paths>"
+    fi
     norm="$norm $p"; IFS=','
   done; IFS="$IFS_save"
 
