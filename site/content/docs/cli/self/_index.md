@@ -4,7 +4,7 @@ description = "This installation itself: report or apply an upgrade to the publi
 sort_by = "weight"
 template = "docs-cli-group.html"
 page_template = "docs-cli-command.html"
-weight = 194
+weight = 195
 [extra]
 route = "/docs/cli/self/"
 command = "majordomus self"

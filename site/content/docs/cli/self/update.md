@@ -1,7 +1,7 @@
 +++
 title = "majordomus self update"
 description = "Report (--check, the default) or apply (--apply) an upgrade to the published stable release, through install.sh"
-weight = 195
+weight = 196
 [extra]
 route = "/docs/cli/self/update/"
 command = "majordomus self update"
