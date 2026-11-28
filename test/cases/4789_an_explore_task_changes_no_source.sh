@@ -15,6 +15,10 @@
 #   5  a misspelt value restricts; a section the manifest does not declare is no record section
 #   6  a profile without the key is judged as before (routine: a policy edit is the layer's, a
 #      changed file asks for a verify command)
+#   7  start records what the task may write, so a profile edited mid-task loosens nothing, and a
+#      record without it is judged by the profile; a policy edit vouches for no derived path;
+#      the record sections are never taken from the environment
+#   8  all of it holds under the system bash, bash 3.2 on macOS, the floor (README)
 . "$ROOT/test/lib.sh"
 "$MJ" init >/dev/null
 "$MJ" update >/dev/null
@@ -39,6 +43,9 @@ expect_grep "scope entry '\.ai/repo/policy\.yaml' is outside the record sections
 # a directory holding the sections holds the policy too
 expect_exit 15 "$MJ" start "which cache" --scope .ai --profile explore
 expect_grep "scope entry '\.ai' is outside the record sections"
+# the sections are the layout's, never an inherited cache
+expect_exit 15 env MJ_RECORD_SECTIONS=. "$MJ" start "which cache" --scope lib --profile explore
+expect_grep "scope entry 'lib' is outside the record sections $SECTIONS"
 # every section, and a path inside one, is a scope an explore task may take
 expect_exit 0 "$MJ" start "which cache" --scope .ai/repo/adrs,.ai/repo/sessions,.ai/repo/project/issues --profile explore
 expect_grep 'profile=explore  scope=\.ai/repo/adrs,\.ai/repo/sessions,\.ai/repo/project/issues'
@@ -51,6 +58,7 @@ close
 # 3: a policy edit and a source file refuse completed, each once; the record does not
 expect_exit 0 "$MJ" start "how to shard" --scope .ai/repo/project --profile explore
 id="$(sed -n 's/^id: //p' .ai/local/state/current.yaml)"
+expect_grep '^writes: records$' .ai/local/state/current.yaml
 mkdir -p .ai/repo/project
 printf 'an option\n' > .ai/repo/project/option.txt
 printf '# a note\n' >> .ai/repo/policy.yaml
@@ -63,7 +71,10 @@ expect_no_grep 'option\.txt'
 expect_grep 'INFO scope .* profile explore changes no source: finish --outcome partial, naming what changed, then implement it under its own profile'
 expect_no_grep 'if the work grew'
 # watch judges it too: its context-builder check loads the profile in a subshell, which must
-# not remove the task's profile from under the scope doctrine that runs after it
+# not remove the task's profile from under the scope doctrine that runs after it. The record's
+# writes line is dropped first, so that the doctrine has to read the profile (as for a task
+# started before the key)
+sed -i.bak '/^writes: /d' .ai/local/state/current.yaml; rm -f .ai/local/state/current.yaml.bak
 LAST_OUT="$("$MJ" watch 2>&1)" || true
 expect_grep "scope +\.ai/repo/policy\.yaml — outside the record sections $SECTIONS: $RECORDS_ONLY"
 expect_no_grep "can't open file"
@@ -94,6 +105,31 @@ expect_grep 'derived from them \(merge=derived\)'
 expect_grep "finish: $id completed"
 git add -A >/dev/null 2>&1; git commit -qm "the record" >/dev/null 2>&1 || true
 
+# 7: a policy edit is no record, so it vouches for no derived path beside it
+expect_exit 0 "$MJ" start "where the queue lives" --scope .ai/repo/project --profile explore
+printf 'by hand\n' > status.md
+printf '# a note\n' >> .ai/repo/policy.yaml
+expect_exit 10 "$MJ" check --rule majordomus.scope-integrity
+expect_grep "FAIL scope +status\.md — outside the record sections"
+close
+git checkout -q -- .ai/repo/policy.yaml status.md
+# 7: dropping the key from the profile mid-task loosens nothing: start recorded it
+expect_exit 0 "$MJ" start "where the queue lives" --scope .ai/repo/project --profile explore
+sed -i.bak '/^  writes: records$/d' .ai/repo/profiles/explore.yaml; rm -f .ai/repo/profiles/explore.yaml.bak
+grep -q 'writes:' .ai/repo/profiles/explore.yaml && { echo "    the fixture profile still declares writes"; exit 1; }
+expect_exit 10 "$MJ" check --rule majordomus.scope-integrity
+expect_grep "FAIL scope +\.ai/repo/profiles/explore\.yaml — outside the record sections $SECTIONS: $RECORDS_ONLY"
+close
+git checkout -q -- .ai/repo/profiles/explore.yaml
+# 7: a record that names nothing, as one started before the key, is judged by the profile
+expect_exit 0 "$MJ" start "where the queue lives" --scope .ai/repo/project --profile explore
+sed -i.bak '/^writes: /d' .ai/local/state/current.yaml; rm -f .ai/local/state/current.yaml.bak
+printf '# a note\n' >> .ai/repo/policy.yaml
+expect_exit 10 "$MJ" check --rule majordomus.scope-integrity
+expect_grep "FAIL scope +\.ai/repo/policy\.yaml — outside the record sections $SECTIONS: $RECORDS_ONLY"
+close
+git checkout -q -- .ai/repo/policy.yaml
+
 # 5: a misspelt value restricts rather than loosens
 sed -e 's/^name: explore$/name: sketch/' -e 's/^  writes: records$/  writes: recrods/' \
   .ai/repo/profiles/explore.yaml > .ai/repo/profiles/sketch.yaml
@@ -122,3 +158,21 @@ expect_no_grep 'record sections'
 git checkout -q -- .ai/repo/policy.yaml
 note
 expect_exit 0 "$MJ" finish --outcome partial
+
+# 8: under the system bash (3.2 on macOS, which has no BASHPID): start, check and watch run, and
+# watch's subshell still leaves the task's profile to the scope doctrine
+SYS_BASH=/bin/bash
+[ -x "$SYS_BASH" ] || skip "no /bin/bash on this machine"
+expect_exit 15 "$SYS_BASH" "$MJ" start "under the floor" --scope lib --profile explore
+expect_grep "scope entry 'lib' is outside the record sections"
+expect_exit 0 "$SYS_BASH" "$MJ" start "under the floor" --scope .ai/repo/project --profile explore
+expect_grep '^writes: records$' .ai/local/state/current.yaml
+sed -i.bak '/^writes: /d' .ai/local/state/current.yaml; rm -f .ai/local/state/current.yaml.bak
+printf '# a note\n' >> .ai/repo/policy.yaml
+expect_exit 10 "$SYS_BASH" "$MJ" check --rule majordomus.scope-integrity
+expect_grep "FAIL scope +\.ai/repo/policy\.yaml — outside the record sections"
+LAST_OUT="$("$SYS_BASH" "$MJ" watch 2>&1)" || true
+expect_grep "scope +\.ai/repo/policy\.yaml — outside the record sections $SECTIONS: $RECORDS_ONLY"
+expect_no_grep "can't open file|unbound variable"
+close
+git checkout -q -- .ai/repo/policy.yaml

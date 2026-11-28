@@ -212,6 +212,15 @@ mj_is_record_path() {
 # or `any` lets it change anything; every other value restricts, so a misspelt value never
 # loosens the constraint.
 mj_profile_writes_records() { case "$(mj_pro verification.writes)" in ""|any) return 1 ;; esac; return 0; }
+# What the active task may write: the value start recorded, or the profile's now when the record
+# names none (a task started before the key). A constraint narrows and never loosens (ADR 0232),
+# so a task that edits its profile to drop the key mid-task is judged by what it started under.
+mj_task_writes() {
+  local v; v="$(mj_cur writes)"
+  case "$v" in ""|any) v="$(mj_pro verification.writes)" ;; esac
+  printf '%s' "$v"
+}
+mj_task_writes_records() { case "$(mj_task_writes)" in ""|any) return 1 ;; esac; return 0; }
 
 # Resolve the repository layout. Never fails: a repository with no AI layer resolves to
 # the paths init would create, so init and doctor can name them.
@@ -268,6 +277,9 @@ mj_resolve_layout() {
   export MJ_LAYOUT MJ_AI_DIR MJ_AI_MANIFEST MJ_AI_REPO_DIR MJ_AI_LOCAL_DIR MJ_STATE_DIR
   export MJ_POLICY_FILE MJ_SCOPE_FILE MJ_PROFILES_DIR MJ_PROMPTS_DIR MJ_PROJECT_DIR MJ_RULES_DIR MJ_KNOWLEDGE_DIR
   export MJ_ADRS_DIR MJ_SKILLS_DIR MJ_WORKFLOWS_DIR MJ_PROVIDERS_DIR MJ_TEMPLATES_DIR MJ_CACHE_DIR
+  # mj_is_record_path's cache is this layout's, never one the environment handed in: an
+  # inherited MJ_RECORD_SECTIONS=. would have made every path a record (I4821)
+  unset MJ_RECORD_SECTIONS
   return 0
 }
 
@@ -1563,11 +1575,23 @@ mj_load_profile() {
   # Only the process that made the file removes it: a subshell inherits the name, and watch's
   # `( mj_cmd_context )` removed the task's profile from under the scope doctrine that read
   # it next (I4821). The subshell forgets the name and keeps a file of its own.
-  if [ "${MJ_PRO_FLAT_PID:-}" = "$BASHPID" ]; then rm -f "${MJ_PRO_FLAT:-}" 2>/dev/null || true; fi
+  local me; mj_shell_pid_into me
+  if [ "${MJ_PRO_FLAT_PID:-}" = "$me" ]; then rm -f "${MJ_PRO_FLAT:-}" 2>/dev/null || true; fi
   MJ_PRO_FLAT=""
   [ -f "$MJ_PROFILES_DIR/$name.yaml" ] || return 1
-  MJ_PRO_FLAT="$(mktemp "${TMPDIR:-/tmp}/mj.pro.XXXXXX")"; MJ_PRO_FLAT_PID="$BASHPID"
+  MJ_PRO_FLAT="$(mktemp "${TMPDIR:-/tmp}/mj.pro.XXXXXX")"; MJ_PRO_FLAT_PID="$me"
   mj_yaml_flatten "$MJ_PROFILES_DIR/$name.yaml" > "$MJ_PRO_FLAT" || return 2
+}
+# The pid of the shell running this line, into the variable named $1, in a subshell too, where
+# $$ is still the parent's. Bash 4 says it as BASHPID; bash 3.2, the floor (README), has none,
+# and asking sh through a command substitution answers the substitution's own fork, a new pid
+# each time. Through a file, sh's parent is this shell: the same pid on every call here, and
+# another one in a subshell.
+mj_shell_pid_into() {
+  if [ -n "${BASHPID:-}" ]; then printf -v "$1" '%s' "$BASHPID"; return 0; fi
+  local f; f="$(mktemp "${TMPDIR:-/tmp}/mj.pid.XXXXXX")"
+  # shellcheck disable=SC2016 # $PPID is sh's, expanded by sh
+  sh -c 'echo $PPID' > "$f"; IFS= read -r "$1" < "$f" || true; rm -f "$f"
 }
 mj_pro() { [ -n "${MJ_PRO_FLAT:-}" ] || return 0; mj_yget "$MJ_PRO_FLAT" "$1"; }
 
