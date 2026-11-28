@@ -84555,7 +84555,10 @@
             ".ai/repo/ci/plan.yaml",
             "test/cases/4775_a_colliding_issue_is_refused_naming_its_holder.sh"
           ],
-          "serves": [],
+          "serves": [
+            "merging-and-referencing-are-enforced#one-allocator",
+            "merging-and-referencing-are-enforced#work-in-review-is-not-next"
+          ],
           "slug": "a-colliding-issue-is-refused-naming-its-holder",
           "started_at": "2026-11-25T10:13:48Z",
           "started_event": "sha256:97881f614e4b2270bf4681488fbc10d3d2f1ea561d117abfd17e79bee4f2302c",
