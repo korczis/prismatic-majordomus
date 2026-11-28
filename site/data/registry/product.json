@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.4.0"
   },
-  "fingerprint": "dce9136afac7d01a54eafc9a0b7afdf73bd9b42aa13d72a43fc3e87c1ddf70ed",
+  "fingerprint": "ae33ff451eef5a182226b5f4496a762676d5e21efedc68a9b73a9b508b4a0907",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -17,8 +17,8 @@
     "modules_covered": 59,
     "commands": 30,
     "commands_covered": 30,
-    "kinds": 31,
-    "kinds_covered": 31
+    "kinds": 30,
+    "kinds_covered": 30
   },
   "surfaces": [
     {
@@ -37,7 +37,7 @@
       "id": "mcp",
       "title": "MCP",
       "route": "/registry/mcp/",
-      "features": 28
+      "features": 27
     },
     {
       "id": "cockpit",
@@ -1729,7 +1729,7 @@
           "surfaces": {
             "cli": true,
             "api": false,
-            "mcp": true,
+            "mcp": false,
             "cockpit": true,
             "docs": true
           },
@@ -6669,7 +6669,6 @@
         "recover"
       ],
       "kinds": [
-        "session",
         "prompt"
       ],
       "rules": [
@@ -7011,10 +7010,6 @@
         }
       ],
       "kind_refs": [
-        {
-          "name": "session",
-          "objects": 95
-        },
         {
           "name": "prompt",
           "objects": 5
@@ -7367,11 +7362,11 @@
       "counts": {
         "capabilities": 20,
         "mcp_tools": 20,
-        "mcp_resources": 105,
+        "mcp_resources": 10,
         "http_routes": 20,
         "cli_paths": 8,
         "commands": 7,
-        "objects": 100,
+        "objects": 5,
         "rules": 8,
         "enforced_rules": 7,
         "docs": 2,
@@ -12515,9 +12510,7 @@
         "capture",
         "watch"
       ],
-      "kinds": [
-        "session"
-      ],
+      "kinds": [],
       "rules": [
         "majordomus.ledger-integrity",
         "project.never-author-identity",
@@ -12565,7 +12558,7 @@
       "surfaces": {
         "cli": true,
         "api": false,
-        "mcp": true,
+        "mcp": false,
         "cockpit": true,
         "docs": true
       },
@@ -12596,12 +12589,7 @@
           "read_only": true
         }
       ],
-      "kind_refs": [
-        {
-          "name": "session",
-          "objects": 95
-        }
-      ],
+      "kind_refs": [],
       "rule_refs": [
         {
           "id": "majordomus.ledger-integrity",
@@ -12832,11 +12820,11 @@
       "counts": {
         "capabilities": 0,
         "mcp_tools": 0,
-        "mcp_resources": 95,
+        "mcp_resources": 0,
         "http_routes": 0,
         "cli_paths": 0,
         "commands": 4,
-        "objects": 95,
+        "objects": 0,
         "rules": 4,
         "enforced_rules": 4,
         "docs": 2,
@@ -16801,13 +16789,12 @@
         "surfaces": {
           "cli": true,
           "api": false,
-          "mcp": true,
+          "mcp": false,
           "cockpit": true,
           "docs": true
         },
         "exposed": [
           "cli",
-          "mcp",
           "cockpit",
           "docs"
         ],
@@ -17922,14 +17909,6 @@
         ]
       },
       {
-        "id": "session",
-        "title": "session (95)",
-        "features": [
-          "continuity",
-          "provenance"
-        ]
-      },
-      {
         "id": "skill",
         "title": "skill (11)",
         "features": [
@@ -18906,17 +18885,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4129,
+    "capabilities": 4035,
     "builtin": 235,
-    "declarative": 3894,
+    "declarative": 3800,
     "modules": 62,
     "mcp_tools": 219,
-    "mcp_resources": 3952,
+    "mcp_resources": 3858,
     "http_routes": 223,
     "cli_commands": 231,
     "shell_commands": 30,
-    "kinds": 34,
-    "objects": 3894,
+    "kinds": 33,
+    "objects": 3800,
     "by_kind": {
       "adr": 170,
       "application": 5,
@@ -18946,10 +18925,9 @@
       "release-record": 46,
       "rule": 192,
       "scope": 1,
-      "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 712,
+      "test": 713,
       "use-case": 49,
       "workspace": 1
     },
