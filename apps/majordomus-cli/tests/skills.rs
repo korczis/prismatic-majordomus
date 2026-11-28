@@ -247,6 +247,18 @@ classes:
     gates: full
 ";
 
+/// A CI model in which nothing a change to a skill selects runs the skills verification.
+const UNVERIFYING_MODEL: &str = "version: 1
+gates:
+  - id: unrelated
+    job: structure
+    runs: scripts/unrelated
+classes:
+  - id: skills
+    paths: [.ai/repo/skills/**]
+    gates: [unrelated]
+";
+
 #[test]
 fn a_skill_tested_documented_enforced_and_used_is_proven_and_each_debt_names_itself() {
     let f = skilled();
@@ -266,18 +278,37 @@ fn a_skill_tested_documented_enforced_and_used_is_proven_and_each_debt_names_its
             .collect()
     };
 
-    // a doctrine and no gate: enforcement is owed, and the debt names the missing gate
+    // a doctrine and no CI model: doctor's dispatch is the enforcement, and no gate is owed
+    // by a repository that declares no CI model (I4256)
     f.write(".ai/repo/rules/project/skills-checked.v1.md", &doctrine());
     f.commit("a doctrine for skills");
     let s = explain(&f);
     assert_eq!(s["enforced"]["doctrine"], "project.skills-checked", "{s}");
-    assert_eq!(s["enforced"]["enforced"], false);
+    assert_eq!(s["enforced"]["enforced"], true, "{s}");
+    assert!(
+        !messages(&s).iter().any(|m| m.starts_with("unenforced")),
+        "no CI model, no gate owed: {s}"
+    );
+
+    // a CI model none of whose gates verifies skills: the gate is owed, the debt names it,
+    // and its remedy is a command of the tool, not a script of the tool's own tree
+    f.write(".ai/repo/ci/gates.yaml", UNVERIFYING_MODEL);
+    f.commit("a CI model without a skills gate");
+    let s = explain(&f);
+    assert_eq!(s["enforced"]["enforced"], false, "{s}");
     assert!(
         messages(&s).contains(
             &"unenforced: skill 'alpha': no CI gate selected by a change to .ai/repo/skills/alpha/SKILL.md runs `skills verify`".to_string()
         ),
         "{s}"
     );
+    let unenforced = s["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|x| x["code"] == "unenforced")
+        .unwrap();
+    assert_eq!(unenforced["reproduce"], "majordomus skills explain alpha");
 
     // the gate model, a page, and a recorded passing run of the naming test
     f.write(".ai/repo/ci/gates.yaml", MODEL);
@@ -313,6 +344,50 @@ fn a_skill_tested_documented_enforced_and_used_is_proven_and_each_debt_names_its
     );
     assert_eq!(s["documented"]["documented"], true);
     assert_eq!(s["findings"], json!([]), "a proven skill owes nothing");
+}
+
+#[test]
+fn a_marker_in_the_adopters_own_test_proves_a_skill_where_no_case_exists() {
+    // the adopter of I4256: no test/cases, its tests in tests/, in Python, run by no runner
+    // the evidence ledger knows
+    let f = skilled();
+    f.remove("test/cases/01_alpha.sh");
+    f.write(
+        "tests/test_skills.py",
+        &format!("# {MARKER} alpha\ndef test_alpha():\n    assert True\n"),
+    );
+    f.commit("the adopter's own test names the skill");
+    let (code, v) = cli_json(&f.root(), &["skills", "verify"]);
+    assert_eq!(code, 0, "a skill its own tests name is no orphan: {v}");
+    assert!(!codes(&v).contains(&"fail:untested".to_string()), "{v}");
+    let (_, s) = cli_json(&f.root(), &["skills", "explain", "alpha"]);
+    assert_eq!(s["standing"], "partial", "{s}");
+    assert_eq!(s["tested"]["state"], "unrunnable", "{s}");
+    assert_eq!(s["tested"]["tests"][0]["path"], "tests/test_skills.py");
+    assert!(
+        s["tested"]["tests"][0].get("test").is_none(),
+        "no runner of the ledger owns it: {s}"
+    );
+
+    // a marker anywhere else proves nothing, and the orphan names where tests are read from
+    f.remove("tests/test_skills.py");
+    f.write("lib/check_skills.py", &format!("# {MARKER} alpha\n"));
+    f.commit("the marker leaves the test paths");
+    let (code, v) = cli_json(&f.root(), &["skills", "verify"]);
+    assert_eq!(code, 10, "{v}");
+    let untested = v["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|x| x["code"] == "untested")
+        .unwrap_or_else(|| panic!("no untested finding: {v}"));
+    assert!(
+        untested["message"]
+            .as_str()
+            .unwrap()
+            .contains("under the test paths the scope declares (**/test/**, **/tests/**)"),
+        "{untested}"
+    );
 }
 
 #[test]

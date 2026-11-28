@@ -8,13 +8,18 @@
 //!
 //! So four facts are derived here, per skill, on every read, and none is authored:
 //!
-//! * **tested** — a behavioural case or crate test names the skill with the marker
-//!   `majordomus-skill: <id>` on a comment line, and the evidence ledger holds a run of that
-//!   test. The run is judged by the same judgement a rule's
-//!   named test gets, so a test cannot be current for a rule and stale for a skill;
-//! * **documented** — the site's page projection for the skill is a tracked file;
-//! * **enforced** — a dispatched rule validates skills (its validator is `skills`) and a CI
-//!   gate whose command runs the skills verification is selected by a change to the skill;
+//! * **tested** — a test names the skill with the marker `majordomus-skill: <id>` on a
+//!   comment line, and the evidence ledger holds a run of that test. A test is a tracked file
+//!   under the repository's declared test paths (the scope's `tests`, `test/**` and `tests/**`
+//!   when it declares none), so an adopter's `tests/test_skills.py` names a skill as this
+//!   repository's cases do (I4256). The run is judged by the same judgement a rule's named
+//!   test gets, so a test cannot be current for a rule and stale for a skill; a test no
+//!   runner of the ledger owns names the skill and is `unrunnable`, a debt and not an orphan;
+//! * **documented** — the site's page projection for the skill is a tracked file, owed only
+//!   where the repository publishes skill pages;
+//! * **enforced** — a dispatched rule validates skills (its validator is `skills`) and, where
+//!   the repository declares a CI model, a CI gate whose command runs the skills verification
+//!   is selected by a change to the skill;
 //! * **used** — an invocation surface (a workflow, a prompt, a profile, a provider template,
 //!   a recipe, a CI workflow, a root bootstrap) references the skill by its URI
 //!   `majordomus://skill/<id>` or by the path of its `SKILL.md`.
@@ -51,7 +56,7 @@ use serde_json::Value;
 
 use crate::discovery::glob::Glob;
 use crate::evidence::{Ledger, ProofState, TestId};
-use crate::gates::model::GateModel;
+use crate::gates::model::{GateModel, MODEL_PATH};
 use crate::index::Index;
 use crate::model::Severity;
 
@@ -75,10 +80,6 @@ pub const SKILLS_VERIFY_COMMAND: &str = "skills verify";
 
 /// The validator a dispatched rule names when it is the doctrine that validates skills.
 pub const SKILLS_VALIDATOR: &str = "skills";
-
-/// Where tests live that a skill marker is read from: the behavioural cases and the crate's
-/// integration tests, the two runners the evidence ledger records.
-const TEST_DIRS: &[&str] = &["test/cases", "apps/majordomus-cli/tests"];
 
 /// The invocation surfaces outside the layer's own sections: recipes, CI workflows and the
 /// root bootstraps. The layer's workflows, prompts, profiles and provider templates are added
@@ -493,18 +494,22 @@ impl Skills {
             .unwrap_or_else(|| ".ai/repo/skills".to_string());
         let tracked: Vec<String> = crate::git::ls_files_all(&root).unwrap_or_default();
         let tracked_set: BTreeSet<&str> = tracked.iter().map(String::as_str).collect();
+        let test_paths = index.scoped.scope.declaration().tests();
 
         let objects: Vec<&crate::model::Object> =
             index.objects.iter().filter(|o| o.kind == SKILL).collect();
         let ids: BTreeSet<String> = objects.iter().map(|o| skill_id(o)).collect();
 
-        let markers = test_markers(&root, &tracked);
+        let markers = test_markers(&root, &tracked, &index.scoped.scope);
         let invocations = invocation_references(&root, &tracked, index, &skills_dir);
         let comparisons = crate::rules::ledger_comparisons(&root, ledger);
         let doctrine = crate::rules::definitions(index)
             .into_iter()
             .find(|d| d.enforcement.validator.as_deref() == Some(SKILLS_VALIDATOR))
             .map(|d| d.id);
+        // the gate half of enforcement is owed only where the repository declares a CI model
+        // (I4256): an adopter with none was told to run a script only this tool's tree holds
+        let ci_declared = tracked_set.contains(MODEL_PATH);
         let model = GateModel::load(&root).ok();
 
         let mut findings = Vec::new();
@@ -565,7 +570,9 @@ impl Skills {
                         subject: path.clone(),
                         message: format!(
                             "orphan: no test names skill '{id}'; add `{TEST_MARKER} {id}` on a \
-                             comment line of the case or crate test that exercises it"
+                             comment line of the test that exercises it, under the test paths \
+                             the scope declares ({})",
+                            test_paths.join(", ")
                         ),
                         reproduce: explain.clone(),
                     }),
@@ -614,7 +621,7 @@ impl Skills {
 
             // enforced
             let gates = verifying_gates(model.as_ref(), &path);
-            let enforced = doctrine.is_some() && !gates.is_empty();
+            let enforced = doctrine.is_some() && (!ci_declared || !gates.is_empty());
             if active && !enforced {
                 own.push(SkillFinding {
                     level: SkillFindingLevel::Warn,
@@ -631,7 +638,7 @@ impl Skills {
                              `{SKILLS_VERIFY_COMMAND}`"
                         ),
                     },
-                    reproduce: "scripts/ci-plan".into(),
+                    reproduce: explain.clone(),
                 });
             }
 
@@ -934,14 +941,16 @@ pub fn publishes_skill_pages(tracked: &BTreeSet<&str>) -> bool {
     tracked.iter().any(|p| p.starts_with(&prefix))
 }
 
-/// Every tracked test a runner owns that carries a marker, with the ids it names.
-fn test_markers(root: &Path, tracked: &[String]) -> BTreeMap<String, BTreeSet<String>> {
+/// Every tracked test that carries a marker, with the ids it names: a file under the test
+/// paths the scope declares, whatever runs it (I4256).
+fn test_markers(
+    root: &Path,
+    tracked: &[String],
+    scope: &crate::scope::Scope,
+) -> BTreeMap<String, BTreeSet<String>> {
     let mut out: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     for path in tracked {
-        if !TEST_DIRS.iter().any(|d| path.starts_with(&format!("{d}/"))) {
-            continue;
-        }
-        if TestId::of(path).is_none() {
+        if !scope.is_test(path) {
             continue;
         }
         let Ok(text) = std::fs::read_to_string(root.join(path)) else {
@@ -1230,7 +1239,10 @@ mod tests {
             std::fs::write(p, text).unwrap();
         };
         write("test/cases/02_present.sh", &format!("# {M} alpha\ntrue\n"));
-        write("test/cases/README.md", &format!("# {M} beta\n"));
+        // an adopter's test, which no runner of the ledger owns, names a skill all the same
+        write("tests/test_skills.py", &format!("# {M} beta\n"));
+        // a file outside the declared test paths is no test, whatever it carries
+        write("lib/not_a_test.sh", &format!("# {M} gamma\n"));
         write(
             &format!("{workflows}/present.md"),
             "Follow majordomus://skill/alpha.\n",
@@ -1238,7 +1250,8 @@ mod tests {
         let tracked: Vec<String> = [
             "test/cases/01_gone.sh",
             "test/cases/02_present.sh",
-            "test/cases/README.md",
+            "tests/test_skills.py",
+            "lib/not_a_test.sh",
             &format!("{workflows}/gone.md"),
             &format!("{workflows}/present.md"),
         ]
@@ -1246,10 +1259,10 @@ mod tests {
         .map(|s| s.to_string())
         .collect();
 
-        let markers = test_markers(root, &tracked);
+        let markers = test_markers(root, &tracked, &index.scoped.scope);
         assert_eq!(
             markers.keys().collect::<Vec<_>>(),
-            ["test/cases/02_present.sh"]
+            ["test/cases/02_present.sh", "tests/test_skills.py"]
         );
 
         let invoked = invocation_references(root, &tracked, &index, ".ai/repo/skills");

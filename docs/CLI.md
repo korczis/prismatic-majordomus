@@ -1127,7 +1127,7 @@ website and for MCP (`majordomus://skill/<id>`), or for none of them. See
 ```
 majordomus skills list [--json]        every skill: id, status, version, description
 majordomus skills show <id> [--json]   the repository-relative path, then the file as written
-majordomus skills check [--json]       validate every skill and every reference it makes
+majordomus skills check [--json]       validate every skill and every reference it makes, then its proof
 ```
 
 - `list` prints one line per discovered skill in discovery order, invalid ones included
@@ -1148,6 +1148,11 @@ majordomus skills check [--json]       validate every skill and every reference 
   references — and exits `10` on any failure. A repository with no skills is a `WARN`,
   never a pass over nothing. An absent allow-list (`share/allow/skill.txt`, a distribution
   that was not generated) is `13`, naming `majordomus generate allow`.
+- `check` then reads the proof doctor fails on — the executable's `skills.verify`, through
+  the fleet pack's waiver doctor applies — so a clean `check` is never followed by a doctor
+  that refuses an orphan (I4256): an orphan, a failing run and a binding to nothing are each
+  a `FAIL` with the same subject and message in both, and each debt a `WARN`. When the
+  executable or `jq` is absent the proof is a `WARN`: unknown, never a pass.
 
 `doctor` and `watch` run the same examination through the doctrine
 `majordomus.skill-integrity`; `scripts/generate-site-data` reads the same catalogue and

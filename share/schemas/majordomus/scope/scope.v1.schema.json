@@ -23,6 +23,13 @@
         "$ref": "#/$defs/pathspec"
       }
     },
+    "tests": {
+      "description": "Where the repository's tests live: pathspecs anchored at the repository root, read only where in admits them. A test names the skills it exercises with the marker majordomus-skill: <id> on a comment line. Absent, a test/ or tests/ directory at any depth (**/test/**, **/tests/**); an empty list declares a repository with no tests.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pathspec"
+      }
+    },
     "out": {
       "type": "object",
       "additionalProperties": false,

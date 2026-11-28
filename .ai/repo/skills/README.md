@@ -104,9 +104,9 @@ about every skill on every read, and none of them is written anywhere
 
 | fact | derived from |
 |---|---|
-| tested | a case or crate test naming it with `majordomus-skill: <id>` on a comment line, and the evidence ledger's latest run of that test |
-| documented | the tracked page `site/content/skills/<id>.md` |
-| enforced | the doctrine whose validator is `skills`, and a CI gate running `skills verify` that a change to the skill selects |
+| tested | a test naming it with `majordomus-skill: <id>` on a comment line, and the evidence ledger's latest run of that test; a test is a tracked file under the test paths the scope declares (`tests` in `scope.yaml`; a `test/` or `tests/` directory at any depth when absent), in any language |
+| documented | the tracked page `site/content/skills/<id>.md`, owed only where the repository publishes skill pages |
+| enforced | the doctrine whose validator is `skills`, and, where the repository declares a CI model (`.ai/repo/ci/gates.yaml`), a CI gate running `skills verify` that a change to the skill selects |
 | used | a workflow, prompt, profile, provider template, recipe, CI workflow or root bootstrap referencing `majordomus://skill/<id>` or the path of its `SKILL.md` |
 
 ```bash
@@ -118,8 +118,8 @@ majordomus skills verify             # exit 10 on an orphan, a failing run, a br
 These are commands of the Rust executable (`bin/majordomus-cli`), also served as
 `GET /api/v1/skills`, `/api/v1/skills/explain?id=` and `/api/v1/skills/verify`, and as the MCP
 tools `majordomus_skills`, `majordomus_skill_explain` and `majordomus_skills_verify`. An active
-skill no test names or nothing invokes is an orphan and fails `skills verify`, `doctor` and the
-`skills-proof` gate; so does a test or an invocation naming a skill that does not exist.
+skill no test names or nothing invokes is an orphan and fails `skills verify`, `skills check`,
+`doctor` and the `skills-proof` gate; so does a test or an invocation naming a skill that does not exist.
 Evidence that is not current, a missing page and a missing gate are warnings. A draft or
 deprecated skill owes none of it. Adding an active skill therefore means adding, in the same
 change, the test that names it and the surface that invokes it.

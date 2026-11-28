@@ -7,14 +7,25 @@ profile: implementation
 parallel_safe: true
 objective: "Test markers are read from the repository's declared test paths (scope or policy, with tests/ and test/ as defaults); the page and gate warnings apply only where the repository declares a site and a CI model; `skills check` reports what doctor will fail on."
 why: "An adopter's field report (a private Python client repository adopted from the v1.0.0-alpha.8 release on 2026-10-27, with the plan model, project rules, knowledge, skills, Claude Code capture and a GitHub projection all in use) found: doctor failed every skill as untested although tests/test_skills.py named each one: skill/mod.rs reads markers only from test/cases and apps/majordomus-cli/tests, so the adopter added a test/cases shim. Its warnings also named site/content/skills/<id>.md, scripts/generate-site-data and scripts/ci-plan, which exist only in the tool's source, while `skills check` reported every skill valid."
-current_state: "TEST_DIRS and SKILL_PAGES_DIR are the tool's own layout; skills check and doctor disagree. Re-read at origin/master 46775282570 on 2026-11-26 (merged_not_recorded drift): 07490cfd1f9 delivered criterion 2 only (a skill page is owed only where the repository publishes skill pages; case 391 and tests/skills.rs, both green in validate run 45538902002). No case proves a skill by a tests/test_x.py marker (criterion 1), the case the validation names (4256_a_skill_is_proved_where_the_adopter_tests) does not exist, and nothing compares skills check with doctor (criterion 3)."
+current_state: "Delivered on branch fix/I4256-a-skill-is-proved-where-the-adopter-tests. Test markers are read from the test paths the scope declares (the optional `tests` key of scope.yaml; absent, a test/ or tests/ directory at any depth, **/test/** and **/tests/**), only where `in` admits them, from any tracked file whatever runs it; TEST_DIRS is gone, and an adopter test no ledger runner owns names the skill as unrunnable, a debt and not an orphan. The gate half of enforcement is owed only where the repository tracks .ai/repo/ci/gates.yaml, and its remedy is `majordomus skills explain <id>`, not scripts/ci-plan. `skills check` runs the proof half doctor runs (lib/skills.sh mj_skills_proof, one function with the doctrine and plain reporters, the fleet waiver included), so the two refuse the same orphans. Criterion 2 was delivered earlier by 07490cfd1f9. Case 4256 proves criteria 1 and 3; cases 391 and 4227 and tests/skills.rs follow the new enforcement rule."
 desired_state: "Test markers are read from the repository's declared test paths (scope or policy, with tests/ and test/ as defaults); the page and gate warnings apply only where the repository declares a site and a CI model; `skills check` reports what doctor will fail on."
 scope:
   - ".ai/repo/project/issues/I4256.yaml"
   - "apps/majordomus-cli/src/skill/mod.rs"
+  - "apps/majordomus-cli/src/scope.rs"
+  - "apps/majordomus-cli/tests/skills.rs"
   - "lib/skills.sh"
+  - "share/schemas/majordomus/scope/scope.v1.schema.json"
+  - "share/allow/scope.txt"
   - "share/skeleton/ai/repo/scope.yaml"
   - "test/cases/4256_a_skill_is_proved_where_the_adopter_tests.sh"
+  - "test/cases/391_skills_are_proven_capabilities.sh"
+  - "test/cases/4227_a_fleet_skill_is_proved_by_its_pack.sh"
+  - "test/cases/95_skills.sh"
+  - "docs/SCOPE.md"
+  - "docs/CLI.md"
+  - "docs/SCHEMAS.md"
+  - ".ai/repo/skills/README.md"
 depends_on: []
 acceptance_criteria:
   - "A marker in tests/test_x.py proves a skill in a repository with no test/cases"
@@ -25,4 +36,15 @@ validation:
 evidence_required:
   - "case_skill_proof_reads_the_adopters_layout"
 created_at: 2026-10-27
-updated_at: 2026-10-27
+updated_at: 2026-11-28T17:02:48Z
+started_at: 2026-11-28T17:01:23Z
+started_event: sha256:414b68c3af1deda8f801efb89c4a6bfc3dfae3794f0f10933f755bff960d2658
+completed_at: 2026-11-28T17:02:48Z
+completed_event: sha256:c383185837b6086ef383dbd58932968e2f3ada5a1131d34d94eec85ddb2cb648
+evidence:
+  - covers: "case_skill_proof_reads_the_adopters_layout"
+    type: test
+    command: "bash test/run.sh 4256_a_skill_is_proved_where_the_adopter_tests 391_skills_are_proven_capabilities 4227_a_fleet_skill_is_proved_by_its_pack 95_skills 34_command_fixtures; cargo test --test skills --test scope; cargo test --lib -- skill:: scope::"
+    result: "all pass on the branch's tree: case 4256 proves a marker in tests/test_x.py makes a skill tested in a repository with no test/cases (skills verify 0, standing partial, state unrunnable), a marker outside the test paths proves nothing, a declared scope tests key replaces the default, and skills check and doctor print the same FAIL skill lines at every step; with the check's proof half removed case 4256 fails (skills check exit 0 for an orphan); crate tests skills 6/6, scope 4/4, lib skill:: and scope:: 16/16; 95 run with MAJORDOMUS_BIN set (its site half needs an executable in its fixture copy)"
+    commit: a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0
+    recorded_at: 2026-11-28T17:02:17Z

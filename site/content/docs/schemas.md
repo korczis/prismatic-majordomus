@@ -184,6 +184,8 @@ version: 1
 in:                                   # pathspecs anchored at the root; a trailing / is the directory and everything beneath
   - .ai/repo/**
   - src/**
+tests:                                # optional; absent: **/test/**, **/tests/**
+  - tests/**
 out:                                  # wins over in; every key optional
   paths: ['.git/', '.ai/local/', '**/target/']
   binary: true                        # a NUL byte in the first 8 KiB
