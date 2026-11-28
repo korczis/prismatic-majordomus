@@ -27134,9 +27134,7 @@
           },
           "endpoint": {
             "type": "string",
-            "description": "The non-secret address a client connects to.",
-            "maxLength": 256,
-            "pattern": "^(https?://)?[A-Za-z0-9.:\\[\\]-]+$"
+            "description": "The non-secret address a client connects to: `http://` or `https://` and a host and\nport, with no user information, path, query or fragment. One with a place for a\ncredential is refused where an offer is written or read, naming the node, never the\nvalue."
           },
           "bucket": {
             "type": "string",

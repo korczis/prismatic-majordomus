@@ -130,10 +130,15 @@ pub struct Offer {
     pub provider: String,
     /// How far the endpoint is meant to be reached.
     pub scope: Scope,
-    /// The non-secret address a client connects to.
-    // an address alone, written and read only as one: see `is_an_address_alone`
+    /// The non-secret address a client connects to: `http://` or `https://` and a host and
+    /// port, with no user information, path, query or fragment. One with a place for a
+    /// credential is refused where an offer is written or read, naming the node, never the
+    /// value.
+    // an address alone, written and read only as one: see `is_an_address_alone`. The
+    // published schema of the field stays the string it was (I2670, ADDITIVE): the rule is
+    // held where the offer is written and read, not by narrowing the contract a reader
+    // already validates against.
     #[serde(serialize_with = "address_out", deserialize_with = "address_in")]
-    #[schemars(length(max = ENDPOINT_MAX), regex(pattern = ADDRESS_PATTERN))]
     pub endpoint: String,
     /// The bucket the cache lives in.
     pub bucket: String,
@@ -154,8 +159,9 @@ pub struct Offer {
 /// The longest endpoint an offer or a node file names, its scheme included.
 const ENDPOINT_MAX: usize = 256;
 
-/// What [`is_an_address_alone`] accepts without a scheme required, as the JSON Schema of an
-/// endpoint states it.
+/// What [`is_an_address_alone`] accepts without a scheme required, as the JSON Schema of a
+/// node file's endpoint states it. The public offer's schema does not carry it: narrowing a
+/// published field would break a reader that validates against it.
 const ADDRESS_PATTERN: &str = r"^(https?://)?[A-Za-z0-9.:\[\]-]+$";
 
 /// Why an endpoint is refused. It names the rule and never the value, which may be the secret.
@@ -1406,18 +1412,43 @@ mod tests {
         }
     }
 
+    /// The change is additive: the published schema of an offer's endpoint is the string it
+    /// was before the rule, with no length and no pattern, so a reader that validates an offer
+    /// against it accepts every offer it accepted; the rule is held where offers are written
+    /// and read, and a node file's own schema states it.
     #[test]
-    fn the_published_schema_of_an_endpoint_admits_only_an_address_alone() {
+    fn the_published_schema_of_an_endpoint_is_still_a_plain_string() {
         let schema = serde_json::to_value(schemars::schema_for!(Offer)).expect("schema");
         let endpoint = &schema["properties"]["endpoint"];
-        assert_eq!(endpoint["maxLength"], ENDPOINT_MAX);
-        let pattern = endpoint["pattern"].as_str().expect("a pattern");
-        let re = regex::Regex::new(pattern).expect("the pattern compiles");
+        assert_eq!(endpoint["type"], "string", "{endpoint}");
+        assert!(
+            endpoint.get("pattern").is_none(),
+            "the field is not narrowed: {endpoint}"
+        );
+        assert!(
+            endpoint.get("maxLength").is_none(),
+            "the field is not narrowed: {endpoint}"
+        );
+        let described = endpoint["description"].as_str().unwrap_or_default();
+        assert!(
+            described.contains("no user information"),
+            "the rule is said: {described}"
+        );
+        // every offer an old reader wrote with an address alone reads back the same
+        for e in PLAIN {
+            let read: Offer = serde_json::from_str(&offer_json(e)).expect(e);
+            assert_eq!(read.endpoint, e);
+        }
+        // the node file, which is not published, states the rule as a pattern
+        let local = serde_json::to_value(schemars::schema_for!(LocalProvider)).expect("schema");
+        let local = &local["properties"]["endpoint"];
+        assert_eq!(local["maxLength"], ENDPOINT_MAX);
+        let re = regex::Regex::new(local["pattern"].as_str().expect("a pattern")).unwrap();
         for e in KEYED {
-            assert!(!re.is_match(e), "the schema admits {e}");
+            assert!(!re.is_match(e), "the node file's schema admits {e}");
         }
         for e in PLAIN {
-            assert!(re.is_match(e), "the schema refuses {e}");
+            assert!(re.is_match(e), "the node file's schema refuses {e}");
         }
     }
 

@@ -6,7 +6,7 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "7327aa4126ac8d429ce8400c783c3a95bd7cdda7ec7fc57e969a273c8b00bfa6",
+    "fingerprint": "04fc74b0610e0b1948cb5ca2d1fd499a7f1024e68afe7439c05777250625418a",
     "summary": {
       "total": 4128,
       "builtin": 235,
@@ -63254,9 +63254,7 @@
                   },
                   "endpoint": {
                     "type": "string",
-                    "description": "The non-secret address a client connects to.",
-                    "maxLength": 256,
-                    "pattern": "^(https?://)?[A-Za-z0-9.:\\[\\]-]+$"
+                    "description": "The non-secret address a client connects to: `http://` or `https://` and a host and\nport, with no user information, path, query or fragment. One with a place for a\ncredential is refused where an offer is written or read, naming the node, never the\nvalue."
                   },
                   "bucket": {
                     "type": "string",
@@ -100848,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "a1cf6475c27e571106afe516375cd33b11d2c6fca2b1aa46d7d960b0359c4fb8",
+    "fingerprint": "2c6deae75447f2f3ab7a4e6b8267494686bc259260585e68d41e06e2fd7633b2",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -116762,7 +116760,7 @@
         "path": ".ai/repo/project/issues/I2670.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3585
+        "bytes": 3886
       },
       {
         "uri": "majordomus://issue/I2671",
