@@ -39,11 +39,11 @@ satisfaction:
     evidence: command
     ref: "majordomus intent explain one-kit-on-every-surface"
   - id: every-entity-linked
-    criterion: "One link resolver maps every entity id (issue, PR, commit, run, capability, rule, skill, intent, milestone, peer, worktree, release) to its canonical page on each surface, case 1091 is extended so that no id renders as plain text, and every chart and graph mark that stands for an entity (a node, an edge, a bar, a slice, a point) leads to that entity's page, as the owner's rule of 2026-11-14 requires ('every mark and every name leads to its page'); project.everything-interlinked is the blocking rule that holds it (planned proof: test/cases/1091_no_link_on_the_ui_is_dead.sh, extended by I4540, and the everything-interlinked gate of I4653)"
+    criterion: "One link resolver maps every entity id (issue, PR, commit, run, capability, rule, skill, intent, milestone, peer, worktree, release) to its canonical page on each surface, case 1091 is extended so that no id renders as plain text, and every chart and graph mark that stands for an entity (a node, an edge, a bar, a slice, a point) leads to that entity's page, as the owner's rule of 2026-11-14 requires ('every mark and every name leads to its page'); project.everything-interlinked is the blocking rule that holds it (planned proof: test/cases/1091_no_link_on_the_ui_is_dead.sh, extended by I4540, and the everything-interlinked gate of I4828)"
     evidence: command
     ref: "majordomus intent explain one-kit-on-every-surface"
   - id: every-visual-is-a-simulator
-    criterion: "Every chart, graph and scene on the three surfaces is mounted through one wrapper under share/design/js: it opens to the full viewport, closes with Escape and returns focus, is reached by a deep link, and holds its driven state (parameters, time, filters, selection) in the URL so a reload restores it; a visual that is not driven is declared static with its reason; and project.viz-ergonomics and project.everything-interlinked are blocking rules whose gates run in verify, CI and the pre-push hook, as the owner's rule of 2026-11-14 (Visuals, derivation and links) requires: 'Simulators over pictures ... Enforced, not advised' (planned by I4653; proof: its probe maximises every visual, presses Escape and reloads its URL state)"
+    criterion: "Every chart, graph and scene on the three surfaces is mounted through one wrapper under share/design/js: it opens to the full viewport, closes with Escape and returns focus, is reached by a deep link, and holds its driven state (parameters, time, filters, selection) in the URL so a reload restores it; a visual that is not driven is declared static with its reason; and project.viz-ergonomics and project.everything-interlinked are blocking rules whose gates run in verify, CI and the pre-push hook, as the owner's rule of 2026-11-14 (Visuals, derivation and links) requires: 'Simulators over pictures ... Enforced, not advised' (planned by I4828; proof: its probe maximises every visual, presses Escape and reloads its URL state)"
     evidence: command
     ref: "majordomus intent explain one-kit-on-every-surface"
   - id: readable-by-a-model
@@ -55,4 +55,4 @@ satisfaction:
     evidence: command
     ref: "majordomus intent explain one-kit-on-every-surface"
 created_at: 2026-11-07
-updated_at: 2026-11-17
+updated_at: 2026-11-28

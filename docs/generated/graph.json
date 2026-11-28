@@ -23353,7 +23353,7 @@
             "A new screen family or a new route: this intent makes the existing pages one kit",
             "A single-page application or client-side routing: pages stay server-rendered and are enhanced on the client"
           ],
-          "updated_at": "2026-11-17"
+          "updated_at": "2026-11-28"
         }
       },
       {
@@ -81088,7 +81088,7 @@
           "milestone": "one-frame-one-kit-one-library-per-job",
           "non_scope": [
             "Flowbite JS (I4536)",
-            "The chart, graph, scene and Alpine modules (I4541, I4542, I4543) and the visual wrapper (I4653)",
+            "The chart, graph, scene and Alpine modules (I4541, I4542, I4543) and the visual wrapper (I4828)",
             "Deduplicating the Cytoscape setups: they are rewritten by I4541"
           ],
           "parallel_safe": false,
@@ -81123,7 +81123,7 @@
             "one-kit-on-every-surface#one-client-core"
           ],
           "slug": "one-client-core-module",
-          "updated_at": "2026-11-17"
+          "updated_at": "2026-11-28"
         }
       },
       {
@@ -81364,7 +81364,7 @@
             "one-kit-on-every-surface#every-entity-linked"
           ],
           "slug": "one-link-resolver",
-          "updated_at": "2026-11-17",
+          "updated_at": "2026-11-28",
           "validation": [
             "bash test/run.sh 1091_no_link_on_the_ui_is_dead",
             "majordomus plan validate",
@@ -81386,7 +81386,7 @@
             "I4536",
             "I4540",
             "I4542",
-            "I4653",
+            "I4828",
             "I4494"
           ],
           "evidence_required": [
@@ -81425,7 +81425,7 @@
             "one-kit-on-every-surface#every-entity-linked"
           ],
           "slug": "one-graph-module",
-          "updated_at": "2026-11-17",
+          "updated_at": "2026-11-28",
           "validation": [
             "scripts/interaction-probe",
             "node scripts/ui audit",
@@ -81450,7 +81450,7 @@
             "/ui/trends and /trends/ render the same series from site/data/trends.json, compared by a case",
             "Every chart on the three surfaces is drawn from a table on its page (the criterion of I3792) and reads without script as that table",
             "package.json carries no chart.js",
-            "Every chart is mounted through I4653's wrapper and every mark that stands for an entity carries the href I4540's resolver gives it (case 1091)",
+            "Every chart is mounted through I4828's wrapper and every mark that stands for an entity carries the href I4540's resolver gives it (case 1091)",
             "The interaction probe drives every kiosk scene and the activity chart and fails on an empty stage or an empty canvas",
             "I2654's and I3792's acceptance criteria hold on this slice's tree, and both are closed naming this slice's delivering commit"
           ],
@@ -81459,7 +81459,7 @@
             "I4535",
             "I4536",
             "I4540",
-            "I4653"
+            "I4828"
           ],
           "evidence_required": [
             "one_chart_module_case"
@@ -81491,7 +81491,7 @@
             "one-kit-on-every-surface#every-entity-linked"
           ],
           "slug": "one-echarts-module",
-          "updated_at": "2026-11-17",
+          "updated_at": "2026-11-28",
           "validation": [
             "node scripts/ui audit",
             "scripts/interaction-probe",
@@ -81652,7 +81652,7 @@
             "I4543",
             "I4544",
             "I4545",
-            "I4653"
+            "I4828"
           ],
           "evidence_required": [
             "kit_gate_case",
@@ -81683,7 +81683,7 @@
             "one-kit-on-every-surface#one-library-per-job"
           ],
           "slug": "the-kit-is-probed-and-gated",
-          "updated_at": "2026-11-17",
+          "updated_at": "2026-11-28",
           "validation": [
             "majordomus design kit --check",
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 26_ci_wiring",
@@ -83584,61 +83584,6 @@
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib plan::delivery",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test plan_delivery",
             "bash test/run.sh 4634_a_merge_does_not_move_the_committed_delivery"
-          ]
-        }
-      },
-      {
-        "id": "majordomus://issue/I4653",
-        "kind": "issue",
-        "label": "I4653",
-        "summary": "Every chart, graph and scene is a driven model in one maximise and deep-link wrapper, and project.viz-ergonomics and project.everything-interlinked ship as blocking rules with their gates",
-        "route": "/cockpit/objects/issue/i4653",
-        "source": ".ai/repo/project/issues/I4653.yaml",
-        "facts": {
-          "created_at": "2026-11-17",
-          "depends_on": [
-            "I4535",
-            "I4536"
-          ],
-          "evidence_required": [
-            "visual_wrapper_probe",
-            "viz_rules_blocking_gate"
-          ],
-          "milestone": "one-frame-one-kit-one-library-per-job",
-          "non_scope": [
-            "Mounting each chart and graph onto the wrapper: I4541 and I4542 do it as they rewrite each",
-            "The link resolver itself (I4540)",
-            "The handbook's visuals: a single-file claude.ai Artifact with no served tree (ADR 0149), exempt from the wrapper with that reason in the rule's exemption list"
-          ],
-          "parallel_safe": false,
-          "priority": "p1",
-          "profile": "implementation",
-          "scope": [
-            "share/design/js/visual",
-            "site/diagrams.js",
-            ".ai/repo/rules/project/viz-ergonomics.v1.md",
-            ".ai/repo/rules/project/everything-interlinked.v1.md",
-            ".ai/repo/policy.yaml",
-            ".github/workflows/validate.yml",
-            ".ai/repo/ci/gates.yaml",
-            "scripts/lib/interaction-specs",
-            "scripts/interaction-probe",
-            ".ai/repo/project/issues/I4653.yaml",
-            "test/cases",
-            "test/fixtures"
-          ],
-          "serves": [
-            "one-kit-on-every-surface#every-visual-is-a-simulator",
-            "one-kit-on-every-surface#every-entity-linked"
-          ],
-          "slug": "every-visual-is-a-simulator",
-          "updated_at": "2026-11-17",
-          "validation": [
-            "scripts/interaction-probe",
-            "node scripts/ui audit",
-            "majordomus rules",
-            "bash test/run.sh <n>_every_visual_is_a_driven_model_in_one_wrapper (n from scripts/case-numbers next)",
-            "majordomus plan validate"
           ]
         }
       },
@@ -86168,6 +86113,61 @@
           "validation": [
             "bash test/run.sh 4779_homepage_check_compares_the_delivery_the_page_renders",
             "bash test/run.sh 333_homepage_narrative 3742_a_published_page_reads_delivery_at_its_build_commit"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4828",
+        "kind": "issue",
+        "label": "I4828",
+        "summary": "Every chart, graph and scene is a driven model in one maximise and deep-link wrapper, and project.viz-ergonomics and project.everything-interlinked ship as blocking rules with their gates",
+        "route": "/cockpit/objects/issue/i4828",
+        "source": ".ai/repo/project/issues/I4828.yaml",
+        "facts": {
+          "created_at": "2026-11-17",
+          "depends_on": [
+            "I4535",
+            "I4536"
+          ],
+          "evidence_required": [
+            "visual_wrapper_probe",
+            "viz_rules_blocking_gate"
+          ],
+          "milestone": "one-frame-one-kit-one-library-per-job",
+          "non_scope": [
+            "Mounting each chart and graph onto the wrapper: I4541 and I4542 do it as they rewrite each",
+            "The link resolver itself (I4540)",
+            "The handbook's visuals: a single-file claude.ai Artifact with no served tree (ADR 0149), exempt from the wrapper with that reason in the rule's exemption list"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "share/design/js/visual",
+            "site/diagrams.js",
+            ".ai/repo/rules/project/viz-ergonomics.v1.md",
+            ".ai/repo/rules/project/everything-interlinked.v1.md",
+            ".ai/repo/policy.yaml",
+            ".github/workflows/validate.yml",
+            ".ai/repo/ci/gates.yaml",
+            "scripts/lib/interaction-specs",
+            "scripts/interaction-probe",
+            ".ai/repo/project/issues/I4828.yaml",
+            "test/cases",
+            "test/fixtures"
+          ],
+          "serves": [
+            "one-kit-on-every-surface#every-visual-is-a-simulator",
+            "one-kit-on-every-surface#every-entity-linked"
+          ],
+          "slug": "every-visual-is-a-simulator",
+          "updated_at": "2026-11-28",
+          "validation": [
+            "scripts/interaction-probe",
+            "node scripts/ui audit",
+            "majordomus rules",
+            "bash test/run.sh <n>_every_visual_is_a_driven_model_in_one_wrapper (n from scripts/case-numbers next)",
+            "majordomus plan validate"
           ]
         }
       },
@@ -94587,7 +94587,7 @@
             "test/fixtures"
           ],
           "slug": "one-frame-one-kit-one-library-per-job",
-          "updated_at": "2026-11-17",
+          "updated_at": "2026-11-28",
           "validation": [
             "majordomus plan validate",
             "majordomus intent validate",
@@ -156386,7 +156386,7 @@
       },
       {
         "source": "majordomus://issue/I4541",
-        "target": "majordomus://issue/I4653",
+        "target": "majordomus://issue/I4828",
         "kind": "depends_on"
       },
       {
@@ -156416,7 +156416,7 @@
       },
       {
         "source": "majordomus://issue/I4542",
-        "target": "majordomus://issue/I4653",
+        "target": "majordomus://issue/I4828",
         "kind": "depends_on"
       },
       {
@@ -156521,7 +156521,7 @@
       },
       {
         "source": "majordomus://issue/I4546",
-        "target": "majordomus://issue/I4653",
+        "target": "majordomus://issue/I4828",
         "kind": "depends_on"
       },
       {
@@ -156992,26 +156992,6 @@
       {
         "source": "majordomus://issue/I4634",
         "target": "majordomus://milestone/truthful-plan-surfaces",
-        "kind": "belongs_to"
-      },
-      {
-        "source": "majordomus://issue/I4653",
-        "target": "kind:issue",
-        "kind": "is_a"
-      },
-      {
-        "source": "majordomus://issue/I4653",
-        "target": "majordomus://issue/I4535",
-        "kind": "depends_on"
-      },
-      {
-        "source": "majordomus://issue/I4653",
-        "target": "majordomus://issue/I4536",
-        "kind": "depends_on"
-      },
-      {
-        "source": "majordomus://issue/I4653",
-        "target": "majordomus://milestone/one-frame-one-kit-one-library-per-job",
         "kind": "belongs_to"
       },
       {
@@ -157672,6 +157652,26 @@
       {
         "source": "majordomus://issue/I4810",
         "target": "majordomus://milestone/truthful-plan-surfaces",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4828",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4828",
+        "target": "majordomus://issue/I4535",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4828",
+        "target": "majordomus://issue/I4536",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4828",
+        "target": "majordomus://milestone/one-frame-one-kit-one-library-per-job",
         "kind": "belongs_to"
       },
       {
