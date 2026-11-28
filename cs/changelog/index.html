@@ -184,8 +184,8 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
     <dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
       <dt class="text-body-subtle">aktuální verze</dt><dd class="min-w-0 break-all font-mono text-heading">1.4.0</dd>
       <dt class="text-body-subtle">dokument</dt><dd class="min-w-0 break-all font-mono text-heading">majordomus/changelog/v1</dd>
-      <dt class="text-body-subtle">promítnuto z</dt><dd class="min-w-0 break-all font-mono text-heading"><a href="https://github.com/korczis/prismatic-majordomus/blob/a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0/docs/generated/changelog.json" class="inline-block py-1 text-fg-brand hover:underline">docs/generated/changelog.json</a></dd>
-      <dt class="text-body-subtle">pro čtenáře</dt><dd class="min-w-0 break-all font-mono text-heading"><a href="https://github.com/korczis/prismatic-majordomus/blob/a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0/docs/generated/changelog.md" class="inline-block py-1 text-fg-brand hover:underline">docs/generated/changelog.md</a></dd>
+      <dt class="text-body-subtle">promítnuto z</dt><dd class="min-w-0 break-all font-mono text-heading"><a href="https://github.com/korczis/prismatic-majordomus/blob/54fcf798031378b5cdb6a25ae1e824b6d0a7c550/docs/generated/changelog.json" class="inline-block py-1 text-fg-brand hover:underline">docs/generated/changelog.json</a></dd>
+      <dt class="text-body-subtle">pro čtenáře</dt><dd class="min-w-0 break-all font-mono text-heading"><a href="https://github.com/korczis/prismatic-majordomus/blob/54fcf798031378b5cdb6a25ae1e824b6d0a7c550/docs/generated/changelog.md" class="inline-block py-1 text-fg-brand hover:underline">docs/generated/changelog.md</a></dd>
     </dl>
   </div><div class="mt-4 rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs">
     <span class="mb-2 block font-mono text-xs uppercase tracking-wide text-body-subtle">stejná hodnota, jinde</span>
@@ -203,6 +203,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </section>
 
   <nav class="mt-10 flex flex-wrap gap-2" aria-label="Verze">
+    <a href="#1-4-0" class="rounded-base border border-default bg-neutral-primary-soft px-3 py-1.5 font-mono text-sm text-fg-brand hover:underline">v1.4.0</a>
     <a href="#1-3-0" class="rounded-base border border-default bg-neutral-primary-soft px-3 py-1.5 font-mono text-sm text-fg-brand hover:underline">v1.3.0</a>
     <a href="#1-2-0" class="rounded-base border border-default bg-neutral-primary-soft px-3 py-1.5 font-mono text-sm text-fg-brand hover:underline">v1.2.0</a>
     <a href="#1-1-0" class="rounded-base border border-default bg-neutral-primary-soft px-3 py-1.5 font-mono text-sm text-fg-brand hover:underline">v1.1.0</a>
@@ -249,6 +250,450 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
     <a href="#0-5-0" class="rounded-base border border-default bg-neutral-primary-soft px-3 py-1.5 font-mono text-sm text-fg-brand hover:underline">v0.5.0</a>
     <a href="#0-3-1" class="rounded-base border border-default bg-neutral-primary-soft px-3 py-1.5 font-mono text-sm text-fg-brand hover:underline">v0.3.1</a>
   </nav>
+  <section class="mt-12 border-t border-default pt-8">
+    <h2 id="1-4-0" class="scroll-mt-24 break-words text-2xl font-bold tracking-tight text-heading">v1.4.0</h2>
+    <div class="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-body-subtle">
+      <span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-heading">1.4.0</span><span class="font-mono">2026-11-28</span><span class="break-all font-mono">a6ec54678</span><span>32 změn</span>
+      <span>0 rozhodnutí</span>
+      <span>6 artefaktů</span>
+    </div>
+    <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"><a href="https://github.com/korczis/prismatic-majordomus/releases/tag/v1.4.0" class="font-medium text-fg-brand hover:underline">Release na GitHubu &rarr;</a><a href="https://github.com/korczis/prismatic-majordomus/compare/v1.3.0...v1.4.0" class="font-medium text-fg-brand hover:underline">Porovnat &rarr;</a><a href="https://github.com/korczis/prismatic-majordomus/tree/v1.4.0" class="font-medium text-fg-brand hover:underline">Strom v této verzi &rarr;</a>
+    </div>
+    <div x-data="{ hidden: [], open: false,
+                   toggle(k) { this.hidden.includes(k) ? this.hidden.splice(this.hidden.indexOf(k), 1) : this.hidden.push(k) } }">
+    <h3 class="mt-8 text-lg font-semibold tracking-tight text-heading">Změny</h3>
+    <p class="mt-1 max-w-3xl text-sm text-body-subtle">Každý commit v rozsahu této verze, který lze zpracovat jako konvenční commit, pod nadpisem, který nese jeho typ; předmět, který se nezpracuje vůbec, se seskupí jako <code class="font-mono">other</code>.</p><div class="mt-3 flex flex-wrap items-center gap-2">
+      <button type="button" @click="toggle('feat')"
+              :class="hidden.includes('feat') ? 'border-default text-body-subtle' : 'border-fg-brand text-fg-brand'"
+              :aria-pressed="!hidden.includes('feat')"
+              class="inline-flex items-baseline gap-1.5 rounded-full border px-3 py-1 text-xs font-medium hover:bg-neutral-secondary-soft">
+        <span>Přidáno</span> <span class="font-mono text-body-subtle">3</span>
+      </button>
+      <button type="button" @click="toggle('fix')"
+              :class="hidden.includes('fix') ? 'border-default text-body-subtle' : 'border-fg-brand text-fg-brand'"
+              :aria-pressed="!hidden.includes('fix')"
+              class="inline-flex items-baseline gap-1.5 rounded-full border px-3 py-1 text-xs font-medium hover:bg-neutral-secondary-soft">
+        <span>Opraveno</span> <span class="font-mono text-body-subtle">14</span>
+      </button>
+      <button type="button" @click="toggle('test')"
+              :class="hidden.includes('test') ? 'border-default text-body-subtle' : 'border-fg-brand text-fg-brand'"
+              :aria-pressed="!hidden.includes('test')"
+              class="inline-flex items-baseline gap-1.5 rounded-full border px-3 py-1 text-xs font-medium hover:bg-neutral-secondary-soft">
+        <span>Testy</span> <span class="font-mono text-body-subtle">9</span>
+      </button>
+      <button type="button" @click="toggle('chore')"
+              :class="hidden.includes('chore') ? 'border-default text-body-subtle' : 'border-fg-brand text-fg-brand'"
+              :aria-pressed="!hidden.includes('chore')"
+              class="inline-flex items-baseline gap-1.5 rounded-full border px-3 py-1 text-xs font-medium hover:bg-neutral-secondary-soft">
+        <span>Úklid</span> <span class="font-mono text-body-subtle">6</span>
+      </button>
+      <button type="button" @click="open = !open" class="ml-1 rounded-base px-2 py-1 text-xs font-medium text-fg-brand hover:underline"
+              x-text="open ? 'Collapse all' : 'Expand all'">Rozbalit vše</button>
+    </div><div id="1-4-0-feat" x-show="!hidden.includes('feat')"
+         class="relative mt-4 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft"><a href="#1-4-0-feat" class="absolute left-2 top-2.5 inline-flex h-6 w-6 items-center justify-center font-mono text-xs text-body-subtle hover:text-fg-brand" title="odkaz na tuto skupinu">#</a>
+      <details :open="open">
+        <summary class="cursor-pointer py-3 pl-9 pr-4 text-sm font-medium text-heading">
+          <span class="font-medium">Přidáno</span>
+          <span class="ml-2 font-mono text-xs text-body-subtle">feat</span>
+          <span class="ml-2 rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-body">3</span>
+        </summary>
+        <ul class="border-t border-default px-4 py-3 text-sm" role="list">
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">server</span>
+              <span class="min-w-0 break-words text-body">a host lists every Majordomus runtime of its user, with no checkout open (I3184)</span><a href="https://github.com/korczis/prismatic-majordomus/commit/535d36e4b" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">535d36e4b</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i3184/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I3184</span>
+                <span class="max-w-md truncate">One command lists every Majordomus runtime of this user on this host, with no checkout open</span>
+              </a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">worktree</span>
+              <span class="min-w-0 break-words text-body">every deleting sweep asks one liveness predicate, failing closed (I4346)</span><a href="https://github.com/korczis/prismatic-majordomus/commit/82d02e42d" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">82d02e42d</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i4346/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I4346</span>
+                <span class="max-w-md truncate">Every sweep that deletes asks one liveness predicate, and it fails closed</span>
+              </a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">intent</span>
+              <span class="min-w-0 break-words text-body">a criterion cites the repository&#39;s own check (I3395)</span><a href="https://github.com/korczis/prismatic-majordomus/commit/0cf73335a" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">0cf73335a</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i3395/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I3395</span>
+                <span class="max-w-md truncate">An intent criterion can cite a verification the repository&#39;s profile declares, and a recorded passing run of it at the current tree makes the criterion current</span>
+              </a>
+            </div>
+          </li>
+        </ul>
+      </details>
+    </div><div id="1-4-0-fix" x-show="!hidden.includes('fix')"
+         class="relative mt-4 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft"><a href="#1-4-0-fix" class="absolute left-2 top-2.5 inline-flex h-6 w-6 items-center justify-center font-mono text-xs text-body-subtle hover:text-fg-brand" title="odkaz na tuto skupinu">#</a>
+      <details :open="open">
+        <summary class="cursor-pointer py-3 pl-9 pr-4 text-sm font-medium text-heading">
+          <span class="font-medium">Opraveno</span>
+          <span class="ml-2 font-mono text-xs text-body-subtle">fix</span>
+          <span class="ml-2 rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-body">14</span>
+        </summary>
+        <ul class="border-t border-default px-4 py-3 text-sm" role="list">
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">test</span>
+              <span class="min-w-0 break-words text-body">case 3991 waits for the released state as it waits for the release event</span><a href="https://github.com/korczis/prismatic-majordomus/commit/a83174d78" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">a83174d78</a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">worktree</span>
+              <span class="min-w-0 break-words text-body">a bounded fetch runs ssh in batch mode unless the person chose the ssh</span><a href="https://github.com/korczis/prismatic-majordomus/commit/55fdd713e" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">55fdd713e</a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">integrace</span>
+              <span class="min-w-0 break-words text-body">a drain&#39;s second signal ends the groups it leads before it ends the process</span><a href="https://github.com/korczis/prismatic-majordomus/commit/5583f7f64" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">5583f7f64</a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">proces</span>
+              <span class="min-w-0 break-words text-body">name the macOS boot by its session uuid and bound the reader past the kill</span><a href="https://github.com/korczis/prismatic-majordomus/commit/cb00b23fe" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">cb00b23fe</a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">evidence</span>
+              <span class="min-w-0 break-words text-body">declared_verifications owns a discovery; case 367 lints clean (I3395, #2973)</span><a href="https://github.com/korczis/prismatic-majordomus/commit/9e4d9abba" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">9e4d9abba</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i3395/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I3395</span>
+                <span class="max-w-md truncate">An intent criterion can cite a verification the repository&#39;s profile declares, and a recorded passing run of it at the current tree makes the criterion current</span>
+              </a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">dokumentace</span>
+              <span class="min-w-0 break-words text-body">the build host&#39;s guard section has an anchor zola and GitHub both resolve (I4343, #2745)</span><a href="https://github.com/korczis/prismatic-majordomus/commit/78122fc3c" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">78122fc3c</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i4343/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I4343</span>
+                <span class="max-w-md truncate">A build host&#39;s disk guard is observed live every five minutes, and the observation fails while it is not</span>
+              </a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">mesh</span>
+              <span class="min-w-0 break-words text-body">BuildHostObserved links the check that judges it (I4343)</span><a href="https://github.com/korczis/prismatic-majordomus/commit/375e828a3" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">375e828a3</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i4343/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I4343</span>
+                <span class="max-w-md truncate">A build host&#39;s disk guard is observed live every five minutes, and the observation fails while it is not</span>
+              </a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">mesh</span>
+              <span class="min-w-0 break-words text-body">the build-host observation&#39;s public items carry examples and are formatted (I4343)</span><a href="https://github.com/korczis/prismatic-majordomus/commit/d977e8fb3" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">d977e8fb3</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i4343/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I4343</span>
+                <span class="max-w-md truncate">A build host&#39;s disk guard is observed live every five minutes, and the observation fails while it is not</span>
+              </a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">mesh</span>
+              <span class="min-w-0 break-words text-body">the build-host observation event lists its fields for the mesh check</span><a href="https://github.com/korczis/prismatic-majordomus/commit/38a00c7fa" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">38a00c7fa</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i4343/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I4343</span>
+                <span class="max-w-md truncate">A build host&#39;s disk guard is observed live every five minutes, and the observation fails while it is not</span>
+              </a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">intent</span>
+              <span class="min-w-0 break-words text-body">verification runs are ordered canonically and documented (I3395)</span><a href="https://github.com/korczis/prismatic-majordomus/commit/d85662cc2" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">d85662cc2</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i3395/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I3395</span>
+                <span class="max-w-md truncate">An intent criterion can cite a verification the repository&#39;s profile declares, and a recorded passing run of it at the current tree makes the criterion current</span>
+              </a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">ci</span>
+              <span class="min-w-0 break-words text-body">plan-record-cases runs case 4266, which reads the plan (#2611)</span><a href="https://github.com/korczis/prismatic-majordomus/commit/7a5ae8558" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">7a5ae8558</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i4266/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I4266</span>
+                <span class="max-w-md truncate">plan says why an issue with no dependency is BLOCKED by its milestone</span>
+              </a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">derive</span>
+              <span class="min-w-0 break-words text-body">a lock path that cannot be made is named and given up on</span><a href="https://github.com/korczis/prismatic-majordomus/commit/8cbb25cc2" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">8cbb25cc2</a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">mesh</span>
+              <span class="min-w-0 break-words text-body">a build host observes its own guard every five minutes (I4343)</span><a href="https://github.com/korczis/prismatic-majordomus/commit/58b9d705d" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">58b9d705d</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i4343/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I4343</span>
+                <span class="max-w-md truncate">A build host&#39;s disk guard is observed live every five minutes, and the observation fails while it is not</span>
+              </a>
+              <a href="https://majordomus.dev/cs/plan/i2674/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I2674</span> <span class="max-w-md truncate">Uzel se zřizuje jako provider cache S3, idempotentně, bez tajemství v repozitáři</span>
+              </a>
+              <a href="https://majordomus.dev/cs/plan/i4359/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I4359</span>
+                <span class="max-w-md truncate">Rule: no CI runs on a host whose runner layer is undeclared or whose guard is not observed live, and the runner layer is documented</span>
+              </a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">plan</span>
+              <span class="min-w-0 break-words text-body">plan show names why a root issue waits and reads milestone counts by name (I4266)</span><a href="https://github.com/korczis/prismatic-majordomus/commit/af5337aeb" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">af5337aeb</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i4266/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I4266</span>
+                <span class="max-w-md truncate">plan says why an issue with no dependency is BLOCKED by its milestone</span>
+              </a>
+            </div>
+          </li>
+        </ul>
+      </details>
+    </div><div id="1-4-0-test" x-show="!hidden.includes('test')"
+         class="relative mt-4 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft"><a href="#1-4-0-test" class="absolute left-2 top-2.5 inline-flex h-6 w-6 items-center justify-center font-mono text-xs text-body-subtle hover:text-fg-brand" title="odkaz na tuto skupinu">#</a>
+      <details :open="open">
+        <summary class="cursor-pointer py-3 pl-9 pr-4 text-sm font-medium text-heading">
+          <span class="font-medium">Testy</span>
+          <span class="ml-2 font-mono text-xs text-body-subtle">test</span>
+          <span class="ml-2 rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-body">9</span>
+        </summary>
+        <ul class="border-t border-default px-4 py-3 text-sm" role="list">
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">runtime</span>
+              <span class="min-w-0 break-words text-body">the host&#39;s version question and the test log writer are run</span><a href="https://github.com/korczis/prismatic-majordomus/commit/98c508fff" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">98c508fff</a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">runtime</span>
+              <span class="min-w-0 break-words text-body">cover every changed line of the host inventory (I3184)</span><a href="https://github.com/korczis/prismatic-majordomus/commit/0c8d53a23" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">0c8d53a23</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i3184/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I3184</span>
+                <span class="max-w-md truncate">One command lists every Majordomus runtime of this user on this host, with no checkout open</span>
+              </a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">mesh</span>
+              <span class="min-w-0 break-words text-body">mesh.doctor not asked for the build host observes none (I4343, #2745)</span><a href="https://github.com/korczis/prismatic-majordomus/commit/9551f8a9a" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">9551f8a9a</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i4343/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I4343</span>
+                <span class="max-w-md truncate">A build host&#39;s disk guard is observed live every five minutes, and the observation fails while it is not</span>
+              </a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">worktree</span>
+              <span class="min-w-0 break-words text-body">a path no tree holds and a mesh that names nothing are judged (I4346, #2979)</span><a href="https://github.com/korczis/prismatic-majordomus/commit/d7c95a86e" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">d7c95a86e</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i4346/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I4346</span>
+                <span class="max-w-md truncate">Every sweep that deletes asks one liveness predicate, and it fails closed</span>
+              </a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">mesh</span>
+              <span class="min-w-0 break-words text-body">every changed line of the build host observation is run by a test (I4343, #2745)</span><a href="https://github.com/korczis/prismatic-majordomus/commit/67cf9d4fd" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">67cf9d4fd</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i4343/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I4343</span>
+                <span class="max-w-md truncate">A build host&#39;s disk guard is observed live every five minutes, and the observation fails while it is not</span>
+              </a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">worktree</span>
+              <span class="min-w-0 break-words text-body">every line the liveness predicate adds runs under a test (I4346, #2979)</span><a href="https://github.com/korczis/prismatic-majordomus/commit/0cfca8700" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">0cfca8700</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i4346/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I4346</span>
+                <span class="max-w-md truncate">Every sweep that deletes asks one liveness predicate, and it fails closed</span>
+              </a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">evidence</span>
+              <span class="min-w-0 break-words text-body">every line of --verify is run by a test (I3395, #2973)</span><a href="https://github.com/korczis/prismatic-majordomus/commit/038324350" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">038324350</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i3395/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I3395</span>
+                <span class="max-w-md truncate">An intent criterion can cite a verification the repository&#39;s profile declares, and a recorded passing run of it at the current tree makes the criterion current</span>
+              </a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">server</span>
+              <span class="min-w-0 break-words text-body">the host inventory&#39;s public items carry examples, lease::host a test (I3184)</span><a href="https://github.com/korczis/prismatic-majordomus/commit/47112a3f8" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">47112a3f8</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i3184/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I3184</span>
+                <span class="max-w-md truncate">One command lists every Majordomus runtime of this user on this host, with no checkout open</span>
+              </a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">worktree</span>
+              <span class="min-w-0 break-words text-body">the environment holder is a process macOS lets anyone read (I4346)</span><a href="https://github.com/korczis/prismatic-majordomus/commit/494eb8d23" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">494eb8d23</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i4346/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I4346</span>
+                <span class="max-w-md truncate">Every sweep that deletes asks one liveness predicate, and it fails closed</span>
+              </a>
+            </div>
+          </li>
+        </ul>
+      </details>
+    </div><div id="1-4-0-chore" x-show="!hidden.includes('chore')"
+         class="relative mt-4 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft"><a href="#1-4-0-chore" class="absolute left-2 top-2.5 inline-flex h-6 w-6 items-center justify-center font-mono text-xs text-body-subtle hover:text-fg-brand" title="odkaz na tuto skupinu">#</a>
+      <details :open="open">
+        <summary class="cursor-pointer py-3 pl-9 pr-4 text-sm font-medium text-heading">
+          <span class="font-medium">Údržba</span>
+          <span class="ml-2 font-mono text-xs text-body-subtle">chore</span>
+          <span class="ml-2 rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-body">6</span>
+        </summary>
+        <ul class="border-t border-default px-4 py-3 text-sm" role="list">
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">derive</span>
+              <span class="min-w-0 break-words text-body">top 20261128a&#39;s derived data follows its last merge</span><a href="https://github.com/korczis/prismatic-majordomus/commit/aa4aec40e" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">aa4aec40e</a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">release</span>
+              <span class="min-w-0 break-words text-body">top 20261128a declares 1.4.0; server.rs owns its second discovery (I3184)</span><a href="https://github.com/korczis/prismatic-majordomus/commit/0f0c83cd0" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">0f0c83cd0</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i3184/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I3184</span>
+                <span class="max-w-md truncate">One command lists every Majordomus runtime of this user on this host, with no checkout open</span>
+              </a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">plan</span>
+              <span class="min-w-0 break-words text-body">record I4634, I4721, I4810 done from merged work (merged_not_recorded drift)</span><a href="https://github.com/korczis/prismatic-majordomus/commit/5befc37a4" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">5befc37a4</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i4634/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I4634</span>
+                <span class="max-w-md truncate">A pull request does not land a merge whose delivery differs from the committed projection: plan.delivery reads an anticipated merge and a combined top&#39;s member merges, and the gate merge-delivery refuses the rest</span>
+              </a>
+              <a href="https://majordomus.dev/cs/plan/i4721/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I4721</span>
+                <span class="max-w-md truncate">ADR 0199 carries Majordomus Fabric&#39;s decision and the owner has accepted it (S00 and P01, gate G0)</span>
+              </a>
+              <a href="https://majordomus.dev/cs/plan/i4810/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I4810</span>
+                <span class="max-w-md truncate">homepage-check holds the hero&#39;s delivery counts to the delivery the page renders: the build&#39;s reading when the build carries one, the committed projection otherwise</span>
+              </a>
+              <a href="https://majordomus.dev/cs/plan/i4336/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I4336</span>
+                <span class="max-w-md truncate">Every adopter the owner&#39;s fleet pack applies to receives its kit, rules and skills, and no licensed source reaches a public tree</span>
+              </a>
+              <a href="https://majordomus.dev/cs/plan/i3184/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I3184</span>
+                <span class="max-w-md truncate">One command lists every Majordomus runtime of this user on this host, with no checkout open</span>
+              </a>
+              <a href="https://majordomus.dev/cs/plan/i3827/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I3827</span>
+                <span class="max-w-md truncate">The hosted hub is this repository&#39;s default rendezvous, and every node shows it as the path from anywhere</span>
+              </a>
+              <a href="https://majordomus.dev/cs/plan/i4337/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I4337</span>
+                <span class="max-w-md truncate">The evolve skill harvests what sessions only remembered, links what is in flight, and takes a number on the board first</span>
+              </a>
+              <a href="https://majordomus.dev/cs/plan/i4712/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I4712</span>
+                <span class="max-w-md truncate">A bounded subprocess ends with everything it started, and the worktree lock is taken at once from an owner that is gone</span>
+              </a>
+              <a href="https://majordomus.dev/cs/plan/i4713/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I4713</span>
+                <span class="max-w-md truncate">A bounded subprocess&#39;s output is read while it runs, so a long answer is answered and not timed out</span>
+              </a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">release</span>
+              <span class="min-w-0 break-words text-body">record v1.3.0 and the metadata it publishes</span><a href="https://github.com/korczis/prismatic-majordomus/commit/ff07ab53f" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">ff07ab53f</a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">derive</span>
+              <span class="min-w-0 break-words text-body">train 21b&#39;s delivery observes its own head</span><a href="https://github.com/korczis/prismatic-majordomus/commit/b6b64de28" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">b6b64de28</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i4266/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I4266</span>
+                <span class="max-w-md truncate">plan says why an issue with no dependency is BLOCKED by its milestone</span>
+              </a>
+            </div>
+          </li>
+          <li class="border-b border-default py-2 last:border-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-mono text-xs font-medium text-fg-brand">derive</span>
+              <span class="min-w-0 break-words text-body">the derived data of #2745 observes its committed merge da92be066b5</span><a href="https://github.com/korczis/prismatic-majordomus/commit/43c578375" class="break-all font-mono text-xs text-fg-brand hover:underline" title="commit na GitHubu">43c578375</a>
+            </div><div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+              <a href="https://majordomus.dev/cs/plan/i4513/" class="inline-flex items-baseline gap-1 text-body-subtle hover:text-fg-brand hover:underline">
+                <span class="font-mono">I4513</span>
+                <span class="max-w-md truncate">The pre-commit pages gate judges a staged merge as scripts/derive writes it, with both parents</span>
+              </a>
+            </div>
+          </li>
+        </ul>
+      </details>
+    </div>
+    </div>
+    <h3 class="mt-8 text-lg font-semibold tracking-tight text-heading">Publikováno</h3>
+    <p class="mt-1 max-w-3xl text-sm text-body-subtle">Co tato verze vložila do release, s otiskem (digest), který záznam přečetl z každého souboru. Instalátor řeší stejné názvy.</p>
+    <div class="mt-4 overflow-x-auto rounded-base border border-default" tabindex="0">
+      <table class="w-full min-w-[36rem] text-left text-sm" tabindex="0">
+        <thead class="bg-neutral-secondary-medium font-mono text-xs uppercase tracking-wide text-body-subtle"><tr><th class="px-3 py-2">cíl</th><th class="px-3 py-2">soubor</th><th class="px-3 py-2">sha256</th></tr></thead>
+        <tbody>
+        <tr class="border-t border-default align-top">
+          <td class="px-3 py-2"><code class="break-all font-mono text-heading">macos-aarch64</code></td>
+          <td class="px-3 py-2 break-all font-mono text-xs text-body">majordomus-v1.4.0-aarch64-apple-darwin.tar.gz</td>
+          <td class="px-3 py-2 break-all font-mono text-xs text-body-subtle">55dab21f813ee5eeac142553fda3d67aeec6e86423894cd0b8e981cd6ff22835</td>
+        </tr>
+        <tr class="border-t border-default align-top">
+          <td class="px-3 py-2"><code class="break-all font-mono text-heading">macos-x86_64</code></td>
+          <td class="px-3 py-2 break-all font-mono text-xs text-body">majordomus-v1.4.0-x86_64-apple-darwin.tar.gz</td>
+          <td class="px-3 py-2 break-all font-mono text-xs text-body-subtle">74d54936ad6be6abaf102fcdd8af7d96ca5aaaff76c5a5138338217beff85528</td>
+        </tr>
+        <tr class="border-t border-default align-top">
+          <td class="px-3 py-2"><code class="break-all font-mono text-heading">linux-x86_64-gnu</code></td>
+          <td class="px-3 py-2 break-all font-mono text-xs text-body">majordomus-v1.4.0-x86_64-unknown-linux-gnu.tar.gz</td>
+          <td class="px-3 py-2 break-all font-mono text-xs text-body-subtle">ca10b5ba89e81571a8b11bb1ca2e67338a3d15bf70b9243ca16638c5d6b1b1ad</td>
+        </tr>
+        <tr class="border-t border-default align-top">
+          <td class="px-3 py-2"><code class="break-all font-mono text-heading">linux-x86_64-musl</code></td>
+          <td class="px-3 py-2 break-all font-mono text-xs text-body">majordomus-v1.4.0-x86_64-unknown-linux-musl.tar.gz</td>
+          <td class="px-3 py-2 break-all font-mono text-xs text-body-subtle">6d59e91bc29e6e240c2c34085c6f1d4c42c773b20c1d458ba0ac62b8b25ca0e5</td>
+        </tr>
+        <tr class="border-t border-default align-top">
+          <td class="px-3 py-2"><code class="break-all font-mono text-heading">linux-aarch64-gnu</code></td>
+          <td class="px-3 py-2 break-all font-mono text-xs text-body">majordomus-v1.4.0-aarch64-unknown-linux-gnu.tar.gz</td>
+          <td class="px-3 py-2 break-all font-mono text-xs text-body-subtle">e462f0f3cb455ba2ae50e1b9333b6df1eecbf461add0efb3f2b4aab76fb50814</td>
+        </tr>
+        <tr class="border-t border-default align-top">
+          <td class="px-3 py-2"><code class="break-all font-mono text-heading">linux-aarch64-musl</code></td>
+          <td class="px-3 py-2 break-all font-mono text-xs text-body">majordomus-v1.4.0-aarch64-unknown-linux-musl.tar.gz</td>
+          <td class="px-3 py-2 break-all font-mono text-xs text-body-subtle">4ed4714f4791b75a8bd82329284ce58f31ef172df47508f89dcfb6e5004c6c9a</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
   <section class="mt-12 border-t border-default pt-8">
     <h2 id="1-3-0" class="scroll-mt-24 break-words text-2xl font-bold tracking-tight text-heading">v1.3.0</h2>
     <div class="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-body-subtle">
@@ -35776,16 +36221,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/54fcf798031378b5cdb6a25ae1e824b6d0a7c550/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/54fcf798031378b5cdb6a25ae1e824b6d0a7c550/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/54fcf798031378b5cdb6a25ae1e824b6d0a7c550/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.4.0">v1.4.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0" class="font-mono underline">a6ec546</a> · inputs <span class="font-mono">acc4be30d9ee</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.4.0">v1.4.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/54fcf798031378b5cdb6a25ae1e824b6d0a7c550" class="font-mono underline">54fcf79</a> · inputs <span class="font-mono">f90d3b066257</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>
