@@ -14086,6 +14086,24 @@
       },
       {
         "class": "claim",
+        "id": "a-closed-session-is-a-node-that-references-what-it-touched",
+        "use_cases": 0,
+        "executable": 0,
+        "evidence": 0,
+        "status": "gap",
+        "policy": "advisory"
+      },
+      {
+        "class": "claim",
+        "id": "a-worker-is-handed-a-bounded-knowledge-slice",
+        "use_cases": 0,
+        "executable": 0,
+        "evidence": 0,
+        "status": "gap",
+        "policy": "advisory"
+      },
+      {
+        "class": "claim",
         "id": "a-session-records-what-it-observed",
         "use_cases": 0,
         "executable": 0,
@@ -16128,7 +16146,7 @@
         "policy": "advisory"
       }
     ],
-    "total": 374,
+    "total": 376,
     "covered": 148,
     "partial": 3,
     "gaps_required": 0
