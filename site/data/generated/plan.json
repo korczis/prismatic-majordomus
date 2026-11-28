@@ -47289,14 +47289,17 @@
       "dependents": [],
       "scope": [
         "share/install/install.sh.in",
-        "scripts/ci/install-check"
+        "scripts/ci/install-check",
+        "site/static/install.sh",
+        "test/cases/4798_an_interrupted_update_recovers.sh",
+        "docs/DISTRIBUTION.md"
       ],
       "non_scope": [
         "Rewriting the installer in Rust (refused by ADR 0161)"
       ],
       "objective": "Drive the installer that self update runs through an interrupted download, a kill at each stage (download, verify, stage, swap, health check), a failed post-update readiness and two concurrent updates, and hold that each ends with the previous or the new version runnable and saying which.",
       "why": "ADR 0161 makes the installer the single implementation of the risky part; I2720 wraps it and I2722 rolls a hub back. The 10-08 pack required stage-by-stage fault injection (U04-U14); nothing exercises those paths today. Sources: chatgpt-majordomus:c200#2.",
-      "current_state": "Verified: case 85_installer tests the installer's happy path; I2720 READY and I2722 BLOCKED on it (majordomus plan show, 2026-10-18); no case kills install.sh mid-stage.",
+      "current_state": "Verified 2026-11-28: case 4798 stops install.sh at the download, the digest, the unpack and the health check, and before every rename and removal of the swap (upgrade and same-version reinstall, SIGKILL and SIGTERM), and races two updates, also on a stale lock; the installer takes over a lock whose process is gone, points the launchers at both trees across a reinstall's two renames, and sweeps what a stopped run left. The failed post-update readiness is the rollback I2722 owns and is not exercised here.",
       "desired_state": "One case per stage under a disposable prefix, run by the rust or structure job.",
       "acceptance_criteria": [
         "Every stage kill leaves a launcher that runs and names its version",
@@ -47304,7 +47307,8 @@
       ],
       "validation": [
         "majordomus plan validate",
-        "bash test/run.sh 85_installer"
+        "bash test/run.sh 85_installer",
+        "bash test/run.sh 4798_an_interrupted_update_recovers"
       ],
       "evidence_required": [
         "case_an_interrupted_update_recovers"
