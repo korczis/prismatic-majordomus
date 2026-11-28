@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "2b70e5b6167965d49a77cbb146e9a430c72df18e64b06e5136034a774824404f",
+    "fingerprint": "4067162d7155219a98274006ec74358ee1fe0e82053f045917dbeba0c07175b8",
     "summary": {
-      "total": 4128,
+      "total": 4129,
       "builtin": 235,
-      "declarative": 3893,
+      "declarative": 3894,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3893
+        "resource": 3894
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3903
+        "implemented": 3904
       },
       "mcp_tools": 219,
-      "mcp_resources": 3951,
+      "mcp_resources": 3952,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100144,7 +100144,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 222,
+        "capabilities": 223,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "f2e462831c3f4b0a09225fbe8acd4d98378c4180caa8b33c0f541c6f003e3701",
+    "fingerprint": "f4883fa61615749befb67bda149430ab2a093bba79f1f5bc705f098dfc1175db",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100887,7 +100887,7 @@
       "implementation": 54,
       "intent": 46,
       "issue": 1327,
-      "knowledge": 222,
+      "knowledge": 223,
       "mesh-declaration": 1,
       "milestone": 120,
       "moment": 38,
@@ -127731,6 +127731,22 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/openttd-94-releases-v1-2-0",
+        "kind": "knowledge",
+        "identity": "openttd-94-releases-v1-2-0",
+        "title": "Owner decision 2026-11-22: the asking session (openttd-94, through its worker) takes the release seat for v1.2.0 only and releases it once validate on master is green",
+        "description": "When a session asks who cuts the release of a version the landing seat will not tag, or which session held the release seat for v1.2.0",
+        "path": ".ai/repo/knowledge/curated/openttd-94-releases-v1-2-0.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3162,
+        "tags": [
+          "decision",
+          "release",
+          "owner-answer"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/overview-first-evidence-one-click-away",
         "kind": "knowledge",
         "identity": "overview-first-evidence-one-click-away",
@@ -143843,7 +143859,7 @@
       "identity": [
         "id"
       ],
-      "objects": 222
+      "objects": 223
     },
     {
       "name": "mesh-declaration",
