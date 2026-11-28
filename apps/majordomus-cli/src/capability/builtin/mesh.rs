@@ -2154,7 +2154,7 @@ pub fn module() -> ModuleDescriptor {
                     http: get("/api/v1/mesh/hub"),
                     cli: Some(CliExposure { path: vec!["mesh".into(), "hub".into()] }),
                 },
-                tags: ["mesh", "diagnostics", "hub", "service"],
+                tags: ["mesh", "diagnostics", "diagnostic", "hub", "service"],
                 cache: CachePolicy::Disabled,
                 benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::ExternalDependency },
                 handler: mesh_hub,

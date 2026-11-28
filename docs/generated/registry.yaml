@@ -40052,6 +40052,7 @@ capabilities:
     tags:
       - mesh
       - diagnostics
+      - diagnostic
       - hub
       - service
     benchmark:
@@ -40102,7 +40103,7 @@ capabilities:
             type:
               - string
               - "null"
-            description: "Where the published release and the installer are read; default\n`MAJORDOMUS_RELEASE_BASE_URL`, else https://majordomus.dev."
+            description: "Where the published release and the installer are read; default\n`MAJORDOMUS_RELEASE_BASE_URL`, else `https://majordomus.dev`."
           retry:
             type: boolean
             description: "Update: try again the versions that failed on this node."
@@ -40320,7 +40321,7 @@ capabilities:
             type:
               - string
               - "null"
-            description: "Where the published release and the installer are read; default\n`MAJORDOMUS_RELEASE_BASE_URL`, else https://majordomus.dev."
+            description: "Where the published release and the installer are read; default\n`MAJORDOMUS_RELEASE_BASE_URL`, else `https://majordomus.dev`."
           retry:
             type: boolean
             description: "Update: try again the versions that failed on this node."
@@ -40538,7 +40539,7 @@ capabilities:
             type:
               - string
               - "null"
-            description: "Where the published release and the installer are read; default\n`MAJORDOMUS_RELEASE_BASE_URL`, else https://majordomus.dev."
+            description: "Where the published release and the installer are read; default\n`MAJORDOMUS_RELEASE_BASE_URL`, else `https://majordomus.dev`."
           retry:
             type: boolean
             description: "Update: try again the versions that failed on this node."
