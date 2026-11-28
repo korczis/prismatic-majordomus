@@ -1396,8 +1396,8 @@ artifacts:
     document: design-declaration
     format: yaml
     source: "share/design/tokens.yaml, the one declaration of the design"
-    bytes: 21257
-    sha256: 0a38cd3253195fc53b500e27f077df9efec9e46aaeda8c5d47edf83c2f3955c9
+    bytes: 21342
+    sha256: 8d413cdc8e95b1129d0af5e1ca2d119cd60a37e0b9e0ee288a4524e821839eae
   - path: apps/majordomus-cli/src/ui/icons.toml
     document: ui-icons
     format: text
@@ -1409,7 +1409,7 @@ artifacts:
     format: text
     source: "share/design/tokens.yaml, the one declaration of the design"
     bytes: 9319
-    sha256: 7ea0776d01cb123edfc245345e4c0dd3717fa32b5ac34642da56ac8e352e90cb
+    sha256: e7260887d2d5dd822982a7132f47859b8aa66d30a838b02470ce38fa29efed58
   - path: deploy/Dockerfile
     document: deployment
     format: text
@@ -1534,21 +1534,21 @@ artifacts:
     format: json
     schema: majordomus/design-system/v1
     source: "share/design/tokens.yaml, the one declaration of the design"
-    bytes: 155549
-    sha256: 6f22caff7031b637b960361671e5c3aae170cbca8061987fdf91a9f9c1899220
+    bytes: 159846
+    sha256: d4217c058c9f4e910653493a5b0612f6dc6c053c72e4e95c8a2cb0b884270875
   - path: docs/generated/design.md
     document: design
     format: markdown
     source: "share/design/tokens.yaml, the one declaration of the design"
-    bytes: 11790
-    sha256: 42682d660c5e2fdc2af5ed7c7a3c637daed08c9c02cbb364c391eb50603c5f2a
+    bytes: 11883
+    sha256: 7b81037ea0a004b9de2c67423b3c402343737171476c897a38f05a7527f7de99
   - path: docs/generated/design.yaml
     document: design
     format: yaml
     schema: majordomus/design-system/v1
     source: "share/design/tokens.yaml, the one declaration of the design"
-    bytes: 126199
-    sha256: 9658d5a09f89c06692b1cdf8308dd78f04505097c5f61a21a3f5fda1c9241e91
+    bytes: 129728
+    sha256: dfff61146f178b2f482fb35454995310728e230395b792d81ac869fd7c12f375
   - path: docs/generated/distribution-matrix.json
     document: distribution-matrix
     format: json
@@ -1586,8 +1586,8 @@ artifacts:
     format: json
     schema: majordomus/capability-graph/v1
     source: the composed graph of the registry and the index
-    bytes: 6879706
-    sha256: 516c06f061f2b93cc7e3f181c0c8a7126c0993efbb9fcca9bc36fa7e593c08e8
+    bytes: 6879866
+    sha256: b234515f1b95addbcc1a89ae33dce8d1a6245552ef2b5ef7a130184baaab5704
   - path: docs/generated/graph.schema.json
     document: graph-schema
     format: json
@@ -2222,14 +2222,14 @@ artifacts:
     document: design-status
     format: text
     source: "share/design/tokens.yaml, the one declaration of the design"
-    bytes: 13326
-    sha256: 88313485c7f90961f1616db623834cbb845004b384df9039d66c8b107c48febc
+    bytes: 13901
+    sha256: b1914cc4175bdb4d76c54461d3af27fbc22944b12874689f468e60c175290af9
   - path: share/design/surface.css
     document: design-surface
     format: text
     source: "share/design/tokens.yaml, the one declaration of the design"
     bytes: 6061
-    sha256: 8ea81c14daa24ea4d5f8ca54bd4e5ae1c8689115e588c25f61e4767064e57c77
+    sha256: 5acacd5def1247c6b533851c0062d7f0c698d0a20429abb9dbcfb1e2c2a8048c
   - path: share/design/theme.css
     document: design-theme
     format: text
@@ -2355,8 +2355,8 @@ artifacts:
     format: json
     schema: majordomus-site-design/v1
     source: "share/design/tokens.yaml, the one declaration of the design"
-    bytes: 11586
-    sha256: bad5b3fa1745542f9103b10280cb6d0b9be3c59d8c8054e2dda561130f464e40
+    bytes: 11779
+    sha256: cb8ac8832f0915af081ef2b0c0073be3a17f816a5d0a9a2a85fe38af8997e4f9
   - path: site/data/registry/distribution.json
     document: site-distribution
     format: json
@@ -2389,7 +2389,7 @@ artifacts:
     schema: majordomus-site-registry/v2
     source: "the capability registry and the index of this repository's layer"
     bytes: 9332691
-    sha256: 94391bff7901a21ad3d77fe857f14f57c2d46738d372d887b54c4b56c1cd294b
+    sha256: 5a9d171cd10f03a75b06cdfcc1c9bbb92b865a0393c2389a480c398389ad013d
   - path: site/data/registry/why-graph.json
     document: site-why-graph
     format: json
