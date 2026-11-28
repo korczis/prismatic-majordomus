@@ -46,7 +46,9 @@
 # - A numeric pid that is an ancestor of this process means the caller holds the lock: a
 #   wrapper took it the old way and runs this derive. Nothing is taken and nothing released.
 # - A numeric pid that is not running is a dead owner. The lock is reclaimed and the reclaim
-#   is printed with the owner line. It is never silent.
+#   is printed with the owner line. It is never silent. The line is read again just before the
+#   removal and the lock is removed only while it is still the line judged dead, so a waiter
+#   never removes the lock another waiter took after reclaiming the same dead owner.
 # - Only the process that wrote the owner line removes the lock, and only while the line is
 #   still exactly what it wrote.
 # - Every child runs in the background under `wait`, because bash defers a trap until a
@@ -199,8 +201,12 @@ mj_lock_acquire() {
       return 0
     fi
     if [ -d "$MJ_LOCK_DIR" ] && [ -n "$pid" ] && ! mj_lock_is_running "$pid"; then
-      mj_lock_say "reclaimed $MJ_LOCK_DIR from a dead owner: $owner (pid $pid is not running)"
-      rm -f "$MJ_LOCK_DIR/owner"; rmdir "$MJ_LOCK_DIR" 2>/dev/null || true
+      # compare, then delete: a second waiter that judged the same dead owner may have
+      # reclaimed it and taken the lock since, and its owner line is not the one judged here
+      if [ "$(cat "$MJ_LOCK_DIR/owner" 2>/dev/null || true)" = "$owner" ]; then
+        mj_lock_say "reclaimed $MJ_LOCK_DIR from a dead owner: $owner (pid $pid is not running)"
+        rm -f "$MJ_LOCK_DIR/owner"; rmdir "$MJ_LOCK_DIR" 2>/dev/null || true
+      fi
       continue
     fi
     # the turn: a marker that names this branch goes first; without a marker the oldest live

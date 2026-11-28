@@ -29,8 +29,10 @@ POL="$ROOT/.ai/repo/policy.yaml"
 RULE="$ROOT/.ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md"
 slots="$(awk '/^machine:/{m=1} m && /^    slots:/{print $2; exit}' "$POL")"
 floor="$(awk '/^machine:/{m=1} m && /^    min_free_gib:/{print $2; exit}' "$POL")"
+# the floor is the rule's 35 GiB on the local machine since the owner's answer of 2026-11-28
+# to I3825's question; a CI runner and a declared offload host keep their own floors
 [ "$slots" = 5 ] && [ "$floor" = 35 ] \
-  || { echo "    the policy's machine.heavy_work says slots=$slots min_free_gib=$floor, not the rule's 5 and 35"; exit 1; }
+  || { echo "    the policy's machine.heavy_work says slots=$slots min_free_gib=$floor, not the rule's 5 and 35 GiB (I3825, owner 2026-11-28)"; exit 1; }
 grep '^statement:' "$RULE" | grep -q 'beside five others or below 35 GiB free' \
   || { echo "    the rule's statement no longer says five builders and 35 GiB; the policy and the rule must move together"; exit 1; }
 
@@ -95,8 +97,30 @@ kill "$A"; wait "$A" 2>/dev/null || true
   || { echo "    a dead holder is not reported dead: $("$RB" machine slot status)"; exit 1; }
 acquire "$C" "build c"
 [ "$RC" = 0 ] || { echo "    the dead holder's slot was not given to the next: $RC $OUT $ERR"; exit 1; }
-printf '%s\n' "$OUT" | grep -q "reclaimed: pid $A (build a)" \
+printf '%s\n' "$OUT" | grep -q "reclaimed: .* of pid $A (build a) held for .*pid $A is not running" \
   || { echo "    the reclaim is not named: $OUT"; exit 1; }
+grep -q "\"event\":\"reclaimed\".*\"pid\":$A" "$MAJORDOMUS_MACHINE_SLOTS/.machine-slot-reclaimed.log" \
+  || { echo "    the reclaim was not logged with its record: $(cat "$MAJORDOMUS_MACHINE_SLOTS/.machine-slot-reclaimed.log" 2>&1)"; exit 1; }
+
+# ---------------------------------------------------------------- a script's mkdir slot is read too
+# a slot a plain script took (mkdir and an owner line, no record) is judged by the owner's rule
+# of 2026-11-25: a pid that is gone, in a line older than ten minutes, is dead; a line with no
+# pid stays its owner's; a directory with no owner file is ownerless and kept
+S="$MAJORDOMUS_MACHINE_SLOTS"
+mkdir "$S/.build-slot-1" "$S/.build-slot-2" "$S/.build-slot-3"
+printf 'script-session 999999 cargo test --release\n' > "$S/.build-slot-1/owner"
+touch -t 202601010000 "$S/.build-slot-1/owner"
+printf 'FREE / PAUSED\n' > "$S/.build-slot-2/owner"
+SS="$("$RB" machine slot status --prefix .build-slot-)"
+printf '%s\n' "$SS" | grep -q '\.build-slot-1 .*pid 999999 .*dead .*is not running' \
+  || { echo "    a script's dead slot is not judged dead: $SS"; exit 1; }
+printf '%s\n' "$SS" | grep -q '\.build-slot-2 .*unverified .*names no pid' \
+  || { echo "    a line with no pid is not kept as its owner's: $SS"; exit 1; }
+printf '%s\n' "$SS" | grep -q '\.build-slot-3 .*ownerless' \
+  || { echo    "    a directory with no owner file is not ownerless: $SS"; exit 1; }
+"$RB" machine slot status --prefix ../elsewhere >/dev/null 2>&1 \
+  && { echo "    a prefix that is a path was accepted"; exit 1; }
+rm -rf "$S/.build-slot-1" "$S/.build-slot-2" "$S/.build-slot-3"
 
 # ---------------------------------------------------------------- the disk floor refuses at once
 policy 999999999 30

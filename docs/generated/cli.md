@@ -282,9 +282,9 @@ Every command below is declared once, in [`apps/majordomus-cli/src/cli.rs`](../.
 | [`majordomus continuity resume`](#majordomus-continuity-resume) | `/docs/cli/continuity/resume/` | Resume a published handover when its plan is ready: write it into this checkout's handovers, carry its decisions, and continue its line |
 | [`majordomus machine`](#majordomus-machine) | `/docs/cli/machine/` | What one machine admits at once: a counting slot for heavy work, held to the machine limits of rule project.the-cooperation-model-is-the-owners-word (the policy's machine.heavy_work) — take one for a process, give it back, and see who holds and who waits |
 | [`majordomus machine slot`](#majordomus-machine-slot) | `/docs/cli/machine/slot/` | The machine's counting slot for heavy work: acquire, release, status |
-| [`majordomus machine slot status`](#majordomus-machine-slot-status) | `/docs/cli/machine/slot/status/` | Who holds the machine's slots and who waits: pid, purpose, age, liveness, the limits and the free disk |
+| [`majordomus machine slot status`](#majordomus-machine-slot-status) | `/docs/cli/machine/slot/status/` | Who holds the machine's slots and who waits: slot, pid, purpose, age, liveness and why, the limits, the free disk and the load |
 | [`majordomus machine slot acquire`](#majordomus-machine-slot-acquire) | `/docs/cli/machine/slot/acquire/` | Take a slot for a running process, waiting in turn up to the bound; exit 75 with every holder named when refused (slots full past the wait, or below the disk floor) |
-| [`majordomus machine slot release`](#majordomus-machine-slot-release) | `/docs/cli/machine/slot/release/` | Give back the slot a process holds, and withdraw it from the queue |
+| [`majordomus machine slot release`](#majordomus-machine-slot-release) | `/docs/cli/machine/slot/release/` | Give back the slot a process holds, and withdraw it from the queue; only the holder's own slot is removed (exit 13 naming the holder otherwise) |
 
 <a id="majordomus"></a>
 ## `majordomus`
@@ -8031,7 +8031,7 @@ majordomus machine slot [OPTIONS] <COMMAND>
 <a id="majordomus-machine-slot-status"></a>
 ## `majordomus machine slot status`
 
-Who holds the machine's slots and who waits: pid, purpose, age, liveness, the limits and the free disk
+Who holds the machine's slots and who waits: slot, pid, purpose, age, liveness and why, the limits, the free disk and the load
 
 ```text
 majordomus machine slot status [OPTIONS]
@@ -8040,6 +8040,7 @@ majordomus machine slot status [OPTIONS]
 | argument | value | default | description |
 |---|---|---|---|
 | `--volume` | `<PATH>` | — | A path the work writes to, whose volume's free space is measured (default: the slot directory's) |
+| `--prefix` | `<NAME>` | — | Read the slots of another prefix in the slot directory, such as the `.build-slot-` directories a script takes with mkdir (default: the policy's) |
 | `--repo` | `<PATH>` | — | Start the search for the repository root here (default: the current directory) (accepted by every subcommand) |
 | `--discovery` | `vcs` \| `filesystem` | `vcs` | How declarative files are enumerated (accepted by every subcommand) — `vcs`: Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree; `filesystem`: A walk of the work tree with the same glob semantics; untracked files included |
 | `--strict` | flag | — | Refuse to proceed when any file of the layer carries an error diagnostic (accepted by every subcommand) |
@@ -8090,7 +8091,7 @@ Examples:
 <a id="majordomus-machine-slot-release"></a>
 ## `majordomus machine slot release`
 
-Give back the slot a process holds, and withdraw it from the queue
+Give back the slot a process holds, and withdraw it from the queue; only the holder's own slot is removed (exit 13 naming the holder otherwise)
 
 ```text
 majordomus machine slot release [OPTIONS]
@@ -8099,6 +8100,7 @@ majordomus machine slot release [OPTIONS]
 | argument | value | default | description |
 |---|---|---|---|
 | `--pid` | `<PID>` | — | The process whose slot is given back (default: this command's parent) |
+| `--token` | `<TOKEN>` | — | The token the acquisition answered: only the slot whose owner record carries it is given back |
 | `--repo` | `<PATH>` | — | Start the search for the repository root here (default: the current directory) (accepted by every subcommand) |
 | `--discovery` | `vcs` \| `filesystem` | `vcs` | How declarative files are enumerated (accepted by every subcommand) — `vcs`: Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree; `filesystem`: A walk of the work tree with the same glob semantics; untracked files included |
 | `--strict` | flag | — | Refuse to proceed when any file of the layer carries an error diagnostic (accepted by every subcommand) |

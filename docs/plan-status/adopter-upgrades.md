@@ -136,7 +136,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I3974; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I4000; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares apps/majordomus-cli/src/capability/builtin/brief.rs with I4002; they may not run concurrently |
-| WARN | `scope_conflict` | `I1980` | shares apps/majordomus-cli/src/capability/builtin/brief.rs with I4006; they may not run concurrently |
+| WARN | `scope_conflict` | `I1980` | shares share/schemas with I4006; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I4007; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I4008; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I4254; they may not run concurrently |

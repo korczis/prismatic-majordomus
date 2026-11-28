@@ -223,8 +223,32 @@ reclaimed first; below the disk floor it is refused at once; with every slot hel
 most `--wait` seconds (else the policy's `wait_seconds`), says on stderr what it waits on and
 who holds the slots, and then exits 75 with a refusal naming every holder. `machine slot
 status` lists holders and waiters with pid, purpose and age; a waiter's `waiting_on`
-(`machine.slot: 5 of 5 held`) is the reason a session reports while it waits. The slots live
-in `.machine.slots` beside the derive lock, or where `MAJORDOMUS_MACHINE_SLOTS` says. The cargo
+(`machine.slot: 5 of 5 held`) is the reason a session reports while it waits.
+
+The floor is 35 GiB on the local machine, the owner's answer of 2026-11-28 to I3825. It is not
+a declared host's: a derive offloaded to a host was admitted by that host's queue and its own
+`min_free_gib`, so the host runs it with `MAJORDOMUS_MACHINE_SLOT=off`, and a CI runner keeps
+`MAJORDOMUS_MIN_FREE_MB`.
+
+A slot is a directory, `.machine-slot-<k>` beside the derive lock (or in the directory
+`MAJORDOMUS_MACHINE_SLOTS` names; the policy's `machine.heavy_work.prefix` changes the name), so
+a plain script that takes slots with `mkdir` shares them with the tool. The tool builds the
+directory with both owner files in it and renames it into place with a rename that never
+replaces, so its slot is never seen without an owner: `owner.json`, a `majordomus-owner/v1`
+record (token, host, boot, pid and pid start, session, purpose, time, and optional worktree,
+command, heartbeat and service fields), and `owner`, the one line `<session> <pid> <purpose>` a
+script reads. Who is gone is proven, never assumed: a pid that no longer runs, runs with another
+start time or belongs to another boot is dead; a script's line whose pid is gone is dead once
+it is older than `legacy_reclaim_after_seconds` (600, the owner's rule of 2026-11-25), and a
+line whose pid started after it was written names a reused pid. A line with no pid, a directory
+with no owner file and a holder of another host (judged by its heartbeat alone) are kept and
+reported. Every reclaim appends the removed record, whole, to `.machine-slot-reclaimed.log`
+(and one plain line to `legacy_log` when the policy names one) before it removes the slot, and
+a slot whose files changed since they were judged is left. A release is compare-and-delete: only
+the slot naming the caller's token, or this host, the pid and its start time, is removed;
+another holder's is refused with exit 13, naming it. `machine slot status --prefix .build-slot-`
+reads a script convention's slots the same way. The lock every change is made under is taken
+against a 30 s deadline, and a timeout names the pid inside it. The cargo
 build path of `lib/rust_bin.sh` (`mj_cargo_bounded`, the explicit build of ADR 0222) asks for
 a slot before it starts cargo and gives it back when cargo ends; a refused build starts no
 cargo and names `MAJORDOMUS_MACHINE_SLOT=off`, the override for one build. A CI runner

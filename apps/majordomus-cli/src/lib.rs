@@ -71,6 +71,7 @@ pub mod models;
 pub(crate) mod monitor;
 pub(crate) mod offload;
 pub mod order;
+pub(crate) mod owner;
 pub mod pack;
 pub mod peers;
 pub mod perf;

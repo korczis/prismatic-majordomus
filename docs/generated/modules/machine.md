@@ -9,7 +9,7 @@ Stability: experimental. Capabilities: 3.
 
 ## `machine.slot.acquire` — Take a machine slot for heavy work
 
-Take one of the machine's slots for a running process, named by its pid, with a purpose a person reads. Holders whose process is proven gone — the pid no longer runs, or runs with another start time — are reclaimed first and named. Below the declared free disk it refuses at once; with every slot held it waits in arrival order, listed as a waiter, up to the bound (the input's, else the policy's), and then refuses. A refusal is an answer, not an error: it names the limit, the measured value, every holder with its pid, purpose and age, and what to do instead. A process that already holds a slot is told so and holds one, not two.
+Take one of the machine's slots for a running process, named by its pid, with a purpose a person reads. The slot is a directory every caller shares, plain mkdir scripts included, taken with a rename that never replaces, holding a majordomus-owner/v1 record and the owner line a script reads. Holders proven gone — the pid no longer runs, runs with another start time or belongs to another boot, or a script's line whose pid is gone and is older than the declared age — are reclaimed first, each logged with its whole record before it is removed, and named. Below the declared free disk it refuses at once; with every slot held it waits in arrival order, listed as a waiter, up to the bound (the input's, else the policy's), and then refuses. A refusal is an answer, not an error: it names the limit, the measured value, every holder with its pid, purpose and age, and what to do instead. A process that already holds a slot is told so and holds one, not two.
 
 | | |
 |---|---|
@@ -38,7 +38,7 @@ Output: `SlotAnswer`.
 
 ## `machine.slot.release` — Give a machine slot back
 
-Give back the slot a process holds, and withdraw it from the queue if it waits; the next waiter is admitted on its next look. Releasing a slot nobody holds answers `released: false` and changes nothing.
+Give back the slot a process holds, and withdraw it from the queue if it waits; the next waiter is admitted on its next look. Compare-and-delete: only the slot whose owner record carries the given token, or names this host, the pid and its current start time, is removed, and only while its owner files are as read. A slot that names the pid for another holder is left and the answer says whose. Releasing a slot nobody holds answers `released: false` and changes nothing.
 
 | | |
 |---|---|
@@ -55,12 +55,15 @@ Give back the slot a process holds, and withdraw it from the queue if it waits; 
 | input | type | required | description |
 |---|---|---|---|
 | `pid` | integer | yes | The process whose slot is given back. |
+| `token` | string or null | no | The token the acquisition answered: the release then acts only on the slot whose
+owner record carries it. Without it the slot must name this host, the pid and the
+pid's current start time. |
 
 Output: `SlotRelease`.
 
 ## `machine.slot.status` — Who holds the machine's slots, and who waits
 
-The slot directory as it stands: the limits and where they are declared, the free space on the volume measured, every holder with its pid, purpose, age and whether its process still runs (a pid that runs with another start time is a reused pid, and dead), and every waiter with how long it has waited and what it waits on (`machine.slot: 5 of 5 held`) — the progress a waiting session reports. Reads only: a dead holder is reported here and reclaimed by the next acquisition.
+The slot directory as it stands: the limits and where they are declared, the free space on the volume measured and the load, every holder by slot with its pid, purpose, age, whether its owner is a typed record or a script's line, and whether it is alive, unverified, dead, stale (another host's, past its heartbeat) or ownerless, with the reason (a pid that runs with another start time is a reused pid, and dead), and every waiter with how long it has waited and what it waits on (`machine.slot: 5 of 5 held`) — the progress a waiting session reports. Reads only: a dead holder is reported here and reclaimed by the next acquisition.
 
 | | |
 |---|---|
@@ -78,6 +81,9 @@ The slot directory as it stands: the limits and where they are declared, the fre
 |---|---|---|---|
 | `volume` | string or null | no | A path the work writes to, whose volume's free space is measured; the slot
 directory's own volume when absent. |
+| `prefix` | string or null | no | Read the slots of another prefix in the same directory instead of the policy's: the
+directories a script convention takes with `mkdir` (`.build-slot-`), judged the same
+way. A prefix is one file name. |
 
 Output: `SlotStatus`.
 

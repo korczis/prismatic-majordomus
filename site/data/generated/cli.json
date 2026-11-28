@@ -42489,7 +42489,7 @@
       ],
       "children": [
         {
-          "about": "Who holds the machine's slots and who waits: pid, purpose, age, liveness, the limits and the free disk",
+          "about": "Who holds the machine's slots and who waits: slot, pid, purpose, age, liveness and why, the limits, the free disk and the load",
           "command": "majordomus machine slot status",
           "name": "status",
           "route": "/docs/cli/machine/slot/status/"
@@ -42501,7 +42501,7 @@
           "route": "/docs/cli/machine/slot/acquire/"
         },
         {
-          "about": "Give back the slot a process holds, and withdraw it from the queue",
+          "about": "Give back the slot a process holds, and withdraw it from the queue; only the holder's own slot is removed (exit 13 naming the holder otherwise)",
           "command": "majordomus machine slot release",
           "name": "release",
           "route": "/docs/cli/machine/slot/release/"
@@ -42523,7 +42523,7 @@
       "usage": "majordomus machine slot [OPTIONS] <COMMAND>"
     },
     {
-      "about": "Who holds the machine's slots and who waits: pid, purpose, age, liveness, the limits and the free disk",
+      "about": "Who holds the machine's slots and who waits: slot, pid, purpose, age, liveness and why, the limits, the free disk and the load",
       "ancestors": [
         {
           "command": "majordomus",
@@ -42553,6 +42553,18 @@
           "required": false,
           "takes_value": true,
           "value_name": "PATH"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "Read the slots of another prefix in the slot directory, such as the `.build-slot-` directories a script takes with mkdir (default: the policy's)",
+          "long": "prefix",
+          "name": "prefix",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "NAME"
         },
         {
           "defaults": [],
@@ -42859,7 +42871,7 @@
       "usage": "majordomus machine slot acquire [OPTIONS]"
     },
     {
-      "about": "Give back the slot a process holds, and withdraw it from the queue",
+      "about": "Give back the slot a process holds, and withdraw it from the queue; only the holder's own slot is removed (exit 13 naming the holder otherwise)",
       "ancestors": [
         {
           "command": "majordomus",
@@ -42889,6 +42901,18 @@
           "required": false,
           "takes_value": true,
           "value_name": "PID"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "The token the acquisition answered: only the slot whose owner record carries it is given back",
+          "long": "token",
+          "name": "token",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "TOKEN"
         },
         {
           "defaults": [],
@@ -43019,7 +43043,7 @@
     }
   ],
   "counts": {
-    "arguments": 1864,
+    "arguments": 1866,
     "commands": 271,
     "examples": 268,
     "runnable": 234

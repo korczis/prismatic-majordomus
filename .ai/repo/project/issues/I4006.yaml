@@ -9,9 +9,16 @@ serves:
   - a-session-proceeds-through-the-mesh#heavy-work-shares-the-machine
 objective: "machine.slot: a counting slot, N and the disk floor read from rule data, taken by pre-push, coverage and builds; a full queue answers a bounded wait naming its holders."
 why: "Heavy work serialises on one lock or starves on it; nine sessions make the machine the bottleneck and a waiter cannot tell who holds it."
-current_state: "Not built: this issue is planned by the milestone a-session-proceeds-through-the-mesh and nothing of it exists."
+current_state: "Built on PR #2397 (feature/heavy-work-shares-the-machine), extended on 2026-11-25 after a day in which three dead or ownerless mkdir build slots blocked every build of one shared workstation: a slot is now a directory every caller shares, plain mkdir scripts included, taken by a rename that never replaces and owned by a majordomus-owner/v1 record (apps/majordomus-cli/src/owner.rs) beside the owner line a script reads; a holder is reclaimed only when proven gone (pid, start time, boot; a script's line by the owner's ten-minute rule), every reclaim is logged with its record, a release is compare-and-delete, and the lock every change is made under has a deadline that names who is inside. The design, the advisors' positions and the owner's answers are .ai/repo/knowledge/curated/machine-slots-are-mkdir-directories-every-caller-shares.md. On 2026-11-28 the owner answered I3825's floor question (\"35 GiB lokálně hned\"): the policy's machine.heavy_work.min_free_gib is 35 on the local machine, case 4006 holds it, and an offloaded derive runs on its host with MAJORDOMUS_MACHINE_SLOT=off because that host's queue and declared min_free_gib admitted it."
 desired_state: "The acceptance criteria below hold and case 4006 proves them."
 scope:
+  - "apps/majordomus-cli/src/owner.rs"
+  - "apps/majordomus-cli/src/machine_slot.rs"
+  - "apps/majordomus-cli/src/policy.rs"
+  - "apps/majordomus-cli/src/cli.rs"
+  - "share/schemas/majordomus/policy/policy.v1.schema.json"
+  - "share/allow/policy.txt"
+  - ".ai/repo/knowledge/curated/machine-slots-are-mkdir-directories-every-caller-shares.md"
   - "apps/majordomus-cli/src/capability/builtin"
   - "apps/majordomus-cli/src/commands"
   - "apps/majordomus-cli/src/lib.rs"
@@ -20,7 +27,7 @@ scope:
   - ".ai/repo/policy.yaml"
   - ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md"
   - "docs/OFFLOAD.md"
-  - "test/cases/4006_machine_slot_shares_heavy_work.sh"
+  - "test/cases/4006_heavy_work_shares_the_machine.sh"
   - ".ai/repo/project/issues/I4006.yaml"
 acceptance_criteria:
   - "At most N holders run at once and below the disk floor none starts"
@@ -29,9 +36,17 @@ acceptance_criteria:
   - "One mechanism, not a third lock: the slot carries I3825's refusal (five builders, 35 GiB free) with the numbers read once from the policy's machine.heavy_work, which states clause 7 of project.the-cooperation-model-is-the-owners-word, so I3825 is closed by it rather than built beside it"
   - "The derive lock of lib/machine_lock.sh stays the one derive at a time (project.one-derive-at-a-time); the slot directory sits beside it, found the same way, and scripts/reap-orphans and case 1018 read the derive owner line unchanged"
   - "A holder record lives only while its process does, reclaimed by pid and start time: a lock, not a store"
+  - "A slot is a directory <home>/<prefix><k> that a plain mkdir script shares: the tool takes it by a rename that never replaces a staging directory holding both owner files, so its slot is never seen without an owner, and a script's mkdir is never admitted on top of a holder"
+  - "The owner is one majordomus-owner/v1 record (token, host, boot, pid, pid start, session, purpose, taken_at, with optional worktree, command, heartbeat and service fields) shared with the service record of the liveness work, not a second type"
+  - "A holder is reclaimed only when proven gone: its pid does not run, runs with another start time or belongs to another boot; a script's line whose pid is gone once it is older than legacy_reclaim_after_seconds (the owner's rule of 2026-11-25), or whose pid started after the line; a line with no pid, a directory with no owner file and a holder of another host are kept and reported; a live pid is never reclaimed for its age"
+  - "Every reclaim appends the removed record whole to the reclaim log before the removal, and a slot whose owner files changed since they were judged, or that holds other files, is left and logged"
+  - "A release is compare-and-delete: only the slot whose record carries the caller's token, or names this host, the pid and its start time, is removed; another holder's is refused with exit 13 naming it"
+  - "The lock every change is made under is taken against a deadline, and a timeout names the pid inside it rather than a raw error"
+  - "machine slot status answers capacity before a fan-out: held of N, every holder with its liveness and reason, the waiters, the free disk against the floor and the load, and reads a script convention's slots with --prefix"
 validation:
-  - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4006_machine_slot_shares_heavy_work"
+  - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4006_heavy_work_shares_the_machine"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- machine_slot owner:: capability::builtin::machine_slot commands::machine_slot"
 evidence_required:
-  - "case_4006_machine_slot_shares_heavy_work"
+  - "case_4006_heavy_work_shares_the_machine"
 created_at: 2026-10-23
-updated_at: 2026-10-23
+updated_at: 2026-11-25

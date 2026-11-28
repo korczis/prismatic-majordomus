@@ -1,0 +1,35 @@
+id: I4800
+milestone: a-session-proceeds-through-the-mesh
+title: "The machine says what it can take: reclaimable build output by owner and last use, and admission by memory and CPU pressure with hysteresis"
+slug: the-machine-says-what-it-can-take
+priority: p2
+profile: implementation
+parallel_safe: true
+serves:
+  - a-session-proceeds-through-the-mesh#heavy-work-shares-the-machine
+objective: "Extend machine.slot's status into a resource governor: an inventory of every reclaimable build output of the machine (target and build directories, coverage targets, shared build directories) with the worktree that owns it, its size, its last use and whether a process runs inside that worktree's root (the curated disk-reclaim note's definition of busy), so that a person or `disk prune` (I3833) reclaims by owner rather than by hand; and admission by pressure: memory pressure (macOS memory_pressure and swap growth, Linux PSI) and a coarse load veto with hysteresis and a settle time between admissions, recomputed on every look, each a typed bounded answer, with a per-call override that is logged."
+why: "Observed on 2026-11-25 on one shared workstation with 6 to 28 GiB free and a load of 80 to 100: agents waited by hand for a one-minute load below 24 and for a disk floor, and peers deleted each other's idle build outputs by hand after asking for approval, because nothing listed what was reclaimable and whose it was. Four of six parallel agents stalled after a fan-out that read no capacity first."
+current_state: "Planned 2026-11-25. I4006's extension reports the load and the free disk in machine slot status and refuses below the disk floor; I3833 holds a source patch for disk prune of idle build directories under their cargo locks. Nothing of the inventory or the pressure admission is built."
+desired_state: "One command answers what the machine can take now and what could be freed, by owner; admission waits on pressure, not on a lagging load figure."
+scope:
+  - "apps/majordomus-cli/src/machine_slot.rs"
+  - "apps/majordomus-cli/src/capability/builtin"
+  - "apps/majordomus-cli/src/commands"
+  - "apps/majordomus-cli/src/policy.rs"
+  - "share/schemas/majordomus/policy/policy.v1.schema.json"
+  - "share/allow/policy.txt"
+  - "test/cases/4800_the_machine_says_what_it_can_take.sh"
+  - ".ai/repo/project/issues/I4800.yaml"
+depends_on:
+  - "I4006"
+  - "I3833"
+acceptance_criteria:
+  - "machine resources lists every reclaimable build output with its owning worktree, size, last use and whether a process runs inside that worktree's root, and never names one whose worktree is busy as reclaimable"
+  - "An admission under declared memory pressure or above the declared load waits, bounded, and answers the measured pressure; the veto is recomputed on every look, has hysteresis and a settle time, and an override is logged"
+  - "An orchestrator reads capacity (free slots, disk headroom, builders, pressure) in one call before it fans out"
+validation:
+  - "bin/majordomus plan validate"
+  - "bash test/run.sh 4800_the_machine_says_what_it_can_take"
+evidence_required:
+  - "case_4800_the_machine_says_what_it_can_take"
+created_at: 2026-11-25

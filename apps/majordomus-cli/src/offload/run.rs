@@ -331,6 +331,9 @@ for v in "MAJORDOMUS_OWNER_SESSION=$os" "MAJORDOMUS_OWNER_PEER=$op" "MAJORDOMUS_
 done
 export CARGO_TARGET_DIR="$private"
 export CARGO_BUILD_BUILD_DIR="$private"
+# the host's queue and its declared min_free_gib admitted this derive; the machine slot's
+# floor is the local machine's (policy machine.heavy_work, I4006), not a declared host's
+MAJORDOMUS_MACHINE_SLOT=off; export MAJORDOMUS_MACHINE_SLOT
 [ -n "$observe" ] && { MJ_DERIVE_OBSERVE=$observe; export MJ_DERIVE_OBSERVE; }
 echo "target $private"
 for f in "$@"; do [ -e "$f" ] && touch "$f"; done
@@ -1124,7 +1127,7 @@ mod tests {
                 &derive,
                 format!(
                     "#!/bin/sh\nprintf '%s\\n%s\\n' \"$CARGO_BUILD_BUILD_DIR\" \"$CARGO_TARGET_DIR\" > {seen}\n\
-                     printf '%s %s\\n' \"$MAJORDOMUS_OWNER_SESSION\" \"$MAJORDOMUS_OWNER_ISSUE\" > {seen}-owner\n\
+                     printf '%s %s %s\\n' \"$MAJORDOMUS_OWNER_SESSION\" \"$MAJORDOMUS_OWNER_ISSUE\" \"$MAJORDOMUS_MACHINE_SLOT\" > {seen}-owner\n\
                      mkdir -p \"$CARGO_BUILD_BUILD_DIR/debug/deps\" && : > \"$CARGO_BUILD_BUILD_DIR/debug/deps/x\"\n\
                      exit {outcome}\n",
                     seen = at(&format!("seen-{tag}")).display()
@@ -1156,6 +1159,7 @@ mod tests {
                 .arg("sh")
                 .args(&args)
                 .env("CARGO_BUILD_BUILD_DIR", &decoy)
+                .env("MAJORDOMUS_MACHINE_SLOT", "on")
                 .output()
                 .expect("sh runs");
             let private = format!("{}-{tag}", shared.display());
@@ -1177,8 +1181,8 @@ mod tests {
             assert!(shared.is_dir(), "{tag}: the shared seed stays");
             let owner = std::fs::read_to_string(at(&format!("seen-{tag}-owner"))).unwrap();
             assert_eq!(
-                owner, "claude-code-s1 I3956\n",
-                "{tag}: the derive sees its owner"
+                owner, "claude-code-s1 I3956 off\n",
+                "{tag}: the derive sees its owner, and builds without the local machine's slot"
             );
             assert!(
                 !runs.join(format!("{tag}.run")).exists(),

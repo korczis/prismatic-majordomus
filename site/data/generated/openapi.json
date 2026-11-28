@@ -681,6 +681,7 @@
     "schema-History": "docs/api/entity/",
     "schema-HistoryCommit": "docs/api/entity/",
     "schema-HistoryReport": "docs/api/commit/",
+    "schema-HolderLiveness": "docs/api/machine/",
     "schema-Holding": "docs/api/convergence/",
     "schema-HoldingKind": "docs/api/convergence/",
     "schema-HooksPath": "docs/api/worktree/",
@@ -1239,7 +1240,6 @@
     "schema-SlotAnswer": "docs/api/machine/",
     "schema-SlotHolder": "docs/api/machine/",
     "schema-SlotLimits": "docs/api/machine/",
-    "schema-SlotLiveness": "docs/api/machine/",
     "schema-SlotRefusal": "docs/api/machine/",
     "schema-SlotRefusalReason": "docs/api/machine/",
     "schema-SlotRelease": "docs/api/machine/",
@@ -2240,6 +2240,7 @@
     "History": "entity",
     "HistoryCommit": "entity",
     "HistoryReport": "commit",
+    "HolderLiveness": "machine",
     "Holding": "convergence",
     "HoldingKind": "convergence",
     "HooksPath": "worktree",
@@ -2798,7 +2799,6 @@
     "SlotAnswer": "machine",
     "SlotHolder": "machine",
     "SlotLimits": "machine",
-    "SlotLiveness": "machine",
     "SlotRefusal": "machine",
     "SlotRefusalReason": "machine",
     "SlotRelease": "machine",
@@ -28696,6 +28696,41 @@
       ],
       "used_by_schemas": [],
       "values": [],
+      "variants": []
+    },
+    {
+      "description": "What a reader concludes about a holder.",
+      "home": "machine",
+      "is_enum": true,
+      "name": "HolderLiveness",
+      "properties": [],
+      "type": "\"alive\" | \"unverified\" | \"dead\" | \"stale\" | \"ownerless\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "SlotHolder"
+      ],
+      "values": [
+        {
+          "description": "The holder is proven alive.",
+          "value": "alive"
+        },
+        {
+          "description": "The holder may be alive and cannot be checked: its start time could not be read, or its\nline names no pid. It is kept, never reclaimed.",
+          "value": "unverified"
+        },
+        {
+          "description": "The holder is proven gone: the resource may be reclaimed.",
+          "value": "dead"
+        },
+        {
+          "description": "A holder of another host whose heartbeat is older than the declared bound. Its pid says\nnothing here; a person or a declared policy decides.",
+          "value": "stale"
+        },
+        {
+          "description": "No owner is written at all.",
+          "value": "ownerless"
+        }
+      ],
       "variants": []
     },
     {
@@ -60113,6 +60148,27 @@
           "type": "SlotRefusal | null"
         },
         {
+          "description": "The slot the caller holds, when it holds one.",
+          "name": "slot",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The token of the caller's owner record when this call took the slot: what a release\nnames to prove it is the holder.",
+          "name": "token",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "How the slot was taken: `rename` (never seen without its owner) or `mkdir`, where the\nfilesystem has no rename that refuses to replace.",
+          "name": "taken_by",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
           "description": "Seconds the caller waited in the queue.",
           "name": "waited_seconds",
           "refs": [],
@@ -60153,7 +60209,14 @@
       "name": "SlotHolder",
       "properties": [
         {
-          "description": "The process that holds the slot.",
+          "description": "The slot's directory name.",
+          "name": "slot",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The process that holds the slot; 0 when its owner names none.",
           "name": "pid",
           "refs": [],
           "required": true,
@@ -60184,10 +60247,38 @@
           "description": "Whether that process still runs.",
           "name": "liveness",
           "refs": [
-            "SlotLiveness"
+            "HolderLiveness"
           ],
           "required": true,
-          "type": "SlotLiveness"
+          "type": "HolderLiveness"
+        },
+        {
+          "description": "Why the liveness is what it is, in a sentence.",
+          "name": "reason",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Whether the owner is a typed record (`owner.json`) or only a line a script wrote.",
+          "name": "typed",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "The host the holder runs on, when its record says it.",
+          "name": "host",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The session that holds it, when its record says it.",
+          "name": "session",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
         }
       ],
       "type": "object",
@@ -60228,6 +60319,27 @@
           "type": "integer | null"
         },
         {
+          "description": "The prefix of a slot's directory name.",
+          "name": "prefix",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "How old an owner line whose pid is gone must be before its slot is reclaimed.",
+          "name": "legacy_reclaim_after_seconds",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "A second log, in the slot directory, that a reclaim also writes one plain line to.",
+          "name": "legacy_log",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
           "description": "The rule whose numbers these are.",
           "name": "rule",
           "refs": [],
@@ -60248,33 +60360,6 @@
         "SlotStatus"
       ],
       "values": [],
-      "variants": []
-    },
-    {
-      "description": "Whether a holder's process is still the one that took the slot.",
-      "home": "machine",
-      "is_enum": true,
-      "name": "SlotLiveness",
-      "properties": [],
-      "type": "\"alive\" | \"unverified\" | \"dead\"",
-      "used_by": [],
-      "used_by_schemas": [
-        "SlotHolder"
-      ],
-      "values": [
-        {
-          "description": "The pid runs, with the start time the record names.",
-          "value": "alive"
-        },
-        {
-          "description": "The pid runs, and its start time could not be read: kept, never reclaimed.",
-          "value": "unverified"
-        },
-        {
-          "description": "The pid no longer runs, or runs with another start time: the slot is reclaimable.",
-          "value": "dead"
-        }
-      ],
       "variants": []
     },
     {
@@ -60352,7 +60437,7 @@
           "type": "boolean"
         },
         {
-          "description": "The record that was removed.",
+          "description": "The record that was removed, or the other holder's when the release was refused.",
           "name": "holder",
           "refs": [
             "SlotHolder"
@@ -60366,6 +60451,13 @@
           "refs": [],
           "required": true,
           "type": "boolean"
+        },
+        {
+          "description": "Present when a slot names that pid but another holder: nothing was removed.",
+          "name": "refused",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
         }
       ],
       "type": "object",
@@ -60388,6 +60480,13 @@
           "refs": [],
           "required": true,
           "type": "integer (uint32)"
+        },
+        {
+          "description": "The token the acquisition answered: the release then acts only on the slot whose\nowner record carries it. Without it the slot must name this host, the pid and the\npid's current start time.",
+          "name": "token",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
         }
       ],
       "type": "object",
@@ -60435,14 +60534,28 @@
           "type": "string"
         },
         {
-          "description": "How many holders whose process is not proven gone.",
+          "description": "The machine's load average over one and five minutes, when the system says it.",
+          "name": "load",
+          "refs": [],
+          "required": false,
+          "type": "array | null"
+        },
+        {
+          "description": "How many processors the machine has, when the system says it.",
+          "name": "cpus",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "How many holders are not proven gone.",
           "name": "held",
           "refs": [],
           "required": true,
           "type": "integer (uint)"
         },
         {
-          "description": "Every holder, oldest first.",
+          "description": "Every holder, by slot name.",
           "name": "holders",
           "refs": [
             "SlotHolder"
@@ -60460,7 +60573,7 @@
           "type": "array of SlotWaiter"
         },
         {
-          "description": "One line: held of slots, free against the floor, the waiters.",
+          "description": "One line: held of slots, free against the floor, the waiters, the load.",
           "name": "summary",
           "refs": [],
           "required": true,
@@ -75903,7 +76016,7 @@
           "cache_detail": "",
           "cli": "machine slot acquire",
           "curl": "curl -s -X POST \"http://127.0.0.1:8741/api/v1/machine/slot/acquire\" -H \"content-type: application/json\" -d '{\"pid\":48213,\"purpose\":\"cargo build in this worktree\",\"wait_seconds\":600}'",
-          "description": "Take one of the machine's slots for a running process, named by its pid, with a purpose a person reads. Holders whose process is proven gone — the pid no longer runs, or runs with another start time — are reclaimed first and named. Below the declared free disk it refuses at once; with every slot held it waits in arrival order, listed as a waiter, up to the bound (the input's, else the policy's), and then refuses. A refusal is an answer, not an error: it names the limit, the measured value, every holder with its pid, purpose and age, and what to do instead. A process that already holds a slot is told so and holds one, not two.",
+          "description": "Take one of the machine's slots for a running process, named by its pid, with a purpose a person reads. The slot is a directory every caller shares, plain mkdir scripts included, taken with a rename that never replaces, holding a majordomus-owner/v1 record and the owner line a script reads. Holders proven gone — the pid no longer runs, runs with another start time or belongs to another boot, or a script's line whose pid is gone and is older than the declared age — are reclaimed first, each logged with its whole record before it is removed, and named. Below the declared free disk it refuses at once; with every slot held it waits in arrival order, listed as a waiter, up to the bound (the input's, else the policy's), and then refuses. A refusal is an answer, not an error: it names the limit, the measured value, every holder with its pid, purpose and age, and what to do instead. A process that already holds a slot is told so and holds one, not two.",
           "home": "machine",
           "id": "machine.slot.acquire",
           "kind": "command",
@@ -75972,7 +76085,7 @@
           "cache_detail": "",
           "cli": "machine slot release",
           "curl": "curl -s -X POST \"http://127.0.0.1:8741/api/v1/machine/slot/release\" -H \"content-type: application/json\" -d '{\"pid\":48213}'",
-          "description": "Give back the slot a process holds, and withdraw it from the queue if it waits; the next waiter is admitted on its next look. Releasing a slot nobody holds answers `released: false` and changes nothing.",
+          "description": "Give back the slot a process holds, and withdraw it from the queue if it waits; the next waiter is admitted on its next look. Compare-and-delete: only the slot whose owner record carries the given token, or names this host, the pid and its current start time, is removed, and only while its owner files are as read. A slot that names the pid for another holder is left and the answer says whose. Releasing a slot nobody holds answers `released: false` and changes nothing.",
           "home": "machine",
           "id": "machine.slot.release",
           "kind": "command",
@@ -76036,7 +76149,7 @@
           "cache_detail": "",
           "cli": "machine slot status",
           "curl": "curl -s \"http://127.0.0.1:8741/api/v1/machine/slot/status?volume=apps%2Fmajordomus-cli%2Ftarget\"",
-          "description": "The slot directory as it stands: the limits and where they are declared, the free space on the volume measured, every holder with its pid, purpose, age and whether its process still runs (a pid that runs with another start time is a reused pid, and dead), and every waiter with how long it has waited and what it waits on (`machine.slot: 5 of 5 held`) — the progress a waiting session reports. Reads only: a dead holder is reported here and reclaimed by the next acquisition.",
+          "description": "The slot directory as it stands: the limits and where they are declared, the free space on the volume measured and the load, every holder by slot with its pid, purpose, age, whether its owner is a typed record or a script's line, and whether it is alive, unverified, dead, stale (another host's, past its heartbeat) or ownerless, with the reason (a pid that runs with another start time is a reused pid, and dead), and every waiter with how long it has waited and what it waits on (`machine.slot: 5 of 5 held`) — the progress a waiting session reports. Reads only: a dead holder is reported here and reclaimed by the next acquisition.",
           "home": "machine",
           "id": "machine.slot.status",
           "kind": "query",
@@ -76053,6 +76166,13 @@
                 }
               ],
               "name": "volume",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "description": "Read the slots of another prefix in the same directory instead of the policy's: the\ndirectories a script convention takes with `mkdir` (`.build-slot-`), judged the same\nway. A prefix is one file name.",
+              "examples": [],
+              "name": "prefix",
               "required": false,
               "type": "string"
             }

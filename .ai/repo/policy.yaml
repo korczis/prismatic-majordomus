@@ -400,7 +400,13 @@ checkout:
 # 35 GiB, while the rule said five and 35 and nothing held a build to either. `machine.slot`
 # (I4006, docs/OFFLOAD.md) is what holds them now: the build path of lib/rust_bin.sh takes a slot
 # before it runs cargo, waits in turn for at most `wait_seconds`, and is refused naming every
-# holder. Case 4006 holds these numbers to the rule's statement.
+# holder. The slots are directories `.machine-slot-<k>` beside the derive lock that plain mkdir
+# scripts can share, each owned by a majordomus-owner/v1 record. The floor is the rule's 35 GiB,
+# on this machine, now: the owner's answer of 2026-11-28 to I3825's question ("35 GiB lokálně
+# hned"). It holds the local machine only: a CI runner is one job's machine and keeps
+# MAJORDOMUS_MIN_FREE_MB, and a declared offload host is admitted by its own queue and its
+# `min_free_gib` in .ai/repo/offload/, so its derive runs with MAJORDOMUS_MACHINE_SLOT=off.
+# Case 4006 holds these numbers.
 machine:
   heavy_work:
     slots: 5

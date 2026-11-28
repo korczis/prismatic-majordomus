@@ -30,6 +30,9 @@ use crate::machine_slot::{SlotAnswer, SlotHolder, SlotRelease, SlotStatus, SlotV
 /// The same code every bounded wait of this repository ends with (`lib/machine_lock.sh`,
 /// `mj_cargo_bounded`).
 pub const EXIT_REFUSED: u8 = 75;
+/// The exit code of a release of a slot that names the pid for another holder: nothing was
+/// removed, and the answer names whose it is.
+pub const EXIT_NOT_THE_HOLDER: u8 = 13;
 /// The exit code of an input the capability refuses: a pid that does not run, no purpose.
 pub const EXIT_INVALID: u8 = 2;
 /// A slot directory that could not be found, read or written: not a refusal of the caller,
@@ -67,8 +70,12 @@ fn answer(
     err: &mut (dyn Write + Send),
 ) -> Result<u8> {
     match command {
-        SlotCommand::Status { volume } => {
-            let value = execute(ctx, "status", with_volume(json!({}), volume.as_deref()))?;
+        SlotCommand::Status { volume, prefix } => {
+            let mut input = with_volume(json!({}), volume.as_deref());
+            if let Some(p) = prefix {
+                input["prefix"] = json!(p);
+            }
+            let value = execute(ctx, "status", input)?;
             let status: SlotStatus = read(&value)?;
             match format {
                 OutputFormat::Json => print_json(out, &value)?,
@@ -105,20 +112,24 @@ fn answer(
                 SlotVerdict::Refused => EXIT_REFUSED,
             })
         }
-        SlotCommand::Release { pid } => {
+        SlotCommand::Release { pid, token } => {
             let pid = pid.unwrap_or(parent);
-            let value = execute(ctx, "release", json!({ "pid": pid }))?;
+            let mut input = json!({ "pid": pid });
+            if let Some(t) = token {
+                input["token"] = json!(t);
+            }
+            let value = execute(ctx, "release", input)?;
             let answer: SlotRelease = read(&value)?;
-            let line = if answer.released {
-                format!("released: pid {pid} holds no machine slot now")
-            } else {
-                format!("not held: pid {pid} held no machine slot")
+            let (line, code) = match (&answer.refused, answer.released) {
+                (Some(why), _) => (format!("refused: {why}"), EXIT_NOT_THE_HOLDER),
+                (None, true) => (format!("released: pid {pid} holds no machine slot now"), 0),
+                (None, false) => (format!("not held: pid {pid} held no machine slot"), 0),
             };
             match format {
                 OutputFormat::Json => print_json(out, &value)?,
                 OutputFormat::Text => print_lines(out, &[line])?,
             }
-            Ok(0)
+            Ok(code)
         }
     }
 }
@@ -255,11 +266,13 @@ fn status_lines(s: &SlotStatus) -> Vec<String> {
     ];
     lines.extend(s.holders.iter().map(|h| {
         format!(
-            "  holder  pid {:<7} {:>9}  {:<10} {}",
+            "  holder  {:<16} pid {:<7} {:>9}  {:<10} {}  ({})",
+            h.slot,
             h.pid,
             age(h.age_seconds),
             format!("{:?}", h.liveness).to_lowercase(),
-            h.purpose
+            h.purpose,
+            h.reason
         )
     }));
     lines.extend(s.waiters.iter().map(|q| {
@@ -276,8 +289,14 @@ fn status_lines(s: &SlotStatus) -> Vec<String> {
 fn answer_lines(pid: u32, a: &SlotAnswer) -> Vec<String> {
     let mut lines = match a.verdict {
         SlotVerdict::Admitted => vec![format!(
-            "admitted: pid {pid} holds a machine slot after {}s ({})",
-            a.waited_seconds, a.status.summary
+            "admitted: pid {pid} holds machine slot {} after {}s ({}){}",
+            a.slot.as_deref().unwrap_or("?"),
+            a.waited_seconds,
+            a.status.summary,
+            a.token
+                .as_deref()
+                .map(|t| format!("; release with --token {t}"))
+                .unwrap_or_default()
         )],
         SlotVerdict::AlreadyHeld => vec![format!(
             "already_held: pid {pid} holds a machine slot already ({})",
@@ -300,10 +319,12 @@ fn answer_lines(pid: u32, a: &SlotAnswer) -> Vec<String> {
     };
     lines.extend(a.reclaimed.iter().map(|g| {
         format!(
-            "  reclaimed: pid {} ({}) held a slot for {} and its process is gone",
+            "  reclaimed: {} of pid {} ({}) held for {}: {}",
+            g.slot,
             g.pid,
             g.purpose,
-            age(g.age_seconds)
+            age(g.age_seconds),
+            g.reason
         )
     }));
     lines
@@ -410,7 +431,7 @@ mod tests {
         assert_eq!(code, 0);
         assert!(
             out.starts_with(&format!(
-                "admitted: pid {} holds a machine slot after 0s (",
+                "admitted: pid {} holds machine slot .machine-slot-1 after 0s (",
                 a.id()
             )),
             "{out}"
@@ -453,6 +474,7 @@ mod tests {
         // the status names the limits, where they are declared, the directory and the holder
         let status = SlotCommand::Status {
             volume: Some(dir.clone()),
+            prefix: None,
         };
         let (out, _, code) = ask(&ctx, status, OutputFormat::Text, 1);
         assert_eq!(code, 0);
@@ -465,18 +487,37 @@ mod tests {
         assert!(lines[1].contains("declared at "), "{out}");
         assert_eq!(lines[2], format!("  directory: {}", dir.display()));
         assert!(
-            lines[3].starts_with(&format!("  holder  pid {:<7}", a.id())),
+            lines[3].starts_with(&format!("  holder  .machine-slot-1  pid {:<7}", a.id())),
             "{out}"
         );
         assert!(
-            lines[3].contains(" alive ") && lines[3].ends_with(" build a"),
+            lines[3].contains(" alive ") && lines[3].contains(" build a  (pid "),
+            "{out}"
+        );
+
+        // a release with another holder's token removes nothing and names whose it is
+        let (out, _, code) = ask(
+            &ctx,
+            SlotCommand::Release {
+                pid: Some(a.id()),
+                token: Some("not-this-holders".into()),
+            },
+            OutputFormat::Text,
+            1,
+        );
+        assert_eq!(code, EXIT_NOT_THE_HOLDER, "{out}");
+        assert!(
+            out.starts_with("refused: .machine-slot-1 names pid "),
             "{out}"
         );
 
         // a release names what it gave back, and a second one that there was nothing
         let (out, _, code) = ask(
             &ctx,
-            SlotCommand::Release { pid: None },
+            SlotCommand::Release {
+                pid: None,
+                token: None,
+            },
             OutputFormat::Text,
             a.id(),
         );
@@ -487,7 +528,10 @@ mod tests {
         );
         let (out, _, code) = ask(
             &ctx,
-            SlotCommand::Release { pid: Some(a.id()) },
+            SlotCommand::Release {
+                pid: Some(a.id()),
+                token: None,
+            },
             OutputFormat::Text,
             1,
         );
@@ -528,11 +572,14 @@ mod tests {
         );
         assert!(
             lines[1].starts_with(&format!(
-                "  reclaimed: pid {gone} (gone soon) held a slot for 0m"
+                "  reclaimed: .machine-slot-1 of pid {gone} (gone soon) held for 0m"
             )),
             "{out}"
         );
-        assert!(lines[1].ends_with("s and its process is gone"), "{out}");
+        assert!(
+            lines[1].ends_with(&format!("pid {gone} is not running")),
+            "{out}"
+        );
         stop(b);
     }
 
@@ -554,7 +601,10 @@ mod tests {
         assert_eq!(json(&out)["verdict"], "admitted");
         let (out, _, _) = ask(
             &ctx,
-            SlotCommand::Status { volume: None },
+            SlotCommand::Status {
+                volume: None,
+                prefix: None,
+            },
             OutputFormat::Json,
             1,
         );
@@ -562,7 +612,10 @@ mod tests {
         assert_eq!(json(&out)["holders"][0]["pid"], a.id());
         let (out, _, _) = ask(
             &ctx,
-            SlotCommand::Release { pid: Some(a.id()) },
+            SlotCommand::Release {
+                pid: Some(a.id()),
+                token: None,
+            },
             OutputFormat::Json,
             1,
         );
@@ -572,7 +625,7 @@ mod tests {
 
     #[test]
     fn a_waiting_acquisition_says_what_it_waits_on_and_is_listed_until_it_is_admitted() {
-        let Some((_repo, ctx, dir)) = fixture(ONE_SLOT) else {
+        let Some((_repo, ctx, _dir)) = fixture(ONE_SLOT) else {
             return;
         };
         let (a, b) = (sleeper(), sleeper());
@@ -597,11 +650,22 @@ mod tests {
             std::thread::sleep(Duration::from_millis(3000));
             let (listed, _, _) = ask(
                 &ctx,
-                SlotCommand::Status { volume: None },
+                SlotCommand::Status {
+                    volume: None,
+                    prefix: None,
+                },
                 OutputFormat::Text,
                 1,
             );
-            crate::machine_slot::release(&dir, a.id()).unwrap();
+            ask(
+                &ctx,
+                SlotCommand::Release {
+                    pid: Some(a.id()),
+                    token: None,
+                },
+                OutputFormat::Text,
+                0,
+            );
             let (out, err, code) = waiting.join().unwrap();
             (out, err, code, listed)
         });
@@ -662,7 +726,10 @@ mod tests {
         let ctx = context(&outside, vec![module()]);
         let e = answer(
             &ctx,
-            SlotCommand::Status { volume: None },
+            SlotCommand::Status {
+                volume: None,
+                prefix: None,
+            },
             OutputFormat::Text,
             1,
             &mut Vec::<u8>::new(),

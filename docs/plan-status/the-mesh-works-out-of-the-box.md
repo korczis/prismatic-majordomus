@@ -121,7 +121,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2411` | shares test/cases with I3974; they may not run concurrently |
 | WARN | `scope_conflict` | `I2411` | shares test/cases with I4000; they may not run concurrently |
 | WARN | `scope_conflict` | `I2411` | shares test/cases with I4002; they may not run concurrently |
-| WARN | `scope_conflict` | `I2411` | shares test/cases with I4006; they may not run concurrently |
+| WARN | `scope_conflict` | `I2411` | shares apps/majordomus-cli/src/cli.rs with I4006; they may not run concurrently |
 | WARN | `scope_conflict` | `I2411` | shares apps/majordomus-cli/src/shared.rs with I4007; they may not run concurrently |
 | WARN | `scope_conflict` | `I2411` | shares test/cases with I4008; they may not run concurrently |
 | WARN | `scope_conflict` | `I2411` | shares test/cases with I4254; they may not run concurrently |

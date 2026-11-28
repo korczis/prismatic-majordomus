@@ -43,6 +43,11 @@ pub struct SlotStatusInput {
     /// directory's own volume when absent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub volume: Option<String>,
+    /// Read the slots of another prefix in the same directory instead of the policy's: the
+    /// directories a script convention takes with `mkdir` (`.build-slot-`), judged the same
+    /// way. A prefix is one file name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prefix: Option<String>,
 }
 
 impl BenchmarkCases for SlotStatusInput {
@@ -53,6 +58,7 @@ impl BenchmarkCases for SlotStatusInput {
                 "a-build-directory",
                 SlotStatusInput {
                     volume: Some("apps/majordomus-cli/target".into()),
+                    prefix: None,
                 },
             ),
         ]
@@ -85,6 +91,11 @@ pub struct SlotAcquireInput {
 pub struct SlotReleaseInput {
     /// The process whose slot is given back.
     pub pid: u32,
+    /// The token the acquisition answered: the release then acts only on the slot whose
+    /// owner record carries it. Without it the slot must name this host, the pid and the
+    /// pid's current start time.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub token: Option<String>,
 }
 
 // The two commands are waived from the benchmark (they change the machine's slots); their
@@ -109,7 +120,10 @@ impl BenchmarkCases for SlotReleaseInput {
     fn benchmark_cases(_: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
         vec![NamedCase::new(
             "a-build",
-            SlotReleaseInput { pid: EXAMPLE_PID },
+            SlotReleaseInput {
+                pid: EXAMPLE_PID,
+                token: None,
+            },
         )]
     }
 }
@@ -154,7 +168,16 @@ fn slot_status(ctx: &Context, input: SlotStatusInput) -> Result<SlotStatus, Capa
     let root = root(ctx);
     let dir = directory(&root)?;
     let volume = input.volume.map(PathBuf::from);
-    machine_slot::status(&dir, &limits(ctx), volume.as_deref()).map_err(internal)
+    let mut limits = limits(ctx);
+    if let Some(prefix) = input.prefix {
+        if !machine_slot::valid_name(&prefix) {
+            return Err(CapabilityError::InvalidInput(format!(
+                "a prefix is one file name in the slot directory, not {prefix:?}"
+            )));
+        }
+        limits.prefix = prefix;
+    }
+    machine_slot::status(&dir, &limits, volume.as_deref()).map_err(internal)
 }
 
 fn slot_acquire(ctx: &Context, input: SlotAcquireInput) -> Result<SlotAnswer, CapabilityError> {
@@ -175,7 +198,7 @@ fn slot_acquire(ctx: &Context, input: SlotAcquireInput) -> Result<SlotAnswer, Ca
 
 fn slot_release(ctx: &Context, input: SlotReleaseInput) -> Result<SlotRelease, CapabilityError> {
     let dir = directory(&root(ctx))?;
-    machine_slot::release(&dir, input.pid).map_err(internal)
+    machine_slot::release(&dir, &limits(ctx), input.pid, input.token.as_deref()).map_err(internal)
 }
 
 /// The module.
@@ -189,7 +212,7 @@ pub fn module() -> ModuleDescriptor {
             capability! {
                 id: "machine.slot.status",
                 title: "Who holds the machine's slots, and who waits",
-                description: "The slot directory as it stands: the limits and where they are declared, the free space on the volume measured, every holder with its pid, purpose, age and whether its process still runs (a pid that runs with another start time is a reused pid, and dead), and every waiter with how long it has waited and what it waits on (`machine.slot: 5 of 5 held`) — the progress a waiting session reports. Reads only: a dead holder is reported here and reclaimed by the next acquisition.",
+                description: "The slot directory as it stands: the limits and where they are declared, the free space on the volume measured and the load, every holder by slot with its pid, purpose, age, whether its owner is a typed record or a script's line, and whether it is alive, unverified, dead, stale (another host's, past its heartbeat) or ownerless, with the reason (a pid that runs with another start time is a reused pid, and dead), and every waiter with how long it has waited and what it waits on (`machine.slot: 5 of 5 held`) — the progress a waiting session reports. Reads only: a dead holder is reported here and reclaimed by the next acquisition.",
                 input: SlotStatusInput,
                 output: SlotStatus,
                 stability: Stability::Experimental,
@@ -208,7 +231,7 @@ pub fn module() -> ModuleDescriptor {
                 id: "machine.slot.acquire",
                 kind: CapabilityKind::Command,
                 title: "Take a machine slot for heavy work",
-                description: "Take one of the machine's slots for a running process, named by its pid, with a purpose a person reads. Holders whose process is proven gone — the pid no longer runs, or runs with another start time — are reclaimed first and named. Below the declared free disk it refuses at once; with every slot held it waits in arrival order, listed as a waiter, up to the bound (the input's, else the policy's), and then refuses. A refusal is an answer, not an error: it names the limit, the measured value, every holder with its pid, purpose and age, and what to do instead. A process that already holds a slot is told so and holds one, not two.",
+                description: "Take one of the machine's slots for a running process, named by its pid, with a purpose a person reads. The slot is a directory every caller shares, plain mkdir scripts included, taken with a rename that never replaces, holding a majordomus-owner/v1 record and the owner line a script reads. Holders proven gone — the pid no longer runs, runs with another start time or belongs to another boot, or a script's line whose pid is gone and is older than the declared age — are reclaimed first, each logged with its whole record before it is removed, and named. Below the declared free disk it refuses at once; with every slot held it waits in arrival order, listed as a waiter, up to the bound (the input's, else the policy's), and then refuses. A refusal is an answer, not an error: it names the limit, the measured value, every holder with its pid, purpose and age, and what to do instead. A process that already holds a slot is told so and holds one, not two.",
                 input: SlotAcquireInput,
                 output: SlotAnswer,
                 stability: Stability::Experimental,
@@ -226,7 +249,7 @@ pub fn module() -> ModuleDescriptor {
                 id: "machine.slot.release",
                 kind: CapabilityKind::Command,
                 title: "Give a machine slot back",
-                description: "Give back the slot a process holds, and withdraw it from the queue if it waits; the next waiter is admitted on its next look. Releasing a slot nobody holds answers `released: false` and changes nothing.",
+                description: "Give back the slot a process holds, and withdraw it from the queue if it waits; the next waiter is admitted on its next look. Compare-and-delete: only the slot whose owner record carries the given token, or names this host, the pid and its current start time, is removed, and only while its owner files are as read. A slot that names the pid for another holder is left and the answer says whose. Releasing a slot nobody holds answers `released: false` and changes nothing.",
                 input: SlotReleaseInput,
                 output: SlotRelease,
                 stability: Stability::Experimental,
@@ -335,10 +358,16 @@ mod tests {
         );
         // the directory the handler resolves: beside the synthetic repository once it is a
         // git work tree, in the temporary directory, unless the environment names another
+        // a separate git directory inside the repository, so the slot directory (the one
+        // holding the primary checkout's git directory) is this test's alone
+        let git_dir = repo.root().join(".home/primary/.git");
+        std::fs::create_dir_all(git_dir.parent().unwrap()).unwrap();
         assert!(std::process::Command::new("git")
-            .arg("-C")
+            .arg("init")
+            .arg("-q")
+            .arg("--separate-git-dir")
+            .arg(&git_dir)
             .arg(repo.root())
-            .args(["init", "-q"])
             .status()
             .expect("git")
             .success());
@@ -359,6 +388,37 @@ mod tests {
         .unwrap();
         assert_eq!(status.held, 0);
         assert_eq!(status.directory, dir.display().to_string());
+        // the slots are under the fixture's own root; a temporary directory may be named
+        // through a symlink (/var is /private/var on macOS), so both sides are canonical
+        let canonical = |p: &std::path::Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
+        let own = canonical(repo.root());
+        assert!(
+            canonical(&dir).starts_with(&own),
+            "the slots are the test's own: {}",
+            dir.display()
+        );
+        let scripts: SlotStatus = serde_json::from_value(
+            ctx.execute(
+                "machine.slot.status",
+                serde_json::json!({"prefix": ".build-slot-"}),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(scripts.limits.prefix, ".build-slot-");
+        assert!(matches!(
+            ctx.execute("machine.slot.status", serde_json::json!({"prefix": "../x"})),
+            Err(CapabilityError::InvalidInput(_))
+        ));
+        let release: crate::machine_slot::SlotRelease = serde_json::from_value(
+            ctx.execute(
+                "machine.slot.release",
+                serde_json::json!({"pid": std::process::id(), "token": "none-of-these"}),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert!(!release.released);
         let empty = serde_json::json!({"pid": std::process::id(), "purpose": "  "});
         assert!(matches!(
             ctx.execute("machine.slot.acquire", empty),

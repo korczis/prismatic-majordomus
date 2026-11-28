@@ -583,6 +583,21 @@
               "type": "integer",
               "minimum": 0,
               "description": "How long an acquisition that names no bound waits for a slot before it is refused, naming every holder."
+            },
+            "prefix": {
+              "type": "string",
+              "pattern": "^[^/\\u0000]+$",
+              "description": "The prefix of a slot's directory name in the slot directory (`.machine-slot-` when absent); plain scripts that take slots with mkdir use the same names."
+            },
+            "legacy_reclaim_after_seconds": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How old an owner line written by a script, whose pid no longer runs, must be before its slot is reclaimed (600 when absent)."
+            },
+            "legacy_log": {
+              "type": "string",
+              "pattern": "^[^/\\u0000]+$",
+              "description": "A second log, by file name in the slot directory, that every reclaim also writes one plain line to."
             }
           }
         }

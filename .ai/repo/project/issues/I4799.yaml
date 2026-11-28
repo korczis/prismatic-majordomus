@@ -1,0 +1,37 @@
+id: I4799
+milestone: a-session-proceeds-through-the-mesh
+title: "One machine lock: the derive lock, the offload host queue and the worktree lock take machine.slot's primitive and majordomus-owner/v1, and every bounded wait states its bound and its holder"
+slug: one-machine-lock-primitive
+priority: p2
+profile: implementation
+parallel_safe: true
+serves:
+  - a-session-proceeds-through-the-mesh#heavy-work-shares-the-machine
+objective: "Four lock mechanisms judge their owners four ways: lib/machine_lock.sh (.derive.lock, a free-text owner line and a ticket queue), offload/queue.rs (a mkdir lock on a host with pid files), worktree/lock.rs (an O_EXCL file 'pid <p> at <t> boot <b>', I4712 on PR #3111) and machine.slot (I4006). Put the three others on machine.slot's primitive as a slot set of one, with the owner record and judgement of apps/majordomus-cli/src/owner.rs: `majordomus machine lock status|take|release <name>` for a named lock, the derive lock a thin shell wrapper over it that keeps its owner line for scripts/reap-orphans and case 1018, and `machine slot run -- <cmd>`, which holds a slot for a command in its own process group, beats, forwards TERM, INT and HUP and releases on exit, so a wrapper's death is never taken for its workload's."
+why: "Observed on 2026-11-25 on one shared workstation: a derive lock waited 80 minutes at 0% CPU behind a dead build slot; an allocation call failed nine times in twenty minutes after about 22 s with 'Resource temporarily unavailable (os error 35)', a client socket timeout on macOS, naming neither the bound nor a holder, while peers guessed who held a lock; a worktree lock older than 900 s is taken over even when its pid is alive (worktree/lock.rs is_stale). Each lock decides liveness its own way, and none of them names its holder in the same words."
+current_state: "Planned 2026-11-25 beside I4006's extension (PR #2397), which ships the primitive (a mkdir directory taken by a rename that never replaces, majordomus-owner/v1, reclaim only of a holder proven gone, a logged reclaim, compare-and-delete release, a lock deadline naming who is inside) and makes lib/machine_lock.sh's reclaim compare its owner line before it removes the lock. Nothing here is built. I4712 (PR #3111, not on master) changes worktree/lock.rs and is named here in text, not as a dependency, until it lands."
+desired_state: "One primitive and one owner record judge every machine-wide lock; a held lock answers who holds it, since when and whether it is alive; every bounded wait answers its bound, what it waited on and its holders."
+scope:
+  - "apps/majordomus-cli/src/machine_slot.rs"
+  - "apps/majordomus-cli/src/owner.rs"
+  - "apps/majordomus-cli/src/offload/queue.rs"
+  - "apps/majordomus-cli/src/worktree/lock.rs"
+  - "apps/majordomus-cli/src/commands"
+  - "apps/majordomus-cli/src/capability/builtin"
+  - "lib/machine_lock.sh"
+  - "test/cases/4799_one_machine_lock_primitive.sh"
+  - ".ai/repo/project/issues/I4799.yaml"
+depends_on:
+  - "I4006"
+acceptance_criteria:
+  - "machine lock status names every lock of the machine (the derive lock, the worktree lock, any named lock) with its holder record, liveness and reason, and reads a free-text owner line by the same judgement as a script's slot"
+  - "The derive lock, the offload host lock and the worktree lock are judged by owner::judge; a live pid is never taken over for its age, in worktree/lock.rs included"
+  - "A local derive refused by the builder cap (exit 12) waits, bounded, for a seat and names the work that needs no slot, rather than ending at once"
+  - "machine slot run -- <cmd> holds a slot for the command's whole process group and releases it when the group ends; a killed wrapper whose command still runs keeps the slot"
+  - "Every client wait of the executable states its bound; a server-side wait is shorter than the client's read timeout, and a timeout answers the operation, the bound and the holder, never a raw os error"
+validation:
+  - "bin/majordomus plan validate"
+  - "bash test/run.sh 4799_one_machine_lock_primitive"
+evidence_required:
+  - "case_4799_one_machine_lock_primitive"
+created_at: 2026-11-25

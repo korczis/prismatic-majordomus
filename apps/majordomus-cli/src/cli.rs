@@ -4089,11 +4089,14 @@ pub struct SlotArgs {
 /// assert!(matches!(slot.command, SlotCommand::Acquire { pid: Some(7), .. }));
 /// ```
 pub enum SlotCommand {
-    /// Who holds the machine's slots and who waits: pid, purpose, age, liveness, the limits and the free disk
+    /// Who holds the machine's slots and who waits: slot, pid, purpose, age, liveness and why, the limits, the free disk and the load
     Status {
         /// A path the work writes to, whose volume's free space is measured (default: the slot directory's)
         #[arg(long, value_name = "PATH")]
         volume: Option<PathBuf>,
+        /// Read the slots of another prefix in the slot directory, such as the `.build-slot-` directories a script takes with mkdir (default: the policy's)
+        #[arg(long, value_name = "NAME")]
+        prefix: Option<String>,
     },
     /// Take a slot for a running process, waiting in turn up to the bound; exit 75 with every holder named when refused (slots full past the wait, or below the disk floor)
     Acquire {
@@ -4110,11 +4113,14 @@ pub enum SlotCommand {
         #[arg(long, value_name = "PATH")]
         volume: Option<PathBuf>,
     },
-    /// Give back the slot a process holds, and withdraw it from the queue
+    /// Give back the slot a process holds, and withdraw it from the queue; only the holder's own slot is removed (exit 13 naming the holder otherwise)
     Release {
         /// The process whose slot is given back (default: this command's parent)
         #[arg(long)]
         pid: Option<u32>,
+        /// The token the acquisition answered: only the slot whose owner record carries it is given back
+        #[arg(long)]
+        token: Option<String>,
     },
 }
 

@@ -36543,7 +36543,7 @@
                 "route": "/docs/cli/machine/slot/status/",
                 "executable": true,
                 "usage": "majordomus machine slot status [OPTIONS]",
-                "about": "Who holds the machine's slots and who waits: pid, purpose, age, liveness, the limits and the free disk",
+                "about": "Who holds the machine's slots and who waits: slot, pid, purpose, age, liveness and why, the limits, the free disk and the load",
                 "args": [
                   {
                     "name": "volume",
@@ -36551,6 +36551,18 @@
                     "positional": false,
                     "help": "A path the work writes to, whose volume's free space is measured (default: the slot directory's)",
                     "value_name": "PATH",
+                    "takes_value": true,
+                    "required": false,
+                    "global": false,
+                    "possible_values": [],
+                    "defaults": []
+                  },
+                  {
+                    "name": "prefix",
+                    "long": "prefix",
+                    "positional": false,
+                    "help": "Read the slots of another prefix in the slot directory, such as the `.build-slot-` directories a script takes with mkdir (default: the policy's)",
+                    "value_name": "NAME",
                     "takes_value": true,
                     "required": false,
                     "global": false,
@@ -36835,7 +36847,7 @@
                 "route": "/docs/cli/machine/slot/release/",
                 "executable": true,
                 "usage": "majordomus machine slot release [OPTIONS]",
-                "about": "Give back the slot a process holds, and withdraw it from the queue",
+                "about": "Give back the slot a process holds, and withdraw it from the queue; only the holder's own slot is removed (exit 13 naming the holder otherwise)",
                 "args": [
                   {
                     "name": "pid",
@@ -36843,6 +36855,18 @@
                     "positional": false,
                     "help": "The process whose slot is given back (default: this command's parent)",
                     "value_name": "PID",
+                    "takes_value": true,
+                    "required": false,
+                    "global": false,
+                    "possible_values": [],
+                    "defaults": []
+                  },
+                  {
+                    "name": "token",
+                    "long": "token",
+                    "positional": false,
+                    "help": "The token the acquisition answered: only the slot whose owner record carries it is given back",
+                    "value_name": "TOKEN",
                     "takes_value": true,
                     "required": false,
                     "global": false,

@@ -220,7 +220,7 @@ pub struct BuildCachePolicy {
 /// assert_eq!((p.slots, p.min_free_gib, p.wait_seconds), (Some(5), Some(35), Some(600)));
 /// assert_eq!(HeavyWorkPolicy::default().slots, None, "absent is not a default");
 /// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Default)]
 pub struct HeavyWorkPolicy {
     /// How many holders the machine admits at once.
     #[serde(default)]
@@ -231,6 +231,18 @@ pub struct HeavyWorkPolicy {
     /// How long a caller that names no bound waits for a slot, in seconds.
     #[serde(default)]
     pub wait_seconds: Option<u64>,
+    /// The prefix of a slot's directory name (`.machine-slot-` when absent): the name plain
+    /// scripts `mkdir` when they share the slots with the tool.
+    #[serde(default)]
+    pub prefix: Option<String>,
+    /// How old an owner line whose pid is gone must be before its slot is reclaimed, in
+    /// seconds (600 when absent, the owner's rule of 2026-11-25).
+    #[serde(default)]
+    pub legacy_reclaim_after_seconds: Option<u64>,
+    /// A second log in the slot directory that every reclaim also writes one plain line to,
+    /// for the people who read the reclaims of a script convention.
+    #[serde(default)]
+    pub legacy_log: Option<String>,
 }
 
 /// `machine:` of the policy: what one machine admits at once, read by the machine slot
@@ -241,7 +253,7 @@ pub struct HeavyWorkPolicy {
 /// let p: MachinePolicy = serde_json::from_str(r#"{"heavy_work": {"slots": 2}}"#).unwrap();
 /// assert_eq!(p.heavy_work.slots, Some(2));
 /// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Default)]
 pub struct MachinePolicy {
     /// `machine.heavy_work:`.
     #[serde(default)]

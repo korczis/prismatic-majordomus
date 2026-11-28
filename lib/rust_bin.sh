@@ -2056,6 +2056,9 @@ mj_cargo_bounded() {
 #   MAJORDOMUS_MACHINE_SLOT=off  build without a slot, and say so
 #   CI=true                      a runner is one job's machine: no slot; its floor stays
 #                                MAJORDOMUS_MIN_FREE_MB
+#   (offload host)               a declared host's derive runs with MAJORDOMUS_MACHINE_SLOT=off:
+#                                its queue and its own min_free_gib admitted it, and the
+#                                policy's 35 GiB floor is the local machine's (owner, 2026-11-28)
 #
 # Which executable answers: MAJORDOMUS_BIN, then this tree's, then an installed `majordomus`,
 # each asked with MAJORDOMUS_NO_BUILD=1 so that a launcher never builds in order to be asked.
