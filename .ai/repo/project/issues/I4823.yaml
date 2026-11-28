@@ -26,6 +26,7 @@ acceptance_criteria:
   - "Without the executable, update says what it skipped"
 validation:
   - "bash test/run.sh 391_skills_are_proven_capabilities"
+  - "bash test/run.sh 4794_update_reaches_a_skill_by_name_in_every_provider"
 evidence_required:
   - "skills_reached_by_name"
 depends_on:

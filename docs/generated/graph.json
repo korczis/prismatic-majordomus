@@ -85647,7 +85647,8 @@
           ],
           "slug": "a-skill-is-reached-by-name-in-every-provider",
           "validation": [
-            "bash test/run.sh 391_skills_are_proven_capabilities"
+            "bash test/run.sh 391_skills_are_proven_capabilities",
+            "bash test/run.sh 4794_update_reaches_a_skill_by_name_in_every_provider"
           ]
         }
       },
@@ -113965,6 +113966,13 @@
         "label": "test/cases/4788_an_explore_task_closes_into_a_record.sh",
         "route": "/cockpit/objects/test/test-cases-4788-an-explore-task-closes-into-a-record-sh",
         "source": "test/cases/4788_an_explore_task_closes_into_a_record.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh",
+        "kind": "test",
+        "label": "test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh",
+        "route": "/cockpit/objects/test/test-cases-4794-update-reaches-a-skill-by-name-in-every-provider-sh",
+        "source": "test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh"
       },
       {
         "id": "majordomus://test/test/cases/47_mutation.sh",
@@ -164818,6 +164826,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/47_mutation.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -169944,8 +169957,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4614,
-      "edges": 10388,
+      "nodes": 4615,
+      "edges": 10389,
       "acyclic": false,
       "truncated": false
     }
