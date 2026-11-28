@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "ad106f892eb07d30f19b4abdaa5e73cbd857189694efc25b3ba483926183d6e9",
+    "fingerprint": "657c6e92db9a3428e24592426795ba3056cf7650e440c7e9af7a43bcf21568b7",
     "summary": {
-      "total": 4130,
+      "total": 4131,
       "builtin": 237,
-      "declarative": 3893,
+      "declarative": 3894,
       "by_kind": {
         "command": 45,
         "query": 192,
-        "resource": 3893
+        "resource": 3894
       },
       "by_stability": {
         "behaviorally_verified": 153,
         "experimental": 74,
-        "implemented": 3903
+        "implemented": 3904
       },
       "mcp_tools": 218,
-      "mcp_resources": 3950,
+      "mcp_resources": 3951,
       "http_routes": 222,
       "cli_commands": 132,
       "modules": 96,
@@ -100591,7 +100591,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1328,
+        "capabilities": 1329,
         "capability_ids": []
       },
       {
@@ -101303,7 +101303,7 @@
     ]
   },
   "index": {
-    "fingerprint": "cc301328997734d4d1a9e89718eccd8c00f3809190415033c8318b433f4e3b93",
+    "fingerprint": "d217ebb5c0818f51ad78d0a3ae2bbf7b4e60624fd8343ec7da558d26b003bea8",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -101343,7 +101343,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1328,
+      "issue": 1329,
       "knowledge": 222,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -108886,7 +108886,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 105468
+        "bytes": 108134
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -108967,7 +108967,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 146987
+        "bytes": 146994
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127582,6 +127582,17 @@
         "bytes": 6348
       },
       {
+        "uri": "majordomus://issue/I4817",
+        "kind": "issue",
+        "identity": "I4817",
+        "title": "Every hub broadcasts the result of each update as a typed mesh record, mesh hub status reads every machine's last result back, and mesh doctor says on a declared hub whether its service is installed",
+        "description": "After every mesh hub update --apply run, the update writes one outcome record to the mesh through its own hub's HTTP API: as the named session hub-update it takes an advisory claim of .ai/local/state/hub-update (POST /api/v1/mesh/claims), writes a new record of kind outcome for task mesh.hub.update inside it (POST /api/v1/mesh/records) naming the machine, the published, installed, served and checkout versions after the run, the result and the detail, with a tool source, a lease of two update intervals (expires_at) and supersedes set to the newest record of the same machine that is not yet superseded, and lets the claim go again (POST /api/v1/mesh/claims/release). Every linked runtime replicates the record. A broadcast that cannot be written is a failed step of the report and never changes the run's result or ok. mesh hub status gains a fleet_updates check read from GET /api/v1/mesh/records on the hub: every machine's last result and versions, a warning when one ended failed, rolled_back or unknown or is older than two hours, never a failure. mesh doctor gains a hub_service check on a machine that is a declared hub (the rule of port_for): it passes when the hub units are written as this release renders them for the repository and executable the installed hub unit names, loaded and enabled, and the hub answers on its port; otherwise it warns with the remedy majordomus mesh hub install --apply, and it says nothing on any other machine. Design: Admission (mesh/records.rs admit) requires a named session over HTTP, a non-empty repository-relative scope inside a live claim of that very session, and refuses a revision of a record of another stream; a hub restart is a new stream. So each run writes a new record, revision 1, superseding the machine's previous one, rather than revising it: the restart an update makes would otherwise refuse the revision. The claim is advisory, which admission never refuses, and is released after the write, so the board carries no standing claim of the hubs; the session stays open and its record live while the hub's runtime beats. The scope is .ai/local/state/hub-update, the hub checkout's local half, which no committed change touches, so it meets no worker's task scope. The lease is two update intervals (7200 s), the age at which status warns: a hub that stops updating leaves a record that reads stale everywhere. The machine is the node's display name from GET /api/v1/mesh/identity, the name the links carry.",
+        "path": ".ai/repo/project/issues/I4817.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 6150
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -144292,7 +144303,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1328
+      "objects": 1329
     },
     {
       "name": "knowledge",

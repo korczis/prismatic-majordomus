@@ -263,6 +263,8 @@ fn mesh_doctor(ctx: &Context, _: Empty) -> Result<MeshDoctorReport, CapabilityEr
     report
         .checks
         .extend(crate::mesh::cache_provision::this_host_check());
+    // on a declared hub alone: whether its service is installed, loaded and answering (I4817)
+    report.checks.extend(super::hub_service::doctor_check(ctx));
     // one conjunction over every check, so neither added check's failure can be lost
     report.ok = report.checks.iter().all(|c| c.ok);
     Ok(report)
@@ -3230,6 +3232,93 @@ mod tests {
                 "{session:?}"
             );
         }
+    }
+
+    /// The answer of a handler as the HTTP layer would send it.
+    fn json_of<T: Serialize>(r: Result<T, CapabilityError>) -> Result<String, String> {
+        r.map(|v| serde_json::to_string(&v).unwrap())
+            .map_err(|e| e.to_string())
+    }
+
+    /// What `mesh hub update` broadcasts (I4817) is admitted by the real claim, record and
+    /// release handlers over a cooperation runtime: a second run supersedes the first, the
+    /// claim is let go, and `mesh.records` gives one live record per machine back.
+    #[test]
+    fn a_hubs_update_record_is_admitted_superseded_and_read_back() {
+        use crate::mesh::hub_service::fleet::{self, FleetUpdate};
+        use crate::mesh::hub_service::{Host, Manager};
+        let (_repo, ctx) = context(false);
+        let c = cooperation();
+        ctx.mesh.attach_cooperation(std::sync::Arc::clone(&c));
+        let query = RecordQuery {
+            task: Some(fleet::TASK.into()),
+            kind: Some(RecordKind::Outcome),
+            ..RecordQuery::default()
+        };
+        let get = |_: &str, path: &str| match path {
+            "/api/v1/mesh/identity" => Some("{\"identity\":{\"display_name\":\"hub-a\"}}".into()),
+            _ => json_of(mesh_records(&ctx, query.clone())).ok(),
+        };
+        let post = |_: &str, path: &str, body: &str| match path {
+            "/api/v1/mesh/claims" => json_of(mesh_claim(&ctx, serde_json::from_str(body).unwrap())),
+            "/api/v1/mesh/records" => {
+                json_of(mesh_record_write(&ctx, serde_json::from_str(body).unwrap()))
+            }
+            _ => json_of(mesh_release(&ctx, serde_json::from_str(body).unwrap())),
+        };
+        let h = Host {
+            manager: Manager::Launchd,
+            uid: 501,
+            user: "owner".into(),
+            pid: 1,
+            staging: false,
+            exec: &|_| (false, String::new()),
+            get: &get,
+            post: &post,
+            alive: &|_| false,
+            now: &|| 0,
+            sleep: &|_| {},
+        };
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs();
+        let run = |result: &str| FleetUpdate {
+            result: result.into(),
+            served: "1.4.0".into(),
+            ..FleetUpdate::default()
+        };
+        let first = fleet::broadcast(&h, 8791, run("current"), now);
+        assert!(first.iter().all(|s| s.ok == Some(true)), "{first:?}");
+        let second = fleet::broadcast(&h, 8791, run("updated"), now + 1);
+        assert!(second.iter().all(|s| s.ok == Some(true)), "{second:?}");
+        assert!(second[1].line.contains("superseding"), "{second:?}");
+
+        let list = mesh_records(&ctx, query.clone()).unwrap();
+        assert_eq!(list.records.len(), 2);
+        assert_eq!(list.records.iter().filter(|r| r.is_live()).count(), 1);
+        let fleet = fleet::fleet(&serde_json::to_value(&list).unwrap());
+        assert_eq!(fleet.len(), 1);
+        assert_eq!(
+            (fleet[0].machine.as_str(), fleet[0].result.as_str()),
+            ("hub-a", "updated")
+        );
+        assert_eq!(fleet[0].served, "1.4.0");
+        assert!(
+            !c.state()
+                .claims
+                .iter()
+                .any(|cl| cl.session.ends_with("/hub-update") && cl.state.is_live()),
+            "no standing claim of the hub"
+        );
+        // the host's other effects are never reached by a broadcast
+        assert_eq!((h.exec)(&[]), (false, String::new()));
+        assert!(!(h.alive)(1));
+        assert_eq!((h.now)(), 0);
+        (h.sleep)(std::time::Duration::ZERO);
+        // and the doctor of a machine that is no declared hub says nothing of a hub service
+        let report = mesh_doctor(&ctx, Empty {}).unwrap();
+        assert!(!report.checks.iter().any(|c| c.check == "hub_service"));
     }
 
     /// Over MCP a session writes records as itself alone (I4665): naming another session is

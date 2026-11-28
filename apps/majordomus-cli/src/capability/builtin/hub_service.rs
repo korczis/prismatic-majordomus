@@ -121,6 +121,23 @@ pub(crate) fn home_for(root: Option<String>, home: Option<std::ffi::OsString>) -
         .unwrap_or(PathBuf::from("/"))
 }
 
+/// POST `body` as JSON to `path` of `base` within ten seconds: the body of a 200, else the
+/// status and what the server said, or why nothing was said.
+pub(crate) fn post_json(base: &str, path: &str, body: &str) -> Result<String, String> {
+    match crate::mcp::bridge::request(
+        base,
+        "POST",
+        path,
+        &[("Accept", "application/json")],
+        Some(body),
+        Duration::from_secs(10),
+    ) {
+        Ok(r) if r.status == 200 => Ok(r.body),
+        Ok(r) => Err(format!("{} {}", r.status, r.body)),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
 fn now() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -234,6 +251,7 @@ fn with_host<T>(built: &Built, f: impl FnOnce(&Host<'_>) -> T) -> T {
         staging: built.staging,
         exec: &run_command,
         get: &get_json,
+        post: &post_json,
         alive: &alive,
         now: &now,
         sleep: &std::thread::sleep,
@@ -288,6 +306,15 @@ pub(crate) fn mesh_hub_update(
     }))
 }
 
+/// The `hub_service` check of `mesh doctor` (I4817): on a machine that is a declared hub, its
+/// units and its answer; on any other machine, nothing.
+pub(crate) fn doctor_check(ctx: &Context) -> Option<crate::mesh::doctor::DoctorCheck> {
+    let b = build(ctx, &HubInput::default());
+    with_host(&b, |h| {
+        hub_service::fleet::doctor_check(h, &b.spec, b.declared)
+    })
+}
+
 /// Whether `path` is under `root`: a staging report names no path outside it.
 #[cfg(test)]
 fn under(path: &str, root: &std::path::Path) -> bool {
@@ -313,6 +340,7 @@ mod tests {
     #[test]
     fn nothing_answering_is_no_body() {
         assert_eq!(get_json("http://127.0.0.1:9", "/"), None);
+        assert!(post_json("http://127.0.0.1:9", "/", "{}").is_err());
         assert!(now() > 1_700_000_000);
         let _ = uid();
         assert!(alive(std::process::id()));
@@ -363,6 +391,25 @@ mod tests {
         );
         assert_eq!(home_for(None, Some("/h".into())), PathBuf::from("/h"));
         assert_eq!(home_for(None, None), PathBuf::from("/"));
+    }
+
+    #[test]
+    fn a_post_answers_the_body_of_a_200_and_names_anything_else() {
+        let ok = post_json(
+            &serve_once("200 OK", "{\"key\":\"k\"}"),
+            "/api/v1/mesh/claims",
+            "{}",
+        );
+        assert_eq!(ok.as_deref(), Ok("{\"key\":\"k\"}"));
+        let refused =
+            post_json(&serve_once("422 Unprocessable Entity", "{}"), "/x", "{}").unwrap_err();
+        assert!(refused.starts_with("422 "), "{refused}");
+        let repo = SyntheticRepository::new(Shape::default()).unwrap();
+        let ctx = repo.context().expect("a context");
+        assert!(
+            doctor_check(&ctx).is_none(),
+            "the synthetic repository declares no hub"
+        );
     }
 
     #[test]

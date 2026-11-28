@@ -15,6 +15,14 @@ struct Fake {
     installed: RefCell<String>,
     attached: u64,
     linked: Vec<(&'static str, &'static str)>,
+    /// What the hub answers `mesh.records` with.
+    records: RefCell<String>,
+    /// The node's display name the hub answers `mesh.identity` with.
+    machine: RefCell<Option<String>>,
+    /// Every POST: its path and its body.
+    posts: RefCell<Vec<(String, String)>>,
+    /// The paths whose POST the hub refuses.
+    refuse: RefCell<Vec<String>>,
 }
 
 impl Fake {
@@ -27,6 +35,10 @@ impl Fake {
             installed: RefCell::new(String::new()),
             attached: 0,
             linked: vec![("25c9758f", "1.3.0")],
+            records: RefCell::new("{\"active\":true,\"records\":[]}".into()),
+            machine: RefCell::new(Some("641bdb94".into())),
+            posts: RefCell::new(Vec::new()),
+            refuse: RefCell::new(Vec::new()),
         }
     }
 
@@ -101,6 +113,11 @@ impl Fake {
                  {{\"this_checkout\":true,\"attached\":{}}}]}}",
                 self.attached
             ),
+            "/api/v1/mesh/identity" => match self.machine.borrow().as_deref() {
+                Some(name) => format!("{{\"identity\":{{\"display_name\":\"{name}\"}}}}"),
+                None => "{\"present\":false}".into(),
+            },
+            p if p.starts_with("/api/v1/mesh/records") => self.records.borrow().clone(),
             _ => {
                 let peers: Vec<String> = self
                     .linked
@@ -117,6 +134,20 @@ impl Fake {
         })
     }
 
+    /// A POST: refused for a path in `refuse`, else a key of the kind the path writes.
+    fn post(&self, _base: &str, path: &str, body: &str) -> Result<String, String> {
+        self.posts
+            .borrow_mut()
+            .push((path.to_string(), body.to_string()));
+        if self.refuse.borrow().iter().any(|r| r == path) {
+            return Err("422 refused".into());
+        }
+        Ok(match path {
+            "/api/v1/mesh/records" => "{\"key\":\"s2/r-2\",\"revision\":1}".into(),
+            _ => "{\"key\":\"s2/c-1\"}".into(),
+        })
+    }
+
     fn called(&self, needle: &str) -> bool {
         self.calls.borrow().iter().any(|c| c.contains(needle))
     }
@@ -126,6 +157,7 @@ macro_rules! with_fake {
     ($fake:ident, $manager:expr, $staging:expr, $h:ident) => {
         let exec = |a: &[String]| $fake.exec(a);
         let get = |b: &str, p: &str| $fake.get(b, p);
+        let post = |b: &str, p: &str, body: &str| $fake.post(b, p, body);
         let $h = Host {
             manager: $manager,
             uid: 501,
@@ -134,6 +166,7 @@ macro_rules! with_fake {
             staging: $staging,
             exec: &exec,
             get: &get,
+            post: &post,
             alive: &|pid| pid == 7,
             now: &|| 1_000_000,
             sleep: &|_| {},
@@ -347,6 +380,7 @@ fn a_drifted_loaded_agent_is_booted_out_and_bootstrapped_until_launchd_lets_it()
         fake.exec(a)
     };
     let get = |b: &str, p: &str| fake.get(b, p);
+    let post = |b: &str, p: &str, body: &str| fake.post(b, p, body);
     let h = Host {
         manager: Manager::Launchd,
         uid: 501,
@@ -355,6 +389,7 @@ fn a_drifted_loaded_agent_is_booted_out_and_bootstrapped_until_launchd_lets_it()
         staging: false,
         exec: &exec,
         get: &get,
+        post: &post,
         alive: &|_| false,
         now: &|| 0,
         sleep: &|_| {},
@@ -366,6 +401,9 @@ fn a_drifted_loaded_agent_is_booted_out_and_bootstrapped_until_launchd_lets_it()
     // three for the hub, then one for the update agent, which was missing
     assert_eq!(*tries.borrow(), 4);
     assert_eq!(std::fs::read_to_string(&hub.path).unwrap(), hub.content);
+    // an install broadcasts nothing; only an update does
+    assert!(fake.posts.borrow().is_empty());
+    assert!((h.post)("", "/api/v1/mesh/claims", "{}").is_ok());
 }
 
 #[test]
@@ -1124,10 +1162,12 @@ fn a_hub_without_a_board_or_links_is_still_an_answer() {
         staging: false,
         exec: &exec,
         get: &get,
+        post: &|_, _, _| Err("no hub".into()),
         alive: &|_| false,
         now: &|| 0,
         sleep: &|_| {},
     };
+    assert!((h.post)("", "/", "{}").is_err());
     let a = ask_hub(&h, 8791);
     assert!(a.answering && a.version.as_deref() == Some("1.3.0"));
     assert_eq!(a.attached, 0);
@@ -1252,11 +1292,15 @@ fn a_rollback_waits_for_nobody_and_takes_over_a_stale_lock() {
         staging: false,
         exec: &exec,
         get: &get,
+        post: &|b, p, body| fake.post(b, p, body),
         alive: &|_| true,
         now: &later,
         sleep: &|_| {},
     };
+    assert!((h.post)("", "/api/v1/mesh/claims", "{}").is_ok());
     assert!(take_lock_at(&h, &lock).is_ok());
     assert_eq!(std::fs::read_to_string(&lock).unwrap(), "99");
     assert_eq!(lock_age(&home.path().join("absent"), 0), None);
 }
+
+mod fleet;

@@ -380,6 +380,8 @@ pub(crate) struct Host<'a> {
     pub(crate) exec: &'a dyn Fn(&[String]) -> (bool, String),
     /// GET one path of a base URL as JSON: the body, or nothing when there is no answer.
     pub(crate) get: &'a dyn Fn(&str, &str) -> Option<String>,
+    /// POST a JSON body to one path of a base URL: the body of a 200, else what went wrong.
+    pub(crate) post: &'a dyn Fn(&str, &str, &str) -> Result<String, String>,
     /// Whether a process of this id lives.
     pub(crate) alive: &'a dyn Fn(u32) -> bool,
     /// Seconds since the epoch.
@@ -1635,6 +1637,12 @@ pub(crate) fn update(
         ]));
         run.run(words);
     }
+    // every linked runtime hears how the run ended (I4817); a broadcast is never the result
+    if !host.staging {
+        let after = fleet::after_run(host, spec, published_v.clone(), result, &detail);
+        run.steps
+            .extend(fleet::broadcast(host, spec.port, after, (host.now)()));
+    }
     let _ = std::fs::remove_file(lock_path(&spec.home));
     out.steps = run.steps;
     out.result = result.to_string();
@@ -2049,6 +2057,9 @@ pub(crate) fn status(
             )
         });
     }
+    if hub.answering {
+        checks.push(fleet::fleet_check(host, spec.port, now));
+    }
     let ok = checks.iter().all(|c| c.level != Level::Fail);
     HubStatusReport {
         manager: spec.manager,
@@ -2130,6 +2141,8 @@ pub(crate) fn render_text(v: &Value) -> String {
     out.push_str(&format!("ok          {}\n", v["ok"]));
     out
 }
+
+pub(crate) mod fleet;
 
 #[cfg(test)]
 mod tests;

@@ -257,6 +257,39 @@ pub fn transport_check(config: &MeshConfig) -> DoctorCheck {
     )
 }
 
+/// The `hub_service` check (I4817), on a machine that is a declared hub: it holds when
+/// `problems` is empty, and otherwise warns, never failing the doctor, with the command
+/// that writes the hub's service again. The problems are those
+/// [`crate::mesh::hub_service::fleet::doctor_check`] found in the units and the hub.
+pub(crate) fn hub_service_check(
+    port: u16,
+    served: Option<&str>,
+    problems: &[String],
+) -> DoctorCheck {
+    if problems.is_empty() {
+        return DoctorCheck::pass(
+            "hub_service",
+            format!(
+                "the hub units are written as this release renders them, loaded and enabled, and the hub answers on port {port} serving {}",
+                served.unwrap_or("")
+            ),
+        );
+    }
+    DoctorCheck {
+        check: "hub_service".into(),
+        ok: true,
+        detail: problems.join("; "),
+        impact: Some(
+            "this machine is a declared hub: while its service is missing, drifted, unloaded or silent, the runtimes that register with it lose a rendezvous and it does not follow the release by itself; on 2026-11-05 this MacBook's hand-written agent pointed at a deleted checkout and the hub was dead for eleven days"
+                .into(),
+        ),
+        remediation: Some(
+            "majordomus mesh hub install --apply, in the hub's checkout (without --apply it only plans)"
+                .into(),
+        ),
+    }
+}
+
 /// The whole self-check.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 pub struct MeshDoctorReport {
@@ -832,6 +865,24 @@ fn link_probe() -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_hub_service_check_passes_or_warns_and_never_fails() {
+        let held = hub_service_check(8791, Some("1.4.0"), &[]);
+        assert!(held.ok && held.remediation.is_none());
+        assert!(
+            held.detail.contains("port 8791 serving 1.4.0"),
+            "{}",
+            held.detail
+        );
+        let owed = hub_service_check(8791, None, &["a is missing".into(), "b".into()]);
+        assert!(owed.ok, "a warning, not a failure");
+        assert_eq!(owed.detail, "a is missing; b");
+        assert!(owed
+            .remediation
+            .as_deref()
+            .is_some_and(|r| r.starts_with("majordomus mesh hub install --apply")));
+    }
 
     #[test]
     fn the_runtime_verdict_judges_what_a_server_decided_about_the_declaration() {

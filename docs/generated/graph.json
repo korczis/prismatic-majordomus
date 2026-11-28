@@ -85437,6 +85437,47 @@
         }
       },
       {
+        "id": "majordomus://issue/I4817",
+        "kind": "issue",
+        "label": "I4817",
+        "summary": "Every hub broadcasts the result of each update as a typed mesh record, mesh hub status reads every machine's last result back, and mesh doctor says on a declared hub whether its service is installed",
+        "route": "/cockpit/objects/issue/i4817",
+        "source": ".ai/repo/project/issues/I4817.yaml",
+        "facts": {
+          "created_at": "2026-11-28",
+          "current_state": "mesh hub update records its run in a local file; mesh hub status reads this machine's file and the linked runtimes' versions; mesh doctor says nothing about the hub service.",
+          "depends_on": [
+            "I4816"
+          ],
+          "evidence_required": [
+            "hub_update_broadcast_test"
+          ],
+          "milestone": "safe-self-update",
+          "non_scope": [
+            "Activating a new version across the fleet from one machine, or ordering another machine to update (each hub updates itself)",
+            "The executor's service (I3913)"
+          ],
+          "parallel_safe": true,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/mesh/hub_service.rs",
+            "apps/majordomus-cli/src/mesh/hub_service/tests.rs",
+            "apps/majordomus-cli/src/mesh/doctor.rs",
+            "apps/majordomus-cli/src/capability/builtin/hub_service.rs",
+            "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+            "docs/MESH.md",
+            ".ai/repo/project/issues/I4817.yaml"
+          ],
+          "slug": "the-hub-broadcasts-its-update",
+          "updated_at": "2026-11-28",
+          "validation": [
+            "bin/majordomus plan validate",
+            "env -u MAJORDOMUS_SHARE cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- hub_service mesh::doctor capability::builtin::mesh"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -156560,6 +156601,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4817",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4817",
+        "target": "majordomus://issue/I4816",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4817",
+        "target": "majordomus://milestone/safe-self-update",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -169551,8 +169607,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4608,
-      "edges": 10381,
+      "nodes": 4609,
+      "edges": 10384,
       "acyclic": false,
       "truncated": false
     }
