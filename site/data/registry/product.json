@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.4.0"
   },
-  "fingerprint": "4190f38d3a67fd3e8cf403a89c1e96814d6ff22c336bfb52c91b5e988dbf54cb",
+  "fingerprint": "f1f828a2b158494bd29b7a4f2a5ecfa98ad8849d9b203d5d8567d227ca1ff68b",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -13,11 +13,11 @@
     "features_all": 29,
     "featured": 16,
     "providers": 6,
-    "modules": 62,
+    "modules": 63,
     "modules_covered": 59,
     "commands": 30,
     "commands_covered": 30,
-    "kinds": 31,
+    "kinds": 32,
     "kinds_covered": 31
   },
   "surfaces": [
@@ -7589,7 +7589,7 @@
       "kind_refs": [
         {
           "name": "adr",
-          "objects": 170
+          "objects": 171
         },
         {
           "name": "knowledge",
@@ -7597,7 +7597,7 @@
         },
         {
           "name": "document",
-          "objects": 362
+          "objects": 363
         }
       ],
       "rule_refs": [
@@ -7870,11 +7870,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 757,
+        "mcp_resources": 759,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 754,
+        "objects": 756,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -14137,7 +14137,7 @@
       "kind_refs": [
         {
           "name": "context",
-          "objects": 39
+          "objects": 40
         },
         {
           "name": "scope",
@@ -14430,11 +14430,11 @@
       "counts": {
         "capabilities": 9,
         "mcp_tools": 9,
-        "mcp_resources": 45,
+        "mcp_resources": 46,
         "http_routes": 9,
         "cli_paths": 6,
         "commands": 1,
-        "objects": 41,
+        "objects": 42,
         "rules": 6,
         "enforced_rules": 5,
         "docs": 2,
@@ -17228,6 +17228,11 @@
         ]
       },
       {
+        "id": "fleet",
+        "title": "Fleet",
+        "features": []
+      },
+      {
         "id": "gates",
         "title": "Completion gates",
         "features": [
@@ -17741,7 +17746,7 @@
     "kinds": [
       {
         "id": "adr",
-        "title": "adr (170)",
+        "title": "adr (171)",
         "features": [
           "knowledge"
         ]
@@ -17783,7 +17788,7 @@
       },
       {
         "id": "context",
-        "title": "context (39)",
+        "title": "context (40)",
         "features": [
           "context"
         ]
@@ -17829,6 +17834,11 @@
         "features": [
           "declare-once"
         ]
+      },
+      {
+        "id": "fleet-declaration",
+        "title": "fleet-declaration (1)",
+        "features": []
       },
       {
         "id": "gap",
@@ -18906,32 +18916,33 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4128,
-    "builtin": 235,
-    "declarative": 3893,
-    "modules": 62,
+    "capabilities": 4136,
+    "builtin": 238,
+    "declarative": 3898,
+    "modules": 63,
     "mcp_tools": 219,
-    "mcp_resources": 3951,
+    "mcp_resources": 3956,
     "http_routes": 223,
-    "cli_commands": 231,
+    "cli_commands": 234,
     "shell_commands": 30,
-    "kinds": 34,
-    "objects": 3893,
+    "kinds": 35,
+    "objects": 3898,
     "by_kind": {
-      "adr": 170,
+      "adr": 171,
       "application": 5,
       "area": 9,
       "audience": 8,
       "claim": 250,
       "command": 31,
-      "context": 39,
+      "context": 40,
       "critique": 41,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 362,
+      "document": 363,
       "domain": 6,
       "feature": 29,
+      "fleet-declaration": 1,
       "gap": 6,
       "implementation": 54,
       "intent": 46,
@@ -18949,7 +18960,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 712,
+      "test": 713,
       "use-case": 49,
       "workspace": 1
     },
