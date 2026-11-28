@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "2b70e5b6167965d49a77cbb146e9a430c72df18e64b06e5136034a774824404f",
+    "fingerprint": "21a3d9dbd6949f8bf752f0c9794946cc866a9e50df0e8e2a326303bced9a7a88",
     "summary": {
-      "total": 4128,
+      "total": 4130,
       "builtin": 235,
-      "declarative": 3893,
+      "declarative": 3895,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3893
+        "resource": 3895
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3903
+        "implemented": 3905
       },
       "mcp_tools": 219,
-      "mcp_resources": 3951,
+      "mcp_resources": 3953,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1327,
+        "capabilities": 1328,
         "capability_ids": []
       },
       {
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 712,
+        "capabilities": 713,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "f2e462831c3f4b0a09225fbe8acd4d98378c4180caa8b33c0f541c6f003e3701",
+    "fingerprint": "7f0a5626a6cbace9b7a3d83395e1c6f2591a40adbd0a327711d6faf66238255d",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1327,
+      "issue": 1328,
       "knowledge": 222,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -100900,7 +100900,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 712,
+      "test": 713,
       "use-case": 49,
       "workspace": 1
     },
@@ -108411,7 +108411,7 @@
         "title": "`majordomus ui` — the product",
         "path": "docs/MAJORDOMUS_UI.md",
         "source_class": "document",
-        "bytes": 44548
+        "bytes": 45430
       },
       {
         "uri": "majordomus://document/docs/MCP.md",
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 146281
+        "bytes": 146288
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -124131,6 +124131,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 3316
+      },
+      {
+        "uri": "majordomus://issue/I4236",
+        "kind": "issue",
+        "identity": "I4236",
+        "title": "The Blackboard is the board of the work: every issue at its delivery stage, with who carries it, live",
+        "description": "Add /ui/board, the Blackboard: one screen that draws the work as a board of its delivery stages (ready, in flight, in review, in a train, landed) from plan.delivery and plan.issues, puts on each card the workers and claims blackboard.snapshot names for it, the pull request and train that carry it from the integration queue, and links every card, avatar, chip and count to the object it was read from; beside it the mesh as a topology of machines, workers and what they hold, and the monitor's stream. It follows the live channel, says how old each reading is, and is published in the majordomus.dev UI snapshot.",
+        "path": ".ai/repo/project/issues/I4236.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5498
       },
       {
         "uri": "majordomus://issue/I4241",
@@ -141007,6 +141018,14 @@
         "bytes": 1546
       },
       {
+        "uri": "majordomus://test/test/cases/4236_the_blackboard_is_live_in_a_browser.sh",
+        "kind": "test",
+        "identity": "test/cases/4236_the_blackboard_is_live_in_a_browser.sh",
+        "path": "test/cases/4236_the_blackboard_is_live_in_a_browser.sh",
+        "source_class": "case",
+        "bytes": 6225
+      },
+      {
         "uri": "majordomus://test/test/cases/4251_a_mod_links_nothing_outside_the_repository.sh",
         "kind": "test",
         "identity": "test/cases/4251_a_mod_links_nothing_outside_the_repository.sh",
@@ -143833,7 +143852,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1327
+      "objects": 1328
     },
     {
       "name": "knowledge",
@@ -143995,7 +144014,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 712
+      "objects": 713
     },
     {
       "name": "use-case",
@@ -193874,6 +193893,14 @@
         "route": "GET /ui/mesh"
       },
       {
+        "key": "system.http.ui.board",
+        "kind": "page",
+        "transport": "http",
+        "module": "system",
+        "cached": true,
+        "route": "GET /ui/board"
+      },
+      {
         "key": "system.http.ui.peers",
         "kind": "page",
         "transport": "http",
@@ -194026,6 +194053,14 @@
         "route": "GET /ui/mesh"
       },
       {
+        "key": "system.http.live.ui.board",
+        "kind": "page",
+        "transport": "http",
+        "module": "system",
+        "cached": true,
+        "route": "GET /ui/board"
+      },
+      {
         "key": "system.http.live.ui.peers",
         "kind": "page",
         "transport": "http",
@@ -194120,6 +194155,14 @@
         "module": "system",
         "cached": true,
         "route": "GET /ui/panels/drain"
+      },
+      {
+        "key": "system.http.ui.panels.board",
+        "kind": "page",
+        "transport": "http",
+        "module": "system",
+        "cached": true,
+        "route": "GET /ui/panels/board"
       },
       {
         "key": "system.http.ui.panels.standing",
