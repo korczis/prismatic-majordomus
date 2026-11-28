@@ -3,30 +3,30 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and the index of this repository's layer; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.2.0"
+    "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "62677387c27c6285c67c2fa0a3573d07eca9369471f6e73e043fe1a8b1bb529b",
+    "fingerprint": "c38b154c891338d38ce9968686172386d429952f467b8f6f41477093d1b36259",
     "summary": {
-      "total": 4063,
-      "builtin": 233,
-      "declarative": 3830,
+      "total": 4128,
+      "builtin": 235,
+      "declarative": 3893,
       "by_kind": {
         "command": 42,
-        "query": 191,
-        "resource": 3830
+        "query": 193,
+        "resource": 3893
       },
       "by_stability": {
-        "behaviorally_verified": 153,
+        "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3840
+        "implemented": 3903
       },
-      "mcp_tools": 217,
-      "mcp_resources": 3887,
-      "http_routes": 221,
-      "cli_commands": 128,
+      "mcp_tools": 219,
+      "mcp_resources": 3951,
+      "http_routes": 223,
+      "cli_commands": 130,
       "modules": 96,
-      "benchmark_required": 187,
+      "benchmark_required": 189,
       "benchmark_waived": 46,
       "cached": 55
     },
@@ -28459,7 +28459,7 @@
         "module": "evidence",
         "kind": "command",
         "title": "Record a run that happened",
-        "description": "Reads what the runs already wrote — the suite's TSV report, cargo test's output, a coverage summary — carries into each result what that run measured about its own checkout (the commit and the tree, from the measurement `evidence stamp` wrote), with the digest of the test's own source, the time and the origin, and merges it into the ledger. It records; it decides nothing: a case that failed is a case the runner said failed, and a test no report named is left exactly as it was, so recording one case never erases the evidence for the rest. It refuses a tree with no commit, a measurement of another commit or of another report, a local measurement that names no report, and a CI report without a measurement; a local report recorded without one carries the tree unknown, which never reads proven. Every recording returns a run record (its commit, the tree each report's run measured, its totals and what was absent, dropped or unknown, and a coverage summary bound to its commit), and --ledger local writes only the ignored local ledger. A crate binary that ran no test, or only a filtered subset, is recorded as a skip, and what no claim can name yet (the crate's own unit tests, its doctests) is listed as dropped.",
+        "description": "Reads what the runs already wrote — the suite's TSV report, cargo test's output, a coverage summary — carries into each result what that run measured about its own checkout (the commit and the tree, from the measurement `evidence stamp` wrote), with the digest of the test's own source, the time and the origin, and merges it into the ledger. It records; it decides nothing: a case that failed is a case the runner said failed, and a test no report named is left exactly as it was, so recording one case never erases the evidence for the rest. It refuses a tree with no commit, a measurement of another commit or of another report, a local measurement that names no report, and a CI report without a measurement; a local report recorded without one carries the tree unknown, which never reads proven. Every recording returns a run record (its commit, the tree each report's run measured, its totals and what was absent, dropped or unknown, and a coverage summary bound to its commit), and --ledger local writes only the ignored local ledger. A crate binary that ran no test, or only a filtered subset, is recorded as a skip, and what no claim can name yet (the crate's own unit tests, its doctests) is listed as dropped. With --verify <name> it reads no report: it runs the verification the effective profile (the policy's profiles.default) declares under that name in verification.commands, and records its exit, duration, the digest of the tree it ran on and the time, which is what an intent criterion citing verify:<name> is judged by; a name the profile does not declare is refused.",
         "input": {
           "name": "EvidenceRecordInput",
           "schema": {
@@ -28518,6 +28518,13 @@
                   "null"
                 ],
                 "description": "Also write the run record to this file."
+              },
+              "verify": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Run the verification the effective profile declares under this name\n(`verification.commands`) and record its exit, duration, tree digest and time — the\nrun an intent criterion citing `verify:<name>` is judged by. Given alone: it reads no\nreport."
               }
             },
             "description": "A run to record into the ledger.\n\nPaths to what the runners already wrote, not a run to perform: the recorder reads a\nreport, carries into each result what that run measured about its own checkout, and\nmerges it. The reports are optional and may be given together; an absent origin is\n`local`, and an absent ledger is the tracked one.\n\n```\nuse majordomus_cli::capability::builtin::evidence::EvidenceRecordInput;\n\nlet input: EvidenceRecordInput =\n    serde_json::from_str(r#\"{\"suite\": \"tmp/report.tsv\"}\"#).unwrap();\nassert_eq!(input.suite.as_deref(), Some(\"tmp/report.tsv\"));\nassert!(input.crate_output.is_none() && input.origin.is_none());\n\n// what was not given is not written back as null: the shape a client reads is the\n// shape it sent\nassert_eq!(\n    serde_json::to_string(&input).unwrap(),\n    r#\"{\"suite\":\"tmp/report.tsv\"}\"#\n);\n```",
@@ -28588,6 +28595,17 @@
                 "$ref": "#/$defs/EvidenceRunRecord",
                 "description": "The recording as a typed run."
               },
+              "verification": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/EvidenceVerificationRun"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The verification run `verify` asked for, as the ledger now holds it; absent from the\ndocument for a recording of reports."
+              },
               "suite_coverage": {
                 "anyOf": [
                   {
@@ -28609,7 +28627,7 @@
               "ledger",
               "run_record"
             ],
-            "description": "What a recording did: how much of the run reached the ledger, and under what provenance.\n\nThe recorder decides nothing, and this report says so. A result no runner in this\nrepository owns is named in `unknown` rather than written under a guessed identity, and\na failure is recorded like a pass — the ledger holds what happened, so `passed` is a\ncount and never a filter.\n\n```\nuse majordomus_cli::capability::builtin::evidence::RecordReport;\n\nlet report = RecordReport {\n    recorded: 3,\n    passed: 2,\n    commit: \"06fa258913a1b2c3d4e5f60718293a4b5c6d7e8f\".to_string(),\n    working_tree: \"clean\".to_string(),\n    unknown: vec![\"docs/CLAIMS.yaml\".to_string()],\n    dropped: vec![],\n    ledger: majordomus_cli::evidence::LEDGER_PATH.to_string(),\n    run_record: serde_json::from_value(serde_json::json!({\n        \"schema\": 1, \"id\": \"local:06fa258913a1:20260926T120000Z\", \"origin\": \"local\",\n        \"commit\": \"06fa258913a1b2c3d4e5f60718293a4b5c6d7e8f\", \"working_tree\": \"clean\",\n        \"recorded_at\": \"2026-09-26T12:00:00Z\", \"ledger\": \"repo\"\n    }))\n    .unwrap(),\n    suite_coverage: None,\n};\n// the failing test is one of the three recorded, not a fourth thing that was dropped\nassert_eq!(report.recorded - report.passed, 1);\nassert!(report.ledger.starts_with(\".ai/repo/\"));\n\nlet json = serde_json::to_value(&report).unwrap();\nassert_eq!(json[\"unknown\"].as_array().unwrap().len(), 1);\nassert_eq!(json[\"working_tree\"], \"clean\");\n// a suite-only recording listed nothing, and its document is what it always was\nassert!(json.get(\"dropped\").is_none());\n```",
+            "description": "What a recording did: how much of the run reached the ledger, and under what provenance.\n\nThe recorder decides nothing, and this report says so. A result no runner in this\nrepository owns is named in `unknown` rather than written under a guessed identity, and\na failure is recorded like a pass — the ledger holds what happened, so `passed` is a\ncount and never a filter.\n\n```\nuse majordomus_cli::capability::builtin::evidence::RecordReport;\n\nlet report = RecordReport {\n    recorded: 3,\n    passed: 2,\n    commit: \"06fa258913a1b2c3d4e5f60718293a4b5c6d7e8f\".to_string(),\n    working_tree: \"clean\".to_string(),\n    unknown: vec![\"docs/CLAIMS.yaml\".to_string()],\n    dropped: vec![],\n    ledger: majordomus_cli::evidence::LEDGER_PATH.to_string(),\n    run_record: serde_json::from_value(serde_json::json!({\n        \"schema\": 1, \"id\": \"local:06fa258913a1:20260926T120000Z\", \"origin\": \"local\",\n        \"commit\": \"06fa258913a1b2c3d4e5f60718293a4b5c6d7e8f\", \"working_tree\": \"clean\",\n        \"recorded_at\": \"2026-09-26T12:00:00Z\", \"ledger\": \"repo\"\n    }))\n    .unwrap(),\n    verification: None,\n    suite_coverage: None,\n};\n// the failing test is one of the three recorded, not a fourth thing that was dropped\nassert_eq!(report.recorded - report.passed, 1);\nassert!(report.ledger.starts_with(\".ai/repo/\"));\n\nlet json = serde_json::to_value(&report).unwrap();\nassert_eq!(json[\"unknown\"].as_array().unwrap().len(), 1);\nassert_eq!(json[\"working_tree\"], \"clean\");\n// a suite-only recording listed nothing, and its document is what it always was\nassert!(json.get(\"dropped\").is_none());\n```",
             "title": "RecordReport",
             "$defs": {
               "EvidenceDropped": {
@@ -29400,6 +29418,69 @@
                   }
                 ],
                 "description": "What a run said about one test.\n\n`NotRun` is deliberately absent: it is the absence of an execution, not an outcome one\nhad. Encoding it here would let a recorder write \"this did not run\" and have it counted\namong the things that did.\n\n```\nuse majordomus_cli::evidence::Outcome;\n\nassert!(Outcome::parse(\"ok\").proves());\nassert!(!Outcome::parse(\"timeout\").proves());\n// exactly one of the five is evidence of anything; the other four are reasons there\n// is none, kept apart because \"it declined\" and \"the harness broke\" are different bugs\nassert_eq!(Outcome::parse(\"skipped\"), Outcome::Skip);\nassert_eq!(Outcome::parse(\"nonsense\"), Outcome::Error);\n```\n# Example\n\n```\nuse majordomus_cli::evidence::Outcome;\nassert!(Outcome::parse(\"ok\").proves());\nassert_eq!(Outcome::parse(\"wat\"), Outcome::Error);\n```"
+              },
+              "EvidenceVerificationRun": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The name the profile declares the command under; what `verify:<name>` cites."
+                  },
+                  "profile": {
+                    "type": "string",
+                    "description": "The profile that declared it: the policy's `profiles.default`."
+                  },
+                  "command": {
+                    "type": "string",
+                    "description": "The command as the profile declared it when it ran."
+                  },
+                  "outcome": {
+                    "$ref": "#/$defs/EvidenceOutcome",
+                    "description": "`pass` when the command exited 0, `fail` when it exited otherwise, `error` when it\ncould not be started or was ended by a signal."
+                  },
+                  "exit": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "int32",
+                    "description": "The exit code; absent when the command was ended by a signal or never started."
+                  },
+                  "millis": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "How long it ran, in milliseconds."
+                  },
+                  "tree": {
+                    "type": "string",
+                    "description": "The digest of the tree it ran on (`super::record::tree_digest`), `sha256:<hex>`."
+                  },
+                  "commit": {
+                    "type": "string",
+                    "description": "The commit checked out when it ran."
+                  },
+                  "at": {
+                    "type": "string",
+                    "description": "When it ran, RFC 3339, UTC."
+                  },
+                  "origin": {
+                    "$ref": "#/$defs/EvidenceOrigin",
+                    "description": "Where it ran."
+                  }
+                },
+                "required": [
+                  "name",
+                  "profile",
+                  "command",
+                  "outcome",
+                  "millis",
+                  "tree",
+                  "commit",
+                  "at",
+                  "origin"
+                ],
+                "description": "One run of a verification the repository's effective profile declares under\n`verification.commands` (I3395): which one, the command that ran, how it exited, how long\nit took, the digest of the tree it ran on, and when.\n\nThe digest is what makes the run evidence: an intent criterion citing `verify:<name>` is\ncurrent only while the newest run of that name passed and the tree digest the run\nrecorded is the digest of the tree now (`super::record::tree_digest`). A run at any\nother tree, a failing run, or a run of a command the profile no longer declares, is not.\n\n```\nuse majordomus_cli::evidence::ledger::{Ledger, VerificationRun};\nuse majordomus_cli::evidence::{Origin, Outcome};\n\nlet run = |outcome: Outcome| VerificationRun {\n    name: \"tests\".into(),\n    profile: \"implementation\".into(),\n    command: \"python3 -m pytest -q\".into(),\n    outcome,\n    exit: Some(if outcome == Outcome::Pass { 0 } else { 1 }),\n    millis: 412,\n    tree: \"sha256:0\".into(),\n    commit: \"0\".repeat(40),\n    at: \"2026-10-19T00:00:00Z\".into(),\n    origin: Origin::Local,\n};\nlet mut ledger = Ledger::empty();\nledger.merge_verification(run(Outcome::Pass));\nledger.merge_verification(run(Outcome::Fail));\n// one entry per name: the newest replaces the one before it\nassert_eq!(ledger.verifications.len(), 1);\nassert_eq!(ledger.verification(\"tests\").unwrap().outcome, Outcome::Fail);\nassert!(ledger.verification(\"lint\").is_none());\n```"
               },
               "SuiteCoverage": {
                 "type": "object",
@@ -44991,7 +45072,7 @@
                   {
                     "type": "string",
                     "const": "not_derivable",
-                    "description": "The reference resolves, and this kind of evidence (`command`, `deployment`) is not\nderivable from the ledger, so it never meets a criterion by itself."
+                    "description": "The reference resolves, and this kind of evidence (`command`, `deployment`) is not\nderivable from the ledger, so it never meets a criterion by itself. A `command` that\ncites a declared verification (`verify:<name>`) is derivable, and is never this."
                   },
                   {
                     "type": "string",
@@ -45954,7 +46035,7 @@
                   {
                     "type": "string",
                     "const": "not_derivable",
-                    "description": "The reference resolves, and this kind of evidence (`command`, `deployment`) is not\nderivable from the ledger, so it never meets a criterion by itself."
+                    "description": "The reference resolves, and this kind of evidence (`command`, `deployment`) is not\nderivable from the ledger, so it never meets a criterion by itself. A `command` that\ncites a declared verification (`verify:<name>`) is derivable, and is never this."
                   },
                   {
                     "type": "string",
@@ -46841,7 +46922,7 @@
                   {
                     "type": "string",
                     "const": "not_derivable",
-                    "description": "The reference resolves, and this kind of evidence (`command`, `deployment`) is not\nderivable from the ledger, so it never meets a criterion by itself."
+                    "description": "The reference resolves, and this kind of evidence (`command`, `deployment`) is not\nderivable from the ledger, so it never meets a criterion by itself. A `command` that\ncites a declared verification (`verify:<name>`) is derivable, and is never this."
                   },
                   {
                     "type": "string",
@@ -47884,7 +47965,7 @@
                   {
                     "type": "string",
                     "const": "not_derivable",
-                    "description": "The reference resolves, and this kind of evidence (`command`, `deployment`) is not\nderivable from the ledger, so it never meets a criterion by itself."
+                    "description": "The reference resolves, and this kind of evidence (`command`, `deployment`) is not\nderivable from the ledger, so it never meets a criterion by itself. A `command` that\ncites a declared verification (`verify:<name>`) is derivable, and is never this."
                   },
                   {
                     "type": "string",
@@ -48440,7 +48521,7 @@
                   {
                     "type": "string",
                     "const": "not_derivable",
-                    "description": "The reference resolves, and this kind of evidence (`command`, `deployment`) is not\nderivable from the ledger, so it never meets a criterion by itself."
+                    "description": "The reference resolves, and this kind of evidence (`command`, `deployment`) is not\nderivable from the ledger, so it never meets a criterion by itself. A `command` that\ncites a declared verification (`verify:<name>`) is derivable, and is never this."
                   },
                   {
                     "type": "string",
@@ -49239,7 +49320,7 @@
                   {
                     "type": "string",
                     "const": "not_derivable",
-                    "description": "The reference resolves, and this kind of evidence (`command`, `deployment`) is not\nderivable from the ledger, so it never meets a criterion by itself."
+                    "description": "The reference resolves, and this kind of evidence (`command`, `deployment`) is not\nderivable from the ledger, so it never meets a criterion by itself. A `command` that\ncites a declared verification (`verify:<name>`) is derivable, and is never this."
                   },
                   {
                     "type": "string",
@@ -52855,6 +52936,14 @@
                       "type": "string"
                     },
                     "description": "The CI runner services, as unit name patterns (`*` matches any run of characters):\nevery observed unit that matches one restarts always, without a start limit."
+                  },
+                  "build_host_tenants": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/Tenant"
+                    },
+                    "description": "The build host's baseline tenants (I4343): a path and the size, in GiB, it must not\noutgrow. Observed, never reclaimed by this: which homes disk-guard itself sweeps is\nI4352's.",
+                    "default": []
                   }
                 },
                 "required": [
@@ -52877,6 +52966,32 @@
                   "runner_units"
                 ],
                 "description": "What the provisioning declares: who runs the builds, which store, how bounded, which\nnodes receive an identity."
+              },
+              "Tenant": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "A short name for what lives at `path`: `korczis home`, `docker`, `minio`, `swap`."
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "The path observed, repository-unrelated: a host path such as `/home/korczis`."
+                  },
+                  "bound_gib": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "The size, in GiB, this tenant must not exceed."
+                  }
+                },
+                "required": [
+                  "name",
+                  "path",
+                  "bound_gib"
+                ],
+                "description": "One baseline tenant of the build host, observed against its bound (I4343)."
               },
               "Plan": {
                 "type": "object",
@@ -54210,14 +54325,21 @@
         "module": "mesh",
         "kind": "query",
         "title": "The mesh self-check",
-        "description": "Every prerequisite proved on this machine alone — the declaration parses, the identity loads and, under an allowlist, is on it, the repository has a mesh identity, a UDP socket binds, the multicast group joins, broadcast enables, and the discovery and link protocols sign and verify end to end in memory — and then the server's own verdict: in a shared server, whether an enabled declaration actually activated the mesh and, when it did not, the server's reason, which fails the report. Each failed check names its impact and its remedy. Deterministic, no second node required.",
+        "description": "Every prerequisite proved on this machine alone — the declaration parses, the identity loads and, under an allowlist, is on it, the repository has a mesh identity, a UDP socket binds, the multicast group joins, broadcast enables, and the discovery and link protocols sign and verify end to end in memory — and then the server's own verdict: in a shared server, whether an enabled declaration actually activated the mesh and, when it did not, the server's reason, which fails the report. Each failed check names its impact and its remedy. Deterministic, no second node required. `build_host` adds whether this build host's own guard is observed live: disk-guard.timer and build-host-observe.timer active, the ballast present, its state fresh, every declared critical-service drop-in present and every declared tenant at or under its bound (I4343).",
         "input": {
-          "name": "Empty",
+          "name": "DoctorInput",
           "schema": {
             "type": "object",
             "additionalProperties": false,
-            "description": "No input.",
-            "title": "Empty"
+            "properties": {
+              "build_host": {
+                "type": "boolean",
+                "description": "Also observe this build host's own guard (I4343): disk-guard.timer and\nbuild-host-observe.timer active, the ballast present, its state fresh, every\ndeclared critical-service drop-in present and every declared tenant at or under its\nbound. Observed against `/`, never a fixture: a test calls\n`crate::mesh::cache_provision::observe_build_host` directly.",
+                "default": false
+              }
+            },
+            "description": "The input of `mesh.doctor`.",
+            "title": "DoctorInput"
           }
         },
         "output": {
@@ -69077,7 +69199,7 @@
         "module": "plan",
         "kind": "query",
         "title": "How far each issue's work has travelled",
-        "description": "For every issue (or one), the furthest delivery stage proved — none, branch, pr_open, merged, released, deployed — each with the object that proved it and when it was observed: the branch that names the issue (by id, the I1405 rule, or by its slug), the open pull request in the recorded forge observation, the newest commit in the trunk's history that names it (a merge by its pull-request title or branch, any other commit by its subject, never by its body), the first release record (`.ai/repo/releases/v*.yaml`) whose commit contains that merge, and the published `latest.json` that names that release or a later one. Beside it, the issue's declared status, so a contradiction between the stamps and the work is one comparison away. Live by default: the trunk this clone knows, every branch, the forge observation `majordomus prs refresh` recorded, the release records, and the `latest.json` of the commit the last Pages deployment published. With `at`, the merges of that commit's history and the tree's release records and nothing live — every branch, forge and deployment source is reported unread — so only merged and released can be proved and the answer is a function of the commit alone. A source that was not read is reported unread with its reason, never as none: an issue it could have moved further is not settled and names it. Inferred on every call and stored nowhere; it never writes a stamp.",
+        "description": "For every issue (or one), the furthest delivery stage proved — none, branch, pr_open, merged, released, deployed — each with the object that proved it and when it was observed: the branch that names the issue (by id, the I1405 rule, or by its slug), the open pull request in the recorded forge observation, the newest commit in the trunk's history that names it (a merge by its pull-request title or branch, any other commit by its subject, never by its body), the first release record (`.ai/repo/releases/v*.yaml`) whose commit contains that merge, and the published `latest.json` that names that release or a later one. Beside it, the issue's declared status, so a contradiction between the stamps and the work is one comparison away. Live by default: the trunk this clone knows, every branch, the forge observation `majordomus prs refresh` recorded, the release records, and the `latest.json` of the commit the last Pages deployment published. With `at`, the merges of that commit's history and the tree's release records and nothing live — every branch, forge and deployment source is reported unread — so only merged and released can be proved and the answer is a function of the commit alone. With `at` and `merge_title`, `merge_branch` or `merge_number`, that commit is read as the merge into the trunk of that pull request, as the forge's merge commit will name it, judged against its first parent when it is a merge (a test merge) and against where it leaves the trunk otherwise (a head), and the source `anticipated_merge` says so: a pull request is judged by what its merge will prove before it lands (I4634). A merge subject of the landing seat's combined top, `Merge #<n> (<branch>) into the combined top on <sha>`, names its member's pull request and branch. A source that was not read is reported unread with its reason, never as none: an issue it could have moved further is not settled and names it. Inferred on every call and stored nowhere; it never writes a stamp.",
         "input": {
           "name": "PlanDeliveryInput",
           "schema": {
@@ -69097,6 +69219,29 @@
                   "null"
                 ],
                 "description": "Observe as of this commit (`HEAD`, a sha, a ref): its history and the tree's release\nrecords, and nothing live — no branch, forge, deployment or clock. Default: live."
+              },
+              "merge_title": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "With `at`: read that commit as the merge into the trunk of a pull request with this\ntitle (I4634), named as the forge's merge commit will name it, so a pull request is\njudged by what its merge will prove before it lands. Refused without `at`."
+              },
+              "merge_branch": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "With `at`: the anticipated merge's head branch, without its owner, as `merge_title`."
+              },
+              "merge_number": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "uint64",
+                "minimum": 0,
+                "description": "With `at`: the anticipated merge's pull request number, as `merge_title`."
               }
             },
             "description": "Which issues, and as of when: the input of `plan.delivery`.\n\nBoth fields are optional, and an unknown one is refused rather than ignored, so a caller\nwho misspells `at` is not silently answered live.\n\n```\nuse majordomus_cli::capability::builtin::plan::PlanDeliveryInput;\n\nlet every: PlanDeliveryInput = serde_json::from_str(\"{}\").unwrap();\nassert!(every.issue.is_none() && every.at.is_none(), \"live, every issue\");\nlet one: PlanDeliveryInput =\n    serde_json::from_value(serde_json::json!({ \"issue\": \"I2740\", \"at\": \"HEAD\" })).unwrap();\nassert_eq!((one.issue.as_deref(), one.at.as_deref()), (Some(\"I2740\"), Some(\"HEAD\")));\nassert!(serde_json::from_str::<PlanDeliveryInput>(r#\"{\"commit\":\"HEAD\"}\"#).is_err());\n```",
@@ -88845,6 +88990,516 @@
         "source_path": "apps/majordomus-cli/src/capability/builtin/served.rs"
       },
       {
+        "id": "server.runtimes",
+        "module": "server",
+        "kind": "query",
+        "title": "Every Majordomus runtime of this user on this host",
+        "description": "Every Majordomus runtime of this user on this host, whatever repository it serves, with no checkout open: each checkout with its root and identity, the git repository it belongs to, where its server stands (the same five words as `server.status`, measured against the answering executable, and `live` only when a server answers — a lease whose process is gone is `stale`), the port its lease names, the version it runs (the lease's, else what its executable reports to `--version`), the `serve` and `mcp` processes working on it and whether each holds the lease, and this host's node id. The checkouts come from two places and neither is believed: the disposable index of checkout roots each server adds itself to beside `node.json` (`checkout-roots` in `$XDG_STATE_HOME/majordomus`, else `~/.local/state/majordomus`), and the process table, where every `majordomus serve` and `majordomus mcp` is found by executable path — which is how a runtime older than the index, or one with another state directory, is listed. Every row is re-read from its checkout's lease, so deleting the index loses nothing but speed. Read-only: no process of its own, no registry, nothing started or stopped; peers stay the mesh registry's. The command line answers it without a server (`majordomus runtimes --host`, from any directory), and any running server answers the same reading here.",
+        "input": {
+          "name": "Empty",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "No input.",
+            "title": "Empty"
+          }
+        },
+        "output": {
+          "name": "HostRuntimes",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "string",
+                "description": "The version of the executable that answered, which every `standing` is measured\nagainst."
+              },
+              "node": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "This host's node id, read from this user's `node.json` and never created by asking.\nEvery runtime of the user on the host shares it unless it was started with another\nstate directory."
+              },
+              "index": {
+                "$ref": "#/$defs/HostIndexView",
+                "description": "The host index this reading started from."
+              },
+              "process_table": {
+                "$ref": "#/$defs/ProcessTableView",
+                "description": "The process table this reading started from."
+              },
+              "runtimes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/HostRuntime"
+                },
+                "description": "Every checkout with a lease or a Majordomus process, in path order."
+              },
+              "not_running": {
+                "type": "integer",
+                "format": "uint",
+                "minimum": 0,
+                "description": "How many checkouts the index lists that have neither a lease nor a process: their\nservers stopped cleanly, and they are not listed."
+              },
+              "unplaced": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/HostProcessView"
+                },
+                "description": "The `serve` and `mcp` processes whose checkout could not be found: no working\ndirectory the system would say, or one inside no repository of the layer."
+              }
+            },
+            "required": [
+              "version",
+              "index",
+              "process_table",
+              "runtimes",
+              "not_running",
+              "unplaced"
+            ],
+            "description": "Every Majordomus runtime of this user on this host.\n\n```\nuse majordomus_cli::capability::builtin::server::{HostIndexView, HostRuntimes, ProcessTableView};\nlet r = HostRuntimes { version: \"1.0.0\".into(), node: None,\n    index: HostIndexView { path: None, entries: 0, problem: None },\n    process_table: ProcessTableView { read: true, processes: 0, problem: None },\n    runtimes: Vec::new(), not_running: 0, unplaced: Vec::new() };\nlet text = serde_json::to_string(&r).unwrap();\nassert_eq!(serde_json::from_str::<HostRuntimes>(&text).unwrap(), r);\n```",
+            "title": "HostRuntimes",
+            "$defs": {
+              "HostIndexView": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Where it is: `checkout-roots` beside `node.json`; absent when this user has no state\ndirectory."
+                  },
+                  "entries": {
+                    "type": "integer",
+                    "format": "uint",
+                    "minimum": 0,
+                    "description": "How many checkout roots it lists."
+                  },
+                  "problem": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Why it could not be read, when it could not."
+                  }
+                },
+                "required": [
+                  "entries"
+                ],
+                "description": "The host index as one reading found it.\n\n```\nuse majordomus_cli::capability::builtin::server::HostIndexView;\nlet v = serde_json::to_value(HostIndexView { path: None, entries: 0, problem: None }).unwrap();\nassert_eq!(v[\"entries\"], 0);\n```"
+              },
+              "ProcessTableView": {
+                "type": "object",
+                "properties": {
+                  "read": {
+                    "type": "boolean",
+                    "description": "Whether it was read. A table that could not be read lists nothing, and the\ninventory then holds only what the index found."
+                  },
+                  "processes": {
+                    "type": "integer",
+                    "format": "uint",
+                    "minimum": 0,
+                    "description": "How many `serve` and `mcp` processes it holds."
+                  },
+                  "problem": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Why it could not be read, when it could not."
+                  }
+                },
+                "required": [
+                  "read",
+                  "processes"
+                ],
+                "description": "The process table as one reading found it.\n\n```\nuse majordomus_cli::capability::builtin::server::ProcessTableView;\nlet v = serde_json::to_value(ProcessTableView { read: true, processes: 2, problem: None }).unwrap();\nassert_eq!(v[\"processes\"], 2);\n```"
+              },
+              "HostRuntime": {
+                "type": "object",
+                "properties": {
+                  "checkout": {
+                    "type": "string",
+                    "description": "The checkout, absolute and canonical where it still exists."
+                  },
+                  "checkout_id": {
+                    "type": "string",
+                    "description": "The checkout's identity: what its server answers as `repository_id`."
+                  },
+                  "git": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/GitIdentity"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The git repository the checkout belongs to: one id for every worktree of it, so two\nruntimes of one repository are told from runtimes of two. Absent where git cannot be\nasked."
+                  },
+                  "found_by": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/FoundBy"
+                    },
+                    "description": "Where the checkout was found: the index, the process table, or both."
+                  },
+                  "standing": {
+                    "$ref": "#/$defs/ServerStanding",
+                    "description": "Where its server stands, as `server.status` would say it: measured against this\nexecutable, from the lease and one probe of the address it names."
+                  },
+                  "live": {
+                    "type": "boolean",
+                    "description": "Whether a server answers for the checkout: `ready` or `outdated`. A lease whose\nprocess is gone is `stale` and never live."
+                  },
+                  "reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Why, when the standing is not `ready`."
+                  },
+                  "lease": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/LeaseView"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The lease, when the file holds one."
+                  },
+                  "port": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint16",
+                    "minimum": 0,
+                    "maximum": 65535,
+                    "description": "The port of the address the lease names."
+                  },
+                  "version": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The version the runtime runs: the lease's, else what its executable reports."
+                  },
+                  "version_source": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/VersionSource"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Where `version` was read."
+                  },
+                  "processes": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/HostProcessView"
+                    },
+                    "description": "The `serve` and `mcp` processes the process table shows working on the checkout."
+                  }
+                },
+                "required": [
+                  "checkout",
+                  "checkout_id",
+                  "found_by",
+                  "standing",
+                  "live",
+                  "processes"
+                ],
+                "description": "One checkout of the host, and the runtime its lease names.\n\n```\nuse majordomus_cli::capability::builtin::server::{FoundBy, HostRuntime, ServerStanding};\nlet r = HostRuntime { checkout: \"/r\".into(), checkout_id: \"c\".into(), git: None,\n    found_by: vec![FoundBy::Index], standing: ServerStanding::Stale, live: false,\n    reason: Some(\"gone\".into()), lease: None, port: None, version: None, version_source: None,\n    processes: Vec::new() };\nlet v = serde_json::to_value(&r).unwrap();\nassert_eq!(v[\"standing\"], \"stale\");\nassert_eq!(v[\"live\"], false);\nassert!(v.get(\"port\").is_none() && v.get(\"version\").is_none(), \"what there is not is not written\");\n```"
+              },
+              "GitIdentity": {
+                "type": "object",
+                "properties": {
+                  "common_dir": {
+                    "type": "string",
+                    "description": "The git directory every work tree of the repository shares, canonical."
+                  },
+                  "id": {
+                    "type": "string",
+                    "description": "Its digest: the same for every checkout of one repository, different across\nrepositories, and never a path."
+                  },
+                  "linked": {
+                    "type": "boolean",
+                    "description": "Whether this checkout is a linked work tree rather than the primary one."
+                  }
+                },
+                "required": [
+                  "common_dir",
+                  "id",
+                  "linked"
+                ],
+                "description": "The git repository a checkout belongs to, as distinct from the checkout itself.\n\n`identity` names a checkout: one server, one lease, one index per checkout root. Every\nlinked worktree of one git repository is a checkout of its own by that measure, and\nnothing in it said that they belong together. This does: the git directory every work\ntree shares (`git rev-parse --git-common-dir`) is the repository's identity, its digest\nis one value for every checkout of that repository, and `linked` says whether this\ncheckout is the primary one or a work tree hanging off it. `None` where git cannot be\nasked: a repository of the layer does not have to be version controlled.\n\n```\nuse majordomus_cli::repository::{git_identity, identity, GitIdentity};\nuse std::process::Command;\nlet dir = tempfile::tempdir().unwrap();\nlet root = dir.path().join(\"repo\");\nstd::fs::create_dir_all(&root).unwrap();\nlet git = |args: &[&str]| assert!(Command::new(\"git\").arg(\"-C\").arg(&root).args(args).status().unwrap().success());\ngit(&[\"init\", \"-q\", \".\"]);\ngit(&[\"-c\", \"user.email=t@example.com\", \"-c\", \"user.name=t\", \"commit\", \"-q\", \"--allow-empty\", \"-m\", \"init\"]);\nlet wt = dir.path().join(\"repo-wt\");\ngit(&[\"worktree\", \"add\", \"-q\", \"-b\", \"feature/x\", wt.to_str().unwrap()]);\n\nlet primary: GitIdentity = git_identity(&root).expect(\"a work tree\");\nlet linked: GitIdentity = git_identity(&wt).expect(\"a linked work tree\");\nassert_eq!(primary.id, linked.id, \"one repository\");\nassert_ne!(identity(&root), identity(&wt), \"two checkouts\");\nassert!(!primary.linked && linked.linked);\nassert!(!primary.id.contains('/'), \"a digest, never a path\");\n```"
+              },
+              "FoundBy": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "index",
+                    "description": "The host index of checkout roots: its server published a lease and added its root."
+                  },
+                  {
+                    "type": "string",
+                    "const": "process_table",
+                    "description": "The process table: a `majordomus serve` or `majordomus mcp` works on this checkout."
+                  }
+                ],
+                "description": "Where a checkout of the host inventory was found. Neither source is believed: each only\nsays which lease to read.\n\n```\nuse majordomus_cli::capability::builtin::server::FoundBy;\nassert_eq!(serde_json::to_value(FoundBy::ProcessTable).unwrap(), \"process_table\");\n```"
+              },
+              "ServerStanding": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "absent",
+                    "description": "No lease: nothing serves this checkout."
+                  },
+                  {
+                    "type": "string",
+                    "const": "starting",
+                    "description": "A lease without an address, young enough that its owner is still binding."
+                  },
+                  {
+                    "type": "string",
+                    "const": "ready",
+                    "description": "The server the lease names answers for this checkout, from the code on disk, at\nthis executable's version."
+                  },
+                  {
+                    "type": "string",
+                    "const": "outdated",
+                    "description": "The server answers, but from older code than this executable, or from a file that\nhas been replaced since it started: everything it says is yesterday's."
+                  },
+                  {
+                    "type": "string",
+                    "const": "stale",
+                    "description": "The lease names a server that does not answer, or is not a lease at all."
+                  },
+                  {
+                    "type": "string",
+                    "const": "building",
+                    "description": "No lease yet, and the executable a server would run is being built: recorded by the\nbuilder (I3180), and believed only while the process that recorded it is alive."
+                  },
+                  {
+                    "type": "string",
+                    "const": "mesh_attaching",
+                    "description": "The server is ready, the repository declares its mesh enabled, and the server has not\nyet decided whether the mesh runs."
+                  },
+                  {
+                    "type": "string",
+                    "const": "operational",
+                    "description": "The server is ready, says so itself, and its mesh runs or is not declared."
+                  },
+                  {
+                    "type": "string",
+                    "const": "degraded",
+                    "description": "The server answers, current, but its own readiness report or its mesh says it is not\nwhole: it lost the lease, serves replaced code, read a degraded layer, or its declared\nmesh is not running."
+                  },
+                  {
+                    "type": "string",
+                    "const": "stopping",
+                    "description": "The process that holds the lease recorded that it is stopping, and it is still alive."
+                  },
+                  {
+                    "type": "string",
+                    "const": "stopped",
+                    "description": "The server is gone after it recorded that it was stopping."
+                  },
+                  {
+                    "type": "string",
+                    "const": "failed",
+                    "description": "The server is gone without having recorded that it was stopping: its lease names a\nprocess that no longer exists."
+                  }
+                ],
+                "description": "Where a checkout's server stands, decided from its lease, whether the server the lease\nnames answers for that checkout, and whether what answers is this executable's code —\nand, refined by the readiness report, the mesh runtime and the last recorded transition,\nwhere its runtime stands (I3179).\n\nThe first five words are the lease's standing, decided by `standing_of`, and they are\nwhat `standing` carries on every surface: shells compare them, so they never change. The\nother seven are the runtime's refinements, decided by `runtime_of` and carried by\n`runtime.state` alone; `ServerStanding::refines` names the lease word each refines.\n\n```\nuse majordomus_cli::capability::builtin::server::ServerStanding;\nlet all = [ServerStanding::Absent, ServerStanding::Starting, ServerStanding::Ready,\n           ServerStanding::Outdated, ServerStanding::Stale];\nlet words: Vec<&str> = all.iter().map(|s| s.as_str()).collect();\nassert_eq!(words, [\"absent\", \"starting\", \"ready\", \"outdated\", \"stale\"]);\nassert_eq!(serde_json::from_str::<ServerStanding>(\"\\\"stale\\\"\").unwrap(), ServerStanding::Stale);\n// the runtime's words, in the same snake case the JSON carries\nassert_eq!(serde_json::to_value(ServerStanding::MeshAttaching).unwrap(), \"mesh_attaching\");\nassert_eq!(ServerStanding::MeshAttaching.as_str(), \"mesh_attaching\");\n```"
+              },
+              "LeaseView": {
+                "type": "object",
+                "properties": {
+                  "pid": {
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0,
+                    "description": "The server's process id. Not proof of a live server — only a probe that is answered\nis — but decisions are made from it: a live pid earns a server that does not answer\nthe election's busy wait before its lease is taken over, and `serve ensure`'s patience\nbefore it starts another; `serve stop` sends its `SIGTERM` to this pid."
+                  },
+                  "url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The address, once bound."
+                  },
+                  "started_at": {
+                    "type": "string",
+                    "description": "When the server took the lease, RFC 3339."
+                  },
+                  "executable": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/ExecutableIdentity"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The executable the server was started from, when it could be located."
+                  },
+                  "version": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The executable's version; absent for a server too old to have written one."
+                  }
+                },
+                "required": [
+                  "pid",
+                  "started_at"
+                ],
+                "description": "A lease as a reader sees it: what the server wrote about itself, without the token that\nmakes the file the server's own.\n\n```\nuse majordomus_cli::capability::builtin::server::LeaseView;\nlet view = LeaseView { pid: 7, url: Some(\"http://127.0.0.1:8741\".into()),\n    started_at: \"2026-09-10T00:00:00Z\".into(), executable: None, version: Some(\"1.0.0\".into()) };\nlet v = serde_json::to_value(&view).unwrap();\nassert_eq!(v[\"pid\"], 7);\nassert!(v.get(\"token\").is_none() && v.get(\"root\").is_none());\n```"
+              },
+              "ExecutableIdentity": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "The path the process was started from."
+                  },
+                  "mtime": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "The file's modification time, seconds since the epoch."
+                  },
+                  "size": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "The file's size in bytes."
+                  }
+                },
+                "required": [
+                  "path",
+                  "mtime",
+                  "size"
+                ],
+                "description": "The identity of the file an executable was started from: where it is, and the mtime\nand size of the file at that path. A server outlives its own binary — a rebuild replaces\nthe file under a process that keeps serving the code it loaded hours ago — and nothing\nabout the process itself says so. This is what makes that visible.\n\n```\nuse majordomus_cli::lease::ExecutableIdentity;\nlet recorded = ExecutableIdentity { path: \"/opt/majordomus\".into(), mtime: 1_700_000_000, size: 42 };\nlet text = serde_json::to_string(&recorded).unwrap();\nassert_eq!(serde_json::from_str::<ExecutableIdentity>(&text).unwrap(), recorded);\n```"
+              },
+              "VersionSource": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "lease",
+                    "description": "The lease: what the server wrote about itself when it started."
+                  },
+                  {
+                    "type": "string",
+                    "const": "executable",
+                    "description": "`<executable> --version`: a lease too old to carry a version, or no lease at all."
+                  }
+                ],
+                "description": "Where a runtime's version was read.\n\n```\nuse majordomus_cli::capability::builtin::server::VersionSource;\nassert_eq!(serde_json::to_value(VersionSource::Executable).unwrap(), \"executable\");\n```"
+              },
+              "HostProcessView": {
+                "type": "object",
+                "properties": {
+                  "pid": {
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0,
+                    "description": "The process id."
+                  },
+                  "subcommand": {
+                    "$ref": "#/$defs/Subcommand",
+                    "description": "`serve` or `mcp`."
+                  },
+                  "executable": {
+                    "type": "string",
+                    "description": "The executable, as the process table names it."
+                  },
+                  "holds_lease": {
+                    "type": "boolean",
+                    "description": "Whether the checkout's lease names this process: the server, rather than a client\nattached to it or a server superseded by another."
+                  }
+                },
+                "required": [
+                  "pid",
+                  "subcommand",
+                  "executable",
+                  "holds_lease"
+                ],
+                "description": "A `majordomus serve` or `majordomus mcp` process of a checkout, as the process table\nshows it.\n\n```\nuse majordomus_cli::capability::builtin::server::HostProcessView;\nuse majordomus_cli::lease::host::Subcommand;\nlet p = HostProcessView { pid: 7, subcommand: Subcommand::Mcp, executable: \"/bin/majordomus\".into(), holds_lease: false };\nassert_eq!(serde_json::to_value(&p).unwrap()[\"subcommand\"], \"mcp\");\n```"
+              },
+              "Subcommand": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "serve",
+                    "description": "`majordomus serve`: a server and nothing else."
+                  },
+                  {
+                    "type": "string",
+                    "const": "mcp",
+                    "description": "`majordomus mcp`: a client's session, which serves its checkout when it won the\nelection and attaches to the server that did otherwise."
+                  }
+                ],
+                "description": "Which Majordomus process a row of the process table is.\n\n```\nuse majordomus_cli::lease::host::Subcommand;\nassert_eq!(serde_json::to_value(Subcommand::Serve).unwrap(), \"serve\");\n```"
+              }
+            }
+          }
+        },
+        "provenance": {
+          "source": "builtin",
+          "module": "majordomus_cli::capability::builtin::server"
+        },
+        "exposure": {
+          "mcp": {
+            "tool": "majordomus_runtimes",
+            "resource": {
+              "uri": "majordomus://runtimes",
+              "name": "runtimes"
+            }
+          },
+          "http": {
+            "method": "GET",
+            "path": "/api/v1/runtimes"
+          },
+          "cli": {
+            "path": [
+              "runtimes"
+            ]
+          }
+        },
+        "availability": "runtime",
+        "visibility": "public",
+        "stability": "behaviorally_verified",
+        "tags": [
+          "server",
+          "lease",
+          "host",
+          "introspection"
+        ],
+        "benchmark": {
+          "policy": "required"
+        },
+        "cache": {
+          "policy": "disabled"
+        },
+        "execution": {
+          "effect": "read",
+          "cancellable": false,
+          "concurrency": "unrestricted"
+        },
+        "source_path": "apps/majordomus-cli/src/capability/builtin/server.rs"
+      },
+      {
         "id": "server.status",
         "module": "server",
         "kind": "query",
@@ -95523,6 +96178,254 @@
         "source_path": "apps/majordomus-cli/src/capability/builtin/worktree.rs"
       },
       {
+        "id": "worktree.liveness",
+        "module": "worktree",
+        "kind": "query",
+        "title": "Whether anybody uses a tree or build directory: keep or reclaim",
+        "description": "The one liveness predicate every deleting sweep asks (I4346): `worktree cleanup --remove` in process, `scripts/reap-orphans --targets` and the build host's `disk-guard` through `majordomus worktree liveness <path>...`. Each path is judged with the work tree holding it, and is `keep` when an open task is recorded in the tree, a live mesh claim or active session names its issue, branch or path, a peer is attached to or announced on the tree's own server, the derive lock's live owner names its branch, an offload run record or offload lock pid file names a process working in it, a CI runner job runs under the home holding it, another process's `CARGO_*_DIR` or `MAJORDOMUS_BIN` points into it, another process works inside it or names it on its command line, or the tree's index, `HEAD` or `HEAD` reflog changed within the idle window (thirty minutes unless `idle` says otherwise). Every reason is reported. A reading that could not be taken keeps the path (`unreadable`); a source that could not be read at all — the process table, the working directories, this user's process environments, the claims of a repository that declares a mesh, the offload run records — is named in `blind`, and the answer is then `complete: false`, on which the command line exits 10 and a sweep removes nothing. Writes nothing and refreshes no index.",
+        "input": {
+          "name": "LivenessInput",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "paths": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The trees or build directories, absolute or relative to the primary checkout."
+              },
+              "idle": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The idle window git activity is judged against, as a person writes it (`20m`, `2h`).\nDefault: thirty minutes."
+              }
+            },
+            "required": [
+              "paths"
+            ],
+            "description": "The paths a sweep is about to delete.",
+            "title": "LivenessInput"
+          }
+        },
+        "output": {
+          "name": "LivenessReport",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "schema": {
+                "type": "string",
+                "description": "`SCHEMA`."
+              },
+              "idle_seconds": {
+                "type": "integer",
+                "format": "uint64",
+                "minimum": 0,
+                "description": "The idle window git activity is judged against, in seconds."
+              },
+              "complete": {
+                "type": "boolean",
+                "description": "Whether every source was read. A sweep that gets `false` removes nothing."
+              },
+              "blind": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Every source that could not be read at all, with why."
+              },
+              "paths": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/PathLiveness"
+                },
+                "description": "One answer per path, in the order asked."
+              }
+            },
+            "required": [
+              "schema",
+              "idle_seconds",
+              "complete",
+              "blind",
+              "paths"
+            ],
+            "description": "The answer of `worktree.liveness`.",
+            "title": "LivenessReport",
+            "$defs": {
+              "PathLiveness": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "The path as it was asked about (made absolute when it was relative)."
+                  },
+                  "verdict": {
+                    "$ref": "#/$defs/LivenessVerdict",
+                    "description": "Keep or reclaim."
+                  },
+                  "tree": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The work tree that holds it, when one does."
+                  },
+                  "reasons": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/LivenessReason"
+                    },
+                    "description": "Every reason it is kept; empty exactly when the verdict is `reclaim`."
+                  }
+                },
+                "required": [
+                  "path",
+                  "verdict",
+                  "reasons"
+                ],
+                "description": "The answer for one path."
+              },
+              "LivenessVerdict": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "keep",
+                    "description": "Something uses it, or that could not be ruled out."
+                  },
+                  {
+                    "type": "string",
+                    "const": "reclaim",
+                    "description": "Every source was read and none of them names it."
+                  }
+                ],
+                "description": "Keep or reclaim."
+              },
+              "LivenessReason": {
+                "type": "object",
+                "properties": {
+                  "signal": {
+                    "$ref": "#/$defs/LivenessSignal",
+                    "description": "What kind of evidence."
+                  },
+                  "detail": {
+                    "type": "string",
+                    "description": "The evidence, in words."
+                  }
+                },
+                "required": [
+                  "signal",
+                  "detail"
+                ],
+                "description": "One reason a path is kept."
+              },
+              "LivenessSignal": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "task",
+                    "description": "An open majordomus task in the tree."
+                  },
+                  {
+                    "type": "string",
+                    "const": "mesh_claim",
+                    "description": "A live mesh claim or session names it."
+                  },
+                  {
+                    "type": "string",
+                    "const": "board_claim",
+                    "description": "A peer of the tree's own server is attached or announced."
+                  },
+                  {
+                    "type": "string",
+                    "const": "derive_lock",
+                    "description": "The derive lock's live owner names it."
+                  },
+                  {
+                    "type": "string",
+                    "const": "queue_pid_file",
+                    "description": "An offload run record or a pid file of the offload lock names it."
+                  },
+                  {
+                    "type": "string",
+                    "const": "runner_job",
+                    "description": "A CI runner job is running under the home that holds it."
+                  },
+                  {
+                    "type": "string",
+                    "const": "process_environment",
+                    "description": "Another process's `CARGO_*_DIR` or `MAJORDOMUS_BIN` points into it."
+                  },
+                  {
+                    "type": "string",
+                    "const": "process_directory",
+                    "description": "Another process's working directory is inside it."
+                  },
+                  {
+                    "type": "string",
+                    "const": "process_arguments",
+                    "description": "Another process names it on its command line."
+                  },
+                  {
+                    "type": "string",
+                    "const": "git_activity",
+                    "description": "Its index, `HEAD` or `HEAD` reflog changed within the idle window."
+                  },
+                  {
+                    "type": "string",
+                    "const": "unreadable",
+                    "description": "A reading that could not be taken: not knowing keeps it."
+                  }
+                ],
+                "description": "What made a path live."
+              }
+            }
+          }
+        },
+        "provenance": {
+          "source": "builtin",
+          "module": "majordomus_cli::capability::builtin::worktree"
+        },
+        "exposure": {
+          "mcp": {
+            "tool": "majordomus_worktree_liveness"
+          },
+          "http": {
+            "method": "POST",
+            "path": "/api/v1/worktrees/liveness"
+          },
+          "cli": {
+            "path": [
+              "worktree",
+              "liveness"
+            ]
+          }
+        },
+        "availability": "runtime",
+        "visibility": "public",
+        "stability": "behaviorally_verified",
+        "tags": [
+          "worktree",
+          "liveness",
+          "reclamation",
+          "introspection"
+        ],
+        "benchmark": {
+          "policy": "required"
+        },
+        "cache": {
+          "policy": "disabled"
+        },
+        "execution": {
+          "effect": "read",
+          "cancellable": false,
+          "concurrency": "unrestricted"
+        },
+        "source_path": "apps/majordomus-cli/src/capability/builtin/worktree.rs"
+      },
+      {
         "id": "worktree.migration_plan",
         "module": "worktree",
         "kind": "query",
@@ -98774,7 +99677,7 @@
         "title": "critique",
         "description": "Declarative objects of kind 'critique' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 40,
+        "capabilities": 41,
         "capability_ids": []
       },
       {
@@ -99086,7 +99989,7 @@
         "title": "gap",
         "description": "Declarative objects of kind 'gap' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 5,
+        "capabilities": 6,
         "capability_ids": []
       },
       {
@@ -99184,7 +100087,7 @@
         "title": "intent",
         "description": "Declarative objects of kind 'intent' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 45,
+        "capabilities": 46,
         "capability_ids": []
       },
       {
@@ -99233,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1276,
+        "capabilities": 1327,
         "capability_ids": []
       },
       {
@@ -99241,7 +100144,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 221,
+        "capabilities": 222,
         "capability_ids": []
       },
       {
@@ -99375,7 +100278,7 @@
         "title": "milestone",
         "description": "Declarative objects of kind 'milestone' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 117,
+        "capabilities": 120,
         "capability_ids": []
       },
       {
@@ -99677,7 +100580,7 @@
         "title": "release-record",
         "description": "Declarative objects of kind 'release-record' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 44,
+        "capabilities": 45,
         "capability_ids": []
       },
       {
@@ -99756,11 +100659,12 @@
       {
         "id": "server",
         "title": "Server",
-        "description": "The shared server of this checkout and of every other checkout of the same git repository: what each lease says, whether the server it names answers, whether what answers is the code on disk at this executable's version, where each runtime stands and how it got there, and how many peers each one holds.",
+        "description": "The shared server of this checkout and of every other checkout of the same git repository: what each lease says, whether the server it names answers, whether what answers is the code on disk at this executable's version, where each runtime stands and how it got there, and how many peers each one holds; and every Majordomus runtime of this user on this host, read from leases with no checkout open.",
         "stability": "behaviorally_verified",
         "source": "builtin",
-        "capabilities": 1,
+        "capabilities": 2,
         "capability_ids": [
+          "server.runtimes",
           "server.status"
         ],
         "source_path": "apps/majordomus-cli/src/capability/builtin/server.rs",
@@ -99848,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 708,
+        "capabilities": 712,
         "capability_ids": []
       },
       {
@@ -99926,10 +100830,11 @@
         "description": "Where every linked git worktree of this repository belongs and where each one is. The container is the primary checkout's sibling named with `-wt`, the path under it is the branch name with its hierarchy kept, and both are derived from git's own identity — the common directory, the registered worktrees, the branches — never from a registry, a configuration or the current directory. A worktree somewhere else is a typed diagnostic with a remedy; the migration that repairs it is a command-line operation of the same service.",
         "stability": "behaviorally_verified",
         "source": "builtin",
-        "capabilities": 7,
+        "capabilities": 8,
         "capability_ids": [
           "worktree.create",
           "worktree.inspect",
+          "worktree.liveness",
           "worktree.migration_plan",
           "worktree.status",
           "worktree.topology",
@@ -99941,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "efa726b20478d1e0922263b305c972f32ef57a331ba8e466152ddc17e8401f06",
+    "fingerprint": "266326e3d7ddd02629a071e42122e59607248b040fa9cc28ec9633f35e5160e8",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -99971,31 +100876,31 @@
       "claim": 250,
       "command": 31,
       "context": 39,
-      "critique": 40,
+      "critique": 41,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
       "document": 362,
       "domain": 6,
       "feature": 29,
-      "gap": 5,
+      "gap": 6,
       "implementation": 54,
-      "intent": 45,
-      "issue": 1276,
-      "knowledge": 221,
+      "intent": 46,
+      "issue": 1327,
+      "knowledge": 222,
       "mesh-declaration": 1,
-      "milestone": 117,
+      "milestone": 120,
       "moment": 38,
       "policy": 1,
       "profile": 4,
       "prompt": 5,
-      "release-record": 44,
+      "release-record": 45,
       "rule": 192,
       "scope": 1,
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 708,
+      "test": 712,
       "use-case": 49,
       "workspace": 1
     },
@@ -102324,7 +103229,7 @@
         "path": ".ai/repo/adrs/0199-a-hub-is-a-declared-host-service-a-working-checkout-s-server-sta.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 3373,
+        "bytes": 8547,
         "tags": [
           "mesh-runtime",
           "chatgpt-project"
@@ -106359,6 +107264,17 @@
         "bytes": 19632
       },
       {
+        "uri": "majordomus://critique/a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs",
+        "kind": "critique",
+        "identity": "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs",
+        "title": "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs",
+        "description": "46775282570",
+        "path": ".ai/repo/project/critiques/a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs.yaml",
+        "section": "project",
+        "source_class": "critique",
+        "bytes": 5862
+      },
+      {
         "uri": "majordomus://critique/a-person-runs-majordomus-from-a-phone",
         "kind": "critique",
         "identity": "a-person-runs-majordomus-from-a-phone",
@@ -107063,7 +107979,7 @@
         "title": "Prismatic Majordomus",
         "path": "README.md",
         "source_class": "readme",
-        "bytes": 48697
+        "bytes": 48931
       },
       {
         "uri": "majordomus://document/SECURITY.md",
@@ -107135,7 +108051,7 @@
         "title": "The build cache, as a person sees it",
         "path": "docs/BUILD_CACHE.md",
         "source_class": "document",
-        "bytes": 6590
+        "bytes": 7410
       },
       {
         "uri": "majordomus://document/docs/CAPABILITIES.md",
@@ -107450,7 +108366,7 @@
         "title": "Installing Majordomus",
         "path": "docs/INSTALL.md",
         "source_class": "document",
-        "bytes": 16857
+        "bytes": 16959
       },
       {
         "uri": "majordomus://document/docs/INTEGRATION.md",
@@ -107504,7 +108420,7 @@
         "title": "MCP surface — `majordomus mcp`",
         "path": "docs/MCP.md",
         "source_class": "document",
-        "bytes": 84107
+        "bytes": 86566
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -107513,7 +108429,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 99955
+        "bytes": 102178
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -107585,7 +108501,7 @@
         "title": "Planning — milestones, issues, and the graph between them",
         "path": "docs/PLANNING.md",
         "source_class": "document",
-        "bytes": 47895
+        "bytes": 50132
       },
       {
         "uri": "majordomus://document/docs/PLAN_STATUS.md",
@@ -107594,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 140847
+        "bytes": 146281
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -107792,7 +108708,7 @@
         "title": "Worktrees",
         "path": "docs/WORKTREES.md",
         "source_class": "document",
-        "bytes": 58820
+        "bytes": 62662
       },
       {
         "uri": "majordomus://document/docs/claims/a-candidate-is-routed-by-what-it-is-about.md",
@@ -110608,6 +111524,17 @@
         "bytes": 1376
       },
       {
+        "uri": "majordomus://gap/a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs",
+        "kind": "gap",
+        "identity": "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs",
+        "title": "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs",
+        "description": "46775282570",
+        "path": ".ai/repo/project/gaps/a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs.yaml",
+        "section": "project",
+        "source_class": "gap",
+        "bytes": 9089
+      },
+      {
         "uri": "majordomus://gap/a-session-leaves-what-it-observed",
         "kind": "gap",
         "identity": "a-session-leaves-what-it-observed",
@@ -110913,7 +111840,7 @@
         "identity": "lib/machine_lock.sh",
         "path": "lib/machine_lock.sh",
         "source_class": "library",
-        "bytes": 12418
+        "bytes": 13709
       },
       {
         "uri": "majordomus://implementation/lib/mermaid.awk",
@@ -110937,7 +111864,7 @@
         "identity": "lib/plan.sh",
         "path": "lib/plan.sh",
         "source_class": "library",
-        "bytes": 32734
+        "bytes": 33667
       },
       {
         "uri": "majordomus://implementation/lib/plan_json.awk",
@@ -111049,7 +111976,7 @@
         "identity": "lib/skills.sh",
         "path": "lib/skills.sh",
         "source_class": "library",
-        "bytes": 27959
+        "bytes": 28124
       },
       {
         "uri": "majordomus://implementation/lib/start.sh",
@@ -111148,6 +112075,17 @@
         "section": "project",
         "source_class": "intent",
         "bytes": 5223
+      },
+      {
+        "uri": "majordomus://intent/a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs",
+        "kind": "intent",
+        "identity": "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs",
+        "title": "A repository that adopts Majordomus is told what really answers, keeps its own proofs in the tool's registry, and is not stalled by its own plan, its owner's commits or its doctor",
+        "description": "A downstream repository supervised by an installed release gets readings it can act on without a second investigation. An advisor or a credential is reported as answering only when a cheap real call answered within a recorded time-to-live, and a model that sends data off the machine is never classified as local. A project rule that names its proof (the tests that prove it, or the command that enforces it) is counted by the doctrine registry, its proofs are resolved in the adopter's tree, every project rule reaches a declared principle, and every principle is refined by a rule. The skeleton ships versioned hooks with enforcement entries that doctor proves wired, a path-only invocation included, and a campsite ratchet that compares a branch with its merge base on the trunk. The plan says which requirements of a declared specification no issue traces and which change re-opens a completed milestone or blocks ready work, before the change lands. finish tells a commit the person made from one the agent made. Commits that name an issue reach its tracker as one idempotent progress comment each. Every identifier named in a record's text is a link in both directions. Optional fields are a stated contract that consumers are shown. doctor keeps its budget in a small repository.",
+        "path": ".ai/repo/project/intents/a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs.yaml",
+        "section": "project",
+        "source_class": "intent",
+        "bytes": 9427
       },
       {
         "uri": "majordomus://intent/a-person-runs-majordomus-from-a-phone",
@@ -111796,7 +112734,7 @@
         "path": ".ai/repo/project/issues/I0201.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2284
+        "bytes": 3105
       },
       {
         "uri": "majordomus://issue/I0202",
@@ -116262,7 +117200,7 @@
         "path": ".ai/repo/project/issues/I2721.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2152
+        "bytes": 2164
       },
       {
         "uri": "majordomus://issue/I2722",
@@ -116273,7 +117211,7 @@
         "path": ".ai/repo/project/issues/I2722.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2127
+        "bytes": 3111
       },
       {
         "uri": "majordomus://issue/I2723",
@@ -116460,7 +117398,7 @@
         "path": ".ai/repo/project/issues/I2749.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5476
+        "bytes": 5922
       },
       {
         "uri": "majordomus://issue/I2750",
@@ -116812,7 +117750,7 @@
         "path": ".ai/repo/project/issues/I2858.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2570
+        "bytes": 3530
       },
       {
         "uri": "majordomus://issue/I2863",
@@ -117252,7 +118190,7 @@
         "path": ".ai/repo/project/issues/I2972.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2001
+        "bytes": 2925
       },
       {
         "uri": "majordomus://issue/I2973",
@@ -117263,7 +118201,7 @@
         "path": ".ai/repo/project/issues/I2973.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2299
+        "bytes": 3275
       },
       {
         "uri": "majordomus://issue/I2974",
@@ -117703,7 +118641,7 @@
         "path": ".ai/repo/project/issues/I3040.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2891
+        "bytes": 3356
       },
       {
         "uri": "majordomus://issue/I3060",
@@ -118803,7 +119741,7 @@
         "path": ".ai/repo/project/issues/I3179.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3394
+        "bytes": 4463
       },
       {
         "uri": "majordomus://issue/I3180",
@@ -120222,7 +121160,7 @@
         "path": ".ai/repo/project/issues/I3322.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3365
+        "bytes": 3953
       },
       {
         "uri": "majordomus://issue/I3323",
@@ -120750,7 +121688,7 @@
         "path": ".ai/repo/project/issues/I3395.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2935
+        "bytes": 3185
       },
       {
         "uri": "majordomus://issue/I3396",
@@ -121476,7 +122414,7 @@
         "path": ".ai/repo/project/issues/I3668.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4482
+        "bytes": 5454
       },
       {
         "uri": "majordomus://issue/I3750",
@@ -121531,7 +122469,7 @@
         "path": ".ai/repo/project/issues/I3754.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 6202
+        "bytes": 6700
       },
       {
         "uri": "majordomus://issue/I3755",
@@ -121696,7 +122634,7 @@
         "path": ".ai/repo/project/issues/I3769.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5486
+        "bytes": 6478
       },
       {
         "uri": "majordomus://issue/I3770",
@@ -121960,7 +122898,7 @@
         "path": ".ai/repo/project/issues/I3825.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3200
+        "bytes": 3494
       },
       {
         "uri": "majordomus://issue/I3826",
@@ -121971,7 +122909,7 @@
         "path": ".ai/repo/project/issues/I3826.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2621
+        "bytes": 4163
       },
       {
         "uri": "majordomus://issue/I3827",
@@ -122213,7 +123151,7 @@
         "path": ".ai/repo/project/issues/I3910.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4338
+        "bytes": 4815
       },
       {
         "uri": "majordomus://issue/I3911",
@@ -122268,7 +123206,7 @@
         "path": ".ai/repo/project/issues/I3915.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2378
+        "bytes": 2817
       },
       {
         "uri": "majordomus://issue/I3916",
@@ -122532,7 +123470,7 @@
         "path": ".ai/repo/project/issues/I3949.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3238
+        "bytes": 4382
       },
       {
         "uri": "majordomus://issue/I3950",
@@ -122675,7 +123613,7 @@
         "path": ".ai/repo/project/issues/I3970.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 6716
+        "bytes": 7873
       },
       {
         "uri": "majordomus://issue/I3971",
@@ -122796,7 +123734,7 @@
         "path": ".ai/repo/project/issues/I3991.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3220
+        "bytes": 4229
       },
       {
         "uri": "majordomus://issue/I3992",
@@ -123126,7 +124064,7 @@
         "path": ".ai/repo/project/issues/I4226.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1911
+        "bytes": 2844
       },
       {
         "uri": "majordomus://issue/I4227",
@@ -123159,7 +124097,7 @@
         "path": ".ai/repo/project/issues/I4230.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2916
+        "bytes": 3786
       },
       {
         "uri": "majordomus://issue/I4231",
@@ -123170,7 +124108,7 @@
         "path": ".ai/repo/project/issues/I4231.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2592
+        "bytes": 3536
       },
       {
         "uri": "majordomus://issue/I4232",
@@ -123181,7 +124119,7 @@
         "path": ".ai/repo/project/issues/I4232.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2806
+        "bytes": 3815
       },
       {
         "uri": "majordomus://issue/I4235",
@@ -123247,7 +124185,7 @@
         "path": ".ai/repo/project/issues/I4252.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1691
+        "bytes": 2597
       },
       {
         "uri": "majordomus://issue/I4253",
@@ -123291,7 +124229,7 @@
         "path": ".ai/repo/project/issues/I4256.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2191
+        "bytes": 2674
       },
       {
         "uri": "majordomus://issue/I4257",
@@ -123302,7 +124240,7 @@
         "path": ".ai/repo/project/issues/I4257.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1529
+        "bytes": 2432
       },
       {
         "uri": "majordomus://issue/I4258",
@@ -123335,7 +124273,7 @@
         "path": ".ai/repo/project/issues/I4260.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2918
+        "bytes": 3247
       },
       {
         "uri": "majordomus://issue/I4261",
@@ -123346,7 +124284,7 @@
         "path": ".ai/repo/project/issues/I4261.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1925
+        "bytes": 2791
       },
       {
         "uri": "majordomus://issue/I4262",
@@ -123357,7 +124295,7 @@
         "path": ".ai/repo/project/issues/I4262.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1767
+        "bytes": 2226
       },
       {
         "uri": "majordomus://issue/I4263",
@@ -123379,7 +124317,7 @@
         "path": ".ai/repo/project/issues/I4264.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1438
+        "bytes": 2320
       },
       {
         "uri": "majordomus://issue/I4265",
@@ -123423,7 +124361,7 @@
         "path": ".ai/repo/project/issues/I4268.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1752
+        "bytes": 2649
       },
       {
         "uri": "majordomus://issue/I4290",
@@ -123456,7 +124394,7 @@
         "path": ".ai/repo/project/issues/I4292.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3369
+        "bytes": 4600
       },
       {
         "uri": "majordomus://issue/I4294",
@@ -123467,7 +124405,7 @@
         "path": ".ai/repo/project/issues/I4294.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3840
+        "bytes": 4885
       },
       {
         "uri": "majordomus://issue/I4296",
@@ -123687,7 +124625,7 @@
         "path": ".ai/repo/project/issues/I4315.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3787
+        "bytes": 4951
       },
       {
         "uri": "majordomus://issue/I4316",
@@ -123709,7 +124647,7 @@
         "path": ".ai/repo/project/issues/I4317.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 8531
+        "bytes": 10329
       },
       {
         "uri": "majordomus://issue/I4318",
@@ -123720,7 +124658,7 @@
         "path": ".ai/repo/project/issues/I4318.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5769
+        "bytes": 6871
       },
       {
         "uri": "majordomus://issue/I4320",
@@ -123808,7 +124746,7 @@
         "path": ".ai/repo/project/issues/I4327.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5324
+        "bytes": 5575
       },
       {
         "uri": "majordomus://issue/I4328",
@@ -123885,7 +124823,7 @@
         "path": ".ai/repo/project/issues/I4334.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 7230
+        "bytes": 8283
       },
       {
         "uri": "majordomus://issue/I4336",
@@ -123896,7 +124834,7 @@
         "path": ".ai/repo/project/issues/I4336.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 6421
+        "bytes": 7994
       },
       {
         "uri": "majordomus://issue/I4337",
@@ -124017,7 +124955,7 @@
         "path": ".ai/repo/project/issues/I4347.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2828
+        "bytes": 3754
       },
       {
         "uri": "majordomus://issue/I4348",
@@ -124127,7 +125065,7 @@
         "path": ".ai/repo/project/issues/I4357.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 7708
+        "bytes": 8940
       },
       {
         "uri": "majordomus://issue/I4358",
@@ -124226,7 +125164,7 @@
         "path": ".ai/repo/project/issues/I4367.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 9804
+        "bytes": 10353
       },
       {
         "uri": "majordomus://issue/I4368",
@@ -124270,7 +125208,7 @@
         "path": ".ai/repo/project/issues/I4371.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 13931
+        "bytes": 14335
       },
       {
         "uri": "majordomus://issue/I4372",
@@ -124325,7 +125263,7 @@
         "path": ".ai/repo/project/issues/I4377.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4268
+        "bytes": 4682
       },
       {
         "uri": "majordomus://issue/I4380",
@@ -124358,7 +125296,7 @@
         "path": ".ai/repo/project/issues/I4400.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4040
+        "bytes": 4925
       },
       {
         "uri": "majordomus://issue/I4410",
@@ -124413,7 +125351,7 @@
         "path": ".ai/repo/project/issues/I4415.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 7625
+        "bytes": 8091
       },
       {
         "uri": "majordomus://issue/I4416",
@@ -124798,7 +125736,7 @@
         "path": ".ai/repo/project/issues/I4500.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5170
+        "bytes": 5646
       },
       {
         "uri": "majordomus://issue/I4501",
@@ -124930,7 +125868,7 @@
         "path": ".ai/repo/project/issues/I4512.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4563
+        "bytes": 5754
       },
       {
         "uri": "majordomus://issue/I4513",
@@ -124985,7 +125923,7 @@
         "path": ".ai/repo/project/issues/I4527.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3178
+        "bytes": 4109
       },
       {
         "uri": "majordomus://issue/I4528",
@@ -124996,7 +125934,7 @@
         "path": ".ai/repo/project/issues/I4528.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2483
+        "bytes": 3261
       },
       {
         "uri": "majordomus://issue/I4529",
@@ -125007,7 +125945,7 @@
         "path": ".ai/repo/project/issues/I4529.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3658
+        "bytes": 4481
       },
       {
         "uri": "majordomus://issue/I4530",
@@ -125018,7 +125956,7 @@
         "path": ".ai/repo/project/issues/I4530.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5884
+        "bytes": 6351
       },
       {
         "uri": "majordomus://issue/I4531",
@@ -125062,7 +126000,7 @@
         "path": ".ai/repo/project/issues/I4565.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2260
+        "bytes": 3139
       },
       {
         "uri": "majordomus://issue/I4566",
@@ -125073,7 +126011,7 @@
         "path": ".ai/repo/project/issues/I4566.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1976
+        "bytes": 2862
       },
       {
         "uri": "majordomus://issue/I4567",
@@ -125095,7 +126033,7 @@
         "path": ".ai/repo/project/issues/I4568.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2930
+        "bytes": 3483
       },
       {
         "uri": "majordomus://issue/I4569",
@@ -125106,7 +126044,7 @@
         "path": ".ai/repo/project/issues/I4569.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 6855
+        "bytes": 7739
       },
       {
         "uri": "majordomus://issue/I4570",
@@ -125128,7 +126066,7 @@
         "path": ".ai/repo/project/issues/I4571.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2437
+        "bytes": 3458
       },
       {
         "uri": "majordomus://issue/I4572",
@@ -125304,7 +126242,7 @@
         "path": ".ai/repo/project/issues/I4591.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3190
+        "bytes": 4154
       },
       {
         "uri": "majordomus://issue/I4592",
@@ -125315,7 +126253,7 @@
         "path": ".ai/repo/project/issues/I4592.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4357
+        "bytes": 5587
       },
       {
         "uri": "majordomus://issue/I4594",
@@ -125337,7 +126275,7 @@
         "path": ".ai/repo/project/issues/I4595.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4722
+        "bytes": 5720
       },
       {
         "uri": "majordomus://issue/I4596",
@@ -125359,7 +126297,7 @@
         "path": ".ai/repo/project/issues/I4597.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 7005
+        "bytes": 7827
       },
       {
         "uri": "majordomus://issue/I4598",
@@ -125370,7 +126308,7 @@
         "path": ".ai/repo/project/issues/I4598.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3563
+        "bytes": 4862
       },
       {
         "uri": "majordomus://issue/I4599",
@@ -125392,7 +126330,7 @@
         "path": ".ai/repo/project/issues/I4600.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3759
+        "bytes": 4890
       },
       {
         "uri": "majordomus://issue/I4602",
@@ -125480,7 +126418,7 @@
         "path": ".ai/repo/project/issues/I4618.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4061
+        "bytes": 5305
       },
       {
         "uri": "majordomus://issue/I4622",
@@ -125502,7 +126440,7 @@
         "path": ".ai/repo/project/issues/I4627.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5678
+        "bytes": 6985
       },
       {
         "uri": "majordomus://issue/I4628",
@@ -125549,6 +126487,17 @@
         "bytes": 7854
       },
       {
+        "uri": "majordomus://issue/I4634",
+        "kind": "issue",
+        "identity": "I4634",
+        "title": "A pull request does not land a merge whose delivery differs from the committed projection: plan.delivery reads an anticipated merge and a combined top's member merges, and the gate merge-delivery refuses the rest",
+        "description": "`majordomus plan delivery --at <commit> --merge-title <t> --merge-branch <b>` reads the commit as the merge into the trunk of a pull request with that title and head branch, as the forge's merge commit will name it, and its source `anticipated_merge` says so. Without `at` the inputs are refused. The merge subject the landing seat writes for a member of a combined top, `Merge #<n> (<branch>) into the combined top on <sha>`, names that pull request and branch, so a top's head proves its members before it merges. The gate merge-delivery (scripts/ci/merge-delivery-check, job structure, every plan) reads the pull request's title, head branch and base from the runner's event, asks the executable for the delivery at the checked-out test merge with and without the anticipated merge, and refuses (exit 10) when its merged or released tally differs from site/data/generated/delivery.json. It names each issue that would move, with its cause and remedy: the title or branch (retitle, then re-run, because a retitle starts no validate run) or a trunk or head that moved (merge the trunk, run scripts/derive).",
+        "path": ".ai/repo/project/issues/I4634.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 9370
+      },
+      {
         "uri": "majordomus://issue/I4665",
         "kind": "issue",
         "identity": "I4665",
@@ -125557,7 +126506,7 @@
         "path": ".ai/repo/project/issues/I4665.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5985
+        "bytes": 6886
       },
       {
         "uri": "majordomus://issue/I4668",
@@ -125579,7 +126528,7 @@
         "path": ".ai/repo/project/issues/I4669.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5634
+        "bytes": 6033
       },
       {
         "uri": "majordomus://issue/I4670",
@@ -125604,6 +126553,138 @@
         "bytes": 5930
       },
       {
+        "uri": "majordomus://issue/I4673",
+        "kind": "issue",
+        "identity": "I4673",
+        "title": "Every repository of a fleet trusts the fleet's machines from one list: init and update seed trust.allow and the hubs, and doctor names a repository that drifts from it",
+        "description": "A machine's node key is per machine and shared by every repository and worktree on it, so the trusted keys and the hubs are a fact of the fleet, not of one repository. `majordomus init` and `majordomus update` seed a repository's mesh declaration (trust.allow and the rendezvous hubs) from one fleet list, and doctor names a repository whose declaration drifts from that list, with the keys and hubs it lacks and the command that brings it level. A repository may still trust less than the fleet by declaring so; an undeclared difference is the drift doctor reports.",
+        "path": ".ai/repo/project/issues/I4673.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4371
+      },
+      {
+        "uri": "majordomus://issue/I4674",
+        "kind": "issue",
+        "identity": "I4674",
+        "title": "A long-running job is a mesh record with its machine, process group, budget, heartbeat and stop handle; jobs consult one machine guard; an owner's stop order reaches them",
+        "description": "`majordomus job run --name <n> --budget procs=N[,hosts=...] -- <argv>` starts a job in its own session (setsid), exports MAJORDOMUS_OWNER_JOB, beats, and watches for a stop order. `job register --pid` adopts a job that is already running, `job beat` beats for it, and `job list` lists every job on every node. `job stop <key|glob> [--host] [--grace]` signals the recorded process group, never a name match, and reaches remote children through the declared ssh host. `job admit <key> --want N` asks the machine guard for N more processes. The mesh journal gains the events job_registered, job_beat, job_ended and job_stop_ordered, which need no path claim and are shown in mesh state and mesh who. `machine guard [--json]` reads load per core, swap used and free disk against the policy's machine.guard (load_per_core_max, swap_used_max_pct, free_floor_gib: 35); doctor reports it, and I4006 and I4355 consume it.",
+        "path": ".ai/repo/project/issues/I4674.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5329
+      },
+      {
+        "uri": "majordomus://issue/I4675",
+        "kind": "issue",
+        "identity": "I4675",
+        "title": "`majordomus mesh allocate` hands out an id whenever the plan.allocate capability over HTTP does, and never fails with os error 35 while serve status says ready",
+        "description": "The command-line path of `majordomus mesh allocate` reaches the same plan.allocate capability that a POST to /api/v1/plan/allocate reaches, and answers with the same reservation. A transient refusal from the socket (EAGAIN, os error 35) is retried within a bound and, if it persists, reported with the address the command dialled, the address the server reports, and the HTTP route that works.",
+        "path": ".ai/repo/project/issues/I4675.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3614
+      },
+      {
+        "uri": "majordomus://issue/I4676",
+        "kind": "issue",
+        "identity": "I4676",
+        "title": "A quoted YAML scalar followed by a trailing comment loads without its quotes",
+        "description": "The YAML subset parser strips the quotes of a double- or single-quoted scalar that is followed by whitespace and a trailing comment, as YAML 1.2 reads it, so `- \\\"<key>\\\"  # <note>` loads as the key and not as the key wrapped in quotes.",
+        "path": ".ai/repo/project/issues/I4676.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2560
+      },
+      {
+        "uri": "majordomus://issue/I4677",
+        "kind": "issue",
+        "identity": "I4677",
+        "title": "A mesh declaration that exists but fails its schema fails mesh doctor and names the diagnostic, instead of reading as absent",
+        "description": "mesh doctor tells a repository with no mesh declaration from one whose declaration is present but fails majordomus.mesh-declaration/v1. The second is a FAIL of the declaration check that names the file and the schema diagnostic, and the verdict is not 'every check holds'. The default posture (mesh off) is reported only when no declaration exists.",
+        "path": ".ai/repo/project/issues/I4677.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2910
+      },
+      {
+        "uri": "majordomus://issue/I4678",
+        "kind": "issue",
+        "identity": "I4678",
+        "title": "The tailscale provider finds the macOS app's bundled CLI and probes again on every interval, not only at server start",
+        "description": "On macOS the tailscale provider also probes the CLI inside the Tailscale app bundle, and runs it by exec rather than through a symlink. The provider probes again on each discovery interval, so a tailnet that comes up after the server started is found without a restart.",
+        "path": ".ai/repo/project/issues/I4678.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2199
+      },
+      {
+        "uri": "majordomus://issue/I4679",
+        "kind": "issue",
+        "identity": "I4679",
+        "title": "plan.allocate reserves the next id in an adopter's declared id pattern, per prefix, not only I<nnnn>",
+        "description": "plan.allocate reads the repository's declared issue-id pattern and reserves the next free id for the prefix it is asked for (letter plus digits, as in K247 or G030), surveying the same sources it surveys for I<nnnn>. A repository that declares no pattern keeps I<nnnn>.",
+        "path": ".ai/repo/project/issues/I4679.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2560
+      },
+      {
+        "uri": "majordomus://issue/I4680",
+        "kind": "issue",
+        "identity": "I4680",
+        "title": "The pre-push no-stale-topology question judges the pusher's own holdings, and one command rescues a holding off the disk without publishing it",
+        "description": "finish --check's no-stale-topology question, as the pre-push hook asks it, refuses a push only over holdings that belong to the pushing session or its branch, and reports the others without refusing. One command rescues a named holding (a branch, a dirty worktree, a stash) into a local refs/rescue/ ref and a verified bundle, then removes it from the disk, without pushing it anywhere.",
+        "path": ".ai/repo/project/issues/I4680.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3405
+      },
+      {
+        "uri": "majordomus://issue/I4681",
+        "kind": "issue",
+        "identity": "I4681",
+        "title": "finish --note given text, not a readable file, says that --note takes a file and prints the usage",
+        "description": "When the argument of `majordomus finish --note` is not a readable file, finish refuses before judging any doctrine, says that --note takes the path of a file holding the completion note, and prints the usage line, instead of reporting only an unmet majordomus.note-integrity.",
+        "path": ".ai/repo/project/issues/I4681.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2347
+      },
+      {
+        "uri": "majordomus://issue/I4682",
+        "kind": "issue",
+        "identity": "I4682",
+        "title": "An issue marked DONE on the claim that a named function or path does the work is reported when nothing in product code refers to that name",
+        "description": "When an issue's completion or evidence names a mechanism (a function, a module path) as what delivers the work, a check looks the name up in the product code and reports a DONE issue whose named mechanism is defined but referenced from nowhere else, naming the issue, the name and the one place it occurs.",
+        "path": ".ai/repo/project/issues/I4682.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2418
+      },
+      {
+        "uri": "majordomus://issue/I4683",
+        "kind": "issue",
+        "identity": "I4683",
+        "title": "An upgrade on a macOS hub with the application firewall on keeps the hub's inbound admission, and firewall apply prunes stale version and temp entries",
+        "description": "The macOS application firewall admits a program by its binary path, and the installer puts each version under its own versioned path. The hub's admission survives an upgrade: either the firewall admits a stable launcher path once, or the installer checks the admission and names the firewall step that restores it. `mesh firewall apply` also removes the entries it left for earlier versions and for temporary test binaries.",
+        "path": ".ai/repo/project/issues/I4683.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2898
+      },
+      {
+        "uri": "majordomus://issue/I4684",
+        "kind": "issue",
+        "identity": "I4684",
+        "title": "worktree create bases a new branch on the trunk of the remote the trunk branch tracks, not on the first remote in alphabetical order",
+        "description": "worktree create bases a new branch on the trunk of the remote the trunk branch tracks (branch.<trunk>.remote), and refuses, naming the remotes, when several remotes' HEADs name the trunk and disagree.",
+        "path": ".ai/repo/project/issues/I4684.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4039
+      },
+      {
         "uri": "majordomus://issue/I4685",
         "kind": "issue",
         "identity": "I4685",
@@ -125612,7 +126693,425 @@
         "path": ".ai/repo/project/issues/I4685.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3298
+        "bytes": 4172
+      },
+      {
+        "uri": "majordomus://issue/I4712",
+        "kind": "issue",
+        "identity": "I4712",
+        "title": "A bounded subprocess ends with everything it started, and the worktree lock is taken at once from an owner that is gone",
+        "description": "Every bounded subprocess the executable runs (worktree git fetch and git runs, gh for the monitor, the tailscale status read, the environment probe) leads a process group of its own, and its bound ends the group and reaps the child; the groups this process leads are ended when it dies of SIGTERM, SIGINT or SIGHUP, through one primitive in crate::process that the benchmark runner uses too. The worktree lock names its owner with its pid and this boot's identity, and a caller takes a lock whose owner is dead, or that was written in another boot, at once instead of after the 900-second staleness bound.",
+        "path": ".ai/repo/project/issues/I4712.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4080
+      },
+      {
+        "uri": "majordomus://issue/I4713",
+        "kind": "issue",
+        "identity": "I4713",
+        "title": "A bounded subprocess's output is read while it runs, so a long answer is answered and not timed out",
+        "description": "crate::process holds one bounded run (run_bounded) that starts the program as the leader of a process group of its own, drains its stdout and stderr on threads of their own while it waits, ends the group at the bound and reaps the child, and ends a group member the program left holding a pipe once the bound is spent. The monitor's gh call, the tailscale status read and the environment probe's bounded_output run through it.",
+        "path": ".ai/repo/project/issues/I4713.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3315
+      },
+      {
+        "uri": "majordomus://issue/I4718",
+        "kind": "issue",
+        "identity": "I4718",
+        "title": "A derived delivery.json whose observed commit is not an ancestor of the tree it ships in is refused before the commit, with its remedy named, so an offloaded derive's throwaway input commit never reaches CI",
+        "description": "The derived-data check that the pre-commit hook and scripts/derive-check already run reads `observed.commit` and `observed.trunk` from site/data/generated/delivery.json and refuses (exit 10) when the commit is neither HEAD nor an ancestor of HEAD. In a merge in progress it is checked against the commit the merge will be. The refusal names the commit it found, says that an offloaded derive's throwaway input commit is the usual cause, and names the remedy: `MAJORDOMUS_BIN_COMMIT=<HEAD> bin/majordomus --json plan delivery --at <HEAD>`, written to delivery.json and committed, or a rerun through `majordomus offload derive`, which sets MJ_DERIVE_OBSERVE.",
+        "path": ".ai/repo/project/issues/I4718.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4463
+      },
+      {
+        "uri": "majordomus://issue/I4721",
+        "kind": "issue",
+        "identity": "I4721",
+        "title": "ADR 0199 carries Majordomus Fabric's decision and the owner has accepted it (S00 and P01, gate G0)",
+        "description": "Amend ADR 0199 into Fabric's decision (one opt-in, user-scoped host agent; a 0600 Unix socket checked by peer credentials; per-context authorisation; ADR 0001, 0003 and 0044 narrowed only for the opt-in host mode; the standalone mode unchanged), record the owner's answers that decided it, and land both on master with the ADR's status accepted.",
+        "path": ".ai/repo/project/issues/I4721.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3662
+      },
+      {
+        "uri": "majordomus://issue/I4722",
+        "kind": "issue",
+        "identity": "I4722",
+        "title": "The legacy per-checkout runtime is measured at L1, L2 and L3 before Fabric changes it (S01, gate G1)",
+        "description": "Measure today's model (one shared server per checkout, ADR 0003 and 0044) reproducibly in disposable fixtures at L1 (one checkout, one entry, one MCP client), L2 (one repository, two worktrees, four clients) and L3 (two repositories, ten worktrees, twenty concurrent MCP sessions): every Majordomus process and listener, RSS and descriptors, cold and warm env enter, readiness and MCP attach latencies, and every failure beside its attempts.",
+        "path": ".ai/repo/project/issues/I4722.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2827
+      },
+      {
+        "uri": "majordomus://issue/I4723",
+        "kind": "issue",
+        "identity": "I4723",
+        "title": "Fabric's typed identities and local IPC contract exist, with no service side effect (P02)",
+        "description": "Define the typed identities (NodeId and MeshRepositoryId reused from mesh, a checkout context id distinct from both, a host instance generation, a session id) and the local IPC contract (hello and welcome with protocol ranges, context register, session attach and detach, capability call, subscribe and ack, health, typed errors) beside their owners, with size-bounded framing, deadlines, and a delivery contract that never resends an uncertain write, as mcp::bridge already refuses to.",
+        "path": ".ai/repo/project/issues/I4723.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2580
+      },
+      {
+        "uri": "majordomus://issue/I4724",
+        "kind": "issue",
+        "identity": "I4724",
+        "title": "A user-scoped host agent starts by hand, holds one local socket as a singleton and stops cleanly (P03)",
+        "description": "Add a host mode to the existing executable that a person starts, queries and stops: one user-owned runtime directory and one 0600 Unix socket (a named pipe on a supported Windows target), an atomic singleton claim, peer-credential checks, bounded startup and teardown that removes only what this instance owns, and a typed status with version, instance and uptime.",
+        "path": ".ai/repo/project/issues/I4724.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2148
+      },
+      {
+        "uri": "majordomus://issue/I4725",
+        "kind": "issue",
+        "identity": "I4725",
+        "title": "Entering a checkout registers its logical context with the host agent in one bounded call (P04)",
+        "description": "When a shell enters a checkout, register or revalidate its logical context with a running host agent in one bounded IPC call, derived from the manifest, git, the checkout identity and mesh::repository, with its authority mode (legacy_proxy, host_owned or unavailable); keep registering a context distinct from attaching a live session; change no checkout server's ownership.",
+        "path": ".ai/repo/project/issues/I4725.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2114
+      },
+      {
+        "uri": "majordomus://issue/I4726",
+        "kind": "issue",
+        "identity": "I4726",
+        "title": "The MCP stdio bridge prefers a compatible host agent and falls back to today's path (P05)",
+        "description": "Make the existing MCP stdio launcher attach a long-lived session to a compatible host agent for the caller's context, route each request to that context's current legacy owner (host proxy) without changing who owns it, and fall back to the lease and standalone path with a useful diagnostic when the agent is absent, incompatible or another user's.",
+        "path": ".ai/repo/project/issues/I4726.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2048
+      },
+      {
+        "uri": "majordomus://issue/I4727",
+        "kind": "issue",
+        "identity": "I4727",
+        "title": "Every capability call is authorised against the caller's own context, not only its OS user (S04, gate G4)",
+        "description": "Bind each authenticated IPC peer to a validated root, checkout identity, session and scoped authorisation, and check caller, context, capability effect and ownership on every call, so that a client of repository A cannot read or write repository B by guessing an id, forging a frame field, swapping a symlinked root or replaying a detached session handle.",
+        "path": ".ai/repo/project/issues/I4727.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2733
+      },
+      {
+        "uri": "majordomus://issue/I4728",
+        "kind": "issue",
+        "identity": "I4728",
+        "title": "An unattended follower installs only a release whose provenance it verified, and refuses otherwise",
+        "description": "Make every update a follower applies without a person (follow: stable) run the installer with provenance required, so that an archive whose provenance cannot be verified (gh missing, signed out, or the attestation failing) is refused and the round records why; a manual self update keeps today's behaviour and warns when it installed on the checksum alone.",
+        "path": ".ai/repo/project/issues/I4728.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2713
+      },
+      {
+        "uri": "majordomus://issue/I4740",
+        "kind": "issue",
+        "identity": "I4740",
+        "title": "A refused mesh record write is counted and shown, and a long-running service's session can claim its record scope",
+        "description": "A mesh record write refused for a scope outside the writer's live claims (out_of_scope, HTTP 422) is journalled and counted per session, and mesh doctor and the board name the session, the refused scope and the claim that would admit it. A long-running helper that writes under a task's session can claim its own record scope in advisory mode, documented as the remedy.",
+        "path": ".ai/repo/project/issues/I4740.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3293
+      },
+      {
+        "uri": "majordomus://issue/I4741",
+        "kind": "issue",
+        "identity": "I4741",
+        "title": "No majordomus command waits without a bound: a stdin read refuses a terminal and every command has a deadline",
+        "description": "A command that reads its body from stdin (handover, and every other `< body` command) refuses at once when stdin is a terminal and names the non-interactive form (a file, a pipe or --derive). Every command run by the dispatcher has a deadline (MAJORDOMUS_DEADLINE, default from policy), after which it stops its process group, prints what it was waiting on, and exits with a distinct code.",
+        "path": ".ai/repo/project/issues/I4741.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4718
+      },
+      {
+        "uri": "majordomus://issue/I4742",
+        "kind": "issue",
+        "identity": "I4742",
+        "title": "Who runs a long-lived service is a mesh record, and a helper whose launcher died is named an orphan",
+        "description": "A long-lived service an adopter runs (a game server, a panel, a daemon on a port) is announced as a mesh record of kind service built on the shared owner record majordomus-owner/v1 (resource name, pid and start time, launcher pid, process group, session, worktree, command, stop command, heartbeat). `mesh who <resource>` answers who runs it, and a holder whose launcher pid is dead while it lives is reported as an orphan with its stop command.",
+        "path": ".ai/repo/project/issues/I4742.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3722
+      },
+      {
+        "uri": "majordomus://issue/I4753",
+        "kind": "issue",
+        "identity": "I4753",
+        "title": "Starting work on an issue takes an exclusive mesh claim on that issue, and a second session that starts the same issue is refused with the holder named",
+        "description": "Starting work on an issue (`plan start <id>`, or `start` whose `--issue`, branch or scope names an issue) takes an exclusive mesh claim on that issue, and a second session is refused with the holder named.",
+        "path": ".ai/repo/project/issues/I4753.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5206
+      },
+      {
+        "uri": "majordomus://issue/I4754",
+        "kind": "issue",
+        "identity": "I4754",
+        "title": "Overlapping pull requests of different sessions get a proposed landing order, sent to each owning session for agreement, and the lander keeps an agreed order",
+        "description": "When open PRs held by different sessions overlap (the same files, and where measurable the same functions), `majordomus prs` proposes a landing order with its reasons and sends each owning session a mesh review request naming the order and the overlap; the lander refuses to land out of an agreed order.",
+        "path": ".ai/repo/project/issues/I4754.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5623
+      },
+      {
+        "uri": "majordomus://issue/I4778",
+        "kind": "issue",
+        "identity": "I4778",
+        "title": "An advisor is reported answering only after a cheap real call answered: `reasoning probe` records each advisor's liveness with a time-to-live, and availability reads it",
+        "description": "Add `majordomus reasoning probe [<advisor>...]`: for each declared advisor it makes the cheapest real call its adapter supports (a one-token exchange, or the runtime's model listing plus a one-token chat for a local runtime) under a short deadline, and records the outcome as a consultation outcome of kind probe with its status (answered, refused_client, credential_rejected, model_missing, no_chat_model, unreachable, timeout). Availability keeps deriving from presence, mode and recorded outcomes alone: a probe outcome younger than the declared time-to-live is what turns `present` into `answering`, a failed one opens the circuit with the status it carries, and an advisor never probed is reported `present, unprobed`, never as available without qualification.",
+        "path": ".ai/repo/project/issues/I4778.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4859
+      },
+      {
+        "uri": "majordomus://issue/I4779",
+        "kind": "issue",
+        "identity": "I4779",
+        "title": "A local runtime's model is classified by where it runs: an Ollama `:cloud` model leaves the machine, and a local adapter picks a chat model whose weights are present",
+        "description": "Classify each model a local runtime lists before it is used: a model the runtime forwards to a remote service (an Ollama model whose tag ends in `:cloud` or `-cloud`, or one the runtime's metadata marks remote) is `leaves_machine` and is refused by the offline mode and by any plan that requires local review; a model without a chat capability (an embedding model) is not a chat candidate; a model whose weights are missing is not a candidate. The Ollama and LM Studio adapters choose the first candidate that passes all three instead of the first model listed, and the probe of I4778 records which model answered.",
+        "path": ".ai/repo/project/issues/I4779.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3888
+      },
+      {
+        "uri": "majordomus://issue/I4780",
+        "kind": "issue",
+        "identity": "I4780",
+        "title": "`majordomus credential probe <service>` asks every declared source of one credential whether the service accepts it, and reports a status per source without ever printing the value",
+        "description": "A repository (or the tool's own share/) declares a service's credential: the variable names it may be held under, the files that may hold them (a dotenv file, an .envrc.local), an optional credential helper, and one cheap authenticated endpoint with the status that means accepted. `credential probe <service>` reads each source in turn, sends that source's value only to the declared endpoint, and reports per source: answered, rejected (401 or 403), unreachable, absent, or duplicate-of (when two sources hold the same value, named by a digest prefix, never the value). `credential sources` lists what is declared and which sources exist, reading no value at all.",
+        "path": ".ai/repo/project/issues/I4780.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3986
+      },
+      {
+        "uri": "majordomus://issue/I4781",
+        "kind": "issue",
+        "identity": "I4781",
+        "title": "A project rule proved by its tests is in the registry: gated mode (`x-majordomus: tests: [...]`) is counted as enforced, and doctor resolves every named test in the adopter's tree",
+        "description": "Make gated mode a supported mode of the tool, not of this repository's scripts: a rule whose x-majordomus block names `tests` and no validator is a gated doctrine. The doctrine summary and `rules list` count it as enforced (gated) beside dispatched ones; doctor resolves each named test path against the adopter's tree (a file, or a declared test id the adopter's CI model names) and fails a dangling one; and the summary's 'blocking rules with no validator, outside this registry' line counts only rules that name neither a validator nor a test nor a written reason. The semantics are scripts/ci/rule-proof-check's, moved into lib/doctrine.sh and the rules capability so that an installed release carries them.",
+        "path": ".ai/repo/project/issues/I4781.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4260
+      },
+      {
+        "uri": "majordomus://issue/I4782",
+        "kind": "issue",
+        "identity": "I4782",
+        "title": "Every project rule reaches a declared principle and every principle is refined by a rule: a generic coverage check over the rule dependency graph",
+        "description": "Let a repository declare which rules are its principles (policy `rules.principles`, a list of rule ids or a front-matter marker `x-majordomus: {principle: true}`), and have doctor report two findings over the resolved `depends_on` graph: a project rule whose dependency chain reaches no principle (`rule_without_principle`), and a principle no rule depends on and that names no proof of its own (`principle_without_rule`). Advisory by default, blocking when the policy says so; a repository that declares no principles is told the check is off, never passed silently.",
+        "path": ".ai/repo/project/issues/I4782.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3183
+      },
+      {
+        "uri": "majordomus://issue/I4783",
+        "kind": "issue",
+        "identity": "I4783",
+        "title": "An enforcement entry with `args: []` is proved wired by a hook line that invokes its path alone",
+        "description": "mj_validate_wiring matches a hook line that invokes the entry's program with no argument: when the entry declares no arguments, the pattern is the program followed by end of line, a shell separator (`;`, `&&`, `||`, `|`, `)`) or whitespace, never 'program, whitespace, first argument'. The same fix reaches the swallowed-exit-code check and the remedy text, which today print a trailing space and an empty argument.",
+        "path": ".ai/repo/project/issues/I4783.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2992
+      },
+      {
+        "uri": "majordomus://issue/I4784",
+        "kind": "issue",
+        "identity": "I4784",
+        "title": "init offers versioned hooks: tracked `.githooks/` with the two tool lines and a slot for repository gates, `core.hooksPath` set for the clone, and every line an enforcement entry doctor proves",
+        "description": "`majordomus init --hooks versioned` (and the same choice in `majordomus update` for a layer that already exists) writes `.githooks/pre-commit` and `.githooks/pre-push` as dispatchers that run the tool's line and then every executable of `<hook>.d/`, sets `core.hooksPath .githooks` in the clone (and says how each new clone sets it), and adds an enforcement entry to the policy for each tool line. A repository gate added as `.githooks/pre-push.d/<name>` is declared with `majordomus hooks add <hook> <path> [args...]`, which writes the file and its enforcement entry together, so the gate (for example a pre-push 'the whole solution is tested locally end to end') is proved wired by doctor from its first commit. doctor reports a clone whose `core.hooksPath` is not the tracked directory the policy declares.",
+        "path": ".ai/repo/project/issues/I4784.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4106
+      },
+      {
+        "uri": "majordomus://issue/I4786",
+        "kind": "issue",
+        "identity": "I4786",
+        "title": "`majordomus campsite` leaves every branch no worse than its merge base: declared metrics measured on both sides, a grown one refused, wired into pre-push and CI",
+        "description": "A capability that measures declared metrics at the branch head and at its merge base with the trunk, in one temporary worktree of the base, and refuses when a metric grew. The policy declares the metrics under `campsite.metrics`, each a built-in measure with its parameters or a repository command that prints one number: built-ins for placeholder markers in tracked text (patterns declared), skipped or focused tests (patterns per test framework), coverage exemptions (a declared file or pattern), open assumptions and questions in the layer, decisions no issue owns, and commit subjects in the range that name an issue id the plan does not hold. The answer lists each metric with its base value, its head value and the files that added to it; `--explain <metric>` shows the lines. A metric may be marked `report` instead of `refuse`.",
+        "path": ".ai/repo/project/issues/I4786.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4324
+      },
+      {
+        "uri": "majordomus://issue/I4787",
+        "kind": "issue",
+        "identity": "I4787",
+        "title": "A plan declares its requirement sources, and plan validate names every requirement no issue traces and every trace no source holds",
+        "description": "project.yaml (or the policy's `plan.requirements`) declares requirement sources: a repository path (a file or a glob) and an identifier pattern (for example `REQ-[0-9]+` or `^#+ (R[0-9.]+)`), optionally a label. plan validate extracts the identifiers of every source and judges them against the issues' `traces`: `requirement_untraced` for an identifier no live issue traces (a CANCELLED issue does not count), `trace_unknown_requirement` for a trace that matches a source's pattern and is in none of its identifiers, and a coverage line (traced of declared, per source). Advisory by default and blocking when the source says `coverage: required`. `plan show <requirement id>` lists the issues that trace it.",
+        "path": ".ai/repo/project/issues/I4787.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3614
+      },
+      {
+        "uri": "majordomus://issue/I4788",
+        "kind": "issue",
+        "identity": "I4788",
+        "title": "plan validate against a base revision names every milestone a change re-opens and every issue it moves from READY to BLOCKED, with the edit that did it",
+        "description": "`plan validate --against <rev>` (default: the merge base with the trunk when the tree differs from it) derives the status of every milestone and issue at the base, read from git, and at the work tree, and reports `milestone_reopened` for each milestone that was DONE at the base and is not now, and `ready_now_blocked` for each issue READY at the base and BLOCKED now, each naming the record whose edit caused it (an issue moved into the milestone, a dependency added, an evidence entry removed). Warnings by default; the commit hook and CI run it, and a policy key makes `milestone_reopened` refuse.",
+        "path": ".ai/repo/project/issues/I4788.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3476
+      },
+      {
+        "uri": "majordomus://issue/I4789",
+        "kind": "issue",
+        "identity": "I4789",
+        "title": "finish tells the person's commit from the agent's: a commit the person authored outside the task's scope is recorded as theirs and does not refuse the task",
+        "description": "When check and finish compute what a task touched, attribute each commit of the range: a commit is the agent's when the process that made it carried the agent session's identity (the commit-msg hook stamps a trailer naming the task and the provider session when the committing environment carries that session's marker, the same marker capture already reads), and the person's when it carries no such trailer and its author is a declared person identity of the policy (`people` or the owner identities). The author field alone never decides, because an agent commits under the person's git identity on most machines. Paths only the person's commits touched are reported as `scope: <n> path(s) changed by <person> in <commit>, not this task's` and never refuse; paths an agent commit touched are judged as before. A person may also record an exception for a path with `majordomus scope admit <path> --because <text>`, written to the ledger with who admitted it, which finish honours.",
+        "path": ".ai/repo/project/issues/I4789.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4728
+      },
+      {
+        "uri": "majordomus://issue/I4790",
+        "kind": "issue",
+        "identity": "I4790",
+        "title": "A pushed commit that names an issue leaves one progress comment on that issue's tracker projection, on GitHub and on Jira through provider adapters, found again by a marker and never written twice",
+        "description": "`majordomus plan progress <range>` (for a push: the range the push adds to the remote branch) reads every commit of the range, the issue ids its message names and the tracker keys those issues trace (I4261), and for each (issue, commit) pair ensures one comment on the issue's projection carrying a hidden marker `majordomus:progress <commit sha>` with the commit's subject, its branch and a link pinned to the commit. Before writing it lists the projection's comments and skips a pair whose marker is already there, so a rerun, a retried push or a second machine writes nothing. A provider adapter does the forge's part: GitHub (issue comments over the REST API through `gh`) and Jira (comments over the REST API with the repository's declared credential source); a repository declares which adapters are on and where each one's issues are. `--dry-run` prints the comments it would write. The pre-push hook or the trunk workflow may run it; failure to reach a tracker is reported and never refuses a push.",
+        "path": ".ai/repo/project/issues/I4790.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4562
+      },
+      {
+        "uri": "majordomus://issue/I4791",
+        "kind": "issue",
+        "identity": "I4791",
+        "title": "A derived mention index answers, for every rule, ADR, knowledge record, issue, milestone and requirement, which records name it and which it names, and doctor's prose-link finding names each dangling mention",
+        "description": "Derive, on read and never stored as a second truth, a mention index over the text of every record the index discovers: each typed identifier the layer declares (rule ids with or without @version, ADR numbers, knowledge ids, issue ids, milestone and intent ids, and the requirement identifiers of I4787's sources when declared) found in a record's body or fields, with the file and line. `entity show` gains `mentioned_by` and `mentions` beside the declared relations; `entity mentions <identity>` lists both directions; doctor's knowledge finding stops saying only how many prose links resolve to nothing and names each one with its file, line and the identifier read, so the count it prints is a list a person can fix.",
+        "path": ".ai/repo/project/issues/I4791.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4064
+      },
+      {
+        "uri": "majordomus://issue/I4792",
+        "kind": "issue",
+        "identity": "I4792",
+        "title": "Optional plan fields are a stated contract: every machine-readable plan answer carries an absent `due_on` (and every other optional milestone field) as an explicit null, and every shipped consumer renders both",
+        "description": "Make the absence of an optional milestone field visible to a consumer: plan show, list, roadmap and status in JSON, the published plan data and the MCP answers carry every optional key the milestone schema declares, `due_on` first, with null when the record omits it; the schema marks the field nullable and documents that no status is derived from it; and the shipped consumers (roadmap, the forge projection, the site templates, docs/PLAN_STATUS.md) are each held by a fixture plan with one milestone that has due_on and one that has not.",
+        "path": ".ai/repo/project/issues/I4792.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3241
+      },
+      {
+        "uri": "majordomus://issue/I4793",
+        "kind": "issue",
+        "identity": "I4793",
+        "title": "doctor keeps its 20 s budget in a small adopter on a busy workstation: it reports time per section, and a section whose cost grows with the machine rather than the repository is bounded",
+        "description": "Measure where doctor's time goes in a small adopting repository on a machine that holds many other checkouts and servers: doctor reports each section's wall time (text with `--timings`, always in JSON), the budget breach names the three slowest sections, and every section whose cost scales with the machine (sibling worktrees, other repositories' servers and leases, the mesh, the peer board, process scans, the git object store of a shared clone) is bounded by a declared limit or a cache keyed by what it read. Then fix the sections the measurement names until the fixture adopter runs doctor within the skeleton's 20 s budget, and record the measurement beside the budget as the skeleton asks.",
+        "path": ".ai/repo/project/issues/I4793.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3965
+      },
+      {
+        "uri": "majordomus://issue/I4803",
+        "kind": "issue",
+        "identity": "I4803",
+        "title": "A read-only workspace survey lists every repository under a directory with its layer state, its work and whether this session can reach origin",
+        "description": "`majordomus workspace survey <dir> [--json]` walks every git repository directly under a directory (worktree parents `<repo>-wt/` grouped with their primary) and prints one row per repository: the layer state (tracked on the trunk, tracked only on a branch, personal under info/exclude, present but untracked, absent), the trunk and its remote, the primary checkout's branch and dirty count, the number of linked worktrees, every active Majordomus task in any of its worktrees with its owner session, and whether this session can reach origin non-interactively (I4805). It writes nothing, runs no hook and starts no server. Each state names the command that moves it on (init, init --worktree, init --shared, a push the owner runs).",
+        "path": ".ai/repo/project/issues/I4803.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3634
+      },
+      {
+        "uri": "majordomus://issue/I4804",
+        "kind": "issue",
+        "identity": "I4804",
+        "title": "init adopts a repository on a new canonical worktree branch, never in a dirty primary checkout, and carries a personal layer's tracked half across",
+        "description": "`majordomus init --worktree <branch> [--from <ref>] [--extend]` works in an unsupervised repository too. It creates the canonical worktree `<repository>-wt/<branch>` from the remote trunk as last fetched, or from `--from` when the remote cannot be reached, runs init (or init --extend) and update inside it, and leaves the primary checkout byte-identical. When the primary checkout holds a personal or untracked layer, its `.ai/repo/` is copied into the new worktree as the shared layer's starting content, `.ai/local/` is never copied, and the command lists what it carried. It refuses (15) when another session holds an active task in any worktree of the repository, naming the task and its session, unless `--beside <task>` records that the owner allowed it.",
+        "path": ".ai/repo/project/issues/I4804.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3771
+      },
+      {
+        "uri": "majordomus://issue/I4805",
+        "kind": "issue",
+        "identity": "I4805",
+        "title": "doctor and start say when this session cannot push to origin, and a task then plans a local-only delivery",
+        "description": "A bounded, non-interactive probe of origin (`git ls-remote --exit-code origin HEAD` under `GIT_TERMINAL_PROMPT=0` and `ssh -o BatchMode=yes`, at most 15 s) runs in `doctor` and at `start`, with its result cached per checkout for the session. When origin cannot be reached, doctor reports `origin: unreachable from this session (<reason>)` as INFO, `start` prints that a push will be the owner's, and `finish` names the delivery as `local commits, not pushed: <n> ahead of <remote>/<branch>`, never as delivered. The probe sends no credential the session does not already hold and never retries with another key.",
+        "path": ".ai/repo/project/issues/I4805.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3034
+      },
+      {
+        "uri": "majordomus://issue/I4806",
+        "kind": "issue",
+        "identity": "I4806",
+        "title": "A declared append-only path refuses, at commit, any change to an entry it already holds",
+        "description": "The policy declares append-only paths, each with its unit: `lines` for text, or a JSON pointer to an array for JSON. The commit hook compares the staged blob with HEAD's. Every existing unit must survive unchanged and in order, and new units may only follow them. A modified, removed or reordered unit is refused, naming the path, the unit's index and the first differing text. A merge commit is judged against each parent's units. The remedy names the append the change should have been.",
+        "path": ".ai/repo/project/issues/I4806.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2662
+      },
+      {
+        "uri": "majordomus://issue/I4807",
+        "kind": "issue",
+        "identity": "I4807",
+        "title": "A merge=table-rows driver merges hand-written Markdown tables by row and cell, and conflicts only where both sides changed one cell",
+        "description": "`init` and `update` can install a `table-rows` merge driver that an adopter assigns in `.gitattributes`. Outside tables it is git's own three-way merge. Inside a Markdown pipe table it keys rows by their first cell: rows either side added are unioned in base order, a row both sides changed is merged three-way per cell, and only a cell both sides changed differently conflicts, with standard markers around that row. When the table is one the repository could derive, `doctor` names that as the better remedy (derive the table, then mark the file `merge=derived`).",
+        "path": ".ai/repo/project/issues/I4807.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2406
+      },
+      {
+        "uri": "majordomus://issue/I4808",
+        "kind": "issue",
+        "identity": "I4808",
+        "title": "The allocator reserves line-prefixed plan ids as well as I<nnnn>, from the prefixes an adopter's plan declares",
+        "description": "An adopter's plan declares the id prefixes it uses (for example U, Q, E, K), each with its digit width. `mesh allocate issue --prefix <P>` surveys the tree, the worktrees, every ref and the journal for that prefix, exactly as it does for `I<nnnn>`, and reserves the next number with one exclusive claim. `plan validate` and the commit hook (I4616) judge a prefixed id against the allocator's reservations, and an undeclared prefix is refused with the declared list.",
+        "path": ".ai/repo/project/issues/I4808.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2636
+      },
+      {
+        "uri": "majordomus://issue/I4810",
+        "kind": "issue",
+        "identity": "I4810",
+        "title": "homepage-check holds the hero's delivery counts to the delivery the page renders: the build's reading when the build carries one, the committed projection otherwise",
+        "description": "scripts/ci/homepage-check takes the expected delivery tallies of the hero's product view from the source site/templates/index.html renders, under the template's own rule: build.delivery when site/data/build.json carries one, site/data/generated/delivery.json otherwise. Every failure message keeps its shape and names the source it was compared with (the build's delivery reading, or the committed projection, with the commit it was observed at).",
+        "path": ".ai/repo/project/issues/I4810.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5843
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -126074,6 +127573,22 @@
         "tags": [
           "enforcement-evidence",
           "chatgpt-project"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/fabric-starts-with-p00-s00-s01",
+        "kind": "knowledge",
+        "identity": "fabric-starts-with-p00-s00-s01",
+        "title": "Owner decisions 2026-11-24/25: Majordomus Fabric starts with P00, S00 and S01; ADR 0199 is amended and accepted (G0); #3108 is held; an unattended follower requires provenance; one OS user locally, encrypted between hosts; I3184 is unblocked",
+        "description": "When a session asks whether the Majordomus Fabric program (user-scoped host agent, local IPC, host-to-host mesh multiplexing, user services, managed update) has been ordered, where it starts, which ADR carries it, what happens to PR #3108 or #3110, what Fabric's trust boundary is, whether gate G0 is passed, or whether I3184 may start",
+        "path": ".ai/repo/knowledge/curated/fabric-starts-with-p00-s00-s01.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 9314,
+        "tags": [
+          "decision",
+          "fabric",
+          "owner-answer"
         ]
       },
       {
@@ -129078,6 +130593,17 @@
         "bytes": 6789
       },
       {
+        "uri": "majordomus://milestone/a-downstream-adopters-findings-are-fixed-in-the-tool",
+        "kind": "milestone",
+        "identity": "a-downstream-adopters-findings-are-fixed-in-the-tool",
+        "title": "What a downstream adopter met on 1.2.0 is fixed in the tool: truthful advisors, registered proofs, versioned hooks, an honest plan and doctor",
+        "description": "An adopter on the next release gets each of those readings right without a local workaround: what answers is reported as answering, its proofs count, its hooks and ratchet come from the skeleton, its plan says what a change re-opens and which requirement is untraced, its owner's commits are the owner's, its tracker hears about progress once, every mention is a link both ways, optional fields are explicit, and doctor stays inside its budget.",
+        "path": ".ai/repo/project/milestones/a-downstream-adopters-findings-are-fixed-in-the-tool.yaml",
+        "section": "project",
+        "source_class": "milestone",
+        "bytes": 5574
+      },
+      {
         "uri": "majordomus://milestone/a-finding-is-tracked-to-its-issue",
         "kind": "milestone",
         "identity": "a-finding-is-tracked-to-its-issue",
@@ -129628,6 +131154,28 @@
         "bytes": 6152
       },
       {
+        "uri": "majordomus://milestone/fabric-is-decided-and-the-legacy-is-measured",
+        "kind": "milestone",
+        "identity": "fabric-is-decided-and-the-legacy-is-measured",
+        "title": "Majordomus Fabric is decided and the legacy runtime is measured before anything changes it (gates G0 and G1)",
+        "description": "ADR 0199, amended into Fabric's decision, is accepted by the owner and narrows ADR 0001, 0003 and 0044 only for the opt-in host mode (G0); a reproducible script measures the legacy per-checkout runtime at L1, L2 and L3 in disposable fixtures and its first baseline is attached as evidence (G1). No host-agent code lands before G0, and no efficiency claim is made before G1.",
+        "path": ".ai/repo/project/milestones/fabric-is-decided-and-the-legacy-is-measured.yaml",
+        "section": "project",
+        "source_class": "milestone",
+        "bytes": 3566
+      },
+      {
+        "uri": "majordomus://milestone/fabric-local-pilot",
+        "kind": "milestone",
+        "identity": "fabric-local-pilot",
+        "title": "One opt-in host agent serves 2 repositories, 10 worktrees and 20 MCP sessions on one host, with standalone fallback (gates G2-G5)",
+        "description": "A developer with 2 unrelated repositories, 10 worktrees and 20 MCP sessions opts in to one user-scoped host agent, enters each directory with no build or network call, attaches with the existing MCP configuration, runs only the capabilities authorised for that context, sees each identity, and stops or uninstalls the agent while the standalone fallback stays correct. No remote mutation and no automatic update. The process, RSS and listener differences are measured against the G1 baseline.",
+        "path": ".ai/repo/project/milestones/fabric-local-pilot.yaml",
+        "section": "project",
+        "source_class": "milestone",
+        "bytes": 4450
+      },
+      {
         "uri": "majordomus://milestone/failure-is-visible",
         "kind": "milestone",
         "identity": "failure-is-visible",
@@ -130028,11 +131576,11 @@
         "kind": "milestone",
         "identity": "the-host-knows-its-runtimes",
         "title": "A host knows every Majordomus runtime it runs, with no project open",
-        "description": "A read-only host inventory first, derived from the leases every checkout already writes; a routing answer second. A hub's service is the declared deployment target of the-hub-is-reached-from-any-device, and no host-level resident is built.",
+        "description": "A read-only host inventory first, derived from the leases every checkout already writes; a routing answer second. A hub's service is the declared deployment target of the-hub-is-reached-from-any-device, and this milestone builds no resident: Fabric's opt-in host agent is fabric-local-pilot's, and this inventory needs no process of its own.",
         "path": ".ai/repo/project/milestones/the-host-knows-its-runtimes.yaml",
         "section": "project",
         "source_class": "milestone",
-        "bytes": 2239
+        "bytes": 3190
       },
       {
         "uri": "majordomus://milestone/the-hub-is-reached-from-any-device",
@@ -131432,6 +132980,16 @@
         "identity": "v1.2.0",
         "title": "v1.2.0",
         "path": ".ai/repo/releases/v1.2.0.yaml",
+        "section": "releases",
+        "source_class": "release",
+        "bytes": 2421
+      },
+      {
+        "uri": "majordomus://release-record/v1.3.0",
+        "kind": "release-record",
+        "identity": "v1.3.0",
+        "title": "v1.3.0",
+        "path": ".ai/repo/releases/v1.3.0.yaml",
         "section": "releases",
         "source_class": "release",
         "bytes": 2421
@@ -133809,18 +135367,19 @@
         ]
       },
       {
-        "uri": "majordomus://rule/project.reclaim-only-what-you-own@1",
+        "uri": "majordomus://rule/project.reclaim-only-what-you-own@2",
         "kind": "rule",
-        "identity": "project.reclaim-only-what-you-own@1",
-        "title": "A worker reclaims only what it owns",
-        "description": "Build output, scratch trees and worktrees belong to whoever is working in them; a worker under disk pressure reclaims its own and says what it removed, because everything else on the machine is another worker's instrument.",
-        "path": ".ai/repo/rules/project/reclaim-only-what-you-own.v1.md",
+        "identity": "project.reclaim-only-what-you-own@2",
+        "title": "A worker reclaims only what it owns, and every deleting sweep asks one liveness predicate",
+        "description": "Build output, scratch trees and worktrees belong to whoever is working in them; a worker under disk pressure reclaims its own and says what it removed, and every sweep that deletes asks the one liveness predicate, worktree.liveness, which keeps whatever it cannot prove nobody uses.",
+        "path": ".ai/repo/rules/project/reclaim-only-what-you-own.v2.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 4230,
+        "bytes": 7427,
         "tags": [
           "process",
-          "worktrees"
+          "worktrees",
+          "reclamation"
         ]
       },
       {
@@ -135973,7 +137532,7 @@
         "identity": "test/cases/1018_one_derive_at_a_time_and_no_orphans.sh",
         "path": "test/cases/1018_one_derive_at_a_time_and_no_orphans.sh",
         "source_class": "case",
-        "bytes": 10034
+        "bytes": 11696
       },
       {
         "uri": "majordomus://test/test/cases/101_command_graph.sh",
@@ -136005,7 +137564,7 @@
         "identity": "test/cases/1022_worktrees_share_build_intermediates.sh",
         "path": "test/cases/1022_worktrees_share_build_intermediates.sh",
         "source_class": "case",
-        "bytes": 11236
+        "bytes": 11696
       },
       {
         "uri": "majordomus://test/test/cases/1023_a_branch_cannot_widen_the_mesh_trust.sh",
@@ -137117,7 +138676,7 @@
         "identity": "test/cases/276_disk_is_bounded.sh",
         "path": "test/cases/276_disk_is_bounded.sh",
         "source_class": "case",
-        "bytes": 18551
+        "bytes": 23331
       },
       {
         "uri": "majordomus://test/test/cases/277_entities_are_routable.sh",
@@ -137877,7 +139436,7 @@
         "identity": "test/cases/3125_the_reaper_asks_cargo_for_the_build_dir.sh",
         "path": "test/cases/3125_the_reaper_asks_cargo_for_the_build_dir.sh",
         "source_class": "case",
-        "bytes": 8371
+        "bytes": 8823
       },
       {
         "uri": "majordomus://test/test/cases/3131_a_new_worktree_starts_from_the_remote_trunk.sh",
@@ -137957,7 +139516,7 @@
         "identity": "test/cases/318_a_partial_sweep_says_so.sh",
         "path": "test/cases/318_a_partial_sweep_says_so.sh",
         "source_class": "case",
-        "bytes": 23341
+        "bytes": 23675
       },
       {
         "uri": "majordomus://test/test/cases/3190_a_scope_of_dot_is_the_repository.sh",
@@ -138661,7 +140220,7 @@
         "identity": "test/cases/367_an_intent_is_satisfied_only_by_evidence.sh",
         "path": "test/cases/367_an_intent_is_satisfied_only_by_evidence.sh",
         "source_class": "case",
-        "bytes": 8426
+        "bytes": 11624
       },
       {
         "uri": "majordomus://test/test/cases/368_mesh_handover_resolves.sh",
@@ -139173,7 +140732,7 @@
         "identity": "test/cases/3991_the_integration_lease_lives_by_queue_progress.sh",
         "path": "test/cases/3991_the_integration_lease_lives_by_queue_progress.sh",
         "source_class": "case",
-        "bytes": 10920
+        "bytes": 11131
       },
       {
         "uri": "majordomus://test/test/cases/3992_a_session_waiting_on_a_person_says_so.sh",
@@ -139429,7 +140988,7 @@
         "identity": "test/cases/4227_a_fleet_skill_is_proved_by_its_pack.sh",
         "path": "test/cases/4227_a_fleet_skill_is_proved_by_its_pack.sh",
         "source_class": "case",
-        "bytes": 10082
+        "bytes": 10341
       },
       {
         "uri": "majordomus://test/test/cases/4232_a_core_build_keeps_its_own_rlib.sh",
@@ -139504,6 +141063,14 @@
         "bytes": 2277
       },
       {
+        "uri": "majordomus://test/test/cases/4266_a_milestone_block_is_named.sh",
+        "kind": "test",
+        "identity": "test/cases/4266_a_milestone_block_is_named.sh",
+        "path": "test/cases/4266_a_milestone_block_is_named.sh",
+        "source_class": "case",
+        "bytes": 1663
+      },
+      {
         "uri": "majordomus://test/test/cases/4268_an_adopter_runs_and_records_its_gates.sh",
         "kind": "test",
         "identity": "test/cases/4268_an_adopter_runs_and_records_its_gates.sh",
@@ -139549,7 +141116,7 @@
         "identity": "test/cases/4324_a_worktree_whose_work_is_in_trunk_is_finished.sh",
         "path": "test/cases/4324_a_worktree_whose_work_is_in_trunk_is_finished.sh",
         "source_class": "case",
-        "bytes": 7044
+        "bytes": 7752
       },
       {
         "uri": "majordomus://test/test/cases/4334_the_ui_kit_is_checked_by_one_capability.sh",
@@ -139728,12 +141295,36 @@
         "bytes": 7104
       },
       {
+        "uri": "majordomus://test/test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
+        "kind": "test",
+        "identity": "test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
+        "path": "test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
+        "source_class": "case",
+        "bytes": 7591
+      },
+      {
+        "uri": "majordomus://test/test/cases/4665_a_host_lists_its_runtimes.sh",
+        "kind": "test",
+        "identity": "test/cases/4665_a_host_lists_its_runtimes.sh",
+        "path": "test/cases/4665_a_host_lists_its_runtimes.sh",
+        "source_class": "case",
+        "bytes": 6481
+      },
+      {
         "uri": "majordomus://test/test/cases/46_cross_surface.sh",
         "kind": "test",
         "identity": "test/cases/46_cross_surface.sh",
         "path": "test/cases/46_cross_surface.sh",
         "source_class": "case",
         "bytes": 7777
+      },
+      {
+        "uri": "majordomus://test/test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh",
+        "kind": "test",
+        "identity": "test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh",
+        "path": "test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh",
+        "source_class": "case",
+        "bytes": 15426
       },
       {
         "uri": "majordomus://test/test/cases/47_mutation.sh",
@@ -140237,7 +141828,7 @@
         "identity": "test/cases/611_the_reclaim_refuses_what_it_cannot_prove.sh",
         "path": "test/cases/611_the_reclaim_refuses_what_it_cannot_prove.sh",
         "source_class": "case",
-        "bytes": 9075
+        "bytes": 15820
       },
       {
         "uri": "majordomus://test/test/cases/617_a_case_can_name_what_it_covers.sh",
@@ -142149,7 +143740,7 @@
       "identity": [
         "intent"
       ],
-      "objects": 40
+      "objects": 41
     },
     {
       "name": "deployment",
@@ -142215,7 +143806,7 @@
       "identity": [
         "intent"
       ],
-      "objects": 5
+      "objects": 6
     },
     {
       "name": "implementation",
@@ -142232,7 +143823,7 @@
       "identity": [
         "id"
       ],
-      "objects": 45
+      "objects": 46
     },
     {
       "name": "issue",
@@ -142242,7 +143833,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1276
+      "objects": 1327
     },
     {
       "name": "knowledge",
@@ -142252,7 +143843,7 @@
       "identity": [
         "id"
       ],
-      "objects": 221
+      "objects": 222
     },
     {
       "name": "mesh-declaration",
@@ -142272,7 +143863,7 @@
       "identity": [
         "id"
       ],
-      "objects": 117
+      "objects": 120
     },
     {
       "name": "moment",
@@ -142328,7 +143919,7 @@
       "identity": [
         "tag"
       ],
-      "objects": 44
+      "objects": 45
     },
     {
       "name": "rule",
@@ -142404,7 +143995,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 708
+      "objects": 712
     },
     {
       "name": "use-case",
@@ -154769,6 +156360,142 @@
             "path": [
               "majordomus",
               "worktree",
+              "liveness"
+            ],
+            "route": "/docs/cli/worktree/liveness/",
+            "executable": true,
+            "usage": "majordomus worktree liveness [OPTIONS] <PATH>",
+            "about": "Whether anybody uses each path, a tree or a build directory: one `keep` or `reclaim` line per path with every reason found, and `blind` lines for the sources that could not be read. The one liveness predicate every deleting sweep asks; writes nothing. Exit 10 when a source could not be read (a sweep then removes nothing), 0 otherwise",
+            "args": [
+              {
+                "name": "paths",
+                "positional": true,
+                "help": "The trees or build directories, absolute or relative to the current directory",
+                "value_name": "PATH",
+                "takes_value": true,
+                "required": true,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "idle",
+                "long": "idle",
+                "positional": false,
+                "help": "Judge git activity against this idle window instead of thirty minutes (90s, 20m, 2h)",
+                "value_name": "DURATION",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "repo",
+                "long": "repo",
+                "positional": false,
+                "help": "Start the search for the repository root here (default: the current directory)",
+                "value_name": "PATH",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "discovery",
+                "long": "discovery",
+                "positional": false,
+                "help": "How declarative files are enumerated",
+                "value_name": "DISCOVERY",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "vcs",
+                    "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                  },
+                  {
+                    "name": "filesystem",
+                    "help": "A walk of the work tree with the same glob semantics; untracked files included"
+                  }
+                ],
+                "defaults": [
+                  "vcs"
+                ]
+              },
+              {
+                "name": "strict",
+                "long": "strict",
+                "positional": false,
+                "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+                "value_name": "STRICT",
+                "takes_value": false,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "share",
+                "long": "share",
+                "positional": false,
+                "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+                "value_name": "DIR",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "format",
+                "long": "format",
+                "positional": false,
+                "help": "Output shape",
+                "value_name": "FORMAT",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "text",
+                    "help": "Lines for a person"
+                  },
+                  {
+                    "name": "json",
+                    "help": "One JSON document, deterministic"
+                  }
+                ],
+                "defaults": [
+                  "text"
+                ]
+              }
+            ],
+            "examples": [
+              {
+                "id": "worktree-liveness-absent",
+                "title": "Keep or reclaim, and why",
+                "description": "The one liveness predicate every deleting sweep asks, for each path it is given: `keep` with every reason found, or `reclaim` when every source was read and none names it. A path that is not there is kept, as anything the predicate cannot read is, and asking about it reads nothing of the machine.",
+                "argv": [
+                  "worktree",
+                  "liveness",
+                  "no/such/build-dir"
+                ],
+                "command": "majordomus worktree liveness no/such/build-dir",
+                "setup": [],
+                "expectation": "exits 0; prints keep, it does not exist, every source was read"
+              }
+            ],
+            "subcommands": []
+          },
+          {
+            "path": [
+              "majordomus",
+              "worktree",
               "trunk"
             ],
             "route": "/docs/cli/worktree/trunk/",
@@ -162806,7 +164533,7 @@
             "route": "/docs/cli/mesh/doctor/",
             "executable": true,
             "usage": "majordomus mesh doctor [OPTIONS]",
-            "about": "Prove the mesh prerequisites on this machine alone: declaration, identity, sockets, multicast, broadcast, the protocol end to end, and the host firewall",
+            "about": "Prove the mesh prerequisites on this machine alone: declaration, identity, sockets, multicast, broadcast, the protocol end to end, and the host firewall; --build-host adds whether this build host's own guard is observed live (I4343)",
             "args": [
               {
                 "name": "repo",
@@ -162890,6 +164617,20 @@
                 ],
                 "defaults": [
                   "text"
+                ]
+              },
+              {
+                "name": "build_host",
+                "long": "build-host",
+                "positional": false,
+                "help": "Also observe this build host's own guard: disk-guard.timer and build-host-observe.timer active, the ballast present, its state fresh, every declared critical-service drop-in present and every declared tenant at or under its bound. Exits non-zero while any of it is not so, naming each",
+                "value_name": "BUILD_HOST",
+                "takes_value": false,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "false"
                 ]
               }
             ],
@@ -168790,6 +170531,18 @@
                 "defaults": []
               },
               {
+                "name": "verify",
+                "long": "verify",
+                "positional": false,
+                "help": "Run the verification the effective profile declares under this name (verification.commands) and record it; an intent criterion cites it as verify:NAME",
+                "value_name": "NAME",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
                 "name": "repo",
                 "long": "repo",
                 "positional": false,
@@ -169597,6 +171350,72 @@
             "subcommands": []
           }
         ]
+      },
+      {
+        "path": [
+          "majordomus",
+          "runtimes"
+        ],
+        "route": "/docs/cli/runtimes/",
+        "executable": true,
+        "usage": "majordomus runtimes [OPTIONS]",
+        "about": "Every Majordomus runtime of this user on this host, from any directory and with no server: each checkout's server as its lease says, with version, repository, port and node, found through the host index and the process table",
+        "args": [
+          {
+            "name": "host",
+            "long": "host",
+            "positional": false,
+            "help": "Every runtime of the host — the only scope there is today; one repository's servers are `serve status`",
+            "value_name": "HOST",
+            "takes_value": false,
+            "required": true,
+            "global": false,
+            "possible_values": [],
+            "defaults": [
+              "false"
+            ]
+          },
+          {
+            "name": "format",
+            "long": "format",
+            "positional": false,
+            "help": "Output shape",
+            "value_name": "FORMAT",
+            "takes_value": true,
+            "required": false,
+            "global": false,
+            "possible_values": [
+              {
+                "name": "text",
+                "help": "Lines for a person"
+              },
+              {
+                "name": "json",
+                "help": "One JSON document, deterministic"
+              }
+            ],
+            "defaults": [
+              "text"
+            ]
+          }
+        ],
+        "examples": [
+          {
+            "id": "runtimes-host",
+            "title": "Every Majordomus runtime of this user on this host",
+            "description": "Asked from any directory, with no server and no checkout open: every checkout whose server this user runs, found through the host index of checkout roots beside node.json and through the process table, each row re-read from that checkout's lease — where its server stands, its port, the version it runs, its repository and the `serve` and `mcp` processes working on it. A host where nothing runs answers with no row and exits 0; the reader writes nothing, not even the index.",
+            "argv": [
+              "runtimes",
+              "--host",
+              "--format",
+              "json"
+            ],
+            "command": "majordomus runtimes --host --format json",
+            "setup": [],
+            "expectation": "exits 0; prints one JSON document carrying /runtimes, /index"
+          }
+        ],
+        "subcommands": []
       },
       {
         "path": [
@@ -172201,6 +174020,42 @@
                 "positional": false,
                 "help": "Observe as of this commit: its history and the tree's release records, nothing live (no branch, forge, deployment or clock)",
                 "value_name": "REV",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "merge_title",
+                "long": "merge-title",
+                "positional": false,
+                "help": "With --at: read that commit as the merge into the trunk of a pull request with this title, as the forge's merge commit will name it (I4634)",
+                "value_name": "TITLE",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "merge_branch",
+                "long": "merge-branch",
+                "positional": false,
+                "help": "With --at: the anticipated merge's head branch, without its owner",
+                "value_name": "BRANCH",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "merge_number",
+                "long": "merge-number",
+                "positional": false,
+                "help": "With --at: the anticipated merge's pull request number",
+                "value_name": "N",
                 "takes_value": true,
                 "required": false,
                 "global": false,
@@ -180423,7 +182278,7 @@
         "name": "majordomus_mesh_doctor",
         "id": "mesh.doctor",
         "title": "The mesh self-check",
-        "description": "Every prerequisite proved on this machine alone — the declaration parses, the identity loads and, under an allowlist, is on it, the repository has a mesh identity, a UDP socket binds, the multicast group joins, broadcast enables, and the discovery and link protocols sign and verify end to end in memory — and then the server's own verdict: in a shared server, whether an enabled declaration actually activated the mesh and, when it did not, the server's reason, which fails the report. Each failed check names its impact and its remedy. Deterministic, no second node required.",
+        "description": "Every prerequisite proved on this machine alone — the declaration parses, the identity loads and, under an allowlist, is on it, the repository has a mesh identity, a UDP socket binds, the multicast group joins, broadcast enables, and the discovery and link protocols sign and verify end to end in memory — and then the server's own verdict: in a shared server, whether an enabled declaration actually activated the mesh and, when it did not, the server's reason, which fails the report. Each failed check names its impact and its remedy. Deterministic, no second node required. `build_host` adds whether this build host's own guard is observed live: disk-guard.timer and build-host-observe.timer active, the ballast present, its state fresh, every declared critical-service drop-in present and every declared tenant at or under its bound (I4343).",
         "kind": "query",
         "read_only": true,
         "effect": "read",
@@ -180433,7 +182288,7 @@
           "idempotent": true,
           "open_world": false
         },
-        "input": "Empty",
+        "input": "DoctorInput",
         "output": "MeshDoctorReport"
       },
       {
@@ -181120,7 +182975,7 @@
         "name": "majordomus_plan_delivery",
         "id": "plan.delivery",
         "title": "How far each issue's work has travelled",
-        "description": "For every issue (or one), the furthest delivery stage proved — none, branch, pr_open, merged, released, deployed — each with the object that proved it and when it was observed: the branch that names the issue (by id, the I1405 rule, or by its slug), the open pull request in the recorded forge observation, the newest commit in the trunk's history that names it (a merge by its pull-request title or branch, any other commit by its subject, never by its body), the first release record (`.ai/repo/releases/v*.yaml`) whose commit contains that merge, and the published `latest.json` that names that release or a later one. Beside it, the issue's declared status, so a contradiction between the stamps and the work is one comparison away. Live by default: the trunk this clone knows, every branch, the forge observation `majordomus prs refresh` recorded, the release records, and the `latest.json` of the commit the last Pages deployment published. With `at`, the merges of that commit's history and the tree's release records and nothing live — every branch, forge and deployment source is reported unread — so only merged and released can be proved and the answer is a function of the commit alone. A source that was not read is reported unread with its reason, never as none: an issue it could have moved further is not settled and names it. Inferred on every call and stored nowhere; it never writes a stamp.",
+        "description": "For every issue (or one), the furthest delivery stage proved — none, branch, pr_open, merged, released, deployed — each with the object that proved it and when it was observed: the branch that names the issue (by id, the I1405 rule, or by its slug), the open pull request in the recorded forge observation, the newest commit in the trunk's history that names it (a merge by its pull-request title or branch, any other commit by its subject, never by its body), the first release record (`.ai/repo/releases/v*.yaml`) whose commit contains that merge, and the published `latest.json` that names that release or a later one. Beside it, the issue's declared status, so a contradiction between the stamps and the work is one comparison away. Live by default: the trunk this clone knows, every branch, the forge observation `majordomus prs refresh` recorded, the release records, and the `latest.json` of the commit the last Pages deployment published. With `at`, the merges of that commit's history and the tree's release records and nothing live — every branch, forge and deployment source is reported unread — so only merged and released can be proved and the answer is a function of the commit alone. With `at` and `merge_title`, `merge_branch` or `merge_number`, that commit is read as the merge into the trunk of that pull request, as the forge's merge commit will name it, judged against its first parent when it is a merge (a test merge) and against where it leaves the trunk otherwise (a head), and the source `anticipated_merge` says so: a pull request is judged by what its merge will prove before it lands (I4634). A merge subject of the landing seat's combined top, `Merge #<n> (<branch>) into the combined top on <sha>`, names its member's pull request and branch. A source that was not read is reported unread with its reason, never as none: an issue it could have moved further is not settled and names it. Inferred on every call and stored nowhere; it never writes a stamp.",
         "kind": "query",
         "read_only": true,
         "effect": "read",
@@ -181814,6 +183669,23 @@
         "output": "ServedStanding"
       },
       {
+        "name": "majordomus_runtimes",
+        "id": "server.runtimes",
+        "title": "Every Majordomus runtime of this user on this host",
+        "description": "Every Majordomus runtime of this user on this host, whatever repository it serves, with no checkout open: each checkout with its root and identity, the git repository it belongs to, where its server stands (the same five words as `server.status`, measured against the answering executable, and `live` only when a server answers — a lease whose process is gone is `stale`), the port its lease names, the version it runs (the lease's, else what its executable reports to `--version`), the `serve` and `mcp` processes working on it and whether each holds the lease, and this host's node id. The checkouts come from two places and neither is believed: the disposable index of checkout roots each server adds itself to beside `node.json` (`checkout-roots` in `$XDG_STATE_HOME/majordomus`, else `~/.local/state/majordomus`), and the process table, where every `majordomus serve` and `majordomus mcp` is found by executable path — which is how a runtime older than the index, or one with another state directory, is listed. Every row is re-read from its checkout's lease, so deleting the index loses nothing but speed. Read-only: no process of its own, no registry, nothing started or stopped; peers stay the mesh registry's. The command line answers it without a server (`majordomus runtimes --host`, from any directory), and any running server answers the same reading here.",
+        "kind": "query",
+        "read_only": true,
+        "effect": "read",
+        "hints": {
+          "read_only": true,
+          "destructive": false,
+          "idempotent": true,
+          "open_world": false
+        },
+        "input": "Empty",
+        "output": "HostRuntimes"
+      },
+      {
         "name": "majordomus_server",
         "id": "server.status",
         "title": "The shared server, and every server of the repository",
@@ -182135,6 +184007,23 @@
         },
         "input": "InspectInput",
         "output": "InspectReport"
+      },
+      {
+        "name": "majordomus_worktree_liveness",
+        "id": "worktree.liveness",
+        "title": "Whether anybody uses a tree or build directory: keep or reclaim",
+        "description": "The one liveness predicate every deleting sweep asks (I4346): `worktree cleanup --remove` in process, `scripts/reap-orphans --targets` and the build host's `disk-guard` through `majordomus worktree liveness <path>...`. Each path is judged with the work tree holding it, and is `keep` when an open task is recorded in the tree, a live mesh claim or active session names its issue, branch or path, a peer is attached to or announced on the tree's own server, the derive lock's live owner names its branch, an offload run record or offload lock pid file names a process working in it, a CI runner job runs under the home holding it, another process's `CARGO_*_DIR` or `MAJORDOMUS_BIN` points into it, another process works inside it or names it on its command line, or the tree's index, `HEAD` or `HEAD` reflog changed within the idle window (thirty minutes unless `idle` says otherwise). Every reason is reported. A reading that could not be taken keeps the path (`unreadable`); a source that could not be read at all — the process table, the working directories, this user's process environments, the claims of a repository that declares a mesh, the offload run records — is named in `blind`, and the answer is then `complete: false`, on which the command line exits 10 and a sweep removes nothing. Writes nothing and refreshes no index.",
+        "kind": "query",
+        "read_only": true,
+        "effect": "read",
+        "hints": {
+          "read_only": true,
+          "destructive": false,
+          "idempotent": true,
+          "open_world": false
+        },
+        "input": "LivenessInput",
+        "output": "LivenessReport"
       },
       {
         "name": "majordomus_worktree_migration_plan",
@@ -182550,6 +184439,13 @@
         "name": "served",
         "id": "served.show",
         "title": "What each deployment was last seen serving",
+        "kind": "query"
+      },
+      {
+        "uri": "majordomus://runtimes",
+        "name": "runtimes",
+        "id": "server.runtimes",
+        "title": "Every Majordomus runtime of this user on this host",
         "kind": "query"
       },
       {
@@ -183811,6 +185707,12 @@
       },
       {
         "method": "GET",
+        "path": "/api/v1/runtimes",
+        "id": "server.runtimes",
+        "kind": "query"
+      },
+      {
+        "method": "GET",
         "path": "/api/v1/server",
         "id": "server.status",
         "kind": "query"
@@ -183921,6 +185823,12 @@
         "method": "GET",
         "path": "/api/v1/worktrees/inspect",
         "id": "worktree.inspect",
+        "kind": "query"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/worktrees/liveness",
+        "id": "worktree.liveness",
         "kind": "query"
       },
       {
@@ -190831,6 +192739,35 @@
         "route": "GET /api/v1/served"
       },
       {
+        "key": "server.runtimes|direct|default",
+        "kind": "capability",
+        "transport": "direct",
+        "id": "server.runtimes",
+        "module": "server",
+        "case": "default",
+        "cached": false
+      },
+      {
+        "key": "server.runtimes|mcp|default",
+        "kind": "capability",
+        "transport": "mcp",
+        "id": "server.runtimes",
+        "module": "server",
+        "case": "default",
+        "cached": false,
+        "tool": "majordomus_runtimes"
+      },
+      {
+        "key": "server.runtimes|http|default",
+        "kind": "capability",
+        "transport": "http",
+        "id": "server.runtimes",
+        "module": "server",
+        "case": "default",
+        "cached": false,
+        "route": "GET /api/v1/runtimes"
+      },
+      {
         "key": "server.status|direct|repository",
         "kind": "capability",
         "transport": "direct",
@@ -191496,6 +193433,35 @@
         "case": "feature-branch",
         "cached": false,
         "route": "GET /api/v1/worktrees/inspect"
+      },
+      {
+        "key": "worktree.liveness|direct|absent-path",
+        "kind": "capability",
+        "transport": "direct",
+        "id": "worktree.liveness",
+        "module": "worktree",
+        "case": "absent-path",
+        "cached": false
+      },
+      {
+        "key": "worktree.liveness|mcp|absent-path",
+        "kind": "capability",
+        "transport": "mcp",
+        "id": "worktree.liveness",
+        "module": "worktree",
+        "case": "absent-path",
+        "cached": false,
+        "tool": "majordomus_worktree_liveness"
+      },
+      {
+        "key": "worktree.liveness|http|absent-path",
+        "kind": "capability",
+        "transport": "http",
+        "id": "worktree.liveness",
+        "module": "worktree",
+        "case": "absent-path",
+        "cached": false,
+        "route": "POST /api/v1/worktrees/liveness"
       },
       {
         "key": "worktree.migration_plan|direct|default",
@@ -196486,6 +198452,27 @@
           "cases": 2
         },
         {
+          "subject": "server.runtimes",
+          "module": "server",
+          "transport": "direct",
+          "state": "covered",
+          "cases": 1
+        },
+        {
+          "subject": "server.runtimes",
+          "module": "server",
+          "transport": "mcp",
+          "state": "covered",
+          "cases": 1
+        },
+        {
+          "subject": "server.runtimes",
+          "module": "server",
+          "transport": "http",
+          "state": "covered",
+          "cases": 1
+        },
+        {
           "subject": "server.status",
           "module": "server",
           "transport": "direct",
@@ -196879,6 +198866,27 @@
         },
         {
           "subject": "worktree.inspect",
+          "module": "worktree",
+          "transport": "http",
+          "state": "covered",
+          "cases": 1
+        },
+        {
+          "subject": "worktree.liveness",
+          "module": "worktree",
+          "transport": "direct",
+          "state": "covered",
+          "cases": 1
+        },
+        {
+          "subject": "worktree.liveness",
+          "module": "worktree",
+          "transport": "mcp",
+          "state": "covered",
+          "cases": 1
+        },
+        {
+          "subject": "worktree.liveness",
           "module": "worktree",
           "transport": "http",
           "state": "covered",
@@ -197090,22 +199098,22 @@
       ],
       "tallies": {
         "direct": {
-          "required": 233,
-          "covered": 187,
+          "required": 235,
+          "covered": 189,
           "missing": 0,
           "waived": 46,
           "inapplicable": 0
         },
         "http": {
-          "required": 221,
-          "covered": 185,
+          "required": 223,
+          "covered": 187,
           "missing": 0,
           "waived": 36,
           "inapplicable": 0
         },
         "mcp": {
-          "required": 217,
-          "covered": 182,
+          "required": 219,
+          "covered": 184,
           "missing": 0,
           "waived": 35,
           "inapplicable": 0
@@ -197118,8 +199126,8 @@
           "inapplicable": 0
         },
         "total": {
-          "required": 685,
-          "covered": 568,
+          "required": 691,
+          "covered": 574,
           "missing": 0,
           "waived": 117,
           "inapplicable": 0
