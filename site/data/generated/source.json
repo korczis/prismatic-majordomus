@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.4.0",
-  "source_hash": "acc4be30d9ee744e8613b740a6d7f42a9937501b9da33bde4d4d2c6081b12f68",
+  "source_hash": "d59bb76dbb35e687940677908cf6c50b8984dfc4772b78082be388e7d52cb80b",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -36,8 +36,11 @@
     "share/skeleton/profiles/deep-work.yaml",
     "share/skeleton/profiles/implementation.yaml",
     "share/skeleton/profiles/routine.yaml",
+    "share/standard/majordomus/rules/a-relayed-approval-is-confirmed-with-the-owner.v1.md",
+    "share/standard/majordomus/rules/a-shared-plan-lives-in-the-repository.v1.md",
     "share/standard/majordomus/rules/adr-integrity.v1.md",
     "share/standard/majordomus/rules/ai-layout-integrity.v1.md",
+    "share/standard/majordomus/rules/an-oracle-never-reads-the-state-under-test.v1.md",
     "share/standard/majordomus/rules/blocker-resolution.v1.md",
     "share/standard/majordomus/rules/bootstrap-integrity.v1.md",
     "share/standard/majordomus/rules/candidates-reviewed.v1.md",
@@ -2870,6 +2873,7 @@
     ".ai/repo/project/issues/I4627.yaml",
     ".ai/repo/project/issues/I4628.yaml",
     ".ai/repo/project/issues/I4630.yaml",
+    ".ai/repo/project/issues/I4631.yaml",
     ".ai/repo/project/issues/I4632.yaml",
     ".ai/repo/project/issues/I4633.yaml",
     ".ai/repo/project/issues/I4634.yaml",
