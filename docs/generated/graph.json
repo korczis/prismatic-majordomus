@@ -29108,9 +29108,7 @@
           ],
           "created_at": "2026-09-06",
           "current_state": "Project rules exist for benchmarkable commands, derived files, hot paths, scope declaration, shared-server resilience and more, each with a check. None concerns deployment.",
-          "depends_on": [
-            "I0915"
-          ],
+          "depends_on": [],
           "desired_state": "Each deployment rule exists as a rule object with a check that executes, and a violation is refused rather than reported in a document nobody reads.",
           "evidence_required": [
             "rules_authored",
@@ -29131,7 +29129,7 @@
             ".ai/repo/rules/project"
           ],
           "slug": "deployment-doctrine",
-          "updated_at": "2026-09-06",
+          "updated_at": "2026-11-28",
           "validation": [
             "bin/majordomus doctor",
             "bash test/run.sh"
@@ -29149,9 +29147,7 @@
           "created_at": "2026-09-06",
           "current_state": "The site is generated from the registry and the documentation index. No deployment page exists and no navigation entry points at one.",
           "depends_on": [
-            "I0903",
-            "I0913",
-            "I0924"
+            "I0903"
           ],
           "evidence_required": [
             "docs_generated",
@@ -29173,7 +29169,7 @@
             "site"
           ],
           "slug": "deployment-documentation",
-          "updated_at": "2026-09-06",
+          "updated_at": "2026-11-28",
           "validation": [
             "bash test/run.sh",
             "majordomus generate --check"
@@ -29438,9 +29434,7 @@
             "I0925",
             "I0926",
             "I0927",
-            "I0928",
-            "I0929",
-            "I0931"
+            "I0928"
           ],
           "desired_state": "The milestone is accepted with evidence against every criterion, and the baselines and limitations are written where they will be found.",
           "evidence_required": [
@@ -29462,7 +29456,7 @@
             ".ai/repo/project"
           ],
           "slug": "deployment-milestone-acceptance",
-          "updated_at": "2026-09-06",
+          "updated_at": "2026-11-28",
           "validation": [
             "bash test/run.sh",
             "bin/majordomus doctor",
@@ -139805,11 +139799,6 @@
       },
       {
         "source": "majordomus://issue/I0925",
-        "target": "majordomus://issue/I0915",
-        "kind": "depends_on"
-      },
-      {
-        "source": "majordomus://issue/I0925",
         "target": "majordomus://milestone/fly-deployment",
         "kind": "belongs_to"
       },
@@ -139821,16 +139810,6 @@
       {
         "source": "majordomus://issue/I0926",
         "target": "majordomus://issue/I0903",
-        "kind": "depends_on"
-      },
-      {
-        "source": "majordomus://issue/I0926",
-        "target": "majordomus://issue/I0913",
-        "kind": "depends_on"
-      },
-      {
-        "source": "majordomus://issue/I0926",
-        "target": "majordomus://issue/I0924",
         "kind": "depends_on"
       },
       {
@@ -140001,16 +139980,6 @@
       {
         "source": "majordomus://issue/I0932",
         "target": "majordomus://issue/I0928",
-        "kind": "depends_on"
-      },
-      {
-        "source": "majordomus://issue/I0932",
-        "target": "majordomus://issue/I0929",
-        "kind": "depends_on"
-      },
-      {
-        "source": "majordomus://issue/I0932",
-        "target": "majordomus://issue/I0931",
         "kind": "depends_on"
       },
       {
@@ -169541,7 +169510,7 @@
     ],
     "metadata": {
       "nodes": 4606,
-      "edges": 10377,
+      "edges": 10372,
       "acyclic": false,
       "truncated": false
     }
