@@ -4912,7 +4912,7 @@
         {
           "id": "guard",
           "title": "Edit guard",
-          "description": "Whether a write to a file of this checkout is covered by a claim: the active task's scope, or a live mesh claim of the writing session. The judgement a provider's pre-tool hook asks before every edit (majordomus guard hook), switched by session.edits_require_claim.",
+          "description": "Whether a write to a file of this checkout is covered by a claim: the active task's scope, or a live mesh claim of the writing session. The judgement a provider's pre-tool hook asks before every edit (majordomus guard hook), switched by session.edits_require_claim and made to refuse by session.edit_guard_mode.",
           "stability": "experimental",
           "source_path": "apps/majordomus-cli/src/capability/builtin/guard.rs",
           "capabilities": [
@@ -18878,17 +18878,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4124,
+    "capabilities": 4126,
     "builtin": 233,
-    "declarative": 3891,
+    "declarative": 3893,
     "modules": 62,
     "mcp_tools": 217,
-    "mcp_resources": 3948,
+    "mcp_resources": 3950,
     "http_routes": 221,
     "cli_commands": 229,
     "shell_commands": 30,
     "kinds": 34,
-    "objects": 3891,
+    "objects": 3893,
     "by_kind": {
       "adr": 170,
       "application": 5,
@@ -18921,7 +18921,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 710,
+      "test": 712,
       "use-case": 49,
       "workspace": 1
     },
