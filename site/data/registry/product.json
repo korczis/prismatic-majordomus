@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.4.0"
   },
-  "fingerprint": "4190f38d3a67fd3e8cf403a89c1e96814d6ff22c336bfb52c91b5e988dbf54cb",
+  "fingerprint": "c4d6285c2bb7e140983a0ab85a3756be7545e2e70af4af85b4df75a01d4439cf",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -3509,7 +3509,7 @@
         },
         {
           "name": "claim",
-          "objects": 250
+          "objects": 256
         }
       ],
       "rule_refs": [
@@ -3782,11 +3782,11 @@
       "counts": {
         "capabilities": 12,
         "mcp_tools": 12,
-        "mcp_resources": 323,
+        "mcp_resources": 329,
         "http_routes": 12,
         "cli_paths": 11,
         "commands": 2,
-        "objects": 316,
+        "objects": 322,
         "rules": 5,
         "enforced_rules": 4,
         "docs": 3,
@@ -7589,15 +7589,15 @@
       "kind_refs": [
         {
           "name": "adr",
-          "objects": 170
+          "objects": 171
         },
         {
           "name": "knowledge",
-          "objects": 222
+          "objects": 223
         },
         {
           "name": "document",
-          "objects": 362
+          "objects": 368
         }
       ],
       "rule_refs": [
@@ -7870,11 +7870,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 757,
+        "mcp_resources": 765,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 754,
+        "objects": 762,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -13686,7 +13686,7 @@
         },
         {
           "name": "issue",
-          "objects": 1327
+          "objects": 1331
         },
         {
           "name": "intent",
@@ -13698,7 +13698,7 @@
         },
         {
           "name": "critique",
-          "objects": 41
+          "objects": 42
         }
       ],
       "rule_refs": [
@@ -13896,11 +13896,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1543,
+        "mcp_resources": 1548,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1540,
+        "objects": 1545,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -17741,7 +17741,7 @@
     "kinds": [
       {
         "id": "adr",
-        "title": "adr (170)",
+        "title": "adr (171)",
         "features": [
           "knowledge"
         ]
@@ -17769,7 +17769,7 @@
       },
       {
         "id": "claim",
-        "title": "claim (250)",
+        "title": "claim (256)",
         "features": [
           "declare-once"
         ]
@@ -17790,7 +17790,7 @@
       },
       {
         "id": "critique",
-        "title": "critique (41)",
+        "title": "critique (42)",
         "features": [
           "planning"
         ]
@@ -17846,14 +17846,14 @@
       },
       {
         "id": "issue",
-        "title": "issue (1327)",
+        "title": "issue (1331)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "knowledge",
-        "title": "knowledge (222)",
+        "title": "knowledge (223)",
         "features": [
           "knowledge"
         ]
@@ -18906,37 +18906,37 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4128,
+    "capabilities": 4150,
     "builtin": 235,
-    "declarative": 3893,
+    "declarative": 3915,
     "modules": 62,
     "mcp_tools": 219,
-    "mcp_resources": 3951,
+    "mcp_resources": 3973,
     "http_routes": 223,
     "cli_commands": 231,
     "shell_commands": 30,
     "kinds": 34,
-    "objects": 3893,
+    "objects": 3915,
     "by_kind": {
-      "adr": 170,
+      "adr": 171,
       "application": 5,
       "area": 9,
       "audience": 8,
-      "claim": 250,
+      "claim": 256,
       "command": 31,
       "context": 39,
-      "critique": 41,
+      "critique": 42,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 362,
+      "document": 368,
       "domain": 6,
       "feature": 29,
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1327,
-      "knowledge": 222,
+      "issue": 1331,
+      "knowledge": 223,
       "mesh-declaration": 1,
       "milestone": 120,
       "moment": 38,
@@ -18949,7 +18949,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 712,
+      "test": 715,
       "use-case": 49,
       "workspace": 1
     },
@@ -20048,6 +20048,42 @@
         "status": "guaranteed",
         "state": "not-run",
         "label": "not run",
+        "supported": false
+      },
+      "proof-t1-external-onboarding": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
+        "supported": false
+      },
+      "proof-t2-ab-workflow": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
+        "supported": false
+      },
+      "proof-t3-delivery-economics": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
+        "supported": false
+      },
+      "proof-t4-mesh-value": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
+        "supported": false
+      },
+      "proof-t5-resilience": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
+        "supported": false
+      },
+      "proof-t6-first-intent": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
         "supported": false
       },
       "provider-capability-evidence": {
