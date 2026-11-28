@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "2b70e5b6167965d49a77cbb146e9a430c72df18e64b06e5136034a774824404f",
+    "fingerprint": "1c7ab702253b6b69b81532c63519a5e9bb334e483bc46d74709f5c0618bcea8e",
     "summary": {
-      "total": 4128,
+      "total": 4129,
       "builtin": 235,
-      "declarative": 3893,
+      "declarative": 3894,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3893
+        "resource": 3894
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3903
+        "implemented": 3904
       },
       "mcp_tools": 219,
-      "mcp_resources": 3951,
+      "mcp_resources": 3952,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1327,
+        "capabilities": 1328,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "f2e462831c3f4b0a09225fbe8acd4d98378c4180caa8b33c0f541c6f003e3701",
+    "fingerprint": "e8a128e44a20d3bcda9956fb2ad711b8cc265dff7114b379d0fd9e0c0cb41f77",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1327,
+      "issue": 1328,
       "knowledge": 222,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -108501,7 +108501,7 @@
         "title": "Planning — milestones, issues, and the graph between them",
         "path": "docs/PLANNING.md",
         "source_class": "document",
-        "bytes": 50132
+        "bytes": 50385
       },
       {
         "uri": "majordomus://document/docs/PLAN_STATUS.md",
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 146281
+        "bytes": 146419
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -111768,7 +111768,7 @@
         "identity": "lib/gates.sh",
         "path": "lib/gates.sh",
         "source_class": "library",
-        "bytes": 23967
+        "bytes": 24299
       },
       {
         "uri": "majordomus://implementation/lib/handover.sh",
@@ -123129,7 +123129,7 @@
         "path": ".ai/repo/project/issues/I3902.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2916
+        "bytes": 3748
       },
       {
         "uri": "majordomus://issue/I3903",
@@ -123921,7 +123921,7 @@
         "path": ".ai/repo/project/issues/I4012.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2034
+        "bytes": 2733
       },
       {
         "uri": "majordomus://issue/I4013",
@@ -123932,7 +123932,7 @@
         "path": ".ai/repo/project/issues/I4013.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1784
+        "bytes": 2389
       },
       {
         "uri": "majordomus://issue/I4154",
@@ -125913,6 +125913,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 4525
+      },
+      {
+        "uri": "majordomus://issue/I4526",
+        "kind": "issue",
+        "identity": "I4526",
+        "title": "An ADR edited in place only plans; a commit that adds or removes one still delivers",
+        "description": "plan.delivery reads a commit that changes, outside the plan's records and the merge=derived projections, only decision records edited in place (an existing .ai/repo/adrs/NNNN-*.md, git status M, as when an ADR is accepted or superseded) as planning, so that it is never an issue's merged proof; a commit that adds or deletes a decision record, or changes .ai/repo/adrs/README.md, still delivers.",
+        "path": ".ai/repo/project/issues/I4526.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4243
       },
       {
         "uri": "majordomus://issue/I4527",
@@ -139140,7 +139151,7 @@
         "identity": "test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh",
         "path": "test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh",
         "source_class": "case",
-        "bytes": 17631
+        "bytes": 17947
       },
       {
         "uri": "majordomus://test/test/cases/304_a_provider_is_declared_once.sh",
@@ -143833,7 +143844,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1327
+      "objects": 1328
     },
     {
       "name": "knowledge",
