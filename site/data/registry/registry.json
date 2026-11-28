@@ -6,7 +6,7 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "2b70e5b6167965d49a77cbb146e9a430c72df18e64b06e5136034a774824404f",
+    "fingerprint": "7327aa4126ac8d429ce8400c783c3a95bd7cdda7ec7fc57e969a273c8b00bfa6",
     "summary": {
       "total": 4128,
       "builtin": 235,
@@ -63254,7 +63254,9 @@
                   },
                   "endpoint": {
                     "type": "string",
-                    "description": "The non-secret address a client connects to."
+                    "description": "The non-secret address a client connects to.",
+                    "maxLength": 256,
+                    "pattern": "^(https?://)?[A-Za-z0-9.:\\[\\]-]+$"
                   },
                   "bucket": {
                     "type": "string",
@@ -63305,7 +63307,7 @@
                   "health",
                   "age_seconds"
                 ],
-                "description": "One node's offer. Carries no credential and no secret of any kind.\n\n# Example\n\n```\nuse majordomus_cli::mesh::build_cache::{Health, Offer, Scope};\nlet offer = Offer {\n    node: \"n1\".into(), protocol: \"s3\".into(), provider: \"minio\".into(),\n    scope: Scope::Lan, endpoint: \"http://192.168.100.30:9000\".into(),\n    bucket: \"majordomus-build-cache\".into(), priority: 0, headroom_gib: Some(200),\n    health: Health::Healthy, age_seconds: 3, rtt_ms: None,\n};\nassert_eq!(offer.node, \"n1\");\nassert!(!serde_json::to_string(&offer).unwrap().contains(\"secret\"));\n```"
+                "description": "One node's offer. Carries no credential and no secret of any kind.\n\n# Example\n\n```\nuse majordomus_cli::mesh::build_cache::{Health, Offer, Scope};\nlet offer = Offer {\n    node: \"n1\".into(), protocol: \"s3\".into(), provider: \"minio\".into(),\n    scope: Scope::Lan, endpoint: \"http://192.168.100.30:9000\".into(),\n    bucket: \"majordomus-build-cache\".into(), priority: 0, headroom_gib: Some(200),\n    health: Health::Healthy, age_seconds: 3, rtt_ms: None,\n};\nassert_eq!(offer.node, \"n1\");\nassert!(!serde_json::to_string(&offer).unwrap().contains(\"secret\"));\n// an endpoint with a place for a credential is neither written nor read\nlet keyed = Offer { endpoint: \"http://k:s3cr3t@192.168.100.30:9000\".into(), ..offer };\nassert!(!serde_json::to_string(&keyed).unwrap_err().to_string().contains(\"s3cr3t\"));\n```"
               },
               "BuildCacheScope": {
                 "oneOf": [
@@ -100846,7 +100848,7 @@
     ]
   },
   "index": {
-    "fingerprint": "f2e462831c3f4b0a09225fbe8acd4d98378c4180caa8b33c0f541c6f003e3701",
+    "fingerprint": "a1cf6475c27e571106afe516375cd33b11d2c6fca2b1aa46d7d960b0359c4fb8",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -108510,7 +108512,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 146281
+        "bytes": 146558
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -116760,7 +116762,7 @@
         "path": ".ai/repo/project/issues/I2670.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1883
+        "bytes": 3585
       },
       {
         "uri": "majordomus://issue/I2671",
