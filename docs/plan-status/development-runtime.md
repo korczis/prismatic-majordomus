@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [development-runtime](https://majordomus.dev/plan/development-runtime/) | ACTIVE | 76/113 | 21 | 16 | 0 | 0 | 1 | A development transition is decided in exactly one place — a `capability!` of kind `command` in the Rust registry — and every surface that offers it is a projection: the CLI, the MCP tool, the HTTP route, the OpenAPI operation and the Cockpit's generated runner form, none of them written by hand. The lifecycle stops being a second program with no surfaces, and the execution history a development surface would show exists somewhere durable. |
+| [development-runtime](https://majordomus.dev/plan/development-runtime/) | ACTIVE | 77/113 | 23 | 13 | 0 | 0 | 1 | A development transition is decided in exactly one place — a `capability!` of kind `command` in the Rust registry — and every surface that offers it is a projection: the CLI, the MCP tool, the HTTP route, the OpenAPI operation and the Cockpit's generated runner form, none of them written by hand. The lifecycle stops being a second program with no surfaces, and the execution history a development surface would show exists somewhere durable. |
 
 ## Issues
 
@@ -62,11 +62,11 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I2489](https://majordomus.dev/plan/i2489/) | DONE | 2 | I2486 | A screen over its budget fails the build: the UI's latency budgets are benchmark policy, and bench --check holds them |
 | [I2495](https://majordomus.dev/plan/i2495/) | DONE | 3 | I2483 | The Cockpit is published as a snapshot at /cockpit, and the UI's evidence links lead to it |
 | [I2652](https://majordomus.dev/plan/i2652/) | DONE | 2 | I2486 | The UI shows what the knowledge base holds: the candidates awaiting review and whether the deriver still writes, read and never acted on |
-| [I2670](https://majordomus.dev/plan/i2670/) | READY | 0 | — | A build-cache offer is a typed model and its selection is a pure, explained function |
-| [I2671](https://majordomus.dev/plan/i2671/) | BLOCKED | 1 | I2670 | A provider offers its cache as a signed, expiring mesh record, and a stopped provider goes stale |
-| [I2672](https://majordomus.dev/plan/i2672/) | BLOCKED | 1 | I2670 | The offers and the selection are one read, projected to CLI, MCP, HTTP and OpenAPI |
+| [I2670](https://majordomus.dev/plan/i2670/) | DONE | 0 | — | A build-cache offer is a typed model and its selection is a pure, explained function |
+| [I2671](https://majordomus.dev/plan/i2671/) | READY | 1 | I2670 | A provider offers its cache as a signed, expiring mesh record, and a stopped provider goes stale |
+| [I2672](https://majordomus.dev/plan/i2672/) | READY | 1 | I2670 | The offers and the selection are one read, projected to CLI, MCP, HTTP and OpenAPI |
 | [I2673](https://majordomus.dev/plan/i2673/) | BLOCKED | 2 | I2670, I2672 | The sccache client configuration is derived from the selected offer, local disk first |
-| [I2674](https://majordomus.dev/plan/i2674/) | BLOCKED | 1 | I2670 | A node is provisioned as an S3 cache provider, idempotently, with no secret in the repository |
+| [I2674](https://majordomus.dev/plan/i2674/) | READY | 1 | I2670 | A node is provisioned as an S3 cache provider, idempotently, with no secret in the repository |
 | [I2675](https://majordomus.dev/plan/i2675/) | BLOCKED | 2 | I2672 | Build-cache health, headroom and hit statistics are visible where the mesh is |
 | [I2676](https://majordomus.dev/plan/i2676/) | BLOCKED | 3 | I2673, I2674 | The build cache is verified and validated: failure paths, security and a real second-node hit |
 | [I2677](https://majordomus.dev/plan/i2677/) | BLOCKED | 2 | I2672 | The build cache is documented, governed by a rule and described on the site and the Pages |
@@ -136,6 +136,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|
 | WARN | `scope_conflict` | `I1505` | shares apps/majordomus-cli/src/capability/builtin with I1801; they may not run concurrently |
 | WARN | `scope_conflict` | `I1505` | shares test/cases with I1988; they may not run concurrently |
+| WARN | `scope_conflict` | `I1505` | shares apps/majordomus-cli/src/capability/builtin with I2672; they may not run concurrently |
+| WARN | `scope_conflict` | `I1505` | shares apps/majordomus-cli/src/capability/builtin with I2674; they may not run concurrently |
 | WARN | `scope_conflict` | `I1505` | shares apps/majordomus-cli/src/capability/builtin with I2700; they may not run concurrently |
 | WARN | `scope_conflict` | `I1505` | shares apps/majordomus-cli/src/capability/builtin with I2709; they may not run concurrently |
 | WARN | `scope_conflict` | `I1505` | shares apps/majordomus-cli/src/capability/builtin with I2981; they may not run concurrently |
@@ -762,10 +764,35 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2488` | shares docs/PERFORMANCE.md with I4496; they may not run concurrently |
 | WARN | `scope_conflict` | `I2488` | shares apps/majordomus-cli/src/bench with I4498; they may not run concurrently |
 | WARN | `scope_conflict` | `I2488` | shares test/cases with I4499; they may not run concurrently |
-| WARN | `scope_conflict` | `I2670` | shares apps/majordomus-cli/src/mesh/build_cache/ with I2690; they may not run concurrently |
-| WARN | `scope_conflict` | `I2670` | shares apps/majordomus-cli/src/mesh/build_cache/ with I2723; they may not run concurrently |
-| WARN | `scope_conflict` | `I2670` | shares apps/majordomus-cli/src/mesh/build_cache/ with I3835; they may not run concurrently |
-| WARN | `scope_conflict` | `I2670` | shares apps/majordomus-cli/src/mesh/build_cache/ with I4622; they may not run concurrently |
+| WARN | `scope_conflict` | `I2671` | shares apps/majordomus-cli/src/mesh/ with I2674; they may not run concurrently |
+| WARN | `scope_conflict` | `I2671` | shares apps/majordomus-cli/src/mesh/ with I2704; they may not run concurrently |
+| WARN | `scope_conflict` | `I2671` | shares apps/majordomus-cli/src/mesh/ with I2709; they may not run concurrently |
+| WARN | `scope_conflict` | `I2671` | shares apps/majordomus-cli/src/mesh/ with I2981; they may not run concurrently |
+| WARN | `scope_conflict` | `I2671` | shares apps/majordomus-cli/src/mesh/ with I3072; they may not run concurrently |
+| WARN | `scope_conflict` | `I2671` | shares apps/majordomus-cli/src/mesh/ with I3176; they may not run concurrently |
+| WARN | `scope_conflict` | `I2671` | shares apps/majordomus-cli/src/mesh/ with I3992; they may not run concurrently |
+| WARN | `scope_conflict` | `I2671` | shares apps/majordomus-cli/src/mesh/ with I3993; they may not run concurrently |
+| WARN | `scope_conflict` | `I2671` | shares apps/majordomus-cli/src/mesh/ with I3994; they may not run concurrently |
+| WARN | `scope_conflict` | `I2672` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I2674; they may not run concurrently |
+| WARN | `scope_conflict` | `I2672` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I2709; they may not run concurrently |
+| WARN | `scope_conflict` | `I2672` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I3016; they may not run concurrently |
+| WARN | `scope_conflict` | `I2672` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I3072; they may not run concurrently |
+| WARN | `scope_conflict` | `I2672` | shares docs/generated/ with I3141; they may not run concurrently |
+| WARN | `scope_conflict` | `I2672` | shares docs/generated/ with I3292; they may not run concurrently |
+| WARN | `scope_conflict` | `I2672` | shares docs/generated/ with I3390; they may not run concurrently |
+| WARN | `scope_conflict` | `I2672` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I3992; they may not run concurrently |
+| WARN | `scope_conflict` | `I2672` | shares docs/generated/ with I4523; they may not run concurrently |
+| WARN | `scope_conflict` | `I2674` | shares apps/majordomus-cli/src/capability/builtin/ with I2700; they may not run concurrently |
+| WARN | `scope_conflict` | `I2674` | shares apps/majordomus-cli/src/capability/builtin/ with I2709; they may not run concurrently |
+| WARN | `scope_conflict` | `I2674` | shares apps/majordomus-cli/src/capability/builtin/ with I2981; they may not run concurrently |
+| WARN | `scope_conflict` | `I2674` | shares apps/majordomus-cli/src/capability/builtin/ with I3016; they may not run concurrently |
+| WARN | `scope_conflict` | `I2674` | shares apps/majordomus-cli/src/capability/builtin/ with I3072; they may not run concurrently |
+| WARN | `scope_conflict` | `I2674` | shares apps/majordomus-cli/src/capability/builtin/ with I3141; they may not run concurrently |
+| WARN | `scope_conflict` | `I2674` | shares apps/majordomus-cli/src/capability/builtin/ with I3288; they may not run concurrently |
+| WARN | `scope_conflict` | `I2674` | shares apps/majordomus-cli/src/capability/builtin/ with I3303; they may not run concurrently |
+| WARN | `scope_conflict` | `I2674` | shares apps/majordomus-cli/src/capability/builtin/ with I3992; they may not run concurrently |
+| WARN | `scope_conflict` | `I2674` | shares apps/majordomus-cli/src/capability/builtin/ with I4332; they may not run concurrently |
+| WARN | `scope_conflict` | `I2674` | shares apps/majordomus-cli/src/capability/builtin/ with I4790; they may not run concurrently |
 | WARN | `scope_conflict` | `I2690` | shares apps/majordomus-cli/src/capability/builtin/ with I2694; they may not run concurrently |
 | WARN | `scope_conflict` | `I2690` | shares apps/majordomus-cli/src/capability/builtin/ with I2720; they may not run concurrently |
 | WARN | `scope_conflict` | `I2690` | shares apps/majordomus-cli/src/mesh/ with I2723; they may not run concurrently |
