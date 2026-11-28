@@ -85472,6 +85472,8 @@
         "lib/context.sh",
         "share/schemas/majordomus/profile/profile.v1.schema.json",
         "share/allow/profile.txt",
+        "share/schemas/majordomus/current/current.v1.schema.json",
+        "share/allow/current.txt",
         "share/skeleton/profiles/explore.yaml",
         ".ai/repo/profiles/explore.yaml",
         "test/cases/16_profiles.sh",
@@ -85493,6 +85495,9 @@
         "An explore task with a touched path outside the record sections is refused completed, with the path and the way out",
         "An explore task that wrote only records finishes as before",
         "context tells an explore task's worker that it writes records only",
+        "A profile edited mid-task to drop the key loosens nothing: start records what the task may write",
+        "Under records only a derived path is admitted only beside a record change",
+        "All of it runs under bash 3.2, the floor",
         "docs/PROFILES.md traces the new reader to its line"
       ],
       "validation": [
@@ -85542,7 +85547,8 @@
         "A test runs it with a fixture advisor"
       ],
       "validation": [
-        "majordomus skills check"
+        "majordomus skills check",
+        "bash test/run.sh 4799_a_brainstorm_gathers_positions_before_converging 4788_an_explore_task_closes_into_a_record 4790_a_shipped_profile_or_skill_reaches_every_layer"
       ],
       "evidence_required": [
         "positions_gathered_before_converging"

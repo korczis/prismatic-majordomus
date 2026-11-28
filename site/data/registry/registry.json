@@ -6,23 +6,23 @@
     "version": "1.3.0"
   },
   "registry": {
-    "fingerprint": "90aaf1129678e059f20176b32024f6939145dd14663867063d7547b5de137998",
+    "fingerprint": "f9ea05f2a86d64b8575cf77a4e3b2c0f9a7d88c0d55d081990fb0374c84f2201",
     "summary": {
-      "total": 4139,
+      "total": 4140,
       "builtin": 233,
-      "declarative": 3906,
+      "declarative": 3907,
       "by_kind": {
         "command": 42,
         "query": 191,
-        "resource": 3906
+        "resource": 3907
       },
       "by_stability": {
         "behaviorally_verified": 153,
         "experimental": 70,
-        "implemented": 3916
+        "implemented": 3917
       },
       "mcp_tools": 217,
-      "mcp_resources": 3963,
+      "mcp_resources": 3964,
       "http_routes": 221,
       "cli_commands": 128,
       "modules": 96,
@@ -99946,7 +99946,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 714,
+        "capabilities": 715,
         "capability_ids": []
       },
       {
@@ -100039,7 +100039,7 @@
     ]
   },
   "index": {
-    "fingerprint": "9a66c8dd7560d1d3a1081894be0b7d1ab28ddf42eb22cd314005e2b7a3d0c745",
+    "fingerprint": "0380445e6312e46a0ff2cc9e7b1e09f09379732bbf51e6745b873ff97c2a2d5b",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100093,7 +100093,7 @@
       "session": 95,
       "skill": 12,
       "taxonomy": 10,
-      "test": 714,
+      "test": 715,
       "use-case": 49,
       "workspace": 1
     },
@@ -107291,7 +107291,7 @@
         "title": "CLI specification — `majordomus`",
         "path": "docs/CLI.md",
         "source_class": "document",
-        "bytes": 147300
+        "bytes": 147638
       },
       {
         "uri": "majordomus://document/docs/COCKPIT.md",
@@ -107750,7 +107750,7 @@
         "title": "Profiles: the trace from the file to finish",
         "path": "docs/PROFILES.md",
         "source_class": "document",
-        "bytes": 26518
+        "bytes": 27171
       },
       {
         "uri": "majordomus://document/docs/QUALITY.md",
@@ -110860,7 +110860,7 @@
         "identity": "lib/check.sh",
         "path": "lib/check.sh",
         "source_class": "library",
-        "bytes": 23541
+        "bytes": 23919
       },
       {
         "uri": "majordomus://implementation/lib/checkpoint.sh",
@@ -110884,7 +110884,7 @@
         "identity": "lib/common.sh",
         "path": "lib/common.sh",
         "source_class": "library",
-        "bytes": 126044
+        "bytes": 127482
       },
       {
         "uri": "majordomus://implementation/lib/context.sh",
@@ -111188,7 +111188,7 @@
         "identity": "lib/start.sh",
         "path": "lib/start.sh",
         "source_class": "library",
-        "bytes": 14705
+        "bytes": 14967
       },
       {
         "uri": "majordomus://implementation/lib/update.sh",
@@ -111196,7 +111196,7 @@
         "identity": "lib/update.sh",
         "path": "lib/update.sh",
         "source_class": "library",
-        "bytes": 24505
+        "bytes": 25571
       },
       {
         "uri": "majordomus://implementation/lib/usecase.sh",
@@ -126359,7 +126359,7 @@
         "path": ".ai/repo/project/issues/I4821.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3209
+        "bytes": 3531
       },
       {
         "uri": "majordomus://issue/I4822",
@@ -126370,7 +126370,7 @@
         "path": ".ai/repo/project/issues/I4822.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1831
+        "bytes": 2002
       },
       {
         "uri": "majordomus://issue/I4823",
@@ -136444,7 +136444,7 @@
         "path": ".ai/repo/skills/brainstorm/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 7831,
+        "bytes": 10080,
         "tags": [
           "exploration",
           "planning",
@@ -140643,7 +140643,7 @@
         "identity": "test/cases/4789_an_explore_task_changes_no_source.sh",
         "path": "test/cases/4789_an_explore_task_changes_no_source.sh",
         "source_class": "case",
-        "bytes": 7714
+        "bytes": 11271
       },
       {
         "uri": "majordomus://test/test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
@@ -140659,7 +140659,15 @@
         "identity": "test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh",
         "path": "test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh",
         "source_class": "case",
-        "bytes": 6393
+        "bytes": 8330
+      },
+      {
+        "uri": "majordomus://test/test/cases/4799_a_brainstorm_gathers_positions_before_converging.sh",
+        "kind": "test",
+        "identity": "test/cases/4799_a_brainstorm_gathers_positions_before_converging.sh",
+        "path": "test/cases/4799_a_brainstorm_gathers_positions_before_converging.sh",
+        "source_class": "case",
+        "bytes": 11358
       },
       {
         "uri": "majordomus://test/test/cases/47_mutation.sh",
@@ -143330,7 +143338,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 714
+      "objects": 715
     },
     {
       "name": "use-case",

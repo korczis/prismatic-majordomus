@@ -189,10 +189,11 @@ mj_validate_scope() {
   id="$(mj_cur id)"; allow_gen="$(mj_projection_targets | tr '\n' ' ')"
   # A profile that writes records only (verification.writes, I4821) changes no source: every
   # touched path outside the record sections is refused, the rest of the layer included,
-  # whatever the scope says. One finding per path, the more specific one.
-  if mj_profile_writes_records; then
+  # whatever the scope says. One finding per path, the more specific one. Judged by what the
+  # task started under as well as by the profile now, so editing the profile loosens nothing.
+  if mj_task_writes_records; then
     records_only=1; rec_sections="$(mj_record_sections | paste -sd, - | sed 's/,/, /g')"
-    rec_why="outside the record sections ($rec_sections): profile $(mj_cur profile) writes records only (verification.writes: $(mj_pro verification.writes))"
+    rec_why="outside the record sections ($rec_sections): profile $(mj_cur profile) writes records only (verification.writes: $(mj_task_writes))"
   fi
   # Only a *completed* finish is refused by scope, for the reason the blocker gate below
   # gives and one more that is specific to this gate: `start` will not begin a task while
@@ -222,6 +223,9 @@ mj_validate_scope() {
   while IFS= read -r f; do
     [ -n "$f" ] || continue
     grep -qxF -- "$f" "$derived" && continue
+    # under records only, what may have written a projection is a record, never the rest of
+    # the layer: a policy edit is refused, so it vouches for no derived path beside it
+    if [ "$records_only" = 1 ]; then mj_is_record_path "$f" && { canonical=1; break; }; continue; fi
     if mj_is_ai_path "$f"; then canonical=1; break; fi
     for s in $scope_list; do mj_path_contains "$s" "$f" && { canonical=1; break; }; done
     [ "$canonical" = 1 ] && break
