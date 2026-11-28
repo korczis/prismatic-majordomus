@@ -356,7 +356,7 @@ mj_skills_check() {
   # the proof half doctor fails on, read from the same verdict through the same waiver, so that
   # a clean check is not followed by a doctor that refuses an orphan (I4256); a verdict that
   # cannot be read is a WARN here, unknown and never a pass
-  [ "$MJ_SKILLS_N" = 0 ] || mj_skills_proof mj_fail mj_ok mj_warn
+  [ "$MJ_SKILLS_N" = 0 ] || mj_skills_proof plain
   if [ "$MJ_JSON" = 1 ]; then
     printf '{"summary":{"skills":%s,"valid":%s,"examples":%s,"references":%s,"failures":%s}}\n' "$MJ_SKILLS_N" "$MJ_SKILLS_VALID" "$MJ_SKILLS_EXAMPLES" "$MJ_SKILLS_REFS" "$MJ_FAILS"
   else
@@ -423,22 +423,25 @@ mj_skills_shadow_doctrine() {
 # command line, HTTP and MCP answer with; this reads that verdict and reports each finding
 # through the doctrine channel, a failure as a failure and a warning as a warning. When the
 # executable or jq is not there the half is skipped and says so: unknown, never a pass.
-mj_skills_proof_doctrine() { mj_skills_proof mj_doctrine_fail mj_doctrine_ok mj_doctrine_skip; }
-# mj_skills_proof FAIL OK SKIP — the half itself, reporting a refusal through FAIL, what holds
-# through OK and a verdict that cannot be read through SKIP: the doctrine's channel for doctor
-# and watch, the plain one for `skills check`, so the two report one set of orphans
+mj_skills_proof_doctrine() { mj_skills_proof doctrine; }
+# mj_skills_proof CHANNEL — the half itself, reported through one channel: `doctrine` for
+# doctor and watch (the rule's class, DRIFT under watch), `plain` for `skills check` (a verdict
+# that cannot be read is a WARN there), so the two report one set of orphans (I4256)
+mj_skills_proof_fail() { if [ "$MJ_SKILLS_PROOF_CHANNEL" = doctrine ]; then mj_doctrine_fail "$@"; else mj_fail "$@"; fi; }
+mj_skills_proof_ok() { if [ "$MJ_SKILLS_PROOF_CHANNEL" = doctrine ]; then mj_doctrine_ok "$@"; else mj_ok "$@"; fi; }
+mj_skills_proof_skip() { if [ "$MJ_SKILLS_PROOF_CHANNEL" = doctrine ]; then mj_doctrine_skip "$@"; else mj_warn "$@"; fi; }
 mj_skills_proof() {
-  local on_fail="$1" on_ok="$2" on_skip="$3"
+  local MJ_SKILLS_PROOF_CHANNEL="$1"
   local bin share out rc=0 n=0 fails=0 level code subject message reproduce fleet=""
   # shellcheck source=rust_bin.sh
   . "$MJ_LIB_DIR/rust_bin.sh"
   bin="$(mj_rust_bin "$MJ_HOME")"
   if [ ! -x "$bin" ]; then
-    "$on_skip" skill "proof" "the executable that derives skill proof is not built, so no skill's proof is judged here (unknown, never a pass)" "majordomus skills verify"
+    mj_skills_proof_skip skill "proof" "the executable that derives skill proof is not built, so no skill's proof is judged here (unknown, never a pass)" "majordomus skills verify"
     return 0
   fi
   if ! command -v jq >/dev/null 2>&1; then
-    "$on_skip" skill "proof" "jq is not installed, so the skill proof verdict cannot be read here (unknown, never a pass)" "majordomus skills verify"
+    mj_skills_proof_skip skill "proof" "jq is not installed, so the skill proof verdict cannot be read here (unknown, never a pass)" "majordomus skills verify"
     return 0
   fi
   share="$(mj_rust_share "$MJ_ROOT")"
@@ -447,7 +450,7 @@ mj_skills_proof() {
             "$bin" run skills.verify --input '{}' --quiet --format json --repo "$MJ_ROOT" ) 2>/dev/null \
           | jq -c '.output // empty' 2>/dev/null )" || rc=$?
   if [ "$rc" != 0 ] || [ -z "$out" ] || ! printf '%s' "$out" | jq -e 'has("valid")' >/dev/null 2>&1; then
-    "$on_skip" skill "proof" "the executable could not answer skills.verify (exit $rc), so no skill's proof is judged here (unknown, never a pass)" "$bin run skills.verify --input '{}' --format json"
+    mj_skills_proof_skip skill "proof" "the executable could not answer skills.verify (exit $rc), so no skill's proof is judged here (unknown, never a pass)" "$bin run skills.verify --input '{}' --format json"
     return 0
   fi
   while IFS=$'\037' read -r level code subject message reproduce; do
@@ -464,12 +467,12 @@ mj_skills_proof() {
         fi ;;
     esac
     n=$((n + 1))
-    if [ "$level" = fail ]; then fails=$((fails + 1)); "$on_fail" skill "$subject" "$code: $message" "$reproduce"
+    if [ "$level" = fail ]; then fails=$((fails + 1)); mj_skills_proof_fail skill "$subject" "$code: $message" "$reproduce"
     else mj_warn skill "$subject" "$code: $message" "$reproduce"; fi
   done < <(printf '%s' "$out" | jq -r '.findings[] | [.level, .code, .subject, .message, .reproduce] | join("\u001f")')
   for subject in $fleet; do
-    "$on_ok" skill "$subject" "proved by the fleet pack: $(mj_rel "$(mj_fleet_stamp)") lists it with these bytes" "majordomus skills status"
+    mj_skills_proof_ok skill "$subject" "proved by the fleet pack: $(mj_rel "$(mj_fleet_stamp)") lists it with these bytes" "majordomus skills status"
   done
-  [ "$fails" = 0 ] && "$on_ok" skill "proof of $(printf '%s' "$out" | jq -r '.skills') skill(s)" "no orphan and no binding to nothing; $((n - fails)) debt(s) reported" "majordomus skills status"
+  [ "$fails" = 0 ] && mj_skills_proof_ok skill "proof of $(printf '%s' "$out" | jq -r '.skills') skill(s)" "no orphan and no binding to nothing; $((n - fails)) debt(s) reported" "majordomus skills status"
   return 0
 }
