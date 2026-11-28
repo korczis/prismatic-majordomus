@@ -299,6 +299,51 @@ no_tmp
 # delivered as before, byte for byte: the tree is the one committed before the refusals
 [ -z "$(git status --porcelain)" ] || { echo "    the layer is not as it was before the failed writes:"; git status --porcelain; exit 1; }
 
+# ---------------------------------------------------------------- a rename failing mid-landing puts back what landed
+# mv is reached through PATH, so a shim placed first refuses the one rename whose destination
+# ends as named, once (a marker says it has), and hands every other to the real mv: the
+# put-back renames it then makes are its own and pass
+mkdir -p "$S/shim"
+cat > "$S/shim/mv" <<'SHIM'
+#!/bin/sh
+for last in "$@"; do :; done
+if [ ! -e "$MJ_MV_ONCE" ]; then
+  case "$last" in *"$MJ_MV_REFUSE") : > "$MJ_MV_ONCE"; echo "mv: refused by the case's shim: $last" >&2; exit 1 ;; esac
+fi
+exec /bin/mv "$@"
+SHIM
+chmod +x "$S/shim/mv"
+landing_fails() { # suffix of the destination the shim refuses, the share, the path update must name
+  rm -f "$S/mv.once"
+  expect_exit 13 env MJ_MV_REFUSE="$1" MJ_MV_ONCE="$S/mv.once" PATH="$S/shim:$PATH" MAJORDOMUS_SHARE="$2" "$MJ" update
+  [ -e "$S/mv.once" ] || { echo "    the shim never saw a rename to *$1"; exit 1; }
+  expect_grep "shipped: cannot replace $3; nothing shipped was written"
+  expect_no_grep '^shipped: (added|refreshed)'
+  cmp -s "$S/stamp.before" "$STAMP" || { echo "    a failed landing wrote a row"; exit 1; }
+  no_tmp
+}
+# two adds, and the second cannot land: the first is taken away again
+unrow "$EX"; unrow "$SK"; rm -f "$EX" "$SK"; cp "$STAMP" "$S/stamp.before"
+landing_fails "/$SK" "$ROOT/share" "$SK"
+[ ! -e "$EX" ] && [ ! -e "$SK" ] || { echo "    a file that landed before the failure was left"; exit 1; }
+expect_exit 0 "$MJ" update
+expect_grep "^shipped: added $SK$"
+# two refreshes (the later share's copies), and the second cannot land: the first is put back
+# byte for byte, and so is the second, already moved aside
+cp "$EX" "$S/ex.before"; cp "$SK" "$S/sk.before"; cp "$STAMP" "$S/stamp.before"
+landing_fails "/$SK" "$S/share" "$SK"
+cmp -s "$S/ex.before" "$EX" && cmp -s "$S/sk.before" "$SK" \
+  || { echo "    a refresh was not put back when the next file could not land"; exit 1; }
+# the second cannot even be moved aside: the first is put back, the second never moved
+landing_fails "/$SK.mj-old" "$S/share" "$SK"
+cmp -s "$S/ex.before" "$EX" && cmp -s "$S/sk.before" "$SK" \
+  || { echo "    a refresh was not put back when the next file could not be moved aside"; exit 1; }
+# every file landed and the stamp cannot: both are put back
+landing_fails "/$STAMP" "$S/share" "$STAMP"
+cmp -s "$S/ex.before" "$EX" && cmp -s "$S/sk.before" "$SK" \
+  || { echo "    the files that landed were not put back when the stamp could not"; exit 1; }
+[ -z "$(git status --porcelain)" ] || { echo "    the layer is not as it was before the failed landings:"; git status --porcelain; exit 1; }
+
 # ---------------------------------------------------------------- a repository cannot certify its own skill
 # a row of the delivery's form for a skill the distribution does not ship proves nothing
 if [ -n "$RB" ]; then
