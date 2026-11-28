@@ -73,6 +73,15 @@ in:
   - pkg/**
   # end stack: go
 
+# `tests:` (optional) says where the repository's tests live, in pathspecs as in `in`, read
+# only where `in` admits them. A test names the skills it exercises with `majordomus-skill:
+# <id>` on a comment line, in any language, so a skill is proved by the repository's own
+# tests. Absent, a `test/` or `tests/` directory at any depth; a repository whose tests live
+# elsewhere (`spec/**`) declares them here, and adds them to `in`:
+#
+#   tests:
+#     - spec/**
+
 out:
   # never read, by path: version control, the local half of the layer, dependencies,
   # build outputs, coverage, vendored code, temporary files, logs

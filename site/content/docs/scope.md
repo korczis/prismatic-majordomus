@@ -40,6 +40,10 @@ in:                      # the allow-list: pathspecs anchored at the repository 
   - Cargo.toml
   - justfile
 
+tests:                   # optional: where the tests live; absent: **/test/**, **/tests/**
+  - test/**
+  - site/tests/**
+
 out:                     # wins over in; every category optional, each a reason
   paths:                 # never read, by path
     - .git/
@@ -118,6 +122,14 @@ refused where it is read, as `invalid_utf8`.
   which. A tracked secret is a `tracked_secret` warning: it is never read or served, and
   it should not be in the repository. Content is not read for the tally; a binary with an
   innocent name is caught when it is read.
+- **The tests.** `tests` names where the repository's tests live, in pathspecs read only
+  where `in` admits them; absent, a `test/` or `tests/` directory at any depth
+  (`**/test/**`, `**/tests/**`), and an empty list declares a repository with no tests. A tracked file there that carries `majordomus-skill: <id>` on
+  a comment line names the skill it exercises, whatever language it is in and whatever runs
+  it (I4256): `tests/test_skills.py` proves a skill as `test/cases/*.sh` does. A repository
+  whose tests live elsewhere, such as `spec/**`, names the path here and in `in`. The key
+  is optional so that a repository declaring none still reads under an executable older
+  than it.
 - **The origin.** The manifest's `scope` section names the file. A repository whose
   manifest names none is read under the distribution's default,
   [`share/skeleton/ai/repo/scope.yaml`](https://github.com/korczis/prismatic-majordomus/blob/@source-ref@/share/skeleton/ai/repo/scope.yaml), the file

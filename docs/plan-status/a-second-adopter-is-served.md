@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-second-adopter-is-served](https://majordomus.dev/plan/a-second-adopter-is-served/) | ACTIVE | 15/57 | 40 | 2 | 0 | 0 | 0 | Each finding is fixed generically, with no test of whether the repository is this one: by a declaration, a derivation or a default that an adopter can state. Each fix carries a case that fails without it, its derived files regenerated and its page of the documentation corrected. |
+| [a-second-adopter-is-served](https://majordomus.dev/plan/a-second-adopter-is-served/) | ACTIVE | 16/57 | 39 | 2 | 0 | 0 | 0 | Each finding is fixed generically, with no test of whether the repository is this one: by a declaration, a derivation or a default that an adopter can state. Each fix carries a case that fails without it, its derived files regenerated and its page of the documentation corrected. |
 
 ## Issues
 
@@ -25,7 +25,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4253](https://majordomus.dev/plan/i4253/) | DONE | 0 | — | The remedy doctor names for an orphan skill is a command the shell runs |
 | [I4254](https://majordomus.dev/plan/i4254/) | READY | 0 | — | An adopter projects its plan to GitHub with the installed tool, not a clone of its source |
 | [I4255](https://majordomus.dev/plan/i4255/) | READY | 0 | — | A project rule can be enforced by a command the repository names |
-| [I4256](https://majordomus.dev/plan/i4256/) | READY | 0 | — | A skill is proved by the adopter's own tests, and its findings name nothing of the tool's tree |
+| [I4256](https://majordomus.dev/plan/i4256/) | DONE | 0 | — | A skill is proved by the adopter's own tests, and its findings name nothing of the tool's tree |
 | [I4257](https://majordomus.dev/plan/i4257/) | DONE | 0 | — | init projects into an existing CLAUDE.md or AGENTS.md as a region |
 | [I4258](https://majordomus.dev/plan/i4258/) | DONE | 0 | — | Documents below docs/ are knowledge without a hand-declared class each |
 | [I4259](https://majordomus.dev/plan/i4259/) | READY | 0 | — | A document's own metadata and a folded YAML scalar are diagnosed, not just refused |
@@ -108,8 +108,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4255` | shares lib/doctor.sh with I4783; they may not run concurrently |
 | WARN | `scope_conflict` | `I4255` | shares lib/doctor.sh with I4793; they may not run concurrently |
 | WARN | `scope_conflict` | `I4255` | shares lib/doctor.sh with I4805; they may not run concurrently |
-| WARN | `scope_conflict` | `I4256` | shares lib/skills.sh with I4468; they may not run concurrently |
-| WARN | `scope_conflict` | `I4256` | shares apps/majordomus-cli/src/skill/mod.rs with I4612; they may not run concurrently |
 | WARN | `scope_conflict` | `I4259` | shares lib/common.sh with I4323; they may not run concurrently |
 | WARN | `scope_conflict` | `I4259` | shares lib/common.sh with I4333; they may not run concurrently |
 | WARN | `scope_conflict` | `I4259` | shares lib/common.sh with I4410; they may not run concurrently |

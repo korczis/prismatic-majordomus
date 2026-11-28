@@ -46,7 +46,8 @@ mj_skills_usage() {
   cat <<H
 usage: majordomus skills list [--json]          every skill: id, status, version, description
        majordomus skills show <id> [--json]     one skill: its path, then the file as written
-       majordomus skills check [--json]         validate every skill and every reference it makes
+       majordomus skills check [--json]         validate every skill and every reference it makes,
+                                                then the proof doctor fails on: every orphan
        majordomus skills status|explain <id>|verify
                                                 the executable's standing of each skill: tested,
                                                 documented, enforced, used; the remedies doctor names
@@ -352,6 +353,10 @@ mj_skills_check() {
   if [ "$MJ_SKILLS_N" = 0 ]; then mj_warn skill "$(mj_rel "$MJ_SKILLS_DIR")/" "no skills discovered; nothing was validated" "majordomus knowledge sources --scope shared"
   elif [ "$MJ_FAILS" = 0 ]; then mj_ok skill "$MJ_SKILLS_N skill(s)" "every one parses, matches its directory and carries its sections"; fi
   [ "$MJ_SKILLS_REFS" -gt 0 ] && [ "$MJ_FAILS" = 0 ] && mj_ok skill "$MJ_SKILLS_REFS reference(s)" "every related id and every example resolves"
+  # the proof half doctor fails on, read from the same verdict through the same waiver, so that
+  # a clean check is not followed by a doctor that refuses an orphan (I4256); a verdict that
+  # cannot be read is a WARN here, unknown and never a pass
+  [ "$MJ_SKILLS_N" = 0 ] || mj_skills_proof plain
   if [ "$MJ_JSON" = 1 ]; then
     printf '{"summary":{"skills":%s,"valid":%s,"examples":%s,"references":%s,"failures":%s}}\n' "$MJ_SKILLS_N" "$MJ_SKILLS_VALID" "$MJ_SKILLS_EXAMPLES" "$MJ_SKILLS_REFS" "$MJ_FAILS"
   else
@@ -418,17 +423,25 @@ mj_skills_shadow_doctrine() {
 # command line, HTTP and MCP answer with; this reads that verdict and reports each finding
 # through the doctrine channel, a failure as a failure and a warning as a warning. When the
 # executable or jq is not there the half is skipped and says so: unknown, never a pass.
-mj_skills_proof_doctrine() {
+mj_skills_proof_doctrine() { mj_skills_proof doctrine; }
+# mj_skills_proof CHANNEL — the half itself, reported through one channel: `doctrine` for
+# doctor and watch (the rule's class, DRIFT under watch), `plain` for `skills check` (a verdict
+# that cannot be read is a WARN there), so the two report one set of orphans (I4256)
+mj_skills_proof_fail() { if [ "$MJ_SKILLS_PROOF_CHANNEL" = doctrine ]; then mj_doctrine_fail "$@"; else mj_fail "$@"; fi; }
+mj_skills_proof_ok() { if [ "$MJ_SKILLS_PROOF_CHANNEL" = doctrine ]; then mj_doctrine_ok "$@"; else mj_ok "$@"; fi; }
+mj_skills_proof_skip() { if [ "$MJ_SKILLS_PROOF_CHANNEL" = doctrine ]; then mj_doctrine_skip "$@"; else mj_warn "$@"; fi; }
+mj_skills_proof() {
+  local MJ_SKILLS_PROOF_CHANNEL="$1"
   local bin share out rc=0 n=0 fails=0 level code subject message reproduce fleet=""
   # shellcheck source=rust_bin.sh
   . "$MJ_LIB_DIR/rust_bin.sh"
   bin="$(mj_rust_bin "$MJ_HOME")"
   if [ ! -x "$bin" ]; then
-    mj_doctrine_skip skill "proof" "the executable that derives skill proof is not built, so no skill's proof is judged here (unknown, never a pass)" "bin/majordomus-cli skills verify"
+    mj_skills_proof_skip skill "proof" "the executable that derives skill proof is not built, so no skill's proof is judged here (unknown, never a pass)" "majordomus skills verify"
     return 0
   fi
   if ! command -v jq >/dev/null 2>&1; then
-    mj_doctrine_skip skill "proof" "jq is not installed, so the skill proof verdict cannot be read here (unknown, never a pass)" "majordomus skills verify"
+    mj_skills_proof_skip skill "proof" "jq is not installed, so the skill proof verdict cannot be read here (unknown, never a pass)" "majordomus skills verify"
     return 0
   fi
   share="$(mj_rust_share "$MJ_ROOT")"
@@ -437,7 +450,7 @@ mj_skills_proof_doctrine() {
             "$bin" run skills.verify --input '{}' --quiet --format json --repo "$MJ_ROOT" ) 2>/dev/null \
           | jq -c '.output // empty' 2>/dev/null )" || rc=$?
   if [ "$rc" != 0 ] || [ -z "$out" ] || ! printf '%s' "$out" | jq -e 'has("valid")' >/dev/null 2>&1; then
-    mj_doctrine_skip skill "proof" "the executable could not answer skills.verify (exit $rc), so no skill's proof is judged here (unknown, never a pass)" "$bin run skills.verify --input '{}' --format json"
+    mj_skills_proof_skip skill "proof" "the executable could not answer skills.verify (exit $rc), so no skill's proof is judged here (unknown, never a pass)" "$bin run skills.verify --input '{}' --format json"
     return 0
   fi
   while IFS=$'\037' read -r level code subject message reproduce; do
@@ -454,12 +467,12 @@ mj_skills_proof_doctrine() {
         fi ;;
     esac
     n=$((n + 1))
-    if [ "$level" = fail ]; then fails=$((fails + 1)); mj_doctrine_fail skill "$subject" "$code: $message" "$reproduce"
+    if [ "$level" = fail ]; then fails=$((fails + 1)); mj_skills_proof_fail skill "$subject" "$code: $message" "$reproduce"
     else mj_warn skill "$subject" "$code: $message" "$reproduce"; fi
   done < <(printf '%s' "$out" | jq -r '.findings[] | [.level, .code, .subject, .message, .reproduce] | join("\u001f")')
   for subject in $fleet; do
-    mj_doctrine_ok skill "$subject" "proved by the fleet pack: $(mj_rel "$(mj_fleet_stamp)") lists it with these bytes" "majordomus skills status"
+    mj_skills_proof_ok skill "$subject" "proved by the fleet pack: $(mj_rel "$(mj_fleet_stamp)") lists it with these bytes" "majordomus skills status"
   done
-  [ "$fails" = 0 ] && mj_doctrine_ok skill "proof of $(printf '%s' "$out" | jq -r '.skills') skill(s)" "no orphan and no binding to nothing; $((n - fails)) debt(s) reported" "majordomus skills status"
+  [ "$fails" = 0 ] && mj_skills_proof_ok skill "proof of $(printf '%s' "$out" | jq -r '.skills') skill(s)" "no orphan and no binding to nothing; $((n - fails)) debt(s) reported" "majordomus skills status"
   return 0
 }

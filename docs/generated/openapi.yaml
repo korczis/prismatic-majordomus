@@ -21658,6 +21658,13 @@ components:
         out:
           "$ref": "#/components/schemas/Out"
           description: "What is never read; wins over `in`."
+        tests:
+          type:
+            - array
+            - "null"
+          items:
+            type: string
+          description: "Where the repository's tests live: pathspecs anchored at the repository root. Absent,\n`DEFAULT_TESTS`; an empty list declares a repository with no tests."
       required:
         - version
         - in

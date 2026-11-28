@@ -38,4 +38,10 @@ cat > .ai/repo/skills/release-notes/examples/notes-for-a-tag.md <<'S'
 Apply the release-notes skill to the range v0.1.0..v0.2.0.
 ```
 S
-git add .ai/repo/skills && git commit -qm "a skill" >/dev/null
+# an active skill is a capability only when a test names it and a surface invokes it, and doctor
+# and skills check refuse one that is neither (I4256): its test and its workflow, tracked with
+# it. The marker is assembled at run time, so this fixture, itself under test/, names nothing.
+mkdir -p tests .ai/repo/workflows
+printf '# %s release-notes\ntrue\n' "majordomus-""skill:" > tests/release_notes.sh
+printf '# Release\n\nFollow majordomus://skill/release-notes.\n' > .ai/repo/workflows/release.md
+git add .ai/repo/skills tests .ai/repo/workflows && git commit -qm "a skill" >/dev/null

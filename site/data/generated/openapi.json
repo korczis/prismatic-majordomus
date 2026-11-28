@@ -14805,6 +14805,13 @@
           ],
           "required": true,
           "type": "Out"
+        },
+        {
+          "description": "Where the repository's tests live: pathspecs anchored at the repository root. Absent,\n`DEFAULT_TESTS`; an empty list declares a repository with no tests.",
+          "name": "tests",
+          "refs": [],
+          "required": false,
+          "type": "array | null"
         }
       ],
       "type": "object",

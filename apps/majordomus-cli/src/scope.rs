@@ -13,6 +13,12 @@
 //! `repository.scope` reports the declaration and a tally of every tracked file against it.
 //! Nothing here reads a file's content beyond the first [`SNIFF_BYTES`], and the tally
 //! judges names and sizes only: content is judged when a file is read.
+//!
+//! The declaration also says where the repository's tests live: `tests`, pathspecs like
+//! `in`; absent, a `test/` or `tests/` directory at any depth ([`DEFAULT_TESTS`]). A test is a
+//! file a worker reads, so [`Scope::is_test`] admits only a path `in` admits as well. What
+//! reads it is the derivation that binds a skill to the tests naming it (I4256): an
+//! adopter's `tests/test_skills.py` proves a skill exactly as this repository's own cases do.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -40,6 +46,12 @@ pub const SKELETON_SCOPE: &str = "skeleton/ai/repo/scope.yaml";
 /// How many leading bytes decide whether content is text.
 pub const SNIFF_BYTES: usize = 8192;
 
+/// Where a repository's tests live when its declaration names none: the two directory
+/// names test runners of every stack use, at the root or beneath it (`tests/`, a crate's
+/// `apps/<crate>/tests/`, a site's `site/tests/`). The key is optional so that a repository
+/// declaring none reads under an executable that predates it.
+pub const DEFAULT_TESTS: &[&str] = &["**/test/**", "**/tests/**"];
+
 /// The pathspec every tracked file matches, for the tally.
 const EVERYTHING: &str = ":(glob)**";
 
@@ -56,6 +68,10 @@ pub struct Declaration {
     pub r#in: Vec<String>,
     /// What is never read; wins over `in`.
     pub out: Out,
+    /// Where the repository's tests live: pathspecs anchored at the repository root. Absent,
+    /// [`DEFAULT_TESTS`]; an empty list declares a repository with no tests.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tests: Option<Vec<String>>,
 }
 
 /// The `out:` mapping: every category optional, each the reason a path is out.
@@ -157,7 +173,27 @@ impl Declaration {
         Ok(d)
     }
 
-    /// Every pattern with where it stands, in document order: `in`, then each `out` list.
+    /// Where the repository's tests live: the declared `tests`, or [`DEFAULT_TESTS`] when
+    /// the key is absent.
+    ///
+    /// ```
+    /// use majordomus_cli::scope::Declaration;
+    /// use std::path::Path;
+    /// let text = "version: 1\nin:\n  - src/**\nout:\n  paths: ['.git/']\n";
+    /// let d = Declaration::parse(Path::new("s"), text).unwrap();
+    /// assert_eq!(d.tests(), ["**/test/**", "**/tests/**"]);
+    /// let own = format!("{text}tests:\n  - spec/**\n");
+    /// assert_eq!(Declaration::parse(Path::new("s"), &own).unwrap().tests(), ["spec/**"]);
+    /// ```
+    pub fn tests(&self) -> Vec<String> {
+        match &self.tests {
+            Some(declared) => declared.clone(),
+            None => DEFAULT_TESTS.iter().map(|p| p.to_string()).collect(),
+        }
+    }
+
+    /// Every pattern with where it stands, in document order: `in`, then each `out` list,
+    /// then `tests`.
     fn patterns(&self) -> Vec<(&'static str, &str)> {
         let mut v: Vec<(&'static str, &str)> = Vec::new();
         v.extend(self.r#in.iter().map(|p| ("in", p.as_str())));
@@ -178,6 +214,7 @@ impl Declaration {
             v.extend(f.paths.iter().map(|p| ("out.fixtures.paths", p.as_str())));
             v.extend(f.names.iter().map(|p| ("out.fixtures.names", p.as_str())));
         }
+        v.extend(self.tests.iter().flatten().map(|p| ("tests", p.as_str())));
         v
     }
 }
@@ -450,6 +487,7 @@ pub struct Scope {
     name_rules: Vec<Rule>,
     fixture_paths: Vec<Rule>,
     fixture_names: Vec<Rule>,
+    test_rules: Vec<Glob>,
 }
 
 impl std::fmt::Debug for Scope {
@@ -487,6 +525,11 @@ impl Scope {
             ),
             None => (Vec::new(), Vec::new()),
         };
+        let test_rules = declaration
+            .tests()
+            .iter()
+            .map(|p| compile_pathspec(p))
+            .collect();
         Scope {
             declaration,
             origin,
@@ -496,6 +539,7 @@ impl Scope {
             name_rules,
             fixture_paths,
             fixture_names,
+            test_rules,
         }
     }
 
@@ -584,6 +628,24 @@ impl Scope {
         };
         c.directory = directory;
         c
+    }
+
+    /// Is the path one of the repository's tests: matched by a `tests` pathspec (or
+    /// [`DEFAULT_TESTS`]) and admitted by name, so that a test out of scope is never read.
+    ///
+    /// ```
+    /// use majordomus_cli::scope::{Declaration, Origin, Scope};
+    /// use std::path::Path;
+    /// let text = "version: 1\nin:\n  - src/**\n  - tests/**\nout:\n  paths: ['**/fixtures/']\n";
+    /// let scope = Scope::compile(Declaration::parse(Path::new("s"), text).unwrap(), Origin::Repository, "s");
+    /// assert!(scope.is_test("tests/test_skills.py"));
+    /// assert!(scope.is_test("src/parser/tests/cases.rs"), "a tests/ directory at any depth");
+    /// assert!(!scope.is_test("src/main.rs"), "not a test path");
+    /// assert!(!scope.is_test("test/cases/01.sh"), "a test path the scope does not admit");
+    /// assert!(!scope.is_test("tests/fixtures/x.py"), "out wins over tests as it does over in");
+    /// ```
+    pub fn is_test(&self, path: &str) -> bool {
+        self.test_rules.iter().any(|g| g.matches(path)) && self.classify_name(path, false).is_in()
     }
 
     /// Is the path a fixture, by path or by name? The rule that says so.
@@ -812,6 +874,7 @@ impl Default for Scoped {
                     version: SCOPE_VERSION,
                     r#in: Vec::new(),
                     out: Out::default(),
+                    tests: None,
                 },
                 Origin::Distribution,
                 "",
@@ -1006,5 +1069,52 @@ out:
         bad(&TEXT.replace("'*.png'", "'img/*.png'"));
         bad(&format!("{TEXT}  colour: red\n"));
         bad("version: 1\nin: []\n");
+        bad(&format!("{TEXT}tests:\n  - /tests/**\n"));
+        bad(&format!("{TEXT}tests:\n  - tests/../x/**\n"));
+    }
+
+    #[test]
+    fn tests_live_where_the_declaration_says_and_default_to_test_and_tests() {
+        // absent: the two directory names every stack uses, at any depth, and only what `in`
+        // admits
+        let s = scope();
+        assert_eq!(s.declaration().tests(), DEFAULT_TESTS);
+        assert!(s.is_test("test/cases/01_a.sh"));
+        assert!(s.is_test("src/parser/tests/cases.rs"));
+        assert!(
+            !s.is_test("tests/test_x.py"),
+            "tests/ is a default test path the scope does not read"
+        );
+        assert!(!s.is_test("src/lib.rs"));
+        assert!(
+            !s.is_test("test/target/x.sh"),
+            "an out path is out of the tests too"
+        );
+
+        // declared: the declaration replaces the default, and a directory spelling works
+        let text = TEXT.replace("  - README.md\n", "  - README.md\n  - site/tests/**\n");
+        let own = format!("{text}tests:\n  - site/tests/\n  - test/cases/**\n");
+        let s = Scope::compile(
+            Declaration::parse(Path::new("s"), &own).unwrap(),
+            Origin::Repository,
+            "s",
+        );
+        assert_eq!(s.declaration().tests(), ["site/tests/", "test/cases/**"]);
+        assert!(s.is_test("site/tests/explorer.spec.mjs"));
+        assert!(s.is_test("test/cases/01_a.sh"));
+        assert!(!s.is_test("test/lib.sh"), "test/ is no longer declared");
+
+        // an empty list declares a repository with no tests
+        let none = format!("{TEXT}tests: []\n");
+        let s = Scope::compile(
+            Declaration::parse(Path::new("s"), &none).unwrap(),
+            Origin::Repository,
+            "s",
+        );
+        assert!(s.declaration().tests().is_empty());
+        assert!(!s.is_test("test/cases/01_a.sh"));
+
+        // the default scope admits nothing, so nothing is a test in it
+        assert!(!Scoped::default().scope.is_test("test/cases/01_a.sh"));
     }
 }

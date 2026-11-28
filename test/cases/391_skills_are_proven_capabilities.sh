@@ -37,10 +37,12 @@ mkdir -p .ai/repo/workflows test/cases
 printf '# Uses alpha\n\nFollow majordomus://skill/alpha.\n' > .ai/repo/workflows/uses-alpha.md
 printf '# %s alpha\ntrue\n' "$M" > test/cases/01_alpha.sh
 commit "alpha, invoked and named"
+# enforced: the vendored doctrine validates skills, and a repository that declares no CI model
+# owes no gate (I4256), so the one debt is the evidence no run has recorded yet
 expect_exit 0 "$RB" skills status
-expect_grep '^alpha +active +partial +not_run +no +no +yes$'
+expect_grep '^alpha +active +partial +not_run +no +yes +yes$'
 expect_exit 0 "$RB" skills verify
-expect_grep '1 skill\(s\), 0 failure\(s\), 2 warning\(s\): valid'
+expect_grep '1 skill\(s\), 0 failure\(s\), 1 warning\(s\): valid'
 # a page is owed only where the repository publishes skill pages (I4256): none here, then one
 verify; lacks warn:undocumented
 mkdir -p site/content/skills && printf '# Beta\n' > site/content/skills/beta.md && commit "a published skill page"

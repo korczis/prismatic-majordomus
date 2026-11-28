@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "936e730dc883347b5fa755e5f4f28acdeec61f573d01122e00c029741b65f0fc",
+    "fingerprint": "cf0d334056602612aa655399a4ec596f23f58b8371d0a36149fe0a33b401cd79",
     "summary": {
-      "total": 4129,
+      "total": 4130,
       "builtin": 235,
-      "declarative": 3894,
+      "declarative": 3895,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3894
+        "resource": 3895
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3904
+        "implemented": 3905
       },
       "mcp_tools": 219,
-      "mcp_resources": 3952,
+      "mcp_resources": 3953,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -85708,6 +85708,16 @@
                   "out": {
                     "$ref": "#/$defs/Out",
                     "description": "What is never read; wins over `in`."
+                  },
+                  "tests": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Where the repository's tests live: pathspecs anchored at the repository root. Absent,\n`DEFAULT_TESTS`; an empty list declares a repository with no tests."
                   }
                 },
                 "required": [
@@ -100752,7 +100762,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 712,
+        "capabilities": 713,
         "capability_ids": []
       },
       {
@@ -100846,7 +100856,7 @@
     ]
   },
   "index": {
-    "fingerprint": "679dada1e77cbfcf1941fc944e162dcae258ce0b503d459bd72861b69510d491",
+    "fingerprint": "eba9ce2f52f2e3de7a9e040a8b74e419c1e21f145ff247cea547ee969bc45f63",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100900,7 +100910,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 712,
+      "test": 713,
       "use-case": 49,
       "workspace": 1
     },
@@ -107152,7 +107162,7 @@
         "path": ".ai/repo/skills/README.md",
         "section": "skills",
         "source_class": "context",
-        "bytes": 7309
+        "bytes": 7602
       },
       {
         "uri": "majordomus://context/ai.repo.use-cases",
@@ -108087,7 +108097,7 @@
         "title": "CLI specification — `majordomus`",
         "path": "docs/CLI.md",
         "source_class": "document",
-        "bytes": 145759
+        "bytes": 146219
       },
       {
         "uri": "majordomus://document/docs/COCKPIT.md",
@@ -108510,7 +108520,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 146281
+        "bytes": 146135
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -108609,7 +108619,7 @@
         "title": "File schemas — every file Majordomus reads or writes",
         "path": "docs/SCHEMAS.md",
         "source_class": "document",
-        "bytes": 90591
+        "bytes": 90686
       },
       {
         "uri": "majordomus://document/docs/SCOPE.md",
@@ -108618,7 +108628,7 @@
         "title": "The repository scope",
         "path": "docs/SCOPE.md",
         "source_class": "document",
-        "bytes": 7826
+        "bytes": 8639
       },
       {
         "uri": "majordomus://document/docs/SHELL.md",
@@ -111976,7 +111986,7 @@
         "identity": "lib/skills.sh",
         "path": "lib/skills.sh",
         "source_class": "library",
-        "bytes": 28124
+        "bytes": 29257
       },
       {
         "uri": "majordomus://implementation/lib/start.sh",
@@ -124229,7 +124239,7 @@
         "path": ".ai/repo/project/issues/I4256.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2674
+        "bytes": 4768
       },
       {
         "uri": "majordomus://issue/I4257",
@@ -140574,7 +140584,7 @@
         "identity": "test/cases/391_skills_are_proven_capabilities.sh",
         "path": "test/cases/391_skills_are_proven_capabilities.sh",
         "source_class": "case",
-        "bytes": 11021
+        "bytes": 11197
       },
       {
         "uri": "majordomus://test/test/cases/3932_the_coverage_export_is_its_one_measurement.sh",
@@ -140998,7 +141008,7 @@
         "identity": "test/cases/4227_a_fleet_skill_is_proved_by_its_pack.sh",
         "path": "test/cases/4227_a_fleet_skill_is_proved_by_its_pack.sh",
         "source_class": "case",
-        "bytes": 10341
+        "bytes": 10792
       },
       {
         "uri": "majordomus://test/test/cases/4232_a_core_build_keeps_its_own_rlib.sh",
@@ -141031,6 +141041,14 @@
         "path": "test/cases/4253_every_skill_remedy_runs.sh",
         "source_class": "case",
         "bytes": 2298
+      },
+      {
+        "uri": "majordomus://test/test/cases/4256_a_skill_is_proved_where_the_adopter_tests.sh",
+        "kind": "test",
+        "identity": "test/cases/4256_a_skill_is_proved_where_the_adopter_tests.sh",
+        "path": "test/cases/4256_a_skill_is_proved_where_the_adopter_tests.sh",
+        "source_class": "case",
+        "bytes": 7857
       },
       {
         "uri": "majordomus://test/test/cases/4257_init_keeps_a_hand_written_provider_file.sh",
@@ -142878,7 +142896,7 @@
         "identity": "test/cases/95_skills.sh",
         "path": "test/cases/95_skills.sh",
         "source_class": "case",
-        "bytes": 19437
+        "bytes": 19694
       },
       {
         "uri": "majordomus://test/test/cases/960_a_task_starts_bound_to_what_it_serves.sh",
@@ -144005,7 +144023,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 712
+      "objects": 713
     },
     {
       "name": "use-case",

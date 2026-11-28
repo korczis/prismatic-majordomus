@@ -59,6 +59,8 @@ stamp "$F"
 commit "a fleet skill, installed and stamped"
 expect_exit 0 "$MJ" skills check
 expect_grep 'skills: 1 discovered, 1 valid'
+# skills check reads the proof through the waiver doctor applies (I4256)
+expect_grep "^OK +skill +\.ai/repo/skills/fleet-examplekit/SKILL\.md — proved by the fleet pack"
 doctor
 expect_no_grep '^FAIL skill '
 expect_grep "^OK +skill +\.ai/repo/skills/fleet-examplekit/SKILL\.md — proved by the fleet pack"
@@ -74,7 +76,11 @@ printf '\nA local addition.\n' >> "$F"; commit "a hand edit to the copy"
 doctor
 expect_grep "^FAIL skill +\.ai/repo/skills/fleet-examplekit/SKILL\.md — (untested|unused): orphan"
 expect_no_grep 'proved by the fleet pack'
-expect_grep "^WARN skill +\.ai/repo/skills/fleet-examplekit/SKILL\.md — unenforced"
+# no gate is owed where the repository declares no CI model (I4256), edited copy or not
+expect_no_grep "^WARN skill +\.ai/repo/skills/fleet-examplekit/SKILL\.md — unenforced"
+# and skills check reports the orphan doctor refuses
+expect_exit 10 "$MJ" skills check
+expect_grep "^FAIL skill +\.ai/repo/skills/fleet-examplekit/SKILL\.md — (untested|unused): orphan"
 
 # ---------------------------------------------------------------- not listed by the stamp
 skill fleet-examplekit

@@ -111,7 +111,10 @@ expect_grep 'status must be one of draft, active, deprecated'
 expect_grep 'body lacks a non-empty section for: Procedure Output'
 expect_grep "related skill 'nosuch' does not exist"
 expect_grep 'skills: 4 discovered, 3 valid'
-expect_grep 'failures: 2'
+# two from the shell's examination and the executable's contract finding: skills check reports
+# the proof half doctor fails on, so it counts what doctor refuses (I4256)
+expect_grep 'failures: 3'
+expect_grep "^FAIL skill +\.ai/repo/skills/broken/SKILL\.md — contract: unknown_key"
 # the listing still shows it, marked by its reason, rather than hiding it
 expect_exit 0 "$MJ" skills list
 expect_grep '^other +shiny '

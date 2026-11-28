@@ -73133,6 +73133,8 @@
             "A repository with no site/ gets no undocumented warning",
             "skills check and doctor report the same orphans"
           ],
+          "completed_at": "2026-11-28T17:02:48Z",
+          "completed_event": "sha256:c383185837b6086ef383dbd58932968e2f3ada5a1131d34d94eec85ddb2cb648",
           "created_at": "2026-10-27",
           "depends_on": [],
           "evidence_required": [
@@ -73145,12 +73147,25 @@
           "scope": [
             ".ai/repo/project/issues/I4256.yaml",
             "apps/majordomus-cli/src/skill/mod.rs",
+            "apps/majordomus-cli/src/scope.rs",
+            "apps/majordomus-cli/tests/skills.rs",
             "lib/skills.sh",
+            "share/schemas/majordomus/scope/scope.v1.schema.json",
+            "share/allow/scope.txt",
             "share/skeleton/ai/repo/scope.yaml",
-            "test/cases/4256_a_skill_is_proved_where_the_adopter_tests.sh"
+            "test/cases/4256_a_skill_is_proved_where_the_adopter_tests.sh",
+            "test/cases/391_skills_are_proven_capabilities.sh",
+            "test/cases/4227_a_fleet_skill_is_proved_by_its_pack.sh",
+            "test/cases/95_skills.sh",
+            "docs/SCOPE.md",
+            "docs/CLI.md",
+            "docs/SCHEMAS.md",
+            ".ai/repo/skills/README.md"
           ],
           "slug": "skill-proof-reads-the-adopters-layout",
-          "updated_at": "2026-10-27",
+          "started_at": "2026-11-28T17:01:23Z",
+          "started_event": "sha256:414b68c3af1deda8f801efb89c4a6bfc3dfae3794f0f10933f755bff960d2658",
+          "updated_at": "2026-11-28T17:02:48Z",
           "validation": [
             "bash test/run.sh 4256_a_skill_is_proved_where_the_adopter_tests"
           ]
@@ -113332,6 +113347,13 @@
         "label": "test/cases/4253_every_skill_remedy_runs.sh",
         "route": "/cockpit/objects/test/test-cases-4253-every-skill-remedy-runs-sh",
         "source": "test/cases/4253_every_skill_remedy_runs.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4256_a_skill_is_proved_where_the_adopter_tests.sh",
+        "kind": "test",
+        "label": "test/cases/4256_a_skill_is_proved_where_the_adopter_tests.sh",
+        "route": "/cockpit/objects/test/test-cases-4256-a-skill-is-proved-where-the-adopter-tests-sh",
+        "source": "test/cases/4256_a_skill_is_proved_where_the_adopter_tests.sh"
       },
       {
         "id": "majordomus://test/test/cases/4257_init_keeps_a_hand_written_provider_file.sh",
@@ -164201,6 +164223,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4256_a_skill_is_proved_where_the_adopter_tests.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4257_init_keeps_a_hand_written_provider_file.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -169527,8 +169554,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4607,
-      "edges": 10378,
+      "nodes": 4608,
+      "edges": 10379,
       "acyclic": false,
       "truncated": false
     }
