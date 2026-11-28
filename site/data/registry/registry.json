@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "936e730dc883347b5fa755e5f4f28acdeec61f573d01122e00c029741b65f0fc",
+    "fingerprint": "8a24e6a5e5c2be22d518833c117d531b83f3030a39835578e8295e4811655e21",
     "summary": {
-      "total": 4129,
+      "total": 4131,
       "builtin": 235,
-      "declarative": 3894,
+      "declarative": 3896,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3894
+        "resource": 3896
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3904
+        "implemented": 3906
       },
       "mcp_tools": 219,
-      "mcp_resources": 3952,
+      "mcp_resources": 3954,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -38507,7 +38507,7 @@
         "module": "guard",
         "kind": "query",
         "title": "Judge one edit",
-        "description": "Whether the given session may write the given path now: allowed when the policy's session.edits_require_claim is off, the path is outside the checkout or its local state, the repository declares no enabled mesh, the active task's scope covers it, or a live mesh claim of the session covers it; refused as unclaimed otherwise, with the remedy. What cannot be read — the policy, the mesh — is let through and named, never refused.",
+        "description": "Whether the given session may write the given path now: allowed when the policy's session.edits_require_claim is off, the path is outside the checkout or its local state, the repository declares no enabled mesh, the active task's scope covers it, or a live mesh claim of the session covers it; otherwise the ground is unclaimed, with the remedy: refused under session.edit_guard_mode: refuse, and let through and still named under advisory, the default (I3322). What cannot be read — the policy, the mesh — is let through and named, never refused.",
         "input": {
           "name": "GuardEditInput",
           "schema": {
@@ -38548,7 +38548,7 @@
               },
               "ground": {
                 "type": "string",
-                "description": "Why, as one word: `off`, `outside`, `local`, `no_mesh`, `task`, `claim`,\n`undecided` or `unclaimed`. Only `unclaimed` refuses."
+                "description": "Why, as one word: `off`, `outside`, `local`, `no_mesh`, `task`, `claim`,\n`undecided` or `unclaimed`. Only `unclaimed` refuses, and only under\n`session.edit_guard_mode: refuse`; under `advisory` it is allowed and reported."
               },
               "detail": {
                 "type": "string",
@@ -38559,7 +38559,7 @@
                   "string",
                   "null"
                 ],
-                "description": "What makes the edit allowed, when it is refused."
+                "description": "What makes the edit claimed, when no claim covers it: refused, or let through only\nbecause the guard is advisory."
               }
             },
             "required": [
@@ -100028,7 +100028,7 @@
       {
         "id": "guard",
         "title": "Edit guard",
-        "description": "Whether a write to a file of this checkout is covered by a claim: the active task's scope, or a live mesh claim of the writing session. The judgement a provider's pre-tool hook asks before every edit (majordomus guard hook), switched by session.edits_require_claim.",
+        "description": "Whether a write to a file of this checkout is covered by a claim: the active task's scope, or a live mesh claim of the writing session. The judgement a provider's pre-tool hook asks before every edit (majordomus guard hook), switched by session.edits_require_claim and made to refuse by session.edit_guard_mode.",
         "stability": "experimental",
         "source": "builtin",
         "capabilities": 1,
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 712,
+        "capabilities": 714,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "679dada1e77cbfcf1941fc944e162dcae258ce0b503d459bd72861b69510d491",
+    "fingerprint": "92d04d230709e2e2a2085ed0a725c6cf7fccbda82fbcbb6e99f1d8cc3c777662",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100900,7 +100900,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 712,
+      "test": 714,
       "use-case": 49,
       "workspace": 1
     },
@@ -108429,7 +108429,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 102178
+        "bytes": 103837
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 146281
+        "bytes": 146091
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -111640,7 +111640,7 @@
         "identity": "lib/capture.sh",
         "path": "lib/capture.sh",
         "source_class": "library",
-        "bytes": 170507
+        "bytes": 177657
       },
       {
         "uri": "majordomus://implementation/lib/changed.sh",
@@ -111728,7 +111728,7 @@
         "identity": "lib/doctor.sh",
         "path": "lib/doctor.sh",
         "source_class": "library",
-        "bytes": 121666
+        "bytes": 125608
       },
       {
         "uri": "majordomus://implementation/lib/doctrine.sh",
@@ -121160,7 +121160,7 @@
         "path": ".ai/repo/project/issues/I3322.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3953
+        "bytes": 4083
       },
       {
         "uri": "majordomus://issue/I3323",
@@ -132443,7 +132443,7 @@
         "path": ".ai/repo/policy.yaml",
         "section": "policy",
         "source_class": "policy",
-        "bytes": 26319
+        "bytes": 26909
       },
       {
         "uri": "majordomus://profile/debugging",
@@ -139302,7 +139302,7 @@
         "identity": "test/cases/3069_an_edit_no_claim_covers_is_refused.sh",
         "path": "test/cases/3069_an_edit_no_claim_covers_is_refused.sh",
         "source_class": "case",
-        "bytes": 5718
+        "bytes": 6228
       },
       {
         "uri": "majordomus://test/test/cases/3073_context_knowledge_slice.sh",
@@ -141199,6 +141199,22 @@
         "path": "test/cases/4512_no_derived_page_outgrows_the_index.sh",
         "source_class": "case",
         "bytes": 6738
+      },
+      {
+        "uri": "majordomus://test/test/cases/4521_the_edit_guard_is_wired_in_the_generated_settings.sh",
+        "kind": "test",
+        "identity": "test/cases/4521_the_edit_guard_is_wired_in_the_generated_settings.sh",
+        "path": "test/cases/4521_the_edit_guard_is_wired_in_the_generated_settings.sh",
+        "source_class": "case",
+        "bytes": 11228
+      },
+      {
+        "uri": "majordomus://test/test/cases/4522_an_unclaimed_edit_is_reported_through_the_generated_settings.sh",
+        "kind": "test",
+        "identity": "test/cases/4522_an_unclaimed_edit_is_reported_through_the_generated_settings.sh",
+        "path": "test/cases/4522_an_unclaimed_edit_is_reported_through_the_generated_settings.sh",
+        "source_class": "case",
+        "bytes": 8402
       },
       {
         "uri": "majordomus://test/test/cases/4561_an_empty_cargo_dir_variable_is_read_as_unset.sh",
@@ -144005,7 +144021,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 712
+      "objects": 714
     },
     {
       "name": "use-case",
@@ -164025,7 +164041,7 @@
             "route": "/docs/cli/guard/hook/",
             "executable": true,
             "usage": "majordomus guard hook [OPTIONS]",
-            "about": "Judge the tool call a provider's pre-tool payload (on stdin) is about to make; exit 2 with the reason and the remedy when no claim covers the file it edits, or when its shell command starts a build (cargo, rustc, scripts/derive, scripts/rust-*) over ssh on a declared offload host outside `majordomus offload`; 0 otherwise",
+            "about": "Judge the tool call a provider's pre-tool payload (on stdin) is about to make; exit 2 with the reason and the remedy when its shell command starts a build (cargo, rustc, scripts/derive, scripts/rust-*) over ssh on a declared offload host outside `majordomus offload`, or when no claim covers the file it edits and session.edit_guard_mode is refuse; 0 otherwise; under advisory, the default, an unclaimed edit is said on stderr and recorded, and exits 0",
             "args": [
               {
                 "name": "provider",
@@ -181727,7 +181743,7 @@
         "name": "majordomus_guard_edit",
         "id": "guard.edit",
         "title": "Judge one edit",
-        "description": "Whether the given session may write the given path now: allowed when the policy's session.edits_require_claim is off, the path is outside the checkout or its local state, the repository declares no enabled mesh, the active task's scope covers it, or a live mesh claim of the session covers it; refused as unclaimed otherwise, with the remedy. What cannot be read — the policy, the mesh — is let through and named, never refused.",
+        "description": "Whether the given session may write the given path now: allowed when the policy's session.edits_require_claim is off, the path is outside the checkout or its local state, the repository declares no enabled mesh, the active task's scope covers it, or a live mesh claim of the session covers it; otherwise the ground is unclaimed, with the remedy: refused under session.edit_guard_mode: refuse, and let through and still named under advisory, the default (I3322). What cannot be read — the policy, the mesh — is let through and named, never refused.",
         "kind": "query",
         "read_only": true,
         "effect": "read",

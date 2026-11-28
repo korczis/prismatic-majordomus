@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.4.0",
-  "source_hash": "f90d3b066257d562fca7f141c4bc61cd2889c6ebb5bec30cb668bf5c55e83954",
+  "source_hash": "189fe08883a891fc8a6ed93dbffb40bf861695ba567f260106bc7565a28df2c2",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -930,6 +930,8 @@
     "test/cases/4406_a_chart_is_read_by_pointing_at_it.sh",
     "test/cases/44_model_doctrine.sh",
     "test/cases/4512_no_derived_page_outgrows_the_index.sh",
+    "test/cases/4521_the_edit_guard_is_wired_in_the_generated_settings.sh",
+    "test/cases/4522_an_unclaimed_edit_is_reported_through_the_generated_settings.sh",
     "test/cases/4561_an_empty_cargo_dir_variable_is_read_as_unset.sh",
     "test/cases/4562_an_issue_joins_a_closed_milestone_by_number.sh",
     "test/cases/4563_the_live_site_is_probed_in_a_real_browser.sh",
