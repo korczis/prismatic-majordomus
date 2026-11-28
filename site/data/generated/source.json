@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.3.0",
-  "source_hash": "ad1ed94f8723cf33e830980f65865de9284e7c2237bc672ef66989df0b1937ad",
+  "source_hash": "35ce9ec655903d4fe0d1ade69b4fbe3e4dc621919abd74b3dbc1cf7a54548c32",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -882,6 +882,7 @@
     "test/cases/4003_devtask_implement_claims_creates_and_starts_once.sh",
     "test/cases/4004_an_execution_holds_its_issue_claim.sh",
     "test/cases/4005_proceed_step_is_one_idempotent_work_order.sh",
+    "test/cases/4006_heavy_work_shares_the_machine.sh",
     "test/cases/4007_an_idle_server_leaves_by_itself.sh",
     "test/cases/4008_a_push_that_only_deletes_plans_nothing.sh",
     "test/cases/400_derivation_is_one_graph.sh",

@@ -374,6 +374,13 @@
     {
       "document": "editors/domain",
       "format": "markdown",
+      "path": ".claude/skills/mj-machine/SKILL.md",
+      "schema": null,
+      "source": "module:machine"
+    },
+    {
+      "document": "editors/domain",
+      "format": "markdown",
       "path": ".claude/skills/mj-mcp/SKILL.md",
       "schema": null,
       "source": "module:mcp"
@@ -1112,6 +1119,13 @@
       "path": "docs/generated/modules/lifecycle.md",
       "schema": null,
       "source": "the `lifecycle` module of the canonical Majordomus capability registry"
+    },
+    {
+      "document": "modules/machine",
+      "format": "markdown",
+      "path": "docs/generated/modules/machine.md",
+      "schema": null,
+      "source": "the `machine` module of the canonical Majordomus capability registry"
     },
     {
       "document": "modules/mcp",
@@ -2806,6 +2820,13 @@
       ],
       "id": "modules/lifecycle",
       "source": "the `lifecycle` module of the canonical Majordomus capability registry"
+    },
+    {
+      "formats": [
+        "markdown"
+      ],
+      "id": "modules/machine",
+      "source": "the `machine` module of the canonical Majordomus capability registry"
     },
     {
       "formats": [

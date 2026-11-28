@@ -6,22 +6,22 @@ generated: "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the benchmark proje
 generator: majordomus-cli 1.3.0
 coverage:
   - scope: direct
-    required: 233
-    covered: 187
+    required: 236
+    covered: 188
     missing: 0
-    waived: 46
+    waived: 48
     inapplicable: 0
   - scope: http
-    required: 221
-    covered: 185
+    required: 224
+    covered: 186
     missing: 0
-    waived: 36
+    waived: 38
     inapplicable: 0
   - scope: mcp
-    required: 217
-    covered: 182
+    required: 220
+    covered: 183
     missing: 0
-    waived: 35
+    waived: 37
     inapplicable: 0
   - scope: system
     required: 14
@@ -30,10 +30,10 @@ coverage:
     waived: 0
     inapplicable: 0
   - scope: total
-    required: 685
-    covered: 568
+    required: 694
+    covered: 571
     missing: 0
-    waived: 117
+    waived: 123
     inapplicable: 0
 capabilities:
   - id: artifacts.list
@@ -1081,6 +1081,32 @@ capabilities:
     http: covered
     cases:
       - default
+  - id: machine.slot.acquire
+    module: machine
+    kind: command
+    cache: "—"
+    direct: waived
+    mcp: waived
+    http: waived
+    cases: []
+  - id: machine.slot.release
+    module: machine
+    kind: command
+    cache: "—"
+    direct: waived
+    mcp: waived
+    http: waived
+    cases: []
+  - id: machine.slot.status
+    module: machine
+    kind: query
+    cache: "—"
+    direct: covered
+    mcp: covered
+    http: covered
+    cases:
+      - the-machine
+      - a-build-directory
   - id: mcp.projection
     module: mcp
     kind: query
