@@ -187,6 +187,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2148` | shares share/skeleton with I4599; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4605; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4606; they may not run concurrently |
+| WARN | `scope_conflict` | `I2148` | shares lib/init.sh with I4611; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4615; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4616; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares apps/majordomus-cli/src/capability/builtin/mcp.rs with I4622; they may not run concurrently |
