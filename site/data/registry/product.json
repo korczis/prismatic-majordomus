@@ -3,9 +3,9 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.2.0"
+    "version": "1.4.0"
   },
-  "fingerprint": "b548080184badda1118ce404e15878ec5ad3352412c3ae6d70ac812f4219d21d",
+  "fingerprint": "4190f38d3a67fd3e8cf403a89c1e96814d6ff22c336bfb52c91b5e988dbf54cb",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -1162,7 +1162,7 @@
         "use_cases": 6,
         "rules": 13,
         "enforced_rules": 11,
-        "capabilities": 91,
+        "capabilities": 93,
         "moments": 17
       },
       "evidence": {
@@ -4750,10 +4750,20 @@
         {
           "id": "server",
           "title": "Server",
-          "description": "The shared server of this checkout and of every other checkout of the same git repository: what each lease says, whether the server it names answers, whether what answers is the code on disk at this executable's version, where each runtime stands and how it got there, and how many peers each one holds.",
+          "description": "The shared server of this checkout and of every other checkout of the same git repository: what each lease says, whether the server it names answers, whether what answers is the code on disk at this executable's version, where each runtime stands and how it got there, and how many peers each one holds; and every Majordomus runtime of this user on this host, read from leases with no checkout open.",
           "stability": "behaviorally_verified",
           "source_path": "apps/majordomus-cli/src/capability/builtin/server.rs",
           "capabilities": [
+            {
+              "id": "server.runtimes",
+              "title": "Every Majordomus runtime of this user on this host",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_runtimes",
+              "resource": "majordomus://runtimes",
+              "route": "GET /api/v1/runtimes",
+              "cli": "majordomus runtimes"
+            },
             {
               "id": "server.status",
               "title": "The shared server, and every server of the repository",
@@ -4790,6 +4800,15 @@
               "tool": "majordomus_worktree_inspect",
               "route": "GET /api/v1/worktrees/inspect",
               "cli": "majordomus worktree inspect"
+            },
+            {
+              "id": "worktree.liveness",
+              "title": "Whether anybody uses a tree or build directory: keep or reclaim",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_worktree_liveness",
+              "route": "POST /api/v1/worktrees/liveness",
+              "cli": "majordomus worktree liveness"
             },
             {
               "id": "worktree.migration_plan",
@@ -5202,11 +5221,11 @@
         "worktrees"
       ],
       "counts": {
-        "capabilities": 19,
-        "mcp_tools": 19,
-        "mcp_resources": 2,
-        "http_routes": 19,
-        "cli_paths": 13,
+        "capabilities": 21,
+        "mcp_tools": 21,
+        "mcp_resources": 3,
+        "http_routes": 21,
+        "cli_paths": 15,
         "commands": 3,
         "objects": 0,
         "rules": 5,
@@ -5318,6 +5337,15 @@
               "tool": "majordomus_worktree_inspect",
               "route": "GET /api/v1/worktrees/inspect",
               "cli": "majordomus worktree inspect"
+            },
+            {
+              "id": "worktree.liveness",
+              "title": "Whether anybody uses a tree or build directory: keep or reclaim",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_worktree_liveness",
+              "route": "POST /api/v1/worktrees/liveness",
+              "cli": "majordomus worktree liveness"
             },
             {
               "id": "worktree.migration_plan",
@@ -5486,11 +5514,11 @@
         "planning"
       ],
       "counts": {
-        "capabilities": 8,
-        "mcp_tools": 8,
+        "capabilities": 9,
+        "mcp_tools": 9,
         "mcp_resources": 2,
-        "http_routes": 8,
-        "cli_paths": 8,
+        "http_routes": 9,
+        "cli_paths": 9,
         "commands": 0,
         "objects": 0,
         "rules": 2,
@@ -7565,7 +7593,7 @@
         },
         {
           "name": "knowledge",
-          "objects": 221
+          "objects": 222
         },
         {
           "name": "document",
@@ -7842,11 +7870,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 756,
+        "mcp_resources": 757,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 753,
+        "objects": 754,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -13050,7 +13078,7 @@
         },
         {
           "name": "release-record",
-          "objects": 44
+          "objects": 45
         }
       ],
       "rule_refs": [
@@ -13218,11 +13246,11 @@
       "counts": {
         "capabilities": 10,
         "mcp_tools": 10,
-        "mcp_resources": 46,
+        "mcp_resources": 47,
         "http_routes": 10,
         "cli_paths": 5,
         "commands": 4,
-        "objects": 45,
+        "objects": 46,
         "rules": 4,
         "enforced_rules": 4,
         "docs": 3,
@@ -13654,23 +13682,23 @@
       "kind_refs": [
         {
           "name": "milestone",
-          "objects": 117
+          "objects": 120
         },
         {
           "name": "issue",
-          "objects": 1276
+          "objects": 1327
         },
         {
           "name": "intent",
-          "objects": 45
+          "objects": 46
         },
         {
           "name": "gap",
-          "objects": 5
+          "objects": 6
         },
         {
           "name": "critique",
-          "objects": 40
+          "objects": 41
         }
       ],
       "rule_refs": [
@@ -13868,11 +13896,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1486,
+        "mcp_resources": 1543,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1483,
+        "objects": 1540,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -17762,7 +17790,7 @@
       },
       {
         "id": "critique",
-        "title": "critique (40)",
+        "title": "critique (41)",
         "features": [
           "planning"
         ]
@@ -17804,28 +17832,28 @@
       },
       {
         "id": "gap",
-        "title": "gap (5)",
+        "title": "gap (6)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "intent",
-        "title": "intent (45)",
+        "title": "intent (46)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "issue",
-        "title": "issue (1276)",
+        "title": "issue (1327)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "knowledge",
-        "title": "knowledge (221)",
+        "title": "knowledge (222)",
         "features": [
           "knowledge"
         ]
@@ -17839,7 +17867,7 @@
       },
       {
         "id": "milestone",
-        "title": "milestone (117)",
+        "title": "milestone (120)",
         "features": [
           "planning"
         ]
@@ -17874,7 +17902,7 @@
       },
       {
         "id": "release-record",
-        "title": "release-record (44)",
+        "title": "release-record (45)",
         "features": [
           "install"
         ]
@@ -18878,17 +18906,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4064,
-    "builtin": 233,
-    "declarative": 3831,
+    "capabilities": 4129,
+    "builtin": 235,
+    "declarative": 3894,
     "modules": 62,
-    "mcp_tools": 217,
-    "mcp_resources": 3888,
-    "http_routes": 221,
-    "cli_commands": 229,
+    "mcp_tools": 219,
+    "mcp_resources": 3952,
+    "http_routes": 223,
+    "cli_commands": 231,
     "shell_commands": 30,
     "kinds": 34,
-    "objects": 3831,
+    "objects": 3894,
     "by_kind": {
       "adr": 170,
       "application": 5,
@@ -18897,31 +18925,31 @@
       "claim": 250,
       "command": 31,
       "context": 39,
-      "critique": 40,
+      "critique": 41,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
       "document": 362,
       "domain": 6,
       "feature": 29,
-      "gap": 5,
+      "gap": 6,
       "implementation": 54,
-      "intent": 45,
-      "issue": 1276,
-      "knowledge": 221,
+      "intent": 46,
+      "issue": 1327,
+      "knowledge": 222,
       "mesh-declaration": 1,
-      "milestone": 117,
+      "milestone": 120,
       "moment": 38,
       "policy": 1,
       "profile": 4,
       "prompt": 5,
-      "release-record": 44,
+      "release-record": 45,
       "rule": 192,
       "scope": 1,
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 709,
+      "test": 713,
       "use-case": 49,
       "workspace": 1
     },
