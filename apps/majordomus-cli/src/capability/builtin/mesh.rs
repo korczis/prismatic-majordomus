@@ -556,8 +556,7 @@ pub fn enrolled_here(ctx: &Context) -> Option<String> {
     config
         .trust
         .allow
-        .iter()
-        .any(|k| *k == identity.public.public_key)
+        .contains(&identity.public.public_key)
         .then(|| identity.public.node_id.as_str().to_string())
 }
 
