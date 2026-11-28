@@ -56,13 +56,17 @@ H
   [ "$dry" = 1 ] || mj_ensure_layout
 
   local tmp; tmp="$(mktemp -d "${TMPDIR:-/tmp}/mj.up.XXXXXX")"
-  # The profiles and skills the tool ships, before the policy hash: a profile added or
-  # refreshed here is part of the policy every projection below is stamped with, and a skill
-  # is in place before anything is projected from the layer. A dry run or a diff writes
-  # nothing and hashes a staged copy of the profiles instead.
-  if [ -n "$diff_target" ]; then mj_shipped_deliver dry "$tmp/profiles" > /dev/null; MJ_PROFILES_DIR="$tmp/profiles"
-  elif [ "$dry" = 1 ]; then mj_shipped_deliver dry "$tmp/profiles"; MJ_PROFILES_DIR="$tmp/profiles"
-  else mj_shipped_deliver update; fi
+  # The profiles and skills the tool ships are planned first and written last. The policy is
+  # hashed over the profiles the layer will hold once the plan is delivered, staged here, so
+  # every projection is stamped with them; nothing shipped is written until every projection
+  # has passed and the personal guard has run, so a refused update leaves none behind. The
+  # projections read no skill, so the staged profiles are all the hash needs. A stamp that is
+  # not wholly ours plans nothing and is named.
+  local ship=1 profiles_dir="$MJ_PROFILES_DIR"
+  if mj_shipped_plan "$tmp/ship"; then
+    [ -n "$diff_target" ] || mj_shipped_report "$tmp/ship" "$([ "$dry" = 1 ] && printf dry || printf update)"
+  else ship=0; [ -n "$diff_target" ] || mj_shipped_foreign; fi
+  mj_shipped_stage "$tmp/ship" "$tmp/profiles"; MJ_PROFILES_DIR="$tmp/profiles"
   # policy hash: policy + profiles, in that order, concatenated
   mj_policy_cat > "$tmp/policy.cat"
   local psha; psha="$(mj_sha256 "$tmp/policy.cat")"
@@ -156,6 +160,7 @@ H
   for p in $plan; do printf '%s %s\n' "${p%%:*}" "${p#*:}"; done
   [ "$dry" = 1 ] && mj_update_skill_pointers check
   if [ "$dry" = 1 ]; then rm -rf "$tmp"; return 0; fi
+  MJ_PROFILES_DIR="$profiles_dir"
 
   # Under a personal layer every target is covered before any is written, and a target the
   # project tracks refuses the whole update: half of it written is worse than none (ADR 0145).
@@ -164,6 +169,9 @@ H
     mj_personal_guard "$(mj_pol "projections.$i.target")"
     i=$((i+1))
   done
+  # the shipped files, now that nothing can refuse the update: all of them with their stamp,
+  # or none (a failure ends the command before a projection is written)
+  [ "$ship" = 0 ] || mj_shipped_commit "$tmp/ship" update
   # write atomically, every target
   i=0
   while [ -n "$(mj_pol "projections.$i.target")" ]; do
@@ -331,36 +339,63 @@ mj_shipped_sources() {
   return 0
 }
 
-# the stamp's valid rows, `<sha> TAB <path> TAB <kind> TAB <source>`: a profile delivered as
-# <profiles>/<name>.yaml from profiles/<name>.yaml, a skill as <skills>/<id>/SKILL.md from
-# ai/repo/skills/<id>/SKILL.md (never a fleet- id, which is the fleet pack's); nothing else
+# mj_shipped_rows OUT — the stamp's rows, `<sha> TAB <path> TAB <kind> TAB <source>`, into OUT;
+# 0 when the stamp is absent or wholly one this version writes, 1 with the reason in
+# MJ_SHIPPED_FOREIGN when it exists and is anything else. Wholly ours: a regular file whose
+# first line is the format line and every other line a comment, blank, or a row of the form
+# the delivery writes (a profile delivered as <profiles>/<name>.yaml from profiles/<name>.yaml,
+# a skill as <skills>/<id>/SKILL.md from ai/repo/skills/<id>/SKILL.md, never a fleet- id),
+# no path twice. A trailing CR is dropped from every line first, as the executable's reader
+# drops it (str::lines), so the two read one stamp alike. A stamp read as empty would let the
+# first delivery rewrite it, wiping every row and re-adding what the layer removed: anything
+# not wholly ours is never read as empty.
+MJ_SHIPPED_FOREIGN=""
 mj_shipped_rows() {
-  local stamp; stamp="$(mj_shipped_stamp)"
-  [ -f "$stamp" ] && [ "$(head -n 1 "$stamp")" = "# $MJ_SHIPPED_STAMP_FORMAT" ] || return 0
+  local out="$1" stamp; stamp="$(mj_shipped_stamp)"
+  MJ_SHIPPED_FOREIGN=""; : > "$out"
+  [ -e "$stamp" ] || [ -L "$stamp" ] || return 0
+  if [ -L "$stamp" ] || [ ! -f "$stamp" ]; then MJ_SHIPPED_FOREIGN="it is not a regular file"; return 1; fi
   # through the environment, not -v: a path is data, and awk expands escapes in a -v value
-  p="$(mj_rel "$MJ_PROFILES_DIR")" s="$(mj_rel "$MJ_SKILLS_DIR")" LC_ALL=C awk -F'\t' '
-    /^#/ || NF != 4 || length($1) != 64 || $1 ~ /[^0-9a-f]/ { next }
-    $3 == "profile" && $4 ~ /^profiles\/[a-z0-9][a-z0-9_-]*\.yaml$/ && $2 == ENVIRON["p"] "/" substr($4, 10) { print; next }
-    $3 == "skill" && $4 ~ /^ai\/repo\/skills\/[a-z][a-z0-9-]*\/SKILL\.md$/ && $4 !~ /^ai\/repo\/skills\/fleet-/ \
-      && $2 == ENVIRON["s"] "/" substr($4, 16) { print }' "$stamp"
+  MJ_SHIPPED_FOREIGN="$(o="$out" f="# $MJ_SHIPPED_STAMP_FORMAT" p="$(mj_rel "$MJ_PROFILES_DIR")" s="$(mj_rel "$MJ_SKILLS_DIR")" \
+    LC_ALL=C awk -F'\t' '
+    { sub(/\r$/, "") }
+    NR == 1 { if ($0 != ENVIRON["f"]) { print "its first line is not \"" ENVIRON["f"] "\""; bad = 1; exit } next }
+    /^#/ || $0 == "" { next }
+    NF == 4 && length($1) == 64 && $1 !~ /[^0-9a-f]/ \
+      && (($3 == "profile" && $4 ~ /^profiles\/[a-z0-9][a-z0-9_-]*\.yaml$/ && $2 == ENVIRON["p"] "/" substr($4, 10)) \
+       || ($3 == "skill" && $4 ~ /^ai\/repo\/skills\/[a-z][a-z0-9-]*\/SKILL\.md$/ && $4 !~ /^ai\/repo\/skills\/fleet-/ \
+           && $2 == ENVIRON["s"] "/" substr($4, 16))) {
+      if (seen[$2]++) { print "line " NR " names " $2 " a second time"; bad = 1; exit }
+      print > (ENVIRON["o"]); next
+    }
+    { print "line " NR " is not a row this version writes"; bad = 1; exit }
+    END { if (!bad && NR == 0) print "it is empty" }' "$stamp")"
+  [ -z "$MJ_SHIPPED_FOREIGN" ] && return 0
+  : > "$out"; return 1
 }
 
 # mj_shipped_plan OUT — one `<verdict> TAB <kind> TAB <source> TAB <destination> TAB <sha of
-# the source>` per shipped file, and the valid rows in OUT.rows. The verdicts: add (no file, no
-# row), removed (a row, no file), current (the row's bytes, which are the tool's), refresh (the
-# row's bytes, and the tool ships others), edited (a row, other bytes), own (no row, whatever
-# its bytes: the layer's own file, which nothing here writes or stamps)
+# the source>` per shipped file, and the stamp's rows in OUT.rows; 1, with nothing planned,
+# when the stamp is not wholly ours (MJ_SHIPPED_FOREIGN says why). The verdicts: add (no
+# file, no row), removed (a row, no file), current (the row's bytes, which are the tool's),
+# refresh (the row's bytes, and the tool ships others), edited (a row, other bytes), own (no
+# row, whatever its bytes; a symlink at the destination or as its directory, dangling or not;
+# a file that cannot be read): the layer's own, which nothing here writes through, over or
+# into, and never stamps
 mj_shipped_plan() {
   local out="$1" kind src dst new have row v
-  mj_shipped_rows > "$out.rows"
   : > "$out"
+  mj_shipped_rows "$out.rows" || return 1
   while IFS=$'\t' read -r kind src dst; do
-    new="$(mj_sha256_hex "$MJ_SKELETON_DIR/$src")"
+    new="$(mj_sha256_hex "$MJ_SKELETON_DIR/$src" 2>/dev/null)"
+    [ -n "$new" ] || mj_die "$MJ_EX_INTERNAL" "shipped: cannot read $MJ_SKELETON_DIR/$src, which this distribution ships; nothing shipped was written"
     row="$(d="$dst" awk -F'\t' '$2 == ENVIRON["d"] { print $1; exit }' "$out.rows")"
-    if [ ! -e "$MJ_ROOT/$dst" ]; then v=add; [ -z "$row" ] || v=removed
+    if [ -L "$MJ_ROOT/$dst" ] || [ -L "$(dirname "$MJ_ROOT/$dst")" ]; then v=own
+    elif [ ! -e "$MJ_ROOT/$dst" ]; then v=add; [ -z "$row" ] || v=removed
     else
-      have="$(mj_sha256_hex "$MJ_ROOT/$dst")"
-      if [ -n "$row" ]; then
+      have="$(mj_sha256_hex "$MJ_ROOT/$dst" 2>/dev/null)"
+      if [ -z "$have" ]; then v=own
+      elif [ -n "$row" ]; then
         if [ "$have" != "$row" ]; then v=edited; elif [ "$have" = "$new" ]; then v=current; else v=refresh; fi
       else v=own; fi
     fi
@@ -368,52 +403,110 @@ mj_shipped_plan() {
   done < <(mj_shipped_sources)
 }
 
-# mj_shipped_deliver MODE [STAGE] — MODE init adds what is absent and says nothing else (init
-# overwrites nothing; what it created goes into MJ_INIT_CREATED); update also refreshes, and
-# names every file it keeps; dry says what update would do and writes nothing but,
-# when STAGE is given, a copy of the profiles with the planned ones in it, so that a dry run
-# hashes the policy the real run would stamp
-mj_shipped_deliver() {
-  local mode="$1" stage="${2:-}" tmp v kind src dst new stamp rel n=0
-  tmp="$(mktemp -d "${TMPDIR:-/tmp}/mj.ship.XXXXXX")"
-  stamp="$(mj_shipped_stamp)"; rel="$(mj_rel "$stamp")"
-  mj_shipped_plan "$tmp/plan"
-  if [ -n "$stage" ]; then mkdir -p "$stage"; cp "$MJ_PROFILES_DIR"/*.yaml "$stage/" 2>/dev/null || true; fi
-  cp "$tmp/plan.rows" "$tmp/rows"
+# mj_shipped_report PLAN MODE — what a plan keeps and, for MODE dry, what update would write
+mj_shipped_report() {
+  local v kind src dst new
   while IFS=$'\t' read -r v kind src dst new; do
-    [ "$mode" = init ] && [ "$v" != add ] && continue
     case "$v" in
-      add|refresh)
-        if [ "$mode" = dry ]; then
-          printf 'shipped: would %s %s\n' "$v" "$dst"
-          [ -z "$stage" ] || [ "$kind" != profile ] || cp "$MJ_SKELETON_DIR/$src" "$stage/${dst##*/}"
-          continue
-        fi
-        mkdir -p "$(dirname "$MJ_ROOT/$dst")"
-        cp "$MJ_SKELETON_DIR/$src" "$MJ_ROOT/$dst.mj-tmp" && mv "$MJ_ROOT/$dst.mj-tmp" "$MJ_ROOT/$dst"
-        d="$dst" awk -F'\t' '$2 != ENVIRON["d"]' "$tmp/rows" > "$tmp/rows.next"
-        printf '%s\t%s\t%s\t%s\n' "$new" "$dst" "$kind" "$src" >> "$tmp/rows.next"
-        mv "$tmp/rows.next" "$tmp/rows"; n=$((n + 1))
-        case "$mode:$v" in
-          init:*) MJ_INIT_CREATED="$MJ_INIT_CREATED $dst" ;;
-          *:add) printf 'shipped: added %s\n' "$dst" ;;
-          *) printf 'shipped: refreshed %s\n' "$dst" ;;
-        esac ;;
+      add|refresh) [ "$2" != dry ] || printf 'shipped: would %s %s\n' "$v" "$dst" ;;
       own) printf 'shipped: kept %s (the layer'"'"'s own)\n' "$dst" ;;
       edited) printf 'shipped: kept %s (edited since it was added)\n' "$dst" ;;
-      removed) printf 'shipped: %s was removed after it was added; delete its row in %s to take it again\n' "$dst" "$rel" ;;
+      removed) printf 'shipped: %s was removed after it was added; delete its row in %s to take it again\n' \
+        "$dst" "$(mj_rel "$(mj_shipped_stamp)")" ;;
     esac
-  done < "$tmp/plan"
-  if [ "$n" -gt 0 ]; then
-    [ -f "$stamp" ] || [ "$mode" != init ] || MJ_INIT_CREATED="$MJ_INIT_CREATED $rel"
-    mkdir -p "$(dirname "$stamp")"
-    { printf '# %s\n' "$MJ_SHIPPED_STAMP_FORMAT"
-      printf '# written by majordomus init and update for each profile or skill the tool ships that they wrote here\n'
-      LC_ALL=C sort -t"$(printf '\t')" -k2,2 "$tmp/rows"
-    } > "$stamp.mj-tmp" && mv "$stamp.mj-tmp" "$stamp"
+  done < "$1"
+}
+
+# mj_shipped_stage PLAN STAGE — the profiles the layer will hold once PLAN is delivered, in
+# STAGE: what update hashes the policy over before anything is written, so that a refused
+# update writes no shipped file and the projections are stamped with the profiles the real
+# delivery then lands (test/cases/4790 holds the two equal)
+mj_shipped_stage() {
+  local v kind src dst new
+  mkdir -p "$2"; cp "$MJ_PROFILES_DIR"/*.yaml "$2/" 2>/dev/null || true
+  while IFS=$'\t' read -r v kind src dst new; do
+    case "$v:$kind" in add:profile|refresh:profile) cp "$MJ_SKELETON_DIR/$src" "$2/${dst##*/}" ;; esac
+  done < "$1"
+}
+
+# mj_shipped_commit PLAN MODE — write what PLAN adds (init) or adds and refreshes (update):
+# every file is first copied beside its destination as .mj-tmp and checked to hold the bytes
+# the tool ships, then the stamp is staged the same way; only then does each land, and the
+# stamp last. A failure before landing removes every staged file; a failure while landing
+# puts back what was there. Either way nothing is left without its row, no row names a file
+# that was not written, and the command fails, saying what failed.
+mj_shipped_commit() {
+  local plan="$1" mode="$2" v kind src dst new got stamp rel work n=0
+  stamp="$(mj_shipped_stamp)"; rel="$(mj_rel "$stamp")"
+  work="$(mktemp -d "${TMPDIR:-/tmp}/mj.ship.XXXXXX")"
+  cp "$plan.rows" "$work/rows"; : > "$work/staged"; : > "$work/landed"
+  while IFS=$'\t' read -r v kind src dst new; do
+    case "$mode:$v" in init:add|update:add|update:refresh) ;; *) continue ;; esac
+    if ! { mkdir -p "$(dirname "$MJ_ROOT/$dst")" && cp "$MJ_SKELETON_DIR/$src" "$MJ_ROOT/$dst.mj-tmp"; } 2>/dev/null; then
+      mj_shipped_abort "$work" "cannot write $dst"
+    fi
+    printf '%s\t%s\n' "$v" "$dst" >> "$work/staged"
+    got="$(mj_sha256_hex "$MJ_ROOT/$dst.mj-tmp" 2>/dev/null)"
+    [ -n "$got" ] && [ "$got" = "$new" ] || mj_shipped_abort "$work" "the copy written at $dst does not hold the bytes the tool ships"
+    d="$dst" awk -F'\t' '$2 != ENVIRON["d"]' "$work/rows" > "$work/rows.next" \
+      && printf '%s\t%s\t%s\t%s\n' "$new" "$dst" "$kind" "$src" >> "$work/rows.next" \
+      && mv "$work/rows.next" "$work/rows" || mj_shipped_abort "$work" "cannot record $dst"
+    n=$((n + 1))
+  done < "$plan"
+  if [ "$n" = 0 ]; then rm -rf "${work:?}"; return 0; fi
+  [ -f "$stamp" ] || [ "$mode" != init ] || MJ_INIT_CREATED="$MJ_INIT_CREATED $rel"
+  if ! { mkdir -p "$(dirname "$stamp")" \
+         && { printf '# %s\n' "$MJ_SHIPPED_STAMP_FORMAT"
+              printf '# written by majordomus init and update for each profile or skill the tool ships that they wrote here\n'
+              LC_ALL=C sort -t"$(printf '\t')" -k2,2 "$work/rows"; } > "$stamp.mj-tmp"; } 2>/dev/null; then
+    mj_shipped_abort "$work" "cannot write $rel"
   fi
-  rm -rf "$tmp"
+  while IFS=$'\t' read -r v dst; do
+    if [ "$v" = refresh ] && ! mv "$MJ_ROOT/$dst" "$MJ_ROOT/$dst.mj-old"; then mj_shipped_abort "$work" "cannot replace $dst"; fi
+    mv "$MJ_ROOT/$dst.mj-tmp" "$MJ_ROOT/$dst" || mj_shipped_abort "$work" "cannot replace $dst"
+    printf '%s\t%s\n' "$v" "$dst" >> "$work/landed"
+  done < "$work/staged"
+  mv "$stamp.mj-tmp" "$stamp" || mj_shipped_abort "$work" "cannot replace $rel"
+  while IFS=$'\t' read -r v dst; do
+    rm -f "${MJ_ROOT:?}/${dst:?}.mj-old"
+    case "$mode:$v" in
+      init:*) MJ_INIT_CREATED="$MJ_INIT_CREATED $dst" ;;
+      *:add) printf 'shipped: added %s\n' "$dst" ;;
+      *) printf 'shipped: refreshed %s\n' "$dst" ;;
+    esac
+  done < "$work/landed"
+  rm -rf "${work:?}"
+}
+# the way out of mj_shipped_commit: what landed is put back, what was staged removed, and the
+# command fails naming why
+mj_shipped_abort() {
+  local work="$1" why="$2" v dst
+  while IFS=$'\t' read -r v dst; do
+    if [ "$v" = refresh ]; then mv -f "$MJ_ROOT/$dst.mj-old" "$MJ_ROOT/$dst" 2>/dev/null
+    else rm -f "${MJ_ROOT:?}/${dst:?}"; fi
+  done < "$work/landed"
+  while IFS=$'\t' read -r v dst; do
+    rm -f "${MJ_ROOT:?}/${dst:?}.mj-tmp"
+    if [ "$v" = refresh ] && [ -e "$MJ_ROOT/$dst.mj-old" ]; then mv -f "$MJ_ROOT/$dst.mj-old" "$MJ_ROOT/$dst" 2>/dev/null; fi
+  done < "$work/staged"
+  rm -f "$(mj_shipped_stamp).mj-tmp"
+  rm -rf "${work:?}"
+  mj_die "$MJ_EX_INTERNAL" "shipped: $why; nothing shipped was written"
+}
+
+# mj_shipped_deliver MODE — init's whole delivery: what is absent is added and stamped; a
+# stamp that is not wholly ours is named and nothing is added. init overwrites nothing and
+# keeps quiet about what it keeps; what it created goes into MJ_INIT_CREATED.
+mj_shipped_deliver() {
+  local tmp; tmp="$(mktemp -d "${TMPDIR:-/tmp}/mj.ship.XXXXXX")"
+  if mj_shipped_plan "$tmp/plan"; then mj_shipped_commit "$tmp/plan" "$1"
+  else mj_shipped_foreign; fi
+  rm -rf "${tmp:?}"
   return 0
+}
+mj_shipped_foreign() {
+  printf 'shipped: %s is not a stamp this version wrote (%s); no shipped profile or skill is added or refreshed until it is: repair it, or move it aside to take every shipped file again\n' \
+    "$(mj_rel "$(mj_shipped_stamp)")" "$MJ_SHIPPED_FOREIGN" >&2
 }
 
 # Bring an installation created by an older version up to the current layout: create the
