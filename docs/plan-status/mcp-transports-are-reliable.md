@@ -125,7 +125,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2148` | shares lib/update.sh with I4263; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4266; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4267; they may not run concurrently |
-| WARN | `scope_conflict` | `I2148` | shares test/cases with I4291; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares share/skeleton with I4306; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4322; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4323; they may not run concurrently |
