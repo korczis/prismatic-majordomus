@@ -8,8 +8,11 @@
 # file of that name, refreshes a copy whose bytes still match its row, keeps and names every
 # other file of that name (one the layer had before is its own even when its bytes are the tool's,
 # and is never stamped), never adds again a stamped file that was removed until its row goes,
-# and trusts no row in another form. A stamped, unedited skill is proved by the tool in the
-# executable's skills verify and in doctor; the same skill edited owes its proof again.
+# and trusts no stamp in another form: one it cannot read wholly as its own delivers nothing. A
+# symlink at a destination is the layer's own. A refused update writes no shipped file, and a
+# failed copy or stamp write leaves nothing written and says so. A stamped, unedited skill whose
+# bytes are the ones the executable's distribution ships is proved by the tool in skills verify
+# and in doctor; the same skill edited, or a skill a repository stamped for itself, owes its proof.
 . "$ROOT/test/lib.sh"
 S="$(mktemp -d "${TMPDIR:-/tmp}/mj4790.XXXXXX")"; trap 'rm -rf "$S"' EXIT
 MAJORDOMUS_FLEET=off; export MAJORDOMUS_FLEET
@@ -89,14 +92,20 @@ expect_no_grep '^shipped: '
 expect_exit 0 "$MJ" update
 expect_grep "^shipped: added $EX$"
 expect_grep "^shipped: added $SK$"
+staged="$(printf '%s\n' "$LAST_OUT" | sed -n 's/^generated .* from policy \([0-9a-f]*\);.*/\1/p')"
 expect_grep "^shipped: kept \.ai/repo/profiles/debugging\.yaml \(the layer's own\)$"
 [ -z "$(row .ai/repo/profiles/debugging.yaml)" ] || { echo "    update stamped a profile the layer already had"; cat "$STAMP"; exit 1; }
 cmp -s "$SHIPPED_SK" "$SK" && [ "$(row "$SK")" = "$(sha "$SK")" ] && [ "$(row "$EX")" = "$(sha "$EX")" ] \
   || { echo "    update did not add and stamp the shipped profile and skill"; cat "$STAMP"; exit 1; }
-# the projections were stamped with the policy that holds the new profile, in the same run
+# the projections were stamped with the policy that holds the new profile, in the same run: the
+# profiles staged for the hash are the ones the delivery landed, so the next run hashes the same
 expect_exit 0 "$MJ" update --dry-run
 expect_no_grep '^(update|create) '
 expect_no_grep '^shipped: (would|added|refreshed)'
+expect_exit 0 "$MJ" update
+landed="$(printf '%s\n' "$LAST_OUT" | sed -n 's/^generated .* from policy \([0-9a-f]*\);.*/\1/p')"
+[ -n "$staged" ] && [ "$staged" = "$landed" ] \
+  || { echo "    the staged profiles hashed to $staged, the delivered ones to $landed"; exit 1; }
 commit "the update that delivered them"
 proved
 
@@ -123,7 +132,7 @@ cmp -s "$S/share/skeleton/ai/repo/skills/brainstorm/SKILL.md" "$SK" && [ "$(row 
   && cmp -s "$S/share/skeleton/profiles/explore.yaml" "$EX" && [ "$(row "$EX")" = "$(sha "$EX")" ] \
   || { echo "    the refreshed copies are not the tool's newer bytes, stamped"; cat "$STAMP"; exit 1; }
 commit "the refreshed copies"
-proved
+MAJORDOMUS_SHARE="$S/share" proved
 
 # ---------------------------------------------------------------- an edited copy is kept, and owes its proof
 cp "$SK" "$S/sk.good"
@@ -140,8 +149,11 @@ if [ -n "$RB" ]; then
   LAST_OUT="$("$MJ" doctor 2>&1)" || true
   expect_grep '^FAIL skill +\.ai/repo/skills/brainstorm/SKILL\.md — untested'
 fi
-cp "$S/sk.good" "$SK"; commit "the edit undone"
-proved
+cp "$S/sk.good" "$SK"
+expect_exit 0 env MAJORDOMUS_SHARE="$S/share" "$MJ" update
+expect_grep "^shipped: refreshed $SK$"
+commit "the edit undone, and the newer copy taken"
+MAJORDOMUS_SHARE="$S/share" proved
 
 # ---------------------------------------------------------------- a same-named file of the layer's own
 unrow "$EX"
@@ -172,23 +184,131 @@ expect_grep "$SK"
 expect_no_grep "$STAMP"
 cmp -s "$SHIPPED_SK" "$SK" && [ "$(row "$SK")" = "$(sha "$SK")" ] || { echo "    init --extend did not add and stamp the skill once its row went"; exit 1; }
 
-# ---------------------------------------------------------------- a row is data, never a path to trust
-z="$(printf '0%.0s' $(seq 64))"
-printf '%s\tlib/x.yaml\tprofile\tprofiles/x.yaml\n%s\t.ai/repo/skills/fleet-x/SKILL.md\tskill\tai/repo/skills/fleet-x/SKILL.md\n' "$z" "$z" >> "$STAMP"
-expect_exit 0 "$MJ" update
-expect_no_grep 'lib/x|fleet-x|^shipped: (would|added|refreshed)'
-[ ! -e lib/x.yaml ] && [ ! -e .ai/repo/skills/fleet-x ] || { echo "    a foreign row wrote a file"; exit 1; }
-# a stamp in another form proves nothing: every file is the layer's own, nothing is written, and
-# the skill is not proved by the tool until the stamp is its own again
+# ---------------------------------------------------------------- a stamp not wholly ours delivers nothing
+# a removed explore profile with no row would be added; over a stamp the reader cannot take
+# wholly as its own, nothing is, the stamp is left byte for byte, and its rows survive
 cp "$STAMP" "$S/stamp.good"
-sed '1s/.*/# ai-fleet-stamp\/v1/' "$STAMP" > "$S/stamp" && mv "$S/stamp" "$STAMP"; cp "$STAMP" "$S/stamp.foreign"
-expect_exit 0 "$MJ" update
-expect_grep "^shipped: kept $SK \(the layer's own\)$"
-expect_no_grep '^shipped: (added|refreshed)'
-cmp -s "$S/stamp.foreign" "$STAMP" || { echo "    update rewrote a stamp in another form"; exit 1; }
+rm -f "$EX"
+z="$(printf '0%.0s' $(seq 64))"
+foreign() { # what the stamp is made into, and the reason update must give
+  cp "$S/stamp.good" "$STAMP"; "$1"; cp "$STAMP" "$S/stamp.foreign"
+  expect_exit 0 "$MJ" update
+  expect_grep "^shipped: \.ai/repo/rules/vendor/shipped/MANIFEST is not a stamp this version wrote \($2\); no shipped profile or skill is added or refreshed until it is"
+  expect_no_grep '^shipped: (added|refreshed)'
+  [ ! -e "$EX" ] && cmp -s "$S/stamp.foreign" "$STAMP" || { echo "    update delivered over, or rewrote, a stamp it does not own ($2)"; exit 1; }
+}
+junk() { printf '%s\tlib/x.yaml\tprofile\tprofiles/x.yaml\n' "$z" >> "$STAMP"; }
+fleet() { printf '%s\t.ai/repo/skills/fleet-x/SKILL.md\tskill\tai/repo/skills/fleet-x/SKILL.md\n' "$z" >> "$STAMP"; }
+twice() { { cat "$S/stamp.good"; tail -n 1 "$S/stamp.good"; } > "$STAMP"; }
+bom() { { printf '\357\273\277'; cat "$S/stamp.good"; } > "$STAMP"; }
+other() { sed '1s/.*/# ai-fleet-stamp\/v1/' "$S/stamp.good" > "$STAMP"; }
+empty() { : > "$STAMP"; }
+foreign junk 'line [0-9]+ is not a row this version writes'
+[ ! -e lib/x.yaml ] || { echo "    a foreign row wrote a file"; exit 1; }
+foreign fleet 'line [0-9]+ is not a row this version writes'
+[ ! -e .ai/repo/skills/fleet-x ] || { echo "    a fleet row wrote a file"; exit 1; }
+foreign twice 'line [0-9]+ names .* a second time'
+foreign bom 'its first line is not "# ai-shipped-stamp/v1"'
+foreign other 'its first line is not "# ai-shipped-stamp/v1"'
+foreign empty 'it is empty'
+# init --extend over it adds nothing either, and names it
+expect_exit 0 "$MJ" init --extend
+expect_grep 'is not a stamp this version wrote \(it is empty\)'
+[ ! -e "$EX" ] || { echo "    init --extend delivered over a stamp it does not own"; exit 1; }
+# and the skill is not proved by the tool until the stamp is its own again
 if [ -n "$RB" ]; then
+  other
   expect_exit 10 "$RB" skills verify
   expect_grep "FAIL untested +\.ai/repo/skills/brainstorm/SKILL\.md"
-  cp "$S/stamp.good" "$STAMP"
-  expect_exit 0 "$RB" skills verify
+fi
+# a stamp saved with CRLF line ends is read as the one written with LF: its rows hold, so a
+# removed file stays removed, and the add that follows rewrites it in its own form
+sed 's/$/\r/' "$S/stamp.good" > "$STAMP"
+rm -rf .ai/repo/skills/brainstorm
+expect_exit 0 "$MJ" update
+expect_no_grep 'is not a stamp this version wrote'
+expect_grep "^shipped: $SK was removed after it was added"
+expect_grep "^shipped: added $EX$"
+[ ! -e "$SK" ] && ! grep -q "$(printf '\r')" "$STAMP" && [ -n "$(row "$EX")" ] \
+  || { echo "    a CRLF stamp was not read as the delivery's own"; od -c "$STAMP" | head; exit 1; }
+unrow "$SK"
+expect_exit 0 "$MJ" update
+expect_grep "^shipped: added $SK$"
+[ -z "$RB" ] || expect_exit 0 "$RB" skills verify
+
+# ---------------------------------------------------------------- a symlink is the layer's own
+unrow "$EX"; rm -f "$EX"; ln -s "$S/nowhere.yaml" "$EX"
+unrow "$SK"; rm -rf .ai/repo/skills/brainstorm; mkdir -p "$S/elsewhere"; ln -s "$S/elsewhere" .ai/repo/skills/brainstorm
+expect_exit 0 "$MJ" update
+expect_grep "^shipped: kept $EX \(the layer's own\)$"
+expect_grep "^shipped: kept $SK \(the layer's own\)$"
+expect_no_grep '^shipped: (added|refreshed)'
+[ -L "$EX" ] && [ "$(readlink "$EX")" = "$S/nowhere.yaml" ] && [ ! -e "$S/nowhere.yaml" ] \
+  && [ -L .ai/repo/skills/brainstorm ] && [ ! -e "$S/elsewhere/SKILL.md" ] && [ -z "$(row "$EX")$(row "$SK")" ] \
+  || { echo "    update wrote through or over a symlink"; ls -la "$EX" .ai/repo/skills; exit 1; }
+rm -f "$EX" .ai/repo/skills/brainstorm
+expect_exit 0 "$MJ" update
+expect_grep "^shipped: added $EX$"
+expect_grep "^shipped: added $SK$"
+commit "both delivered again"
+
+# ---------------------------------------------------------------- a refused update writes nothing shipped
+unrow "$EX"; rm -f "$EX"; cp "$STAMP" "$S/stamp.before"
+printf 'a hand edit\n' >> AGENTS.md
+expect_exit 15 "$MJ" update
+expect_grep 'REFUSE projection +AGENTS\.md'
+expect_no_grep '^shipped: (added|refreshed)'
+[ ! -e "$EX" ] && cmp -s "$S/stamp.before" "$STAMP" || { echo "    a refused update wrote a shipped file or its row"; exit 1; }
+git checkout -q -- AGENTS.md
+
+# ---------------------------------------------------------------- a failed copy or stamp write leaves nothing written
+writable() { touch "$1/.probe" 2>/dev/null && rm -f "$1/.probe"; }
+no_tmp() { [ -z "$(find .ai -name '*.mj-tmp' -o -name '*.mj-old' | head -n 1)" ] || { echo "    a staged file was left behind"; find .ai -name '*.mj-*'; exit 1; }; }
+unrow "$SK"; rm -rf .ai/repo/skills/brainstorm; cp "$STAMP" "$S/stamp.before"; cp AGENTS.md "$S/agents.before"
+chmod 555 .ai/repo/skills
+if writable .ai/repo/skills; then echo "    (this account writes into a read-only directory: the failed-write halves are skipped)"
+else
+  # the skill cannot be written: the profile staged before it is taken back, no row is written
+  expect_exit 13 "$MJ" update
+  expect_grep "shipped: cannot write $SK; nothing shipped was written"
+  expect_no_grep '^shipped: added'
+  [ ! -e "$EX" ] && [ ! -e "$SK" ] && cmp -s "$S/stamp.before" "$STAMP" && cmp -s "$S/agents.before" AGENTS.md \
+    || { echo "    a failed copy left a file, a row or a projection behind"; exit 1; }
+  no_tmp
+  chmod 755 .ai/repo/skills
+  # the stamp cannot be written: every file staged for it is taken back
+  chmod 555 .ai/repo/rules/vendor/shipped
+  expect_exit 13 "$MJ" update
+  expect_grep "shipped: cannot write $STAMP; nothing shipped was written"
+  [ ! -e "$EX" ] && [ ! -e "$SK" ] && cmp -s "$S/stamp.before" "$STAMP" \
+    || { echo "    a failed stamp write left a file without its row"; exit 1; }
+  no_tmp
+  chmod 755 .ai/repo/rules/vendor/shipped
+  # a shipped file this distribution cannot read: nothing is planned on an empty hash
+  cp -R "$ROOT/share" "$S/unreadable"; chmod 000 "$S/unreadable/skeleton/profiles/explore.yaml"
+  expect_exit 13 env MAJORDOMUS_SHARE="$S/unreadable" "$MJ" update
+  expect_grep "shipped: cannot read .*/skeleton/profiles/explore\.yaml, which this distribution ships"
+  [ ! -e "$EX" ] && cmp -s "$S/stamp.before" "$STAMP" || { echo "    an unreadable shipped file was planned"; exit 1; }
+  chmod 644 "$S/unreadable/skeleton/profiles/explore.yaml"
+fi
+chmod 755 .ai/repo/skills .ai/repo/rules/vendor/shipped
+expect_exit 0 "$MJ" update
+expect_grep "^shipped: added $EX$"
+expect_grep "^shipped: added $SK$"
+no_tmp
+# delivered as before, byte for byte: the tree is the one committed before the refusals
+[ -z "$(git status --porcelain)" ] || { echo "    the layer is not as it was before the failed writes:"; git status --porcelain; exit 1; }
+
+# ---------------------------------------------------------------- a repository cannot certify its own skill
+# a row of the delivery's form for a skill the distribution does not ship proves nothing
+if [ -n "$RB" ]; then
+  mkdir -p .ai/repo/skills/mine
+  printf -- '---\nschema: skill/v1\nid: mine\nversion: 1\ntitle: Mine\ndescription: A procedure of this repository alone.\nstatus: active\n---\n# Purpose\n\nWhy.\n\n# Procedure\n\n1. Do it.\n\n# Output\n\nA report.\n' \
+    > .ai/repo/skills/mine/SKILL.md
+  printf '%s\t.ai/repo/skills/mine/SKILL.md\tskill\tai/repo/skills/mine/SKILL.md\n' "$(sha .ai/repo/skills/mine/SKILL.md)" >> "$STAMP"
+  commit "a skill stamped by the repository itself"
+  expect_exit 10 "$RB" skills verify
+  expect_grep "FAIL untested +\.ai/repo/skills/mine/SKILL\.md"
+  expect_grep '^SHIPPED \.ai/repo/skills/brainstorm/SKILL\.md: proved by the tool$'
+  expect_no_grep '^SHIPPED \.ai/repo/skills/mine/'
 fi

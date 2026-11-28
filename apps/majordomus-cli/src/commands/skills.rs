@@ -361,7 +361,8 @@ mod tests {
         );
         // a copy the tool ships says what proves it
         let mut shipped = v.clone();
-        shipped["shipped"] = json!({ "stamp": ".ai/repo/rules/vendor/shipped/MANIFEST", "sha256": "0" });
+        shipped["shipped"] =
+            json!({ "stamp": ".ai/repo/rules/vendor/shipped/MANIFEST", "sha256": "0" });
         assert!(explain_text(&shipped).contains(
             "  shipped     proved by the tool: .ai/repo/rules/vendor/shipped/MANIFEST lists it with these bytes\n  tested"
         ));
