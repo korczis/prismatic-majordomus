@@ -3,9 +3,9 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.3.0"
+    "version": "1.4.0"
   },
-  "fingerprint": "a5f06eca53113524cb64e424cd4b63b76a2d589c0ed516b71a8565b3d410524d",
+  "fingerprint": "0428bc60d9235796cd9c0f7a311878952ff03229804412cad616366b3decbf9f",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -7565,7 +7565,7 @@
         },
         {
           "name": "knowledge",
-          "objects": 222
+          "objects": 223
         },
         {
           "name": "document",
@@ -7842,11 +7842,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 757,
+        "mcp_resources": 758,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 754,
+        "objects": 755,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -13074,7 +13074,7 @@
         },
         {
           "name": "release-record",
-          "objects": 44
+          "objects": 45
         }
       ],
       "rule_refs": [
@@ -13242,11 +13242,11 @@
       "counts": {
         "capabilities": 10,
         "mcp_tools": 10,
-        "mcp_resources": 46,
+        "mcp_resources": 47,
         "http_routes": 10,
         "cli_paths": 5,
         "commands": 4,
-        "objects": 45,
+        "objects": 46,
         "rules": 4,
         "enforced_rules": 4,
         "docs": 3,
@@ -13678,23 +13678,23 @@
       "kind_refs": [
         {
           "name": "milestone",
-          "objects": 117
+          "objects": 120
         },
         {
           "name": "issue",
-          "objects": 1277
+          "objects": 1328
         },
         {
           "name": "intent",
-          "objects": 45
+          "objects": 46
         },
         {
           "name": "gap",
-          "objects": 5
+          "objects": 6
         },
         {
           "name": "critique",
-          "objects": 40
+          "objects": 41
         }
       ],
       "rule_refs": [
@@ -13892,11 +13892,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1487,
+        "mcp_resources": 1544,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1484,
+        "objects": 1541,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -17786,7 +17786,7 @@
       },
       {
         "id": "critique",
-        "title": "critique (40)",
+        "title": "critique (41)",
         "features": [
           "planning"
         ]
@@ -17828,28 +17828,28 @@
       },
       {
         "id": "gap",
-        "title": "gap (5)",
+        "title": "gap (6)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "intent",
-        "title": "intent (45)",
+        "title": "intent (46)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "issue",
-        "title": "issue (1277)",
+        "title": "issue (1328)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "knowledge",
-        "title": "knowledge (222)",
+        "title": "knowledge (223)",
         "features": [
           "knowledge"
         ]
@@ -17863,7 +17863,7 @@
       },
       {
         "id": "milestone",
-        "title": "milestone (117)",
+        "title": "milestone (120)",
         "features": [
           "planning"
         ]
@@ -17898,7 +17898,7 @@
       },
       {
         "id": "release-record",
-        "title": "release-record (44)",
+        "title": "release-record (45)",
         "features": [
           "install"
         ]
@@ -18902,17 +18902,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4066,
+    "capabilities": 4127,
     "builtin": 234,
-    "declarative": 3832,
+    "declarative": 3893,
     "modules": 62,
     "mcp_tools": 218,
-    "mcp_resources": 3889,
+    "mcp_resources": 3950,
     "http_routes": 222,
     "cli_commands": 229,
     "shell_commands": 30,
     "kinds": 34,
-    "objects": 3832,
+    "objects": 3893,
     "by_kind": {
       "adr": 170,
       "application": 5,
@@ -18921,31 +18921,31 @@
       "claim": 250,
       "command": 31,
       "context": 39,
-      "critique": 40,
+      "critique": 41,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
       "document": 362,
       "domain": 6,
       "feature": 29,
-      "gap": 5,
+      "gap": 6,
       "implementation": 54,
-      "intent": 45,
-      "issue": 1277,
-      "knowledge": 222,
+      "intent": 46,
+      "issue": 1328,
+      "knowledge": 223,
       "mesh-declaration": 1,
-      "milestone": 117,
+      "milestone": 120,
       "moment": 38,
       "policy": 1,
       "profile": 4,
       "prompt": 5,
-      "release-record": 44,
+      "release-record": 45,
       "rule": 192,
       "scope": 1,
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 708,
+      "test": 710,
       "use-case": 49,
       "workspace": 1
     },
