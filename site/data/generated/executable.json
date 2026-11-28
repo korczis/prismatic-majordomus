@@ -1394,6 +1394,57 @@
       "tool": "majordomus_execution_start"
     },
     {
+      "api_anchor": null,
+      "claims": [],
+      "cli": "majordomus fleet plan",
+      "id": "fleet.plan",
+      "kind": "query",
+      "module": "fleet",
+      "module_route": "/registry/modules/fleet/",
+      "resource": null,
+      "route": "/registry/capabilities/fleet-plan/",
+      "slug": "fleet-plan",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/fleet.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/fleet.rs",
+      "tests": [],
+      "title": "What a rollout would do on every machine",
+      "tool": null
+    },
+    {
+      "api_anchor": null,
+      "claims": [],
+      "cli": "majordomus fleet rollout",
+      "id": "fleet.rollout",
+      "kind": "command",
+      "module": "fleet",
+      "module_route": "/registry/modules/fleet/",
+      "resource": null,
+      "route": "/registry/capabilities/fleet-rollout/",
+      "slug": "fleet-rollout",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/fleet.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/fleet.rs",
+      "tests": [],
+      "title": "Bring every machine of the fleet to this release, and form the mesh",
+      "tool": null
+    },
+    {
+      "api_anchor": null,
+      "claims": [],
+      "cli": "majordomus fleet status",
+      "id": "fleet.status",
+      "kind": "query",
+      "module": "fleet",
+      "module_route": "/registry/modules/fleet/",
+      "resource": null,
+      "route": "/registry/capabilities/fleet-status/",
+      "slug": "fleet-status",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/fleet.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/fleet.rs",
+      "tests": [],
+      "title": "What every machine of the fleet runs",
+      "tool": null
+    },
+    {
       "api_anchor": "/docs/api/gates/#op-gates-completion",
       "claims": [],
       "cli": null,
@@ -4768,9 +4819,9 @@
     ]
   },
   "counts": {
-    "capabilities": 233,
+    "capabilities": 236,
     "claims": 93,
-    "modules": 62
+    "modules": 63
   },
   "generator": "majordomus-cli 1.3.0",
   "modules": [
@@ -5440,6 +5491,32 @@
       "source_path": "apps/majordomus-cli/src/capability/builtin/executions.rs",
       "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/executions.rs",
       "title": "Executions"
+    },
+    {
+      "capabilities": [
+        {
+          "id": "fleet.plan",
+          "route": "/registry/capabilities/fleet-plan/",
+          "slug": "fleet-plan"
+        },
+        {
+          "id": "fleet.rollout",
+          "route": "/registry/capabilities/fleet-rollout/",
+          "slug": "fleet-rollout"
+        },
+        {
+          "id": "fleet.status",
+          "route": "/registry/capabilities/fleet-status/",
+          "slug": "fleet-status"
+        }
+      ],
+      "claims": [],
+      "id": "fleet",
+      "route": "/registry/modules/fleet/",
+      "slug": "fleet",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/fleet.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/fleet.rs",
+      "title": "Fleet"
     },
     {
       "capabilities": [

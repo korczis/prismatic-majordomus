@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 233 | 187 | 0 | 46 |
+| direct | 236 | 188 | 0 | 48 |
 | http | 221 | 185 | 0 | 36 |
 | mcp | 217 | 182 | 0 | 35 |
 | system | 14 | 14 | 0 | 0 |
-| total | 685 | 568 | 0 | 117 |
+| total | 688 | 569 | 0 | 119 |
 
 ## Capabilities
 
@@ -98,6 +98,9 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `executions.protocol` | executions | query | — | covered | covered | covered | `default` |
 | `executions.report` | executions | command | — | waived | — | waived | — |
 | `executions.start` | executions | command | — | covered | covered | covered | `demonstrate` |
+| `fleet.plan` | fleet | query | — | covered | — | — | `default` |
+| `fleet.rollout` | fleet | command | — | waived | — | — | — |
+| `fleet.status` | fleet | query | — | waived | — | — | — |
 | `gates.completion` | gates | query | — | covered | covered | covered | `this-task`, `one-source-file`, `a-document`, `everything-on-demand` |
 | `gates.model` | gates | query | process, 4 entries, 5s | covered | covered | covered | `default` |
 | `gates.policy` | gates | query | process, 4 entries, 5s | covered | covered | covered | `default` |
