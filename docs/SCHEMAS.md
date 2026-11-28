@@ -237,19 +237,19 @@ output_contract:              # fields a completion note must carry for this pro
   - next_action
 ```
 
-The four shipped profiles:
+The five shipped profiles:
 
-| | `routine` | `implementation` | `debugging` | `deep-work` |
-|---|---|---|---|---|
-| capability | fast | standard | strong | strongest |
-| effort | low | medium | high | high, escalates to xhigh |
-| verbosity | terse | concise | concise | detailed |
-| presentation | machine | engineering | engineering | engineering |
-| context | task, state | + decisions, files, knowledge 8 | + failing output, history 50 | + architecture, history 200, knowledge 12 |
-| verify command | if files changed | required | required | required |
-| regression test | no | no | required | no |
-| decision record | no | no | no | required |
-| checkpoint | 30m | 15m | 15m | 30m |
+| | `routine` | `implementation` | `debugging` | `deep-work` | `explore` |
+|---|---|---|---|---|---|
+| capability | fast | standard | strong | strongest | strongest |
+| effort | low | medium | high | high, escalates to xhigh | high |
+| verbosity | terse | concise | concise | detailed | detailed |
+| presentation | machine | engineering | engineering | engineering | engineering |
+| context | task, state | + decisions, files, knowledge 8 | + failing output, history 50 | + architecture, history 200, knowledge 12 | + architecture, history 50, knowledge 12 |
+| verify command | if files changed | required | required | required | if files outside the layer changed |
+| regression test | no | no | required | no | no |
+| decision record | no | no | no | required | required |
+| checkpoint | 30m | 15m | 15m | 30m | 30m |
 
 ### Which axis becomes which limit — `share/profile-limits.yaml`
 

@@ -42,6 +42,35 @@
       "route": "/skills/assess-before-deleting/"
     },
     {
+      "id": "brainstorm",
+      "uri": "majordomus://skill/brainstorm",
+      "title": "Brainstorm into records",
+      "description": "Explore a question before anything is built, from the repository's own records out through ranked options to one recommendation, and close every option into an intent, a question or a decision instead of leaving it in a conversation.",
+      "status": "active",
+      "version": 1,
+      "tags": [
+        "exploration",
+        "planning",
+        "decisions",
+        "intents"
+      ],
+      "related": [],
+      "inputs": [
+        "a question, a problem or an idea, in the person's words",
+        "a checkout whose layer can be read (context, search, intents, decisions, the plan)"
+      ],
+      "outputs": [
+        "three or more distinct options, ranked against criteria stated before the ideas",
+        "one recommendation, and what would change it",
+        "every option closed into a record - the chosen ones as proposed intents, the undecided ones as questions, the rejected ones in a decision with the reason"
+      ],
+      "path": ".ai/repo/skills/brainstorm/SKILL.md",
+      "sha256": "611708098e51894cc41a6d9e7550c5554b2ef29f3116aca09024ec3002943dbe",
+      "examples": [],
+      "valid": true,
+      "route": "/skills/brainstorm/"
+    },
+    {
       "id": "deploy-site",
       "uri": "majordomus://skill/deploy-site",
       "title": "Deploy the site by hand",
@@ -482,7 +511,7 @@
       "route": "/skills/report-verification-state/"
     }
   ],
-  "count": 11,
+  "count": 12,
   "by_tag": {
     "cleanup": [
       "assess-before-deleting"
@@ -501,6 +530,18 @@
     "worktrees": [
       "assess-before-deleting",
       "rebaser"
+    ],
+    "exploration": [
+      "brainstorm"
+    ],
+    "planning": [
+      "brainstorm"
+    ],
+    "decisions": [
+      "brainstorm"
+    ],
+    "intents": [
+      "brainstorm"
     ],
     "site": [
       "deploy-site"
@@ -1045,6 +1086,13 @@
       "description": "Remove a file, branch, worktree, record or process only after each candidate has been classified by what depends on it and what would be lost, and the reversible step has been taken first."
     },
     {
+      "name": "brainstorm",
+      "path": ".claude/skills/brainstorm/SKILL.md",
+      "kind": "skill",
+      "source": ".ai/repo/skills/brainstorm/SKILL.md",
+      "description": "Explore a question before anything is built, from the repository's own records out through ranked options to one recommendation, and close every option into an intent, a question or a decision instead of leaving it in a conversation."
+    },
+    {
       "name": "deploy-site",
       "path": ".claude/skills/deploy-site/SKILL.md",
       "kind": "skill",
@@ -1111,6 +1159,6 @@
   "claude_by_kind": {
     "command": 2,
     "domain": 62,
-    "skill": 10
+    "skill": 11
   }
 }

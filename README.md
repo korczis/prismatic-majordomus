@@ -182,7 +182,7 @@ curl -fsSL https://majordomus.dev/install.sh | sh
 Then, in the repository you want supervised:
 
 ```bash
-majordomus init            # .ai/: policy, four profiles, prompts, the vendored rule baseline, workflows
+majordomus init            # .ai/: policy, five profiles, prompts, the vendored rule baseline, workflows
 majordomus update          # CLAUDE.md, AGENTS.md, GEMINI.md generated from the policy
 majordomus doctor          # names the two hook lines you still need to add
 ```
@@ -328,6 +328,7 @@ Full model, and what was deliberately left out: [`docs/DOCTRINE.md`](docs/DOCTRI
 | `implementation` | standard | medium | concise | + decisions, files | verify command | 15m |
 | `debugging` | strong | high → xhigh | concise | + failing output, history | verify command, regression test | 15m |
 | `deep-work` | strongest | high → xhigh | detailed | + architecture | verify command, decision record | 30m |
+| `explore` | strongest | high | detailed | + architecture, history | decision record; verify command if files outside the layer changed | 30m |
 
 Capability classes are not vendor model names; the projection tells the worker to pick
 the closest its environment offers. Each axis is a separate field. Add a profile by

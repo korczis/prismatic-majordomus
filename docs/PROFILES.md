@@ -98,7 +98,7 @@ programs.
 | `lib/check.sh:265` (`mj_validate_checkpoint`, limit `checkpoint_max_age_seconds`) | `checkpoint_interval`, 900 s when it does not parse | the newest checkpoint is no older than the interval | `check`, `watch` | proven as advisory: rule `majordomus.checkpoint-freshness` is `class: advisory`. `test/cases/04_start_check.sh:119` (`WARN`, check exits 0), `test/cases/17_doctrine_enforcement.sh` (flipped to blocking, it refuses) |
 | `lib/watch.sh:29` | the task's profile file's existence | drift when the task names a profile with no file | `watch` | advisory: no test |
 | `lib/finish.sh:52` | the task's profile | refuses finish when the file is gone (exit 12) | `finish` | advisory: no test removes the file mid-task |
-| `lib/finish.sh:196` to `lib/finish.sh:202` | `verification.verify_command_required` (`true`, `false`, `if_files_changed`) | requires `--verify-command` and runs it | `finish` | proven for `true`: `test/cases/06_finish.sh:20`, `test/cases/16_profiles.sh`. Advisory for `if_files_changed`: no test finishes a routine task with no change and no verify command |
+| `lib/finish.sh:196` to `lib/finish.sh:202` | `verification.verify_command_required` (`true`, `false`, `if_files_changed`) | requires `--verify-command` and runs it | `finish` | proven for `true`: `test/cases/06_finish.sh:20`, `test/cases/16_profiles.sh`. Proven for `if_files_changed`: `test/cases/4788_an_explore_task_closes_into_a_record.sh` (an explore task that wrote only under `.ai/` finishes with no verify command, one that changed a file outside the layer is refused without one) |
 | `lib/finish.sh:246` to `lib/finish.sh:262` (`mj_validate_profile_requirements`) | `verification.regression_test_required`, `verification.decision_record_required` | a touched test path; a `Task: <id>` entry in `decisions.md` | `finish` (rule `majordomus.profile-requirements`, blocking) | proven: `test/cases/16_profiles.sh` (each shipped profile that sets either key is refused without it) |
 | `apps/majordomus-cli/src/gates/done.rs:219` to `apps/majordomus-cli/src/gates/done.rs:252`, `apps/majordomus-cli/src/gates/done.rs:506` | no profile. Its evidence string names `verification.regression_test_required` | asks "regression-tested" of every task under any profile, with its own copy of finish's test-path predicate | `gates.done`, completion gates | **duplicated**: the copy says it is finish's predicate, and it is not. Finish's (`lib/finish.sh:252`) is case-insensitive and matches `src/test_helpers.py`, `src/tests.rs` and `Tests/a.rs`, and the copy matches none of them. Its unit tests (`a_test_path_is_recognised_the_way_the_validator_recognises_one`) never compare it with the shell regex |
 
@@ -128,18 +128,18 @@ credential profile).
 
 ## Compatibility
 
-How the four shipped profiles, and the files that describe them, stand against each other
+How the five shipped profiles, and the files that describe them, stand against each other
 and against the schema:
 
-| | debugging | deep-work | implementation | routine |
-|---|---|---|---|---|
-| `.ai/repo/profiles/` equals `share/skeleton/profiles/` | no: the repository adds `reasoning: standard` | no: adds `reasoning: strict` | no: adds `reasoning: standard` | no: adds `reasoning: fast` |
-| keys within `share/allow/profile.txt` | yes | yes | yes | yes |
-| `effort_escalation` set | `after_blocked_attempts: 2`, `to: xhigh` | `1`, `xhigh` | no | no |
-| `verification.verify_command_required` | `true` | `true` | `true` | `if_files_changed` |
-| `verification.regression_test_required` | `true` | `false` | `false` | `false` |
-| `verification.decision_record_required` | `false` | `true` | `false` | `false` |
-| `checkpoint_interval` | `15m` | `30m` | `15m` | `30m` |
+| | debugging | deep-work | explore | implementation | routine |
+|---|---|---|---|---|---|
+| `.ai/repo/profiles/` equals `share/skeleton/profiles/` | no: the repository adds `reasoning: standard` | no: adds `reasoning: strict` | no: adds `reasoning: strict`, and its description names `majordomus://skill/brainstorm`, which only this repository has until I4820 ships it | no: adds `reasoning: standard` | no: adds `reasoning: fast` |
+| keys within `share/allow/profile.txt` | yes | yes | yes | yes | yes |
+| `effort_escalation` set | `after_blocked_attempts: 2`, `to: xhigh` | `1`, `xhigh` | no | no | no |
+| `verification.verify_command_required` | `true` | `true` | `if_files_changed` | `true` | `if_files_changed` |
+| `verification.regression_test_required` | `true` | `false` | `false` | `false` | `false` |
+| `verification.decision_record_required` | `false` | `true` | `true` | `false` | `false` |
+| `checkpoint_interval` | `15m` | `30m` | `30m` | `15m` | `30m` |
 
 The rest of the model:
 

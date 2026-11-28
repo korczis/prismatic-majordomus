@@ -1439,6 +1439,14 @@
       "sha256": "a1abbf4f8ac4e56ce320c8fab48fc173845c650df317876b22d3f75292478d99"
     },
     {
+      "path": ".agents/skills/brainstorm/SKILL.md",
+      "document": "editors/skill",
+      "format": "markdown",
+      "source": ".ai/repo/skills/brainstorm/SKILL.md",
+      "bytes": 937,
+      "sha256": "3e26a89f65503ec28b52508a81d83d35f25fa4907afb5439fe775d824cb19eaa"
+    },
+    {
       "path": ".agents/skills/deploy-site/SKILL.md",
       "document": "editors/skill",
       "format": "markdown",
@@ -1532,7 +1540,7 @@
       "format": "markdown",
       "source": "the policy `.ai/repo/policy.yaml` and the `bb` template, stamped by the projection itself",
       "bytes": 1442,
-      "sha256": "865234e82a6f7bd3be02b7dd55ec2bfd165cb1fcf7ddb982f58a66bb40432bc6"
+      "sha256": "7b8f1fb91817ce4a0d3f081d82aef70f5edfdd101ac3fa08a744b80092578c14"
     },
     {
       "path": ".claude/skills/assess-before-deleting/SKILL.md",
@@ -1541,6 +1549,14 @@
       "source": ".ai/repo/skills/assess-before-deleting/SKILL.md",
       "bytes": 963,
       "sha256": "9cf6fd5b5953dfb9cbc9ac478b25ed2deaae7c66fa265ea7f8c7b86fb7b8628a"
+    },
+    {
+      "path": ".claude/skills/brainstorm/SKILL.md",
+      "document": "editors/skill",
+      "format": "markdown",
+      "source": ".ai/repo/skills/brainstorm/SKILL.md",
+      "bytes": 937,
+      "sha256": "fb4d5708cd113016dae22288269a8f216d9861e4718f62b877bce3ef41a00672"
     },
     {
       "path": ".claude/skills/deploy-site/SKILL.md",
@@ -2148,7 +2164,7 @@
       "format": "markdown",
       "source": "the policy `.ai/repo/policy.yaml` and the `agents` template, stamped by the projection itself",
       "bytes": 8709,
-      "sha256": "893dcdb5bd6e065336e5f543d014a8781177f0785f4fa86f42391c8e530c50e1"
+      "sha256": "afb5f2db12630159cb1396be52ad4ec6a6083cd44bcbe1462b41df63f26090c6"
     },
     {
       "path": "CLAUDE.md",
@@ -2156,7 +2172,7 @@
       "format": "markdown",
       "source": "the policy `.ai/repo/policy.yaml` and the `claude-code` template, stamped by the projection itself",
       "bytes": 7998,
-      "sha256": "835562a51a2b7bdb76abdf4439c7f76ed3c392fc57302f69825fd4272ae421e4"
+      "sha256": "6bba9cb1ec326c677d72ac467131e01599703b4cebead03918a6c7a008b55ee5"
     },
     {
       "path": "GEMINI.md",
@@ -2164,7 +2180,7 @@
       "format": "markdown",
       "source": "the policy `.ai/repo/policy.yaml` and the `gemini` template, stamped by the projection itself",
       "bytes": 8216,
-      "sha256": "62b042961512aba665c20ba32b3028d0256fc08b34e7aa517e78b6621f8cbd69"
+      "sha256": "3ff49f5476e58bf9b4ac2ea54664471bb8f5dfb4978bdfbf76fa8348c0dfc5c6"
     },
     {
       "path": "apps/majordomus-cli/src/cockpit/logo-mark.svg",
@@ -2421,7 +2437,7 @@
       "format": "json",
       "source": "the composed graph under site/data/publication.toml",
       "bytes": 736402,
-      "sha256": "c3eaf053bbd64b684a5fc15467b3b92f9cb5693ae8406a8a07ea4c657c28f94b"
+      "sha256": "a6ecf89b4d49dd5e88c2e4919cfae96bc568401a9ba8cddbcb6d447ecf551dcc"
     },
     {
       "path": "docs/generated/graph.json",
@@ -2429,8 +2445,8 @@
       "format": "json",
       "schema": "majordomus/capability-graph/v1",
       "source": "the composed graph of the registry and the index",
-      "bytes": 6836384,
-      "sha256": "4fadf82e1302d335c15778b028f5015a368e7fa0d450839454b1a132b7e0b59a"
+      "bytes": 6858624,
+      "sha256": "7ff7c5f40eebbf56c33cdcddf1340c295ae51f0ec0d0bef6e743bf335fc8a558"
     },
     {
       "path": "docs/generated/graph.schema.json",
@@ -3469,8 +3485,8 @@
       "format": "json",
       "schema": "majordomus-site-evidence-subjects/v1",
       "source": "the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases",
-      "bytes": 882170,
-      "sha256": "a072123548922adede47f3decdef0e20b9c469c6f40572da19924cb14ebe6a52"
+      "bytes": 883069,
+      "sha256": "54e059cd2d466b4726549a6baeb9393ae6b7478008ecbcdaac2fb8a93a962db4"
     },
     {
       "path": "site/data/registry/product-graph.json",
@@ -3478,7 +3494,7 @@
       "format": "json",
       "source": "the features, what they are made of, and the interfaces that follow, as the derived `product` graph",
       "bytes": 112747,
-      "sha256": "6b9e06ac9d1118abbf649c65b01884cf19c3ec52e9562e944fde80ac4411b5fb"
+      "sha256": "f317f9a9ec5071154dbff8af0a761e11a538351e0b9dd3b4dad8f5fcdb336613"
     },
     {
       "path": "site/data/registry/product.json",
@@ -3487,7 +3503,7 @@
       "schema": "majordomus-site-product/v1",
       "source": "the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology",
       "bytes": 787971,
-      "sha256": "efb4ff0574a862b5d92152b1e9529916a2463bdd1d6111de36dc22e20c7d34f8"
+      "sha256": "75092bdd79e4e8229a5d37f111d41507712bd6fbb1ab9613ba99ec5a9fcfd3d3"
     },
     {
       "path": "site/data/registry/registry.json",
@@ -3495,8 +3511,8 @@
       "format": "json",
       "schema": "majordomus-site-registry/v2",
       "source": "the capability registry and the index of this repository's layer",
-      "bytes": 9253468,
-      "sha256": "054e4a8b3d3a0199b1950d12e2e91a82eff6a13ad2673b8132db8cfefee356af"
+      "bytes": 9265721,
+      "sha256": "ecb866d97866f7198594fd9abe8c5a67253bf9af0b08ffa12d485a4473573622"
     },
     {
       "path": "site/data/registry/why-graph.json",
