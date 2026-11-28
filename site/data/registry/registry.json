@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "2b70e5b6167965d49a77cbb146e9a430c72df18e64b06e5136034a774824404f",
+    "fingerprint": "1d8efb31a215441bbd22880fc2a4ade2158cb9c40b1a24c4761628d7ccafb7b6",
     "summary": {
-      "total": 4128,
+      "total": 4129,
       "builtin": 235,
-      "declarative": 3893,
+      "declarative": 3894,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3893
+        "resource": 3894
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3903
+        "implemented": 3904
       },
       "mcp_tools": 219,
-      "mcp_resources": 3951,
+      "mcp_resources": 3952,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 712,
+        "capabilities": 713,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "f2e462831c3f4b0a09225fbe8acd4d98378c4180caa8b33c0f541c6f003e3701",
+    "fingerprint": "917877979f5b5ac2e687e63c2c921baf3cc375c02d7344732538d106d0ada132",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100900,7 +100900,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 712,
+      "test": 713,
       "use-case": 49,
       "workspace": 1
     },
@@ -108312,7 +108312,7 @@
         "title": "Extraction Report — Prismatic Majordomus v0.1 design phase",
         "path": "docs/EXTRACTION_REPORT.md",
         "source_class": "document",
-        "bytes": 31729
+        "bytes": 34524
       },
       {
         "uri": "majordomus://document/docs/GITHUB_PAGES_ARCHITECTURE.md",
@@ -143071,6 +143071,14 @@
         "bytes": 10029
       },
       {
+        "uri": "majordomus://test/test/cases/998_shipped_front_matter_is_portable_yaml.sh",
+        "kind": "test",
+        "identity": "test/cases/998_shipped_front_matter_is_portable_yaml.sh",
+        "path": "test/cases/998_shipped_front_matter_is_portable_yaml.sh",
+        "source_class": "case",
+        "bytes": 2017
+      },
+      {
         "uri": "majordomus://test/test/cases/999_a_parser_that_cannot_run_is_not_a_verdict.sh",
         "kind": "test",
         "identity": "test/cases/999_a_parser_that_cannot_run_is_not_a_verdict.sh",
@@ -143995,7 +144003,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 712
+      "objects": 713
     },
     {
       "name": "use-case",

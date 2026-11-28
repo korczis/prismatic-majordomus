@@ -115103,6 +115103,13 @@
         "source": "test/cases/996_the_record_pull_request_gets_its_verdict.sh"
       },
       {
+        "id": "majordomus://test/test/cases/998_shipped_front_matter_is_portable_yaml.sh",
+        "kind": "test",
+        "label": "test/cases/998_shipped_front_matter_is_portable_yaml.sh",
+        "route": "/cockpit/objects/test/test-cases-998-shipped-front-matter-is-portable-yaml-sh",
+        "source": "test/cases/998_shipped_front_matter_is_portable_yaml.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/999_a_parser_that_cannot_run_is_not_a_verdict.sh",
         "kind": "test",
         "label": "test/cases/999_a_parser_that_cannot_run_is_not_a_verdict.sh",
@@ -165453,6 +165460,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/998_shipped_front_matter_is_portable_yaml.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/999_a_parser_that_cannot_run_is_not_a_verdict.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -169499,8 +169511,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4606,
-      "edges": 10377,
+      "nodes": 4607,
+      "edges": 10378,
       "acyclic": false,
       "truncated": false
     }
