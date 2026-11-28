@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.4.0",
-  "source_hash": "b194a6529c5e85f0bacfaecba1df705b42565b85039997e236ce43e36d119aa7",
+  "source_hash": "ecbcb0829158b750586756e334d9e4b4339626e3a739bb60bff5aa55b326dede",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -946,6 +946,8 @@
     "test/cases/4618_the_resolver_borrows_a_sibling_executable.sh",
     "test/cases/4627_a_merge_does_not_borrow_a_foreign_executable.sh",
     "test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
+    "test/cases/4654_an_enrolled_machine_binds_the_mesh_facing_interface.sh",
+    "test/cases/4655_a_mesh_read_does_not_wait_on_a_build.sh",
     "test/cases/4665_a_host_lists_its_runtimes.sh",
     "test/cases/46_cross_surface.sh",
     "test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh",

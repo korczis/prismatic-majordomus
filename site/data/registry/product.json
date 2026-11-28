@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.4.0"
   },
-  "fingerprint": "6cea4bb6c1a8a07f962b4c655b6ecddb88e1ba4567e3feafbe96ebb06485f2ad",
+  "fingerprint": "2108948693747e3cad460148178cd1c82a827b6dc77ee1df441d64d9b95a62d9",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -7619,7 +7619,7 @@
       "kind_refs": [
         {
           "name": "adr",
-          "objects": 171
+          "objects": 172
         },
         {
           "name": "knowledge",
@@ -7900,11 +7900,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 758,
+        "mcp_resources": 759,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 755,
+        "objects": 756,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -17836,7 +17836,7 @@
     "kinds": [
       {
         "id": "adr",
-        "title": "adr (171)",
+        "title": "adr (172)",
         "features": [
           "knowledge"
         ]
@@ -19001,19 +19001,19 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4138,
+    "capabilities": 4141,
     "builtin": 240,
-    "declarative": 3898,
+    "declarative": 3901,
     "modules": 63,
     "mcp_tools": 220,
-    "mcp_resources": 3956,
+    "mcp_resources": 3959,
     "http_routes": 224,
     "cli_commands": 236,
     "shell_commands": 30,
     "kinds": 34,
-    "objects": 3898,
+    "objects": 3901,
     "by_kind": {
-      "adr": 171,
+      "adr": 172,
       "application": 5,
       "area": 9,
       "audience": 8,
@@ -19044,7 +19044,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 715,
+      "test": 717,
       "use-case": 49,
       "workspace": 1
     },
