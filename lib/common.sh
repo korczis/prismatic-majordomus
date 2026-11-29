@@ -221,6 +221,12 @@ mj_task_writes() {
   printf '%s' "$v"
 }
 mj_task_writes_records() { case "$(mj_task_writes)" in ""|any) return 1 ;; esac; return 0; }
+# Does the active task's finish ask for a tracked record (verification.tracked_record_required,
+# I4824)? Judged as writes is: what start recorded, or the profile's now, and either one asking
+# is enough, so a profile edited mid-task to drop the key asks no less.
+mj_task_tracked_record_required() {
+  [ "$(mj_cur tracked_record_required)" = true ] || [ "$(mj_pro verification.tracked_record_required)" = true ]
+}
 
 # Resolve the repository layout. Never fails: a repository with no AI layer resolves to
 # the paths init would create, so init and doctor can name them.

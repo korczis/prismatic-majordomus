@@ -146,7 +146,7 @@ H
   mj_ledger_append task.finished "$fields,\"verify\":$vj,\"checkpoints\":$cps" "$sid"
   mj_mesh_task_release "$id"
   # a profile that asks for a tracked record is told every record the task wrote (I4824)
-  if [ "$MJ_JSON" != 1 ] && [ "$(mj_pro verification.tracked_record_required)" = true ]; then
+  if [ "$MJ_JSON" != 1 ] && mj_task_tracked_record_required; then
     mj_finish_records_report "$id"
   fi
   [ "$MJ_JSON" = 1 ] || printf 'finish: %s %s\n' "$id" "$outcome"
@@ -333,7 +333,7 @@ mj_validate_profile_requirements() {
   local id profile any=0; id="$(mj_cur id)"; profile="$(mj_cur profile)"
   # the tracked record is asked of every outcome that says where the work went; no_match and
   # failed say it went nowhere, and are not judged
-  if [ "$(mj_pro verification.tracked_record_required)" = true ]; then
+  if mj_task_tracked_record_required; then
     case "$MJ_FINISH_OUTCOME" in
       completed|partial|blocked) any=1; mj_tracked_record_judge "$id" "$profile" ;;
     esac

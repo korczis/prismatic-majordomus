@@ -249,6 +249,7 @@ mj_build_fragments() {
       [ "$(mj_pro verification.verify_command_required)" = if_files_changed ] && v="verify command if files changed"
       [ "$(mj_pro verification.regression_test_required)" = true ] && v="$v, regression test"
       [ "$(mj_pro verification.decision_record_required)" = true ] && v="$v, decision record"
+      [ "$(mj_pro verification.tracked_record_required)" = true ] && v="$v, tracked record (intent or ADR)"
       printf '| `%s` | %s | %s | %s | %s | %s |\n' "$n" "$(mj_pro capability)" "$(mj_pro effort)" "$(mj_pro verbosity)" "$(mj_pro checkpoint_interval)" "${v#, }"
     done
   } > "$d/PROFILE_TABLE"

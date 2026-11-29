@@ -53,7 +53,7 @@ expect_grep 'profile=explore  scope=\.ai/repo/adrs,\.ai/repo/sessions,\.ai/repo/
 
 # 2: the worker is told
 expect_exit 0 "$MJ" context
-expect_grep 'decision record, writes records only \(verification\.writes: records\)'
+expect_grep 'decision record, tracked record \(intent or ADR\), writes records only \(verification\.writes: records\)'
 close
 
 # 3: a policy edit and a source file refuse completed, each once; the record does not

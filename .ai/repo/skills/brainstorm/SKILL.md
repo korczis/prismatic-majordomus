@@ -12,7 +12,8 @@ inputs:
 outputs:
   - three or more distinct options, ranked against criteria stated before the ideas
   - one recommendation, and what would change it
-  - every option closed into a record - the chosen ones as proposed intents, the undecided ones as questions, the rejected ones in a decision with the reason
+  - every option closed into a record that travels with the repository - the chosen ones as proposed intents (or an ADR the person accepts), the undecided ones as questions carried into that record, the rejected ones in its non_goals or Alternatives and in the decision, each with its reason
+  - the records finish listed, and the checkout-local remainder published through continuity
 ---
 
 # Purpose

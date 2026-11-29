@@ -18,7 +18,9 @@
 #      is no intent, the ADR index, a record an earlier task committed and a deleted ADR are
 #      none; an intent in a new intents/ directory is one, and with a question open it closes
 #      partial; no_match needs none; the decision is still asked of completed; and finish
-#      lists every record the task wrote, the tracked ones by path and the local ones by text
+#      lists every record the task wrote, the tracked ones by path and the local ones by text;
+#      the requirement follows what start recorded, so a profile edited mid-task asks no less,
+#      and context names it
 . "$ROOT/test/lib.sh"
 SKILL="$ROOT/.ai/repo/skills/brainstorm/SKILL.md"
 [ -f "$SKILL" ] || { echo "    the brainstorm skill is missing"; exit 1; }
@@ -27,6 +29,8 @@ cmp -s "$ROOT/share/skeleton/ai/repo/skills/brainstorm/SKILL.md" "$SKILL" \
   || { echo "    this repository's brainstorm skill is not the copy the tool ships"; exit 1; }
 grep -q 'majordomus start ".*" --profile explore' "$SKILL" \
   || { echo "    the brainstorm skill does not open its task under the explore profile"; exit 1; }
+grep -q '^  - every option closed into a record that travels with the repository - .* non_goals or Alternatives' "$SKILL" \
+  || { echo "    the brainstorm skill's outputs do not name where the rejected options go"; exit 1; }
 grep -q 'majordomus://skill/brainstorm' "$ROOT/.ai/repo/profiles/explore.yaml" \
   || { echo "    this repository's explore profile does not invoke the brainstorm skill"; exit 1; }
 # a shipped profile invokes only a skill the install ships: an invocation of a skill a fresh
@@ -139,6 +143,25 @@ rm -f .ai/repo/project/intents/the-shard-key-is-the-tenant.yaml
 # no_match says the work went nowhere, and asks for no record
 expect_exit 0 "$MJ" finish --outcome no_match --note <(printf '# Reason\nnothing worth recording\n')
 expect_no_grep "$NEEDS"
+expect_grep "finish: $id no_match"
+
+# 5: the requirement is the one start recorded: a profile edited mid-task to drop it asks no
+# less, and context names it
+expect_exit 0 "$MJ" start "whether to cache at all" --scope .ai/repo/project,.ai/repo/adrs --profile explore
+id="$(sed -n 's/^id: //p' .ai/local/state/current.yaml)"
+expect_grep '^tracked_record_required: true$' .ai/local/state/current.yaml
+expect_exit 0 "$MJ" context
+expect_grep 'decision record, tracked record \(intent or ADR\), writes records only'
+cp .ai/repo/profiles/explore.yaml explore.saved
+sed 's/^  tracked_record_required: true$/  tracked_record_required: false/' explore.saved > .ai/repo/profiles/explore.yaml
+grep -q '^  tracked_record_required: false$' .ai/repo/profiles/explore.yaml \
+  || { echo "    the fixture profile still asks for a tracked record"; exit 1; }
+expect_exit 0 "$MJ" decision add "no cache" --why "ranked first on simplicity"
+note
+expect_exit 10 "$MJ" finish --outcome partial
+expect_grep "$NEEDS"
+mv explore.saved .ai/repo/profiles/explore.yaml
+expect_exit 0 "$MJ" finish --outcome no_match --note <(printf '# Reason\nthe question was withdrawn\n')
 expect_grep "finish: $id no_match"
 
 # 3 (outside the layer): a scope that names source does not start (I4821)

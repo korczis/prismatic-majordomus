@@ -76,6 +76,21 @@ for p in $PROFILES; do
   rm -f "$dir/touched.txt" test/regression.txt ".ai/repo/project/intents/$p-record.yaml"
 done
 
+# the profile table a template may include names what each profile's finish asks for, the
+# tracked record only for a profile that sets the key (I4824)
+mkdir -p .ai/repo/providers
+cp "$ROOT/share/providers/claude-code.tmpl" .ai/repo/providers/claude-code.tmpl
+printf '\n{{PROFILE_TABLE}}\n' >> .ai/repo/providers/claude-code.tmpl
+expect_exit 0 "$MJ" update
+for p in $PROFILES; do
+  if [ "$(field "$p" tracked_record_required)" = true ]; then
+    expect_grep "^\\| \`$p\` \\|.*, tracked record \\(intent or ADR\\) \\|$" CLAUDE.md
+  else
+    expect_grep "^\\| \`$p\` \\|" CLAUDE.md
+    expect_no_grep "^\\| \`$p\` \\|.*tracked record" CLAUDE.md
+  fi
+done
+
 # an unknown profile is refused rather than silently defaulted
 expect_exit 12 "$MJ" start "work" --scope lib --profile no-such-profile
 expect_grep "no profile 'no-such-profile'"

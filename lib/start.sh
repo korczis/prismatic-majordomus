@@ -160,6 +160,8 @@ H
     # what the profile let the task write, as it started: check and finish judge by it as well
     # as by the profile now, so a profile edited mid-task loosens nothing (I4821)
     [ "$records_only" = 0 ] || printf 'writes: %s\n' "$(mj_pro verification.writes)"
+    # and whether its finish asks for a tracked record, judged the same way (I4824)
+    [ "$(mj_pro verification.tracked_record_required)" != true ] || printf 'tracked_record_required: true\n'
     # what the worker named, and two pins; never the intent's stage, verdict or criteria
     [ -z "$issue" ]  || printf 'issue: %s\n' "$issue"
     [ -z "$intent" ] || printf 'intent: %s\n' "$intent"

@@ -85700,6 +85700,11 @@
           "scope": [
             "lib/finish.sh",
             "lib/check.sh",
+            "lib/start.sh",
+            "lib/common.sh",
+            "lib/context.sh",
+            "lib/update.sh",
+            "share/schemas/majordomus/current",
             "share/schemas/majordomus/profile",
             "share/skeleton/profiles/explore.yaml",
             ".ai/repo/profiles/explore.yaml",
@@ -110124,11 +110129,6 @@
           "inputs": [
             "a question, a problem or an idea, in the person's words",
             "a checkout whose layer can be read (context, search, intents, decisions, the plan)"
-          ],
-          "outputs": [
-            "three or more distinct options, ranked against criteria stated before the ideas",
-            "one recommendation, and what would change it",
-            "every option closed into a record - the chosen ones as proposed intents, the undecided ones as questions, the rejected ones in a decision with the reason"
           ],
           "tags": [
             "exploration",
