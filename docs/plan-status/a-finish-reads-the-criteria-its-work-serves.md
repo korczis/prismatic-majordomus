@@ -9,13 +9,14 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-finish-reads-the-criteria-its-work-serves](https://majordomus.dev/plan/a-finish-reads-the-criteria-its-work-serves/) | BLOCKED | 0/1 | 0 | 1 | 0 | 0 | 0 | The completion policy asks the intent engine what stands for the work a task named, refuses completed while a served criterion is unmet or a guard is violated where the policy says completed means complete, and decides nothing about any intent. |
+| [a-finish-reads-the-criteria-its-work-serves](https://majordomus.dev/plan/a-finish-reads-the-criteria-its-work-serves/) | BLOCKED | 0/2 | 0 | 2 | 0 | 0 | 0 | The completion policy asks the intent engine what stands for the work a task named, refuses completed while a served criterion is unmet or a guard is violated where the policy says completed means complete, and decides nothing about any intent. |
 
 ## Issues
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
 | [I3259](https://majordomus.dev/plan/i3259/) | BLOCKED | 1 | I3255 | Where the policy says completed means complete, finish refuses completed while a criterion the task serves is unmet, and writes no intent state |
+| [I4433](https://majordomus.dev/plan/i4433/) | BLOCKED | 0 | — | Where the policy says completed means complete, finish refuses completed until the completion report is complete, and every finish records the stage it stopped at |
 
 ## Findings
 

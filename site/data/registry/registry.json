@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "936e730dc883347b5fa755e5f4f28acdeec61f573d01122e00c029741b65f0fc",
+    "fingerprint": "85b59a1491bc2fbf906ddbe2b1f58025051b3dad1bcf676e123662afabe693ad",
     "summary": {
-      "total": 4129,
+      "total": 4131,
       "builtin": 235,
-      "declarative": 3894,
+      "declarative": 3896,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3894
+        "resource": 3896
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3904
+        "implemented": 3906
       },
       "mcp_tools": 219,
-      "mcp_resources": 3952,
+      "mcp_resources": 3954,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -36702,6 +36702,13 @@
                   "null"
                 ],
                 "description": "Plan at this tier of the model's `tiers` (ADR 0186): a gate whose lane the tier does\nnot run is left out, and nothing implies or requires it back. Absent plans every lane.\nA model that declares no tiers, or a tier it does not declare, is refused as invalid\ninput, in the words `scripts/ci-plan --tier` refuses it with."
+              },
+              "live": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "Settle the obligations something can establish — a commit, a push, the trunk, the\npublished site the task declared — live, at HEAD, before the ledger is read\n(`obligations.closure`'s `live`). On by default; a report that passes `false`, such\nas a handover written at an episode's end, reads the ledger alone and says a live\ntoken is owed, never proven."
               }
             },
             "description": "```\nuse majordomus_cli::capability::builtin::gates::CompletionInput;\n\n// the default asks about the active task's own change set\nlet mine = CompletionInput::default();\nassert!(mine.changed.is_none() && mine.base.is_none());\n\n// and a caller may name the change instead, which is how a test drives it\nlet named = CompletionInput {\n    changed: Some(vec![\"docs/CLI.md\".into()]),\n    ..Default::default()\n};\nassert_eq!(named.changed.unwrap(), [\"docs/CLI.md\"]);\n```\nWhich change to judge completion over.",
@@ -66235,12 +66242,21 @@
         "title": "What this task still owes",
         "description": "Every obligation the active task declared, joined with what the vocabulary says about it and with the evidence that does or does not discharge it: what is owed, what is discharged, and what has gone stale — with the recorded input hash and the tree's current one, or the recorded commit and its label, so a reader can see against what. The judgement is the one `finish` applies, reproduced rather than re-decided, and the staleness words are the repository's only four. A checkout with no task reports that, rather than reporting nothing owed.",
         "input": {
-          "name": "Empty",
+          "name": "ClosureInput",
           "schema": {
             "type": "object",
             "additionalProperties": false,
-            "description": "No input.",
-            "title": "Empty"
+            "properties": {
+              "live": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "Settle every token whose fact something can establish — a commit, a push, the\ntrunk, the published site, the deployed surfaces — live, at HEAD, before reading\nthe ledger. On by default: a page rendered from a cache may pass `false` to read\nthe ledger alone, and such a report says a live token is owed rather than proven."
+              }
+            },
+            "description": "```\nuse majordomus_cli::capability::builtin::obligations::ClosureInput;\n// the default settles every establishable token live, at HEAD\nassert!(ClosureInput::default().live.is_none());\n```\nHow the closure is judged. The one choice a caller makes is whether the tokens\nsomething can establish are settled live before the ledger is read; the judgement of\neach token is the same whichever a caller chooses, and a report that skipped the live\npass says a live token is owed rather than proven.",
+            "title": "ClosureInput"
           }
         },
         "output": {
@@ -66401,6 +66417,11 @@
                   "id": {
                     "type": "string",
                     "description": "The token, as the task's `requires` names it."
+                  },
+                  "declared": {
+                    "type": "boolean",
+                    "description": "True when the task's `requires` names it. An establishable token the task did not\ndeclare is judged here too, live, so that the completion report can answer for it\nwhen the change implies it; it never counts toward `closed`.",
+                    "default": true
                   },
                   "title": {
                     "type": "string",
@@ -66716,6 +66737,10 @@
                   "note": {
                     "type": "string",
                     "description": "What the vocabulary says about the token beyond its summary."
+                  },
+                  "established_by": {
+                    "type": "string",
+                    "description": "What settles the fact without asking a worker: `git` for a fact git already holds,\na command for one a command already answers, `none` (or absent) for one nothing\ncan settle. A token that names something is decided live, at HEAD, and its recorded\nevidence is consulted only where the live answer is undecidable."
                   }
                 },
                 "required": [
@@ -100136,7 +100161,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1327,
+        "capabilities": 1328,
         "capability_ids": []
       },
       {
@@ -100752,7 +100777,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 712,
+        "capabilities": 713,
         "capability_ids": []
       },
       {
@@ -100846,7 +100871,7 @@
     ]
   },
   "index": {
-    "fingerprint": "679dada1e77cbfcf1941fc944e162dcae258ce0b503d459bd72861b69510d491",
+    "fingerprint": "e3544fe357c8466ced108bd5f3349704aadcf7700401d907fbb47130713ac9b7",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100911,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1327,
+      "issue": 1328,
       "knowledge": 222,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -100900,7 +100925,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 712,
+      "test": 713,
       "use-case": 49,
       "workspace": 1
     },
@@ -108087,7 +108112,7 @@
         "title": "CLI specification — `majordomus`",
         "path": "docs/CLI.md",
         "source_class": "document",
-        "bytes": 145759
+        "bytes": 147964
       },
       {
         "uri": "majordomus://document/docs/COCKPIT.md",
@@ -108510,7 +108535,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 146281
+        "bytes": 146288
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -111720,7 +111745,7 @@
         "identity": "lib/derive.sh",
         "path": "lib/derive.sh",
         "source_class": "library",
-        "bytes": 34007
+        "bytes": 36115
       },
       {
         "uri": "majordomus://implementation/lib/doctor.sh",
@@ -111744,7 +111769,7 @@
         "identity": "lib/evidence.sh",
         "path": "lib/evidence.sh",
         "source_class": "library",
-        "bytes": 33836
+        "bytes": 35963
       },
       {
         "uri": "majordomus://implementation/lib/finish.sh",
@@ -111752,7 +111777,7 @@
         "identity": "lib/finish.sh",
         "path": "lib/finish.sh",
         "source_class": "library",
-        "bytes": 17015
+        "bytes": 17404
       },
       {
         "uri": "majordomus://implementation/lib/fleet.sh",
@@ -111768,7 +111793,7 @@
         "identity": "lib/gates.sh",
         "path": "lib/gates.sh",
         "source_class": "library",
-        "bytes": 23967
+        "bytes": 26222
       },
       {
         "uri": "majordomus://implementation/lib/handover.sh",
@@ -112000,7 +112025,7 @@
         "identity": "lib/usecase.sh",
         "path": "lib/usecase.sh",
         "source_class": "library",
-        "bytes": 75361
+        "bytes": 76118
       },
       {
         "uri": "majordomus://implementation/lib/watch.sh",
@@ -125396,6 +125421,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 6329
+      },
+      {
+        "uri": "majordomus://issue/I4433",
+        "kind": "issue",
+        "identity": "I4433",
+        "title": "Where the policy says completed means complete, finish refuses completed until the completion report is complete, and every finish records the stage it stopped at",
+        "description": "Port the second slice of pull request 821 fresh onto master: verification.completed_means_complete (schema, allow-list, skeleton off with the reason); lib/gates.sh prints the derived stage on check and, with the key on, refuses finish completed naming each question still owed; lib/finish.sh records stage and complete on task.finished; evidence --run-gates runs the selected gates through scripts/ci/run-plan, which records each exit (MJ_GATE_RECORD); an obligation the change implies is declared by discharging it; obligations.closure and gates.completion settle commit, push and target live at HEAD (live, on by default) and the published site only when declared; the handover's derived Completion section, masked in recorded evidence.",
+        "path": ".ai/repo/project/issues/I4433.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3601
       },
       {
         "uri": "majordomus://issue/I4460",
@@ -142529,6 +142565,14 @@
         "bytes": 4987
       },
       {
+        "uri": "majordomus://test/test/cases/880_completion_is_proved.sh",
+        "kind": "test",
+        "identity": "test/cases/880_completion_is_proved.sh",
+        "path": "test/cases/880_completion_is_proved.sh",
+        "source_class": "case",
+        "bytes": 10107
+      },
+      {
         "uri": "majordomus://test/test/cases/884_a_declared_kind_is_a_kind_the_graph_knows.sh",
         "kind": "test",
         "identity": "test/cases/884_a_declared_kind_is_a_kind_the_graph_knows.sh",
@@ -143843,7 +143887,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1327
+      "objects": 1328
     },
     {
       "name": "knowledge",
@@ -144005,7 +144049,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 712
+      "objects": 713
     },
     {
       "name": "use-case",
@@ -182808,7 +182852,7 @@
           "idempotent": true,
           "open_world": false
         },
-        "input": "Empty",
+        "input": "ClosureInput",
         "output": "Closure"
       },
       {
@@ -190574,31 +190618,60 @@
         "route": "GET /api/v1/objects/verify"
       },
       {
-        "key": "obligations.closure|direct|default",
+        "key": "obligations.closure|direct|live",
         "kind": "capability",
         "transport": "direct",
         "id": "obligations.closure",
         "module": "obligations",
-        "case": "default",
+        "case": "live",
         "cached": true
       },
       {
-        "key": "obligations.closure|mcp|default",
+        "key": "obligations.closure|direct|recorded-only",
+        "kind": "capability",
+        "transport": "direct",
+        "id": "obligations.closure",
+        "module": "obligations",
+        "case": "recorded-only",
+        "cached": true
+      },
+      {
+        "key": "obligations.closure|mcp|live",
         "kind": "capability",
         "transport": "mcp",
         "id": "obligations.closure",
         "module": "obligations",
-        "case": "default",
+        "case": "live",
         "cached": true,
         "tool": "majordomus_obligation_closure"
       },
       {
-        "key": "obligations.closure|http|default",
+        "key": "obligations.closure|mcp|recorded-only",
+        "kind": "capability",
+        "transport": "mcp",
+        "id": "obligations.closure",
+        "module": "obligations",
+        "case": "recorded-only",
+        "cached": true,
+        "tool": "majordomus_obligation_closure"
+      },
+      {
+        "key": "obligations.closure|http|live",
         "kind": "capability",
         "transport": "http",
         "id": "obligations.closure",
         "module": "obligations",
-        "case": "default",
+        "case": "live",
+        "cached": true,
+        "route": "GET /api/v1/obligations/closure"
+      },
+      {
+        "key": "obligations.closure|http|recorded-only",
+        "kind": "capability",
+        "transport": "http",
+        "id": "obligations.closure",
+        "module": "obligations",
+        "case": "recorded-only",
         "cached": true,
         "route": "GET /api/v1/obligations/closure"
       },
@@ -197343,21 +197416,21 @@
           "module": "obligations",
           "transport": "direct",
           "state": "covered",
-          "cases": 1
+          "cases": 2
         },
         {
           "subject": "obligations.closure",
           "module": "obligations",
           "transport": "mcp",
           "state": "covered",
-          "cases": 1
+          "cases": 2
         },
         {
           "subject": "obligations.closure",
           "module": "obligations",
           "transport": "http",
           "state": "covered",
-          "cases": 1
+          "cases": 2
         },
         {
           "subject": "obligations.vocabulary",

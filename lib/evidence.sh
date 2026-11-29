@@ -244,10 +244,21 @@ mj_evidence() {
   [ -n "$eart" ] && again="$again --artifact \"$eart\""
   mj_task_attribution_or_refuse "$again"
   task="$(mj_cur id)"
-  # The task must have declared the obligation. Recording evidence for something nobody
-  # promised is how a checklist grows entries nobody asked for.
-  mj_task_requires | grep -qx -- "$covers" || mj_die "$MJ_EX_REFUSED" \
-    "the active task does not require '$covers' (it requires: $(mj_task_requires | paste -sd, -))"
+  # The task must have declared the obligation, or the change must imply it. Recording
+  # evidence for something nobody promised is how a checklist grows entries nobody asked
+  # for — but a token the change set itself implies (the completion report's `obligations`,
+  # derived from the token's own inputs) was asked for by the change, and a task cannot be
+  # restarted to say so. Such a token is declared here, on the record, so that the closure
+  # judges it from now on exactly as one declared at start.
+  if ! mj_task_requires | grep -qx -- "$covers"; then
+    if mj_obligation_implied "$covers"; then
+      mj_task_require_add "$covers"
+      mj_info evidence "$covers" "declared on the task record: the change implies it (majordomus check reports which)" "majordomus check"
+    else
+      mj_die "$MJ_EX_REFUSED" \
+        "the active task does not require '$covers' and the change does not imply it (it requires: $(mj_task_requires | paste -sd, -))"
+    fi
+  fi
   ih="$(mj_obligation_inputs_hash "$covers")"
   local extra="\"task\":\"$task\",\"covers\":\"$covers\",\"kind\":\"$etype\",\"inputs_hash\":\"$ih\""
   [ -n "$ecmd" ] && extra="$extra,\"command\":\"$(mj_json_esc "$ecmd")\""
@@ -304,6 +315,37 @@ usage: majordomus evidence --covers <token> [--type <kind>] (--command <cmd> | -
   exit 0 recorded, 2 on usage, 11 when no task is active or the task did not promise it
 USAGE
   mj_evidence_usage_executable
+}
+
+# Does the change set imply this token? Asked of the executable's completion report — the
+# one derivation of applicability — never re-derived here. The executable is the one of the
+# tool that runs this (MJ_HOME), never one found in the repository being worked in.
+mj_obligation_implied() {
+  local tok="$1" bin out share
+  # shellcheck source=rust_bin.sh
+  . "$MJ_LIB_DIR/rust_bin.sh"
+  bin="$(mj_rust_bin "$MJ_HOME")"
+  [ -x "$bin" ] && command -v jq >/dev/null 2>&1 || return 1
+  share="$(mj_rust_share "$MJ_ROOT")"
+  out="$( ( [ -z "$share" ] || export MAJORDOMUS_SHARE="$share"
+            "$bin" run gates.completion --input '{"live":false}' --quiet --format json --repo "$MJ_ROOT" ) 2>/dev/null \
+          | jq -r --arg t "$tok" '.output.obligations[]? | select(.id == $t) | .applicable' 2>/dev/null)"
+  [ "$out" = true ]
+}
+
+# Add a token to the active task's `requires`, in place: after the last entry of the list
+# when there is one, else as a new list before `started_at`. The record stays the shell
+# tool's to write; this is the one place besides `start` that writes that field.
+mj_task_require_add() {
+  local tok="$1"
+  awk -v tok="$tok" '
+    /^requires:$/ { inlist=1; print; next }
+    inlist && /^  - / { print; next }
+    inlist { printf "  - %s\n", tok; inlist=0; added=1 }
+    /^started_at:/ && !added { printf "requires:\n  - %s\n", tok; added=1 }
+    { print }
+  ' "$MJ_CUR" > "$MJ_CUR.mj-tmp" && mv "$MJ_CUR.mj-tmp" "$MJ_CUR"
+  mj_load_current
 }
 
 # The other half of `majordomus evidence`. Every argument this file understands is an
