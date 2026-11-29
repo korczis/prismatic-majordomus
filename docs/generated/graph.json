@@ -85442,6 +85442,9 @@
             ".ai/repo/ci/gates.yaml",
             ".ai/repo/project/issues/I4838.yaml"
           ],
+          "serves": [
+            "a-version-follows-every-session#measured"
+          ],
           "slug": "a-pull-request-does-not-raise-the-version",
           "validation": [
             "bash test/run.sh 4830_a_pull_request_does_not_raise_the_version 112_version_matches_surface 4570_a_push_owes_the_crates_formatter_and_version_gate",
@@ -113929,6 +113932,13 @@
         "label": "test/cases/47_mutation.sh",
         "route": "/cockpit/objects/test/test-cases-47-mutation-sh",
         "source": "test/cases/47_mutation.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4830_a_pull_request_does_not_raise_the_version.sh",
+        "kind": "test",
+        "label": "test/cases/4830_a_pull_request_does_not_raise_the_version.sh",
+        "route": "/cockpit/objects/test/test-cases-4830-a-pull-request-does-not-raise-the-version-sh",
+        "source": "test/cases/4830_a_pull_request_does_not_raise_the_version.sh"
       },
       {
         "id": "majordomus://test/test/cases/484_the_version_is_authored_once.sh",
@@ -164840,6 +164850,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4830_a_pull_request_does_not_raise_the_version.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/484_the_version_is_authored_once.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -169971,8 +169986,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4614,
-      "edges": 10402,
+      "nodes": 4615,
+      "edges": 10403,
       "acyclic": false,
       "truncated": false
     }

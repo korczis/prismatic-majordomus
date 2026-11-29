@@ -814,7 +814,7 @@ gates:
     job: rust
     lane: proof
     runs: scripts/ci/version-matches-surface
-    summary: the declared version is at least what the public contract requires since the last release — capabilities, routes, MCP tools, commands and both schemas of each, compared as contracts rather than as text — and every breaking movement is named
+    summary: the declared version is at least what the public contract requires since the last release — capabilities, routes, MCP tools, commands and both schemas of each, compared as contracts rather than as text — and every breaking movement is named; under a trunk that allocates the version at landing, a pull request's own bump is refused instead and its deficit is the landing's (ADR 0134)
 
   # `at-finish`. Every other gate in this model
   # measures a tree, so a path class can select it: change the file, run the gate. This one

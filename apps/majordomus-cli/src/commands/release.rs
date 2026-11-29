@@ -37,9 +37,13 @@ pub fn run(args: ReleaseArgs) -> Result<u8> {
             render_changelog(&args, v)
         }
         Some(ReleaseCommand::Version) => render_version(&args),
-        Some(ReleaseCommand::Analyze { ref since, explain }) => {
-            let since = since.clone();
-            analyze(&args, since.as_deref(), explain)
+        Some(ReleaseCommand::Analyze {
+            ref since,
+            ref base,
+            explain,
+        }) => {
+            let (since, base) = (since.clone(), base.clone());
+            analyze(&args, since.as_deref(), base.as_deref(), explain)
         }
         Some(ReleaseCommand::Next { ref base, ref head }) => {
             let (base, head) = (base.clone(), head.clone());
@@ -233,10 +237,12 @@ fn severity_word(severity: Severity) -> &'static str {
 }
 
 /// The plan, through the capability so that the terminal renders what HTTP and MCP answer.
-fn plan_of(app: &App, since: Option<&str>) -> Result<VersionPlan> {
+fn plan_of(app: &App, since: Option<&str>, base: Option<&str>) -> Result<VersionPlan> {
     let mut input = serde_json::Map::new();
-    if let Some(r) = since {
-        input.insert("since".into(), serde_json::Value::String(r.to_string()));
+    for (key, value) in [("since", since), ("base", base)] {
+        if let Some(r) = value {
+            input.insert(key.into(), serde_json::Value::String(r.to_string()));
+        }
     }
     let value = app
         .context
@@ -255,9 +261,14 @@ fn plan_of(app: &App, since: Option<&str>) -> Result<VersionPlan> {
 /// Exits 0 when the declared version covers what the contract did, and
 /// [`EXIT_UNDER_VERSIONED`] when it does not — which is what makes this command usable as
 /// the gate rather than something the gate re-implements.
-fn analyze(args: &ReleaseArgs, since: Option<&str>, explain: bool) -> Result<u8> {
+fn analyze(
+    args: &ReleaseArgs,
+    since: Option<&str>,
+    base: Option<&str>,
+    explain: bool,
+) -> Result<u8> {
     let app = App::load(&args.repo)?;
-    let plan = plan_of(&app, since)?;
+    let plan = plan_of(&app, since, base)?;
 
     let stdout = std::io::stdout();
     let mut out = stdout.lock();
@@ -391,6 +402,31 @@ fn render_plan(out: &mut impl Write, plan: &VersionPlan, explain: bool) -> Resul
     writeln!(out, "  declared      {}", plan.declared.as_str()).map_err(Error::Transport)?;
     writeln!(out, "  next minimum  {}", plan.required_version).map_err(Error::Transport)?;
     writeln!(out, "  policy        {}", plan.policy.statement()).map_err(Error::Transport)?;
+    if let Some(gate) = &plan.landing {
+        writeln!(out).map_err(Error::Transport)?;
+        writeln!(out, "Landing").map_err(Error::Transport)?;
+        writeln!(
+            out,
+            "  onto          {} at {}{}",
+            gate.base,
+            gate.allocated.trunk_version,
+            if gate.on_trunk {
+                ", which is this tree"
+            } else {
+                ""
+            }
+        )
+        .map_err(Error::Transport)?;
+        writeln!(out, "  forked at     {}", gate.fork_version).map_err(Error::Transport)?;
+        writeln!(
+            out,
+            "  allocates     {} ({} from {})",
+            gate.allocated.next_version,
+            gate.allocated.selected.as_str(),
+            gate.allocated.trunk_version
+        )
+        .map_err(Error::Transport)?;
+    }
 
     if !plan.changes.is_empty() {
         writeln!(out).map_err(Error::Transport)?;
@@ -464,7 +500,18 @@ fn render_plan(out: &mut impl Write, plan: &VersionPlan, explain: bool) -> Resul
     match plan.status {
         Status::Ok => {
             writeln!(out, "Status").map_err(Error::Transport)?;
-            if plan.required == Impact::None {
+            if let Some(gate) = plan
+                .landing
+                .as_ref()
+                .filter(|_| plan.declared < plan.required)
+            {
+                writeln!(
+                    out,
+                    "  OK    the version is allocated at landing: this change lands as {}",
+                    gate.allocated.next_version
+                )
+                .map_err(Error::Transport)?;
+            } else if plan.required == Impact::None {
                 writeln!(
                     out,
                     "  OK    the surface is unchanged since {}; no bump is owed",
@@ -495,10 +542,32 @@ fn render_plan(out: &mut impl Write, plan: &VersionPlan, explain: bool) -> Resul
             }
             writeln!(out).map_err(Error::Transport)?;
             writeln!(out, "Fix").map_err(Error::Transport)?;
-            writeln!(out, "  majordomus release bump").map_err(Error::Transport)?;
+            writeln!(out, "  {}", fix_of(plan)).map_err(Error::Transport)?;
         }
     }
     Ok(())
+}
+
+/// What fixes a blocked plan: under a trunk that allocates at landing, a pull request that
+/// raised its own version puts it back where it forked, because its landing raises it;
+/// every other refusal is the one writer's to answer.
+fn fix_of(plan: &VersionPlan) -> String {
+    match &plan.landing {
+        Some(gate)
+            if plan
+                .diagnostics
+                .iter()
+                .any(|d| d.id == "version-raised-by-hand") =>
+        {
+            format!(
+                "set {}'s version back to {}; the landing raises it to {}",
+                version::MANIFEST,
+                gate.fork_version,
+                gate.allocated.next_version
+            )
+        }
+        _ => "majordomus release bump".to_string(),
+    }
 }
 
 /// Raise the version in the one place it is authored, to at least what the public contract

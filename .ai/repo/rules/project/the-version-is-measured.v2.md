@@ -11,7 +11,7 @@ depends_on: [project.land-and-publish@1, project.interfaces-are-projections@1, p
 tags: [release, versioning, contract, evidence]
 
 x-majordomus:
-  tests: [test/cases/112_version_matches_surface.sh, scripts/ci/version-matches-surface]
+  tests: [test/cases/112_version_matches_surface.sh, test/cases/4830_a_pull_request_does_not_raise_the_version.sh, scripts/ci/version-matches-surface]
 ---
 
 # Rationale
@@ -115,6 +115,13 @@ as less than the contract moved by, the answer says so rather than deferring to 
 and applies it — `plan → validate → apply(plan)`, never a second computation. `--level` and
 `--exact` may name a version **above** the measured minimum, reported with its provenance,
 and are refused below it with nothing written. A version never goes down.
+
+**Under `release.allocation: landing` the measured minimum is the landing's to reach**
+(ADR 0134). The trunk's committed policy decides it, never the branch's. A pull request
+carries the version where it forked, the one its landing allocates, or one a
+`Version-Allocated` trailer names; a deficit against the contract is then a note, and any
+other number is refused as `version-raised-by-hand`. The trunk itself is held to the minimum
+as before.
 
 **Below 1.0.0 the required bump is a minor for any surface change, gone or new.** Semantic
 versioning grants `0.y.z` a blanket exemption and Elm refuses that exemption by starting
