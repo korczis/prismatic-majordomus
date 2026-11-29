@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "936e730dc883347b5fa755e5f4f28acdeec61f573d01122e00c029741b65f0fc",
+    "fingerprint": "6e59e7622bf87900592874053890adb5e9355de4c5474d8ab40882bf798bb13f",
     "summary": {
-      "total": 4129,
+      "total": 4130,
       "builtin": 235,
-      "declarative": 3894,
+      "declarative": 3895,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3894
+        "resource": 3895
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3904
+        "implemented": 3905
       },
       "mcp_tools": 219,
-      "mcp_resources": 3952,
+      "mcp_resources": 3953,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1327,
+        "capabilities": 1328,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "679dada1e77cbfcf1941fc944e162dcae258ce0b503d459bd72861b69510d491",
+    "fingerprint": "e1b8ce6a92333a941db6525caafe7d8bb85e0dc651d18cf89388b79a004d0d15",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1327,
+      "issue": 1328,
       "knowledge": 222,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 146281
+        "bytes": 146460
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -126498,6 +126498,17 @@
         "bytes": 9370
       },
       {
+        "uri": "majordomus://issue/I4635",
+        "kind": "issue",
+        "identity": "I4635",
+        "title": "mesh verify names the reason of an answer that carries no check and no peer, so its \\\"see above\\\" points at something",
+        "description": "When `majordomus mesh verify` receives an answer with no check and no peer, its text output prints one FAIL line above the verdict that names the answer's reason. This happens when no server runs the mesh and the answer is `{active: false, reason}`, or when a reply carries only a reason. The verdict stays a failure (exit 10), because a mesh nobody can verify is a failed verification. It no longer says \\\"see above\\\" over an empty screen.",
+        "path": ".ai/repo/project/issues/I4635.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3180
+      },
+      {
         "uri": "majordomus://issue/I4665",
         "kind": "issue",
         "identity": "I4665",
@@ -143843,7 +143854,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1327
+      "objects": 1328
     },
     {
       "name": "knowledge",
