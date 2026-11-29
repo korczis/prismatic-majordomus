@@ -1,0 +1,33 @@
+id: I4844
+title: "This repository allocates its version at landing: release.allocation flips to landing, landed alone by the landing seat"
+milestone: a-version-follows-the-work
+slug: this-repository-allocates-at-landing
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Set release.allocation: landing in .ai/repo/policy.yaml, rewrite its comment, mark ADR 0134 accepted with its Delivery, and land the change alone on a master that release analyze passes; record the first landing's Version-Allocated trailer as evidence."
+why: "ADR 0134 (.ai/repo/adrs/0134-the-version-is-allocated-at-landing.md), planned 2026-11-29 from a read-only design at origin/master 54fcf798031 on the owner's order 'pokracuj s dotahovanim milestones, dotahni ten versioning, rychle obratky release, vse je popsano v .ai/'; the landing seat (prismatic-majordomus-84) took slice C into this lane and keeps the flip. ADR 0134 Consequences (adr:97-98): the owner's request of 2026-10-10 that every eligible integration advance at least a minor. The landing seat said on 2026-11-29: flip only together with it, right after a train lands, and check that the next train's top no longer runs release bump."
+current_state: "Measured at origin/master 54fcf798031: allocation off, floor minor (.ai/repo/policy.yaml:61-63); master declares 1.4.0 = v1.4.0."
+desired_state: "After the flip lands, every open head needs a refresh; the first landing on master carries Version-Allocated; version.yml proposes nothing; the guarded lander refuses a head that owes its version."
+scope:
+  - ".ai/repo/policy.yaml"
+  - ".ai/repo/adrs/0134-the-version-is-allocated-at-landing.md"
+  - "docs/RELEASE.md"
+  - ".ai/repo/project/issues/I4844.yaml"
+non_scope:
+  - "The owner's amendment of the cooperation rule's release seat, top-bump and lander clauses (.ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md:91, 105-106, 113-117; ADR 0167:89), which this waits on"
+acceptance_criteria:
+  - "The flip lands as its own pull request after I4838, I4841, I4842 and I4843"
+  - "git log origin/master --grep Version-Allocated names the first landing after it"
+  - "The guarded lander refuses a head that owes its version"
+validation:
+  - "majordomus plan validate"
+  - "majordomus release next --format json"
+evidence_required:
+  - "suite"
+depends_on:
+  - I4838
+  - I4841
+  - I4842
+  - I4843
+created_at: 2026-11-29
