@@ -4,7 +4,7 @@ description: "Answer a hard causal question in passes (the question and its rule
 ---
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: .ai/repo/skills/evidence-tagged-analysis/SKILL.md; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.2.0 -->
+     Generator: majordomus-cli 1.4.0 -->
 
 # Evidence-tagged multi-pass analysis
 
