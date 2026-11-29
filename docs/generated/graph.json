@@ -85397,6 +85397,53 @@
         }
       },
       {
+        "id": "majordomus://issue/I4847",
+        "kind": "issue",
+        "label": "I4847",
+        "summary": "ADR 0212 is superseded by a decision that ChatGPT reaches Majordomus only through supported mechanisms, and remote writes get an intent of their own",
+        "route": "/cockpit/objects/issue/i4847",
+        "source": ".ai/repo/project/issues/I4847.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "ADR 0212's front matter says superseded and names its successor; adr check passes",
+            "The successor ADR names the remote MCP connector or MCP App and the OpenAI API as the only ways in, and refuses reading or resuming browser chats",
+            "A proposed intent for remote writes exists, a-proposal-names-its-source lives on it, and I3286's serves names it; intent validate and plan validate pass",
+            "what-a-workspace-decides-reaches-the-repository-with-its-source keeps a-vendor-reads-and-never-writes unchanged"
+          ],
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "evidence_required": [
+            "adr_0212_is_superseded_and_remote_writes_get_their_own_intent"
+          ],
+          "milestone": "a-workspace-reaches-the-repository",
+          "non_scope": [
+            "Implementing the remote write path itself (I3286) or the authenticated remote read (I3285)",
+            "Accepting the new ADR or the new intent: acceptance is the owner's act",
+            "ADRs 0126, 0144 and 0211, which I3286 amends; the successor ADR's own path joins this scope when its number is allocated"
+          ],
+          "parallel_safe": true,
+          "priority": "p3",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/adrs/0212-a-workspace-is-read-in-the-operator-s-own-signed-in-browser-or-f.md",
+            ".ai/repo/project/intents/what-a-workspace-decides-reaches-the-repository-with-its-source.yaml",
+            ".ai/repo/project/intents/",
+            ".ai/repo/project/critiques/",
+            ".ai/repo/project/issues/I3286.yaml",
+            ".ai/repo/project/issues/I4847.yaml"
+          ],
+          "serves": [
+            "what-a-workspace-decides-reaches-the-repository-with-its-source#a-proposal-names-its-source"
+          ],
+          "slug": "adr-0212-is-superseded-and-remote-writes-get-their-own-intent",
+          "validation": [
+            "majordomus adr check",
+            "majordomus intent validate",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -86362,13 +86409,14 @@
         "summary": "continuity resolve ran git merge-base --is-ancestor for every candidate handover and checkpoint and kept one: 23-31 s per cold read in the primary, which the session start brief waited on",
         "route": "/cockpit/objects/knowledge/s-20261015194158-7f51-f2e1b28d9060",
         "source": ".ai/repo/knowledge/candidates/s-20261015194158-7f51-f2e1b28d9060.md",
-        "status": "candidate",
+        "status": "superseded",
         "facts": {
           "about": "capability:continuity.state",
           "class": "lesson",
           "date": "2026-10-19",
           "epistemics": "observed",
           "route": "platform",
+          "superseded_by": "s-20261027131618-6269-77d9a54bdc7a",
           "tags": [
             "derived",
             "observation"
@@ -86399,11 +86447,11 @@
         "label": "s-20261018084357-7bca-0373844f873a",
         "summary": "ADR 0212 (proposed; a browser read of ChatGPT conversations) is to be superseded: ChatGPT reaches Majordomus only through officially supported mechanisms (a remote MCP connector / MCP App, the OpenAI API for programmatic workers), never by reading or resuming browser chats",
         "route": "/cockpit/objects/knowledge/s-20261018084357-7bca-0373844f873a",
-        "source": ".ai/repo/knowledge/candidates/s-20261018084357-7bca-0373844f873a.md",
-        "status": "candidate",
+        "source": ".ai/repo/knowledge/curated/s-20261018084357-7bca-0373844f873a.md",
+        "status": "verified",
         "facts": {
           "class": "convention",
-          "date": "2026-10-20",
+          "date": "2026-11-29",
           "epistemics": "decided",
           "tags": [
             "derived",
@@ -86417,11 +86465,11 @@
         "label": "s-20261018084357-7bca-3ea48508170d",
         "summary": "Remote writes by a vendor connector or remote worker (submitting intents, requesting execution, with authentication, scoped authorisation and confirmation) get a new intent of their own, instead of criteria on the browser-workspace intent whose a-vendor-reads-and-never-writes stays as it is",
         "route": "/cockpit/objects/knowledge/s-20261018084357-7bca-3ea48508170d",
-        "source": ".ai/repo/knowledge/candidates/s-20261018084357-7bca-3ea48508170d.md",
-        "status": "candidate",
+        "source": ".ai/repo/knowledge/curated/s-20261018084357-7bca-3ea48508170d.md",
+        "status": "verified",
         "facts": {
           "class": "convention",
-          "date": "2026-10-20",
+          "date": "2026-11-29",
           "epistemics": "decided",
           "tags": [
             "derived",
@@ -87023,12 +87071,12 @@
         "label": "s-20261028132518-6330-c5e04465e153",
         "summary": "start --help says majordomus evidence with no arguments lists the obligation tokens; it prints usage only",
         "route": "/cockpit/objects/knowledge/s-20261028132518-6330-c5e04465e153",
-        "source": ".ai/repo/knowledge/candidates/s-20261028132518-6330-c5e04465e153.md",
-        "status": "candidate",
+        "source": ".ai/repo/knowledge/curated/s-20261028132518-6330-c5e04465e153.md",
+        "status": "verified",
         "facts": {
           "about": "command:start",
           "class": "lesson",
-          "date": "2026-10-30",
+          "date": "2026-11-29",
           "epistemics": "observed",
           "route": "platform",
           "tags": [
@@ -156531,6 +156579,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4847",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4847",
+        "target": "majordomus://milestone/a-workspace-reaches-the-repository",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -169527,8 +169585,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4607,
-      "edges": 10378,
+      "nodes": 4608,
+      "edges": 10380,
       "acyclic": false,
       "truncated": false
     }

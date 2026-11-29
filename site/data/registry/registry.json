@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "936e730dc883347b5fa755e5f4f28acdeec61f573d01122e00c029741b65f0fc",
+    "fingerprint": "53508d9f01101dab2c2f74311d5b43a3c14d422e98e27afd1bc834593828df60",
     "summary": {
-      "total": 4129,
+      "total": 4130,
       "builtin": 235,
-      "declarative": 3894,
+      "declarative": 3895,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3894
+        "resource": 3895
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3904
+        "implemented": 3905
       },
       "mcp_tools": 219,
-      "mcp_resources": 3952,
+      "mcp_resources": 3953,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1327,
+        "capabilities": 1328,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "679dada1e77cbfcf1941fc944e162dcae258ce0b503d459bd72861b69510d491",
+    "fingerprint": "2b28f9075cbe3ce51a7c4d48508b034d042af5c528e48caa044ff6e4c179533c",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1327,
+      "issue": 1328,
       "knowledge": 222,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 146281
+        "bytes": 146288
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -111984,7 +111984,7 @@
         "identity": "lib/start.sh",
         "path": "lib/start.sh",
         "source_class": "library",
-        "bytes": 13667
+        "bytes": 13749
       },
       {
         "uri": "majordomus://implementation/lib/update.sh",
@@ -127114,6 +127114,17 @@
         "bytes": 5843
       },
       {
+        "uri": "majordomus://issue/I4847",
+        "kind": "issue",
+        "identity": "I4847",
+        "title": "ADR 0212 is superseded by a decision that ChatGPT reaches Majordomus only through supported mechanisms, and remote writes get an intent of their own",
+        "description": "Write the ADR that supersedes ADR 0212: ChatGPT reaches Majordomus only through officially supported mechanisms (a remote MCP connector or MCP App, and the OpenAI API for programmatic workers), never by reading or resuming browser chats. Propose a new intent for remote writes by a vendor connector or remote worker (submitting intents, requesting execution; with authentication, scoped authorisation and confirmation), move the criterion a-proposal-names-its-source and I3286 to it, and leave a-vendor-reads-and-never-writes on the workspace intent as it is.",
+        "path": ".ai/repo/project/issues/I4847.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3933
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -127919,7 +127930,7 @@
         "path": ".ai/repo/knowledge/candidates/s-20261015194158-7f51-f2e1b28d9060.md",
         "section": "knowledge",
         "source_class": "candidates",
-        "bytes": 957,
+        "bytes": 1492,
         "tags": [
           "derived",
           "observation"
@@ -127945,11 +127956,11 @@
         "kind": "knowledge",
         "identity": "s-20261018084357-7bca-0373844f873a",
         "title": "ADR 0212 (proposed; a browser read of ChatGPT conversations) is to be superseded: ChatGPT reaches Majordomus only through officially supported mechanisms (a remote MCP connector / MCP App, the OpenAI API for programmatic workers), never by reading or resuming browser chats",
-        "description": "Recorded as a decision under task t-20261009182131-ef1f in episode s-20261018084357-7bca.",
-        "path": ".ai/repo/knowledge/candidates/s-20261018084357-7bca-0373844f873a.md",
+        "description": "The owner's decision of 2026-10-20 about ADR 0212, not yet carried out; I4847 owes it.",
+        "path": ".ai/repo/knowledge/curated/s-20261018084357-7bca-0373844f873a.md",
         "section": "knowledge",
-        "source_class": "candidates",
-        "bytes": 1046,
+        "source_class": "curated",
+        "bytes": 2390,
         "tags": [
           "derived",
           "decision"
@@ -127960,11 +127971,11 @@
         "kind": "knowledge",
         "identity": "s-20261018084357-7bca-3ea48508170d",
         "title": "Remote writes by a vendor connector or remote worker (submitting intents, requesting execution, with authentication, scoped authorisation and confirmation) get a new intent of their own, instead of criteria on the browser-workspace intent whose a-vendor-reads-and-never-writes stays as it is",
-        "description": "Recorded as a decision under task t-20261009182131-ef1f in episode s-20261018084357-7bca.",
-        "path": ".ai/repo/knowledge/candidates/s-20261018084357-7bca-3ea48508170d.md",
+        "description": "The owner's decision of 2026-10-20 that remote writes get an intent of their own, not yet carried out; I4847 owes it.",
+        "path": ".ai/repo/knowledge/curated/s-20261018084357-7bca-3ea48508170d.md",
         "section": "knowledge",
-        "source_class": "candidates",
-        "bytes": 1082,
+        "source_class": "curated",
+        "bytes": 2737,
         "tags": [
           "derived",
           "decision"
@@ -128425,11 +128436,11 @@
         "kind": "knowledge",
         "identity": "s-20261028132518-6330-c5e04465e153",
         "title": "start --help says majordomus evidence with no arguments lists the obligation tokens; it prints usage only",
-        "description": "Observed as defect about command:start in episode s-20261028132518-6330.",
-        "path": ".ai/repo/knowledge/candidates/s-20261028132518-6330-c5e04465e153.md",
+        "description": "Observed as a defect of the start command's help; fixed on 2026-11-29 in lib/start.sh, held by case 103.",
+        "path": ".ai/repo/knowledge/curated/s-20261028132518-6330-c5e04465e153.md",
         "section": "knowledge",
-        "source_class": "candidates",
-        "bytes": 780,
+        "source_class": "curated",
+        "bytes": 2145,
         "tags": [
           "derived",
           "observation"
@@ -137638,7 +137649,7 @@
         "identity": "test/cases/103_obligations.sh",
         "path": "test/cases/103_obligations.sh",
         "source_class": "case",
-        "bytes": 16323
+        "bytes": 16658
       },
       {
         "uri": "majordomus://test/test/cases/103_release_projection.sh",
@@ -143843,7 +143854,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1327
+      "objects": 1328
     },
     {
       "name": "knowledge",
