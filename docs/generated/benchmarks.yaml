@@ -1,25 +1,25 @@
 # GENERATED FILE — DO NOT EDIT DIRECTLY
 # Source: the benchmark projection of the canonical capability registry; regenerate with `majordomus generate`
-# Generator: majordomus-cli 1.4.0
+# Generator: majordomus-cli 1.5.0
 schema: majordomus/benchmark-matrix/v1
 generated: "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the benchmark projection of the canonical capability registry; regenerate with `majordomus generate`"
-generator: majordomus-cli 1.4.0
+generator: majordomus-cli 1.5.0
 coverage:
   - scope: direct
-    required: 235
-    covered: 189
+    required: 236
+    covered: 190
     missing: 0
     waived: 46
     inapplicable: 0
   - scope: http
-    required: 223
-    covered: 187
+    required: 224
+    covered: 188
     missing: 0
     waived: 36
     inapplicable: 0
   - scope: mcp
-    required: 219
-    covered: 184
+    required: 220
+    covered: 185
     missing: 0
     waived: 35
     inapplicable: 0
@@ -30,8 +30,8 @@ coverage:
     waived: 0
     inapplicable: 0
   - scope: total
-    required: 691
-    covered: 574
+    required: 694
+    covered: 577
     missing: 0
     waived: 117
     inapplicable: 0
@@ -756,6 +756,15 @@ capabilities:
     http: covered
     cases:
       - demonstrate
+  - id: gates.baseline
+    module: gates
+    kind: query
+    cache: "—"
+    direct: covered
+    mcp: covered
+    http: covered
+    cases:
+      - a-trunk-failure-and-an-introduced-one
   - id: gates.completion
     module: gates
     kind: query

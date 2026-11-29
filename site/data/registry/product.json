@@ -3,9 +3,9 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.4.0"
+    "version": "1.5.0"
   },
-  "fingerprint": "dce9136afac7d01a54eafc9a0b7afdf73bd9b42aa13d72a43fc3e87c1ddf70ed",
+  "fingerprint": "51b6195a2ed62a40d08f4aa49bf60517e423508843773393cc99033d9a28ff18",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -2569,7 +2569,7 @@
         "use_cases": 8,
         "rules": 12,
         "enforced_rules": 10,
-        "capabilities": 6,
+        "capabilities": 7,
         "moments": 31
       },
       "evidence": {
@@ -3229,7 +3229,7 @@
         "use_cases": 10,
         "rules": 15,
         "enforced_rules": 14,
-        "capabilities": 156,
+        "capabilities": 157,
         "moments": 38
       },
       "evidence": {
@@ -7593,7 +7593,7 @@
         },
         {
           "name": "knowledge",
-          "objects": 222
+          "objects": 223
         },
         {
           "name": "document",
@@ -7870,11 +7870,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 757,
+        "mcp_resources": 758,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 754,
+        "objects": 755,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -8570,6 +8570,14 @@
           "source_path": "apps/majordomus-cli/src/capability/builtin/gates.rs",
           "capabilities": [
             {
+              "id": "gates.baseline",
+              "title": "A check judged against the commit the change is built on",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_gate_baseline",
+              "route": "POST /api/v1/gates/baseline"
+            },
+            {
               "id": "gates.completion",
               "title": "Whether this task may be called finished",
               "kind": "query",
@@ -8641,10 +8649,10 @@
       "moments": [],
       "backlinks": [],
       "counts": {
-        "capabilities": 4,
-        "mcp_tools": 4,
+        "capabilities": 5,
+        "mcp_tools": 5,
         "mcp_resources": 4,
-        "http_routes": 4,
+        "http_routes": 5,
         "cli_paths": 0,
         "commands": 0,
         "objects": 0,
@@ -8756,6 +8764,14 @@
           "stability": "behaviorally_verified",
           "source_path": "apps/majordomus-cli/src/capability/builtin/gates.rs",
           "capabilities": [
+            {
+              "id": "gates.baseline",
+              "title": "A check judged against the commit the change is built on",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_gate_baseline",
+              "route": "POST /api/v1/gates/baseline"
+            },
             {
               "id": "gates.completion",
               "title": "Whether this task may be called finished",
@@ -9140,10 +9156,10 @@
         "planning"
       ],
       "counts": {
-        "capabilities": 6,
-        "mcp_tools": 6,
+        "capabilities": 7,
+        "mcp_tools": 7,
         "mcp_resources": 6,
-        "http_routes": 6,
+        "http_routes": 7,
         "cli_paths": 0,
         "commands": 4,
         "objects": 0,
@@ -11454,6 +11470,14 @@
           "source_path": "apps/majordomus-cli/src/capability/builtin/gates.rs",
           "capabilities": [
             {
+              "id": "gates.baseline",
+              "title": "A check judged against the commit the change is built on",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_gate_baseline",
+              "route": "POST /api/v1/gates/baseline"
+            },
+            {
               "id": "gates.completion",
               "title": "Whether this task may be called finished",
               "kind": "query",
@@ -12065,10 +12089,10 @@
         "observatory"
       ],
       "counts": {
-        "capabilities": 115,
-        "mcp_tools": 103,
+        "capabilities": 116,
+        "mcp_tools": 104,
         "mcp_resources": 18,
-        "http_routes": 109,
+        "http_routes": 110,
         "cli_paths": 50,
         "commands": 0,
         "objects": 0,
@@ -13686,7 +13710,7 @@
         },
         {
           "name": "issue",
-          "objects": 1327
+          "objects": 1328
         },
         {
           "name": "intent",
@@ -13896,11 +13920,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1543,
+        "mcp_resources": 1544,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1540,
+        "objects": 1541,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -17846,14 +17870,14 @@
       },
       {
         "id": "issue",
-        "title": "issue (1327)",
+        "title": "issue (1328)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "knowledge",
-        "title": "knowledge (222)",
+        "title": "knowledge (223)",
         "features": [
           "knowledge"
         ]
@@ -18906,17 +18930,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4129,
-    "builtin": 235,
-    "declarative": 3894,
+    "capabilities": 4132,
+    "builtin": 236,
+    "declarative": 3896,
     "modules": 62,
-    "mcp_tools": 219,
-    "mcp_resources": 3952,
-    "http_routes": 223,
+    "mcp_tools": 220,
+    "mcp_resources": 3954,
+    "http_routes": 224,
     "cli_commands": 231,
     "shell_commands": 30,
     "kinds": 34,
-    "objects": 3894,
+    "objects": 3896,
     "by_kind": {
       "adr": 170,
       "application": 5,
@@ -18935,8 +18959,8 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1327,
-      "knowledge": 222,
+      "issue": 1328,
+      "knowledge": 223,
       "mesh-declaration": 1,
       "milestone": 120,
       "moment": 38,

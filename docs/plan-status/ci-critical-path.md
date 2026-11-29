@@ -168,7 +168,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I4374; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I4410; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I4411; they may not run concurrently |
-| WARN | `scope_conflict` | `I2115` | shares test/cases with I4413; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I4415; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I4416; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I4417; they may not run concurrently |
@@ -357,7 +356,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4374; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4410; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4411; they may not run concurrently |
-| WARN | `scope_conflict` | `I2350` | shares test/cases with I4413; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4415; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4416; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4417; they may not run concurrently |
@@ -422,6 +420,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4683; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4684; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4718; they may not run concurrently |
+| WARN | `scope_conflict` | `I2350` | shares docs/CI.md with I4730; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4741; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4754; they may not run concurrently |
@@ -488,3 +487,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4532` | shares .github/workflows/validate.yml with I4569; they may not run concurrently |
 | WARN | `scope_conflict` | `I4533` | shares .github/workflows/pages.yml with I4569; they may not run concurrently |
 | WARN | `scope_conflict` | `I4533` | shares scripts/pages with I4718; they may not run concurrently |
+| WARN | `scope_conflict` | `I4569` | shares docs/CI.md with I4730; they may not run concurrently |
