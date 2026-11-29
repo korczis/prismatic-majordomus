@@ -2436,9 +2436,9 @@ i=0; jq -r '.capabilities[] | [.id, .slug, .source_path] | @tsv' "$OUT/executabl
     | project_links apps/majordomus-cli/README.md \
     | awk -f "$ROOT/scripts/lib/project-markdown.awk"
   printf '{%% endraw %%}\n'; } > "$CONTENT_ROOT/registry/executable.md"
-# $LINK_TRACKED and $LINK_DOCS stay until the exit trap: the generated documents are projected
-# further down (project_doc "$n" "$STAGE/$n.md"), and removing them here made every relative link
-# of those pages resolve against nothing and silently lose its link (found by I4862).
+# $LINK_TRACKED and $LINK_DOCS stay until the generated documents are projected further down
+# (project_doc "$n" "$STAGE/$n.md"): removing them here made every relative link of those pages
+# resolve against nothing and silently lose its link (found by I4862).
 mj_phase_end "gen:executable_routes" "$GEN_T0"
 # ---------------------------------------------------------------- /docs/cli/** (the native command line, as routes)
 GEN_T0="$(mj_phase_begin "gen:cli_routes")"
@@ -2720,6 +2720,8 @@ for d in $GENERATED_DOCS; do
   jq -e --arg p "$d" '.docs[] | select(.path==$p)' "$OUT/docs.json" >/dev/null 2>&1 || continue
   project_doc "$n" "$STAGE/$n.md"
 done
+# the last projection is done: the link resolver's inputs go (the exit trap removes them too)
+rm -f "$LINK_TRACKED" "$LINK_DOCS"
 mj_phase_end "gen:generated_docs_as_pages" "$GEN_T0"
 
 # ---------------------------------------------------------------- routes that moved
