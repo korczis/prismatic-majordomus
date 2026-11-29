@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "5a6f1a8b16fb7dba891f52cef35b9ef54b1909d956cb09375b95e2a0244d5426",
+    "fingerprint": "d55246ebe916201ea94135de7dce474893b03b8f6fe6a4262760e0e829e061ce",
     "summary": {
-      "total": 4183,
+      "total": 4185,
       "builtin": 235,
-      "declarative": 3948,
+      "declarative": 3950,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3948
+        "resource": 3950
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3958
+        "implemented": 3960
       },
       "mcp_tools": 219,
-      "mcp_resources": 4006,
+      "mcp_resources": 4008,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1368,
+        "capabilities": 1369,
         "capability_ids": []
       },
       {
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 714,
+        "capabilities": 715,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "d9c8ace000e35a2b107f482add3d4fcd6f3a7f8880d5ec2444f89d0495bbac8e",
+    "fingerprint": "245cbf5e6aa9217cd8823d3c87b0b7cc1fde6d435ec83982a9bf0c82d0db1008",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 47,
-      "issue": 1368,
+      "issue": 1369,
       "knowledge": 227,
       "mesh-declaration": 1,
       "milestone": 121,
@@ -100900,7 +100900,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 714,
+      "test": 715,
       "use-case": 49,
       "workspace": 1
     },
@@ -108531,7 +108531,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 150336
+        "bytes": 150455
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -115625,6 +115625,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2460
+      },
+      {
+        "uri": "majordomus://issue/I2106",
+        "kind": "issue",
+        "identity": "I2106",
+        "title": "The installer installs a Linux build this machine's C library can load",
+        "description": "Decide the Linux build by what the host can load rather than by which C library it has: after the archive is verified and unpacked, run its native executable; when the glibc build cannot start and the release offers a musl build for the architecture, install that instead and say why, naming the loader's error; when neither starts, install nothing.",
+        "path": ".ai/repo/project/issues/I2106.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3431
       },
       {
         "uri": "majordomus://issue/I2114",
@@ -127339,7 +127350,7 @@
         "path": ".ai/repo/project/issues/I4838.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4354
+        "bytes": 4409
       },
       {
         "uri": "majordomus://issue/I4839",
@@ -127350,7 +127361,7 @@
         "path": ".ai/repo/project/issues/I4839.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2437
+        "bytes": 2501
       },
       {
         "uri": "majordomus://issue/I4840",
@@ -127383,7 +127394,7 @@
         "path": ".ai/repo/project/issues/I4842.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2457
+        "bytes": 2512
       },
       {
         "uri": "majordomus://issue/I4843",
@@ -127394,7 +127405,7 @@
         "path": ".ai/repo/project/issues/I4843.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3069
+        "bytes": 3124
       },
       {
         "uri": "majordomus://issue/I4844",
@@ -127405,7 +127416,7 @@
         "path": ".ai/repo/project/issues/I4844.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2395
+        "bytes": 2450
       },
       {
         "uri": "majordomus://issue/I4847",
@@ -127427,7 +127438,7 @@
         "path": ".ai/repo/project/issues/I4848.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4202
+        "bytes": 4244
       },
       {
         "uri": "majordomus://issue/I4849",
@@ -127526,7 +127537,7 @@
         "path": ".ai/repo/project/issues/I4857.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3595
+        "bytes": 3662
       },
       {
         "uri": "majordomus://issue/I4858",
@@ -127559,7 +127570,7 @@
         "path": ".ai/repo/project/issues/I4860.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3736
+        "bytes": 3799
       },
       {
         "uri": "majordomus://issue/I4862",
@@ -138133,6 +138144,14 @@
         "bytes": 5801
       },
       {
+        "uri": "majordomus://test/test/cases/1017_the_installer_installs_what_the_libc_can_load.sh",
+        "kind": "test",
+        "identity": "test/cases/1017_the_installer_installs_what_the_libc_can_load.sh",
+        "path": "test/cases/1017_the_installer_installs_what_the_libc_can_load.sh",
+        "source_class": "case",
+        "bytes": 10079
+      },
+      {
         "uri": "majordomus://test/test/cases/1018_one_derive_at_a_time_and_no_orphans.sh",
         "kind": "test",
         "identity": "test/cases/1018_one_derive_at_a_time_and_no_orphans.sh",
@@ -144455,7 +144474,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1368
+      "objects": 1369
     },
     {
       "name": "knowledge",
@@ -144617,7 +144636,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 714
+      "objects": 715
     },
     {
       "name": "use-case",
