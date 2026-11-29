@@ -40,6 +40,13 @@ pub struct Destination {
 
 impl Destination {
     /// The identity across the topology: `<surface>/<id>`.
+    ///
+    /// ```
+    /// use majordomus_cli::web::destination::native_all;
+    /// let all = native_all();
+    /// assert!(all.iter().any(|d| d.key() == "ui/roadmap"));
+    /// assert!(all.iter().any(|d| d.key() == "cockpit/plan"));
+    /// ```
     pub fn key(&self) -> String {
         format!("{}/{}", self.surface, self.id)
     }
@@ -65,6 +72,14 @@ pub fn id_below(mount: &str, route: &str) -> Option<String> {
 }
 
 /// Every destination a native surface contributes, whether or not this process serves it.
+///
+/// ```
+/// use majordomus_cli::web::destination::{native_all, OVERVIEW};
+/// let all = native_all();
+/// // each surface has the destination at its own mount
+/// assert!(all.iter().any(|d| d.surface == "ui" && d.id == OVERVIEW && d.route == "/ui"));
+/// assert!(all.iter().any(|d| d.surface == "cockpit" && d.id == OVERVIEW && d.route == "/cockpit"));
+/// ```
 pub fn native_all() -> Vec<Destination> {
     let ui = crate::ui::SCREENS.iter().map(|s| Destination {
         surface: crate::ui::SURFACE.to_string(),
@@ -87,17 +102,50 @@ pub fn native_all() -> Vec<Destination> {
 
 /// The destinations of the surfaces a topology holds, ordered by surface and id: a surface
 /// the topology does not hold contributes nothing, so a narrowed topology narrows these too.
+///
+/// ```
+/// use majordomus_cli::web::{destination, discover::{self, Runtime}, Topology};
+/// let full = Topology::new(discover::native(Runtime::full()));
+/// let all = destination::of(&full);
+/// assert!(all.iter().any(|d| d.surface == "ui"));
+/// // ordered by surface, then id
+/// assert!(all.windows(2).all(|w| (&w[0].surface, &w[0].id) <= (&w[1].surface, &w[1].id)));
+/// let no_ui = full.select(&[], &["ui".to_string()]);
+/// assert!(destination::of(&no_ui).iter().all(|d| d.surface != "ui"));
+/// ```
 pub fn of(topology: &Topology) -> Vec<Destination> {
     let mut out: Vec<Destination> = native_all()
         .into_iter()
         .filter(|d| topology.get(&d.surface).is_some())
         .collect();
-    out.sort_by(|a, b| a.surface.cmp(&b.surface).then_with(|| a.id.cmp(&b.id)));
+    crate::order::canonical(&mut out);
     out
+}
+
+/// Filed under its surface and read by its id, which is unique within the surface: the
+/// canonical order every listing of destinations shares.
+impl crate::order::Ordered for Destination {
+    fn order_key(&self) -> crate::order::OrderKey<'_> {
+        crate::order::OrderKey {
+            group: Some(&self.surface),
+            rank: crate::order::OrderKey::UNRANKED,
+            label: &self.id,
+            identity: &self.id,
+        }
+    }
 }
 
 /// Where else a destination's question is answered: the destinations of *other* surfaces
 /// that carry the same key, in the order given. Empty for a destination with no key.
+///
+/// ```
+/// use majordomus_cli::web::destination::{answered_elsewhere, native_all};
+/// let all = native_all();
+/// let roadmap = all.iter().find(|d| d.key() == "ui/roadmap").unwrap();
+/// let elsewhere: Vec<String> = answered_elsewhere(roadmap, &all).iter().map(|d| d.key()).collect();
+/// assert!(elsewhere.contains(&"cockpit/plan".to_string()));
+/// assert!(elsewhere.iter().all(|k| !k.starts_with("ui/")));
+/// ```
 pub fn answered_elsewhere<'a>(d: &Destination, all: &'a [Destination]) -> Vec<&'a Destination> {
     match &d.question {
         None => Vec::new(),

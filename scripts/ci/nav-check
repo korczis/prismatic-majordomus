@@ -298,7 +298,7 @@ if [ -n "$dests" ]; then
     while IFS="$(printf '\t')" read -r key where; do
       [ -n "$key" ] || continue
       dest_n=$((dest_n+1))
-      printf '%s\n' "$known" | grep -qxF -- "$key" \
+      grep -qxF -- "$key" <<<"$known" \
         || { fail "$where names the destination $key, which the web topology ($WEB) does not hold"; dest_bad=1; }
     done <<DESTS
 $dests
