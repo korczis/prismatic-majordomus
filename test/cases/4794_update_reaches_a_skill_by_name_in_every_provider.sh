@@ -19,7 +19,8 @@
 #   7  any other exit is a `failed` line with the executable's own reason: an exit 10 under
 #      --dry-run that names nothing to write is an error (an invalid policy exits 10 too), not
 #      "nothing to do"; a write that failed half way is not called "nothing written"; and
-#      update still exits 0. --help says --dry-run lists only the skills already in the layer
+#      update still exits 0; a run that left only its log is named by its last line. --help
+#      says --dry-run lists only the skills already in the layer
 . "$ROOT/test/lib.sh"
 RB="$(rust_bin)" || rust_bin_exit $?
 export MAJORDOMUS_BIN="$RB"
@@ -136,7 +137,14 @@ echo 'create .claude/skills/sorting/SKILL.md'
 echo 'majordomus: io error at .claude/skills/sorting/SKILL.md: permission denied' >&2
 exit 13
 X
-chmod +x "$F/invalid-policy" "$F/half-written"
+# a refusal that leaves only its progress log: the reason is the last line it wrote
+cat > "$F/log-only" <<'X'
+#!/bin/sh
+echo '2026-11-28T00:00:00.000000Z  INFO repository found' >&2
+echo '2026-11-28T00:00:01.000000Z ERROR the generation of this executable is not the tree'"'"'s' >&2
+exit 15
+X
+chmod +x "$F/invalid-policy" "$F/half-written" "$F/log-only"
 expect_exit 0 env MAJORDOMUS_BIN="$F/invalid-policy" "$MJ" update --dry-run
 expect_grep '^failed workflow-skill pointers: majordomus-cli generate skills exited 10; nothing written'
 expect_grep '^  majordomus: policy \.ai/repo/policy\.yaml is invalid: unknown field'
@@ -146,5 +154,9 @@ expect_grep '^create \.claude/skills/sorting/SKILL\.md$'
 expect_grep '^failed workflow-skill pointers: majordomus-cli generate skills exited 13; some of the pointers named above may not have been written'
 expect_grep '^  majordomus: io error at \.claude/skills/sorting/SKILL\.md: permission denied$'
 expect_no_grep 'nothing written'
+expect_exit 0 env MAJORDOMUS_BIN="$F/log-only" "$MJ" update --dry-run
+expect_grep '^failed workflow-skill pointers: majordomus-cli generate skills exited 15; nothing written'
+expect_grep "^  2026-11-28T00:00:01\\.000000Z ERROR the generation of this executable is not the tree's$"
+expect_no_grep 'INFO repository found'
 expect_exit 0 "$MJ" update --help
 expect_grep 'lists the pointers of the skills already in the layer'
