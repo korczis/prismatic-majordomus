@@ -3867,6 +3867,14 @@
         "external": true
       },
       {
+        "id": "file:apps/majordomus-cli/src/ui/shell.rs",
+        "kind": "file",
+        "label": "shell.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/src/ui/shell.rs",
+        "external": true
+      },
+      {
         "id": "file:apps/majordomus-cli/src/ui/source.rs",
         "kind": "file",
         "label": "source.rs",
@@ -4128,6 +4136,14 @@
         "label": "HARDCODING_LEDGER.yaml",
         "summary": "named by the layer; not an object of this index",
         "source": "docs/HARDCODING_LEDGER.yaml",
+        "external": true
+      },
+      {
+        "id": "file:docs/generated/web.json",
+        "kind": "file",
+        "label": "web.json",
+        "summary": "named by the layer; not an object of this index",
+        "source": "docs/generated/web.json",
         "external": true
       },
       {
@@ -4968,6 +4984,14 @@
         "label": "marketing.toml",
         "summary": "named by the layer; not an object of this index",
         "source": "site/data/marketing.toml",
+        "external": true
+      },
+      {
+        "id": "file:site/data/nav.toml",
+        "kind": "file",
+        "label": "nav.toml",
+        "summary": "named by the layer; not an object of this index",
+        "source": "site/data/nav.toml",
         "external": true
       },
       {
@@ -9938,6 +9962,36 @@
             "profiles",
             "policy",
             "enforcement"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://adr/adr-0241",
+        "kind": "adr",
+        "label": "adr-0241",
+        "summary": "The web topology owns every destination, and each menu is a projection of it",
+        "route": "/cockpit/objects/adr/adr-0241",
+        "source": ".ai/repo/adrs/0241-the-web-topology-owns-every-destination-and-each-menu-projects-it.md",
+        "status": "proposed",
+        "facts": {
+          "date": "2026-11-28",
+          "related": [
+            "file:.ai/repo/project/issues/I1009.yaml",
+            "file:docs/HARDCODING_LEDGER.yaml",
+            "file:site/data/nav.toml",
+            "file:apps/majordomus-cli/src/web/model.rs",
+            "file:apps/majordomus-cli/src/web/discover.rs",
+            "file:apps/majordomus-cli/src/ui/mod.rs",
+            "file:apps/majordomus-cli/src/ui/shell.rs",
+            "file:apps/majordomus-cli/src/cockpit/nav.rs",
+            "file:apps/majordomus-cli/src/product.rs",
+            "file:docs/generated/web.json",
+            "test:test/cases/273_navigation_is_declared_once.sh"
+          ],
+          "tags": [
+            "navigation",
+            "web-topology",
+            "projection"
           ]
         }
       },
@@ -29904,7 +29958,9 @@
             "apps/majordomus-cli/src/cockpit/nav.rs"
           ],
           "slug": "generated-navigation",
-          "updated_at": "2026-09-06",
+          "started_at": "2026-11-28T20:51:10Z",
+          "started_event": "sha256:ab1e82f9d3f5eba406aea287cb6ee3da98bea4b152d675e68562773b79a0d8b3",
+          "updated_at": "2026-11-28T20:51:10Z",
           "validation": [
             "cargo test --workspace --all-features",
             "bash test/run.sh"
@@ -129531,6 +129587,66 @@
         "kind": "put_in_force"
       },
       {
+        "source": "majordomus://adr/adr-0241",
+        "target": "file:apps/majordomus-cli/src/cockpit/nav.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0241",
+        "target": "file:apps/majordomus-cli/src/product.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0241",
+        "target": "file:apps/majordomus-cli/src/ui/mod.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0241",
+        "target": "file:apps/majordomus-cli/src/ui/shell.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0241",
+        "target": "file:apps/majordomus-cli/src/web/discover.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0241",
+        "target": "file:apps/majordomus-cli/src/web/model.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0241",
+        "target": "file:docs/HARDCODING_LEDGER.yaml",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0241",
+        "target": "file:docs/generated/web.json",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0241",
+        "target": "file:site/data/nav.toml",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0241",
+        "target": "kind:adr",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://adr/adr-0241",
+        "target": "majordomus://issue/I1009",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0241",
+        "target": "majordomus://test/test/cases/273_navigation_is_declared_once.sh",
+        "kind": "put_in_force"
+      },
+      {
         "source": "majordomus://application/ci-gated-project",
         "target": "kind:application",
         "kind": "is_a"
@@ -169527,8 +169643,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4607,
-      "edges": 10378,
+      "nodes": 4611,
+      "edges": 10390,
       "acyclic": false,
       "truncated": false
     }

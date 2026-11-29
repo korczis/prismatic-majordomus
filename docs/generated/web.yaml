@@ -164,3 +164,199 @@ surfaces:
     provenance:
       mount:
         source: default
+destinations:
+  - surface: cockpit
+    id: api
+    route: /cockpit/api
+    label: API
+  - surface: cockpit
+    id: artifacts
+    route: /cockpit/artifacts
+    label: Artifacts
+  - surface: cockpit
+    id: capabilities
+    route: /cockpit/capabilities
+    label: Capabilities
+  - surface: cockpit
+    id: commands
+    route: /cockpit/commands
+    label: Commands
+  - surface: cockpit
+    id: continuity
+    route: /cockpit/continuity
+    label: Continuity
+  - surface: cockpit
+    id: design
+    route: /cockpit/design
+    label: Design
+  - surface: cockpit
+    id: directories
+    route: /cockpit/directories
+    label: Directories
+  - surface: cockpit
+    id: economics
+    route: /cockpit/economics
+    label: Economics
+  - surface: cockpit
+    id: executions
+    route: /cockpit/executions
+    label: Executions
+  - surface: cockpit
+    id: graphs
+    route: /cockpit/graphs
+    label: Graphs
+  - surface: cockpit
+    id: health
+    route: /cockpit/health
+    label: Health
+  - surface: cockpit
+    id: integration
+    route: /cockpit/integration
+    label: Integration
+  - surface: cockpit
+    id: intents
+    route: /cockpit/intents
+    label: Intents
+  - surface: cockpit
+    id: mcp
+    route: /cockpit/mcp
+    label: MCP
+  - surface: cockpit
+    id: mesh
+    route: /cockpit/mesh
+    label: Mesh
+  - surface: cockpit
+    id: models
+    route: /cockpit/models
+    label: Models
+  - surface: cockpit
+    id: objects
+    route: /cockpit/objects
+    label: Objects
+  - surface: cockpit
+    id: overview
+    route: /cockpit
+    label: Overview
+  - surface: cockpit
+    id: peers
+    route: /cockpit/peers
+    label: Peers
+  - surface: cockpit
+    id: plan
+    route: /cockpit/plan
+    label: Plan
+  - surface: cockpit
+    id: quality
+    route: /cockpit/quality
+    label: Quality
+  - surface: cockpit
+    id: reasoning
+    route: /cockpit/reasoning
+    label: Reasoning
+  - surface: cockpit
+    id: release
+    route: /cockpit/release
+    label: Release
+  - surface: cockpit
+    id: trains
+    route: /cockpit/trains
+    label: Trains
+  - surface: cockpit
+    id: worktrees
+    route: /cockpit/worktrees
+    label: Worktrees
+  - surface: ui
+    id: capabilities
+    route: /ui/capabilities
+    label: Capabilities
+    answers: "Everything the product can be asked, and on which surfaces."
+  - surface: ui
+    id: command
+    route: /ui/command
+    label: Command
+    answers: "Everything that can be run, what it changes, and what is running."
+  - surface: ui
+    id: delivery
+    route: /ui/delivery
+    label: "CI/CD & Releases"
+    answers: "What was released, what the tree declares, and what the CI model runs."
+  - surface: ui
+    id: deployments
+    route: /ui/deployments
+    label: Deployments
+    answers: "What is live, and whether it is what was built."
+  - surface: ui
+    id: docs
+    route: /ui/docs
+    label: Documentation
+    answers: "What the product does, and where it is written down."
+  - surface: ui
+    id: evidence
+    route: /ui/evidence
+    label: Evidence
+    answers: "Which claims hold, which are stale or untested, and why."
+  - surface: ui
+    id: governance
+    route: /ui/governance
+    label: Governance
+    answers: Which rules bind this repository and how each is proven.
+  - surface: ui
+    id: idd
+    route: /ui/idd
+    label: Intent workspace
+    answers: "One intent and what serves it: milestones, issues, waves, dependencies and the next move."
+  - surface: ui
+    id: issues
+    route: /ui/issues
+    label: Issues
+    answers: "Every issue of the plan, by status, milestone, priority or text."
+  - surface: ui
+    id: knowledge
+    route: /ui/knowledge
+    label: Knowledge
+    answers: "What the work left for review, and whether the deriver is still writing."
+  - surface: ui
+    id: mesh
+    route: /ui/mesh
+    label: Mesh
+    answers: "Which machines and runtimes are on the mesh, and what they recorded."
+  - surface: ui
+    id: observatory
+    route: /ui/observatory
+    label: Observatory
+    answers: "What the repository and its mesh are doing, drawn as rotating scenes for a wall display."
+  - surface: ui
+    id: overview
+    route: /ui
+    label: Dashboard
+    answers: "How the delivery stands: health, release, plan, mesh and the queue."
+  - surface: ui
+    id: peers
+    route: /ui/peers
+    label: Peers
+    answers: "Who works on this repository, what each claims, and what waits for whom."
+  - surface: ui
+    id: prs
+    route: /ui/prs
+    label: PR Drain
+    answers: "Every open pull request, what the lane would do with it, and why."
+  - surface: ui
+    id: roadmap
+    route: /ui/roadmap
+    label: Roadmap
+    answers: "Which milestones are open, in what order, and which intents they serve."
+  - surface: ui
+    id: skills
+    route: /ui/skills
+    label: Skills
+    answers: "What an agent can be asked by name, and where each name comes from."
+  - surface: ui
+    id: trends
+    route: /ui/trends
+    label: Trends
+    answers: "How coverage and CI time move from run to run, and which jobs are slowest."
+  - surface: ui
+    id: work
+    route: /ui/work
+    label: "Issues & PRs"
+    answers: "Which issues are ready or blocked, and what the pull-request queue would do."
