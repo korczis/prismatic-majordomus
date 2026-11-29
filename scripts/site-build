@@ -718,6 +718,15 @@ if [ -d "$PUBLIC" ]; then
   [ -n "$DIAGRAM_BASE" ] || DIAGRAM_BASE="$(sed -n 's/^base_url = "\(.*\)"/\1/p' "$SITE/config.toml")"
   node "$ROOT/scripts/lib/diagrams.mjs" "$PUBLIC" "$SITE/data/generated" "$DIAGRAM_BASE"
 fi
+# What the README reads live from the site (I4861): a shields.io endpoint badge per figure of
+# docs/generated/glance.json under /badges/, and the README's charts under /charts/, drawn by
+# ECharts' server-side SVG renderer from the data the interactive charts read. Without
+# node_modules (--no-css) the badges are still written and the charts are not; scripts/site-check
+# holds each badge to its figure and each chart to its being drawn.
+if [ -d "$PUBLIC" ]; then
+  echo "== live (the README's badges and charts)"
+  node "$ROOT/scripts/lib/readme-live.mjs" "$PUBLIC" "$ROOT" "$ROOT/node_modules/echarts/dist/echarts.js" || exit $?
+fi
 # Every language the site declares, derived from the English pages just written (ADR 0218):
 # site/i18n/languages.json names them, site/i18n/<lang>/memory holds what is translated, and
 # each page is copied under /<lang>/ with every segment the memory knows replaced and its links

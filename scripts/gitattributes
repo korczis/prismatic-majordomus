@@ -43,7 +43,15 @@ MANIFEST='docs/generated/artifacts.json'
 
 # Every path the executable's manifest claims. It is the whole answer for that generator: one
 # line per file, so a schema it stops writing stops being declared the same day.
-manifest_paths() { jq -r '.. | objects | select(has("path")) | .path' "$MANIFEST" | LC_ALL=C sort -u; }
+#
+# Except a document a generator owns only regions of (document `regions/<path>`, I4263): the
+# README and the other hand-written documents with generated regions are a person's prose
+# around those regions, and `merge=derived` would discard one side of that prose without a
+# conflict marker. They merge as text; a region that ends up stale is `generate --check`'s.
+manifest_paths() {
+  jq -r '.. | objects | select(has("path"))
+    | select((.document // "") | startswith("regions/") | not) | .path' "$MANIFEST" | LC_ALL=C sort -u
+}
 
 # The site generator's outputs, read out of the generator.
 site_paths() {

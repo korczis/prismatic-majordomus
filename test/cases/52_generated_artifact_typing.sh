@@ -48,7 +48,9 @@ jq -r '.artifacts[] | [.path, (.bytes // "-"), (.sha256 // "-"), .format, .docum
   gh="$(sha256_of_file "$f")"
   [ "$gh" = "$sha" ] || { echo "    $path hashes to $gh and the manifest records $sha"; exit 1; }
   # --- and it carries a provenance header in the form its encoding allows
-  case "$document" in providers/*) continue ;; esac
+  # a provider bootstrap stamps itself, and a document with generated regions (I4263) is its
+  # author's: each region carries its own marker, and the file carries no banner of the tool's
+  case "$document" in providers/*|regions/*) continue ;; esac
   # An editor reads these files, and its format decides where the banner can go (ADR 0140):
   # after the front matter of a skill, which must open the file, and as `//` lines in a task
   # list, which is a JSON array and has no member to carry it. `editors::banner_is_present`

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.4.0",
-  "source_hash": "f90d3b066257d562fca7f141c4bc61cd2889c6ebb5bec30cb668bf5c55e83954",
+  "source_hash": "0f9aca92231975e23297f89b586ad87839dbea8db2e8eee6403a7e3f4e3b4780",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -236,6 +236,7 @@
     "docs/claims/divergence-label.md",
     "docs/claims/doctrine-class-decides.md",
     "docs/claims/doctrine-registry.md",
+    "docs/claims/document-regions.md",
     "docs/claims/drift-watch.md",
     "docs/claims/economics-claims-gated.md",
     "docs/claims/effort-escalation.md",
@@ -912,6 +913,7 @@
     "test/cases/4257_init_keeps_a_hand_written_provider_file.sh",
     "test/cases/4258_documents_below_docs_are_discovered.sh",
     "test/cases/4261_issues_trace_outward.sh",
+    "test/cases/4263_a_document_region_is_a_projection.sh",
     "test/cases/4264_adr_check_names_what_it_skipped.sh",
     "test/cases/4265_the_adopter_hook_runs_doctor_in_commit_context.sh",
     "test/cases/4266_a_milestone_block_is_named.sh",
@@ -948,6 +950,7 @@
     "test/cases/46_cross_surface.sh",
     "test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh",
     "test/cases/47_mutation.sh",
+    "test/cases/4833_the_readme_reads_its_figures_live.sh",
     "test/cases/484_the_version_is_authored_once.sh",
     "test/cases/486_rustdoc_composition.sh",
     "test/cases/487_rustdoc_staleness.sh",
@@ -1426,6 +1429,7 @@
     "share/schemas/generated/design-system.schema.json",
     "share/schemas/generated/economics-summary.schema.json",
     "share/schemas/generated/generated-artifacts.schema.json",
+    "share/schemas/generated/glance.schema.json",
     "share/schemas/generated/providers.schema.json",
     "share/schemas/generated/site-design.schema.json",
     "share/schemas/generated/site-evidence-subjects.schema.json",
@@ -2928,6 +2932,7 @@
     ".ai/repo/project/issues/I4806.yaml",
     ".ai/repo/project/issues/I4807.yaml",
     ".ai/repo/project/issues/I4808.yaml",
-    ".ai/repo/project/issues/I4810.yaml"
+    ".ai/repo/project/issues/I4810.yaml",
+    ".ai/repo/project/issues/I4861.yaml"
   ]
 }

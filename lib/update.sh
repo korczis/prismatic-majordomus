@@ -130,12 +130,37 @@ H
     i=$((i+1))
   done
   [ -n "$diff_target" ] && { rm -rf "$tmp"; mj_die "$MJ_EX_USAGE" "--diff: '$diff_target' is not a projection target"; }
+  # The document regions (I4263) are the executable's to render; what is decided here is
+  # the same hand-edit protection: a region whose text no longer matches the hash its own
+  # begin marker carries was edited, and is not replaced without --force.
+  local r=0 dtgt dreg dst states=""
+  if mj_doc_regions_declared; then
+    r=1; states="$(mj_doc_region_states)"
+    # a target the project tracks is refused under a personal layer, while planning (ADR 0145)
+    while read -r dst dtgt dreg; do
+      [ -z "$dtgt" ] || mj_personal_refuse_tracked "$dtgt"
+    done <<STATES
+$states
+STATES
+    while read -r dst dtgt dreg; do
+      case "$dst" in
+        malformed) mj_finding REFUSE projection "$dtgt" "the markers of region '$dreg' are malformed (unclosed, out of order, or repeated); nothing written" "majordomus-cli generate --check regions"; refuse=1 ;;
+        edited) [ "$force" = 1 ] || { mj_finding REFUSE projection "$dtgt" "region '$dreg' matches neither its own stamp nor the new output (hand-edited?); use --force" "majordomus doctor"; refuse=1; } ;;
+      esac
+    done <<STATES
+$states
+STATES
+  fi
   [ "$refuse" = 1 ] && { rm -rf "$tmp"; exit "$MJ_EX_REFUSED"; }
-  [ "$i" = 0 ] && { rm -rf "$tmp"; mj_die "$MJ_EX_CONTRACT" "policy declares no projections"; }
+  [ "$i" = 0 ] && [ "$r" = 0 ] && { rm -rf "$tmp"; mj_die "$MJ_EX_CONTRACT" "policy declares no projections"; }
 
   local p
   for p in $plan; do printf '%s %s\n' "${p%%:*}" "${p#*:}"; done
-  if [ "$dry" = 1 ]; then rm -rf "$tmp"; return 0; fi
+  if [ "$dry" = 1 ]; then
+    rm -rf "$tmp"
+    [ "$r" = 0 ] || mj_update_document_regions --check
+    return 0
+  fi
 
   # Under a personal layer every target is covered before any is written, and a target the
   # project tracks refuses the whole update: half of it written is worse than none (ADR 0145).
@@ -164,10 +189,25 @@ H
   mj_ledger_append projections.updated "\"policy_sha256\":\"$psha\",\"targets\":$i"
   rm -rf "$tmp"
   printf 'generated %s target(s) from policy %s; each carries its own stamp\n' "$i" "${psha:0:12}"
+  [ "$r" = 0 ] || mj_update_document_regions
   # the fleet pack, only where one exists: a refusal leaves the installed copy as it was
   local frc=0
   mj_fleet_present && { mj_fleet_install update || frc=$?; }
   [ "$frc" = 0 ] || exit "$frc"
+}
+
+# The document regions, rendered by the executable's generators (`generate --target
+# regions`): with --check, whether they are current, which is what --dry-run reports.
+mj_update_document_regions() {
+  local rc=0 out
+  out="$(cd "$MJ_ROOT" && "$MJ_BIN_DIR/majordomus-cli" generate regions "$@" 2>&1)" || rc=$?
+  case "${1:-}:$rc" in
+    --check:0) printf 'unchanged document regions\n' ;;
+    --check:10) printf 'update document regions\n' ;;
+    *:0) printf 'generated the document regions the policy declares\n' ;;
+    *) printf '%s\n' "$out" >&2
+       mj_die "$MJ_EX_INTERNAL" "the document regions could not be generated (generate regions exited $rc)" ;;
+  esac
 }
 
 # builds multi-line fragment files in $1: PROFILE_TABLE, FINISH_CONTRACT, REQUIRED_SECTIONS.

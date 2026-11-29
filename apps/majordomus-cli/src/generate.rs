@@ -86,6 +86,11 @@ pub enum Target {
     /// bootstrap still has providers, and a fixture that checks its bootstraps alone is not
     /// asked for a document it never wrote.
     Providers,
+    /// The generated regions of hand-written Markdown documents the policy's
+    /// `documents.regions[]` declares (the README's glance, the plan's status, the command
+    /// table, ...), and `docs/generated/glance.{json,yaml}`, the figures the site publishes
+    /// as live badges, when `documents.badges` says it does (I4263).
+    Regions,
     /// The files Zed and Google Antigravity read from a project: one
     /// `.agents/skills/<id>/SKILL.md` per active skill and `.zed/tasks.json` from the tracked
     /// justfile
@@ -153,6 +158,7 @@ impl Target {
         Target::Allow,
         Target::Documents,
         Target::Providers,
+        Target::Regions,
         Target::Editors,
         Target::Site,
         Target::Web,
@@ -190,6 +196,7 @@ impl Target {
             Target::Allow => "allow",
             Target::Documents => "documents",
             Target::Providers => "providers",
+            Target::Regions => "regions",
             Target::Editors => "editors",
             Target::Site => "site",
             Target::Web => "web",
@@ -647,6 +654,7 @@ pub fn artifacts(
             | Target::Allow
             | Target::Documents
             | Target::Providers
+            | Target::Regions
             | Target::Editors
             | Target::Site
             | Target::Web
@@ -814,7 +822,9 @@ fn indexed_plan(app: &App, targets: &[Target]) -> Result<Vec<Artifact>> {
         out.extend(editors.artifacts);
     }
 
-    let needs_policy = targets.contains(&Target::Providers) || targets.contains(&Target::Site);
+    let needs_policy = targets.contains(&Target::Providers)
+        || targets.contains(&Target::Regions)
+        || targets.contains(&Target::Site);
     if needs_policy {
         let policy = LoadedPolicy::load(&app.repository)?;
         if targets.contains(&Target::Providers) {
@@ -822,6 +832,13 @@ fn indexed_plan(app: &App, targets: &[Target]) -> Result<Vec<Artifact>> {
                 &app.repository,
                 &app.share,
                 &policy,
+            )?);
+        }
+        if targets.contains(&Target::Regions) {
+            out.extend(crate::document_regions::artifacts(
+                app,
+                &policy,
+                crate::VERSION,
             )?);
         }
         if targets.contains(&Target::Site) {
@@ -2462,7 +2479,10 @@ pub fn violations(artifacts: &[Artifact], schemas: &GeneratedSchemas) -> Vec<Vio
         // the provider bootstraps carry the `majordomus update` stamp, not this banner:
         // a region projection owns part of a file it did not write, and a header at the
         // top of it would be a claim over text this generator does not own
-        let stamped_elsewhere = a.document.starts_with("providers/");
+        // A document with generated regions (I4263) is its author's the same way: each region
+        // carries its own marker, and the file carries no banner of this generator.
+        let stamped_elsewhere = a.document.starts_with("providers/")
+            || a.document.starts_with(crate::document_regions::DOCUMENT_PREFIX);
         // an editor's file is read by the editor, whose format decides where the banner can
         // go: after the front matter of a skill, as `//` lines in JSONC (ADR 0140)
         if a.document.starts_with(crate::editors::DOCUMENT_PREFIX) {

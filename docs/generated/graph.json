@@ -3059,6 +3059,14 @@
         "external": true
       },
       {
+        "id": "file:apps/majordomus-cli/src/document_regions.rs",
+        "kind": "file",
+        "label": "document_regions.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/src/document_regions.rs",
+        "external": true
+      },
+      {
         "id": "file:apps/majordomus-cli/src/economics",
         "kind": "file",
         "label": "economics",
@@ -11497,6 +11505,22 @@
         }
       },
       {
+        "id": "majordomus://claim/document-regions",
+        "kind": "claim",
+        "label": "document-regions",
+        "summary": "Any Markdown file can hold named regions written by a generator the policy names, and a region edited by hand is drift",
+        "route": "/cockpit/objects/claim/document-regions",
+        "source": "docs/CLAIMS.yaml",
+        "status": "guaranteed",
+        "facts": {
+          "claim": "Any Markdown file can hold named regions written by a generator the policy names, and a region edited by hand is drift",
+          "implementation": "apps/majordomus-cli/src/document_regions.rs",
+          "responsibility": "projection",
+          "source": "docs/SCHEMAS.md",
+          "test": "test/cases/4263_a_document_region_is_a_projection.sh"
+        }
+      },
+      {
         "id": "majordomus://claim/drift-watch",
         "kind": "claim",
         "label": "drift-watch",
@@ -18460,6 +18484,14 @@
         "summary": "Every enforced rule is declared once, and doctor proves it is reached",
         "route": "/cockpit/objects/document/docs-claims-doctrine-registry-md",
         "source": "docs/claims/doctrine-registry.md"
+      },
+      {
+        "id": "majordomus://document/docs/claims/document-regions.md",
+        "kind": "document",
+        "label": "docs/claims/document-regions.md",
+        "summary": "Any Markdown file can hold named regions written by a generator the policy names",
+        "route": "/cockpit/objects/document/docs-claims-document-regions-md",
+        "source": "docs/claims/document-regions.md"
       },
       {
         "id": "majordomus://document/docs/claims/drift-watch.md",
@@ -73413,13 +73445,16 @@
             "An edited region is drift"
           ],
           "created_at": "2026-10-27",
-          "current_state": "Only provider instruction files are projections.",
+          "current_state": "Only provider instruction files are projections. The executable has no generator a document region could name; lib/update.sh renders provider templates only.",
           "depends_on": [],
-          "desired_state": "A projection may target any Markdown file in mode region with a named generator (plan-status, rules, knowledge, adrs, skills), checked by doctor like the provider projections.",
           "evidence_required": [
             "case_adopter_documents_carry_generated_region"
           ],
           "milestone": "a-second-adopter-is-served",
+          "non_scope": [
+            "Next step, a follow-up: apply document regions to the other hand-written docs, from the Markdown inventory of 2026-11-29",
+            "Next step, a follow-up: add the rules, knowledge, adrs and skills generators the objective names, one function each in GENERATORS"
+          ],
           "objective": "A projection may target any Markdown file in mode region with a named generator (plan-status, rules, knowledge, adrs, skills), checked by doctor like the provider projections.",
           "parallel_safe": true,
           "priority": "p2",
@@ -73427,11 +73462,23 @@
           "scope": [
             ".ai/repo/project/issues/I4263.yaml",
             "lib/update.sh",
+            "lib/doctor.sh",
+            "lib/common.sh",
             "docs/SCHEMAS.md",
+            "docs/CLAIMS.yaml",
+            "docs/claims/document-regions.md",
+            "apps/majordomus-cli/src/document_regions.rs",
+            "apps/majordomus-cli/src/document_regions/tests.rs",
+            "apps/majordomus-cli/tests/document_regions.rs",
+            "apps/majordomus-cli/src/policy.rs",
+            "apps/majordomus-cli/src/generate.rs",
+            "share/schemas/majordomus/policy/policy.v1.schema.json",
+            "share/schemas/generated/glance.schema.json",
+            "scripts/gitattributes",
             "test/cases/4263_a_document_region_is_a_projection.sh"
           ],
           "slug": "adopter-documents-carry-generated-regions",
-          "updated_at": "2026-10-27",
+          "updated_at": "2026-11-29",
           "validation": [
             "bash test/run.sh 4263_a_document_region_is_a_projection"
           ]
@@ -85393,6 +85440,49 @@
           "validation": [
             "bash test/run.sh 4779_homepage_check_compares_the_delivery_the_page_renders",
             "bash test/run.sh 333_homepage_narrative 3742_a_published_page_reads_delivery_at_its_build_commit"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4861",
+        "kind": "issue",
+        "label": "I4861",
+        "summary": "The README is always current: its figures, tables and charts are generated regions and live badges, held by a rule",
+        "route": "/cockpit/objects/issue/i4861",
+        "source": ".ai/repo/project/issues/I4861.yaml",
+        "facts": {
+          "created_at": "2026-11-29",
+          "depends_on": [
+            "I4263"
+          ],
+          "evidence_required": [
+            "case_the_readme_reads_its_figures_live"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4861.yaml",
+            "README.md",
+            ".ai/repo/policy.yaml",
+            ".ai/repo/rules/project/readme-figures-are-generated.v1.md",
+            ".ai/repo/ci/gates.yaml",
+            "scripts/lib/readme-live.mjs",
+            "scripts/lib/readme-live.test.mjs",
+            "scripts/site-build",
+            "scripts/site-check",
+            "test/cases/4833_the_readme_reads_its_figures_live.sh",
+            "test/cases/3365_the_readme_exit_codes_are_the_contracts.sh"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
+          ],
+          "slug": "the-readme-reads-its-figures-live",
+          "updated_at": "2026-11-29",
+          "validation": [
+            "bash test/run.sh 4833_the_readme_reads_its_figures_live 3365_the_readme_exit_codes_are_the_contracts",
+            "node --test scripts/lib/readme-live.test.mjs"
           ]
         }
       },
@@ -102578,6 +102668,27 @@
         }
       },
       {
+        "id": "majordomus://rule/project.readme-figures-are-generated@1",
+        "kind": "rule",
+        "label": "project.readme-figures-are-generated@1",
+        "summary": "The README states a figure of the repository only through a generated region or a live badge",
+        "route": "/cockpit/objects/rule/project-readme-figures-are-generated-1",
+        "source": ".ai/repo/rules/project/readme-figures-are-generated.v1.md",
+        "status": "active",
+        "facts": {
+          "class": "blocking",
+          "depends_on": [
+            "project.no-counts-in-prose@1",
+            "project.derived-once@1"
+          ],
+          "tags": [
+            "documentation",
+            "projections",
+            "readme"
+          ]
+        }
+      },
+      {
         "id": "majordomus://rule/project.reclaim-only-what-you-own@2",
         "kind": "rule",
         "label": "project.reclaim-only-what-you-own@2",
@@ -113355,6 +113466,13 @@
         "source": "test/cases/4261_issues_trace_outward.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4263_a_document_region_is_a_projection.sh",
+        "kind": "test",
+        "label": "test/cases/4263_a_document_region_is_a_projection.sh",
+        "route": "/cockpit/objects/test/test-cases-4263-a-document-region-is-a-projection-sh",
+        "source": "test/cases/4263_a_document_region_is_a_projection.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/4264_adr_check_names_what_it_skipped.sh",
         "kind": "test",
         "label": "test/cases/4264_adr_check_names_what_it_skipped.sh",
@@ -113605,6 +113723,13 @@
         "label": "test/cases/47_mutation.sh",
         "route": "/cockpit/objects/test/test-cases-47-mutation-sh",
         "source": "test/cases/47_mutation.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4833_the_readme_reads_its_figures_live.sh",
+        "kind": "test",
+        "label": "test/cases/4833_the_readme_reads_its_figures_live.sh",
+        "route": "/cockpit/objects/test/test-cases-4833-the-readme-reads-its-figures-live-sh",
+        "source": "test/cases/4833_the_readme_reads_its_figures_live.sh"
       },
       {
         "id": "majordomus://test/test/cases/484_the_version_is_authored_once.sh",
@@ -130936,6 +131061,26 @@
         "kind": "tested_by"
       },
       {
+        "source": "majordomus://claim/document-regions",
+        "target": "file:apps/majordomus-cli/src/document_regions.rs",
+        "kind": "implemented_by"
+      },
+      {
+        "source": "majordomus://claim/document-regions",
+        "target": "kind:claim",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://claim/document-regions",
+        "target": "majordomus://document/docs/SCHEMAS.md",
+        "kind": "defined_in"
+      },
+      {
+        "source": "majordomus://claim/document-regions",
+        "target": "majordomus://test/test/cases/4263_a_document_region_is_a_projection.sh",
+        "kind": "tested_by"
+      },
+      {
         "source": "majordomus://claim/drift-watch",
         "target": "kind:claim",
         "kind": "is_a"
@@ -136317,6 +136462,11 @@
       },
       {
         "source": "majordomus://document/docs/claims/doctrine-registry.md",
+        "target": "kind:document",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://document/docs/claims/document-regions.md",
         "target": "kind:document",
         "kind": "is_a"
       },
@@ -156531,6 +156681,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4861",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4861",
+        "target": "majordomus://issue/I4263",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4861",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -160656,6 +160821,21 @@
         "kind": "depends_on"
       },
       {
+        "source": "majordomus://rule/project.readme-figures-are-generated@1",
+        "target": "kind:rule",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://rule/project.readme-figures-are-generated@1",
+        "target": "majordomus://rule/project.derived-once@1",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.readme-figures-are-generated@1",
+        "target": "majordomus://rule/project.no-counts-in-prose@1",
+        "kind": "depends_on"
+      },
+      {
         "source": "majordomus://rule/project.reclaim-only-what-you-own@2",
         "target": "kind:rule",
         "kind": "is_a"
@@ -164216,6 +164396,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4263_a_document_region_is_a_projection.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4264_adr_check_names_what_it_skipped.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -164392,6 +164577,11 @@
       },
       {
         "source": "majordomus://test/test/cases/47_mutation.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4833_the_readme_reads_its_figures_live.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -169527,8 +169717,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4607,
-      "edges": 10378,
+      "nodes": 4614,
+      "edges": 10391,
       "acyclic": false,
       "truncated": false
     }

@@ -1186,6 +1186,22 @@ mj_region_extract() {
     END { if (bad) exit bad; if (!seen) exit 1; if (!closed) exit 2 }' "$1"
 }
 
+# Document regions (I4263): the named regions of hand-written Markdown that the policy's
+# documents.regions[] declares. Their grammar is the executable's alone
+# (apps/majordomus-cli/src/document_regions.rs): asked for the regions, `generate --check`
+# first prints one line per declared region, `region <state> <target> <region>`, and this reads
+# those lines instead of parsing the documents a second time. The states: ok, stale (its
+# sources moved), edited (its text differs from the hash its begin marker carries), unwritten
+# (markers placed, nothing generated yet), missing, malformed, absent.
+# mj_doc_region_states -> "<state> <target> <region>" per declared region; nothing when the
+# executable could not answer
+# mj_doc_regions_declared -> 0 when the policy gives any document a region
+mj_doc_regions_declared() { [ -n "${MJ_POL_FLAT:-}" ] && grep -q '^documents\.regions\.0\.' "$MJ_POL_FLAT"; }
+mj_doc_region_states() {
+  { (cd "$MJ_ROOT" && "$MJ_BIN_DIR/majordomus-cli" generate --check regions 2>/dev/null) || true; } \
+    | sed -n 's/^region //p'
+}
+
 # does file $1 carry a begin marker at all?
 mj_region_present() { grep -qE "$MJ_REGION_BEGIN_RE" "$1" 2>/dev/null; }
 
