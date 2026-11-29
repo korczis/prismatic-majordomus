@@ -650,37 +650,87 @@ lock_stale() {
 # Breaking a lock is itself serialised, by a second lock held for one decision: two
 # installations that both found the lock stale must not both remove it, or the second
 # removes the one the first has just taken. Under it the staleness is decided again, since
-# the lock may have changed hands between the two looks. A breaker stopped mid-decision
-# leaves its own lock behind, and that one is taken over once it is a minute old.
+# the lock may have changed hands between the two looks.
+#
+# The breaker's lock names its holder as the main lock does, and whoever's pid it names holds
+# it: the pid is written without clobbering, so of two processes that each believe they made
+# the directory only one names it. A breaker's lock is stale when the process it names is
+# gone, and by its age only when it names none (I3178).
+take_break_lock() {
+  mkdir "$MJ_LOCK.break" 2>/dev/null || return 1
+  MJ_HOLD_BREAK=1
+  ( set -C; printf '%s\n' "$$" > "$MJ_LOCK.break/pid" ) 2>/dev/null && return 0
+  MJ_HOLD_BREAK=0
+  return 1
+}
+
+# The breaker's lock is still this process's: it names this pid.
+break_held() {
+  [ "$(lock_holder "$MJ_LOCK.break")" = "$$" ]
+}
+
+# Released only while it still names this process, and by a rename to a name of its own
+# first, so a lock that changed hands is never removed by the one that held it before.
+release_break_lock() {
+  MJ_HOLD_BREAK=0
+  break_held || return 0
+  mv "$MJ_LOCK.break" "$MJ_LOCK.break.done.$$" 2>/dev/null || return 0
+  rm -rf "$MJ_LOCK.break.done.$$"
+}
+
+# A breaker stopped mid-decision leaves its lock behind. It is taken over by renaming it, in
+# one step, to a name of this process's own, and its holder is read again there: a rename
+# freezes what it names, since a holder reaches its lock only by its path. A live holder
+# means the lock changed hands between the look and the rename, and it is put back where its
+# holder looks for it. Answers 0 when a stopped breaker's lock was removed.
+take_over_breaker() {
+  lock_stale "$MJ_LOCK.break" || return 1
+  stale_break="$MJ_LOCK.break.stale.$$"
+  rm -rf "$stale_break"
+  mv "$MJ_LOCK.break" "$stale_break" 2>/dev/null || return 1
+  stale_holder=$(lock_holder "$stale_break")
+  if [ -n "$stale_holder" ] && pid_alive "$stale_holder"; then
+    # A lock made in the meantime has a newer holder: this one's has lost it, and sees so.
+    [ -e "$MJ_LOCK.break" ] || mv "$stale_break" "$MJ_LOCK.break" 2>/dev/null || true
+    rm -rf "$stale_break"
+    return 1
+  fi
+  break_gone='it names no process'
+  [ -n "$stale_holder" ] && break_gone="process $stale_holder is gone"
+  say "took over the lock of a lock breaker that was stopped: $MJ_LOCK.break ($break_gone)"
+  rm -rf "$stale_break"
+}
+
 break_stale_lock() {
-  if ! mkdir "$MJ_LOCK.break" 2>/dev/null; then
-    if [ -n "$(find "$MJ_LOCK.break" -prune -mmin +1 2>/dev/null)" ]; then
-      say "took over the lock of a lock breaker that was stopped: $MJ_LOCK.break"
-      rmdir "$MJ_LOCK.break" 2>/dev/null || true
-    fi
-    sleep 1
+  if ! take_break_lock; then
+    take_over_breaker || sleep 1
     return 0
   fi
-  MJ_HOLD_BREAK=1
-  if lock_stale "$MJ_LOCK"; then
+  if lock_stale "$MJ_LOCK" && break_held; then
     lock_gone='it names no process'
     [ -n "$MJ_LOCK_HOLDER" ] && lock_gone="process $MJ_LOCK_HOLDER is gone"
     say "took over the lock of an installation that was stopped: $MJ_LOCK ($lock_gone)"
     rm -rf "$MJ_LOCK"
   fi
-  rmdir "$MJ_LOCK.break"
-  MJ_HOLD_BREAK=0
+  release_break_lock
 }
 
 # Under the lock, every staging tree, replaced tree and half-written launcher that is not
 # this run's own was left by an installation that was stopped. A replaced tree with no tree
 # at its version is the one the launchers fall back to — its installation was stopped
-# between its two renames — and is put back; every other leftover is removed.
+# between its two renames — and is put back; every other leftover is removed. A lock
+# breaker's lock whose process is gone is taken over, and the names a breaker renames its
+# lock to are its own until its process is gone.
 sweep_interrupted() {
+  if [ -e "$MJ_LOCK.break" ]; then take_over_breaker || true; fi
   for leftover in "$MJ_PREFIX"/.staging.* "$MJ_PREFIX"/versions/.*.replaced.* \
+                  "$MJ_LOCK".break.stale.* "$MJ_LOCK".break.done.* \
                   "$MJ_INSTALL_DIR/.$MJ_BINARY".[0-9]* "$MJ_INSTALL_DIR/.$MJ_BINARY-mcp".[0-9]*; do
     [ -e "$leftover" ] || continue
     case "$leftover" in *".$$") continue ;; esac
+    case "$leftover" in
+      "$MJ_LOCK".break.*) if pid_alive "${leftover##*.}"; then continue; fi ;;
+    esac
     case "$leftover" in
       */versions/.*.replaced.*)
         left_version=${leftover##*/versions/.}
@@ -794,7 +844,7 @@ cleanup() {
   code=$?
   [ -n "$MJ_STAGE" ] && [ -d "$MJ_STAGE" ] && rm -rf "$MJ_STAGE"
   [ -n "$MJ_TMP" ] && [ -d "$MJ_TMP" ] && rm -rf "$MJ_TMP"
-  [ "$MJ_HOLD_BREAK" = 1 ] && [ -n "$MJ_LOCK" ] && rmdir "$MJ_LOCK.break" 2>/dev/null
+  if [ "$MJ_HOLD_BREAK" = 1 ] && [ -n "$MJ_LOCK" ]; then release_break_lock; fi
   if [ "$MJ_HOLD_LOCK" = 1 ] && [ -n "$MJ_LOCK" ]; then
     rm -f "$MJ_LOCK/pid"
     rmdir "$MJ_LOCK" 2>/dev/null || true
