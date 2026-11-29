@@ -977,6 +977,24 @@ commit; the site published no `releases/v1.0.0-alpha.8.json` until later, so the
 taken from the GitHub release and verified against its digests. jetson's `mesh doctor` held every
 check, and all four hubs listed all five machines live.
 
+jetson then went dark from 2026-10-27 to 2026-11-29, off the LAN and the tailnet alike, until
+it was power-cycled at the machine; nothing in the mesh can bring back a host that is off. It
+came back into the mesh by itself, still at 1.0.0-alpha.8: lingering is on for its user
+(`loginctl show-user <user> -p Linger` reads `yes`) and the unit is enabled under
+`default.target`, so systemd started the user manager and the hub at boot, three minutes
+before anyone logged in. Its journal stamps that boot 2026-10-27: a TX2 that was off for a
+month boots on the clock it saved at shutdown until `systemd-timesyncd` corrects it, so read a
+boot's order from the journal, not its dates. The same day it moved to 1.4.0 by the procedure
+above (the musl archive, its sha256 against the GitHub release's digest, `gh attestation
+verify`, the launchers repointed, the checkout detached at `v1.4.0`, `systemctl --user restart
+majordomus-hub`), and both its hub and this MacBook's listed all five machines `live`. Two
+leftovers of the hand-written unit were found on the way. systemd 237 cannot parse
+`ProtectHome=read-write` and logs that at every boot; a drop-in,
+`~/.config/systemd/user/majordomus-hub.service.d/10-systemd-237.conf`, sets `ProtectHome=no`,
+the same protection. And the installer still picks the gnu archive on glibc 2.27 (I2106), so a
+hub that follows the release by running the installer cannot follow it on jetson until the
+installer falls back to the musl build of the same release.
+
 jetson also serves a build-cache store (ADR 0157): MinIO on `100.92.246.32:9000`, the systemd
 unit `majordomus-build-cache.service`, bucket `majordomus-build-cache` with a 200 GiB hard quota,
 one client identity under the policy `mj-build-cache-rw` (object read, write and delete in that
@@ -988,6 +1006,18 @@ also names it under `known` in its own node file, with the node id
 holds the identity in its credential file. On 2026-10-25 a MacBook so configured selected it,
 wrote a 15 KiB entry under `rust/aarch64-apple-darwin/`, and a second compile with an empty disk
 level hit it in 94 ms and backfilled the disk.
+
+The port's limits are four `iptables` rules (accept loopback, `192.168.100.0/24` and
+`100.64.0.0/10` on 9000, drop the rest) that the unit's `ExecStartPre` helper inserts at every
+start, since rules do not outlive a reboot. The helper could not insert them: the unit runs as
+`User=minio-cache`, a plain `ExecStartPre` runs as the unit's user, and at the boot of
+2026-11-29 `iptables` answered `Permission denied (you must be root)`. The leading `-` of
+`ExecStartPre=-` turned that failure into a started service, so port 9000 stood open to every
+network jetson sat on while `systemctl is-active` read `active`. A drop-in,
+`/etc/systemd/system/majordomus-build-cache.service.d/10-firewall-as-root.conf`, now runs the
+step as `ExecStartPre=+…`, which gives that one command
+full privileges while MinIO keeps its user. A firewall is checked by its rules (`sudo iptables
+-S INPUT | grep 9000`), never by the state of the unit that should have written them.
 
 **Hubs follow the release (ADR 0161).** A hub is a node like any other: with `follow: stable`
 it keeps its installed Majordomus at the version `releases/latest.json` names, restarts onto it
