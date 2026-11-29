@@ -1086,14 +1086,21 @@ mod tests {
         ]);
         let f = update_at(&ctx, input(&failing, true), &at).unwrap();
         assert_eq!(f.exit_code, 10);
-        // no installation to apply to
+        // no installation to apply to: the running version is then the crate's own, so the
+        // stable release must be newer than any crate version for the decision to be an
+        // upgrade and reach the installation (1.0.0 is a downgrade, refused with 10, once
+        // the crate is past it)
         let nowhere = Here {
             exe: None,
             launcher: None,
             insecure: true,
             staging: staging.clone(),
         };
-        let x = update_at(&ctx, input(&base, true), &nowhere).unwrap();
+        let ahead = serve(vec![
+            ("/releases/latest.json", release("999.0.0")),
+            ("/install.sh", INSTALLER.to_string()),
+        ]);
+        let x = update_at(&ctx, input(&ahead, true), &nowhere).unwrap();
         assert_eq!(x.exit_code, 12);
         assert!(x.not_installed.unwrap().contains("could not be read"));
     }
