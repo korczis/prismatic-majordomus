@@ -37,8 +37,8 @@ trigger:
 phases:
   - id: ask
     job: owed
-    runs: majordomus release analyze --format json && majordomus release next --base HEAD --head HEAD --format json
-    summary: the version the tree declares and the version its public contract requires, and the policy's release.allocation; equal versions mean nothing is owed and the run ends
+    runs: '{ majordomus release analyze --format json || [ $? = 10 ]; } && majordomus release next --base HEAD --head HEAD --format json'
+    summary: the version the tree declares and the version its public contract requires, and the policy's release.allocation; analyze exits 10 exactly when a bump is owed, which is an answer and not a failure, so only another exit stops the run before next; equal versions mean nothing is owed and the run ends
 
   - id: raise
     job: owed

@@ -36,10 +36,18 @@
 #      opens nothing, and an owed version on master fails the run with both numbers and the
 #      reason, that a landing bypassed the allocation. Asserted from the YAML and driven: the
 #      `ask` step runs over a stand-in tool for every (allocation, owed) pair, the step
-#      conditions are evaluated on its outputs, and the refusal step is executed. The CI model
-#      (.ai/repo/ci/version.yaml) states the same phases, and is read too.
+#      conditions are evaluated on its outputs, and the refusal step is executed. It fails
+#      closed: an allocation it does not know, or a `release next` that fails, ends the step
+#      before any allocation is written. The CI model (.ai/repo/ci/version.yaml) states the
+#      same phases, and is read too;
+#   6. the decision rule is the one the tool states;
+#   7. the workflow's own `release next` line, run by the real executable in a fixture
+#      repository, reads `off` and `landing` from the policy, so a flag renamed in the tool
+#      fails here and not on the next push to master.
 #
-# Until I4841 the raise step ran on `owed == 'yes'` alone, and 5 failed on it.
+# Until I4841 the raise step ran on `owed == 'yes'` alone, and 5 failed on it. The review of
+# I4841 found that the stand-in passed a workflow without the fail-closed branch, one that
+# turned a failed `release next` into `off`, and one with a renamed flag: 5 and 7 fail on each.
 . "$ROOT/test/lib.sh"
 mj_runs python3 -c 'import yaml' || skip "python3 has no yaml module ($(mj_runs_why python3))"
 
@@ -161,7 +169,8 @@ cat > "$F/apps/majordomus-cli/target/debug/majordomus" <<'SH'
 case "$2" in
   analyze) printf '{"declared_version":"%s","required_version":"%s"}\n' "$DECL" "$REQ"
            [ "$DECL" = "$REQ" ] || exit 10 ;;
-  next) printf '{"allocation":"%s","next_version":"%s"}\n' "$ALLOC" "$REQ" ;;
+  next) [ -z "${NEXT_RC:-}" ] || exit "$NEXT_RC"
+        printf '{"allocation":"%s","next_version":"%s"}\n' "$ALLOC" "$REQ" ;;
   *) exit 2 ;;
 esac
 SH
@@ -173,11 +182,11 @@ fx = sys.argv[2]
 steps = [s for j in wf['jobs'].values() for s in j.get('steps') or []]
 ask = next(s for s in steps if s.get('id') == 'ask')
 
-def run_ask(alloc, decl, req):
+def run_ask(alloc, decl, req, next_rc=''):
     out = os.path.join(fx, 'out')
     open(out, 'w').close()
     env = dict(os.environ, PATH=f"{fx}/bin:{os.environ['PATH']}", GITHUB_OUTPUT=out,
-               ALLOC=alloc, DECL=decl, REQ=req)
+               ALLOC=alloc, DECL=decl, REQ=req, NEXT_RC=next_rc)
     p = subprocess.run(['bash', '-e', '-c', ask['run']], cwd=fx, env=env,
                        capture_output=True, text=True)
     vals = dict(l.split('=', 1) for l in open(out).read().splitlines() if '=' in l)
@@ -233,6 +242,17 @@ for alloc, decl, req in (('off', '1.4.0', '1.5.0'), ('landing', '1.4.0', '1.5.0'
         sys.exit(1)
 print("    driven: off and owed proposes; landing and owed proposes nothing and fails naming"
       " both versions; nothing owed runs nothing, under either allocation")
+
+# Fail closed: an allocation the workflow does not know, and a `release next` that fails, end
+# the ask step before it writes an allocation, so no later step can run on a guessed one.
+for label, alloc, next_rc, said in (("an empty allocation", '', '', 'named no allocation'),
+                                    ("release next exiting 3", 'off', '3', '')):
+    rc, outs, log = run_ask(alloc, '1.4.0', '1.5.0', next_rc)
+    if rc == 0 or 'allocation' in outs or (said and said not in log):
+        print(f"    {label}: the ask step exited {rc} with outputs {outs}; it must fail"
+              f" without writing allocation={' and say ' + repr(said) if said else ''}:\n{log}")
+        sys.exit(1)
+print("    and fails closed: an unknown allocation or a failed release next writes none")
 PY
 
 # --- 6. the decision rule is the one the tool states, driven both ways
@@ -247,5 +267,42 @@ echo "    the rule proposes exactly when the required version differs from the d
 grep -q 'declared" = "\$required\|declared" = "$required' "$WF" \
   || { echo "    the workflow's own comparison is not the one asserted above"; exit 1; }
 echo "    and the workflow compares those two fields"
+
+# --- 7. the workflow's own `release next` line, through the real executable
+# The drive above answers `next` with a stand-in, so a flag renamed in the tool would pass it
+# and fail the workflow on every push to master. The command is taken from the workflow as
+# written and run in a fixture repository by the executable, which must answer `off` for a
+# policy that says nothing and `landing` for one that says so. Last, because it is the one
+# part that needs the executable.
+RB="$(rust_bin)" || rust_bin_exit $?
+line="$(grep -o '"\$BIN" release next [^)]*' "$WF" | head -n 1)"
+[ -n "$line" ] || { echo "    the workflow has no \"\$BIN\" release next line to run"; exit 1; }
+R="$T/real"; mkdir -p "$R"
+(
+  cd "$R" && git init -q . && git config user.email t@example.com && git config user.name t
+  MAJORDOMUS_SHARE="$ROOT/share" "$MJ" init >/dev/null
+  mkdir -p apps/majordomus-cli docs/generated
+  printf '[package]\nname = "fixture"\nversion = "0.4.0"\nedition = "2021"\n' \
+    > apps/majordomus-cli/Cargo.toml
+  cp "$ROOT/docs/generated/registry.json" docs/generated/registry.json
+  git add -A >/dev/null && git commit -qm trunk
+) || { echo "    the fixture repository could not be made"; exit 1; }
+allocation_of() {  # the allocation the workflow's line reads in $R, through the executable
+  (cd "$R" && BIN="$RB" && MAJORDOMUS_SHARE="$ROOT/share" && export BIN MAJORDOMUS_SHARE \
+    && eval "$line" 2>/dev/null) | jq -r '.allocation'
+}
+a="$(allocation_of)" || a="(release next failed)"
+[ "$a" = off ] || { echo "    the workflow's line ($line) read '$a' where the policy says nothing;"
+                    echo "    it should read off"; exit 1; }
+(
+  cd "$R/.ai/repo" \
+    && awk '/^release:/{skip=1; next} skip && /^[^ ]/{skip=0} !skip' policy.yaml > policy.tmp \
+    && printf '\nrelease:\n  allocation: landing\n  floor: none\n' >> policy.tmp \
+    && mv policy.tmp policy.yaml && git commit -qam landing
+) || { echo "    the landing policy could not be committed"; exit 1; }
+a="$(allocation_of)" || a="(release next failed)"
+[ "$a" = landing ] \
+  || { echo "    the workflow's line read '$a' under allocation: landing"; exit 1; }
+echo "    the workflow's own release next line, run by the executable, reads off and landing"
 
 echo "    the version bump has an actor, and it proposes rather than releases"
