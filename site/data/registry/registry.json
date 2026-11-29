@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "936e730dc883347b5fa755e5f4f28acdeec61f573d01122e00c029741b65f0fc",
+    "fingerprint": "a2490150f976c97e1e391c24e3f4af336a2fe4c4ee0e914e3148d85c53e48e25",
     "summary": {
-      "total": 4129,
+      "total": 4133,
       "builtin": 235,
-      "declarative": 3894,
+      "declarative": 3898,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3894
+        "resource": 3898
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3904
+        "implemented": 3908
       },
       "mcp_tools": 219,
-      "mcp_resources": 3952,
+      "mcp_resources": 3956,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -99586,7 +99586,7 @@
         "title": "command",
         "description": "Declarative objects of kind 'command' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 31,
+        "capabilities": 32,
         "capability_ids": []
       },
       {
@@ -100061,7 +100061,7 @@
         "title": "implementation",
         "description": "Declarative objects of kind 'implementation' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 54,
+        "capabilities": 55,
         "capability_ids": []
       },
       {
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 712,
+        "capabilities": 713,
         "capability_ids": []
       },
       {
@@ -100779,7 +100779,7 @@
         "title": "use-case",
         "description": "Declarative objects of kind 'use-case' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 49,
+        "capabilities": 50,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "679dada1e77cbfcf1941fc944e162dcae258ce0b503d459bd72861b69510d491",
+    "fingerprint": "01c537c9c228a05d031f8383c59b9db7e6d48e7fb6f8ab8d456c50de7c93b6f7",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100874,7 +100874,7 @@
       "area": 9,
       "audience": 8,
       "claim": 250,
-      "command": 31,
+      "command": 32,
       "context": 39,
       "critique": 41,
       "deployment": 1,
@@ -100884,7 +100884,7 @@
       "domain": 6,
       "feature": 29,
       "gap": 6,
-      "implementation": 54,
+      "implementation": 55,
       "intent": 46,
       "issue": 1327,
       "knowledge": 222,
@@ -100900,8 +100900,8 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 712,
-      "use-case": 49,
+      "test": 713,
+      "use-case": 50,
       "workspace": 1
     },
     "diagnostics": {},
@@ -106481,7 +106481,7 @@
         "description": "The repository's architecture decisions as objects: list, show, ask for the next free identity, propose one with provenance, and validate the whole set against this tree and every other ref.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/archive",
@@ -106491,7 +106491,7 @@
         "description": "Take a snapshot of the tracked tree that can be read, or checked, somewhere else.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/bench",
@@ -106501,7 +106501,7 @@
         "description": "Time every public command of the registry, cold and warm, and compare with the baseline.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/capture",
@@ -106511,7 +106511,7 @@
         "description": "Record the person's raw prompts from a provider hook as a record with its renderings, draw the episode boundary from the provider's own lifecycle hooks, install those hooks, reconcile and prune the archive, and report what each provider actually does here.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/check",
@@ -106521,7 +106521,7 @@
         "description": "Is the current task still consistent with its policy, its scope and this checkout?",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/checkpoint",
@@ -106531,7 +106531,7 @@
         "description": "Record compact progress inside the active task, so the next worker does not start over.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/context",
@@ -106541,7 +106541,7 @@
         "description": "What the next worker needs to know now, in authority order and within a budget.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/decision",
@@ -106551,7 +106551,7 @@
         "description": "Record a decision that was made between real alternatives, with its reason, and read them back.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/doctor",
@@ -106561,7 +106561,7 @@
         "description": "It checks governance only: is Majordomus itself healthy, and is every enforcement it declares actually wired here?",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/doctrine",
@@ -106571,7 +106571,7 @@
         "description": "What rules are enforced, by what, and whether each one is actually wired.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/evidence",
@@ -106581,7 +106581,7 @@
         "description": "Record evidence against the active task: one obligation it declared, discharged, or one validation gate of the CI model that has reported — each as a ledger line carrying the hash of the files it was taken over.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/finish",
@@ -106591,7 +106591,7 @@
         "description": "Evaluate the finish contract and refuse the outcome if any line of it is unmet.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/handover",
@@ -106601,7 +106601,7 @@
         "description": "Write an append-only continuation record, and resolve the most relevant prior one.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/help",
@@ -106611,7 +106611,7 @@
         "description": "Print the usage text, which is the list of every public command.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/history",
@@ -106621,7 +106621,7 @@
         "description": "Read the append-only ledger back, filtered by task, event or time.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/init",
@@ -106631,7 +106631,7 @@
         "description": "Create the .ai/ layer in this repository, and refuse to overwrite an existing one.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/knowledge",
@@ -106641,7 +106641,7 @@
         "description": "The compiled index over what this repository states, and the candidate records it derives from what an episode did.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/migrate",
@@ -106651,7 +106651,7 @@
         "description": "Move pre-.ai project data from .majordomus/ into .ai/, explicitly and backed up.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/plan",
@@ -106661,7 +106661,7 @@
         "description": "The milestone and issue model — validate it, read it, and move one issue through it.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/prompt",
@@ -106671,7 +106671,7 @@
         "description": "List, show and render the repository's own prompt assets, substituting known tokens only.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/question",
@@ -106681,7 +106681,7 @@
         "description": "Open a question that blocks acceptance, resolve it, and list what is still open.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/recover",
@@ -106691,7 +106691,7 @@
         "description": "Close episodes nobody ended, fold duplicate records, classify the stores' stray files.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/rules",
@@ -106701,7 +106701,17 @@
         "description": "The effective rule set, vendored baseline plus project rules.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
+      },
+      {
+        "uri": "majordomus://command/scope",
+        "kind": "command",
+        "identity": "scope",
+        "title": "scope widen",
+        "description": "Add paths to the active task's scope, keeping its id, and say who widened it and why.",
+        "path": "share/commands.yaml",
+        "source_class": "command",
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/search",
@@ -106711,7 +106721,7 @@
         "description": "Find a durable record without reading all of them, in authority order.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/session",
@@ -106721,7 +106731,7 @@
         "description": "Open, inspect and close one execution episode.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/skills",
@@ -106731,7 +106741,7 @@
         "description": "The repository's skills — provider-neutral procedures under the skills section — listed, shown and checked from the one catalogue every surface reads.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/start",
@@ -106741,7 +106751,7 @@
         "description": "Begin one scoped task under a profile, and refuse while another is active.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/update",
@@ -106751,7 +106761,7 @@
         "description": "Regenerate every provider instruction file from the one policy, deterministically.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/usecase",
@@ -106761,7 +106771,7 @@
         "description": "The executable use cases: list, show, validate, run against the real tool, coverage, impact, scaffold.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/version",
@@ -106771,7 +106781,7 @@
         "description": "Print the version, without needing a repository or an installation.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://command/watch",
@@ -106781,7 +106791,7 @@
         "description": "What has drifted since the last update — policy, projections, state, retention.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36959
       },
       {
         "uri": "majordomus://context/ai.layer",
@@ -107924,7 +107934,7 @@
         "path": ".ai/repo/workflows/task-lifecycle.md",
         "section": "workflows",
         "source_class": "workflow",
-        "bytes": 9505
+        "bytes": 9748
       },
       {
         "uri": "majordomus://document/.ai/repo/workflows/use-cases.md",
@@ -108087,7 +108097,7 @@
         "title": "CLI specification — `majordomus`",
         "path": "docs/CLI.md",
         "source_class": "document",
-        "bytes": 145759
+        "bytes": 147382
       },
       {
         "uri": "majordomus://document/docs/COCKPIT.md",
@@ -108609,7 +108619,7 @@
         "title": "File schemas — every file Majordomus reads or writes",
         "path": "docs/SCHEMAS.md",
         "source_class": "document",
-        "bytes": 90591
+        "bytes": 90821
       },
       {
         "uri": "majordomus://document/docs/SCOPE.md",
@@ -111268,7 +111278,7 @@
         "path": ".ai/repo/features/finish-contract.md",
         "section": "features",
         "source_class": "feature",
-        "bytes": 3406,
+        "bytes": 3445,
         "tags": [
           "verification",
           "contract"
@@ -111584,7 +111594,7 @@
         "identity": "bin/majordomus",
         "path": "bin/majordomus",
         "source_class": "entrypoint",
-        "bytes": 15588
+        "bytes": 16913
       },
       {
         "uri": "majordomus://implementation/bin/majordomus-cli",
@@ -111939,6 +111949,14 @@
         "bytes": 119989
       },
       {
+        "uri": "majordomus://implementation/lib/scope.sh",
+        "kind": "implementation",
+        "identity": "lib/scope.sh",
+        "path": "lib/scope.sh",
+        "source_class": "library",
+        "bytes": 6555
+      },
+      {
         "uri": "majordomus://implementation/lib/search.sh",
         "kind": "implementation",
         "identity": "lib/search.sh",
@@ -111984,7 +112002,7 @@
         "identity": "lib/start.sh",
         "path": "lib/start.sh",
         "source_class": "library",
-        "bytes": 13667
+        "bytes": 14242
       },
       {
         "uri": "majordomus://implementation/lib/update.sh",
@@ -138366,7 +138384,7 @@
         "identity": "test/cases/15_command_surface.sh",
         "path": "test/cases/15_command_surface.sh",
         "source_class": "case",
-        "bytes": 6388
+        "bytes": 6692
       },
       {
         "uri": "majordomus://test/test/cases/15b_an_installed_tool_runs_what_its_bootstrap_names.sh",
@@ -138511,6 +138529,14 @@
         "path": "test/cases/210_session_context_is_derived.sh",
         "source_class": "case",
         "bytes": 6048
+      },
+      {
+        "uri": "majordomus://test/test/cases/2114_a_task_scope_is_widened_in_place.sh",
+        "kind": "test",
+        "identity": "test/cases/2114_a_task_scope_is_widened_in_place.sh",
+        "path": "test/cases/2114_a_task_scope_is_widened_in_place.sh",
+        "source_class": "case",
+        "bytes": 4844
       },
       {
         "uri": "majordomus://test/test/cases/21_decision_question.sh",
@@ -143649,6 +143675,17 @@
         "bytes": 4505
       },
       {
+        "uri": "majordomus://use-case/widen-a-scope-the-work-outgrew",
+        "kind": "use-case",
+        "identity": "widen-a-scope-the-work-outgrew",
+        "title": "Widen a scope the work outgrew, and say why",
+        "description": "A change lands outside the scope the task claimed; widen the scope with a reason instead of closing the task, and see check accept the change under the same task id.",
+        "path": ".ai/repo/use-cases/widen-a-scope-the-work-outgrew.md",
+        "section": "use-cases",
+        "source_class": "use_case",
+        "bytes": 2453
+      },
+      {
         "uri": "majordomus://use-case/work-on-a-branch-in-its-canonical-worktree",
         "kind": "use-case",
         "identity": "work-on-a-branch-in-its-canonical-worktree",
@@ -143730,7 +143767,7 @@
       "identity": [
         "id"
       ],
-      "objects": 31
+      "objects": 32
     },
     {
       "name": "context",
@@ -143823,7 +143860,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 54
+      "objects": 55
     },
     {
       "name": "intent",
@@ -144005,7 +144042,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 712
+      "objects": 713
     },
     {
       "name": "use-case",
@@ -144015,7 +144052,7 @@
       "identity": [
         "id"
       ],
-      "objects": 49
+      "objects": 50
     },
     {
       "name": "workspace",
