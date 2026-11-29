@@ -24,4 +24,3 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | level | code | subject | message |
 |---|---|---|---|
 | WARN | `scope_conflict` | `I4811` | shares .ai/repo/ci/gates.yaml with I4812; they may not run concurrently |
-| WARN | `scope_conflict` | `I4811` | shares test/cases/4780_a_landing_publishes_its_release.sh with I4813; they may not run concurrently |
