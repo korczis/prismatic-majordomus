@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-second-adopter-is-served](https://majordomus.dev/plan/a-second-adopter-is-served/) | ACTIVE | 15/57 | 40 | 2 | 0 | 0 | 0 | Each finding is fixed generically, with no test of whether the repository is this one: by a declaration, a derivation or a default that an adopter can state. Each fix carries a case that fails without it, its derived files regenerated and its page of the documentation corrected. |
+| [a-second-adopter-is-served](https://majordomus.dev/plan/a-second-adopter-is-served/) | ACTIVE | 16/57 | 39 | 2 | 0 | 0 | 0 | Each finding is fixed generically, with no test of whether the repository is this one: by a declaration, a derivation or a default that an adopter can state. Each fix carries a case that fails without it, its derived files regenerated and its page of the documentation corrected. |
 
 ## Issues
 
@@ -35,7 +35,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4263](https://majordomus.dev/plan/i4263/) | READY | 0 | — | An adopter's README and wiki show the plan, rules and knowledge from the layer, regenerated |
 | [I4264](https://majordomus.dev/plan/i4264/) | DONE | 0 | — | adr check names decisions it did not examine, and adr propose records who authored one |
 | [I4265](https://majordomus.dev/plan/i4265/) | DONE | 0 | — | The hook line init prints runs doctor in its commit context |
-| [I4266](https://majordomus.dev/plan/i4266/) | READY | 0 | — | plan says why an issue with no dependency is BLOCKED by its milestone |
+| [I4266](https://majordomus.dev/plan/i4266/) | DONE | 0 | — | plan says why an issue with no dependency is BLOCKED by its milestone |
 | [I4267](https://majordomus.dev/plan/i4267/) | READY | 0 | — | A repository's static site is a deployment the layer can state |
 | [I4268](https://majordomus.dev/plan/i4268/) | DONE | 0 | — | An adopter runs every gate of its CI model and records it with one command |
 | [I4320](https://majordomus.dev/plan/i4320/) | BLOCKED | 1 | I4333 | An evidence commit recorded on a branch is resolved to the commit that landed it, and is re-stamped with it |
@@ -167,21 +167,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4263` | shares lib/update.sh with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I4263` | shares lib/update.sh with I4673; they may not run concurrently |
 | WARN | `scope_conflict` | `I4263` | shares docs/SCHEMAS.md with I4792; they may not run concurrently |
-| WARN | `scope_conflict` | `I4266` | shares lib/plan.sh with I4322; they may not run concurrently |
-| WARN | `scope_conflict` | `I4266` | shares lib/plan.sh with I4329; they may not run concurrently |
-| WARN | `scope_conflict` | `I4266` | shares lib/plan.sh with I4357; they may not run concurrently |
-| WARN | `scope_conflict` | `I4266` | shares lib/plan.sh with I4410; they may not run concurrently |
-| WARN | `scope_conflict` | `I4266` | shares lib/plan.sh with I4463; they may not run concurrently |
-| WARN | `scope_conflict` | `I4266` | shares lib/plan.sh with I4464; they may not run concurrently |
-| WARN | `scope_conflict` | `I4266` | shares lib/plan.sh with I4468; they may not run concurrently |
-| WARN | `scope_conflict` | `I4266` | shares lib/project.awk with I4596; they may not run concurrently |
-| WARN | `scope_conflict` | `I4266` | shares lib/plan.sh with I4616; they may not run concurrently |
-| WARN | `scope_conflict` | `I4266` | shares lib/plan.sh with I4630; they may not run concurrently |
-| WARN | `scope_conflict` | `I4266` | shares lib/project.awk with I4669; they may not run concurrently |
-| WARN | `scope_conflict` | `I4266` | shares lib/plan.sh with I4682; they may not run concurrently |
-| WARN | `scope_conflict` | `I4266` | shares lib/plan.sh with I4753; they may not run concurrently |
-| WARN | `scope_conflict` | `I4266` | shares lib/plan.sh with I4788; they may not run concurrently |
-| WARN | `scope_conflict` | `I4266` | shares lib/plan.sh with I4792; they may not run concurrently |
 | WARN | `scope_conflict` | `I4267` | shares docs/SCHEMAS.md with I4306; they may not run concurrently |
 | WARN | `scope_conflict` | `I4267` | shares docs/SCHEMAS.md with I4413; they may not run concurrently |
 | WARN | `scope_conflict` | `I4267` | shares docs/SCHEMAS.md with I4415; they may not run concurrently |
