@@ -543,17 +543,20 @@ impl Slots {
         let Ok(dir) = fs::read_dir(&self.dir) else {
             return Vec::new();
         };
-        let mut out: Vec<(u64, Entry)> = dir
+        // keyed by the slot's number, so that slot 10 follows slot 9 and the map, not a sort
+        // beside the renderer, is what orders them
+        let out: std::collections::BTreeMap<(u64, String), Entry> = dir
             .flatten()
             .filter_map(|e| {
                 let name = e.file_name().to_string_lossy().into_owned();
                 let k: u64 = name.strip_prefix(&self.prefix)?.parse().ok()?;
                 let path = e.path();
-                path.is_dir().then(|| (k, read_entry(name, path)))
+                // the name breaks a tie: `-01` and `-1` are two directories, both counted
+                path.is_dir()
+                    .then(|| ((k, name.clone()), read_entry(name, path)))
             })
             .collect();
-        out.sort_by_key(|(k, _)| *k);
-        out.into_iter().map(|(_, e)| e).collect()
+        out.into_values().collect()
     }
 
     fn waiters(&self) -> Vec<Waiter> {
