@@ -2,8 +2,8 @@
   "schema": 1,
   "observed": {
     "mode": "at",
-    "trunk": "b6cf6d602c2573ace14bf8323fcf2fb748b3bcd1",
-    "commit": "b6cf6d602c2573ace14bf8323fcf2fb748b3bcd1",
+    "trunk": "1e252180273288e52fcbadb41156eebeca8eeb5c",
+    "commit": "1e252180273288e52fcbadb41156eebeca8eeb5c",
     "observed_at": "2026-11-29T09:24:38Z"
   },
   "stages": [
@@ -18,7 +18,7 @@
     {
       "name": "history",
       "state": "read",
-      "detail": "2246 merge commit(s) and 3750 other commit(s) in the history of b6cf6d602c2573ace14bf8323fcf2fb748b3bcd1",
+      "detail": "2250 merge commit(s) and 3752 other commit(s) in the history of 1e252180273288e52fcbadb41156eebeca8eeb5c",
       "observed_at": "2026-11-29T09:24:38Z"
     },
     {
@@ -57,12 +57,12 @@
   "tallies": {
     "branch": 0,
     "deployed": 0,
-    "merged": 1,
-    "none": 1060,
+    "merged": 2,
+    "none": 1059,
     "pr_open": 0,
     "released": 266
   },
-  "unsettled": 1326,
+  "unsettled": 1325,
   "issues": [
     {
       "issue": "I0001",
@@ -15410,13 +15410,19 @@
       "issue": "I4000",
       "title": "A repeated executions.start with the same key answers one execution",
       "milestone": "a-session-proceeds-through-the-mesh",
-      "status": "READY",
-      "stage": "none",
-      "settled": false,
-      "unread": [
-        "branches",
-        "forge"
-      ],
+      "status": "DONE",
+      "stage": "merged",
+      "settled": true,
+      "unread": [],
+      "merged": {
+        "commit": "1e252180273288e52fcbadb41156eebeca8eeb5c",
+        "pull_request": 2965,
+        "branch": "I4000",
+        "via": "title_or_branch",
+        "merged_at": "2026-11-29T09:24:38Z",
+        "merges": 2,
+        "observed_at": "2026-11-29T09:24:38Z"
+      },
       "planned": {
         "commit": "315af95a820bbc59efffdb3be06c9cde578dbaf8",
         "title": "chore(plan): plan the intent a-session-proceeds-through-the-mesh and file I4000-I4009",
@@ -15430,7 +15436,7 @@
       "issue": "I4001",
       "title": "The execution state machine has Authorizing, Claimed, Verifying, Refused and UnknownOutcome",
       "milestone": "a-session-proceeds-through-the-mesh",
-      "status": "BLOCKED",
+      "status": "READY",
       "stage": "none",
       "settled": false,
       "unread": [
@@ -15466,7 +15472,7 @@
       "issue": "I4004",
       "title": "The executor takes the issue's mesh claim in the handler and releases it when the run ends",
       "milestone": "a-session-proceeds-through-the-mesh",
-      "status": "BLOCKED",
+      "status": "READY",
       "stage": "none",
       "settled": false,
       "unread": [
