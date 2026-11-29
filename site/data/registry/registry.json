@@ -6,7 +6,7 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "a2490150f976c97e1e391c24e3f4af336a2fe4c4ee0e914e3148d85c53e48e25",
+    "fingerprint": "7225d8c0d1283c9f6431ea3242a2c29968682923eabaab6459f143686b1b6b09",
     "summary": {
       "total": 4133,
       "builtin": 235,
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "01c537c9c228a05d031f8383c59b9db7e6d48e7fb6f8ab8d456c50de7c93b6f7",
+    "fingerprint": "2f2134b775d1e99639a8ccc55b664e8c27bfffb17ba6f207eb0269dc2743c05a",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -108520,7 +108520,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 146281
+        "bytes": 146172
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -111666,7 +111666,7 @@
         "identity": "lib/check.sh",
         "path": "lib/check.sh",
         "source_class": "library",
-        "bytes": 22101
+        "bytes": 22240
       },
       {
         "uri": "majordomus://implementation/lib/checkpoint.sh",
@@ -124287,11 +124287,11 @@
         "kind": "issue",
         "identity": "I4260",
         "title": "A task's scope can be widened, with the widening recorded",
-        "description": "`majordomus scope add <path>...` widens the active task's scope and appends a ledger line naming who widened it and why.",
+        "description": "`majordomus scope widen <path>... --because <reason>` widens the active task's scope and appends a ledger line naming who widened it and why.",
         "path": ".ai/repo/project/issues/I4260.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3247
+        "bytes": 3427
       },
       {
         "uri": "majordomus://issue/I4261",
@@ -141296,7 +141296,7 @@
         "identity": "test/cases/4598_the_scope_refusal_names_its_remedies.sh",
         "path": "test/cases/4598_the_scope_refusal_names_its_remedies.sh",
         "source_class": "case",
-        "bytes": 3186
+        "bytes": 3262
       },
       {
         "uri": "majordomus://test/test/cases/45_github_projection.sh",

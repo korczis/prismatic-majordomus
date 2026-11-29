@@ -73343,12 +73343,12 @@
           ],
           "created_at": "2026-10-27",
           "depends_on": [],
-          "desired_state": "`majordomus scope add <path>...` widens the active task's scope and appends a ledger line naming who widened it and why.",
+          "desired_state": "`majordomus scope widen <path>... --because <reason>` widens the active task's scope and appends a ledger line naming who widened it and why.",
           "evidence_required": [
             "case_a_task_scope_grows_on_the_record"
           ],
           "milestone": "a-second-adopter-is-served",
-          "objective": "`majordomus scope add <path>...` widens the active task's scope and appends a ledger line naming who widened it and why.",
+          "objective": "`majordomus scope widen <path>... --because <reason>` widens the active task's scope and appends a ledger line naming who widened it and why.",
           "parallel_safe": true,
           "priority": "p2",
           "profile": "implementation",
@@ -73357,12 +73357,14 @@
             "lib/start.sh",
             "lib/check.sh",
             "bin/majordomus",
-            "test/cases/4260_a_scope_widens_on_the_record.sh"
+            "test/cases/2114_a_task_scope_is_widened_in_place.sh"
           ],
           "slug": "a-task-scope-grows-on-the-record",
-          "updated_at": "2026-10-27",
+          "started_at": "2026-11-29T11:30:42Z",
+          "started_event": "sha256:6631746ec178ba1f973a9958c2dced978d667c854324b441a1883c49ba20b41f",
+          "updated_at": "2026-11-29T11:30:42Z",
           "validation": [
-            "bash test/run.sh 4260_a_scope_widens_on_the_record"
+            "bash test/run.sh 2114_a_task_scope_is_widened_in_place"
           ]
         }
       },
