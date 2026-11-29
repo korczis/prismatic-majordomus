@@ -1,0 +1,35 @@
+id: I4843
+title: "Every landing path owes its allocation: a head that carries master owes its number, a record of a contained release owes no floor, and an allocation is no version bump"
+milestone: a-version-follows-the-work
+slug: every-landing-path-owes-its-allocation
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Compute owes_version for RelationToMaster::CarriesMaster (relation.rs:263-273) and refuse it in freshness (classify.rs:1584); extend records_release_of (landing.rs:221-234) to an added v<X>.yaml whose tag vX is an ancestor of the base; under allocates_at(master) let relation::version_bump (relation.rs:390-403) report none for a head whose number is its allocation."
+why: "ADR 0134 (.ai/repo/adrs/0134-the-version-is-allocated-at-landing.md), planned 2026-11-29 from a read-only design at origin/master 54fcf798031 on the owner's order 'pokracuj s dotahovanim milestones, dotahni ten versioning, rychle obratky release, vse je popsano v .ai/'; the landing seat (prismatic-majordomus-84) took slice C into this lane and keeps the flip. Gaps before the flip: a CarriesMaster head passes freshness with no version check and would land unallocated; the v1.4.0 record also changed .gitattributes and docs/INSTALL.md (git diff 54fcf798031^1 54fcf798031), outside the release-record class (.ai/repo/policy.yaml:65-67), so a record pull request landing after another allocation would be raised; every refreshed head would rank high-risk as version_bump (classify.rs:599-610, integration/mod.rs:386)."
+current_state: "Measured at origin/master 54fcf798031: As cited in the objective and why, at origin/master 54fcf798031."
+desired_state: "No head lands under landing without carrying its allocation; a release record lands at its release's number after master moved on; refreshed heads are not contended by their numbers; under off nothing writes or ranks differently."
+scope:
+  - "apps/majordomus-cli/src/integration/relation.rs"
+  - "apps/majordomus-cli/src/integration/classify.rs"
+  - "apps/majordomus-cli/src/release/landing.rs"
+  - "test/cases/1060_the_version_is_allocated_at_landing.sh"
+  - "test/cases/1061_the_executor_allocates_the_version_at_landing.sh"
+  - "docs/INTEGRATION.md"
+  - ".ai/repo/adrs/0134-the-version-is-allocated-at-landing.md"
+  - ".ai/repo/project/issues/I4843.yaml"
+non_scope:
+  - "The guarded lander outside the repository (a precondition of I4844)"
+acceptance_criteria:
+  - "Case 1060: after tag v0.4.0 and master at 0.5.0, a pull request adding v0.4.0.yaml with docs/INSTALL.md reports floor none; an edit of a written record still owes minor"
+  - "A CarriesMaster head that does not carry its allocation is needs_refresh version_unallocated"
+  - "A refreshed head carrying its allocation has no version_bump factor"
+  - "Before the change, the new 1060 section fails"
+validation:
+  - "bash test/run.sh 1060_the_version_is_allocated_at_landing 1061_the_executor_allocates_the_version_at_landing"
+  - "majordomus plan validate"
+evidence_required:
+  - "suite"
+depends_on:
+  - I4838
+created_at: 2026-11-29
