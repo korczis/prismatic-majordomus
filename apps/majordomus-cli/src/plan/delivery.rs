@@ -1567,12 +1567,13 @@ mod tests {
             (
                 None,
                 Some("fix/the-pages-name-the-pre-release".to_string()),
+                None,
                 false
             )
         );
         assert_eq!(
             merge_subject("Merge origin/master df412480833 into release/bump-1.0.1"),
-            (None, Some("master".to_string()), false),
+            (None, Some("master".to_string()), None, false),
             "the remote is not part of the name, and the target is never read"
         );
         for subject in [
@@ -1581,7 +1582,7 @@ mod tests {
             "Merge fix/x f4e883a1fb1 onto train",
             "Merge fix/x f4e883a1fb1 into",
         ] {
-            assert_eq!(merge_subject(subject), (None, None, false), "{subject}");
+            assert_eq!(merge_subject(subject), (None, None, None, false), "{subject}");
         }
     }
 
