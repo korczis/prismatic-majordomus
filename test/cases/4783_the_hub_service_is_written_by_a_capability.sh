@@ -30,7 +30,7 @@ unset MAJORDOMUS_LAUNCHER
 case "$(uname -s)" in
   Darwin) manager=launchd; hub_unit="$T/home/Library/LaunchAgents/dev.majordomus.hub.plist" ;;
   Linux)  manager=systemd; hub_unit="$T/home/.config/systemd/user/majordomus-hub.service" ;;
-  *) echo "    (no launchd or systemd on $(uname -s); the crate's unit tests hold this case)"; exit 0 ;;
+  *) skip "no launchd or systemd on $(uname -s); the crate's unit tests hold this case" ;;
 esac
 
 # ---------------------------------------------------------------- the stub service manager
@@ -90,8 +90,7 @@ jq -e '.ok == false and (.refusal | test("not a declared hub"))' "$T/none.json" 
 # ---------------------------------------------------------------- 2. this machine as a hub
 addr="$( cd "$R" && "$RB" mesh firewall --format json 2>/dev/null | jq -r '.plan.local_addresses[0] // empty')"
 if [ -z "$addr" ]; then
-  echo "    (this machine has no non-loopback IPv4 address; the crate's unit tests hold the rest)"
-  exit 0
+  skip "this machine has no non-loopback IPv4 address; the crate's unit tests hold the rest"
 fi
 git -C "$R" checkout -q -
 mkdir -p "$R/.ai/repo/mesh"
