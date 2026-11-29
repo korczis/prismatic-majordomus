@@ -70,6 +70,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I4671; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I4674; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I4702; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I4704; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I4706; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I4780; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/skeleton with I4781; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/skeleton with I4788; they may not run concurrently |
