@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 235 | 189 | 0 | 46 |
-| http | 223 | 187 | 0 | 36 |
-| mcp | 219 | 184 | 0 | 35 |
+| direct | 236 | 189 | 0 | 47 |
+| http | 224 | 187 | 0 | 37 |
+| mcp | 220 | 184 | 0 | 36 |
 | system | 14 | 14 | 0 | 0 |
-| total | 691 | 574 | 0 | 117 |
+| total | 694 | 574 | 0 | 120 |
 
 ## Capabilities
 
@@ -165,6 +165,7 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `mesh.session.open` | mesh | command | — | waived | waived | waived | — |
 | `mesh.state` | mesh | query | — | covered | covered | covered | `summary`, `full` |
 | `mesh.status` | mesh | query | — | covered | covered | covered | `default` |
+| `mesh.trunk` | mesh | command | — | waived | waived | waived | — |
 | `mesh.verify` | mesh | command | — | waived | waived | waived | — |
 | `mesh.who` | mesh | query | — | waived | waived | waived | — |
 | `models.list` | models | query | process, 4 entries, 5s | covered | covered | covered | `default`, `narrowed` |

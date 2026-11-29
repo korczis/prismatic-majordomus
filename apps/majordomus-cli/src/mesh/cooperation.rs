@@ -794,6 +794,11 @@ pub enum CooperationError {
     /// A retry key that already wrote other content (I4665).
     #[error("{0}")]
     IdempotencyConflict(String),
+    /// An exclusive claim on the landing seat while the trunk carries an unpaid red, by a
+    /// session that does not carry it (I2709). It carries the red-trunk entry, so the refused
+    /// worker sees the commit, the failed jobs and whom to talk to.
+    #[error("{}", crate::mesh::trunk::refusal_text(.0))]
+    TrunkRed(Box<crate::mesh::trunk::RedTrunk>),
 }
 
 impl CooperationError {
@@ -4445,6 +4450,17 @@ impl Cooperation {
             tracing::info!(runtime_id = %self.own_key, session_id = %session.session, conflicts = conflicts.len(), "mesh claim refused: the scope is claimed");
             return Err(CooperationError::Conflict(conflicts));
         }
+        // While the trunk carries an unpaid red only its carrier takes the landing (I2709);
+        // an advisory claim refuses nobody and is refused nothing.
+        let own = self.own(&session.session);
+        if let Some(red) = (mode == ClaimMode::Exclusive)
+            .then(|| super::trunk::landing_refusal(state.trunk.as_ref(), &own, &scope))
+            .flatten()
+        {
+            self.counters.claims_refused.fetch_add(1, Ordering::Relaxed);
+            tracing::info!(runtime_id = %self.own_key, session_id = %session.session, carrier = ?red.carrier, "mesh claim refused: the trunk is red and the landing is its carrier's");
+            return Err(CooperationError::TrunkRed(Box::new(red.clone())));
+        }
         if !self.session_exists(&state, &session.session) {
             self.open_session(session.clone())?;
         }
@@ -4481,6 +4497,89 @@ impl Cooperation {
             }
         }
         Ok(written)
+    }
+
+    /// Write a verdict on the trunk for a session of this runtime (I2709): a red read from
+    /// the trunk's validate run, a green of a later commit that pays the reds named in it,
+    /// or the carrier's release of the red. The session is opened first if it is new.
+    ///
+    /// Checked under the claim admission lock, so that a release and a claim of the
+    /// carrier's seat are decided against one state: a release is refused unless a red is
+    /// unpaid (`not_found`) and the session is its live carrier (`not_own`). A green that
+    /// pays nothing is refused as out of shape; which reds a green pays is the caller's to
+    /// prove, from a checkout that knows both commits (`mesh::trunk::paid_by`). A red's
+    /// failed jobs and a release's reason are redacted before they are signed.
+    ///
+    /// ```
+    /// # use std::sync::Arc;
+    /// # use majordomus_cli::mesh::config::{CooperationConfig, TrustConfig};
+    /// # use majordomus_cli::mesh::cooperation::{CheckoutFacts, Cooperation, CooperationSetup};
+    /// # use majordomus_cli::mesh::identity::NodeIdentity;
+    /// # use majordomus_cli::mesh::link::HttpTransport;
+    /// # use majordomus_cli::mesh::registry::MeshRegistry;
+    /// # use majordomus_cli::mesh::repository::of_root_commits;
+    /// # let cooperation = Cooperation::new(CooperationSetup {
+    /// #     identity: Arc::new(NodeIdentity::ephemeral().unwrap()), runtime: "0000000000000001".into(),
+    /// #     repository: of_root_commits(&["root".into()]), endpoints: vec!["127.0.0.1:9".into()],
+    /// #     version: "doc".into(), config: CooperationConfig::default(), trust: TrustConfig::default(),
+    /// #     journal_path: None, registry: Arc::new(MeshRegistry::new()),
+    /// #     transport: Arc::new(HttpTransport), board: None, checkout: CheckoutFacts::default(),
+    /// # }).unwrap();
+    /// use majordomus_cli::mesh::journal::{ClaimMode, SessionInfo};
+    /// use majordomus_cli::mesh::trunk::{TrunkWrite, CARRIER_SCOPE};
+    ///
+    /// let reader = SessionInfo::named("s1", "cli");
+    /// let red = TrunkWrite::red("a3a67a3", None, vec!["rust (3)".into()]);
+    /// cooperation.trunk_verdict(&reader, red).unwrap();
+    /// cooperation.claim(&reader, vec![CARRIER_SCOPE.into()], None, ClaimMode::Exclusive, None)
+    ///     .unwrap();
+    ///
+    /// // nobody else lands while the red is unpaid
+    /// let lander = SessionInfo::named("s2", "cli");
+    /// let landing = vec!["campaign/x/landing".to_string()];
+    /// let refused = cooperation
+    ///     .claim(&lander, landing.clone(), None, ClaimMode::Exclusive, None)
+    ///     .unwrap_err();
+    /// assert!(refused.to_string().contains("a3a67a3"), "{refused}");
+    ///
+    /// // only the carrier releases it, and then the landing is open
+    /// let release = TrunkWrite::released("a runner fault");
+    /// assert!(cooperation.trunk_verdict(&lander, release.clone()).is_err());
+    /// cooperation.trunk_verdict(&reader, release).unwrap();
+    /// cooperation.claim(&lander, landing, None, ClaimMode::Exclusive, None).unwrap();
+    /// ```
+    pub fn trunk_verdict(
+        &self,
+        session: &SessionInfo,
+        mut write: super::trunk::TrunkWrite,
+    ) -> Result<Written, CooperationError> {
+        write.validate().map_err(CooperationError::Invalid)?;
+        let _admission = self.admission.lock().expect("claim admission");
+        let state = self.state();
+        if write.verdict == super::trunk::Verdict::Released {
+            let Some(red) = state.trunk.as_ref().filter(|t| t.open) else {
+                return Err(CooperationError::NotFound(
+                    "the trunk carries no unpaid red to release".into(),
+                ));
+            };
+            let own = self.own(&session.session);
+            if red.carrier.as_deref() != Some(own.as_str()) {
+                return Err(CooperationError::NotOwn(format!(
+                    "only the red's carrier releases it, and {}",
+                    red.carrier.as_deref().map_or_else(
+                        || "nobody carries it".to_string(),
+                        |c| format!("its carrier is {c}")
+                    )
+                )));
+            }
+        }
+        write.jobs = write.jobs.into_iter().map(redacted).collect();
+        write.reason = write.reason.map(redacted);
+        if !self.session_exists(&state, &session.session) {
+            self.open_session(session.clone())?;
+        }
+        let event = write.event(&session.session);
+        self.write(event, self.own(&session.session))
     }
 
     /// Release a claim this runtime took in its current run.
@@ -7706,5 +7805,165 @@ mod tests {
             publisher.published.is_none() && publisher.withdrawn.is_none(),
             "a record that is neither an offer nor a withdrawal leaves nothing to refine"
         );
+    }
+
+    /// I2709's evidence: while the trunk carries an unpaid red, an exclusive claim on the
+    /// landing seat is refused to every session but the red's carrier, an advisory one to
+    /// nobody; a session that takes the vacant carrier's seat in the same claim may land; the
+    /// red is paid by a later green or released by its carrier alone, with a reason that is
+    /// redacted, and then anyone lands again.
+    #[test]
+    fn red_trunk_holds_the_landing_claim_test() {
+        use crate::mesh::trunk::{TrunkWrite, Verdict, CARRIER_SCOPE};
+        let c = crate::mesh::testing::cooperation();
+        let s = |name: &str| SessionInfo::named(name, "cli");
+        let key = |name: &str| format!("{}/{name}", c.journal.own_stream());
+        let landing = || vec!["campaign/majordomus-autonomous-convergence/landing".to_string()];
+        let exclusive = |who: &str, scope: Vec<String>| {
+            c.claim(&s(who), scope, None, ClaimMode::Exclusive, None)
+        };
+
+        // a green trunk holds nobody
+        let held = exclusive("lander", landing()).expect("no red, no hold");
+        c.release(&held.key).unwrap();
+
+        // a red read without carrying it: nobody may land, and the refusal says why
+        let red = TrunkWrite::red(
+            "a3a67a307e",
+            Some("38470127001".into()),
+            vec!["rust (3)".into()],
+        );
+        c.trunk_verdict(&s("reader"), red).unwrap();
+        let t = c.state().trunk.expect("the board carries the red");
+        assert!(t.open && t.carrier.is_none());
+        let refused = exclusive("lander", landing()).unwrap_err();
+        let CooperationError::TrunkRed(seen) = &refused else {
+            panic!("expected trunk_red, got {refused}")
+        };
+        assert_eq!(seen.reds[0].commit, "a3a67a307e");
+        let text = refused.to_string();
+        assert!(
+            text.contains("rust (3)") && text.contains("nobody carries it"),
+            "{text}"
+        );
+        assert!(
+            exclusive("lander", vec!["campaign".into()]).is_err(),
+            "the campaign's directory holds its landing"
+        );
+        exclusive("lander", vec!["apps".into()]).expect("only the landing is held");
+        let advisory = c
+            .claim(&s("watcher"), landing(), None, ClaimMode::Advisory, None)
+            .expect("an advisory claim refuses nobody and is refused nothing");
+        c.release(&advisory.key).unwrap();
+        let refused_before = c.counters.claims_refused.load(Ordering::Relaxed);
+
+        // whoever takes the vacant carrier's seat in the same claim may land
+        let both = exclusive("fixer", vec![CARRIER_SCOPE.into(), landing()[0].clone()])
+            .expect("the carrier's seat was vacant");
+        assert_eq!(c.state().trunk.unwrap().carrier, Some(key("fixer")));
+        c.release(&both.key).unwrap();
+        assert_eq!(
+            c.state().trunk.unwrap().carrier,
+            None,
+            "a released seat is vacant"
+        );
+
+        // the carrier lands, nobody else does
+        exclusive("fixer", vec![CARRIER_SCOPE.into()]).unwrap();
+        let refused = exclusive("lander", landing()).unwrap_err();
+        assert!(refused
+            .to_string()
+            .contains(&format!("its carrier is {}", key("fixer"))));
+        assert_eq!(
+            c.counters.claims_refused.load(Ordering::Relaxed),
+            refused_before + 1,
+            "a refused landing is counted as a refused claim"
+        );
+        assert!(
+            exclusive("other", vec![CARRIER_SCOPE.into(), landing()[0].clone()]).is_err(),
+            "the seat is taken: nobody else carries it"
+        );
+        let landed = exclusive("fixer", landing()).expect("the carrier lands");
+        c.release(&landed.key).unwrap();
+
+        // only the carrier releases the red, and only with a reason
+        let release = |who: &str, why: &str| c.trunk_verdict(&s(who), TrunkWrite::released(why));
+        let not_carrier = release("lander", "not mine to release").unwrap_err();
+        assert!(
+            matches!(not_carrier, CooperationError::NotOwn(ref m) if m.contains("its carrier is"))
+        );
+        assert!(matches!(
+            release("fixer", " "),
+            Err(CooperationError::Invalid(_))
+        ));
+        let secret = format!("a runner fault; API_KEY={}", "d".repeat(16));
+        release("fixer", &secret).expect("the carrier releases it");
+        let t = c.state().trunk.unwrap();
+        assert!(!t.open && t.carrier.is_none());
+        let paid = t.paid.expect("how it was paid");
+        assert_eq!(paid.verdict, Verdict::Released);
+        assert_eq!(paid.by, key("fixer"));
+        assert_eq!(
+            paid.reason.as_deref(),
+            Some("a runner fault; API_KEY=[redacted:assignment]")
+        );
+        assert!(
+            matches!(
+                release("fixer", "again"),
+                Err(CooperationError::NotFound(_))
+            ),
+            "nothing unpaid is left to release"
+        );
+        exclusive("lander", landing()).expect("paid: anyone lands again");
+    }
+
+    /// A green of a later commit pays the reds it names, and a red's jobs are redacted before
+    /// they are signed; a session the red names opens on the mesh like a claim's.
+    #[test]
+    fn a_later_green_pays_the_red_and_opens_the_landing() {
+        use crate::mesh::trunk::{TrunkWrite, Verdict};
+        let c = crate::mesh::testing::cooperation();
+        let s = |name: &str| SessionInfo::named(name, "cli");
+        let landing = vec!["campaign/c/landing".to_string()];
+        let secret = format!("rust (3) API_KEY={}", "d".repeat(16));
+        c.trunk_verdict(&s("reader"), TrunkWrite::red("aaaaaaa", None, vec![secret]))
+            .unwrap();
+        let t = c.state().trunk.unwrap();
+        assert_eq!(t.reds[0].jobs, ["rust (3) API_KEY=[redacted:assignment]"]);
+        assert!(
+            c.state()
+                .sessions
+                .iter()
+                .any(|v| v.key.ends_with("/reader")),
+            "the reading session is opened"
+        );
+        assert!(c
+            .claim(
+                &s("lander"),
+                landing.clone(),
+                None,
+                ClaimMode::Exclusive,
+                None
+            )
+            .is_err());
+        assert!(
+            matches!(
+                c.trunk_verdict(&s("reader"), TrunkWrite::green("bbbbbbb", None, vec![])),
+                Err(CooperationError::Invalid(_))
+            ),
+            "a green that pays nothing is out of shape"
+        );
+        c.trunk_verdict(
+            &s("reader"),
+            TrunkWrite::green("bbbbbbb", Some("41".into()), vec!["aaaaaaa".into()]),
+        )
+        .unwrap();
+        let paid = c.state().trunk.unwrap().paid.unwrap();
+        assert_eq!(
+            (paid.verdict, paid.commit.as_deref()),
+            (Verdict::Green, Some("bbbbbbb"))
+        );
+        c.claim(&s("lander"), landing, None, ClaimMode::Exclusive, None)
+            .expect("paid by the later green");
     }
 }

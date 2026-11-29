@@ -440,6 +440,48 @@ impl Memory {
                 s.paths = record.scope;
                 s
             }
+            // the trunk's verdict (I2709): a red holds every landing but its carrier's, so it
+            // asks for attention; the green that pays it and the carrier's release are news
+            EventBody::TrunkVerdict {
+                session,
+                verdict,
+                commit,
+                jobs,
+                pays,
+                reason,
+                ..
+            } => {
+                use crate::mesh::trunk::Verdict;
+                let name = self.name_of(&stream, &session);
+                let commit = commit.unwrap_or_default();
+                let (severity, text) = match verdict {
+                    Verdict::Red => (
+                        MonitorSeverity::Attention,
+                        format!("{name} read the trunk red at {commit}: {}", jobs.join(", ")),
+                    ),
+                    Verdict::Green => (
+                        MonitorSeverity::Info,
+                        format!("{name} read {commit} green, paying {}", pays.join(", ")),
+                    ),
+                    Verdict::Released => (
+                        MonitorSeverity::Info,
+                        format!(
+                            "{name} released the trunk's red: {}",
+                            reason.unwrap_or_default()
+                        ),
+                    ),
+                };
+                let mut s = MonitorSignal::new(
+                    event.at,
+                    MonitorSource::Mesh,
+                    "trunk_verdict",
+                    severity,
+                    &text,
+                );
+                s.session = Some(session);
+                s.actor = Some(name);
+                s
+            }
         };
         signal.machine = Some(machine);
         Some(signal)
@@ -1063,6 +1105,62 @@ mod tests {
             read.signals.is_empty(),
             "the build cache's news is `mesh state`'s, not the monitor's"
         );
+    }
+
+    /// The trunk's verdict is shown (I2709): a red asks for attention and names its failed
+    /// jobs; the green that pays it and the carrier's release are news.
+    #[test]
+    fn a_red_trunk_asks_for_attention_and_its_payment_is_news() {
+        let events = vec![
+            event(
+                1,
+                1,
+                json!({"kind": "trunk_verdict", "session": "s1", "verdict": "red",
+                       "commit": "a3a67a3", "jobs": ["pages", "rust (3)"]}),
+            ),
+            event(
+                2,
+                2,
+                json!({"kind": "trunk_verdict", "session": "s2", "verdict": "green",
+                       "commit": "bbbbbbb", "pays": ["a3a67a3"]}),
+            ),
+            event(
+                3,
+                3,
+                json!({"kind": "trunk_verdict", "session": "s1", "verdict": "released",
+                       "reason": "a runner fault"}),
+            ),
+        ];
+        let reader = Reader::default();
+        let machines = HashMap::new();
+        let read = fold(&events, None, &ctx(&reader, &machines));
+        assert_eq!(read.signals.len(), 3);
+        let (red, green, released) = (&read.signals[0].1, &read.signals[1].1, &read.signals[2].1);
+        assert_eq!(red.kind, "trunk_verdict");
+        assert_eq!(red.severity, MonitorSeverity::Attention);
+        assert!(
+            red.summary
+                .ends_with("read the trunk red at a3a67a3: pages, rust (3)"),
+            "{}",
+            red.summary
+        );
+        assert_eq!(green.severity, MonitorSeverity::Info);
+        assert!(
+            green
+                .summary
+                .ends_with("read bbbbbbb green, paying a3a67a3"),
+            "{}",
+            green.summary
+        );
+        assert_eq!(released.severity, MonitorSeverity::Info);
+        assert!(
+            released
+                .summary
+                .ends_with("released the trunk's red: a runner fault"),
+            "{}",
+            released.summary
+        );
+        assert_eq!(red.session.as_deref(), Some("s1"));
     }
 
     /// A build host's word on its own guard is shown: a held guard is news, a broken one

@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.4.0"
   },
-  "fingerprint": "dce9136afac7d01a54eafc9a0b7afdf73bd9b42aa13d72a43fc3e87c1ddf70ed",
+  "fingerprint": "b5fef18664bbbbc03b78823c81fb6943c2922ad1ea389c90a9aacc8a28a1fc4e",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -1162,7 +1162,7 @@
         "use_cases": 6,
         "rules": 13,
         "enforced_rules": 11,
-        "capabilities": 93,
+        "capabilities": 94,
         "moments": 17
       },
       "evidence": {
@@ -3229,7 +3229,7 @@
         "use_cases": 10,
         "rules": 15,
         "enforced_rules": 14,
-        "capabilities": 156,
+        "capabilities": 157,
         "moments": 38
       },
       "evidence": {
@@ -5870,6 +5870,14 @@
               "route": "GET /api/v1/mesh"
             },
             {
+              "id": "mesh.trunk",
+              "title": "Say the trunk's verdict: a red, the green that pays it, or its release",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_trunk",
+              "route": "POST /api/v1/mesh/trunk"
+            },
+            {
               "id": "mesh.verify",
               "title": "Prove cooperation now",
               "kind": "command",
@@ -6005,10 +6013,10 @@
         "reasoning"
       ],
       "counts": {
-        "capabilities": 33,
-        "mcp_tools": 28,
+        "capabilities": 34,
+        "mcp_tools": 29,
         "mcp_resources": 2,
-        "http_routes": 30,
+        "http_routes": 31,
         "cli_paths": 10,
         "commands": 0,
         "objects": 1,
@@ -9976,6 +9984,14 @@
               "route": "GET /api/v1/mesh"
             },
             {
+              "id": "mesh.trunk",
+              "title": "Say the trunk's verdict: a red, the green that pays it, or its release",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_trunk",
+              "route": "POST /api/v1/mesh/trunk"
+            },
+            {
               "id": "mesh.verify",
               "title": "Prove cooperation now",
               "kind": "command",
@@ -10552,10 +10568,10 @@
       ],
       "backlinks": [],
       "counts": {
-        "capabilities": 73,
-        "mcp_tools": 64,
+        "capabilities": 74,
+        "mcp_tools": 65,
         "mcp_resources": 9,
-        "http_routes": 68,
+        "http_routes": 69,
         "cli_paths": 26,
         "commands": 0,
         "objects": 1,
@@ -11273,6 +11289,14 @@
               "tool": "majordomus_mesh",
               "resource": "majordomus://mesh",
               "route": "GET /api/v1/mesh"
+            },
+            {
+              "id": "mesh.trunk",
+              "title": "Say the trunk's verdict: a red, the green that pays it, or its release",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_trunk",
+              "route": "POST /api/v1/mesh/trunk"
             },
             {
               "id": "mesh.verify",
@@ -12065,10 +12089,10 @@
         "observatory"
       ],
       "counts": {
-        "capabilities": 115,
-        "mcp_tools": 103,
+        "capabilities": 116,
+        "mcp_tools": 104,
         "mcp_resources": 18,
-        "http_routes": 109,
+        "http_routes": 110,
         "cli_paths": 50,
         "commands": 0,
         "objects": 0,
@@ -18906,17 +18930,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4129,
-    "builtin": 235,
-    "declarative": 3894,
+    "capabilities": 4131,
+    "builtin": 236,
+    "declarative": 3895,
     "modules": 62,
-    "mcp_tools": 219,
-    "mcp_resources": 3952,
-    "http_routes": 223,
-    "cli_commands": 231,
+    "mcp_tools": 220,
+    "mcp_resources": 3953,
+    "http_routes": 224,
+    "cli_commands": 232,
     "shell_commands": 30,
     "kinds": 34,
-    "objects": 3894,
+    "objects": 3895,
     "by_kind": {
       "adr": 170,
       "application": 5,
@@ -18949,7 +18973,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 712,
+      "test": 713,
       "use-case": 49,
       "workspace": 1
     },

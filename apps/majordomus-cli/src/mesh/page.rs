@@ -443,6 +443,8 @@ pub fn narrow(state: &CooperationState, query: &Query) -> CooperationState {
             .collect(),
         record_conflicts,
         records_ignored,
+        // the trunk's verdict is the mesh's, not a runtime's or a kind's: always told (I2709)
+        trunk: state.trunk.clone(),
         digest: state.digest.clone(),
     }
 }
@@ -732,6 +734,10 @@ pub struct Summary {
     /// Live plans or decisions of different authors that contend.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub record_conflicts: usize,
+    /// The red-trunk entry (I2709): the unpaid reds and their carrier, or how the last one
+    /// was paid; absent until anybody reads a red.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trunk: Option<crate::mesh::trunk::RedTrunk>,
 }
 
 fn is_zero(n: &usize) -> bool {
@@ -806,6 +812,7 @@ pub fn summarize(
         records: state.records.len(),
         live_records: state.records.iter().filter(|r| r.is_live()).count(),
         record_conflicts: state.record_conflicts.len(),
+        trunk: state.trunk.clone(),
         ..Summary::default()
     };
     for session in &state.sessions {

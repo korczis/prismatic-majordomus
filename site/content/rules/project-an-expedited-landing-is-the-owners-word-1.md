@@ -93,8 +93,13 @@ makes it safe and what does not, each measured rather than argued:
    flight, a release run, and another session's run on a head that is still current.
    A branch's run that has failed a job can no longer be green, and the validation workflow
    cancels it itself from the failed job's last step; the trunk's run is left to finish.
-8. **A red on the trunk has one carrier.** The integrator names it. Everyone else builds
-   nothing for that red until the carrier yields or its stated time passes.
+8. **A red on the trunk has one carrier.** Whoever reads a failed job of the trunk's run says
+   so on the mesh at once (`majordomus mesh trunk red`), which names it the carrier unless
+   one already is; the integrator may hand it on, and the carrier is whoever holds the
+   exclusive claim on `trunk/red`. Everyone else builds nothing for that red until the
+   carrier yields or its stated time passes. Until the red is paid — a later trunk commit's
+   run green (`mesh trunk green`), or the carrier's release with a reason (`mesh trunk
+   release`) — `mesh.claim` refuses the landing claim to everyone but the carrier.
 9. **Between a tag and its record nothing else lands.** The release workflow proposes the
    record of what it published as a pull request made of the record and the files derived
    from it, generated against the master of that minute. A landing in that window moves
@@ -122,7 +127,12 @@ that `tests/skills.rs` and case 391 do not name — is refused in the structure 
 
 Clauses 1, 2, 4, 8 and 9 are acts of a session and are decided by the record: the landing
 claim on the mesh, the gates named in the pull request, and the board. A landing whose pull
-request names no judged commit is a finding of review.
+request names no judged commit is a finding of review. Clause 8's hold is the mesh's own:
+`test/cases/4831_a_red_trunk_holds_the_landing_for_its_carrier.sh` fails when a session other
+than the carrier is admitted to the landing claim while a red is unpaid, when the carrier is
+refused it, when the board does not name the red and its carrier, when a green of the red
+commit itself or one this checkout cannot place pays it, or when anyone but the carrier
+releases it.
 
 ## Verification
 

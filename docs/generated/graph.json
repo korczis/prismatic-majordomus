@@ -1384,6 +1384,15 @@
         "status": "query"
       },
       {
+        "id": "capability:mesh.trunk",
+        "kind": "capability",
+        "label": "mesh.trunk",
+        "summary": "Say the trunk's verdict: a red, the green that pays it, or its release",
+        "route": "/cockpit/capabilities/mesh.trunk",
+        "source": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+        "status": "command"
+      },
+      {
         "id": "capability:mesh.verify",
         "kind": "capability",
         "label": "mesh.verify",
@@ -43596,6 +43605,9 @@
             "docs/INTEGRATION.md",
             ".ai/repo/rules/project/an-expedited-landing-is-the-owners-word.v1.md",
             "test/cases"
+          ],
+          "serves": [
+            "finished-work-reaches-a-verified-release#a-red-trunk-holds-the-landing"
           ],
           "slug": "a-red-trunk-has-one-carrier",
           "updated_at": "2026-10-14",
@@ -113607,6 +113619,13 @@
         "source": "test/cases/47_mutation.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4831_a_red_trunk_holds_the_landing_for_its_carrier.sh",
+        "kind": "test",
+        "label": "test/cases/4831_a_red_trunk_holds_the_landing_for_its_carrier.sh",
+        "route": "/cockpit/objects/test/test-cases-4831-a-red-trunk-holds-the-landing-for-its-carrier-sh",
+        "source": "test/cases/4831_a_red_trunk_holds_the_landing_for_its_carrier.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/484_the_version_is_authored_once.sh",
         "kind": "test",
         "label": "test/cases/484_the_version_is_authored_once.sh",
@@ -120102,6 +120121,21 @@
       },
       {
         "source": "capability:mesh.status",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.trunk",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.trunk",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.trunk",
         "target": "projection:mcp",
         "kind": "projects"
       },
@@ -164396,6 +164430,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4831_a_red_trunk_holds_the_landing_for_its_carrier.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/484_the_version_is_authored_once.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -169082,6 +169121,11 @@
       },
       {
         "source": "module:mesh",
+        "target": "capability:mesh.trunk",
+        "kind": "composes"
+      },
+      {
+        "source": "module:mesh",
         "target": "capability:mesh.verify",
         "kind": "composes"
       },
@@ -169527,8 +169571,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4607,
-      "edges": 10378,
+      "nodes": 4609,
+      "edges": 10383,
       "acyclic": false,
       "truncated": false
     }

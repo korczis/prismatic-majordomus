@@ -13823,6 +13823,131 @@
         }
       }
     },
+    "/api/v1/mesh/trunk": {
+      "post": {
+        "operationId": "mesh.trunk",
+        "summary": "Say the trunk's verdict: a red, the green that pays it, or its release",
+        "description": "Write a verdict on the trunk to this runtime's journal, replicated to every linked runtime (I2709). `red` names the trunk commit whose validate run failed, the run and the failed jobs, and the reading session also carries it — an exclusive claim on `trunk/red` — when nobody does and `carry` is not false. While a red is unpaid `mesh.claim` refuses an exclusive claim on the landing seat (`campaign/*/landing`) to every session but its carrier, as `trunk_red`. `green` names a later trunk commit whose run succeeded; it pays every unpaid red commit this checkout proves is its strict ancestor, is refused as `not_later` when it pays none, and writes nothing while no red is unpaid. `released` is the carrier's alone (`not_own` otherwise, `not_found` with nothing unpaid) and says why; the reason is redacted before it is signed. Over MCP a session speaks only for itself. Answers the event, the carrier's claim taken, the reds paid and unpaid, and the red-trunk entry after it.",
+        "tags": [
+          "mesh"
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The input of `mesh.trunk`.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrunkInput"
+              },
+              "examples": {
+                "red": {
+                  "value": {
+                    "session": "bench",
+                    "verdict": "red",
+                    "commit": "a3a67a307e",
+                    "run": "38470127001",
+                    "jobs": [
+                      "rust (3)"
+                    ],
+                    "carry": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Say the trunk's verdict: a red, the green that pays it, or its release: the result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeshTrunkAnswer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: The input names something the repository does not hold.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict`: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`refused`: The command was understood and turned down for the reason the message gives.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "x-majordomus-id": "mesh.trunk",
+        "x-majordomus-kind": "command",
+        "x-majordomus-stability": "experimental",
+        "x-majordomus-provenance": {
+          "source": "builtin",
+          "module": "majordomus_cli::capability::builtin::mesh"
+        },
+        "x-majordomus-benchmark": {
+          "policy": "waived",
+          "reason": "transient_state"
+        },
+        "x-majordomus-cache": {
+          "policy": "disabled"
+        },
+        "x-majordomus-effect": "process_state",
+        "x-majordomus-mcp": {
+          "tool": "majordomus_mesh_trunk"
+        }
+      }
+    },
     "/api/v1/mesh/verify": {
       "post": {
         "operationId": "mesh.verify",
@@ -31708,6 +31833,17 @@
               "$ref": "#/components/schemas/MeshIgnoredRecordWrite"
             },
             "description": "Record writes the fold did not apply, with why: a revision not by the record's\nauthor, out of order, or after its author's session closed."
+          },
+          "trunk": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeshRedTrunk"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The red-trunk entry (I2709): the trunk's unpaid reds and their carrier, or how the\nlast red was paid. Absent until anybody reads a red or a green, so a fold without\ntrunk verdicts digests as it did before the kind existed."
           },
           "digest": {
             "type": "string",
@@ -50513,6 +50649,52 @@
         ],
         "description": "The answer of a record write: the record's key, the revision now current, the event that\nsays so, and the live records it contends with — reported, not refused.\n\n```\nuse majordomus_cli::mesh::records::{EvidenceState, RecordWriteAnswer};\nlet a = RecordWriteAnswer { key: \"s/r-1\".into(), revision: 1, event: \"s/7\".into(),\n    lamport: 7, durability: Default::default(), evidence: EvidenceState::Asserted,\n    repeated: false, conflicts: vec![] };\nlet wire = serde_json::to_value(&a).unwrap();\nassert!(wire.get(\"repeated\").is_none(), \"said only when it answers a retry\");\n```"
       },
+      "MeshRedTrunk": {
+        "type": "object",
+        "properties": {
+          "open": {
+            "type": "boolean",
+            "description": "Whether a red is unpaid: while it is, only the carrier may take the landing."
+          },
+          "reds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MeshTrunkRed"
+            },
+            "description": "The unpaid reds, in the order read."
+          },
+          "carrier": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The carrier: the session holding the live exclusive claim on `CARRIER_SCOPE` while\na red is unpaid; absent when nobody carries it."
+          },
+          "carrier_claim": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The carrier's claim."
+          },
+          "paid": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeshTrunkPaid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the last red was paid; absent while one is open."
+          }
+        },
+        "required": [
+          "open",
+          "reds"
+        ],
+        "description": "The board's red-trunk entry: the reds not yet paid and their carrier, or how the last one\nwas paid. Absent from the state until anybody reads a red.\n\n```\nuse majordomus_cli::mesh::trunk::RedTrunk;\nlet green = RedTrunk::default();\nassert!(!green.open && green.carrier.is_none());\n```"
+      },
       "MeshRepositoryBasis": {
         "oneOf": [
           {
@@ -50903,6 +51085,17 @@
             "format": "uint",
             "minimum": 0,
             "description": "Live plans or decisions of different authors that contend."
+          },
+          "trunk": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeshRedTrunk"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The red-trunk entry (I2709): the unpaid reds and their carrier, or how the last one\nwas paid; absent until anybody reads a red."
           }
         },
         "required": [
@@ -50918,6 +51111,173 @@
           "untaken_handovers_not_listed"
         ],
         "description": "The mesh in an answer a worker reads whole: counts, each runtime, the open reviews and\nthe untaken handovers, every list bounded by `SUMMARY_LIST` with the rest counted.\n\n```\nuse std::sync::Arc;\nuse majordomus_cli::mesh::identity::NodeIdentity;\nuse majordomus_cli::mesh::journal::{ClaimMode, EventBody, Journal, SessionInfo, StreamLiveness};\nuse majordomus_cli::mesh::state::fold;\n\nlet j = Journal::open(Arc::new(NodeIdentity::ephemeral().unwrap()), \"0000000000000001\",\n    \"repo\".into(), None).unwrap();\nj.append_own(EventBody::SessionOpened { info: SessionInfo::named(\"s1\", \"claude-code\") })\n    .unwrap();\nfor (claim, path) in [(\"c1\", \"apps/a\"), (\"c2\", \"apps/b\")] {\n    j.append_own(EventBody::ClaimAcquired { claim: claim.into(), session: \"s1\".into(),\n        scope: vec![path.into()], intent: Some(\"work\".into()), mode: ClaimMode::Exclusive,\n        issue: Some(\"#1\".into()) }).unwrap();\n}\nj.append_own(EventBody::ClaimReleased { claim: \"c1\".into(), reason: None }).unwrap();\nlet state = fold(&j.events(), &|_| StreamLiveness::Own);\nuse majordomus_cli::mesh::page::{summarize, Summary};\n\nlet summary: Summary = summarize(&state, &[]);\nassert_eq!((summary.claims.held, summary.claims.released), (1, 1));\nassert_eq!(summary.digest, state.digest);\n```"
+      },
+      "MeshTrunkAnswer": {
+        "type": "object",
+        "properties": {
+          "written": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Written"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The verdict's event; absent when a green found no unpaid red to pay."
+          },
+          "carried": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Written"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The carrier's claim this call took for a red."
+          },
+          "paid": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The red commits a green paid."
+          },
+          "unpaid": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The unpaid red commits a green does not descend from, or this checkout does not know."
+          },
+          "trunk": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeshRedTrunk"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The red-trunk entry after the call."
+          }
+        },
+        "description": "The answer of `mesh.trunk`: what was written and the red-trunk entry after it."
+      },
+      "MeshTrunkPaid": {
+        "type": "object",
+        "properties": {
+          "verdict": {
+            "$ref": "#/components/schemas/MeshTrunkVerdict",
+            "description": "`green` or `released`."
+          },
+          "by": {
+            "type": "string",
+            "description": "The session (`<stream>/<session>`) that wrote it."
+          },
+          "lamport": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "Its Lamport stamp."
+          },
+          "commit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The green commit."
+          },
+          "run": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The green run."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The carrier's reason for a release."
+          },
+          "paid": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The red commits it paid."
+          }
+        },
+        "required": [
+          "verdict",
+          "by",
+          "lamport",
+          "paid"
+        ],
+        "description": "How the last red was paid: by a green of a later commit, or by its carrier's release.\n\n```\nuse majordomus_cli::mesh::trunk::{TrunkPaid, Verdict};\nlet paid = TrunkPaid { verdict: Verdict::Green, by: \"s/s2\".into(), lamport: 9,\n    commit: Some(\"bbbbbbb\".into()), run: None, reason: None, paid: vec![\"aaaaaaa\".into()] };\nassert_eq!(serde_json::to_value(&paid).unwrap()[\"verdict\"], \"green\");\n```"
+      },
+      "MeshTrunkRed": {
+        "type": "object",
+        "properties": {
+          "commit": {
+            "type": "string",
+            "description": "The trunk commit whose run failed."
+          },
+          "run": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The run, as the forge numbers it; the newest read when several were."
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Every failed job read for the commit, in the order first read."
+          },
+          "read_by": {
+            "type": "string",
+            "description": "The session (`<stream>/<session>`) that read it first."
+          },
+          "read_lamport": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "The Lamport stamp of that first reading."
+          }
+        },
+        "required": [
+          "commit",
+          "jobs",
+          "read_by",
+          "read_lamport"
+        ],
+        "description": "One red commit not yet paid: what failed, in which run, and who read it.\n\n```\nuse majordomus_cli::mesh::trunk::TrunkRed;\nlet red = TrunkRed { commit: \"a3a67a3\".into(), run: None, jobs: vec![\"pages\".into()],\n    read_by: \"s/s1\".into(), read_lamport: 4 };\nassert_eq!(serde_json::to_value(&red).unwrap()[\"jobs\"][0], \"pages\");\n```"
+      },
+      "MeshTrunkVerdict": {
+        "oneOf": [
+          {
+            "type": "string",
+            "const": "red",
+            "description": "A job of the trunk's validate run on the commit failed."
+          },
+          {
+            "type": "string",
+            "const": "green",
+            "description": "The trunk's validate run on a later commit succeeded: it pays the reds it descends\nfrom."
+          },
+          {
+            "type": "string",
+            "const": "released",
+            "description": "The carrier released the red, with a reason."
+          }
+        ],
+        "description": "What a `trunk_verdict` event says about the trunk.\n\n```\nuse majordomus_cli::mesh::trunk::Verdict;\nassert_eq!(serde_json::to_value(Verdict::Released).unwrap(), \"released\");\nassert!(serde_json::from_str::<Verdict>(\"\\\"amber\\\"\").is_err(), \"a closed set\");\n```"
       },
       "MeshVerifyCheck": {
         "type": "object",
@@ -54504,6 +54864,17 @@
               "null"
             ],
             "description": "The digest of the cooperation state: equal digests, equal state."
+          },
+          "trunk": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeshRedTrunk"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The red-trunk entry (I2709): the trunk's unpaid reds and their carrier, the first\nthing a lander reads on the board; absent until anybody reads a red."
           }
         },
         "required": [
@@ -71820,6 +72191,69 @@
           "message"
         ],
         "description": "A checkout's distance from the remote trunk, judged.\n\n```\nuse majordomus_cli::worktree::trunk::{Distance, TrunkDistance, TrunkStanding};\nlet d: TrunkDistance = serde_json::from_value(serde_json::json!({\n    \"standing\": \"stale\", \"local_trunk_standing\": \"stale\",\n    \"worktree\": \"/repo\", \"on_trunk\": true,\n    \"checkout\": {\"behind\": 779, \"ahead\": 0},\n    \"thresholds\": {\"warn_behind\": 50, \"fail_behind\": 300},\n    \"message\": \"779 commits behind origin/master\",\n})).unwrap();\nassert_eq!(d.standing, TrunkStanding::Stale);\nassert_eq!(d.checkout, Some(Distance { behind: 779, ahead: 0 }));\n// what is absent stays absent in the answer\nassert!(serde_json::to_value(&d).unwrap().get(\"remedy\").is_none());\n```"
+      },
+      "TrunkInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "session": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The writing session; the calling MCP session's own when omitted, and over MCP only\nthat one. Opened when new."
+          },
+          "client": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The client, for a session this opens; `cli` when omitted."
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/MeshTrunkVerdict",
+            "description": "`red` (a job of the trunk's validate run failed), `green` (the run of a later commit\nsucceeded) or `released` (the carrier releases the red, with a reason)."
+          },
+          "commit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The trunk commit the run judged, for a red or a green."
+          },
+          "run": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The run, as the forge numbers it."
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The failed jobs of a red."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why the carrier releases the red."
+          },
+          "carry": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "For a red: whether the reading session also carries it, by claiming `trunk/red`\nexclusively, when nobody does; `true` when omitted."
+          }
+        },
+        "required": [
+          "verdict"
+        ],
+        "description": "The input of `mesh.trunk`: a verdict on the trunk (I2709)."
       },
       "TrunkSource": {
         "oneOf": [

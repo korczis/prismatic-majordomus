@@ -1148,6 +1148,8 @@ pub enum MeshCommand {
     Release(MeshReleaseArgs),
     /// Say a session is making progress, and what it is doing, so its exclusive claims keep excluding
     Beat(MeshBeatArgs),
+    /// Say the trunk's verdict: a red (and carry it), the later green that pays it, or the carrier's release; while a red is unpaid only its carrier may claim the landing
+    Trunk(MeshTrunkArgs),
     /// Open, update or close a session on the mesh
     Session(MeshSessionArgs),
     /// Publish a handover of this checkout to the mesh, or consume one another runtime published
@@ -1830,6 +1832,56 @@ pub struct MeshBeatArgs {
     /// Read the session and the phase from this provider's hook payload on stdin (`claude-code`); prints nothing, exits 0
     #[arg(long, value_name = "PROVIDER", conflicts_with_all = ["session", "phase", "pid"])]
     pub hook: Option<String>,
+    #[command(flatten)]
+    /// Where the repository is and how to answer.
+    pub query: MeshQueryArgs,
+}
+
+#[derive(Debug, Args)]
+/// `mesh trunk`: `mesh.trunk` on the command line (I2709). A red names the commit and its
+/// failed jobs and carries the red for the session unless `--no-carry`; a green names the
+/// later commit that pays it; a release is the carrier's, with a reason.
+///
+/// ```
+/// use clap::Parser;
+/// use majordomus_cli::cli::{Cli, Command, MeshCommand, MeshTrunkArgs};
+///
+/// let cli = Cli::try_parse_from(["majordomus", "mesh", "trunk", "red", "--session", "s1",
+///     "--commit", "a3a67a3", "--job", "pages", "--job", "rust (3)", "--run", "38470127001"])
+///     .unwrap();
+/// let Command::Mesh(mesh) = cli.command else { panic!("expected `mesh`") };
+/// let MeshCommand::Trunk(t) = mesh.command else { panic!("expected `trunk`") };
+/// let t: MeshTrunkArgs = t;
+/// assert_eq!((t.verdict.as_str(), t.jobs.len(), t.no_carry), ("red", 2, false));
+///
+/// // a release says why; a verdict outside the three is refused
+/// assert!(Cli::try_parse_from(["majordomus", "mesh", "trunk", "release", "--session", "s1"])
+///     .is_err());
+/// assert!(Cli::try_parse_from(["majordomus", "mesh", "trunk", "amber", "--session", "s1"])
+///     .is_err());
+/// ```
+pub struct MeshTrunkArgs {
+    /// `red`, `green` or `release`
+    #[arg(value_parser = ["red", "green", "release"])]
+    pub verdict: String,
+    /// The writing session's id within this runtime (opened when new)
+    #[arg(long)]
+    pub session: String,
+    /// The trunk commit the validate run judged (a red or a green)
+    #[arg(long, required_if_eq_any = [("verdict", "red"), ("verdict", "green")])]
+    pub commit: Option<String>,
+    /// The run, as the forge numbers it
+    #[arg(long)]
+    pub run: Option<String>,
+    /// A failed job of a red; repeatable
+    #[arg(long = "job", required_if_eq("verdict", "red"))]
+    pub jobs: Vec<String>,
+    /// Why the carrier releases the red
+    #[arg(long, required_if_eq("verdict", "release"))]
+    pub reason: Option<String>,
+    /// Record a red without carrying it
+    #[arg(long)]
+    pub no_carry: bool,
     #[command(flatten)]
     /// Where the repository is and how to answer.
     pub query: MeshQueryArgs,
@@ -8661,6 +8713,17 @@ pub const EXAMPLES: &[CommandExamples] = &[
             title: "Keep a waiting session's exclusive claims excluding",
             description: "A process that waits on something outside itself says so; its session's exclusive claims hold while it beats within the progress ttl and are suspended when it stops. The beat goes to the running server whose journal replicates it; without one the command exits 10 and says so.",
             argv: &["mesh", "beat", "--session", "lander", "--phase", "waiting-on-ci"],
+            setup: &[],
+            expect: Expect::ExitCode(10),
+        }],
+    },
+    CommandExamples {
+        command: "mesh trunk",
+        examples: &[ExampleDoc {
+            id: "mesh-trunk",
+            title: "Put the trunk's red on the board and carry it",
+            description: "The commit whose validate run failed, the run and the failed job go to every linked runtime, and the session carries the red unless somebody already does; until a later commit's green pays it, only the carrier may claim the landing. It needs the running server; without one it exits 10.",
+            argv: &["mesh", "trunk", "red", "--session", "fixer", "--commit", "a3a67a307e", "--job", "rust-3"],
             setup: &[],
             expect: Expect::ExitCode(10),
         }],
