@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.4.0"
   },
-  "fingerprint": "dce9136afac7d01a54eafc9a0b7afdf73bd9b42aa13d72a43fc3e87c1ddf70ed",
+  "fingerprint": "110017de0862f43e0e4589f38444d300d47c9f3216e6c3911e9445ae116971c9",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -1162,7 +1162,7 @@
         "use_cases": 6,
         "rules": 13,
         "enforced_rules": 11,
-        "capabilities": 93,
+        "capabilities": 94,
         "moments": 17
       },
       "evidence": {
@@ -4820,6 +4820,15 @@
               "cli": "majordomus worktree migrate"
             },
             {
+              "id": "worktree.reconciliation",
+              "title": "What becomes of every branch and every worktree",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_worktree_reconciliation",
+              "route": "GET /api/v1/worktrees/reconciliation",
+              "cli": "majordomus worktree reconcile"
+            },
+            {
               "id": "worktree.status",
               "title": "Where this is, and whether that is where it belongs",
               "kind": "query",
@@ -5221,11 +5230,11 @@
         "worktrees"
       ],
       "counts": {
-        "capabilities": 21,
-        "mcp_tools": 21,
+        "capabilities": 22,
+        "mcp_tools": 22,
         "mcp_resources": 3,
-        "http_routes": 21,
-        "cli_paths": 15,
+        "http_routes": 22,
+        "cli_paths": 16,
         "commands": 3,
         "objects": 0,
         "rules": 5,
@@ -5355,6 +5364,15 @@
               "tool": "majordomus_worktree_migration_plan",
               "route": "GET /api/v1/worktrees/migration",
               "cli": "majordomus worktree migrate"
+            },
+            {
+              "id": "worktree.reconciliation",
+              "title": "What becomes of every branch and every worktree",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_worktree_reconciliation",
+              "route": "GET /api/v1/worktrees/reconciliation",
+              "cli": "majordomus worktree reconcile"
             },
             {
               "id": "worktree.status",
@@ -5514,11 +5532,11 @@
         "planning"
       ],
       "counts": {
-        "capabilities": 9,
-        "mcp_tools": 9,
+        "capabilities": 10,
+        "mcp_tools": 10,
         "mcp_resources": 2,
-        "http_routes": 9,
-        "cli_paths": 9,
+        "http_routes": 10,
+        "cli_paths": 10,
         "commands": 0,
         "objects": 0,
         "rules": 2,
@@ -7589,7 +7607,7 @@
       "kind_refs": [
         {
           "name": "adr",
-          "objects": 170
+          "objects": 171
         },
         {
           "name": "knowledge",
@@ -7870,11 +7888,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 757,
+        "mcp_resources": 758,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 754,
+        "objects": 755,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -13686,7 +13704,7 @@
         },
         {
           "name": "issue",
-          "objects": 1327
+          "objects": 1328
         },
         {
           "name": "intent",
@@ -13896,11 +13914,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1543,
+        "mcp_resources": 1544,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1540,
+        "objects": 1541,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -17741,7 +17759,7 @@
     "kinds": [
       {
         "id": "adr",
-        "title": "adr (170)",
+        "title": "adr (171)",
         "features": [
           "knowledge"
         ]
@@ -17846,7 +17864,7 @@
       },
       {
         "id": "issue",
-        "title": "issue (1327)",
+        "title": "issue (1328)",
         "features": [
           "planning"
         ]
@@ -18906,19 +18924,19 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4129,
-    "builtin": 235,
-    "declarative": 3894,
+    "capabilities": 4133,
+    "builtin": 236,
+    "declarative": 3897,
     "modules": 62,
-    "mcp_tools": 219,
-    "mcp_resources": 3952,
-    "http_routes": 223,
-    "cli_commands": 231,
+    "mcp_tools": 220,
+    "mcp_resources": 3955,
+    "http_routes": 224,
+    "cli_commands": 232,
     "shell_commands": 30,
     "kinds": 34,
-    "objects": 3894,
+    "objects": 3897,
     "by_kind": {
-      "adr": 170,
+      "adr": 171,
       "application": 5,
       "area": 9,
       "audience": 8,
@@ -18935,7 +18953,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1327,
+      "issue": 1328,
       "knowledge": 222,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -18949,7 +18967,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 712,
+      "test": 713,
       "use-case": 49,
       "workspace": 1
     },

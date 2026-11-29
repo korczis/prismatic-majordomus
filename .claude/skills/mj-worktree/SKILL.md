@@ -1,6 +1,6 @@
 ---
 name: mj-worktree
-description: "Majordomus worktree: The canonical worktree of a branch, made or found; One branch: where its worktree belongs and what is there; Whether anybody uses a tree or build directory: keep or reclaim; What it would take to bring every worktree home; Where this is, and whether that is where it belongs…"
+description: "Majordomus worktree: The canonical worktree of a branch, made or found; One branch: where its worktree belongs and what is there; Whether anybody uses a tree or build directory: keep or reclaim; What it would take to bring every worktree home; What becomes of every branch and every worktree; Where…"
 argument-hint: "[request]"
 ---
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
@@ -19,6 +19,7 @@ $ARGUMENTS
 | `worktree.inspect` | One branch: where its worktree belongs and what is there | `majordomus_worktree_inspect` | `majordomus worktree inspect` | reads |
 | `worktree.liveness` | Whether anybody uses a tree or build directory: keep or reclaim | `majordomus_worktree_liveness` | `majordomus worktree liveness` | reads |
 | `worktree.migration_plan` | What it would take to bring every worktree home | `majordomus_worktree_migration_plan` | `majordomus worktree migrate` | reads |
+| `worktree.reconciliation` | What becomes of every branch and every worktree | `majordomus_worktree_reconciliation` | `majordomus worktree reconcile` | reads |
 | `worktree.status` | Where this is, and whether that is where it belongs | `majordomus_worktree_status` | `majordomus worktree status` | reads |
 | `worktree.topology` | The whole topology | `majordomus_worktrees` | `majordomus worktree topology` | reads |
 | `worktree.trunk` | How far a checkout is from the remote trunk | `majordomus_worktree_trunk` | `majordomus worktree trunk` | reads |

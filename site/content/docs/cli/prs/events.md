@@ -1,7 +1,7 @@
 +++
 title = "majordomus prs events"
 description = "The audit trail: every selection, merge, refusal, stale decision and closure this checkout's executor recorded"
-weight = 97
+weight = 98
 [extra]
 route = "/docs/cli/prs/events/"
 command = "majordomus prs events"

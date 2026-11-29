@@ -1,7 +1,7 @@
 +++
 title = "majordomus prs cleanup"
 description = "Close the pull requests whose work is provably on master already; without `--apply` it only lists them"
-weight = 95
+weight = 96
 [extra]
 route = "/docs/cli/prs/cleanup/"
 command = "majordomus prs cleanup"

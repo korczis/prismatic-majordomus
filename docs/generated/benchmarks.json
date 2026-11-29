@@ -5,24 +5,24 @@
   "coverage": [
     {
       "scope": "direct",
-      "required": 235,
-      "covered": 189,
+      "required": 236,
+      "covered": 190,
       "missing": 0,
       "waived": 46,
       "inapplicable": 0
     },
     {
       "scope": "http",
-      "required": 223,
-      "covered": 187,
+      "required": 224,
+      "covered": 188,
       "missing": 0,
       "waived": 36,
       "inapplicable": 0
     },
     {
       "scope": "mcp",
-      "required": 219,
-      "covered": 184,
+      "required": 220,
+      "covered": 185,
       "missing": 0,
       "waived": 35,
       "inapplicable": 0
@@ -37,8 +37,8 @@
     },
     {
       "scope": "total",
-      "required": 691,
-      "covered": 574,
+      "required": 694,
+      "covered": 577,
       "missing": 0,
       "waived": 117,
       "inapplicable": 0
@@ -2794,6 +2794,18 @@
     },
     {
       "id": "worktree.migration_plan",
+      "module": "worktree",
+      "kind": "query",
+      "cache": "—",
+      "direct": "covered",
+      "mcp": "covered",
+      "http": "covered",
+      "cases": [
+        "default"
+      ]
+    },
+    {
+      "id": "worktree.reconciliation",
       "module": "worktree",
       "kind": "query",
       "cache": "—",
