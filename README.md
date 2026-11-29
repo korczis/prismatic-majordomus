@@ -399,7 +399,7 @@ table, rule bullets, a rules or lifecycle or finish-contract heading — and a
 | `check` | is the task consistent with policy, scope, state? | no (`--checkpoint` updates one timestamp) | 0 / 2 / 10 / 12 / 13 |
 | `watch` | what has drifted? | no | 0 / 2 / 10 / 11 |
 | `doctrine` | what rules are enforced, by what, and are they wired? | no | 0 / 2 / 10 / 12 / 13 |
-| `update` | regenerate projections from policy | projections | 0 / 2 / 10 / 12 / 15 |
+| `update` | regenerate projections from policy | projections | 0 / 2 / 10 / 12 / 13 / 15 |
 | `handover` | write a continuation record; `--resolve` finds one | one new file | 0 / 2 / 10 / 12 / 13 |
 | `finish` | evaluate the finish contract | task record, ledger | 0 / 2 / 10 / 12 / 13 / 15 |
 | `skills` | the repository's skills: list, show one, check every one against its contract | no | 0 / 2 / 10 / 12 / 13 |
