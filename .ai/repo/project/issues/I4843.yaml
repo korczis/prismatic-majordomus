@@ -13,6 +13,12 @@ scope:
   - "apps/majordomus-cli/src/integration/relation.rs"
   - "apps/majordomus-cli/src/integration/classify.rs"
   - "apps/majordomus-cli/src/release/landing.rs"
+  - "apps/majordomus-cli/src/integration/model.rs"
+  - "apps/majordomus-cli/src/integration/mod.rs"
+  - "apps/majordomus-cli/src/integration/drain.rs"
+  - "apps/majordomus-cli/src/integration/tests.rs"
+  - "apps/majordomus-cli/src/integration/allocate.rs"
+  - "apps/majordomus-cli/src/cockpit/trains.rs"
   - "test/cases/1060_the_version_is_allocated_at_landing.sh"
   - "test/cases/1061_the_executor_allocates_the_version_at_landing.sh"
   - "docs/INTEGRATION.md"
@@ -20,6 +26,8 @@ scope:
   - ".ai/repo/project/issues/I4843.yaml"
 non_scope:
   - "The guarded lander outside the repository (a precondition of I4844)"
+serves:
+  - "a-version-follows-every-session#measured"
 acceptance_criteria:
   - "Case 1060: after tag v0.4.0 and master at 0.5.0, a pull request adding v0.4.0.yaml with docs/INSTALL.md reports floor none; an edit of a written record still owes minor"
   - "A CarriesMaster head that does not carry its allocation is needs_refresh version_unallocated"

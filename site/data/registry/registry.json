@@ -6,7 +6,7 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "444dee5022f284f3cc92c4d59056d49213404c02ccc08f0963b4dfe8d3f2cf73",
+    "fingerprint": "927f04d86d10e94386bc5ffc199081c1cb2d89e7ed3107bbcfcfd92ab8581ebf",
     "summary": {
       "total": 4137,
       "builtin": 235,
@@ -40599,6 +40599,13 @@
                         },
                         "description": "Authored (non-derived) paths the merge changes."
                       },
+                      "owes_version": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "The version a landing of this head allocates, when master allocates at landing\n(ADR 0134) and the head does not carry it: it owes a refresh, as an up-to-date head\ndoes. Absent when the policy does not allocate, or the head carries it."
+                      },
                       "kind": {
                         "type": "string",
                         "const": "carries_master"
@@ -42467,6 +42474,13 @@
                           "type": "string"
                         },
                         "description": "Authored (non-derived) paths the merge changes."
+                      },
+                      "owes_version": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "The version a landing of this head allocates, when master allocates at landing\n(ADR 0134) and the head does not carry it: it owes a refresh, as an up-to-date head\ndoes. Absent when the policy does not allocate, or the head carries it."
                       },
                       "kind": {
                         "type": "string",
@@ -44437,6 +44451,13 @@
                           "type": "string"
                         },
                         "description": "Authored (non-derived) paths the merge changes."
+                      },
+                      "owes_version": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "The version a landing of this head allocates, when master allocates at landing\n(ADR 0134) and the head does not carry it: it owes a refresh, as an up-to-date head\ndoes. Absent when the policy does not allocate, or the head carries it."
                       },
                       "kind": {
                         "type": "string",
@@ -101009,7 +101030,7 @@
     ]
   },
   "index": {
-    "fingerprint": "983de6406fc16acae361437e434c035cf1af343480fdb3d53cc261e548229388",
+    "fingerprint": "956e71c7cadae23f3807ee99110f3f417047896f59d73933209721d63ed4ca1e",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102598,7 +102619,7 @@
         "path": ".ai/repo/adrs/0134-the-version-is-allocated-at-landing.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 8076,
+        "bytes": 8449,
         "tags": [
           "release",
           "versioning",
@@ -108538,7 +108559,7 @@
         "title": "Pull-request integration",
         "path": "docs/INTEGRATION.md",
         "source_class": "document",
-        "bytes": 88666
+        "bytes": 89270
       },
       {
         "uri": "majordomus://document/docs/INTEGRATION_ROLLOUT.md",
@@ -127340,7 +127361,7 @@
         "path": ".ai/repo/project/issues/I4843.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3069
+        "bytes": 3428
       },
       {
         "uri": "majordomus://issue/I4844",
@@ -137966,7 +137987,7 @@
         "identity": "test/cases/1060_the_version_is_allocated_at_landing.sh",
         "path": "test/cases/1060_the_version_is_allocated_at_landing.sh",
         "source_class": "case",
-        "bytes": 9975
+        "bytes": 12229
       },
       {
         "uri": "majordomus://test/test/cases/1061_the_executor_allocates_the_version_at_landing.sh",

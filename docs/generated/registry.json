@@ -41069,6 +41069,13 @@
                       },
                       "description": "Authored (non-derived) paths the merge changes."
                     },
+                    "owes_version": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The version a landing of this head allocates, when master allocates at landing\n(ADR 0134) and the head does not carry it: it owes a refresh, as an up-to-date head\ndoes. Absent when the policy does not allocate, or the head carries it."
+                    },
                     "kind": {
                       "type": "string",
                       "const": "carries_master"
@@ -42937,6 +42944,13 @@
                         "type": "string"
                       },
                       "description": "Authored (non-derived) paths the merge changes."
+                    },
+                    "owes_version": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The version a landing of this head allocates, when master allocates at landing\n(ADR 0134) and the head does not carry it: it owes a refresh, as an up-to-date head\ndoes. Absent when the policy does not allocate, or the head carries it."
                     },
                     "kind": {
                       "type": "string",
@@ -44907,6 +44921,13 @@
                         "type": "string"
                       },
                       "description": "Authored (non-derived) paths the merge changes."
+                    },
+                    "owes_version": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The version a landing of this head allocates, when master allocates at landing\n(ADR 0134) and the head does not carry it: it owes a refresh, as an up-to-date head\ndoes. Absent when the policy does not allocate, or the head carries it."
                     },
                     "kind": {
                       "type": "string",

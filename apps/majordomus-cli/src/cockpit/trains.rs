@@ -743,6 +743,7 @@ mod tests {
         l.relation = RelationToMaster::CarriesMaster {
             behind: 2,
             authored: Vec::new(),
+            owes_version: None,
         };
         l.relation_kind = "carries_master".into();
         l.carries_master = true;

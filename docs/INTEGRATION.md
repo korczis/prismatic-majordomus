@@ -69,6 +69,12 @@ master that took a change and reverted it has the tree it had and two commits no
 the head ever listed. One change on master that the head never saw, authored or derived, or
 one commit of master's own that is not a merge, and the head is `behind`.
 
+Where master allocates the version at landing (ADR 0134), a head that contains master or
+carries it still owes the number its landing allocates when it does not declare it: both
+relations say so in `owes_version`, read from the two commits, and the freshness gate refuses
+either as `needs_refresh` with `version_unallocated:VERSION`. No head lands under `landing`
+without carrying its allocation.
+
 ## Dispositions
 
 Every open pull request has exactly one. They are decided in the order below, so an earlier
@@ -415,6 +421,9 @@ Risk is low, medium or high from the paths touched. A head that raises the versi
 (`version_bump:V`), a shared version bump or release, and a relation git could not decide
 (`paths_unknown`) are high: whichever of two version bumps lands second has to be
 re-derived on the first, and a change nobody could read is never "documentation only".
+Where master allocates at landing, a head whose number is the one its landing allocates
+raised nothing: the executor's refresh wrote it, so it is no `version_bump` and overlaps no
+other head by its number.
 
 ## The rank
 

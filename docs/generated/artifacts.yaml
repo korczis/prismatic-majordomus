@@ -1590,8 +1590,8 @@ artifacts:
     format: json
     schema: majordomus/capability-graph/v1
     source: the composed graph of the registry and the index
-    bytes: 6861081
-    sha256: 72495c97d50d7c73d85dae59bb8bbc5ae9ef1f9454d2273b3a48c673e4a031fb
+    bytes: 6861529
+    sha256: 4489329da0d5a7bb72d59ccf167ca27820995572086b25aea7c4dbb8639b4a72
   - path: docs/generated/graph.schema.json
     document: graph-schema
     format: json
@@ -1974,14 +1974,14 @@ artifacts:
     document: openapi
     format: json
     source: the canonical Majordomus capability registry
-    bytes: 2971316
-    sha256: f8094961fad60f9188ca823ddb35f539d24994f777fc3cc319832dbe46304c29
+    bytes: 2971733
+    sha256: 605579e67e1f89fd9c0e26160a2153fcd31de6643a3d7999e1266f708cc0982c
   - path: docs/generated/openapi.yaml
     document: openapi
     format: yaml
     source: the canonical Majordomus capability registry
-    bytes: 2406094
-    sha256: 5a054c47e202f39f22dec758fd2d011f1261603ce936777bd1bc2e5ef96279e6
+    bytes: 2406456
+    sha256: 0bb408038e29832c3239c0d141d6d5df6bd5f029ce466b470e1e6270202d5d7b
   - path: docs/generated/providers.json
     document: providers
     format: json
@@ -2007,15 +2007,15 @@ artifacts:
     format: json
     schema: majordomus/capability-registry/v1
     source: the canonical capability registry
-    bytes: 4549791
-    sha256: 5cdee8e5820b3d6bca54d1f8887d6efd91fb3f74fcd676ebedaf7791771108c8
+    bytes: 4551168
+    sha256: 4716e4aa951dbf0ba17173b4cfa761c507c733c5e426f743ec80191523a6f872
   - path: docs/generated/registry.yaml
     document: registry
     format: yaml
     schema: majordomus/capability-registry/v1
     source: the canonical capability registry
-    bytes: 3675054
-    sha256: 9b0194ff08ae17f2ccbc8605bf68fc30b01f1724606124334a4f015d61c8c44b
+    bytes: 3676230
+    sha256: 8ff3c08a89d1983f900eb3489e5168d151baa9d51b48e6f2bd099c3be86e6add
   - path: docs/generated/web.json
     document: web
     format: json
@@ -2392,8 +2392,8 @@ artifacts:
     format: json
     schema: majordomus-site-registry/v2
     source: "the capability registry and the index of this repository's layer"
-    bytes: 9336085
-    sha256: 080de4099758abb1b258a36798dc25dd592a007cee0c4c02d5b6b84d66384e02
+    bytes: 9337505
+    sha256: 48418b0a2b4a5086b323928670dc5d09f88d2932b7ed8c3cff2725046b38253d
   - path: site/data/registry/why-graph.json
     document: site-why-graph
     format: json

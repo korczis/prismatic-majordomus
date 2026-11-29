@@ -183,6 +183,21 @@ pub fn owed_version(root: &Path, master: &str, head: &str) -> Option<String> {
     (carried.as_deref() != Some(decision.next_version.as_str())).then_some(decision.next_version)
 }
 
+/// Whether `head` declares the version a landing of it onto `master` allocates, where
+/// master allocates at landing: its number is then the landing's, not an author's raise.
+/// `false` under `off`, and whenever the allocation cannot be decided.
+pub fn carries_allocation(root: &Path, master: &str, head: &str) -> bool {
+    let Some(policy) = policy_at(root, master)
+        .ok()
+        .filter(|p| p.allocation == Allocation::Landing)
+    else {
+        return false;
+    };
+    let carried = show(root, head, MANIFEST).and_then(|m| version::declared_in(&m));
+    landing::next_for(root, master, head, &policy)
+        .is_ok_and(|d| carried.as_deref() == Some(d.next_version.as_str()))
+}
+
 /// In `dir`, where a merge of master into the head stopped: when the manifest is the only
 /// path left unmerged and its conflict is the version line alone, resolve it to the merge
 /// with master's version and stage it. `Ok(false)` leaves the merge as it stopped, for the
@@ -644,5 +659,94 @@ mod tests {
         std::fs::create_dir_all(&manifest).unwrap();
         let refused = resolve_version_conflict(root).expect_err("a directory");
         assert!(refused.starts_with(MANIFEST), "{refused}");
+    }
+
+    /// The commit `rev` names, in the clone at `root`.
+    fn rev(root: &Path, rev: &str) -> String {
+        String::from_utf8_lossy(&git(root, &["rev-parse", rev]).stdout)
+            .trim()
+            .to_string()
+    }
+
+    /// A head stacked on a pull request that has landed carries master (ADR 0129) and,
+    /// where master allocates at landing, still owes the number its landing allocates. Once
+    /// it carries that number it owes nothing, and its version is no version bump in the
+    /// risk ranking; under `off` the same raise is one.
+    #[test]
+    fn a_head_that_carries_master_owes_its_allocation_and_the_allocation_is_no_bump() {
+        use crate::integration::relation::{change_shape, relation_to_master};
+        use crate::integration::RelationToMaster;
+        let repo = trunk("  allocation: landing\n  floor: minor\n");
+        let root = repo.root();
+        let base = rev(root, "HEAD");
+        ok(root, &["checkout", "-q", "-b", "below"]);
+        write(root, "src/below.rs", "// below\n");
+        ok(root, &["add", "-A"]);
+        ok(root, &["commit", "-qm", "below"]);
+        let below = rev(root, "HEAD");
+        ok(root, &["checkout", "-q", "-b", "topic"]);
+        write(root, "src/above.rs", "// above\n");
+        ok(root, &["add", "-A"]);
+        ok(root, &["commit", "-qm", "above"]);
+        // master lands `below` by a merge commit that writes below's own tree
+        let landed = String::from_utf8_lossy(
+            &git(
+                root,
+                &[
+                    "commit-tree",
+                    &format!("{below}^{{tree}}"),
+                    "-p",
+                    &base,
+                    "-p",
+                    &below,
+                    "-m",
+                    "merge below",
+                ],
+            )
+            .stdout,
+        )
+        .trim()
+        .to_string();
+        ok(root, &["update-ref", "refs/heads/master", &landed]);
+
+        match relation_to_master(root, "master", "topic") {
+            RelationToMaster::CarriesMaster { owes_version, .. } => {
+                assert_eq!(owes_version.as_deref(), Some("0.2.0"));
+            }
+            other => panic!("not carrying master: {other:?}"),
+        }
+        assert!(!carries_allocation(root, "master", "topic"));
+
+        write(root, MANIFEST, &BASE.replace("0.1.0", "0.2.0"));
+        ok(root, &["commit", "-qam", "the allocation"]);
+        match relation_to_master(root, "master", "topic") {
+            RelationToMaster::CarriesMaster { owes_version, .. } => {
+                assert_eq!(owes_version, None, "it carries its allocation");
+            }
+            other => panic!("not carrying master: {other:?}"),
+        }
+        assert!(carries_allocation(root, "master", "topic"));
+        let shape = change_shape(root, "master", "topic").expect("a shape");
+        assert_eq!(shape.version_bump, None, "an allocation is no version bump");
+        // a number nobody allocated is a raise, and ranks as one
+        write(root, MANIFEST, &BASE.replace("0.1.0", "0.7.0"));
+        ok(root, &["commit", "-qam", "a number of its own"]);
+        assert!(!carries_allocation(root, "master", "topic"));
+        let shape = change_shape(root, "master", "topic").expect("a shape");
+        assert_eq!(shape.version_bump.as_deref(), Some("0.7.0"));
+    }
+
+    /// Under `off` nothing is an allocation: a head's raise is a version bump as before.
+    #[test]
+    fn under_off_a_raise_is_a_version_bump() {
+        let repo = trunk("  allocation: off\n");
+        let root = repo.root();
+        ok(root, &["checkout", "-q", "-b", "topic"]);
+        write(root, MANIFEST, &BASE.replace("0.1.0", "0.1.1"));
+        ok(root, &["commit", "-qam", "a raise"]);
+        assert!(!carries_allocation(root, "master", "topic"));
+        let shape =
+            crate::integration::relation::change_shape(root, "master", "topic").expect("a shape");
+        assert_eq!(shape.version_bump.as_deref(), Some("0.1.1"));
     }
 }

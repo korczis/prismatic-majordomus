@@ -3815,6 +3815,7 @@ mod fast_forward_tests {
         let carries = RelationToMaster::CarriesMaster {
             behind: 1,
             authored: Vec::new(),
+            owes_version: None,
         };
         assert_eq!(landing_method(&up_to_date, "merge"), FAST_FORWARD);
         assert_eq!(landing_method(&carries, "merge"), "merge");

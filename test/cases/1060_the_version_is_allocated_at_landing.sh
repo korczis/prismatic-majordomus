@@ -10,6 +10,7 @@
 #   a file moved into an exempt tree  judged at both paths, so the move is not exempt
 #   the record of the trunk's release   lands at that release's number, though it changes more
 #   an edit of a written record     owes the floor: only the change adding the record is exempt
+#   the record of a contained release  owes no floor once its tag is on the trunk (I4843)
 #   no floor in the policy          a fix behind the boundary allocates nothing
 #   an unreadable trunk             refused with exit 12, never a guessed number
 #
@@ -140,6 +141,37 @@ git add -A >/dev/null && git commit -qm "docs: edit the install guide and the re
 d="$(next recorded edited)"
 [ "$(printf '%s' "$d" | jq -r '[.floor, .next_version] | join(" ")')" = "minor 0.5.0" ] \
   || { echo "    a change editing a written record escaped the floor:"; printf '%s\n' "$d" | sed 's/^/    | /'; exit 1; }
+
+# ---------------------------------------------------------------- the record of a contained release
+# v0.4.0 was tagged, and another landing raised the trunk to 0.5.0 before its record landed:
+# the record still records a release that is out, and owes no floor (I4843). A record of a
+# release nobody tagged is no such record.
+git checkout -q -b released trunk
+git tag v0.4.0 trunk
+printf '[package]\nname = "fixture"\nversion = "0.5.0"\nedition = "2021"\n' > apps/majordomus-cli/Cargo.toml
+git add -A >/dev/null && git commit -qm "feat: a landing after the tag"
+git checkout -q -b late-record released
+mkdir -p .ai/repo/releases docs && printf 'version: 0.4.0\n' > .ai/repo/releases/v0.4.0.yaml
+printf 'install 0.4.0\n' > docs/INSTALL.md
+git add -A >/dev/null && git commit -qm "chore(release): record v0.4.0"
+d="$(next released late-record)"
+[ "$(printf '%s' "$d" | jq -r '[.floor, .next_version] | join(" ")')" = "none 0.5.0" ] \
+  || { echo "    the record of a contained release was held to the floor:"; printf '%s\n' "$d" | sed 's/^/    | /'; exit 1; }
+git checkout -q -b untagged-record released
+mkdir -p .ai/repo/releases docs && printf 'version: 0.4.9\n' > .ai/repo/releases/v0.4.9.yaml
+printf 'install 0.4.9\n' > docs/INSTALL.md
+git add -A >/dev/null && git commit -qm "chore(release): record v0.4.9, which nobody tagged"
+d="$(next released untagged-record)"
+[ "$(printf '%s' "$d" | jq -r '[.floor, .next_version] | join(" ")')" = "minor 0.6.0" ] \
+  || { echo "    the record of an untagged release escaped the floor:"; printf '%s\n' "$d" | sed 's/^/    | /'; exit 1; }
+# once written, an edit of that record beside anything else owes the floor like any change
+git checkout -q -b late-edit late-record
+printf 'version: 0.4.0\nnote: edited\n' > .ai/repo/releases/v0.4.0.yaml
+printf 'install 0.4.0, edited\n' > docs/INSTALL.md
+git add -A >/dev/null && git commit -qm "docs: edit the install guide and the record"
+d="$(next late-record late-edit)"
+[ "$(printf '%s' "$d" | jq -r '[.floor, .next_version] | join(" ")')" = "minor 0.6.0" ] \
+  || { echo "    an edit of a written record escaped the floor:"; printf '%s\n' "$d" | sed 's/^/    | /'; exit 1; }
 
 # ---------------------------------------------------------------- no floor in the policy
 git checkout -q trunk

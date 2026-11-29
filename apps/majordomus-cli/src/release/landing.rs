@@ -228,9 +228,24 @@ const RECORDS: &str = ".ai/repo/releases/";
 /// tag it records. What makes it the record is the file it adds, not the paths around it;
 /// a change that edits a record already written is no record pull request, and owes the
 /// floor like any other.
-fn records_release_of(trunk: &Version, added: &[String]) -> Option<String> {
+///
+/// The record of an older release lands the same way when the trunk already contains its tag
+/// (`contained`, the added records whose `vX` is an ancestor of the trunk, which only
+/// [`next_for`] can read from git): a landing between the tag and its record raised the
+/// trunk past it, and the record still records a release that is out.
+fn records_release_of(trunk: &Version, added: &[String], contained: &[String]) -> Option<String> {
     let path = format!("{RECORDS}v{trunk}.yaml");
-    added.contains(&path).then_some(path)
+    if added.contains(&path) {
+        return Some(path);
+    }
+    contained.iter().find(|p| added.contains(p)).cloned()
+}
+
+/// The release a record path names, `.ai/repo/releases/v1.2.3.yaml` naming `v1.2.3`.
+fn record_tag(path: &str) -> Option<&str> {
+    path.strip_prefix(RECORDS)?
+        .strip_suffix(".yaml")
+        .filter(|tag| tag.strip_prefix('v').and_then(Version::parse).is_some())
 }
 
 /// The policy floor as the version's mode reads it: below 1.0.0 the contract is held by
@@ -314,10 +329,24 @@ pub fn decide_adding(
     changed: &[String],
     added: &[String],
 ) -> LandingDecision {
+    decide_recording(trunk, observed, policy, changed, added, &[])
+}
+
+/// [`decide_adding`] for a change whose added records of releases the trunk already
+/// contains are `contained`: each lands at the trunk's number with no floor, as the record
+/// of the trunk's own release does.
+fn decide_recording(
+    trunk: Version,
+    observed: Impact,
+    policy: &ReleasePolicy,
+    changed: &[String],
+    added: &[String],
+    contained: &[String],
+) -> LandingDecision {
     let compat = CompatPolicy::for_version(trunk.clone());
     let required = compat.required_of(observed);
     let exemption = exemption_for(policy, changed);
-    let record = records_release_of(&trunk, added);
+    let record = records_release_of(&trunk, added, contained);
     // a floor speaks the version's mode as compatibility does: below 1.0.0 nothing costs a
     // major, so a `major` floor asks a minor there; a change of nothing is no landing; and
     // the record of the release the trunk already declares lands at that release's number,
@@ -340,8 +369,12 @@ pub fn decide_adding(
         format!("compatibility therefore requires {}", required.as_str()),
     ];
     match exemption {
-        None if record.is_some() => explanation.push(format!(
+        None if record.as_deref() == Some(format!("{RECORDS}v{trunk}.yaml").as_str()) => explanation.push(format!(
             "the change writes {}, the record of the release the trunk declares, which lands at that release's number, so no policy floor applies",
+            record.unwrap_or_default()
+        )),
+        None if record.is_some() => explanation.push(format!(
+            "the change writes {}, the record of a release whose tag the trunk already contains, so no policy floor applies",
             record.unwrap_or_default()
         )),
         None if changed.is_empty() => explanation.push(
@@ -466,7 +499,26 @@ pub fn next_for(
             &fork,
             head,
         ])
-        .map(|added| decide_adding(trunk, observed, policy, &names(changed), &names(added)))
+        .map(|added| {
+            let added = names(added);
+            // a record of a release whose tag the base already contains
+            let contained: Vec<String> = added
+                .iter()
+                .filter(|path| {
+                    record_tag(path).is_some_and(|tag| {
+                        git(&[
+                            "merge-base",
+                            "--is-ancestor",
+                            &format!("refs/tags/{tag}"),
+                            base,
+                        ])
+                        .is_ok()
+                    })
+                })
+                .cloned()
+                .collect();
+            decide_recording(trunk, observed, policy, &names(changed), &added, &contained)
+        })
     })
 }
 
@@ -1130,5 +1182,40 @@ mod tests {
         git(&["commit", "-qam", "an unreadable policy"]);
         let refused = landing_gate(root, "topic", "topic").expect_err("unreadable");
         assert!(refused.0.contains("could not be read"), "{}", refused.0);
+    }
+
+    /// The record of a release whose tag the trunk already contains lands with no floor,
+    /// though the trunk was raised past it; a record the trunk does not contain the tag of,
+    /// or a path that names no release, owes the floor.
+    #[test]
+    fn the_record_of_a_contained_release_owes_no_floor() {
+        let record = ".ai/repo/releases/v0.4.0.yaml".to_string();
+        let changed = [record.clone(), "docs/INSTALL.md".to_string()];
+        let p = landing(Impact::Minor);
+        let d = decide_recording(
+            v("0.5.0"),
+            Impact::None,
+            &p,
+            &changed,
+            &changed[..1],
+            &changed[..1],
+        );
+        assert_eq!((d.floor, d.next_version.as_str()), (Impact::None, "0.5.0"));
+        assert!(
+            d.explanation
+                .iter()
+                .any(|l| l.contains("tag the trunk already contains")),
+            "{:?}",
+            d.explanation
+        );
+        let d = decide_recording(v("0.5.0"), Impact::None, &p, &changed, &changed[..1], &[]);
+        assert_eq!((d.floor, d.next_version.as_str()), (Impact::Minor, "0.6.0"));
+        // contained, but edited rather than added: no record pull request
+        let d = decide_recording(v("0.5.0"), Impact::None, &p, &changed, &[], &changed[..1]);
+        assert_eq!(d.floor, Impact::Minor);
+        assert_eq!(record_tag(&record), Some("v0.4.0"));
+        assert_eq!(record_tag(".ai/repo/releases/README.md"), None);
+        assert_eq!(record_tag(".ai/repo/releases/vnext.yaml"), None);
+        assert_eq!(record_tag("docs/v0.4.0.yaml"), None);
     }
 }

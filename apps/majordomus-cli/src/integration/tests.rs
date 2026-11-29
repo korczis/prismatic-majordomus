@@ -338,6 +338,7 @@ impl World {
             RelationToMaster::CarriesMaster {
                 behind: u64::from(self.master - s.contains),
                 authored,
+                owes_version: None,
             }
         } else {
             RelationToMaster::Behind {
@@ -1977,6 +1978,7 @@ fn a_head_stacked_on_a_landed_head_carries_master() {
         RelationToMaster::CarriesMaster {
             behind: 1,
             authored: vec!["c.txt".into()],
+            owes_version: None,
         }
     );
     // the property itself, asked of git without this module in between
@@ -2054,7 +2056,7 @@ fn a_relation_of_an_older_vocabulary_is_asked_again() {
     );
     let kept: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
-    assert_eq!(kept["vocabulary"], 1);
+    assert_eq!(kept["vocabulary"], 2);
     assert_eq!(
         kept["entries"][format!("{landed}..{above}")]["kind"],
         "carries_master"
