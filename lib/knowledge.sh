@@ -275,7 +275,7 @@ mj_cmd_knowledge() {
   local sub="${1:-sources}"
   case "$sub" in
     --help|-h|help) mj_knowledge_usage; return 0 ;;
-    sources|nodes|edges|search|show|related|derive|candidates|promote|reject|check|validate|observe) shift || true ;;
+    sources|nodes|edges|search|show|related|derive|candidates|promote|reject|check|validate|observe|evolve-run) shift || true ;;
     *) mj_die "$MJ_EX_USAGE" "knowledge: unknown subcommand '$sub' (see: majordomus knowledge --help)" ;;
   esac
   mj_require_installed
@@ -293,6 +293,7 @@ mj_cmd_knowledge() {
     check)      mj_knowledge_check_cmd "$@" ;;
     validate)   mj_knowledge_validate_cmd "$@" ;;
     observe)    mj_knowledge_observe_cmd "$@" ;;
+    evolve-run) mj_knowledge_evolve_run_cmd "$@" ;;
   esac
 }
 
@@ -334,6 +335,11 @@ usage: majordomus knowledge <subcommand> [options]
         task or outside one; the episode boundary turns it into a candidate (ADR 0118)
         subject: a repository path, or capability:|rule:|command:|gate:<id>
         evidence: file:|test:|commit:|issue:|claim:<ref>
+  evolve-run --phase <start|end>
+        mark an evolve run of this episode with its commit range: the evolve skill writes
+        start before it acts and end when it is done (I3163). The readiness verdict each
+        episode close derives reads it: no newer evidence, the cooldown and the budget skip,
+        and an episode holding one closes with skip ("this episode evolved")
 
   Discovery is driven by the version-control index for repository knowledge and by the
   state directories Majordomus owns for operational records. An untracked file is not a
@@ -1529,7 +1535,185 @@ mj_knowledge_briefing_section() {
     printf '%s candidate(s) whose episode is not known in this checkout:\n' "$(mj_derive_nlines "$unplaced")"
     printf '%s\n' "$unplaced" | mj_derive_bounded 5 "candidate(s)"
   fi
+  mj_knowledge_evolve_briefing
   return 0
+}
+
+# ---------------------------------------------------------------- evolve readiness
+# Whether evolving the layer is due (I3163, ADR 0183): derived once per episode, at its
+# close (mj_session_close), after the knowledge derive and before session.closed, and never
+# by `knowledge derive` — a compaction, a hand derive or the evolve skill's own step 1 would
+# otherwise multiply verdicts per episode. The verdict proposes and never promotes (ADR
+# 0091): 'run' tells the next session to run the evolve skill; a person still promotes.
+#
+# The factors, in the order they decide:
+#   skip   the episode itself holds an evolve.run ("this episode evolved"), so an evolve run
+#          never schedules the next one by changing the repository;
+#   skip   no candidate evidence (an observation, or a derivation that wrote a candidate) is
+#          newer than the last evolve.run;
+#   skip   the last evolve.run is inside session.evolve_cooldown_hours (absent: 12);
+#   skip   session.evolve_budget_per_week evolve runs (absent: 7) started in the last 7 days;
+#   defer  a live mesh claim covers the evolve scope, or a landing or release seat is held
+#          by an exclusive claim; or the repository declares its mesh enabled and its claims
+#          could not be read, because an unread claim is not an absent one;
+#   run    otherwise.
+# Every factor is written with the verdict, whichever one decided it.
+MJ_EVOLVE_SCOPE=".ai/repo/knowledge"
+MJ_EVOLVE_SEAT_SCOPES="seat/landing seat/release campaign/*/landing release/seat"
+
+# The ledger facts the verdict reads, tab-separated: whether EPISODE holds an evolve.run
+# (1/0), the newest evolve.run's ts and phase ('-' none), how many evidence lines follow it
+# in ledger order, and how many evolve runs started at or after SINCE. Evidence from an
+# episode that itself evolved is not counted: what an evolve run observed and derived about
+# itself must not schedule the next run (ADR 0183). Two passes over the file: the first
+# names the episodes that evolved, the second counts.
+mj_knowledge_evolve_facts() { # <episode> <since ISO>
+  local led="$MJ_STATE_DIR/ledger.jsonl"
+  [ -f "$led" ] || { printf '0\t-\t-\t0\t0\n'; return 0; }
+  awk -v s="$1" -v since="$2" "$MJ_LEDGER_FIELD_AWK"'
+    FNR == NR { if (mjfield($0, "event") == "evolve.run") ran[mjfield($0, "session")] = 1; next }
+    { ev = mjfield($0, "event") }
+    (ev == "observation.recorded" && (mjfield($0, "session") in ran)) || (ev == "knowledge.derived" && (mjfield($0, "episode") in ran)) { next }
+    ev == "evolve.run" {
+      if (mjfield($0, "session") == s) evolved = 1
+      last = mjfield($0, "ts"); phase = mjfield($0, "phase"); evidence = 0
+      if (phase == "start" && last >= since) runs++
+      next }
+    ev == "observation.recorded" { evidence++; next }
+    ev == "knowledge.derived" && mjfield($0, "written") + 0 > 0 { evidence++ }
+    END { printf "%d\t%s\t%s\t%d\t%d\n", evolved, (last == "" ? "-" : last), (phase == "" ? "-" : phase), evidence, runs }
+  ' "$led" "$led"
+}
+
+# The live claims that hold evolution back, one `<reason>` line each, on stdout; the exit
+# status says whether they could be read (0) or not (1, with the why on stdout).
+mj_knowledge_evolve_claims() {
+  local out
+  if ! mj_mesh_task_bin; then
+    printf 'there is no executable to read the mesh with (jq or the majordomus executable is missing)\n'; return 1
+  fi
+  out="$("$MJ_MESH_BIN" mesh state --full --live-claims --kind claims --repo "$MJ_ROOT" --format json 2>/dev/null)" \
+    || { printf 'mesh state did not answer\n'; return 1; }
+  [ "$(printf '%s' "$out" | jq -r '.active // false' 2>/dev/null)" = true ] \
+    || { printf 'no shared server of this checkout runs the mesh\n'; return 1; }
+  printf '%s' "$out" | jq -r --arg e "$MJ_EVOLVE_SCOPE" --arg seats "$MJ_EVOLVE_SEAT_SCOPES" '
+    def bare: sub("/?\\*$"; "");
+    def covers($p): ($p | bare) as $b | $b == $e or ($b | startswith($e + "/")) or ($e | startswith($b + "/"));
+    def seat($p): any($seats | split(" ")[]; . as $s
+      | if ($s | contains("*")) then ($s | split("*")) as $h | ($p | startswith($h[0])) and ($p | endswith($h[1])) and ($p | length) > ($s | length) - 1
+        else $p == $s end);
+    (.state.claims // [])[] | select((.state.state // "held") == "held") as $c
+    | (.intent // "" | .[0:80]) as $why
+    | if any($c.scope[]?; covers(.)) then "the evolve scope \($e) is claimed (\($c.mode)) by \($c.session | split("/") | last): \($why)"
+      elif $c.mode == "exclusive" and any($c.scope[]?; seat(.)) then "a landing or release seat is held (exclusive) by \($c.session | split("/") | last): \($why)"
+      else empty end' 2>/dev/null
+  return 0
+}
+
+# Derive the verdict for EPISODE and append it as one evolve.readiness line. Prints the
+# verdict and its deciding reason on one line. Called once, by mj_session_close.
+mj_knowledge_evolve_readiness() { # <episode>
+  local sid="$1" cool budget now since_cool since_week facts evolved last phase evidence runs
+  local verdict="" reason="" factors="" holders why cand
+  cool="$(mj_pol session.evolve_cooldown_hours)"; case "$cool" in ''|*[!0-9]*) cool=12 ;; esac
+  budget="$(mj_pol session.evolve_budget_per_week)"; case "$budget" in ''|*[!0-9]*) budget=7 ;; esac
+  now="$(mj_epoch "$(mj_now)")"
+  since_cool="$(mj_epoch_to_iso $((now - cool * 3600)))"
+  since_week="$(mj_epoch_to_iso $((now - 7 * 86400)))"
+  facts="$(mj_knowledge_evolve_facts "$sid" "$since_week")"
+  IFS="$MJ_TAB" read -r evolved last phase evidence runs <<EOF_F
+$facts
+EOF_F
+  cand="$(grep -l '^status: candidate' "$MJ_ROOT/.ai/repo/knowledge/candidates/"*.md 2>/dev/null | grep -c . || true)"
+  # each factor in words, whichever decides
+  if [ "$evolved" = 1 ]; then factors="this episode evolved"; else factors="this episode holds no evolve.run"; fi
+  if [ "$last" = - ]; then factors="$factors; last evolve.run: none in this checkout's ledger"
+  else factors="$factors; last evolve.run: $last ($phase)"; fi
+  factors="$factors; new evidence since it: $evidence line(s); candidates awaiting review: ${cand:-0}"
+  factors="$factors; cooldown ${cool}h; budget $runs of $budget run(s) in 7 days"
+  if [ "$evolved" = 1 ]; then verdict=skip; reason="this episode evolved"
+  elif [ "$evidence" -eq 0 ]; then verdict=skip; reason="no candidate evidence is newer than the last evolve.run"
+  elif [ "$last" != - ] && [ "$cool" -gt 0 ] && ! [ "$last" \< "$since_cool" ]; then
+    verdict=skip; reason="the last evolve.run ($last) is inside the ${cool}h cooldown"
+  elif [ "$runs" -ge "$budget" ]; then verdict=skip; reason="the budget is spent: $runs evolve run(s) started in 7 days, of $budget"
+  fi
+  # the claims are read only when nothing above decided: a skip needs no server
+  if [ -z "$verdict" ]; then
+    if holders="$(mj_knowledge_evolve_claims)"; then
+      if [ -n "$holders" ]; then
+        verdict=defer; reason="$(printf '%s\n' "$holders" | head -n 1)"
+        factors="$factors; claims: $(printf '%s\n' "$holders" | awk 'NR > 1 { printf "; " } { printf "%s", $0 }')"
+      else factors="$factors; claims: none covers the evolve scope $MJ_EVOLVE_SCOPE, no landing or release seat is held"; fi
+    else
+      why="$holders"
+      if mj_mesh_declared_enabled; then
+        verdict=defer; reason="the repository declares its mesh enabled and its claims could not be read: $why"
+      fi
+      factors="$factors; claims: unread ($why)"
+    fi
+  fi
+  [ -n "$verdict" ] || { verdict=run; reason="$evidence new evidence line(s) since the last evolve.run, nothing claims the evolve scope"; }
+  mj_ledger_append evolve.readiness \
+    "\"episode\":\"$(mj_json_esc "$sid")\",\"verdict\":\"$verdict\",\"reason\":\"$(mj_json_esc "$reason")\",\"factors\":\"$(mj_json_esc "$factors")\",\"last_evolve_run\":\"$( [ "$last" = - ] || printf '%s' "$last")\",\"evidence\":$evidence" \
+    "$sid"
+  printf '%s: %s\n' "$verdict" "$reason"
+}
+
+# The briefing's evolve lines: the newest verdict with its factors, and on 'run' the
+# directive to run the evolve skill now, unless an evolve.run already followed it.
+mj_knowledge_evolve_briefing() {
+  local led="$MJ_STATE_DIR/ledger.jsonl" row verdict reason factors episode ts after
+  [ -f "$led" ] || { printf 'Evolve readiness: no episode has closed with a verdict in this checkout.\n'; return 0; }
+  row="$(awk "$MJ_LEDGER_FIELD_AWK"'
+    { ev = mjfield($0, "event") }
+    ev == "evolve.readiness" { r = mjfield($0, "verdict") "\t" mjfield($0, "reason") "\t" mjfield($0, "factors") "\t" mjfield($0, "episode") "\t" mjfield($0, "ts"); after = "-"; next }
+    ev == "evolve.run" && r != "" { after = mjfield($0, "ts") }
+    END { if (r != "") printf "%s\t%s\n", r, (after == "" ? "-" : after) }' "$led")"
+  [ -n "$row" ] || { printf 'Evolve readiness: no episode has closed with a verdict in this checkout.\n'; return 0; }
+  IFS="$MJ_TAB" read -r verdict reason factors episode ts after <<EOF_R
+$row
+EOF_R
+  printf 'Evolve readiness (episode %s, %s): %s — %s.\n' "$episode" "$ts" "$verdict" "$reason"
+  printf 'Factors: %s.\n' "$factors"
+  if [ "$verdict" = run ]; then
+    if [ "$after" != - ]; then
+      printf 'An evolve.run followed it at %s, so nothing is owed now.\n' "$after"
+    else
+      printf 'Directive: run the evolve skill now (.ai/repo/skills/evolve/SKILL.md), because %s. It claims %s exclusively on the mesh first, reports a refused claim without retrying it, and promotes nothing without a person.\n' "$reason" "$MJ_EVOLVE_SCOPE"
+    fi
+  fi
+  return 0
+}
+
+# majordomus knowledge evolve-run --phase start|end: the one marker of an evolve run (I3163),
+# written by the evolve skill at its start and at its end, with the commit range: `from` is
+# HEAD at the start, `to` HEAD at the end. The verdict's new-evidence condition, its
+# cooldown and its budget read it, and an episode holding one closes with skip.
+mj_knowledge_evolve_run_cmd() {
+  local phase="" from="" to="" led
+  while [ $# -gt 0 ]; do case "$1" in
+    --phase) [ $# -ge 2 ] || mj_die "$MJ_EX_USAGE" "--phase needs a value"; phase="$2"; shift 2 ;;
+    --phase=*) phase="${1#--phase=}"; shift ;;
+    --help|-h) mj_knowledge_usage; return 0 ;;
+    *) mj_die "$MJ_EX_USAGE" "knowledge evolve-run: unknown option $1" ;;
+  esac; done
+  case "$phase" in start|end) ;;
+    *) mj_die "$MJ_EX_USAGE" "knowledge evolve-run: --phase must be start or end" ;;
+  esac
+  mj_record_attribution
+  [ -n "$MJ_RECORD_SESSION" ] || mj_die "$MJ_EX_CONTRACT" \
+    "knowledge evolve-run: no episode is open for this caller; an evolve run belongs to the episode that carries it out (run: majordomus session start)"
+  led="$MJ_STATE_DIR/ledger.jsonl"
+  if [ "$phase" = start ]; then from="$(mj_git_head)"; to="$from"
+  else
+    to="$(mj_git_head)"
+    from="$( [ -f "$led" ] && awk -v s="$MJ_RECORD_SESSION" "$MJ_LEDGER_FIELD_AWK"'
+      mjfield($0, "event") == "evolve.run" && mjfield($0, "session") == s && mjfield($0, "phase") == "start" { f = mjfield($0, "from") }
+      END { print f }' "$led")"
+    [ -n "$from" ] || from="$to"
+  fi
+  mj_ledger_append evolve.run "\"phase\":\"$phase\",\"from\":\"$from\",\"to\":\"$to\"" "$MJ_RECORD_SESSION"
+  printf 'evolve.run %s: %s..%s\n' "$phase" "$from" "$to"
 }
 
 # majordomus knowledge candidates

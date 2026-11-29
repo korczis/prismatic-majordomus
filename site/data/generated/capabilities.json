@@ -3030,6 +3030,19 @@
       "test_case": "apps/majordomus-cli/tests/knowledge_base.rs"
     },
     {
+      "id": "evolve-readiness-is-derived",
+      "claim": "Every closed episode records exactly one evolve readiness verdict, skip, defer or run, with its factors, and the next session is told, with a directive to run the evolve skill on run",
+      "source": "docs/KNOWLEDGE.md",
+      "implementation": "lib/knowledge.sh",
+      "test": "test/cases/4786_evolve_readiness_is_derived_at_the_close.sh",
+      "status": "guaranteed",
+      "note": "mj_session_close calls mj_knowledge_evolve_readiness once, after the knowledge derive and before session.closed; it appends evolve.readiness with the verdict, its reason and every factor (this episode evolved, the last evolve.run and the evidence since, the cooldown and the budget, the live mesh claims). mj_knowledge_briefing_section names the newest verdict in the start briefing and majordomus context, with the directive on run; knowledge_base.status and brief.session carry it to the CLI, HTTP, MCP and /ui/knowledge. Case 4786 drives real sessions through the provider hooks for run, skip, defer, the cooldown and the budget, and its mutant removes the call and watches the case refuse.",
+      "responsibility": "none",
+      "source_route": "/docs/knowledge/",
+      "command": "knowledge",
+      "test_case": "4786_evolve_readiness_is_derived_at_the_close"
+    },
+    {
       "id": "new-code-is-covered",
       "claim": "Every executable line, function and region a change adds or touches in the Rust crate must be covered by a test; a change that leaves new code uncovered is refused, and untouched legacy debt is left alone",
       "source": "docs/COVERAGE.md",

@@ -9,16 +9,16 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [knowledge-acts-on-what-it-learns](https://majordomus.dev/plan/knowledge-acts-on-what-it-learns/) | PLANNED | 0/6 | 4 | 2 | 0 | 0 | 0 | Friction is measured and then derived; each boundary records an evolve readiness verdict the next session is told; evolve output does not feed itself; outcomes are measured; a curated note whose source moved is flagged. |
+| [knowledge-acts-on-what-it-learns](https://majordomus.dev/plan/knowledge-acts-on-what-it-learns/) | ACTIVE | 1/6 | 4 | 1 | 0 | 0 | 0 | Friction is measured and then derived; each boundary records an evolve readiness verdict the next session is told; evolve output does not feed itself; outcomes are measured; a curated note whose source moved is flagged. |
 
 ## Issues
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
 | [I3162](https://majordomus.dev/plan/i3162/) | READY | 0 | — | Which task.refused lines are friction is measured across every checkout, and then each repeated refused rule becomes one observation candidate |
-| [I3163](https://majordomus.dev/plan/i3163/) | READY | 0 | — | Each episode boundary derives whether evolve is due — skip, defer or run — and the next session is told why |
+| [I3163](https://majordomus.dev/plan/i3163/) | DONE | 0 | — | Each episode boundary derives whether evolve is due — skip, defer or run — and the next session is told why |
 | [I3164](https://majordomus.dev/plan/i3164/) | BLOCKED | 1 | I3163, I3162 | A change an evolve run makes yields no candidate about itself, and a rejected subject is not proposed again without new evidence |
-| [I3165](https://majordomus.dev/plan/i3165/) | BLOCKED | 1 | I3163 | What evolution changed is measured: recurrence of a subject after its lesson landed, per window, with its denominator |
+| [I3165](https://majordomus.dev/plan/i3165/) | READY | 1 | I3163 | What evolution changed is measured: recurrence of a subject after its lesson landed, per window, with its denominator |
 | [I3166](https://majordomus.dev/plan/i3166/) | READY | 0 | — | A curated note whose cited file changed since its last review is reported for review, not served as current |
 | [I4337](https://majordomus.dev/plan/i4337/) | READY | 0 | — | The evolve skill harvests what sessions only remembered, links what is in flight, and takes a number on the board first |
 
@@ -26,7 +26,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | level | code | subject | message |
 |---|---|---|---|
-| WARN | `scope_conflict` | `I3162` | shares lib/knowledge.sh with I3163; they may not run concurrently |
 | WARN | `scope_conflict` | `I3162` | shares lib/knowledge.sh with I3166; they may not run concurrently |
 | WARN | `scope_conflict` | `I3162` | shares share/allow/policy.txt with I3167; they may not run concurrently |
 | WARN | `scope_conflict` | `I3162` | shares .ai/repo/project/intents with I3226; they may not run concurrently |
@@ -60,59 +59,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3162` | shares lib/knowledge.sh with I4791; they may not run concurrently |
 | WARN | `scope_conflict` | `I3162` | shares share/skeleton/policy.yaml with I4793; they may not run concurrently |
 | WARN | `scope_conflict` | `I3162` | shares share/schemas/majordomus/policy/policy.v1.schema.json with I4806; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares lib/knowledge.sh with I3166; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares share/allow/policy.txt with I3167; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares apps/majordomus-cli/src/cockpit with I3214; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares .ai/repo/project/intents with I3226; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares .ai/repo/policy.yaml with I3304; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares apps/majordomus-cli/src/cockpit with I3314; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares apps/majordomus-cli/src/cockpit with I3317; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares apps/majordomus-cli/src/ui/knowledge.rs with I3318; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares .ai/repo/policy.yaml with I3322; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares .ai/repo/skills/evolve/SKILL.md with I3400; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares test/cases/710_briefing_names_the_candidates.sh with I3448; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares apps/majordomus-cli/src/capability/builtin/knowledge_base.rs with I3607; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares apps/majordomus-cli/src/cockpit with I3767; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares apps/majordomus-cli/src/cockpit with I3772; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares site/content/guarantees/knowledge-served-on-every-surface.md with I3841; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares apps/majordomus-cli/src/capability/builtin/brief.rs with I3961; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares apps/majordomus-cli/src/capability/builtin/knowledge_base.rs with I4002; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares apps/majordomus-cli/src/capability/builtin/knowledge_base.rs with I4006; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares share/schemas/majordomus/policy/policy.v1.schema.json with I4262; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares .ai/repo/adrs/0183-evolution-is-scheduled-at-the-episode-boundary-and-carried-out-b.md with I4307; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares lib/session.sh with I4323; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares apps/majordomus-cli/src/capability/builtin/knowledge_base.rs with I4327; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares share/schemas/majordomus/policy/policy.v1.schema.json with I4333; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares share/schemas/majordomus/policy/policy.v1.schema.json with I4336; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares .ai/repo/skills/evolve/SKILL.md with I4337; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares .ai/repo/policy.yaml with I4349; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares site/content/guarantees/knowledge-served-on-every-surface.md with I4411; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares share/events.yaml with I4413; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares share/events.yaml with I4415; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares share/events.yaml with I4416; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares lib/knowledge.sh with I4417; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares .ai/repo/policy.yaml with I4418; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares share/schemas/majordomus/policy/policy.v1.schema.json with I4464; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares lib/knowledge.sh with I4468; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares .ai/repo/policy.yaml with I4481; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares apps/majordomus-cli/src/capability/builtin/knowledge_base.rs with I4486; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares .ai/repo/adrs/0183-evolution-is-scheduled-at-the-episode-boundary-and-carried-out-b.md with I4500; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares lib/knowledge.sh with I4585; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares share/schemas/majordomus/policy/policy.v1.schema.json with I4597; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares share/schemas/majordomus/policy/policy.v1.schema.json with I4599; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares .ai/repo/policy.yaml with I4605; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares apps/majordomus-cli/src/capability/builtin/knowledge_base.rs with I4622; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares share/events.yaml with I4632; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares share/schemas/majordomus/policy/policy.v1.schema.json with I4668; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares share/schemas/majordomus/policy/policy.v1.schema.json with I4671; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares share/schemas/majordomus/policy/policy.v1.schema.json with I4674; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares .ai/repo/policy.yaml with I4741; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares share/skeleton/policy.yaml with I4781; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares share/skeleton/policy.yaml with I4788; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares share/skeleton/policy.yaml with I4789; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares lib/knowledge.sh with I4791; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares share/skeleton/policy.yaml with I4793; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares share/schemas/majordomus/policy/policy.v1.schema.json with I4806; they may not run concurrently |
+| WARN | `scope_conflict` | `I3165` | shares .ai/repo/project/intents with I3229; they may not run concurrently |
 | WARN | `scope_conflict` | `I3166` | shares apps/majordomus-cli/src/devcontext with I3172; they may not run concurrently |
 | WARN | `scope_conflict` | `I3166` | shares .ai/repo/project/intents with I3226; they may not run concurrently |
 | WARN | `scope_conflict` | `I3166` | shares apps/majordomus-cli/src/devcontext with I3251; they may not run concurrently |

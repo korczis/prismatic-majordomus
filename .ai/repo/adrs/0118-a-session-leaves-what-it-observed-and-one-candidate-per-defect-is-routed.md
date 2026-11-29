@@ -26,6 +26,8 @@ related:
   - test:test/cases/980_a_session_records_what_it_observed.sh
   - test:test/cases/981_an_observation_becomes_a_grouped_candidate.sh
   - test:test/cases/982_a_candidate_is_routed_by_what_it_is_about.sh
+  - file:.ai/repo/adrs/0183-evolution-is-scheduled-at-the-episode-boundary-and-carried-out-b.md
+  - test:test/cases/4786_evolve_readiness_is_derived_at_the_close.sh
 ---
 
 # 118. A session leaves what it observed, and the boundary keeps one routed candidate per defect
@@ -115,6 +117,15 @@ invariant included.
 - Turning a routed candidate into an issue, a rule or an upstream proposal is not decided here.
   It is the next milestone, and it stays an act. So is deriving friction from `task.refused`
   and `task.gate`.
+
+## Amendment of 2026-11-28: acting on a route is scheduled (ADR 0183)
+
+The consequence above left acting on a routed candidate to a later milestone. ADR 0183
+schedules it: each episode's close now also derives whether an evolve run is due (skip,
+defer or run) as one `evolve.readiness` line, and on run the next session is directed to
+run the evolve skill, which still leaves promotion to a person. The boundary of this record
+keeps its candidates exactly as decided here; the verdict is written beside them by the
+close, never by `knowledge derive` (I3163, case 4786).
 
 ## Alternatives rejected
 

@@ -298,6 +298,26 @@ written, from the ledger. A candidate whose episode this checkout cannot resolve
 a distinct line as unattributed rather than hidden, because a record the briefing cannot
 place is still a record somebody has to review. Absence is printed rather than omitted.
 
+## Whether evolving is due
+
+Each episode's close also derives, once and with no model, whether an evolve run is due
+(I3163, ADR 0183): one `evolve.readiness` line, after the knowledge derive and before
+`session.closed`, never from `knowledge derive`, so a compaction, a hand derive or the evolve
+skill's own step 1 adds no second verdict. The verdict is `skip` when the episode holds an
+`evolve.run` ("this episode evolved"), when no observation or candidate-writing derivation
+is newer than the last `evolve.run` (an episode that itself evolved contributes none), inside `session.evolve_cooldown_hours` (absent: 12) or
+past `session.evolve_budget_per_week` (absent: 7); `defer` when a live mesh claim covers the
+evolve scope `.ai/repo/knowledge`, when an exclusive claim holds a landing or release seat,
+or when a mesh the repository declares enabled cannot be read; and `run` otherwise. Every
+factor is written with it. The start briefing and `majordomus context` name the newest
+verdict and its factors, and on `run`, while no `evolve.run` has followed, direct the
+session to run the evolve skill now with the reason. `brief.session` and `knowledge status`
+carry the same verdict to the CLI, HTTP, MCP and `/ui/knowledge`, so a provider without a
+start hook is told too. The evolve skill marks its run with `majordomus knowledge evolve-run
+--phase start|end`, which writes the one `evolve.run` marker with the commit range. A
+verdict proposes: nothing here promotes, and the run lands through a pull request, so a
+revert rolls it back. Case 4786 drives it end to end.
+
 ## The commands
 
 `majordomus knowledge` is no longer read-only; `share/commands.yaml` says so and `CLI.md` has
@@ -313,6 +333,7 @@ target — never staged, and prints the path written on the last line, the way `
 | `knowledge candidates [--json]` | `candidates/` on disk (tracked or not, so a candidate the hook just wrote is listed), the sessions store, the ledger | nothing | `0`, `2` usage |
 | `knowledge promote <id> [--class <c>] < evidence` | the candidate, stdin, the open episode | `curated/<id>.md`; removes the candidate; `knowledge.promoted` | `0`, `2` usage, `10` empty or transcript stdin, status not candidate, class outside the enumeration, `12` no such candidate, `13` write failure |
 | `knowledge reject <id> --reason "<why>" [--by <id>]` | the candidate, both directories for `--by` | the candidate rewritten in place; `knowledge.rejected` | `0`, `2` usage or empty reason, `10` status not candidate or `--by` names no record, `12` no such candidate, `13` write failure |
+| `knowledge evolve-run --phase start\|end` | the open episode, HEAD, the episode's last `evolve.run` start | `evolve.run` with `phase`, `from`, `to` | `0`, `2` usage, `10` no episode open for the caller |
 | `knowledge check [--json]` | both record directories, `share/allow/knowledge.txt`, the sessions store, the ledger, git | nothing | `0` no failure, `2` usage, `10` any failure |
 | `knowledge validate [--json]` | the same nodes and edges `nodes` compiles, and the executable's index for the schema | nothing | `0` no owned failure, `2` usage, `10` an owned reference is broken |
 | `knowledge sources`, `nodes`, `edges` | unchanged; `edges --type derived_from` now lists a record's provenance edges | nothing | unchanged |

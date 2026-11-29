@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.4.0",
-  "source_hash": "acc4be30d9ee744e8613b740a6d7f42a9937501b9da33bde4d4d2c6081b12f68",
+  "source_hash": "bb1ab1aa034a859599ff876276ed1887a3d47ae66d0e16020e2dd248f223010a",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -256,6 +256,7 @@
     "docs/claims/evidence-subjects-are-derived.md",
     "docs/claims/evidence-tree-is-measured-by-the-run.md",
     "docs/claims/evidence-unsupported-guarantee-is-reported.md",
+    "docs/claims/evolve-readiness-is-derived.md",
     "docs/claims/executable-reference-derived.md",
     "docs/claims/execution-cache-equivalence.md",
     "docs/claims/execution-waves.md",
@@ -947,6 +948,7 @@
     "test/cases/4665_a_host_lists_its_runtimes.sh",
     "test/cases/46_cross_surface.sh",
     "test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh",
+    "test/cases/4786_evolve_readiness_is_derived_at_the_close.sh",
     "test/cases/47_mutation.sh",
     "test/cases/484_the_version_is_authored_once.sh",
     "test/cases/486_rustdoc_composition.sh",

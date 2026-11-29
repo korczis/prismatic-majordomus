@@ -103,6 +103,12 @@ pub fn screen(ctx: &Context) -> View {
             "Whether the deriver has written down what the newest closed session left behind, as knowledge status judges it.",
             unanswered(status).unwrap_or_else(|| deriver(status)),
             &[status],
+        ))
+        .child(panel(
+            "Is evolving due?",
+            "Whether the newest closed session found an evolve run due (skip, defer or run), every factor it read, and the last evolve run, as knowledge status carries them.",
+            unanswered(status).unwrap_or_else(|| evolve(status)),
+            &[status],
         ));
 
     View::new(
@@ -213,6 +219,69 @@ fn deriver(status: &Answer) -> El {
                 .iter()
                 .filter_map(Value::as_str)
                 .map(|finding| el("li").text(finding)),
+        ),
+    )
+}
+
+/// The evolve readiness verdict (I3163, ADR 0183): the verdict and why, the directive on a
+/// run nothing followed yet, every factor, and the last evolve run. A checkout where no
+/// episode closed with a verdict says so, and names where it is derived.
+fn evolve(status: &Answer) -> El {
+    let Some(answer) = status.ok() else {
+        return nothing("The status did not answer.");
+    };
+    let run = answer
+        .get("last_evolve_run")
+        .filter(|r| !r.is_null())
+        .map(|r| {
+            format!(
+                "{} ({}), {}..{}",
+                text(r, "ts"),
+                text(r, "phase"),
+                text(r, "from"),
+                text(r, "to")
+            )
+        })
+        .unwrap_or_else(|| "never, in this checkout".to_string());
+    let Some(v) = answer.get("evolve_readiness").filter(|v| !v.is_null()) else {
+        return el("p")
+            .class("mj-ui-prose")
+            .text("No session has closed with an evolve verdict in this checkout. Each close derives one, and the next session's briefing names it; ")
+            .child(el("code").class("mj-ui-code").text("majordomus knowledge status"))
+            .text(format!(" carries it. Last evolve run: {run}."));
+    };
+    let fact = |name: &str, value: String| {
+        el("div")
+            .class("mj-ui-fact")
+            .child(el("dt").text(name))
+            .child(el("dd").text(value))
+    };
+    let mut facts = el("dl")
+        .class("mj-ui-facts")
+        .child(fact(
+            "Verdict",
+            format!("{}: {}", text(v, "verdict"), text(v, "reason")),
+        ))
+        .child(fact(
+            "Derived at",
+            format!("{}, session {}", text(v, "ts"), text(v, "episode")),
+        ))
+        .child(fact("Last evolve run", run));
+    let directive = text(v, "directive");
+    if !directive.is_empty() {
+        facts = facts.child(fact("Directive", directive));
+    }
+    let factors = v
+        .get("factors")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    el("div").class("mj-ui-stack").child(facts).child(
+        el("ul").class("mj-ui-prose-list").children(
+            factors
+                .iter()
+                .filter_map(Value::as_str)
+                .map(|f| el("li").text(f)),
         ),
     )
 }
@@ -442,6 +511,7 @@ mod tests {
         let html = view.main.render();
         for want in [
             "Is learning up to date?",
+            "Is evolving due?",
             "How to review",
             "Awaiting review",
             "knowledge_base.status",
@@ -638,6 +708,50 @@ mod tests {
         };
         assert!(!queue_empty(&failed));
         assert_eq!(queue_panels(&failed).len(), 2);
+    }
+
+    /// The evolve panel says the verdict, its reason, the directive on a run, every factor
+    /// and the last run; without a verdict it says none closed with one here.
+    #[test]
+    fn the_evolve_panel_says_the_verdict_its_factors_and_the_last_run() {
+        let run = answer(
+            STATUS,
+            json!({
+                "evolve_readiness": {
+                    "ts": "2026-11-28T10:00:00Z", "episode": "s-1", "verdict": "run",
+                    "reason": "2 new evidence line(s)", "factors": ["cooldown 12h", "budget 0 of 7"],
+                    "directive": "run the evolve skill now",
+                },
+                "last_evolve_run": { "ts": "2026-11-27T09:00:00Z", "phase": "end", "from": "a1", "to": "b2" },
+            }),
+        );
+        let html = evolve(&run).render();
+        for want in [
+            "run: 2 new evidence line(s)",
+            "2026-11-28T10:00:00Z, session s-1",
+            "2026-11-27T09:00:00Z (end), a1..b2",
+            "Directive",
+            "run the evolve skill now",
+            "<li>cooldown 12h</li>",
+            "<li>budget 0 of 7</li>",
+        ] {
+            assert!(html.contains(want), "no {want}: {html}");
+        }
+        let skip = answer(
+            STATUS,
+            json!({ "evolve_readiness": { "ts": "t", "episode": "s-2", "verdict": "skip", "reason": "this episode evolved", "factors": [] } }),
+        );
+        let html = evolve(&skip).render();
+        assert!(html.contains("skip: this episode evolved"), "{html}");
+        assert!(!html.contains("Directive"), "{html}");
+        assert!(html.contains("never, in this checkout"), "{html}");
+        let none = evolve(&answer(STATUS, json!({}))).render();
+        assert!(none.contains("No session has closed with an evolve verdict"), "{none}");
+        let failed = Answer {
+            value: Err("no status".to_string()),
+            ..answer(STATUS, json!({}))
+        };
+        assert!(evolve(&failed).render().contains("The status did not answer."));
     }
 
     /// The deriver's panel says the judgement in words and every finding the status carries;

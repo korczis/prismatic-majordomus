@@ -146,6 +146,16 @@
           "type": "boolean",
           "description": "Derive the same records when the provider announces a compaction, which discards the conversation while the work continues, so the record exists whether or not the episode ever closes cleanly. Independent of checkpoint_on_compact: the two record different things. Absent means on."
         },
+        "evolve_cooldown_hours": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How long after an evolve.run the readiness verdict every episode close derives keeps saying skip, in hours, however much new evidence there is: one evolve run's changes are given time to be felt before the next is asked for. 0 is no cooldown. Absent means 12 (I3163, ADR 0183)."
+        },
+        "evolve_budget_per_week": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many evolve runs may start in seven days before the readiness verdict says skip with the budget spent, counted from the evolve.run lines of this checkout's ledger that mark a start. Absent means 7 (I3163, ADR 0183)."
+        },
         "stranded_after": {
           "type": "string",
           "pattern": "^[0-9]+[smh]$",

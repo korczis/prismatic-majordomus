@@ -592,6 +592,8 @@
     "schema-EvidenceSource": "docs/api/integration/",
     "schema-EvidenceSubject": "docs/api/evidence/",
     "schema-EvidenceTreeState": "docs/api/evidence/",
+    "schema-EvolveReadiness": "docs/api/shared/",
+    "schema-EvolveRun": "docs/api/knowledge-base/",
     "schema-Example": "docs/api/why/",
     "schema-Excluded": "docs/api/devcontext/",
     "schema-ExcludedAdvisor": "docs/api/reasoning/",
@@ -1442,7 +1444,7 @@
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
     "operations": 223,
-    "schemas": 1153,
+    "schemas": 1155,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -2135,6 +2137,8 @@
     "EvidenceSource": "integration",
     "EvidenceSubject": "evidence",
     "EvidenceTreeState": "evidence",
+    "EvolveReadiness": "shared",
+    "EvolveRun": "knowledge-base",
     "Example": "why",
     "Excluded": "devcontext",
     "ExcludedAdvisor": "reasoning",
@@ -23704,6 +23708,121 @@
       "variants": []
     },
     {
+      "description": "The newest evolve readiness verdict, as the close of an episode derived it (I3163, ADR\n0183): `skip`, `defer` or `run`, the reason that decided it, every factor it read, and\non `run` the directive the next session is given — unless an evolve.run already\nfollowed the verdict, which `followed_by` names.\n\n```\nuse majordomus_cli::capability::builtin::knowledge_base::EvolveReadiness;\nlet v: EvolveReadiness = serde_json::from_str(r#\"{\n  \"ts\": \"2026-11-28T10:00:00Z\", \"episode\": \"s-1\", \"verdict\": \"skip\",\n  \"reason\": \"this episode evolved\", \"factors\": [\"this episode evolved\"]\n}\"#).unwrap();\nassert_eq!(v.directive, None, \"only a run directs anything\");\n```",
+      "home": "shared",
+      "is_enum": false,
+      "name": "EvolveReadiness",
+      "properties": [
+        {
+          "description": "When the verdict was derived: the episode's close.",
+          "name": "ts",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The episode whose close derived it.",
+          "name": "episode",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "`skip`, `defer` or `run`.",
+          "name": "verdict",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The factor that decided it.",
+          "name": "reason",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Every factor read, in words, whichever decided.",
+          "name": "factors",
+          "refs": [],
+          "required": false,
+          "type": "array of string"
+        },
+        {
+          "description": "On `run` with no evolve.run since: run the evolve skill now, and why.",
+          "name": "directive",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The ts of an evolve.run that followed the verdict, when one did.",
+          "name": "followed_by",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "KnowledgeStatus",
+        "SessionBrief"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The newest `evolve.run` line: one evolve run's start or end, with its commit range\n(I3163). Written by `majordomus knowledge evolve-run`, which the evolve skill runs.\n\n```\nuse majordomus_cli::capability::builtin::knowledge_base::EvolveRun;\nlet r: EvolveRun = serde_json::from_str(r#\"{\"ts\":\"2026-11-28T10:00:00Z\",\"phase\":\"end\",\"from\":\"a1\",\"to\":\"b2\"}\"#).unwrap();\nassert_eq!(r.phase, \"end\");\nassert!(r.episode.is_empty(), \"a line that names no episode reads as none\");\n```",
+      "home": "knowledge-base",
+      "is_enum": false,
+      "name": "EvolveRun",
+      "properties": [
+        {
+          "description": "The line's timestamp, RFC 3339 in UTC.",
+          "name": "ts",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The episode that carried the run out.",
+          "name": "episode",
+          "refs": [],
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "`start` or `end`.",
+          "name": "phase",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The commit the run started from.",
+          "name": "from",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The commit it ended at; the start's own commit on a start line.",
+          "name": "to",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "KnowledgeStatus"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "One concrete situation, in one audience, with what happens today and what happens\ninstead.",
       "home": "why",
       "is_enum": false,
@@ -34386,6 +34505,24 @@
           "refs": [],
           "required": false,
           "type": "array of string"
+        },
+        {
+          "description": "The newest evolve readiness verdict an episode close derived (I3163), or `None` when\nno episode has closed with one here.",
+          "name": "evolve_readiness",
+          "refs": [
+            "EvolveReadiness"
+          ],
+          "required": false,
+          "type": "EvolveReadiness | null"
+        },
+        {
+          "description": "The newest `evolve.run` line, or `None` when no evolve run was marked here.",
+          "name": "last_evolve_run",
+          "refs": [
+            "EvolveRun"
+          ],
+          "required": false,
+          "type": "EvolveRun | null"
         }
       ],
       "type": "object",
@@ -58441,6 +58578,15 @@
           ],
           "required": false,
           "type": "RuntimeState | null"
+        },
+        {
+          "description": "The newest evolve readiness verdict an episode close derived, read from this\ncheckout's ledger (I3163): how a session whose provider runs no start hook — Codex,\nGemini — is told that the evolve skill is due. Absent when no episode closed with one\nhere, and from the answer of a server older than the field.",
+          "name": "evolve",
+          "refs": [
+            "EvolveReadiness"
+          ],
+          "required": false,
+          "type": "EvolveReadiness | null"
         }
       ],
       "type": "object",
@@ -74947,7 +75093,7 @@
           "cache_detail": "max_entries=2, ttl_seconds=2",
           "cli": "knowledge status",
           "curl": "curl -s \"http://127.0.0.1:8741/api/v1/knowledge/status\"",
-          "description": "The freshness half of the stopped-writer judgement (ADR 0052, applied to the knowledge deriver by ADR 0091): the newest knowledge.derived line, the newest session.closed line, how many closed episodes no derivation names, the candidate counts, and — once a derivation has run in this checkout and the switch is on — whether the newest closed episode went underived past session.freshness.stale_minutes. Episode ids are compared, never line order. Whether the close path still calls the deriver is read from the source by the shell validator, not here.",
+          "description": "The freshness half of the stopped-writer judgement (ADR 0052, applied to the knowledge deriver by ADR 0091): the newest knowledge.derived line, the newest session.closed line, how many closed episodes no derivation names, the candidate counts, and — once a derivation has run in this checkout and the switch is on — whether the newest closed episode went underived past session.freshness.stale_minutes. Episode ids are compared, never line order. Whether the close path still calls the deriver is read from the source by the shell validator, not here. It also carries the newest evolve readiness verdict an episode close derived (skip, defer or run, with its reason and every factor, and on run the directive to run the evolve skill unless an evolve.run followed it) and the newest evolve.run marker (I3163, ADR 0183).",
           "home": "knowledge-base",
           "id": "knowledge_base.status",
           "kind": "query",

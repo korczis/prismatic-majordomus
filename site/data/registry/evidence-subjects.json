@@ -1629,6 +1629,11 @@
     },
     {
       "kind": "claim",
+      "subject": "claim:evolve-readiness-is-derived",
+      "path": "/evidence/claims/evolve-readiness-is-derived/"
+    },
+    {
+      "kind": "claim",
       "subject": "claim:executable-reference-derived",
       "path": "/evidence/claims/executable-reference-derived/"
     },
@@ -8842,6 +8847,29 @@
       "mechanisms": [],
       "findings": []
     },
+    "claim:evolve-readiness-is-derived": {
+      "kind": "claim",
+      "id": "evolve-readiness-is-derived",
+      "status": "guaranteed",
+      "page": "/evidence/claims/evolve-readiness-is-derived/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "test": "suite:4786_evolve_readiness_is_derived_at_the_close",
+          "path": "test/cases/4786_evolve_readiness_is_derived_at_the_close.sh",
+          "category": "e2e",
+          "inputs": [
+            "docs/KNOWLEDGE.md",
+            "lib/knowledge.sh",
+            "test/cases/4786_evolve_readiness_is_derived_at_the_close.sh"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "claim:executable-reference-derived": {
       "kind": "claim",
       "id": "executable-reference-derived",
@@ -13120,6 +13148,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4786_evolve_readiness_is_derived_at_the_close",
+          "path": "test/cases/4786_evolve_readiness_is_derived_at_the_close.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:494_the_mesh_is_declared_and_held",
           "path": "test/cases/494_the_mesh_is_declared_and_held.sh",
           "category": "e2e"
@@ -13866,6 +13900,12 @@
           "via": "behaviour",
           "test": "suite:3160_a_scope_entry_is_one_path",
           "path": "test/cases/3160_a_scope_entry_is_one_path.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4786_evolve_readiness_is_derived_at_the_close",
+          "path": "test/cases/4786_evolve_readiness_is_derived_at_the_close.sh",
           "category": "e2e"
         },
         {
@@ -16380,6 +16420,12 @@
           "via": "behaviour",
           "test": "suite:4258_documents_below_docs_are_discovered",
           "path": "test/cases/4258_documents_below_docs_are_discovered.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4786_evolve_readiness_is_derived_at_the_close",
+          "path": "test/cases/4786_evolve_readiness_is_derived_at_the_close.sh",
           "category": "e2e"
         },
         {
@@ -18923,6 +18969,12 @@
           "via": "behaviour",
           "test": "suite:3063_a_branch_episode_drains_the_outbox",
           "path": "test/cases/3063_a_branch_episode_drains_the_outbox.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4786_evolve_readiness_is_derived_at_the_close",
+          "path": "test/cases/4786_evolve_readiness_is_derived_at_the_close.sh",
           "category": "e2e"
         },
         {

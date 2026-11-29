@@ -323,6 +323,7 @@
         "lib  ai.layer",
         "## KNOWLEDGE (candidates awaiting review on this branch; majordomus knowledge candidates)",
         "No knowledge candidates await review on this branch. That is an answer, not a gap: `majordomus knowledge candidates` lists every branch.",
+        "Evolve readiness: no episode has closed with a verdict in this checkout.",
         "## DECISIONS (5 most recent for this task)",
         "(none)",
         "## LATEST COMPATIBLE HANDOVER (.ai/local/state/handovers/<time>--main--<head>--<hash>.md)",
@@ -341,14 +342,14 @@
         "## EXCLUDED",
         "- history — profile implementation sets context.recent_history_depth: 0",
         "## BUDGET",
-        "57 of 300 lines"
+        "58 of 300 lines"
       ],
       "exit": 0,
       "id": "the-next-session-resumes",
       "n": 7,
       "note": "A new session asks the repository what it needs to know, and gets the task, its scope and the handover back.",
       "outcome": "accepted",
-      "output": "# Majordomus context — <time>\n# a projection of durable state, not a source of truth: validate every line against git\n\n## GIT\nrepository   <repo>\nbranch       main\nhead         <sha>\nworking_tree dirty\ntask_record  exact (recorded head <head>)\n\n## TASK\nid           t-<id>\ntask         refuse tabs in the parser\nprofile      implementation\nowner        <owner>\noutcome      active\nscope        lib\nstarted      <time> (<age> ago)\ncheckpoint   <time> (<age> ago, interval 15m)\n\n## PROFILE implementation\ncapability   standard\neffort       medium\nverbosity    concise\npresentation engineering\nverification verify command\noutput       outcome, changes, verification, blockers, next_action\n\n## CONTEXT DOCUMENTS (for the scope, root first; majordomus context explain <path>)\nlib  ai.layer\n\n## KNOWLEDGE (candidates awaiting review on this branch; majordomus knowledge candidates)\nNo knowledge candidates await review on this branch. That is an answer, not a gap: `majordomus knowledge candidates` lists every branch.\n\n## DECISIONS (5 most recent for this task)\n(none)\n\n## LATEST COMPATIBLE HANDOVER (.ai/local/state/handovers/<time>--main--<head>--<hash>.md)\nmatch        same_worktree_same_branch\ngit state    exact\ncreated      <time> (<age> ago)\ntask         t-<id>\n# Objective\nrefuse tabs in the parser\n# Current State\ntabs are refused; the stray note under docs is reverted; the parser's test still fails\n# Next Action\nmake the message name the column, then run the parser's test again\n\n## FILES TOUCHED IN SCOPE (1)\nlib/a\n\n## EXCLUDED\n- history — profile implementation sets context.recent_history_depth: 0\n\n## BUDGET\n57 of 300 lines",
+      "output": "# Majordomus context — <time>\n# a projection of durable state, not a source of truth: validate every line against git\n\n## GIT\nrepository   <repo>\nbranch       main\nhead         <sha>\nworking_tree dirty\ntask_record  exact (recorded head <head>)\n\n## TASK\nid           t-<id>\ntask         refuse tabs in the parser\nprofile      implementation\nowner        <owner>\noutcome      active\nscope        lib\nstarted      <time> (<age> ago)\ncheckpoint   <time> (<age> ago, interval 15m)\n\n## PROFILE implementation\ncapability   standard\neffort       medium\nverbosity    concise\npresentation engineering\nverification verify command\noutput       outcome, changes, verification, blockers, next_action\n\n## CONTEXT DOCUMENTS (for the scope, root first; majordomus context explain <path>)\nlib  ai.layer\n\n## KNOWLEDGE (candidates awaiting review on this branch; majordomus knowledge candidates)\nNo knowledge candidates await review on this branch. That is an answer, not a gap: `majordomus knowledge candidates` lists every branch.\nEvolve readiness: no episode has closed with a verdict in this checkout.\n\n## DECISIONS (5 most recent for this task)\n(none)\n\n## LATEST COMPATIBLE HANDOVER (.ai/local/state/handovers/<time>--main--<head>--<hash>.md)\nmatch        same_worktree_same_branch\ngit state    exact\ncreated      <time> (<age> ago)\ntask         t-<id>\n# Objective\nrefuse tabs in the parser\n# Current State\ntabs are refused; the stray note under docs is reverted; the parser's test still fails\n# Next Action\nmake the message name the column, then run the parser's test again\n\n## FILES TOUCHED IN SCOPE (1)\nlib/a\n\n## EXCLUDED\n- history — profile implementation sets context.recent_history_depth: 0\n\n## BUDGET\n58 of 300 lines",
       "stdin": null,
       "stdin_source": null,
       "verdict": null

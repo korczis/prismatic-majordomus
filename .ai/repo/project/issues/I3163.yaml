@@ -60,4 +60,22 @@ validation:
 evidence_required:
   - "case_evolve_readiness_is_derived"
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-11-28T21:20:09Z
+started_at: 2026-11-28T10:57:46Z
+started_event: sha256:29b8191304d34c434a30d3439118a70ff6c9cba188b3530aa414683d91cf5991
+completed_at: 2026-11-28T21:20:09Z
+completed_event: sha256:8728593f6da04b410007af2c9d7188d1304a76e046dce0da4ef7b83cff0b0df6
+evidence:
+  - covers: "case_evolve_readiness_is_derived"
+    type: test
+    command: "bash test/run.sh 4786_evolve_readiness_is_derived_at_the_close 708_health_sees_a_stopped_knowledge_writer 711_candidates_are_reviewed_not_accumulated 2979_a_personal_layer_changes_nothing_shared"
+    result: "4 passed on a6ec54678de plus this change (2026-11-28 18:52Z): run with the briefing directive, skip after evolve.run with no newer evidence, defer on a live claim on .ai/repo/knowledge, on a held landing seat and on an unread enabled mesh, skip when the episode evolved, cooldown and budget skip; the mutant without the verdict call is refused"
+    artifact: "test/cases/4786_evolve_readiness_is_derived_at_the_close.sh"
+    commit: a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0
+    recorded_at: 2026-11-28T21:19:16Z
+  - covers: "case_evolve_readiness_is_derived"
+    type: test
+    command: "cargo test --locked --lib -- capability::builtin::knowledge_base capability::builtin::brief ui::knowledge; cargo test --locked --doc -- knowledge_base (lundra, private build dir)"
+    result: "59 passed, 0 failed (lib); 19 passed, 0 failed (doc)"
+    commit: a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0
+    recorded_at: 2026-11-28T21:19:41Z

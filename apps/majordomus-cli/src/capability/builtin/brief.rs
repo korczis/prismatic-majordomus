@@ -300,9 +300,36 @@ pub struct SessionBrief {
     /// field.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub runtime: Option<server::RuntimeState>,
+    /// The newest evolve readiness verdict an episode close derived, read from this
+    /// checkout's ledger (I3163): how a session whose provider runs no start hook — Codex,
+    /// Gemini — is told that the evolve skill is due. Absent when no episode closed with one
+    /// here, and from the answer of a server older than the field.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evolve: Option<super::knowledge_base::EvolveReadiness>,
 }
 
 impl SessionBrief {
+    /// The brief with the newest evolve verdict: the field, one line saying it before the
+    /// line that says who answered, and, while a run is directed, `evolve due` on the line.
+    fn with_evolve(mut self, evolve: Option<super::knowledge_base::EvolveReadiness>) -> Self {
+        let Some(v) = evolve else { return self };
+        let at = self
+            .lines
+            .iter()
+            .position(|l| l.starts_with("answered by"))
+            .unwrap_or(self.lines.len());
+        let words = match &v.directive {
+            Some(d) => format!("{} (episode {}): {}", v.verdict, v.episode, d),
+            None => format!("{} (episode {}): {}", v.verdict, v.episode, v.reason),
+        };
+        self.lines.insert(at, format!("evolve       {words}"));
+        if v.directive.is_some() {
+            self.line.push_str(" | evolve due");
+        }
+        self.evolve = Some(v);
+        self
+    }
+
     /// The brief with this checkout's runtime state: the field, and one line saying it,
     /// before the line that says who answered, which stays the last.
     fn with_runtime(mut self, runtime: server::RuntimeState) -> Self {
@@ -413,7 +440,10 @@ fn brief(ctx: &Context, input: BriefInput) -> Result<SessionBrief, CapabilityErr
         release,
         derive,
     )
-    .with_runtime(runtime))
+    .with_runtime(runtime)
+    .with_evolve(
+        super::knowledge_base::evolve_of(&crate::session::Ledger::of(&root).read().events).0,
+    ))
 }
 
 /// Ask the leaseholder over the route the registry declares for this capability.
@@ -967,6 +997,7 @@ fn compose(
         release,
         derive,
         runtime: None,
+        evolve: None,
     }
 }
 
@@ -1835,6 +1866,45 @@ mod tests {
             BriefReleaseSection::default(),
             derive_from(false, None, None),
         )
+    }
+
+    /// The evolve verdict is one line of the brief before who answered; a directed run puts
+    /// the directive there and `evolve due` on the one line, any other verdict its reason,
+    /// and no verdict leaves the brief as it was.
+    #[test]
+    fn the_evolve_verdict_is_a_line_and_a_directed_run_is_due() {
+        use super::super::knowledge_base::{evolve_directive, EvolveReadiness};
+        let verdict = |v: &str, directive: Option<String>| EvolveReadiness {
+            ts: "t".into(),
+            episode: "s-1".into(),
+            verdict: v.into(),
+            reason: "two new lines".into(),
+            factors: vec!["f".into()],
+            directive,
+            followed_by: None,
+        };
+        let none = a_brief().with_evolve(None);
+        assert_eq!(none, a_brief(), "no verdict changes nothing");
+
+        let mut run = a_brief();
+        run.lines.push("answered by  this_process (no server)".into());
+        let run = run.with_evolve(Some(verdict("run", Some(evolve_directive("two new lines")))));
+        let n = run.lines.len();
+        assert!(run.lines[n - 1].starts_with("answered by"), "{:?}", run.lines);
+        assert!(
+            run.lines[n - 2].starts_with("evolve       run (episode s-1): run the evolve skill now"),
+            "{:?}",
+            run.lines
+        );
+        assert!(run.line.ends_with(" | evolve due"), "{}", run.line);
+        assert_eq!(run.evolve.as_ref().map(|v| v.verdict.as_str()), Some("run"));
+
+        let skip = a_brief().with_evolve(Some(verdict("skip", None)));
+        assert_eq!(
+            skip.lines.last().map(String::as_str),
+            Some("evolve       skip (episode s-1): two new lines")
+        );
+        assert!(!skip.line.contains("evolve"), "{}", skip.line);
     }
 
     /// The runtime is one line of the brief, before the line that says who answered, which

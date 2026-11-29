@@ -2103,6 +2103,15 @@
       "note": "knowledge_base.candidates, knowledge_base.record and knowledge_base.status are capability! blocks in one module; majordomus generate projects them to the HTTP routes, the OpenAPI document, the MCP tools and resources, the executable's knowledge subcommands, the cockpit's module catalogue and the benchmark inventory. The reader takes candidates from the index, the ledger from the session module and the thresholds from the continuity module's reading of the policy; it writes nothing and reports absence as absence."
     },
     {
+      "id": "claim:evolve-readiness-is-derived",
+      "kind": "claim",
+      "label": "Every closed episode records exactly one evolve readiness verdict, skip, defer or run, with its factors, and the next session is told, with a directive to run the evolve skill on run",
+      "status": "guaranteed",
+      "route": "/guarantees/evolve-readiness-is-derived/",
+      "external": false,
+      "note": "mj_session_close calls mj_knowledge_evolve_readiness once, after the knowledge derive and before session.closed; it appends evolve.readiness with the verdict, its reason and every factor (this episode evolved, the last evolve.run and the evidence since, the cooldown and the budget, the live mesh claims). mj_knowledge_briefing_section names the newest verdict in the start briefing and majordomus context, with the directive on run; knowledge_base.status and brief.session carry it to the CLI, HTTP, MCP and /ui/knowledge. Case 4786 drives real sessions through the provider hooks for run, skip, defer, the cooldown and the budget, and its mutant removes the call and watches the case refuse."
+    },
+    {
       "id": "claim:new-code-is-covered",
       "kind": "claim",
       "label": "Every executable line, function and region a change adds or touches in the Rust crate must be covered by a test; a change that leaves new code uncovered is refused, and untouched legacy debt is left alone",
@@ -4127,6 +4136,13 @@
       "route": "https://github.com/korczis/prismatic-majordomus/blob/master/test/cases/45_github_projection.sh"
     },
     {
+      "id": "test:test/cases/4786_evolve_readiness_is_derived_at_the_close.sh",
+      "kind": "test",
+      "label": "test/cases/4786_evolve_readiness_is_derived_at_the_close.sh",
+      "external": true,
+      "route": "https://github.com/korczis/prismatic-majordomus/blob/master/test/cases/4786_evolve_readiness_is_derived_at_the_close.sh"
+    },
+    {
       "id": "test:test/cases/486_rustdoc_composition.sh",
       "kind": "test",
       "label": "test/cases/486_rustdoc_composition.sh",
@@ -5779,6 +5795,11 @@
       "kind": "specified_by"
     },
     {
+      "source": "claim:evolve-readiness-is-derived",
+      "target": "source:docs/KNOWLEDGE.md",
+      "kind": "specified_by"
+    },
+    {
       "source": "claim:new-code-is-covered",
       "target": "source:docs/COVERAGE.md",
       "kind": "specified_by"
@@ -6969,6 +6990,11 @@
       "kind": "implemented_by"
     },
     {
+      "source": "claim:evolve-readiness-is-derived",
+      "target": "impl:lib/knowledge.sh",
+      "kind": "implemented_by"
+    },
+    {
       "source": "claim:new-code-is-covered",
       "target": "impl:scripts/rust-coverage",
       "kind": "implemented_by"
@@ -8156,6 +8182,11 @@
     {
       "source": "claim:knowledge-served-on-every-surface",
       "target": "test:apps/majordomus-cli/tests/knowledge_base.rs",
+      "kind": "proved_by"
+    },
+    {
+      "source": "claim:evolve-readiness-is-derived",
+      "target": "test:test/cases/4786_evolve_readiness_is_derived_at_the_close.sh",
       "kind": "proved_by"
     },
     {
