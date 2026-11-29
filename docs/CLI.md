@@ -1086,7 +1086,7 @@ An answer the repository's owner gives is not a blocker that resolves and is for
 a durable fact that other records cite, so it is a tracked record of its own kind:
 `.ai/repo/answers/<id>.yaml`, kind `owner-answer`, schema `owner-answer/v1`. The registry
 validates it and serves it as `majordomus://owner-answer/<id>` over MCP and HTTP (I4669, rule
-`majordomus.owner-answers-are-recorded`, `docs/OWNER_ANSWERS.md`).
+`majordomus.owner-answers-are-recorded`, `.ai/repo/answers/README.md`).
 
 - `question record --slug <slug> --transcript <file.jsonl> --locator <tool-use id>#<n>
   --selected "<label>"... [--free-text "<text>"]` reads three things from the provider's
