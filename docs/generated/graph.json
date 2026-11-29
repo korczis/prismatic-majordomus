@@ -82950,6 +82950,45 @@
         }
       },
       {
+        "id": "majordomus://issue/I4652",
+        "kind": "issue",
+        "label": "I4652",
+        "summary": "start's refusal over an active task names who opened it and how long ago, and offers a worktree of its own when that task is another session's",
+        "route": "/cockpit/objects/issue/i4652",
+        "source": ".ai/repo/project/issues/I4652.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A start refused over a task another open episode opened exits 15 and names that session, says it is open, gives the task's age and names `majordomus worktree create`",
+            "A start refused over the caller's own task exits 15 and advises finish or handover --close, without calling the task another session's",
+            "A start refused over a task whose opener is unknown exits 15 and names both ways forward"
+          ],
+          "created_at": "2026-11-17",
+          "depends_on": [],
+          "evidence_required": [
+            "start_refusal_names_the_active_task_owner"
+          ],
+          "milestone": "a-bounded-task-is-carried-to-accepted-work",
+          "non_scope": [
+            "Letting start replace or adopt another session's active task",
+            "More than one active task per checkout",
+            "Creating the worktree on the caller's behalf"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "lib/start.sh",
+            "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
+            ".ai/repo/project/issues/I4652.yaml"
+          ],
+          "serves": [],
+          "slug": "start-refusal-names-the-active-task-owner",
+          "validation": [
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I4665",
         "kind": "issue",
         "label": "I4665",
@@ -107714,6 +107753,13 @@
         "label": "test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
         "route": "/cockpit/objects/test/test-cases-4634-a-merge-does-not-move-the-committed-delivery-sh",
         "source": "test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4652_start_refusal_names_the_active_task_owner.sh",
+        "kind": "test",
+        "label": "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
+        "route": "/cockpit/objects/test/test-cases-4652-start-refusal-names-the-active-task-owner-sh",
+        "source": "test/cases/4652_start_refusal_names_the_active_task_owner.sh"
       },
       {
         "id": "majordomus://test/test/cases/4665_a_host_lists_its_runtimes.sh",
@@ -150068,6 +150114,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4652",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4652",
+        "target": "majordomus://milestone/a-bounded-task-is-carried-to-accepted-work",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I4665",
         "target": "kind:issue",
         "kind": "is_a"
@@ -158168,6 +158224,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4652_start_refusal_names_the_active_task_owner.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4665_a_host_lists_its_runtimes.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -163319,8 +163380,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4530,
-      "edges": 10309,
+      "nodes": 4532,
+      "edges": 10312,
       "acyclic": false,
       "truncated": false
     }

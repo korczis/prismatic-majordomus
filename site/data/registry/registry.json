@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "caf9fd99eb035c0ea4d937b1efecb5b4475f4abe4f42be121b90ad6e13e582b7",
+    "fingerprint": "434370e00fe779a0827959a88a7e83b3cfca51aab5f99286ada27129eb3d42dd",
     "summary": {
-      "total": 4053,
+      "total": 4055,
       "builtin": 235,
-      "declarative": 3818,
+      "declarative": 3820,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3818
+        "resource": 3820
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3828
+        "implemented": 3830
       },
       "mcp_tools": 219,
-      "mcp_resources": 3876,
+      "mcp_resources": 3878,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 95,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1328,
+        "capabilities": 1329,
         "capability_ids": []
       },
       {
@@ -100744,7 +100744,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 715,
+        "capabilities": 716,
         "capability_ids": []
       },
       {
@@ -100838,7 +100838,7 @@
     ]
   },
   "index": {
-    "fingerprint": "1f26bf58e93cee772d7c0284dc90418861452bec5d0dd82235f53ef20916eb35",
+    "fingerprint": "f084e887a0e37348a27afb6326bacc257a6203e89bd2d80b985512830ccc56d2",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100878,7 +100878,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1328,
+      "issue": 1329,
       "knowledge": 233,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -100891,7 +100891,7 @@
       "scope": 1,
       "skill": 11,
       "taxonomy": 10,
-      "test": 715,
+      "test": 716,
       "use-case": 49,
       "workspace": 1
     },
@@ -108521,7 +108521,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 146634
+        "bytes": 146851
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -112013,7 +112013,7 @@
         "identity": "lib/start.sh",
         "path": "lib/start.sh",
         "source_class": "library",
-        "bytes": 13755
+        "bytes": 15997
       },
       {
         "uri": "majordomus://implementation/lib/update.sh",
@@ -126538,6 +126538,17 @@
         "bytes": 9370
       },
       {
+        "uri": "majordomus://issue/I4652",
+        "kind": "issue",
+        "identity": "I4652",
+        "title": "start's refusal over an active task names who opened it and how long ago, and offers a worktree of its own when that task is another session's",
+        "description": "When `majordomus start` meets an active task in the checkout it still refuses (exit 15), and the refusal now says whose task it is: the episode that opened it (task.started's session, mj_task_opening_session), whether that episode is still open here, its worker and provider session when the open record carries them, and the task's age from started_at. When the opener is a session other than the caller's, the refusal names `majordomus worktree create <branch>` and `cd \\\"$(majordomus worktree path <branch>)\\\"` as the way forward before finish or handover --close, because closing another session's task is not the caller's to do. When the caller opened the task, the advice stays finish or handover --close.",
+        "path": ".ai/repo/project/issues/I4652.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3173
+      },
+      {
         "uri": "majordomus://issue/I4665",
         "kind": "issue",
         "identity": "I4665",
@@ -140497,6 +140508,14 @@
         "bytes": 7591
       },
       {
+        "uri": "majordomus://test/test/cases/4652_start_refusal_names_the_active_task_owner.sh",
+        "kind": "test",
+        "identity": "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
+        "path": "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
+        "source_class": "case",
+        "bytes": 2994
+      },
+      {
         "uri": "majordomus://test/test/cases/4665_a_host_lists_its_runtimes.sh",
         "kind": "test",
         "identity": "test/cases/4665_a_host_lists_its_runtimes.sh",
@@ -143027,7 +143046,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1328
+      "objects": 1329
     },
     {
       "name": "knowledge",
@@ -143189,7 +143208,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 715
+      "objects": 716
     },
     {
       "name": "use-case",
