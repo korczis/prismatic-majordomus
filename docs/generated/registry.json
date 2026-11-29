@@ -90829,13 +90829,17 @@
                 "sha256": {
                   "type": "string",
                   "description": "The sha256 the stamp names, which is the sha256 of the file in the tree."
+                },
+                "stale": {
+                  "type": "boolean",
+                  "description": "The distribution still ships the skill, with newer bytes than this copy: it stays\nshipped, with a warning that `majordomus update` takes the newer copy. An upgrade of the\ntool alone never turns a shipped skill into an orphan."
                 }
               },
               "required": [
                 "stamp",
                 "sha256"
               ],
-              "description": "The stamp row that makes a skill a copy the tool ships.\n\n```\nuse majordomus_cli::skill::SkillShipped;\nlet s = SkillShipped {\n    stamp: \".ai/repo/rules/vendor/shipped/MANIFEST\".into(),\n    sha256: \"0\".repeat(64),\n};\nassert!(s.stamp.ends_with(\"MANIFEST\"));\n```"
+              "description": "The stamp row that makes a skill a copy the tool ships.\n\n```\nuse majordomus_cli::skill::SkillShipped;\nlet s = SkillShipped {\n    stamp: \".ai/repo/rules/vendor/shipped/MANIFEST\".into(),\n    sha256: \"0\".repeat(64),\n    stale: false,\n};\nassert!(s.stamp.ends_with(\"MANIFEST\") && !s.stale);\n```"
             },
             "SkillTested": {
               "type": "object",
@@ -91390,13 +91394,17 @@
                 "sha256": {
                   "type": "string",
                   "description": "The sha256 the stamp names, which is the sha256 of the file in the tree."
+                },
+                "stale": {
+                  "type": "boolean",
+                  "description": "The distribution still ships the skill, with newer bytes than this copy: it stays\nshipped, with a warning that `majordomus update` takes the newer copy. An upgrade of the\ntool alone never turns a shipped skill into an orphan."
                 }
               },
               "required": [
                 "stamp",
                 "sha256"
               ],
-              "description": "The stamp row that makes a skill a copy the tool ships.\n\n```\nuse majordomus_cli::skill::SkillShipped;\nlet s = SkillShipped {\n    stamp: \".ai/repo/rules/vendor/shipped/MANIFEST\".into(),\n    sha256: \"0\".repeat(64),\n};\nassert!(s.stamp.ends_with(\"MANIFEST\"));\n```"
+              "description": "The stamp row that makes a skill a copy the tool ships.\n\n```\nuse majordomus_cli::skill::SkillShipped;\nlet s = SkillShipped {\n    stamp: \".ai/repo/rules/vendor/shipped/MANIFEST\".into(),\n    sha256: \"0\".repeat(64),\n    stale: false,\n};\nassert!(s.stamp.ends_with(\"MANIFEST\") && !s.stale);\n```"
             },
             "SkillTested": {
               "type": "object",
@@ -91771,7 +91779,7 @@
       "module": "skills",
       "kind": "query",
       "title": "What the skills owe and do not have",
-      "description": "Every finding over the skills: a file that breaks the skill contract, an active skill no test names or nothing invokes, a test whose latest run failed, a test or an invocation naming a skill that does not exist — each a failure — and evidence that is not current, a missing page or a missing gate, each a warning. A stamped, unedited copy the tool ships owes no test, gate or invocation here and is listed as shipped.",
+      "description": "Every finding over the skills: a file that breaks the skill contract, an active skill no test names or nothing invokes, a test whose latest run failed, a test or an invocation naming a skill that does not exist — each a failure — and evidence that is not current, a missing page or a missing gate, each a warning. A stamped, unedited copy the tool ships owes no test, gate or invocation here and is listed as shipped; one older than the copy the tool now ships is a warning (stale) until `majordomus update` refreshes it.",
       "input": {
         "name": "Empty",
         "schema": {

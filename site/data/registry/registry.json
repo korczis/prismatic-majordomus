@@ -6,7 +6,7 @@
     "version": "1.3.0"
   },
   "registry": {
-    "fingerprint": "04c0fe23badf6cac41eb68a9af1c9318750358490b6450f4aab0695c090b3da3",
+    "fingerprint": "12a00f128f4cbfe9be24c8e149eddd86122f869095a4460e990a9aa63fc75680",
     "summary": {
       "total": 4140,
       "builtin": 233,
@@ -90359,13 +90359,17 @@
                   "sha256": {
                     "type": "string",
                     "description": "The sha256 the stamp names, which is the sha256 of the file in the tree."
+                  },
+                  "stale": {
+                    "type": "boolean",
+                    "description": "The distribution still ships the skill, with newer bytes than this copy: it stays\nshipped, with a warning that `majordomus update` takes the newer copy. An upgrade of the\ntool alone never turns a shipped skill into an orphan."
                   }
                 },
                 "required": [
                   "stamp",
                   "sha256"
                 ],
-                "description": "The stamp row that makes a skill a copy the tool ships.\n\n```\nuse majordomus_cli::skill::SkillShipped;\nlet s = SkillShipped {\n    stamp: \".ai/repo/rules/vendor/shipped/MANIFEST\".into(),\n    sha256: \"0\".repeat(64),\n};\nassert!(s.stamp.ends_with(\"MANIFEST\"));\n```"
+                "description": "The stamp row that makes a skill a copy the tool ships.\n\n```\nuse majordomus_cli::skill::SkillShipped;\nlet s = SkillShipped {\n    stamp: \".ai/repo/rules/vendor/shipped/MANIFEST\".into(),\n    sha256: \"0\".repeat(64),\n    stale: false,\n};\nassert!(s.stamp.ends_with(\"MANIFEST\") && !s.stale);\n```"
               },
               "SkillTested": {
                 "type": "object",
@@ -90920,13 +90924,17 @@
                   "sha256": {
                     "type": "string",
                     "description": "The sha256 the stamp names, which is the sha256 of the file in the tree."
+                  },
+                  "stale": {
+                    "type": "boolean",
+                    "description": "The distribution still ships the skill, with newer bytes than this copy: it stays\nshipped, with a warning that `majordomus update` takes the newer copy. An upgrade of the\ntool alone never turns a shipped skill into an orphan."
                   }
                 },
                 "required": [
                   "stamp",
                   "sha256"
                 ],
-                "description": "The stamp row that makes a skill a copy the tool ships.\n\n```\nuse majordomus_cli::skill::SkillShipped;\nlet s = SkillShipped {\n    stamp: \".ai/repo/rules/vendor/shipped/MANIFEST\".into(),\n    sha256: \"0\".repeat(64),\n};\nassert!(s.stamp.ends_with(\"MANIFEST\"));\n```"
+                "description": "The stamp row that makes a skill a copy the tool ships.\n\n```\nuse majordomus_cli::skill::SkillShipped;\nlet s = SkillShipped {\n    stamp: \".ai/repo/rules/vendor/shipped/MANIFEST\".into(),\n    sha256: \"0\".repeat(64),\n    stale: false,\n};\nassert!(s.stamp.ends_with(\"MANIFEST\") && !s.stale);\n```"
               },
               "SkillTested": {
                 "type": "object",
@@ -91301,7 +91309,7 @@
         "module": "skills",
         "kind": "query",
         "title": "What the skills owe and do not have",
-        "description": "Every finding over the skills: a file that breaks the skill contract, an active skill no test names or nothing invokes, a test whose latest run failed, a test or an invocation naming a skill that does not exist — each a failure — and evidence that is not current, a missing page or a missing gate, each a warning. A stamped, unedited copy the tool ships owes no test, gate or invocation here and is listed as shipped.",
+        "description": "Every finding over the skills: a file that breaks the skill contract, an active skill no test names or nothing invokes, a test whose latest run failed, a test or an invocation naming a skill that does not exist — each a failure — and evidence that is not current, a missing page or a missing gate, each a warning. A stamped, unedited copy the tool ships owes no test, gate or invocation here and is listed as shipped; one older than the copy the tool now ships is a warning (stale) until `majordomus update` refreshes it.",
         "input": {
           "name": "Empty",
           "schema": {
@@ -100039,7 +100047,7 @@
     ]
   },
   "index": {
-    "fingerprint": "cf8ae5b8b17d7691397a3968076cb5ff5fd662b9e884766d7c869f850da2bbb1",
+    "fingerprint": "574ce3c7ad71c3a92cc294fe70e5702c9f2bc7b131ad9269e3d13769d9681c22",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -111196,7 +111204,7 @@
         "identity": "lib/update.sh",
         "path": "lib/update.sh",
         "source_class": "library",
-        "bytes": 31181
+        "bytes": 32609
       },
       {
         "uri": "majordomus://implementation/lib/usecase.sh",
@@ -126344,11 +126352,11 @@
         "kind": "issue",
         "identity": "I4820",
         "title": "A profile or skill the tool ships reaches every layer: init seeds both, and update adds one only where the layer has no file of that name, says so and stamps it",
-        "description": "Seed share/skeleton/ai/repo/skills/<id>/ directories on init (mj_init_tree copies only top-level files today); on majordomus update, add a shipped profile or skill only when the layer has no file of that name, report it and stamp it with its sha256 in rules/vendor/shipped/MANIFEST (ai-shipped-stamp/v1, the fleet stamp's shape with a provenance of its own; not under rules/vendor/majordomus/, which rules vendor update replaces whole and doctor and rules vendor status diff against the distribution); refresh a stamped copy whose bytes still match its row when the tool ships newer ones; keep and name a same-named or edited local file, and never stamp a file update did not add, even one whose bytes are the tool's (it is the layer's own, and a later version must not overwrite it); never add again a stamped file the layer removed until its row is deleted; treat a symlink at a destination as the layer's own; deliver nothing over a stamp that is not wholly the delivery's (named, with the reason; a trailing CR dropped alike in the shell and the executable); hash the policy over staged profiles and land the shipped files and their stamp together only after every projection passed, a failed copy or stamp write leaving nothing written and failing visibly; extend the proof waiver of lib/skills.sh (today fleet- only) and the executable's skills verify to a stamped, unedited shipped skill whose bytes are the ones the executable's distribution ships at the row's source (a row a repository writes for its own skill certifies nothing); move the brainstorm skill's canonical copy to share/skeleton/ai/repo/skills/brainstorm/ and let share/skeleton/profiles/explore.yaml name majordomus://skill/brainstorm in the same change; ship the exploration exemption class in share/skeleton/policy.yaml; amend I4505 to the same delivery rule.",
+        "description": "Seed share/skeleton/ai/repo/skills/<id>/ directories on init (mj_init_tree copies only top-level files today); on majordomus update, add a shipped profile or skill only when the layer has no file of that name, report it and stamp it with its sha256 in rules/vendor/shipped/MANIFEST (ai-shipped-stamp/v1, the fleet stamp's shape with a provenance of its own; not under rules/vendor/majordomus/, which rules vendor update replaces whole and doctor and rules vendor status diff against the distribution); refresh a stamped copy whose bytes still match its row when the tool ships newer ones; keep and name a same-named or edited local file, and never stamp a file update did not add, even one whose bytes are the tool's (it is the layer's own, and a later version must not overwrite it); never add again a stamped file the layer removed until its row is deleted; treat a symlink at a destination as the layer's own; deliver nothing over a stamp that is not wholly the delivery's (named, with the reason; a trailing CR dropped alike in the shell and the executable); hash the policy over staged profiles and land the shipped files and their stamp together only after every projection passed, a failed copy or stamp write leaving nothing written and failing visibly; extend the proof waiver of lib/skills.sh (today fleet- only) and the executable's skills verify to a stamped, unedited shipped skill at a source the executable's distribution still ships (a row a repository writes for its own skill certifies nothing; a copy older than the one now shipped stays shipped with a stale warning until update refreshes it, so an upgrade alone never fails the adopter's verdict); move the brainstorm skill's canonical copy to share/skeleton/ai/repo/skills/brainstorm/ and let share/skeleton/profiles/explore.yaml name majordomus://skill/brainstorm in the same change; ship the exploration exemption class in share/skeleton/policy.yaml; amend I4505 to the same delivery rule.",
         "path": ".ai/repo/project/issues/I4820.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 6029
+        "bytes": 6157
       },
       {
         "uri": "majordomus://issue/I4821",
@@ -140651,7 +140659,7 @@
         "identity": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
         "path": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
         "source_class": "case",
-        "bytes": 21700
+        "bytes": 27566
       },
       {
         "uri": "majordomus://test/test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh",
@@ -182893,7 +182901,7 @@
         "name": "majordomus_skills_verify",
         "id": "skills.verify",
         "title": "What the skills owe and do not have",
-        "description": "Every finding over the skills: a file that breaks the skill contract, an active skill no test names or nothing invokes, a test whose latest run failed, a test or an invocation naming a skill that does not exist — each a failure — and evidence that is not current, a missing page or a missing gate, each a warning. A stamped, unedited copy the tool ships owes no test, gate or invocation here and is listed as shipped.",
+        "description": "Every finding over the skills: a file that breaks the skill contract, an active skill no test names or nothing invokes, a test whose latest run failed, a test or an invocation naming a skill that does not exist — each a failure — and evidence that is not current, a missing page or a missing gate, each a warning. A stamped, unedited copy the tool ships owes no test, gate or invocation here and is listed as shipped; one older than the copy the tool now ships is a warning (stale) until `majordomus update` refreshes it.",
         "kind": "query",
         "read_only": true,
         "effect": "read",

@@ -429,8 +429,9 @@ pub struct SkillUsed {
 /// let s = SkillShipped {
 ///     stamp: ".ai/repo/rules/vendor/shipped/MANIFEST".into(),
 ///     sha256: "0".repeat(64),
+///     stale: false,
 /// };
-/// assert!(s.stamp.ends_with("MANIFEST"));
+/// assert!(s.stamp.ends_with("MANIFEST") && !s.stale);
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct SkillShipped {
@@ -438,6 +439,11 @@ pub struct SkillShipped {
     pub stamp: String,
     /// The sha256 the stamp names, which is the sha256 of the file in the tree.
     pub sha256: String,
+    /// The distribution still ships the skill, with newer bytes than this copy: it stays
+    /// shipped, with a warning that `majordomus update` takes the newer copy. An upgrade of the
+    /// tool alone never turns a shipped skill into an orphan.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub stale: bool,
 }
 
 /// One skill with everything derived about it.
@@ -585,6 +591,16 @@ impl Skills {
             let shipped = shipped_copy(&root, share.as_deref(), &rows, &stamp, &path);
             // what a shipped copy does not owe here: the tool's test, gate and invocation
             let owed = shipped.is_none();
+            if active && shipped.as_ref().is_some_and(|s| s.stale) {
+                own.push(SkillFinding {
+                    level: SkillFindingLevel::Warn,
+                    code: "stale".into(),
+                    skill: Some(id.clone()),
+                    subject: path.clone(),
+                    message: "the tool ships newer bytes; run majordomus update".into(),
+                    reproduce: "majordomus update".into(),
+                });
+            }
             for d in &contract {
                 own.push(SkillFinding {
                     level: SkillFindingLevel::Fail,
@@ -940,12 +956,13 @@ fn provenance_of(meta: &Value) -> Option<SkillProvenance> {
 
 /// The skill rows of the shipped stamp at `stamp` (repository-relative), path to its sha256 and
 /// its source under the distribution's skeleton. The stamp counts only when it is wholly one
-/// `lib/update.sh` writes: its first line the format line, and every other line a comment,
-/// blank, or a row of the form the delivery writes (a profile delivered as
-/// `<profiles>/<name>.yaml` from `profiles/<name>.yaml`, a skill as `<skills>/<id>/SKILL.md`
-/// from `ai/repo/skills/<id>/SKILL.md`, never a `fleet-` id), no path twice. Anything else
-/// proves nothing, exactly as the shell reader delivers nothing over it; both drop a trailing
-/// CR from each line (`str::lines`). A row is data, never a path to trust.
+/// `lib/update.sh` writes: a regular file, not a symlink, whose first line is the format line
+/// and every other line a comment, blank, or a row of the form the delivery writes (a profile
+/// delivered as `<profiles>/<name>.yaml` from `profiles/<name>.yaml`, a skill as
+/// `<skills>/<id>/SKILL.md` from `ai/repo/skills/<id>/SKILL.md`, never a `fleet-` id), no path
+/// twice, and nothing but printable ASCII and tabs. Anything else proves nothing, exactly as
+/// the shell reader delivers nothing over it; both drop one trailing CR from every line, the
+/// last one included. A row is data, never a path to trust.
 fn shipped_rows(
     root: &Path,
     stamp: &str,
@@ -953,17 +970,32 @@ fn shipped_rows(
     profiles_dir: &str,
 ) -> BTreeMap<String, (String, String)> {
     let mut out = BTreeMap::new();
-    let Ok(text) = std::fs::read_to_string(root.join(stamp)) else {
+    let file = root.join(stamp);
+    match std::fs::symlink_metadata(&file) {
+        Ok(m) if m.file_type().is_file() => {}
+        _ => return out,
+    }
+    let Ok(bytes) = std::fs::read(&file) else {
         return out;
     };
-    let mut lines = text.lines();
-    if lines.next() != Some(SHIPPED_STAMP_FORMAT) {
+    let printable = |l: &[u8]| l.iter().all(|&b| b == b'\t' || (b' '..=b'~').contains(&b));
+    let mut lines = bytes
+        .split(|&b| b == b'\n')
+        .map(|l| l.strip_suffix(b"\r").unwrap_or(l));
+    if lines.next() != Some(SHIPPED_STAMP_FORMAT.as_bytes()) {
         return out;
     }
     let skills = format!("{}/", skills_dir.trim_end_matches('/'));
     let profiles = format!("{}/", profiles_dir.trim_end_matches('/'));
     let mut seen = BTreeSet::new();
-    for line in lines.filter(|l| !l.starts_with('#') && !l.is_empty()) {
+    for raw in lines {
+        // printable ASCII is UTF-8, so the conversion below cannot fail once this holds
+        let Some(line) = printable(raw).then(|| String::from_utf8_lossy(raw)) else {
+            return BTreeMap::new();
+        };
+        if line.starts_with('#') || line.is_empty() {
+            continue;
+        }
         let f: Vec<&str> = line.split('\t').collect();
         let [sha, path, kind, source] = f[..] else {
             return BTreeMap::new();
@@ -997,9 +1029,11 @@ fn is_profile_name(name: &str) -> bool {
 }
 
 /// The row that makes the skill at `path` a copy the tool ships: listed, with the sha256 of the
-/// bytes in the tree, and those the bytes the distribution itself ships at the row's source. A
-/// repository cannot certify its own skill: a row whose source the share does not hold, or
-/// holds with other bytes, is none, and so is an edited copy or one the stamp does not list.
+/// bytes in the tree, at a source the distribution itself still ships. A repository cannot
+/// certify its own skill: a row whose source the share does not hold is none, and so is an
+/// edited copy or one the stamp does not list. A copy whose bytes are older than the ones the
+/// share now ships is still the tool's, `stale` until `majordomus update` refreshes it: an
+/// upgrade of the tool alone must not make the adopter's verdict fail.
 fn shipped_copy(
     root: &Path,
     share: Option<&Path>,
@@ -1010,12 +1044,11 @@ fn shipped_copy(
     let (sha, source) = rows.get(path)?;
     let tool = std::fs::read(share?.join("skeleton").join(source)).ok()?;
     let bytes = std::fs::read(root.join(path)).ok()?;
-    (crate::policy::sha256_bytes_hex(&tool) == *sha
-        && crate::policy::sha256_bytes_hex(&bytes) == *sha)
-        .then(|| SkillShipped {
-            stamp: stamp.to_string(),
-            sha256: sha.clone(),
-        })
+    (crate::policy::sha256_bytes_hex(&bytes) == *sha).then(|| SkillShipped {
+        stamp: stamp.to_string(),
+        sha256: sha.clone(),
+        stale: crate::policy::sha256_bytes_hex(&tool) != *sha,
+    })
 }
 
 /// The command that reproduces the weakest of `tests`, or `otherwise` when that test names
@@ -1571,12 +1604,22 @@ mod tests {
         // nothing, and neither does one for a skill it ships with other bytes
         write_stamp(&format!("{SHIPPED_STAMP_FORMAT}\n{row}"));
         assert_eq!(standing(&index), SkillStanding::Orphan, "self-certified");
+        // the distribution ships the skill with other (newer) bytes: still the tool's copy,
+        // stale, with a warning and no failure
         ship("other bytes\n");
+        let skills = Skills::build(&index, &Ledger::empty());
+        let s = skills.skill("sample").unwrap();
+        assert_eq!(s.standing, SkillStanding::Shipped, "newer bytes shipped");
+        assert!(s.shipped.as_ref().is_some_and(|x| x.stale));
+        let stale: Vec<&SkillFinding> = s.findings.iter().filter(|f| f.code == "stale").collect();
+        assert_eq!(stale.len(), 1, "{:?}", s.findings);
+        assert_eq!(stale[0].level, SkillFindingLevel::Warn);
         assert_eq!(
-            standing(&index),
-            SkillStanding::Orphan,
-            "other bytes shipped"
+            stale[0].message,
+            "the tool ships newer bytes; run majordomus update"
         );
+        assert_eq!(skills.failures(), 0, "{:?}", skills.findings);
+        assert!(!codes(&skills).contains(&"untested".to_string()));
         ship(bytes);
         index.share = None;
         assert_eq!(standing(&index), SkillStanding::Orphan, "no share located");
@@ -1601,9 +1644,58 @@ mod tests {
         for code in ["untested", "unused", "unenforced", "unevidenced"] {
             assert!(!codes(&skills).contains(&code.to_string()), "{code}");
         }
-        // a CRLF stamp reads alike
+        assert!(
+            !Skills::build(&index, &Ledger::empty())
+                .skill("sample")
+                .unwrap()
+                .shipped
+                .as_ref()
+                .unwrap()
+                .stale
+        );
+        // a CRLF stamp reads alike, and so does one whose last line is unterminated with a CR
         write_stamp(&format!("{SHIPPED_STAMP_FORMAT}\n{row}").replace('\n', "\r\n"));
         assert_eq!(standing(&index), SkillStanding::Shipped, "crlf");
+        write_stamp(&format!(
+            "{SHIPPED_STAMP_FORMAT}\r\n{}\r",
+            row.trim_end_matches('\n')
+        ));
+        assert_eq!(
+            standing(&index),
+            SkillStanding::Shipped,
+            "an unterminated CR line"
+        );
+        // a byte that is not printable ASCII, even in a comment or one that is not UTF-8, is
+        // foreign to both readers
+        std::fs::write(
+            root.join(&stamp),
+            [
+                format!("{SHIPPED_STAMP_FORMAT}\n").as_bytes(),
+                b"# \xff\n",
+                row.as_bytes(),
+            ]
+            .concat(),
+        )
+        .unwrap();
+        assert_eq!(standing(&index), SkillStanding::Orphan, "not UTF-8");
+        write_stamp(&format!("{SHIPPED_STAMP_FORMAT}\n# caf\u{e9}\n{row}"));
+        assert_eq!(standing(&index), SkillStanding::Orphan, "not ASCII");
+        write_stamp(&format!("{SHIPPED_STAMP_FORMAT}\n# a\u{1}b\n{row}"));
+        assert_eq!(standing(&index), SkillStanding::Orphan, "a control byte");
+        // a stamp that is a symlink, to a stamp of the right form, or a directory, is foreign
+        #[cfg(unix)]
+        {
+            let elsewhere = share.path().join("elsewhere");
+            std::fs::write(&elsewhere, format!("{SHIPPED_STAMP_FORMAT}\n{row}")).unwrap();
+            std::fs::remove_file(root.join(&stamp)).unwrap();
+            std::os::unix::fs::symlink(&elsewhere, root.join(&stamp)).unwrap();
+            assert_eq!(standing(&index), SkillStanding::Orphan, "a symlinked stamp");
+            std::fs::remove_file(root.join(&stamp)).unwrap();
+        }
+        let _ = std::fs::remove_file(root.join(&stamp));
+        std::fs::create_dir(root.join(&stamp)).unwrap();
+        assert_eq!(standing(&index), SkillStanding::Orphan, "a directory stamp");
+        std::fs::remove_dir(root.join(&stamp)).unwrap();
 
         // a stamp that is not wholly the delivery's proves nothing, even beside a good row
         for text in [
