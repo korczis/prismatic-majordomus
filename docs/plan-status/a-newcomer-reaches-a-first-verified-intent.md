@@ -9,14 +9,14 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-newcomer-reaches-a-first-verified-intent](https://majordomus.dev/plan/a-newcomer-reaches-a-first-verified-intent/) | PLANNED | 0/5 | 1 | 4 | 0 | 0 | 0 | A criterion can cite the repository's own declared verification; documented commands take a newcomer from a proposal to a satisfied verdict; a scripted stage proves the path with zero undocumented commands; newcomer trials under a registered protocol are published on the T6 row. |
+| [a-newcomer-reaches-a-first-verified-intent](https://majordomus.dev/plan/a-newcomer-reaches-a-first-verified-intent/) | ACTIVE | 1/5 | 1 | 3 | 0 | 0 | 0 | A criterion can cite the repository's own declared verification; documented commands take a newcomer from a proposal to a satisfied verdict; a scripted stage proves the path with zero undocumented commands; newcomer trials under a registered protocol are published on the T6 row. |
 
 ## Issues
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
-| [I3395](https://majordomus.dev/plan/i3395/) | READY | 0 | — | An intent criterion can cite a verification the repository's profile declares, and a recorded passing run of it at the current tree makes the criterion current |
-| [I3396](https://majordomus.dev/plan/i3396/) | BLOCKED | 1 | I3395 | A documented command adds a criterion to a proposed intent, and the getting-started page shows the path from a proposal to a satisfied verdict |
+| [I3395](https://majordomus.dev/plan/i3395/) | DONE | 0 | — | An intent criterion can cite a verification the repository's profile declares, and a recorded passing run of it at the current tree makes the criterion current |
+| [I3396](https://majordomus.dev/plan/i3396/) | READY | 1 | I3395 | A documented command adds a criterion to a proposed intent, and the getting-started page shows the path from a proposal to a satisfied verdict |
 | [I3397](https://majordomus.dev/plan/i3397/) | BLOCKED | 4 | I3396, I3361 | install-check's first-intent stage reaches a satisfied verdict in a named repository with only the getting-started commands, and counts the doctrine its output exposes |
 | [I3398](https://majordomus.dev/plan/i3398/) | BLOCKED | 2 | I3352, I3353, I3396 | The T6 protocol says who counts as a newcomer, what each trial records and how many must reach a satisfied verdict unaided, before any trial runs |
 | [I3399](https://majordomus.dev/plan/i3399/) | BLOCKED | 3 | I3398 | Newcomer trials are run as the protocol declares, recorded as they happened, and the T6 verdict is published with every trial |
@@ -25,34 +25,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | level | code | subject | message |
 |---|---|---|---|
-| WARN | `scope_conflict` | `I3395` | shares docs/generated/openapi.json with I3443; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares test/cases/367_an_intent_is_satisfied_only_by_evidence.sh with I3448; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares apps/majordomus-cli/src/capability/builtin/evidence.rs with I3607; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares docs/generated/cli.json with I3757; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares docs/generated/cli.json with I3762; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares docs/generated/cli.json with I3763; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares apps/majordomus-cli/src/cli.rs with I3810; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares docs/generated/cli.json with I3841; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares apps/majordomus-cli/src/capability/builtin/evidence.rs with I4002; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares apps/majordomus-cli/src/commands/evidence.rs with I4006; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares apps/majordomus-cli/src/intent.rs with I4322; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares apps/majordomus-cli/src/intent.rs with I4325; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares apps/majordomus-cli/src/capability/builtin/evidence.rs with I4327; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares apps/majordomus-cli/src/cli.rs with I4418; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares docs/generated/cli.json with I4466; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares apps/majordomus-cli/src/capability/builtin/evidence.rs with I4468; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares apps/majordomus-cli/tests/intent.rs with I4481; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares apps/majordomus-cli/src/capability/builtin/evidence.rs with I4486; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares apps/majordomus-cli/src/capability/builtin/evidence.rs with I4583; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares apps/majordomus-cli/src/commands/evidence.rs with I4622; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares apps/majordomus-cli/src/cli.rs with I4633; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares apps/majordomus-cli/src/cli.rs with I4668; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares apps/majordomus-cli/src/cli.rs with I4674; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares apps/majordomus-cli/src/cli.rs with I4680; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares apps/majordomus-cli/src/intent.rs with I4849; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares test/cases/367_an_intent_is_satisfied_only_by_evidence.sh with I4850; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares test/cases/367_an_intent_is_satisfied_only_by_evidence.sh with I4852; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares apps/majordomus-cli/src/intent.rs with I4853; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares apps/majordomus-cli/src/intent.rs with I4854; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares apps/majordomus-cli/src/intent.rs with I4856; they may not run concurrently |
-| WARN | `scope_conflict` | `I3395` | shares apps/majordomus-cli/src/intent.rs with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I3396` | shares test/cases/2978_an_intent_is_proposed_by_a_capability.sh with I3825; they may not run concurrently |
+| WARN | `scope_conflict` | `I3396` | shares test/cases/2978_an_intent_is_proposed_by_a_capability.sh with I3837; they may not run concurrently |
+| WARN | `scope_conflict` | `I3396` | shares docs/generated/cli.json with I4523; they may not run concurrently |

@@ -101,6 +101,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4306` | shares scripts/ci/design-check with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/CLI.md with I4852; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares README.md with I4858; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/CLI.md with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4309` | shares apps/majordomus-cli/src/intent_review.rs with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I4309` | shares apps/majordomus-cli/src/intent_review.rs with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I4309` | shares apps/majordomus-cli/src/intent_review.rs with I4854; they may not run concurrently |

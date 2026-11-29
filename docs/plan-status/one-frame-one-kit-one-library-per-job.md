@@ -90,3 +90,13 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4534` | shares test/cases with I4806; they may not run concurrently |
 | WARN | `scope_conflict` | `I4534` | shares test/cases with I4807; they may not run concurrently |
 | WARN | `scope_conflict` | `I4534` | shares test/cases with I4808; they may not run concurrently |
+| WARN | `scope_conflict` | `I4534` | shares .ai/repo/ci/gates.yaml with I4838; they may not run concurrently |
+| WARN | `scope_conflict` | `I4534` | shares test/cases with I4841; they may not run concurrently |
+| WARN | `scope_conflict` | `I4534` | shares test/cases with I4849; they may not run concurrently |
+| WARN | `scope_conflict` | `I4534` | shares test/cases with I4850; they may not run concurrently |
+| WARN | `scope_conflict` | `I4534` | shares test/cases with I4852; they may not run concurrently |
+| WARN | `scope_conflict` | `I4534` | shares test/cases with I4853; they may not run concurrently |
+| WARN | `scope_conflict` | `I4534` | shares test/cases with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I4534` | shares .ai/repo/ci/gates.yaml with I4862; they may not run concurrently |
+| WARN | `scope_conflict` | `I4534` | shares test/cases with I4863; they may not run concurrently |
+| WARN | `scope_conflict` | `I4534` | shares test/cases with I4865; they may not run concurrently |

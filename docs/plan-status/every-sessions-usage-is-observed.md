@@ -58,6 +58,11 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3298` | shares .ai/repo/benchmarks/economics/methodology.yaml with I3861; they may not run concurrently |
 | WARN | `scope_conflict` | `I3298` | shares docs/generated/economics.json with I4466; they may not run concurrently |
 | WARN | `scope_conflict` | `I3298` | shares apps/majordomus-cli/tests/economics.rs with I4481; they may not run concurrently |
+| WARN | `scope_conflict` | `I3298` | shares apps/majordomus-cli/src/economics with I4849; they may not run concurrently |
+| WARN | `scope_conflict` | `I3298` | shares apps/majordomus-cli/src/economics with I4853; they may not run concurrently |
+| WARN | `scope_conflict` | `I3298` | shares apps/majordomus-cli/src/economics with I4854; they may not run concurrently |
+| WARN | `scope_conflict` | `I3298` | shares apps/majordomus-cli/src/economics with I4856; they may not run concurrently |
+| WARN | `scope_conflict` | `I3298` | shares apps/majordomus-cli/src/economics with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares .ai/repo/benchmarks/rust/policy.yaml with I3304; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares .ai/repo/benchmarks/rust/policy.yaml with I3307; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares test/cases/83_doctor_budget.sh with I3318; they may not run concurrently |
@@ -81,6 +86,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3299` | shares docs/generated/benchmarks.json with I4466; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares lib/plan.sh with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares apps/majordomus-cli/tests/bench.rs with I4481; they may not run concurrently |
+| WARN | `scope_conflict` | `I3299` | shares test/cases/83_doctor_budget.sh with I4534; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares lib/check.sh with I4567; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares lib/check.sh with I4573; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares lib/plan.sh with I4616; they may not run concurrently |
@@ -91,3 +97,11 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3299` | shares lib/plan.sh with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares lib/check.sh with I4789; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares lib/plan.sh with I4792; they may not run concurrently |
+| WARN | `scope_conflict` | `I3299` | shares apps/majordomus-cli/src/bench/system.rs with I4849; they may not run concurrently |
+| WARN | `scope_conflict` | `I3299` | shares test/cases/83_doctor_budget.sh with I4850; they may not run concurrently |
+| WARN | `scope_conflict` | `I3299` | shares test/cases/83_doctor_budget.sh with I4852; they may not run concurrently |
+| WARN | `scope_conflict` | `I3299` | shares apps/majordomus-cli/src/bench/system.rs with I4853; they may not run concurrently |
+| WARN | `scope_conflict` | `I3299` | shares apps/majordomus-cli/src/bench/system.rs with I4854; they may not run concurrently |
+| WARN | `scope_conflict` | `I3299` | shares apps/majordomus-cli/src/bench/system.rs with I4856; they may not run concurrently |
+| WARN | `scope_conflict` | `I3299` | shares apps/majordomus-cli/src/bench/system.rs with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I3299` | shares test/cases/83_doctor_budget.sh with I4865; they may not run concurrently |

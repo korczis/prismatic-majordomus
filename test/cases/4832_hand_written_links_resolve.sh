@@ -35,6 +35,12 @@ expect_grep 'scripts/lib/markdown-links.awk' "$GATE"
 expect_grep 'scripts/lib/markdown-scan.awk' "$GATE"
 expect_grep '^scripts/ci/reference-check$' "$ROOT/scripts/ci/core-check"
 expect_grep 'scripts/lib/markdown-scan.awk' "$ROOT/scripts/generate-site-data"
+# mawk 1.3.4, the Linux runners' awk, panics on an interval before an alternation, and this Mac's
+# awk does not: no interval is written in the scanners, whatever awk runs this case
+if grep -nE '^[^#]*\{[0-9]+(,[0-9]*)?\}' "$ROOT/scripts/lib/markdown-scan.awk" \
+  "$ROOT/scripts/lib/markdown-links.awk" "$ROOT/scripts/lib/project-links.awk" > "$T/intervals"; then
+  echo "    a scanner writes a regex interval mawk cannot compile:"; cat "$T/intervals"; exit 1
+fi
 
 # ---------------------------------------------------------------- 1. a repository whose links resolve
 R="$T/repo"

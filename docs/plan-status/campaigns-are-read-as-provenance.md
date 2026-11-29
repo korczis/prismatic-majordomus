@@ -28,7 +28,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3167` | shares share/allow with I3280; they may not run concurrently |
 | WARN | `scope_conflict` | `I3167` | shares apps/majordomus-cli/src/metadata/mod.rs with I3312; they may not run concurrently |
 | WARN | `scope_conflict` | `I3167` | shares test/cases/340_a_brief_is_kept_as_received.sh with I3318; they may not run concurrently |
-| WARN | `scope_conflict` | `I3167` | shares share/allow with I3395; they may not run concurrently |
 | WARN | `scope_conflict` | `I3167` | shares test/cases/340_a_brief_is_kept_as_received.sh with I3448; they may not run concurrently |
 | WARN | `scope_conflict` | `I3167` | shares test/cases/340_a_brief_is_kept_as_received.sh with I3607; they may not run concurrently |
 | WARN | `scope_conflict` | `I3167` | shares share/allow with I3763; they may not run concurrently |
@@ -46,6 +45,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3167` | shares share/allow with I4418; they may not run concurrently |
 | WARN | `scope_conflict` | `I3167` | shares share/allow with I4464; they may not run concurrently |
 | WARN | `scope_conflict` | `I3167` | shares share/allow with I4468; they may not run concurrently |
+| WARN | `scope_conflict` | `I3167` | shares test/cases/340_a_brief_is_kept_as_received.sh with I4534; they may not run concurrently |
 | WARN | `scope_conflict` | `I3167` | shares share/allow with I4597; they may not run concurrently |
 | WARN | `scope_conflict` | `I3167` | shares share/allow with I4599; they may not run concurrently |
 | WARN | `scope_conflict` | `I3167` | shares share/allow with I4622; they may not run concurrently |
@@ -62,3 +62,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3167` | shares apps/majordomus-cli/src/metadata/mod.rs with I4854; they may not run concurrently |
 | WARN | `scope_conflict` | `I3167` | shares apps/majordomus-cli/src/metadata/mod.rs with I4856; they may not run concurrently |
 | WARN | `scope_conflict` | `I3167` | shares apps/majordomus-cli/src/metadata/mod.rs with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I3167` | shares test/cases/340_a_brief_is_kept_as_received.sh with I4865; they may not run concurrently |
