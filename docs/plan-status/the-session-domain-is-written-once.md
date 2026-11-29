@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [the-session-domain-is-written-once](https://majordomus.dev/plan/the-session-domain-is-written-once/) | ACTIVE | 1/9 | 1 | 7 | 0 | 0 | 0 | Each lifecycle transition has one implementation in the typed domain; the shell commands keep their arguments, output and exit codes and delegate; a closed record states whether it is complete. |
+| [the-session-domain-is-written-once](https://majordomus.dev/plan/the-session-domain-is-written-once/) | ACTIVE | 1/10 | 2 | 7 | 0 | 0 | 0 | Each lifecycle transition has one implementation in the typed domain; the shell commands keep their arguments, output and exit codes and delegate; a closed record states whether it is complete. |
 
 ## Issues
 
@@ -24,6 +24,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3311](https://majordomus.dev/plan/i3311/) | BLOCKED | 3 | I3142 | Generated sequences of episode events never move an episode in a way its transition table forbids |
 | [I3313](https://majordomus.dev/plan/i3313/) | BLOCKED | 4 | I3146 | A failing verification in a closed session record says whether the ledger already held it failing at the task's base |
 | [I3320](https://majordomus.dev/plan/i3320/) | DONE | 0 | — | A lifecycle command run against an absent or stale executable fails loudly and never falls back to a shell writer |
+| [I4865](https://majordomus.dev/plan/i4865/) | READY | 0 | — | A handover can be closed or superseded: `handover close <record> --because <commit|pr|issue>` marks it superseded without deleting it, and context, the brief and `handover --resolve` stop surfacing it |
 
 ## Findings
 
