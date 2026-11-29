@@ -420,7 +420,12 @@ resolve_release() {
              "Install a pre-release by name: --version $MJ_TAG" \
              "Metadata: $MJ_METADATA_URL" ;;
   esac
+  resolve_artifact
+}
 
+# The artifact the resolved release publishes for $MJ_TARGET. Called again when the target
+# changes after a probe (stage_artifact), against the same metadata.
+resolve_artifact() {
   MJ_ARTIFACT=$(artifact_field "$MJ_TMP/release.json" "$MJ_TARGET" name)
   MJ_URL=$(artifact_field "$MJ_TMP/release.json" "$MJ_TARGET" url)
   MJ_SHA256=$(artifact_field "$MJ_TMP/release.json" "$MJ_TARGET" sha256)
@@ -688,6 +693,85 @@ cleanup() {
   exit "$code"
 }
 
+# Download the artifact of $MJ_TARGET, verify it, unpack it into a directory of $MJ_TMP and
+# run its native executable there. Nothing under the prefix is created or locked yet: a
+# refused or unusable download leaves the machine as it was, and a second installer is not
+# kept waiting on the network. It is called as a plain command, never as an `if` condition,
+# so `set -e` holds inside it; what the machine can run is answered in $MJ_RUNS (1 or 0).
+fetch_artifact() {
+  step "Downloading $MJ_ARTIFACT ..."
+  http_get "$MJ_URL" "$MJ_TMP/$MJ_ARTIFACT" || fail "the artifact could not be downloaded" \
+    "url: $MJ_URL" \
+    "The release metadata named it, and the download did not succeed."
+  actual_size=$(wc -c < "$MJ_TMP/$MJ_ARTIFACT" | tr -d ' ')
+  [ "$actual_size" = "$MJ_SIZE" ] || fail "the download is not the size the release records" \
+    "artifact: $MJ_ARTIFACT" \
+    "expected: $MJ_SIZE bytes" \
+    "received: $actual_size bytes" \
+    "The download was discarded; this is what a truncated transfer looks like."
+
+  step "Verifying the digest ..."
+  verify_checksum "$MJ_TMP/$MJ_ARTIFACT" "$MJ_SHA256"
+  step "Verifying the provenance ..."
+  verify_provenance "$MJ_TMP/$MJ_ARTIFACT"
+  validate_archive "$MJ_TMP/$MJ_ARTIFACT" "$MJ_ROOT"
+
+  probe="$MJ_TMP/probe.$MJ_TARGET"
+  rm -rf "$probe"; mkdir -p "$probe"
+  tar -xzf "$MJ_TMP/$MJ_ARTIFACT" -C "$probe" || fail "the archive could not be unpacked" \
+    "artifact: $MJ_ARTIFACT" "Nothing was installed."
+  check_tree "$probe"
+  probe_native "$probe/$MJ_ROOT/libexec/$MJ_BINARY-cli"
+}
+
+# Unpack the verified archive into a fresh $MJ_STAGE beside the installed trees, under the
+# lock, so that moving it into place is a rename on one file system.
+stage_artifact() {
+  MJ_STAGE="$MJ_PREFIX/.staging.$$"
+  rm -rf "$MJ_STAGE"; mkdir -p "$MJ_STAGE"
+  step "Unpacking ..."
+  tar -xzf "$MJ_TMP/$MJ_ARTIFACT" -C "$MJ_STAGE" || fail "the archive could not be unpacked" \
+    "artifact: $MJ_ARTIFACT" "prefix: $MJ_PREFIX" "Nothing was installed."
+  check_tree "$MJ_STAGE"
+}
+
+# The unpacked tree holds the launcher, and the launcher reports the release's version.
+check_tree() {
+  candidate="$1/$MJ_ROOT/bin/$MJ_BINARY"
+  [ -f "$candidate" ] || fail "the archive holds no $MJ_ROOT/bin/$MJ_BINARY" \
+    "artifact: $MJ_ARTIFACT" "Nothing was installed."
+  chmod 0755 "$candidate" "$1/$MJ_ROOT/bin/$MJ_BINARY-mcp" 2>/dev/null || true
+  [ -x "$candidate" ] || fail "the unpacked $MJ_BINARY is not executable" "Nothing was installed."
+
+  reported=$("$candidate" version 2>/dev/null | sed -n "s/^$MJ_BINARY \\(.*\\)\$/\\1/p" | head -n 1)
+  [ "$reported" = "$MJ_VERSION" ] || fail "the unpacked executable reports another version" \
+    "release:  v$MJ_VERSION" \
+    "reported: ${reported:-nothing}" \
+    "This is what a mismatched release looks like. Nothing was installed."
+}
+
+# The launcher in bin/ is shell and answers `version` without loading the native
+# executable, so it says nothing about whether this machine can run the release. A glibc
+# build needs the glibc it was linked against or newer: Ubuntu 18.04 has 2.27, and a build
+# from a current runner needs 2.32 and more, which the loader reports as
+# "version `GLIBC_2.32' not found" before main. So the native executable itself is run.
+# Any failure to start counts, not only the loader's: a crash or a refused exec on this
+# machine is as much a reason to try the other build. $MJ_PROBE keeps what it said.
+probe_native() {
+  native=$1
+  MJ_RUNS=1
+  MJ_PROBE=''
+  [ "$MJ_OS" = linux ] || return 0
+  [ -f "$native" ] || fail "the archive holds no $MJ_ROOT/libexec/$MJ_BINARY-cli" \
+    "artifact: $MJ_ARTIFACT" "The launcher has no executable to run. Nothing was installed."
+  chmod 0755 "$native" 2>/dev/null || true
+  if MJ_PROBE=$("$native" --version 2>&1 >/dev/null); then return 0; fi
+  MJ_RUNS=0
+  MJ_PROBE=$(printf '%s\n' "$MJ_PROBE" | grep -m 1 'GLIBC\|not found\|No such file' \
+    || printf '%s\n' "$MJ_PROBE" | head -n 1)
+  return 0
+}
+
 main() {
   parse_arguments "$@"
   MJ_TMP=$(mktemp -d 2>/dev/null || mktemp -d -t majordomus) || {
@@ -754,22 +838,24 @@ REPORT
     exit 0
   fi
 
-  step "Downloading $MJ_ARTIFACT ..."
-  http_get "$MJ_URL" "$MJ_TMP/$MJ_ARTIFACT" || fail "the artifact could not be downloaded" \
-    "url: $MJ_URL" \
-    "The release metadata named it, and the download did not succeed."
-  actual_size=$(wc -c < "$MJ_TMP/$MJ_ARTIFACT" | tr -d ' ')
-  [ "$actual_size" = "$MJ_SIZE" ] || fail "the download is not the size the release records" \
-    "artifact: $MJ_ARTIFACT" \
-    "expected: $MJ_SIZE bytes" \
-    "received: $actual_size bytes" \
-    "The download was discarded; this is what a truncated transfer looks like."
-
-  step "Verifying the digest ..."
-  verify_checksum "$MJ_TMP/$MJ_ARTIFACT" "$MJ_SHA256"
-  step "Verifying the provenance ..."
-  verify_provenance "$MJ_TMP/$MJ_ARTIFACT"
-  validate_archive "$MJ_TMP/$MJ_ARTIFACT" "$MJ_ROOT"
+  fetch_artifact
+  if [ "$MJ_RUNS" = 0 ]; then
+    [ "$MJ_LIBC" = gnu ] || fail "the release's executable does not start on this machine" \
+      "artifact: $MJ_ARTIFACT" "probe: ${MJ_PROBE:-the executable did not start}" \
+      "Nothing was installed."
+    say "The glibc build cannot run here: ${MJ_PROBE:-its executable did not start}."
+    say "Installing the statically linked musl build of the same release instead."
+    MJ_LIBC=musl
+    resolve_target "$MJ_OS" "$MJ_ARCH" "$MJ_LIBC"
+    [ -n "$MJ_TARGET" ] && [ "$MJ_TARGET_STATUS" != unavailable ] || fail \
+      "this machine cannot run the glibc build, and no musl build is offered for it" \
+      "probe: ${MJ_PROBE:-the executable did not start}" "Nothing was installed."
+    resolve_artifact
+    fetch_artifact
+    [ "$MJ_RUNS" = 1 ] || fail "the release's executable does not start on this machine" \
+      "artifact: $MJ_ARTIFACT" "probe: ${MJ_PROBE:-the executable did not start}" \
+      "Nothing was installed."
+  fi
 
   mkdir -p "$MJ_PREFIX" || fail "cannot create the installation prefix" \
     "prefix: $MJ_PREFIX" \
@@ -785,21 +871,7 @@ REPORT
     "Choose another with --install-dir, or make it writable. This installer never uses sudo."
 
   lock_prefix
-  MJ_STAGE="$MJ_PREFIX/.staging.$$"
-  rm -rf "$MJ_STAGE"; mkdir -p "$MJ_STAGE"
-  step "Unpacking ..."
-  tar -xzf "$MJ_TMP/$MJ_ARTIFACT" -C "$MJ_STAGE"
-  candidate="$MJ_STAGE/$MJ_ROOT/bin/$MJ_BINARY"
-  [ -f "$candidate" ] || fail "the archive holds no $MJ_ROOT/bin/$MJ_BINARY" \
-    "artifact: $MJ_ARTIFACT" "Nothing was installed."
-  chmod 0755 "$candidate" "$MJ_STAGE/$MJ_ROOT/bin/$MJ_BINARY-mcp" 2>/dev/null || true
-  [ -x "$candidate" ] || fail "the unpacked $MJ_BINARY is not executable" "Nothing was installed."
-
-  reported=$("$candidate" version 2>/dev/null | sed -n "s/^$MJ_BINARY \\(.*\\)\$/\\1/p" | head -n 1)
-  [ "$reported" = "$MJ_VERSION" ] || fail "the unpacked executable reports another version" \
-    "release:  v$MJ_VERSION" \
-    "reported: ${reported:-nothing}" \
-    "This is what a mismatched release looks like. Nothing was installed."
+  stage_artifact
 
   step "Installing ..."
   install_tree
