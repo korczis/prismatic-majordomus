@@ -746,12 +746,17 @@ mod tests {
         assert!(!html.contains("Directive"), "{html}");
         assert!(html.contains("never, in this checkout"), "{html}");
         let none = evolve(&answer(STATUS, json!({}))).render();
-        assert!(none.contains("No session has closed with an evolve verdict"), "{none}");
+        assert!(
+            none.contains("No session has closed with an evolve verdict"),
+            "{none}"
+        );
         let failed = Answer {
             value: Err("no status".to_string()),
             ..answer(STATUS, json!({}))
         };
-        assert!(evolve(&failed).render().contains("The status did not answer."));
+        assert!(evolve(&failed)
+            .render()
+            .contains("The status did not answer."));
     }
 
     /// The deriver's panel says the judgement in words and every finding the status carries;

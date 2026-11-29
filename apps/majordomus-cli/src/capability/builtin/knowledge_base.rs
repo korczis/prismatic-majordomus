@@ -1605,16 +1605,38 @@ mod tests {
         let v = v.expect("a verdict");
         assert_eq!(v.verdict, "run");
         assert_eq!(v.factors, ["a", "b", "c"]);
-        assert_eq!(v.directive.as_deref(), Some(evolve_directive("two new lines").as_str()));
+        assert_eq!(
+            v.directive.as_deref(),
+            Some(evolve_directive("two new lines").as_str())
+        );
         assert!(v.directive.unwrap().starts_with("run the evolve skill now"));
         assert!(r.is_none());
 
-        let (v, r) = evolve_of(&[verdict("t1", "run", "x"), run("t2", "start"), run("t3", "end")]);
+        let (v, r) = evolve_of(&[
+            verdict("t1", "run", "x"),
+            run("t2", "start"),
+            run("t3", "end"),
+        ]);
         let v = v.unwrap();
-        assert_eq!(v.directive, None, "a run that followed the verdict discharges it");
-        assert_eq!(v.followed_by.as_deref(), Some("t2"), "the first run after it is named");
+        assert_eq!(
+            v.directive, None,
+            "a run that followed the verdict discharges it"
+        );
+        assert_eq!(
+            v.followed_by.as_deref(),
+            Some("t2"),
+            "the first run after it is named"
+        );
         let r = r.unwrap();
-        assert_eq!((r.phase.as_str(), r.episode.as_str(), r.from.as_str(), r.to.as_str()), ("end", "s-run", "a1", "b2"));
+        assert_eq!(
+            (
+                r.phase.as_str(),
+                r.episode.as_str(),
+                r.from.as_str(),
+                r.to.as_str()
+            ),
+            ("end", "s-run", "a1", "b2")
+        );
 
         let (v, _) = evolve_of(&[
             verdict("t1", "run", "x"),
@@ -1622,7 +1644,11 @@ mod tests {
             json!({"ts": "t3", "event": "evolve.readiness", "episode": "s-3"}),
         ]);
         let v = v.unwrap();
-        assert_eq!((v.verdict.as_str(), v.reason.as_str()), ("defer", "claimed"), "a line with no verdict is not one");
+        assert_eq!(
+            (v.verdict.as_str(), v.reason.as_str()),
+            ("defer", "claimed"),
+            "a line with no verdict is not one"
+        );
         assert_eq!(v.directive, None, "only run directs");
     }
 

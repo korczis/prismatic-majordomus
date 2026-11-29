@@ -1887,12 +1887,21 @@ mod tests {
         assert_eq!(none, a_brief(), "no verdict changes nothing");
 
         let mut run = a_brief();
-        run.lines.push("answered by  this_process (no server)".into());
-        let run = run.with_evolve(Some(verdict("run", Some(evolve_directive("two new lines")))));
+        run.lines
+            .push("answered by  this_process (no server)".into());
+        let run = run.with_evolve(Some(verdict(
+            "run",
+            Some(evolve_directive("two new lines")),
+        )));
         let n = run.lines.len();
-        assert!(run.lines[n - 1].starts_with("answered by"), "{:?}", run.lines);
         assert!(
-            run.lines[n - 2].starts_with("evolve       run (episode s-1): run the evolve skill now"),
+            run.lines[n - 1].starts_with("answered by"),
+            "{:?}",
+            run.lines
+        );
+        assert!(
+            run.lines[n - 2]
+                .starts_with("evolve       run (episode s-1): run the evolve skill now"),
             "{:?}",
             run.lines
         );
