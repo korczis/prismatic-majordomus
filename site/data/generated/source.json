@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.4.0",
-  "source_hash": "20fad932f1c0a5f7e145ac13c408900fbf26e02e4288c0e03c65487ce41037ae",
+  "source_hash": "c7c7636a94f58c5bc6697ba9ab78e67453be498ab3371814110a4375e580900c",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -946,6 +946,7 @@
     "test/cases/4618_the_resolver_borrows_a_sibling_executable.sh",
     "test/cases/4627_a_merge_does_not_borrow_a_foreign_executable.sh",
     "test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
+    "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
     "test/cases/4665_a_host_lists_its_runtimes.sh",
     "test/cases/46_cross_surface.sh",
     "test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh",
@@ -2876,6 +2877,7 @@
     ".ai/repo/project/issues/I4632.yaml",
     ".ai/repo/project/issues/I4633.yaml",
     ".ai/repo/project/issues/I4634.yaml",
+    ".ai/repo/project/issues/I4652.yaml",
     ".ai/repo/project/issues/I4665.yaml",
     ".ai/repo/project/issues/I4668.yaml",
     ".ai/repo/project/issues/I4669.yaml",

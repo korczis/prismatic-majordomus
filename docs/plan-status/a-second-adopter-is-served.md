@@ -133,6 +133,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4260` | shares lib/check.sh with I4567; they may not run concurrently |
 | WARN | `scope_conflict` | `I4260` | shares lib/check.sh with I4573; they may not run concurrently |
 | WARN | `scope_conflict` | `I4260` | shares lib/start.sh with I4581; they may not run concurrently |
+| WARN | `scope_conflict` | `I4260` | shares lib/start.sh with I4652; they may not run concurrently |
 | WARN | `scope_conflict` | `I4260` | shares bin/majordomus with I4741; they may not run concurrently |
 | WARN | `scope_conflict` | `I4260` | shares lib/start.sh with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I4260` | shares lib/check.sh with I4789; they may not run concurrently |

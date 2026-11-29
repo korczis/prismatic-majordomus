@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-bounded-task-is-carried-to-accepted-work](https://majordomus.dev/plan/a-bounded-task-is-carried-to-accepted-work/) | PLANNED | 0/15 | 14 | 1 | 0 | 0 | 0 | Every row reads wired with its proof run: each break is closed in the owner it names by the smallest change that unblocks its user step, with a case that fails before the change, and the stranger fixture and the in-repo pass, run again, reach acceptance with no hand-written state and no step outside its budget. |
+| [a-bounded-task-is-carried-to-accepted-work](https://majordomus.dev/plan/a-bounded-task-is-carried-to-accepted-work/) | PLANNED | 0/16 | 15 | 1 | 0 | 0 | 0 | Every row reads wired with its proof run: each break is closed in the owner it names by the smallest change that unblocks its user step, with a case that fails before the change, and the stranger fixture and the in-repo pass, run again, reach acceptance with no hand-written state and no step outside its budget. |
 
 ## Issues
 
@@ -30,6 +30,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4573](https://majordomus.dev/plan/i4573/) | READY | 0 | — | A commit or push from a worktree with no active task is told so, in a supervised repository |
 | [I4628](https://majordomus.dev/plan/i4628/) | READY | 0 | — | A completed finish whose verified tree is not in a commit reads as not committed in its first line, under the shipped policy |
 | [I4632](https://majordomus.dev/plan/i4632/) | READY | 0 | — | A task withdraws a requirement token it declared in error, with a reason the ledger keeps, and never one its change set implies |
+| [I4652](https://majordomus.dev/plan/i4652/) | READY | 0 | — | start's refusal over an active task names who opened it and how long ago, and offers a worktree of its own when that task is another session's |
 
 ## Findings
 
@@ -190,6 +191,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4468` | shares lib with I4628; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares lib with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares apps/majordomus-cli/src/capability/builtin with I4632; they may not run concurrently |
+| WARN | `scope_conflict` | `I4468` | shares lib with I4652; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares share/schemas/majordomus/policy with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares share/allow with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares share/schemas/majordomus/policy with I4671; they may not run concurrently |
@@ -245,3 +247,5 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4632` | shares docs/CLI.md with I4804; they may not run concurrently |
 | WARN | `scope_conflict` | `I4632` | shares lib/finish.sh with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I4632` | shares docs/CLI.md with I4808; they may not run concurrently |
+| WARN | `scope_conflict` | `I4652` | shares lib/start.sh with I4753; they may not run concurrently |
+| WARN | `scope_conflict` | `I4652` | shares lib/start.sh with I4805; they may not run concurrently |
