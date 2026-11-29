@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [development-runtime](https://majordomus.dev/plan/development-runtime/) | ACTIVE | 76/113 | 21 | 16 | 0 | 0 | 1 | A development transition is decided in exactly one place — a `capability!` of kind `command` in the Rust registry — and every surface that offers it is a projection: the CLI, the MCP tool, the HTTP route, the OpenAPI operation and the Cockpit's generated runner form, none of them written by hand. The lifecycle stops being a second program with no surfaces, and the execution history a development surface would show exists somewhere durable. |
+| [development-runtime](https://majordomus.dev/plan/development-runtime/) | ACTIVE | 76/114 | 21 | 17 | 0 | 0 | 1 | A development transition is decided in exactly one place — a `capability!` of kind `command` in the Rust registry — and every surface that offers it is a projection: the CLI, the MCP tool, the HTTP route, the OpenAPI operation and the Cockpit's generated runner form, none of them written by hand. The lifecycle stops being a second program with no surfaces, and the execution history a development surface would show exists somewhere durable. |
 
 ## Issues
 
@@ -129,6 +129,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4375](https://majordomus.dev/plan/i4375/) | READY | 0 | — | An offload's fetch into the host's checkout waits its turn instead of failing the derive |
 | [I4565](https://majordomus.dev/plan/i4565/) | DONE | 0 | — | The kit licence judge starts its git through the busy retry, so a stand-in git written a moment ago is waited for, not failed |
 | [I4566](https://majordomus.dev/plan/i4566/) | DONE | 0 | — | The across-machines tests take the lease as held once its holder record reads, not once its file exists |
+| [I4703](https://majordomus.dev/plan/i4703/) | BLOCKED | 1 | I4346 | A task another session opened is closed only when the liveness predicate says its worktree is reclaimable; otherwise finish refuses and names the evidence of life |
 
 ## Findings
 
@@ -343,6 +344,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4682; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4683; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4684; they may not run concurrently |
+| WARN | `scope_conflict` | `I1997` | shares test/cases with I4702; they may not run concurrently |
+| WARN | `scope_conflict` | `I1997` | shares test/cases with I4704; they may not run concurrently |
+| WARN | `scope_conflict` | `I1997` | shares test/cases with I4706; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4718; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4741; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4753; they may not run concurrently |
@@ -533,6 +537,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I4682; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I4683; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I4684; they may not run concurrently |
+| WARN | `scope_conflict` | `I2059` | shares test/cases with I4702; they may not run concurrently |
+| WARN | `scope_conflict` | `I2059` | shares test/cases with I4704; they may not run concurrently |
+| WARN | `scope_conflict` | `I2059` | shares test/cases with I4706; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I4718; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I4741; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I4753; they may not run concurrently |
@@ -726,6 +733,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I4682; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I4683; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I4684; they may not run concurrently |
+| WARN | `scope_conflict` | `I2114` | shares test/cases with I4702; they may not run concurrently |
+| WARN | `scope_conflict` | `I2114` | shares docs/CLI.md with I4704; they may not run concurrently |
+| WARN | `scope_conflict` | `I2114` | shares docs/CLI.md with I4706; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I4718; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I4741; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares lib/start.sh with I4753; they may not run concurrently |
@@ -747,6 +757,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2114` | shares docs/CLI.md with I4808; they may not run concurrently |
 | WARN | `scope_conflict` | `I2485` | shares test/cases with I3754; they may not run concurrently |
 | WARN | `scope_conflict` | `I2485` | shares test/cases with I3827; they may not run concurrently |
+| WARN | `scope_conflict` | `I2485` | shares test/cases with I4701; they may not run concurrently |
 | WARN | `scope_conflict` | `I2487` | shares apps/majordomus-cli/src/http with I2488; they may not run concurrently |
 | WARN | `scope_conflict` | `I2487` | shares test/cases with I2750; they may not run concurrently |
 | WARN | `scope_conflict` | `I2487` | shares apps/majordomus-cli/src/http with I3842; they may not run concurrently |
@@ -847,6 +858,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2690` | shares apps/majordomus-cli/src/capability/builtin/ with I4679; they may not run concurrently |
 | WARN | `scope_conflict` | `I2690` | shares apps/majordomus-cli/src/capability/builtin/ with I4680; they may not run concurrently |
 | WARN | `scope_conflict` | `I2690` | shares apps/majordomus-cli/src/mesh/ with I4683; they may not run concurrently |
+| WARN | `scope_conflict` | `I2690` | shares apps/majordomus-cli/src/capability/builtin/ with I4704; they may not run concurrently |
 | WARN | `scope_conflict` | `I2690` | shares apps/majordomus-cli/src/capability/builtin/ with I4740; they may not run concurrently |
 | WARN | `scope_conflict` | `I2690` | shares .ai/repo/policy.yaml with I4741; they may not run concurrently |
 | WARN | `scope_conflict` | `I2690` | shares apps/majordomus-cli/src/capability/builtin/ with I4753; they may not run concurrently |
@@ -1072,6 +1084,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I4682; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I4683; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I4684; they may not run concurrently |
+| WARN | `scope_conflict` | `I2714` | shares test/cases with I4702; they may not run concurrently |
+| WARN | `scope_conflict` | `I2714` | shares test/cases with I4704; they may not run concurrently |
+| WARN | `scope_conflict` | `I2714` | shares test/cases with I4706; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I4718; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I4741; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I4753; they may not run concurrently |
