@@ -80676,7 +80676,7 @@
             ".ai/repo/project/issues/I4524.yaml",
             ".github/workflows/telemetry.yml",
             ".ai/repo/ci/telemetry.yaml",
-            "test/cases/4524_telemetry_does_not_run_for_a_cancelled_validate_run.sh",
+            "test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh",
             "docs/CI.md",
             "site/content/plan/I4524.md"
           ],
@@ -80684,9 +80684,9 @@
             "a-change-is-judged-in-minutes#pr-verdict-within-five-minutes"
           ],
           "slug": "telemetry-does-not-run-for-a-cancelled-validate-run",
-          "updated_at": "2026-10-30",
+          "updated_at": "2026-11-18",
           "validation": [
-            "bash test/run.sh 4524_telemetry_does_not_run_for_a_cancelled_validate_run",
+            "bash test/run.sh 4653_telemetry_does_not_run_for_a_cancelled_validate_run",
             "actionlint .github/workflows/telemetry.yml",
             "bin/majordomus plan validate"
           ]
@@ -113905,6 +113905,13 @@
         "label": "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
         "route": "/cockpit/objects/test/test-cases-4652-start-refusal-names-the-active-task-owner-sh",
         "source": "test/cases/4652_start_refusal_names_the_active_task_owner.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh",
+        "kind": "test",
+        "label": "test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh",
+        "route": "/cockpit/objects/test/test-cases-4653-telemetry-does-not-run-for-a-cancelled-validate-run-sh",
+        "source": "test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh"
       },
       {
         "id": "majordomus://test/test/cases/4665_a_host_lists_its_runtimes.sh",
@@ -164794,6 +164801,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4665_a_host_lists_its_runtimes.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -169945,8 +169957,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4623,
-      "edges": 10396,
+      "nodes": 4624,
+      "edges": 10397,
       "acyclic": false,
       "truncated": false
     }

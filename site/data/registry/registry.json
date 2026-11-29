@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "20ca3d769f9d2cb82324dcb91d63c45caf2c857acc219baad32ce30f34ea5804",
+    "fingerprint": "556224092de8767489e463bf47bfdf1aa91f9f9735c64b7397503aac53bc5081",
     "summary": {
-      "total": 4145,
+      "total": 4146,
       "builtin": 235,
-      "declarative": 3910,
+      "declarative": 3911,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3910
+        "resource": 3911
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3920
+        "implemented": 3921
       },
       "mcp_tools": 219,
-      "mcp_resources": 3968,
+      "mcp_resources": 3969,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 715,
+        "capabilities": 716,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "a745103cce3d05fd34baef3643f044987a5364724529ceaed01556c068d78dfa",
+    "fingerprint": "f8d32db423825f44e166fc976b3d09d3d0a69cd3bcdb237a9719cc77d57ddaa3",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100900,7 +100900,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 715,
+      "test": 716,
       "use-case": 49,
       "workspace": 1
     },
@@ -108078,7 +108078,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 49675
+        "bytes": 50804
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -125908,7 +125908,7 @@
         "kind": "issue",
         "identity": "I4524",
         "title": "Telemetry does not run for a validate run that was cancelled",
-        "description": "The export job of .github/workflows/telemetry.yml carries `if: github.event.workflow_run.conclusion != 'cancelled'`. A validate run that was cancelled then starts no telemetry job and takes no hosted runner slot: the workflow run is recorded as skipped and no runner is assigned. The model .ai/repo/ci/telemetry.yaml declares the same condition (trigger.skip_conclusions: [cancelled]), and the workflow stays its adapter. Case 4524 reads the workflow and the model and fails when the job has no such condition or when the two disagree. docs/CI.md, section Telemetry, says a cancelled run is not exported, and why.",
+        "description": "The export job of .github/workflows/telemetry.yml carries `if: github.event.workflow_run.conclusion != 'cancelled'`. A validate run that was cancelled then starts no telemetry job and takes no hosted runner slot: the workflow run is recorded as skipped and no runner is assigned. The model .ai/repo/ci/telemetry.yaml declares the same condition (trigger.skip_conclusions: [cancelled]), and the workflow stays its adapter. Case 4653 reads the workflow and the model and fails when the job has no such condition or when the two disagree. docs/CI.md, section Telemetry, says a cancelled run is not exported, and why.",
         "path": ".ai/repo/project/issues/I4524.yaml",
         "section": "project",
         "source_class": "issue",
@@ -141524,6 +141524,14 @@
         "bytes": 2994
       },
       {
+        "uri": "majordomus://test/test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh",
+        "kind": "test",
+        "identity": "test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh",
+        "path": "test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh",
+        "source_class": "case",
+        "bytes": 5833
+      },
+      {
         "uri": "majordomus://test/test/cases/4665_a_host_lists_its_runtimes.sh",
         "kind": "test",
         "identity": "test/cases/4665_a_host_lists_its_runtimes.sh",
@@ -144216,7 +144224,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 715
+      "objects": 716
     },
     {
       "name": "use-case",
