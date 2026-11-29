@@ -483,6 +483,19 @@ fixture_repo() {
     fi
     :                       # the loop body never ends on a false test: `set -e` would stop it
   done
+  # A case that declares it covers a workflow (`# majordomus-covers: workflow:<file>`) brings
+  # that workflow. Doctor resolves the declaration against .github/workflows/, which the
+  # fixture holds as soon as any contract tracks one file there (validate.yml above), so a
+  # fixture with the cases and without the named file failed every use-case scenario that
+  # runs doctor: case 4653 names telemetry.yml, and case 10 refused at its first generate.
+  if [ -d "$dst/test/cases" ] && [ -d "$ROOT/.github/workflows" ]; then
+    for f in $(sed -n 's/^# majordomus-covers:.*workflow:\([A-Za-z0-9._-]*\).*/\1/p' \
+      "$dst"/test/cases/*.sh 2>/dev/null | LC_ALL=C sort -u); do
+      [ -f "$ROOT/.github/workflows/$f" ] && [ ! -e "$dst/.github/workflows/$f" ] || continue
+      mkdir -p "$dst/.github/workflows"
+      cp "$ROOT/.github/workflows/$f" "$dst/.github/workflows/$f"
+    done
+  fi
 }
 
 # A local HTTP server over a directory, for the cases that must exercise a real download
