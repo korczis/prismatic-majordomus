@@ -35,7 +35,7 @@ grep -q 'majordomus://skill/brainstorm' "$ROOT/.ai/repo/profiles/explore.yaml" \
   || { echo "    this repository's explore profile does not invoke the brainstorm skill"; exit 1; }
 # a shipped profile invokes only a skill the install ships: an invocation of a skill a fresh
 # layer lacks fails its skills verify and doctor (the critique of 2026-11-28)
-for ref in $(grep -oh 'majordomus://skill/[a-z0-9-]*' "$ROOT"/share/skeleton/profiles/*.yaml | sort -u); do
+for ref in $(grep -oh 'majordomus://skill/[a-z0-9-]*' "$ROOT"/share/skeleton/profiles/*.yaml | LC_ALL=C sort -u); do
   [ -f "$ROOT/share/skeleton/ai/repo/skills/${ref#majordomus://skill/}/SKILL.md" ] \
     || { echo "    a shipped profile invokes $ref, which no install receives"; exit 1; }
 done

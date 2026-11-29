@@ -440,40 +440,40 @@ mj_shipped_stage() {
 # puts back what was there. Either way nothing is left without its row, no row names a file
 # that was not written, and the command fails, saying what failed.
 mj_shipped_commit() {
-  local plan="$1" mode="$2" v kind src dst new got stamp rel work made n=0
+  local plan="$1" mode="$2" v kind src dst new got stamp rel tmp made n=0
   stamp="$(mj_shipped_stamp)"; rel="$(mj_rel "$stamp")"
-  work="$(mktemp -d "${TMPDIR:-/tmp}/mj.ship.XXXXXX")"
-  cp "$plan.rows" "$work/rows"; : > "$work/staged"; : > "$work/landed"
+  tmp="$(mktemp -d "${TMPDIR:-/tmp}/mj.ship.XXXXXX")"
+  cp "$plan.rows" "$tmp/rows"; : > "$tmp/staged"; : > "$tmp/landed"
   while IFS=$'\t' read -r v kind src dst new; do
     case "$mode:$v" in init:add|update:add|update:refresh) ;; *) continue ;; esac
     # recorded before anything is written: a copy that fails half way leaves a .mj-tmp, and a
     # skill's directory may be this delivery's own; the way out removes both
     made=""; [ -d "$(dirname "$MJ_ROOT/$dst")" ] || made="$(dirname "$MJ_ROOT/$dst")"
-    printf '%s\t%s\t%s\n' "$v" "$dst" "$made" >> "$work/staged"
+    printf '%s\t%s\t%s\n' "$v" "$dst" "$made" >> "$tmp/staged"
     if ! { mkdir -p "$(dirname "$MJ_ROOT/$dst")" && cp "$MJ_SKELETON_DIR/$src" "$MJ_ROOT/$dst.mj-tmp"; } 2>/dev/null; then
-      mj_shipped_abort "$work" "cannot write $dst"
+      mj_shipped_abort "$tmp" "cannot write $dst"
     fi
     got="$(mj_sha256_hex "$MJ_ROOT/$dst.mj-tmp" 2>/dev/null)"
-    [ -n "$got" ] && [ "$got" = "$new" ] || mj_shipped_abort "$work" "the copy written at $dst does not hold the bytes the tool ships"
-    d="$dst" awk -F'\t' '$2 != ENVIRON["d"]' "$work/rows" > "$work/rows.next" \
-      && printf '%s\t%s\t%s\t%s\n' "$new" "$dst" "$kind" "$src" >> "$work/rows.next" \
-      && mv "$work/rows.next" "$work/rows" || mj_shipped_abort "$work" "cannot record $dst"
+    [ -n "$got" ] && [ "$got" = "$new" ] || mj_shipped_abort "$tmp" "the copy written at $dst does not hold the bytes the tool ships"
+    d="$dst" awk -F'\t' '$2 != ENVIRON["d"]' "$tmp/rows" > "$tmp/rows.next" \
+      && printf '%s\t%s\t%s\t%s\n' "$new" "$dst" "$kind" "$src" >> "$tmp/rows.next" \
+      && mv "$tmp/rows.next" "$tmp/rows" || mj_shipped_abort "$tmp" "cannot record $dst"
     n=$((n + 1))
   done < "$plan"
-  if [ "$n" = 0 ]; then rm -rf "${work:?}"; return 0; fi
+  if [ "$n" = 0 ]; then rm -rf "$tmp"; return 0; fi
   [ -f "$stamp" ] || [ "$mode" != init ] || MJ_INIT_CREATED="$MJ_INIT_CREATED $rel"
   if ! { mkdir -p "$(dirname "$stamp")" \
          && { printf '# %s\n' "$MJ_SHIPPED_STAMP_FORMAT"
               printf '# written by majordomus init and update for each profile or skill the tool ships that they wrote here\n'
-              LC_ALL=C sort -t"$(printf '\t')" -k2,2 "$work/rows"; } > "$stamp.mj-tmp"; } 2>/dev/null; then
-    mj_shipped_abort "$work" "cannot write $rel"
+              LC_ALL=C sort -t"$(printf '\t')" -k2,2 "$tmp/rows"; } > "$stamp.mj-tmp"; } 2>/dev/null; then
+    mj_shipped_abort "$tmp" "cannot write $rel"
   fi
   while IFS=$'\t' read -r v dst made; do
-    if [ "$v" = refresh ] && ! mv "$MJ_ROOT/$dst" "$MJ_ROOT/$dst.mj-old"; then mj_shipped_abort "$work" "cannot replace $dst"; fi
-    mv "$MJ_ROOT/$dst.mj-tmp" "$MJ_ROOT/$dst" || mj_shipped_abort "$work" "cannot replace $dst"
-    printf '%s\t%s\n' "$v" "$dst" >> "$work/landed"
-  done < "$work/staged"
-  mv "$stamp.mj-tmp" "$stamp" || mj_shipped_abort "$work" "cannot replace $rel"
+    if [ "$v" = refresh ] && ! mv "$MJ_ROOT/$dst" "$MJ_ROOT/$dst.mj-old"; then mj_shipped_abort "$tmp" "cannot replace $dst"; fi
+    mv "$MJ_ROOT/$dst.mj-tmp" "$MJ_ROOT/$dst" || mj_shipped_abort "$tmp" "cannot replace $dst"
+    printf '%s\t%s\n' "$v" "$dst" >> "$tmp/landed"
+  done < "$tmp/staged"
+  mv "$stamp.mj-tmp" "$stamp" || mj_shipped_abort "$tmp" "cannot replace $rel"
   while IFS=$'\t' read -r v dst; do
     rm -f "${MJ_ROOT:?}/${dst:?}.mj-old"
     case "$mode:$v" in
@@ -481,20 +481,20 @@ mj_shipped_commit() {
       *:add) printf 'shipped: added %s\n' "$dst" ;;
       *) printf 'shipped: refreshed %s\n' "$dst" ;;
     esac
-  done < "$work/landed"
-  rm -rf "${work:?}"
+  done < "$tmp/landed"
+  rm -rf "$tmp"
 }
 # the way out of mj_shipped_commit: what landed is put back, what was staged removed (with a
 # directory the delivery made), and the command fails naming why. Every put-back is attempted
 # whatever the one before it did, under errexit too, and one that fails is named: its file is
 # left as it is, beside the .mj-old that holds what was there before
 mj_shipped_abort() {
-  local work="$1" why="$2" v dst made left="" landed=" "
+  local tmp="$1" why="$2" v dst made left="" landed=" "
   while IFS=$'\t' read -r v dst; do
     landed="$landed$dst "
     if [ "$v" = refresh ]; then mv -f "$MJ_ROOT/$dst.mj-old" "$MJ_ROOT/$dst" 2>/dev/null || left="$left $dst"
     else rm -f "${MJ_ROOT:?}/${dst:?}" 2>/dev/null || left="$left $dst"; fi
-  done < "$work/landed"
+  done < "$tmp/landed"
   # then every staged file, and the one in flight: moved aside, its new bytes not landed
   while IFS=$'\t' read -r v dst made; do
     rm -f "${MJ_ROOT:?}/${dst:?}.mj-tmp" 2>/dev/null || left="$left $dst.mj-tmp"
@@ -503,9 +503,9 @@ mj_shipped_abort() {
       mv -f "$MJ_ROOT/$dst.mj-old" "$MJ_ROOT/$dst" 2>/dev/null || left="$left $dst"
     fi
     if [ -n "$made" ] && [ -d "$made" ]; then rmdir "$made" 2>/dev/null || left="$left $(mj_rel "$made")/"; fi
-  done < "$work/staged"
+  done < "$tmp/staged"
   rm -f "$(mj_shipped_stamp).mj-tmp" 2>/dev/null || left="$left $(mj_rel "$(mj_shipped_stamp)").mj-tmp"
-  rm -rf "${work:?}" 2>/dev/null || true
+  rm -rf "$tmp" 2>/dev/null || true
   [ -z "$left" ] || mj_die "$MJ_EX_INTERNAL" "shipped: $why; could not put back:$left (each beside its .mj-old, if it has one); repair them by hand"
   mj_die "$MJ_EX_INTERNAL" "shipped: $why; nothing shipped was written"
 }
@@ -517,7 +517,7 @@ mj_shipped_deliver() {
   local tmp; tmp="$(mktemp -d "${TMPDIR:-/tmp}/mj.ship.XXXXXX")"
   if mj_shipped_plan "$tmp/plan"; then mj_shipped_commit "$tmp/plan" "$1"
   else mj_shipped_foreign; fi
-  rm -rf "${tmp:?}"
+  rm -rf "$tmp"
   return 0
 }
 mj_shipped_foreign() {

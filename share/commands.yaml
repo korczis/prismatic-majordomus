@@ -87,7 +87,7 @@ commands:
     syntax: majordomus update [--dry-run] [--diff <target>] [--force]
     reads: [.ai/repo/policy.yaml, .ai/repo/profiles/, share/providers/]
     writes: ["projections[].target", .ai/local/state/ledger.jsonl]
-    exit_codes: [0, 2, 10, 12, 15]
+    exit_codes: [0, 2, 10, 12, 13, 15]
     demo: projection-fingerprint
     note: Running it twice leaves the byte-identical file. Each projection carries its own stamp, and a target whose content matches neither its stamp nor the new output is a hand edit, refused rather than overwritten.
 
