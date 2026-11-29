@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 235 | 189 | 0 | 46 |
-| http | 223 | 187 | 0 | 36 |
-| mcp | 219 | 184 | 0 | 35 |
+| direct | 236 | 190 | 0 | 46 |
+| http | 224 | 188 | 0 | 36 |
+| mcp | 220 | 185 | 0 | 35 |
 | system | 14 | 14 | 0 | 0 |
-| total | 691 | 574 | 0 | 117 |
+| total | 694 | 577 | 0 | 117 |
 
 ## Capabilities
 
@@ -250,6 +250,7 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `worktree.inspect` | worktree | query | — | covered | covered | covered | `feature-branch` |
 | `worktree.liveness` | worktree | query | — | covered | covered | covered | `absent-path` |
 | `worktree.migration_plan` | worktree | query | — | covered | covered | covered | `default` |
+| `worktree.reconciliation` | worktree | query | — | covered | covered | covered | `default` |
 | `worktree.status` | worktree | query | — | covered | covered | covered | `default`, `primary-checkout` |
 | `worktree.topology` | worktree | query | — | covered | covered | covered | `default` |
 | `worktree.trunk` | worktree | query | — | covered | covered | covered | `default`, `primary-checkout` |

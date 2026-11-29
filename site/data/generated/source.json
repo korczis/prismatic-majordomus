@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.4.0",
-  "source_hash": "f90d3b066257d562fca7f141c4bc61cd2889c6ebb5bec30cb668bf5c55e83954",
+  "source_hash": "083a093d456263210af0eb7ceffe057a2706a92de176db299a8289b6f32909cc",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -1010,6 +1010,7 @@
     "test/cases/608_deletion_is_accounted_for.sh",
     "test/cases/60_session_lifecycle.sh",
     "test/cases/611_the_reclaim_refuses_what_it_cannot_prove.sh",
+    "test/cases/612_every_worktree_has_a_disposition.sh",
     "test/cases/617_a_case_can_name_what_it_covers.sh",
     "test/cases/61_session_envelope.sh",
     "test/cases/620_mcp_tools_are_invoked_and_answer.sh",
@@ -1908,6 +1909,7 @@
     ".ai/repo/project/issues/I2163.yaml",
     ".ai/repo/project/issues/I2165.yaml",
     ".ai/repo/project/issues/I2282.yaml",
+    ".ai/repo/project/issues/I2283.yaml",
     ".ai/repo/project/issues/I2288.yaml",
     ".ai/repo/project/issues/I2289.yaml",
     ".ai/repo/project/issues/I2296.yaml",
