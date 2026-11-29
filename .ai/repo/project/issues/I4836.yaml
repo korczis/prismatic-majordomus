@@ -1,0 +1,32 @@
+id: I4836
+title: "The brainstorm skill's advisor transport reaches adopters: what it names exists in the installed distribution"
+milestone: exploration-closes-into-records
+slug: the-advisor-transport-reaches-adopters
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Make the command that asks each declared advisor for its position, and records one consultation per answer, part of what an adopter installs: either ship it in the distribution as a command of the executable or the installed lib (for example majordomus reasoning consult), or have the brainstorm skill name only commands an installed layer has. Add a check that refuses a shipped skill naming a repository-relative script the distribution does not carry."
+why: "Found on 2026-11-28 while delivering I4822 (intent exploration-closes-into-records). Step 5 of share/skeleton/ai/repo/skills/brainstorm/SKILL.md names scripts/advisor-consult, the existing transport, 'where the checkout carries that transport'. The installed release (versions/1.4.0: bin, lib, libexec, share) carries no scripts/, so in every adopting repository the step falls back to asking each advisor by hand through a mesh review. The owner's standing preference is to consult other models and peers, and the criterion positions-are-gathered-before-converging is met in this repository only."
+current_state: "scripts/advisor-consult exists only in the tool's own checkout; the brainstorm skill names it conditionally; no check compares what a shipped skill names with what the distribution installs."
+desired_state: "In a fresh install outside this repository, the brainstorm skill's step 5 names a command that exists and records one consultation per declared advisor; a shipped skill that names a script the distribution lacks is refused by a check."
+scope:
+  - ".ai/repo/project/issues/I4836.yaml"
+  - "share/skeleton/ai/repo/skills/brainstorm/SKILL.md"
+  - "scripts/advisor-consult"
+  - "lib"
+  - "apps/majordomus-cli"
+  - "test/cases"
+non_scope:
+  - "New advisor transports or models"
+depends_on:
+  - I4822
+acceptance_criteria:
+  - "In a fresh install outside this repository the command step 5 names exists and records a consultation per declared fixture advisor"
+  - "A check refuses a shipped skill that names a repository-relative script the distribution does not install"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "positions_gathered_before_converging"
+serves:
+  - exploration-closes-into-records#positions-are-gathered-before-converging
+created_at: 2026-11-29

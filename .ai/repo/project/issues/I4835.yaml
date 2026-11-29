@@ -1,0 +1,30 @@
+id: I4835
+title: "A migrated layer receives the shipped profiles and skills stamped, as init and update deliver them"
+milestone: exploration-closes-into-records
+slug: a-migrated-layer-receives-the-shipped-files-stamped
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Make majordomus migrate deliver the profiles and skills the tool ships through the same shipped delivery init and update use (I4820, lib/update.sh mj_shipped_deliver), so each file it writes gets its row in .ai/repo/rules/vendor/shipped/MANIFEST, a same-named file the legacy layer moves in is kept as the layer's own, and the migrated layer receives the brainstorm skill."
+why: "Found on 2026-11-28 while delivering I4820 (intent exploration-closes-into-records): lib/migrate.sh line 239 seeds the skeleton profiles with mj_init_tree and stamps none of them, and seeds no shipped skill. A migrated layer therefore holds unstamped copies of the tool's profiles, which I4820's rule treats as the layer's own forever (never refreshed), and has no brainstorm skill until its first update, against the owner's answer of 2026-11-28 that every project gets brainstorm without doing anything."
+current_state: "lib/migrate.sh:239 runs mj_init_tree \"$MJ_SKELETON_DIR/profiles\" \"$MJ_PROFILES_DIR\" '*.yaml'; init and update deliver through mj_shipped_deliver and stamp what they write; migrate writes no stamp row and no shipped skill."
+desired_state: "A migrate of a legacy layer writes each shipped profile and skill that the layer lacks, stamps exactly those, keeps and names a same-named file the legacy layer brought, and a following update writes nothing."
+scope:
+  - ".ai/repo/project/issues/I4835.yaml"
+  - "lib/migrate.sh"
+  - "test/cases"
+non_scope:
+  - "Changing what init or update deliver"
+depends_on:
+  - I4820
+acceptance_criteria:
+  - "A migrated legacy layer holds the shipped profiles and the brainstorm skill, each with its stamp row"
+  - "A same-named profile the legacy layer brought is kept, unstamped and named"
+  - "An update right after the migrate writes nothing"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "shipped_skills_reach_every_layer"
+serves:
+  - exploration-closes-into-records#every-layer-receives-it
+created_at: 2026-11-29

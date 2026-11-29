@@ -85762,6 +85762,133 @@
         }
       },
       {
+        "id": "majordomus://issue/I4834",
+        "kind": "issue",
+        "label": "I4834",
+        "summary": "The shell floor is held where the code runs: case 3480 refuses bash-4-only variables and expansions, and the shell suite runs under bash 3.2",
+        "route": "/cockpit/objects/issue/i4834",
+        "source": ".ai/repo/project/issues/I4834.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Case 3480 fails on a fixture carrying an unguarded $BASHPID, each case-changing expansion, [[ -v ]], ;;& and a negative array index, and passes on the tree",
+            "A guarded ${BASHPID:-...} is not refused",
+            "A lane runs the declared lifecycle cases with bash resolved to /bin/bash 3.2, and the macOS CI leg runs it",
+            "Rule project.portable-shell names the lane and case 3480 and says what each holds"
+          ],
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "evidence_required": [
+            "case_the_shell_floor_is_bash_3_2_and_bsd_userland"
+          ],
+          "milestone": "a-claim-stands-only-on-its-evidence",
+          "non_scope": [
+            "Raising the shell floor to bash 4 or 5",
+            "Running the whole suite twice on every leg: the bash 3.2 lane is a declared subset on macOS"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4834.yaml",
+            "test/cases/3480_the_shell_floor_is_bash_3_2_and_bsd_userland.sh",
+            "test/run.sh",
+            ".github/workflows",
+            ".ai/repo/rules/project/portable-shell.v1.md"
+          ],
+          "slug": "the-shell-floor-is-held-where-the-code-runs",
+          "validation": [
+            "bash test/run.sh 3480_the_shell_floor_is_bash_3_2_and_bsd_userland",
+            "scripts/ci/rule-proof-check",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4835",
+        "kind": "issue",
+        "label": "I4835",
+        "summary": "A migrated layer receives the shipped profiles and skills stamped, as init and update deliver them",
+        "route": "/cockpit/objects/issue/i4835",
+        "source": ".ai/repo/project/issues/I4835.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A migrated legacy layer holds the shipped profiles and the brainstorm skill, each with its stamp row",
+            "A same-named profile the legacy layer brought is kept, unstamped and named",
+            "An update right after the migrate writes nothing"
+          ],
+          "created_at": "2026-11-29",
+          "depends_on": [
+            "I4820"
+          ],
+          "evidence_required": [
+            "shipped_skills_reach_every_layer"
+          ],
+          "milestone": "exploration-closes-into-records",
+          "non_scope": [
+            "Changing what init or update deliver"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4835.yaml",
+            "lib/migrate.sh",
+            "test/cases"
+          ],
+          "serves": [
+            "exploration-closes-into-records#every-layer-receives-it"
+          ],
+          "slug": "a-migrated-layer-receives-the-shipped-files-stamped",
+          "validation": [
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4836",
+        "kind": "issue",
+        "label": "I4836",
+        "summary": "The brainstorm skill's advisor transport reaches adopters: what it names exists in the installed distribution",
+        "route": "/cockpit/objects/issue/i4836",
+        "source": ".ai/repo/project/issues/I4836.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "In a fresh install outside this repository the command step 5 names exists and records a consultation per declared fixture advisor",
+            "A check refuses a shipped skill that names a repository-relative script the distribution does not install"
+          ],
+          "created_at": "2026-11-29",
+          "current_state": "scripts/advisor-consult exists only in the tool's own checkout; the brainstorm skill names it conditionally; no check compares what a shipped skill names with what the distribution installs.",
+          "depends_on": [
+            "I4822"
+          ],
+          "evidence_required": [
+            "positions_gathered_before_converging"
+          ],
+          "milestone": "exploration-closes-into-records",
+          "non_scope": [
+            "New advisor transports or models"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4836.yaml",
+            "share/skeleton/ai/repo/skills/brainstorm/SKILL.md",
+            "scripts/advisor-consult",
+            "lib",
+            "apps/majordomus-cli",
+            "test/cases"
+          ],
+          "serves": [
+            "exploration-closes-into-records#positions-are-gathered-before-converging"
+          ],
+          "slug": "the-advisor-transport-reaches-adopters",
+          "validation": [
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -157117,6 +157244,46 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4834",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4834",
+        "target": "majordomus://milestone/a-claim-stands-only-on-its-evidence",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4835",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4835",
+        "target": "majordomus://issue/I4820",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4835",
+        "target": "majordomus://milestone/exploration-closes-into-records",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4836",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4836",
+        "target": "majordomus://issue/I4822",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4836",
+        "target": "majordomus://milestone/exploration-closes-into-records",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -170153,8 +170320,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4623,
-      "edges": 10406,
+      "nodes": 4626,
+      "edges": 10414,
       "acyclic": false,
       "truncated": false
     }

@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [exploration-closes-into-records](https://majordomus.dev/plan/exploration-closes-into-records/) | PLANNED | 0/6 | 1 | 5 | 0 | 0 | 0 | The explore profile and the brainstorm skill ship with the tool and reach every layer, new and existing; a brainstorm reads the repository's records first, ends in proposed intents, questions and a decision, cannot change source, gathers peer positions when advisors exist, and is reached as /brainstorm in every provider the policy names. |
+| [exploration-closes-into-records](https://majordomus.dev/plan/exploration-closes-into-records/) | PLANNED | 0/8 | 1 | 7 | 0 | 0 | 0 | The explore profile and the brainstorm skill ship with the tool and reach every layer, new and existing; a brainstorm reads the repository's records first, ends in proposed intents, questions and a decision, cannot change source, gathers peer positions when advisors exist, and is reached as /brainstorm in every provider the policy names. |
 
 ## Issues
 
@@ -21,6 +21,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4822](https://majordomus.dev/plan/i4822/) | BLOCKED | 2 | I4820 | A brainstorm gathers each declared advisor's position before converging, and carries the disagreements into the record it closes into |
 | [I4823](https://majordomus.dev/plan/i4823/) | BLOCKED | 2 | I4820 | majordomus update writes one pointer per workflow skill for each provider the policy names, so /brainstorm is reached by name in Claude Code and the others |
 | [I4824](https://majordomus.dev/plan/i4824/) | BLOCKED | 2 | I4821, I4820 | An explore finish, completed or not, requires a tracked record the task wrote, and lists every record it wrote |
+| [I4835](https://majordomus.dev/plan/i4835/) | BLOCKED | 2 | I4820 | A migrated layer receives the shipped profiles and skills stamped, as init and update deliver them |
+| [I4836](https://majordomus.dev/plan/i4836/) | BLOCKED | 3 | I4822 | The brainstorm skill's advisor transport reaches adopters: what it names exists in the installed distribution |
 
 ## Findings
 

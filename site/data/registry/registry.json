@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "1bb176e32166557a9b4074d9c11f6c4191d9597697eec7794d5e4022f8c4423e",
+    "fingerprint": "7e90c35cd557225c0411660ac91e70e0fdc03e925f907637d8b13ce362815ce2",
     "summary": {
-      "total": 4145,
+      "total": 4148,
       "builtin": 235,
-      "declarative": 3910,
+      "declarative": 3913,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3910
+        "resource": 3913
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3920
+        "implemented": 3923
       },
       "mcp_tools": 219,
-      "mcp_resources": 3968,
+      "mcp_resources": 3971,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100219,7 +100219,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1333,
+        "capabilities": 1336,
         "capability_ids": []
       },
       {
@@ -100929,7 +100929,7 @@
     ]
   },
   "index": {
-    "fingerprint": "1300dd128d4267efcc6842885b4fe4d3df1439442561aa5687f855afdf192791",
+    "fingerprint": "36361e6f407a7447ce0d68a33e659c7ae7509e5a178bfb6083c5eb0475341f27",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100969,7 +100969,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 47,
-      "issue": 1333,
+      "issue": 1336,
       "knowledge": 222,
       "mesh-declaration": 1,
       "milestone": 121,
@@ -108604,7 +108604,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 147085
+        "bytes": 147307
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127285,6 +127285,39 @@
         "bytes": 4055
       },
       {
+        "uri": "majordomus://issue/I4834",
+        "kind": "issue",
+        "identity": "I4834",
+        "title": "The shell floor is held where the code runs: case 3480 refuses bash-4-only variables and expansions, and the shell suite runs under bash 3.2",
+        "description": "Extend case 3480 to refuse the bash-4-only constructs it does not yet read: an unguarded $BASHPID (bash 4.0; ${BASHPID:-...} stays allowed), the case-changing expansions ${x,,} ${x^^} ${x,} ${x^}, [[ -v ]], ;;& and ;& in case arms, and a negative index ${a[-1]}. Hold its scanner to a fixture carrying each. Add a test lane that runs a declared set of lifecycle cases (init, update, start, check, finish, context, watch) with bash resolved to /bin/bash 3.2 on macOS, through a PATH shim so that #!/usr/bin/env bash takes it, and make CI's macOS leg run that lane.",
+        "path": ".ai/repo/project/issues/I4834.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3344
+      },
+      {
+        "uri": "majordomus://issue/I4835",
+        "kind": "issue",
+        "identity": "I4835",
+        "title": "A migrated layer receives the shipped profiles and skills stamped, as init and update deliver them",
+        "description": "Make majordomus migrate deliver the profiles and skills the tool ships through the same shipped delivery init and update use (I4820, lib/update.sh mj_shipped_deliver), so each file it writes gets its row in .ai/repo/rules/vendor/shipped/MANIFEST, a same-named file the legacy layer moves in is kept as the layer's own, and the migrated layer receives the brainstorm skill.",
+        "path": ".ai/repo/project/issues/I4835.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2262
+      },
+      {
+        "uri": "majordomus://issue/I4836",
+        "kind": "issue",
+        "identity": "I4836",
+        "title": "The brainstorm skill's advisor transport reaches adopters: what it names exists in the installed distribution",
+        "description": "Make the command that asks each declared advisor for its position, and records one consultation per answer, part of what an adopter installs: either ship it in the distribution as a command of the executable or the installed lib (for example majordomus reasoning consult), or have the brainstorm skill name only commands an installed layer has. Add a check that refuses a shipped skill naming a repository-relative script the distribution does not carry.",
+        "path": ".ai/repo/project/issues/I4836.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2549
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -144093,7 +144126,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1333
+      "objects": 1336
     },
     {
       "name": "knowledge",
