@@ -13,6 +13,587 @@
     {
       "artifacts": [
         {
+          "name": "majordomus-v1.4.0-aarch64-apple-darwin.tar.gz",
+          "sha256": "55dab21f813ee5eeac142553fda3d67aeec6e86423894cd0b8e981cd6ff22835",
+          "target": "macos-aarch64"
+        },
+        {
+          "name": "majordomus-v1.4.0-x86_64-apple-darwin.tar.gz",
+          "sha256": "74d54936ad6be6abaf102fcdd8af7d96ca5aaaff76c5a5138338217beff85528",
+          "target": "macos-x86_64"
+        },
+        {
+          "name": "majordomus-v1.4.0-x86_64-unknown-linux-gnu.tar.gz",
+          "sha256": "ca10b5ba89e81571a8b11bb1ca2e67338a3d15bf70b9243ca16638c5d6b1b1ad",
+          "target": "linux-x86_64-gnu"
+        },
+        {
+          "name": "majordomus-v1.4.0-x86_64-unknown-linux-musl.tar.gz",
+          "sha256": "6d59e91bc29e6e240c2c34085c6f1d4c42c773b20c1d458ba0ac62b8b25ca0e5",
+          "target": "linux-x86_64-musl"
+        },
+        {
+          "name": "majordomus-v1.4.0-aarch64-unknown-linux-gnu.tar.gz",
+          "sha256": "e462f0f3cb455ba2ae50e1b9333b6df1eecbf461add0efb3f2b4aab76fb50814",
+          "target": "linux-aarch64-gnu"
+        },
+        {
+          "name": "majordomus-v1.4.0-aarch64-unknown-linux-musl.tar.gz",
+          "sha256": "4ed4714f4791b75a8bd82329284ce58f31ef172df47508f89dcfb6e5004c6c9a",
+          "target": "linux-aarch64-musl"
+        }
+      ],
+      "commit": "a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0",
+      "compare_url": "https://github.com/korczis/prismatic-majordomus/compare/v1.3.0...v1.4.0",
+      "date": "2026-11-28T19:32:29Z",
+      "decisions": [],
+      "groups": [
+        {
+          "changes": [
+            {
+              "breaking": false,
+              "commit": "535d36e4b",
+              "kind": "feat",
+              "references": [
+                {
+                  "id": "I3184",
+                  "kind": "issue",
+                  "route": "/plan/i3184/",
+                  "title": "One command lists every Majordomus runtime of this user on this host, with no checkout open"
+                }
+              ],
+              "scope": "server",
+              "subject": "a host lists every Majordomus runtime of its user, with no checkout open (I3184)",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/535d36e4b"
+            },
+            {
+              "breaking": false,
+              "commit": "82d02e42d",
+              "kind": "feat",
+              "references": [
+                {
+                  "id": "I4346",
+                  "kind": "issue",
+                  "route": "/plan/i4346/",
+                  "title": "Every sweep that deletes asks one liveness predicate, and it fails closed"
+                }
+              ],
+              "scope": "worktree",
+              "subject": "every deleting sweep asks one liveness predicate, failing closed (I4346)",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/82d02e42d"
+            },
+            {
+              "breaking": false,
+              "commit": "0cf73335a",
+              "kind": "feat",
+              "references": [
+                {
+                  "id": "I3395",
+                  "kind": "issue",
+                  "route": "/plan/i3395/",
+                  "title": "An intent criterion can cite a verification the repository's profile declares, and a recorded passing run of it at the current tree makes the criterion current"
+                }
+              ],
+              "scope": "intent",
+              "subject": "a criterion cites the repository's own check (I3395)",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/0cf73335a"
+            }
+          ],
+          "heading": "Added",
+          "kind": "feat",
+          "rank": 0
+        },
+        {
+          "changes": [
+            {
+              "breaking": false,
+              "commit": "a83174d78",
+              "kind": "fix",
+              "scope": "test",
+              "subject": "case 3991 waits for the released state as it waits for the release event",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/a83174d78"
+            },
+            {
+              "breaking": false,
+              "commit": "55fdd713e",
+              "kind": "fix",
+              "scope": "worktree",
+              "subject": "a bounded fetch runs ssh in batch mode unless the person chose the ssh",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/55fdd713e"
+            },
+            {
+              "breaking": false,
+              "commit": "5583f7f64",
+              "kind": "fix",
+              "scope": "integration",
+              "subject": "a drain's second signal ends the groups it leads before it ends the process",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/5583f7f64"
+            },
+            {
+              "breaking": false,
+              "commit": "cb00b23fe",
+              "kind": "fix",
+              "scope": "process",
+              "subject": "name the macOS boot by its session uuid and bound the reader past the kill",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/cb00b23fe"
+            },
+            {
+              "breaking": false,
+              "commit": "9e4d9abba",
+              "kind": "fix",
+              "references": [
+                {
+                  "id": "I3395",
+                  "kind": "issue",
+                  "route": "/plan/i3395/",
+                  "title": "An intent criterion can cite a verification the repository's profile declares, and a recorded passing run of it at the current tree makes the criterion current"
+                }
+              ],
+              "scope": "evidence",
+              "subject": "declared_verifications owns a discovery; case 367 lints clean (I3395, #2973)",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/9e4d9abba"
+            },
+            {
+              "breaking": false,
+              "commit": "78122fc3c",
+              "kind": "fix",
+              "references": [
+                {
+                  "id": "I4343",
+                  "kind": "issue",
+                  "route": "/plan/i4343/",
+                  "title": "A build host's disk guard is observed live every five minutes, and the observation fails while it is not"
+                }
+              ],
+              "scope": "docs",
+              "subject": "the build host's guard section has an anchor zola and GitHub both resolve (I4343, #2745)",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/78122fc3c"
+            },
+            {
+              "breaking": false,
+              "commit": "375e828a3",
+              "kind": "fix",
+              "references": [
+                {
+                  "id": "I4343",
+                  "kind": "issue",
+                  "route": "/plan/i4343/",
+                  "title": "A build host's disk guard is observed live every five minutes, and the observation fails while it is not"
+                }
+              ],
+              "scope": "mesh",
+              "subject": "BuildHostObserved links the check that judges it (I4343)",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/375e828a3"
+            },
+            {
+              "breaking": false,
+              "commit": "d977e8fb3",
+              "kind": "fix",
+              "references": [
+                {
+                  "id": "I4343",
+                  "kind": "issue",
+                  "route": "/plan/i4343/",
+                  "title": "A build host's disk guard is observed live every five minutes, and the observation fails while it is not"
+                }
+              ],
+              "scope": "mesh",
+              "subject": "the build-host observation's public items carry examples and are formatted (I4343)",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/d977e8fb3"
+            },
+            {
+              "breaking": false,
+              "commit": "38a00c7fa",
+              "kind": "fix",
+              "references": [
+                {
+                  "id": "I4343",
+                  "kind": "issue",
+                  "route": "/plan/i4343/",
+                  "title": "A build host's disk guard is observed live every five minutes, and the observation fails while it is not"
+                }
+              ],
+              "scope": "mesh",
+              "subject": "the build-host observation event lists its fields for the mesh check",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/38a00c7fa"
+            },
+            {
+              "breaking": false,
+              "commit": "d85662cc2",
+              "kind": "fix",
+              "references": [
+                {
+                  "id": "I3395",
+                  "kind": "issue",
+                  "route": "/plan/i3395/",
+                  "title": "An intent criterion can cite a verification the repository's profile declares, and a recorded passing run of it at the current tree makes the criterion current"
+                }
+              ],
+              "scope": "intent",
+              "subject": "verification runs are ordered canonically and documented (I3395)",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/d85662cc2"
+            },
+            {
+              "breaking": false,
+              "commit": "7a5ae8558",
+              "kind": "fix",
+              "references": [
+                {
+                  "id": "I4266",
+                  "kind": "issue",
+                  "route": "/plan/i4266/",
+                  "title": "plan says why an issue with no dependency is BLOCKED by its milestone"
+                }
+              ],
+              "scope": "ci",
+              "subject": "plan-record-cases runs case 4266, which reads the plan (#2611)",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/7a5ae8558"
+            },
+            {
+              "breaking": false,
+              "commit": "8cbb25cc2",
+              "kind": "fix",
+              "scope": "derive",
+              "subject": "a lock path that cannot be made is named and given up on",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/8cbb25cc2"
+            },
+            {
+              "breaking": false,
+              "commit": "58b9d705d",
+              "kind": "fix",
+              "references": [
+                {
+                  "id": "I4343",
+                  "kind": "issue",
+                  "route": "/plan/i4343/",
+                  "title": "A build host's disk guard is observed live every five minutes, and the observation fails while it is not"
+                },
+                {
+                  "id": "I2674",
+                  "kind": "issue",
+                  "route": "/plan/i2674/",
+                  "title": "A node is provisioned as an S3 cache provider, idempotently, with no secret in the repository"
+                },
+                {
+                  "id": "I4359",
+                  "kind": "issue",
+                  "route": "/plan/i4359/",
+                  "title": "Rule: no CI runs on a host whose runner layer is undeclared or whose guard is not observed live, and the runner layer is documented"
+                }
+              ],
+              "scope": "mesh",
+              "subject": "a build host observes its own guard every five minutes (I4343)",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/58b9d705d"
+            },
+            {
+              "breaking": false,
+              "commit": "af5337aeb",
+              "kind": "fix",
+              "references": [
+                {
+                  "id": "I4266",
+                  "kind": "issue",
+                  "route": "/plan/i4266/",
+                  "title": "plan says why an issue with no dependency is BLOCKED by its milestone"
+                }
+              ],
+              "scope": "plan",
+              "subject": "plan show names why a root issue waits and reads milestone counts by name (I4266)",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/af5337aeb"
+            }
+          ],
+          "heading": "Fixed",
+          "kind": "fix",
+          "rank": 1
+        },
+        {
+          "changes": [
+            {
+              "breaking": false,
+              "commit": "98c508fff",
+              "kind": "test",
+              "scope": "runtimes",
+              "subject": "the host's version question and the test log writer are run",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/98c508fff"
+            },
+            {
+              "breaking": false,
+              "commit": "0c8d53a23",
+              "kind": "test",
+              "references": [
+                {
+                  "id": "I3184",
+                  "kind": "issue",
+                  "route": "/plan/i3184/",
+                  "title": "One command lists every Majordomus runtime of this user on this host, with no checkout open"
+                }
+              ],
+              "scope": "runtimes",
+              "subject": "cover every changed line of the host inventory (I3184)",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/0c8d53a23"
+            },
+            {
+              "breaking": false,
+              "commit": "9551f8a9a",
+              "kind": "test",
+              "references": [
+                {
+                  "id": "I4343",
+                  "kind": "issue",
+                  "route": "/plan/i4343/",
+                  "title": "A build host's disk guard is observed live every five minutes, and the observation fails while it is not"
+                }
+              ],
+              "scope": "mesh",
+              "subject": "mesh.doctor not asked for the build host observes none (I4343, #2745)",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/9551f8a9a"
+            },
+            {
+              "breaking": false,
+              "commit": "d7c95a86e",
+              "kind": "test",
+              "references": [
+                {
+                  "id": "I4346",
+                  "kind": "issue",
+                  "route": "/plan/i4346/",
+                  "title": "Every sweep that deletes asks one liveness predicate, and it fails closed"
+                }
+              ],
+              "scope": "worktree",
+              "subject": "a path no tree holds and a mesh that names nothing are judged (I4346, #2979)",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/d7c95a86e"
+            },
+            {
+              "breaking": false,
+              "commit": "67cf9d4fd",
+              "kind": "test",
+              "references": [
+                {
+                  "id": "I4343",
+                  "kind": "issue",
+                  "route": "/plan/i4343/",
+                  "title": "A build host's disk guard is observed live every five minutes, and the observation fails while it is not"
+                }
+              ],
+              "scope": "mesh",
+              "subject": "every changed line of the build host observation is run by a test (I4343, #2745)",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/67cf9d4fd"
+            },
+            {
+              "breaking": false,
+              "commit": "0cfca8700",
+              "kind": "test",
+              "references": [
+                {
+                  "id": "I4346",
+                  "kind": "issue",
+                  "route": "/plan/i4346/",
+                  "title": "Every sweep that deletes asks one liveness predicate, and it fails closed"
+                }
+              ],
+              "scope": "worktree",
+              "subject": "every line the liveness predicate adds runs under a test (I4346, #2979)",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/0cfca8700"
+            },
+            {
+              "breaking": false,
+              "commit": "038324350",
+              "kind": "test",
+              "references": [
+                {
+                  "id": "I3395",
+                  "kind": "issue",
+                  "route": "/plan/i3395/",
+                  "title": "An intent criterion can cite a verification the repository's profile declares, and a recorded passing run of it at the current tree makes the criterion current"
+                }
+              ],
+              "scope": "evidence",
+              "subject": "every line of --verify is run by a test (I3395, #2973)",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/038324350"
+            },
+            {
+              "breaking": false,
+              "commit": "47112a3f8",
+              "kind": "test",
+              "references": [
+                {
+                  "id": "I3184",
+                  "kind": "issue",
+                  "route": "/plan/i3184/",
+                  "title": "One command lists every Majordomus runtime of this user on this host, with no checkout open"
+                }
+              ],
+              "scope": "server",
+              "subject": "the host inventory's public items carry examples, lease::host a test (I3184)",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/47112a3f8"
+            },
+            {
+              "breaking": false,
+              "commit": "494eb8d23",
+              "kind": "test",
+              "references": [
+                {
+                  "id": "I4346",
+                  "kind": "issue",
+                  "route": "/plan/i4346/",
+                  "title": "Every sweep that deletes asks one liveness predicate, and it fails closed"
+                }
+              ],
+              "scope": "worktree",
+              "subject": "the environment holder is a process macOS lets anyone read (I4346)",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/494eb8d23"
+            }
+          ],
+          "heading": "Tests",
+          "kind": "test",
+          "rank": 5
+        },
+        {
+          "changes": [
+            {
+              "breaking": false,
+              "commit": "aa4aec40e",
+              "kind": "chore",
+              "scope": "derive",
+              "subject": "top 20261128a's derived data follows its last merge",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/aa4aec40e"
+            },
+            {
+              "breaking": false,
+              "commit": "0f0c83cd0",
+              "kind": "chore",
+              "references": [
+                {
+                  "id": "I3184",
+                  "kind": "issue",
+                  "route": "/plan/i3184/",
+                  "title": "One command lists every Majordomus runtime of this user on this host, with no checkout open"
+                }
+              ],
+              "scope": "release",
+              "subject": "top 20261128a declares 1.4.0; server.rs owns its second discovery (I3184)",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/0f0c83cd0"
+            },
+            {
+              "breaking": false,
+              "commit": "5befc37a4",
+              "kind": "chore",
+              "references": [
+                {
+                  "id": "I4634",
+                  "kind": "issue",
+                  "route": "/plan/i4634/",
+                  "title": "A pull request does not land a merge whose delivery differs from the committed projection: plan.delivery reads an anticipated merge and a combined top's member merges, and the gate merge-delivery refuses the rest"
+                },
+                {
+                  "id": "I4721",
+                  "kind": "issue",
+                  "route": "/plan/i4721/",
+                  "title": "ADR 0199 carries Majordomus Fabric's decision and the owner has accepted it (S00 and P01, gate G0)"
+                },
+                {
+                  "id": "I4810",
+                  "kind": "issue",
+                  "route": "/plan/i4810/",
+                  "title": "homepage-check holds the hero's delivery counts to the delivery the page renders: the build's reading when the build carries one, the committed projection otherwise"
+                },
+                {
+                  "id": "I4336",
+                  "kind": "issue",
+                  "route": "/plan/i4336/",
+                  "title": "Every adopter the owner's fleet pack applies to receives its kit, rules and skills, and no licensed source reaches a public tree"
+                },
+                {
+                  "id": "I3184",
+                  "kind": "issue",
+                  "route": "/plan/i3184/",
+                  "title": "One command lists every Majordomus runtime of this user on this host, with no checkout open"
+                },
+                {
+                  "id": "I3827",
+                  "kind": "issue",
+                  "route": "/plan/i3827/",
+                  "title": "The hosted hub is this repository's default rendezvous, and every node shows it as the path from anywhere"
+                },
+                {
+                  "id": "I4337",
+                  "kind": "issue",
+                  "route": "/plan/i4337/",
+                  "title": "The evolve skill harvests what sessions only remembered, links what is in flight, and takes a number on the board first"
+                },
+                {
+                  "id": "I4712",
+                  "kind": "issue",
+                  "route": "/plan/i4712/",
+                  "title": "A bounded subprocess ends with everything it started, and the worktree lock is taken at once from an owner that is gone"
+                },
+                {
+                  "id": "I4713",
+                  "kind": "issue",
+                  "route": "/plan/i4713/",
+                  "title": "A bounded subprocess's output is read while it runs, so a long answer is answered and not timed out"
+                }
+              ],
+              "scope": "plan",
+              "subject": "record I4634, I4721, I4810 done from merged work (merged_not_recorded drift)",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/5befc37a4"
+            },
+            {
+              "breaking": false,
+              "commit": "ff07ab53f",
+              "kind": "chore",
+              "scope": "release",
+              "subject": "record v1.3.0 and the metadata it publishes",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/ff07ab53f"
+            },
+            {
+              "breaking": false,
+              "commit": "b6b64de28",
+              "kind": "chore",
+              "references": [
+                {
+                  "id": "I4266",
+                  "kind": "issue",
+                  "route": "/plan/i4266/",
+                  "title": "plan says why an issue with no dependency is BLOCKED by its milestone"
+                }
+              ],
+              "scope": "derive",
+              "subject": "train 21b's delivery observes its own head",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/b6b64de28"
+            },
+            {
+              "breaking": false,
+              "commit": "43c578375",
+              "kind": "chore",
+              "references": [
+                {
+                  "id": "I4513",
+                  "kind": "issue",
+                  "route": "/plan/i4513/",
+                  "title": "The pre-commit pages gate judges a staged merge as scripts/derive writes it, with both parents"
+                }
+              ],
+              "scope": "derive",
+              "subject": "the derived data of #2745 observes its committed merge da92be066b5",
+              "url": "https://github.com/korczis/prismatic-majordomus/commit/43c578375"
+            }
+          ],
+          "heading": "Housekeeping",
+          "kind": "chore",
+          "rank": 7
+        }
+      ],
+      "notes_url": "https://github.com/korczis/prismatic-majordomus/releases/tag/v1.4.0",
+      "tag": "v1.4.0",
+      "tree_url": "https://github.com/korczis/prismatic-majordomus/tree/v1.4.0",
+      "unreleased": false,
+      "version": "1.4.0"
+    },
+    {
+      "artifacts": [
+        {
           "name": "majordomus-v1.3.0-aarch64-apple-darwin.tar.gz",
           "sha256": "480b76fea007da157d68526e300800de5c9af894cd43f8085818a1968222410b",
           "target": "macos-aarch64"
