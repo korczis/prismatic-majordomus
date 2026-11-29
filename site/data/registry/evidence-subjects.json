@@ -18139,6 +18139,12 @@
           "category": "e2e"
         },
         {
+          "via": "behaviour",
+          "test": "suite:4788_an_explore_task_closes_into_a_record",
+          "path": "test/cases/4788_an_explore_task_closes_into_a_record.sh",
+          "category": "e2e"
+        },
+        {
           "via": "negative",
           "test": "suite:21_decision_question",
           "path": "test/cases/21_decision_question.sh",
@@ -24526,6 +24532,16 @@
           "category": "e2e",
           "inputs": [
             "test/cases/16_profiles.sh",
+            ".ai/repo/rules/vendor/majordomus/rules/profile-requirements.v1.md"
+          ]
+        },
+        {
+          "via": "rule",
+          "test": "suite:4788_an_explore_task_closes_into_a_record",
+          "path": "test/cases/4788_an_explore_task_closes_into_a_record.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/4788_an_explore_task_closes_into_a_record.sh",
             ".ai/repo/rules/vendor/majordomus/rules/profile-requirements.v1.md"
           ]
         }

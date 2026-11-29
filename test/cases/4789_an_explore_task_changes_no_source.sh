@@ -10,7 +10,8 @@
 #   2  context tells the worker the constraint
 #   3  check and finish --outcome completed refuse every touched path outside the record
 #      sections, .ai/repo/policy.yaml as well as source, one finding per path, with the way
-#      out; partial closes with the paths named
+#      out; partial closes with the paths named (an intent the task wrote is its tracked
+#      record, which every explore finish asks for, I4824; case 4788 holds that)
 #   4  a merge=derived projection beside a record is admitted, as under any scope
 #   5  a misspelt value restricts; a section the manifest does not declare is no record section
 #   6  a profile without the key is judged as before (routine: a policy edit is the layer's, a
@@ -52,22 +53,22 @@ expect_grep 'profile=explore  scope=\.ai/repo/adrs,\.ai/repo/sessions,\.ai/repo/
 
 # 2: the worker is told
 expect_exit 0 "$MJ" context
-expect_grep 'decision record, writes records only \(verification\.writes: records\)'
+expect_grep 'decision record, tracked record \(intent or ADR\), writes records only \(verification\.writes: records\)'
 close
 
 # 3: a policy edit and a source file refuse completed, each once; the record does not
 expect_exit 0 "$MJ" start "how to shard" --scope .ai/repo/project --profile explore
 id="$(sed -n 's/^id: //p' .ai/local/state/current.yaml)"
 expect_grep '^writes: records$' .ai/local/state/current.yaml
-mkdir -p .ai/repo/project
-printf 'an option\n' > .ai/repo/project/option.txt
+mkdir -p .ai/repo/project/intents
+printf 'id: shard-by-tenant\n' > .ai/repo/project/intents/shard-by-tenant.yaml
 printf '# a note\n' >> .ai/repo/policy.yaml
 printf 'x\n' > src.txt
 expect_exit 10 "$MJ" check --rule majordomus.scope-integrity
 expect_grep "FAIL scope +\.ai/repo/policy\.yaml — outside the record sections $SECTIONS: $RECORDS_ONLY"
 expect_grep "FAIL scope +src\.txt — outside the record sections"
 expect_no_grep 'src\.txt — outside claimed scope'
-expect_no_grep 'option\.txt'
+expect_no_grep 'shard-by-tenant\.yaml'
 expect_grep 'INFO scope .* profile explore changes no source: finish --outcome partial, naming what changed, then implement it under its own profile'
 expect_no_grep 'if the work grew'
 # watch judges it too: its context-builder check loads the profile in a subshell, which must
@@ -89,14 +90,15 @@ expect_grep "WARN scope +\.ai/repo/policy\.yaml — outside the record sections 
 expect_grep "WARN scope +src\.txt — outside the record sections"
 expect_grep '2 file\(s\) outside scope or the record sections; outcome is partial'
 expect_grep "finish: $id partial"
-git checkout -q -- .ai/repo/policy.yaml; rm -f src.txt .ai/repo/project/option.txt
+git checkout -q -- .ai/repo/policy.yaml; rm -f src.txt .ai/repo/project/intents/shard-by-tenant.yaml
 
 # 4: a projection a derive wrote beside a record is admitted
 printf 'status.md merge=derived\n' >> .gitattributes
 git add .gitattributes; git commit -qm "a derived projection"
 expect_exit 0 "$MJ" start "where the queue lives" --scope .ai/repo/project --profile explore
 id="$(sed -n 's/^id: //p' .ai/local/state/current.yaml)"
-printf 'an option\n' > .ai/repo/project/option.txt
+mkdir -p .ai/repo/project/intents
+printf 'id: the-queue-stays-local\n' > .ai/repo/project/intents/the-queue-stays-local.yaml
 printf 'derived\n' > status.md
 expect_exit 0 "$MJ" decision add "the queue stays local" --why "ranked first on latency"
 note

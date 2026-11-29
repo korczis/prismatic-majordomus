@@ -1856,6 +1856,12 @@ Profile requirements are also evaluated for `completed`: `regression_test_requir
 passes when a touched path looks like a test (`test/`, `spec/`, `_test.`, `.spec.`);
 `decision_record_required` passes when `decisions.md` contains `Task: <id>`. The
 regression check is deliberately crude and says so in its message.
+`tracked_record_required` (the `explore` profile) is evaluated for `completed`, `partial`
+and `blocked` alike: it passes when the files touched since the task's head include an
+intent directly under `.ai/repo/project/intents/` or an ADR directly under `.ai/repo/adrs/`;
+a decision or a question, which stay checkout-local, never pass it. After such a finish,
+`finish` prints one `record <kind> <path or text>` line for every intent, ADR, decision and
+question the task wrote.
 
 **Contract for `completed`:**
 
