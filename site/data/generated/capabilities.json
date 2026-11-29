@@ -183,6 +183,19 @@
       "test_case": "13_region_projection"
     },
     {
+      "id": "document-regions",
+      "claim": "Any Markdown file can hold named regions written by a generator the policy names, and a region edited by hand is drift",
+      "source": "docs/SCHEMAS.md",
+      "implementation": "apps/majordomus-cli/src/document_regions.rs",
+      "test": "test/cases/4263_a_document_region_is_a_projection.sh",
+      "status": "guaranteed",
+      "note": "The README's glance, profiles, commands and plan status are such regions. update and generate write them, doctor and watch report one that differs from the hash its own begin marker carries, generate --check one that no longer says what its generator would, and the text around them stays its author's.",
+      "responsibility": "projection",
+      "source_route": "/docs/schemas/",
+      "command": null,
+      "test_case": "4263_a_document_region_is_a_projection"
+    },
+    {
       "id": "dispatcher-wiring",
       "claim": "Wiring is found in a hook or in any subhook of the directory that hook dispatches to",
       "source": "docs/CLI.md",

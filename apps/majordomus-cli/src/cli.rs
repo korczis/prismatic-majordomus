@@ -5418,6 +5418,9 @@ pub enum GenerateTarget {
     Allow,
     /// The provider bootstraps the policy declares (AGENTS.md, CLAUDE.md, ...)
     Providers,
+    /// The generated regions of the Markdown documents the policy's `documents.regions[]`
+    /// declares, and docs/generated/glance.{json,yaml} when the site publishes live badges
+    Regions,
     /// The files Zed and Google Antigravity read: `.agents/skills/<id>/SKILL.md` for every
     /// active skill, and `.zed/tasks.json` from the tracked justfile
     Editors,

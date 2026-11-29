@@ -26,7 +26,7 @@
       "title": "Rules",
       "description": "Every rule in force here — the vendored doctrine package and this repository's own — with the class it declares, the artefacts it names as its enforcement, whether the tree holds them, and the rules either side of it in the dependency graph.",
       "weight": 46,
-      "count": 192,
+      "count": 193,
       "dir": "rules",
       "statuses": [
         "active"
@@ -72,7 +72,7 @@
       "route": "/guarantees/",
       "title": null,
       "reason": null,
-      "count": 250
+      "count": 251
     },
     {
       "kind": "command",
@@ -128,7 +128,7 @@
       "route": null,
       "title": null,
       "reason": "A document of the layer is prose already published where it belongs — /docs/, /method/, /context/ — and a second address for the same words is the duplication this file exists to prevent.",
-      "count": 362
+      "count": 363
     },
     {
       "kind": "domain",
@@ -176,7 +176,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1327
+      "count": 1328
     },
     {
       "kind": "knowledge",
@@ -248,7 +248,7 @@
       "route": "/rules/",
       "title": "Rules",
       "reason": null,
-      "count": 192
+      "count": 193
     },
     {
       "kind": "scope",
@@ -288,7 +288,7 @@
       "route": null,
       "title": null,
       "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-      "count": 712
+      "count": 714
     },
     {
       "kind": "use-case",
@@ -19684,6 +19684,13 @@
         },
         {
           "edge": "depends_on",
+          "label": "project.readme-figures-are-generated@1",
+          "kind": "rule",
+          "route": "/rules/project-readme-figures-are-generated-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
           "label": "project.skills-are-proven-capabilities@1",
           "kind": "rule",
           "route": "/rules/project-skills-are-proven-capabilities-1/",
@@ -22251,6 +22258,13 @@
         },
         {
           "edge": "depends_on",
+          "label": "project.readme-figures-are-generated@1",
+          "kind": "rule",
+          "route": "/rules/project-readme-figures-are-generated-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
           "label": "project.ui-conformance@1",
           "kind": "rule",
           "route": "/rules/project-ui-conformance-1/",
@@ -23100,6 +23114,38 @@
           "label": "project.ui-derived-state@1",
           "kind": "rule",
           "route": "/rules/project-ui-derived-state-1/",
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "rule",
+      "id": "majordomus://rule/project.readme-figures-are-generated@1",
+      "identity": "project.readme-figures-are-generated@1",
+      "slug": "project-readme-figures-are-generated-1",
+      "cockpit": "/cockpit/objects/rule/project-readme-figures-are-generated-1",
+      "title": "The README states a figure of the repository only through a generated region or a live badge",
+      "status": "active",
+      "tags": [
+        "documentation",
+        "projections",
+        "readme"
+      ],
+      "source": ".ai/repo/rules/project/readme-figures-are-generated.v1.md",
+      "references": [
+        {
+          "edge": "depends_on",
+          "label": "project.derived-once@1",
+          "kind": "rule",
+          "route": "/rules/project-derived-once-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.no-counts-in-prose@1",
+          "kind": "rule",
+          "route": "/rules/project-no-counts-in-prose-1/",
           "external": false
         }
       ],

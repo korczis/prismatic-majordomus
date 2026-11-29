@@ -1,0 +1,44 @@
+id: I4861
+milestone: a-visitor-understands-and-checks-majordomus
+title: "The README is always current: its figures, tables and charts are generated regions and live badges, held by a rule"
+slug: the-readme-reads-its-figures-live
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "README.md shows the layer at a glance as live shields.io badges the site publishes from docs/generated/glance.json, the plan's status, the profiles and every public command as document regions (I4263), and three charts drawn by ECharts' server-side renderer at every pages deploy, each linking to its interactive chart; long reference sections fold into details, and a Live now section links every published surface. Rule project.readme-figures-are-generated and case 4833 refuse a figure of the layer in the README's prose."
+why: "Owner order of 2026-11-29: improve the project's README; it deserves an update: interactivity, charts, real time, more clarity, more click-throughs, deployed as soon as possible, version bumped, documented, enforced, always updated. The README's command table had fallen behind share/commands.yaml (sixteen public commands missing on origin/master 54fcf798031), its profile table repeated the profile files by hand, and its two charts were screenshots of one publication."
+current_state: "On origin/master 54fcf798031 README.md is hand-written throughout: a command table missing commands, a hand-copied profile table, two PNG screenshots of charts, two badges, no generated region; project.no-counts-in-prose is enforced by review alone."
+desired_state: "The README's glance, plan status, profiles and commands are regions the policy declares and the executable writes; the glance carries live badges whose figures the site build publishes under /badges/ from the glance generator's own document, and site-check holds each badge to its figure; the README's charts are SVGs the site build draws from the data of the interactive charts they link to; case 4833 fails on a figure in the README's prose outside its regions."
+scope:
+  - ".ai/repo/project/issues/I4861.yaml"
+  - "README.md"
+  - ".ai/repo/policy.yaml"
+  - ".ai/repo/rules/project/readme-figures-are-generated.v1.md"
+  - ".ai/repo/ci/gates.yaml"
+  - "scripts/lib/readme-live.mjs"
+  - "scripts/lib/readme-live.test.mjs"
+  - "scripts/site-build"
+  - "scripts/site-check"
+  - "test/cases/4833_the_readme_reads_its_figures_live.sh"
+  - "test/cases/3365_the_readme_exit_codes_are_the_contracts.sh"
+depends_on:
+  - I4263
+serves:
+  - "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
+acceptance_criteria:
+  - "README.md carries the glance, plan-status, profiles and commands regions, each written by majordomus update and current under generate --check"
+  - "The glance region carries one live badge per figure of docs/generated/glance.json and no figure of its own; every badge links to its page"
+  - "scripts/site-build writes /badges/<id>.json for every figure and /charts/<name>.svg for every chart the README embeds; scripts/site-check refuses a badge that does not say its figure and a missing chart"
+  - "Every chart image in the README links to the interactive chart it is drawn from"
+  - "Case 4833 fails on a figure of the layer in the README's prose outside its regions, and passes on this README"
+  - "Case 3365 holds the commands region to the command model in both directions"
+validation:
+  - "bash test/run.sh 4833_the_readme_reads_its_figures_live 3365_the_readme_exit_codes_are_the_contracts"
+  - "node --test scripts/lib/readme-live.test.mjs"
+evidence_required:
+  - "case_the_readme_reads_its_figures_live"
+non_scope:
+  - "Next step, a follow-up: apply document regions to the other hand-written docs, from the Markdown inventory of 2026-11-29 (cli-group, sections, adr-status and see-also generators, one function each in GENERATORS)"
+  - "Next step, a follow-up: give the site's chart layer (site/charts.js) maximize to the viewport with a deep link and Escape, so each chart the README links is the maximizable simulator the owner's rule asks for"
+created_at: 2026-11-29
+updated_at: 2026-11-29

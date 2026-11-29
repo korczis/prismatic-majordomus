@@ -1342,6 +1342,8 @@ cli:
               help: "The shell tool's allow-lists under share/allow, derived from the schemas"
             - name: providers
               help: "The provider bootstraps the policy declares (AGENTS.md, CLAUDE.md, ...)"
+            - name: regions
+              help: "The generated regions of the Markdown documents the policy's `documents.regions[]` declares, and docs/generated/glance.{json,yaml} when the site publishes live badges"
             - name: editors
               help: "The files Zed and Google Antigravity read: `.agents/skills/<id>/SKILL.md` for every active skill, and `.zed/tasks.json` from the tracked justfile"
             - name: site

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://majordomus.dev/schemas/generated/glance.schema.json",
+  "title": "The layer at a glance",
+  "description": "docs/generated/glance.json: the figures the README's glance region shows as live badges, counted out of the layer's index, the derived plan and the capability registry by the one generator (apps/majordomus-cli/src/document_regions.rs). The site build turns each fact into a shields.io endpoint badge at /badges/<id>.json, and scripts/site-check holds each badge to its fact. Written by `majordomus generate regions` when the policy declares documents.badges.",
+  "type": "object",
+  "required": ["schema", "generated", "generator", "facts"],
+  "properties": {
+    "schema": { "const": "majordomus/glance/v1" },
+    "generated": { "type": "string", "pattern": "^GENERATED FILE" },
+    "generator": { "type": "string", "minLength": 1 },
+    "facts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "value", "color", "href"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z-]*$", "description": "The badge's file name under /badges/." },
+          "label": { "type": "string", "minLength": 1 },
+          "value": { "type": "string", "minLength": 1, "description": "The figure as shown, counted at generation." },
+          "color": { "type": "string", "minLength": 1 },
+          "href": { "type": "string", "minLength": 1, "description": "The page the figure links to." }
+        }
+      }
+    }
+  }
+}

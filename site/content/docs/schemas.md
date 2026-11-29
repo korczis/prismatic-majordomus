@@ -169,6 +169,66 @@ never reported as drift.
 `manual` (documented, not verified; doctor lists it as unverified, never as wired).
 The hook line must not swallow the exit code (`|| true`, `|| exit 0`).
 
+### Document regions
+
+`documents:` gives hand-written Markdown files generated regions (I4263): each entry of
+`regions` names a `target` file, a `region` (one word, unique in that file) and the
+`generator` that writes it. `site_url` (optional) is where generated links point, by
+`routes`: one entry per kind of page that site serves (`release`, `rules`, `adrs`, `skills`,
+`plan`, `milestone`, `cases`, `profiles`; `{id}` in a path stands for the object), and a kind
+without a route, or a policy without a site, links to the source in the repository. The tool's
+own pages (its capabilities and commands) link to the site its distribution model names.
+`badges: true` says that site publishes the glance
+as live shields.io badges under `<site_url>/badges/`, from `docs/generated/glance.json`
+(schema `majordomus/glance/v1`), and the `glance` generator then writes badges and no figure.
+
+```yaml
+documents:
+  site_url: https://majordomus.dev
+  badges: true
+  regions:
+    - target: README.md
+      region: plan-status
+      generator: plan-status
+```
+
+A region stands between two markers; the begin marker carries the first 16 hex digits of the
+SHA-256 of the text between them, and nothing that moves with the policy:
+
+```markdown
+<!-- majordomus:begin region=plan-status generator=plan-status content=4b2f9a01c7d3e6f8 (generated; edit the policy, then run majordomus update) -->
+...written by the generator...
+<!-- majordomus:end region=plan-status -->
+```
+
+`majordomus update` and `majordomus generate regions` write every declared region
+(appending one whose markers are absent; an all-zero hash over an empty body is one not
+generated yet), `doctor` and `watch` report a region whose text differs from its hash or
+whose sources moved, `update` refuses to overwrite one without `--force`, and `generate
+--check` (CI's `document-regions` gate) refuses one that no longer says what its generator
+would. Markers inside a fenced code block, like the one above, are examples. A target that is
+a provider projection is refused. The generators, as the registry holds them:
+
+<!-- majordomus:begin region=region-generators generator=region-generators content=29820f98b2aca66a (generated; edit the policy, then run majordomus update) -->
+
+<div class="overflow-x-auto" tabindex="0">
+
+| generator | writes |
+|---|---|
+| `glance` | the layer at a glance: release, capabilities, rules, decisions, skills, issues and test cases, each linked to its page; live badges where the site publishes them |
+| `plan-status` | the active milestone and the milestones counted by derived status, each linked to the plan |
+| `commands` | every public command of the shell tool with what it answers, what it may change and its exit codes, from share/commands.yaml, and the exit-code contract from the tool's own usage text |
+| `profiles` | every execution profile with its capability class, effort, verbosity, context, verification and checkpoint interval |
+| `region-generators` | this list: every generator a region may name |
+
+</div>
+
+
+<!-- majordomus:end region=region-generators -->
+
+How to add a region to a document, and a generator to the registry:
+[`docs/claims/document-regions.md`](@/guarantees/document-regions.md).
+
 ---
 
 ## `.ai/repo/scope.yaml`

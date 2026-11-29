@@ -413,8 +413,34 @@ mj_validate_projection() {
     j=$((j+1))
   done
 
+  mj_projection_document_regions
   MJ_DOCTOR_ALWAYS="$always"; MJ_DOCTOR_ALWAYS_MODE="$always_mode"
   return 0
+}
+
+# The document regions the policy declares (I4263), as the executable reads them: a region
+# edited by hand is drift, as a hand-edited provider projection is, and so is one whose
+# sources moved without it. doctor and watch report the same states.
+mj_projection_document_regions() {
+  mj_doc_regions_declared || return 0
+  local states st tgt reg
+  states="$(mj_doc_region_states)"
+  if [ -z "$states" ]; then
+    mj_doctrine_fail projection "documents.regions" "the executable could not judge the document regions" "majordomus-cli generate --check regions"
+    return 0
+  fi
+  while read -r st tgt reg; do
+    case "$st" in
+      absent) mj_doctrine_fail projection "$tgt" "missing; it holds region '$reg' (run: majordomus update)" "majordomus update"; MJ_DOCTOR_MISSING=1 ;;
+      missing|unwritten) mj_doctrine_fail projection "$tgt" "region '$reg' is absent (run: majordomus update)" "majordomus update"; MJ_DOCTOR_MISSING=1 ;;
+      malformed) mj_doctrine_fail projection "$tgt" "the markers of region '$reg' are malformed (unclosed, out of order, or repeated)" "majordomus-cli generate --check regions" ;;
+      edited) mj_doctrine_fail projection "$tgt" "region '$reg' differs from its stamp (hand-edited?)" "majordomus update --force" ;;
+      stale) mj_doctrine_fail projection "$tgt" "region '$reg' is stale: its sources moved (run: majordomus update)" "majordomus update" ;;
+      *) mj_doctrine_ok projection "$tgt" "region '$reg' matches its stamp" ;;
+    esac
+  done <<STATES
+$states
+STATES
 }
 
 # The chain from a person to the layer: README.md names AGENTS.md, every generated target
@@ -1582,6 +1608,7 @@ mj_watch_projection() {
     esac
     j=$((j+1))
   done
+  mj_projection_document_regions
 }
 
 # watch asks whether the policy has moved since the projections were generated; doctor

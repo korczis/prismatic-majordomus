@@ -34,6 +34,7 @@ pub mod devtask;
 pub mod diagram;
 pub mod discovery;
 pub(crate) mod distribution;
+pub(crate) mod document_regions;
 pub mod economics;
 pub(crate) mod editors;
 pub mod entity;

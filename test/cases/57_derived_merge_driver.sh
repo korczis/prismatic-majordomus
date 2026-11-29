@@ -30,7 +30,9 @@ expect_file "$ROOT/scripts/merge-derived"
 python3 -c '
 import json, sys
 d = json.load(open(sys.argv[1]))
-sys.stdout.write("\n".join(a["path"] for a in d["artifacts"]))
+# a document with generated regions (I4263) is a person's prose around them, and merges as text
+sys.stdout.write("\n".join(a["path"] for a in d["artifacts"]
+                            if not a.get("document", "").startswith("regions/")))
 ' "$ROOT/docs/generated/artifacts.json" > "$T/artifacts.txt" \
   || { echo "    docs/generated/artifacts.json does not list artifacts"; exit 1; }
 [ -s "$T/artifacts.txt" ] || { echo "    the artifacts inventory is empty; this would pass vacuously"; exit 1; }
@@ -45,6 +47,10 @@ uncovered="$(xargs git -C "$ROOT" check-attr merge -- < "$T/artifacts.txt" | gre
 # marking none of it
 attr="$(git -C "$ROOT" check-attr merge -- lib/common.sh | sed 's/.*: //')"
 [ "$attr" != derived ] || { echo "    lib/common.sh is marked merge=derived"; exit 1; }
+# nor is a document whose generator owns only regions of it: the driver would keep one side
+# of its author's prose and discard the other without a conflict marker
+attr="$(git -C "$ROOT" check-attr merge -- README.md | sed 's/.*: //')"
+[ "$attr" != derived ] || { echo "    README.md, a document with generated regions, is marked merge=derived"; exit 1; }
 
 # `just derive-merge-driver` is how a clone declares it; the recipe has to name the script.
 # The declaration is modular, so the whole of it is read rather than the root file alone.
