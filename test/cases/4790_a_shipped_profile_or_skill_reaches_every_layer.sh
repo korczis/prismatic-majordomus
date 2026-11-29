@@ -14,7 +14,8 @@
 # bytes are the ones the executable's distribution ships is proved by the tool in skills verify
 # and in doctor; the same skill edited, or a skill a repository stamped for itself, owes its proof.
 . "$ROOT/test/lib.sh"
-S="$(mktemp -d "${TMPDIR:-/tmp}/mj4790.XXXXXX")"; trap 'rm -rf "$S"' EXIT
+# a section that fails while a directory is read-only leaves it so; the exit gives it back
+S="$(mktemp -d "${TMPDIR:-/tmp}/mj4790.XXXXXX")"; trap 'chmod -R u+w .ai "$S" 2>/dev/null; rm -rf "$S"' EXIT
 MAJORDOMUS_FLEET=off; export MAJORDOMUS_FLEET
 STAMP=.ai/repo/rules/vendor/shipped/MANIFEST
 SK=.ai/repo/skills/brainstorm/SKILL.md
@@ -123,6 +124,21 @@ printf '\nA later sentence of the procedure.\n' >> "$S/share/skeleton/ai/repo/sk
 # and a later version of a profile the layer had before anything was delivered: its own, untouched
 printf '# a later version of the profile\n' >> "$S/share/skeleton/profiles/debugging.yaml"
 cp .ai/repo/profiles/debugging.yaml "$S/debugging.own"
+# an adopter that upgraded the tool and has not run update yet: its copy is older than the one
+# the tool now ships, and stays the tool's, with a warning that update takes the newer one;
+# the verdict does not fail on the upgrade alone
+if [ -n "$RB" ]; then
+  expect_exit 0 env MAJORDOMUS_SHARE="$S/share" "$RB" skills verify
+  expect_grep '^WARN stale +\.ai/repo/skills/brainstorm/SKILL\.md: the tool ships newer bytes; run majordomus update'
+  expect_grep '^SHIPPED \.ai/repo/skills/brainstorm/SKILL\.md: proved by the tool$'
+  expect_grep ' 0 failure\(s\)'
+  expect_exit 0 env MAJORDOMUS_SHARE="$S/share" "$RB" skills status
+  expect_grep '^brainstorm +active +shipped '
+  LAST_OUT="$(MAJORDOMUS_SHARE="$S/share" "$MJ" doctor 2>&1)" || true
+  expect_grep '^OK +skill +\.ai/repo/skills/brainstorm/SKILL\.md — proved by the tool'
+  expect_grep '^WARN skill +\.ai/repo/skills/brainstorm/SKILL\.md — stale: the tool ships newer bytes; run majordomus update'
+  expect_no_grep '^FAIL skill '
+fi
 expect_exit 0 env MAJORDOMUS_SHARE="$S/share" "$MJ" update
 expect_grep "^shipped: refreshed $EX$"
 expect_grep "^shipped: refreshed $SK$"
@@ -191,7 +207,7 @@ cp "$STAMP" "$S/stamp.good"
 rm -f "$EX"
 z="$(printf '0%.0s' $(seq 64))"
 foreign() { # what the stamp is made into, and the reason update must give
-  cp "$S/stamp.good" "$STAMP"; "$1"; cp "$STAMP" "$S/stamp.foreign"
+  rm -rf "${STAMP:?}"; cp "$S/stamp.good" "$STAMP"; "$1"; cp "$STAMP" "$S/stamp.foreign"
   expect_exit 0 "$MJ" update
   expect_grep "^shipped: \.ai/repo/rules/vendor/shipped/MANIFEST is not a stamp this version wrote \($2\); no shipped profile or skill is added or refreshed until it is"
   expect_no_grep '^shipped: (added|refreshed)'
@@ -221,6 +237,21 @@ if [ -n "$RB" ]; then
   expect_exit 10 "$RB" skills verify
   expect_grep "FAIL untested +\.ai/repo/skills/brainstorm/SKILL\.md"
 fi
+nonascii() { cp "$S/stamp.good" "$STAMP"; printf '# caf\303\251\n' >> "$STAMP"; }
+foreign nonascii 'line [0-9]+ holds a byte that is not printable ASCII'
+# a stamp that is a symlink, even to a stamp of the right form, or a directory, is not ours
+cp "$S/stamp.good" "$S/stamp.kept"
+for form in symlink directory; do
+  rm -rf "${STAMP:?}"
+  if [ "$form" = symlink ]; then ln -s "$S/stamp.good" "$STAMP"; else mkdir "$STAMP"; fi
+  expect_exit 0 "$MJ" update
+  expect_grep 'is not a stamp this version wrote \(it is not a regular file\)'
+  expect_no_grep '^shipped: (added|refreshed)'
+  [ ! -e "$EX" ] || { echo "    update delivered over a stamp that is a $form"; exit 1; }
+  if [ "$form" = symlink ]; then [ -L "$STAMP" ] && cmp -s "$S/stamp.good" "$S/stamp.kept"; else [ -d "$STAMP" ]; fi \
+    || { echo "    update replaced a stamp that is a $form"; exit 1; }
+done
+rm -rf "${STAMP:?}"; cp "$S/stamp.good" "$STAMP"
 # a stamp saved with CRLF line ends is read as the one written with LF: its rows hold, so a
 # removed file stays removed, and the add that follows rewrites it in its own form
 sed 's/$/\r/' "$S/stamp.good" > "$STAMP"
@@ -251,6 +282,18 @@ expect_exit 0 "$MJ" update
 expect_grep "^shipped: added $EX$"
 expect_grep "^shipped: added $SK$"
 commit "both delivered again"
+
+# ---------------------------------------------------------------- a destination that cannot be read is the layer's own
+chmod 000 "$SK"
+if [ -r "$SK" ]; then echo "    (this account reads a file it may not: the unreadable half is skipped)"
+else
+  cp "$STAMP" "$S/stamp.before"
+  expect_exit 0 "$MJ" update
+  expect_grep "^shipped: kept $SK \(the layer's own\)$"
+  cmp -s "$S/stamp.before" "$STAMP" || { echo "    an unreadable copy was judged, refreshed or restamped"; exit 1; }
+fi
+chmod 644 "$SK"
+cmp -s "$SHIPPED_SK" "$SK" || { echo "    an unreadable copy was changed"; exit 1; }
 
 # ---------------------------------------------------------------- a refused update writes nothing shipped
 unrow "$EX"; rm -f "$EX"; cp "$STAMP" "$S/stamp.before"
@@ -309,10 +352,24 @@ cat > "$S/shim/mv" <<'SHIM'
 for last in "$@"; do :; done
 if [ ! -e "$MJ_MV_ONCE" ]; then
   case "$last" in *"$MJ_MV_REFUSE") : > "$MJ_MV_ONCE"; echo "mv: refused by the case's shim: $last" >&2; exit 1 ;; esac
+elif [ -n "${MJ_MV_THEN:-}" ] && [ ! -e "$MJ_MV_ONCE.then" ]; then
+  case "$last" in *"$MJ_MV_THEN") : > "$MJ_MV_ONCE.then"; echo "mv: refused by the case's shim: $last" >&2; exit 1 ;; esac
 fi
 exec /bin/mv "$@"
 SHIM
-chmod +x "$S/shim/mv"
+cat > "$S/shim/cp" <<'SHIM'
+#!/bin/sh
+for last in "$@"; do :; done
+if [ -n "${MJ_CP_SPOIL:-}" ] && [ ! -e "$MJ_CP_ONCE" ]; then
+  case "$last" in *"$MJ_CP_SPOIL")
+    : > "$MJ_CP_ONCE"
+    if [ "$MJ_CP_HOW" = partial ]; then printf 'half a cop' > "$last"; echo "cp: failed by the case's shim" >&2; exit 1; fi
+    printf 'other bytes than the tool ships\n' > "$last"; exit 0 ;;
+  esac
+fi
+exec /bin/cp "$@"
+SHIM
+chmod +x "$S/shim/mv" "$S/shim/cp"
 landing_fails() { # suffix of the destination the shim refuses, the share, the path update must name
   rm -f "$S/mv.once"
   expect_exit 13 env MJ_MV_REFUSE="$1" MJ_MV_ONCE="$S/mv.once" PATH="$S/shim:$PATH" MAJORDOMUS_SHARE="$2" "$MJ" update
@@ -343,6 +400,44 @@ landing_fails "/$STAMP" "$S/share" "$STAMP"
 cmp -s "$S/ex.before" "$EX" && cmp -s "$S/sk.before" "$SK" \
   || { echo "    the files that landed were not put back when the stamp could not"; exit 1; }
 [ -z "$(git status --porcelain)" ] || { echo "    the layer is not as it was before the failed landings:"; git status --porcelain; exit 1; }
+
+# a put-back that fails too is named, and every other put-back is still made: the landing of
+# the second refresh is refused, then the putting back of the first; update exits 13 naming the
+# one it could not put back, which keeps its previous bytes beside it as .mj-old
+rm -f "$S/mv.once" "$S/mv.once.then"
+expect_exit 13 env MJ_MV_REFUSE="/$SK" MJ_MV_THEN="/$EX" MJ_MV_ONCE="$S/mv.once" PATH="$S/shim:$PATH" \
+  MAJORDOMUS_SHARE="$S/share" "$MJ" update
+[ -e "$S/mv.once.then" ] || { echo "    the shim never refused the put-back"; exit 1; }
+expect_grep "shipped: cannot replace $SK; could not put back: $EX "
+cmp -s "$S/ex.before" "$EX.mj-old" && cmp -s "$S/sk.before" "$SK" && cmp -s "$S/stamp.before" "$STAMP" \
+  || { echo "    a failed put-back stopped the others, or lost the previous bytes"; exit 1; }
+mv "$EX.mj-old" "$EX"; no_tmp
+
+# ---------------------------------------------------------------- a failed copy cleans up after itself
+spoil() { # suffix of the copy the shim spoils, how (partial | other), the message update must give
+  rm -f "$S/cp.once"
+  expect_exit 13 env MJ_CP_SPOIL="$1" MJ_CP_HOW="$2" MJ_CP_ONCE="$S/cp.once" PATH="$S/shim:$PATH" "$MJ" update
+  [ -e "$S/cp.once" ] || { echo "    the shim never saw a copy to *$1"; exit 1; }
+  expect_grep "shipped: $3; nothing shipped was written"
+  cmp -s "$S/stamp.before" "$STAMP" || { echo "    a spoiled copy wrote a row"; exit 1; }
+  no_tmp
+}
+# a copy that fails half written, into a directory this delivery made: both go
+unrow "$SK"; rm -rf .ai/repo/skills/brainstorm; cp "$STAMP" "$S/stamp.before"
+spoil "/$SK.mj-tmp" partial "cannot write $SK"
+[ ! -e .ai/repo/skills/brainstorm ] || { echo "    the directory the failed copy was made for was left"; ls -la .ai/repo/skills/brainstorm; exit 1; }
+# a copy that succeeds with other bytes than the tool ships is refused, and goes
+spoil "/$SK.mj-tmp" other "the copy written at $SK does not hold the bytes the tool ships"
+[ ! -e .ai/repo/skills/brainstorm ] || { echo "    a refused copy's directory was left"; exit 1; }
+# the row of a staged copy cannot be recorded
+rm -f "$S/mv.once"
+expect_exit 13 env MJ_MV_REFUSE="/rows" MJ_MV_ONCE="$S/mv.once" PATH="$S/shim:$PATH" "$MJ" update
+expect_grep "shipped: cannot record $SK; nothing shipped was written"
+[ ! -e .ai/repo/skills/brainstorm ] && cmp -s "$S/stamp.before" "$STAMP" || { echo "    an unrecorded copy was left"; exit 1; }
+no_tmp
+expect_exit 0 "$MJ" update
+expect_grep "^shipped: added $SK$"
+[ -z "$(git status --porcelain)" ] || { echo "    the layer is not as it was before the failed copies:"; git status --porcelain; exit 1; }
 
 # ---------------------------------------------------------------- a repository cannot certify its own skill
 # a row of the delivery's form for a skill the distribution does not ship proves nothing

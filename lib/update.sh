@@ -293,8 +293,10 @@ mj_shipped_sources() {
 # first line is the format line and every other line a comment, blank, or a row of the form
 # the delivery writes (a profile delivered as <profiles>/<name>.yaml from profiles/<name>.yaml,
 # a skill as <skills>/<id>/SKILL.md from ai/repo/skills/<id>/SKILL.md, never a fleet- id),
-# no path twice. A trailing CR is dropped from every line first, as the executable's reader
-# drops it (str::lines), so the two read one stamp alike. A stamp read as empty would let the
+# no path twice, and nothing but printable ASCII and tabs (what the delivery writes; a byte
+# beyond is foreign to both readers, which also keeps them from disagreeing over an encoding).
+# A trailing CR is dropped from every line first, as the executable's reader drops it, so the
+# two read one stamp alike. A stamp read as empty would let the
 # first delivery rewrite it, wiping every row and re-adding what the layer removed: anything
 # not wholly ours is never read as empty.
 MJ_SHIPPED_FOREIGN=""
@@ -308,6 +310,7 @@ mj_shipped_rows() {
     LC_ALL=C awk -F'\t' '
     { sub(/\r$/, "") }
     NR == 1 { if ($0 != ENVIRON["f"]) { print "its first line is not \"" ENVIRON["f"] "\""; bad = 1; exit } next }
+    /[^\t -~]/ { print "line " NR " holds a byte that is not printable ASCII"; bad = 1; exit }
     /^#/ || $0 == "" { next }
     NF == 4 && length($1) == 64 && $1 !~ /[^0-9a-f]/ \
       && (($3 == "profile" && $4 ~ /^profiles\/[a-z0-9][a-z0-9_-]*\.yaml$/ && $2 == ENVIRON["p"] "/" substr($4, 10)) \
@@ -384,16 +387,19 @@ mj_shipped_stage() {
 # puts back what was there. Either way nothing is left without its row, no row names a file
 # that was not written, and the command fails, saying what failed.
 mj_shipped_commit() {
-  local plan="$1" mode="$2" v kind src dst new got stamp rel work n=0
+  local plan="$1" mode="$2" v kind src dst new got stamp rel work made n=0
   stamp="$(mj_shipped_stamp)"; rel="$(mj_rel "$stamp")"
   work="$(mktemp -d "${TMPDIR:-/tmp}/mj.ship.XXXXXX")"
   cp "$plan.rows" "$work/rows"; : > "$work/staged"; : > "$work/landed"
   while IFS=$'\t' read -r v kind src dst new; do
     case "$mode:$v" in init:add|update:add|update:refresh) ;; *) continue ;; esac
+    # recorded before anything is written: a copy that fails half way leaves a .mj-tmp, and a
+    # skill's directory may be this delivery's own; the way out removes both
+    made=""; [ -d "$(dirname "$MJ_ROOT/$dst")" ] || made="$(dirname "$MJ_ROOT/$dst")"
+    printf '%s\t%s\t%s\n' "$v" "$dst" "$made" >> "$work/staged"
     if ! { mkdir -p "$(dirname "$MJ_ROOT/$dst")" && cp "$MJ_SKELETON_DIR/$src" "$MJ_ROOT/$dst.mj-tmp"; } 2>/dev/null; then
       mj_shipped_abort "$work" "cannot write $dst"
     fi
-    printf '%s\t%s\n' "$v" "$dst" >> "$work/staged"
     got="$(mj_sha256_hex "$MJ_ROOT/$dst.mj-tmp" 2>/dev/null)"
     [ -n "$got" ] && [ "$got" = "$new" ] || mj_shipped_abort "$work" "the copy written at $dst does not hold the bytes the tool ships"
     d="$dst" awk -F'\t' '$2 != ENVIRON["d"]' "$work/rows" > "$work/rows.next" \
@@ -409,7 +415,7 @@ mj_shipped_commit() {
               LC_ALL=C sort -t"$(printf '\t')" -k2,2 "$work/rows"; } > "$stamp.mj-tmp"; } 2>/dev/null; then
     mj_shipped_abort "$work" "cannot write $rel"
   fi
-  while IFS=$'\t' read -r v dst; do
+  while IFS=$'\t' read -r v dst made; do
     if [ "$v" = refresh ] && ! mv "$MJ_ROOT/$dst" "$MJ_ROOT/$dst.mj-old"; then mj_shipped_abort "$work" "cannot replace $dst"; fi
     mv "$MJ_ROOT/$dst.mj-tmp" "$MJ_ROOT/$dst" || mj_shipped_abort "$work" "cannot replace $dst"
     printf '%s\t%s\n' "$v" "$dst" >> "$work/landed"
@@ -425,20 +431,29 @@ mj_shipped_commit() {
   done < "$work/landed"
   rm -rf "${work:?}"
 }
-# the way out of mj_shipped_commit: what landed is put back, what was staged removed, and the
-# command fails naming why
+# the way out of mj_shipped_commit: what landed is put back, what was staged removed (with a
+# directory the delivery made), and the command fails naming why. Every put-back is attempted
+# whatever the one before it did, under errexit too, and one that fails is named: its file is
+# left as it is, beside the .mj-old that holds what was there before
 mj_shipped_abort() {
-  local work="$1" why="$2" v dst
+  local work="$1" why="$2" v dst made left="" landed=" "
   while IFS=$'\t' read -r v dst; do
-    if [ "$v" = refresh ]; then mv -f "$MJ_ROOT/$dst.mj-old" "$MJ_ROOT/$dst" 2>/dev/null
-    else rm -f "${MJ_ROOT:?}/${dst:?}"; fi
+    landed="$landed$dst "
+    if [ "$v" = refresh ]; then mv -f "$MJ_ROOT/$dst.mj-old" "$MJ_ROOT/$dst" 2>/dev/null || left="$left $dst"
+    else rm -f "${MJ_ROOT:?}/${dst:?}" 2>/dev/null || left="$left $dst"; fi
   done < "$work/landed"
-  while IFS=$'\t' read -r v dst; do
-    rm -f "${MJ_ROOT:?}/${dst:?}.mj-tmp"
-    if [ "$v" = refresh ] && [ -e "$MJ_ROOT/$dst.mj-old" ]; then mv -f "$MJ_ROOT/$dst.mj-old" "$MJ_ROOT/$dst" 2>/dev/null; fi
+  # then every staged file, and the one in flight: moved aside, its new bytes not landed
+  while IFS=$'\t' read -r v dst made; do
+    rm -f "${MJ_ROOT:?}/${dst:?}.mj-tmp" 2>/dev/null || left="$left $dst.mj-tmp"
+    case "$landed" in *" $dst "*) v=landed ;; esac
+    if [ "$v" = refresh ] && [ -e "$MJ_ROOT/$dst.mj-old" ]; then
+      mv -f "$MJ_ROOT/$dst.mj-old" "$MJ_ROOT/$dst" 2>/dev/null || left="$left $dst"
+    fi
+    if [ -n "$made" ] && [ -d "$made" ]; then rmdir "$made" 2>/dev/null || left="$left $(mj_rel "$made")/"; fi
   done < "$work/staged"
-  rm -f "$(mj_shipped_stamp).mj-tmp"
-  rm -rf "${work:?}"
+  rm -f "$(mj_shipped_stamp).mj-tmp" 2>/dev/null || left="$left $(mj_rel "$(mj_shipped_stamp)").mj-tmp"
+  rm -rf "${work:?}" 2>/dev/null || true
+  [ -z "$left" ] || mj_die "$MJ_EX_INTERNAL" "shipped: $why; could not put back:$left (each beside its .mj-old, if it has one); repair them by hand"
   mj_die "$MJ_EX_INTERNAL" "shipped: $why; nothing shipped was written"
 }
 
