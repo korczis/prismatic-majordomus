@@ -546,7 +546,8 @@ findings:
     recommended: REGISTRY
     target: one declared topology of destinations the three surfaces project (I1009)
     priority: 2
-    status: open
+    status: fixed
+    resolved_by: "I1009 (ADR 0241): the web topology resolves every UI screen and Cockpit area as a destination <surface>/<id> from the constant each surface already keeps (web::destination, docs/generated/web.json), so no fourth list is written. The relation is declared and checked: a screen and an area name the Why catalogue's operational area they serve (`question`, refused by a test when it names no area of .ai/repo/why/areas), web::destination::answered_elsewhere derives where else a question is answered, and a nav.toml item names the destination answering its page's question live (`destination`, refused by scripts/ci/nav-check when the topology does not hold it; test/cases/273). The three lists stay, each the authority of its own surface, which is the design."
     reproduce: "grep -c 'href' site/data/nav.toml; grep -n 'pub fn areas' apps/majordomus-cli/src/cockpit/nav.rs; grep -n 'const SCREENS' apps/majordomus-cli/src/ui/mod.rs"
 
   - id: ui-shell-names-its-sibling-surfaces

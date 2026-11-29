@@ -112,10 +112,12 @@ answered", is derived from the keys.
   not linked. The short label and the icon stay the bar's: the topology carries a
   surface's title, not a menu's word.
 - `site/data/nav.toml` stays editorial. Its groups, its labels and `bar` are a choice about
-  the order in which a visitor asks questions, and that choice cannot be derived. An item
-  that leads into a native surface names the destination (`destination = "ui/roadmap"`)
-  instead of writing its href. The href is resolved from the topology, and a reference that
-  resolves to nothing fails the site check.
+  the order in which a visitor asks questions, and that choice cannot be derived. A page of
+  the site keeps its own href: the publication has no process, so a link into a native
+  surface would lead nowhere. An item instead names the destination that answers the same
+  question live (`destination = "ui/roadmap"`), which relates the page to it without
+  changing the link, and `scripts/ci/nav-check` refuses a name the topology does not hold.
+  An item that leads to a whole surface keeps the `surface` key it already has.
 
 ### What follows in later slices
 
