@@ -9,6 +9,16 @@
 //! A destination's identity is `<surface>/<id>`. Its `id` is derived from its route by one
 //! rule for every surface — the path below the surface's mount, and `overview` for the mount
 //! itself — so an id and a route cannot disagree.
+//!
+//! ```
+//! use majordomus_cli::web::destination::{answered_elsewhere, native_all};
+//! // the destinations are the screens and areas the surfaces already declare
+//! let all = native_all();
+//! let roadmap = all.iter().find(|d| d.key() == "ui/roadmap").unwrap();
+//! assert_eq!(roadmap.route, "/ui/roadmap");
+//! // and a shared question relates them across surfaces
+//! assert!(answered_elsewhere(roadmap, &all).iter().any(|d| d.key() == "cockpit/plan"));
+//! ```
 
 use serde::{Deserialize, Serialize};
 
@@ -18,6 +28,19 @@ use super::model::Topology;
 pub const OVERVIEW: &str = "overview";
 
 /// One place a menu can lead to.
+///
+/// ```
+/// use majordomus_cli::web::destination::Destination;
+/// let d = Destination {
+///     surface: "ui".into(),
+///     id: "roadmap".into(),
+///     route: "/ui/roadmap".into(),
+///     label: "Roadmap".into(),
+///     answers: None,
+///     question: Some("work-tracking".into()),
+/// };
+/// assert_eq!(d.key(), "ui/roadmap");
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Destination {
     /// The surface it belongs to, by the topology's id.
