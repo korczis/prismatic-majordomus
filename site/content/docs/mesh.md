@@ -54,7 +54,7 @@ dialable; `mesh doctor`'s `firewall` check names an executable the firewall does
 What it does not do: keep a server alive with nobody working. A session's server ends when its
 last client leaves (ADR 0003), so an enrolled machine is dialable while a session works on it;
 a machine that must be reachable with no session runs a hub (ADR 0199,
-[This repository's mesh](#this-repositorys-mesh)). Enrolling is `majordomus mesh enrol` on the
+[This repository's mesh](#this-repository-s-mesh)). Enrolling is `majordomus mesh enrol` on the
 machine, then committing the declaration ([Trust](#trust)).
 
 ## What it is, and what it is not
