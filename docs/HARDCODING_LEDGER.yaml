@@ -566,7 +566,8 @@ findings:
     recommended: DERIVE
     target: the shell's tools rendered from the topology's surfaces, with the snapshot omitting what is not published
     priority: 2
-    status: open
+    status: fixed
+    resolved_by: "I1009 slice 2 (ADR 0241): the tool bar walks SIBLINGS, surface ids each with its icon and short name, and links one only when the served topology (ctx.web) holds it, at the mount the topology gives it; a narrowed topology drops the link (ui::shell the_tool_bar_links_the_siblings_the_topology_holds). The labels stay the bar's own: the topology carries a surface's title, not a menu's word. On the snapshot a link to a surface that is not published already leads to the page about the live UI (web::report::snapshot)."
     reproduce: "grep -n 'tool(crate::' apps/majordomus-cli/src/ui/shell.rs"
 
   - id: product-sentence-has-two-wordings
