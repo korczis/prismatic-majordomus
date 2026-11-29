@@ -22,6 +22,8 @@ scope:
   - ".ai/repo/project/issues/I4839.yaml"
 non_scope:
   - "Replacing release.yml or cutting releases"
+serves:
+  - "a-version-follows-every-session#measured"
 acceptance_criteria:
   - "A new case walks a fixture through every state and both faults, and fails before the change"
   - "release.currency's stance is derived from the lifecycle"
