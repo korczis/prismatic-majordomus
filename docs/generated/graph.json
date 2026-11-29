@@ -85362,6 +85362,76 @@
         }
       },
       {
+        "id": "majordomus://issue/I4827",
+        "kind": "issue",
+        "label": "I4827",
+        "summary": "Every capability a registry-driven property selects receives its own proptest cases, not only the first of the registry",
+        "route": "/cockpit/objects/issue/i4827",
+        "source": ".ai/repo/project/issues/I4827.yaml",
+        "facts": {
+          "created_at": "2026-11-28",
+          "depends_on": [],
+          "evidence_required": [],
+          "milestone": "surfaces-never-disagree",
+          "non_scope": [
+            "Which capabilities a property selects (cache-enabled executables, deterministic executables, every executable)",
+            "The duplicate-composition property, which runs one TestRunner once",
+            "proptest itself"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/tests/properties.rs",
+            ".ai/repo/project/issues/I4827.yaml",
+            ".ai/repo/project/issues/I4833.yaml"
+          ],
+          "serves": [],
+          "slug": "every-capability-gets-its-property-cases",
+          "validation": [
+            "env -u MAJORDOMUS_SHARE bash -c '. lib/rust_bin.sh; mj_cargo_bounded \\\"$PWD\\\" test --manifest-path apps/majordomus-cli/Cargo.toml --test properties'"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4833",
+        "kind": "issue",
+        "label": "I4833",
+        "summary": "A capability declares which fields of its answer are a reading of the clock or of the process, and every surface that compares answers reads that declaration",
+        "route": "/cockpit/objects/issue/i4833",
+        "source": ".ai/repo/project/issues/I4833.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Every field I4827 lists in volatile() is declared on its capability, with its reason, and volatile() is removed",
+            "The transport property fails naming the field when two calls differ in a field their capability does not declare"
+          ],
+          "created_at": "2026-11-29",
+          "depends_on": [
+            "I4827"
+          ],
+          "evidence_required": [],
+          "milestone": "surfaces-never-disagree",
+          "non_scope": [
+            "Making the answers themselves deterministic",
+            "Which capabilities the transport property selects (I4827: queries, not commands)"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/capability/model.rs",
+            "apps/majordomus-cli/src/capability/handler.rs",
+            "apps/majordomus-cli/tests/properties.rs",
+            ".ai/repo/project/issues/I4833.yaml"
+          ],
+          "serves": [],
+          "slug": "a-capability-declares-its-volatile-fields",
+          "validation": [
+            "env -u MAJORDOMUS_SHARE bash -c '. lib/rust_bin.sh; mj_cargo_bounded \\\"$PWD\\\" test --manifest-path apps/majordomus-cli/Cargo.toml --test properties'"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -156418,6 +156488,31 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4827",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4827",
+        "target": "majordomus://milestone/surfaces-never-disagree",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4833",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4833",
+        "target": "majordomus://issue/I4827",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4833",
+        "target": "majordomus://milestone/surfaces-never-disagree",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -169384,8 +169479,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4602,
-      "edges": 10364,
+      "nodes": 4604,
+      "edges": 10369,
       "acyclic": false,
       "truncated": false
     }

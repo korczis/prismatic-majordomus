@@ -1,0 +1,29 @@
+id: I4833
+title: "A capability declares which fields of its answer are a reading of the clock or of the process, and every surface that compares answers reads that declaration"
+milestone: surfaces-never-disagree
+slug: a-capability-declares-its-volatile-fields
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "The capability! declaration carries the JSON pointers of the fields of its answer that are a reading of the clock or of this process (a generation time, an observation time, an age, an instance id), with a reason each; the registry, its projections and the transport-equivalence property of apps/majordomus-cli/tests/properties.rs read that one declaration, and the property's own volatile() list, which I4827 introduced as a stopgap, is removed."
+why: "I4827 gave every capability its transport-equivalence cases for the first time and found answers that differ between two calls only by such fields: board.snapshot /documents/meta/syncedAt, blackboard.snapshot /at and /workers/*/last_seen_seconds_ago, environment.preflight and environment.status /generated_at, observatory.capture /recorded_at, worktree.uncommitted /observed_at, brief.session /at, mesh.identity /instance_id. The registry knows nothing about them, so I4827 lists them in the test; a list kept beside the declarations is a second definition (ADR 0004) that a new capability does not update. board.rs already keeps its own VOLATILE list for its digest, a third place."
+current_state: "At origin/master 649e41282d4 the capability model (apps/majordomus-cli/src/capability/model.rs) has no field-level volatility; tests/properties.rs knows volatility per capability only (deterministic() excludes perf.counters, peers.list, peers.announce) until I4827 adds volatile(); board.rs keeps VOLATILE = [syncedAt, syncedBy] for its digest."
+desired_state: "A capability's volatile fields are declared once, on the capability; volatile() is gone from tests/properties.rs and the property reads the registry; a capability whose answer differs between two calls in an undeclared field fails the property naming the field; the declaration is visible in the capability's projections."
+scope:
+  - "apps/majordomus-cli/src/capability/model.rs"
+  - "apps/majordomus-cli/src/capability/handler.rs"
+  - "apps/majordomus-cli/tests/properties.rs"
+  - ".ai/repo/project/issues/I4833.yaml"
+non_scope:
+  - "Making the answers themselves deterministic"
+  - "Which capabilities the transport property selects (I4827: queries, not commands)"
+acceptance_criteria:
+  - "Every field I4827 lists in volatile() is declared on its capability, with its reason, and volatile() is removed"
+  - "The transport property fails naming the field when two calls differ in a field their capability does not declare"
+validation:
+  - "env -u MAJORDOMUS_SHARE bash -c '. lib/rust_bin.sh; mj_cargo_bounded \"$PWD\" test --manifest-path apps/majordomus-cli/Cargo.toml --test properties'"
+evidence_required: []
+depends_on:
+  - I4827
+serves: []
+created_at: 2026-11-29

@@ -6,23 +6,23 @@
     "version": "1.3.0"
   },
   "registry": {
-    "fingerprint": "5891c8366f518ad53f451107c437f7cd6c307a707819c703b03d8631cb3a99da",
+    "fingerprint": "8bc75f44c72bd7ce9c8b7c32679fec97c806b71d3263d4d849ccca1019178498",
     "summary": {
-      "total": 4124,
+      "total": 4126,
       "builtin": 233,
-      "declarative": 3891,
+      "declarative": 3893,
       "by_kind": {
         "command": 42,
         "query": 191,
-        "resource": 3891
+        "resource": 3893
       },
       "by_stability": {
         "behaviorally_verified": 153,
         "experimental": 70,
-        "implemented": 3901
+        "implemented": 3903
       },
       "mcp_tools": 217,
-      "mcp_resources": 3948,
+      "mcp_resources": 3950,
       "http_routes": 221,
       "cli_commands": 128,
       "modules": 96,
@@ -99256,7 +99256,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1327,
+        "capabilities": 1329,
         "capability_ids": []
       },
       {
@@ -99964,7 +99964,7 @@
     ]
   },
   "index": {
-    "fingerprint": "03868e2ba9e212c92b3c6ea3ed360866f0dd5508835e4fb3f6580ad7584eb675",
+    "fingerprint": "ca8899c6d0373185ce728c410804d31ed270251def05d740e7e4aa654987441b",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100004,7 +100004,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1327,
+      "issue": 1329,
       "knowledge": 222,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -107628,7 +107628,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 146753
+        "bytes": 146935
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -126232,6 +126232,28 @@
         "bytes": 4320
       },
       {
+        "uri": "majordomus://issue/I4827",
+        "kind": "issue",
+        "identity": "I4827",
+        "title": "Every capability a registry-driven property selects receives its own proptest cases, not only the first of the registry",
+        "description": "apps/majordomus-cli/tests/properties.rs builds a fresh proptest TestRunner, with the property's own config, for each capability inside the loop of the cache, canonical-json and transport-equivalence properties, and a test counts the cases each selected capability executed and fails naming every selected capability that got none. Which capabilities a property selects does not change. The two capabilities the fix found failing are held to their properties rather than excluded: the shared synthetic repository is a git work tree (with .ai/local/ excluded, as a checkout ignores it), because a CachePolicy::Checkout capability is cached only where git can fingerprint the checkout; and the transport comparison leaves out exactly the volatile fields a capability declares, listed one by one with a reason each in the test's volatile() until the capability declares them itself (I4833): board.snapshot /documents/meta/syncedAt, blackboard.snapshot /at and /workers/*/last_seen_seconds_ago, environment.preflight and environment.status /generated_at, worktree.uncommitted /observed_at, brief.session /at, observatory.capture /recorded_at, mesh.identity /identity/instance_id, mesh.doctor /checks/[check=udp]/detail; HTTP is compared with the direct call without a caller, MCP with the direct call for its peer; the transport property asks queries and never commands, by the registry's kind, since a command changes state and two calls cannot be required to agree; and a property names every capability that breaks it, each with its minimal input and the JSON pointers at which the answers part, in one run.",
+        "path": ".ai/repo/project/issues/I4827.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 10398
+      },
+      {
+        "uri": "majordomus://issue/I4833",
+        "kind": "issue",
+        "identity": "I4833",
+        "title": "A capability declares which fields of its answer are a reading of the clock or of the process, and every surface that compares answers reads that declaration",
+        "description": "The capability! declaration carries the JSON pointers of the fields of its answer that are a reading of the clock or of this process (a generation time, an observation time, an age, an instance id), with a reason each; the registry, its projections and the transport-equivalence property of apps/majordomus-cli/tests/properties.rs read that one declaration, and the property's own volatile() list, which I4827 introduced as a stopgap, is removed.",
+        "path": ".ai/repo/project/issues/I4833.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3016
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -142934,7 +142956,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1327
+      "objects": 1329
     },
     {
       "name": "knowledge",

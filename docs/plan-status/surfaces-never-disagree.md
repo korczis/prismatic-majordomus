@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [surfaces-never-disagree](https://majordomus.dev/plan/surfaces-never-disagree/) | ACTIVE | 12/26 | 14 | 0 | 0 | 0 | 0 | A reader on any surface sees the same value, the time it was observed and whether it is stale; a capability added to or removed from the registry appears or disappears everywhere with no consumer edit; a page served beside the write routes runs only script it shipped. |
+| [surfaces-never-disagree](https://majordomus.dev/plan/surfaces-never-disagree/) | ACTIVE | 12/28 | 15 | 1 | 0 | 0 | 0 | A reader on any surface sees the same value, the time it was observed and whether it is stale; a capability added to or removed from the registry appears or disappears everywhere with no consumer edit; a page served beside the write routes runs only script it shipped. |
 
 ## Issues
 
@@ -41,6 +41,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4531](https://majordomus.dev/plan/i4531/) | READY | 0 | — | The pages name the pre-release that was published, not only the one recorded |
 | [I4685](https://majordomus.dev/plan/i4685/) | DONE | 0 | — | The published-site gate resolves the deploy subject's abbreviated commit once, so an abbreviation that is ambiguous in the reading clone is still the commit it names |
 | [I4718](https://majordomus.dev/plan/i4718/) | READY | 0 | — | A derived delivery.json whose observed commit is not an ancestor of the tree it ships in is refused before the commit, with its remedy named, so an offloaded derive's throwaway input commit never reaches CI |
+| [I4827](https://majordomus.dev/plan/i4827/) | READY | 0 | — | Every capability a registry-driven property selects receives its own proptest cases, not only the first of the registry |
+| [I4833](https://majordomus.dev/plan/i4833/) | BLOCKED | 1 | I4827 | A capability declares which fields of its answer are a reading of the clock or of the process, and every surface that compares answers reads that declaration |
 
 ## Findings
 
@@ -48,6 +50,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|
 | WARN | `no_evidence_required` | `I3008` | requires no evidence; nothing gates its completion |
 | WARN | `no_evidence_required` | `I3009` | requires no evidence; nothing gates its completion |
+| WARN | `no_evidence_required` | `I4827` | requires no evidence; nothing gates its completion |
+| WARN | `no_evidence_required` | `I4833` | requires no evidence; nothing gates its completion |
 | WARN | `scope_conflict` | `I2655` | shares scripts/ci/homepage-check with I3837; they may not run concurrently |
 | WARN | `scope_conflict` | `I2655` | shares scripts/ci/homepage-check with I3843; they may not run concurrently |
 | WARN | `scope_conflict` | `I2842` | shares .github/workflows/pages.yml with I2867; they may not run concurrently |
