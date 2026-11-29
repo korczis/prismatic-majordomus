@@ -226,7 +226,8 @@
       "surface": "cockpit",
       "id": "artifacts",
       "route": "/cockpit/artifacts",
-      "label": "Artifacts"
+      "label": "Artifacts",
+      "question": "documentation"
     },
     {
       "surface": "cockpit",
@@ -244,7 +245,8 @@
       "surface": "cockpit",
       "id": "continuity",
       "route": "/cockpit/continuity",
-      "label": "Continuity"
+      "label": "Continuity",
+      "question": "context"
     },
     {
       "surface": "cockpit",
@@ -262,13 +264,15 @@
       "surface": "cockpit",
       "id": "economics",
       "route": "/cockpit/economics",
-      "label": "Economics"
+      "label": "Economics",
+      "question": "cost"
     },
     {
       "surface": "cockpit",
       "id": "executions",
       "route": "/cockpit/executions",
-      "label": "Executions"
+      "label": "Executions",
+      "question": "observability"
     },
     {
       "surface": "cockpit",
@@ -280,19 +284,22 @@
       "surface": "cockpit",
       "id": "health",
       "route": "/cockpit/health",
-      "label": "Health"
+      "label": "Health",
+      "question": "observability"
     },
     {
       "surface": "cockpit",
       "id": "integration",
       "route": "/cockpit/integration",
-      "label": "Integration"
+      "label": "Integration",
+      "question": "coordination"
     },
     {
       "surface": "cockpit",
       "id": "intents",
       "route": "/cockpit/intents",
-      "label": "Intents"
+      "label": "Intents",
+      "question": "work-tracking"
     },
     {
       "surface": "cockpit",
@@ -304,13 +311,15 @@
       "surface": "cockpit",
       "id": "mesh",
       "route": "/cockpit/mesh",
-      "label": "Mesh"
+      "label": "Mesh",
+      "question": "coordination"
     },
     {
       "surface": "cockpit",
       "id": "models",
       "route": "/cockpit/models",
-      "label": "Models"
+      "label": "Models",
+      "question": "cost"
     },
     {
       "surface": "cockpit",
@@ -322,49 +331,57 @@
       "surface": "cockpit",
       "id": "overview",
       "route": "/cockpit",
-      "label": "Overview"
+      "label": "Overview",
+      "question": "observability"
     },
     {
       "surface": "cockpit",
       "id": "peers",
       "route": "/cockpit/peers",
-      "label": "Peers"
+      "label": "Peers",
+      "question": "coordination"
     },
     {
       "surface": "cockpit",
       "id": "plan",
       "route": "/cockpit/plan",
-      "label": "Plan"
+      "label": "Plan",
+      "question": "work-tracking"
     },
     {
       "surface": "cockpit",
       "id": "quality",
       "route": "/cockpit/quality",
-      "label": "Quality"
+      "label": "Quality",
+      "question": "verification"
     },
     {
       "surface": "cockpit",
       "id": "reasoning",
       "route": "/cockpit/reasoning",
-      "label": "Reasoning"
+      "label": "Reasoning",
+      "question": "decisions"
     },
     {
       "surface": "cockpit",
       "id": "release",
       "route": "/cockpit/release",
-      "label": "Release"
+      "label": "Release",
+      "question": "verification"
     },
     {
       "surface": "cockpit",
       "id": "trains",
       "route": "/cockpit/trains",
-      "label": "Trains"
+      "label": "Trains",
+      "question": "coordination"
     },
     {
       "surface": "cockpit",
       "id": "worktrees",
       "route": "/cockpit/worktrees",
-      "label": "Worktrees"
+      "label": "Worktrees",
+      "question": "coordination"
     },
     {
       "surface": "ui",
@@ -378,126 +395,144 @@
       "id": "command",
       "route": "/ui/command",
       "label": "Command",
-      "answers": "Everything that can be run, what it changes, and what is running."
+      "answers": "Everything that can be run, what it changes, and what is running.",
+      "question": "observability"
     },
     {
       "surface": "ui",
       "id": "delivery",
       "route": "/ui/delivery",
       "label": "CI/CD & Releases",
-      "answers": "What was released, what the tree declares, and what the CI model runs."
+      "answers": "What was released, what the tree declares, and what the CI model runs.",
+      "question": "verification"
     },
     {
       "surface": "ui",
       "id": "deployments",
       "route": "/ui/deployments",
       "label": "Deployments",
-      "answers": "What is live, and whether it is what was built."
+      "answers": "What is live, and whether it is what was built.",
+      "question": "observability"
     },
     {
       "surface": "ui",
       "id": "docs",
       "route": "/ui/docs",
       "label": "Documentation",
-      "answers": "What the product does, and where it is written down."
+      "answers": "What the product does, and where it is written down.",
+      "question": "documentation"
     },
     {
       "surface": "ui",
       "id": "evidence",
       "route": "/ui/evidence",
       "label": "Evidence",
-      "answers": "Which claims hold, which are stale or untested, and why."
+      "answers": "Which claims hold, which are stale or untested, and why.",
+      "question": "verification"
     },
     {
       "surface": "ui",
       "id": "governance",
       "route": "/ui/governance",
       "label": "Governance",
-      "answers": "Which rules bind this repository and how each is proven."
+      "answers": "Which rules bind this repository and how each is proven.",
+      "question": "governance"
     },
     {
       "surface": "ui",
       "id": "idd",
       "route": "/ui/idd",
       "label": "Intent workspace",
-      "answers": "One intent and what serves it: milestones, issues, waves, dependencies and the next move."
+      "answers": "One intent and what serves it: milestones, issues, waves, dependencies and the next move.",
+      "question": "work-tracking"
     },
     {
       "surface": "ui",
       "id": "issues",
       "route": "/ui/issues",
       "label": "Issues",
-      "answers": "Every issue of the plan, by status, milestone, priority or text."
+      "answers": "Every issue of the plan, by status, milestone, priority or text.",
+      "question": "work-tracking"
     },
     {
       "surface": "ui",
       "id": "knowledge",
       "route": "/ui/knowledge",
       "label": "Knowledge",
-      "answers": "What the work left for review, and whether the deriver is still writing."
+      "answers": "What the work left for review, and whether the deriver is still writing.",
+      "question": "context"
     },
     {
       "surface": "ui",
       "id": "mesh",
       "route": "/ui/mesh",
       "label": "Mesh",
-      "answers": "Which machines and runtimes are on the mesh, and what they recorded."
+      "answers": "Which machines and runtimes are on the mesh, and what they recorded.",
+      "question": "coordination"
     },
     {
       "surface": "ui",
       "id": "observatory",
       "route": "/ui/observatory",
       "label": "Observatory",
-      "answers": "What the repository and its mesh are doing, drawn as rotating scenes for a wall display."
+      "answers": "What the repository and its mesh are doing, drawn as rotating scenes for a wall display.",
+      "question": "observability"
     },
     {
       "surface": "ui",
       "id": "overview",
       "route": "/ui",
       "label": "Dashboard",
-      "answers": "How the delivery stands: health, release, plan, mesh and the queue."
+      "answers": "How the delivery stands: health, release, plan, mesh and the queue.",
+      "question": "observability"
     },
     {
       "surface": "ui",
       "id": "peers",
       "route": "/ui/peers",
       "label": "Peers",
-      "answers": "Who works on this repository, what each claims, and what waits for whom."
+      "answers": "Who works on this repository, what each claims, and what waits for whom.",
+      "question": "coordination"
     },
     {
       "surface": "ui",
       "id": "prs",
       "route": "/ui/prs",
       "label": "PR Drain",
-      "answers": "Every open pull request, what the lane would do with it, and why."
+      "answers": "Every open pull request, what the lane would do with it, and why.",
+      "question": "work-tracking"
     },
     {
       "surface": "ui",
       "id": "roadmap",
       "route": "/ui/roadmap",
       "label": "Roadmap",
-      "answers": "Which milestones are open, in what order, and which intents they serve."
+      "answers": "Which milestones are open, in what order, and which intents they serve.",
+      "question": "work-tracking"
     },
     {
       "surface": "ui",
       "id": "skills",
       "route": "/ui/skills",
       "label": "Skills",
-      "answers": "What an agent can be asked by name, and where each name comes from."
+      "answers": "What an agent can be asked by name, and where each name comes from.",
+      "question": "context"
     },
     {
       "surface": "ui",
       "id": "trends",
       "route": "/ui/trends",
       "label": "Trends",
-      "answers": "How coverage and CI time move from run to run, and which jobs are slowest."
+      "answers": "How coverage and CI time move from run to run, and which jobs are slowest.",
+      "question": "verification"
     },
     {
       "surface": "ui",
       "id": "work",
       "route": "/ui/work",
       "label": "Issues & PRs",
-      "answers": "Which issues are ready or blocked, and what the pull-request queue would do."
+      "answers": "Which issues are ready or blocked, and what the pull-request queue would do.",
+      "question": "work-tracking"
     }
   ]
 }

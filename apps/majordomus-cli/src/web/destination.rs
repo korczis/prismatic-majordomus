@@ -31,6 +31,11 @@ pub struct Destination {
     /// One line: what a reader finds there, when the surface says.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub answers: Option<String>,
+    /// The operational area of the Why catalogue it serves (`.ai/repo/why/areas/<slug>.md`):
+    /// destinations of different surfaces that carry the same one answer the same question.
+    /// Absent, it relates to nothing, which is reported and not refused.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub question: Option<String>,
 }
 
 impl Destination {
@@ -67,6 +72,7 @@ pub fn native_all() -> Vec<Destination> {
         route: s.route.to_string(),
         label: s.title.to_string(),
         answers: Some(s.answers.to_string()),
+        question: s.question.map(str::to_string),
     });
     let cockpit = crate::cockpit::nav::areas().iter().map(|a| Destination {
         surface: crate::cockpit::SURFACE.to_string(),
@@ -74,6 +80,7 @@ pub fn native_all() -> Vec<Destination> {
         route: a.href.to_string(),
         label: a.label.to_string(),
         answers: None,
+        question: a.question.map(str::to_string),
     });
     ui.chain(cockpit).collect()
 }
@@ -87,6 +94,18 @@ pub fn of(topology: &Topology) -> Vec<Destination> {
         .collect();
     out.sort_by(|a, b| a.surface.cmp(&b.surface).then_with(|| a.id.cmp(&b.id)));
     out
+}
+
+/// Where else a destination's question is answered: the destinations of *other* surfaces
+/// that carry the same key, in the order given. Empty for a destination with no key.
+pub fn answered_elsewhere<'a>(d: &Destination, all: &'a [Destination]) -> Vec<&'a Destination> {
+    match &d.question {
+        None => Vec::new(),
+        Some(q) => all
+            .iter()
+            .filter(|o| o.surface != d.surface && o.question.as_ref() == Some(q))
+            .collect(),
+    }
 }
 
 #[cfg(test)]
@@ -135,6 +154,41 @@ mod tests {
                 a.href
             );
         }
+    }
+
+    /// Every question a destination carries is an operational area the Why catalogue
+    /// declares, so the key relating the surfaces is a vocabulary the repository keeps once.
+    #[test]
+    fn every_question_is_an_area_of_the_why_catalogue() {
+        let areas =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.ai/repo/why/areas");
+        for d in native_all() {
+            if let Some(q) = &d.question {
+                assert!(
+                    areas.join(format!("{q}.md")).is_file(),
+                    "{} names the question {q}, which .ai/repo/why/areas does not declare",
+                    d.key()
+                );
+            }
+        }
+    }
+
+    /// The key relates surfaces: the UI's roadmap and the Cockpit's plan answer the same
+    /// question, and a destination is never answered elsewhere by its own surface.
+    #[test]
+    fn a_shared_question_relates_the_surfaces() {
+        let all = native_all();
+        let key = |k: &str| all.iter().find(|d| d.key() == k).expect(k);
+        let elsewhere: Vec<String> = answered_elsewhere(key("ui/roadmap"), &all)
+            .iter()
+            .map(|d| d.key())
+            .collect();
+        assert!(
+            elsewhere.contains(&"cockpit/plan".to_string()),
+            "{elsewhere:?}"
+        );
+        assert!(elsewhere.iter().all(|k| k.starts_with("cockpit/")));
+        assert!(answered_elsewhere(key("cockpit/api"), &all).is_empty());
     }
 
     /// A topology without a surface carries none of its destinations.

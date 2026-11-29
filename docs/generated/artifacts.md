@@ -408,8 +408,8 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/providers.yaml` | `providers` | yaml | 12099 | `be1ae83acad05c67` |
 | `docs/generated/registry.json` | `registry` | json | 4540156 | `4758511121532ba4` |
 | `docs/generated/registry.yaml` | `registry` | yaml | 3666874 | `8aa6f84cc1366596` |
-| `docs/generated/web.json` | `web` | json | 12568 | `f189c8739bec7edd` |
-| `docs/generated/web.yaml` | `web` | yaml | 9368 | `8600a5011c47b7de` |
+| `docs/generated/web.json` | `web` | json | 13738 | `23bd2e65b9e69ecd` |
+| `docs/generated/web.yaml` | `web` | yaml | 10293 | `265c931d0da32a38` |
 | `share/allow/adr.txt` | `allow/adr` | text | 372 | `b9dd98c9958aedc3` |
 | `share/allow/application.txt` | `allow/application` | text | 383 | `b26d0bf1b6436811` |
 | `share/allow/context.txt` | `allow/context` | text | 523 | `b05f9f406271af06` |
@@ -469,7 +469,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 885843 | `13e303efedcb697d` |
 | `site/data/registry/product-graph.json` | `site-product-graph` | json | 112747 | `a55d691a3c1dcba0` |
 | `site/data/registry/product.json` | `site-product` | json | 789295 | `987c9c595906c153` |
-| `site/data/registry/registry.json` | `site-registry` | json | 9318505 | `151cff1e47d219b6` |
+| `site/data/registry/registry.json` | `site-registry` | json | 9318505 | `2a7cf5766b718d83` |
 | `site/data/registry/why-graph.json` | `site-why-graph` | json | 180162 | `0e114c4c23dea371` |
 | `site/data/registry/why.json` | `site-why` | json | 349923 | `39f8685c9b896c75` |
 | `site/static/favicon.svg` | `design-mark` | text | 903 | `b994e39b5c565e7d` |

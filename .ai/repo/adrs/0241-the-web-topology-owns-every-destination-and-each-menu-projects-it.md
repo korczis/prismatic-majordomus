@@ -76,7 +76,12 @@ surface that is not there contributes nothing. Each destination has:
 - `label`, the name a menu shows.
 - `answers`, one line saying what a reader finds there.
 - optionally, `question`: a key that destinations on different surfaces share when they
-  answer the same question.
+  answer the same question. Its vocabulary is the Why catalogue's operational areas
+  (`.ai/repo/why/areas/`: context, coordination, governance, decisions, work-tracking,
+  verification, observability, cost, documentation), the one list of the questions this
+  repository already keeps; a key that names no area fails a test. Each surface writes the
+  key beside the destination it already declares: `ui::Screen::question` and
+  `cockpit::nav::AreaInfo::question`.
 
 The word is *destination*, never *surface*. "Surface" already means three things: a web
 surface, `product::SURFACES` and a feature's interfaces.
