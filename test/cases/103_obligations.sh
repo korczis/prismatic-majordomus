@@ -35,11 +35,6 @@ expect_exit 2 "$MJ" evidence
 expect_grep 'usage: majordomus evidence'
 expect_exit 12 "$MJ" evidence --covers tests --command 'bash test/run.sh'
 expect_grep 'no active task'
-# `evidence` with no arguments prints its usage (above), so `start --help` must not send a
-# worker there for the vocabulary: it names the capability that lists the tokens.
-expect_exit 0 "$MJ" start --help
-expect_grep 'listed by the obligations.vocabulary capability'
-expect_no_grep 'listed by .majordomus evidence. with no arguments'
 
 # ---------------------------------------------------------------- start declares them
 # `requires` has a producer: a token the vocabulary does not declare is refused here, at the

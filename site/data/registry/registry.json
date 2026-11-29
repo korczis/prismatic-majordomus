@@ -6,7 +6,7 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "53508d9f01101dab2c2f74311d5b43a3c14d422e98e27afd1bc834593828df60",
+    "fingerprint": "daf171ef491d1dfd56bfabaede2a7f35a32a34998b6a0b815ac51cddf0420338",
     "summary": {
       "total": 4130,
       "builtin": 235,
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "2b28f9075cbe3ce51a7c4d48508b034d042af5c528e48caa044ff6e4c179533c",
+    "fingerprint": "442026016f2dc035aa7b235b457eba5137e899b26fa60a0a2807f282a45ae1af",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -111984,7 +111984,7 @@
         "identity": "lib/start.sh",
         "path": "lib/start.sh",
         "source_class": "library",
-        "bytes": 13749
+        "bytes": 13667
       },
       {
         "uri": "majordomus://implementation/lib/update.sh",
@@ -127930,7 +127930,7 @@
         "path": ".ai/repo/knowledge/candidates/s-20261015194158-7f51-f2e1b28d9060.md",
         "section": "knowledge",
         "source_class": "candidates",
-        "bytes": 1492,
+        "bytes": 957,
         "tags": [
           "derived",
           "observation"
@@ -128436,11 +128436,11 @@
         "kind": "knowledge",
         "identity": "s-20261028132518-6330-c5e04465e153",
         "title": "start --help says majordomus evidence with no arguments lists the obligation tokens; it prints usage only",
-        "description": "Observed as a defect of the start command's help; fixed on 2026-11-29 in lib/start.sh, held by case 103.",
-        "path": ".ai/repo/knowledge/curated/s-20261028132518-6330-c5e04465e153.md",
+        "description": "Observed as defect about command:start in episode s-20261028132518-6330.",
+        "path": ".ai/repo/knowledge/candidates/s-20261028132518-6330-c5e04465e153.md",
         "section": "knowledge",
-        "source_class": "curated",
-        "bytes": 2145,
+        "source_class": "candidates",
+        "bytes": 780,
         "tags": [
           "derived",
           "observation"
@@ -137649,7 +137649,7 @@
         "identity": "test/cases/103_obligations.sh",
         "path": "test/cases/103_obligations.sh",
         "source_class": "case",
-        "bytes": 16658
+        "bytes": 16323
       },
       {
         "uri": "majordomus://test/test/cases/103_release_projection.sh",
