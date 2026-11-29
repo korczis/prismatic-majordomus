@@ -27,7 +27,8 @@
 #   its Release, a successful deployment     current, as today: tagged, its record not landed yet
 #   its Release, its deployment failed       not deployed, naming github-pages, the commit and
 #                                            the state, in the brief and doctor too
-#   no forge observation                     neither: the line says the forge was not observed
+#   no forge observation, or one made        neither: the line says the forge was not observed
+#   before the publish's hour closed
 #   a clone with no remote                   unknown, and doctor says what it cannot measure
 #
 # A landing is dated by the reflog of the remote-tracking trunk, so each push here records its
@@ -326,8 +327,14 @@ observe 20000 "[$(forge v0.2.0 30000)]" '[]'
 c="$(currency)"
 [ "$(field "$c" .stance)" = current ] && field "$c" .summary | grep -qF '; forge not observed since v0.3.0 was tagged' \
   || { echo "    an observation older than the tag judged it, or the line does not say so: $c"; exit 1; }
+# observed two minutes after the tag, while the publish ran: the hour has closed since, and a
+# record that predates its close is no finding
+observe 10680 "[$(forge v0.2.0 30000)]" '[]'
+c="$(currency)"
+[ "$(field "$c" .stance)" = current ] && field "$c" .summary | grep -qF '; forge not observed since the hour after v0.3.0 was tagged' \
+  || { echo "    an observation made mid-publish was read as a fault: $c"; exit 1; }
 rm -f .ai/local/state/integration/deployments.json
-echo "    with no forge observation, or none since the tag, neither half-state is answered and the line says so"
+echo "    with no forge observation, none since the tag or none since its hour closed, neither half-state is answered and the line says so"
 
 # ---------------------------------------------------------------- 6. no remote
 git remote remove origin
