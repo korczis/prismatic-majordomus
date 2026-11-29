@@ -1,9 +1,9 @@
 # GENERATED FILE — DO NOT EDIT DIRECTLY
 # Source: the canonical capability registry; regenerate with `majordomus generate`
-# Generator: majordomus-cli 1.4.0
+# Generator: majordomus-cli 1.5.0
 schema: majordomus/capability-registry/v1
 generated: "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the canonical capability registry; regenerate with `majordomus generate`"
-generator: majordomus-cli 1.4.0
+generator: majordomus-cli 1.5.0
 modules:
   - id: artifacts
     title: Generated artifacts
@@ -32105,7 +32105,7 @@ capabilities:
                 description: "The reference resolves and no run counts for it: none was recorded, the latest run\ndeclined to run (a skip), or the claim names no test a runner drives."
               - type: string
                 const: not_derivable
-                description: "The reference resolves, and this kind of evidence (`command`, `deployment`) is not\nderivable from the ledger, so it never meets a criterion by itself. A `command` that\ncites a declared verification (`verify:<name>`) is derivable, and is never this."
+                description: "The reference resolves, and nothing the ledger holds can settle it, so it never meets\na criterion by itself: a `deployment`, and a `command` criterion whose reference is\n`majordomus intent explain <its own intent>` — a placeholder for a proof still planned,\nbecause that command exits 0 whatever it finds. A `test` or `command` that cites a\ndeclared verification (`verify:<name>`) is derivable, and is never this."
               - type: string
                 const: unresolved
                 description: The reference is empty or names nothing this repository holds.
@@ -32156,10 +32156,10 @@ capabilities:
                 description: Every criterion has current evidence.
               - type: string
                 const: unsatisfied
-                description: "A criterion the ledger or the claim join can settle (`test`, `claim`) is not met."
+                description: "A criterion the ledger or the claim join can settle (`test`, `claim`, `command`) is\nnot met."
               - type: string
                 const: unknown
-                description: "Every unmet criterion is of a kind the ledger cannot yet settle (`command`,\n`deployment`), or the intent declares no criterion: the evidence cannot answer."
+                description: "Every unmet criterion is one the ledger cannot settle (a `deployment`, or a `command`\nthat is a placeholder and reads `not_derivable`), or the intent declares no criterion:\nthe evidence cannot answer."
             description: "What the evidence alone says about an intent, as a word: derived from its criteria and\nnever from the plan, so it can read `satisfied` while a milestone is still open (ADR 0107).\n\n```\nuse majordomus_cli::intent::IntentVerdictState;\nlet word = serde_json::to_string(&IntentVerdictState::Unsatisfied).unwrap();\nassert_eq!(word, \"\\\"unsatisfied\\\"\");\nassert_eq!(IntentVerdictState::Satisfied.as_str(), \"satisfied\");\n```"
           IntentVerdictReason:
             type: object
@@ -32784,7 +32784,7 @@ capabilities:
                 description: "The reference resolves and no run counts for it: none was recorded, the latest run\ndeclined to run (a skip), or the claim names no test a runner drives."
               - type: string
                 const: not_derivable
-                description: "The reference resolves, and this kind of evidence (`command`, `deployment`) is not\nderivable from the ledger, so it never meets a criterion by itself. A `command` that\ncites a declared verification (`verify:<name>`) is derivable, and is never this."
+                description: "The reference resolves, and nothing the ledger holds can settle it, so it never meets\na criterion by itself: a `deployment`, and a `command` criterion whose reference is\n`majordomus intent explain <its own intent>` — a placeholder for a proof still planned,\nbecause that command exits 0 whatever it finds. A `test` or `command` that cites a\ndeclared verification (`verify:<name>`) is derivable, and is never this."
               - type: string
                 const: unresolved
                 description: The reference is empty or names nothing this repository holds.
@@ -33394,7 +33394,7 @@ capabilities:
                 description: "The reference resolves and no run counts for it: none was recorded, the latest run\ndeclined to run (a skip), or the claim names no test a runner drives."
               - type: string
                 const: not_derivable
-                description: "The reference resolves, and this kind of evidence (`command`, `deployment`) is not\nderivable from the ledger, so it never meets a criterion by itself. A `command` that\ncites a declared verification (`verify:<name>`) is derivable, and is never this."
+                description: "The reference resolves, and nothing the ledger holds can settle it, so it never meets\na criterion by itself: a `deployment`, and a `command` criterion whose reference is\n`majordomus intent explain <its own intent>` — a placeholder for a proof still planned,\nbecause that command exits 0 whatever it finds. A `test` or `command` that cites a\ndeclared verification (`verify:<name>`) is derivable, and is never this."
               - type: string
                 const: unresolved
                 description: The reference is empty or names nothing this repository holds.
@@ -34112,7 +34112,7 @@ capabilities:
                 description: "The reference resolves and no run counts for it: none was recorded, the latest run\ndeclined to run (a skip), or the claim names no test a runner drives."
               - type: string
                 const: not_derivable
-                description: "The reference resolves, and this kind of evidence (`command`, `deployment`) is not\nderivable from the ledger, so it never meets a criterion by itself. A `command` that\ncites a declared verification (`verify:<name>`) is derivable, and is never this."
+                description: "The reference resolves, and nothing the ledger holds can settle it, so it never meets\na criterion by itself: a `deployment`, and a `command` criterion whose reference is\n`majordomus intent explain <its own intent>` — a placeholder for a proof still planned,\nbecause that command exits 0 whatever it finds. A `test` or `command` that cites a\ndeclared verification (`verify:<name>`) is derivable, and is never this."
               - type: string
                 const: unresolved
                 description: The reference is empty or names nothing this repository holds.
@@ -34163,10 +34163,10 @@ capabilities:
                 description: Every criterion has current evidence.
               - type: string
                 const: unsatisfied
-                description: "A criterion the ledger or the claim join can settle (`test`, `claim`) is not met."
+                description: "A criterion the ledger or the claim join can settle (`test`, `claim`, `command`) is\nnot met."
               - type: string
                 const: unknown
-                description: "Every unmet criterion is of a kind the ledger cannot yet settle (`command`,\n`deployment`), or the intent declares no criterion: the evidence cannot answer."
+                description: "Every unmet criterion is one the ledger cannot settle (a `deployment`, or a `command`\nthat is a placeholder and reads `not_derivable`), or the intent declares no criterion:\nthe evidence cannot answer."
             description: "What the evidence alone says about an intent, as a word: derived from its criteria and\nnever from the plan, so it can read `satisfied` while a milestone is still open (ADR 0107).\n\n```\nuse majordomus_cli::intent::IntentVerdictState;\nlet word = serde_json::to_string(&IntentVerdictState::Unsatisfied).unwrap();\nassert_eq!(word, \"\\\"unsatisfied\\\"\");\nassert_eq!(IntentVerdictState::Satisfied.as_str(), \"satisfied\");\n```"
           IntentVerdictReason:
             type: object
@@ -34493,7 +34493,7 @@ capabilities:
                 description: "The reference resolves and no run counts for it: none was recorded, the latest run\ndeclined to run (a skip), or the claim names no test a runner drives."
               - type: string
                 const: not_derivable
-                description: "The reference resolves, and this kind of evidence (`command`, `deployment`) is not\nderivable from the ledger, so it never meets a criterion by itself. A `command` that\ncites a declared verification (`verify:<name>`) is derivable, and is never this."
+                description: "The reference resolves, and nothing the ledger holds can settle it, so it never meets\na criterion by itself: a `deployment`, and a `command` criterion whose reference is\n`majordomus intent explain <its own intent>` — a placeholder for a proof still planned,\nbecause that command exits 0 whatever it finds. A `test` or `command` that cites a\ndeclared verification (`verify:<name>`) is derivable, and is never this."
               - type: string
                 const: unresolved
                 description: The reference is empty or names nothing this repository holds.
@@ -35040,7 +35040,7 @@ capabilities:
                 description: "The reference resolves and no run counts for it: none was recorded, the latest run\ndeclined to run (a skip), or the claim names no test a runner drives."
               - type: string
                 const: not_derivable
-                description: "The reference resolves, and this kind of evidence (`command`, `deployment`) is not\nderivable from the ledger, so it never meets a criterion by itself. A `command` that\ncites a declared verification (`verify:<name>`) is derivable, and is never this."
+                description: "The reference resolves, and nothing the ledger holds can settle it, so it never meets\na criterion by itself: a `deployment`, and a `command` criterion whose reference is\n`majordomus intent explain <its own intent>` — a placeholder for a proof still planned,\nbecause that command exits 0 whatever it finds. A `test` or `command` that cites a\ndeclared verification (`verify:<name>`) is derivable, and is never this."
               - type: string
                 const: unresolved
                 description: The reference is empty or names nothing this repository holds.
@@ -35091,10 +35091,10 @@ capabilities:
                 description: Every criterion has current evidence.
               - type: string
                 const: unsatisfied
-                description: "A criterion the ledger or the claim join can settle (`test`, `claim`) is not met."
+                description: "A criterion the ledger or the claim join can settle (`test`, `claim`, `command`) is\nnot met."
               - type: string
                 const: unknown
-                description: "Every unmet criterion is of a kind the ledger cannot yet settle (`command`,\n`deployment`), or the intent declares no criterion: the evidence cannot answer."
+                description: "Every unmet criterion is one the ledger cannot settle (a `deployment`, or a `command`\nthat is a placeholder and reads `not_derivable`), or the intent declares no criterion:\nthe evidence cannot answer."
             description: "What the evidence alone says about an intent, as a word: derived from its criteria and\nnever from the plan, so it can read `satisfied` while a milestone is still open (ADR 0107).\n\n```\nuse majordomus_cli::intent::IntentVerdictState;\nlet word = serde_json::to_string(&IntentVerdictState::Unsatisfied).unwrap();\nassert_eq!(word, \"\\\"unsatisfied\\\"\");\nassert_eq!(IntentVerdictState::Satisfied.as_str(), \"satisfied\");\n```"
           IntentVerdictReason:
             type: object

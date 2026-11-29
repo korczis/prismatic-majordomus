@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "source_version": "1.4.0",
-  "source_hash": "f90d3b066257d562fca7f141c4bc61cd2889c6ebb5bec30cb668bf5c55e83954",
+  "source_version": "1.5.0",
+  "source_hash": "6aa617abbbe2cd19499c2b1ce27b92152973688cba18721feea898f548377592",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -354,6 +354,12 @@
     "docs/claims/prompt-assets.md",
     "docs/claims/prompt-capture.md",
     "docs/claims/prompt-continuity.md",
+    "docs/claims/proof-t1-external-onboarding.md",
+    "docs/claims/proof-t2-ab-workflow.md",
+    "docs/claims/proof-t3-delivery-economics.md",
+    "docs/claims/proof-t4-mesh-value.md",
+    "docs/claims/proof-t5-resilience.md",
+    "docs/claims/proof-t6-first-intent.md",
     "docs/claims/provider-capability-evidence.md",
     "docs/claims/provider-projections-one-renderer.md",
     "docs/claims/published-translation-is-declared.md",
@@ -626,6 +632,7 @@
     "test/cases/284_a_record_reads_the_whole_declaration.sh",
     "test/cases/28_catalogue.sh",
     "test/cases/28_no_hardcoded_values.sh",
+    "test/cases/2910_a_published_move_reads_live_only.sh",
     "test/cases/2978_an_intent_is_proposed_by_a_capability.sh",
     "test/cases/2979_a_personal_layer_changes_nothing_shared.sh",
     "test/cases/2980_a_capability_is_invoked_by_name_from_claude_code.sh",
@@ -923,6 +930,7 @@
     "test/cases/4324_a_worktree_whose_work_is_in_trunk_is_finished.sh",
     "test/cases/4334_the_ui_kit_is_checked_by_one_capability.sh",
     "test/cases/4337_a_changed_skill_raises_its_version.sh",
+    "test/cases/4342_a_release_record_lands_within_its_bound.sh",
     "test/cases/4380_an_optional_step_is_bounded_inside_its_own_bound.sh",
     "test/cases/4381_the_structure_job_fits_in_half_its_bound.sh",
     "test/cases/43_plan_command.sh",
@@ -947,6 +955,8 @@
     "test/cases/4665_a_host_lists_its_runtimes.sh",
     "test/cases/46_cross_surface.sh",
     "test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh",
+    "test/cases/4780_a_landing_publishes_its_release.sh",
+    "test/cases/4781_a_dev_tag_is_stamped_into_its_build.sh",
     "test/cases/47_mutation.sh",
     "test/cases/484_the_version_is_authored_once.sh",
     "test/cases/486_rustdoc_composition.sh",
@@ -2928,6 +2938,10 @@
     ".ai/repo/project/issues/I4806.yaml",
     ".ai/repo/project/issues/I4807.yaml",
     ".ai/repo/project/issues/I4808.yaml",
-    ".ai/repo/project/issues/I4810.yaml"
+    ".ai/repo/project/issues/I4810.yaml",
+    ".ai/repo/project/issues/I4811.yaml",
+    ".ai/repo/project/issues/I4812.yaml",
+    ".ai/repo/project/issues/I4813.yaml",
+    ".ai/repo/project/issues/I4814.yaml"
   ]
 }
