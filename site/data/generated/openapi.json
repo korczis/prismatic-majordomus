@@ -47181,20 +47181,20 @@
           "type": "string"
         },
         {
-          "description": "How another session on the same machine wakes this provider's session (I4553):\n`socket` when the provider listens on a messaging socket its own tool sends to, the\nroute `mesh.review.request` answers. Absent in a value written before the axis\nexisted, and read as `none` there.",
+          "description": "How another session on the same machine wakes this provider's session (I4553):\n`socket` when the provider listens on a messaging socket its own tool sends to, the\nroute `mesh.review.request` answers. Absent when the provider declares no messaging\naxis, which reads as `MessagingSource::None`: the axis is additive, so a value that\ndoes not declare it serialises exactly as it did before the axis existed.",
           "name": "messaging",
           "refs": [
             "MessagingSource"
           ],
           "required": false,
-          "type": "MessagingSource"
+          "type": "MessagingSource | null"
         },
         {
-          "description": "Where `messaging` was verified, on the same terms as `episode_evidence`.",
+          "description": "Where `messaging` was verified, on the same terms as `episode_evidence`; absent with it.",
           "name": "messaging_evidence",
           "refs": [],
           "required": false,
-          "type": "string"
+          "type": "string | null"
         }
       ],
       "type": "object",
@@ -55559,7 +55559,7 @@
       "variants": []
     },
     {
-      "description": "How a route reaches its session: only through the provider's own messaging socket.",
+      "description": "How a route reaches its session: only through the provider's own messaging socket.\n\n```\nuse majordomus_cli::peers::RouteVia;\nassert_eq!(serde_json::to_value(RouteVia::ProviderSocket).unwrap(), \"provider-socket\");\nlet back: RouteVia = serde_json::from_str(\"\\\"provider-socket\\\"\").unwrap();\nassert_eq!(back, RouteVia::ProviderSocket);\nassert!(serde_json::from_str::<RouteVia>(\"\\\"mesh\\\"\").is_err(), \"one way only\");\n```",
       "home": "mesh",
       "is_enum": true,
       "name": "RouteVia",

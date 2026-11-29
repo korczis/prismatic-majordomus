@@ -521,6 +521,14 @@ impl PeerAddress {
 // ---------------------------------------------------------------- the route (I4553)
 
 /// How a route reaches its session: only through the provider's own messaging socket.
+///
+/// ```
+/// use majordomus_cli::peers::RouteVia;
+/// assert_eq!(serde_json::to_value(RouteVia::ProviderSocket).unwrap(), "provider-socket");
+/// let back: RouteVia = serde_json::from_str("\"provider-socket\"").unwrap();
+/// assert_eq!(back, RouteVia::ProviderSocket);
+/// assert!(serde_json::from_str::<RouteVia>("\"mesh\"").is_err(), "one way only");
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum RouteVia {
@@ -568,6 +576,12 @@ pub enum SessionRoute {
 
 impl SessionRoute {
     /// A route that is not there, with its reason.
+    ///
+    /// ```
+    /// use majordomus_cli::peers::SessionRoute;
+    /// let r = SessionRoute::unavailable(String::from("the socket is gone"));
+    /// assert_eq!(r, SessionRoute::Unavailable { unavailable: "the socket is gone".into() });
+    /// ```
     pub fn unavailable(why: impl Into<String>) -> SessionRoute {
         SessionRoute::Unavailable {
             unavailable: why.into(),
@@ -575,6 +589,17 @@ impl SessionRoute {
     }
 
     /// The address to send to, when there is one.
+    ///
+    /// ```
+    /// use majordomus_cli::peers::{RouteVia, SessionRoute};
+    /// let socket = SessionRoute::Socket {
+    ///     via: RouteVia::ProviderSocket,
+    ///     to: "uds:/tmp/cc-socks/42.sock".into(),
+    ///     provider: "claude-code".into(),
+    /// };
+    /// assert_eq!(socket.to(), Some("uds:/tmp/cc-socks/42.sock"));
+    /// assert_eq!(SessionRoute::unavailable("nobody").to(), None);
+    /// ```
     pub fn to(&self) -> Option<&str> {
         match self {
             SessionRoute::Socket { to, .. } => Some(to),
@@ -630,7 +655,7 @@ pub fn route_to(
 /// The board row that names `session`, as [`route_to`] reads it: by its address's mesh
 /// session, or as `board-<id>` on this checkout's own board; an attached row first, so that
 /// a session that reconnected is found at its new row.
-pub fn row_naming<'a>(session: &str, rows: &'a [Peer]) -> Option<&'a Peer> {
+pub(crate) fn row_naming<'a>(session: &str, rows: &'a [Peer]) -> Option<&'a Peer> {
     let own_board = |p: &Peer| p.checkout.as_ref().is_none_or(|c| c.this_checkout);
     let names = |p: &Peer| {
         p.address
@@ -639,13 +664,13 @@ pub fn row_naming<'a>(session: &str, rows: &'a [Peer]) -> Option<&'a Peer> {
             .is_some_and(|s| s == session)
             || (own_board(p) && format!("board-{}", p.id.as_str()) == session)
     };
-    let mut matching: Vec<&Peer> = rows.iter().filter(|p| names(p)).collect();
-    matching.sort_by_key(|p| !p.attached);
-    matching.first().copied()
+    rows.iter()
+        .find(|p| p.attached && names(p))
+        .or_else(|| rows.iter().find(|p| names(p)))
 }
 
 /// The route one board row gives to `session`; see [`route_to`].
-pub fn route_of_row(
+pub(crate) fn route_of_row(
     session: &str,
     row: &Peer,
     here: &str,

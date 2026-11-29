@@ -337,8 +337,8 @@ fn offers_of(e: &ProviderOffersEntry) -> ProviderOffers {
         browser_setup: e.browser_setup.clone(),
         usage: e.usage.clone().unwrap_or_default(),
         usage_evidence: e.usage_evidence.clone().unwrap_or_default(),
-        messaging: e.messaging.unwrap_or_default(),
-        messaging_evidence: e.messaging_evidence.clone().unwrap_or_default(),
+        messaging: e.messaging,
+        messaging_evidence: e.messaging_evidence.clone(),
     }
 }
 
@@ -568,13 +568,14 @@ pub struct ProviderOffers {
     pub usage_evidence: String,
     /// How another session on the same machine wakes this provider's session (I4553):
     /// `socket` when the provider listens on a messaging socket its own tool sends to, the
-    /// route `mesh.review.request` answers. Absent in a value written before the axis
-    /// existed, and read as `none` there.
-    #[serde(default)]
-    pub messaging: MessagingSource,
-    /// Where `messaging` was verified, on the same terms as `episode_evidence`.
-    #[serde(default)]
-    pub messaging_evidence: String,
+    /// route `mesh.review.request` answers. Absent when the provider declares no messaging
+    /// axis, which reads as [`MessagingSource::None`]: the axis is additive, so a value that
+    /// does not declare it serialises exactly as it did before the axis existed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub messaging: Option<MessagingSource>,
+    /// Where `messaging` was verified, on the same terms as `episode_evidence`; absent with it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub messaging_evidence: Option<String>,
 }
 
 /// Whether one provider's sessions can be woken by another session on the same machine
@@ -615,6 +616,13 @@ pub enum MessagingSource {
 
 impl MessagingSource {
     /// The word as the declaration writes it, which is also how it serialises.
+    ///
+    /// ```
+    /// use majordomus_cli::share::MessagingSource;
+    /// for m in [MessagingSource::Socket, MessagingSource::None] {
+    ///     assert_eq!(serde_json::to_value(m).unwrap(), m.as_str());
+    /// }
+    /// ```
     pub fn as_str(self) -> &'static str {
         match self {
             MessagingSource::Socket => "socket",

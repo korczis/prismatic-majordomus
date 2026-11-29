@@ -56723,9 +56723,7 @@
               "browser": "none",
               "browser_evidence": "",
               "usage": [],
-              "usage_evidence": "",
-              "messaging": "none",
-              "messaging_evidence": ""
+              "usage_evidence": ""
             }
           }
         },
@@ -57439,14 +57437,22 @@
             "default": ""
           },
           "messaging": {
-            "$ref": "#/components/schemas/MessagingSource",
-            "description": "How another session on the same machine wakes this provider's session (I4553):\n`socket` when the provider listens on a messaging socket its own tool sends to, the\nroute `mesh.review.request` answers. Absent in a value written before the axis\nexisted, and read as `none` there.",
-            "default": "none"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MessagingSource"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How another session on the same machine wakes this provider's session (I4553):\n`socket` when the provider listens on a messaging socket its own tool sends to, the\nroute `mesh.review.request` answers. Absent when the provider declares no messaging\naxis, which reads as `MessagingSource::None`: the axis is additive, so a value that\ndoes not declare it serialises exactly as it did before the axis existed."
           },
           "messaging_evidence": {
-            "type": "string",
-            "description": "Where `messaging` was verified, on the same terms as `episode_evidence`.",
-            "default": ""
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where `messaging` was verified, on the same terms as `episode_evidence`; absent with it."
           }
         },
         "required": [
@@ -64045,7 +64051,7 @@
             "description": "The socket the provider listens on for messages from its other sessions on the same\nmachine (`CLAUDE_CODE_MESSAGING_SOCKET` for Claude Code), which the calling worker's\nown messaging tool sends to. Majordomus never connects to it."
           }
         ],
-        "description": "How a route reaches its session: only through the provider's own messaging socket."
+        "description": "How a route reaches its session: only through the provider's own messaging socket.\n\n```\nuse majordomus_cli::peers::RouteVia;\nassert_eq!(serde_json::to_value(RouteVia::ProviderSocket).unwrap(), \"provider-socket\");\nlet back: RouteVia = serde_json::from_str(\"\\\"provider-socket\\\"\").unwrap();\nassert_eq!(back, RouteVia::ProviderSocket);\nassert!(serde_json::from_str::<RouteVia>(\"\\\"mesh\\\"\").is_err(), \"one way only\");\n```"
       },
       "RoutingDecision": {
         "type": "object",

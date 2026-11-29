@@ -6,7 +6,7 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "24c34207a2ad3e4e81d5ebc49e0ddef50fcc65e83c8846a2c5e0f2cf56cf13ab",
+    "fingerprint": "b5456d5ce90326a6994e1dc1cdbcdeed93bfb56a807259d0ca889f96b925c17d",
     "summary": {
       "total": 4135,
       "builtin": 235,
@@ -60784,7 +60784,7 @@
                     "description": "The socket the provider listens on for messages from its other sessions on the same\nmachine (`CLAUDE_CODE_MESSAGING_SOCKET` for Claude Code), which the calling worker's\nown messaging tool sends to. Majordomus never connects to it."
                   }
                 ],
-                "description": "How a route reaches its session: only through the provider's own messaging socket."
+                "description": "How a route reaches its session: only through the provider's own messaging socket.\n\n```\nuse majordomus_cli::peers::RouteVia;\nassert_eq!(serde_json::to_value(RouteVia::ProviderSocket).unwrap(), \"provider-socket\");\nlet back: RouteVia = serde_json::from_str(\"\\\"provider-socket\\\"\").unwrap();\nassert_eq!(back, RouteVia::ProviderSocket);\nassert!(serde_json::from_str::<RouteVia>(\"\\\"mesh\\\"\").is_err(), \"one way only\");\n```"
               }
             }
           }
@@ -61009,7 +61009,7 @@
                     "description": "The socket the provider listens on for messages from its other sessions on the same\nmachine (`CLAUDE_CODE_MESSAGING_SOCKET` for Claude Code), which the calling worker's\nown messaging tool sends to. Majordomus never connects to it."
                   }
                 ],
-                "description": "How a route reaches its session: only through the provider's own messaging socket."
+                "description": "How a route reaches its session: only through the provider's own messaging socket.\n\n```\nuse majordomus_cli::peers::RouteVia;\nassert_eq!(serde_json::to_value(RouteVia::ProviderSocket).unwrap(), \"provider-socket\");\nlet back: RouteVia = serde_json::from_str(\"\\\"provider-socket\\\"\").unwrap();\nassert_eq!(back, RouteVia::ProviderSocket);\nassert!(serde_json::from_str::<RouteVia>(\"\\\"mesh\\\"\").is_err(), \"one way only\");\n```"
               }
             }
           }
@@ -76573,9 +76573,7 @@
                       "browser": "none",
                       "browser_evidence": "",
                       "usage": [],
-                      "usage_evidence": "",
-                      "messaging": "none",
-                      "messaging_evidence": ""
+                      "usage_evidence": ""
                     }
                   }
                 },
@@ -76667,14 +76665,22 @@
                     "default": ""
                   },
                   "messaging": {
-                    "$ref": "#/$defs/MessagingSource",
-                    "description": "How another session on the same machine wakes this provider's session (I4553):\n`socket` when the provider listens on a messaging socket its own tool sends to, the\nroute `mesh.review.request` answers. Absent in a value written before the axis\nexisted, and read as `none` there.",
-                    "default": "none"
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/MessagingSource"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "How another session on the same machine wakes this provider's session (I4553):\n`socket` when the provider listens on a messaging socket its own tool sends to, the\nroute `mesh.review.request` answers. Absent when the provider declares no messaging\naxis, which reads as `MessagingSource::None`: the axis is additive, so a value that\ndoes not declare it serialises exactly as it did before the axis existed."
                   },
                   "messaging_evidence": {
-                    "type": "string",
-                    "description": "Where `messaging` was verified, on the same terms as `episode_evidence`.",
-                    "default": ""
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Where `messaging` was verified, on the same terms as `episode_evidence`; absent with it."
                   }
                 },
                 "required": [
@@ -101025,7 +101031,7 @@
     ]
   },
   "index": {
-    "fingerprint": "f561e4face4b84c57d3ea00ae7de8d361de33ff7e876ffe09c8a11082b848ffc",
+    "fingerprint": "502a99c1615d7b3514da32328dc6f169a9c20b3e359e09215acb89c050b9626d",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
