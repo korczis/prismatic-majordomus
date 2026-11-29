@@ -164,7 +164,7 @@ gates:
     lane: proof
     always: true
     runs: scripts/ci/core-check
-    summary: doctor, watch, the context documents, the continuity commands, plan validate, the offline GitHub projection, every reference a document makes, the derived site data
+    summary: doctor, watch, the context documents, the continuity commands, plan validate, the offline GitHub projection, every reference a document makes and every relative link and fragment it carries, the derived site data
 
   - id: evidence-check
     job: structure

@@ -26668,6 +26668,39 @@
       "mechanisms": [],
       "findings": []
     },
+    "rule:project.hand-written-links-resolve": {
+      "kind": "rule",
+      "id": "project.hand-written-links-resolve",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:4832_hand_written_links_resolve",
+          "path": "test/cases/4832_hand_written_links_resolve.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/4832_hand_written_links_resolve.sh",
+            ".ai/repo/rules/project/hand-written-links-resolve.v1.md"
+          ]
+        },
+        {
+          "via": "rule",
+          "test": "suite:59_reference_integrity",
+          "path": "test/cases/59_reference_integrity.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/59_reference_integrity.sh",
+            ".ai/repo/rules/project/hand-written-links-resolve.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [
+        "scripts/ci/reference-check"
+      ],
+      "findings": []
+    },
     "rule:project.homepage-tells-a-declared-story": {
       "kind": "rule",
       "id": "project.homepage-tells-a-declared-story",
@@ -30775,7 +30808,6 @@
     "suite:575_nothing_runs_perl",
     "suite:593_generation_states_its_subject",
     "suite:599_a_silent_check_is_not_a_pass",
-    "suite:59_reference_integrity",
     "suite:617_a_case_can_name_what_it_covers",
     "suite:620_mcp_tools_are_invoked_and_answer",
     "suite:623_a_ref_verdict_needs_the_refs",

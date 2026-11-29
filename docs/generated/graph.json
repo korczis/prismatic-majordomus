@@ -85397,6 +85397,55 @@
         }
       },
       {
+        "id": "majordomus://issue/I4862",
+        "kind": "issue",
+        "label": "I4862",
+        "summary": "Every relative link in a hand-written Markdown document resolves, fragments included, and the site projection refuses a link it would turn into plain text",
+        "route": "/cockpit/objects/issue/i4862",
+        "source": ".ai/repo/project/issues/I4862.yaml",
+        "facts": {
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "evidence_required": [
+            "hand_written_links_resolve"
+          ],
+          "milestone": "truthful-plan-surfaces",
+          "non_scope": [
+            "External URLs and root-relative site routes: scripts/ci/link-check decides those in the built site",
+            "Rewriting a record (session, ADR, issue, milestone, curated knowledge note, campaign brief) so that its links resolve",
+            "README.md, which another worker is changing; its links already resolve"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/ci/reference-check",
+            "scripts/lib/markdown-links.awk",
+            "scripts/lib/project-links.awk",
+            "scripts/generate-site-data",
+            "share/providers/bb.tmpl",
+            ".bb/AGENTS.md",
+            "docs/QUALITY.md",
+            "docs/CI.md",
+            "docs/UI.md",
+            ".ai/repo/rules/project/hand-written-links-resolve.v1.md",
+            ".ai/repo/rules/project/every-link-and-control-is-tested.v1.md",
+            ".ai/repo/ci/gates.yaml",
+            "test/lib.sh",
+            "test/cases/4832_hand_written_links_resolve.sh",
+            "test/cases/47_mutation.sh",
+            "test/cases/53_status_vocabulary.sh",
+            ".ai/repo/project/issues/I4862.yaml"
+          ],
+          "serves": [],
+          "slug": "hand-written-links-resolve",
+          "validation": [
+            "MJ_TEST_JOBS=1 bash test/run.sh 4832_hand_written_links_resolve 59_reference_integrity 335_every_link_resolves",
+            "scripts/ci/reference-check"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -101924,6 +101973,28 @@
         }
       },
       {
+        "id": "majordomus://rule/project.hand-written-links-resolve@1",
+        "kind": "rule",
+        "label": "project.hand-written-links-resolve@1",
+        "summary": "Every link a hand-written document carries resolves, and nothing hides a broken one",
+        "route": "/cockpit/objects/rule/project-hand-written-links-resolve-1",
+        "source": ".ai/repo/rules/project/hand-written-links-resolve.v1.md",
+        "status": "active",
+        "facts": {
+          "class": "blocking",
+          "depends_on": [
+            "project.every-link-and-control-is-tested@1"
+          ],
+          "tags": [
+            "documentation",
+            "links",
+            "references",
+            "site",
+            "testing"
+          ]
+        }
+      },
+      {
         "id": "majordomus://rule/project.homepage-tells-a-declared-story@2",
         "kind": "rule",
         "label": "project.homepage-tells-a-declared-story@2",
@@ -113605,6 +113676,13 @@
         "label": "test/cases/47_mutation.sh",
         "route": "/cockpit/objects/test/test-cases-47-mutation-sh",
         "source": "test/cases/47_mutation.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4832_hand_written_links_resolve.sh",
+        "kind": "test",
+        "label": "test/cases/4832_hand_written_links_resolve.sh",
+        "route": "/cockpit/objects/test/test-cases-4832-hand-written-links-resolve-sh",
+        "source": "test/cases/4832_hand_written_links_resolve.sh"
       },
       {
         "id": "majordomus://test/test/cases/484_the_version_is_authored_once.sh",
@@ -156531,6 +156609,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4862",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4862",
+        "target": "majordomus://milestone/truthful-plan-surfaces",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -160303,6 +160391,16 @@
       {
         "source": "majordomus://rule/project.github-projection-gated@1",
         "target": "majordomus://rule/project.no-claim-without-test@1",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.hand-written-links-resolve@1",
+        "target": "kind:rule",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://rule/project.hand-written-links-resolve@1",
+        "target": "majordomus://rule/project.every-link-and-control-is-tested@1",
         "kind": "depends_on"
       },
       {
@@ -164392,6 +164490,11 @@
       },
       {
         "source": "majordomus://test/test/cases/47_mutation.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4832_hand_written_links_resolve.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -169527,8 +169630,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4607,
-      "edges": 10378,
+      "nodes": 4610,
+      "edges": 10383,
       "acyclic": false,
       "truncated": false
     }

@@ -379,6 +379,9 @@ R
 # from the thing it is a fixture for.
 fixture_repo() {
   local dst="$1" p; shift
+  # A fixture copies the documents and not every file they link to, so the site generator cannot
+  # decide their links here; it refuses a link to an untracked path only in a whole tree (I4862).
+  export MJ_SITE_DATA_PARTIAL_TREE=1
   mkdir -p "$dst"
   cp -R "$ROOT/bin" "$ROOT/lib" "$ROOT/share" "$ROOT/scripts" "$dst/"
   mkdir -p "$dst/site"; cp -R "$ROOT/site/templates" "$dst/site/templates"

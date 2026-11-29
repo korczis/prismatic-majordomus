@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.4.0",
-  "source_hash": "f90d3b066257d562fca7f141c4bc61cd2889c6ebb5bec30cb668bf5c55e83954",
+  "source_hash": "e2f657a1f62289e11a5f68148c11b06c494054fe830de02effb7d60b6ce823f1",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -948,6 +948,7 @@
     "test/cases/46_cross_surface.sh",
     "test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh",
     "test/cases/47_mutation.sh",
+    "test/cases/4832_hand_written_links_resolve.sh",
     "test/cases/484_the_version_is_authored_once.sh",
     "test/cases/486_rustdoc_composition.sh",
     "test/cases/487_rustdoc_staleness.sh",
@@ -1355,6 +1356,8 @@
     "scripts/lib/openapi-site.jq",
     "scripts/lib/architecture-scan.awk",
     "scripts/lib/counting-functions.awk",
+    "scripts/lib/markdown-links.awk",
+    "scripts/lib/markdown-scan.awk",
     "scripts/lib/pipeline-counts.awk",
     "scripts/lib/pre-coverage.awk",
     "scripts/lib/project-links.awk",
@@ -2928,6 +2931,7 @@
     ".ai/repo/project/issues/I4806.yaml",
     ".ai/repo/project/issues/I4807.yaml",
     ".ai/repo/project/issues/I4808.yaml",
-    ".ai/repo/project/issues/I4810.yaml"
+    ".ai/repo/project/issues/I4810.yaml",
+    ".ai/repo/project/issues/I4862.yaml"
   ]
 }

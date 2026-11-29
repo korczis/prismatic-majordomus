@@ -46,7 +46,9 @@ every sitemap entry, and decides each one without the network:
 relative link of a projected document against the file it came from:
 - A document with a page becomes its route.
 - A tracked file or directory becomes its forge blob or tree.
-- A path git does not track keeps its text and loses its link.
+- A path git does not track is refused by `scripts/generate-site-data` (exit 10) rather than projected as text,
+  except in a record, which keeps its text; the document's own links are decided at their line before that by
+  `scripts/ci/reference-check` (`project.hand-written-links-resolve`).
 
 **Every control is claimed.** `scripts/ci/interaction-check` discovers every control on every page. A control is
 a form control, a summary, an element an Alpine directive or a Flowbite binding makes act, an ARIA widget role,
