@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [public-proof](https://majordomus.dev/plan/public-proof/) | ACTIVE | 14/27 | 7 | 6 | 0 | 0 | 0 | One recorded scenario tells the whole story — a worker strays, claims it is done, hands over, and is refused until the repository's own test passes — and it drives the homepage hero, its own route, the README's first transcript and the live smoke check, each held to the recorded run by a gate rather than by care. |
+| [public-proof](https://majordomus.dev/plan/public-proof/) | ACTIVE | 14/28 | 8 | 6 | 0 | 0 | 0 | One recorded scenario tells the whole story — a worker strays, claims it is done, hands over, and is refused until the repository's own test passes — and it drives the homepage hero, its own route, the README's first transcript and the live smoke check, each held to the recorded run by a gate rather than by care. |
 
 ## Issues
 
@@ -42,6 +42,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3766](https://majordomus.dev/plan/i3766/) | READY | 0 | — | The install section links each page once, and the recorded refusals are grouped by the use case they prove |
 | [I3777](https://majordomus.dev/plan/i3777/) | BLOCKED | 2 | I3758 | site-check refuses a translation-memory entry the build can no longer reach because it is keyed the old way |
 | [I3860](https://majordomus.dev/plan/i3860/) | BLOCKED | 13 | I3088 | An article explains in both languages why a saving is measured, not claimed |
+| [I4858](https://majordomus.dev/plan/i4858/) | READY | 0 | — | The README v2 branch (the README opens on the contract it enforces) lands or is retired |
 
 ## Findings
 
@@ -139,18 +140,48 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2374` | shares docs/generated with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares docs/generated with I4674; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares docs/generated with I4680; they may not run concurrently |
+| WARN | `scope_conflict` | `I2374` | shares test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh with I4849; they may not run concurrently |
+| WARN | `scope_conflict` | `I2374` | shares test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh with I4850; they may not run concurrently |
+| WARN | `scope_conflict` | `I2374` | shares test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh with I4852; they may not run concurrently |
+| WARN | `scope_conflict` | `I2374` | shares test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh with I4853; they may not run concurrently |
+| WARN | `scope_conflict` | `I2374` | shares test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I3753` | shares site/i18n/cs/memory with I3757; they may not run concurrently |
 | WARN | `scope_conflict` | `I3753` | shares site/i18n/cs/memory with I3810; they may not run concurrently |
+| WARN | `scope_conflict` | `I3753` | shares test/cases/3726_the_czech_copy_says_it_right.sh with I4849; they may not run concurrently |
+| WARN | `scope_conflict` | `I3753` | shares test/cases/3726_the_czech_copy_says_it_right.sh with I4850; they may not run concurrently |
+| WARN | `scope_conflict` | `I3753` | shares test/cases/3726_the_czech_copy_says_it_right.sh with I4852; they may not run concurrently |
+| WARN | `scope_conflict` | `I3753` | shares test/cases/3726_the_czech_copy_says_it_right.sh with I4853; they may not run concurrently |
+| WARN | `scope_conflict` | `I3753` | shares test/cases/3726_the_czech_copy_says_it_right.sh with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I3759` | shares scripts/ci/homepage-check with I3760; they may not run concurrently |
 | WARN | `scope_conflict` | `I3759` | shares scripts/ci/homepage-check with I3764; they may not run concurrently |
 | WARN | `scope_conflict` | `I3759` | shares scripts/ci/homepage-check with I3765; they may not run concurrently |
 | WARN | `scope_conflict` | `I3759` | shares scripts/ci/homepage-check with I3766; they may not run concurrently |
 | WARN | `scope_conflict` | `I3759` | shares scripts/ci/homepage-check with I4468; they may not run concurrently |
+| WARN | `scope_conflict` | `I3759` | shares test/cases/3732_every_languages_homepage_is_held_to_its_budget.sh with I4849; they may not run concurrently |
+| WARN | `scope_conflict` | `I3759` | shares scripts/ci/homepage-check with I4850; they may not run concurrently |
+| WARN | `scope_conflict` | `I3759` | shares test/cases/3732_every_languages_homepage_is_held_to_its_budget.sh with I4852; they may not run concurrently |
+| WARN | `scope_conflict` | `I3759` | shares test/cases/3732_every_languages_homepage_is_held_to_its_budget.sh with I4853; they may not run concurrently |
+| WARN | `scope_conflict` | `I3759` | shares test/cases/3732_every_languages_homepage_is_held_to_its_budget.sh with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I3760` | shares site/templates/index.html with I3764; they may not run concurrently |
 | WARN | `scope_conflict` | `I3760` | shares site/templates/index.html with I3765; they may not run concurrently |
 | WARN | `scope_conflict` | `I3760` | shares site/templates/index.html with I3766; they may not run concurrently |
 | WARN | `scope_conflict` | `I3760` | shares scripts/ci/homepage-check with I4468; they may not run concurrently |
+| WARN | `scope_conflict` | `I3760` | shares test/cases/3733_each_figure_links_to_the_page_that_counts_it.sh with I4849; they may not run concurrently |
+| WARN | `scope_conflict` | `I3760` | shares scripts/ci/homepage-check with I4850; they may not run concurrently |
+| WARN | `scope_conflict` | `I3760` | shares test/cases/3733_each_figure_links_to_the_page_that_counts_it.sh with I4852; they may not run concurrently |
+| WARN | `scope_conflict` | `I3760` | shares test/cases/3733_each_figure_links_to_the_page_that_counts_it.sh with I4853; they may not run concurrently |
+| WARN | `scope_conflict` | `I3760` | shares test/cases/3733_each_figure_links_to_the_page_that_counts_it.sh with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I3765` | shares site/templates/index.html with I3766; they may not run concurrently |
 | WARN | `scope_conflict` | `I3765` | shares scripts/ci/homepage-check with I4468; they may not run concurrently |
+| WARN | `scope_conflict` | `I3765` | shares test/cases/3738_the_provider_figure_says_what_it_counts.sh with I4849; they may not run concurrently |
+| WARN | `scope_conflict` | `I3765` | shares scripts/ci/homepage-check with I4850; they may not run concurrently |
+| WARN | `scope_conflict` | `I3765` | shares test/cases/3738_the_provider_figure_says_what_it_counts.sh with I4852; they may not run concurrently |
+| WARN | `scope_conflict` | `I3765` | shares test/cases/3738_the_provider_figure_says_what_it_counts.sh with I4853; they may not run concurrently |
+| WARN | `scope_conflict` | `I3765` | shares test/cases/3738_the_provider_figure_says_what_it_counts.sh with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I3766` | shares site/templates/components.html with I3793; they may not run concurrently |
 | WARN | `scope_conflict` | `I3766` | shares scripts/ci/homepage-check with I4468; they may not run concurrently |
+| WARN | `scope_conflict` | `I3766` | shares test/cases/3739_the_install_section_links_each_page_once.sh with I4849; they may not run concurrently |
+| WARN | `scope_conflict` | `I3766` | shares scripts/ci/homepage-check with I4850; they may not run concurrently |
+| WARN | `scope_conflict` | `I3766` | shares test/cases/3739_the_install_section_links_each_page_once.sh with I4852; they may not run concurrently |
+| WARN | `scope_conflict` | `I3766` | shares test/cases/3739_the_install_section_links_each_page_once.sh with I4853; they may not run concurrently |
+| WARN | `scope_conflict` | `I3766` | shares test/cases/3739_the_install_section_links_each_page_once.sh with I4859; they may not run concurrently |

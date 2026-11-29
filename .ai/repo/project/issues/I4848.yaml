@@ -1,0 +1,43 @@
+id: I4848
+milestone: intent-bound-work
+title: "The four finished branches without a pull request of 2026-10-10 land or are retired with their bytes kept"
+slug: four-finished-branches-of-10-10-land-or-retire
+priority: p3
+profile: implementation
+parallel_safe: true
+objective: "Each stranded branch below and the ids it carries (I1993, I1994, I2109) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason."
+why: "Found by the .ai-unfinished lane of the landing seat on 2026-11-29 (owner order \"dotahuj .ai/ nedokoncene\"): the handover record(s) 20261010T145732Z (repeated in 20261010T155841Z item 5) name this work as their next action. The commits reach no merged pull request, no open pull request carries them, and I1993/I1994 (layer version stamp) and I2109 (a reclaim spares a worktree in use) have records only on these branches; the economics pilot and the entry floor carry none. The sessions that wrote them are gone, so nothing in the plan says the work exists. The next action they wrote was: Merge origin/master in, derive, run the cheap gates and open the pull request; open it only when fewer than five wait in the landing lane."
+current_state: "Measured at origin/master 54fcf798031 on 2026-11-29. Stranded work: feature/economics-pilot-runs (head 601281227a8, 3526 commits behind origin/master 54fcf798031); fix/a-layer-names-the-tool-it-was-written-for (head 2f95b9d1f85, 2785 commits behind origin/master 54fcf798031); fix/a-reclaim-spares-a-worktree-in-use (head 44bb0a69597, 2581 commits behind origin/master 54fcf798031); fix/entry-floor-measured-and-cut (head cdf05ba4839, 3949 commits behind origin/master 54fcf798031). No open pull request names these branches or ids (gh pr list), and none of their commits is on master."
+desired_state: "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept."
+scope:
+  - ".ai/repo/project/issues/I1993.yaml"
+  - ".ai/repo/project/issues/I1994.yaml"
+  - ".ai/repo/project/issues/I2109.yaml"
+  - ".ai/repo/project/issues/I4848.yaml"
+  - "apps/majordomus-cli"
+  - "docs/ENTRY.md"
+  - "docs/PREFLIGHT.md"
+  - "lib/rust_bin.sh"
+  - "scripts/reap-orphans"
+  - "share/install"
+  - "share/schemas"
+  - "test/cases"
+non_scope:
+  - "Deleting any branch, worktree or rescue ref"
+  - "Force-pushing any head"
+  - "Work an open pull request, a train or a board claim already carries"
+depends_on: []
+acceptance_criteria:
+  - "feature/economics-pilot-runs: either an open or merged pull request carries its work from current master, or a refs/rescue/ ref on origin holds its head and the reason it is retired is written in this issue's evidence"
+  - "fix/a-layer-names-the-tool-it-was-written-for: either an open or merged pull request carries its work from current master, or a refs/rescue/ ref on origin holds its head and the reason it is retired is written in this issue's evidence"
+  - "fix/a-reclaim-spares-a-worktree-in-use: either an open or merged pull request carries its work from current master, or a refs/rescue/ ref on origin holds its head and the reason it is retired is written in this issue's evidence"
+  - "fix/entry-floor-measured-and-cut: either an open or merged pull request carries its work from current master, or a refs/rescue/ ref on origin holds its head and the reason it is retired is written in this issue's evidence"
+  - "Each of I1993, I1994, I2109 has a record on master whose status is DONE (with the landing commit) or CANCELLED (with the reason), so no id lives only on a branch"
+  - "No branch is deleted and no head is force-pushed"
+validation:
+  - "bin/majordomus plan validate"
+  - "gh pr list --state all --search \"I4848\""
+evidence_required:
+  - "four_finished_branches_of_10_10_land_or_retire"
+serves: []
+created_at: 2026-11-29

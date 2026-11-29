@@ -1,0 +1,31 @@
+id: I4856
+milestone: test-evidence
+title: "The branch where a blackboard follower ends at its failed heartbeat (I4201) lands or is retired"
+slug: the-follower-heartbeat-branch-lands-or-retires
+priority: p3
+profile: implementation
+parallel_safe: true
+objective: "Each stranded branch below and the ids it carries (I4201) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason."
+why: "Found by the .ai-unfinished lane of the landing seat on 2026-11-29 (owner order \"dotahuj .ai/ nedokoncene\"): the handover record(s) 20261024T095135Z name this work as their next action. The commits reach no merged pull request, no open pull request carries them, and I4201 has a record only on this branch and on rescue refs of train 9. The sessions that wrote them are gone, so nothing in the plan says the work exists. The next action they wrote was: Apply the I4201 patch to the train-5 worktree, derive, commit as fix(top) and push."
+current_state: "Measured at origin/master 54fcf798031 on 2026-11-29. Stranded work: fix/a-follower-ends-where-its-heartbeat-fails (head 0db6ae33956, 971 commits behind origin/master 54fcf798031). No open pull request names these branches or ids (gh pr list), and none of their commits is on master."
+desired_state: "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept."
+scope:
+  - ".ai/repo/project/issues/I4201.yaml"
+  - ".ai/repo/project/issues/I4856.yaml"
+  - "apps/majordomus-cli"
+non_scope:
+  - "Deleting any branch, worktree or rescue ref"
+  - "Force-pushing any head"
+  - "Work an open pull request, a train or a board claim already carries"
+depends_on: []
+acceptance_criteria:
+  - "fix/a-follower-ends-where-its-heartbeat-fails: either an open or merged pull request carries its work from current master, or a refs/rescue/ ref on origin holds its head and the reason it is retired is written in this issue's evidence"
+  - "Each of I4201 has a record on master whose status is DONE (with the landing commit) or CANCELLED (with the reason), so no id lives only on a branch"
+  - "No branch is deleted and no head is force-pushed"
+validation:
+  - "bin/majordomus plan validate"
+  - "gh pr list --state all --search \"I4856\""
+evidence_required:
+  - "the_follower_heartbeat_branch_lands_or_retires"
+serves: []
+created_at: 2026-11-29

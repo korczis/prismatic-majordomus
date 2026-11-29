@@ -47,3 +47,10 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3280` | shares apps/majordomus-cli/src/plan.rs with I4596; they may not run concurrently |
 | WARN | `scope_conflict` | `I3280` | shares apps/majordomus-cli/src/commands/plan.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I3280` | shares share/schemas/majordomus/milestone/milestone.v1.schema.json with I4792; they may not run concurrently |
+| WARN | `scope_conflict` | `I3280` | shares apps/majordomus-cli/src/plan.rs with I4849; they may not run concurrently |
+| WARN | `scope_conflict` | `I3280` | shares test/cases/388_an_intent_is_realised_across_providers_and_held_to_reality.sh with I4850; they may not run concurrently |
+| WARN | `scope_conflict` | `I3280` | shares test/cases/388_an_intent_is_realised_across_providers_and_held_to_reality.sh with I4852; they may not run concurrently |
+| WARN | `scope_conflict` | `I3280` | shares apps/majordomus-cli/src/plan.rs with I4853; they may not run concurrently |
+| WARN | `scope_conflict` | `I3280` | shares apps/majordomus-cli/src/plan.rs with I4854; they may not run concurrently |
+| WARN | `scope_conflict` | `I3280` | shares apps/majordomus-cli/src/plan.rs with I4856; they may not run concurrently |
+| WARN | `scope_conflict` | `I3280` | shares apps/majordomus-cli/src/plan.rs with I4859; they may not run concurrently |

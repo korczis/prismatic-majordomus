@@ -1,0 +1,39 @@
+id: I4857
+milestone: builds-reuse-the-mesh-cache
+title: "The mesh-cache branches of 2026-10-24/25 (I3997, I3998, I4224) land or are retired"
+slug: the-mesh-cache-trio-lands-or-retires
+priority: p3
+profile: implementation
+parallel_safe: true
+objective: "Each stranded branch below and the ids it carries (I3997, I3998, I4224) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason."
+why: "Found by the .ai-unfinished lane of the landing seat on 2026-11-29 (owner order \"dotahuj .ai/ nedokoncene\"): the handover record(s) 20261025T093302Z item 5 name this work as their next action. The commits reach no merged pull request, no open pull request carries them, and I3997, I3998 and I4224 have records only on their branches. The sessions that wrote them are gone, so nothing in the plan says the work exists. The next action they wrote was: After #2519 lands, merge master into I4224, I3998 and I3997 as train-8 candidates."
+current_state: "Measured at origin/master 54fcf798031 on 2026-11-29. Stranded work: fix/one-sccache-configuration-source (head d35b4e63ac0, 1119 commits behind origin/master 54fcf798031); fix/the-blackboard-shows-the-address (head 6939fd180f9, 1119 commits behind origin/master 54fcf798031); feature/a-secret-on-a-command-line-is-refused (head 1377b68c77f, 1109 commits behind origin/master 54fcf798031). No open pull request names these branches or ids (gh pr list), and none of their commits is on master."
+desired_state: "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept."
+scope:
+  - ".ai/repo/project/issues/I3997.yaml"
+  - ".ai/repo/project/issues/I3998.yaml"
+  - ".ai/repo/project/issues/I4224.yaml"
+  - ".ai/repo/project/issues/I4857.yaml"
+  - ".claude/skills"
+  - "apps/majordomus-cli"
+  - "docs/MESH.md"
+  - "share/mesh-cache-provider"
+  - "test/cases"
+non_scope:
+  - "Deleting any branch, worktree or rescue ref"
+  - "Force-pushing any head"
+  - "Work an open pull request, a train or a board claim already carries"
+depends_on: []
+acceptance_criteria:
+  - "fix/one-sccache-configuration-source: either an open or merged pull request carries its work from current master, or a refs/rescue/ ref on origin holds its head and the reason it is retired is written in this issue's evidence"
+  - "fix/the-blackboard-shows-the-address: either an open or merged pull request carries its work from current master, or a refs/rescue/ ref on origin holds its head and the reason it is retired is written in this issue's evidence"
+  - "feature/a-secret-on-a-command-line-is-refused: either an open or merged pull request carries its work from current master, or a refs/rescue/ ref on origin holds its head and the reason it is retired is written in this issue's evidence"
+  - "Each of I3997, I3998, I4224 has a record on master whose status is DONE (with the landing commit) or CANCELLED (with the reason), so no id lives only on a branch"
+  - "No branch is deleted and no head is force-pushed"
+validation:
+  - "bin/majordomus plan validate"
+  - "gh pr list --state all --search \"I4857\""
+evidence_required:
+  - "the_mesh_cache_trio_lands_or_retires"
+serves: []
+created_at: 2026-11-29
