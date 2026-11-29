@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `f90d3b066257`.
+Generated from canonical inputs `14a753f3a78f`.
 
 ## Milestones
 
@@ -547,16 +547,16 @@ Generated from canonical inputs `f90d3b066257`.
 
 ## Findings
 
-11640 finding(s), each on the page of the milestone its subject is or belongs to:
+11626 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
-| [`M002`](plan-status/M002.md) | 31 |
+| [`M002`](plan-status/M002.md) | 27 |
 | [`M003`](plan-status/M003.md) | 9 |
 | [`M004`](plan-status/M004.md) | 514 |
 | [`a-bounded-task-is-carried-to-accepted-work`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) | 201 |
 | [`a-change-is-judged-in-minutes`](plan-status/a-change-is-judged-in-minutes.md) | 106 |
-| [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 236 |
+| [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 234 |
 | [`a-derive-does-only-the-work-its-inputs-changed`](plan-status/a-derive-does-only-the-work-its-inputs-changed.md) | 64 |
 | [`a-downstream-adopters-findings-are-fixed-in-the-tool`](plan-status/a-downstream-adopters-findings-are-fixed-in-the-tool.md) | 13 |
 | [`a-finding-is-tracked-to-its-issue`](plan-status/a-finding-is-tracked-to-its-issue.md) | 3 |
@@ -564,14 +564,14 @@ Generated from canonical inputs `f90d3b066257`.
 | [`a-paste-is-decomposed-by-a-skill`](plan-status/a-paste-is-decomposed-by-a-skill.md) | 15 |
 | [`a-profile-is-resolved-once-and-enforced`](plan-status/a-profile-is-resolved-once-and-enforced.md) | 1 |
 | [`a-promoted-record-opens-its-message`](plan-status/a-promoted-record-opens-its-message.md) | 22 |
-| [`a-provider-carries-the-contract-natively`](plan-status/a-provider-carries-the-contract-natively.md) | 77 |
+| [`a-provider-carries-the-contract-natively`](plan-status/a-provider-carries-the-contract-natively.md) | 76 |
 | [`a-registered-corpus-judges-majordomus`](plan-status/a-registered-corpus-judges-majordomus.md) | 154 |
 | [`a-review-is-published-at-its-commit`](plan-status/a-review-is-published-at-its-commit.md) | 56 |
 | [`a-screen-is-fast-bounded-and-says-why`](plan-status/a-screen-is-fast-bounded-and-says-why.md) | 4 |
-| [`a-second-adopter-is-served`](plan-status/a-second-adopter-is-served.md) | 364 |
+| [`a-second-adopter-is-served`](plan-status/a-second-adopter-is-served.md) | 362 |
 | [`a-session-proceeds`](plan-status/a-session-proceeds.md) | 77 |
-| [`a-session-proceeds-through-the-mesh`](plan-status/a-session-proceeds-through-the-mesh.md) | 136 |
-| [`a-test-fails-when-the-code-is-wrong`](plan-status/a-test-fails-when-the-code-is-wrong.md) | 47 |
+| [`a-session-proceeds-through-the-mesh`](plan-status/a-session-proceeds-through-the-mesh.md) | 135 |
+| [`a-test-fails-when-the-code-is-wrong`](plan-status/a-test-fails-when-the-code-is-wrong.md) | 48 |
 | [`a-version-follows-the-work`](plan-status/a-version-follows-the-work.md) | 24 |
 | [`a-visitor-understands-and-checks-majordomus`](plan-status/a-visitor-understands-and-checks-majordomus.md) | 3 |
 | [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 724 |
@@ -585,7 +585,7 @@ Generated from canonical inputs `f90d3b066257`.
 | [`ci-critical-path`](plan-status/ci-critical-path.md) | 416 |
 | [`command-and-deployment-criteria-are-judged`](plan-status/command-and-deployment-criteria-are-judged.md) | 6 |
 | [`delivery-economics-are-measured-over-declared-windows`](plan-status/delivery-economics-are-measured-over-declared-windows.md) | 1 |
-| [`derived-data-integrity`](plan-status/derived-data-integrity.md) | 32 |
+| [`derived-data-integrity`](plan-status/derived-data-integrity.md) | 31 |
 | [`development-runtime`](plan-status/development-runtime.md) | 1034 |
 | [`every-session-joins-the-mesh`](plan-status/every-session-joins-the-mesh.md) | 37 |
 | [`every-sessions-usage-is-observed`](plan-status/every-sessions-usage-is-observed.md) | 59 |
@@ -593,11 +593,11 @@ Generated from canonical inputs `f90d3b066257`.
 | [`every-task-states-its-delivery-economics`](plan-status/every-task-states-its-delivery-economics.md) | 8 |
 | [`everything-is-followed-in-one-stream`](plan-status/everything-is-followed-in-one-stream.md) | 13 |
 | [`external-workspaces`](plan-status/external-workspaces.md) | 35 |
-| [`failure-is-visible`](plan-status/failure-is-visible.md) | 63 |
+| [`failure-is-visible`](plan-status/failure-is-visible.md) | 61 |
 | [`fly-deployment`](plan-status/fly-deployment.md) | 4 |
 | [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 3894 |
 | [`intent-lifecycle`](plan-status/intent-lifecycle.md) | 63 |
-| [`knowledge-acts-on-what-it-learns`](plan-status/knowledge-acts-on-what-it-learns.md) | 109 |
+| [`knowledge-acts-on-what-it-learns`](plan-status/knowledge-acts-on-what-it-learns.md) | 110 |
 | [`landing-survives-any-session`](plan-status/landing-survives-any-session.md) | 15 |
 | [`mcp-transports-are-reliable`](plan-status/mcp-transports-are-reliable.md) | 234 |
 | [`measurements-are-tracked-over-time`](plan-status/measurements-are-tracked-over-time.md) | 16 |
@@ -608,7 +608,7 @@ Generated from canonical inputs `f90d3b066257`.
 | [`prismatic-lumen`](plan-status/prismatic-lumen.md) | 12 |
 | [`public-proof`](plan-status/public-proof.md) | 107 |
 | [`recovery-from-injected-faults-is-proven`](plan-status/recovery-from-injected-faults-is-proven.md) | 1 |
-| [`repository-automation-is-typed`](plan-status/repository-automation-is-typed.md) | 30 |
+| [`repository-automation-is-typed`](plan-status/repository-automation-is-typed.md) | 31 |
 | [`runtime-adapters`](plan-status/runtime-adapters.md) | 8 |
 | [`runtime-lifecycle`](plan-status/runtime-lifecycle.md) | 46 |
 | [`runtime-trust`](plan-status/runtime-trust.md) | 48 |
@@ -623,6 +623,6 @@ Generated from canonical inputs `f90d3b066257`.
 | [`the-session-domain-is-written-once`](plan-status/the-session-domain-is-written-once.md) | 5 |
 | [`the-ui-runs-and-explains`](plan-status/the-ui-runs-and-explains.md) | 17 |
 | [`the-ui-works-on-a-phone`](plan-status/the-ui-works-on-a-phone.md) | 15 |
-| [`truthful-plan-surfaces`](plan-status/truthful-plan-surfaces.md) | 254 |
+| [`truthful-plan-surfaces`](plan-status/truthful-plan-surfaces.md) | 250 |
 | [`two-folder-integration`](plan-status/two-folder-integration.md) | 11 |
 | [`web-sign-in`](plan-status/web-sign-in.md) | 50 |

@@ -250,7 +250,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3757` | shares docs/generated with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I3757` | shares lib/project.awk with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I3757` | shares docs/generated with I4668; they may not run concurrently |
-| WARN | `scope_conflict` | `I3757` | shares lib/project.awk with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I3757` | shares docs/generated with I4674; they may not run concurrently |
 | WARN | `scope_conflict` | `I3757` | shares docs/generated with I4680; they may not run concurrently |
 | WARN | `scope_conflict` | `I3757` | shares docs/PLANNING.md with I4753; they may not run concurrently |
@@ -281,7 +280,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3762` | shares apps/majordomus-cli/src/capability/builtin/plan.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I3762` | shares lib/project.awk with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I3762` | shares docs/generated with I4668; they may not run concurrently |
-| WARN | `scope_conflict` | `I3762` | shares lib/project.awk with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I3762` | shares docs/generated with I4674; they may not run concurrently |
 | WARN | `scope_conflict` | `I3762` | shares docs/generated with I4680; they may not run concurrently |
 | WARN | `scope_conflict` | `I3762` | shares apps/majordomus-cli/src/capability/builtin/plan.rs with I4753; they may not run concurrently |
@@ -308,7 +306,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3763` | shares docs/generated with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I3763` | shares lib/project.awk with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I3763` | shares docs/generated with I4668; they may not run concurrently |
-| WARN | `scope_conflict` | `I3763` | shares lib/project.awk with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I3763` | shares docs/generated with I4674; they may not run concurrently |
 | WARN | `scope_conflict` | `I3763` | shares docs/generated with I4680; they may not run concurrently |
 | WARN | `scope_conflict` | `I3763` | shares docs/PLANNING.md with I4753; they may not run concurrently |
@@ -319,7 +316,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3764` | shares site/templates/plan-section.html with I3841; they may not run concurrently |
 | WARN | `scope_conflict` | `I3764` | shares scripts/ci/homepage-check with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I4596` | shares lib/project.awk with I4630; they may not run concurrently |
-| WARN | `scope_conflict` | `I4596` | shares lib/project.awk with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I4596` | shares docs/PLANNING.md with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I4596` | shares docs/PLANNING.md with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I4596` | shares docs/PLANNING.md with I4792; they may not run concurrently |

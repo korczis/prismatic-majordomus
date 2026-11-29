@@ -6,26 +6,26 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "936e730dc883347b5fa755e5f4f28acdeec61f573d01122e00c029741b65f0fc",
+    "fingerprint": "db1b92a297a0d8051b558490d238cdf48f5b62ccbc815fb7b8be58abc04c521c",
     "summary": {
-      "total": 4129,
+      "total": 4134,
       "builtin": 235,
-      "declarative": 3894,
+      "declarative": 3899,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3894
+        "resource": 3899
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3904
+        "implemented": 3909
       },
       "mcp_tools": 219,
-      "mcp_resources": 3952,
+      "mcp_resources": 3957,
       "http_routes": 223,
       "cli_commands": 130,
-      "modules": 96,
+      "modules": 97,
       "benchmark_required": 189,
       "benchmark_waived": 46,
       "cached": 55
@@ -99633,7 +99633,7 @@
         "title": "context",
         "description": "Declarative objects of kind 'context' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 39,
+        "capabilities": 40,
         "capability_ids": []
       },
       {
@@ -100372,6 +100372,14 @@
         }
       },
       {
+        "id": "owner-answer",
+        "title": "owner-answer",
+        "description": "Declarative objects of kind 'owner-answer' from the repository's AI layer.",
+        "source": "declarative",
+        "capabilities": 2,
+        "capability_ids": []
+      },
+      {
         "id": "pack",
         "title": "Source pack",
         "description": "The tracked tree as a few token-bounded Markdown shards a language model's file search can index, with an index that orients the reader and a manifest that proves afterwards what left the machine: the git index's blobs only, never the working tree, and never a binary, a gitlink or worktree, a symbolic link, build output or a credential, whatever the index holds.",
@@ -100607,7 +100615,7 @@
         "title": "rule",
         "description": "Declarative objects of kind 'rule' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 192,
+        "capabilities": 193,
         "capability_ids": []
       },
       {
@@ -100752,7 +100760,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 712,
+        "capabilities": 713,
         "capability_ids": []
       },
       {
@@ -100846,7 +100854,7 @@
     ]
   },
   "index": {
-    "fingerprint": "679dada1e77cbfcf1941fc944e162dcae258ce0b503d459bd72861b69510d491",
+    "fingerprint": "9330c8aa2afd93c114727e0c4f21a03eecbdae0ee0856b6a12e194b8011bafca",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100875,7 +100883,7 @@
       "audience": 8,
       "claim": 250,
       "command": 31,
-      "context": 39,
+      "context": 40,
       "critique": 41,
       "deployment": 1,
       "derive-offload": 1,
@@ -100891,16 +100899,17 @@
       "mesh-declaration": 1,
       "milestone": 120,
       "moment": 38,
+      "owner-answer": 2,
       "policy": 1,
       "profile": 4,
       "prompt": 5,
       "release-record": 46,
-      "rule": 192,
+      "rule": 193,
       "scope": 1,
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 712,
+      "test": 713,
       "use-case": 49,
       "workspace": 1
     },
@@ -106481,7 +106490,7 @@
         "description": "The repository's architecture decisions as objects: list, show, ask for the next free identity, propose one with provenance, and validate the whole set against this tree and every other ref.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/archive",
@@ -106491,7 +106500,7 @@
         "description": "Take a snapshot of the tracked tree that can be read, or checked, somewhere else.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/bench",
@@ -106501,7 +106510,7 @@
         "description": "Time every public command of the registry, cold and warm, and compare with the baseline.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/capture",
@@ -106511,7 +106520,7 @@
         "description": "Record the person's raw prompts from a provider hook as a record with its renderings, draw the episode boundary from the provider's own lifecycle hooks, install those hooks, reconcile and prune the archive, and report what each provider actually does here.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/check",
@@ -106521,7 +106530,7 @@
         "description": "Is the current task still consistent with its policy, its scope and this checkout?",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/checkpoint",
@@ -106531,7 +106540,7 @@
         "description": "Record compact progress inside the active task, so the next worker does not start over.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/context",
@@ -106541,7 +106550,7 @@
         "description": "What the next worker needs to know now, in authority order and within a budget.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/decision",
@@ -106551,7 +106560,7 @@
         "description": "Record a decision that was made between real alternatives, with its reason, and read them back.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/doctor",
@@ -106561,7 +106570,7 @@
         "description": "It checks governance only: is Majordomus itself healthy, and is every enforcement it declares actually wired here?",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/doctrine",
@@ -106571,7 +106580,7 @@
         "description": "What rules are enforced, by what, and whether each one is actually wired.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/evidence",
@@ -106581,7 +106590,7 @@
         "description": "Record evidence against the active task: one obligation it declared, discharged, or one validation gate of the CI model that has reported — each as a ledger line carrying the hash of the files it was taken over.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/finish",
@@ -106591,7 +106600,7 @@
         "description": "Evaluate the finish contract and refuse the outcome if any line of it is unmet.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/handover",
@@ -106601,7 +106610,7 @@
         "description": "Write an append-only continuation record, and resolve the most relevant prior one.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/help",
@@ -106611,7 +106620,7 @@
         "description": "Print the usage text, which is the list of every public command.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/history",
@@ -106621,7 +106630,7 @@
         "description": "Read the append-only ledger back, filtered by task, event or time.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/init",
@@ -106631,7 +106640,7 @@
         "description": "Create the .ai/ layer in this repository, and refuse to overwrite an existing one.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/knowledge",
@@ -106641,7 +106650,7 @@
         "description": "The compiled index over what this repository states, and the candidate records it derives from what an episode did.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/migrate",
@@ -106651,7 +106660,7 @@
         "description": "Move pre-.ai project data from .majordomus/ into .ai/, explicitly and backed up.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/plan",
@@ -106661,7 +106670,7 @@
         "description": "The milestone and issue model — validate it, read it, and move one issue through it.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/prompt",
@@ -106671,7 +106680,7 @@
         "description": "List, show and render the repository's own prompt assets, substituting known tokens only.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/question",
@@ -106681,7 +106690,7 @@
         "description": "Open a question that blocks acceptance, resolve it, and list what is still open.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/recover",
@@ -106691,7 +106700,7 @@
         "description": "Close episodes nobody ended, fold duplicate records, classify the stores' stray files.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/rules",
@@ -106701,7 +106710,7 @@
         "description": "The effective rule set, vendored baseline plus project rules.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/search",
@@ -106711,7 +106720,7 @@
         "description": "Find a durable record without reading all of them, in authority order.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/session",
@@ -106721,7 +106730,7 @@
         "description": "Open, inspect and close one execution episode.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/skills",
@@ -106731,7 +106740,7 @@
         "description": "The repository's skills — provider-neutral procedures under the skills section — listed, shown and checked from the one catalogue every surface reads.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/start",
@@ -106741,7 +106750,7 @@
         "description": "Begin one scoped task under a profile, and refuse while another is active.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/update",
@@ -106751,7 +106760,7 @@
         "description": "Regenerate every provider instruction file from the one policy, deterministically.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/usecase",
@@ -106761,7 +106770,7 @@
         "description": "The executable use cases: list, show, validate, run against the real tool, coverage, impact, scaffold.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/version",
@@ -106771,7 +106780,7 @@
         "description": "Print the version, without needing a repository or an installation.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://command/watch",
@@ -106781,7 +106790,7 @@
         "description": "What has drifted since the last update — policy, projections, state, retention.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35840
+        "bytes": 36135
       },
       {
         "uri": "majordomus://context/ai.layer",
@@ -106813,6 +106822,16 @@
         "section": "adrs",
         "source_class": "context",
         "bytes": 682
+      },
+      {
+        "uri": "majordomus://context/ai.repo.answers",
+        "kind": "context",
+        "identity": "ai.repo.answers",
+        "title": "Owner answers",
+        "description": "The owner's answers to questions the workers put, one record each, verbatim, with who asked, who recorded and how the text was obtained.",
+        "path": ".ai/repo/answers/README.md",
+        "source_class": "context",
+        "bytes": 1131
       },
       {
         "uri": "majordomus://context/ai.repo.applications",
@@ -108087,7 +108106,7 @@
         "title": "CLI specification — `majordomus`",
         "path": "docs/CLI.md",
         "source_class": "document",
-        "bytes": 145759
+        "bytes": 148711
       },
       {
         "uri": "majordomus://document/docs/COCKPIT.md",
@@ -111904,7 +111923,7 @@
         "identity": "lib/question.sh",
         "path": "lib/question.sh",
         "source_class": "library",
-        "bytes": 8582
+        "bytes": 36052
       },
       {
         "uri": "majordomus://implementation/lib/recover.sh",
@@ -126524,11 +126543,11 @@
         "kind": "issue",
         "identity": "I4669",
         "title": "An owner's answer is a typed, committed record with its provenance, so a session that receives it relayed cites it by id and a validator proves where it came from",
-        "description": "An owner-answer record kind (majordomus.owner-answer/v1) holds one question put to the repository's owner and the answer. Its fields are an id, the channel it was asked through (a provider's question tool, a terminal prompt, a forge comment), the asking session's id, the time it was asked and the time it was answered, the question and the answer verbatim, the options offered when the channel offered any, and the sessions it was relayed through (relayed_by, relayed_to, each with its time). `majordomus answer record` writes one record from the asking session. The session id and the times are computed, never typed. A record whose text a policy marks private is committed as its digest, with the text kept under .ai/local. `majordomus answer relay <id> --to <session>` appends one relay hop. `majordomus answer show <id>` prints it for the receiving session to read. A rule, decision, issue or ADR cites the answer as `owner-answer:<id>` and does not retype it. A validator, run by doctor and by plan validate, refuses a citation that does not resolve. It also refuses a quoted answer that differs from the record's verbatim text, and a relay hop whose receiving session is not one the hop's sender could reach.",
+        "description": "An owner-answer record kind (majordomus.owner-answer/v1, data-declared in share/kinds.yaml, so the registry validates it and serves it as majordomus://owner-answer/<id> over MCP and HTTP) holds one question put to the repository's owner and the answer, under .ai/repo/answers/<id>.yaml. Its fields are the id, the channel, the provider, the asking session with where that came from, both times, the question, the options and the answer verbatim (as JSON strings, so no byte is folded away), how the text was obtained (text_source: transcript-checked, provider-payload or typed), the transcript locator and the sha256 of its raw lines, sha256 digests of the question and of the answer, an optional translation that never replaces the verbatim text, what it settles, what it supersedes, and the recording session, time and identity, computed. `majordomus question record` writes it, reading the question, options, session and times from the provider transcript when --transcript is given and checking the answer against the result; `question answers` and `question answer <id>` read it back; `question resolve --owner-answer <id>` closes a blocking question with it. A baseline rule (majordomus.owner-answers-are-recorded) and its validator, run by check, doctor and watch, recompute both digests, refuse a label that was not offered, and report every owner-answer:<id> cited under .ai/repo/ that names no record.",
         "path": ".ai/repo/project/issues/I4669.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 6033
+        "bytes": 7739
       },
       {
         "uri": "majordomus://issue/I4670",
@@ -132437,6 +132456,25 @@
         ]
       },
       {
+        "uri": "majordomus://owner-answer/A-20261125-evolve-majordomus-from-lessons",
+        "kind": "owner-answer",
+        "identity": "A-20261125-evolve-majordomus-from-lessons",
+        "description": "2026-11-25T06:06:37.664Z",
+        "path": ".ai/repo/answers/A-20261125-evolve-majordomus-from-lessons.yaml",
+        "source_class": "owner_answer",
+        "bytes": 1514
+      },
+      {
+        "uri": "majordomus://owner-answer/A-20261125-which-majordomus-lessons",
+        "kind": "owner-answer",
+        "identity": "A-20261125-which-majordomus-lessons",
+        "title": "Yes. From this session I've distilled these generic lessons for prismatic-majordomus (nothing OpenTTD-specific). Which should I implement there? (Each one first as a design for review, then implementation with tests in that repo's own workflow.)",
+        "description": "2026-11-25T05:53:09.117Z",
+        "path": ".ai/repo/answers/A-20261125-which-majordomus-lessons.yaml",
+        "source_class": "owner_answer",
+        "bytes": 2700
+      },
+      {
         "uri": "majordomus://policy/.ai/repo/policy.yaml",
         "kind": "policy",
         "identity": ".ai/repo/policy.yaml",
@@ -133526,6 +133564,22 @@
         "bytes": 1135,
         "tags": [
           "principle"
+        ]
+      },
+      {
+        "uri": "majordomus://rule/majordomus.owner-answers-are-recorded@1",
+        "kind": "rule",
+        "identity": "majordomus.owner-answers-are-recorded@1",
+        "title": "An owner's answer is a tracked, verbatim record, and what cites it resolves",
+        "description": "An answer the repository's owner gives to a question a worker put is recorded in the repository, in the same session, as an owner-answer record holding the question, the options and the answer verbatim with who asked, who recorded and how the text was obtained. A record holds the text its digests name, and every owner-answer:<id> cited under the layer resolves.",
+        "path": ".ai/repo/rules/vendor/majordomus/rules/owner-answers-are-recorded.v1.md",
+        "section": "rules",
+        "source_class": "rule",
+        "bytes": 3361,
+        "tags": [
+          "records",
+          "decisions",
+          "owner"
         ]
       },
       {
@@ -141321,6 +141375,14 @@
         "bytes": 6481
       },
       {
+        "uri": "majordomus://test/test/cases/4669_an_owner_answer_carries_its_provenance.sh",
+        "kind": "test",
+        "identity": "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
+        "path": "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
+        "source_class": "case",
+        "bytes": 15570
+      },
+      {
         "uri": "majordomus://test/test/cases/46_cross_surface.sh",
         "kind": "test",
         "identity": "test/cases/46_cross_surface.sh",
@@ -143740,7 +143802,7 @@
       "identity": [
         "id"
       ],
-      "objects": 39
+      "objects": 40
     },
     {
       "name": "critique",
@@ -143886,6 +143948,16 @@
       "objects": 38
     },
     {
+      "name": "owner-answer",
+      "format": "yaml",
+      "front_matter": "none",
+      "schema": "majordomus.owner-answer/v1",
+      "identity": [
+        "id"
+      ],
+      "objects": 2
+    },
+    {
       "name": "policy",
       "format": "yaml",
       "front_matter": "none",
@@ -143940,7 +144012,7 @@
         "id",
         "version"
       ],
-      "objects": 192
+      "objects": 193
     },
     {
       "name": "scope",
@@ -144005,7 +144077,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 712
+      "objects": 713
     },
     {
       "name": "use-case",
