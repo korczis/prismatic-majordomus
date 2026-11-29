@@ -220,7 +220,8 @@ pub struct BriefIntegrationSection {
 pub struct BriefReleaseSection {
     /// `read` when it was measured, `unread` when it could not be, with the summary saying why.
     pub state: BriefSectionState,
-    /// Current, owed, overdue or unknown, when the capability answered.
+    /// Current, owed, overdue, interrupted, not deployed or unknown, when the capability
+    /// answered.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stance: Option<crate::release::currency::Stance>,
     /// Landed commits past the last release.
@@ -948,7 +949,7 @@ fn compose(
     lines.extend(peers.named.iter().map(|n| format!("             {n}")));
     lines.push(format!("mesh         {}", mesh.summary));
     lines.push(format!("integration  {}", integration.summary));
-    lines.push(format!("release      {}", release.summary));
+    lines.push(release_line(&release));
     lines.push(format!("derive       {}", derive.summary));
     if let Some(n) = &answered_by.note {
         lines.push(format!("answered by  {} ({n})", answered_by.process));
@@ -967,6 +968,17 @@ fn compose(
         release,
         derive,
         runtime: None,
+    }
+}
+
+/// The release section's line: a half-published release is a warning, its sentence naming
+/// the step that finishes it (I4332); any other stance is its sentence.
+fn release_line(release: &BriefReleaseSection) -> String {
+    match release.stance {
+        Some(stance) if stance.half_published() => {
+            format!("release      WARN {}", release.summary)
+        }
+        _ => format!("release      {}", release.summary),
     }
 }
 
@@ -1035,6 +1047,12 @@ fn one_line(
         }
         (BriefSectionState::Read, Some(crate::release::currency::Stance::Overdue)) => {
             format!("release OVERDUE {}", release.landed)
+        }
+        (BriefSectionState::Read, Some(crate::release::currency::Stance::Interrupted)) => {
+            "release INTERRUPTED".into()
+        }
+        (BriefSectionState::Read, Some(crate::release::currency::Stance::NotDeployed)) => {
+            "release NOT DEPLOYED".into()
         }
         (BriefSectionState::Read, _) => "release current".into(),
         _ => "release ?".into(),
@@ -1924,6 +1942,32 @@ mod tests {
         assert!(line(release(Stance::Overdue, 4)).ends_with("release OVERDUE 4"));
         assert!(line(release(Stance::Current, 0)).ends_with("release current"));
         assert!(line(release(Stance::Owed, 1)).ends_with("release owed 1"));
+        assert!(line(release(Stance::Interrupted, 2)).ends_with("release INTERRUPTED"));
+        assert!(line(release(Stance::NotDeployed, 0)).ends_with("release NOT DEPLOYED"));
+    }
+
+    /// A half-published release is a warning on its line of the brief, its sentence naming the
+    /// finishing step; every other stance, and none, is its sentence alone (I4332).
+    #[test]
+    fn a_half_published_release_is_a_warning_line() {
+        for (stance, warns) in [
+            (Some(Stance::Interrupted), true),
+            (Some(Stance::NotDeployed), true),
+            (Some(Stance::Overdue), false),
+            (Some(Stance::Current), false),
+            (None, false),
+        ] {
+            let section = BriefReleaseSection {
+                stance,
+                ..release(Stance::Current, 0)
+            };
+            let expected = if warns {
+                "release      WARN 0 landed commit(s) wait past v0.1.0"
+            } else {
+                "release      0 landed commit(s) wait past v0.1.0"
+            };
+            assert_eq!(release_line(&section), expected, "{stance:?}");
+        }
     }
 
     fn canned_owed(_: &Context, _: Anything) -> Result<serde_json::Value, CapabilityError> {

@@ -25,6 +25,13 @@
 //!   what it is, an upper bound on the wait, and alone it never makes the work overdue
 //!   ([`LandedAt`]).
 //!
+//! A fourth reading says whether that release was published to the end (I4332), from what the
+//! forge was last observed to hold (`deploy.observed`, which `majordomus served forge` records).
+//! A publish can stop half-way: after its tag, with no forge Release, or after its Release,
+//! with no successful deployment of it. Each half-state is a stance of its own, interrupted or
+//! not deployed, and its sentence names the step that finishes it ([`Publication`]). A forge
+//! that was not observed, or not since the tag, never produces either: the sentence says so.
+//!
 //! The answer reads refs and the clock, so it is a runtime read and is never committed. A
 //! committed derivation that read refs would go stale with every tag.
 //!
@@ -83,6 +90,12 @@ pub enum Stance {
     Owed,
     /// Work has landed past it, and has waited at least [`OVERDUE_AFTER`].
     Overdue,
+    /// The release is tagged and the forge holds no Release of it: the publish stopped after
+    /// its tag (I4332).
+    Interrupted,
+    /// The forge holds its Release and no successful deployment of it to the release's
+    /// environment: the publish stopped after its Release (I4332).
+    NotDeployed,
     /// It could not be measured: no trunk, no release, or a release this clone cannot read.
     Unknown,
 }
@@ -113,7 +126,137 @@ impl Stance {
             Stance::Current => "current",
             Stance::Owed => "owed",
             Stance::Overdue => "overdue",
+            Stance::Interrupted => "interrupted",
+            Stance::NotDeployed => "not_deployed",
             Stance::Unknown => "unknown",
+        }
+    }
+
+    /// The stance once the release's publication is known: a half-published release is its
+    /// half-state, whatever landed past it; a release published, still publishing or not
+    /// observed keeps the stance of its landed work.
+    ///
+    /// ```
+    /// use majordomus_cli::release::currency::{Published, Stance};
+    /// assert_eq!(Stance::Owed.published(Published::Interrupted), Stance::Interrupted);
+    /// assert_eq!(Stance::Current.published(Published::NotDeployed), Stance::NotDeployed);
+    /// assert_eq!(Stance::Overdue.published(Published::Unobserved), Stance::Overdue);
+    /// ```
+    pub fn published(self, publication: Published) -> Stance {
+        match publication {
+            Published::Interrupted => Stance::Interrupted,
+            Published::NotDeployed => Stance::NotDeployed,
+            Published::Published | Published::Publishing | Published::Unobserved => self,
+        }
+    }
+
+    /// Whether the stance is a half-published release, which the brief and doctor warn of by
+    /// its finishing step.
+    ///
+    /// ```
+    /// use majordomus_cli::release::currency::Stance;
+    /// assert!(Stance::Interrupted.half_published() && Stance::NotDeployed.half_published());
+    /// assert!(!Stance::Overdue.half_published());
+    /// ```
+    pub fn half_published(self) -> bool {
+        matches!(self, Stance::Interrupted | Stance::NotDeployed)
+    }
+}
+
+/// How long a publish may take, from its tag to its Release and from its Release to its
+/// deployment, before a step it has not taken makes the release half-published: an hour
+/// (I4332). A release run builds for longer than a Pages run waits in the queue, and both are
+/// done well inside it; a forge that stalls, as OSCILLA's did on 2026-10-28, is not. A failed
+/// deployment is final, and is not waited for.
+pub const PUBLISH_WINDOW: Duration = Duration::from_secs(60 * 60);
+
+/// How far the release was published, as the forge was last observed (I4332).
+///
+/// ```
+/// use majordomus_cli::release::currency::Published;
+/// assert_eq!(serde_json::to_value(Published::NotDeployed).unwrap(), "not_deployed");
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+#[schemars(rename = "ReleaseCurrencyPublished")]
+pub enum Published {
+    /// Its forge Release is published (a pre-release is; a draft is not), and the release's
+    /// environment holds a successful deployment of it, or the forge deploys to no environment
+    /// a release could be judged by.
+    Published,
+    /// A step is not taken yet, inside [`PUBLISH_WINDOW`], or a deployment of it is still on
+    /// its way: the publish may still be running.
+    Publishing,
+    /// Tagged, and no forge Release of the tag past [`PUBLISH_WINDOW`].
+    Interrupted,
+    /// Released, and no successful deployment of it: the newest that carries it failed, or none
+    /// did past [`PUBLISH_WINDOW`].
+    NotDeployed,
+    /// The forge was not observed, not since the tag, or its observation cannot be read:
+    /// neither half-state is judged.
+    Unobserved,
+}
+
+/// Whether the release the trunk is measured from was published to the end: its forge Release,
+/// and a successful deployment of its commit, or of a newer one, to the release's environment
+/// (I4332).
+///
+/// ```
+/// use majordomus_cli::release::currency::{Publication, Published};
+/// let unobserved = Publication::unobserved("forge not observed (majordomus served forge records it)");
+/// assert_eq!(unobserved.state, Published::Unobserved);
+/// assert!(unobserved.summary.starts_with("forge not observed"));
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[schemars(rename = "ReleaseCurrencyPublication")]
+pub struct Publication {
+    /// How far it was published.
+    pub state: Published,
+    /// The publication in words: the sentence of a half-state, with its finishing step, or
+    /// the clause the summary carries otherwise.
+    pub summary: String,
+    /// When the forge was last observed, RFC 3339.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observed_at: Option<String>,
+    /// When the release was tagged, RFC 3339.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tagged_at: Option<String>,
+    /// The forge Release's page, when it has one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub forge_release: Option<String>,
+    /// The environment a release is deployed to, as the forge's deployments name it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub environment: Option<String>,
+    /// The commit of the newest deployment that carries the release, else the release's own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub deployed_commit: Option<String>,
+    /// How that deployment ended, lower case as the forge states it; absent when none carries
+    /// the release.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub deployment_state: Option<String>,
+}
+
+impl Publication {
+    /// A publication that was not judged, and why.
+    ///
+    /// ```
+    /// use majordomus_cli::release::currency::Publication;
+    /// assert_eq!(Publication::unobserved("why").observed_at, None);
+    /// ```
+    pub fn unobserved(why: impl Into<String>) -> Publication {
+        Publication::of(Published::Unobserved, why.into())
+    }
+
+    fn of(state: Published, summary: String) -> Publication {
+        Publication {
+            state,
+            summary,
+            observed_at: None,
+            tagged_at: None,
+            forge_release: None,
+            environment: None,
+            deployed_commit: None,
+            deployment_state: None,
         }
     }
 }
@@ -216,6 +359,10 @@ pub struct Currency {
     /// The landed changes, newest first, at most [`LISTED`].
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub changes: Vec<Change>,
+    /// Whether the release was published to the end, as the forge was last observed (I4332);
+    /// absent when there is no release to judge.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub publication: Option<Publication>,
 }
 
 impl Currency {
@@ -234,6 +381,7 @@ impl Currency {
             next: None,
             next_unmeasured: None,
             changes: Vec::new(),
+            publication: None,
         }
     }
 }
@@ -282,23 +430,32 @@ pub fn measure(root: &Path, objects: &[Object], now: SystemTime) -> Currency {
         });
     let now = now.duration_since(UNIX_EPOCH).unwrap_or_default().as_secs();
     let waited = dated.map(|(_, at)| Duration::from_secs(now.saturating_sub(at)));
-    let stance = match (Stance::of(landed, waited.unwrap_or_default()), dated) {
+    let landed_stance = match (Stance::of(landed, waited.unwrap_or_default()), dated) {
         // a commit time bounds the wait from above: it says the work may be overdue, never that
         // it is, so a top composed hours before it landed does not read overdue as it lands
         (Stance::Overdue, Some((LandedAt::Commit, _))) => Stance::Owed,
         (stance, _) => stance,
     };
     let how = dated.map(|(how, _)| how);
+    let publication = publication(
+        root,
+        &trunk,
+        &release,
+        crate::deploy::observed::load(root),
+        now,
+    );
+    let stance = landed_stance.published(publication.state);
+    let landed_words = summary(
+        landed_stance,
+        landed,
+        landings.len(),
+        &release,
+        &trunk,
+        waited,
+        how,
+    );
     Currency {
-        summary: summary(
-            stance,
-            landed,
-            landings.len(),
-            &release,
-            &trunk,
-            waited,
-            how,
-        ),
+        summary: published_summary(&publication, landed, landed_words),
         stance,
         trunk: Some(trunk),
         release: Some(release),
@@ -312,6 +469,211 @@ pub fn measure(root: &Path, objects: &[Object], now: SystemTime) -> Currency {
         next: None,
         next_unmeasured: None,
         changes: changes.into_iter().take(LISTED).collect(),
+        publication: Some(publication),
+    }
+}
+
+/// The answer's sentence once the publication is judged: a half-published release leads with
+/// its own sentence and its finishing step, and the landed work past it follows; still
+/// publishing, or not observed, is a clause after the landed work; published adds nothing.
+fn published_summary(publication: &Publication, landed: usize, landed_words: String) -> String {
+    match publication.state {
+        Published::Interrupted | Published::NotDeployed if landed > 0 => {
+            format!("{}; past it, {landed_words}", publication.summary)
+        }
+        Published::Interrupted | Published::NotDeployed => publication.summary.clone(),
+        Published::Publishing | Published::Unobserved => {
+            format!("{landed_words}; {}", publication.summary)
+        }
+        Published::Published => landed_words,
+    }
+}
+
+/// How far `release` was published, judged from `observation` as `deploy.observed` reads it
+/// (I4332), as of `now` in seconds since the epoch.
+///
+/// The forge is asked nothing here. The observation must postdate the tag, or nothing is
+/// judged: a record made before the tag was pushed cannot hold its Release. A tag with no
+/// published forge Release, matched by its whole name (so a `-dev.N` pre-release by its own),
+/// is interrupted once [`PUBLISH_WINDOW`] has passed since it was tagged. A Release is deployed
+/// when a deployment to the release's environment that carries it succeeded; it is not
+/// deployed when the newest that carries it failed, or none succeeded once the window has
+/// passed since the Release was published.
+fn publication(
+    root: &Path,
+    trunk: &str,
+    release: &Released,
+    observation: Result<Option<crate::deploy::observed::DeploymentObservation>, String>,
+    now: u64,
+) -> Publication {
+    let tag = release.reference.as_str();
+    let observation = match observation {
+        Ok(Some(observation)) => observation,
+        Ok(None) => {
+            return Publication::unobserved(
+                "forge not observed (majordomus served forge records what it holds)",
+            )
+        }
+        Err(why) => return Publication::unobserved(format!("forge not observed: {why}")),
+    };
+    let Some(tagged) = tagged_at(root, release) else {
+        return Publication::unobserved(format!(
+            "forge not observed against {tag}: this clone cannot tell when it was tagged"
+        ));
+    };
+    let stamp = |at: u64| crate::peers::rfc3339(UNIX_EPOCH + Duration::from_secs(at));
+    let judged = |state: Published, summary: String| Publication {
+        observed_at: Some(observation.observed_at.clone()),
+        tagged_at: Some(stamp(tagged)),
+        ..Publication::of(state, summary)
+    };
+    if !crate::peers::parse_rfc3339(&observation.observed_at).is_some_and(|at| at >= tagged) {
+        return judged(
+            Published::Unobserved,
+            format!(
+                "forge not observed since {tag} was tagged (last observed {})",
+                observation.observed_at
+            ),
+        );
+    }
+    let age = |since: u64| Duration::from_secs(now.saturating_sub(since));
+    let Some(forge) = observation.release(tag).filter(|r| !r.draft) else {
+        let waited = age(tagged);
+        if waited < PUBLISH_WINDOW {
+            return judged(
+                Published::Publishing,
+                format!(
+                    "{tag} tagged {} ago, its forge Release not published yet",
+                    age_words(waited)
+                ),
+            );
+        }
+        let draft = if observation.release(tag).is_some() {
+            " (a draft only)"
+        } else {
+            ""
+        };
+        let record = if release.recorded {
+            ""
+        } else {
+            ", then its record"
+        };
+        return judged(
+            Published::Interrupted,
+            format!(
+                "{tag} tagged {} ago with no forge Release{draft} — the publish stopped after its tag (finish: create the Release for {tag}{record})",
+                age_words(waited)
+            ),
+        );
+    };
+    let released = forge
+        .published_at
+        .as_deref()
+        .and_then(crate::peers::parse_rfc3339)
+        .unwrap_or(tagged);
+    let commit = git(root, &["rev-parse", &format!("{}^{{commit}}", release.at)])
+        .trim()
+        .to_string();
+    let Some(environment) = observation.release_environment() else {
+        return Publication {
+            forge_release: Some(forge.url.clone()),
+            ..judged(
+                Published::Published,
+                format!(
+                    "{tag} released; the forge deploys to no environment a release is judged by"
+                ),
+            )
+        };
+    };
+    let carrying: Vec<&crate::deploy::observed::ObservedDeployment> = observation
+        .deployments
+        .iter()
+        .filter(|d| d.environment == environment && carries(root, trunk, &commit, tagged, d))
+        .collect();
+    let deployed = carrying.iter().find(|d| d.deployed()).copied();
+    let newest = carrying
+        .iter()
+        .max_by(|a, b| a.created_at.cmp(&b.created_at))
+        .copied();
+    let named = deployed.or(newest);
+    let waited = age(released);
+    let (state, words) = match (deployed, newest) {
+        (Some(d), _) => (
+            Published::Published,
+            format!(
+                "{tag} released and deployed to {environment} at {}",
+                short(&d.sha)
+            ),
+        ),
+        (None, Some(d)) if !d.failed() && waited < PUBLISH_WINDOW => (
+            Published::Publishing,
+            format!(
+                "{tag} released {} ago, its deployment to {environment} not done yet ({}: {})",
+                age_words(waited),
+                short(&d.sha),
+                d.state
+            ),
+        ),
+        (None, None) if waited < PUBLISH_WINDOW => (
+            Published::Publishing,
+            format!(
+                "{tag} released {} ago, not deployed to {environment} yet",
+                age_words(waited)
+            ),
+        ),
+        _ => (
+            Published::NotDeployed,
+            format!(
+                "{tag} released {} ago, not deployed — {environment} at {}: {} (finish: redeploy {tag}, then verify it)",
+                age_words(waited),
+                short(named.map_or(commit.as_str(), |d| d.sha.as_str())),
+                named.map_or("none", |d| d.state.as_str())
+            ),
+        ),
+    };
+    Publication {
+        forge_release: Some(forge.url.clone()),
+        environment: Some(environment.to_string()),
+        deployed_commit: Some(named.map_or(commit.clone(), |d| d.sha.clone())),
+        deployment_state: named.map(|d| d.state.clone()),
+        ..judged(state, words)
+    }
+}
+
+/// When `release` was tagged: its tag's own date (the tagger's for an annotated tag, the
+/// commit's for a lightweight one), else the commit it is read at, which no tag of it predates.
+fn tagged_at(root: &Path, release: &Released) -> Option<u64> {
+    let tag = format!("refs/tags/{}", release.reference);
+    git(
+        root,
+        &["for-each-ref", "--format=%(creatordate:unix)", &tag],
+    )
+    .trim()
+    .parse()
+    .ok()
+    .or_else(|| {
+        git(root, &["log", "-1", "--format=%ct", &release.at, "--"])
+            .trim()
+            .parse()
+            .ok()
+    })
+}
+
+/// Whether deployment `d` put the release at `commit` in place, or a newer one: a deployment of
+/// a commit of the trunk carries it when it descends from it; one of a commit off the trunk (a
+/// publishing branch such as `gh-pages`, which holds built sites, or a commit this clone lacks)
+/// is dated by when it was made, and carries it when it was made no earlier than the tag.
+fn carries(
+    root: &Path,
+    trunk: &str,
+    commit: &str,
+    tagged: u64,
+    d: &crate::deploy::observed::ObservedDeployment,
+) -> bool {
+    if succeeds(root, &["merge-base", "--is-ancestor", &d.sha, trunk]) {
+        succeeds(root, &["merge-base", "--is-ancestor", commit, &d.sha])
+    } else {
+        crate::peers::parse_rfc3339(&d.created_at).is_some_and(|at| at >= tagged)
     }
 }
 
@@ -1006,10 +1368,616 @@ mod tests {
             (Stance::Current, "current"),
             (Stance::Owed, "owed"),
             (Stance::Overdue, "overdue"),
+            (Stance::Interrupted, "interrupted"),
+            (Stance::NotDeployed, "not_deployed"),
             (Stance::Unknown, "unknown"),
         ] {
             assert_eq!(stance.as_str(), word);
         }
         assert_eq!(short(" 0123456789abcdef \n"), "0123456789a");
+    }
+
+    // ------------------------------------------------------------ I4332: how far it published
+
+    use crate::deploy::observed::{DeploymentObservation, ObservedDeployment, ObservedRelease};
+
+    /// A trunk released at v1.1.0 (recorded, at t0 - 1 h) whose newest tag, `tag`, is on the
+    /// commit made at t0, pushed at t0: the fixture, the tagged commit and t0.
+    fn tagged(tag: &str) -> (Fixture, String, u64, Vec<Object>) {
+        let c = Fixture::new();
+        let t0 = 1_700_000_000;
+        let first = c.commit("feat: the first", t0 - HOUR);
+        c.git(&["tag", "v1.1.0"], 0);
+        let sha = c.commit("feat: the second", t0);
+        c.git(&["tag", tag], 0);
+        c.push(t0);
+        (c, sha, t0, vec![record("1.1.0", &first)])
+    }
+
+    /// A forge release of `tag`.
+    fn forge(tag: &str, draft: bool, published: Option<u64>) -> ObservedRelease {
+        ObservedRelease {
+            tag: tag.into(),
+            name: None,
+            published_at: published.map(|t| crate::peers::rfc3339(at(t))),
+            url: format!("https://forge.example/o/r/releases/tag/{tag}"),
+            prerelease: tag.contains('-'),
+            draft,
+        }
+    }
+
+    /// A deployment of `sha` to `environment`, made at `created`, ended `state`.
+    fn deployment(environment: &str, sha: &str, state: &str, created: u64) -> ObservedDeployment {
+        ObservedDeployment {
+            id: format!("{created}"),
+            environment: environment.into(),
+            sha: sha.into(),
+            git_ref: None,
+            created_at: crate::peers::rfc3339(at(created)),
+            creator: None,
+            state: state.into(),
+            environment_url: None,
+            log_url: None,
+        }
+    }
+
+    /// Record what the forge was observed to hold at `observed` in the fixture's clone.
+    fn observe(
+        c: &Fixture,
+        observed: u64,
+        releases: Vec<ObservedRelease>,
+        deployments: Vec<ObservedDeployment>,
+    ) {
+        crate::deploy::observed::store(
+            &c.work(),
+            &DeploymentObservation {
+                schema: crate::deploy::observed::SCHEMA,
+                repository: "o/r".into(),
+                repository_url: "https://forge.example/o/r".into(),
+                observed_at: crate::peers::rfc3339(at(observed)),
+                deployments,
+                releases,
+                merged_pull_requests: None,
+            },
+        )
+        .expect("the observation is recorded");
+    }
+
+    const WINDOW: u64 = PUBLISH_WINDOW.as_secs();
+
+    /// The acceptance's first criterion: a trunk tag v1.2.0 with forge releases up to v1.1.0
+    /// is interrupted once the window has passed, its sentence naming the finishing step, and
+    /// still publishing a second before; a draft of it is no Release; a recorded release owes
+    /// no record (I4332).
+    #[test]
+    fn a_tag_with_no_forge_release_is_interrupted() {
+        let (c, _, t0, objects) = tagged("v1.2.0");
+        let work = c.work();
+        observe(
+            &c,
+            t0 + WINDOW,
+            vec![forge("v1.1.0", false, Some(t0 - HOUR))],
+            vec![],
+        );
+
+        let stopped = measure(&work, &objects, at(t0 + 3 * HOUR));
+        assert_eq!(stopped.stance, Stance::Interrupted, "{}", stopped.summary);
+        assert_eq!(
+            stopped.summary,
+            "v1.2.0 tagged 3 h 0 min ago with no forge Release — the publish stopped after its tag (finish: create the Release for v1.2.0, then its record)"
+        );
+        let p = stopped.publication.expect("judged");
+        assert_eq!(p.state, Published::Interrupted);
+        assert_eq!(p.tagged_at.as_deref(), Some("2023-11-14T22:13:20Z"));
+        assert_eq!(p.observed_at.as_deref(), Some("2023-11-14T23:13:20Z"));
+        assert_eq!(p.forge_release, None);
+
+        let edge = measure(&work, &objects, at(t0 + WINDOW));
+        assert_eq!(
+            edge.stance,
+            Stance::Interrupted,
+            "the window is reached: {}",
+            edge.summary
+        );
+        let young = measure(&work, &objects, at(t0 + WINDOW - 1));
+        assert_eq!(young.stance, Stance::Current, "{}", young.summary);
+        assert_eq!(young.publication.unwrap().state, Published::Publishing);
+        assert_eq!(
+            young.summary,
+            "origin/master holds no landed work past v1.2.0 (tagged, its record not landed yet); v1.2.0 tagged 59 min ago, its forge Release not published yet"
+        );
+
+        observe(
+            &c,
+            t0 + WINDOW,
+            vec![
+                forge("v1.2.0", true, None),
+                forge("v1.1.0", false, Some(t0 - HOUR)),
+            ],
+            vec![],
+        );
+        let draft = measure(&work, &objects, at(t0 + 3 * HOUR));
+        assert_eq!(draft.stance, Stance::Interrupted);
+        assert!(
+            draft
+                .summary
+                .contains("with no forge Release (a draft only) — "),
+            "{}",
+            draft.summary
+        );
+
+        let mut recorded = objects.clone();
+        recorded.push(record("1.2.0", &c.git(&["rev-parse", "v1.2.0"], 0)));
+        let owes_no_record = measure(&work, &recorded, at(t0 + 3 * HOUR));
+        assert_eq!(owes_no_record.stance, Stance::Interrupted);
+        assert!(
+            owes_no_record
+                .summary
+                .ends_with("(finish: create the Release for v1.2.0)"),
+            "{}",
+            owes_no_record.summary
+        );
+    }
+
+    /// A `-dev.N` pre-release tag is judged by its own forge Release: a pre-release Release of
+    /// it is a Release, and neither its final's nor another dev number's is (I4332, #3212).
+    #[test]
+    fn a_pre_release_tag_is_judged_by_its_own_release() {
+        let (c, sha, t0, objects) = tagged("v1.2.0-dev.1");
+        let work = c.work();
+        observe(
+            &c,
+            t0 + WINDOW,
+            vec![
+                forge("v1.2.0-dev.10", false, Some(t0)),
+                forge("v1.2.0", false, Some(t0)),
+                forge("v1.1.0", false, Some(t0 - HOUR)),
+            ],
+            vec![],
+        );
+        let missing = measure(&work, &objects, at(t0 + 2 * HOUR));
+        assert_eq!(missing.stance, Stance::Interrupted, "{}", missing.summary);
+        assert!(missing
+            .summary
+            .starts_with("v1.2.0-dev.1 tagged 2 h 0 min ago"));
+
+        observe(
+            &c,
+            t0 + WINDOW,
+            vec![forge("v1.2.0-dev.1", false, Some(t0 + 600))],
+            vec![deployment("github-pages", &sha, "success", t0 + 900)],
+        );
+        let released = measure(&work, &objects, at(t0 + 2 * HOUR));
+        assert_eq!(released.stance, Stance::Current, "{}", released.summary);
+        let p = released.publication.unwrap();
+        assert_eq!(p.state, Published::Published);
+        assert_eq!(
+            p.forge_release.as_deref(),
+            Some("https://forge.example/o/r/releases/tag/v1.2.0-dev.1")
+        );
+    }
+
+    /// The acceptance's second criterion: a forge Release, a successful deployment of its commit
+    /// and no record read as today's "tagged, its record not landed yet", and nothing more.
+    #[test]
+    fn a_released_and_deployed_tag_reads_as_today() {
+        let (c, sha, t0, objects) = tagged("v1.2.0");
+        let work = c.work();
+        observe(
+            &c,
+            t0 + 2 * HOUR,
+            vec![forge("v1.2.0", false, Some(t0 + 600))],
+            vec![
+                deployment("github-pages", &sha, "failure", t0 + 700),
+                deployment("github-pages", &sha, "success", t0 + 800),
+                deployment("github-pages", &sha, "failure", t0 + 900),
+            ],
+        );
+        let answer = measure(&work, &objects, at(t0 + 3 * HOUR));
+        assert_eq!(answer.stance, Stance::Current);
+        assert_eq!(
+            answer.summary,
+            "origin/master holds no landed work past v1.2.0 (tagged, its record not landed yet)"
+        );
+        let p = answer.publication.unwrap();
+        assert_eq!(
+            p.state,
+            Published::Published,
+            "any success that carries it: {p:?}"
+        );
+        assert_eq!(p.deployment_state.as_deref(), Some("success"));
+        assert_eq!(p.deployed_commit.as_deref(), Some(sha.as_str()));
+        assert_eq!(p.environment.as_deref(), Some("github-pages"));
+        assert_eq!(
+            p.summary,
+            format!(
+                "v1.2.0 released and deployed to github-pages at {}",
+                &sha[..11]
+            )
+        );
+    }
+
+    /// The acceptance's third criterion: a Release whose deployment of its commit failed, and
+    /// none newer, is not deployed, naming the environment, the commit and the state; the
+    /// newest that carries it is the one named; no deployment at all is "none" once the window
+    /// has passed since the Release, and still publishing before (I4332).
+    #[test]
+    fn a_release_whose_deployment_failed_is_not_deployed() {
+        let (c, sha, t0, objects) = tagged("v1.2.0");
+        let work = c.work();
+        let release = vec![forge("v1.2.0", false, Some(t0 + 600))];
+        observe(
+            &c,
+            t0 + 2 * HOUR,
+            release.clone(),
+            vec![
+                deployment("github-pages", &sha, "error", t0 + 700),
+                deployment("github-pages", &sha, "failure", t0 + 900),
+                deployment("github-pages", &sha, "queued", t0 + 800),
+            ],
+        );
+        let failed = measure(&work, &objects, at(t0 + 1200));
+        assert_eq!(
+            failed.stance,
+            Stance::NotDeployed,
+            "a failure is not waited for: {}",
+            failed.summary
+        );
+        assert_eq!(
+            failed.summary,
+            format!(
+                "v1.2.0 released 10 min ago, not deployed — github-pages at {}: failure (finish: redeploy v1.2.0, then verify it)",
+                &sha[..11]
+            )
+        );
+        let p = failed.publication.unwrap();
+        assert_eq!(
+            (p.deployment_state.as_deref(), p.environment.as_deref()),
+            (Some("failure"), Some("github-pages"))
+        );
+
+        // the one environment is the release's, and its only deployment, a built site made
+        // before the tag, does not carry it
+        let built = "b".repeat(40);
+        observe(
+            &c,
+            t0 + 2 * HOUR,
+            release.clone(),
+            vec![deployment("other", &built, "success", t0 - 10)],
+        );
+        let none = measure(&work, &objects, at(t0 + 600 + WINDOW));
+        assert_eq!(none.stance, Stance::NotDeployed, "{}", none.summary);
+        assert!(
+            none.summary.contains(&format!(
+                "not deployed — other at {}: none (finish",
+                &sha[..11]
+            )),
+            "{}",
+            none.summary
+        );
+        let p = none.publication.unwrap();
+        assert_eq!(
+            (p.deployment_state, p.deployed_commit.as_deref()),
+            (None, Some(sha.as_str()))
+        );
+        let soon = measure(&work, &objects, at(t0 + 600 + WINDOW - 1));
+        assert_eq!(soon.stance, Stance::Current);
+        assert!(
+            soon.summary
+                .ends_with("; v1.2.0 released 59 min ago, not deployed to other yet"),
+            "{}",
+            soon.summary
+        );
+    }
+
+    /// A deployment still on its way is waited for inside the window and is not deployed past
+    /// it; a Release with no publication time is dated by its tag (I4332).
+    #[test]
+    fn a_deployment_on_its_way_is_waited_for_within_the_window() {
+        let (c, sha, t0, objects) = tagged("v1.2.0");
+        let work = c.work();
+        observe(
+            &c,
+            t0 + 600,
+            vec![forge("v1.2.0", false, None)],
+            vec![deployment("github-pages", &sha, "in_progress", t0 + 300)],
+        );
+        let running = measure(&work, &objects, at(t0 + WINDOW - 1));
+        assert_eq!(running.stance, Stance::Current, "{}", running.summary);
+        assert!(
+            running.summary.ends_with(&format!(
+                "; v1.2.0 released 59 min ago, its deployment to github-pages not done yet ({}: in_progress)",
+                &sha[..11]
+            )),
+            "{}",
+            running.summary
+        );
+        let stalled = measure(&work, &objects, at(t0 + WINDOW));
+        assert_eq!(stalled.stance, Stance::NotDeployed, "{}", stalled.summary);
+        assert!(
+            stalled
+                .summary
+                .contains(": in_progress (finish: redeploy v1.2.0"),
+            "{}",
+            stalled.summary
+        );
+    }
+
+    /// A deployment carries the release when it deployed a trunk commit that descends from the
+    /// tag's, never an older one; one off the trunk (a built-site branch such as gh-pages, or a
+    /// commit this clone lacks) carries it when it was made no earlier than the tag (I4332).
+    #[test]
+    fn a_deployment_carries_the_release_by_descent_or_by_its_time() {
+        let (c, sha, t0, objects) = tagged("v1.2.0");
+        let work = c.work();
+        let older = c.git(&["rev-parse", "v1.1.0"], 0);
+        let newer = c.commit("fix: after the tag", t0 + 60);
+        c.push(t0 + 60);
+        let release = vec![forge("v1.2.0", false, Some(t0))];
+        let judge = |deployments: Vec<ObservedDeployment>| {
+            observe(&c, t0 + 2 * HOUR, release.clone(), deployments);
+            measure(&work, &objects, at(t0 + 3 * HOUR))
+                .publication
+                .unwrap()
+                .state
+        };
+        assert_eq!(
+            judge(vec![deployment(
+                "github-pages",
+                &newer,
+                "success",
+                t0 + 120
+            )]),
+            Published::Published
+        );
+        assert_eq!(
+            judge(vec![deployment(
+                "github-pages",
+                &older,
+                "success",
+                t0 + 120
+            )]),
+            Published::NotDeployed,
+            "a trunk commit older than the tag does not carry it, whenever it was deployed"
+        );
+        let built = "b".repeat(40);
+        assert_eq!(
+            judge(vec![deployment("github-pages", &built, "success", t0)]),
+            Published::Published,
+            "made as it was tagged"
+        );
+        assert_eq!(
+            judge(vec![deployment("github-pages", &built, "success", t0 - 1)]),
+            Published::NotDeployed,
+            "a built site made before the tag does not carry it"
+        );
+        let mut undated = deployment("github-pages", &built, "success", t0);
+        undated.created_at = "yesterday".into();
+        assert_eq!(
+            judge(vec![undated]),
+            Published::NotDeployed,
+            "an undated one carries nothing"
+        );
+        // the release's environment is github-pages, so a success elsewhere carries nothing
+        assert_eq!(
+            judge(vec![
+                deployment("production", &sha, "success", t0 + 120),
+                deployment("github-pages", &sha, "failure", t0 + 120),
+            ]),
+            Published::NotDeployed
+        );
+    }
+
+    /// A Release of a forge that deploys to no environment a release is judged by is
+    /// published (I4332).
+    #[test]
+    fn a_release_with_no_environment_to_judge_is_published() {
+        let (c, sha, t0, objects) = tagged("v1.2.0");
+        let work = c.work();
+        observe(
+            &c,
+            t0 + 2 * HOUR,
+            vec![forge("v1.2.0", false, Some(t0))],
+            vec![
+                deployment("production", &sha, "failure", t0),
+                deployment("staging", &sha, "failure", t0),
+            ],
+        );
+        let answer = measure(&work, &objects, at(t0 + 3 * HOUR));
+        assert_eq!(answer.stance, Stance::Current);
+        let p = answer.publication.unwrap();
+        assert_eq!(p.state, Published::Published);
+        assert_eq!(
+            p.summary,
+            "v1.2.0 released; the forge deploys to no environment a release is judged by"
+        );
+        assert_eq!(p.environment, None);
+        assert!(p.forge_release.is_some());
+    }
+
+    /// The acceptance's fourth criterion: with no observation, one made before the tag, or one
+    /// that cannot be read, neither half-state is answered and the line says the forge was not
+    /// observed; an observation made the second the tag was is judged (I4332).
+    #[test]
+    fn an_unobserved_forge_decides_neither_half_state() {
+        let (c, _, t0, objects) = tagged("v1.2.0");
+        let work = c.work();
+        let never = measure(&work, &objects, at(t0 + 3 * HOUR));
+        assert_eq!(never.stance, Stance::Current, "{}", never.summary);
+        assert!(
+            never
+                .summary
+                .ends_with("; forge not observed (majordomus served forge records what it holds)"),
+            "{}",
+            never.summary
+        );
+        assert_eq!(never.publication.unwrap().state, Published::Unobserved);
+
+        observe(
+            &c,
+            t0 - 1,
+            vec![forge("v1.1.0", false, Some(t0 - HOUR))],
+            vec![],
+        );
+        let stale = measure(&work, &objects, at(t0 + 3 * HOUR));
+        assert_eq!(stale.stance, Stance::Current, "{}", stale.summary);
+        assert!(
+            stale.summary.ends_with(
+                "; forge not observed since v1.2.0 was tagged (last observed 2023-11-14T22:13:19Z)"
+            ),
+            "{}",
+            stale.summary
+        );
+        observe(
+            &c,
+            t0,
+            vec![forge("v1.1.0", false, Some(t0 - HOUR))],
+            vec![],
+        );
+        assert_eq!(
+            measure(&work, &objects, at(t0 + 3 * HOUR)).stance,
+            Stance::Interrupted
+        );
+
+        let mut undated = crate::deploy::observed::load(&work).unwrap().unwrap();
+        undated.observed_at = "now".into();
+        crate::deploy::observed::store(&work, &undated).unwrap();
+        assert_eq!(
+            measure(&work, &objects, at(t0 + 3 * HOUR)).stance,
+            Stance::Current,
+            "an undated observation is not since anything"
+        );
+
+        std::fs::write(
+            crate::integration::state_path(&work, crate::deploy::observed::FILE),
+            "{\"schema\": 99}",
+        )
+        .unwrap();
+        let unreadable = measure(&work, &objects, at(t0 + 3 * HOUR));
+        assert_eq!(unreadable.stance, Stance::Current);
+        assert!(
+            unreadable.summary.contains("; forge not observed: "),
+            "{}",
+            unreadable.summary
+        );
+        assert!(
+            unreadable.summary.contains("schema 99"),
+            "{}",
+            unreadable.summary
+        );
+    }
+
+    /// Landed work past a half-published release follows its sentence; past a release still
+    /// publishing, the clause follows the landed work (I4332).
+    #[test]
+    fn landed_work_follows_a_half_published_release() {
+        let (c, _, t0, objects) = tagged("v1.2.0");
+        let work = c.work();
+        c.commit("fix: past the tag", t0 + 60);
+        c.push(t0 + 60);
+        observe(&c, t0 + 2 * HOUR, vec![], vec![]);
+        let answer = measure(&work, &objects, at(t0 + 2 * HOUR));
+        assert_eq!(
+            (answer.stance, answer.landed),
+            (Stance::Interrupted, 1),
+            "{}",
+            answer.summary
+        );
+        assert!(
+            answer.summary.ends_with(
+                "(finish: create the Release for v1.2.0, then its record); past it, 1 landed commit(s) in 1 landing(s) wait past v1.2.0 (tagged, its record not landed yet) on origin/master, the oldest for 1 h 59 min since this clone saw it land"
+            ),
+            "{}",
+            answer.summary
+        );
+    }
+
+    /// A release whose time this clone cannot tell is not judged (I4332).
+    #[test]
+    fn a_release_with_no_time_is_not_judged() {
+        let (c, _, t0, _) = tagged("v1.2.0");
+        observe(&c, t0 + 2 * HOUR, vec![], vec![]);
+        let nowhere = Released {
+            version: "9.9.9".into(),
+            reference: "v9.9.9".into(),
+            at: "f".repeat(40),
+            recorded: false,
+        };
+        let p = publication(
+            &c.work(),
+            "origin/master",
+            &nowhere,
+            crate::deploy::observed::load(&c.work()),
+            t0 + 3 * HOUR,
+        );
+        assert_eq!(p.state, Published::Unobserved);
+        assert_eq!(
+            p.summary,
+            "forge not observed against v9.9.9: this clone cannot tell when it was tagged"
+        );
+    }
+
+    /// An annotated tag is dated by its tagger, not by its commit (I4332).
+    #[test]
+    fn an_annotated_tag_is_dated_by_its_tagger() {
+        let c = Fixture::new();
+        let t0 = 1_700_000_000;
+        c.commit("feat: the first", t0);
+        c.git(&["tag", "-a", "-m", "v1.0.0", "v1.0.0"], t0 + 5 * HOUR);
+        c.push(t0 + 5 * HOUR);
+        let release = Released {
+            version: "1.0.0".into(),
+            reference: "v1.0.0".into(),
+            at: "v1.0.0".into(),
+            recorded: false,
+        };
+        assert_eq!(tagged_at(&c.work(), &release), Some(t0 + 5 * HOUR));
+        let untagged = Released {
+            reference: "v2.0.0".into(),
+            at: "HEAD".into(),
+            ..release
+        };
+        assert_eq!(
+            tagged_at(&c.work(), &untagged),
+            Some(t0),
+            "no tag: the commit's time"
+        );
+    }
+
+    /// A half-published release is its half-state whatever landed past it, and every other
+    /// publication keeps the landed work's stance; each new stance has its word (I4332).
+    #[test]
+    fn a_half_published_release_is_its_stance() {
+        for landed in [Stance::Current, Stance::Owed, Stance::Overdue] {
+            assert_eq!(
+                landed.published(Published::Interrupted),
+                Stance::Interrupted
+            );
+            assert_eq!(
+                landed.published(Published::NotDeployed),
+                Stance::NotDeployed
+            );
+            for kept in [
+                Published::Published,
+                Published::Publishing,
+                Published::Unobserved,
+            ] {
+                assert_eq!(landed.published(kept), landed);
+            }
+            assert!(!landed.half_published());
+        }
+        assert!(Stance::Interrupted.half_published() && Stance::NotDeployed.half_published());
+        assert!(!Stance::Unknown.half_published());
+        assert_eq!(Stance::Interrupted.as_str(), "interrupted");
+        assert_eq!(Stance::NotDeployed.as_str(), "not_deployed");
+        assert_eq!(
+            serde_json::to_value(Stance::NotDeployed).unwrap(),
+            serde_json::json!("not_deployed")
+        );
+        let unobserved = Publication::unobserved("why");
+        assert_eq!(
+            (unobserved.state, unobserved.summary.as_str()),
+            (Published::Unobserved, "why")
+        );
     }
 }
