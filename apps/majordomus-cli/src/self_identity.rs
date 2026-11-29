@@ -28,6 +28,20 @@
 //! The exit status is 0 without `--tree`, and with it 0 when the generations are equal and 1
 //! when they differ or the tree carries no crate. Anything else on the command line is not
 //! this answer, and the executable parses it as it always did.
+//!
+//! The table is a pure function of the request and the constants, so a shell's reading of it
+//! can be proven without a process:
+//!
+//! ```
+//! use std::ffi::OsString;
+//! use majordomus_cli::self_identity::{answer, request, Request};
+//!
+//! let asked = request([OsString::from("--build-identity")]);
+//! assert_eq!(asked, Request::Identity);
+//! let (text, code) = answer(&asked, "0123abc", Some(false), "deadbeef", |_| None).unwrap();
+//! assert_eq!(text, "commit 0123abc\ndirty false\ngeneration deadbeef\n");
+//! assert_eq!(code, 0);
+//! ```
 
 use std::ffi::OsString;
 use std::io::Write;
@@ -42,6 +56,16 @@ pub const CRATE_DIR: &str = crate::capability::model::CRATE_DIR;
 
 /// What the command line asked: nothing of this module's, the identity alone, or the identity
 /// compared with the tree at a root.
+///
+/// ```
+/// use std::ffi::OsString;
+/// use std::path::PathBuf;
+/// use majordomus_cli::self_identity::{request, Request};
+///
+/// let args = ["--build-identity", "--tree", "/repo"].map(OsString::from);
+/// assert_eq!(request(args), Request::Compare(PathBuf::from("/repo")));
+/// assert_eq!(request([OsString::from("status")]), Request::Not);
+/// ```
 #[derive(Debug, PartialEq, Eq)]
 pub enum Request {
     /// The command line is not `--build-identity [--tree <root>]`.
@@ -54,6 +78,16 @@ pub enum Request {
 
 /// Read the arguments after the program name. Only the exact shapes are this answer, so a
 /// command that happens to carry the flag further along is never taken for it.
+///
+/// ```
+/// use std::ffi::OsString;
+/// use majordomus_cli::self_identity::{request, Request};
+///
+/// assert_eq!(request([OsString::from("--build-identity")]), Request::Identity);
+/// // the flag further along is a command's own argument, not this request
+/// let later = ["status", "--build-identity"].map(OsString::from);
+/// assert_eq!(request(later), Request::Not);
+/// ```
 pub fn request<I: IntoIterator<Item = OsString>>(args: I) -> Request {
     let args: Vec<OsString> = args.into_iter().collect();
     match args.as_slice() {
@@ -75,6 +109,23 @@ fn dirty(flag: Option<bool>) -> &'static str {
 /// The answer's text and exit status for a request, given the executable's own constants and
 /// how a tree's generation is taken. Kept apart from the process so the table can be tested
 /// with any constants and any tree.
+///
+/// ```
+/// use std::path::PathBuf;
+/// use majordomus_cli::self_identity::{answer, Request};
+///
+/// let compare = Request::Compare(PathBuf::from("/repo"));
+/// // the tree's crate is of this executable's generation: `same yes`, exit 0
+/// let (text, code) = answer(&compare, "abc", None, "g1", |_| Some("g1".to_string())).unwrap();
+/// assert!(text.ends_with("tree g1\nsame yes\n"));
+/// assert_eq!(code, 0);
+/// // no crate at the root: `tree none`, exit 1
+/// let (text, code) = answer(&compare, "abc", None, "g1", |_| None).unwrap();
+/// assert!(text.ends_with("tree none\nsame no\n"));
+/// assert_eq!(code, 1);
+/// // another command line is not this answer at all
+/// assert_eq!(answer(&Request::Not, "abc", None, "g1", |_| None), None);
+/// ```
 pub fn answer(
     request: &Request,
     commit: &str,
@@ -106,6 +157,15 @@ pub fn answer(
 
 /// Answer the process's own command line when it is this request: print and return the exit
 /// status. `None` when it is not, and the executable goes on to parse it as a command.
+///
+/// ```
+/// use std::ffi::OsString;
+/// use majordomus_cli::self_identity::respond;
+///
+/// // the first argument is the program name; `status` is a command, not this request
+/// let args = ["majordomus", "status"].map(OsString::from);
+/// assert_eq!(respond(args), None);
+/// ```
 pub fn respond(args: impl IntoIterator<Item = OsString>) -> Option<u8> {
     let request = request(args.into_iter().skip(1));
     let (text, code) = answer(
