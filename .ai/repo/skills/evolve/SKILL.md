@@ -1,7 +1,7 @@
 ---
 schema: skill/v1
 id: evolve
-version: 5
+version: 6
 title: Evolve the repository's know-how
 description: Turn what sessions observed into reviewed knowledge and into the rule, skill, document or test each lesson belongs in, then deliver the change and tell every peer what moved.
 status: active
@@ -35,9 +35,28 @@ When a session ends with something learned, when the briefing names candidates a
 review, after an incident, and whenever the operator asks for it by name. An episode's end
 already derives its candidates (`session.knowledge_on_end`); this is what is done with them.
 
+Every episode's close also derives whether an evolve run is due, as one `evolve.readiness`
+line (ADR 0183): skip, defer or run, with its factors. When the start briefing carries
+`Directive: run the evolve skill now`, this is the skill it names, and the session runs it
+then, without being asked again. The verdict proposes; nothing here promotes by itself.
+
 # Procedure
 
 ## 1. Gather what there is to decide
+
+Claim the run first, then mark it. An evolve run holds the evolve scope exclusively on the
+mesh, so that concurrent 'run' verdicts in several checkouts lead to one run:
+
+```bash
+majordomus mesh claim .ai/repo/knowledge --session <this session> --intent "evolve run"
+majordomus knowledge evolve-run --phase start
+```
+
+A refused claim names the claim it met: report it and stop, and do not retry it; the next
+close's verdict defers while that claim lives. `evolve-run --phase start` writes the one
+`evolve.run` marker with the commit the run starts from; the verdict's new-evidence
+condition, its cooldown and its budget read it, and the episode that carries the run closes
+with skip ("this episode evolved"), so a run never schedules the next one.
 
 Read this skill, and every record it names, in the worktree the run works in, made from
 `origin/master`. The primary checkout and the server it hosts can stand behind the trunk.
@@ -236,8 +255,13 @@ what changed and where, and publish a handover that names the rule, skill or doc
 the commit, so a session that starts tomorrow reads it in its briefing:
 
 ```bash
+majordomus knowledge evolve-run --phase end
 majordomus handover
 ```
+
+`--phase end` closes the marker with the commit range the run covered; the run's change is
+a pull request, so reverting it rolls the run back. Release the evolve scope's claim with
+`majordomus mesh release` once the pull request is open.
 
 and, over the shared server, the `peers.announce` and `mesh.handover.publish` capabilities
 (`majordomus_announce`, `majordomus_mesh_handover_publish`). Report under

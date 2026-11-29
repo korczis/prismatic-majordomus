@@ -480,6 +480,127 @@ pub struct LedgerMark {
     pub episode: String,
 }
 
+/// The newest `evolve.run` line: one evolve run's start or end, with its commit range
+/// (I3163). Written by `majordomus knowledge evolve-run`, which the evolve skill runs.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::knowledge_base::EvolveRun;
+/// let r: EvolveRun = serde_json::from_str(r#"{"ts":"2026-11-28T10:00:00Z","phase":"end","from":"a1","to":"b2"}"#).unwrap();
+/// assert_eq!(r.phase, "end");
+/// assert!(r.episode.is_empty(), "a line that names no episode reads as none");
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct EvolveRun {
+    /// The line's timestamp, RFC 3339 in UTC.
+    pub ts: String,
+    /// The episode that carried the run out.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub episode: String,
+    /// `start` or `end`.
+    pub phase: String,
+    /// The commit the run started from.
+    pub from: String,
+    /// The commit it ended at; the start's own commit on a start line.
+    pub to: String,
+}
+
+/// The newest evolve readiness verdict, as the close of an episode derived it (I3163, ADR
+/// 0183): `skip`, `defer` or `run`, the reason that decided it, every factor it read, and
+/// on `run` the directive the next session is given — unless an evolve.run already
+/// followed the verdict, which `followed_by` names.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::knowledge_base::EvolveReadiness;
+/// let v: EvolveReadiness = serde_json::from_str(r#"{
+///   "ts": "2026-11-28T10:00:00Z", "episode": "s-1", "verdict": "skip",
+///   "reason": "this episode evolved", "factors": ["this episode evolved"]
+/// }"#).unwrap();
+/// assert_eq!(v.directive, None, "only a run directs anything");
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct EvolveReadiness {
+    /// When the verdict was derived: the episode's close.
+    pub ts: String,
+    /// The episode whose close derived it.
+    pub episode: String,
+    /// `skip`, `defer` or `run`.
+    pub verdict: String,
+    /// The factor that decided it.
+    pub reason: String,
+    /// Every factor read, in words, whichever decided.
+    #[serde(default)]
+    pub factors: Vec<String>,
+    /// On `run` with no evolve.run since: run the evolve skill now, and why.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub directive: Option<String>,
+    /// The ts of an evolve.run that followed the verdict, when one did.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub followed_by: Option<String>,
+}
+
+/// The directive a `run` verdict gives, the words the SessionStart briefing prints
+/// (`mj_knowledge_evolve_briefing`, lib/knowledge.sh).
+pub(crate) fn evolve_directive(reason: &str) -> String {
+    format!(
+        "run the evolve skill now (.ai/repo/skills/evolve/SKILL.md), because {reason}. It claims \
+         .ai/repo/knowledge exclusively on the mesh first, reports a refused claim without \
+         retrying it, and promotes nothing without a person."
+    )
+}
+
+/// The newest verdict and the newest evolve.run, from a ledger already read. A verdict line
+/// that names no verdict is not one; the factors are the line's `; `-joined words.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::knowledge_base::evolve_of;
+/// let (v, r) = evolve_of(&[]);
+/// assert!(v.is_none() && r.is_none(), "an empty ledger has neither");
+/// ```
+pub fn evolve_of(events: &[Value]) -> (Option<EvolveReadiness>, Option<EvolveRun>) {
+    let text = |e: &Value, k: &str| e[k].as_str().unwrap_or_default().to_string();
+    let mut verdict: Option<EvolveReadiness> = None;
+    let mut run: Option<EvolveRun> = None;
+    for e in events {
+        match e["event"].as_str() {
+            Some("evolve.readiness") if !text(e, "verdict").is_empty() => {
+                verdict = Some(EvolveReadiness {
+                    ts: text(e, "ts"),
+                    episode: text(e, "episode"),
+                    verdict: text(e, "verdict"),
+                    reason: text(e, "reason"),
+                    factors: text(e, "factors")
+                        .split("; ")
+                        .filter(|f| !f.is_empty())
+                        .map(str::to_string)
+                        .collect(),
+                    directive: None,
+                    followed_by: None,
+                });
+            }
+            Some("evolve.run") => {
+                let r = EvolveRun {
+                    ts: text(e, "ts"),
+                    episode: text(e, "session"),
+                    phase: text(e, "phase"),
+                    from: text(e, "from"),
+                    to: text(e, "to"),
+                };
+                if let Some(v) = verdict.as_mut() {
+                    v.followed_by.get_or_insert_with(|| r.ts.clone());
+                }
+                run = Some(r);
+            }
+            _ => {}
+        }
+    }
+    if let Some(v) = verdict.as_mut() {
+        if v.verdict == "run" && v.followed_by.is_none() {
+            v.directive = Some(evolve_directive(&v.reason));
+        }
+    }
+    (verdict, run)
+}
+
 /// Whether the deriver is still writing, and what it last wrote.
 ///
 /// The judgement is ADR 0052's, applied to this writer: while episodes keep closing, a
@@ -538,6 +659,13 @@ pub struct KnowledgeStatus {
     /// What a reader should know: why the judgement was withheld, or what it found.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub findings: Vec<String>,
+    /// The newest evolve readiness verdict an episode close derived (I3163), or `None` when
+    /// no episode has closed with one here.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evolve_readiness: Option<EvolveReadiness>,
+    /// The newest `evolve.run` line, or `None` when no evolve run was marked here.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_evolve_run: Option<EvolveRun>,
 }
 
 // --------------------------------------------------------------------- reading
@@ -1278,6 +1406,7 @@ fn status(ctx: &Context, _: Empty) -> Result<KnowledgeStatus, CapabilityError> {
         ));
     }
     findings.extend(queue.findings.iter().cloned());
+    let (evolve_readiness, last_evolve_run) = evolve_of(&read.events);
 
     Ok(KnowledgeStatus {
         present: !read.events.is_empty() || queue.total > 0,
@@ -1295,6 +1424,8 @@ fn status(ctx: &Context, _: Empty) -> Result<KnowledgeStatus, CapabilityError> {
         knowledge_on_end,
         knowledge_on_compact,
         findings,
+        evolve_readiness,
+        last_evolve_run,
     })
 }
 
@@ -1353,7 +1484,7 @@ pub fn module() -> ModuleDescriptor {
             capability! {
                 id: "knowledge_base.status",
                 title: "Whether the deriver is still writing",
-                description: "The freshness half of the stopped-writer judgement (ADR 0052, applied to the knowledge deriver by ADR 0091): the newest knowledge.derived line, the newest session.closed line, how many closed episodes no derivation names, the candidate counts, and — once a derivation has run in this checkout and the switch is on — whether the newest closed episode went underived past session.freshness.stale_minutes. Episode ids are compared, never line order. Whether the close path still calls the deriver is read from the source by the shell validator, not here.",
+                description: "The freshness half of the stopped-writer judgement (ADR 0052, applied to the knowledge deriver by ADR 0091): the newest knowledge.derived line, the newest session.closed line, how many closed episodes no derivation names, the candidate counts, and — once a derivation has run in this checkout and the switch is on — whether the newest closed episode went underived past session.freshness.stale_minutes. Episode ids are compared, never line order. Whether the close path still calls the deriver is read from the source by the shell validator, not here. It also carries the newest evolve readiness verdict an episode close derived (skip, defer or run, with its reason and every factor, and on run the directive to run the evolve skill unless an evolve.run followed it) and the newest evolve.run marker (I3163, ADR 0183).",
                 input: Empty,
                 output: KnowledgeStatus,
                 stability: Stability::BehaviorallyVerified,
@@ -1457,6 +1588,95 @@ mod tests {
 
     /// A ledger nobody has written, and a ledger in which no episode closed, are not judged
     /// and say why; nothing about them is a stopped writer.
+    /// The newest verdict and the newest run are read from the ledger in its order: a run
+    /// verdict directs the next session until an evolve.run follows it, a later verdict
+    /// replaces an earlier one, and a line without a verdict is not one.
+    #[test]
+    fn the_newest_evolve_verdict_directs_until_a_run_follows() {
+        let verdict = |ts: &str, v: &str, why: &str| {
+            json!({"ts": ts, "event": "evolve.readiness", "episode": format!("s-{ts}"),
+                   "verdict": v, "reason": why, "factors": "a; b; c"})
+        };
+        let run = |ts: &str, phase: &str| {
+            json!({"ts": ts, "event": "evolve.run", "session": "s-run", "phase": phase,
+                   "from": "a1", "to": "b2"})
+        };
+        let (v, r) = evolve_of(&[verdict("t1", "run", "two new lines")]);
+        let v = v.expect("a verdict");
+        assert_eq!(v.verdict, "run");
+        assert_eq!(v.factors, ["a", "b", "c"]);
+        assert_eq!(
+            v.directive.as_deref(),
+            Some(evolve_directive("two new lines").as_str())
+        );
+        assert!(v.directive.unwrap().starts_with("run the evolve skill now"));
+        assert!(r.is_none());
+
+        let (v, r) = evolve_of(&[
+            verdict("t1", "run", "x"),
+            run("t2", "start"),
+            run("t3", "end"),
+        ]);
+        let v = v.unwrap();
+        assert_eq!(
+            v.directive, None,
+            "a run that followed the verdict discharges it"
+        );
+        assert_eq!(
+            v.followed_by.as_deref(),
+            Some("t2"),
+            "the first run after it is named"
+        );
+        let r = r.unwrap();
+        assert_eq!(
+            (
+                r.phase.as_str(),
+                r.episode.as_str(),
+                r.from.as_str(),
+                r.to.as_str()
+            ),
+            ("end", "s-run", "a1", "b2")
+        );
+
+        let (v, _) = evolve_of(&[
+            verdict("t1", "run", "x"),
+            verdict("t2", "defer", "claimed"),
+            json!({"ts": "t3", "event": "evolve.readiness", "episode": "s-3"}),
+        ]);
+        let v = v.unwrap();
+        assert_eq!(
+            (v.verdict.as_str(), v.reason.as_str()),
+            ("defer", "claimed"),
+            "a line with no verdict is not one"
+        );
+        assert_eq!(v.directive, None, "only run directs");
+    }
+
+    /// The status carries what the ledger holds: both absent in a ledger without them, both
+    /// present once an episode closed with a verdict and a run was marked.
+    #[test]
+    fn the_status_carries_the_verdict_and_the_last_run() {
+        let repo = crate::synthetic::SyntheticRepository::small().unwrap();
+        let ctx = repo.context().unwrap();
+        let s = status(&ctx, Empty {}).unwrap();
+        assert!(s.evolve_readiness.is_none() && s.last_evolve_run.is_none());
+        let ledger = Ledger::of(repo.root()).path().to_path_buf();
+        std::fs::create_dir_all(ledger.parent().unwrap()).unwrap();
+        std::fs::write(
+            &ledger,
+            concat!(
+                r#"{"ts":"2026-11-28T10:00:00Z","event":"evolve.run","session":"s-0","phase":"end","from":"a","to":"b"}"#, "\n",
+                r#"{"ts":"2026-11-28T11:00:00Z","event":"evolve.readiness","session":"s-1","episode":"s-1","verdict":"run","reason":"new evidence","factors":"f1; f2"}"#, "\n",
+            ),
+        )
+        .unwrap();
+        let s = status(&ctx, Empty {}).unwrap();
+        let v = s.evolve_readiness.expect("the verdict");
+        assert_eq!((v.episode.as_str(), v.verdict.as_str()), ("s-1", "run"));
+        assert!(v.directive.is_some(), "no run followed it");
+        assert_eq!(s.last_evolve_run.expect("the run").to, "b");
+    }
+
     #[test]
     fn nothing_closed_is_not_judged() {
         let j = judge(&[], true, T, NOW);

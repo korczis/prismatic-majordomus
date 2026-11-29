@@ -1,7 +1,7 @@
 {
   "schema": "majordomus/capability-graph/v1",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and every object of the index; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.4.0",
+  "generator": "majordomus-cli 1.5.0",
   "graph": {
     "id": "composed",
     "title": "Everything, composed",
@@ -7544,7 +7544,9 @@
             "file:.ai/repo/project/intents/a-session-leaves-what-it-observed.yaml",
             "test:test/cases/980_a_session_records_what_it_observed.sh",
             "test:test/cases/981_an_observation_becomes_a_grouped_candidate.sh",
-            "test:test/cases/982_a_candidate_is_routed_by_what_it_is_about.sh"
+            "test:test/cases/982_a_candidate_is_routed_by_what_it_is_about.sh",
+            "file:.ai/repo/adrs/0183-evolution-is-scheduled-at-the-episode-boundary-and-carried-out-b.md",
+            "test:test/cases/4786_evolve_readiness_is_derived_at_the_close.sh"
           ],
           "tags": [
             "knowledge",
@@ -11811,6 +11813,22 @@
           "responsibility": "none",
           "source": "docs/EVIDENCE.md",
           "test": "test/cases/124_evidence.sh"
+        }
+      },
+      {
+        "id": "majordomus://claim/evolve-readiness-is-derived",
+        "kind": "claim",
+        "label": "evolve-readiness-is-derived",
+        "summary": "Every closed episode records exactly one evolve readiness verdict, skip, defer or run, with its factors, and the next session is told, with a directive to run the evolve skill on run",
+        "route": "/cockpit/objects/claim/evolve-readiness-is-derived",
+        "source": "docs/CLAIMS.yaml",
+        "status": "guaranteed",
+        "facts": {
+          "claim": "Every closed episode records exactly one evolve readiness verdict, skip, defer or run, with its factors, and the next session is told, with a directive to run the evolve skill on run",
+          "implementation": "lib/knowledge.sh",
+          "responsibility": "none",
+          "source": "docs/KNOWLEDGE.md",
+          "test": "test/cases/4786_evolve_readiness_is_derived_at_the_close.sh"
         }
       },
       {
@@ -18622,6 +18640,14 @@
         "source": "docs/claims/evidence-unsupported-guarantee-is-reported.md"
       },
       {
+        "id": "majordomus://document/docs/claims/evolve-readiness-is-derived.md",
+        "kind": "document",
+        "label": "docs/claims/evolve-readiness-is-derived.md",
+        "summary": "Every closed episode records exactly one evolve readiness verdict, skip, defer or run, with its factors, and the next session is told, with a directive to run the evolve skill on run",
+        "route": "/cockpit/objects/document/docs-claims-evolve-readiness-is-derived-md",
+        "source": "docs/claims/evolve-readiness-is-derived.md"
+      },
+      {
         "id": "majordomus://document/docs/claims/executable-reference-derived.md",
         "kind": "document",
         "label": "docs/claims/executable-reference-derived.md",
@@ -23394,7 +23420,7 @@
             "Changing the criteria of a-session-leaves-what-it-observed",
             "Lowering devcontext selector confidence for a stale note"
           ],
-          "updated_at": "2026-10-18"
+          "updated_at": "2026-11-28"
         }
       },
       {
@@ -53694,6 +53720,8 @@
         "route": "/cockpit/objects/issue/i3163",
         "source": ".ai/repo/project/issues/I3163.yaml",
         "facts": {
+          "completed_at": "2026-11-28T21:20:09Z",
+          "completed_event": "sha256:8728593f6da04b410007af2c9d7188d1304a76e046dce0da4ef7b83cff0b0df6",
           "created_at": "2026-10-18",
           "current_state": "No verdict; evolve runs when someone calls it and leaves no typed event of its own; brief.rs is brief.session and carries no knowledge content.",
           "desired_state": "Every closed episode carries the verdict and its factors.",
@@ -53737,7 +53765,9 @@
             "the-layer-evolves-when-it-is-due#evolve-readiness-is-derived"
           ],
           "slug": "evolve-readiness-is-derived",
-          "updated_at": "2026-10-18",
+          "started_at": "2026-11-28T10:57:46Z",
+          "started_event": "sha256:29b8191304d34c434a30d3439118a70ff6c9cba188b3530aa414683d91cf5991",
+          "updated_at": "2026-11-28T21:20:09Z",
           "validation": [
             "bash test/run.sh 710_briefing_names_the_candidates 3004_evolve_is_a_procedure_of_existing_commands"
           ]
@@ -113600,6 +113630,13 @@
         "source": "test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4786_evolve_readiness_is_derived_at_the_close.sh",
+        "kind": "test",
+        "label": "test/cases/4786_evolve_readiness_is_derived_at_the_close.sh",
+        "route": "/cockpit/objects/test/test-cases-4786-evolve-readiness-is-derived-at-the-close-sh",
+        "source": "test/cases/4786_evolve_readiness_is_derived_at_the_close.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/47_mutation.sh",
         "kind": "test",
         "label": "test/cases/47_mutation.sh",
@@ -125082,6 +125119,11 @@
       },
       {
         "source": "majordomus://adr/adr-0118",
+        "target": "majordomus://adr/adr-0183",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0118",
         "target": "majordomus://implementation/lib/knowledge.sh",
         "kind": "put_in_force"
       },
@@ -125103,6 +125145,11 @@
       {
         "source": "majordomus://adr/adr-0118",
         "target": "majordomus://rule/project.no-new-nouns@1",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0118",
+        "target": "majordomus://test/test/cases/4786_evolve_readiness_is_derived_at_the_close.sh",
         "kind": "put_in_force"
       },
       {
@@ -131336,6 +131383,26 @@
         "kind": "tested_by"
       },
       {
+        "source": "majordomus://claim/evolve-readiness-is-derived",
+        "target": "kind:claim",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://claim/evolve-readiness-is-derived",
+        "target": "majordomus://document/docs/KNOWLEDGE.md",
+        "kind": "defined_in"
+      },
+      {
+        "source": "majordomus://claim/evolve-readiness-is-derived",
+        "target": "majordomus://implementation/lib/knowledge.sh",
+        "kind": "implemented_by"
+      },
+      {
+        "source": "majordomus://claim/evolve-readiness-is-derived",
+        "target": "majordomus://test/test/cases/4786_evolve_readiness_is_derived_at_the_close.sh",
+        "kind": "tested_by"
+      },
+      {
         "source": "majordomus://claim/executable-reference-derived",
         "target": "file:scripts/lib/executable-site.jq",
         "kind": "implemented_by"
@@ -136417,6 +136484,11 @@
       },
       {
         "source": "majordomus://document/docs/claims/evidence-unsupported-guarantee-is-reported.md",
+        "target": "kind:document",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://document/docs/claims/evolve-readiness-is-derived.md",
         "target": "kind:document",
         "kind": "is_a"
       },
@@ -164391,6 +164463,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4786_evolve_readiness_is_derived_at_the_close.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/47_mutation.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -169527,8 +169604,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4607,
-      "edges": 10378,
+      "nodes": 4610,
+      "edges": 10386,
       "acyclic": false,
       "truncated": false
     }

@@ -255,6 +255,22 @@ events:
     public: true
     note: "Written at every episode close and every compaction, and by `majordomus knowledge derive`, even when nothing was written: derived-and-nothing-new and never-derived are different facts, and the stopped-writer check tells them apart by this line (ADR 0091). `episode` is explicit because the envelope's session stamp is present only while the episode is open, and a derivation run after the close carries none. `paths` is the space-joined list of the repository-relative files written, empty when none; `skipped` counts the records refused because they were promoted, superseded or opened like a conversation."
 
+  - id: evolve.readiness
+    title: Evolve readiness derived at an episode's close
+    summary: Whether evolving the layer is due after this episode — skip, defer or run — with the reason that decided it and every factor read.
+    emitted_by: knowledge
+    requires: [episode, verdict, reason, factors]
+    public: true
+    note: "Written once per episode, by `mj_session_close` after the knowledge derive and before session.closed, and never by `knowledge derive` (I3163, ADR 0183). skip when the episode holds an evolve.run ('this episode evolved'), when no observation.recorded or candidate-writing knowledge.derived line follows the last evolve.run (an episode that itself evolved counts none), inside session.evolve_cooldown_hours or past session.evolve_budget_per_week; defer when a live mesh claim covers the evolve scope (.ai/repo/knowledge) or an exclusive claim holds a landing or release seat, or when a mesh the repository declares enabled could not be read; run otherwise. `factors` is the '; '-joined list of every factor in words, `last_evolve_run` the newest evolve.run's ts (empty when none) and `evidence` the count of evidence lines after it. 'run' is read by the SessionStart briefing, which directs the next session to run the evolve skill; it promotes nothing."
+
+  - id: evolve.run
+    title: Evolve run marked
+    summary: The evolve skill started or ended a run in this episode, with the commit range it covered.
+    emitted_by: knowledge
+    requires: [phase, from, to]
+    public: true
+    note: "Written by `majordomus knowledge evolve-run --phase start|end`, which the evolve skill runs before it acts and when it is done (I3163). `from` is HEAD at the start, `to` HEAD at the end (both HEAD at the start). The one marker of an evolve run: the readiness verdict's new-evidence condition, its cooldown and its budget read it, and an episode holding one closes with skip. It needs an open episode, because the marker belongs to the episode that carried the run out."
+
   - id: knowledge.promoted
     title: Knowledge candidate promoted
     summary: A person promoted a candidate record to verified with evidence; the record moved to the curated section.

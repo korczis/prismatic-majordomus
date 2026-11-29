@@ -3,7 +3,7 @@
   "jsonSchemaDialect": "https://spec.openapis.org/oas/3.1/dialect/base",
   "info": {
     "title": "Majordomus",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "summary": "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry.",
     "description": "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry.\n\n**One registry, every interface a projection.** Every operation here is a capability of the registry and nothing is declared for HTTP alone. `operationId` is the capability's canonical id; the same capability answers as the MCP tool `x-majordomus-mcp` names and as the command `x-majordomus-cli` names, where its exposure says so, through one executor with one cache. A change to a capability's description or input type reaches this document, the MCP schema, the command line and the generated reference on the next start; nothing is edited by hand.\n\n**Loopback, unauthenticated, and explicit about what writes.** The first `majordomus mcp` in a repository binds this server beside its stdio session and logs the URL; `majordomus serve` binds it alone. It listens on 127.0.0.1 and asks for no credentials: whoever can reach the socket can read the layer and can run every command it exposes. An operation that changes a tracked file declares the effect `repository_mutation` in `x-majordomus-effect`; it is always a `POST` and never a read-only MCP tool, and every other operation reads. `GET /` is the home page and lists every surface; `/swagger` is Swagger UI over this document; `/docs/` is this repository's own documentation; `/mcp` is MCP over HTTP for a second client.\n\n**Binding.** `GET` binds every top-level property of the capability's input as a query parameter, coerced by the schema's type (integers, numbers and booleans are parsed, everything else is text); `POST` binds the input as the JSON body. An unknown parameter is an invalid input, not ignored. Every failure is one JSON body, `{ \"error\": { \"code\", \"message\" } }`: 400 `invalid_input`, 403 `forbidden` (a caller beyond loopback asking for anything but a read or a signed mesh message), 404 `not_found`, 409 `conflict` and 422 `refused` (a command's alone), 500 `internal`; 405 `method_not_allowed` names a path that exists under another method.\n\n**Examples are benchmark cases.** Every example in this document is one of the capability's own benchmark cases, the inputs the benchmarks time and the tests replay against a real socket: an operation without an example is an operation without a case, and the executable does not compile in that state. `x-majordomus-benchmark` and `x-majordomus-cache` carry the policies; `x-majordomus-stability` and `x-majordomus-provenance` say how far a capability is proved and where it was declared.\n\n**Generated, committed, checked.** This document is rendered from the registry at every request and committed as `docs/generated/openapi.json`; `majordomus generate --check` derives it again and refuses a stale copy, and CI runs that check on every push, so the committed document, the served one and the reference on the site are the same document.",
     "license": {
@@ -9778,7 +9778,7 @@
       "get": {
         "operationId": "knowledge_base.status",
         "summary": "Whether the deriver is still writing",
-        "description": "The freshness half of the stopped-writer judgement (ADR 0052, applied to the knowledge deriver by ADR 0091): the newest knowledge.derived line, the newest session.closed line, how many closed episodes no derivation names, the candidate counts, and — once a derivation has run in this checkout and the switch is on — whether the newest closed episode went underived past session.freshness.stale_minutes. Episode ids are compared, never line order. Whether the close path still calls the deriver is read from the source by the shell validator, not here.",
+        "description": "The freshness half of the stopped-writer judgement (ADR 0052, applied to the knowledge deriver by ADR 0091): the newest knowledge.derived line, the newest session.closed line, how many closed episodes no derivation names, the candidate counts, and — once a derivation has run in this checkout and the switch is on — whether the newest closed episode went underived past session.freshness.stale_minutes. Episode ids are compared, never line order. Whether the close path still calls the deriver is read from the source by the shell validator, not here. It also carries the newest evolve readiness verdict an episode close derived (skip, defer or run, with its reason and every factor, and on run the directive to run the evolve skill unless an evolve.run followed it) and the newest evolve.run marker (I3163, ADR 0183).",
         "tags": [
           "knowledge_base"
         ],
@@ -39095,6 +39095,88 @@
         ],
         "description": "Whether a tree was the commit it sits on: the three words the ledger and git already\nuse, typed.\n\n`unknown` is not a softer `clean`. It is what is recorded when git could not be asked,\nand not knowing is not proof, so every rule here treats it as not clean.\n\n```\nuse majordomus_cli::evidence::freshness::TreeState;\n\nassert_eq!(TreeState::parse(\"clean\"), TreeState::Clean);\nassert_eq!(TreeState::parse(\"dirty\"), TreeState::Dirty);\n// a word nobody wrote down is not a clean tree\nassert_eq!(TreeState::parse(\"spotless\"), TreeState::Unknown);\nassert_eq!(TreeState::Dirty.as_str(), \"dirty\");\nassert_eq!(serde_json::to_value(TreeState::Unknown).unwrap(), \"unknown\");\n```"
       },
+      "EvolveReadiness": {
+        "type": "object",
+        "properties": {
+          "ts": {
+            "type": "string",
+            "description": "When the verdict was derived: the episode's close."
+          },
+          "episode": {
+            "type": "string",
+            "description": "The episode whose close derived it."
+          },
+          "verdict": {
+            "type": "string",
+            "description": "`skip`, `defer` or `run`."
+          },
+          "reason": {
+            "type": "string",
+            "description": "The factor that decided it."
+          },
+          "factors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Every factor read, in words, whichever decided.",
+            "default": []
+          },
+          "directive": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "On `run` with no evolve.run since: run the evolve skill now, and why."
+          },
+          "followed_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The ts of an evolve.run that followed the verdict, when one did."
+          }
+        },
+        "required": [
+          "ts",
+          "episode",
+          "verdict",
+          "reason"
+        ],
+        "description": "The newest evolve readiness verdict, as the close of an episode derived it (I3163, ADR\n0183): `skip`, `defer` or `run`, the reason that decided it, every factor it read, and\non `run` the directive the next session is given — unless an evolve.run already\nfollowed the verdict, which `followed_by` names.\n\n```\nuse majordomus_cli::capability::builtin::knowledge_base::EvolveReadiness;\nlet v: EvolveReadiness = serde_json::from_str(r#\"{\n  \"ts\": \"2026-11-28T10:00:00Z\", \"episode\": \"s-1\", \"verdict\": \"skip\",\n  \"reason\": \"this episode evolved\", \"factors\": [\"this episode evolved\"]\n}\"#).unwrap();\nassert_eq!(v.directive, None, \"only a run directs anything\");\n```"
+      },
+      "EvolveRun": {
+        "type": "object",
+        "properties": {
+          "ts": {
+            "type": "string",
+            "description": "The line's timestamp, RFC 3339 in UTC."
+          },
+          "episode": {
+            "type": "string",
+            "description": "The episode that carried the run out."
+          },
+          "phase": {
+            "type": "string",
+            "description": "`start` or `end`."
+          },
+          "from": {
+            "type": "string",
+            "description": "The commit the run started from."
+          },
+          "to": {
+            "type": "string",
+            "description": "The commit it ended at; the start's own commit on a start line."
+          }
+        },
+        "required": [
+          "ts",
+          "phase",
+          "from",
+          "to"
+        ],
+        "description": "The newest `evolve.run` line: one evolve run's start or end, with its commit range\n(I3163). Written by `majordomus knowledge evolve-run`, which the evolve skill runs.\n\n```\nuse majordomus_cli::capability::builtin::knowledge_base::EvolveRun;\nlet r: EvolveRun = serde_json::from_str(r#\"{\"ts\":\"2026-11-28T10:00:00Z\",\"phase\":\"end\",\"from\":\"a1\",\"to\":\"b2\"}\"#).unwrap();\nassert_eq!(r.phase, \"end\");\nassert!(r.episode.is_empty(), \"a line that names no episode reads as none\");\n```"
+      },
       "Example": {
         "type": "object",
         "properties": {
@@ -47613,6 +47695,28 @@
               "type": "string"
             },
             "description": "What a reader should know: why the judgement was withheld, or what it found."
+          },
+          "evolve_readiness": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvolveReadiness"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The newest evolve readiness verdict an episode close derived (I3163), or `None` when\nno episode has closed with one here."
+          },
+          "last_evolve_run": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvolveRun"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The newest `evolve.run` line, or `None` when no evolve run was marked here."
           }
         },
         "required": [
@@ -66233,6 +66337,17 @@
               }
             ],
             "description": "Where this checkout's runtime stands, and its last recorded transition, as\n`server.status` derives it (I3179). Absent from the answer of a server older than the\nfield."
+          },
+          "evolve": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvolveReadiness"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The newest evolve readiness verdict an episode close derived, read from this\ncheckout's ledger (I3163): how a session whose provider runs no start hook — Codex,\nGemini — is told that the evolve skill is due. Absent when no episode closed with one\nhere, and from the answer of a server older than the field."
           }
         },
         "required": [
@@ -73552,7 +73667,7 @@
     }
   },
   "x-majordomus": {
-    "generator": "majordomus-cli 1.4.0",
+    "generator": "majordomus-cli 1.5.0",
     "infrastructure": [
       {
         "id": "home",
@@ -73633,5 +73748,5 @@
     ]
   },
   "x-majordomus-generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the canonical Majordomus capability registry; regenerate with `majordomus generate`",
-  "x-majordomus-generator": "majordomus-cli 1.4.0"
+  "x-majordomus-generator": "majordomus-cli 1.5.0"
 }

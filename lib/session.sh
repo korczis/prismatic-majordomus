@@ -747,6 +747,20 @@ mj_session_close() {
     mj_err "session close: session.knowledge_on_end is false, so no knowledge is derived"
   fi
 
+  # Whether evolving the layer is due (I3163, ADR 0183): derived here and nowhere else, once
+  # per episode — never by `knowledge derive`, which a compaction, a person and the evolve
+  # skill also run. After the derive, so that a candidate this episode wrote counts as new
+  # evidence, and before session.closed, so that the verdict is a line of its episode. Best
+  # effort like the derive: a verdict that cannot be derived is said, and the episode closes.
+  # shellcheck source=knowledge.sh
+  . "$MJ_LIB_DIR/knowledge.sh"
+  local vout
+  if vout="$( (mj_knowledge_evolve_readiness "$sid") 2>&1 )"; then
+    mj_err "session close: evolve readiness: $(printf '%s\n' "$vout" | tail -n 1)"
+  else
+    mj_err "session close: the evolve readiness was not derived: $(printf '%s\n' "$vout" | tail -n 1)"
+  fi
+
   # Appended before the open record is removed, so the closing event carries this
   # session's stamp like every other event of the episode.
   mj_ledger_append session.closed \

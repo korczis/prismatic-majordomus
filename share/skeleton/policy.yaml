@@ -110,6 +110,9 @@ session:
                                          # derived now, whether or not the episode ever
                                          # closes cleanly, and independently of the checkpoint
   ensure_server_on_start: true           # the start event converges on a ready shared server
+  evolve_cooldown_hours: 12              # after an evolve run, the readiness verdict every close
+                                         # derives skips this long (ADR 0183); 0 is no cooldown
+  evolve_budget_per_week: 7              # at most this many evolve runs start in seven days
   stranded_after: 12h                    # an open episode silent this long may be recovered
   # How old a continuation record may be before it stops being current. Divergence
   # (exact/advanced/diverged/different_context) is a fact about git topology and says

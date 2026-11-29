@@ -56,7 +56,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1900` | shares .ai/repo/project/intents with I3120; they may not run concurrently |
 | WARN | `scope_conflict` | `I1900` | shares .ai/repo/ci/gates.yaml with I3160; they may not run concurrently |
 | WARN | `scope_conflict` | `I1900` | shares .ai/repo/project/intents with I3162; they may not run concurrently |
-| WARN | `scope_conflict` | `I1900` | shares .ai/repo/project/intents with I3163; they may not run concurrently |
 | WARN | `scope_conflict` | `I1900` | shares .ai/repo/project/intents with I3166; they may not run concurrently |
 | WARN | `scope_conflict` | `I1900` | shares .ai/repo/project/intents with I3226; they may not run concurrently |
 | WARN | `scope_conflict` | `I1900` | shares .ai/repo/ci/gates.yaml with I3241; they may not run concurrently |

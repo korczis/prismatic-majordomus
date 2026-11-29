@@ -1108,6 +1108,11 @@
     },
     {
       "source": "lib/knowledge.sh",
+      "target": ".ai/local/state/ledger.jsonl",
+      "kind": "reads"
+    },
+    {
+      "source": "lib/knowledge.sh",
       "target": ".ai/local/state/sessions-open",
       "kind": "reads"
     },

@@ -2,7 +2,7 @@
   "schema": 1,
   "source": "docs/generated/graph.json",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: docs/generated/graph.json and site/data/publication.toml; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.4.0",
+  "generator": "majordomus-cli 1.5.0",
   "kinds": [
     {
       "kind": "adr",
@@ -72,7 +72,7 @@
       "route": "/guarantees/",
       "title": null,
       "reason": null,
-      "count": 250
+      "count": 251
     },
     {
       "kind": "command",
@@ -128,7 +128,7 @@
       "route": null,
       "title": null,
       "reason": "A document of the layer is prose already published where it belongs — /docs/, /method/, /context/ — and a second address for the same words is the duplication this file exists to prevent.",
-      "count": 362
+      "count": 363
     },
     {
       "kind": "domain",
@@ -288,7 +288,7 @@
       "route": null,
       "title": null,
       "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-      "count": 712
+      "count": 713
     },
     {
       "kind": "use-case",
@@ -7355,6 +7355,13 @@
         },
         {
           "edge": "put_in_force",
+          "label": "adr-0183",
+          "kind": "adr",
+          "route": "/adrs/adr-0183/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
           "label": "lib/knowledge.sh",
           "kind": "implementation",
           "route": null,
@@ -7386,6 +7393,13 @@
           "label": "project.no-new-nouns@1",
           "kind": "rule",
           "route": "/rules/project-no-new-nouns-1/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "test/cases/4786_evolve_readiness_is_derived_at_the_close.sh",
+          "kind": "test",
+          "route": null,
           "external": false
         },
         {
@@ -11013,7 +11027,15 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0118",
+          "kind": "adr",
+          "route": "/adrs/adr-0118/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "adr",

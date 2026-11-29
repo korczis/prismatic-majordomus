@@ -1,6 +1,6 @@
 # GENERATED FILE — DO NOT EDIT DIRECTLY
 # Source: the JSON Schema `majordomus.policy/v1` of the kind it validates; regenerate with `majordomus generate`
-# Generator: majordomus-cli 1.4.0
+# Generator: majordomus-cli 1.5.0
 ^version$
 ^context\.always_loaded_budget_lines$
 ^context\.builder_budget_lines$
@@ -26,6 +26,8 @@
 ^session\.brief_interval_minutes$
 ^session\.knowledge_on_end$
 ^session\.knowledge_on_compact$
+^session\.evolve_cooldown_hours$
+^session\.evolve_budget_per_week$
 ^session\.stranded_after$
 ^session\.ensure_server_on_start$
 ^session\.freshness\.fresh_minutes$

@@ -19,13 +19,13 @@ SKILL="$ROOT/.ai/repo/skills/evolve/SKILL.md"
 grep -q 'majordomus://skill/evolve' "$ROOT/.ai/repo/workflows/task-lifecycle.md" \
   || { echo "    the task lifecycle does not invoke majordomus://skill/evolve, so the skill is an orphan"; exit 1; }
 help="$("$MJ" knowledge --help 2>&1 || true)"
-named="$(grep -oE 'majordomus knowledge [a-z]+' "$SKILL" | awk '{ print $3 }' | LC_ALL=C sort -u)"
+named="$(grep -oE 'majordomus knowledge [a-z][a-z-]*' "$SKILL" | awk '{ print $3 }' | LC_ALL=C sort -u)"
 [ -n "$named" ] || { echo "    the skill names no knowledge command at all"; exit 1; }
 for sub in $named; do
   printf '%s\n' "$help" | grep -qE "^  $sub( |\$)" \
     || { echo "    the skill names 'majordomus knowledge $sub', which the tool does not list"; exit 1; }
 done
-for sub in candidates observe derive promote reject check; do
+for sub in candidates observe derive promote reject check evolve-run; do
   printf '%s\n' "$named" | grep -qx "$sub" \
     || { echo "    the skill's procedure does not use 'majordomus knowledge $sub'"; exit 1; }
 done

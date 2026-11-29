@@ -37,7 +37,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I2901; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I3123; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I3162; they may not run concurrently |
-| WARN | `scope_conflict` | `I1201` | shares share/schemas with I3163; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I3166; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/kinds.yaml with I3167; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I3280; they may not run concurrently |

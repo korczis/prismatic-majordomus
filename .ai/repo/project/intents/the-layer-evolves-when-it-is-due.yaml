@@ -14,9 +14,9 @@ milestones:
   - "knowledge-acts-on-what-it-learns"
 satisfaction:
   - id: evolve-readiness-is-derived
-    criterion: "Every closed episode records exactly one evolve readiness verdict (skip, defer, run), written at its close and never by knowledge derive, with the factors behind it: a live mesh claim on the evolve scope or a landing or release claim defers, no evidence newer than the last evolve.run skips, and an episode that evolved skips; the next SessionStart briefing and brief.session name it, and on run the briefing directs the session to run the evolve skill (planned proof: case_evolve_readiness_is_derived (I3163 writes it))"
-    evidence: command
-    ref: "majordomus intent explain the-layer-evolves-when-it-is-due"
+    criterion: "Every closed episode records exactly one evolve readiness verdict (skip, defer, run), written at its close and never by knowledge derive, with the factors behind it: a live mesh claim on the evolve scope or a landing or release claim defers, no evidence newer than the last evolve.run skips, and an episode that evolved skips; the next SessionStart briefing and brief.session name it, and on run the briefing directs the session to run the evolve skill; proved by case 4786, which drives real sessions through the provider hooks"
+    evidence: test
+    ref: test/cases/4786_evolve_readiness_is_derived_at_the_close.sh
   - id: evolution-does-not-feed-itself
     criterion: "An episode holding an evolve.run contributes none of its task.finished or decision.recorded lines as sources and none of its commits as references to any candidate, while its observations still count; and a rejected subject is proposed again only beside a later observation (planned proof: case_evolution_does_not_feed_itself (I3164 writes it))"
     evidence: command
@@ -34,4 +34,4 @@ satisfaction:
     evidence: command
     ref: "majordomus intent explain the-layer-evolves-when-it-is-due"
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-11-28
