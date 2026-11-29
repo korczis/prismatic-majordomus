@@ -7,7 +7,7 @@
 # the glance's figures in the shape shields.io reads. Each clause has its negative control.
 . "$ROOT/test/lib.sh"
 command -v jq >/dev/null 2>&1 || skip "no jq"
-command -v node >/dev/null 2>&1 || skip "no node"
+mj_runs node || skip "$(mj_runs_why node)"
 README="$ROOT/README.md"
 expect_file "$README"
 

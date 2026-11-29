@@ -2482,7 +2482,8 @@ pub fn violations(artifacts: &[Artifact], schemas: &GeneratedSchemas) -> Vec<Vio
         // A document with generated regions (I4263) is its author's the same way: each region
         // carries its own marker, and the file carries no banner of this generator.
         let stamped_elsewhere = a.document.starts_with("providers/")
-            || a.document.starts_with(crate::document_regions::DOCUMENT_PREFIX);
+            || a.document
+                .starts_with(crate::document_regions::DOCUMENT_PREFIX);
         // an editor's file is read by the editor, whose format decides where the banner can
         // go: after the front matter of a skill, as `//` lines in JSONC (ADR 0140)
         if a.document.starts_with(crate::editors::DOCUMENT_PREFIX) {

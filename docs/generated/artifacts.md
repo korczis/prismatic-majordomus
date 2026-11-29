@@ -309,7 +309,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `AGENTS.md` | `providers/agents` | markdown | 8709 | `aca6eb93c9b8e52b` |
 | `CLAUDE.md` | `providers/claude-code` | markdown | 7998 | `df7ab7830e9da855` |
 | `GEMINI.md` | `providers/gemini` | markdown | 8216 | `aa44258fb35ba6be` |
-| `README.md` | `regions/README.md` | markdown | 60665 | `a850020a982a0f3a` |
+| `README.md` | `regions/README.md` | markdown | 60670 | `69d6c9670163b2a5` |
 | `apps/majordomus-cli/src/cockpit/logo-mark.svg` | `design-mark` | text | 903 | `b994e39b5c565e7d` |
 | `apps/majordomus-cli/src/design/tokens.yaml` | `design-declaration` | yaml | 21257 | `0a38cd3253195fc5` |
 | `apps/majordomus-cli/src/ui/icons.toml` | `ui-icons` | text | 9026 | `74790675d684dd27` |
@@ -344,7 +344,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/entities.json` | `entities` | json | 738511 | `426fb7df51eda7a0` |
 | `docs/generated/glance.json` | `glance` | json | 1582 | `c6d0d7a469b25829` |
 | `docs/generated/glance.yaml` | `glance` | yaml | 1386 | `2f9f73b8d87cc3de` |
-| `docs/generated/graph.json` | `graph` | json | 6849270 | `7a2c2c285284f6f1` |
+| `docs/generated/graph.json` | `graph` | json | 6849288 | `054029a7512736d2` |
 | `docs/generated/graph.schema.json` | `graph-schema` | json | 7616 | `6602c5951cb841e2` |
 | `docs/generated/modules/artifacts.md` | `modules/artifacts` | markdown | 1741 | `dc440f25aebcd5c2` |
 | `docs/generated/modules/blackboard.md` | `modules/blackboard` | markdown | 2710 | `f3192c5863e19fc1` |
@@ -476,7 +476,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 888972 | `badb77c4310a8dd7` |
 | `site/data/registry/product-graph.json` | `site-product-graph` | json | 112747 | `6f71e3a2bfb5c77e` |
 | `site/data/registry/product.json` | `site-product` | json | 789447 | `c9d85f1575687168` |
-| `site/data/registry/registry.json` | `site-registry` | json | 9321774 | `fd0121eb60f0f8eb` |
+| `site/data/registry/registry.json` | `site-registry` | json | 9321774 | `469d1943b5f2ffb0` |
 | `site/data/registry/why-graph.json` | `site-why-graph` | json | 180162 | `0e114c4c23dea371` |
 | `site/data/registry/why.json` | `site-why` | json | 349923 | `39f8685c9b896c75` |
 | `site/static/favicon.svg` | `design-mark` | text | 903 | `b994e39b5c565e7d` |

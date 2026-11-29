@@ -82,6 +82,13 @@ pub struct DocumentsPolicy {
 }
 
 /// One page kind the site serves: `documents.routes[]`.
+///
+/// ```
+/// use majordomus_cli::policy::DocumentRoute;
+/// let r: DocumentRoute = serde_json::from_str(r#"{"kind": "milestone", "path": "/plan/{id}/"}"#).unwrap();
+/// assert_eq!(r.path.replace("{id}", "m1"), "/plan/m1/");
+/// assert!(serde_json::from_str::<DocumentRoute>(r#"{"kind": "x"}"#).is_err(), "a route names its path");
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DocumentRoute {
@@ -92,6 +99,15 @@ pub struct DocumentRoute {
 }
 
 /// One generated region of a hand-written document: `documents.regions[]`.
+///
+/// ```
+/// use majordomus_cli::policy::DocumentRegion;
+/// let r: DocumentRegion = serde_json::from_str(
+///     r#"{"target": "README.md", "region": "plan", "generator": "plan-status"}"#,
+/// ).unwrap();
+/// assert_eq!((r.target.as_str(), r.region.as_str()), ("README.md", "plan"));
+/// assert!(serde_json::from_str::<DocumentRegion>(r#"{"target": "R.md", "region": "a"}"#).is_err());
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DocumentRegion {
@@ -99,7 +115,7 @@ pub struct DocumentRegion {
     pub target: String,
     /// The region's name, unique within its target: what its markers carry.
     pub region: String,
-    /// The generator that writes it, one of [`crate::document_regions::GENERATORS`].
+    /// The generator that writes it, one of `GENERATORS` in the document regions module.
     pub generator: String,
 }
 
@@ -213,7 +229,7 @@ pub struct Policy {
     #[serde(default)]
     pub projections: Vec<Projection>,
     /// `documents:` — the generated regions of hand-written Markdown documents, and the
-    /// site their links and live badges point at (I4263, [`crate::document_regions`]).
+    /// site their links and live badges point at (I4263, the document regions module).
     /// Absent declares none, and no document is touched.
     #[serde(default)]
     pub documents: DocumentsPolicy,

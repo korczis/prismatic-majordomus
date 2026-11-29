@@ -30,7 +30,7 @@ expect_file "$ROOT/scripts/merge-derived"
 python3 -c '
 import json, sys
 d = json.load(open(sys.argv[1]))
-# a document with generated regions (I4263) is a person's prose around them, and merges as text
+# a document with generated regions (I4263) is prose around them, and merges as text
 sys.stdout.write("\n".join(a["path"] for a in d["artifacts"]
                             if not a.get("document", "").startswith("regions/")))
 ' "$ROOT/docs/generated/artifacts.json" > "$T/artifacts.txt" \

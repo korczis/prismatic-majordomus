@@ -449,12 +449,12 @@ each name opens its page, and the full reference is [`docs/CLI.md`](docs/CLI.md)
 else is the Rust executable's: `majordomus <command> --help`, or the
 [registry](https://majordomus.dev/registry/).
 
-<!-- majordomus:begin region=commands generator=commands content=67abbca6a034b8df (generated; edit the policy, then run majordomus update) -->
+<!-- majordomus:begin region=commands generator=commands content=5ee967713bb0b30a (generated; edit the policy, then run majordomus update) -->
 
 | command | answers | class | exit |
 |---|---|---|---|
 | [`init`](https://majordomus.dev/commands/init/) | Create the .ai/ layer in this repository, and refuse to overwrite an existing one. | generated-output-mutating | 0 / 2 / 10 / 13 / 15 |
-| [`update`](https://majordomus.dev/commands/update/) | Regenerate every provider instruction file from the one policy, deterministically. | generated-output-mutating | 0 / 2 / 10 / 12 / 15 |
+| [`update`](https://majordomus.dev/commands/update/) | Regenerate every provider instruction file from the one policy, deterministically. | generated-output-mutating | 0 / 2 / 10 / 12 / 13 / 15 |
 | [`doctor`](https://majordomus.dev/commands/doctor/) | It checks governance only: is Majordomus itself healthy, and is every enforcement it declares actually wired here? | read-only | 0 / 2 / 10 / 12 |
 | [`watch`](https://majordomus.dev/commands/watch/) | What has drifted since the last update — policy, projections, state, retention. | read-only | 0 / 2 / 10 / 11 |
 | [`start`](https://majordomus.dev/commands/start/) | Begin one scoped task under a profile, and refuse while another is active. | state-mutating | 0 / 2 / 10 / 12 / 15 |
