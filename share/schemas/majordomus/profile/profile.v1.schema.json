@@ -157,6 +157,28 @@
             "records"
           ],
           "description": "Where a task under this profile may change files: any (the meaning when absent) or records, the layer's record sections (the manifest's project, adrs and sessions). Under records, start refuses a scope entry outside them, and check and finish --outcome completed refuse every touched path outside them, the rest of .ai/ included (I4821); a value other than any restricts. It constrains the diff, judged from git; the capability effects a profile grants are grants.effects (I4505), refused by the executor (I4506)."
+        },
+        "commands": {
+          "description": "The repository's own checks, each under a name: `majordomus evidence record --verify <name>` runs the command at the repository root and records its exit, duration and tree digest, and an intent criterion cites it as `verify:<name>`. Read from the profile the policy's profiles.default names.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "command"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "command": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
         }
       }
     },

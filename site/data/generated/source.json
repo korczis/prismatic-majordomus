@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "source_version": "1.3.0",
-  "source_hash": "4ca4afaa64fe947f6480ff6fae004ac0f2f8f5d1c6aa8db3f150b0648ee5547c",
+  "source_version": "1.4.0",
+  "source_hash": "ed3aa7f6d2e12eb050606cfbd4f5020702f0d20431a975cc13276a14fbe1e3dd",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -916,6 +916,7 @@
     "test/cases/4261_issues_trace_outward.sh",
     "test/cases/4264_adr_check_names_what_it_skipped.sh",
     "test/cases/4265_the_adopter_hook_runs_doctor_in_commit_context.sh",
+    "test/cases/4266_a_milestone_block_is_named.sh",
     "test/cases/4268_an_adopter_runs_and_records_its_gates.sh",
     "test/cases/42_dag_waves.sh",
     "test/cases/430_economics.sh",
@@ -945,6 +946,7 @@
     "test/cases/4618_the_resolver_borrows_a_sibling_executable.sh",
     "test/cases/4627_a_merge_does_not_borrow_a_foreign_executable.sh",
     "test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
+    "test/cases/4665_a_host_lists_its_runtimes.sh",
     "test/cases/46_cross_surface.sh",
     "test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh",
     "test/cases/4788_an_explore_task_closes_into_a_record.sh",

@@ -4,7 +4,7 @@ description: "Explore a question before anything is built, from the repository's
 ---
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: .ai/repo/skills/brainstorm/SKILL.md; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.3.0 -->
+     Generator: majordomus-cli 1.4.0 -->
 
 # Brainstorm into records
 

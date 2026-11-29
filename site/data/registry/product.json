@@ -3,9 +3,9 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.3.0"
+    "version": "1.4.0"
   },
-  "fingerprint": "09826d0d2db5711558905ec8ba5f5ea23b47d0a5054d3f6a472612688cd1c091",
+  "fingerprint": "e891911f54b0968255657f859d9fd3c719e14306ac88ecc43e2656d5e22eed9c",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -1162,7 +1162,7 @@
         "use_cases": 6,
         "rules": 13,
         "enforced_rules": 11,
-        "capabilities": 91,
+        "capabilities": 93,
         "moments": 17
       },
       "evidence": {
@@ -4750,10 +4750,20 @@
         {
           "id": "server",
           "title": "Server",
-          "description": "The shared server of this checkout and of every other checkout of the same git repository: what each lease says, whether the server it names answers, whether what answers is the code on disk at this executable's version, where each runtime stands and how it got there, and how many peers each one holds.",
+          "description": "The shared server of this checkout and of every other checkout of the same git repository: what each lease says, whether the server it names answers, whether what answers is the code on disk at this executable's version, where each runtime stands and how it got there, and how many peers each one holds; and every Majordomus runtime of this user on this host, read from leases with no checkout open.",
           "stability": "behaviorally_verified",
           "source_path": "apps/majordomus-cli/src/capability/builtin/server.rs",
           "capabilities": [
+            {
+              "id": "server.runtimes",
+              "title": "Every Majordomus runtime of this user on this host",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_runtimes",
+              "resource": "majordomus://runtimes",
+              "route": "GET /api/v1/runtimes",
+              "cli": "majordomus runtimes"
+            },
             {
               "id": "server.status",
               "title": "The shared server, and every server of the repository",
@@ -4790,6 +4800,15 @@
               "tool": "majordomus_worktree_inspect",
               "route": "GET /api/v1/worktrees/inspect",
               "cli": "majordomus worktree inspect"
+            },
+            {
+              "id": "worktree.liveness",
+              "title": "Whether anybody uses a tree or build directory: keep or reclaim",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_worktree_liveness",
+              "route": "POST /api/v1/worktrees/liveness",
+              "cli": "majordomus worktree liveness"
             },
             {
               "id": "worktree.migration_plan",
@@ -5202,11 +5221,11 @@
         "worktrees"
       ],
       "counts": {
-        "capabilities": 19,
-        "mcp_tools": 19,
-        "mcp_resources": 2,
-        "http_routes": 19,
-        "cli_paths": 13,
+        "capabilities": 21,
+        "mcp_tools": 21,
+        "mcp_resources": 3,
+        "http_routes": 21,
+        "cli_paths": 15,
         "commands": 3,
         "objects": 0,
         "rules": 5,
@@ -5318,6 +5337,15 @@
               "tool": "majordomus_worktree_inspect",
               "route": "GET /api/v1/worktrees/inspect",
               "cli": "majordomus worktree inspect"
+            },
+            {
+              "id": "worktree.liveness",
+              "title": "Whether anybody uses a tree or build directory: keep or reclaim",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_worktree_liveness",
+              "route": "POST /api/v1/worktrees/liveness",
+              "cli": "majordomus worktree liveness"
             },
             {
               "id": "worktree.migration_plan",
@@ -5486,11 +5514,11 @@
         "planning"
       ],
       "counts": {
-        "capabilities": 8,
-        "mcp_tools": 8,
+        "capabilities": 9,
+        "mcp_tools": 9,
         "mcp_resources": 2,
-        "http_routes": 8,
-        "cli_paths": 8,
+        "http_routes": 9,
+        "cli_paths": 9,
         "commands": 0,
         "objects": 0,
         "rules": 2,
@@ -13050,7 +13078,7 @@
         },
         {
           "name": "release-record",
-          "objects": 45
+          "objects": 46
         }
       ],
       "rule_refs": [
@@ -13218,11 +13246,11 @@
       "counts": {
         "capabilities": 10,
         "mcp_tools": 10,
-        "mcp_resources": 47,
+        "mcp_resources": 48,
         "http_routes": 10,
         "cli_paths": 5,
         "commands": 4,
-        "objects": 46,
+        "objects": 47,
         "rules": 4,
         "enforced_rules": 4,
         "docs": 3,
@@ -17874,7 +17902,7 @@
       },
       {
         "id": "release-record",
-        "title": "release-record (45)",
+        "title": "release-record (46)",
         "features": [
           "install"
         ]
@@ -18878,17 +18906,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4140,
-    "builtin": 233,
-    "declarative": 3907,
+    "capabilities": 4145,
+    "builtin": 235,
+    "declarative": 3910,
     "modules": 62,
-    "mcp_tools": 217,
-    "mcp_resources": 3964,
-    "http_routes": 221,
-    "cli_commands": 229,
+    "mcp_tools": 219,
+    "mcp_resources": 3968,
+    "http_routes": 223,
+    "cli_commands": 231,
     "shell_commands": 30,
     "kinds": 34,
-    "objects": 3907,
+    "objects": 3910,
     "by_kind": {
       "adr": 170,
       "application": 5,
@@ -18915,13 +18943,13 @@
       "policy": 1,
       "profile": 5,
       "prompt": 5,
-      "release-record": 45,
+      "release-record": 46,
       "rule": 192,
       "scope": 1,
       "session": 95,
       "skill": 12,
       "taxonomy": 10,
-      "test": 715,
+      "test": 717,
       "use-case": 49,
       "workspace": 1
     },
