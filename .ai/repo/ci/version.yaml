@@ -1,12 +1,16 @@
 # The version model of this repository: when the question "does the surface owe a version?"
-# is asked, who answers it, and what the answer may set in motion — a proposal, and nothing
-# further. .github/workflows/version.yml is an adapter over this file; it carries no rule of
-# its own.
+# is asked, who answers it, and what the answer may set in motion — a proposal under
+# `release.allocation: off`, a loud refusal under `landing`, and nothing further.
+# .github/workflows/version.yml is an adapter over this file; it carries no rule of its own.
 #
 # The judge is `release analyze` (ADR 0051): it compares the public contract — every
 # capability, route, MCP tool, command and schema — against the last release and says what is
-# required. The actor is the workflow: it runs the judge without waiting for a person to
-# notice, and when something is owed it proposes the bump as a pull request. Tagging and
+# required. Who acts on an owed answer is the policy's `release.allocation` (ADR 0134). Under
+# `off` the actor is this workflow: it runs the judge without waiting for a person to notice
+# and proposes the bump as a pull request. Under `landing` the actor is the integration
+# executor, which raises the version in the refresh before a pull request lands; a proposal
+# from here would be a hand bump, so the workflow opens none, and master owing a version means
+# a landing bypassed the allocation: the run fails and names both numbers. Tagging and
 # releasing stay decisions; release.yaml models what a tag sets in motion.
 version: 1
 
@@ -33,23 +37,31 @@ trigger:
 phases:
   - id: ask
     job: owed
-    runs: majordomus release analyze --format json
-    summary: the version the tree declares and the version its public contract requires; equal means nothing is owed and the run ends
+    runs: majordomus release analyze --format json && majordomus release next --base HEAD --head HEAD --format json
+    summary: the version the tree declares and the version its public contract requires, and the policy's release.allocation; equal versions mean nothing is owed and the run ends
 
   - id: raise
     job: owed
-    when: the required version differs from the declared one, and no proposal for it is open
+    when: the required version differs from the declared one, and release.allocation is off, and no proposal for it is open
     permissions: contents-write, pull-requests-write
     runs: majordomus release bump && scripts/derive && scripts/derive-check
     summary: every site that states a version is raised at once by the one writer, the projections follow, and the result is proposed as a pull request on release/bump-<version>
 
+  - id: refuse
+    job: owed
+    when: the required version differs from the declared one, and release.allocation is landing
+    runs: nothing is written, pushed or proposed
+    summary: the run fails with an error naming the declared and the required version, because under landing the integration executor raises the version and an owed one on master means a landing bypassed the allocation (ADR 0134)
+
 # ---------------------------------------------------------------- what the actor may not do
-# A proposal is the furthest this workflow goes. It never tags, never releases, never pushes
-# to master and never edits a version with anything but `release bump`; an open proposal for
-# the same version is left to its review rather than replaced.
+# A proposal is the furthest this workflow goes, and only under `release.allocation: off`. It
+# never tags, never releases, never pushes to master and never edits a version with anything
+# but `release bump`; an open proposal for the same version is left to its review rather than
+# replaced; under `landing` it proposes nothing at all.
 forbidden:
   - tag
   - release
   - push to the default branch
   - write a version outside `majordomus release bump`
   - replace an open proposal for the same version
+  - "open a bump proposal under allocation: landing"

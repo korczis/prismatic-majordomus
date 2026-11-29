@@ -85581,6 +85581,9 @@
             "test/cases/353_the_version_bump_has_an_actor.sh",
             ".ai/repo/project/issues/I4841.yaml"
           ],
+          "serves": [
+            "a-version-follows-every-session#measured"
+          ],
           "slug": "the-version-workflow-proposes-nothing-under-landing",
           "validation": [
             "bash test/run.sh 353_the_version_bump_has_an_actor",

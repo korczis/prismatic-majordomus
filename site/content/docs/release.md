@@ -60,7 +60,6 @@ caller who finds out by breaking.
 majordomus release analyze                     # the tree against the last release
 majordomus release analyze --explain           # every movement, and why each counts
 majordomus release analyze --format json       # the canonical VersionPlan every surface renders
-majordomus release analyze --base origin/main  # landing on that trunk (default: the repository's)
 scripts/ci/version-matches-surface             # the gate: the same thing, mapping exit codes
 majordomus release bump                        # raise the one authored version to the measured minimum
 ```
@@ -82,19 +81,6 @@ and it is still stated as a breaking change: a caller who held what is gone othe
 out by breaking. The rule is `project.the-version-is-measured@2`; the gate is `version-surface`,
 selected by the `rust`, `rust-generated` and `distribution` path classes so that it runs
 before a change lands rather than only on a full plan.
-
-**Under `release.allocation: landing` a pull request does not raise the version**
-([ADR 0134](https://github.com/korczis/prismatic-majordomus/blob/@source-ref@/.ai/repo/adrs/0134-the-version-is-allocated-at-landing.md), slice C). The
-policy that decides it is the one the trunk commits — `--base`, by default the trunk the
-repository names — never the branch's own. A pull request may carry only a number it did
-not choose: the version where it forked, the version its landing allocates
-(`release next`), or one a `Version-Allocated` trailer between the fork and the head names.
-Leaving the version alone passes, with the note `version-allocated-at-landing` and the plan's
-`landing` saying what the landing allocates; any other number is the error
-`version-raised-by-hand`, exit 10, naming the number, the trunk's and the allocation, and the
-fix is to put the version back where the branch forked. The trunk itself is still held to
-what the contract requires. Under `off` nothing of this applies and the plan is byte for byte
-what it was.
 
 ### Where a removal is written down
 
