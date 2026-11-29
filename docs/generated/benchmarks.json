@@ -1,28 +1,28 @@
 {
   "schema": "majordomus/benchmark-matrix/v1",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the benchmark projection of the canonical capability registry; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.4.0",
+  "generator": "majordomus-cli 1.5.0",
   "coverage": [
     {
       "scope": "direct",
-      "required": 234,
-      "covered": 188,
+      "required": 236,
+      "covered": 190,
       "missing": 0,
       "waived": 46,
       "inapplicable": 0
     },
     {
       "scope": "http",
-      "required": 222,
-      "covered": 186,
+      "required": 224,
+      "covered": 188,
       "missing": 0,
       "waived": 36,
       "inapplicable": 0
     },
     {
       "scope": "mcp",
-      "required": 218,
-      "covered": 183,
+      "required": 220,
+      "covered": 185,
       "missing": 0,
       "waived": 35,
       "inapplicable": 0
@@ -37,8 +37,8 @@
     },
     {
       "scope": "total",
-      "required": 688,
-      "covered": 571,
+      "required": 694,
+      "covered": 577,
       "missing": 0,
       "waived": 117,
       "inapplicable": 0
@@ -2549,6 +2549,18 @@
       ]
     },
     {
+      "id": "server.runtimes",
+      "module": "server",
+      "kind": "query",
+      "cache": "—",
+      "direct": "covered",
+      "mcp": "covered",
+      "http": "covered",
+      "cases": [
+        "default"
+      ]
+    },
+    {
       "id": "server.status",
       "module": "server",
       "kind": "query",
@@ -2778,6 +2790,18 @@
       "http": "covered",
       "cases": [
         "feature-branch"
+      ]
+    },
+    {
+      "id": "worktree.liveness",
+      "module": "worktree",
+      "kind": "query",
+      "cache": "—",
+      "direct": "covered",
+      "mcp": "covered",
+      "http": "covered",
+      "cases": [
+        "absent-path"
       ]
     },
     {

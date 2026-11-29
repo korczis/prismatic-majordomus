@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "source_version": "1.4.0",
-  "source_hash": "885a9ae3a6eff70baec60d3556491d436e814d42c2ce5e872affa7f69e500185",
+  "source_version": "1.5.0",
+  "source_hash": "50f56f0f732533d2d9298788f960abc02dc23fdbd9d99ece7b08aacd41591f85",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -914,6 +914,7 @@
     "test/cases/4261_issues_trace_outward.sh",
     "test/cases/4264_adr_check_names_what_it_skipped.sh",
     "test/cases/4265_the_adopter_hook_runs_doctor_in_commit_context.sh",
+    "test/cases/4266_a_milestone_block_is_named.sh",
     "test/cases/4268_an_adopter_runs_and_records_its_gates.sh",
     "test/cases/42_dag_waves.sh",
     "test/cases/430_economics.sh",
@@ -943,6 +944,7 @@
     "test/cases/4618_the_resolver_borrows_a_sibling_executable.sh",
     "test/cases/4627_a_merge_does_not_borrow_a_foreign_executable.sh",
     "test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
+    "test/cases/4665_a_host_lists_its_runtimes.sh",
     "test/cases/46_cross_surface.sh",
     "test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh",
     "test/cases/47_mutation.sh",
