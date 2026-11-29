@@ -88,6 +88,15 @@ fix is to put the version back where the branch forked. The trunk itself is stil
 what the contract requires. Under `off` nothing of this applies and the plan is byte for byte
 what it was.
 
+`release bump` follows the same trunk (`--base`, by default the repository's). Under `landing`
+a plain, `--level` or `--exact` bump on a pull request is refused with nothing written, and
+`release bump --allocate` writes only what the landing allocates (`release next`) and prints
+the `Version-Allocated: <next> (<selected> from <trunk>)` trailer for the commit that carries
+it: a top that lands without the executor's refresh carries the number the executor would
+have written, and both the version-surface gate and the freshness gate accept it. On the
+trunk itself the bump raises to the contract's minimum, as the gate there requires. Where the
+trunk does not allocate, `--allocate` is refused and every other bump is unchanged.
+
 ### Where a removal is written down
 
 Neither of the two documents that would hold it is authored, so the answer is not "write it

@@ -13247,6 +13247,27 @@ cli:
               global: false
               possible_values: []
               defaults: []
+            - name: allocate
+              long: allocate
+              positional: false
+              help: "Write the version a landing of HEAD onto the trunk allocates, and print the Version-Allocated trailer its commit carries; only where the trunk allocates at landing (ADR 0134)"
+              value_name: ALLOCATE
+              takes_value: false
+              required: false
+              global: false
+              possible_values: []
+              defaults:
+                - "false"
+            - name: base
+              long: base
+              positional: false
+              help: "The trunk HEAD lands on, whose committed policy says whether the version is allocated at landing; when absent, the remote-tracking ref of the trunk this repository names"
+              value_name: REF
+              takes_value: true
+              required: false
+              global: false
+              possible_values: []
+              defaults: []
             - name: dry_run
               long: dry-run
               positional: false

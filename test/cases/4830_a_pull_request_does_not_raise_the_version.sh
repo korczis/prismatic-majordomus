@@ -13,6 +13,10 @@
 #   5 a landing policy on the branch only changes nothing; an unreadable trunk policy refuses
 #   6 the trunk itself under landing      still refused when it is under-versioned
 #   7 the adapter                         exits as the engine does
+#   8 release bump under landing          refused on a pull request, nothing written; the
+#                                         trunk itself is still raised to the contract
+#   9 release bump --allocate             writes only the landing's allocation and prints
+#                                         its trailer; refused where the trunk does not allocate
 #
 # The trunk's policy is read from its commit (`--base`, by default the trunk this repository
 # names), never from the branch, so the fixture controls the verdict by what each ref
@@ -271,3 +275,42 @@ for branch in raised~1 topic allocated landing-trunk; do
     cat "$S/gate.txt"; exit 1; }
 done
 expect_exit 2 "$ROOT/scripts/ci/version-matches-surface" --base
+
+# ---------------------------------------------------------------- 8 release bump under landing
+git checkout -q -b bumped topic
+for ask in "" "--level minor" "--exact 1.5.0"; do
+  # shellcheck disable=SC2086 # the flags are words on purpose
+  expect_exit 10 "$RB" release bump --base master $ask
+  expect_grep 'REFUSED under release.allocation: landing a pull request does not raise the version'
+  expect_grep 'majordomus release bump --allocate'
+  [ "$(scripts/release-version)" = 1.1.0 ] || { echo "    a refused bump ($ask) wrote $(scripts/release-version)"; exit 1; }
+done
+# the trunk itself is held to the contract, so its writer still raises it
+git checkout -q -b trunk-bumped landing-trunk
+expect_exit 0 "$RB" release bump --base trunk-bumped
+expect_grep '1[.]1[.]0 -> 1[.]2[.]0'
+git checkout -q -- . && git checkout -q bumped
+
+# ---------------------------------------------------------------- 9 release bump --allocate
+expect_exit 0 "$RB" release bump --base master --allocate --dry-run
+expect_grep '1[.]1[.]0 -> 1[.]3[.]0 [(]allocated at landing onto master: minor from 1[.]2[.]0[)]'
+expect_grep '^Version-Allocated: 1[.]3[.]0 [(]minor from 1[.]2[.]0[)]$'
+[ "$(scripts/release-version)" = 1.1.0 ] || { echo "    --allocate --dry-run wrote"; exit 1; }
+expect_exit 0 "$RB" release bump --base master --allocate
+expect_grep 'apps/majordomus-cli/Cargo.toml now declares 1[.]3[.]0'
+trailer="$(printf '%s\n' "$LAST_OUT" | grep '^Version-Allocated: ')"
+[ "$trailer" = "Version-Allocated: 1.3.0 (minor from 1.2.0)" ] || { echo "    the trailer is '$trailer'"; exit 1; }
+[ "$(scripts/release-version)" = 1.3.0 ] || { echo "    --allocate wrote $(scripts/release-version)"; exit 1; }
+expect_exit 0 "$RB" release bump --base master --allocate
+expect_grep 'already 1[.]3[.]0'
+# the composer commits with the trailer it printed, and the gate accepts the top
+version_sites 1.3.0
+git add -A >/dev/null && git commit -qm "chore(release): the top's allocation" -m "$trailer"
+expect_exit 0 "$RB" release analyze --base master
+plan --base master
+is '.landing.trailers | join(",")' 1.3.0 "the composer's trailer"
+# where the trunk does not allocate, there is nothing to allocate
+git checkout -q self-landing
+expect_exit 10 "$RB" release bump --base off-trunk --allocate
+expect_grep 'does not allocate the version at landing; nothing was written'
+[ "$(scripts/release-version)" = 1.1.0 ] || { echo "    --allocate under off wrote"; exit 1; }

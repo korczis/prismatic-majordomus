@@ -6,7 +6,7 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "f01ca6f1ce9b928123ca33d7dadb1a99d41aa00957fb18f604cbd13e3263eac0",
+    "fingerprint": "444dee5022f284f3cc92c4d59056d49213404c02ccc08f0963b4dfe8d3f2cf73",
     "summary": {
       "total": 4137,
       "builtin": 235,
@@ -101009,7 +101009,7 @@
     ]
   },
   "index": {
-    "fingerprint": "ad0761670dede68c6ffb87482c643e5dbd4f70ca31cd3de9befd195bce616e34",
+    "fingerprint": "983de6406fc16acae361437e434c035cf1af343480fdb3d53cc261e548229388",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -108538,7 +108538,7 @@
         "title": "Pull-request integration",
         "path": "docs/INTEGRATION.md",
         "source_class": "document",
-        "bytes": 88499
+        "bytes": 88666
       },
       {
         "uri": "majordomus://document/docs/INTEGRATION_ROLLOUT.md",
@@ -108745,7 +108745,7 @@
         "title": "The release — a changelog nobody writes, and one writer for the version",
         "path": "docs/RELEASE.md",
         "source_class": "document",
-        "bytes": 49340
+        "bytes": 50072
       },
       {
         "uri": "majordomus://document/docs/ROADMAP.md",
@@ -127329,7 +127329,7 @@
         "path": ".ai/repo/project/issues/I4842.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2457
+        "bytes": 2512
       },
       {
         "uri": "majordomus://issue/I4843",
@@ -141590,7 +141590,7 @@
         "identity": "test/cases/4830_a_pull_request_does_not_raise_the_version.sh",
         "path": "test/cases/4830_a_pull_request_does_not_raise_the_version.sh",
         "source_class": "case",
-        "bytes": 12373
+        "bytes": 15169
       },
       {
         "uri": "majordomus://test/test/cases/484_the_version_is_authored_once.sh",
@@ -162125,6 +162125,32 @@
                 "positional": false,
                 "help": "Set exactly this version; refused when it is below the measured minimum",
                 "value_name": "VERSION",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "allocate",
+                "long": "allocate",
+                "positional": false,
+                "help": "Write the version a landing of HEAD onto the trunk allocates, and print the Version-Allocated trailer its commit carries; only where the trunk allocates at landing (ADR 0134)",
+                "value_name": "ALLOCATE",
+                "takes_value": false,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "base",
+                "long": "base",
+                "positional": false,
+                "help": "The trunk HEAD lands on, whose committed policy says whether the version is allocated at landing; when absent, the remote-tracking ref of the trunk this repository names",
+                "value_name": "REF",
                 "takes_value": true,
                 "required": false,
                 "global": false,

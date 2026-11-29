@@ -758,7 +758,9 @@ The procedure:
    in the top (step 4) is that member's, by the name its commit carries. Some lines no member
    owns: merge resolutions and the top's own commits (the version raise, the derive). The
    composer owns those and, before pushing, fixes them in commits of the top's own or drops
-   them. Clause 2 speaks of a member's fix, not of the top's own commits: version 2 kept every
+   them. Under `release.allocation: landing` the version raise is `majordomus release bump
+   --allocate`, committed with the `Version-Allocated` trailer it prints (I4842). Clause 2
+   speaks of a member's fix, not of the top's own commits: version 2 kept every
    member's fix out of the top ("never inside the top"), and version 3 lets one in only as its
    own commit that names the member. The attribution is written in the top's pull request. The
    members it names leave, and the rest compose the next top on the current master.

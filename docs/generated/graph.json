@@ -85628,6 +85628,9 @@
             "docs/INTEGRATION.md",
             ".ai/repo/project/issues/I4842.yaml"
           ],
+          "serves": [
+            "a-version-follows-every-session#measured"
+          ],
           "slug": "release-bump-writes-the-landing-allocation",
           "validation": [
             "bash test/run.sh 4830_a_pull_request_does_not_raise_the_version 112_version_matches_surface",

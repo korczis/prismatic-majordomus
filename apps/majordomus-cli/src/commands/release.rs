@@ -52,8 +52,20 @@ pub fn run(args: ReleaseArgs) -> Result<u8> {
         Some(ReleaseCommand::Bump {
             ref level,
             ref exact,
+            allocate,
+            ref base,
             dry_run,
-        }) => bump(&args, level.as_deref(), exact.as_deref(), dry_run),
+        }) => {
+            let base = base.clone();
+            let ask = Ask {
+                level: level.as_deref(),
+                exact: exact.as_deref(),
+                allocate,
+                base: base.as_deref(),
+                dry_run,
+            };
+            bump(&args, ask)
+        }
     }
 }
 
@@ -604,7 +616,23 @@ fn fix_of(plan: &VersionPlan) -> String {
 /// With no target named, the version written is [`version::default_target`] of
 /// [`version::select`] — the selection `release version` reports — so the report's `next`
 /// and what this writes are one answer, made once.
-fn bump(args: &ReleaseArgs, level: Option<&str>, exact: Option<&str>, dry_run: bool) -> Result<u8> {
+/// What `release bump` was asked for, as the command line said it.
+struct Ask<'a> {
+    level: Option<&'a str>,
+    exact: Option<&'a str>,
+    allocate: bool,
+    base: Option<&'a str>,
+    dry_run: bool,
+}
+
+fn bump(args: &ReleaseArgs, ask: Ask<'_>) -> Result<u8> {
+    let Ask {
+        level,
+        exact,
+        allocate,
+        base,
+        dry_run,
+    } = ask;
     // Arguments are validated before anything is read, so a typo is an exit 2 whatever the
     // state of the repository around it.
     let wanted_exact = match exact {
@@ -626,14 +654,33 @@ fn bump(args: &ReleaseArgs, level: Option<&str>, exact: Option<&str>, dry_run: b
 
     let app = App::load(&args.repo)?;
     let root = std::path::Path::new(&app.index().repository.root).to_path_buf();
+
+    let stdout = std::io::stdout();
+    let mut out = stdout.lock();
+    // Where the trunk allocates the version at landing (ADR 0134), a pull request does not
+    // raise it: the only number written is the one the landing allocates, and only when it
+    // is asked for. The trunk itself is held to the contract as the gate holds it.
+    let trunk = base
+        .map(str::to_string)
+        .or_else(|| crate::delivery::revision::trunk_ref(&root).ok());
+    let gate = match trunk.as_deref() {
+        Some(b) => release::landing::landing_gate(&root, b, "HEAD").map_err(unreadable)?,
+        None => None,
+    };
+    if allocate {
+        return write_allocation(&mut out, &root, trunk.as_deref(), gate.as_ref(), dry_run);
+    }
+    if let Some(gate) = gate.as_ref().filter(|g| !g.on_trunk) {
+        out.write_all(raised_by_hand(gate).as_bytes())
+            .map_err(Error::Transport)?;
+        return Ok(EXIT_UNDER_VERSIONED);
+    }
+
     // The one release selection, the same `release version` reports: the analysis and the
     // version decided from it. A plan that cannot be made is not an error here — it is the
     // absence of a floor, which the branches below handle explicitly and report.
     let selection = version::select(&root, &app.context.registry, &app.index().objects);
     let plan = selection.plan.as_ref().ok();
-
-    let stdout = std::io::stdout();
-    let mut out = stdout.lock();
 
     // A plan that could not be trusted cannot authorise a write. The diagnostics say which
     // fact was unreadable, and they are printed rather than summarised away.
@@ -789,7 +836,13 @@ fn bump(args: &ReleaseArgs, level: Option<&str>, exact: Option<&str>, dry_run: b
         return Ok(0);
     }
 
-    let written = version::write(&root, &to).map_err(|e| Error::io(root.clone(), e))?;
+    write_and_prove(&mut out, &root, &to)
+}
+
+/// Write `to` in the one place the version is authored and the lock's record of it, then
+/// read both back: exit 0 when they state it, [`EXIT_DISAGREE`] when the write did not take.
+fn write_and_prove(out: &mut impl Write, root: &std::path::Path, to: &str) -> Result<u8> {
+    let written = version::write(root, to).map_err(|e| Error::io(root.to_path_buf(), e))?;
     for f in &written {
         writeln!(out, "         {f} written").map_err(Error::Transport)?;
     }
@@ -797,8 +850,8 @@ fn bump(args: &ReleaseArgs, level: Option<&str>, exact: Option<&str>, dry_run: b
     // to prevent, so the writer proves its own work rather than leaving it to the build or
     // the release that finds out at its first step. The projection is not read: it is stale
     // now by design, and deriving it is the next step, not this one.
-    let after_manifest = version::declared(&root).unwrap_or_default();
-    let after_lock = version::locked(&root);
+    let after_manifest = version::declared(root).unwrap_or_default();
+    let after_lock = version::locked(root);
     let lock_disagrees = after_lock.as_deref().is_some_and(|v| v != to);
     if after_manifest != to || lock_disagrees {
         writeln!(
@@ -812,8 +865,80 @@ fn bump(args: &ReleaseArgs, level: Option<&str>, exact: Option<&str>, dry_run: b
         return Ok(EXIT_DISAGREE);
     }
     writeln!(out, "         {} now declares {to}", version::MANIFEST).map_err(Error::Transport)?;
-    writeln!(out, "         {}", derived_after(&to)).map_err(Error::Transport)?;
+    writeln!(out, "         {}", derived_after(to)).map_err(Error::Transport)?;
     Ok(0)
+}
+
+/// The refusal of a bump on a pull request whose trunk allocates at landing: nothing is
+/// written, and the one number that may be written is named with the flag that writes it.
+fn raised_by_hand(gate: &release::landing::LandingGate) -> String {
+    format!(
+        "release: REFUSED under release.allocation: landing a pull request does not raise the \
+         version: {} allocates it when this lands, as {}\n\
+         \x20        a top that lands without the executor writes that allocation with \
+         `majordomus release bump --allocate`; nothing was written\n",
+        gate.base, gate.allocated.next_version
+    )
+}
+
+/// `release bump --allocate`: write the version a landing of HEAD onto `trunk` allocates,
+/// and print the `Version-Allocated` trailer the commit that carries it takes, so the
+/// version-surface gate and the freshness gate accept the head that lands. Refused, with
+/// nothing written, where the trunk does not allocate at landing.
+fn write_allocation(
+    out: &mut impl Write,
+    root: &std::path::Path,
+    trunk: Option<&str>,
+    gate: Option<&release::landing::LandingGate>,
+    dry_run: bool,
+) -> Result<u8> {
+    let Some(gate) = gate else {
+        writeln!(
+            out,
+            "release: REFUSED --allocate writes what a landing allocates, and {} does not \
+             allocate the version at landing; nothing was written",
+            trunk.unwrap_or("no trunk this repository names")
+        )
+        .map_err(Error::Transport)?;
+        return Ok(EXIT_UNDER_VERSIONED);
+    };
+    let decision = &gate.allocated;
+    let to = decision.next_version.as_str();
+    let declared = version::declared(root).unwrap_or_default();
+    let trailer = crate::integration::allocate::trailer(decision);
+    let code = if declared == to {
+        writeln!(
+            out,
+            "release: the version is already {to}, the allocation of a landing onto {}; \
+             nothing written",
+            gate.base
+        )
+        .map_err(Error::Transport)?;
+        0
+    } else {
+        writeln!(
+            out,
+            "release: {declared} -> {to} (allocated at landing onto {}: {} from {})",
+            gate.base,
+            decision.selected.as_str(),
+            decision.trunk_version
+        )
+        .map_err(Error::Transport)?;
+        if dry_run {
+            writeln!(out, "         {} (unwritten)", version::MANIFEST)
+                .map_err(Error::Transport)?;
+            0
+        } else {
+            write_and_prove(out, root, to)?
+        }
+    };
+    writeln!(
+        out,
+        "         the commit that carries it takes the trailer:"
+    )
+    .map_err(Error::Transport)?;
+    writeln!(out, "{trailer}").map_err(Error::Transport)?;
+    Ok(code)
 }
 
 /// What a bump leaves for the derivation: the one sentence both the dry run and the write
