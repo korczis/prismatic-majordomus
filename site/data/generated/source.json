@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.4.0",
-  "source_hash": "3b666ea99ba785368f5674585e950eca0e8abad26831b49ed3a9e66a1b38d89c",
+  "source_hash": "02f7435533a85713ea9b24f992a4a531e8bb2bb1e28e7f6424b4c867c2c6951e",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -950,6 +950,7 @@
     "test/cases/4627_a_merge_does_not_borrow_a_foreign_executable.sh",
     "test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
     "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
+    "test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh",
     "test/cases/4665_a_host_lists_its_runtimes.sh",
     "test/cases/46_cross_surface.sh",
     "test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh",
