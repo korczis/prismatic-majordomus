@@ -469,13 +469,13 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 885907 | `a0c611ab4f019bf4` |
 | `site/data/registry/product-graph.json` | `site-product-graph` | json | 112747 | `e886e712fc10cec2` |
 | `site/data/registry/product.json` | `site-product` | json | 789295 | `491d20af0a1f0dfe` |
-| `site/data/registry/registry.json` | `site-registry` | json | 9318988 | `f31cfb8e306eff62` |
+| `site/data/registry/registry.json` | `site-registry` | json | 9318989 | `9e3da5533e425c35` |
 | `site/data/registry/why-graph.json` | `site-why-graph` | json | 180162 | `0e114c4c23dea371` |
 | `site/data/registry/why.json` | `site-why` | json | 349923 | `39f8685c9b896c75` |
 | `site/static/favicon.svg` | `design-mark` | text | 903 | `b994e39b5c565e7d` |
 | `site/static/images/logo-mark.svg` | `design-mark` | text | 903 | `b994e39b5c565e7d` |
 | `site/static/images/logo.svg` | `design-logo` | text | 1058 | `ed9c4125aedc4574` |
-| `site/static/install.sh` | `installer` | text | 41226 | `be644f4daa25ef6b` |
+| `site/static/install.sh` | `installer` | text | 42667 | `31c220598a751886` |
 | `site/static/releases/latest.json` | `release/latest` | json | 2375 | `bb4a4a58d31f3858` |
 | `site/static/releases/v0.10.0.json` | `release/v0.10.0` | json | 2397 | `d5d062b81a621263` |
 | `site/static/releases/v0.11.0.json` | `release/v0.11.0` | json | 2397 | `d314f8a7caa0916f` |

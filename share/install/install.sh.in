@@ -394,8 +394,9 @@ resolve_release() {
   resolve_artifact
 }
 
-# The artifact the resolved release publishes for $MJ_TARGET. Called again when the target
-# changes after a probe (stage_artifact), against the same metadata.
+# The artifact the resolved release publishes for $MJ_TARGET. Called again by main when the
+# glibc build does not start here and the target becomes the musl one, against the same
+# metadata.
 resolve_artifact() {
   MJ_ARTIFACT=$(artifact_field "$MJ_TMP/release.json" "$MJ_TARGET" name)
   MJ_URL=$(artifact_field "$MJ_TMP/release.json" "$MJ_TARGET" url)
@@ -653,12 +654,14 @@ path_hint() {
 
 MJ_TMP=''
 MJ_STAGE=''
+MJ_PROBE_DIR=''
 MJ_HOLD_LOCK=0
 MJ_LOCK=''
 
 cleanup() {
   code=$?
   [ -n "$MJ_STAGE" ] && [ -d "$MJ_STAGE" ] && rm -rf "$MJ_STAGE"
+  [ -n "$MJ_PROBE_DIR" ] && [ -d "$MJ_PROBE_DIR" ] && rm -rf "$MJ_PROBE_DIR"
   [ -n "$MJ_TMP" ] && [ -d "$MJ_TMP" ] && rm -rf "$MJ_TMP"
   [ "$MJ_HOLD_LOCK" = 1 ] && [ -n "$MJ_LOCK" ] && rmdir "$MJ_LOCK" 2>/dev/null
   exit "$code"
@@ -687,12 +690,33 @@ fetch_artifact() {
   verify_provenance "$MJ_TMP/$MJ_ARTIFACT"
   validate_archive "$MJ_TMP/$MJ_ARTIFACT" "$MJ_ROOT"
 
-  probe="$MJ_TMP/probe.$MJ_TARGET"
-  rm -rf "$probe"; mkdir -p "$probe"
-  tar -xzf "$MJ_TMP/$MJ_ARTIFACT" -C "$probe" || fail "the archive could not be unpacked" \
+  probe_root
+  rm -rf "$MJ_PROBE_DIR"; mkdir -p "$MJ_PROBE_DIR"
+  tar -xzf "$MJ_TMP/$MJ_ARTIFACT" -C "$MJ_PROBE_DIR" || fail "the archive could not be unpacked" \
     "artifact: $MJ_ARTIFACT" "Nothing was installed."
-  check_tree "$probe"
-  probe_native "$probe/$MJ_ROOT/libexec/$MJ_BINARY-cli"
+  check_tree "$MJ_PROBE_DIR"
+  probe_native "$MJ_PROBE_DIR/$MJ_ROOT/libexec/$MJ_BINARY-cli"
+}
+
+# Where the unpacked tree is run before it is installed: $MJ_TMP, unless executables cannot
+# run there (a /tmp mounted noexec, as hardened hosts and some containers have it). Then it is
+# a directory beside the installed trees, which have to run anyway, and only in that case is
+# the prefix created before the downloads are judged. Sets $MJ_PROBE_DIR; cleanup removes it.
+probe_root() {
+  if [ -z "${MJ_PROBE_BASE:-}" ]; then
+    printf '#!/bin/sh\nexit 0\n' > "$MJ_TMP/exec-check"
+    chmod 0755 "$MJ_TMP/exec-check"
+    if "$MJ_TMP/exec-check" 2>/dev/null; then
+      MJ_PROBE_BASE=$MJ_TMP
+    else
+      debug "executables do not run under $MJ_TMP; probing beside the installed trees"
+      mkdir -p "$MJ_PREFIX" || fail "cannot create the installation prefix" \
+        "prefix: $MJ_PREFIX" \
+        "Choose another with --prefix. This installer never uses sudo."
+      MJ_PROBE_BASE=$MJ_PREFIX
+    fi
+  fi
+  MJ_PROBE_DIR="$MJ_PROBE_BASE/.probe.$$"
 }
 
 # Unpack the verified archive into a fresh $MJ_STAGE beside the installed trees, under the
@@ -769,6 +793,11 @@ $MJ_PROGRAM — dry run, nothing will be changed
   C library           $MJ_LIBC
   target              $MJ_TARGET ($MJ_TARGET_STATUS)
 PLATFORM
+    # The target above is a first choice on glibc: the probe after download decides.
+    if [ "$MJ_LIBC" = gnu ]; then
+      printf '  %-19s %s\n' 'probe' \
+        'the glibc build is run once verified; if it does not start, the musl build is used'
+    fi
   fi
 
   resolve_base_url
@@ -816,6 +845,7 @@ REPORT
       "Nothing was installed."
     say "The glibc build cannot run here: ${MJ_PROBE:-its executable did not start}."
     say "Installing the statically linked musl build of the same release instead."
+    rm -rf "${MJ_TMP:?}/${MJ_ARTIFACT:?}" "${MJ_PROBE_DIR:?}"
     MJ_LIBC=musl
     resolve_target "$MJ_OS" "$MJ_ARCH" "$MJ_LIBC"
     [ -n "$MJ_TARGET" ] && [ "$MJ_TARGET_STATUS" != unavailable ] || fail \
@@ -841,6 +871,7 @@ REPORT
     "directory: $MJ_INSTALL_DIR" \
     "Choose another with --install-dir, or make it writable. This installer never uses sudo."
 
+  rm -rf "$MJ_PROBE_DIR"
   lock_prefix
   stage_artifact
 

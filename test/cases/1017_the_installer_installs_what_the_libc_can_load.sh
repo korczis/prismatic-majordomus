@@ -49,6 +49,9 @@ install_run() {
 out="$(install_run --dry-run)"
 printf '%s\n' "$out" | grep -q 'target              aarch64-unknown-linux-gnu' \
   || skip "this host's C library is not read as glibc, so the gnu target is not chosen: $(printf '%s' "$out" | grep 'C library')"
+# the dry run says that the gnu target is a first choice the probe can overturn
+printf '%s\n' "$out" | grep -q 'probe .*the musl build is used' \
+  || { echo "    the dry run does not say the probe decides the Linux build: $out"; exit 1; }
 
 gnu="majordomus-v$VERSION-aarch64-unknown-linux-gnu"
 musl="majordomus-v$VERSION-aarch64-unknown-linux-musl"
