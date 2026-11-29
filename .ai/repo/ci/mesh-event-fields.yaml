@@ -56,6 +56,8 @@ fields:
   EventBody.ReviewRequested.scope: clear
   EventBody.ReviewRequested.issue: clear
   EventBody.ReviewRequested.reviewer: clear
+  # a session identifier (I4553): the session a request is addressed to, as its board row names it
+  EventBody.ReviewRequested.for_session: clear
   EventBody.ReviewRequested.body: redacted
   EventBody.ReviewAnswered.request: clear
   EventBody.ReviewAnswered.session: clear
