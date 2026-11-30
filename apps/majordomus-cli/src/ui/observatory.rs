@@ -25,6 +25,7 @@
 use serde::Serialize;
 use serde_json::Value;
 
+use crate::capability::readings::Freshness;
 use crate::capability::Context;
 use crate::cockpit::html::el;
 
@@ -49,6 +50,9 @@ pub const SCHEMA: &str = "observatory/v1";
 /// The script that draws the projection, among the UI's assets.
 pub const LIB: &str = "observatory.js";
 
+/// The reader that brings execution lanes forward over the shared `/events` channel.
+pub const STREAM_LIB: &str = "observatory-stream.js";
+
 /// The scenes that read what the repository proves (ADR 0160), drawn with p5 when the build
 /// has it. A second file beside [`LIB`]: the director and the first eight scenes are that
 /// one's, and this one only registers scenes with it.
@@ -64,6 +68,8 @@ pub const P5_LIB: &str = "vendor/p5.min.js";
 pub struct Libs {
     /// The director and the first scenes ([`LIB`]).
     pub director: String,
+    /// The read-only execution follower ([`STREAM_LIB`]).
+    pub stream: String,
     /// The scenes of ADR 0160 ([`SCENES_LIB`]).
     pub scenes: String,
     /// The optional drawing library ([`P5_LIB`]).
@@ -76,6 +82,7 @@ impl Libs {
     pub fn under(prefix: &str) -> Libs {
         Libs {
             director: format!("{prefix}{LIB}"),
+            stream: format!("{prefix}{STREAM_LIB}"),
             scenes: format!("{prefix}{SCENES_LIB}"),
             p5: format!("{prefix}{P5_LIB}"),
         }
@@ -98,6 +105,7 @@ const WAVES: Source = Source::of("plan.waves");
 const DISTRIBUTION: Source = Source::of("distribution.status");
 const CAPABILITIES: Source = Source::of("capabilities.list");
 const REPLAY: Source = Source::of("observatory.replay");
+const EXECUTIONS: Source = Source::with("executions.list", r#"{"limit":200}"#);
 
 /// Every source the Observatory reads, asked together.
 pub const SOURCES: &[Source] = &[
@@ -117,6 +125,7 @@ pub const SOURCES: &[Source] = &[
     DISTRIBUTION,
     CAPABILITIES,
     REPLAY,
+    EXECUTIONS,
 ];
 
 /// Where a scene's model came from when it is a replay: the recording the repository
@@ -186,6 +195,15 @@ pub const SCENES: &[Scene] = &[
         meaning: "A mark is one event of the mesh journal, placed by its time and banded by its kind. A quiet journal is a quiet river.",
         href: super::mesh::ROUTE,
         dwell_seconds: 45,
+    },
+    Scene {
+        id: "executions",
+        label: "Execution Flow",
+        character: Character::Semantic,
+        requires: &[EXECUTIONS],
+        meaning: "A lane is one execution this process remembers, coloured by its state; a pulse runs along it when one of its events arrives over the live channel. A lane that heard nothing does not move, and a channel that is not live moves nothing.",
+        href: super::command::ROUTE,
+        dwell_seconds: 40,
     },
     Scene {
         id: "intents",
@@ -320,6 +338,13 @@ pub struct SourceStanding {
     pub reason: Option<String>,
     /// How long the executor took, in milliseconds.
     pub took_ms: u64,
+    /// How old the reading was when the page was made, in milliseconds; absent for a first
+    /// reading that has not arrived. What a mark's detail says of its freshness is this.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub age_ms: Option<u64>,
+    /// `current`, `stale` (read before the repository last moved) or `pending` (never read in
+    /// this process yet): the reading's own standing, never inferred from its age.
+    pub freshness: &'static str,
 }
 
 /// One scene as projected: the descriptor, whether it can be drawn, and the model it draws.
@@ -381,6 +406,20 @@ pub fn project(ctx: &Context) -> (Projection, Answers) {
     (projection, answers)
 }
 
+/// Read a capability's HTTP route through the capability that owns its description. A
+/// missing descriptor or route stays absent in the page; the UI must not invent one from
+/// the registry's internals.
+fn http_route(ctx: &Context, capability: &str) -> Option<String> {
+    ctx.execute(
+        "capabilities.describe",
+        serde_json::json!({ "id": capability }),
+    )
+    .ok()?
+    .pointer("/exposure/http/path")?
+    .as_str()
+    .map(str::to_owned)
+}
+
 /// The projection of a set of answers: a function of them alone, so the same answers give
 /// the same projection.
 pub fn project_from(answers: &Answers, observed_at: String) -> Projection {
@@ -396,6 +435,12 @@ pub fn project_from(answers: &Answers, observed_at: String) -> Projection {
             },
             reason: a.value.as_ref().err().cloned(),
             took_ms: a.took.as_millis() as u64,
+            age_ms: a.standing.age.map(|d| d.as_millis() as u64),
+            freshness: match a.standing.freshness {
+                Freshness::Current => "current",
+                Freshness::Stale => "stale",
+                Freshness::Pending => "pending",
+            },
         })
         .collect::<Vec<_>>();
     let scenes = SCENES
@@ -885,6 +930,25 @@ fn model(id: &str, answers: &Answers, sources: &[SourceStanding]) -> Result<Valu
                 })).collect::<Vec<_>>(),
             }))
         }
+        "executions" => {
+            let list = answer(answers, EXECUTIONS);
+            let executions = items(list, "/executions");
+            if executions.is_empty() {
+                return Err("this process remembers no execution; the scene is drawn when the live channel hears one".into());
+            }
+            Ok(serde_json::json!({
+                "executions": executions.iter().take(BOUND).map(|e| serde_json::json!({
+                    "id": word(e, "id"),
+                    "capability": word(e, "capability"),
+                    "state": word(e, "state"),
+                    "last_sequence": e.get("last_sequence").and_then(Value::as_u64),
+                    "events": e.get("event_count").and_then(Value::as_u64),
+                })).collect::<Vec<_>>(),
+                "remembered": list.get("remembered").and_then(Value::as_u64),
+                "active": list.get("active").and_then(Value::as_u64),
+                "queued": list.get("queued").and_then(Value::as_u64),
+            }))
+        }
         "ambient" => Ok(serde_json::json!({
             "sources": sources.iter().map(|s| serde_json::json!({
                 "capability": s.capability,
@@ -905,6 +969,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)], libs: &Libs, kiosk: boo
         .and_then(|(_, v)| SCENES.iter().find(|s| s.id == v))
         .map(|s| s.id);
     let (projection, answers) = project(ctx);
+    let executions_path = http_route(ctx, EXECUTIONS.capability);
     let available = projection.scenes.iter().filter(|s| s.available).count();
     let top = hero(
         "eye",
@@ -926,6 +991,12 @@ pub fn screen(ctx: &Context, query: &[(String, String)], libs: &Libs, kiosk: boo
             serde_json::to_string(&projection).unwrap_or_else(|_| "{}".into()),
         )
         .attr("data-observatory-lib", libs.director.as_str())
+        .attr("data-observatory-stream", libs.stream.as_str())
+        .attr("data-observatory-events", crate::http::events::PATH)
+        .attr_if(
+            "data-observatory-executions",
+            executions_path.as_deref(),
+        )
         .attr("data-observatory-companion", libs.scenes.as_str())
         .attr("data-p5-lib", libs.p5.as_str())
         .attr_if("data-observatory-scene", selected)
@@ -1065,6 +1136,28 @@ mod tests {
             }
             assert!(s.dwell_seconds >= 30, "{}", s.id);
         }
+    }
+
+    /// Missing execution counts stay unknown in the projection instead of appearing as
+    /// measured zeroes.
+    #[test]
+    fn execution_projection_keeps_absent_counts_unknown() {
+        let p = project_from(
+            &all(&[(
+                EXECUTIONS,
+                Ok(serde_json::json!({
+                    "executions": [{ "id": "e1", "capability": "plan.next", "state": "running" }]
+                })),
+            )]),
+            "2026-10-14T00:00:00Z".into(),
+        );
+        let executions = &scene(&p, "executions").model;
+        assert!(scene(&p, "executions").available);
+        assert!(executions["executions"][0]["last_sequence"].is_null());
+        assert!(executions["executions"][0]["events"].is_null());
+        assert!(executions["remembered"].is_null());
+        assert!(executions["active"].is_null());
+        assert!(executions["queued"].is_null());
     }
 
     /// A source that says no mesh runs here makes its scenes unavailable with that reason,
@@ -1301,6 +1394,11 @@ mod tests {
             ),
         ]);
         let p = project_from(&answers, at());
+        // every source says how its reading stands, as the reading said it, and how old it was
+        assert!(p
+            .sources
+            .iter()
+            .all(|s| s.freshness == "current" && s.age_ms == Some(0)));
         let proof = scene(&p, "proof");
         assert!(proof.available);
         assert_eq!(proof.model["total"], 3);
@@ -1361,12 +1459,19 @@ mod tests {
         let ctx = repo.context().expect("a context");
         let libs = Libs {
             director: "/ui/assets/observatory.js?v=1".into(),
+            stream: "/ui/assets/observatory-stream.js?v=1".into(),
             scenes: "/ui/assets/observatory-kiosk.js?v=1".into(),
             p5: "/ui/assets/vendor/p5.min.js".into(),
         };
         let html = screen(&ctx, &[], &libs, false).main.render();
         assert!(html.contains("data-observatory=\"{"), "{html}");
         assert!(html.contains("data-observatory-lib=\"/ui/assets/observatory.js?v=1\""));
+        assert!(html.contains("data-observatory-stream=\"/ui/assets/observatory-stream.js?v=1\""));
+        assert!(html.contains(&format!(
+            "data-observatory-events=\"{}\"",
+            crate::http::events::PATH
+        )));
+        assert!(html.contains("data-observatory-executions=\"/api/v1/executions\""));
         assert!(html.contains("data-observatory-companion=\"/ui/assets/observatory-kiosk.js?v=1\""));
         assert!(html.contains("data-p5-lib=\"/ui/assets/vendor/p5.min.js\""));
         assert!(html.contains(SCHEMA));

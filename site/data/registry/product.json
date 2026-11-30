@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.4.0"
   },
-  "fingerprint": "a70d64529915adabdee412648bf4941eef729319bedbb3b6561c4bdbe10a9872",
+  "fingerprint": "886fa235395b722fe77f6e30da782bb90d3061a1fe4f8c2623d4fcb4dc13a3e0",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -2634,7 +2634,7 @@
           "id": "observatory",
           "label": "Observatory",
           "title": "The Observatory: the repository and its mesh, drawn for a wall",
-          "headline": "One screen of the UI rotates eight scenes on a display nobody is sitting at, and every mark on it is a value a capability answered; a scene with nothing true to draw says why and is never drawn empty.",
+          "headline": "One screen of the UI rotates sixteen scenes on a display nobody is sitting at, and every mark on it is a value a capability answered; a scene with nothing true to draw says why and is never drawn empty.",
           "route": "/features/observatory/",
           "featured": true,
           "surfaces": {
@@ -9623,8 +9623,8 @@
       "id": "observatory",
       "title": "The Observatory: the repository and its mesh, drawn for a wall",
       "short_title": "Observatory",
-      "headline": "One screen of the UI rotates eight scenes on a display nobody is sitting at, and every mark on it is a value a capability answered; a scene with nothing true to draw says why and is never drawn empty.",
-      "summary": "At /ui/observatory, and at /ui/kiosk filling the window unattended, the shared server draws the machines of the mesh and their runtimes, the newest events of its journal, the milestones of the plan, the dimensions of health, the published releases and the sessions cooperating, from the same capabilities the other screens read. The published site carries it as a snapshot that says which commit it was read at.",
+      "headline": "One screen of the UI rotates sixteen scenes on a display nobody is sitting at, and every mark on it is a value a capability answered; a scene with nothing true to draw says why and is never drawn empty.",
+      "summary": "At /ui/observatory, and at /ui/kiosk filling the window unattended, the shared server draws the mesh, its journal, the plan, health, releases, sessions and this process's executions. Execution Flow follows the read-only /events channel; the published site carries a snapshot naming the commit it was read at.",
       "status": "stable",
       "weight": 94,
       "featured": true,
@@ -18906,17 +18906,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4152,
+    "capabilities": 4154,
     "builtin": 235,
-    "declarative": 3917,
+    "declarative": 3919,
     "modules": 62,
     "mcp_tools": 219,
-    "mcp_resources": 3975,
+    "mcp_resources": 3977,
     "http_routes": 223,
     "cli_commands": 231,
     "shell_commands": 30,
     "kinds": 34,
-    "objects": 3917,
+    "objects": 3919,
     "by_kind": {
       "adr": 170,
       "application": 5,
@@ -18949,7 +18949,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 716,
+      "test": 718,
       "use-case": 49,
       "workspace": 1
     },
