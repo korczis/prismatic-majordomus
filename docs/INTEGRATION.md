@@ -786,8 +786,24 @@ widens an exported Rust item owes `scripts/rust-check --quality` before it is pu
 `rust-quality` gate's report, on the author's machine, with the finding the structure job
 would print; two implementations of 2026-10-14 met that gate only in the structure job.
 
-A red on the trunk has one carrier, named by the integrator. A second session that builds the
-same fix costs a disk and lands nothing sooner.
+A red on the trunk has one carrier, and nobody else may land until it is paid (I2709). A
+second session that builds the same fix costs a disk and lands nothing sooner, and a landing
+on top of a red trunk is judged against a tree nobody has seen green. The mesh holds it:
+
+- whoever reads a failed job in the trunk's validate run says so at once, `majordomus mesh
+  trunk red --session <s> --commit <sha> --job <job> [--run <id>]`, and carries it in the same
+  call (an exclusive claim on `trunk/red`) unless somebody already does or `--no-carry` is
+  given. The board (`mesh peers`, `mesh state`, `/ui/mesh`'s source `mesh.state`) shows the red
+  commit, its failed jobs and its carrier, or `nobody`;
+- while the red is unpaid, `mesh.claim` refuses an exclusive claim on the landing seat (its
+  scope as the cooperation rule names it, or a directory above it) to every session but the
+  carrier, as `trunk_red`, naming the red and its carrier. A carrier that releases its claim, closes or
+  stops beating carries nothing, and the next session may claim `trunk/red`; with nobody
+  carrying it nobody lands;
+- the debt is paid by `majordomus mesh trunk green --commit <later sha>`, which pays every
+  unpaid red commit the checkout proves is a strict ancestor of the green one (the red commit
+  re-run green is not later), or released by the carrier alone with `majordomus mesh trunk
+  release --reason "<why>"`, for a red that was not the code's.
 
 Between a tag and its record nothing else lands. The record pull request the release
 workflow opens is the record and the files derived from it, generated against the master of

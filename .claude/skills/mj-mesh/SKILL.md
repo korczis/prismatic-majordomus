@@ -41,6 +41,7 @@ $ARGUMENTS
 | `mesh.session.open` | Open or update a session on the mesh | `majordomus_mesh_session_open` | — | changes |
 | `mesh.state` | The state every linked runtime converges on | `majordomus_mesh_state` | — | reads |
 | `mesh.status` | The mesh, at a glance | `majordomus_mesh` | — | reads |
+| `mesh.trunk` | Say the trunk's verdict: a red, the green that pays it, or its release | `majordomus_mesh_trunk` | — | changes |
 | `mesh.verify` | Prove cooperation now | `majordomus_mesh_verify` | — | changes |
 | `mesh.who` | Who runs this | `majordomus_mesh_who` | `majordomus mesh who` | reads |
 

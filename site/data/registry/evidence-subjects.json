@@ -774,6 +774,11 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:mesh.trunk",
+      "path": "/evidence/capabilities/mesh-trunk/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:mesh.verify",
       "path": "/evidence/capabilities/mesh-verify/"
     },
@@ -3171,6 +3176,11 @@
       "kind": "command",
       "subject": "command:mesh status",
       "path": "/evidence/commands/mesh-status/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:mesh trunk",
+      "path": "/evidence/commands/mesh-trunk/"
     },
     {
       "kind": "command",
@@ -5911,6 +5921,16 @@
           "category": "e2e"
         }
       ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:mesh.trunk": {
+      "kind": "capability",
+      "id": "mesh.trunk",
+      "page": "/evidence/capabilities/mesh-trunk/",
+      "programs": [],
+      "members": [],
+      "routes": [],
       "mechanisms": [],
       "findings": []
     },
@@ -17119,6 +17139,25 @@
       "mechanisms": [],
       "findings": []
     },
+    "command:mesh trunk": {
+      "kind": "command",
+      "id": "mesh trunk",
+      "page": "/evidence/commands/mesh-trunk/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "command:mesh verify": {
       "kind": "command",
       "id": "mesh verify",
@@ -22621,6 +22660,18 @@
       "mechanisms": [],
       "findings": []
     },
+    "mcp:majordomus_mesh_trunk": {
+      "kind": "mcp",
+      "id": "majordomus_mesh_trunk",
+      "alias_of": "capability:mesh.trunk",
+      "programs": [],
+      "members": [
+        "capability:mesh.trunk"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "mcp:majordomus_mesh_verify": {
       "kind": "mcp",
       "id": "majordomus_mesh_verify",
@@ -25686,6 +25737,16 @@
           "category": "e2e",
           "inputs": [
             "test/cases/362_a_release_follows_the_ci_verdict.sh",
+            ".ai/repo/rules/project/an-expedited-landing-is-the-owners-word.v1.md"
+          ]
+        },
+        {
+          "via": "rule",
+          "test": "suite:4831_a_red_trunk_holds_the_landing_for_its_carrier",
+          "path": "test/cases/4831_a_red_trunk_holds_the_landing_for_its_carrier.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/4831_a_red_trunk_holds_the_landing_for_its_carrier.sh",
             ".ai/repo/rules/project/an-expedited-landing-is-the-owners-word.v1.md"
           ]
         },

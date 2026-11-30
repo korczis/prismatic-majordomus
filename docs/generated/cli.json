@@ -22389,6 +22389,220 @@
             "path": [
               "majordomus",
               "mesh",
+              "trunk"
+            ],
+            "route": "/docs/cli/mesh/trunk/",
+            "executable": true,
+            "usage": "majordomus mesh trunk [OPTIONS] <VERDICT>",
+            "about": "Say the trunk's verdict: a red (and carry it), the later green that pays it, or the carrier's release; while a red is unpaid only its carrier may claim the landing",
+            "args": [
+              {
+                "name": "verdict",
+                "positional": true,
+                "help": "`red`, `green` or `release`",
+                "value_name": "VERDICT",
+                "takes_value": true,
+                "required": true,
+                "global": false,
+                "possible_values": [
+                  {
+                    "name": "red"
+                  },
+                  {
+                    "name": "green"
+                  },
+                  {
+                    "name": "release"
+                  }
+                ],
+                "defaults": []
+              },
+              {
+                "name": "session",
+                "long": "session",
+                "positional": false,
+                "help": "The writing session's id within this runtime (opened when new)",
+                "value_name": "SESSION",
+                "takes_value": true,
+                "required": true,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "commit",
+                "long": "commit",
+                "positional": false,
+                "help": "The trunk commit the validate run judged (a red or a green)",
+                "value_name": "COMMIT",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "run",
+                "long": "run",
+                "positional": false,
+                "help": "The run, as the forge numbers it",
+                "value_name": "RUN",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "jobs",
+                "long": "job",
+                "positional": false,
+                "help": "A failed job of a red; repeatable",
+                "value_name": "JOBS",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "reason",
+                "long": "reason",
+                "positional": false,
+                "help": "Why the carrier releases the red",
+                "value_name": "REASON",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "no_carry",
+                "long": "no-carry",
+                "positional": false,
+                "help": "Record a red without carrying it",
+                "value_name": "NO_CARRY",
+                "takes_value": false,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "repo",
+                "long": "repo",
+                "positional": false,
+                "help": "Start the search for the repository root here (default: the current directory)",
+                "value_name": "PATH",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "discovery",
+                "long": "discovery",
+                "positional": false,
+                "help": "How declarative files are enumerated",
+                "value_name": "DISCOVERY",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "vcs",
+                    "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                  },
+                  {
+                    "name": "filesystem",
+                    "help": "A walk of the work tree with the same glob semantics; untracked files included"
+                  }
+                ],
+                "defaults": [
+                  "vcs"
+                ]
+              },
+              {
+                "name": "strict",
+                "long": "strict",
+                "positional": false,
+                "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+                "value_name": "STRICT",
+                "takes_value": false,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "share",
+                "long": "share",
+                "positional": false,
+                "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+                "value_name": "DIR",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "format",
+                "long": "format",
+                "positional": false,
+                "help": "`text` for a person, `json` for a machine; both render the same answer",
+                "value_name": "FORMAT",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [
+                  {
+                    "name": "text",
+                    "help": "Lines for a person"
+                  },
+                  {
+                    "name": "json",
+                    "help": "One JSON document, deterministic"
+                  }
+                ],
+                "defaults": [
+                  "text"
+                ]
+              }
+            ],
+            "examples": [
+              {
+                "id": "mesh-trunk",
+                "title": "Put the trunk's red on the board and carry it",
+                "description": "The commit whose validate run failed, the run and the failed job go to every linked runtime, and the session carries the red unless somebody already does; until a later commit's green pays it, only the carrier may claim the landing. It needs the running server; without one it exits 10.",
+                "argv": [
+                  "mesh",
+                  "trunk",
+                  "red",
+                  "--session",
+                  "fixer",
+                  "--commit",
+                  "a3a67a307e",
+                  "--job",
+                  "rust-3"
+                ],
+                "command": "majordomus mesh trunk red --session fixer --commit a3a67a307e --job rust-3",
+                "setup": [],
+                "expectation": "exits 10"
+              }
+            ],
+            "subcommands": []
+          },
+          {
+            "path": [
+              "majordomus",
+              "mesh",
               "session"
             ],
             "route": "/docs/cli/mesh/session/",

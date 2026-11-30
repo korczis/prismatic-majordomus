@@ -156,6 +156,29 @@ pub fn run(args: MeshArgs) -> Result<u8> {
             render_written,
             never,
         ),
+        MeshCommand::Trunk(a) => {
+            let verdict = if a.verdict == "release" {
+                "released"
+            } else {
+                a.verdict.as_str()
+            };
+            ask(
+                &a.query,
+                "POST",
+                "/api/v1/mesh/trunk",
+                Some(json!({
+                    "session": a.session,
+                    "verdict": verdict,
+                    "commit": a.commit,
+                    "run": a.run,
+                    "jobs": a.jobs,
+                    "reason": a.reason,
+                    "carry": !a.no_carry,
+                })),
+                render_trunk_answer,
+                never,
+            )
+        }
         MeshCommand::Beat(a) => match a.hook.as_deref() {
             Some(provider) => Ok(hook_beat(provider, &a.query, &mut std::io::stdin())),
             None => ask(
@@ -1201,6 +1224,8 @@ fn render_peers(v: &Value) -> String {
     let mut out = String::new();
     out.push_str(&format!("runtime    {}\n", s(v, "runtime")));
     out.push_str(&format!("repository {}\n", s(v, "repository")));
+    // the trunk's red is the first thing a lander reads on the board (I2709)
+    out.push_str(&trunk_lines(&v["trunk"]));
     for m in v["machines"].as_array().into_iter().flatten() {
         out.push_str(&format!(
             "machine    {} {} ({})\n",
@@ -1396,6 +1421,7 @@ fn render_summary(sm: &Value) -> String {
         "untaken_handovers_not_listed",
         "untaken handover(s)",
     );
+    out.push_str(&trunk_lines(&sm["trunk"]));
     out.push_str(&format!("digest     {}", s(sm, "digest")));
     out
 }
@@ -1417,6 +1443,7 @@ fn render_state(v: &Value) -> String {
         count("handovers"),
         count("reviews")
     );
+    out.push_str(&trunk_lines(&st["trunk"]));
     for c in st["claims"].as_array().into_iter().flatten() {
         let scope: Vec<&str> = c["scope"]
             .as_array()
@@ -1581,6 +1608,92 @@ fn render_written(v: &Value) -> String {
         );
     }
     out
+}
+
+/// The board's red-trunk entry (I2709): each unpaid red with its failed jobs and the
+/// carrier, or how the last red was paid; nothing when nobody ever read a red.
+fn trunk_lines(t: &Value) -> String {
+    let words = |v: &Value| -> String {
+        let list: Vec<&str> = v
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .collect();
+        list.join(", ")
+    };
+    if !t.is_object() {
+        return String::new();
+    }
+    if t["open"] != json!(true) {
+        let p = &t["paid"];
+        return match p["verdict"].as_str() {
+            Some("released") => format!(
+                "trunk      paid: {} released by its carrier {}: {}\n",
+                words(&p["paid"]),
+                s(p, "by"),
+                s(p, "reason")
+            ),
+            _ => format!(
+                "trunk      paid: {} by the green of {} ({})\n",
+                words(&p["paid"]),
+                s(p, "commit"),
+                s(p, "by")
+            ),
+        };
+    }
+    let mut out = String::new();
+    for r in t["reds"].as_array().into_iter().flatten() {
+        out.push_str(&format!(
+            "red trunk  {}{} failed {}\n",
+            s(r, "commit"),
+            r["run"]
+                .as_str()
+                .map(|n| format!(" run {n}"))
+                .unwrap_or_default(),
+            words(&r["jobs"])
+        ));
+    }
+    out.push_str(&match t["carrier"].as_str() {
+        Some(carrier) => {
+            format!("carrier    {carrier} — only the carrier may land until it is paid\n")
+        }
+        None => {
+            "carrier    nobody — claim trunk/red to carry it; nobody may land until it is paid\n"
+                .to_string()
+        }
+    });
+    out
+}
+
+/// `mesh trunk`: what was written, the carrier's claim this call took, the reds a green
+/// paid and left, and the red-trunk entry after it.
+fn render_trunk_answer(v: &Value) -> String {
+    if let Some(text) = inactive(v) {
+        return text;
+    }
+    let mut out = match v["written"].as_object() {
+        Some(w) => format!(
+            "written    {}\n",
+            w.get("event").and_then(Value::as_str).unwrap_or("-")
+        ),
+        None => "written    nothing: the trunk carries no unpaid red\n".to_string(),
+    };
+    if let Some(claim) = v["carried"]["key"].as_str() {
+        out.push_str(&format!("carried    {claim}\n"));
+    }
+    for (key, label) in [("paid", "paid      "), ("unpaid", "unpaid    ")] {
+        for commit in v[key]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+        {
+            out.push_str(&format!("{label} {commit}\n"));
+        }
+    }
+    out.push_str(&trunk_lines(&v["trunk"]));
+    out.trim_end().to_string()
 }
 
 fn render_consumed(v: &Value) -> String {
@@ -3335,5 +3448,76 @@ mod tests {
             !applied.contains("refused"),
             "an apply that was not refused says nothing of a refusal: {applied}"
         );
+    }
+
+    /// The board names the trunk's red (I2709): each unpaid red with its run and failed jobs
+    /// and the carrier or nobody, in `mesh peers`, both views of `mesh state` and the answer
+    /// of `mesh trunk`; a paid red says how; no red ever read says nothing.
+    #[test]
+    fn the_board_names_the_red_and_its_carrier() {
+        let red = json!({ "open": true, "reds": [{ "commit": "a3a67a3", "run": "41",
+            "jobs": ["pages", "rust (3)"], "read_by": "s/s1", "read_lamport": 1 }],
+            "carrier": "s/s1", "carrier_claim": "s/c1" });
+        let lines = trunk_lines(&red);
+        assert!(
+            lines.contains("red trunk  a3a67a3 run 41 failed pages, rust (3)"),
+            "{lines}"
+        );
+        assert!(
+            lines.contains("carrier    s/s1 — only the carrier may land"),
+            "{lines}"
+        );
+        let vacant = json!({ "open": true, "reds": [{ "commit": "a3a67a3", "jobs": ["pages"] }] });
+        let lines = trunk_lines(&vacant);
+        assert!(
+            lines.contains("red trunk  a3a67a3 failed pages\n"),
+            "{lines}"
+        );
+        assert!(
+            lines.contains("carrier    nobody — claim trunk/red"),
+            "{lines}"
+        );
+        let green = json!({ "open": false, "reds": [], "paid": { "verdict": "green",
+            "by": "s/s2", "lamport": 9, "commit": "bbbbbbb", "paid": ["a3a67a3"] } });
+        assert_eq!(
+            trunk_lines(&green),
+            "trunk      paid: a3a67a3 by the green of bbbbbbb (s/s2)\n"
+        );
+        let released = json!({ "open": false, "reds": [], "paid": { "verdict": "released",
+            "by": "s/s1", "lamport": 9, "reason": "a runner fault", "paid": ["a3a67a3"] } });
+        assert_eq!(
+            trunk_lines(&released),
+            "trunk      paid: a3a67a3 released by its carrier s/s1: a runner fault\n"
+        );
+        assert_eq!(trunk_lines(&Value::Null), "");
+
+        let mut peers = two_machines();
+        peers["trunk"] = red.clone();
+        assert!(render_peers(&peers).contains("red trunk  a3a67a3"));
+        let summary = render_state(&json!({ "summary": { "trunk": red.clone() } }));
+        assert!(summary.contains("carrier    s/s1"), "{summary}");
+        let full = render_state(&json!({ "state": { "trunk": vacant } }));
+        assert!(full.contains("carrier    nobody"), "{full}");
+
+        let answer = render_trunk_answer(&json!({
+            "written": { "key": "s/s1", "event": "s/7", "lamport": 7 },
+            "carried": { "key": "s/c1", "event": "s/8", "lamport": 8 },
+            "trunk": red,
+        }));
+        assert!(
+            answer.starts_with("written    s/7\ncarried    s/c1\n"),
+            "{answer}"
+        );
+        let paid = render_trunk_answer(&json!({
+            "written": { "key": "s/s2", "event": "s/9", "lamport": 9 },
+            "paid": ["a3a67a3"], "unpaid": ["ccccccc"], "trunk": green,
+        }));
+        assert!(
+            paid.contains("paid       a3a67a3\nunpaid     ccccccc\n"),
+            "{paid}"
+        );
+        let quiet = render_trunk_answer(&json!({}));
+        assert_eq!(quiet, "written    nothing: the trunk carries no unpaid red");
+        assert!(render_trunk_answer(&json!({ "active": false, "reason": "off" })).contains("off"));
     }
 }

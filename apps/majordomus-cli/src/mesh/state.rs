@@ -532,6 +532,11 @@ pub struct CooperationState {
     /// author, out of order, or after its author's session closed.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub records_ignored: Vec<IgnoredRecordWrite>,
+    /// The red-trunk entry (I2709): the trunk's unpaid reds and their carrier, or how the
+    /// last red was paid. Absent until anybody reads a red or a green, so a fold without
+    /// trunk verdicts digests as it did before the kind existed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trunk: Option<crate::mesh::trunk::RedTrunk>,
     /// 32 hex of the SHA-256 of the canonical JSON of everything above.
     pub digest: String,
 }
@@ -621,6 +626,7 @@ pub fn fold_with(
     let mut opaque = 0usize;
     let mut closed_at: BTreeMap<String, u64> = BTreeMap::new();
     let mut records = RecordFold::default();
+    let mut trunk = crate::mesh::trunk::TrunkFold::default();
 
     for event in ordered {
         let Some(body) = event.body() else {
@@ -782,6 +788,25 @@ pub fn fold_with(
             // and `monitor` as the host's latest observation, the same as the offer above.
             EventBody::BuildHostObserved { .. } => {}
             EventBody::RecordWritten { record } => records.apply(event, record, &closed_at),
+            EventBody::TrunkVerdict {
+                session,
+                verdict,
+                commit,
+                run,
+                jobs,
+                pays,
+                reason,
+            } => {
+                let write = crate::mesh::trunk::TrunkWrite {
+                    verdict,
+                    commit,
+                    run,
+                    jobs,
+                    pays,
+                    reason,
+                };
+                trunk.apply(event, key(&session), write, &claims, &closed_at);
+            }
         }
     }
 
@@ -897,9 +922,11 @@ pub fn fold_with(
     }
 
     let (records, record_conflicts, records_ignored) = records.finish(&sessions);
+    let claims: Vec<ClaimView> = claims.into_values().collect();
+    let trunk = trunk.finish(&claims);
     let mut state = CooperationState {
         sessions: sessions.into_values().collect(),
-        claims: claims.into_values().collect(),
+        claims,
         overlaps,
         handovers: handovers.into_values().collect(),
         reviews: reviews.into_values().collect(),
@@ -907,6 +934,7 @@ pub fn fold_with(
         records,
         record_conflicts,
         records_ignored,
+        trunk,
         digest: String::new(),
     };
     state.digest = digest(&state);

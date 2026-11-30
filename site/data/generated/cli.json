@@ -23376,6 +23376,12 @@
           "route": "/docs/cli/mesh/beat/"
         },
         {
+          "about": "Say the trunk's verdict: a red (and carry it), the later green that pays it, or the carrier's release; while a red is unpaid only its carrier may claim the landing",
+          "command": "majordomus mesh trunk",
+          "name": "trunk",
+          "route": "/docs/cli/mesh/trunk/"
+        },
+        {
           "about": "Open, update or close a session on the mesh",
           "command": "majordomus mesh session",
           "name": "session",
@@ -26050,6 +26056,237 @@
       ],
       "route": "/docs/cli/mesh/beat/",
       "usage": "majordomus mesh beat [OPTIONS]"
+    },
+    {
+      "about": "Say the trunk's verdict: a red (and carry it), the later green that pays it, or the carrier's release; while a red is unpaid only its carrier may claim the landing",
+      "ancestors": [
+        {
+          "command": "majordomus",
+          "name": "majordomus",
+          "route": "/docs/cli/"
+        },
+        {
+          "command": "majordomus mesh",
+          "name": "mesh",
+          "route": "/docs/cli/mesh/"
+        }
+      ],
+      "args": [
+        {
+          "defaults": [],
+          "global": false,
+          "help": "`red`, `green` or `release`",
+          "name": "verdict",
+          "positional": true,
+          "possible_values": [
+            {
+              "name": "red"
+            },
+            {
+              "name": "green"
+            },
+            {
+              "name": "release"
+            }
+          ],
+          "required": true,
+          "takes_value": true,
+          "value_name": "VERDICT"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "The writing session's id within this runtime (opened when new)",
+          "long": "session",
+          "name": "session",
+          "positional": false,
+          "possible_values": [],
+          "required": true,
+          "takes_value": true,
+          "value_name": "SESSION"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "The trunk commit the validate run judged (a red or a green)",
+          "long": "commit",
+          "name": "commit",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "COMMIT"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "The run, as the forge numbers it",
+          "long": "run",
+          "name": "run",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "RUN"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "A failed job of a red; repeatable",
+          "long": "job",
+          "name": "jobs",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "JOBS"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "Why the carrier releases the red",
+          "long": "reason",
+          "name": "reason",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "REASON"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": false,
+          "help": "Record a red without carrying it",
+          "long": "no-carry",
+          "name": "no_carry",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "NO_CARRY"
+        },
+        {
+          "defaults": [],
+          "global": true,
+          "help": "Start the search for the repository root here (default: the current directory)",
+          "long": "repo",
+          "name": "repo",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "PATH"
+        },
+        {
+          "defaults": [
+            "vcs"
+          ],
+          "global": true,
+          "help": "How declarative files are enumerated",
+          "long": "discovery",
+          "name": "discovery",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree",
+              "name": "vcs"
+            },
+            {
+              "help": "A walk of the work tree with the same glob semantics; untracked files included",
+              "name": "filesystem"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DISCOVERY"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": true,
+          "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+          "long": "strict",
+          "name": "strict",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "STRICT"
+        },
+        {
+          "defaults": [],
+          "global": true,
+          "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+          "long": "share",
+          "name": "share",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DIR"
+        },
+        {
+          "defaults": [
+            "text"
+          ],
+          "global": false,
+          "help": "`text` for a person, `json` for a machine; both render the same answer",
+          "long": "format",
+          "name": "format",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Lines for a person",
+              "name": "text"
+            },
+            {
+              "help": "One JSON document, deterministic",
+              "name": "json"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "FORMAT"
+        }
+      ],
+      "children": [],
+      "command": "majordomus mesh trunk",
+      "depth": 2,
+      "examples": [
+        {
+          "argv": [
+            "mesh",
+            "trunk",
+            "red",
+            "--session",
+            "fixer",
+            "--commit",
+            "a3a67a307e",
+            "--job",
+            "rust-3"
+          ],
+          "command": "majordomus mesh trunk red --session fixer --commit a3a67a307e --job rust-3",
+          "description": "The commit whose validate run failed, the run and the failed job go to every linked runtime, and the session carries the red unless somebody already does; until a later commit's green pays it, only the carrier may claim the landing. It needs the running server; without one it exits 10.",
+          "expectation": "exits 10",
+          "id": "mesh-trunk",
+          "setup": [],
+          "title": "Put the trunk's red on the board and carry it"
+        }
+      ],
+      "executable": true,
+      "long_about": null,
+      "name": "trunk",
+      "parent_route": "/docs/cli/mesh/",
+      "path": [
+        "majordomus",
+        "mesh",
+        "trunk"
+      ],
+      "route": "/docs/cli/mesh/trunk/",
+      "usage": "majordomus mesh trunk [OPTIONS] <VERDICT>"
     },
     {
       "about": "Open, update or close a session on the mesh",
@@ -42266,10 +42503,10 @@
     }
   ],
   "counts": {
-    "arguments": 1833,
-    "commands": 266,
-    "examples": 265,
-    "runnable": 231
+    "arguments": 1845,
+    "commands": 267,
+    "examples": 266,
+    "runnable": 232
   },
   "declaration": "apps/majordomus-cli/src/cli.rs",
   "generator_version": "1.4.0",

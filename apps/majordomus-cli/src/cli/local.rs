@@ -411,6 +411,11 @@ pub const LOCAL: &[LocalCommand] = &[
         note: "runs mesh.beat on this checkout's running server, whose journal carries the session's beat to every linked runtime.",
     },
     LocalCommand {
+        command: "mesh trunk",
+        reason: LocalReason::RendersCapability("mesh.trunk"),
+        note: "runs mesh.trunk on this checkout's running server, whose journal carries the trunk's verdict to every linked runtime and whose claim admission holds the landing for the red's carrier.",
+    },
+    LocalCommand {
         command: "mesh session open",
         reason: LocalReason::RendersCapability("mesh.session.open"),
         note: "runs mesh.session.open on this checkout's running server, whose journal replicates the session.",

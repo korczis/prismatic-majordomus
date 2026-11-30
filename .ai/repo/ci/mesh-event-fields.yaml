@@ -82,6 +82,15 @@ fields:
   # before admission and signing; its other fields are identifiers, repository paths,
   # commits, RFC 3339 times and words of closed vocabularies, refused out of those bounds
   EventBody.RecordWritten.record: redacted
+  # a trunk verdict (I2709): identifiers, commits and a fixed vocabulary in clear; the failed
+  # jobs and a release's reason pass redact_secrets in Cooperation::trunk_verdict before signing
+  EventBody.TrunkVerdict.session: clear
+  EventBody.TrunkVerdict.verdict: clear
+  EventBody.TrunkVerdict.commit: clear
+  EventBody.TrunkVerdict.run: clear
+  EventBody.TrunkVerdict.jobs: redacted
+  EventBody.TrunkVerdict.pays: clear
+  EventBody.TrunkVerdict.reason: redacted
   # ------------------------------------------------------------- SessionInfo (session_opened)
   SessionInfo.session: clear
   SessionInfo.client: clear

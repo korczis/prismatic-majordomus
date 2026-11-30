@@ -475,6 +475,23 @@ holder stops beating. Which seats there are and which scope each one claims is
 (ADR 0167), the one record of it; this document does not copy the table. The Mesh screen of
 the UI (`/ui/mesh`) asks `mesh.state` for the live claims and draws who holds each seat now.
 
+### A red on the trunk holds the landing
+
+The trunk's verdict is one more event kind, `trunk_verdict` (I2709): `red` (the commit, the
+run, the failed jobs), `green` (a later commit and the red commits it pays) or `released` (the
+carrier's reason). The fold keeps one red-trunk entry, `trunk` in `mesh.state` and
+`mesh.peers`: the unpaid reds, their carrier, or how the last one was paid. The carrier is
+not declared: it is whichever session holds the live exclusive claim on `trunk/red`, so one
+session carries a red at a time, and a carrier that stops beating, closes or releases the
+claim leaves the seat vacant for the next. While a red is unpaid, admission refuses an
+exclusive claim that meets the landing seat (its scope as the cooperation rule names it) to
+every session but the carrier, as `trunk_red`; a claim that takes the vacant `trunk/red` in
+the same call is the carrier's. `mesh.trunk` writes the verdict (`majordomus mesh trunk red|green|release`): a
+green is proved by the writing checkout's history (`git merge-base --is-ancestor`), a release
+only by the live carrier, and a red's jobs and a release's reason are redacted before they
+are signed. [docs/INTEGRATION.md](@/docs/integration.md#an-expedited-landing) says how the landing
+seat uses it.
+
 ## Handovers
 
 `majordomus handover` writes a record under the checkout's `.ai/local/state/handovers/`.

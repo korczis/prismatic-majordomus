@@ -40,6 +40,7 @@ use crate::mesh::records::{
 };
 use crate::mesh::rendezvous::REGISTER_PATH;
 use crate::mesh::state::{ClaimView, CooperationState, HandoverView, SessionState};
+use crate::mesh::trunk::{self, RedTrunk, TrunkWrite, Verdict};
 use crate::mesh::{
     default_identity_path, MeshConfig, MeshDoctorReport, MeshStatus, NodeIdentity, NodeRecord,
     PublicIdentity, RegisterAnswer,
@@ -679,6 +680,7 @@ pub(super) fn map_error(e: CooperationError) -> CapabilityError {
         CooperationError::IdempotencyConflict(m) => {
             CapabilityError::Refused(format!("idempotency_conflict: {m}"))
         }
+        CooperationError::TrunkRed(_) => CapabilityError::Refused(format!("trunk_red: {e}")),
     }
 }
 
@@ -807,6 +809,10 @@ pub struct PeerTree {
     /// The digest of the cooperation state: equal digests, equal state.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub digest: Option<String>,
+    /// The red-trunk entry (I2709): the trunk's unpaid reds and their carrier, the first
+    /// thing a lander reads on the board; absent until anybody reads a red.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trunk: Option<RedTrunk>,
 }
 
 fn rank(l: StreamLiveness) -> u8 {
@@ -964,6 +970,7 @@ pub fn peer_tree(c: &Cooperation, query: &Query) -> PeerTree {
         machines,
         refused: status.refused,
         digest: Some(whole.digest),
+        trunk: whole.trunk,
     }
 }
 
@@ -979,6 +986,7 @@ fn mesh_peers(ctx: &Context, query: Query) -> Result<PeerTree, CapabilityError> 
             machines: Vec::new(),
             refused: Vec::new(),
             digest: None,
+            trunk: None,
         },
     })
 }
@@ -1626,6 +1634,156 @@ fn mesh_beat(ctx: &Context, input: BeatInput) -> Result<Written, CapabilityError
     }
     let session = session_of(ctx, input.session)?;
     c.beat(&session, input.phase, input.pid).map_err(map_error)
+}
+
+// ---------------------------------------------------------------- mesh.trunk
+
+#[derive(Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+/// The input of `mesh.trunk`: a verdict on the trunk (I2709).
+pub struct TrunkInput {
+    /// The writing session; the calling MCP session's own when omitted, and over MCP only
+    /// that one. Opened when new.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub session: Option<String>,
+    /// The client, for a session this opens; `cli` when omitted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub client: Option<String>,
+    /// `red` (a job of the trunk's validate run failed), `green` (the run of a later commit
+    /// succeeded) or `released` (the carrier releases the red, with a reason).
+    pub verdict: Verdict,
+    /// The trunk commit the run judged, for a red or a green.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub commit: Option<String>,
+    /// The run, as the forge numbers it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub run: Option<String>,
+    /// The failed jobs of a red.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub jobs: Vec<String>,
+    /// Why the carrier releases the red.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+    /// For a red: whether the reading session also carries it, by claiming `trunk/red`
+    /// exclusively, when nobody does; `true` when omitted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub carry: Option<bool>,
+}
+
+impl BenchmarkCases for TrunkInput {
+    fn benchmark_cases(_: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
+        vec![NamedCase::new(
+            "red",
+            TrunkInput {
+                session: Some("bench".into()),
+                client: None,
+                verdict: Verdict::Red,
+                commit: Some("a3a67a307e".into()),
+                run: Some("38470127001".into()),
+                jobs: vec!["rust (3)".into()],
+                reason: None,
+                carry: Some(false),
+            },
+        )]
+    }
+}
+
+/// The answer of `mesh.trunk`: what was written and the red-trunk entry after it.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[schemars(rename = "MeshTrunkAnswer")]
+pub struct TrunkAnswer {
+    /// The verdict's event; absent when a green found no unpaid red to pay.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub written: Option<Written>,
+    /// The carrier's claim this call took for a red.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub carried: Option<Written>,
+    /// The red commits a green paid.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub paid: Vec<String>,
+    /// The unpaid red commits a green does not descend from, or this checkout does not know.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub unpaid: Vec<String>,
+    /// The red-trunk entry after the call.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trunk: Option<RedTrunk>,
+}
+
+fn mesh_trunk(ctx: &Context, input: TrunkInput) -> Result<TrunkAnswer, CapabilityError> {
+    let c = cooperation(ctx)?;
+    if let (Some(peer), Some(named)) = (ctx.caller.as_ref(), input.session.as_deref()) {
+        let own = format!("board-{}", peer.as_str());
+        if !named.trim().is_empty() && named != own {
+            return Err(CapabilityError::Refused(format!(
+                "not_own: over MCP a session speaks of the trunk only for itself ({own}), not for '{named}'"
+            )));
+        }
+    }
+    let info = SessionInfo {
+        session: session_of(ctx, input.session)?,
+        client: input.client.unwrap_or_else(|| "cli".into()),
+        ..SessionInfo::default()
+    };
+    let commit = input.commit.map(|c| c.trim().to_ascii_lowercase());
+    let mut answer = TrunkAnswer {
+        written: None,
+        carried: None,
+        paid: Vec::new(),
+        unpaid: Vec::new(),
+        trunk: None,
+    };
+    let write = match input.verdict {
+        Verdict::Red => TrunkWrite {
+            commit,
+            run: input.run,
+            jobs: input.jobs,
+            ..TrunkWrite::red("", None, Vec::new())
+        },
+        Verdict::Green => {
+            let Some(green) = commit else {
+                return Err(CapabilityError::InvalidInput(
+                    "a green verdict names its commit".into(),
+                ));
+            };
+            let Some(open) = c.state().trunk.filter(|t| t.open) else {
+                answer.trunk = c.state().trunk;
+                return Ok(answer);
+            };
+            let root = std::path::Path::new(&ctx.index.repository.root);
+            let (paid, unpaid) =
+                trunk::paid_by(root, &green, &open.reds).map_err(CapabilityError::InvalidInput)?;
+            if paid.is_empty() {
+                return Err(CapabilityError::Refused(format!(
+                    "not_later: {green} descends from none of the unpaid red commits ({}): only a later trunk commit's green pays a red, and the carrier releases one that was not the code's",
+                    unpaid.join(", ")
+                )));
+            }
+            answer.paid = paid.clone();
+            answer.unpaid = unpaid;
+            TrunkWrite::green(&green, input.run, paid)
+        }
+        Verdict::Released => TrunkWrite::released(input.reason.as_deref().unwrap_or_default()),
+    };
+    let red = write.verdict == Verdict::Red;
+    answer.written = Some(c.trunk_verdict(&info, write).map_err(map_error)?);
+    let vacant = c
+        .state()
+        .trunk
+        .is_some_and(|t| t.open && t.carrier.is_none());
+    if red && vacant && input.carry != Some(false) {
+        // a session that took the seat in the meantime carries it: not this call's refusal
+        answer.carried = c
+            .claim(
+                &info,
+                vec![trunk::CARRIER_SCOPE.into()],
+                Some("carries the trunk's red".into()),
+                ClaimMode::Exclusive,
+                None,
+            )
+            .ok();
+    }
+    answer.trunk = c.state().trunk;
+    Ok(answer)
 }
 
 // ---------------------------------------------------------------- mesh.record.write / mesh.records
@@ -2415,6 +2573,19 @@ pub fn module() -> ModuleDescriptor {
                 handler: mesh_beat,
             },
             capability! {
+                id: "mesh.trunk",
+                kind: CapabilityKind::Command,
+                title: "Say the trunk's verdict: a red, the green that pays it, or its release",
+                description: "Write a verdict on the trunk to this runtime's journal, replicated to every linked runtime (I2709). `red` names the trunk commit whose validate run failed, the run and the failed jobs, and the reading session also carries it — an exclusive claim on `trunk/red` — when nobody does and `carry` is not false. While a red is unpaid `mesh.claim` refuses an exclusive claim on the landing seat (`campaign/*/landing`) to every session but its carrier, as `trunk_red`. `green` names a later trunk commit whose run succeeded; it pays every unpaid red commit this checkout proves is its strict ancestor, is refused as `not_later` when it pays none, and writes nothing while no red is unpaid. `released` is the carrier's alone (`not_own` otherwise, `not_found` with nothing unpaid) and says why; the reason is redacted before it is signed. Over MCP a session speaks only for itself. Answers the event, the carrier's claim taken, the reds paid and unpaid, and the red-trunk entry after it.",
+                input: TrunkInput,
+                output: TrunkAnswer,
+                stability: Stability::Experimental,
+                exposure: Exposure { mcp: mcp("majordomus_mesh_trunk"), http: post("/api/v1/mesh/trunk"), cli: None },
+                tags: ["mesh", "coordination", "cooperation"],
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::TransientState },
+                handler: mesh_trunk,
+            },
+            capability! {
                 id: "mesh.handover.publish",
                 kind: CapabilityKind::Command,
                 title: "Publish a handover to the mesh",
@@ -2633,6 +2804,11 @@ mod tests {
                 "mesh.beat",
                 Some("majordomus_mesh_beat"),
                 "/api/v1/mesh/beats",
+            ),
+            (
+                "mesh.trunk",
+                Some("majordomus_mesh_trunk"),
+                "/api/v1/mesh/trunk",
             ),
             (
                 "mesh.handover.publish",
@@ -3531,5 +3707,141 @@ mod tests {
             "the newest page names where to resume"
         );
         assert_eq!(newest.events[0].kind(), "claim_acquired");
+    }
+
+    /// `mesh.trunk` end to end over one context (I2709): a red read carries itself unless
+    /// told not to, a landing claim is refused as `trunk_red`, a green is proved against the
+    /// checkout's history — not the red commit itself, not an unknown one, not while nothing
+    /// is red — and pays the red; the board (peers, state) carries the entry; over MCP a
+    /// session speaks only for itself.
+    #[test]
+    fn mesh_trunk_reads_the_red_holds_the_landing_and_pays_it() {
+        let (repo, ctx) = context(true);
+        let c = cooperation();
+        ctx.mesh.attach_cooperation(std::sync::Arc::clone(&c));
+        let git = |args: &[&str]| {
+            let out = std::process::Command::new("git")
+                .args([
+                    "-c",
+                    "commit.gpgsign=false",
+                    "-c",
+                    "user.name=t",
+                    "-c",
+                    "user.email=t@example.com",
+                ])
+                .args(args)
+                .current_dir(repo.root())
+                .output()
+                .unwrap();
+            assert!(
+                out.status.success(),
+                "git {args:?}: {}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+            String::from_utf8(out.stdout).unwrap().trim().to_string()
+        };
+        git(&["init", "-q"]);
+        git(&["commit", "-q", "--allow-empty", "-m", "the red"]);
+        let red = git(&["rev-parse", "HEAD"]);
+        git(&["commit", "-q", "--allow-empty", "-m", "the fix"]);
+        let fix = git(&["rev-parse", "HEAD"]);
+        let input = |session: &str, verdict: Verdict, commit: Option<&str>| TrunkInput {
+            session: Some(session.into()),
+            client: None,
+            verdict,
+            commit: commit.map(str::to_string),
+            run: Some("38470127001".into()),
+            jobs: if verdict == Verdict::Red {
+                vec!["rust (3)".into()]
+            } else {
+                vec![]
+            },
+            reason: None,
+            carry: None,
+        };
+
+        // a green while nothing is red writes nothing
+        let quiet = mesh_trunk(&ctx, input("reader", Verdict::Green, Some(fix.as_str()))).unwrap();
+        assert!(quiet.written.is_none() && quiet.trunk.is_none() && quiet.paid.is_empty());
+
+        // a red not carried, then one the reader carries; upper case is a commit too
+        let mut uncarried = input(
+            "passer-by",
+            Verdict::Red,
+            Some(red[..10].to_uppercase().as_str()),
+        );
+        uncarried.carry = Some(false);
+        let answer = mesh_trunk(&ctx, uncarried).unwrap();
+        assert!(answer.written.is_some() && answer.carried.is_none());
+        assert_eq!(answer.trunk.as_ref().unwrap().reds[0].commit, red[..10]);
+        let answer = mesh_trunk(&ctx, input("reader", Verdict::Red, Some(&red[..10]))).unwrap();
+        let carried = answer.carried.expect("the reader carries the vacant red");
+        assert_eq!(
+            answer.trunk.unwrap().carrier_claim,
+            Some(carried.key.clone())
+        );
+        let again = mesh_trunk(&ctx, input("passer-by", Verdict::Red, Some(&red[..10]))).unwrap();
+        assert!(again.carried.is_none(), "the red already has its carrier");
+
+        // the board carries it, and the landing is the carrier's
+        let landing = ClaimInput {
+            session: Some("lander".into()),
+            client: None,
+            scope: vec!["campaign/x/landing".into()],
+            intent: None,
+            mode: None,
+            issue: None,
+            task: None,
+        };
+        let refused = mesh_claim(&ctx, landing).unwrap_err();
+        assert!(
+            matches!(&refused, CapabilityError::Refused(m) if m.starts_with("trunk_red: the trunk is red")),
+            "{refused:?}"
+        );
+        let tree = mesh_peers(&ctx, Query::default()).unwrap();
+        assert!(
+            tree.trunk.as_ref().is_some_and(|t| t.open),
+            "the board names the red"
+        );
+        let state = mesh_state(&ctx, Query::default()).unwrap();
+        assert!(state
+            .summary
+            .unwrap()
+            .trunk
+            .is_some_and(|t| t.carrier.is_some()));
+
+        // a green is proved: a commit, later than the red, that this checkout knows
+        let refused = mesh_trunk(&ctx, input("reader", Verdict::Green, None)).unwrap_err();
+        assert!(matches!(refused, CapabilityError::InvalidInput(_)));
+        let refused =
+            mesh_trunk(&ctx, input("reader", Verdict::Green, Some(red.as_str()))).unwrap_err();
+        assert!(
+            matches!(&refused, CapabilityError::Refused(m) if m.starts_with("not_later:")),
+            "{refused:?}"
+        );
+        let unknown = "0123456789abcdef0123456789abcdef01234567";
+        let refused = mesh_trunk(&ctx, input("reader", Verdict::Green, Some(unknown))).unwrap_err();
+        assert!(matches!(&refused, CapabilityError::InvalidInput(m) if m.contains("fetch")));
+
+        // over MCP a session speaks of the trunk only for itself
+        let board = crate::peers::PeerBoard::new();
+        let peer = board.attach(crate::peers::Transport::Http);
+        let mcp = ctx.for_caller(peer);
+        let forged =
+            mesh_trunk(&mcp, input("reader", Verdict::Green, Some(fix.as_str()))).unwrap_err();
+        assert!(matches!(&forged, CapabilityError::Refused(m) if m.starts_with("not_own:")));
+
+        let paid = mesh_trunk(&ctx, input("reader", Verdict::Green, Some(fix.as_str()))).unwrap();
+        assert_eq!(paid.paid, [red[..10].to_string()]);
+        assert!(paid.unpaid.is_empty());
+        assert!(!paid.trunk.unwrap().open);
+
+        // a release with nothing unpaid is refused, and says so
+        let mut release = input("reader", Verdict::Released, None);
+        release.reason = Some("again".into());
+        assert!(matches!(
+            mesh_trunk(&ctx, release),
+            Err(CapabilityError::NotFound(_))
+        ));
     }
 }

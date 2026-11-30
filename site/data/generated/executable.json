@@ -2613,6 +2613,23 @@
       "tool": "majordomus_mesh"
     },
     {
+      "api_anchor": "/docs/api/mesh/#op-mesh-trunk",
+      "claims": [],
+      "cli": null,
+      "id": "mesh.trunk",
+      "kind": "command",
+      "module": "mesh",
+      "module_route": "/registry/modules/mesh/",
+      "resource": null,
+      "route": "/registry/capabilities/mesh-trunk/",
+      "slug": "mesh-trunk",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/mesh.rs",
+      "tests": [],
+      "title": "Say the trunk's verdict: a red, the green that pays it, or its release",
+      "tool": "majordomus_mesh_trunk"
+    },
+    {
       "api_anchor": "/docs/api/mesh/#op-mesh-verify",
       "claims": [],
       "cli": null,
@@ -4802,7 +4819,7 @@
     ]
   },
   "counts": {
-    "capabilities": 235,
+    "capabilities": 236,
     "claims": 93,
     "modules": 62
   },
@@ -5948,6 +5965,11 @@
           "id": "mesh.status",
           "route": "/registry/capabilities/mesh-status/",
           "slug": "mesh-status"
+        },
+        {
+          "id": "mesh.trunk",
+          "route": "/registry/capabilities/mesh-trunk/",
+          "slug": "mesh-trunk"
         },
         {
           "id": "mesh.verify",

@@ -588,8 +588,9 @@ impl HandoverBody {
 /// The vocabulary is small on purpose: everything the mesh coordinates is a session, a
 /// claim, a handover or a review, a node's offer of the build cache it serves (ADR 0157
 /// agreed that one, I2671), and a typed coordination record (the owner's decision of
-/// 2026-11-20, I4665); an event that would need another kind is a feature that has not been
-/// agreed. The `kind` tag is what goes on the wire, so it is protocol —
+/// 2026-11-20, I4665), and the trunk's verdict with which a red holds the landing for its
+/// carrier (I2709, the owner's planned issue); an event that would need another kind is a
+/// feature that has not been agreed. The `kind` tag is what goes on the wire, so it is protocol —
 /// two executables of different ages read the same word for the same event.
 ///
 /// ```
@@ -765,6 +766,34 @@ pub enum EventBody {
         /// The record at this revision.
         record: crate::mesh::records::RecordBody,
     },
+    /// A session read the trunk's verdict, or the red's carrier released it (I2709): a red
+    /// names the commit, the run and its failed jobs; a green of a later commit names the
+    /// red commits it pays, which the writer's checkout proved are its ancestors; a release
+    /// says why. The fold (`mesh::trunk`) keeps the board's red-trunk entry, and while a red
+    /// is unpaid `mesh.claim` refuses the landing seat to all but its carrier. A runtime
+    /// older than the kind stores and relays it opaque, as it does every kind it does not
+    /// know.
+    TrunkVerdict {
+        /// The writing session within the stream.
+        session: String,
+        /// `red`, `green` or `released`.
+        verdict: crate::mesh::trunk::Verdict,
+        /// The trunk commit the run judged; absent from a release.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        commit: Option<String>,
+        /// The run that judged it, as the forge numbers it.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        run: Option<String>,
+        /// The failed jobs of a red, one line each.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        jobs: Vec<String>,
+        /// The red commits a green pays.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pays: Vec<String>,
+        /// Why the carrier released the red: redacted before it is signed.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        reason: Option<String>,
+    },
 }
 
 /// The longest lifetime a build-cache offer may state, in seconds: an hour. An offer lives
@@ -892,7 +921,8 @@ impl BuildCacheOffer {
 pub const REVIEW_BODY_MAX: usize = 8 * 1024;
 
 /// The event kinds this executable interprets: the cooperation fold reads the first nine
-/// and `record_written` (I4665), `mesh::build_cache::offer` the build-cache two. An event
+/// with `record_written` (I4665) and `trunk_verdict` (I2709), `mesh::build_cache::offer` the
+/// build-cache two. An event
 /// naming another kind is stored and relayed, never interpreted.
 pub const KNOWN_KINDS: &[&str] = &[
     "session_opened",
@@ -909,6 +939,7 @@ pub const KNOWN_KINDS: &[&str] = &[
     "build_cache_withdrawn",
     "build_host_observed",
     "record_written",
+    "trunk_verdict",
 ];
 
 impl EventBody {
@@ -941,6 +972,7 @@ impl EventBody {
             EventBody::BuildCacheWithdrawn { .. } => "build_cache_withdrawn",
             EventBody::BuildHostObserved { .. } => "build_host_observed",
             EventBody::RecordWritten { .. } => "record_written",
+            EventBody::TrunkVerdict { .. } => "trunk_verdict",
         }
     }
 
@@ -1133,6 +1165,26 @@ impl EventBody {
                 Ok(())
             }
             EventBody::RecordWritten { record } => record.validate(),
+            EventBody::TrunkVerdict {
+                session,
+                verdict,
+                commit,
+                run,
+                jobs,
+                pays,
+                reason,
+            } => {
+                ident("session", session)?;
+                crate::mesh::trunk::TrunkWrite {
+                    verdict: *verdict,
+                    commit: commit.clone(),
+                    run: run.clone(),
+                    jobs: jobs.clone(),
+                    pays: pays.clone(),
+                    reason: reason.clone(),
+                }
+                .validate()
+            }
         }
     }
 }

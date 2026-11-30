@@ -5,7 +5,7 @@
 
 The mesh of this process: discovery — authenticated observations of other running Majordomus instances in one registry — and cooperation — authenticated links to trusted runtimes of the same repository, replicating sessions, claims, handovers and reviews through one journal every runtime folds into the same state. Discovery grants nothing; a link is admitted per peer, and nothing a peer sends executes anything here.
 
-Stability: experimental. Capabilities: 33.
+Stability: experimental. Capabilities: 34.
 
 ## `mesh.beat` — Say a session is making progress
 
@@ -779,6 +779,37 @@ Whether the mesh runs in this process and why not when it does not; this node's 
 Input: none.
 
 Output: `MeshStatus`.
+
+## `mesh.trunk` — Say the trunk's verdict: a red, the green that pays it, or its release
+
+Write a verdict on the trunk to this runtime's journal, replicated to every linked runtime (I2709). `red` names the trunk commit whose validate run failed, the run and the failed jobs, and the reading session also carries it — an exclusive claim on `trunk/red` — when nobody does and `carry` is not false. While a red is unpaid `mesh.claim` refuses an exclusive claim on the landing seat (`campaign/*/landing`) to every session but its carrier, as `trunk_red`. `green` names a later trunk commit whose run succeeded; it pays every unpaid red commit this checkout proves is its strict ancestor, is refused as `not_later` when it pays none, and writes nothing while no red is unpaid. `released` is the carrier's alone (`not_own` otherwise, `not_found` with nothing unpaid) and says why; the reason is redacted before it is signed. Over MCP a session speaks only for itself. Answers the event, the carrier's claim taken, the reds paid and unpaid, and the red-trunk entry after it.
+
+| | |
+|---|---|
+| kind | command |
+| stability | experimental |
+| MCP tool | `majordomus_mesh_trunk` |
+| HTTP | `POST /api/v1/mesh/trunk` |
+| cache | — |
+| benchmark | waived (transient_state) |
+| provenance | builtin majordomus_cli::capability::builtin::mesh |
+| tags | mesh, coordination, cooperation |
+
+| input | type | required | description |
+|---|---|---|---|
+| `session` | string or null | no | The writing session; the calling MCP session's own when omitted, and over MCP only
+that one. Opened when new. |
+| `client` | string or null | no | The client, for a session this opens; `cli` when omitted. |
+| `verdict` | MeshTrunkVerdict | yes | `red` (a job of the trunk's validate run failed), `green` (the run of a later commit
+succeeded) or `released` (the carrier releases the red, with a reason). |
+| `commit` | string or null | no | The trunk commit the run judged, for a red or a green. |
+| `run` | string or null | no | The run, as the forge numbers it. |
+| `jobs` | array | no | The failed jobs of a red. |
+| `reason` | string or null | no | Why the carrier releases the red. |
+| `carry` | boolean or null | no | For a red: whether the reading session also carries it, by claiming `trunk/red`
+exclusively, when nobody does; `true` when omitted. |
+
+Output: `MeshTrunkAnswer`.
 
 ## `mesh.verify` — Prove cooperation now
 
