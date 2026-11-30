@@ -85777,6 +85777,71 @@
         }
       },
       {
+        "id": "majordomus://issue/I4899",
+        "kind": "issue",
+        "label": "I4899",
+        "summary": "A background watcher is a bounded bash script: scripts/wait-until replaces zsh wait loops whose trap 'kill 0' re-signals its own group and grows without bound",
+        "route": "/cockpit/objects/issue/i4899",
+        "source": ".ai/repo/project/issues/I4899.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "scripts/wait-until prints the successful round's stdout and exits 0; exits 11 at the deadline naming the last exit and stderr; bounds a hung command by the deadline; exits 13 past --max-rss-mb",
+            "TERM to its pid and to its process group ends it within 2 s with exit 143 and leaves neither the command nor the command's child alive, nor its temporary directory",
+            "280 rounds at 0.01 s keep its RSS within 1 MB",
+            "No tracked file under bin, lib, scripts, share, .githooks, .claude/hooks, test, .github or the justfiles answers TERM, INT or HUP with kill 0 outside a comment",
+            "majordomus shell check is clean with the new record"
+          ],
+          "created_at": "2026-11-30",
+          "depends_on": [],
+          "evidence_required": [
+            "a_background_watcher_is_a_bounded_bash_script"
+          ],
+          "milestone": "automation",
+          "non_scope": [
+            "The Monitor tool and the agent harness's own shell, which are not this repository's",
+            "majordomus monitor --follow/--until busy polling (tracked separately)",
+            "A typed capability replacing scripts/wait-until (the exemption's removal condition)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/wait-until",
+            "test/cases/4869_a_background_watcher_is_a_bounded_bash_script.sh",
+            ".ai/repo/automation/inventory.jsonl",
+            ".ai/repo/knowledge/curated/a-background-watcher-is-a-bounded-bash-script.md",
+            "docs/WORKTREES.md",
+            ".ai/repo/project/issues/I4899.yaml"
+          ],
+          "slug": "a-background-watcher-is-bounded",
+          "validation": [
+            "bash test/run.sh 4869_a_background_watcher_is_a_bounded_bash_script",
+            "majordomus shell check",
+            "scripts/ci/english-only-check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/a-background-watcher-is-a-bounded-bash-script",
+        "kind": "knowledge",
+        "label": "a-background-watcher-is-a-bounded-bash-script",
+        "summary": "A background watcher is a bounded bash script",
+        "route": "/cockpit/objects/knowledge/a-background-watcher-is-a-bounded-bash-script",
+        "source": ".ai/repo/knowledge/curated/a-background-watcher-is-a-bounded-bash-script.md",
+        "status": "verified",
+        "facts": {
+          "class": "lesson",
+          "date": "2026-11-30",
+          "epistemics": "observed",
+          "tags": [
+            "post-mortem",
+            "disk",
+            "memory",
+            "agents"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -114241,6 +114306,13 @@
         "label": "test/cases/484_the_version_is_authored_once.sh",
         "route": "/cockpit/objects/test/test-cases-484-the-version-is-authored-once-sh",
         "source": "test/cases/484_the_version_is_authored_once.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4869_a_background_watcher_is_a_bounded_bash_script.sh",
+        "kind": "test",
+        "label": "test/cases/4869_a_background_watcher_is_a_bounded_bash_script.sh",
+        "route": "/cockpit/objects/test/test-cases-4869-a-background-watcher-is-a-bounded-bash-script-sh",
+        "source": "test/cases/4869_a_background_watcher_is_a_bounded_bash_script.sh"
       },
       {
         "id": "majordomus://test/test/cases/486_rustdoc_composition.sh",
@@ -157255,6 +157327,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4899",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4899",
+        "target": "majordomus://milestone/automation",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://knowledge/a-background-watcher-is-a-bounded-bash-script",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -165200,6 +165287,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4869_a_background_watcher_is_a_bounded_bash_script.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/486_rustdoc_composition.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -170326,8 +170418,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4630,
-      "edges": 10412,
+      "nodes": 4633,
+      "edges": 10416,
       "acyclic": false,
       "truncated": false
     }
