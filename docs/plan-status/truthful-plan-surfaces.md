@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [truthful-plan-surfaces](https://majordomus.dev/plan/truthful-plan-surfaces/) | ACTIVE | 25/52 | 21 | 5 | 0 | 1 | 0 | Every plan surface draws every milestone in the graph's order, each issue with its declared status beside the delivery stage inferred from branches, pull requests, merges, tags and the published site; a merged but unrecorded issue turns the trunk red past a window; no milestone carries a typed version; every relationship is a drawn, clickable diagram; every code block is highlighted by one engine with one token-derived palette. |
+| [truthful-plan-surfaces](https://majordomus.dev/plan/truthful-plan-surfaces/) | ACTIVE | 25/53 | 22 | 5 | 0 | 1 | 0 | Every plan surface draws every milestone in the graph's order, each issue with its declared status beside the delivery stage inferred from branches, pull requests, merges, tags and the published site; a merged but unrecorded issue turns the trunk red past a window; no milestone carries a typed version; every relationship is a drawn, clickable diagram; every code block is highlighted by one engine with one token-derived palette. |
 
 ## Issues
 
@@ -67,6 +67,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4702](https://majordomus.dev/plan/i4702/) | READY | 0 | — | An issue whose work is its records declares `delivery: record`, and drift reads it as delivered by its evidence, not as done without trace |
 | [I4704](https://majordomus.dev/plan/i4704/) | READY | 0 | — | plan.findings derives every open finding from the layer: what is blocked, left out of scope with no follow-up, handed to another repository, not run, partial or drifting, each with its locator |
 | [I4810](https://majordomus.dev/plan/i4810/) | DONE | 0 | — | homepage-check holds the hero's delivery counts to the delivery the page renders: the build's reading when the build carries one, the committed projection otherwise |
+| [I4911](https://majordomus.dev/plan/i4911/) | READY | 0 | — | A retitled pull request is judged again by merge-delivery without a person re-running the run |
 
 ## Findings
 
@@ -264,6 +265,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3757` | shares docs/PLANNING.md with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I3757` | shares lib/project.sh with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I3757` | shares lib/plan_json.awk with I4792; they may not run concurrently |
+| WARN | `scope_conflict` | `I3757` | shares docs/PLANNING.md with I4911; they may not run concurrently |
 | WARN | `scope_conflict` | `I3762` | shares apps/majordomus-cli/src/plan.rs with I3763; they may not run concurrently |
 | WARN | `scope_conflict` | `I3762` | shares docs/generated with I3810; they may not run concurrently |
 | WARN | `scope_conflict` | `I3762` | shares docs/generated with I3841; they may not run concurrently |
@@ -325,6 +327,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3763` | shares docs/PLANNING.md with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I3763` | shares docs/PLANNING.md with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I3763` | shares docs/PLANNING.md with I4792; they may not run concurrently |
+| WARN | `scope_conflict` | `I3763` | shares docs/PLANNING.md with I4911; they may not run concurrently |
 | WARN | `scope_conflict` | `I3764` | shares site/templates/index.html with I3765; they may not run concurrently |
 | WARN | `scope_conflict` | `I3764` | shares site/templates/index.html with I3766; they may not run concurrently |
 | WARN | `scope_conflict` | `I3764` | shares site/templates/plan-section.html with I3841; they may not run concurrently |
@@ -336,10 +339,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4596` | shares docs/PLANNING.md with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I4596` | shares docs/PLANNING.md with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I4596` | shares docs/PLANNING.md with I4792; they may not run concurrently |
+| WARN | `scope_conflict` | `I4596` | shares docs/PLANNING.md with I4911; they may not run concurrently |
 | WARN | `scope_conflict` | `I4702` | shares docs/PLANNING.md with I4704; they may not run concurrently |
 | WARN | `scope_conflict` | `I4702` | shares lib/plan.sh with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I4702` | shares lib/plan.sh with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I4702` | shares lib/plan.sh with I4792; they may not run concurrently |
+| WARN | `scope_conflict` | `I4702` | shares docs/PLANNING.md with I4911; they may not run concurrently |
 | WARN | `scope_conflict` | `I4704` | shares share/skeleton/policy.yaml with I4706; they may not run concurrently |
 | WARN | `scope_conflict` | `I4704` | shares apps/majordomus-cli/src/capability/builtin/plan.rs with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I4704` | shares share/skeleton/policy.yaml with I4781; they may not run concurrently |
@@ -352,3 +357,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4704` | shares docs/CLI.md with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I4704` | shares share/schemas/majordomus/policy/policy.v1.schema.json with I4806; they may not run concurrently |
 | WARN | `scope_conflict` | `I4704` | shares docs/CLI.md with I4808; they may not run concurrently |
+| WARN | `scope_conflict` | `I4704` | shares docs/PLANNING.md with I4911; they may not run concurrently |
