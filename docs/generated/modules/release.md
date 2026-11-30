@@ -9,7 +9,7 @@ Stability: implemented. Capabilities: 5.
 
 ## `release.analysis` — What the public contract did, and the smallest version it allows
 
-The public capability surface of this tree against the one the last release published, every movement of it named with the reason it counts for what it does, and the smallest version this tree may therefore declare. The compatibility level is measured from the contract rather than read off the commit subjects: a capability, route, MCP tool, command, or a required field of either schema that a caller could hold and cannot any more is breaking whatever the commit that removed it called itself. What the commits said about themselves is carried beside the verdict as evidence, and the answer says when the two disagree.
+The public capability surface of this tree against the one the last release published, every movement of it named with the reason it counts for what it does, and the smallest version this tree may therefore declare. The compatibility level is measured from the contract rather than read off the commit subjects: a capability, route, MCP tool, command, or a required field of either schema that a caller could hold and cannot any more is breaking whatever the commit that removed it called itself. What the commits said about themselves is carried beside the verdict as evidence, and the answer says when the two disagree. When the trunk the tree lands on (`base`, by default the trunk this repository names) commits `release.allocation: landing`, a pull request does not raise the version (ADR 0134): one that leaves it alone passes with the note `version-allocated-at-landing` and `landing` says what its landing allocates, and one that declares any number other than its fork's, its allocation or one a `Version-Allocated` trailer names is refused as `version-raised-by-hand`; the trunk itself is still held to the requirement.
 
 | | |
 |---|---|
@@ -26,6 +26,9 @@ The public capability surface of this tree against the one the last release publ
 |---|---|---|---|
 | `since` | string or null | no | A ref to compare with instead of the last release: `v0.4.0`, or any commit that
 carries a committed registry. |
+| `base` | string or null | no | The trunk this tree lands on, whose committed policy says whether the version is
+allocated at landing (ADR 0134); when absent, the remote-tracking ref of the trunk this
+repository names, and no trunk at all when it names none. |
 
 Output: `ReleaseVersionPlan`.
 

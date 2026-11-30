@@ -13019,6 +13019,16 @@ cli:
               global: false
               possible_values: []
               defaults: []
+            - name: base
+              long: base
+              positional: false
+              help: "The trunk this tree lands on, whose committed policy says whether the version is allocated at landing; when absent, the remote-tracking ref of the trunk this repository names"
+              value_name: REF
+              takes_value: true
+              required: false
+              global: false
+              possible_values: []
+              defaults: []
             - name: explain
               long: explain
               positional: false

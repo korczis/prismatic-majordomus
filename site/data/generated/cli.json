@@ -20422,6 +20422,18 @@
           "value_name": "REF"
         },
         {
+          "defaults": [],
+          "global": false,
+          "help": "The trunk this tree lands on, whose committed policy says whether the version is allocated at landing; when absent, the remote-tracking ref of the trunk this repository names",
+          "long": "base",
+          "name": "base",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "REF"
+        },
+        {
           "defaults": [
             "false"
           ],
@@ -42266,7 +42278,7 @@
     }
   ],
   "counts": {
-    "arguments": 1833,
+    "arguments": 1834,
     "commands": 266,
     "examples": 265,
     "runnable": 231

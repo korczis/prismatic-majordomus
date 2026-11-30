@@ -3961,6 +3961,7 @@ majordomus release analyze [OPTIONS]
 | argument | value | default | description |
 |---|---|---|---|
 | `--since` | `<REF>` | — | Measure against this ref instead of the last release |
+| `--base` | `<REF>` | — | The trunk this tree lands on, whose committed policy says whether the version is allocated at landing; when absent, the remote-tracking ref of the trunk this repository names |
 | `--explain` | flag | — | Name every movement of the contract and the reason it counts for what it does |
 | `--repo` | `<PATH>` | — | Start the search for the repository root here (default: the current directory) (accepted by every subcommand) |
 | `--discovery` | `vcs` \| `filesystem` | `vcs` | How declarative files are enumerated (accepted by every subcommand) — `vcs`: Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree; `filesystem`: A walk of the work tree with the same glob semantics; untracked files included |

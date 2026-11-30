@@ -1544,7 +1544,8 @@ pub fn select(
     registry: &crate::capability::registry::CapabilityRegistry,
     objects: &[Object],
 ) -> Selection {
-    let plan = super::compat::analyze(root, registry, objects, None).map_err(|e| e.to_string());
+    let plan =
+        super::compat::analyze(root, registry, objects, None, None).map_err(|e| e.to_string());
     let contract = match &plan {
         Ok(p) => p.measured_version(),
         Err(why) => Err(why.clone()),

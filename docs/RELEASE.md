@@ -74,6 +74,19 @@ out by breaking. The rule is `project.the-version-is-measured@2`; the gate is `v
 selected by the `rust`, `rust-generated` and `distribution` path classes so that it runs
 before a change lands rather than only on a full plan.
 
+**Under `release.allocation: landing` a pull request does not raise the version**
+([ADR 0134](../.ai/repo/adrs/0134-the-version-is-allocated-at-landing.md), slice C). The
+policy that decides it is the one the trunk commits — `--base`, by default the trunk the
+repository names — never the branch's own. A pull request may carry only a number it did
+not choose: the version where it forked, the version its landing allocates
+(`release next`), or one a `Version-Allocated` trailer between the fork and the head names.
+Leaving the version alone passes, with the note `version-allocated-at-landing` and the plan's
+`landing` saying what the landing allocates; any other number is the error
+`version-raised-by-hand`, exit 10, naming the number, the trunk's and the allocation, and the
+fix is to put the version back where the branch forked. The trunk itself is still held to
+what the contract requires. Under `off` nothing of this applies and the plan is byte for byte
+what it was.
+
 ### Where a removal is written down
 
 Neither of the two documents that would hold it is authored, so the answer is not "write it
