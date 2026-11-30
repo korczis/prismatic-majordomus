@@ -242,7 +242,7 @@ step before it passed:
 | readiness | `devtask.issue`'s verdict | refused `not_ready: <issue>: <reason>; blocked by …` |
 | preflight | `intents.preflight` for the issue | refused `invalid_intent: <issue>: <the preflight's refusal>` |
 | claim | would the issue's exclusive mesh claim be admitted now? asked through the same admission `Cooperation::claim` applies, and not taken | refused `claim_conflict: <issue> is claimed on the mesh: session … holds …` |
-| worker | the attached MCP peer whose call this is | **`pending`**, with the reason: nothing is created and nothing failed |
+| worker | the attached MCP peer whose call this is | **`queued`**, with the reason: one execution of `devtask.run` is held `queued` under the key, with an `execution.diagnostic` (`not_placed`) saying why; no worktree is made and no claim taken until something places it (I4880; placement is I4881's) |
 | worktree | `worktree.create` on `feature/<id>-<slug>` | its own refusal |
 | execution | `executions.start` of `devtask.run` for the issue, under the key | its own refusal |
 
@@ -250,7 +250,10 @@ step before it passed:
 
 
 A refusal at any of the first four steps creates nothing: no worktree, no execution, no
-claim. The answer carries the standing (`started`, `deduplicated` or `pending`), every step
+claim. Requests under one key are answered one at a time, from the key's lookup to the
+execution they record, so two sent at once (a double click, two tabs) are one execution and
+never a second worktree or run (I4880; I4878 planned the race). The answer carries the
+standing (`started`, `deduplicated` or `queued`), every step
 with what it found, the branch, the worktree, the worker and the execution with its links.
 The claim itself is taken by the execution, as [above](#an-execution-for-an-issue-holds-its-claim),
 before `devtask.run` enters its handler; a claim taken by somebody else between the question
@@ -259,13 +262,37 @@ and the start refuses the execution there, with the holder named.
 `devtask.run` is the worker's run, and it is reachable only through `executions.start`: it
 declares no route, tool or command of its own. It is handed to the attached peer that asked
 — work is never pushed to a peer that did not ask for it, which is why a request over plain
-HTTP or `majordomus run` answers `pending` — and lasts while that peer stays attached: the
+HTTP or `majordomus run` is held `queued` — and lasts while that peer stays attached: the
 same position id, attached at the same instant, because a position id is reused by the next
 client to connect. It ends `succeeded` when the worker detaches (`DELETE /mcp`, a closed
 session), `cancelled` when asked to stop, and `failed` on its deadline (`deadline_minutes`,
 60 by default, a day at most); started for a worker that is no longer attached it is refused
 `no_worker`. What the worker did is in the worktree, and is verified by what verifies a
 branch, never by the run.
+
+### Implementing from a page: `devtask.start`
+
+The issue, milestone and intent inspectors of `/ui` (`/ui/prs?issue=`, `/ui/roadmap?milestone=`,
+`/ui/roadmap?intent=`) carry one Implement action (I4880). It asks `devtask.start`
+(`POST /api/v1/devtask/start`, the MCP tool `majordomus_devtask_start`) and never a browser
+dialog: the confirmation is the server's.
+
+<div class="overflow-x-auto" tabindex="0">
+
+| request | answer |
+|---|---|
+| `{"kind":"issue","id":"I1"}` | a preview, `standing: preview`: the issues it admits now (one issue when its readiness allows; for a milestone the first set of its waves that may run at once, as `devtask.milestone` partitions them; for an intent that, milestone by milestone, with no two admitted issues sharing a scope path), each with the key it would start under (`implement-<issue>`, or the issue request's `idempotency_key`), every issue it leaves with why, the effect, and `confirmation.token`, standing five minutes. Nothing starts |
+| the same with `"confirmation": <token>` | `standing: started`: `devtask.implement`'s answer for each admitted issue, one execution each |
+| a token this server did not issue, that expired, or that was issued for another subject, issue or key | refused `422` `unconfirmed: <why>; nothing was started` |
+| from another host, another origin or a rebound domain | refused `403` by the router before anything runs (ADR 0126) |
+
+</div>
+
+
+A confirmation is not spent by its use: it is bound to the keys, so a repeated confirmed start
+(a double click, a second tab confirming its own preview) is answered the executions the keys
+already started. The confirmations are held in the server's memory and end with it
+(`execution::confirmation`).
 
 ## One plane per checkout: `majordomus run` and the server
 
@@ -567,7 +594,8 @@ answers the ones this process is running with.
 | the state machine, its transitions and the refusal of an invalid one | behaviourally verified, every pair of states (`execution::model`, `execution::store`) |
 | the transition table through the public surface: listed by `executions.protocol` and the OpenAPI document, a legal and an illegal move reported, a stop of an unknown outcome, a reconciliation, a newer schema refused | behaviourally verified (`test/cases/4001_the_execution_state_machine_names_authorizing_to_unknown_outcome.sh`) |
 | a worker that authorises, claims or verifies an execution | not implemented here; the states and events exist for it |
-| `devtask.implement`: pending with nobody attached, `invalid_intent` and `claim_conflict` creating nothing, one run holding the issue's claim in a new worktree, the same request answered the same run, the run ending with its worker | behaviourally verified (`devtask`, `execution::claim`, `test/cases/4003_devtask_implement_claims_creates_and_starts_once.sh`) |
+| `devtask.implement`: one run held queued, saying why, with nobody attached, `invalid_intent` and `claim_conflict` creating nothing, one run holding the issue's claim in a new worktree, the same request answered the same run, two sent at once answered one run, the run ending with its worker | behaviourally verified (`devtask`, `execution::claim`, `test/cases/4003_devtask_implement_claims_creates_and_starts_once.sh`) |
+| `devtask.start`: a preview starts nothing, only the server's own confirmation starts, another machine or origin is refused, a double click and two tabs answer one execution, a milestone starts what its waves admit | experimental (`devtask`, `execution::confirmation`, `apps/majordomus-cli/tests/ui_implement_action.rs`, `test/cases/4873_the_ui_implement_walk_reads_an_issue.sh` (steps 20 and 30 of `test/fixtures/ui-implement`)) |
 | the store's bounds and the behaviour at each: eviction, truncation, lag, a gone subscriber | behaviourally verified (`execution::store`) |
 | redaction from the schema, through references, arrays and maps | behaviourally verified (`execution::redact`) |
 | the handshake, the framing and SHA-1 against the published vectors | behaviourally verified (`http::ws`) |

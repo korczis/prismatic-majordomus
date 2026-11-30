@@ -9,7 +9,8 @@
 #                 with a check that fails before its work and passes after it
 #   I0002         waits for I0001, so the page has a dependent to name
 #   the-answer-is-known
-#                 the intent I0001 serves
+#                 the intent I0001 serves, its plan critiqued, so that intents.preflight lets the
+#                 work serving it start (I4880's Implement asks it)
 ui_implement_fixture() {
   "$MJ" init >/dev/null
   pj_init
@@ -44,6 +45,21 @@ satisfaction:
     criterion: The answer the work owes is in its scope
     evidence: test
     ref: checks/the-answer-holds.sh
+YAML
+  mkdir -p .ai/repo/project/critiques
+  cat > .ai/repo/project/critiques/the-answer-is-known.yaml <<'YAML'
+intent: the-answer-is-known
+reviewed_at: HEAD
+reviewed_by: the fixture
+findings:
+  - id: thin
+    class: insufficient_work
+    subject: the-answer-is-known#the-answer-holds
+    finding: The work is one file.
+    blocking: true
+    resolution:
+      state: planned
+      issue: I0001
 YAML
   git add -A >/dev/null
   git commit -qm "the fixture the Implement walk is walked on"

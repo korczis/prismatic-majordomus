@@ -41,6 +41,7 @@
     "op-devtask-implement": "docs/api/devtask/",
     "op-devtask-issue": "docs/api/devtask/",
     "op-devtask-milestone": "docs/api/devtask/",
+    "op-devtask-start": "docs/api/devtask/",
     "op-directories-list": "docs/api/directories/",
     "op-distribution-artifact": "docs/api/distribution/",
     "op-distribution-build": "docs/api/distribution/",
@@ -227,6 +228,7 @@
     "schema-Actor": "docs/api/shared/",
     "schema-ActorKind": "docs/api/shared/",
     "schema-AdmitCommand": "docs/api/mesh/",
+    "schema-AdmittedIssue": "docs/api/devtask/",
     "schema-AdrRef": "docs/api/product/",
     "schema-AdvisorCapacity": "docs/api/reasoning/",
     "schema-AdvisorCircuit": "docs/api/reasoning/",
@@ -791,6 +793,7 @@
     "schema-LedgerMark": "docs/api/knowledge-base/",
     "schema-LeftBranch": "docs/api/integration/",
     "schema-LeftBranchReport": "docs/api/integration/",
+    "schema-LeftIssue": "docs/api/devtask/",
     "schema-Libc": "docs/api/distribution/",
     "schema-LifecycleStage": "docs/api/gates/",
     "schema-LimitsView": "docs/api/executions/",
@@ -1248,6 +1251,7 @@
     "schema-Standing": "docs/api/worktree/",
     "schema-StartInput": "docs/api/executions/",
     "schema-StartPoint": "docs/api/worktree/",
+    "schema-StartStanding": "docs/api/devtask/",
     "schema-StartedExecution": "docs/api/shared/",
     "schema-State": "docs/api/repository/",
     "schema-StateView": "docs/api/session-domain/",
@@ -1363,9 +1367,13 @@
     "schema-WhoEvidence": "docs/api/mesh/",
     "schema-WhoOwner": "docs/api/mesh/",
     "schema-WhoReport": "docs/api/mesh/",
+    "schema-WorkConfirmation": "docs/api/devtask/",
     "schema-WorkItem": "docs/api/proceed/",
+    "schema-WorkKind": "docs/api/devtask/",
     "schema-WorkOrder": "docs/api/proceed/",
     "schema-WorkStanding": "docs/api/worktree/",
+    "schema-WorkStartAnswer": "docs/api/devtask/",
+    "schema-WorkStartInput": "docs/api/devtask/",
     "schema-WorkflowCatalogue": "docs/api/environment/",
     "schema-WorkflowDescriptor": "docs/api/environment/",
     "schema-WorkflowEntrypoint": "docs/api/environment/",
@@ -1441,8 +1449,8 @@
   },
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
-    "operations": 223,
-    "schemas": 1153,
+    "operations": 224,
+    "schemas": 1160,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -1580,6 +1588,7 @@
     "devtask.implement": "devtask",
     "devtask.issue": "devtask",
     "devtask.milestone": "devtask",
+    "devtask.start": "devtask",
     "directories.list": "directories",
     "distribution.artifact": "distribution",
     "distribution.build": "distribution",
@@ -1770,6 +1779,7 @@
     "Actor": "shared",
     "ActorKind": "shared",
     "AdmitCommand": "mesh",
+    "AdmittedIssue": "devtask",
     "AdrRef": "product",
     "AdvisorCapacity": "reasoning",
     "AdvisorCircuit": "reasoning",
@@ -2334,6 +2344,7 @@
     "LedgerMark": "knowledge-base",
     "LeftBranch": "integration",
     "LeftBranchReport": "integration",
+    "LeftIssue": "devtask",
     "Libc": "distribution",
     "LifecycleStage": "gates",
     "LimitsView": "executions",
@@ -2791,6 +2802,7 @@
     "Standing": "worktree",
     "StartInput": "executions",
     "StartPoint": "worktree",
+    "StartStanding": "devtask",
     "StartedExecution": "shared",
     "State": "repository",
     "StateView": "session-domain",
@@ -2906,9 +2918,13 @@
     "WhoEvidence": "mesh",
     "WhoOwner": "mesh",
     "WhoReport": "mesh",
+    "WorkConfirmation": "devtask",
     "WorkItem": "proceed",
+    "WorkKind": "devtask",
     "WorkOrder": "proceed",
     "WorkStanding": "worktree",
+    "WorkStartAnswer": "devtask",
+    "WorkStartInput": "devtask",
     "WorkflowCatalogue": "environment",
     "WorkflowDescriptor": "environment",
     "WorkflowEntrypoint": "environment",
@@ -3145,6 +3161,49 @@
       "used_by": [],
       "used_by_schemas": [
         "FirewallReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One issue the work admits now, under the key it starts with.",
+      "home": "devtask",
+      "is_enum": false,
+      "name": "AdmittedIssue",
+      "properties": [
+        {
+          "description": "The issue.",
+          "name": "issue",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Its title.",
+          "name": "title",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The key its execution is held under.",
+          "name": "idempotency_key",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The branch its work is on.",
+          "name": "branch",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WorkStartAnswer"
       ],
       "values": [],
       "variants": []
@@ -22472,6 +22531,7 @@
         "devtask.implement",
         "devtask.issue",
         "devtask.milestone",
+        "devtask.start",
         "directories.list",
         "distribution.model",
         "distribution.artifact",
@@ -29530,7 +29590,7 @@
       "variants": []
     },
     {
-      "description": "The answer of `devtask.implement`: where the request stands, every step it took, and —\nwhen it started or found one — the execution with the links to follow it.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{ImplementAnswer, ImplementStanding};\nlet pending = ImplementAnswer {\n    issue: \"I4003\".into(), standing: ImplementStanding::Pending,\n    idempotency_key: \"implement-I4003\".into(), branch: \"feature/I4003-x\".into(),\n    steps: vec![], pending: Some(\"no worker is attached\".into()),\n    worker: None, worktree: None, execution: None,\n};\nlet json = serde_json::to_value(&pending).unwrap();\nassert_eq!(json[\"standing\"], \"pending\");\nassert!(json.get(\"execution\").is_none(), \"nothing was started, and nothing says so\");\n```",
+      "description": "The answer of `devtask.implement`: where the request stands, every step it took, and —\nwhen it started or found one — the execution with the links to follow it.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{ImplementAnswer, ImplementStanding};\nlet queued = ImplementAnswer {\n    issue: \"I4003\".into(), standing: ImplementStanding::Queued,\n    idempotency_key: \"implement-I4003\".into(), branch: \"feature/I4003-x\".into(),\n    steps: vec![], queued_because: Some(\"no worker is attached\".into()),\n    worker: None, worktree: None, execution: None,\n};\nlet json = serde_json::to_value(&queued).unwrap();\nassert_eq!(json[\"standing\"], \"queued\");\nassert!(json.get(\"worktree\").is_none(), \"nothing was made, and nothing says so\");\n```",
       "home": "devtask",
       "is_enum": false,
       "name": "ImplementAnswer",
@@ -29543,7 +29603,7 @@
           "type": "string"
         },
         {
-          "description": "`started`, `deduplicated` or `pending`. A refusal is not an answer: it is an error\nnaming its cause (`not_ready`, `invalid_intent`, `claim_conflict`).",
+          "description": "`started`, `deduplicated` or `queued`. A refusal is not an answer: it is an error\nnaming its cause (`not_ready`, `invalid_intent`, `claim_conflict`).",
           "name": "standing",
           "refs": [
             "ImplementStanding"
@@ -29575,8 +29635,8 @@
           "type": "array of ImplementStep"
         },
         {
-          "description": "Why the request is pending; absent otherwise.",
-          "name": "pending",
+          "description": "Why the run is queued rather than started; absent otherwise.",
+          "name": "queued_because",
           "refs": [],
           "required": false,
           "type": "string | null"
@@ -29609,7 +29669,9 @@
       "used_by": [
         "devtask.implement"
       ],
-      "used_by_schemas": [],
+      "used_by_schemas": [
+        "WorkStartAnswer"
+      ],
       "values": [],
       "variants": []
     },
@@ -29650,12 +29712,12 @@
       "variants": []
     },
     {
-      "description": "Where a request to implement an issue stands once it is answered.\n\n```\nuse majordomus_cli::capability::builtin::devtask::ImplementStanding;\nlet words: Vec<String> = [ImplementStanding::Started, ImplementStanding::Deduplicated,\n    ImplementStanding::Pending].iter()\n    .map(|s| serde_json::to_value(s).unwrap().as_str().unwrap().to_string()).collect();\nassert_eq!(words, [\"started\", \"deduplicated\", \"pending\"]);\n```",
+      "description": "Where a request to implement an issue stands once it is answered.\n\n```\nuse majordomus_cli::capability::builtin::devtask::ImplementStanding;\nlet words: Vec<String> = [ImplementStanding::Started, ImplementStanding::Deduplicated,\n    ImplementStanding::Queued].iter()\n    .map(|s| serde_json::to_value(s).unwrap().as_str().unwrap().to_string()).collect();\nassert_eq!(words, [\"started\", \"deduplicated\", \"queued\"]);\n```",
       "home": "devtask",
       "is_enum": true,
       "name": "ImplementStanding",
       "properties": [],
-      "type": "\"started\" | \"deduplicated\" | \"pending\"",
+      "type": "\"started\" | \"deduplicated\" | \"queued\"",
       "used_by": [],
       "used_by_schemas": [
         "ImplementAnswer"
@@ -29670,8 +29732,8 @@
           "value": "deduplicated"
         },
         {
-          "description": "Everything that could be judged was judged and passed, but no worker is attached to\ntake the run: nothing was created, and the request may be sent again by a worker.",
-          "value": "pending"
+          "description": "Everything that could be judged was judged and passed, but no worker is attached to\ntake the run: one execution of the run is held `queued` under the key, saying why, with\nno worktree made and no claim taken, until something places it (I4880, I4881).",
+          "value": "queued"
         }
       ],
       "variants": []
@@ -35000,6 +35062,35 @@
       "used_by": [],
       "used_by_schemas": [
         "IntegrationCleanup"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One issue the work leaves now, and why.",
+      "home": "devtask",
+      "is_enum": false,
+      "name": "LeftIssue",
+      "properties": [
+        {
+          "description": "The issue.",
+          "name": "issue",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Why it is not started now, in the words of what decided it.",
+          "name": "why",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WorkStartAnswer"
       ],
       "values": [],
       "variants": []
@@ -60812,6 +60903,29 @@
       ]
     },
     {
+      "description": "Whether an answer is a preview or the starts it confirmed.\n\n```\nuse majordomus_cli::capability::builtin::devtask::StartStanding;\nassert_eq!(serde_json::to_value(StartStanding::Preview).unwrap(), \"preview\");\n```",
+      "home": "devtask",
+      "is_enum": true,
+      "name": "StartStanding",
+      "properties": [],
+      "type": "\"preview\" | \"started\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "WorkStartAnswer"
+      ],
+      "values": [
+        {
+          "description": "Nothing started: this is what would, and the confirmation that starts it.",
+          "value": "preview"
+        },
+        {
+          "description": "The confirmed starts were made; `started` holds each answer.",
+          "value": "started"
+        }
+      ],
+      "variants": []
+    },
+    {
       "description": "The answer of `executions.start`: the execution, flattened as every other execution\nanswer is, and whether this start began it or was answered one its idempotency key had\nalready started.\n\n```\nuse majordomus_cli::capability::builtin::StartedExecution;\nuse majordomus_cli::synthetic::SyntheticRepository;\nlet repo = SyntheticRepository::small().unwrap();\nlet ctx = repo.context().unwrap();\nlet input = serde_json::json!({\n    \"capability\": \"executions.demonstrate\",\n    \"input\": { \"steps\": 1, \"delay_ms\": 0 },\n    \"idempotency_key\": \"click-1\",\n});\nlet start = || -> StartedExecution {\n    serde_json::from_value(ctx.execute(\"executions.start\", input.clone()).unwrap()).unwrap()\n};\nlet (first, again) = (start(), start());\nassert!(!first.deduplicated && again.deduplicated);\nassert_eq!(first.view.execution.id, again.view.execution.id);\n```",
       "home": "shared",
       "is_enum": false,
@@ -67038,6 +67152,35 @@
       "variants": []
     },
     {
+      "description": "The confirmation a preview hands out.",
+      "home": "devtask",
+      "is_enum": false,
+      "name": "WorkConfirmation",
+      "properties": [
+        {
+          "description": "What the confirmed request sends back as `confirmation`.",
+          "name": "token",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "How many seconds it stands from the preview.",
+          "name": "expires_in_seconds",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WorkStartAnswer"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "One unit of ordered work: a capability, its input, and what a worker needs to run it.",
       "home": "proceed",
       "is_enum": false,
@@ -67106,6 +67249,34 @@
         "WorkOrder"
       ],
       "values": [],
+      "variants": []
+    },
+    {
+      "description": "What a page asks to implement: one issue, a milestone or an intent.\n\n```\nuse majordomus_cli::capability::builtin::devtask::WorkKind;\nassert_eq!(WorkKind::Milestone.as_str(), \"milestone\");\nassert_eq!(serde_json::to_value(WorkKind::Intent).unwrap(), \"intent\");\n```",
+      "home": "devtask",
+      "is_enum": true,
+      "name": "WorkKind",
+      "properties": [],
+      "type": "\"issue\" | \"milestone\" | \"intent\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "WorkStartAnswer",
+        "WorkStartInput"
+      ],
+      "values": [
+        {
+          "description": "One issue of the plan.",
+          "value": "issue"
+        },
+        {
+          "description": "A milestone: the issues its waves admit now.",
+          "value": "milestone"
+        },
+        {
+          "description": "An intent: the issues the waves of its milestones admit now.",
+          "value": "intent"
+        }
+      ],
       "variants": []
     },
     {
@@ -67237,6 +67408,148 @@
           "value": "abandoned"
         }
       ],
+      "variants": []
+    },
+    {
+      "description": "The answer of `devtask.start`.",
+      "home": "devtask",
+      "is_enum": false,
+      "name": "WorkStartAnswer",
+      "properties": [
+        {
+          "description": "What was asked for.",
+          "name": "kind",
+          "refs": [
+            "WorkKind"
+          ],
+          "required": true,
+          "type": "WorkKind"
+        },
+        {
+          "description": "Its id.",
+          "name": "id",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Its title.",
+          "name": "title",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "`preview` or `started`.",
+          "name": "standing",
+          "refs": [
+            "StartStanding"
+          ],
+          "required": true,
+          "type": "StartStanding"
+        },
+        {
+          "description": "The effect of the capability that starts each issue, as its descriptor classifies it.",
+          "name": "effect",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What a confirmed start does, in words.",
+          "name": "does",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The issues it admits now, each under its key.",
+          "name": "admitted",
+          "refs": [
+            "AdmittedIssue"
+          ],
+          "required": true,
+          "type": "array of AdmittedIssue"
+        },
+        {
+          "description": "Every issue it leaves, and why.",
+          "name": "left",
+          "refs": [
+            "LeftIssue"
+          ],
+          "required": true,
+          "type": "array of LeftIssue"
+        },
+        {
+          "description": "On a preview that admits something: the confirmation that starts exactly it.",
+          "name": "confirmation",
+          "refs": [
+            "WorkConfirmation"
+          ],
+          "required": false,
+          "type": "WorkConfirmation | null"
+        },
+        {
+          "description": "On a confirmed start: `devtask.implement`'s answer for each admitted issue, one\nexecution each.",
+          "name": "started",
+          "refs": [
+            "ImplementAnswer"
+          ],
+          "required": false,
+          "type": "array of ImplementAnswer"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "devtask.start"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The input of `devtask.start`: what to implement and, once the server confirmed it, the\nconfirmation.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{WorkKind, WorkStartInput};\nlet input: WorkStartInput = serde_json::from_str(r#\"{\"kind\":\"issue\",\"id\":\"I4880\"}\"#).unwrap();\nassert_eq!((input.kind, input.confirmation), (WorkKind::Issue, None));\n```",
+      "home": "devtask",
+      "is_enum": false,
+      "name": "WorkStartInput",
+      "properties": [
+        {
+          "description": "`issue`, `milestone` or `intent`.",
+          "name": "kind",
+          "refs": [
+            "WorkKind"
+          ],
+          "required": true,
+          "type": "WorkKind"
+        },
+        {
+          "description": "Its id, as the canonical model spells it.",
+          "name": "id",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The key an issue starts under; `implement-<issue>`, `devtask.implement`'s own default,\nwhen absent, so that a double click and a second tab are one execution. Only an issue\ntakes one: a milestone's and an intent's issues each start under their own default.",
+          "name": "idempotency_key",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The confirmation a preview of exactly this work handed out. Absent, the answer is the\npreview and nothing starts; present, it must be one this server issued for this\nsubject, these issues and these keys, or nothing starts and the reason is given.",
+          "name": "confirmation",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "devtask.start"
+      ],
+      "used_by_schemas": [],
+      "values": [],
       "variants": []
     },
     {
@@ -70635,7 +70948,7 @@
           "cache_detail": "",
           "cli": "",
           "curl": "curl -s -X POST \"http://127.0.0.1:8741/api/v1/devtask/implement\" -H \"content-type: application/json\" -d '{\"issue\":\"I0001\"}'",
-          "description": "Take one issue as one request (I4003): a key that already started an execution for it answers that execution (`deduplicated`) and creates nothing; otherwise the issue's readiness as `devtask.issue` derives it (refused `not_ready` with the reason and the blockers), `intents.preflight` (refused `invalid_intent` with its refusal), whether the issue's exclusive mesh claim would be admitted now (refused `claim_conflict` naming each holder), the worker — the attached MCP peer that asked; with none the answer is `pending` and nothing is created — then `worktree.create` on `feature/<id>-<slug>` and `executions.start` of `devtask.run` for the issue under the key (default `implement-<issue>`), whose execution takes the issue's claim before it runs (I4004). A refusal creates nothing. The answer is the standing, every step with what it found, the branch, the worktree, the worker and the execution with its links.",
+          "description": "Take one issue as one request (I4003): a key that already started an execution for it answers that execution (`deduplicated`) and creates nothing; otherwise the issue's readiness as `devtask.issue` derives it (refused `not_ready` with the reason and the blockers), `intents.preflight` (refused `invalid_intent` with its refusal), whether the issue's exclusive mesh claim would be admitted now (refused `claim_conflict` naming each holder), the worker — the attached MCP peer that asked; with none, one execution of `devtask.run` is held `queued` under the key with a diagnostic saying why, no worktree is made and no claim taken, and the answer is `queued` — then `worktree.create` on `feature/<id>-<slug>` and `executions.start` of `devtask.run` for the issue under the key (default `implement-<issue>`), whose execution takes the issue's claim before it runs (I4004). A refusal creates nothing. Requests under one key are answered one at a time, so two sent at once are one execution. The answer is the standing, every step with what it found, the branch, the worktree, the worker and the execution with its links.",
           "home": "devtask",
           "id": "devtask.implement",
           "kind": "command",
@@ -70843,6 +71156,70 @@
           "result_schema": "MilestoneGraph",
           "stability": "behaviorally_verified",
           "summary": "One milestone as an executable dependency graph"
+        },
+        {
+          "benchmark": "waived",
+          "benchmark_reason": "transient_state",
+          "body_examples": [],
+          "body_schema": "WorkStartInput",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "",
+          "curl": "curl -s -X POST \"http://127.0.0.1:8741/api/v1/devtask/start\" -H \"content-type: application/json\" -d '{}'",
+          "description": "What a page's Implement action asks (I4880). Without `confirmation` the answer is a preview and nothing starts: the issues the work admits now — one issue when its readiness allows it; for a milestone the first set of its waves that may run at once, as `devtask.milestone` partitions them; for an intent that, milestone by milestone, with no two admitted issues sharing a scope path — each under the idempotency key it would start with (`implement-<issue>` unless an issue's request names one), every issue it leaves with why, the effect, and a confirmation this server issued for exactly that subject, those issues and those keys, standing five minutes. Only a request carrying that confirmation starts, through `devtask.implement` for each admitted issue, one execution each; a confirmation this server did not issue, that expired, or that was issued for another subject, issue or key is refused `unconfirmed` with the reason, and nothing starts. A repeated confirmed start, a double click or a second tab, is answered the executions the keys already started. A start writes the repository: no remote caller and no other origin is admitted (ADR 0126).",
+          "home": "devtask",
+          "id": "devtask.start",
+          "kind": "command",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_devtask_start",
+          "method": "POST",
+          "parameters": [],
+          "path": "/api/v1/devtask/start",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::devtask",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Implement an issue, a milestone or an intent: a preview, the server's confirmation, then one execution each: the result.",
+              "schema": "WorkStartAnswer",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`conflict`: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started.",
+              "schema": "ErrorBody",
+              "status": "409"
+            },
+            {
+              "description": "`refused`: The command was understood and turned down for the reason the message gives.",
+              "schema": "ErrorBody",
+              "status": "422"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "WorkStartAnswer",
+          "stability": "experimental",
+          "summary": "Implement an issue, a milestone or an intent: a preview, the server's confirmation, then one execution each"
         }
       ],
       "slug": "devtask"

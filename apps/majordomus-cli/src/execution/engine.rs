@@ -150,6 +150,7 @@ pub struct ExecutionEngine {
     inner: Mutex<Inner>,
     stopping: AtomicBool,
     validators: Mutex<BTreeMap<String, Arc<jsonschema::Validator>>>,
+    confirmations: super::confirmation::Confirmations,
 }
 
 impl std::fmt::Debug for ExecutionEngine {
@@ -177,12 +178,18 @@ impl ExecutionEngine {
             }),
             stopping: AtomicBool::new(false),
             validators: Mutex::new(BTreeMap::new()),
+            confirmations: super::confirmation::Confirmations::default(),
         }
     }
 
     /// The store, for the capabilities that read it.
     pub fn store(&self) -> &Arc<ExecutionStore> {
         &self.store
+    }
+
+    /// The confirmations this server issued before a start that writes (I4880).
+    pub fn confirmations(&self) -> &super::confirmation::Confirmations {
+        &self.confirmations
     }
 
     fn lock(&self) -> std::sync::MutexGuard<'_, Inner> {
@@ -378,18 +385,7 @@ impl ExecutionEngine {
 
         let id = ExecutionId::fresh();
         let stored = redact(&c.input.schema, &input);
-        // the issue is part of the request a key names: one key, one input, two issues is
-        // two requests. Without an issue the digest is the input's alone, as it always was.
-        let digested = match &issue {
-            Some(issue) => serde_json::json!({ "input": &input, "issue": issue }),
-            None => input.clone(),
-        };
-        let idempotency = idempotency_key.map(|key| Idempotency {
-            key,
-            digest: crate::policy::sha256_hex(&crate::capability::executor::canonical_json(
-                &digested,
-            )),
-        });
+        let idempotency = idempotency_of(idempotency_key, &input, issue.as_deref());
         let seed = Seed {
             capability: c.id.as_str(),
             title: &c.title,
@@ -444,6 +440,104 @@ impl ExecutionEngine {
                 deduplicated: false,
             })
             .ok_or(forgotten)
+    }
+
+    /// Record an execution that nothing in this process runs yet: held `queued` under its
+    /// idempotency key, with a diagnostic saying why, until what places it takes it up
+    /// (I4880; placing it is I4881's).
+    ///
+    /// The key is held as [`Self::submit_with`] holds it, in the same one step of the store,
+    /// so a repeated request, or two sent at once, is answered this one execution
+    /// (`deduplicated`) and records nothing. Unlike a start, nothing is queued for a worker of
+    /// this engine and no claim is asked for: an execution held this way takes the issue's
+    /// claim when it is placed, not before. Its input is the run's as far as it is known
+    /// before placement, so it is not held to the capability's input schema, which describes
+    /// a placed run.
+    ///
+    /// ```
+    /// use majordomus_cli::execution::{Actor, ActorKind, ExecutionState, IdempotencyKey, StartOptions};
+    /// use majordomus_cli::synthetic::SyntheticRepository;
+    /// let repo = SyntheticRepository::small().unwrap();
+    /// let ctx = repo.context().unwrap();
+    /// let hold = || ctx.executions.hold(
+    ///     &ctx,
+    ///     "executions.demonstrate",
+    ///     serde_json::json!({ "issue": "I1" }),
+    ///     Actor::of(ActorKind::Http),
+    ///     StartOptions { idempotency_key: Some(IdempotencyKey::parse("k").unwrap()), issue: Some("I1".into()) },
+    ///     "no worker is attached",
+    /// );
+    /// let first = hold().unwrap();
+    /// assert_eq!(first.execution.state, ExecutionState::Queued);
+    /// let again = hold().unwrap();
+    /// assert!(again.deduplicated && again.execution.id == first.execution.id);
+    /// assert_eq!(ctx.executions.queued(), 0, "nothing waits for this engine's workers");
+    /// ```
+    pub fn hold(
+        &self,
+        ctx: &Context,
+        capability: &str,
+        input: Value,
+        actor: Actor,
+        options: StartOptions,
+        why: &str,
+    ) -> Result<Submitted, SubmitError> {
+        let StartOptions {
+            idempotency_key,
+            issue,
+        } = options;
+        let issue = issue
+            .as_deref()
+            .map(super::model::parse_issue)
+            .transpose()
+            .map_err(SubmitError::InvalidInput)?;
+        let c = ctx
+            .registry
+            .get(capability)
+            .ok_or_else(|| SubmitError::UnknownCapability(capability.to_string()))?;
+        let id = ExecutionId::fresh();
+        let idempotency = idempotency_of(idempotency_key, &input, issue.as_deref());
+        let seed = Seed {
+            capability: c.id.as_str(),
+            title: &c.title,
+            input: redact(&c.input.schema, &input),
+            cancellable: c.execution.cancellable,
+            actor,
+            repository: repository_of(ctx),
+        };
+        match self.store.create_once(id.clone(), seed, idempotency) {
+            Ok(Admission::Created(_)) => {}
+            Ok(Admission::Existing(execution)) => {
+                return Ok(Submitted {
+                    execution: *execution,
+                    deduplicated: true,
+                })
+            }
+            Err(conflict) => return Err(SubmitError::Conflict(conflict)),
+        }
+        self.store.publish(&id, EventPayload::Queued { ahead: 0 });
+        self.store.publish(
+            &id,
+            EventPayload::Diagnostic(super::model::ExecutionDiagnostic {
+                severity: crate::model::Severity::Info,
+                code: "not_placed".into(),
+                summary: format!("queued, not placed: {why}"),
+                detail: None,
+                suggestion: Some(
+                    "it runs once a worker takes it; the same request is answered this execution meanwhile"
+                        .into(),
+                ),
+            }),
+        );
+        self.store
+            .get(&id)
+            .map(|execution| Submitted {
+                execution,
+                deduplicated: false,
+            })
+            .ok_or_else(|| {
+                SubmitError::Unavailable("the execution was forgotten as it was created".into())
+            })
     }
 
     /// Start whatever may start now: the bound on concurrent handlers, and the serial
@@ -771,6 +865,25 @@ fn failure(id: &ExecutionId, error: &CapabilityError) -> ExecutionError {
         suggestion,
         correlation_id: id.to_string(),
     }
+}
+
+/// What an idempotency key is matched against: the digest of the input in canonical JSON, and
+/// of the issue with it when the start names one. The issue is part of the request a key
+/// names: one key, one input, two issues is two requests. Without an issue the digest is the
+/// input's alone, as it always was.
+fn idempotency_of(
+    key: Option<IdempotencyKey>,
+    input: &Value,
+    issue: Option<&str>,
+) -> Option<Idempotency> {
+    let digested = match issue {
+        Some(issue) => serde_json::json!({ "input": input, "issue": issue }),
+        None => input.clone(),
+    };
+    key.map(|key| Idempotency {
+        key,
+        digest: crate::policy::sha256_hex(&crate::capability::executor::canonical_json(&digested)),
+    })
 }
 
 /// Which repository this process runs executions against. Never the request's idea of it:

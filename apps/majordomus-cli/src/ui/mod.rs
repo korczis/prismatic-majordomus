@@ -49,6 +49,7 @@ pub(crate) mod evidence;
 pub(crate) mod governance;
 pub(crate) mod icons;
 pub(crate) mod idd;
+pub(crate) mod implement;
 pub(crate) mod intent;
 pub(crate) mod issues;
 pub(crate) mod knowledge;

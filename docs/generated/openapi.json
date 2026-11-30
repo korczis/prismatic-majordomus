@@ -4316,7 +4316,7 @@
       "post": {
         "operationId": "devtask.implement",
         "summary": "Implement an issue: readiness, preflight, claim, worktree and one run",
-        "description": "Take one issue as one request (I4003): a key that already started an execution for it answers that execution (`deduplicated`) and creates nothing; otherwise the issue's readiness as `devtask.issue` derives it (refused `not_ready` with the reason and the blockers), `intents.preflight` (refused `invalid_intent` with its refusal), whether the issue's exclusive mesh claim would be admitted now (refused `claim_conflict` naming each holder), the worker — the attached MCP peer that asked; with none the answer is `pending` and nothing is created — then `worktree.create` on `feature/<id>-<slug>` and `executions.start` of `devtask.run` for the issue under the key (default `implement-<issue>`), whose execution takes the issue's claim before it runs (I4004). A refusal creates nothing. The answer is the standing, every step with what it found, the branch, the worktree, the worker and the execution with its links.",
+        "description": "Take one issue as one request (I4003): a key that already started an execution for it answers that execution (`deduplicated`) and creates nothing; otherwise the issue's readiness as `devtask.issue` derives it (refused `not_ready` with the reason and the blockers), `intents.preflight` (refused `invalid_intent` with its refusal), whether the issue's exclusive mesh claim would be admitted now (refused `claim_conflict` naming each holder), the worker — the attached MCP peer that asked; with none, one execution of `devtask.run` is held `queued` under the key with a diagnostic saying why, no worktree is made and no claim taken, and the answer is `queued` — then `worktree.create` on `feature/<id>-<slug>` and `executions.start` of `devtask.run` for the issue under the key (default `implement-<issue>`), whose execution takes the issue's claim before it runs (I4004). A refusal creates nothing. Requests under one key are answered one at a time, so two sent at once are one execution. The answer is the standing, every step with what it found, the branch, the worktree, the worker and the execution with its links.",
         "tags": [
           "devtask"
         ],
@@ -4640,6 +4640,117 @@
           "tool": "majordomus_devtask_milestone"
         },
         "x-majordomus-cli": "devtask milestone"
+      }
+    },
+    "/api/v1/devtask/start": {
+      "post": {
+        "operationId": "devtask.start",
+        "summary": "Implement an issue, a milestone or an intent: a preview, the server's confirmation, then one execution each",
+        "description": "What a page's Implement action asks (I4880). Without `confirmation` the answer is a preview and nothing starts: the issues the work admits now — one issue when its readiness allows it; for a milestone the first set of its waves that may run at once, as `devtask.milestone` partitions them; for an intent that, milestone by milestone, with no two admitted issues sharing a scope path — each under the idempotency key it would start with (`implement-<issue>` unless an issue's request names one), every issue it leaves with why, the effect, and a confirmation this server issued for exactly that subject, those issues and those keys, standing five minutes. Only a request carrying that confirmation starts, through `devtask.implement` for each admitted issue, one execution each; a confirmation this server did not issue, that expired, or that was issued for another subject, issue or key is refused `unconfirmed` with the reason, and nothing starts. A repeated confirmed start, a double click or a second tab, is answered the executions the keys already started. A start writes the repository: no remote caller and no other origin is admitted (ADR 0126).",
+        "tags": [
+          "devtask"
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The input of `devtask.start`.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkStartInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Implement an issue, a milestone or an intent: a preview, the server's confirmation, then one execution each: the result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkStartAnswer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: The input names something the repository does not hold.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict`: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`refused`: The command was understood and turned down for the reason the message gives.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "x-majordomus-id": "devtask.start",
+        "x-majordomus-kind": "command",
+        "x-majordomus-stability": "experimental",
+        "x-majordomus-provenance": {
+          "source": "builtin",
+          "module": "majordomus_cli::capability::builtin::devtask"
+        },
+        "x-majordomus-benchmark": {
+          "policy": "waived",
+          "reason": "transient_state"
+        },
+        "x-majordomus-cache": {
+          "policy": "disabled"
+        },
+        "x-majordomus-effect": "repository_mutation",
+        "x-majordomus-mcp": {
+          "tool": "majordomus_devtask_start"
+        }
       }
     },
     "/api/v1/directories": {
@@ -23526,6 +23637,34 @@
           "line"
         ],
         "description": "One command that admits a rule: the rule's label, its argument vector exactly as\n`apply` executes it, and the same quoted as one line a person pastes into a root\nshell. The two are projections of one vector, so what the report shows is what runs.\n\n```\nuse std::net::Ipv4Addr;\nuse majordomus_cli::mesh::firewall::{plan, render, AdmitCommand, Backend};\nuse majordomus_cli::mesh::MeshConfig;\n\nlet config: MeshConfig = serde_json::from_value(serde_json::json!({\n    \"schema\": \"mesh/v1\", \"kind\": \"mesh-declaration\", \"id\": \"doc\", \"enabled\": true,\n})).unwrap();\nlet p = plan(Some(&config), &[Ipv4Addr::new(10, 0, 0, 2)], None);\nlet commands: Vec<AdmitCommand> = render(Backend::Ufw, &p, None);\nassert_eq!(commands[0].argv[0], \"ufw\");\nassert_eq!(commands[0].rule, \"udp/7741 to 239.255.77.77 from any\");\nassert_eq!(commands[0].line, \"ufw allow in proto udp to 239.255.77.77 port 7741 comment 'majordomus mesh: multicast discovery'\");\n```"
+      },
+      "AdmittedIssue": {
+        "type": "object",
+        "properties": {
+          "issue": {
+            "type": "string",
+            "description": "The issue."
+          },
+          "title": {
+            "type": "string",
+            "description": "Its title."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "The key its execution is held under."
+          },
+          "branch": {
+            "type": "string",
+            "description": "The branch its work is on."
+          }
+        },
+        "required": [
+          "issue",
+          "title",
+          "idempotency_key",
+          "branch"
+        ],
+        "description": "One issue the work admits now, under the key it starts with."
       },
       "AdrRef": {
         "type": "object",
@@ -43750,7 +43889,7 @@
           },
           "standing": {
             "$ref": "#/components/schemas/ImplementStanding",
-            "description": "`started`, `deduplicated` or `pending`. A refusal is not an answer: it is an error\nnaming its cause (`not_ready`, `invalid_intent`, `claim_conflict`)."
+            "description": "`started`, `deduplicated` or `queued`. A refusal is not an answer: it is an error\nnaming its cause (`not_ready`, `invalid_intent`, `claim_conflict`)."
           },
           "idempotency_key": {
             "type": "string",
@@ -43767,12 +43906,12 @@
             },
             "description": "The steps, in the order they ran."
           },
-          "pending": {
+          "queued_because": {
             "type": [
               "string",
               "null"
             ],
-            "description": "Why the request is pending; absent otherwise."
+            "description": "Why the run is queued rather than started; absent otherwise."
           },
           "worker": {
             "type": [
@@ -43807,7 +43946,7 @@
           "branch",
           "steps"
         ],
-        "description": "The answer of `devtask.implement`: where the request stands, every step it took, and —\nwhen it started or found one — the execution with the links to follow it.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{ImplementAnswer, ImplementStanding};\nlet pending = ImplementAnswer {\n    issue: \"I4003\".into(), standing: ImplementStanding::Pending,\n    idempotency_key: \"implement-I4003\".into(), branch: \"feature/I4003-x\".into(),\n    steps: vec![], pending: Some(\"no worker is attached\".into()),\n    worker: None, worktree: None, execution: None,\n};\nlet json = serde_json::to_value(&pending).unwrap();\nassert_eq!(json[\"standing\"], \"pending\");\nassert!(json.get(\"execution\").is_none(), \"nothing was started, and nothing says so\");\n```"
+        "description": "The answer of `devtask.implement`: where the request stands, every step it took, and —\nwhen it started or found one — the execution with the links to follow it.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{ImplementAnswer, ImplementStanding};\nlet queued = ImplementAnswer {\n    issue: \"I4003\".into(), standing: ImplementStanding::Queued,\n    idempotency_key: \"implement-I4003\".into(), branch: \"feature/I4003-x\".into(),\n    steps: vec![], queued_because: Some(\"no worker is attached\".into()),\n    worker: None, worktree: None, execution: None,\n};\nlet json = serde_json::to_value(&queued).unwrap();\nassert_eq!(json[\"standing\"], \"queued\");\nassert!(json.get(\"worktree\").is_none(), \"nothing was made, and nothing says so\");\n```"
       },
       "ImplementInput": {
         "type": "object",
@@ -43856,11 +43995,11 @@
           },
           {
             "type": "string",
-            "const": "pending",
-            "description": "Everything that could be judged was judged and passed, but no worker is attached to\ntake the run: nothing was created, and the request may be sent again by a worker."
+            "const": "queued",
+            "description": "Everything that could be judged was judged and passed, but no worker is attached to\ntake the run: one execution of the run is held `queued` under the key, saying why, with\nno worktree made and no claim taken, until something places it (I4880, I4881)."
           }
         ],
-        "description": "Where a request to implement an issue stands once it is answered.\n\n```\nuse majordomus_cli::capability::builtin::devtask::ImplementStanding;\nlet words: Vec<String> = [ImplementStanding::Started, ImplementStanding::Deduplicated,\n    ImplementStanding::Pending].iter()\n    .map(|s| serde_json::to_value(s).unwrap().as_str().unwrap().to_string()).collect();\nassert_eq!(words, [\"started\", \"deduplicated\", \"pending\"]);\n```"
+        "description": "Where a request to implement an issue stands once it is answered.\n\n```\nuse majordomus_cli::capability::builtin::devtask::ImplementStanding;\nlet words: Vec<String> = [ImplementStanding::Started, ImplementStanding::Deduplicated,\n    ImplementStanding::Queued].iter()\n    .map(|s| serde_json::to_value(s).unwrap().as_str().unwrap().to_string()).collect();\nassert_eq!(words, [\"started\", \"deduplicated\", \"queued\"]);\n```"
       },
       "ImplementStep": {
         "type": "object",
@@ -48082,6 +48221,24 @@
           "refreshed_by"
         ],
         "description": "The last report of the branches merged pull requests left on origin, as `prs cleanup`\nread it. Written by `prs cleanup` alone — the one place that asks the forge for them —\nand rendered offline, with its age, by every surface that cannot reach the network."
+      },
+      "LeftIssue": {
+        "type": "object",
+        "properties": {
+          "issue": {
+            "type": "string",
+            "description": "The issue."
+          },
+          "why": {
+            "type": "string",
+            "description": "Why it is not started now, in the words of what decided it."
+          }
+        },
+        "required": [
+          "issue",
+          "why"
+        ],
+        "description": "One issue the work leaves now, and why."
       },
       "Libc": {
         "oneOf": [
@@ -68076,6 +68233,21 @@
         ],
         "description": "Where a new branch started, and why there.\n\nThe local trunk of a long-lived checkout is routinely hundreds of commits behind its\nremote, because nothing advances it; a branch cut from it carries none of that work and\nevery worker had to reset it by hand. So the default is the remote's trunk, fetched at\nthe moment of creation, and the local trunk only when the remote cannot be read — said,\nnever silent.\n\n```\nuse majordomus_cli::worktree::StartPoint;\nlet p = StartPoint::RemoteTrunk { remote: \"origin\".into(), branch: \"master\".into() };\nassert_eq!(p.reference(), \"origin/master\");\nassert!(p.fallback().is_none());\nlet fell = StartPoint::LocalTrunk {\n    branch: \"master\".into(),\n    unreachable: Some(\"origin\".into()),\n    reason: Some(\"no answer within 60s\".into()),\n    behind: Some(779),\n};\nassert_eq!(fell.reference(), \"master\");\nassert!(fell.fallback().unwrap().contains(\"779 commits behind origin/master\"));\n```"
       },
+      "StartStanding": {
+        "oneOf": [
+          {
+            "type": "string",
+            "const": "preview",
+            "description": "Nothing started: this is what would, and the confirmation that starts it."
+          },
+          {
+            "type": "string",
+            "const": "started",
+            "description": "The confirmed starts were made; `started` holds each answer."
+          }
+        ],
+        "description": "Whether an answer is a preview or the starts it confirmed.\n\n```\nuse majordomus_cli::capability::builtin::devtask::StartStanding;\nassert_eq!(serde_json::to_value(StartStanding::Preview).unwrap(), \"preview\");\n```"
+      },
       "StartedExecution": {
         "type": "object",
         "properties": {
@@ -72951,6 +73123,26 @@
         ],
         "description": "The answer of `mesh.who`."
       },
+      "WorkConfirmation": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "What the confirmed request sends back as `confirmation`."
+          },
+          "expires_in_seconds": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "How many seconds it stands from the preview."
+          }
+        },
+        "required": [
+          "token",
+          "expires_in_seconds"
+        ],
+        "description": "The confirmation a preview hands out."
+      },
       "WorkItem": {
         "type": "object",
         "properties": {
@@ -73004,6 +73196,26 @@
           "profile"
         ],
         "description": "One unit of ordered work: a capability, its input, and what a worker needs to run it."
+      },
+      "WorkKind": {
+        "oneOf": [
+          {
+            "type": "string",
+            "const": "issue",
+            "description": "One issue of the plan."
+          },
+          {
+            "type": "string",
+            "const": "milestone",
+            "description": "A milestone: the issues its waves admit now."
+          },
+          {
+            "type": "string",
+            "const": "intent",
+            "description": "An intent: the issues the waves of its milestones admit now."
+          }
+        ],
+        "description": "What a page asks to implement: one issue, a milestone or an intent.\n\n```\nuse majordomus_cli::capability::builtin::devtask::WorkKind;\nassert_eq!(WorkKind::Milestone.as_str(), \"milestone\");\nassert_eq!(serde_json::to_value(WorkKind::Intent).unwrap(), \"intent\");\n```"
       },
       "WorkOrder": {
         "type": "object",
@@ -73107,6 +73319,114 @@
           }
         ],
         "description": "What a work tree's uncommitted work is, judged: held by something, recent, or abandoned.\n`judge` is the one place it is decided, and `doctor` warns only on `abandoned`.\n\n```\nuse majordomus_cli::worktree::uncommitted::{judge, WorkStanding};\nlet standing = judge(false, Some(90_000), Some(43_200));\nassert_eq!(standing, WorkStanding::Abandoned);\nassert_eq!(serde_json::to_value(standing).unwrap(), \"abandoned\");\n```"
+      },
+      "WorkStartAnswer": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/WorkKind",
+            "description": "What was asked for."
+          },
+          "id": {
+            "type": "string",
+            "description": "Its id."
+          },
+          "title": {
+            "type": "string",
+            "description": "Its title."
+          },
+          "standing": {
+            "$ref": "#/components/schemas/StartStanding",
+            "description": "`preview` or `started`."
+          },
+          "effect": {
+            "type": "string",
+            "description": "The effect of the capability that starts each issue, as its descriptor classifies it."
+          },
+          "does": {
+            "type": "string",
+            "description": "What a confirmed start does, in words."
+          },
+          "admitted": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdmittedIssue"
+            },
+            "description": "The issues it admits now, each under its key."
+          },
+          "left": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeftIssue"
+            },
+            "description": "Every issue it leaves, and why."
+          },
+          "confirmation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkConfirmation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "On a preview that admits something: the confirmation that starts exactly it."
+          },
+          "started": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImplementAnswer"
+            },
+            "description": "On a confirmed start: `devtask.implement`'s answer for each admitted issue, one\nexecution each."
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "title",
+          "standing",
+          "effect",
+          "does",
+          "admitted",
+          "left"
+        ],
+        "description": "The answer of `devtask.start`."
+      },
+      "WorkStartInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/WorkKind",
+            "description": "`issue`, `milestone` or `intent`."
+          },
+          "id": {
+            "type": "string",
+            "description": "Its id, as the canonical model spells it."
+          },
+          "idempotency_key": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The key an issue starts under; `implement-<issue>`, `devtask.implement`'s own default,\nwhen absent, so that a double click and a second tab are one execution. Only an issue\ntakes one: a milestone's and an intent's issues each start under their own default.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "confirmation": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The confirmation a preview of exactly this work handed out. Absent, the answer is the\npreview and nothing starts; present, it must be one this server issued for this\nsubject, these issues and these keys, or nothing starts and the reason is given."
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ],
+        "description": "The input of `devtask.start`: what to implement and, once the server confirmed it, the\nconfirmation.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{WorkKind, WorkStartInput};\nlet input: WorkStartInput = serde_json::from_str(r#\"{\"kind\":\"issue\",\"id\":\"I4880\"}\"#).unwrap();\nassert_eq!((input.kind, input.confirmation), (WorkKind::Issue, None));\n```"
       },
       "WorkflowCatalogue": {
         "type": "object",

@@ -236,6 +236,22 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
     let mut grid = el("div").class("mj-ui-grid");
     if let Some(id) = &filter.issue {
         grid = grid.child(wide(issue_panel(issues, id, &filter)));
+        // what its work has reached, as `plan.flight` derives it for its milestone, and the
+        // one action the issue offers (I4880)
+        let milestone = list(issues, "/issues")
+            .into_iter()
+            .find(|i| i.get("id").and_then(Value::as_str) == Some(id.as_str()))
+            .map(|i| text(&i, "milestone"))
+            .filter(|m| !m.is_empty());
+        if let Some(milestone) = milestone {
+            let flight = super::source::ask_input(
+                ctx,
+                "plan.flight",
+                serde_json::json!({ "milestone": milestone }),
+            );
+            grid = grid.child(wide(super::roadmap::issue_delivery(&flight, id)));
+        }
+        grid = grid.child(wide(super::implement::action(ctx, "issue", id)));
     }
     grid = grid.child(wide(drain));
     View::new("PR Drain", el("div").child(top).child(grid))

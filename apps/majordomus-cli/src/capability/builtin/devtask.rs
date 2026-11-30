@@ -48,7 +48,8 @@
 //! use majordomus_cli::capability::builtin::devtask;
 //! let ids: Vec<String> = devtask::module().capabilities.iter()
 //!     .map(|e| e.capability.id.as_str().to_string()).collect();
-//! assert_eq!(ids, ["devtask.issue", "devtask.milestone", "devtask.implement", devtask::RUN]);
+//! assert_eq!(ids, ["devtask.issue", "devtask.milestone", "devtask.implement", devtask::RUN,
+//!                  "devtask.start"]);
 //! // a double click is one implementation: the default key is the issue's
 //! assert_eq!(devtask::default_key("I4003"), "implement-I4003");
 //! ```
@@ -59,15 +60,31 @@
 //!   readiness ── not startable ────────────────────────────► refused not_ready
 //!   preflight ── refused ──────────────────────────────────► refused invalid_intent
 //!   claim ────── a live exclusive claim meets the scope ───► refused claim_conflict
-//!   worker ───── no attached peer asked ───────────────────► pending (nothing created)
+//!   worker ───── no attached peer asked ───────────────────► queued (one execution, why)
 //!   worktree.create ── feature/<id>-<slug>
 //!   executions.start ── devtask.run, for the issue, under the key ──► started
 //! ```
 //!
 //! The run, `devtask.run`, is handed to the worker that asked — the attached MCP peer whose
 //! call this is — and lasts as long as that peer stays attached, within a deadline: work is
-//! never pushed to a peer that did not ask for it, which is why a request over plain HTTP or
-//! the command line answers `pending`.
+//! never pushed to a peer that did not ask for it. A request over plain HTTP or the command
+//! line, which no worker asked, is held: one execution of the run is recorded `queued` under
+//! the key, with a diagnostic saying why, and no worktree is made and no claim taken until
+//! something places it (I4880; placement is I4881's). So every request that passes the
+//! judgements has one execution id to be answered, and the same key keeps answering it.
+//!
+//! # `devtask.start` is what a page asks: a preview, the server's confirmation, then the starts
+//!
+//! A page of `/ui` asks `devtask.start` for an issue, a milestone or an intent (I4880). The
+//! first request answers a preview: the issues it would implement now (one issue; or the
+//! first set of a milestone's waves that may run at once, `devtask.milestone`'s; or that, for
+//! each milestone of an intent, with no two sharing a scope path), each under the key it
+//! would start with, every issue it leaves with why, and a confirmation the server issued for
+//! exactly those (`crate::execution::confirmation`). Only a request carrying that
+//! confirmation starts, through `devtask.implement` for each issue, so the confirmation is the
+//! server's and never a browser dialog's, and a double click is one execution per issue.
+//! A start writes the repository: the router admits it only from loopback under the server's
+//! own origin (ADR 0126).
 
 use std::path::Path;
 
@@ -374,9 +391,9 @@ impl BenchmarkCases for ImplementInput {
 /// ```
 /// use majordomus_cli::capability::builtin::devtask::ImplementStanding;
 /// let words: Vec<String> = [ImplementStanding::Started, ImplementStanding::Deduplicated,
-///     ImplementStanding::Pending].iter()
+///     ImplementStanding::Queued].iter()
 ///     .map(|s| serde_json::to_value(s).unwrap().as_str().unwrap().to_string()).collect();
-/// assert_eq!(words, ["started", "deduplicated", "pending"]);
+/// assert_eq!(words, ["started", "deduplicated", "queued"]);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
@@ -387,8 +404,9 @@ pub enum ImplementStanding {
     /// answer, as it stands now, and nothing was created.
     Deduplicated,
     /// Everything that could be judged was judged and passed, but no worker is attached to
-    /// take the run: nothing was created, and the request may be sent again by a worker.
-    Pending,
+    /// take the run: one execution of the run is held `queued` under the key, saying why, with
+    /// no worktree made and no claim taken, until something places it (I4880, I4881).
+    Queued,
 }
 
 /// One step of the sequence and how it came out.
@@ -414,21 +432,21 @@ pub struct ImplementStep {
 ///
 /// ```
 /// use majordomus_cli::capability::builtin::devtask::{ImplementAnswer, ImplementStanding};
-/// let pending = ImplementAnswer {
-///     issue: "I4003".into(), standing: ImplementStanding::Pending,
+/// let queued = ImplementAnswer {
+///     issue: "I4003".into(), standing: ImplementStanding::Queued,
 ///     idempotency_key: "implement-I4003".into(), branch: "feature/I4003-x".into(),
-///     steps: vec![], pending: Some("no worker is attached".into()),
+///     steps: vec![], queued_because: Some("no worker is attached".into()),
 ///     worker: None, worktree: None, execution: None,
 /// };
-/// let json = serde_json::to_value(&pending).unwrap();
-/// assert_eq!(json["standing"], "pending");
-/// assert!(json.get("execution").is_none(), "nothing was started, and nothing says so");
+/// let json = serde_json::to_value(&queued).unwrap();
+/// assert_eq!(json["standing"], "queued");
+/// assert!(json.get("worktree").is_none(), "nothing was made, and nothing says so");
 /// ```
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 pub struct ImplementAnswer {
     /// The issue.
     pub issue: String,
-    /// `started`, `deduplicated` or `pending`. A refusal is not an answer: it is an error
+    /// `started`, `deduplicated` or `queued`. A refusal is not an answer: it is an error
     /// naming its cause (`not_ready`, `invalid_intent`, `claim_conflict`).
     pub standing: ImplementStanding,
     /// The key the execution is held under.
@@ -437,9 +455,9 @@ pub struct ImplementAnswer {
     pub branch: String,
     /// The steps, in the order they ran.
     pub steps: Vec<ImplementStep>,
-    /// Why the request is pending; absent otherwise.
+    /// Why the run is queued rather than started; absent otherwise.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub pending: Option<String>,
+    pub queued_because: Option<String>,
     /// The worker the run was handed to: the attached peer that asked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub worker: Option<String>,
@@ -449,6 +467,146 @@ pub struct ImplementAnswer {
     /// The execution: the worker's run, holding the issue's mesh claim.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub execution: Option<StartedExecution>,
+}
+
+// ---------------------------------------------------------------- devtask.start (I4880)
+
+/// What a page asks to implement: one issue, a milestone or an intent.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::devtask::WorkKind;
+/// assert_eq!(WorkKind::Milestone.as_str(), "milestone");
+/// assert_eq!(serde_json::to_value(WorkKind::Intent).unwrap(), "intent");
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum WorkKind {
+    /// One issue of the plan.
+    Issue,
+    /// A milestone: the issues its waves admit now.
+    Milestone,
+    /// An intent: the issues the waves of its milestones admit now.
+    Intent,
+}
+
+impl WorkKind {
+    /// The word on the wire, and the first half of a confirmation's subject.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            WorkKind::Issue => "issue",
+            WorkKind::Milestone => "milestone",
+            WorkKind::Intent => "intent",
+        }
+    }
+}
+
+/// The input of `devtask.start`: what to implement and, once the server confirmed it, the
+/// confirmation.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::devtask::{WorkKind, WorkStartInput};
+/// let input: WorkStartInput = serde_json::from_str(r#"{"kind":"issue","id":"I4880"}"#).unwrap();
+/// assert_eq!((input.kind, input.confirmation), (WorkKind::Issue, None));
+/// ```
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct WorkStartInput {
+    /// `issue`, `milestone` or `intent`.
+    pub kind: WorkKind,
+    /// Its id, as the canonical model spells it.
+    pub id: String,
+    /// The key an issue starts under; `implement-<issue>`, `devtask.implement`'s own default,
+    /// when absent, so that a double click and a second tab are one execution. Only an issue
+    /// takes one: a milestone's and an intent's issues each start under their own default.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(length(min = 1, max = 128), regex(pattern = r"^[A-Za-z0-9._:-]+$"))]
+    pub idempotency_key: Option<String>,
+    /// The confirmation a preview of exactly this work handed out. Absent, the answer is the
+    /// preview and nothing starts; present, it must be one this server issued for this
+    /// subject, these issues and these keys, or nothing starts and the reason is given.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub confirmation: Option<String>,
+}
+
+impl BenchmarkCases for WorkStartInput {
+    fn benchmark_cases(_: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
+        // waived: a preview issues a confirmation into this process's memory
+        Vec::new()
+    }
+}
+
+/// Whether an answer is a preview or the starts it confirmed.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::devtask::StartStanding;
+/// assert_eq!(serde_json::to_value(StartStanding::Preview).unwrap(), "preview");
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum StartStanding {
+    /// Nothing started: this is what would, and the confirmation that starts it.
+    Preview,
+    /// The confirmed starts were made; `started` holds each answer.
+    Started,
+}
+
+/// One issue the work admits now, under the key it starts with.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct AdmittedIssue {
+    /// The issue.
+    pub issue: String,
+    /// Its title.
+    pub title: String,
+    /// The key its execution is held under.
+    pub idempotency_key: String,
+    /// The branch its work is on.
+    pub branch: String,
+}
+
+/// One issue the work leaves now, and why.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct LeftIssue {
+    /// The issue.
+    pub issue: String,
+    /// Why it is not started now, in the words of what decided it.
+    pub why: String,
+}
+
+/// The confirmation a preview hands out.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct WorkConfirmation {
+    /// What the confirmed request sends back as `confirmation`.
+    pub token: String,
+    /// How many seconds it stands from the preview.
+    pub expires_in_seconds: u64,
+}
+
+/// The answer of `devtask.start`.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+pub struct WorkStartAnswer {
+    /// What was asked for.
+    pub kind: WorkKind,
+    /// Its id.
+    pub id: String,
+    /// Its title.
+    pub title: String,
+    /// `preview` or `started`.
+    pub standing: StartStanding,
+    /// The effect of the capability that starts each issue, as its descriptor classifies it.
+    pub effect: String,
+    /// What a confirmed start does, in words.
+    pub does: String,
+    /// The issues it admits now, each under its key.
+    pub admitted: Vec<AdmittedIssue>,
+    /// Every issue it leaves, and why.
+    pub left: Vec<LeftIssue>,
+    /// On a preview that admits something: the confirmation that starts exactly it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub confirmation: Option<WorkConfirmation>,
+    /// On a confirmed start: `devtask.implement`'s answer for each admitted issue, one
+    /// execution each.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub started: Vec<ImplementAnswer>,
 }
 
 /// The input of `devtask.run`, which only `devtask.implement` composes: everything about the
@@ -611,12 +769,16 @@ fn devtask_implement(
 /// 3. `intents.preflight`; `invalid_intent` with its refusal;
 /// 4. the claim: would the issue's exclusive mesh claim be admitted now? `claim_conflict`
 ///    naming each holder;
-/// 5. the worker: the attached peer that asked; with none the answer is `pending`;
+/// 5. the worker: the attached peer that asked; with none, one execution of the run is held
+///    `queued` under the key, saying why, and that is the answer (`queued`);
 /// 6. `worktree.create` on `feature/<id>-<slug>`;
 /// 7. `executions.start` of `devtask.run` for the issue under the key, which takes the claim
 ///    before its handler runs (I4004).
 ///
-/// A refusal at 1 to 4 creates nothing.
+/// A refusal at 1 to 4 creates nothing. Requests under one key are answered one at a time,
+/// from the lookup at 1 to the record at 5 or 7 ([`one_at_a_time`]), so two sent at once
+/// (a double click, two tabs) are one execution and never a second worktree or run (I4878,
+/// pull request 3248, planned the race between `keyed` at 1 and `create_once` at 7).
 fn implement(
     ctx: &Context,
     input: &ImplementInput,
@@ -640,20 +802,23 @@ fn implement(
         .clamp(1, MAX_DEADLINE_MINUTES);
     let branch = branch_of(id, &planned.slug);
     let mut steps = Vec::new();
-    let answer = |standing, steps, pending, worker, worktree, execution| ImplementAnswer {
+    let answer = |standing, steps, queued_because, worker, worktree, execution| ImplementAnswer {
         issue: id.to_string(),
         standing,
         idempotency_key: key_text.clone(),
         branch: branch.clone(),
         steps,
-        pending,
+        queued_because,
         worker,
         worktree,
         execution,
     };
 
-    // 1. the key: a repeated request is the execution it already started
+    // 1. the key: a repeated request is the execution it already started; a request sent at
+    // the same time under the same key waits here for this one's answer
     let repository = crate::execution::engine::repository_of(ctx).id;
+    let gate = one_at_a_time(&repository, &key_text);
+    let _held = gate.lock().unwrap_or_else(|e| e.into_inner());
     if let Some(existing) = ctx.executions.store().keyed(&repository, RUN, &key) {
         let same = existing.input.get("issue").and_then(Value::as_str) == Some(id);
         if !same {
@@ -692,36 +857,16 @@ fn implement(
     }
 
     // 2. readiness: exactly what devtask.issue reports
-    let task = DevTask::build(
-        &DevTaskModel {
-            plan: &plan,
-            record: record(&ctx.index, ISSUE, id)
-                .map(|(path, metadata)| RecordRef { path, metadata }),
-            trace: None,
-            sessions: sessions_of(&ctx.index, id),
-            repository: repository_of(&plan),
-        },
-        id,
-    );
-    let verdict = &task.readiness;
-    if !verdict.startable {
-        let blockers: Vec<String> = verdict
-            .blockers
-            .iter()
-            .map(|b| format!("{} {}: {}", b.kind.as_str(), b.subject, b.detail))
-            .collect();
-        let detail = if blockers.is_empty() {
-            verdict.reason.clone()
-        } else {
-            format!("{}; blocked by {}", verdict.reason, blockers.join("; "))
-        };
-        return Err(refusal(
-            &mut steps,
-            "readiness",
-            format!("not_ready: {id}: {detail}; nothing was created"),
-        ));
+    match readiness_of(ctx, &plan, id) {
+        Ok(reason) => passed(&mut steps, "readiness", reason),
+        Err(detail) => {
+            return Err(refusal(
+                &mut steps,
+                "readiness",
+                format!("not_ready: {id}: {detail}; nothing was created"),
+            ))
+        }
     }
-    passed(&mut steps, "readiness", verdict.reason.clone());
 
     // 3. intents.preflight, as every surface asks it
     let preflight: IntentPreflight = serde_json::from_value(
@@ -771,7 +916,7 @@ fn implement(
         ),
     }
 
-    // 5. the worker: the attached peer that asked, or pending
+    // 5. the worker: the attached peer that asked; with none, the run is held queued
     let worker = match worker {
         Ok(peer) => peer,
         Err(why) => {
@@ -780,13 +925,23 @@ fn implement(
                 ok: false,
                 detail: why.clone(),
             });
+            // the key was looked up under the gate this request holds, so this records
+            let held = hold_queued(ctx, id, &branch, deadline, key, &why)?;
+            passed(
+                &mut steps,
+                "execution",
+                format!(
+                    "{} (queued: nothing runs it until it is placed)",
+                    held.view.execution.id
+                ),
+            );
             return Ok(answer(
-                ImplementStanding::Pending,
+                ImplementStanding::Queued,
                 steps,
                 Some(why),
                 None,
                 None,
-                None,
+                Some(held),
             ));
         }
     };
@@ -859,6 +1014,343 @@ fn implement(
         Some(made.path),
         Some(started),
     ))
+}
+
+/// Whether an issue may be started now, as `devtask.issue` derives it: the verdict's reason
+/// when it may, the reason and every blocker when it may not.
+fn readiness_of(ctx: &Context, plan: &Plan, id: &str) -> Result<String, String> {
+    let task = DevTask::build(
+        &DevTaskModel {
+            plan,
+            record: record(&ctx.index, ISSUE, id)
+                .map(|(path, metadata)| RecordRef { path, metadata }),
+            trace: None,
+            sessions: sessions_of(&ctx.index, id),
+            repository: repository_of(plan),
+        },
+        id,
+    );
+    let verdict = task.readiness;
+    if verdict.startable {
+        return Ok(verdict.reason);
+    }
+    let blockers: Vec<String> = verdict
+        .blockers
+        .iter()
+        .map(|b| format!("{} {}: {}", b.kind.as_str(), b.subject, b.detail))
+        .collect();
+    Err(if blockers.is_empty() {
+        verdict.reason
+    } else {
+        format!("{}; blocked by {}", verdict.reason, blockers.join("; "))
+    })
+}
+
+/// What a queued run carries before it is placed: the issue, its branch and its deadline.
+/// The worker and the worktree are what placement adds (I4881).
+///
+/// ```
+/// use majordomus_cli::capability::builtin::devtask::QueuedRun;
+/// let q = QueuedRun { issue: "I1".into(), branch: "feature/I1-x".into(), deadline_minutes: 60 };
+/// assert_eq!(serde_json::to_value(&q).unwrap()["branch"], "feature/I1-x");
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct QueuedRun {
+    /// The issue.
+    pub issue: String,
+    /// The branch the work will be on.
+    pub branch: String,
+    /// The run's deadline, in minutes, once it runs.
+    pub deadline_minutes: u64,
+}
+
+/// Hold the issue's run `queued` under the key, saying why no worker took it.
+fn hold_queued(
+    ctx: &Context,
+    issue: &str,
+    branch: &str,
+    deadline_minutes: u64,
+    key: IdempotencyKey,
+    why: &str,
+) -> Result<StartedExecution, CapabilityError> {
+    let input = serde_json::json!(QueuedRun {
+        issue: issue.to_string(),
+        branch: branch.to_string(),
+        deadline_minutes,
+    });
+    let actor = match &ctx.caller {
+        Some(peer) => crate::execution::Actor {
+            kind: crate::execution::ActorKind::Mcp,
+            peer: Some(peer.to_string()),
+            pid: None,
+        },
+        None => crate::execution::Actor::of(crate::execution::ActorKind::Http),
+    };
+    let options = crate::execution::StartOptions {
+        idempotency_key: Some(key),
+        issue: Some(issue.to_string()),
+    };
+    // a key that started another issue was refused at step 1, under the same gate
+    let held = (ctx.executions.hold(ctx, RUN, input, actor, options, why))
+        .map_err(|e| CapabilityError::Refused(e.to_string()))?;
+    Ok(StartedExecution {
+        view: ExecutionView {
+            links: ExecutionLinks::of(ctx, &held.execution.id),
+            execution: held.execution,
+        },
+        deduplicated: held.deduplicated,
+    })
+}
+
+/// The lock every request under one key of one repository takes, from its lookup of the key
+/// to the execution it records, so that two requests sent at once are answered one after
+/// the other: the second finds what the first recorded. A gate no request holds is forgotten
+/// the next time one is asked for.
+fn one_at_a_time(repository: &str, key: &str) -> std::sync::Arc<std::sync::Mutex<()>> {
+    use std::collections::HashMap;
+    use std::sync::{Arc, Mutex, OnceLock};
+    static GATES: OnceLock<Mutex<HashMap<String, Arc<Mutex<()>>>>> = OnceLock::new();
+    let mut gates = GATES
+        .get_or_init(Mutex::default)
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    gates.retain(|_, gate| Arc::strong_count(gate) > 1);
+    Arc::clone(gates.entry(format!("{repository}\u{1f}{key}")).or_default())
+}
+
+/// What a confirmed start does, said once for the preview and the answer.
+const START_DOES: &str = "Each admitted issue is implemented by devtask.implement under its key: readiness, intents.preflight and the issue's claim are judged again; with a worker attached the issue's worktree is made and one run of devtask.run starts, holding the claim; with none, the run is held queued and says why. A key that already started its run is answered that run, so nothing starts twice.";
+
+fn devtask_start(ctx: &Context, input: WorkStartInput) -> Result<WorkStartAnswer, CapabilityError> {
+    let id = input.id.trim().to_string();
+    if input.idempotency_key.is_some() && input.kind != WorkKind::Issue {
+        return Err(CapabilityError::InvalidInput(format!(
+            "only an issue takes an idempotency key; each issue of a {} starts under its own default",
+            input.kind.as_str()
+        )));
+    }
+    let plan = Plan::build(&ctx.index);
+    let (title, admitted, mut left) = admission(ctx, &plan, input.kind, &id, &input)?;
+    let subject = format!("{}:{id}", input.kind.as_str());
+    let bound: Vec<crate::execution::confirmation::Bound> = admitted
+        .iter()
+        .map(|a| crate::execution::confirmation::Bound {
+            issue: a.issue.clone(),
+            key: a.idempotency_key.clone(),
+        })
+        .collect();
+    let effect = ctx
+        .registry
+        .get("devtask.implement")
+        .map(|c| c.execution.effect);
+    let effect = serde_json::json!(effect)
+        .as_str()
+        .unwrap_or("unknown")
+        .to_string();
+    let mut answer = WorkStartAnswer {
+        kind: input.kind,
+        id,
+        title,
+        standing: StartStanding::Preview,
+        effect,
+        does: START_DOES.to_string(),
+        admitted: Vec::new(),
+        left: Vec::new(),
+        confirmation: None,
+        started: Vec::new(),
+    };
+    let confirmations = ctx.executions.confirmations();
+    let Some(token) = input.confirmation.as_deref() else {
+        answer.confirmation = (!bound.is_empty()).then(|| {
+            let issued = confirmations.issue(&subject, bound);
+            WorkConfirmation {
+                token: issued.token,
+                expires_in_seconds: issued.expires_in_seconds,
+            }
+        });
+        answer.admitted = admitted;
+        answer.left = left;
+        return Ok(answer);
+    };
+    confirmations
+        .check(token, &subject, &bound)
+        .map_err(|why| {
+            CapabilityError::Refused(format!("unconfirmed: {why}; nothing was started"))
+        })?;
+    for a in &admitted {
+        let request = ImplementInput {
+            issue: a.issue.clone(),
+            idempotency_key: Some(a.idempotency_key.clone()),
+            deadline_minutes: None,
+        };
+        match implement(ctx, &request, worker_of(ctx)) {
+            Ok(done) => answer.started.push(done),
+            Err(e) => left.push(LeftIssue {
+                issue: a.issue.clone(),
+                why: e.to_string(),
+            }),
+        }
+    }
+    answer.standing = StartStanding::Started;
+    answer.admitted = admitted;
+    answer.left = left;
+    Ok(answer)
+}
+
+/// What the work admits now and what it leaves, with its title: one issue as its readiness
+/// says; a milestone as the first set of its waves that may run at once; an intent as that,
+/// milestone by milestone, with no two admitted issues sharing a scope path.
+fn admission(
+    ctx: &Context,
+    plan: &Plan,
+    kind: WorkKind,
+    id: &str,
+    input: &WorkStartInput,
+) -> Result<(String, Vec<AdmittedIssue>, Vec<LeftIssue>), CapabilityError> {
+    let admit = |issue: &str, key: Option<&str>| {
+        let planned = plan.issue(issue);
+        AdmittedIssue {
+            issue: issue.to_string(),
+            title: planned.map(|p| p.title.clone()).unwrap_or_default(),
+            idempotency_key: key.map_or_else(|| default_key(issue), str::to_string),
+            branch: branch_of(issue, planned.map_or("", |p| p.slug.as_str())),
+        }
+    };
+    match kind {
+        WorkKind::Issue => {
+            let Some(planned) = plan.issue(id) else {
+                return Err(CapabilityError::NotFound(format!(
+                    "{id} is not an issue of this repository's plan; nothing was started"
+                )));
+            };
+            let key = input.idempotency_key.as_deref();
+            if let Some(k) = key {
+                IdempotencyKey::parse(k).map_err(CapabilityError::InvalidInput)?;
+            }
+            Ok(match readiness_of(ctx, plan, id) {
+                Ok(_) => (planned.title.clone(), vec![admit(id, key)], Vec::new()),
+                Err(why) => (
+                    planned.title.clone(),
+                    Vec::new(),
+                    vec![LeftIssue {
+                        issue: id.to_string(),
+                        why: format!("not_ready: {why}"),
+                    }],
+                ),
+            })
+        }
+        WorkKind::Milestone => {
+            let Some(m) = plan.milestone(id) else {
+                return Err(CapabilityError::NotFound(format!(
+                    "{id} is not a milestone of this repository's plan; nothing was started"
+                )));
+            };
+            let (admitted, left) = milestone_admits(ctx, plan, id, &[], &admit);
+            Ok((m.title.clone(), admitted, left))
+        }
+        WorkKind::Intent => {
+            let Some((_, metadata)) = record(&ctx.index, crate::intent::INTENT, id) else {
+                return Err(CapabilityError::NotFound(format!(
+                    "{id} is not an intent of this repository; nothing was started"
+                )));
+            };
+            let title = metadata
+                .get("title")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string();
+            let milestones: Vec<String> = metadata
+                .get("milestones")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .map(str::to_string)
+                .collect();
+            let (mut admitted, mut left) = (Vec::new(), Vec::new());
+            for m in milestones.iter().filter(|m| plan.milestone(m).is_some()) {
+                let (more, rest) = milestone_admits(ctx, plan, m, &admitted, &admit);
+                admitted.extend(more);
+                left.extend(rest);
+            }
+            Ok((title, admitted, left))
+        }
+    }
+}
+
+/// A milestone's admitted issues and the ones it leaves: the first set of its waves that may
+/// run at once (`devtask.milestone`'s), less any issue sharing a scope path with one already
+/// admitted elsewhere (`before`), which is left serialised behind it.
+fn milestone_admits(
+    ctx: &Context,
+    plan: &Plan,
+    id: &str,
+    before: &[AdmittedIssue],
+    admit: &dyn Fn(&str, Option<&str>) -> AdmittedIssue,
+) -> (Vec<AdmittedIssue>, Vec<LeftIssue>) {
+    let graph = MilestoneGraph::build(
+        plan,
+        id,
+        record(&ctx.index, MILESTONE, id).map(|(path, metadata)| RecordRef { path, metadata }),
+    );
+    let first = graph.parallelizable.first();
+    let scope_of = |issue: &str| {
+        plan.issue(issue)
+            .map(|p| p.scope.clone())
+            .unwrap_or_default()
+    };
+    let overlaps = |a: &str, b: &str| {
+        a == b || a.starts_with(&format!("{b}/")) || b.starts_with(&format!("{a}/"))
+    };
+    let (mut admitted, mut left) = (Vec::new(), Vec::new());
+    for node in &graph.nodes {
+        let issue = node.issue.as_str();
+        if first.is_some_and(|set| set.issues.iter().any(|i| i == issue)) {
+            let mine = scope_of(issue);
+            let shared = before.iter().find_map(|held| {
+                let theirs = scope_of(&held.issue);
+                mine.iter()
+                    .find(|p| theirs.iter().any(|q| overlaps(p, q)))
+                    .map(|p| (held.issue.clone(), p.clone()))
+            });
+            match shared {
+                Some((held, path)) => left.push(LeftIssue {
+                    issue: issue.to_string(),
+                    why: format!("serialised behind {held}, admitted first, on {path}"),
+                }),
+                None => admitted.push(admit(issue, None)),
+            }
+            continue;
+        }
+        // a conflict is kept on the set the excluded issue went to, so every set is asked
+        let serialised = graph
+            .parallelizable
+            .iter()
+            .flat_map(|set| &set.serialised)
+            .find(|c| c.excluded == issue);
+        let later = graph
+            .parallelizable
+            .iter()
+            .find(|set| set.issues.iter().any(|i| i == issue));
+        let why = match (serialised, later) {
+            (Some(c), _) => format!("serialised behind {} on {}", c.held, c.path),
+            (None, Some(set)) => format!(
+                "startable, in a later set of wave {}: it may not run beside the set that runs now",
+                set.wave
+            ),
+            (None, None) if node.blocked_by.is_empty() => node.readiness.as_str().to_string(),
+            (None, None) => format!(
+                "{}: waits for {}",
+                node.readiness.as_str(),
+                node.blocked_by.join(", ")
+            ),
+        };
+        left.push(LeftIssue {
+            issue: issue.to_string(),
+            why,
+        });
+    }
+    (admitted, left)
 }
 
 /// How often a run looks at its worker and its cancellation.
@@ -985,7 +1477,7 @@ pub fn module() -> ModuleDescriptor {
                 id: "devtask.implement",
                 kind: CapabilityKind::Command,
                 title: "Implement an issue: readiness, preflight, claim, worktree and one run",
-                description: "Take one issue as one request (I4003): a key that already started an execution for it answers that execution (`deduplicated`) and creates nothing; otherwise the issue's readiness as `devtask.issue` derives it (refused `not_ready` with the reason and the blockers), `intents.preflight` (refused `invalid_intent` with its refusal), whether the issue's exclusive mesh claim would be admitted now (refused `claim_conflict` naming each holder), the worker — the attached MCP peer that asked; with none the answer is `pending` and nothing is created — then `worktree.create` on `feature/<id>-<slug>` and `executions.start` of `devtask.run` for the issue under the key (default `implement-<issue>`), whose execution takes the issue's claim before it runs (I4004). A refusal creates nothing. The answer is the standing, every step with what it found, the branch, the worktree, the worker and the execution with its links.",
+                description: "Take one issue as one request (I4003): a key that already started an execution for it answers that execution (`deduplicated`) and creates nothing; otherwise the issue's readiness as `devtask.issue` derives it (refused `not_ready` with the reason and the blockers), `intents.preflight` (refused `invalid_intent` with its refusal), whether the issue's exclusive mesh claim would be admitted now (refused `claim_conflict` naming each holder), the worker — the attached MCP peer that asked; with none, one execution of `devtask.run` is held `queued` under the key with a diagnostic saying why, no worktree is made and no claim taken, and the answer is `queued` — then `worktree.create` on `feature/<id>-<slug>` and `executions.start` of `devtask.run` for the issue under the key (default `implement-<issue>`), whose execution takes the issue's claim before it runs (I4004). A refusal creates nothing. Requests under one key are answered one at a time, so two sent at once are one execution. The answer is the standing, every step with what it found, the branch, the worktree, the worker and the execution with its links.",
                 input: ImplementInput,
                 output: ImplementAnswer,
                 stability: Stability::Experimental,
@@ -1016,6 +1508,26 @@ pub fn module() -> ModuleDescriptor {
                 handler: devtask_run,
             }
             .cancellable(),
+            capability! {
+                id: "devtask.start",
+                kind: CapabilityKind::Command,
+                title: "Implement an issue, a milestone or an intent: a preview, the server's confirmation, then one execution each",
+                description: "What a page's Implement action asks (I4880). Without `confirmation` the answer is a preview and nothing starts: the issues the work admits now — one issue when its readiness allows it; for a milestone the first set of its waves that may run at once, as `devtask.milestone` partitions them; for an intent that, milestone by milestone, with no two admitted issues sharing a scope path — each under the idempotency key it would start with (`implement-<issue>` unless an issue's request names one), every issue it leaves with why, the effect, and a confirmation this server issued for exactly that subject, those issues and those keys, standing five minutes. Only a request carrying that confirmation starts, through `devtask.implement` for each admitted issue, one execution each; a confirmation this server did not issue, that expired, or that was issued for another subject, issue or key is refused `unconfirmed` with the reason, and nothing starts. A repeated confirmed start, a double click or a second tab, is answered the executions the keys already started. A start writes the repository: no remote caller and no other origin is admitted (ADR 0126).",
+                input: WorkStartInput,
+                output: WorkStartAnswer,
+                stability: Stability::Experimental,
+                exposure: Exposure {
+                    mcp: mcp("majordomus_devtask_start"),
+                    http: post("/api/v1/devtask/start"),
+                    cli: None,
+                },
+                tags: ["devtask", "issue", "milestone", "intent", "executions", "ui"],
+                cache: CachePolicy::Disabled,
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::TransientState },
+                handler: devtask_start,
+            }
+            // it starts devtask.implement, which writes: asked before it runs, local only
+            .writes_repository(),
         ],
     }
 }
@@ -1058,6 +1570,12 @@ mod tests {
             ),
             // reachable only through executions.start
             ("devtask.run", None, None, None),
+            (
+                "devtask.start",
+                Some("majordomus_devtask_start"),
+                Some("/api/v1/devtask/start"),
+                None,
+            ),
         ];
         let ids: Vec<&str> = m
             .capabilities
@@ -1099,7 +1617,7 @@ mod tests {
                 "devtask.issue" | "devtask.milestone" => {
                     assert!(c.kind.is_read_only(), "{} writes", c.id)
                 }
-                "devtask.implement" => {
+                "devtask.implement" | "devtask.start" => {
                     assert!(!c.kind.is_read_only());
                     assert_eq!(
                         c.execution.effect,
@@ -1386,13 +1904,17 @@ mod tests {
     }
 
     #[test]
-    fn with_no_worker_attached_the_answer_is_pending_and_nothing_is_created() {
+    fn with_no_worker_attached_one_run_is_held_queued_saying_why_and_nothing_else_is_made() {
         let repo = planned_with(&[]);
         let ctx = repo.context().unwrap();
         let answer = implement(&ctx, &request("I0001", None), worker_of(&ctx)).unwrap();
-        assert_eq!(answer.standing, ImplementStanding::Pending);
-        assert!(answer.pending.unwrap().starts_with("no worker is attached"));
-        assert!(answer.execution.is_none() && answer.worktree.is_none());
+        assert_eq!(answer.standing, ImplementStanding::Queued);
+        assert!(answer
+            .queued_because
+            .as_deref()
+            .unwrap()
+            .starts_with("no worker is attached"));
+        assert!(answer.worktree.is_none() && answer.worker.is_none());
         let steps: Vec<(&str, bool)> = answer
             .steps
             .iter()
@@ -1404,11 +1926,399 @@ mod tests {
                 ("readiness", true),
                 ("preflight", true),
                 ("claim", true),
-                ("worker", false)
+                ("worker", false),
+                ("execution", true)
             ]
         );
-        assert!(ctx.executions.store().is_empty());
+        let held = answer.execution.unwrap();
+        assert!(!held.deduplicated);
+        let execution = held.view.execution;
+        assert_eq!(execution.capability, RUN);
+        assert_eq!(execution.state, ExecutionState::Queued);
+        assert_eq!(execution.input["branch"], "feature/I0001-work-I0001");
+        assert_eq!(ctx.executions.store().len(), 1);
+        assert_eq!(
+            ctx.executions.queued(),
+            0,
+            "nothing waits for a worker of this engine"
+        );
+        // it says why, as a typed event of its own
+        let events = ctx.executions.store().events(&execution.id, 0, 50).unwrap();
+        let why = events
+            .events
+            .iter()
+            .find_map(|e| match &e.payload {
+                crate::execution::EventPayload::Diagnostic(d) => Some(d.clone()),
+                _ => None,
+            })
+            .expect("a diagnostic says why it is queued");
+        assert_eq!(why.code, "not_placed");
+        assert!(
+            why.summary.contains("no worker is attached"),
+            "{}",
+            why.summary
+        );
         assert!(!worktrees_beside(&repo).exists(), "no worktree was made");
+
+        // the same request again is that execution, as it stands
+        let again = implement(&ctx, &request("I0001", None), worker_of(&ctx)).unwrap();
+        assert_eq!(again.standing, ImplementStanding::Deduplicated);
+        assert_eq!(again.execution.unwrap().view.execution.id, execution.id);
+        assert_eq!(ctx.executions.store().len(), 1);
+        // a peer that asked and left is no worker either: its request is held the same way
+        let (c, peer) = as_worker(&ctx);
+        ctx.peers.detach(&peer.id);
+        let left = implement(&c, &request("I0001", Some("click-9")), worker_of(&c)).unwrap();
+        assert_eq!(left.standing, ImplementStanding::Queued);
+        let actor = left.execution.unwrap().view.execution.actor;
+        assert_eq!(actor.peer.as_deref(), Some(peer.id.as_str()));
+    }
+
+    /// Two requests under one key released together, as a double click or two tabs send
+    /// them, are one execution (I4880; I4878, pull request 3248, planned the window between
+    /// the key's lookup at step 1 and its record at step 7). The barrier is this test's own.
+    #[test]
+    fn two_requests_under_one_key_sent_at_once_are_one_execution() {
+        let repo = planned_with(&[]);
+        let ctx = repo.context().unwrap();
+        for round in 0..8 {
+            let key = format!("together-{round}");
+            let barrier = std::sync::Barrier::new(2);
+            let answers: Vec<ImplementAnswer> = std::thread::scope(|scope| {
+                let go = || {
+                    barrier.wait();
+                    implement(&ctx, &request("I0001", Some(key.as_str())), worker_of(&ctx)).unwrap()
+                };
+                let a = scope.spawn(go);
+                let b = scope.spawn(go);
+                vec![a.join().unwrap(), b.join().unwrap()]
+            });
+            let ids: Vec<String> = answers
+                .iter()
+                .map(|a| a.execution.clone().unwrap().view.execution.id.to_string())
+                .collect();
+            assert_eq!(ids[0], ids[1], "round {round}: two executions for one key");
+            let mut standings: Vec<ImplementStanding> =
+                answers.iter().map(|a| a.standing).collect();
+            standings.sort_by_key(|s| format!("{s:?}"));
+            assert_eq!(
+                standings,
+                [ImplementStanding::Deduplicated, ImplementStanding::Queued],
+                "round {round}: one recorded it, the other was answered it"
+            );
+        }
+        assert_eq!(ctx.executions.store().len(), 8, "one execution per key");
+    }
+
+    // ------------------------------------------------------------ devtask.start (I4880)
+
+    fn work(kind: WorkKind, id: &str) -> WorkStartInput {
+        WorkStartInput {
+            kind,
+            id: id.into(),
+            idempotency_key: None,
+            confirmation: None,
+        }
+    }
+
+    fn confirmed(input: WorkStartInput, token: &str) -> WorkStartInput {
+        WorkStartInput {
+            confirmation: Some(token.to_string()),
+            ..input
+        }
+    }
+
+    #[test]
+    fn a_preview_names_what_would_start_and_starts_nothing_and_only_its_confirmation_starts() {
+        let repo = planned_with(&[]);
+        let ctx = repo.context().unwrap();
+        let preview = devtask_start(&ctx, work(WorkKind::Issue, "I0001")).unwrap();
+        assert_eq!(preview.standing, StartStanding::Preview);
+        assert_eq!(preview.title, "The work of I0001");
+        assert_eq!(preview.effect, "repository_mutation");
+        assert!(preview.does.contains("devtask.implement"));
+        assert_eq!(
+            preview.admitted,
+            [AdmittedIssue {
+                issue: "I0001".into(),
+                title: "The work of I0001".into(),
+                idempotency_key: "implement-I0001".into(),
+                branch: "feature/I0001-work-I0001".into(),
+            }]
+        );
+        assert!(preview.left.is_empty() && preview.started.is_empty());
+        let token = preview.confirmation.clone().unwrap().token;
+        assert!(
+            ctx.executions.store().is_empty(),
+            "a preview starts nothing"
+        );
+
+        // a forged confirmation, or one for another issue or key, starts nothing
+        let forged = devtask_start(&ctx, confirmed(work(WorkKind::Issue, "I0001"), "nope"));
+        match forged {
+            Err(CapabilityError::Refused(m)) => {
+                assert!(
+                    m.starts_with("unconfirmed: this server did not issue"),
+                    "{m}"
+                )
+            }
+            other => panic!("{other:?}"),
+        }
+        let other_issue = devtask_start(&ctx, confirmed(work(WorkKind::Issue, "I0003"), &token));
+        match other_issue {
+            Err(CapabilityError::Refused(m)) => {
+                assert!(m.contains("issued for issue:I0001"), "{m}")
+            }
+            other => panic!("{other:?}"),
+        }
+        let mut other_key = confirmed(work(WorkKind::Issue, "I0001"), &token);
+        other_key.idempotency_key = Some("click-2".into());
+        match devtask_start(&ctx, other_key) {
+            Err(CapabilityError::Refused(m)) => assert!(m.contains("I0001 under click-2"), "{m}"),
+            other => panic!("{other:?}"),
+        }
+        assert!(ctx.executions.store().is_empty());
+
+        // the confirmation starts the one issue, and twice is once
+        let first = devtask_start(&ctx, confirmed(work(WorkKind::Issue, "I0001"), &token)).unwrap();
+        assert_eq!(first.standing, StartStanding::Started);
+        assert!(first.confirmation.is_none());
+        assert_eq!(first.started.len(), 1);
+        assert_eq!(first.started[0].standing, ImplementStanding::Queued);
+        let id = first.started[0]
+            .execution
+            .clone()
+            .unwrap()
+            .view
+            .execution
+            .id;
+        let again = devtask_start(&ctx, confirmed(work(WorkKind::Issue, "I0001"), &token)).unwrap();
+        assert_eq!(again.started[0].standing, ImplementStanding::Deduplicated);
+        assert_eq!(
+            again.started[0]
+                .execution
+                .clone()
+                .unwrap()
+                .view
+                .execution
+                .id,
+            id
+        );
+        // a second tab's own preview and confirmation: the same key, the same execution
+        let tab = devtask_start(&ctx, work(WorkKind::Issue, "I0001")).unwrap();
+        let tab_token = tab.confirmation.unwrap().token;
+        assert_ne!(tab_token, token);
+        let second =
+            devtask_start(&ctx, confirmed(work(WorkKind::Issue, "I0001"), &tab_token)).unwrap();
+        assert_eq!(
+            second.started[0]
+                .execution
+                .clone()
+                .unwrap()
+                .view
+                .execution
+                .id,
+            id
+        );
+        assert_eq!(ctx.executions.store().len(), 1);
+    }
+
+    #[test]
+    fn two_confirmed_starts_sent_at_once_answer_one_execution() {
+        let repo = planned_with(&[]);
+        let ctx = repo.context().unwrap();
+        let token = devtask_start(&ctx, work(WorkKind::Issue, "I0001"))
+            .unwrap()
+            .confirmation
+            .unwrap()
+            .token;
+        let barrier = std::sync::Barrier::new(2);
+        let ids: Vec<String> = std::thread::scope(|scope| {
+            let go = || {
+                barrier.wait();
+                let answer =
+                    devtask_start(&ctx, confirmed(work(WorkKind::Issue, "I0001"), &token)).unwrap();
+                answer.started[0]
+                    .execution
+                    .clone()
+                    .unwrap()
+                    .view
+                    .execution
+                    .id
+                    .to_string()
+            };
+            let a = scope.spawn(go);
+            let b = scope.spawn(go);
+            vec![a.join().unwrap(), b.join().unwrap()]
+        });
+        assert_eq!(ids[0], ids[1], "a double click started two executions");
+        assert_eq!(ctx.executions.store().len(), 1);
+    }
+
+    #[test]
+    fn an_issue_that_is_not_ready_is_left_with_why_and_given_no_confirmation() {
+        let repo = planned_with(&[]);
+        let ctx = repo.context().unwrap();
+        let preview = devtask_start(&ctx, work(WorkKind::Issue, "I0002")).unwrap();
+        assert!(preview.admitted.is_empty() && preview.confirmation.is_none());
+        assert_eq!(preview.left.len(), 1);
+        assert!(
+            preview.left[0].why.starts_with("not_ready: "),
+            "{:?}",
+            preview.left
+        );
+        assert!(preview.left[0].why.contains("I0001"), "{:?}", preview.left);
+        match devtask_start(&ctx, work(WorkKind::Issue, "I9999")) {
+            Err(CapabilityError::NotFound(m)) => assert!(m.contains("I9999"), "{m}"),
+            other => panic!("{other:?}"),
+        }
+        let mut bad_key = work(WorkKind::Issue, "I0001");
+        bad_key.idempotency_key = Some("a/b".into());
+        assert!(matches!(
+            devtask_start(&ctx, bad_key),
+            Err(CapabilityError::InvalidInput(_))
+        ));
+        let mut keyed = work(WorkKind::Milestone, "m-first");
+        keyed.idempotency_key = Some("k".into());
+        match devtask_start(&ctx, keyed) {
+            Err(CapabilityError::InvalidInput(m)) => assert!(m.contains("only an issue"), "{m}"),
+            other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn a_milestone_starts_exactly_the_set_its_waves_admit_now_and_names_each_one_it_leaves() {
+        let repo = planned_with(&[
+            (
+                ".ai/repo/project/issues/I0004.yaml",
+                "id: I0004\nmilestone: m-first\ntitle: Alone\nslug: alone\npriority: p1\n\
+                 profile: implementation\nparallel_safe: false\nobjective: \"Alone.\"\n\
+                 scope:\n  - site\nacceptance_criteria:\n  - done\nvalidation:\n  - \"true\"\n\
+                 evidence_required:\n  - proof\n",
+            ),
+            (
+                ".ai/repo/project/issues/I0005.yaml",
+                "id: I0005\nmilestone: m-first\ntitle: Finished\nslug: finished\npriority: p1\n\
+                 profile: implementation\ncancelled: true\nobjective: \"Gone.\"\n\
+                 scope:\n  - old\nacceptance_criteria:\n  - done\nvalidation:\n  - \"true\"\n\
+                 evidence_required:\n  - proof\n",
+            ),
+        ]);
+        let ctx = repo.context().unwrap();
+        let preview = devtask_start(&ctx, work(WorkKind::Milestone, "m-first")).unwrap();
+        assert_eq!(preview.title, "The milestone m-first");
+        let admitted: Vec<&str> = preview.admitted.iter().map(|a| a.issue.as_str()).collect();
+        assert_eq!(admitted, ["I0001"]);
+        let left: std::collections::BTreeMap<&str, &str> = preview
+            .left
+            .iter()
+            .map(|l| (l.issue.as_str(), l.why.as_str()))
+            .collect();
+        assert!(left["I0002"].contains("waits for I0001"), "{left:?}");
+        assert_eq!(left["I0003"], "serialised behind I0001 on lib");
+        assert!(
+            left["I0004"].starts_with("startable, in a later set"),
+            "{left:?}"
+        );
+        assert_eq!(left["I0005"], "cancelled");
+        let token = preview.confirmation.unwrap().token;
+        let started = devtask_start(
+            &ctx,
+            confirmed(work(WorkKind::Milestone, "m-first"), &token),
+        )
+        .unwrap();
+        let issues: Vec<&str> = started.started.iter().map(|s| s.issue.as_str()).collect();
+        assert_eq!(issues, ["I0001"], "exactly the admitted issues, each once");
+        assert_eq!(ctx.executions.store().len(), 1);
+        match devtask_start(&ctx, work(WorkKind::Milestone, "m-none")) {
+            Err(CapabilityError::NotFound(m)) => assert!(m.contains("m-none"), "{m}"),
+            other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn an_intent_starts_what_its_milestones_admit_with_no_two_sharing_a_path() {
+        let repo = planned_with(&[
+            (
+                ".ai/repo/project/milestones/m-third.yaml",
+                "id: m-third\ntitle: The third\nslug: m-third\norder: 3\npriority: p1\n\
+                 problem: \"P.\"\noutcome: \"O.\"\nacceptance_criteria:\n  - It is reached\n\
+                 validation:\n  - \"true\"\nevidence_required:\n  - proof\n",
+            ),
+            (
+                ".ai/repo/project/issues/I0031.yaml",
+                "id: I0031\nmilestone: m-third\ntitle: Lib again\nslug: lib-again\npriority: p1\n\
+                 profile: implementation\nobjective: \"Again.\"\nscope:\n  - lib/inner\n\
+                 acceptance_criteria:\n  - done\nvalidation:\n  - \"true\"\n\
+                 evidence_required:\n  - proof\n",
+            ),
+            (
+                ".ai/repo/project/issues/I0032.yaml",
+                "id: I0032\nmilestone: m-third\ntitle: Elsewhere\nslug: elsewhere\npriority: p1\n\
+                 profile: implementation\nobjective: \"Else.\"\nscope:\n  - tools\n\
+                 acceptance_criteria:\n  - done\nvalidation:\n  - \"true\"\n\
+                 evidence_required:\n  - proof\n",
+            ),
+            (
+                ".ai/repo/project/intents/probe.yaml",
+                "id: probe\ntitle: The probe is true\nstatement: \"It becomes true.\"\n\
+                 invariants:\n  - It stays true\nmilestones:\n  - m-first\n  - m-third\nsatisfaction:\n  - id: a\n\
+                 \x20   criterion: It holds\n    evidence: test\n    ref: tests/x.rs\n",
+            ),
+        ]);
+        // the synthetic layer discovers no intents until its sources say where they are
+        let sources = repo.root().join(".ai/repo/knowledge/sources.yaml");
+        let mut text = std::fs::read_to_string(&sources).unwrap();
+        text.push_str(
+            "  - id: intent\n    kind: intent\n    discovery: vcs\n    \
+             pathspec: ':(glob).ai/repo/project/intents/*.yaml'\n    required: false\n",
+        );
+        std::fs::write(&sources, text).unwrap();
+        let ctx = repo.context().unwrap();
+        let preview = devtask_start(&ctx, work(WorkKind::Intent, "probe")).unwrap();
+        assert_eq!(preview.title, "The probe is true");
+        let admitted: Vec<&str> = preview.admitted.iter().map(|a| a.issue.as_str()).collect();
+        assert_eq!(admitted, ["I0001", "I0032"], "{:?}", preview.left);
+        let shared = preview.left.iter().find(|l| l.issue == "I0031").unwrap();
+        assert_eq!(
+            shared.why,
+            "serialised behind I0001, admitted first, on lib/inner"
+        );
+        match devtask_start(&ctx, work(WorkKind::Intent, "nobody")) {
+            Err(CapabilityError::NotFound(m)) => assert!(m.contains("nobody"), "{m}"),
+            other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn a_confirmed_start_names_an_issue_refused_on_the_way_and_starts_the_rest() {
+        let repo = planned_with(&[]);
+        let ctx = repo.context().unwrap();
+        let mesh = crate::mesh::testing::cooperation();
+        crate::mesh::testing::attach(&ctx, Arc::clone(&mesh));
+        let token = devtask_start(&ctx, work(WorkKind::Issue, "I0001"))
+            .unwrap()
+            .confirmation
+            .unwrap()
+            .token;
+        // between the preview and the confirmation somebody claims the issue's scope
+        mesh.claim(
+            &SessionInfo::named("somebody", "cli"),
+            vec!["lib".into()],
+            None,
+            ClaimMode::Exclusive,
+            None,
+        )
+        .unwrap();
+        let answer =
+            devtask_start(&ctx, confirmed(work(WorkKind::Issue, "I0001"), &token)).unwrap();
+        assert!(answer.started.is_empty());
+        assert!(
+            answer.left[0].why.contains("claim_conflict"),
+            "{:?}",
+            answer.left
+        );
+        assert!(ctx.executions.store().is_empty());
     }
 
     #[test]
