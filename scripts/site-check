@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # site-check — validates the derived site after scripts/site-build. Exit 0 clean, 10 findings, 12 missing.
-# Every check names what it proves. Nothing here needs Node or a browser.
+# Every check names what it proves. No browser is needed; section 13n needs Node.
 #
 #   scripts/site-check              every check, including a full regeneration to prove the
 #                                   committed data matches its canonical sources

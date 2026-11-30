@@ -38,8 +38,8 @@ Every HTML file of the built tree has exactly one class, derived and never liste
   (`docs/generated/web.json`, the static directories published beside the site) or the
   publication holds it as a snapshot (`.ai/repo/ci/pages.yaml` `snapshots`). Counted by mount and
   held to nothing yet; I4872 brings them under the contract.
-- **redirect**: a Zola alias. Its refresh target is a page the build holds; it is never in the
-  sitemap.
+- **redirect**: a Zola alias, known by its head's `<title>Redirect</title>`. Its refresh target is
+  a content page the build holds; it is never in the sitemap.
 - **error**: `404.html` in any language. Noindex, no canonical, no `og:url`, never in the sitemap.
 - **content**: every other file, a new one included. A file with no head contract is a content
   page that fails, never a file that is skipped.
@@ -48,21 +48,27 @@ A content page carries exactly one non-empty `<title>`, `description`, `canonica
 `og:description`, `og:type`, `og:url`, `og:site_name`, `og:locale`, `og:image`, `og:image:type`,
 `og:image:width`, `og:image:height`, `og:image:alt`, `twitter:card`, `twitter:title`,
 `twitter:description`, `twitter:image` and `twitter:image:alt`, and at most one robots meta.
-`og:locale:alternate` may repeat, one per other locale.
+`og:locale:alternate` may repeat, one per other locale. A meta key is one key whichever of `name`
+and `property` spells it.
 
 - The canonical is absolute, on the origin `site/config.toml` declares, resolves to a content
-  page of the build whose own canonical is itself, and names the homepage only from a homepage.
-  `og:url` is the canonical.
+  page of the build whose own canonical is itself, in the page's own language, indexable when the
+  page is, and names a language's homepage only from that homepage. `og:url` is the canonical.
 - `og:image` and `twitter:image` resolve to a file of the build whose bytes are an image;
-  `og:image:type`, `og:image:width` and `og:image:height` are what those bytes say; no share
-  asset is larger than 500 kB (the target is 300 kB, reported).
+  `og:image:type`, `og:image:width` and `og:image:height` are what those bytes say, and the URL's
+  extension serves that same type; no share asset is larger than 500 kB (the target is 300 kB,
+  reported).
 - `og:locale` is the locale `site/i18n/languages.json` maps the page's language to, and the
   `og:locale:alternate` set is exactly the locales of its hreflang alternates. A page that is
-  its own canonical names itself among its alternates, and each alternate exists, is in the
-  language it claims and names the page back.
-- No title, description, Open Graph or Twitter text carries a raw tag, Markdown, a template
-  marker, a loopback address, a local path or a `file:` URL, and no head element is malformed.
-- Every sitemap entry is an indexable content page whose canonical is itself.
+  its own canonical names alternates whenever the site declares more than one language, names
+  itself among them, names one href per language, and each alternate is on the site's origin,
+  exists, is in the language it claims and names the page back; an `x-default` is a content page.
+- No title, description, Open Graph or Twitter text carries a raw tag, Markdown (code spans,
+  emphasis, link syntax), a template marker, an unresolved translation placeholder, a
+  credential-shaped token, a loopback address, a local path or a `file:` URL, and no head
+  element is malformed.
+- Every sitemap entry is on the site's origin and is an indexable content page whose canonical
+  is itself.
 
 The head is written in one place, `site/templates/base.html`, with the image's type and size read
 from the served asset by `get_image_metadata`; the i18n pass (`scripts/lib/site-i18n.mjs`

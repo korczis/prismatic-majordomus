@@ -360,3 +360,99 @@ test('the sitemap lists a language copy only when it is its own canonical', () =
     assert.doesNotMatch(xml, /cs\/b\//);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+// I4879: the holes a review of I4869 found, each refused with its own finding
+test('a canonical in another language, to any homepage, or to a noindex page is refused', () => {
+  refused((f) => { f['cs/features/index.html'] = page({ lang: 'cs', route: '/cs/features/', canonical: `${BASE}/features/` });
+    f['sitemap.xml'] = f['sitemap.xml'].replace(`<url><loc>${BASE}/cs/features/</loc></url>`, ''); },
+  /^\/cs\/features\/: the canonical .*\/features\/ is in en; the page is in cs$/);
+  refused((f) => { f['cs/features/index.html'] = page({ lang: 'cs', route: '/cs/features/', canonical: `${BASE}/cs/` });
+    f['sitemap.xml'] = f['sitemap.xml'].replace(`<url><loc>${BASE}/cs/features/</loc></url>`, ''); },
+  /the canonical names the homepage \/cs\//);
+  refused((f) => { f['features/index.html'] = page({ route: '/features/', canonical: `${BASE}/plan/I1/` }); f['plan/I1/index.html'] = page({ route: '/plan/I1/', robots: true, canonical: `${BASE}/plan/I1/` }); },
+    /an indexable page names .*plan\/I1\/ canonical, which is noindex/);
+});
+
+test('one key spelt by name and by property is two of it', () => {
+  refused((f) => { f['features/index.html'] = page({ route: '/features/', extra: '<meta name="og:title" content="Other">' }); }, /2 og:title elements/);
+  refused((f) => { f['features/index.html'] = page({ route: '/features/' }).replace('</head>', '<meta property="twitter:title" content="Other">\n</head>'); }, /2 twitter:title elements/);
+});
+
+test('hreflang: silent pages, two hrefs for one language, a dead x-default and an off-origin alternate are refused', () => {
+  refused((f) => { f['features/index.html'] = page({ route: '/features/', alternates: [] }).replace(/\n<meta property="og:locale:alternate"[^>]*>/, ''); },
+    /^\/features\/: names no hreflang alternate/);
+  refused((f) => { f['features/index.html'] = page({ route: '/features/', alternates: [['en', `${BASE}/features/`], ['cs', `${BASE}/cs/features/`], ['cs', `${BASE}/cs/other/`], ['x-default', `${BASE}/features/`]] }); },
+    /names 2 different cs alternates/);
+  refused((f) => { f['features/index.html'] = page({ route: '/features/', alternates: [['en', `${BASE}/features/`], ['cs', `${BASE}/cs/features/`], ['x-default', `${BASE}/gone/`]] }); },
+    /the x-default alternate .*gone.* is not a content page/);
+  refused((f) => { f['features/index.html'] = page({ route: '/features/', alternates: [['en', `${BASE}/features/`], ['cs', 'https://elsewhere.dev/cs/features/'], ['x-default', `${BASE}/features/`]] }); },
+    /the cs alternate https:\/\/elsewhere\.dev.* is not on https:\/\/example\.dev/);
+});
+
+test('a sitemap entry off the origin is refused', () => {
+  refused((f) => { f['sitemap.xml'] = f['sitemap.xml'].replace('</urlset>', '<url><loc>http://localhost:1111/features/</loc></url></urlset>'); },
+    /lists http:\/\/localhost:1111\/features\/, which is not on https:\/\/example\.dev/);
+});
+
+test('an image whose extension serves another type than its bytes is refused', () => {
+  refused((f, a) => { a['images/card.jpg'] = png(1200, 630); f['features/index.html'] = page({ route: '/features/', image: '/images/card.jpg' }); },
+    /og:image .*card\.jpg is served as image\/jpeg by its extension; its bytes are image\/png/);
+});
+
+test('a redirect is classed by its head and leads to a content page', () => {
+  const { inventory } = judge((f) => { f['features/index.html'] = page({ route: '/features/', extra: '', description: 'What it does.' }).replace('<body>', '<body><p>&lt;title&gt;Redirect&lt;/title&gt; <code><title>Redirect</title></code></p>'); });
+  assert.equal(inventory.redirect, 1);
+  refused((f) => { f['old/index.html'] = f['old/index.html'].replaceAll(`${BASE}/features/`, `${BASE}/404.html`); }, /a redirect to .*404\.html, a error page/);
+  refused((f) => { f['older/index.html'] = f['old/index.html'].replaceAll(`${BASE}/features/`, `${BASE}/old/`); }, /a redirect to .*\/old\/, a redirect page/);
+});
+
+test('single emphasis, underscores, translation placeholders and credentials in a value are refused', () => {
+  const inject = (v) => (f) => { f['features/index.html'] = page({ route: '/features/' }).replace('content="What it does."', `content="${v}"`); };
+  refused(inject('a *typed* tree'), /description carries Markdown/);
+  refused(inject('a __bold__ tree'), /description carries Markdown/);
+  refused(inject('built &lt;t1&gt;a8d7dec&lt;/t1&gt;'), /description carries an unresolved translation placeholder/);
+  refused(inject(`token ${'ghp_'}${'a'.repeat(36)}`), /description carries a credential/);
+  refused(inject(`key ${'AKIA'}${'A'.repeat(16)}`), /description carries a credential/);
+  const fine = judge(inject('2 * 3 * 4 and snake_case and a_b'));
+  assert.deepEqual(fine.findings, []);
+});
+
+test('quotes and a script in a title stay escaped through the emitter step', () => {
+  const html = page({ route: '/features/', title: 'A &quot;quoted&quot; &lt;script&gt;x&lt;/script&gt; &amp; `code`' });
+  assert.match(html, /<meta name="twitter:title" content="A &quot;quoted&quot; &lt;script&gt;x&lt;\/script&gt; &amp; code">/);
+  assert.doesNotMatch(html.split('</head>')[0], /<script>x/);
+  const { findings } = judge((f) => { f['features/index.html'] = html; });
+  assert.deepEqual(findings, []);
+});
+
+// I4879, second review: the partial findings, each with its fixture
+test('a page that leaves out a counterpart the build holds is refused, on either side', () => {
+  refused((f) => {
+    f['features/index.html'] = page({ route: '/features/', alternates: [['en', `${BASE}/features/`], ['x-default', `${BASE}/features/`]] }).replace(/\n<meta property="og:locale:alternate"[^>]*>/, '');
+    f['cs/features/index.html'] = page({ lang: 'cs', route: '/cs/features/', alternates: [['cs', `${BASE}/cs/features/`]] }).replace(/\n<meta property="og:locale:alternate"[^>]*>/, '');
+  }, /^\/features\/: does not name its cs counterpart .*\/cs\/features\/, which the build holds$/);
+  refused((f) => {
+    f['cs/features/index.html'] = page({ lang: 'cs', route: '/cs/features/', alternates: [['cs', `${BASE}/cs/features/`]] }).replace(/\n<meta property="og:locale:alternate"[^>]*>/, '');
+  }, /^\/cs\/features\/: does not name its en counterpart .*\/features\/, which the build holds$/);
+});
+
+test('a relative or quoted refresh target is resolved before it is judged', () => {
+  refused((f) => { f['old/index.html'] = '<html><head><meta http-equiv="refresh" content="0; url=/gone/"><title>Redirect</title></head></html>'; },
+    /a redirect to https:\/\/example\.dev\/gone\/, which the build does not hold/);
+  const quoted = judge((f) => { f['old/index.html'] = `<html><head><meta http-equiv="refresh" content="0; url='${BASE}/features/'"><title>Redirect</title></head></html>`; });
+  assert.deepEqual(quoted.findings, []);
+});
+
+test('a void placeholder is unresolved; globs and slugs are not markup or credentials', () => {
+  const inject = (v) => (f) => { f['features/index.html'] = page({ route: '/features/' }).replace('content="What it does."', `content="${v}"`); };
+  refused(inject('built &lt;t1/&gt; ago'), /description carries an unresolved translation placeholder/);
+  const fine = judge(inject('matches *.md and *.rs files; see sk-abcdefghijklmnopqrstu'));
+  assert.deepEqual(fine.findings, []);
+  assert.match(shareTags('<html lang="en"><head><meta property="og:locale" content="en_US"><meta name="description" content="*.md and *.rs, a *typed* tree"></head>', LOCALES),
+    /content="\*\.md and \*\.rs, a typed tree"/);
+});
+
+test('a sitemap entry on the right host but over http is refused', () => {
+  refused((f) => { f['sitemap.xml'] = f['sitemap.xml'].replace('</urlset>', '<url><loc>http://example.dev/features/</loc></url></urlset>'); },
+    /lists http:\/\/example\.dev\/features\/, which is not on https:\/\/example\.dev/);
+});

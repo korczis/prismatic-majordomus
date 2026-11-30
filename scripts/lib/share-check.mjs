@@ -57,8 +57,13 @@ const UNSAFE = [
   [/(^|[\s"'(])(\/Users\/|\/home\/|\/private\/|\/tmp\/|[A-Z]:\\)/, 'a local path'],
   [/file:\/\//i, 'a file: URL'],
   [/\{\{|\{%|%\}|\}\}/, 'a template marker'],
-  [/\*\*|\]\(|^#{1,6}\s|`/, 'Markdown'],
+  [/\*\*|__|\]\(|^#{1,6}\s|`|(^|[\s(])\*[A-Za-z\u00C0-\u024F](?:[^*\n]*?[A-Za-z\u00C0-\u024F])?\*(?=[\s,;:)!?]|\.(?:\s|$)|$)/, 'Markdown'],
+  [/<\/?t\d+\s*\/?>/, 'an unresolved translation placeholder'],
+  [/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-(?:proj-|ant-)?[A-Za-z0-9_-]{32,}|AKIA[0-9A-Z]{16}|xox[abpr]-[A-Za-z0-9-]{10,})/, 'a credential'],
 ];
+// the type a static host serves a file as is its extension's, whatever its bytes are
+const EXTENSION_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif',
+  webp: 'image/webp' };
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' };
 export function decode(s) {
@@ -190,7 +195,7 @@ export function foreignMounts(root) {
 }
 
 /** Judge a built tree. Returns { findings, inventory, pages }. */
-export function check({ publicDir, base, locales, foreign = new Map() }) {
+export function check({ publicDir, base, locales, source = Object.keys(locales)[0], foreign = new Map() }) {
   const origin = new URL(base).origin;
   const baseUrl = base.replace(/\/$/, '');
   const findings = [];
@@ -213,10 +218,14 @@ export function check({ publicDir, base, locales, foreign = new Map() }) {
     }
     const html = readHead(file);
     const head = parseHead(html);
-    const cls = /<title>Redirect<\/title>/.test(html) ? 'redirect'
+    const cls = head.titles.length === 1 && head.titles[0] === 'Redirect' ? 'redirect'
       : /(^|\/)404\.html$/.test(rel) ? 'error' : 'content';
+    // a meta key is one key whichever attribute spells it: property="og:title" and
+    // name="og:title" are two og:titles to a reader, so they are counted together
     const one = (tag, key, name) => head.tags.filter((t) => t.tag === tag
-      && (t.attrs[key] ?? '').toLowerCase() === name);
+      && (tag === 'meta' && key !== 'http-equiv'
+        ? [t.attrs.name, t.attrs.property].some((v) => (v ?? '').toLowerCase() === name)
+        : (t.attrs[key] ?? '').toLowerCase() === name));
     const value = (tag, key, name) => {
       const v = one(tag, key, name);
       return v.length ? (tag === 'link' ? v[0].attrs.href : v[0].attrs.content) ?? '' : undefined;
@@ -263,14 +272,25 @@ export function check({ publicDir, base, locales, foreign = new Map() }) {
     return r;
   };
 
+  // every language's homepage: a page may name its own language's homepage canonical only
+  // when it is that homepage
+  const homes = new Set(['/', ...Object.keys(locales).map((l) => `/${l}/`)]);
+  const multilingual = Object.keys(locales).length > 1;
   for (const page of pages.values()) {
     const { route, cls, head, value, one } = page;
     for (const t of head.tags) if (t.malformed) fail(route, `a malformed tag in the head: ${t.raw.slice(0, 120)}`);
     if (cls === 'redirect') {
       const refresh = value('meta', 'http-equiv', 'refresh') ?? '';
-      const to = /url=(.+)$/i.exec(refresh)?.[1]?.trim() ?? '';
-      if (!to) fail(route, 'a redirect with no refresh target');
-      else if (to.startsWith(baseUrl) && !pageAt(to)) fail(route, `a redirect to ${to}, which the build does not hold`);
+      const raw = /url=(.+)$/i.exec(refresh)?.[1]?.trim().replace(/^['"]|['"]$/g, '') ?? '';
+      let to = '';
+      try { to = raw ? new URL(raw, `${baseUrl}${route}`).href : ''; } catch { to = ''; }
+      if (!raw) fail(route, 'a redirect with no refresh target');
+      else if (!to) fail(route, `a redirect to ${raw}, which is not a URL`);
+      else if (to.startsWith(`${baseUrl}/`) || to === baseUrl) {
+        const target = pageAt(to);
+        if (!target) fail(route, `a redirect to ${to}, which the build does not hold`);
+        else if (target.cls !== 'content') fail(route, `a redirect to ${to}, a ${target.cls} page`);
+      }
       continue;
     }
     if (cls === 'error') {
@@ -311,7 +331,11 @@ export function check({ publicDir, base, locales, foreign = new Map() }) {
         if (!target) fail(route, `the canonical ${canonical} names a page the build does not hold`);
         else if (target.cls !== 'content') fail(route, `the canonical ${canonical} names a ${target.cls} page`);
         else if (target.canonical !== canonical) fail(route, `the canonical ${canonical} names a page whose own canonical is ${target.canonical}`);
-        else if (target.route === '/' && route !== '/') fail(route, 'the canonical names the homepage');
+        else {
+          if (homes.has(target.route) && route !== target.route) fail(route, `the canonical names the homepage ${target.route}`);
+          if (target.lang !== page.lang) fail(route, `the canonical ${canonical} is in ${target.lang || 'no language'}; the page is in ${page.lang}`);
+          if (target.noindex && !page.noindex) fail(route, `an indexable page names ${canonical} canonical, which is noindex`);
+        }
       }
       const ogUrl = value('meta', 'property', 'og:url');
       if (ogUrl !== undefined && ogUrl !== canonical) fail(route, `og:url ${ogUrl} is not the canonical ${canonical}`);
@@ -325,6 +349,10 @@ export function check({ publicDir, base, locales, foreign = new Map() }) {
       const img = imageAt(url);
       if (img.error) { fail(route, `${key} ${url} ${img.error}`); continue; }
       if (img.bytes > IMAGE_BUDGET) fail(route, `${key} ${url} is ${img.bytes} bytes, over the ${IMAGE_BUDGET}-byte budget`);
+      const ext = /\.([a-z0-9]+)$/i.exec(url.replace(/[?#].*$/, ''))?.[1]?.toLowerCase();
+      if (EXTENSION_TYPES[ext] !== img.mime) {
+        fail(route, `${key} ${url} is served as ${EXTENSION_TYPES[ext] ?? 'an unknown type'} by its extension; its bytes are ${img.mime}`);
+      }
       if (key === 'og:image') {
         if (declared.type && declared.type !== img.mime) fail(route, `og:image:type says ${declared.type}; the asset is ${img.mime}`);
         if (declared.width && Number(declared.width) !== img.width) fail(route, `og:image:width says ${declared.width}; the asset is ${img.width} wide`);
@@ -343,14 +371,39 @@ export function check({ publicDir, base, locales, foreign = new Map() }) {
     if (expected.join() !== got.join()) fail(route, `og:locale:alternate is [${got}]; its hreflang alternates give [${expected}]`);
     // hreflang: only among canonical pages; a duplicate names its original canonical instead
     const self = `${baseUrl}${route}`;
+    if (canonical === self && multilingual && !page.alternates.length) {
+      fail(route, 'names no hreflang alternate: the site declares more than one language');
+    }
+    const hrefsByLang = new Map();
+    for (const a of page.alternates) hrefsByLang.set(a.lang, new Set([...(hrefsByLang.get(a.lang) ?? []), a.href]));
+    for (const [l, hrefs] of hrefsByLang) if (hrefs.size > 1) fail(route, `names ${hrefs.size} different ${l} alternates`);
+    if (canonical === self && multilingual) {
+      const prefix = Object.keys(locales).find((l) => l !== source && route.startsWith(`/${l}/`));
+      const baseRoute = prefix ? route.slice(prefix.length + 1) : route;
+      for (const l of Object.keys(locales)) {
+        if (l === page.lang) continue;
+        const counterpart = pages.get(l === source ? baseRoute : `/${l}${baseRoute}`);
+        const there = counterpart && `${baseUrl}${counterpart.route}`;
+        if (counterpart && counterpart.cls === 'content' && counterpart.lang === l
+            && counterpart.canonical === there && !page.alternates.some((a) => a.lang === l && a.href === there)) {
+          fail(route, `does not name its ${l} counterpart ${there}, which the build holds`);
+        }
+      }
+    }
     if (page.alternates.length && canonical === self) {
       if (!page.alternates.some((a) => a.lang === page.lang && a.href === self)) {
         fail(route, `the hreflang alternates do not name the page itself under ${page.lang}`);
       }
       for (const a of page.alternates) {
-        if (a.lang === 'x-default' || a.href === self) continue;
+        if (!a.href.startsWith(`${baseUrl}/`) && a.href !== baseUrl) { fail(route, `the ${a.lang} alternate ${a.href} is not on ${origin}`); continue; }
+        if (a.lang === 'x-default') {
+          const t = pageAt(a.href);
+          if (!t || t.cls !== 'content') fail(route, `the x-default alternate ${a.href} is not a content page of the build`);
+          continue;
+        }
+        if (a.href === self) continue;
         const target = pageAt(a.href);
-        if (!target) { if (a.href.startsWith(baseUrl)) fail(route, `the ${a.lang} alternate ${a.href} is not in the build`); continue; }
+        if (!target) { fail(route, `the ${a.lang} alternate ${a.href} is not in the build`); continue; }
         if (target.lang !== a.lang) fail(route, `the ${a.lang} alternate ${a.href} is in ${target.lang || 'no language'}`);
         if (target.canonical === a.href && !target.alternates.some((b) => b.href === self && b.lang === page.lang)) {
           fail(route, `the ${a.lang} alternate ${a.href} does not name this page back`);
@@ -363,8 +416,9 @@ export function check({ publicDir, base, locales, foreign = new Map() }) {
   if (existsSync(sitemapFile)) {
     const locs = [...readFileSync(sitemapFile, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => decode(m[1]));
     for (const loc of locs) {
+      if (!loc.startsWith(`${baseUrl}/`) && loc !== baseUrl) { fail('/sitemap.xml', `lists ${loc}, which is not on ${origin}`); continue; }
       const p = pageAt(loc);
-      if (!p) { if (loc.startsWith(baseUrl)) fail('/sitemap.xml', `lists ${loc}, which the build does not hold`); continue; }
+      if (!p) { fail('/sitemap.xml', `lists ${loc}, which the build does not hold`); continue; }
       if (p.cls !== 'content') fail('/sitemap.xml', `lists ${loc}, a ${p.cls} page`);
       else if (p.noindex) fail('/sitemap.xml', `lists ${loc}, which is noindex`);
       else if (p.canonical !== loc) fail('/sitemap.xml', `lists ${loc}, whose canonical is ${p.canonical}`);
@@ -397,6 +451,7 @@ export function main(argv) {
     const languages = JSON.parse(readFileSync(join(args.root, 'site', 'i18n', 'languages.json'), 'utf8'));
     if (!languages.locales) throw new Error('site/i18n/languages.json declares no locales');
     result = check({ publicDir, base: args.base ?? readBase(args.root), locales: languages.locales,
+      source: languages.source,
       foreign: foreignMounts(args.root) });
   } catch (e) {
     console.log(`FAIL share      cannot judge the build: ${e.message}`);
