@@ -106,4 +106,28 @@ expect_grep "^trunk      paid: $FIX released by its carrier .*/fixer: a runner f
 expect_exit 10 "$RB" mesh trunk release --session fixer --reason "again" || exit 1
 expect_grep 'no unpaid red' || exit 1
 claim lander 0
+
+# ---------------------------------------------------------------- 6. an MCP client says the trunk's red for itself only
+URL="$(jq -r '.url' .ai/local/state/mcp/server.json)"
+mcp() { # id method params [curl args...] -> the response on stdout
+  id="$1"; method="$2"; params="$3"; shift 3
+  curl -fsS --connect-timeout 5 --max-time 30 -X POST "$URL/mcp" \
+    -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
+    "$@" -d "{\"jsonrpc\":\"2.0\",\"id\":$id,\"method\":\"$method\",\"params\":$params}"
+}
+mcp 1 initialize '{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"case4831","version":"0"}}' \
+  -D "$T/mcp.headers" > "$T/mcp.init" || { echo "    MCP initialize failed"; cat "$T/mcp.init"; exit 1; }
+sid="$(tr -d '\r' < "$T/mcp.headers" | sed -n 's/^[Mm]cp-[Ss]ession-[Ii]d: //p' | head -n 1)"
+[ -n "$sid" ] || { echo "    the MCP endpoint opened no session:"; cat "$T/mcp.headers"; exit 1; }
+mcp 2 notifications/initialized '{}' -H "mcp-session-id: $sid" >/dev/null 2>&1 || true
+mcp 3 tools/call "{\"name\":\"majordomus_mesh_trunk\",\"arguments\":{\"verdict\":\"red\",\"commit\":\"$FIX\",\"jobs\":[\"mcp (1)\"],\"carry\":false}}" \
+  -H "mcp-session-id: $sid" > "$T/trunk-mcp.out" || { echo "    the MCP red failed"; cat "$T/trunk-mcp.out"; exit 1; }
+grep -q '"isError":true' "$T/trunk-mcp.out" && { echo "    the MCP red was refused:"; cat "$T/trunk-mcp.out"; exit 1; }
+grep -q 'mcp (1)' "$T/trunk-mcp.out" || { echo "    the MCP answer names no failed job:"; cat "$T/trunk-mcp.out"; exit 1; }
+board
+expect_grep "^red trunk  $FIX failed mcp \\(1\\)" || exit 1
+mcp 4 tools/call '{"name":"majordomus_mesh_trunk","arguments":{"session":"fixer","verdict":"released","reason":"not mine"}}' \
+  -H "mcp-session-id: $sid" > "$T/trunk-forged.out" || true
+grep -q 'not_own' "$T/trunk-forged.out" \
+  || { echo "    an MCP client spoke of the trunk for another session:"; cat "$T/trunk-forged.out"; exit 1; }
 exit 0

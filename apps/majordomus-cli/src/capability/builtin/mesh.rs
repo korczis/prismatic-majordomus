@@ -3765,7 +3765,11 @@ mod tests {
         assert!(quiet.written.is_none() && quiet.trunk.is_none() && quiet.paid.is_empty());
 
         // a red not carried, then one the reader carries; upper case is a commit too
-        let mut uncarried = input("passer-by", Verdict::Red, Some(red[..10].to_uppercase().as_str()));
+        let mut uncarried = input(
+            "passer-by",
+            Verdict::Red,
+            Some(red[..10].to_uppercase().as_str()),
+        );
         uncarried.carry = Some(false);
         let answer = mesh_trunk(&ctx, uncarried).unwrap();
         assert!(answer.written.is_some() && answer.carried.is_none());
@@ -3809,7 +3813,8 @@ mod tests {
         // a green is proved: a commit, later than the red, that this checkout knows
         let refused = mesh_trunk(&ctx, input("reader", Verdict::Green, None)).unwrap_err();
         assert!(matches!(refused, CapabilityError::InvalidInput(_)));
-        let refused = mesh_trunk(&ctx, input("reader", Verdict::Green, Some(red.as_str()))).unwrap_err();
+        let refused =
+            mesh_trunk(&ctx, input("reader", Verdict::Green, Some(red.as_str()))).unwrap_err();
         assert!(
             matches!(&refused, CapabilityError::Refused(m) if m.starts_with("not_later:")),
             "{refused:?}"
@@ -3822,7 +3827,8 @@ mod tests {
         let board = crate::peers::PeerBoard::new();
         let peer = board.attach(crate::peers::Transport::Http);
         let mcp = ctx.for_caller(peer);
-        let forged = mesh_trunk(&mcp, input("reader", Verdict::Green, Some(fix.as_str()))).unwrap_err();
+        let forged =
+            mesh_trunk(&mcp, input("reader", Verdict::Green, Some(fix.as_str()))).unwrap_err();
         assert!(matches!(&forged, CapabilityError::Refused(m) if m.starts_with("not_own:")));
 
         let paid = mesh_trunk(&ctx, input("reader", Verdict::Green, Some(fix.as_str()))).unwrap();

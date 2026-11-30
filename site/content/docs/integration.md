@@ -849,9 +849,9 @@ on top of a red trunk is judged against a tree nobody has seen green. The mesh h
   call (an exclusive claim on `trunk/red`) unless somebody already does or `--no-carry` is
   given. The board (`mesh peers`, `mesh state`, `/ui/mesh`'s source `mesh.state`) shows the red
   commit, its failed jobs and its carrier, or `nobody`;
-- while the red is unpaid, `mesh.claim` refuses an exclusive claim on the landing seat
-  (`campaign/*/landing`, or a directory above it) to every session but the carrier, as
-  `trunk_red`, naming the red and its carrier. A carrier that releases its claim, closes or
+- while the red is unpaid, `mesh.claim` refuses an exclusive claim on the landing seat (its
+  scope as the cooperation rule names it, or a directory above it) to every session but the
+  carrier, as `trunk_red`, naming the red and its carrier. A carrier that releases its claim, closes or
   stops beating carries nothing, and the next session may claim `trunk/red`; with nobody
   carrying it nobody lands;
 - the debt is paid by `majordomus mesh trunk green --commit <later sha>`, which pays every

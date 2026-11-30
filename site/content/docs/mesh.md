@@ -484,9 +484,9 @@ carrier's reason). The fold keeps one red-trunk entry, `trunk` in `mesh.state` a
 not declared: it is whichever session holds the live exclusive claim on `trunk/red`, so one
 session carries a red at a time, and a carrier that stops beating, closes or releases the
 claim leaves the seat vacant for the next. While a red is unpaid, admission refuses an
-exclusive claim that meets the landing seat (`campaign/*/landing`) to every session but the
-carrier, as `trunk_red`; a claim that takes the vacant `trunk/red` in the same call is the
-carrier's. `mesh.trunk` writes the verdict (`majordomus mesh trunk red|green|release`): a
+exclusive claim that meets the landing seat (its scope as the cooperation rule names it) to
+every session but the carrier, as `trunk_red`; a claim that takes the vacant `trunk/red` in
+the same call is the carrier's. `mesh.trunk` writes the verdict (`majordomus mesh trunk red|green|release`): a
 green is proved by the writing checkout's history (`git merge-base --is-ancestor`), a release
 only by the live carrier, and a red's jobs and a release's reason are redacted before they
 are signed. [docs/INTEGRATION.md](@/docs/integration.md#an-expedited-landing) says how the landing
