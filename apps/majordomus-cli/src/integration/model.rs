@@ -1378,7 +1378,10 @@ mod vocabulary_branches {
             owes_version: Some("1.5.0".into()),
         };
         let wire = serde_json::to_value(&owed).unwrap();
-        assert_eq!(wire["owes_version"], "1.5.0", "the owed version still travels");
+        assert_eq!(
+            wire["owes_version"], "1.5.0",
+            "the owed version still travels"
+        );
         let back: RelationToMaster = serde_json::from_value(wire).unwrap();
         assert_eq!(back, owed);
         let old: RelationToMaster = serde_json::from_value(
