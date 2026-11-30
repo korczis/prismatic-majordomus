@@ -85599,11 +85599,6 @@
         "route": "/cockpit/objects/issue/i4842",
         "source": ".ai/repo/project/issues/I4842.yaml",
         "facts": {
-          "acceptance_criteria": [
-            "Case 4830: under landing a plain bump exits non-zero and writes nothing; --allocate writes the allocation and prints its Version-Allocated trailer",
-            "Case 112 passes unchanged",
-            "Before the change, the --allocate section fails"
-          ],
           "created_at": "2026-11-29",
           "current_state": "Measured at origin/master 54fcf798031: bump knows nothing of release.allocation (commands/release.rs:538-603).",
           "depends_on": [

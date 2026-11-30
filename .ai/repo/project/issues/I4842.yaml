@@ -5,10 +5,10 @@ slug: release-bump-writes-the-landing-allocation
 priority: p1
 profile: implementation
 parallel_safe: false
-objective: "In commands/release.rs bump, when the trunk's committed policy allocates at landing: refuse a plain, --level and --exact bump with nothing written; add --allocate [--base REF] that writes landing::next_for(trunk, HEAD).next_version through version::write and prints allocate::trailer for the commit message."
+objective: "In commands/release.rs bump, when the trunk's committed policy allocates at landing: on a pull request (a HEAD that is not the trunk) refuse a plain, --level and --exact bump with nothing written (exit 10); on the trunk itself let a plain bump raise to the contract's minimum as before, mirroring the version-surface gate, which holds the trunk to the contract; add --allocate [--base REF] that writes landing::next_for(trunk, HEAD).next_version through version::write and prints allocate::trailer for the commit message. The pull-request refusal is the one that matters: the trunk is committed only by merges and release records, so a hand bump can only arrive from a pull request."
 why: "ADR 0134 (.ai/repo/adrs/0134-the-version-is-allocated-at-landing.md), planned 2026-11-29 from a read-only design at origin/master 54fcf798031 on the owner's order 'pokracuj s dotahovanim milestones, dotahni ten versioning, rychle obratky release, vse je popsano v .ai/'; the landing seat (prismatic-majordomus-84) took slice C into this lane and keeps the flip. Train tops raise the version themselves (docs/INTEGRATION.md:710; the open top #3225 declares 1.5.0 from 1.4.0) and land by an admin merge that bypasses the executor (ADR 0167:84-89); today's bump writes analyze's minimum (commands/release.rs:599-603)."
 current_state: "Measured at origin/master 54fcf798031: bump knows nothing of release.allocation (commands/release.rs:538-603)."
-desired_state: "A composer runs `majordomus release bump --allocate`, commits with the printed Version-Allocated trailer, and the version-surface gate and the freshness gate both accept the top; under off bump is unchanged (case 112:187-223)."
+desired_state: "A composer runs `majordomus release bump --allocate`, commits with the printed Version-Allocated trailer, and the version-surface gate and the freshness gate both accept the top; on a pull request under landing a plain, --level or --exact bump is refused with nothing written (exit 10), while on the trunk itself a plain bump still raises to the contract's minimum, as the version-surface gate holds the trunk; the trunk is committed only by merges and release records, so the pull-request refusal is the one that stops a hand bump; under off bump is unchanged (case 112:187-223). The landing seat accepted this split."
 scope:
   - "apps/majordomus-cli/src/commands/release.rs"
   - "apps/majordomus-cli/src/cli.rs"
@@ -22,7 +22,7 @@ non_scope:
 serves:
   - "a-version-follows-every-session#measured"
 acceptance_criteria:
-  - "Case 4830: under landing a plain bump exits non-zero and writes nothing; --allocate writes the allocation and prints its Version-Allocated trailer"
+  - "Case 4830: under landing, on a pull request, a plain, --level or --exact bump exits 10 and writes nothing; on the trunk itself a plain bump still raises to the contract's minimum; --allocate writes the allocation and prints its Version-Allocated trailer"
   - "Case 112 passes unchanged"
   - "Before the change, the --allocate section fails"
 validation:

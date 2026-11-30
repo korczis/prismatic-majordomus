@@ -6,7 +6,7 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "fa965be3eeff6760bd9b8b5d2bcf29dd7637703d91bef8354ff2533ad06a1522",
+    "fingerprint": "d6df12ed87439d3575b0e6a6753a2c75227eb5bd60214d420c4b821e9f80aae3",
     "summary": {
       "total": 4137,
       "builtin": 235,
@@ -101030,7 +101030,7 @@
     ]
   },
   "index": {
-    "fingerprint": "9fb97bf0f6e584c1b736a6bce9274a2af6b2a0fd9124f213ef95330832ea58e6",
+    "fingerprint": "450c3a1e887865a490e1ff43ef076e59ab156d199acb63ea7a0e6410552a4668",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -127346,11 +127346,11 @@
         "kind": "issue",
         "identity": "I4842",
         "title": "Under release.allocation: landing release bump writes only the landing's allocation, so a combined top carries the number the executor would",
-        "description": "In commands/release.rs bump, when the trunk's committed policy allocates at landing: refuse a plain, --level and --exact bump with nothing written; add --allocate [--base REF] that writes landing::next_for(trunk, HEAD).next_version through version::write and prints allocate::trailer for the commit message.",
+        "description": "In commands/release.rs bump, when the trunk's committed policy allocates at landing: on a pull request (a HEAD that is not the trunk) refuse a plain, --level and --exact bump with nothing written (exit 10); on the trunk itself let a plain bump raise to the contract's minimum as before, mirroring the version-surface gate, which holds the trunk to the contract; add --allocate [--base REF] that writes landing::next_for(trunk, HEAD).next_version through version::write and prints allocate::trailer for the commit message. The pull-request refusal is the one that matters: the trunk is committed only by merges and release records, so a hand bump can only arrive from a pull request.",
         "path": ".ai/repo/project/issues/I4842.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2512
+        "bytes": 3386
       },
       {
         "uri": "majordomus://issue/I4843",
