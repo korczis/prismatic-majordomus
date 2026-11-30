@@ -17520,6 +17520,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4778_plan_evidence_records_a_named_trunk_commit",
+          "path": "test/cases/4778_plan_evidence_records_a_named_trunk_commit.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:581_no_plan_stamp_without_its_event",
           "path": "test/cases/581_no_plan_stamp_without_its_event.sh",
           "category": "e2e"
@@ -17588,6 +17594,12 @@
           "via": "negative",
           "test": "suite:43_plan_command",
           "path": "test/cases/43_plan_command.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4778_plan_evidence_records_a_named_trunk_commit",
+          "path": "test/cases/4778_plan_evidence_records_a_named_trunk_commit.sh",
           "category": "e2e"
         },
         {
@@ -26566,6 +26578,29 @@
         "scripts/ci/interaction-check",
         "scripts/ci/link-check",
         "scripts/interaction-probe"
+      ],
+      "findings": []
+    },
+    "rule:project.every-page-carries-its-share-contract": {
+      "kind": "rule",
+      "id": "project.every-page-carries-its-share-contract",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:4864_every_page_carries_its_share_contract",
+          "path": "test/cases/4864_every_page_carries_its_share_contract.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/4864_every_page_carries_its_share_contract.sh",
+            ".ai/repo/rules/project/every-page-carries-its-share-contract.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [
+        "scripts/lib/share-check.test.mjs"
       ],
       "findings": []
     },
