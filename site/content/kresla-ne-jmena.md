@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "seats-not-names/"
-source_digest = "ba64b391f7679aa9b77b23e0cb16dff20bfb0c5860c12687d17422c5e6f746d7"
+source_digest = "e714d0d3b0ab04210fc34aea6cca6606cc0bee64e46da8dc3cf5b530046bb382"
 related = ["vsechno-v-jednom-proudu/", "teze/", "vlozene-zadani-se-stava-planem/", "plan-se-napadne-driv-nez-se-postavi/", "zabrano-driv-nez-se-stavi/", "mnoho-stroju-jeden-denik/"]
 [extra.translations]
 en = "seats-not-names/"
