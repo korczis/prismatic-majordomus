@@ -642,10 +642,10 @@ export function shareTags(html, locales = {}) {
   // a page's title and summary are written in Markdown at their source, and a preview shows
   // text: code spans, emphasis and link syntax are markup, not words, in every value it reads
   const plain = (v) => v.replace(/`/g, '').replace(/\*\*|__/g, '')
-    .replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s.,;:)]|$)/g, '$1$2')
+    .replace(/(^|[\s(])\*([A-Za-z\u00C0-\u024F](?:[^*\n]*?[A-Za-z\u00C0-\u024F])?)\*(?=[\s,;:)!?]|\.(?:\s|$)|$)/g, '$1$2')
     .replace(/\[([^\]]+)\]\([^)\s]+\)/g, '$1');
   out = out.replace(/(<title>)([^<]*)(<\/title>)/, (all, a, v, b) => `${a}${plain(v)}${b}`)
-    .replace(/(<meta (?:name|property)="(?:description|og:title|og:description|og:image:alt|twitter:image:alt)" content=")([^"]*)(")/g,
+    .replace(/(<meta (?:name|property)="(?:description|og:title|og:description|og:site_name|og:image:alt|twitter:image:alt)" content=")([^"]*)(")/g,
       (all, a, v, b) => `${a}${plain(v)}${b}`);
   const og = (p) => new RegExp(`<meta property="og:${p}" content="([^"]*)">`).exec(out)?.[1];
   const twitter = ['title', 'description'].filter((p) => og(p) !== undefined)
@@ -687,7 +687,9 @@ export function build({ publicDir, i18nDir, base, missingOut, exclude = [] }) {
       const englishRoute = routeOf(rel);
       const pageLang = /<html[^>]*\slang="([^"]+)"/.exec(html)?.[1] ?? 'en';
       let result;
-      if (html.includes('<title>Redirect</title>')) {
+      // a redirect is known by its head, as share-check knows it (a page without </head> is read whole)
+      const headEnd = html.indexOf('</head>');
+      if ((headEnd < 0 ? html : html.slice(0, headEnd)).includes('<title>Redirect</title>')) {
         // a Zola alias: no words, only a target; the copy leads to the target's copy in this
         // language and keeps the marker the site's checks recognise a redirect by
         const to = (url) => {

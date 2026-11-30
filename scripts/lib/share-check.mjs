@@ -57,9 +57,9 @@ const UNSAFE = [
   [/(^|[\s"'(])(\/Users\/|\/home\/|\/private\/|\/tmp\/|[A-Z]:\\)/, 'a local path'],
   [/file:\/\//i, 'a file: URL'],
   [/\{\{|\{%|%\}|\}\}/, 'a template marker'],
-  [/\*\*|__|\]\(|^#{1,6}\s|`|(^|[\s(])\*[^*\s][^*]*?\*(?=[\s.,;:)]|$)/, 'Markdown'],
-  [/<\/?t\d+>/, 'an unresolved translation placeholder'],
-  [/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[abpr]-[A-Za-z0-9-]{10,})/, 'a credential'],
+  [/\*\*|__|\]\(|^#{1,6}\s|`|(^|[\s(])\*[A-Za-z\u00C0-\u024F](?:[^*\n]*?[A-Za-z\u00C0-\u024F])?\*(?=[\s,;:)!?]|\.(?:\s|$)|$)/, 'Markdown'],
+  [/<\/?t\d+\s*\/?>/, 'an unresolved translation placeholder'],
+  [/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-(?:proj-|ant-)?[A-Za-z0-9_-]{32,}|AKIA[0-9A-Z]{16}|xox[abpr]-[A-Za-z0-9-]{10,})/, 'a credential'],
 ];
 // the type a static host serves a file as is its extension's, whatever its bytes are
 const EXTENSION_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif',
@@ -195,7 +195,7 @@ export function foreignMounts(root) {
 }
 
 /** Judge a built tree. Returns { findings, inventory, pages }. */
-export function check({ publicDir, base, locales, foreign = new Map() }) {
+export function check({ publicDir, base, locales, source = Object.keys(locales)[0], foreign = new Map() }) {
   const origin = new URL(base).origin;
   const baseUrl = base.replace(/\/$/, '');
   const findings = [];
@@ -281,9 +281,12 @@ export function check({ publicDir, base, locales, foreign = new Map() }) {
     for (const t of head.tags) if (t.malformed) fail(route, `a malformed tag in the head: ${t.raw.slice(0, 120)}`);
     if (cls === 'redirect') {
       const refresh = value('meta', 'http-equiv', 'refresh') ?? '';
-      const to = /url=(.+)$/i.exec(refresh)?.[1]?.trim() ?? '';
-      if (!to) fail(route, 'a redirect with no refresh target');
-      else if (to.startsWith(baseUrl)) {
+      const raw = /url=(.+)$/i.exec(refresh)?.[1]?.trim().replace(/^['"]|['"]$/g, '') ?? '';
+      let to = '';
+      try { to = raw ? new URL(raw, `${baseUrl}${route}`).href : ''; } catch { to = ''; }
+      if (!raw) fail(route, 'a redirect with no refresh target');
+      else if (!to) fail(route, `a redirect to ${raw}, which is not a URL`);
+      else if (to.startsWith(`${baseUrl}/`) || to === baseUrl) {
         const target = pageAt(to);
         if (!target) fail(route, `a redirect to ${to}, which the build does not hold`);
         else if (target.cls !== 'content') fail(route, `a redirect to ${to}, a ${target.cls} page`);
@@ -374,6 +377,19 @@ export function check({ publicDir, base, locales, foreign = new Map() }) {
     const hrefsByLang = new Map();
     for (const a of page.alternates) hrefsByLang.set(a.lang, new Set([...(hrefsByLang.get(a.lang) ?? []), a.href]));
     for (const [l, hrefs] of hrefsByLang) if (hrefs.size > 1) fail(route, `names ${hrefs.size} different ${l} alternates`);
+    if (canonical === self && multilingual) {
+      const prefix = Object.keys(locales).find((l) => l !== source && route.startsWith(`/${l}/`));
+      const baseRoute = prefix ? route.slice(prefix.length + 1) : route;
+      for (const l of Object.keys(locales)) {
+        if (l === page.lang) continue;
+        const counterpart = pages.get(l === source ? baseRoute : `/${l}${baseRoute}`);
+        const there = counterpart && `${baseUrl}${counterpart.route}`;
+        if (counterpart && counterpart.cls === 'content' && counterpart.lang === l
+            && counterpart.canonical === there && !page.alternates.some((a) => a.lang === l && a.href === there)) {
+          fail(route, `does not name its ${l} counterpart ${there}, which the build holds`);
+        }
+      }
+    }
     if (page.alternates.length && canonical === self) {
       if (!page.alternates.some((a) => a.lang === page.lang && a.href === self)) {
         fail(route, `the hreflang alternates do not name the page itself under ${page.lang}`);
@@ -402,7 +418,7 @@ export function check({ publicDir, base, locales, foreign = new Map() }) {
     for (const loc of locs) {
       if (!loc.startsWith(`${baseUrl}/`) && loc !== baseUrl) { fail('/sitemap.xml', `lists ${loc}, which is not on ${origin}`); continue; }
       const p = pageAt(loc);
-      if (!p) { if (loc.startsWith(baseUrl)) fail('/sitemap.xml', `lists ${loc}, which the build does not hold`); continue; }
+      if (!p) { fail('/sitemap.xml', `lists ${loc}, which the build does not hold`); continue; }
       if (p.cls !== 'content') fail('/sitemap.xml', `lists ${loc}, a ${p.cls} page`);
       else if (p.noindex) fail('/sitemap.xml', `lists ${loc}, which is noindex`);
       else if (p.canonical !== loc) fail('/sitemap.xml', `lists ${loc}, whose canonical is ${p.canonical}`);
@@ -435,6 +451,7 @@ export function main(argv) {
     const languages = JSON.parse(readFileSync(join(args.root, 'site', 'i18n', 'languages.json'), 'utf8'));
     if (!languages.locales) throw new Error('site/i18n/languages.json declares no locales');
     result = check({ publicDir, base: args.base ?? readBase(args.root), locales: languages.locales,
+      source: languages.source,
       foreign: foreignMounts(args.root) });
   } catch (e) {
     console.log(`FAIL share      cannot judge the build: ${e.message}`);

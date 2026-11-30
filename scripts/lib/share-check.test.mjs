@@ -424,3 +424,35 @@ test('quotes and a script in a title stay escaped through the emitter step', () 
   const { findings } = judge((f) => { f['features/index.html'] = html; });
   assert.deepEqual(findings, []);
 });
+
+// I4879, second review: the partial findings, each with its fixture
+test('a page that leaves out a counterpart the build holds is refused, on either side', () => {
+  refused((f) => {
+    f['features/index.html'] = page({ route: '/features/', alternates: [['en', `${BASE}/features/`], ['x-default', `${BASE}/features/`]] }).replace(/\n<meta property="og:locale:alternate"[^>]*>/, '');
+    f['cs/features/index.html'] = page({ lang: 'cs', route: '/cs/features/', alternates: [['cs', `${BASE}/cs/features/`]] }).replace(/\n<meta property="og:locale:alternate"[^>]*>/, '');
+  }, /^\/features\/: does not name its cs counterpart .*\/cs\/features\/, which the build holds$/);
+  refused((f) => {
+    f['cs/features/index.html'] = page({ lang: 'cs', route: '/cs/features/', alternates: [['cs', `${BASE}/cs/features/`]] }).replace(/\n<meta property="og:locale:alternate"[^>]*>/, '');
+  }, /^\/cs\/features\/: does not name its en counterpart .*\/features\/, which the build holds$/);
+});
+
+test('a relative or quoted refresh target is resolved before it is judged', () => {
+  refused((f) => { f['old/index.html'] = '<html><head><meta http-equiv="refresh" content="0; url=/gone/"><title>Redirect</title></head></html>'; },
+    /a redirect to https:\/\/example\.dev\/gone\/, which the build does not hold/);
+  const quoted = judge((f) => { f['old/index.html'] = `<html><head><meta http-equiv="refresh" content="0; url='${BASE}/features/'"><title>Redirect</title></head></html>`; });
+  assert.deepEqual(quoted.findings, []);
+});
+
+test('a void placeholder is unresolved; globs and slugs are not markup or credentials', () => {
+  const inject = (v) => (f) => { f['features/index.html'] = page({ route: '/features/' }).replace('content="What it does."', `content="${v}"`); };
+  refused(inject('built &lt;t1/&gt; ago'), /description carries an unresolved translation placeholder/);
+  const fine = judge(inject('matches *.md and *.rs files; see sk-abcdefghijklmnopqrstu'));
+  assert.deepEqual(fine.findings, []);
+  assert.match(shareTags('<html lang="en"><head><meta property="og:locale" content="en_US"><meta name="description" content="*.md and *.rs, a *typed* tree"></head>', LOCALES),
+    /content="\*\.md and \*\.rs, a typed tree"/);
+});
+
+test('a sitemap entry on the right host but over http is refused', () => {
+  refused((f) => { f['sitemap.xml'] = f['sitemap.xml'].replace('</urlset>', '<url><loc>http://example.dev/features/</loc></url></urlset>'); },
+    /lists http:\/\/example\.dev\/features\/, which is not on https:\/\/example\.dev/);
+});

@@ -53,8 +53,17 @@ grep -qE '"\$ROOT/scripts/site-check"' "$ROOT/scripts/pages" \
 awk '/^  deploy:/{on=1} on && /run: scripts\/pages check/{found=1} END{exit !found}' "$ROOT/.github/workflows/pages.yml" \
   || { echo "    pages.yml's deploy job no longer runs scripts/pages check"; exit 1; }
 # and the other gate before a merge: validate.yml's site job runs scripts/site-check (I4879)
-awk '/^  site:/{on=1; next} on && /^  [a-z][a-z0-9_-]*:/{on=0} on && /run: .*scripts\/site-check/{found=1} END{exit !found}' "$ROOT/.github/workflows/validate.yml" \
+site_job_runs_site_check() {
+  awk '/^  site:/{on=1; next} on && /^  [a-z][a-z0-9_-]*:/{on=0} on && /^[^#]*run: .*scripts\/site-check/{found=1} END{exit !found}' "$1"
+}
+site_job_runs_site_check "$ROOT/.github/workflows/validate.yml" \
   || { echo "    validate.yml's site job no longer runs scripts/site-check"; exit 1; }
+# the assertion is held to its own mutants: the step removed, and the step commented out
+grep -v 'scripts/site-check --no-sync' "$ROOT/.github/workflows/validate.yml" > validate-unplugged.yml
+sed 's|^\( *\)\(run: .*scripts/site-check --no-sync\)|\1# \2|' "$ROOT/.github/workflows/validate.yml" > validate-commented.yml
+for m in validate-unplugged.yml validate-commented.yml; do
+  if site_job_runs_site_check "$m"; then echo "    the site-job assertion passed its mutant $m"; exit 1; fi
+done
 grep -q 'scripts/lib/share-check.test.mjs' "$ROOT/.ai/repo/rules/project/every-page-carries-its-share-contract.v1.md" \
   || { echo "    the rule no longer names its tests"; exit 1; }
 echo "    the validator, its relay in site-check and the chain to publication hold"
