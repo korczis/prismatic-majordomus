@@ -85777,6 +85777,47 @@
         }
       },
       {
+        "id": "majordomus://issue/I4890",
+        "kind": "issue",
+        "label": "I4890",
+        "summary": "A port whose loopback address another listener answers is taken, so a checkout's server never sits behind another repository's server on the same port",
+        "route": "/cockpit/objects/issue/i4890",
+        "source": ".ai/repo/project/issues/I4890.yaml",
+        "facts": {
+          "created_at": "2026-11-30",
+          "depends_on": [
+            "I2702"
+          ],
+          "evidence_required": [
+            "a_port_another_repository_holds_is_taken"
+          ],
+          "milestone": "runtime-lifecycle",
+          "non_scope": [
+            "Deriving the primary checkout's port from the repository identity (the alternative, not chosen; see desired_state)",
+            "A deployment's declared address (http::server::bind_declared), which binds what its object declares",
+            "Stopping or moving the other repository's server, which is that repository's"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/http/server.rs",
+            "apps/majordomus-cli/src/commands/serve.rs",
+            "apps/majordomus-cli/src/capability/builtin/server.rs",
+            "apps/majordomus-cli/tests/serve_lifecycle.rs",
+            "test/cases/4868_a_port_another_repository_holds_is_taken.sh",
+            "docs/MCP.md",
+            ".ai/repo/project/issues/I4890.yaml"
+          ],
+          "slug": "a-port-another-repository-holds-is-taken",
+          "validation": [
+            "cargo test --lib -- http::server::tests capability::builtin::server::tests::a_stale_lease commands::serve::tests::ensure_says",
+            "cargo test --test serve_lifecycle ensure_does_not_sit_behind_another_repositorys_server_on_the_loopback_address",
+            "bash test/run.sh 4868_a_port_another_repository_holds_is_taken"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -114241,6 +114282,13 @@
         "label": "test/cases/484_the_version_is_authored_once.sh",
         "route": "/cockpit/objects/test/test-cases-484-the-version-is-authored-once-sh",
         "source": "test/cases/484_the_version_is_authored_once.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4868_a_port_another_repository_holds_is_taken.sh",
+        "kind": "test",
+        "label": "test/cases/4868_a_port_another_repository_holds_is_taken.sh",
+        "route": "/cockpit/objects/test/test-cases-4868-a-port-another-repository-holds-is-taken-sh",
+        "source": "test/cases/4868_a_port_another_repository_holds_is_taken.sh"
       },
       {
         "id": "majordomus://test/test/cases/486_rustdoc_composition.sh",
@@ -157255,6 +157303,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4890",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4890",
+        "target": "majordomus://issue/I2702",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4890",
+        "target": "majordomus://milestone/runtime-lifecycle",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -165200,6 +165263,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4868_a_port_another_repository_holds_is_taken.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/486_rustdoc_composition.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -170326,8 +170394,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4630,
-      "edges": 10412,
+      "nodes": 4632,
+      "edges": 10416,
       "acyclic": false,
       "truncated": false
     }

@@ -92,8 +92,111 @@ pub struct Bound {
     address: String,
 }
 
+/// How long a listener already on a port is given to accept a connection, and then to say
+/// what it is, before it is described without its own words.
+const HOLDER_CONNECT: std::time::Duration = std::time::Duration::from_millis(500);
+const HOLDER_ANSWER: std::time::Duration = std::time::Duration::from_secs(1);
+
+/// Whether a socket bound on `host` would also be what a loopback caller reaches: the
+/// wildcard addresses, the loopback ones, and a name such as `localhost`, which resolves to
+/// one. An address of another interface leaves loopback callers to whoever holds loopback.
+///
+/// ```
+/// use majordomus_cli::http::server::reaches_loopback;
+/// assert!(reaches_loopback("0.0.0.0"));
+/// assert!(reaches_loopback("::"));
+/// assert!(reaches_loopback("[::1]"));
+/// assert!(reaches_loopback("127.0.0.1"));
+/// assert!(reaches_loopback("localhost"));
+/// assert!(!reaches_loopback("192.0.2.1"));
+/// ```
+pub fn reaches_loopback(host: &str) -> bool {
+    match host
+        .trim_start_matches('[')
+        .trim_end_matches(']')
+        .parse::<std::net::IpAddr>()
+    {
+        Ok(ip) => ip.is_unspecified() || ip.is_loopback(),
+        Err(_) => true,
+    }
+}
+
+/// Who already listens at `url` (`http://host:port`), in words, or `None` when nothing
+/// accepts a connection there (I4890). A Majordomus server is named by the repository its
+/// index says it serves; anything else is described by what it did with a probe.
+///
+/// ```
+/// use majordomus_cli::http::server::describe_listener;
+/// // nothing listens on port 1 of the loopback address, and an address that is not one
+/// // names no listener
+/// assert_eq!(describe_listener("http://127.0.0.1:1"), None);
+/// assert_eq!(describe_listener("http://"), None);
+/// ```
+pub fn describe_listener(url: &str) -> Option<String> {
+    use std::net::ToSocketAddrs;
+    let address = url.strip_prefix("http://").unwrap_or(url);
+    let socket = address.to_socket_addrs().ok()?.next()?;
+    std::net::TcpStream::connect_timeout(&socket, HOLDER_CONNECT).ok()?;
+    // marked as a probe, so that asking who holds a port does not keep that server alive
+    let probe = [(crate::idle::PROBE_HEADER, "1")];
+    let what = match crate::mcp::bridge::request(url, "GET", "/", &probe, None, HOLDER_ANSWER) {
+        Ok(reply) => {
+            let index: serde_json::Value =
+                serde_json::from_str(&reply.body).unwrap_or(serde_json::Value::Null);
+            if index["name"] == "majordomus" {
+                let field = |key: &str| index[key].as_str().unwrap_or("unknown").to_string();
+                format!(
+                    "the Majordomus {} server of repository {} ({})",
+                    field("version"),
+                    field("repository"),
+                    field("repository_id")
+                )
+            } else {
+                format!(
+                    "a listener that is not a Majordomus server (HTTP {} to GET /)",
+                    reply.status
+                )
+            }
+        }
+        Err(_) => format!(
+            "a listener that does not answer HTTP within {} ms",
+            HOLDER_ANSWER.as_millis()
+        ),
+    };
+    Some(format!("{address} is held by {what}"))
+}
+
+/// Who already listens on the loopback address of `port`: [`describe_listener`] of
+/// `127.0.0.1:<port>`, the address every local client of a checkout's server calls.
+///
+/// ```
+/// use majordomus_cli::http::server::loopback_holder;
+/// // nothing listens on port 1 of the loopback address
+/// assert_eq!(loopback_holder(1), None);
+/// ```
+pub fn loopback_holder(port: u16) -> Option<String> {
+    describe_listener(&format!("http://127.0.0.1:{port}"))
+}
+
 /// Bind `host:port`; `0` picks a free port. The error names the address when it fails.
+///
+/// A port whose loopback address another listener already answers is taken, even when the
+/// kernel would bind it (I4890). macOS binds `0.0.0.0:8741` beside another process's
+/// `127.0.0.1:8741` without an error, and from then on every loopback caller (the browser,
+/// the CLI, the MCP clients) reaches the other listener, which on 2026-11-30 was another
+/// repository's server answering for this one. So the loopback address is asked first, and
+/// the error says who holds it.
 pub fn bind(host: &str, port: u16) -> Result<Bound> {
+    if port != 0 && reaches_loopback(host) {
+        if let Some(holder) = loopback_holder(port) {
+            return Err(Error::Http {
+                reason: format!(
+                    "cannot bind {host}:{port}: {holder}, and a loopback caller of port {port} \
+                     would reach it rather than this server"
+                ),
+            });
+        }
+    }
     let server = Arc::new(Server::http((host, port)).map_err(|e| Error::Http {
         reason: format!("cannot bind {host}:{port}: {e}"),
     })?);
@@ -531,6 +634,79 @@ pub fn stdin_is_a_pipe() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A listener of another process on `127.0.0.1:<port>`, answering every request with
+    /// `status` and `body`, as another repository's server would.
+    fn foreign_listener(status: u16, body: &'static str) -> u16 {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            for mut stream in listener.incoming().flatten() {
+                let mut buf = [0u8; 4096];
+                let _ = stream.read(&mut buf);
+                let _ = write!(
+                    stream,
+                    "HTTP/1.1 {status} X\r\nContent-Type: application/json\r\n\
+                     Content-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+            }
+        });
+        port
+    }
+
+    /// I4890: on macOS a wildcard bind succeeds beside another process's loopback bind of the
+    /// same port, and every loopback caller then reaches the other process. The port is
+    /// taken, the error names the repository whose server holds it, and the fallback binds
+    /// another port. Before the fix `bind("0.0.0.0", port)` succeeded here on macOS (and on
+    /// Linux failed without naming the holder).
+    #[test]
+    fn a_port_another_repositorys_server_holds_on_loopback_is_taken() {
+        let port = foreign_listener(
+            200,
+            r#"{"name":"majordomus","version":"1.2.0","repository":"another-repository","repository_id":"f0a2337d"}"#,
+        );
+        let err = match bind("0.0.0.0", port) {
+            Err(e) => e.to_string(),
+            Ok(b) => panic!(
+                "bound {} beside another server's loopback port",
+                b.address()
+            ),
+        };
+        assert!(
+            err.contains(&format!(
+                "127.0.0.1:{port} is held by the Majordomus 1.2.0 server of repository \
+                 another-repository (f0a2337d)"
+            )),
+            "{err}"
+        );
+        let fallback = bind_or_fallback("0.0.0.0", port).unwrap();
+        assert_ne!(
+            fallback.address().rsplit(':').next(),
+            Some(port.to_string().as_str()),
+            "the server took a port of its own rather than sitting behind the other one"
+        );
+    }
+
+    #[test]
+    fn a_listener_that_is_not_majordomus_is_described_by_what_it_did() {
+        let port = foreign_listener(404, "not found");
+        assert_eq!(
+            loopback_holder(port),
+            Some(format!(
+                "127.0.0.1:{port} is held by a listener that is not a Majordomus server \
+                 (HTTP 404 to GET /)"
+            ))
+        );
+        // a listener that accepts and never answers
+        let silent = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = silent.local_addr().unwrap().port();
+        let said = loopback_holder(port).unwrap();
+        assert!(said.contains("does not answer HTTP within"), "{said}");
+        // and an address of another interface is not asked about loopback at all
+        assert!(!reaches_loopback("192.0.2.1"));
+    }
 
     #[test]
     fn a_304_writes_no_body_and_announces_the_length_it_names() {

@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "5a4c3664b6a62c6ba91fb98689d206c5e5ad9ad415d7bf6a5c1e15c66d739f87",
+    "fingerprint": "01f133b1107ca16f06d3a79e021832329544e2a4dc8f1baff445938ebb3abc69",
     "summary": {
-      "total": 4152,
+      "total": 4154,
       "builtin": 235,
-      "declarative": 3917,
+      "declarative": 3919,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3917
+        "resource": 3919
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3927
+        "implemented": 3929
       },
       "mcp_tools": 219,
-      "mcp_resources": 3975,
+      "mcp_resources": 3977,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1335,
+        "capabilities": 1336,
         "capability_ids": []
       },
       {
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 716,
+        "capabilities": 717,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "4e4fc4e7b112e3a666face2bc9fd82f02205d60a82c10201c3dd8bdcb1f5347c",
+    "fingerprint": "944e84397137928d0a92107e011c093626bf7057dc66c1e508d6e986e87d0859",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1335,
+      "issue": 1336,
       "knowledge": 233,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -100900,7 +100900,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 716,
+      "test": 717,
       "use-case": 49,
       "workspace": 1
     },
@@ -108420,7 +108420,7 @@
         "title": "MCP surface — `majordomus mcp`",
         "path": "docs/MCP.md",
         "source_class": "document",
-        "bytes": 86566
+        "bytes": 87445
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 147709
+        "bytes": 147909
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127202,6 +127202,17 @@
         "bytes": 5843
       },
       {
+        "uri": "majordomus://issue/I4890",
+        "kind": "issue",
+        "identity": "I4890",
+        "title": "A port whose loopback address another listener answers is taken, so a checkout's server never sits behind another repository's server on the same port",
+        "description": "http::server::bind treats a port as taken when its loopback address (127.0.0.1:<port>) already accepts a connection and the host being bound would reach loopback callers (a wildcard, a loopback address or a name), so bind_or_fallback takes a free port instead of binding beside the other listener. The error, the fallback warning on stderr, serve ensure (JSON displaced, the text line) and the stale reason of server.status name who holds the port: a Majordomus server by its version and repository, anything else by what it did with a probe.",
+        "path": ".ai/repo/project/issues/I4890.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5088
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -141638,6 +141649,14 @@
         "bytes": 8507
       },
       {
+        "uri": "majordomus://test/test/cases/4868_a_port_another_repository_holds_is_taken.sh",
+        "kind": "test",
+        "identity": "test/cases/4868_a_port_another_repository_holds_is_taken.sh",
+        "path": "test/cases/4868_a_port_another_repository_holds_is_taken.sh",
+        "source_class": "case",
+        "bytes": 3564
+      },
+      {
         "uri": "majordomus://test/test/cases/486_rustdoc_composition.sh",
         "kind": "test",
         "identity": "test/cases/486_rustdoc_composition.sh",
@@ -144128,7 +144147,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1335
+      "objects": 1336
     },
     {
       "name": "knowledge",
@@ -144290,7 +144309,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 716
+      "objects": 717
     },
     {
       "name": "use-case",

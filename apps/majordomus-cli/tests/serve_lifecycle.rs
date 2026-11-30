@@ -929,6 +929,59 @@ fn ensure_takes_a_free_port_when_the_one_it_asks_for_is_taken() {
     drop(taken);
 }
 
+/// I4890: another repository's server on `127.0.0.1:<port>` takes the port from a server
+/// that binds every interface. On macOS that bind succeeded on master, and every loopback
+/// caller then reached the other repository's server: `serve ensure` never found its own and
+/// timed out. Now the server takes a free port, and `ensure` says who holds the one it asked
+/// for.
+#[test]
+fn ensure_does_not_sit_behind_another_repositorys_server_on_the_loopback_address() {
+    let f = Fixture::new();
+    let foreign = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = foreign.local_addr().unwrap().port();
+    std::thread::spawn(move || {
+        let body = r#"{"name":"majordomus","version":"1.2.0","repository":"another-repository","repository_id":"f0a2337d"}"#;
+        for mut stream in foreign.incoming().flatten() {
+            let mut buf = [0u8; 4096];
+            let _ = stream.read(&mut buf);
+            let _ = write!(
+                stream,
+                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            );
+        }
+    });
+    let args = [
+        "serve", "ensure", "--format", "json", "--wait", "40", "--idle", "120", "--port",
+    ];
+    let out = common::majordomus()
+        .args(args)
+        .arg(port.to_string())
+        .current_dir(f.root())
+        .env("MAJORDOMUS_SHARE", dist_share())
+        .env("MAJORDOMUS_HTTP_HOST", "0.0.0.0")
+        .output()
+        .expect("run majordomus");
+    let text = String::from_utf8_lossy(&out.stdout).into_owned();
+    let err = String::from_utf8_lossy(&out.stderr).into_owned();
+    let a: Value = serde_json::from_str(&text)
+        .unwrap_or_else(|e| panic!("ensure printed no JSON ({e}): {text}\nstderr: {err}"));
+    assert_eq!(out.status.code(), Some(0), "{a}\n{err}");
+    assert_eq!(a["standing"], "ready", "{a}");
+    let url = a["url"].as_str().unwrap();
+    assert!(
+        !url.ends_with(&format!(":{port}")),
+        "the server sits behind another repository's server: {url}"
+    );
+    let note = a["displaced"].as_str().unwrap_or_default();
+    assert!(
+        note.contains("the Majordomus 1.2.0 server of repository another-repository"),
+        "{a}"
+    );
+    let (code, _, _) = mj(&f.root(), &["serve", "stop"]);
+    assert_eq!(code, 0);
+}
+
 #[test]
 fn stop_leaves_a_server_of_another_checkout_alone() {
     let mine = Fixture::new();

@@ -456,6 +456,9 @@ struct EnsureReport {
     /// Why the standing is not `ready`, when it is not.
     #[serde(skip_serializing_if = "Option::is_none")]
     reason: Option<String>,
+    /// When the server is not on the port this checkout asks for: who holds that port (I4890).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    displaced: Option<String>,
     /// Where a server this command starts writes its log.
     log: PathBuf,
 }
@@ -789,7 +792,30 @@ fn ensure(
 ) -> Result<u8> {
     let c = converge_with(repo, port, idle, wait, layer)?;
     let reason = not_ready(&c, wait);
-    report(c.standing, c.document, reason, c.started, &c.log, format)
+    let displaced = displaced(port, c.document.as_ref().and_then(|d| d.url.as_deref()));
+    report(
+        c.standing, c.document, reason, displaced, c.started, &c.log, format,
+    )
+}
+
+/// What `serve ensure` says when the server it reports is not on the port this checkout
+/// asked for: who holds that port now, or that nothing does (I4890). `None` when the server
+/// has the port asked for, when any port would do (`0`), or when there is no address yet.
+fn displaced(asked: u16, url: Option<&str>) -> Option<String> {
+    let bound: u16 = url?.rsplit(':').next()?.parse().ok()?;
+    if asked == 0 || bound == asked {
+        return None;
+    }
+    Some(match crate::http::server::loopback_holder(asked) {
+        Some(holder) => format!(
+            "port {asked}, which this checkout asks for, is taken: {holder}; \
+             this server took {bound} instead"
+        ),
+        None => format!(
+            "this server is on port {bound}, not on {asked}, which this checkout asks for \
+             and which nothing holds now"
+        ),
+    })
 }
 
 /// Why a convergence did not reach a ready server, in the words `serve ensure` prints:
@@ -823,6 +849,7 @@ fn report(
     standing: ServerStanding,
     doc: Option<LeaseDocument>,
     reason: Option<String>,
+    displaced: Option<String>,
     started: bool,
     log: &Path,
     format: OutputFormat,
@@ -834,6 +861,7 @@ fn report(
         version: doc.as_ref().and_then(|d| d.version.clone()),
         started,
         reason,
+        displaced,
         log: log.to_path_buf(),
     };
     let stdout = std::io::stdout();
@@ -861,6 +889,9 @@ fn report(
             }
             if let Some(why) = &r.reason {
                 line.push_str(&format!(": {why}"));
+            }
+            if let Some(note) = &r.displaced {
+                line.push_str(&format!(" ({note})"));
             }
             writeln!(out, "{line}").map_err(Error::Transport)?;
         }
@@ -1185,6 +1216,54 @@ mod tests {
     use super::*;
 
     const YOUNG: Duration = Duration::ZERO;
+
+    /// I4890: `serve ensure` says when its server is not on the port the checkout asks for,
+    /// and who holds that port, in both formats; a server on the port asked for, or asked
+    /// for any port, says nothing more.
+    #[test]
+    fn ensure_says_who_holds_the_port_it_did_not_get() {
+        let held = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let asked = held.local_addr().unwrap().port();
+        let note = displaced(asked, Some("http://0.0.0.0:1")).expect("a note");
+        assert!(
+            note.starts_with(&format!(
+                "port {asked}, which this checkout asks for, is taken: 127.0.0.1:{asked} is held by"
+            )),
+            "{note}"
+        );
+        assert!(note.ends_with("this server took 1 instead"), "{note}");
+        drop(held);
+        assert_eq!(
+            displaced(asked, Some("http://0.0.0.0:1")).as_deref(),
+            Some(
+                format!(
+                    "this server is on port 1, not on {asked}, which this checkout asks for and \
+                     which nothing holds now"
+                )
+                .as_str()
+            )
+        );
+        assert_eq!(
+            displaced(asked, Some(&format!("http://127.0.0.1:{asked}"))),
+            None
+        );
+        assert_eq!(displaced(0, Some("http://127.0.0.1:1")), None);
+        assert_eq!(displaced(asked, None), None);
+        let log = std::path::Path::new("/nowhere/server.log");
+        for format in [OutputFormat::Text, OutputFormat::Json] {
+            let code = report(
+                ServerStanding::Ready,
+                None,
+                None,
+                Some(note.clone()),
+                false,
+                log,
+                format,
+            )
+            .unwrap();
+            assert_eq!(code, 0);
+        }
+    }
 
     /// `serve ensure` is a named reader of the runtime (I3179): a lease it finds stale for a
     /// process that is gone is recorded `failed` as `serve_ensure`; a live standing is not

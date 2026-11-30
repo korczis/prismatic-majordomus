@@ -1,0 +1,37 @@
+id: I4890
+title: "A port whose loopback address another listener answers is taken, so a checkout's server never sits behind another repository's server on the same port"
+milestone: runtime-lifecycle
+slug: a-port-another-repository-holds-is-taken
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "http::server::bind treats a port as taken when its loopback address (127.0.0.1:<port>) already accepts a connection and the host being bound would reach loopback callers (a wildcard, a loopback address or a name), so bind_or_fallback takes a free port instead of binding beside the other listener. The error, the fallback warning on stderr, serve ensure (JSON displaced, the text line) and the stale reason of server.status name who holds the port: a Majordomus server by its version and repository, anything else by what it did with a probe."
+why: "On 2026-11-30 (master ce920ad21fc) another repository on this machine (a 1.2.0 Majordomus) held 127.0.0.1:8741. This repository's primary checkout asks for 8741 too (cli::checkout_port gives every repository's primary checkout DEFAULT_PORT; I2702 separates only the worktrees of one repository) and binds every interface (MAJORDOMUS_HTTP_HOST=0.0.0.0). macOS bound *:8741 beside the other process's 127.0.0.1:8741 without an error (std sets SO_REUSEADDR), so bind_or_fallback saw nothing to fall back from, and every loopback caller (the browser at http://127.0.0.1:8741, the CLI clients, MCP) reached the other repository's server: the Cockpit read 'Mesh not observed' and 252 objects instead of 3917, mesh nodes and mesh peers fell back to the hub at :8791, and serve status said only that the lease's server does not answer for this checkout. Nothing named the collision."
+current_state: "Measured at ce920ad21fc on 2026-11-30. apps/majordomus-cli/src/http/server.rs bind() is Server::http((host, port)) alone and bind_or_fallback() falls back only on its error; apps/majordomus-cli/src/cli.rs checkout_port() returns DEFAULT_PORT 8741 for every primary checkout; capability/builtin/server.rs standing_of() says 'the server the lease names at {url} does not answer for this checkout' and nothing about what does answer; serve ensure reports the URL it reached and nothing about the port it asked for."
+desired_state: "A server never binds a port whose loopback address another listener answers when what it binds would also serve loopback callers: it takes a free port and logs who held the one it asked for. serve ensure says, beside a ready server on another port, who holds the port the checkout asks for, and serve status names whoever answers at a stale lease's address. Mechanism chosen: the loopback probe in bind (one connect, refused at once when the port is free), not a primary-checkout port derived from the repository identity. The probe closes the defect for every port and every pair of listeners, including a stray non-Majordomus process, keeps the documented 8741 and every bookmark, Streamable HTTP configuration and ssh tunnel naming it (docs/MCP.md), and needs no change to the I2702 derivation; a derived primary port would only make a collision less likely and would still bind beside one silently."
+scope:
+  - "apps/majordomus-cli/src/http/server.rs"
+  - "apps/majordomus-cli/src/commands/serve.rs"
+  - "apps/majordomus-cli/src/capability/builtin/server.rs"
+  - "apps/majordomus-cli/tests/serve_lifecycle.rs"
+  - "test/cases/4868_a_port_another_repository_holds_is_taken.sh"
+  - "docs/MCP.md"
+  - ".ai/repo/project/issues/I4890.yaml"
+non_scope:
+  - "Deriving the primary checkout's port from the repository identity (the alternative, not chosen; see desired_state)"
+  - "A deployment's declared address (http::server::bind_declared), which binds what its object declares"
+  - "Stopping or moving the other repository's server, which is that repository's"
+depends_on:
+  - I2702
+acceptance_criteria:
+  - "bind on 0.0.0.0:<port> while another listener answers 127.0.0.1:<port> is refused, the error naming that listener and, for a Majordomus server, its version and repository; bind_or_fallback then binds another port"
+  - "serve ensure with MAJORDOMUS_HTTP_HOST=0.0.0.0 and --port <port> held on loopback by another repository's server reaches a ready server of its own on another port, and its JSON displaced and its text line name the holder"
+  - "serve status of a lease whose address another repository's server answers says the lease is stale and names that server"
+  - "The tests fail on master ce920ad21fc: on macOS the wildcard bind succeeded and ensure never reached a server of its own; on Linux the bind failed without naming the holder, and displaced did not exist"
+validation:
+  - "cargo test --lib -- http::server::tests capability::builtin::server::tests::a_stale_lease commands::serve::tests::ensure_says"
+  - "cargo test --test serve_lifecycle ensure_does_not_sit_behind_another_repositorys_server_on_the_loopback_address"
+  - "bash test/run.sh 4868_a_port_another_repository_holds_is_taken"
+evidence_required:
+  - "a_port_another_repository_holds_is_taken"
+created_at: 2026-11-30

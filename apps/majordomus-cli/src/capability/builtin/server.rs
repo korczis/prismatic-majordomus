@@ -500,10 +500,15 @@ pub fn standing_of(
         };
     };
     if !answers(url) {
+        // and who does answer there, when something does: another repository's server on
+        // the same port is how a checkout's own server came to be unreachable (I4890)
+        let held = crate::http::server::describe_listener(url)
+            .map(|holder| format!("; {holder}"))
+            .unwrap_or_default();
         return (
             ServerStanding::Stale,
             Some(format!(
-                "the server the lease names at {url} does not answer for this checkout"
+                "the server the lease names at {url} does not answer for this checkout{held}"
             )),
         );
     }
@@ -1712,6 +1717,46 @@ mod tests {
             executable: None,
             version: Some(version.into()),
         })
+    }
+
+    /// I4890: a lease whose address another repository's server answers is stale, and the
+    /// reason names that repository, so `serve status` says why this checkout's server cannot
+    /// be reached rather than only that it cannot.
+    #[test]
+    fn a_stale_lease_names_whoever_answers_at_its_address() {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        std::thread::spawn(move || {
+            let body = r#"{"name":"majordomus","version":"1.2.0","repository":"another-repository","repository_id":"f0a2337d"}"#;
+            for mut stream in listener.incoming().flatten() {
+                let mut buf = [0u8; 4096];
+                let _ = stream.read(&mut buf);
+                let _ = write!(
+                    stream,
+                    "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+            }
+        });
+        let lease = LeaseFile::Document(LeaseDocument {
+            url: Some(url.clone()),
+            ..match serving("1.0.0") {
+                LeaseFile::Document(d) => d,
+                _ => unreachable!(),
+            }
+        });
+        let (standing, reason) = standing_of(&lease, Duration::ZERO, |_| false, "1.0.0");
+        assert_eq!(standing, ServerStanding::Stale);
+        let address = url.trim_start_matches("http://");
+        assert_eq!(
+            reason.expect("a reason"),
+            format!(
+                "the server the lease names at {url} does not answer for this checkout; \
+                 {address} is held by the Majordomus 1.2.0 server of repository \
+                 another-repository (f0a2337d)"
+            )
+        );
     }
 
     /// A server whose version cannot be ordered against this executable's — one that is not
