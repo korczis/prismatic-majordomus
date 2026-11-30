@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "6d87cf29028be6009620f81644b84b4a4fcf6b3eb5d9b195297ba28f9616ca44",
+    "fingerprint": "f0ec6d7b8d21c13fcd268007944166475a2932f61cafd47e1041f3ca8d634395",
     "summary": {
-      "total": 4169,
+      "total": 4176,
       "builtin": 235,
-      "declarative": 3934,
+      "declarative": 3941,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3934
+        "resource": 3941
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3944
+        "implemented": 3951
       },
       "mcp_tools": 219,
-      "mcp_resources": 3992,
+      "mcp_resources": 3999,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100144,7 +100144,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 246,
+        "capabilities": 253,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "3038b99233ae288c80376e0ed371a711f6092d9cc72b2d4a7585bf7cf9802a1e",
+    "fingerprint": "aabae7dcf4899ff9e6145dbc24651bc3d1b547b11711fc229b17633f3ca726b7",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100887,7 +100887,7 @@
       "implementation": 54,
       "intent": 46,
       "issue": 1339,
-      "knowledge": 246,
+      "knowledge": 253,
       "mesh-declaration": 1,
       "milestone": 120,
       "moment": 38,
@@ -130818,6 +130818,111 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/s-20261130205553-9cc5-03b6770bdc8d",
+        "kind": "knowledge",
+        "identity": "s-20261130205553-9cc5-03b6770bdc8d",
+        "title": "site-probe starts SITE_PROBE_JOBS headless Chrome processes at once for the first routes of its shard; on validate run 46420635398 (train top 3fe37fe1c61, 2026-11-30) exactly those four timed out at 90 s while the other 534 routes answered in about 4.6 s and no overflow was found, so the shard went red on a cold start, not on the site; I4900 files a warm-up before the pool",
+        "description": "Observed as friction about scripts/site-probe in episode s-20261130205553-9cc5.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205553-9cc5-03b6770bdc8d.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2064,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205553-9cc5-381ad7925fc5",
+        "kind": "knowledge",
+        "identity": "s-20261130205553-9cc5-381ad7925fc5",
+        "title": "a POSIX sh function called as an if or && condition runs with set -e ignored, so every command inside it that is not followed by || fail is unchecked: the installer's 'if ! stage_artifact' (I2106, pull request 3242) let a failing tar -xzf pass, and a tree unpacked without its native executable was installed as success. The fix calls the function as a plain command and returns what the caller branches on in a variable (MJ_RUNS)",
+        "description": "Observed as defect about share/install/install.sh.in in episode s-20261130205553-9cc5.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205553-9cc5-381ad7925fc5.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2072,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205553-9cc5-6548e96919c0",
+        "kind": "knowledge",
+        "identity": "s-20261130205553-9cc5-6548e96919c0",
+        "title": "an installer that runs the unpacked executable to probe it must run it where executables can run: probing from $TMPDIR fails every install on a host whose /tmp is mounted noexec (CIS-hardened Linux, containers with --tmpfs /tmp:noexec) and the failure reads as the release's fault. I2106 (pull request 3242) probes under $MJ_TMP only after a one-line exec check passes there, else beside the prefix",
+        "description": "Observed as defect about share/install/install.sh.in in episode s-20261130205553-9cc5.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205553-9cc5-6548e96919c0.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2024,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205553-9cc5-686a832491d3",
+        "kind": "knowledge",
+        "identity": "s-20261130205553-9cc5-686a832491d3",
+        "title": "mesh allocate prints several 'source ...' survey lines and only then 'reserved   issue I<n> (id:issue/<n>)' and a 'claim <stream>/<claim>' line; on 2026-11-30 a run piped through tail -2 showed only the survey lines, the run was repeated and a second id was taken. Read the reserved and claim lines; an unwanted reservation is released with mesh release <stream>/<claim>, the key from the claim line, not with id:issue/<n>",
+        "description": "Observed as friction about command:mesh.allocate in episode s-20261130205553-9cc5.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205553-9cc5-686a832491d3.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2018,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205553-9cc5-824420700eb4",
+        "kind": "knowledge",
+        "identity": "s-20261130205553-9cc5-824420700eb4",
+        "title": "validating a page change locally in a browser needs a full site build: scripts/site-build refuses (exit 12) while a composed surface's artifact is absent (target/web/rustdoc, produced by scripts/rust-check --doc, a long cargo doc) and while node_modules is absent (npm ci). For a page that is not rustdoc, an empty target/web/rustdoc lets the build run; build into a scratch --output-dir with --base-url http://127.0.0.1:<port> so assets load locally, serve it, and drive Playwright (the repository's node_modules carries it) against Google Chrome with channel 'chrome'; site-check then fails only the rustdoc links, which is expected of the placeholder",
+        "description": "Observed as friction about scripts/site-build in episode s-20261130205553-9cc5.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205553-9cc5-824420700eb4.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2665,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205553-9cc5-957e8d34407f",
+        "kind": "knowledge",
+        "identity": "s-20261130205553-9cc5-957e8d34407f",
+        "title": "a revived branch collides with its own superseded original (same new path, different bytes): on 2026-11-30 I2106's fresh branch was refused by collision-gate against fix/the-installer-asks-what-the-libc-can-load, deleting that remote branch was refused by the session's permission classifier, and the collision:accepted label is a person's act; git merge -s ours <old head> (tree unchanged) made the old commits ancestors, so collision-check reported the path as related work and the old bytes stayed in history",
+        "description": "Observed as friction about scripts/ci/collision-gate in episode s-20261130205553-9cc5.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205553-9cc5-957e8d34407f.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3141,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205553-9cc5-fdf5e7542626",
+        "kind": "knowledge",
+        "identity": "s-20261130205553-9cc5-fdf5e7542626",
+        "title": "the product sentence is bound word for word by homepage-check 'sentence' to marketing.toml's hero, README.md's bold line, project.json, site/config.toml, social-card.svg and docs/LAUNCH.md, and social-card.svg types it in two <text> elements nothing derives; any change of the sentence is one slice across all of them (I4897, the owner's choice of 2026-11-30), and the card renderer (I4870) should read the declaration instead of a typed copy",
+        "description": "Observed as drift about share/design/brand/social-card.svg in episode s-20261130205553-9cc5.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205553-9cc5-fdf5e7542626.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2271,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/start-here",
         "kind": "knowledge",
         "identity": "start-here",
@@ -142234,7 +142339,7 @@
         "identity": "test/cases/566_the_collision_guard_has_a_caller.sh",
         "path": "test/cases/566_the_collision_guard_has_a_caller.sh",
         "source_class": "case",
-        "bytes": 12902
+        "bytes": 13911
       },
       {
         "uri": "majordomus://test/test/cases/569_independent_of_prismatic.sh",
@@ -144377,7 +144482,7 @@
       "identity": [
         "id"
       ],
-      "objects": 246
+      "objects": 253
     },
     {
       "name": "mesh-declaration",
