@@ -254,7 +254,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4256; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4259; they may not run concurrently |
-| WARN | `scope_conflict` | `I1997` | shares test/cases with I4260; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4262; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4263; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4266; they may not run concurrently |
@@ -450,7 +449,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I4256; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I4259; they may not run concurrently |
-| WARN | `scope_conflict` | `I2059` | shares test/cases with I4260; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I4262; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I4263; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I4266; they may not run concurrently |
@@ -643,7 +641,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I4256; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I4259; they may not run concurrently |
-| WARN | `scope_conflict` | `I2114` | shares lib/start.sh with I4260; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I4262; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I4263; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I4266; they may not run concurrently |
@@ -996,7 +993,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I4256; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I4259; they may not run concurrently |
-| WARN | `scope_conflict` | `I2714` | shares test/cases with I4260; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I4262; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I4263; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I4266; they may not run concurrently |

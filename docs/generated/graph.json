@@ -73347,6 +73347,8 @@
             "A path added to the scope stops failing check",
             "The ledger names the widening"
           ],
+          "completed_at": "2026-11-30T18:10:25Z",
+          "completed_event": "sha256:b4aeb98052872cbedc085517a2e2acc6742bc88e6d025aeb661c66e0f53d00c0",
           "created_at": "2026-10-27",
           "depends_on": [],
           "desired_state": "`majordomus scope widen <path>... --because <reason>` widens the active task's scope and appends a ledger line naming who widened it and why.",
@@ -73368,7 +73370,7 @@
           "slug": "a-task-scope-grows-on-the-record",
           "started_at": "2026-11-29T11:30:42Z",
           "started_event": "sha256:6631746ec178ba1f973a9958c2dced978d667c854324b441a1883c49ba20b41f",
-          "updated_at": "2026-11-29T11:30:42Z",
+          "updated_at": "2026-11-30T18:10:25Z",
           "validation": [
             "bash test/run.sh 2114_a_task_scope_is_widened_in_place"
           ]

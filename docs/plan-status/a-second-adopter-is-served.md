@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-second-adopter-is-served](https://majordomus.dev/plan/a-second-adopter-is-served/) | ACTIVE | 15/59 | 41 | 2 | 1 | 0 | 0 | Each finding is fixed generically, with no test of whether the repository is this one: by a declaration, a derivation or a default that an adopter can state. Each fix carries a case that fails without it, its derived files regenerated and its page of the documentation corrected. |
+| [a-second-adopter-is-served](https://majordomus.dev/plan/a-second-adopter-is-served/) | ACTIVE | 16/59 | 41 | 2 | 0 | 0 | 0 | Each finding is fixed generically, with no test of whether the repository is this one: by a declaration, a derivation or a default that an adopter can state. Each fix carries a case that fails without it, its derived files regenerated and its page of the documentation corrected. |
 
 ## Issues
 
@@ -29,7 +29,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4257](https://majordomus.dev/plan/i4257/) | DONE | 0 | — | init projects into an existing CLAUDE.md or AGENTS.md as a region |
 | [I4258](https://majordomus.dev/plan/i4258/) | DONE | 0 | — | Documents below docs/ are knowledge without a hand-declared class each |
 | [I4259](https://majordomus.dev/plan/i4259/) | READY | 0 | — | A document's own metadata and a folded YAML scalar are diagnosed, not just refused |
-| [I4260](https://majordomus.dev/plan/i4260/) | ACTIVE | 0 | — | A task's scope can be widened, with the widening recorded |
+| [I4260](https://majordomus.dev/plan/i4260/) | DONE | 0 | — | A task's scope can be widened, with the widening recorded |
 | [I4261](https://majordomus.dev/plan/i4261/) | DONE | 0 | — | An issue names the external requirement it serves, and a milestone its due date |
 | [I4262](https://majordomus.dev/plan/i4262/) | READY | 0 | — | An adopter gets the commit-message guard the projection's rules assume |
 | [I4263](https://majordomus.dev/plan/i4263/) | READY | 0 | — | An adopter's README and wiki show the plan, rules and knowledge from the layer, regenerated |
@@ -79,7 +79,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | level | code | subject | message |
 |---|---|---|---|
-| WARN | `scope_conflict` | `I4254` | shares bin/majordomus with I4260; they may not run concurrently |
 | WARN | `scope_conflict` | `I4254` | shares docs/PLANNING.md with I4306; they may not run concurrently |
 | WARN | `scope_conflict` | `I4254` | shares bin/majordomus with I4322; they may not run concurrently |
 | WARN | `scope_conflict` | `I4254` | shares bin/majordomus with I4329; they may not run concurrently |
@@ -130,18 +129,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4259` | shares lib/common.sh with I4741; they may not run concurrently |
 | WARN | `scope_conflict` | `I4259` | shares lib/common.sh with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I4259` | shares lib/common.sh with I4789; they may not run concurrently |
-| WARN | `scope_conflict` | `I4260` | shares bin/majordomus with I4322; they may not run concurrently |
-| WARN | `scope_conflict` | `I4260` | shares bin/majordomus with I4329; they may not run concurrently |
-| WARN | `scope_conflict` | `I4260` | shares lib/check.sh with I4411; they may not run concurrently |
-| WARN | `scope_conflict` | `I4260` | shares lib/start.sh with I4468; they may not run concurrently |
-| WARN | `scope_conflict` | `I4260` | shares lib/check.sh with I4567; they may not run concurrently |
-| WARN | `scope_conflict` | `I4260` | shares lib/check.sh with I4573; they may not run concurrently |
-| WARN | `scope_conflict` | `I4260` | shares lib/start.sh with I4581; they may not run concurrently |
-| WARN | `scope_conflict` | `I4260` | shares lib/start.sh with I4652; they may not run concurrently |
-| WARN | `scope_conflict` | `I4260` | shares bin/majordomus with I4741; they may not run concurrently |
-| WARN | `scope_conflict` | `I4260` | shares lib/start.sh with I4753; they may not run concurrently |
-| WARN | `scope_conflict` | `I4260` | shares lib/check.sh with I4789; they may not run concurrently |
-| WARN | `scope_conflict` | `I4260` | shares lib/start.sh with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I4262` | shares share/schemas/majordomus/policy/policy.v1.schema.json with I4333; they may not run concurrently |
 | WARN | `scope_conflict` | `I4262` | shares lib/init.sh with I4336; they may not run concurrently |
 | WARN | `scope_conflict` | `I4262` | shares share/schemas/majordomus/policy/policy.v1.schema.json with I4413; they may not run concurrently |
