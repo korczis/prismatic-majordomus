@@ -17,13 +17,21 @@
 #
 #   scripts/ci/version-matches-surface              the tree against the last release
 #   scripts/ci/version-matches-surface --since REF  against that ref instead
+#   scripts/ci/version-matches-surface --base REF   landing on that trunk (default: the
+#                                                   trunk this repository names)
 #   scripts/ci/version-matches-surface --explain    every movement, and why each counts
 #   scripts/ci/version-matches-surface --json       the canonical VersionPlan
 #   MJ_ROOT=DIR ...                                 examine that repository instead of this one
 #
-# Exit 0 the declared version covers what the contract did · 10 it does not, and the refusal
-# names what moved · 12 the analysis could not be made (no release to compare with, a
-# baseline that carries no committed registry, a shallow clone) · 2 usage.
+# When the trunk commits `release.allocation: landing` (ADR 0134), a pull request does not
+# raise the version: leaving it alone passes, with a note of what the landing allocates, and
+# a number nobody allocated is refused as version-raised-by-hand. The trunk itself is still
+# held to what the contract requires.
+#
+# Exit 0 the declared version covers what the contract did, or is the landing's to raise ·
+# 10 it does not, or a pull request raised it by hand, and the refusal names what moved · 12
+# the analysis could not be made (no release to compare with, a baseline that carries no
+# committed registry, a shallow clone) · 2 usage.
 set -euo pipefail
 
 # Two roots, and they are not the same one. HERE is the checkout this script belongs to,
@@ -40,9 +48,11 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --since) [ $# -ge 2 ] || { echo "version-matches-surface: --since needs a ref" >&2; exit 2; }
              ARGS+=(--since "$2"); shift 2 ;;
+    --base) [ $# -ge 2 ] || { echo "version-matches-surface: --base needs a ref" >&2; exit 2; }
+            ARGS+=(--base "$2"); shift 2 ;;
     --explain) ARGS+=(--explain); shift ;;
     --json) FORMAT=json; shift ;;
-    -h|--help) sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,34p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "version-matches-surface: unknown option $1" >&2; exit 2 ;;
   esac
 done

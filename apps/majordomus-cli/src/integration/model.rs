@@ -281,6 +281,11 @@ pub enum RelationToMaster {
         behind: u64,
         /// Authored (non-derived) paths the merge changes.
         authored: Vec<String>,
+        /// The version a landing of this head allocates, when master allocates at landing
+        /// (ADR 0134) and the head does not carry it: it owes a refresh, as an up-to-date head
+        /// does. Absent when the policy does not allocate, or the head carries it.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        owes_version: Option<String>,
     },
     /// The head does not contain master, but the merge is clean with the derived driver.
     Behind {

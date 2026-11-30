@@ -37,9 +37,13 @@ pub fn run(args: ReleaseArgs) -> Result<u8> {
             render_changelog(&args, v)
         }
         Some(ReleaseCommand::Version) => render_version(&args),
-        Some(ReleaseCommand::Analyze { ref since, explain }) => {
-            let since = since.clone();
-            analyze(&args, since.as_deref(), explain)
+        Some(ReleaseCommand::Analyze {
+            ref since,
+            ref base,
+            explain,
+        }) => {
+            let (since, base) = (since.clone(), base.clone());
+            analyze(&args, since.as_deref(), base.as_deref(), explain)
         }
         Some(ReleaseCommand::Next { ref base, ref head }) => {
             let (base, head) = (base.clone(), head.clone());
@@ -48,8 +52,20 @@ pub fn run(args: ReleaseArgs) -> Result<u8> {
         Some(ReleaseCommand::Bump {
             ref level,
             ref exact,
+            allocate,
+            ref base,
             dry_run,
-        }) => bump(&args, level.as_deref(), exact.as_deref(), dry_run),
+        }) => {
+            let base = base.clone();
+            let ask = Ask {
+                level: level.as_deref(),
+                exact: exact.as_deref(),
+                allocate,
+                base: base.as_deref(),
+                dry_run,
+            };
+            bump(&args, ask)
+        }
     }
 }
 
@@ -233,10 +249,12 @@ fn severity_word(severity: Severity) -> &'static str {
 }
 
 /// The plan, through the capability so that the terminal renders what HTTP and MCP answer.
-fn plan_of(app: &App, since: Option<&str>) -> Result<VersionPlan> {
+fn plan_of(app: &App, since: Option<&str>, base: Option<&str>) -> Result<VersionPlan> {
     let mut input = serde_json::Map::new();
-    if let Some(r) = since {
-        input.insert("since".into(), serde_json::Value::String(r.to_string()));
+    for (key, value) in [("since", since), ("base", base)] {
+        if let Some(r) = value {
+            input.insert(key.into(), serde_json::Value::String(r.to_string()));
+        }
     }
     let value = app
         .context
@@ -255,9 +273,14 @@ fn plan_of(app: &App, since: Option<&str>) -> Result<VersionPlan> {
 /// Exits 0 when the declared version covers what the contract did, and
 /// [`EXIT_UNDER_VERSIONED`] when it does not — which is what makes this command usable as
 /// the gate rather than something the gate re-implements.
-fn analyze(args: &ReleaseArgs, since: Option<&str>, explain: bool) -> Result<u8> {
+fn analyze(
+    args: &ReleaseArgs,
+    since: Option<&str>,
+    base: Option<&str>,
+    explain: bool,
+) -> Result<u8> {
     let app = App::load(&args.repo)?;
-    let plan = plan_of(&app, since)?;
+    let plan = plan_of(&app, since, base)?;
 
     let stdout = std::io::stdout();
     let mut out = stdout.lock();
@@ -391,6 +414,31 @@ fn render_plan(out: &mut impl Write, plan: &VersionPlan, explain: bool) -> Resul
     writeln!(out, "  declared      {}", plan.declared.as_str()).map_err(Error::Transport)?;
     writeln!(out, "  next minimum  {}", plan.required_version).map_err(Error::Transport)?;
     writeln!(out, "  policy        {}", plan.policy.statement()).map_err(Error::Transport)?;
+    if let Some(gate) = &plan.landing {
+        writeln!(out).map_err(Error::Transport)?;
+        writeln!(out, "Landing").map_err(Error::Transport)?;
+        writeln!(
+            out,
+            "  onto          {} at {}{}",
+            gate.base,
+            gate.allocated.trunk_version,
+            if gate.on_trunk {
+                ", which is this tree"
+            } else {
+                ""
+            }
+        )
+        .map_err(Error::Transport)?;
+        writeln!(out, "  forked at     {}", gate.fork_version).map_err(Error::Transport)?;
+        writeln!(
+            out,
+            "  allocates     {} ({} from {})",
+            gate.allocated.next_version,
+            gate.allocated.selected.as_str(),
+            gate.allocated.trunk_version
+        )
+        .map_err(Error::Transport)?;
+    }
 
     if !plan.changes.is_empty() {
         writeln!(out).map_err(Error::Transport)?;
@@ -464,7 +512,18 @@ fn render_plan(out: &mut impl Write, plan: &VersionPlan, explain: bool) -> Resul
     match plan.status {
         Status::Ok => {
             writeln!(out, "Status").map_err(Error::Transport)?;
-            if plan.required == Impact::None {
+            if let Some(gate) = plan
+                .landing
+                .as_ref()
+                .filter(|_| plan.declared < plan.required)
+            {
+                writeln!(
+                    out,
+                    "  OK    the version is allocated at landing: this change lands as {}",
+                    gate.allocated.next_version
+                )
+                .map_err(Error::Transport)?;
+            } else if plan.required == Impact::None {
                 writeln!(
                     out,
                     "  OK    the surface is unchanged since {}; no bump is owed",
@@ -495,10 +554,32 @@ fn render_plan(out: &mut impl Write, plan: &VersionPlan, explain: bool) -> Resul
             }
             writeln!(out).map_err(Error::Transport)?;
             writeln!(out, "Fix").map_err(Error::Transport)?;
-            writeln!(out, "  majordomus release bump").map_err(Error::Transport)?;
+            writeln!(out, "  {}", fix_of(plan)).map_err(Error::Transport)?;
         }
     }
     Ok(())
+}
+
+/// What fixes a blocked plan: under a trunk that allocates at landing, a pull request that
+/// raised its own version puts it back where it forked, because its landing raises it;
+/// every other refusal is the one writer's to answer.
+fn fix_of(plan: &VersionPlan) -> String {
+    match &plan.landing {
+        Some(gate)
+            if plan
+                .diagnostics
+                .iter()
+                .any(|d| d.id == "version-raised-by-hand") =>
+        {
+            format!(
+                "set {}'s version back to {}; the landing raises it to {}",
+                version::MANIFEST,
+                gate.fork_version,
+                gate.allocated.next_version
+            )
+        }
+        _ => "majordomus release bump".to_string(),
+    }
 }
 
 /// Raise the version in the one place it is authored, to at least what the public contract
@@ -535,7 +616,23 @@ fn render_plan(out: &mut impl Write, plan: &VersionPlan, explain: bool) -> Resul
 /// With no target named, the version written is [`version::default_target`] of
 /// [`version::select`] — the selection `release version` reports — so the report's `next`
 /// and what this writes are one answer, made once.
-fn bump(args: &ReleaseArgs, level: Option<&str>, exact: Option<&str>, dry_run: bool) -> Result<u8> {
+/// What `release bump` was asked for, as the command line said it.
+struct Ask<'a> {
+    level: Option<&'a str>,
+    exact: Option<&'a str>,
+    allocate: bool,
+    base: Option<&'a str>,
+    dry_run: bool,
+}
+
+fn bump(args: &ReleaseArgs, ask: Ask<'_>) -> Result<u8> {
+    let Ask {
+        level,
+        exact,
+        allocate,
+        base,
+        dry_run,
+    } = ask;
     // Arguments are validated before anything is read, so a typo is an exit 2 whatever the
     // state of the repository around it.
     let wanted_exact = match exact {
@@ -557,14 +654,33 @@ fn bump(args: &ReleaseArgs, level: Option<&str>, exact: Option<&str>, dry_run: b
 
     let app = App::load(&args.repo)?;
     let root = std::path::Path::new(&app.index().repository.root).to_path_buf();
+
+    let stdout = std::io::stdout();
+    let mut out = stdout.lock();
+    // Where the trunk allocates the version at landing (ADR 0134), a pull request does not
+    // raise it: the only number written is the one the landing allocates, and only when it
+    // is asked for. The trunk itself is held to the contract as the gate holds it.
+    let trunk = base
+        .map(str::to_string)
+        .or_else(|| crate::delivery::revision::trunk_ref(&root).ok());
+    let gate = match trunk.as_deref() {
+        Some(b) => release::landing::landing_gate(&root, b, "HEAD").map_err(unreadable)?,
+        None => None,
+    };
+    if allocate {
+        return write_allocation(&mut out, &root, trunk.as_deref(), gate.as_ref(), dry_run);
+    }
+    if let Some(gate) = gate.as_ref().filter(|g| !g.on_trunk) {
+        out.write_all(raised_by_hand(gate).as_bytes())
+            .map_err(Error::Transport)?;
+        return Ok(EXIT_UNDER_VERSIONED);
+    }
+
     // The one release selection, the same `release version` reports: the analysis and the
     // version decided from it. A plan that cannot be made is not an error here — it is the
     // absence of a floor, which the branches below handle explicitly and report.
     let selection = version::select(&root, &app.context.registry, &app.index().objects);
     let plan = selection.plan.as_ref().ok();
-
-    let stdout = std::io::stdout();
-    let mut out = stdout.lock();
 
     // A plan that could not be trusted cannot authorise a write. The diagnostics say which
     // fact was unreadable, and they are printed rather than summarised away.
@@ -720,7 +836,13 @@ fn bump(args: &ReleaseArgs, level: Option<&str>, exact: Option<&str>, dry_run: b
         return Ok(0);
     }
 
-    let written = version::write(&root, &to).map_err(|e| Error::io(root.clone(), e))?;
+    write_and_prove(&mut out, &root, &to)
+}
+
+/// Write `to` in the one place the version is authored and the lock's record of it, then
+/// read both back: exit 0 when they state it, [`EXIT_DISAGREE`] when the write did not take.
+fn write_and_prove(out: &mut impl Write, root: &std::path::Path, to: &str) -> Result<u8> {
+    let written = version::write(root, to).map_err(|e| Error::io(root.to_path_buf(), e))?;
     for f in &written {
         writeln!(out, "         {f} written").map_err(Error::Transport)?;
     }
@@ -728,8 +850,8 @@ fn bump(args: &ReleaseArgs, level: Option<&str>, exact: Option<&str>, dry_run: b
     // to prevent, so the writer proves its own work rather than leaving it to the build or
     // the release that finds out at its first step. The projection is not read: it is stale
     // now by design, and deriving it is the next step, not this one.
-    let after_manifest = version::declared(&root).unwrap_or_default();
-    let after_lock = version::locked(&root);
+    let after_manifest = version::declared(root).unwrap_or_default();
+    let after_lock = version::locked(root);
     let lock_disagrees = after_lock.as_deref().is_some_and(|v| v != to);
     if after_manifest != to || lock_disagrees {
         writeln!(
@@ -743,8 +865,80 @@ fn bump(args: &ReleaseArgs, level: Option<&str>, exact: Option<&str>, dry_run: b
         return Ok(EXIT_DISAGREE);
     }
     writeln!(out, "         {} now declares {to}", version::MANIFEST).map_err(Error::Transport)?;
-    writeln!(out, "         {}", derived_after(&to)).map_err(Error::Transport)?;
+    writeln!(out, "         {}", derived_after(to)).map_err(Error::Transport)?;
     Ok(0)
+}
+
+/// The refusal of a bump on a pull request whose trunk allocates at landing: nothing is
+/// written, and the one number that may be written is named with the flag that writes it.
+fn raised_by_hand(gate: &release::landing::LandingGate) -> String {
+    format!(
+        "release: REFUSED under release.allocation: landing a pull request does not raise the \
+         version: {} allocates it when this lands, as {}\n\
+         \x20        a top that lands without the executor writes that allocation with \
+         `majordomus release bump --allocate`; nothing was written\n",
+        gate.base, gate.allocated.next_version
+    )
+}
+
+/// `release bump --allocate`: write the version a landing of HEAD onto `trunk` allocates,
+/// and print the `Version-Allocated` trailer the commit that carries it takes, so the
+/// version-surface gate and the freshness gate accept the head that lands. Refused, with
+/// nothing written, where the trunk does not allocate at landing.
+fn write_allocation(
+    out: &mut impl Write,
+    root: &std::path::Path,
+    trunk: Option<&str>,
+    gate: Option<&release::landing::LandingGate>,
+    dry_run: bool,
+) -> Result<u8> {
+    let Some(gate) = gate else {
+        writeln!(
+            out,
+            "release: REFUSED --allocate writes what a landing allocates, and {} does not \
+             allocate the version at landing; nothing was written",
+            trunk.unwrap_or("no trunk this repository names")
+        )
+        .map_err(Error::Transport)?;
+        return Ok(EXIT_UNDER_VERSIONED);
+    };
+    let decision = &gate.allocated;
+    let to = decision.next_version.as_str();
+    let declared = version::declared(root).unwrap_or_default();
+    let trailer = crate::integration::allocate::trailer(decision);
+    let code = if declared == to {
+        writeln!(
+            out,
+            "release: the version is already {to}, the allocation of a landing onto {}; \
+             nothing written",
+            gate.base
+        )
+        .map_err(Error::Transport)?;
+        0
+    } else {
+        writeln!(
+            out,
+            "release: {declared} -> {to} (allocated at landing onto {}: {} from {})",
+            gate.base,
+            decision.selected.as_str(),
+            decision.trunk_version
+        )
+        .map_err(Error::Transport)?;
+        if dry_run {
+            writeln!(out, "         {} (unwritten)", version::MANIFEST)
+                .map_err(Error::Transport)?;
+            0
+        } else {
+            write_and_prove(out, root, to)?
+        }
+    };
+    writeln!(
+        out,
+        "         the commit that carries it takes the trailer:"
+    )
+    .map_err(Error::Transport)?;
+    writeln!(out, "{trailer}").map_err(Error::Transport)?;
+    Ok(code)
 }
 
 /// What a bump leaves for the derivation: the one sentence both the dry run and the write
@@ -1012,6 +1206,17 @@ mod tests {
     /// even in a directory that is no repository, while `1.0.0-alpha.1` gets past the
     /// argument and fails only on what it then reads. A level that is not one is refused
     /// the same way.
+    /// A dry run asking for `level` or `exact` and nothing else.
+    fn asked<'a>(level: Option<&'a str>, exact: Option<&'a str>) -> Ask<'a> {
+        Ask {
+            level,
+            exact,
+            allocate: false,
+            base: None,
+            dry_run: true,
+        }
+    }
+
     #[test]
     fn bump_refuses_an_exact_that_is_no_version_before_reading_the_repository() {
         let empty = tempfile::tempdir().expect("a temporary directory");
@@ -1025,7 +1230,7 @@ mod tests {
             format: OutputFormat::Text,
         };
         for junk in ["banana", "1.2", "1.0.0-alpha.01", "v1.2.3"] {
-            match bump(&args, None, Some(junk), true) {
+            match bump(&args, asked(None, Some(junk))) {
                 Err(Error::Refused { code: 2, reason }) => {
                     assert!(
                         reason.contains(&format!("'{junk}' is not a version"))
@@ -1036,7 +1241,7 @@ mod tests {
                 other => panic!("--exact {junk}: expected a refusal with exit 2, got {other:?}"),
             }
         }
-        match bump(&args, Some("huge"), None, true) {
+        match bump(&args, asked(Some("huge"), None)) {
             Err(Error::Refused { code: 2, reason }) => {
                 assert!(reason.contains("'huge' is not a level"), "{reason}")
             }
@@ -1044,7 +1249,7 @@ mod tests {
         }
         // a pre-release is a version: the argument is accepted, and what fails is the
         // directory, which holds no repository
-        let alpha = bump(&args, None, Some("1.0.0-alpha.1"), true);
+        let alpha = bump(&args, asked(None, Some("1.0.0-alpha.1")));
         assert!(
             !matches!(alpha, Err(Error::Refused { code: 2, .. }) | Ok(_)),
             "{alpha:?}"

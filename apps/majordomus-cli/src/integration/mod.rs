@@ -213,8 +213,9 @@ struct RelationCache {
 /// How many times the relations this executable tells apart have changed. An entry is a fact
 /// about two commits only in the vocabulary that decided it: `behind`, written before
 /// `carries_master` existed, may be either. A cache of another vocabulary loses its relations
-/// whole and keeps its shapes, which no relation decides.
-const RELATION_VOCABULARY: u32 = 1;
+/// whole and keeps its shapes, which no relation decides. 2: `carries_master` says the version
+/// it owes under allocation at landing (I4843), which an entry of 1 never asked.
+const RELATION_VOCABULARY: u32 = 2;
 
 /// Why a pull request's observed head is not in this clone. Its mirror is fetched with it
 /// and removed when the forge serves no `refs/pull/<n>/head` ([`forge::fetch`]), so a

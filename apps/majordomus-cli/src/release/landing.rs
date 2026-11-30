@@ -228,9 +228,24 @@ const RECORDS: &str = ".ai/repo/releases/";
 /// tag it records. What makes it the record is the file it adds, not the paths around it;
 /// a change that edits a record already written is no record pull request, and owes the
 /// floor like any other.
-fn records_release_of(trunk: &Version, added: &[String]) -> Option<String> {
+///
+/// The record of an older release lands the same way when the trunk already contains its tag
+/// (`contained`, the added records whose `vX` is an ancestor of the trunk, which only
+/// [`next_for`] can read from git): a landing between the tag and its record raised the
+/// trunk past it, and the record still records a release that is out.
+fn records_release_of(trunk: &Version, added: &[String], contained: &[String]) -> Option<String> {
     let path = format!("{RECORDS}v{trunk}.yaml");
-    added.contains(&path).then_some(path)
+    if added.contains(&path) {
+        return Some(path);
+    }
+    contained.iter().find(|p| added.contains(p)).cloned()
+}
+
+/// The release a record path names, `.ai/repo/releases/v1.2.3.yaml` naming `v1.2.3`.
+fn record_tag(path: &str) -> Option<&str> {
+    path.strip_prefix(RECORDS)?
+        .strip_suffix(".yaml")
+        .filter(|tag| tag.strip_prefix('v').and_then(Version::parse).is_some())
 }
 
 /// The policy floor as the version's mode reads it: below 1.0.0 the contract is held by
@@ -314,10 +329,24 @@ pub fn decide_adding(
     changed: &[String],
     added: &[String],
 ) -> LandingDecision {
+    decide_recording(trunk, observed, policy, changed, added, &[])
+}
+
+/// [`decide_adding`] for a change whose added records of releases the trunk already
+/// contains are `contained`: each lands at the trunk's number with no floor, as the record
+/// of the trunk's own release does.
+fn decide_recording(
+    trunk: Version,
+    observed: Impact,
+    policy: &ReleasePolicy,
+    changed: &[String],
+    added: &[String],
+    contained: &[String],
+) -> LandingDecision {
     let compat = CompatPolicy::for_version(trunk.clone());
     let required = compat.required_of(observed);
     let exemption = exemption_for(policy, changed);
-    let record = records_release_of(&trunk, added);
+    let record = records_release_of(&trunk, added, contained);
     // a floor speaks the version's mode as compatibility does: below 1.0.0 nothing costs a
     // major, so a `major` floor asks a minor there; a change of nothing is no landing; and
     // the record of the release the trunk already declares lands at that release's number,
@@ -340,8 +369,12 @@ pub fn decide_adding(
         format!("compatibility therefore requires {}", required.as_str()),
     ];
     match exemption {
-        None if record.is_some() => explanation.push(format!(
+        None if record.as_deref() == Some(format!("{RECORDS}v{trunk}.yaml").as_str()) => explanation.push(format!(
             "the change writes {}, the record of the release the trunk declares, which lands at that release's number, so no policy floor applies",
+            record.unwrap_or_default()
+        )),
+        None if record.is_some() => explanation.push(format!(
+            "the change writes {}, the record of a release whose tag the trunk already contains, so no policy floor applies",
             record.unwrap_or_default()
         )),
         None if changed.is_empty() => explanation.push(
@@ -430,21 +463,7 @@ pub fn next_for(
     policy: &ReleasePolicy,
 ) -> Result<LandingDecision, Unreadable> {
     use crate::release::surface::Surface;
-    let git = |args: &[&str]| -> Result<String, Unreadable> {
-        let out = std::process::Command::new("git")
-            .current_dir(root)
-            .args(args)
-            .output()
-            .map_err(|e| Unreadable(format!("git could not run: {e}")))?;
-        if !out.status.success() {
-            return Err(Unreadable(format!(
-                "git {} failed: {}",
-                args.join(" "),
-                String::from_utf8_lossy(&out.stderr).trim()
-            )));
-        }
-        Ok(String::from_utf8_lossy(&out.stdout).into_owned())
-    };
+    let git = |args: &[&str]| git_in(root, args);
     let manifest = git(&[
         "show",
         &format!("{base}:{}", crate::release::version::MANIFEST),
@@ -480,8 +499,209 @@ pub fn next_for(
             &fork,
             head,
         ])
-        .map(|added| decide_adding(trunk, observed, policy, &names(changed), &names(added)))
+        .map(|added| {
+            let added = names(added);
+            // a record of a release whose tag the base already contains
+            let contained: Vec<String> = added
+                .iter()
+                .filter(|path| {
+                    record_tag(path).is_some_and(|tag| {
+                        git(&[
+                            "merge-base",
+                            "--is-ancestor",
+                            &format!("refs/tags/{tag}"),
+                            base,
+                        ])
+                        .is_ok()
+                    })
+                })
+                .cloned()
+                .collect();
+            decide_recording(trunk, observed, policy, &names(changed), &added, &contained)
+        })
     })
+}
+
+/// What git prints for `args` in the clone at `root`, or why it could not answer: git that
+/// cannot start, or a command that fails, named with git's own words.
+fn git_in(root: &std::path::Path, args: &[&str]) -> Result<String, Unreadable> {
+    let out = std::process::Command::new("git")
+        .current_dir(root)
+        .args(args)
+        .output()
+        .map_err(|e| Unreadable(format!("git could not run: {e}")))?;
+    if !out.status.success() {
+        return Err(Unreadable(format!(
+            "git {} failed: {}",
+            args.join(" "),
+            String::from_utf8_lossy(&out.stderr).trim()
+        )));
+    }
+    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+/// The trailer a commit carries when it took the number a landing allocates: the
+/// executor's refresh writes it (ADR 0134, slice B).
+pub const TRAILER: &str = "Version-Allocated";
+
+/// `git show REV:PATH` in the clone at `root`, or `None` when git cannot answer.
+pub(crate) fn show(root: &std::path::Path, rev: &str, path: &str) -> Option<String> {
+    let out = std::process::Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(["show", &format!("{rev}:{path}")])
+        .output()
+        .ok()?;
+    out.status
+        .success()
+        .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+/// The release policy `base` commits, in the clone at `root`.
+///
+/// Read from the commit, never from a working tree: the relation of a head to master is
+/// cached by the pair of commit ids as a fact forever (the integration relation cache),
+/// so whatever it depends on must be a fact of those commits; and the trunk's policy is the
+/// one a landing onto it obeys, whatever a branch or the executor's own checkout says. A
+/// directory with no `.ai/manifest.yaml`, and a base that commits no policy, allocate
+/// nothing: the default, `off`. A committed policy that cannot be read is an error, never
+/// `off`, because a refresh made without its allocation lands a head that owes a number.
+///
+/// ```
+/// use majordomus_cli::release::landing::{policy_at, Allocation};
+/// let p = policy_at(std::path::Path::new("/"), "master").unwrap();
+/// assert_eq!(p.allocation, Allocation::Off);
+/// ```
+pub fn policy_at(root: &std::path::Path, base: &str) -> Result<ReleasePolicy, String> {
+    if !root.join(".ai/manifest.yaml").is_file() {
+        return Ok(ReleasePolicy::default());
+    }
+    let repo = crate::repository::Repository::open(root)
+        .map_err(|e| format!("the repository could not be opened: {e}"))?;
+    let rel = repo
+        .section_path(crate::policy::POLICY_SECTION)
+        .ok_or_else(|| "the manifest names no policy section".to_string())?;
+    let Some(text) = show(root, base, &rel) else {
+        return Ok(ReleasePolicy::default());
+    };
+    crate::metadata::yaml::parse_into::<crate::policy::Policy>(&text)
+        .map(|p| p.release)
+        .map_err(|e| format!("{base}:{rel} could not be read: {e}"))
+}
+
+/// What the `version-surface` gate holds a tree to when the trunk it lands on allocates the
+/// version at landing (ADR 0134, slice C): the numbers a pull request may carry, and what
+/// its landing will raise the version to.
+///
+/// A pull request does not choose its version there, so the numbers it may carry are the
+/// ones it did not choose: the version where it forked ([`LandingGate::fork_version`]),
+/// the version its landing allocates ([`LandingGate::allocated`]), and a number a
+/// `Version-Allocated` trailer between the fork and the head says a landing already took
+/// ([`LandingGate::trailers`]). Anything else is a hand bump.
+///
+/// ```
+/// use majordomus_cli::release::compat::Impact;
+/// use majordomus_cli::release::landing::{decide, Allocation, LandingGate, ReleasePolicy};
+/// use majordomus_cli::release::version::Version;
+/// let policy = ReleasePolicy { allocation: Allocation::Landing, floor: Impact::Minor, exempt: vec![] };
+/// let gate = LandingGate {
+///     base: "origin/master".into(),
+///     on_trunk: false,
+///     fork: "c0ffee".into(),
+///     fork_version: "0.4.0".into(),
+///     allocated: decide(Version::parse("0.5.0").unwrap(), Impact::None, &policy, &["a.rs".into()]),
+///     trailers: vec!["0.5.0".into()],
+/// };
+/// assert!(gate.allows("0.4.0") && gate.allows("0.6.0") && gate.allows("0.5.0"));
+/// assert!(!gate.allows("0.7.0"), "a number nobody allocated is a hand bump");
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[schemars(rename = "ReleaseLandingGate")]
+pub struct LandingGate {
+    /// The trunk the tree lands on, as it was named.
+    pub base: String,
+    /// Whether the tree judged is the trunk itself. Its version is then no pull request's,
+    /// and a version below what the contract requires is refused as it always was.
+    pub on_trunk: bool,
+    /// The commit where the tree's history forked from the trunk.
+    pub fork: String,
+    /// The version the fork declares: what a pull request that leaves the version alone
+    /// carries.
+    pub fork_version: String,
+    /// What the landing of this tree onto the trunk allocates, and why.
+    pub allocated: LandingDecision,
+    /// The numbers `Version-Allocated` trailers name on the commits between the fork and the
+    /// head, oldest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub trailers: Vec<String>,
+}
+
+impl LandingGate {
+    /// Whether a tree declaring `version` carries a number it did not choose by hand.
+    ///
+    /// ```
+    /// # use majordomus_cli::release::compat::Impact;
+    /// # use majordomus_cli::release::landing::{decide, LandingGate, ReleasePolicy};
+    /// # use majordomus_cli::release::version::Version;
+    /// # let gate = LandingGate { base: "m".into(), on_trunk: false, fork: "f".into(),
+    /// #   fork_version: "1.1.0".into(), trailers: vec![],
+    /// #   allocated: decide(Version::parse("1.1.0").unwrap(), Impact::Minor, &ReleasePolicy::default(), &[]) };
+    /// assert!(gate.allows("1.1.0") && gate.allows("1.2.0") && !gate.allows("1.3.0"));
+    /// ```
+    pub fn allows(&self, version: &str) -> bool {
+        version == self.fork_version
+            || version == self.allocated.next_version
+            || self.trailers.iter().any(|t| t == version)
+    }
+}
+
+/// The gate a tree at `head` is held to when it lands on `base`, in the clone at `root`:
+/// `None` when the policy `base` commits does not allocate at landing, which leaves the
+/// gate exactly as it was. Everything is read from git — the base's committed policy
+/// ([`policy_at`]), the fork's manifest, [`next_for`] and the trailers in `fork..head` — so
+/// a branch that writes a landing policy of its own changes nothing.
+///
+/// ```
+/// use majordomus_cli::release::landing::landing_gate;
+/// // a directory that is no layer commits no policy, and so is held to nothing new
+/// assert_eq!(landing_gate(std::path::Path::new("/"), "master", "HEAD"), Ok(None));
+/// ```
+pub fn landing_gate(
+    root: &std::path::Path,
+    base: &str,
+    head: &str,
+) -> Result<Option<LandingGate>, Unreadable> {
+    let policy = policy_at(root, base).map_err(Unreadable)?;
+    if policy.allocation != Allocation::Landing {
+        return Ok(None);
+    }
+    let git = |args: &[&str]| git_in(root, args).map(|out| out.trim().to_string());
+    let commit = |rev: &str| git(&["rev-parse", "--verify", &format!("{rev}^{{commit}}")]);
+    let on_trunk = commit(head)? == commit(base)?;
+    let fork = git(&["merge-base", base, head])?;
+    let fork_version = show(root, &fork, crate::release::version::MANIFEST)
+        .and_then(|m| crate::release::version::declared_in(&m))
+        .ok_or_else(|| {
+            Unreadable(format!(
+                "the fork {fork} declares no version in {}",
+                crate::release::version::MANIFEST
+            ))
+        })?;
+    let allocated = next_for(root, base, head, &policy)?;
+    let format = format!("--format=%(trailers:key={TRAILER},valueonly)");
+    let trailers = git(&["log", "--reverse", &format, &format!("{fork}..{head}")])?
+        .lines()
+        .filter_map(|line| line.split_whitespace().next())
+        .map(str::to_string)
+        .collect();
+    Ok(Some(LandingGate {
+        base: base.to_string(),
+        on_trunk,
+        fork,
+        fork_version,
+        allocated,
+        trailers,
+    }))
 }
 
 #[cfg(test)]
@@ -824,5 +1044,178 @@ mod tests {
             &other,
         );
         assert_eq!(d.next_version, "0.21.0");
+    }
+
+    /// A layer in a temporary clone whose master commits `manifest` as the crate's manifest,
+    /// this repository's own committed registry (so every ref publishes the same surface)
+    /// and `release` as its policy's release block; `git` runs in it.
+    fn layer(
+        manifest: &str,
+        release: &str,
+    ) -> (
+        crate::synthetic::SyntheticRepository,
+        impl Fn(&[&str]) -> String,
+    ) {
+        let repo = crate::synthetic::SyntheticRepository::small().expect("a synthetic repository");
+        let root = repo.root().to_path_buf();
+        let git = move |args: &[&str]| {
+            let out = std::process::Command::new("git")
+                .arg("-C")
+                .arg(&root)
+                .args(args)
+                .env("GIT_AUTHOR_NAME", "t")
+                .env("GIT_AUTHOR_EMAIL", "t@example.com")
+                .env("GIT_COMMITTER_NAME", "t")
+                .env("GIT_COMMITTER_EMAIL", "t@example.com")
+                .output()
+                .expect("git");
+            assert!(out.status.success(), "git {args:?}: {out:?}");
+            String::from_utf8_lossy(&out.stdout).trim().to_string()
+        };
+        let root = repo.root();
+        git(&["init", "-q", "-b", "master"]);
+        write(root, crate::release::version::MANIFEST, manifest);
+        let registry = std::fs::read_to_string(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../..")
+                .join(crate::release::surface::REGISTRY),
+        )
+        .expect("this repository's registry");
+        write(root, crate::release::surface::REGISTRY, &registry);
+        let policy = root.join(".ai/repo/policy.yaml");
+        let text = std::fs::read_to_string(&policy).expect("the policy");
+        std::fs::write(&policy, format!("{text}release:\n{release}")).expect("the policy");
+        git(&["add", "-A"]);
+        git(&["commit", "-qm", "base"]);
+        (repo, git)
+    }
+
+    fn write(root: &std::path::Path, rel: &str, body: &str) {
+        let path = root.join(rel);
+        std::fs::create_dir_all(path.parent().expect("a parent")).expect("a directory");
+        std::fs::write(path, body).expect("written");
+    }
+
+    const LANDING: &str = "  allocation: landing\n  floor: minor\n";
+
+    fn manifest(version: &str) -> String {
+        format!("[package]\nname = \"x\"\nversion = \"{version}\"\n")
+    }
+
+    /// The gate on a real history: a branch that forked at 0.1.0 and took 0.2.0 under a
+    /// `Version-Allocated` trailer, after master moved on to 0.2.0 by a landing of its own.
+    /// The fork's number, the allocation from master as it is now and the trailer's number
+    /// are each what the gate reads; the trunk is the trunk; and a base that commits no
+    /// landing policy is held to nothing new.
+    #[test]
+    fn the_gate_reads_the_fork_the_allocation_and_the_trailers_from_git() {
+        let (repo, git) = layer(&manifest("0.1.0"), LANDING);
+        let root = repo.root();
+        git(&["checkout", "-q", "-b", "topic"]);
+        write(root, "src/work.rs", "// work\n");
+        git(&["add", "-A"]);
+        git(&["commit", "-qm", "feat: the work"]);
+        write(root, crate::release::version::MANIFEST, &manifest("0.2.0"));
+        git(&[
+            "commit",
+            "-qam",
+            "chore: the number\n\nVersion-Allocated: 0.2.0 (minor from 0.1.0)",
+        ]);
+        git(&["checkout", "-q", "master"]);
+        write(root, crate::release::version::MANIFEST, &manifest("0.2.0"));
+        git(&["commit", "-qam", "another landing"]);
+
+        let gate = landing_gate(root, "master", "topic")
+            .expect("readable")
+            .expect("master allocates at landing");
+        assert_eq!(gate.base, "master");
+        assert!(!gate.on_trunk);
+        assert_eq!(gate.fork, git(&["merge-base", "master", "topic"]));
+        assert_eq!(gate.fork_version, "0.1.0");
+        assert_eq!(gate.allocated.trunk_version, "0.2.0");
+        assert_eq!(gate.allocated.next_version, "0.3.0");
+        assert_eq!(gate.trailers, vec!["0.2.0".to_string()]);
+        for carried in ["0.1.0", "0.2.0", "0.3.0"] {
+            assert!(gate.allows(carried), "{carried} is not a hand bump");
+        }
+        assert!(!gate.allows("0.4.0"), "nobody allocated 0.4.0");
+
+        let trunk = landing_gate(root, "master", "master")
+            .expect("readable")
+            .expect("master allocates at landing");
+        assert!(trunk.on_trunk && trunk.trailers.is_empty());
+
+        assert_eq!(
+            landing_gate(root, "no-such-base-of-ours", "topic"),
+            Ok(None)
+        );
+        let refused = landing_gate(root, "master", "no-such-head-of-ours").expect_err("unknown");
+        assert!(refused.0.contains("rev-parse"), "{}", refused.0);
+    }
+
+    /// Every input of the gate that cannot be read refuses it by name: a committed policy
+    /// that does not parse, a fork whose manifest declares no version, and a trunk whose
+    /// allocation cannot be decided.
+    #[test]
+    fn an_unreadable_gate_is_refused_by_what_made_it_unreadable() {
+        let (repo, git) = layer("[package]\nname = \"x\"\n", LANDING);
+        let root = repo.root();
+        git(&["branch", "topic"]);
+        let refused = landing_gate(root, "master", "topic").expect_err("no fork version");
+        assert!(refused.0.contains("declares no version"), "{}", refused.0);
+
+        write(root, crate::release::version::MANIFEST, &manifest("0.1.0"));
+        git(&["commit", "-qam", "a version"]);
+        git(&["checkout", "-q", "-B", "topic", "master"]);
+        git(&["rm", "-q", "--cached", crate::release::surface::REGISTRY]);
+        git(&["commit", "-qm", "the registry goes"]);
+        let refused = landing_gate(root, "master", "topic").expect_err("no registry at head");
+        assert!(refused.0.contains("registry"), "{}", refused.0);
+
+        let policy = root.join(".ai/repo/policy.yaml");
+        let text = std::fs::read_to_string(&policy).expect("the policy");
+        std::fs::write(
+            &policy,
+            text.replace("allocation: landing", "allocation: sideways"),
+        )
+        .expect("written");
+        git(&["commit", "-qam", "an unreadable policy"]);
+        let refused = landing_gate(root, "topic", "topic").expect_err("unreadable");
+        assert!(refused.0.contains("could not be read"), "{}", refused.0);
+    }
+
+    /// The record of a release whose tag the trunk already contains lands with no floor,
+    /// though the trunk was raised past it; a record the trunk does not contain the tag of,
+    /// or a path that names no release, owes the floor.
+    #[test]
+    fn the_record_of_a_contained_release_owes_no_floor() {
+        let record = ".ai/repo/releases/v0.4.0.yaml".to_string();
+        let changed = [record.clone(), "docs/INSTALL.md".to_string()];
+        let p = landing(Impact::Minor);
+        let d = decide_recording(
+            v("0.5.0"),
+            Impact::None,
+            &p,
+            &changed,
+            &changed[..1],
+            &changed[..1],
+        );
+        assert_eq!((d.floor, d.next_version.as_str()), (Impact::None, "0.5.0"));
+        assert!(
+            d.explanation
+                .iter()
+                .any(|l| l.contains("tag the trunk already contains")),
+            "{:?}",
+            d.explanation
+        );
+        let d = decide_recording(v("0.5.0"), Impact::None, &p, &changed, &changed[..1], &[]);
+        assert_eq!((d.floor, d.next_version.as_str()), (Impact::Minor, "0.6.0"));
+        // contained, but edited rather than added: no record pull request
+        let d = decide_recording(v("0.5.0"), Impact::None, &p, &changed, &[], &changed[..1]);
+        assert_eq!(d.floor, Impact::Minor);
+        assert_eq!(record_tag(&record), Some("v0.4.0"));
+        assert_eq!(record_tag(".ai/repo/releases/README.md"), None);
+        assert_eq!(record_tag(".ai/repo/releases/vnext.yaml"), None);
+        assert_eq!(record_tag("docs/v0.4.0.yaml"), None);
     }
 }

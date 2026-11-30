@@ -1419,6 +1419,7 @@ pub enum Status {
 ///     commits: CommitEvidence { commits: 24, implied: Impact::Patch, breaking: Vec::new() },
 ///     understated: true,
 ///     diagnostics: Vec::new(),
+///     landing: None,
 /// };
 /// // The contract requires a minor and the version declares none: this tree may not land.
 /// assert_eq!(plan.status, Status::Blocked);
@@ -1464,6 +1465,11 @@ pub struct VersionPlan {
     /// Anything incoherent about the release state, whatever the verdict.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub diagnostics: Vec<Diagnostic>,
+    /// What the tree is held to when the trunk it lands on allocates the version at landing
+    /// (ADR 0134, slice C); absent when it does not, and the verdict is then exactly what it
+    /// was before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub landing: Option<super::landing::LandingGate>,
 }
 
 impl VersionPlan {
@@ -1492,7 +1498,7 @@ impl VersionPlan {
     /// #     required_version: required_version.into(), status: Status::Blocked,
     /// #     breaking: false, changes: Vec::new(),
     /// #     commits: CommitEvidence { commits: 0, implied: Impact::None, breaking: Vec::new() },
-    /// #     understated: false, diagnostics }
+    /// #     understated: false, diagnostics, landing: None }
     /// # }
     /// assert_eq!(plan("0.6.0", Vec::new()).measured_version(), Ok("0.6.0".into()));
     /// // no version line in the manifest: the analysis echoes "", which is no answer
@@ -1548,7 +1554,7 @@ impl VersionPlan {
     /// #     required: Impact::Minor, declared: Impact::None, required_version: "0.6.0".into(),
     /// #     status: Status::Blocked, breaking: false, changes,
     /// #     commits: CommitEvidence { commits: 0, implied: Impact::None, breaking: Vec::new() },
-    /// #     understated: false, diagnostics: Vec::new() }
+    /// #     understated: false, diagnostics: Vec::new(), landing: None }
     /// # }
     /// # fn change(direction: Direction) -> SurfaceChange {
     /// #   SurfaceChange { impact: Impact::Minor, direction, surface: SurfaceKind::Capability,
@@ -1584,7 +1590,7 @@ impl VersionPlan {
     /// #   required: Impact::Major, declared: Impact::None, required_version: "2.0.0".into(),
     /// #   status: Status::Blocked, breaking: true, changes: vec![breaking, additive],
     /// #   commits: CommitEvidence { commits: 0, implied: Impact::None, breaking: Vec::new() },
-    /// #   understated: false, diagnostics: Vec::new() };
+    /// #   understated: false, diagnostics: Vec::new(), landing: None };
     /// assert_eq!(plan.breaking_changes().count(), 1, "only what is breaking on its own");
     /// ```
     pub fn breaking_changes(&self) -> impl Iterator<Item = &SurfaceChange> {
@@ -1605,7 +1611,7 @@ impl VersionPlan {
     /// #   required: Impact::None, declared: Impact::None, required_version: "0.5.0".into(),
     /// #   status: Status::Ok, breaking: false, changes: Vec::new(),
     /// #   commits: CommitEvidence { commits: 0, implied: Impact::None, breaking: Vec::new() },
-    /// #   understated: false, diagnostics: Vec::new() };
+    /// #   understated: false, diagnostics: Vec::new(), landing: None };
     /// assert!(!plan.has_errors());
     /// // A warning leaves the plan standing; only an error makes it untrustworthy.
     /// plan.diagnostics.push(Diagnostic { id: "tag-without-record".into(),
@@ -1667,16 +1673,36 @@ pub fn declared_impact(from: Version, to: Version) -> Impact {
 /// let dir = tempfile::tempdir().unwrap();
 /// // A repository that has published nothing has no baseline, and the analysis refuses
 /// // rather than reporting an empty diff — which would read as "nothing changed".
-/// assert!(analyze(dir.path(), &registry, &[], None).is_err());
+/// assert!(analyze(dir.path(), &registry, &[], None, None).is_err());
 /// ```
+///
+/// `base` is the trunk the tree lands on. When the policy it commits allocates the version
+/// at landing ([`super::landing::landing_gate`]), a pull request is held to carrying a
+/// number it did not choose rather than to raising one ([`landing_verdict`]); `None`, or a
+/// trunk that does not allocate, leaves the analysis exactly as it was.
 pub fn analyze(
     root: &Path,
     registry: &crate::capability::registry::CapabilityRegistry,
     objects: &[Object],
     since: Option<&str>,
+    base: Option<&str>,
 ) -> Result<VersionPlan, SurfaceError> {
     let mut diagnostics = Vec::new();
     let baseline = resolve_baseline(root, objects, since, &mut diagnostics)?;
+    let landing = base.and_then(|b| match super::landing::landing_gate(root, b, "HEAD") {
+        Ok(gate) => gate,
+        Err(e) => {
+            diagnostics.push(Diagnostic {
+                id: "landing-unreadable".into(),
+                severity: Severity::Error,
+                message: format!(
+                    "what a landing of this tree onto {b} allocates could not be told, so \
+                     whether its version is a pull request's to raise is unknown: {e}"
+                ),
+            });
+            None
+        }
+    });
     let base = Surface::read_ref(root, &baseline.read_at)?;
     let head = Surface::of_registry(registry);
     let changes = diff(&base, &head);
@@ -1761,12 +1787,13 @@ pub fn analyze(
     };
     let understated = commits.implied < implied;
 
-    let status = if declared < required || diagnostics.iter().any(|d| d.severity == Severity::Error)
+    if let Some(verdict) = landing
+        .as_ref()
+        .and_then(|gate| landing_verdict(gate, &declared_version, declared, required))
     {
-        Status::Blocked
-    } else {
-        Status::Ok
-    };
+        diagnostics.push(verdict);
+    }
+    let status = status_of(declared, required, &diagnostics, landing.as_ref());
 
     Ok(VersionPlan {
         policy,
@@ -1786,6 +1813,93 @@ pub fn analyze(
         commits,
         understated,
         diagnostics,
+        landing,
+    })
+}
+
+/// Whether a tree may land as it stands: not while any diagnostic is an error, and not
+/// while its version is below what the contract requires — unless the trunk it lands on
+/// allocates the version at landing and the tree is not that trunk, because then the number
+/// is the landing's to raise and a pull request's deficit is the expected state (ADR 0134).
+///
+/// ```
+/// use majordomus_cli::release::compat::{status_of, Impact, Status};
+/// assert_eq!(status_of(Impact::None, Impact::Minor, &[], None), Status::Blocked);
+/// assert_eq!(status_of(Impact::Minor, Impact::Minor, &[], None), Status::Ok);
+/// ```
+pub fn status_of(
+    declared: Impact,
+    required: Impact,
+    diagnostics: &[Diagnostic],
+    landing: Option<&super::landing::LandingGate>,
+) -> Status {
+    let owes_its_version = landing.is_none_or(|gate| gate.on_trunk);
+    if (owes_its_version && declared < required)
+        || diagnostics.iter().any(|d| d.severity == Severity::Error)
+    {
+        Status::Blocked
+    } else {
+        Status::Ok
+    }
+}
+
+/// What the gate says of a pull request's version when its trunk allocates at landing:
+/// a number nobody allocated is the error `version-raised-by-hand`, and a version below the
+/// contract's requirement is the note `version-allocated-at-landing`, because its landing
+/// raises it. Nothing on the trunk itself, which [`status_of`] holds to the requirement.
+///
+/// ```
+/// use majordomus_cli::release::compat::{landing_verdict, Impact, Severity};
+/// use majordomus_cli::release::landing::{decide, Allocation, LandingGate, ReleasePolicy};
+/// use majordomus_cli::release::version::Version;
+/// let policy = ReleasePolicy { allocation: Allocation::Landing, floor: Impact::Minor, exempt: vec![] };
+/// let gate = LandingGate { base: "master".into(), on_trunk: false, fork: "f".into(),
+///     fork_version: "1.1.0".into(), trailers: vec![],
+///     allocated: decide(Version::parse("1.1.0").unwrap(), Impact::Minor, &policy, &["a".into()]) };
+/// let raised = landing_verdict(&gate, "1.3.0", Impact::Minor, Impact::Minor).unwrap();
+/// assert_eq!((raised.id.as_str(), raised.severity), ("version-raised-by-hand", Severity::Error));
+/// let owed = landing_verdict(&gate, "1.1.0", Impact::None, Impact::Minor).unwrap();
+/// assert_eq!((owed.id.as_str(), owed.severity), ("version-allocated-at-landing", Severity::Note));
+/// assert!(landing_verdict(&gate, "1.2.0", Impact::Minor, Impact::Minor).is_none());
+/// ```
+pub fn landing_verdict(
+    gate: &super::landing::LandingGate,
+    declared_version: &str,
+    declared: Impact,
+    required: Impact,
+) -> Option<Diagnostic> {
+    if gate.on_trunk {
+        return None;
+    }
+    let next = &gate.allocated.next_version;
+    if !gate.allows(declared_version) {
+        return Some(Diagnostic {
+            id: "version-raised-by-hand".into(),
+            severity: Severity::Error,
+            message: format!(
+                "the tree declares {declared_version}, and under release.allocation: landing a \
+                 pull request does not raise the version: {} declares {}, this branch forked at \
+                 {}, and its landing allocates {next}; leave {} at {}",
+                gate.base,
+                gate.allocated.trunk_version,
+                gate.fork_version,
+                super::version::MANIFEST,
+                gate.fork_version
+            ),
+        });
+    }
+    (declared < required).then(|| Diagnostic {
+        id: "version-allocated-at-landing".into(),
+        severity: Severity::Note,
+        message: format!(
+            "the contract requires a {} release and the version declares {}: {} allocates the \
+             version at landing, and this change lands as {next} ({} from {})",
+            required.as_str(),
+            declared.as_str(),
+            gate.base,
+            gate.allocated.selected.as_str(),
+            gate.allocated.trunk_version
+        ),
     })
 }
 
@@ -2465,7 +2579,7 @@ mod tests {
         let registry = crate::capability::registry::CapabilityRegistry::builder()
             .build()
             .expect("an empty registry");
-        let plan = analyze(dir.path(), &registry, &[], None).expect("a plan");
+        let plan = analyze(dir.path(), &registry, &[], None, None).expect("a plan");
         // nothing moved since the tag: the contract requires the release already made
         assert!(!plan.has_errors(), "{:?}", plan.diagnostics);
         assert_eq!(plan.required_version, "0.1.0");
@@ -2571,5 +2685,158 @@ mod tests {
         let last = last_release(dir.path(), &objects[1..]).expect("a recorded release");
         assert_eq!(last.version, "1.0.0-alpha.10");
         assert!(last.recorded);
+    }
+
+    /// A gate onto `master` at 1.1.0 for a branch that forked at 1.1.0, whose landing
+    /// allocates 1.2.0, and on which a trailer took 1.4.0: three distinct numbers, so that
+    /// each one the gate allows is allowed for its own reason.
+    fn gate(on_trunk: bool) -> crate::release::landing::LandingGate {
+        use crate::release::landing::{decide, Allocation, LandingGate, ReleasePolicy};
+        let policy = ReleasePolicy {
+            allocation: Allocation::Landing,
+            floor: Impact::Minor,
+            exempt: Vec::new(),
+        };
+        LandingGate {
+            base: "master".into(),
+            on_trunk,
+            fork: "f0".into(),
+            fork_version: "1.1.0".into(),
+            allocated: decide(
+                Version::parse("1.1.0").expect("a version"),
+                Impact::Minor,
+                &policy,
+                &["src/a.rs".to_string()],
+            ),
+            trailers: vec!["1.4.0".into()],
+        }
+    }
+
+    fn diagnostic(severity: Severity) -> Diagnostic {
+        Diagnostic {
+            id: "x".into(),
+            severity,
+            message: "x".into(),
+        }
+    }
+
+    /// The one status rule, every row: an error blocks whatever the version; a deficit blocks
+    /// with no landing and on the trunk itself; a pull request onto a trunk that allocates at
+    /// landing is not blocked by its deficit; a version that meets the requirement exactly
+    /// is no deficit; a warning or a note blocks nothing.
+    #[test]
+    fn the_status_is_one_rule_and_a_landing_lifts_only_a_pull_requests_deficit() {
+        let (pr, trunk) = (gate(false), gate(true));
+        let error = [diagnostic(Severity::Error)];
+        let soft = [diagnostic(Severity::Warning), diagnostic(Severity::Note)];
+        for (declared, required, diagnostics, landing, want) in [
+            (Impact::None, Impact::Minor, &[][..], None, Status::Blocked),
+            (
+                Impact::None,
+                Impact::Minor,
+                &[][..],
+                Some(&trunk),
+                Status::Blocked,
+            ),
+            (Impact::None, Impact::Minor, &[][..], Some(&pr), Status::Ok),
+            (
+                Impact::None,
+                Impact::Minor,
+                &soft[..],
+                Some(&pr),
+                Status::Ok,
+            ),
+            (Impact::Minor, Impact::Minor, &[][..], None, Status::Ok),
+            (Impact::Major, Impact::Minor, &soft[..], None, Status::Ok),
+            (
+                Impact::Minor,
+                Impact::Minor,
+                &error[..],
+                None,
+                Status::Blocked,
+            ),
+            (
+                Impact::None,
+                Impact::Minor,
+                &error[..],
+                Some(&pr),
+                Status::Blocked,
+            ),
+            (
+                Impact::Minor,
+                Impact::Minor,
+                &error[..],
+                Some(&trunk),
+                Status::Blocked,
+            ),
+        ] {
+            assert_eq!(
+                status_of(declared, required, diagnostics, landing),
+                want,
+                "{declared:?} against {required:?}, {} diagnostic(s), landing {:?}",
+                diagnostics.len(),
+                landing.map(|g| g.on_trunk)
+            );
+        }
+    }
+
+    /// The hand-bump rule, every number: the fork's, the allocation and a trailer's are each
+    /// carried without choosing; anything else is refused naming the number, the trunk's
+    /// and the allocation; a deficit is a note naming what the landing allocates; the trunk
+    /// itself is told nothing here, because the status holds it to the requirement.
+    #[test]
+    fn a_pull_request_carries_a_number_nobody_chose_or_is_refused_for_the_one_it_did() {
+        let pr = gate(false);
+        assert_eq!(pr.allocated.next_version, "1.2.0");
+        for carried in ["1.1.0", "1.2.0", "1.4.0"] {
+            assert_eq!(
+                landing_verdict(&pr, carried, Impact::Minor, Impact::Minor),
+                None,
+                "{carried} is not a hand bump"
+            );
+        }
+        let raised = landing_verdict(&pr, "1.3.0", Impact::Minor, Impact::Minor)
+            .expect("a hand bump is refused");
+        assert_eq!(raised.id, "version-raised-by-hand");
+        assert_eq!(raised.severity, Severity::Error);
+        for named in [
+            "1.3.0",
+            "master declares 1.1.0",
+            "forked at 1.1.0",
+            "allocates 1.2.0",
+        ] {
+            assert!(
+                raised.message.contains(named),
+                "{named}: {}",
+                raised.message
+            );
+        }
+        // a hand bump is refused even when it covers what the contract requires
+        assert!(landing_verdict(&pr, "2.0.0", Impact::Major, Impact::Minor).is_some());
+
+        let owed =
+            landing_verdict(&pr, "1.1.0", Impact::None, Impact::Minor).expect("a deficit is said");
+        assert_eq!(owed.id, "version-allocated-at-landing");
+        assert_eq!(owed.severity, Severity::Note);
+        assert!(
+            owed.message.contains("lands as 1.2.0 (minor from 1.1.0)"),
+            "{}",
+            owed.message
+        );
+        assert_eq!(
+            landing_verdict(&pr, "1.1.0", Impact::None, Impact::None),
+            None,
+            "nothing owed, nothing said"
+        );
+
+        let trunk = gate(true);
+        assert_eq!(
+            landing_verdict(&trunk, "1.3.0", Impact::None, Impact::Minor),
+            None
+        );
+        assert_eq!(
+            landing_verdict(&trunk, "1.1.0", Impact::None, Impact::Minor),
+            None
+        );
     }
 }

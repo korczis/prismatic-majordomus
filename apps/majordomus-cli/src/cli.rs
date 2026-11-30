@@ -2608,6 +2608,9 @@ pub enum ReleaseCommand {
         /// Measure against this ref instead of the last release
         #[arg(long, value_name = "REF")]
         since: Option<String>,
+        /// The trunk this tree lands on, whose committed policy says whether the version is allocated at landing; when absent, the remote-tracking ref of the trunk this repository names
+        #[arg(long, value_name = "REF")]
+        base: Option<String>,
         /// Name every movement of the contract and the reason it counts for what it does
         #[arg(long)]
         explain: bool,
@@ -2630,6 +2633,12 @@ pub enum ReleaseCommand {
         /// Set exactly this version; refused when it is below the measured minimum
         #[arg(long, value_name = "VERSION", conflicts_with = "level")]
         exact: Option<String>,
+        /// Write the version a landing of HEAD onto the trunk allocates, and print the Version-Allocated trailer its commit carries; only where the trunk allocates at landing (ADR 0134)
+        #[arg(long, conflicts_with_all = ["level", "exact"])]
+        allocate: bool,
+        /// The trunk HEAD lands on, whose committed policy says whether the version is allocated at landing; when absent, the remote-tracking ref of the trunk this repository names
+        #[arg(long, value_name = "REF")]
+        base: Option<String>,
         /// Say what would change and write nothing
         #[arg(long)]
         dry_run: bool,

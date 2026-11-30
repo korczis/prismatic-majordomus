@@ -270,7 +270,13 @@ pub fn relation_to_master(root: &Path, master: &str, head: &str) -> RelationToMa
                 && yields_the_heads_tree(root, tree, head)
                 && lacks_only_merges(root, master, head)
             {
-                RelationToMaster::CarriesMaster { behind, authored }
+                RelationToMaster::CarriesMaster {
+                    behind,
+                    authored,
+                    // what the checks judged is what master becomes, and it still owes the
+                    // number its landing allocates when master allocates at landing
+                    owes_version: super::allocate::owed_version(root, master, head),
+                }
             } else {
                 RelationToMaster::Behind { behind, authored }
             }
@@ -386,7 +392,9 @@ pub fn change_shape(root: &Path, master: &str, head: &str) -> Option<ChangeShape
 }
 
 /// The version `head` declares in the crate manifest when its merge base with `master`
-/// declares another, or none: the head raises the version.
+/// declares another, or none: the head raises the version. Where master allocates at
+/// landing (ADR 0134), a head whose number is the one its landing allocates raised nothing:
+/// the executor's refresh wrote it, and every refreshed head carries one.
 fn version_bump(root: &Path, master: &str, head: &str) -> Option<String> {
     use crate::release::version::{declared_in, MANIFEST};
     let declared = |rev: &str| {
@@ -400,7 +408,9 @@ fn version_bump(root: &Path, master: &str, head: &str) -> Option<String> {
         .ok()
         .map(|(_, s)| s.trim().to_string())
         .filter(|s| !s.is_empty());
-    declared(head).filter(|v| base.as_deref().and_then(declared).as_ref() != Some(v))
+    declared(head)
+        .filter(|v| base.as_deref().and_then(declared).as_ref() != Some(v))
+        .filter(|_| !super::allocate::carries_allocation(root, master, head))
 }
 
 #[cfg(test)]

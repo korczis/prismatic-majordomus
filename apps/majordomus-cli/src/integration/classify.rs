@@ -1570,6 +1570,10 @@ pub fn classify(
                 RelationToMaster::UpToDate {
                     owes_version: Some(version),
                     ..
+                }
+                | RelationToMaster::CarriesMaster {
+                    owes_version: Some(version),
+                    ..
                 } => fails(
                     PullRequestDisposition::NeedsRefresh,
                     vec![ReasonCode::VersionUnallocated {
@@ -1844,7 +1848,9 @@ fn relation_detail(r: &RelationToMaster) -> String {
         RelationToMaster::UpToDate { authored, .. } => {
             format!("contains master; {} authored path(s)", authored.len())
         }
-        RelationToMaster::CarriesMaster { behind, authored } => format!(
+        RelationToMaster::CarriesMaster {
+            behind, authored, ..
+        } => format!(
             "{behind} master merge commit(s) behind, and merging it yields its own tree; {} authored path(s)",
             authored.len()
         ),
@@ -2455,6 +2461,52 @@ mod decision_branches {
                 .is_some_and(|n| n.contains("writes 0.4.0")),
             "{:?}",
             a.next_action
+        );
+    }
+
+    /// A head that carries master (ADR 0129) is held to its allocation as one that contains
+    /// master is: owing the number its landing allocates, it needs the executor's refresh.
+    #[test]
+    fn a_head_that_carries_master_and_owes_its_version_needs_a_refresh() {
+        let p = pr(serde_json::json!({
+            "statusCheckRollup": [{"__typename": "CheckRun", "name": "ci", "status": "COMPLETED", "conclusion": "SUCCESS"}]
+        }));
+        let no_review = ReviewPolicy {
+            approvals: 0,
+            code_owners: false,
+            dismiss_stale: false,
+        };
+        let carries = |owes_version: Option<&str>| RelationToMaster::CarriesMaster {
+            behind: 1,
+            authored: vec!["a.txt".into()],
+            owes_version: owes_version.map(str::to_string),
+        };
+        let policy = policy(Some(no_review), &[]);
+        let a = classify(&p, &carries(Some("0.4.0")), "m", "t", &policy, &context());
+        assert_eq!(
+            a.disposition,
+            PullRequestDisposition::NeedsRefresh,
+            "{:?}",
+            a.reasons
+        );
+        assert!(
+            a.reasons.contains(&ReasonCode::VersionUnallocated {
+                version: "0.4.0".into()
+            }),
+            "{:?}",
+            a.reasons
+        );
+        let a = classify(&p, &carries(None), "m", "t", &policy, &context());
+        assert_eq!(
+            a.disposition,
+            PullRequestDisposition::Ready,
+            "{:?}",
+            a.reasons
+        );
+        assert!(
+            a.reasons.contains(&ReasonCode::CarriesMaster),
+            "{:?}",
+            a.reasons
         );
     }
 }
