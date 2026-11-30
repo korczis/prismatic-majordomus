@@ -1,0 +1,33 @@
+id: I4896
+milestone: a-visitor-understands-and-checks-majordomus
+title: "The published mesh snapshot leads to the live view"
+slug: the-published-mesh-snapshot-leads-to-the-live-view
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "On majordomus.dev, the banner of a snapshot page leads to what shows that page live: for /ui/mesh/ the page explains that the mesh view is served on the owner's own machine at http://127.0.0.1:<port>/ui/mesh (ADR 0220: local-only) and how to open it, instead of the generic /ui/live/ page; and every route the published snapshot links, /ui/peers/ among them, either exists in the publication or is not linked."
+why: "On 2026-11-30 https://majordomus.dev/ui/mesh/ answered 200 and its 'See it live' link led to ../live/index.html, a generic page about the live surface that says nothing of the mesh view, and https://majordomus.dev/ui/peers/ answered 404. A visitor who follows the published mesh page reaches neither the live mesh nor a page that explains where it is."
+current_state: "Measured at origin/master ce920ad21fc and on https://majordomus.dev on 2026-11-30. apps/majordomus-cli/src/web/report/snapshot.rs:878-894 banner() renders 'See it live' with the one `live` href every snapshot page receives; on the published /ui/mesh/ it is ../live/index.html. curl https://majordomus.dev/ui/peers/ answers 404 and https://majordomus.dev/ui/mesh/ 200."
+desired_state: "The published mesh page's live link explains and leads to the local-only live mesh view, and no published snapshot page links a route the publication does not carry."
+scope:
+  - ".ai/repo/project/issues/I4896.yaml"
+  - "apps/majordomus-cli/src/web/report/snapshot.rs"
+  - "apps/majordomus-cli/src/ui"
+  - "scripts/site-build"
+  - "docs/UI.md"
+  - "test/cases/4896_the_published_mesh_snapshot_leads_to_the_live_view.sh"
+non_scope:
+  - "Publishing the live mesh state: the mesh view stays local-only (ADR 0220)"
+  - "The refusal a LAN-address caller reads (I4893)"
+depends_on: []
+acceptance_criteria:
+  - "A snapshot test: the banner of the mesh page links a route-specific live explanation naming the loopback URL and ADR 0220, while other pages keep the generic live page"
+  - "A check over the built publication fails on a snapshot page that links a /ui/ route the publication does not carry, and passes on the built site (no /ui/peers/ link, or a /ui/peers/ page)"
+  - "After a deploy, scripts/release-probe or pages-check reads https://majordomus.dev/ui/mesh/'s live link and the target answers 200"
+validation:
+  - "bin/majordomus plan validate"
+  - "cargo test --lib web::report::snapshot"
+evidence_required:
+  - "the_published_mesh_snapshot_leads_to_the_live_view"
+serves: []
+created_at: 2026-11-30

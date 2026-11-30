@@ -50971,6 +50971,8 @@
             "A refused connection is never retried: the run still stops and says the server stopped answering",
             "A full ui audit run on CI reports no page.unreachable on /docs/"
           ],
+          "completed_at": "2026-11-30T19:00:20Z",
+          "completed_event": "sha256:77bd72a36c0404e76f40dc12967ec2f7a0e8ca170a4b7d30c0a6c2643912d6a2",
           "created_at": "2026-10-20",
           "current_state": "The audit warms only the root, and a single timed-out goto is a finding.",
           "depends_on": [],
@@ -50990,7 +50992,7 @@
           "slug": "the-ui-audit-warms-every-surface",
           "started_at": "2026-10-28T17:12:53Z",
           "started_event": "sha256:af1e6ec092bfcfa57c9efa12313766a58401c992e0af0dfe116cda353198c464",
-          "updated_at": "2026-10-28T17:13:34Z",
+          "updated_at": "2026-11-30T19:00:20Z",
           "validation": [
             "majordomus plan validate",
             "node scripts/lib/ui.test.mjs",
@@ -54620,6 +54622,8 @@
         "route": "/cockpit/objects/issue/i3184",
         "source": ".ai/repo/project/issues/I3184.yaml",
         "facts": {
+          "completed_at": "2026-11-30T19:05:30Z",
+          "completed_event": "sha256:589a89c82d1cf38bd61078b2d46246dabb92e493482a66e488f83d833df2e69c",
           "created_at": "2026-10-18",
           "current_state": "Verified: majordomus server lists one repository's servers; leases are per checkout under .ai/local/state; no per-user index exists.",
           "desired_state": "majordomus runtimes --host answers in a directory outside every repository.",
@@ -54646,7 +54650,9 @@
             "nothing-in-the-mesh-waits-on-something-dead#host-lists-its-runtimes"
           ],
           "slug": "a-host-lists-its-runtimes",
-          "updated_at": "2026-10-18",
+          "started_at": "2026-11-30T19:03:45Z",
+          "started_event": "sha256:1e170aa98091437774e2783577ee97f5c698cecbf40fddee24e7180b1684e337",
+          "updated_at": "2026-11-30T19:05:30Z",
           "validation": [
             "majordomus plan validate",
             "cargo test --lib lease"
@@ -80819,6 +80825,8 @@
         "route": "/cockpit/objects/issue/i4530",
         "source": ".ai/repo/project/issues/I4530.yaml",
         "facts": {
+          "completed_at": "2026-11-30T19:02:18Z",
+          "completed_event": "sha256:1e396fb1e54914574e792d15026186725aae106d2890cd519a2a34b57566c48b",
           "created_at": "2026-11-06",
           "depends_on": [],
           "evidence_required": [
@@ -80848,7 +80856,7 @@
           "slug": "the-live-site-is-probed-in-a-real-browser",
           "started_at": "2026-11-06T21:27:47Z",
           "started_event": "sha256:082b9de8ba8055b6859ca03d077bfce63538d0c50216918d4f988086afa825b9",
-          "updated_at": "2026-11-06T21:27:47Z",
+          "updated_at": "2026-11-30T19:02:18Z",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4563_the_live_site_is_probed_in_a_real_browser",
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 26_ci_wiring 08_no_forbidden_constructs",
@@ -81284,6 +81292,8 @@
           "acceptance_criteria": [
             "A case runs mesh doctor against a server started before its key was trusted and reads the runtime check failed, the verdict failed and the remedy named"
           ],
+          "completed_at": "2026-11-30T19:08:58Z",
+          "completed_event": "sha256:ab8cfb2a8b7f7a2e55476f3d9193e1cb043addfd98db51ef368f4a390b43727e",
           "created_at": "2026-11-10",
           "depends_on": [],
           "evidence_required": [
@@ -81303,6 +81313,9 @@
           ],
           "serves": [],
           "slug": "mesh-doctor-fails-a-stale-closed-runtime",
+          "started_at": "2026-11-30T19:07:11Z",
+          "started_event": "sha256:01f611c2921ace8de8cc29e3f0e567ecf2d93e418329522ea65aaec9a9933e0b",
+          "updated_at": "2026-11-30T19:08:58Z",
           "validation": [
             "bash test/run.sh <the new case>"
           ]
@@ -85773,6 +85786,218 @@
           "validation": [
             "bash test/run.sh 4779_homepage_check_compares_the_delivery_the_page_renders",
             "bash test/run.sh 333_homepage_narrative 3742_a_published_page_reads_delivery_at_its_build_commit"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4892",
+        "kind": "issue",
+        "label": "I4892",
+        "summary": "An outdated runtime or a lagging checkout is told to every session and to the monitor",
+        "route": "/cockpit/objects/issue/i4892",
+        "source": ".ai/repo/project/issues/I4892.yaml",
+        "facts": {
+          "created_at": "2026-11-30",
+          "depends_on": [],
+          "evidence_required": [
+            "an_outdated_runtime_is_told_to_every_session"
+          ],
+          "milestone": "safe-self-update",
+          "non_scope": [
+            "Updating or restarting anything by itself: the node following the release is ADR 0161's self update, and a server's hand-off is I2127's session move",
+            "A network fetch on entering a repository (the milestone's non_scope): the published version is read on a bounded interval and cached",
+            "Changing the trunk_distance thresholds"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4892.yaml",
+            "apps/majordomus-cli/src/capability/builtin/server.rs",
+            "apps/majordomus-cli/src/lease.rs",
+            "apps/majordomus-cli/src/capability/builtin/brief.rs",
+            "apps/majordomus-cli/src/worktree/trunk.rs",
+            "apps/majordomus-cli/src/commands/monitor.rs",
+            "apps/majordomus-cli/src/release",
+            ".claude/hooks/majordomus-session-start",
+            "share/skeleton",
+            "docs/DISTRIBUTION.md",
+            "docs/MONITOR.md",
+            "docs/generated",
+            "test/cases/4892_an_outdated_runtime_is_told_to_every_session.sh"
+          ],
+          "serves": [],
+          "slug": "an-outdated-runtime-is-told-to-every-session",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bash test/run.sh <the new cases>"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4893",
+        "kind": "issue",
+        "label": "I4893",
+        "summary": "A mesh page refused to a LAN-address caller names the loopback URL that shows it",
+        "route": "/cockpit/objects/issue/i4893",
+        "source": ".ai/repo/project/issues/I4893.yaml",
+        "facts": {
+          "created_at": "2026-11-30",
+          "depends_on": [],
+          "evidence_required": [
+            "a_refused_mesh_page_names_its_loopback_url"
+          ],
+          "milestone": "the-mesh-is-operated-from-any-device",
+          "non_scope": [
+            "Admitting a LAN-address caller to a local-only page: ADR 0220 decision 4 stands",
+            "Redirecting automatically: the refusal names the URL and the person follows it",
+            "Which interfaces the server binds"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4893.yaml",
+            "apps/majordomus-cli/src/http/router.rs",
+            "apps/majordomus-cli/src/http",
+            "docs/MESH.md",
+            "docs/UI.md",
+            "test/cases/4893_a_refused_mesh_page_names_its_loopback_url.sh"
+          ],
+          "serves": [],
+          "slug": "a-refused-mesh-page-names-its-loopback-url",
+          "validation": [
+            "bin/majordomus plan validate",
+            "cargo test --lib http::router"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4894",
+        "kind": "issue",
+        "label": "I4894",
+        "summary": "plan drift reads what is published, not a stale local observation",
+        "route": "/cockpit/objects/issue/i4894",
+        "source": ".ai/repo/project/issues/I4894.yaml",
+        "facts": {
+          "created_at": "2026-11-30",
+          "depends_on": [],
+          "evidence_required": [
+            "plan_drift_reads_what_is_published"
+          ],
+          "milestone": "truthful-plan-surfaces",
+          "non_scope": [
+            "Fetching the forge on every drift run: refreshing stays `majordomus served forge`, and drift says when it is due",
+            "The merge-subject reading of I4366",
+            "plan delivery --at <rev>, which reads committed history only"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4894.yaml",
+            "apps/majordomus-cli/src/plan/delivery.rs",
+            "apps/majordomus-cli/src/plan/drift.rs",
+            "apps/majordomus-cli/src/deploy",
+            "apps/majordomus-cli/src/capability/builtin/plan.rs",
+            "docs/PLANNING.md",
+            "docs/generated",
+            "test/cases/4894_plan_drift_reads_what_is_published.sh"
+          ],
+          "serves": [],
+          "slug": "plan-drift-reads-what-is-published",
+          "validation": [
+            "bin/majordomus plan validate",
+            "cargo test --lib plan::delivery plan::drift"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4895",
+        "kind": "issue",
+        "label": "I4895",
+        "summary": "Intent criteria name the command or test that judges them",
+        "route": "/cockpit/objects/issue/i4895",
+        "source": ".ai/repo/project/issues/I4895.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "a-visitor-understands-and-checks-majordomus and operation-convergence carry no placeholder ref; each criterion names what judges it or is listed unproven in this record with its planned proof",
+            "Every other intent is worked through the same way, one reviewed change per intent or small group, each criterion judged against what master proves",
+            "intent validate warns on a criterion whose ref is `majordomus intent explain <its own intent>`, and a case proves the warning and its absence",
+            "`majordomus intent explain` for a-visitor-understands-and-checks-majordomus reads the-published-page-is-probed met by its test once its ref names the release probe's case"
+          ],
+          "created_at": "2026-11-30",
+          "depends_on": [],
+          "evidence_required": [
+            "intent_criteria_name_what_judges_them"
+          ],
+          "milestone": "intent-lifecycle",
+          "non_scope": [
+            "Choosing criteria the owner has not stated: a criterion's text and meaning stay as written, only its evidence and ref change",
+            "Recording an intent satisfied: that follows from the evidence by derivation",
+            "Changing what `command` evidence means in the engine"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4895.yaml",
+            ".ai/repo/project/intents",
+            "apps/majordomus-cli/src/intent.rs",
+            "docs/generated",
+            "site/data",
+            "test/cases/4895_intent_criteria_name_what_judges_them.sh"
+          ],
+          "serves": [
+            "intent-lifecycle#stage-is-derived"
+          ],
+          "slug": "intent-criteria-name-what-judges-them",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bin/majordomus intent validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4896",
+        "kind": "issue",
+        "label": "I4896",
+        "summary": "The published mesh snapshot leads to the live view",
+        "route": "/cockpit/objects/issue/i4896",
+        "source": ".ai/repo/project/issues/I4896.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A snapshot test: the banner of the mesh page links a route-specific live explanation naming the loopback URL and ADR 0220, while other pages keep the generic live page",
+            "A check over the built publication fails on a snapshot page that links a /ui/ route the publication does not carry, and passes on the built site (no /ui/peers/ link, or a /ui/peers/ page)",
+            "After a deploy, scripts/release-probe or pages-check reads https://majordomus.dev/ui/mesh/'s live link and the target answers 200"
+          ],
+          "created_at": "2026-11-30",
+          "depends_on": [],
+          "desired_state": "The published mesh page's live link explains and leads to the local-only live mesh view, and no published snapshot page links a route the publication does not carry.",
+          "evidence_required": [
+            "the_published_mesh_snapshot_leads_to_the_live_view"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "Publishing the live mesh state: the mesh view stays local-only (ADR 0220)",
+            "The refusal a LAN-address caller reads (I4893)"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4896.yaml",
+            "apps/majordomus-cli/src/web/report/snapshot.rs",
+            "apps/majordomus-cli/src/ui",
+            "scripts/site-build",
+            "docs/UI.md",
+            "test/cases/4896_the_published_mesh_snapshot_leads_to_the_live_view.sh"
+          ],
+          "serves": [],
+          "slug": "the-published-mesh-snapshot-leads-to-the-live-view",
+          "validation": [
+            "bin/majordomus plan validate",
+            "cargo test --lib web::report::snapshot"
           ]
         }
       },
@@ -157255,6 +157480,56 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4892",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4892",
+        "target": "majordomus://milestone/safe-self-update",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4893",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4893",
+        "target": "majordomus://milestone/the-mesh-is-operated-from-any-device",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4894",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4894",
+        "target": "majordomus://milestone/truthful-plan-surfaces",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4895",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4895",
+        "target": "majordomus://milestone/intent-lifecycle",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4896",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4896",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -170326,8 +170601,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4630,
-      "edges": 10412,
+      "nodes": 4635,
+      "edges": 10422,
       "acyclic": false,
       "truncated": false
     }

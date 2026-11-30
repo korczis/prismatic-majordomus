@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [intent-lifecycle](https://majordomus.dev/plan/intent-lifecycle/) | PLANNED | 0/3 | 2 | 1 | 0 | 0 | 0 | An intent is a typed record above the milestones that realise it: a statement, its invariants, and satisfaction criteria each naming the evidence that settles it. Its stage is derived from the plan's milestone status and its satisfaction from the evidence ledger, never stored. A gate refuses an intent that names no milestone or evidence that resolves to nothing, a session's preflight names the intent its work serves or refuses, the Cockpit shows intents with measured and enforced coverage of its scripts, and a milestone closes on GitHub only when the intents it serves are satisfied. |
+| [intent-lifecycle](https://majordomus.dev/plan/intent-lifecycle/) | PLANNED | 0/4 | 3 | 1 | 0 | 0 | 0 | An intent is a typed record above the milestones that realise it: a statement, its invariants, and satisfaction criteria each naming the evidence that settles it. Its stage is derived from the plan's milestone status and its satisfaction from the evidence ledger, never stored. A gate refuses an intent that names no milestone or evidence that resolves to nothing, a session's preflight names the intent its work serves or refuses, the Cockpit shows intents with measured and enforced coverage of its scripts, and a milestone closes on GitHub only when the intents it serves are satisfied. |
 
 ## Issues
 
@@ -18,6 +18,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I1900](https://majordomus.dev/plan/i1900/) | READY | 0 | — | An intent is a typed record whose stage and satisfaction are derived |
 | [I1903](https://majordomus.dev/plan/i1903/) | BLOCKED | 1 | I1900 | The work realising an intent is joined across episodes, providers and handovers |
 | [I3258](https://majordomus.dev/plan/i3258/) | READY | 0 | — | Evidence for and against one criterion is kept and named, and the criterion reads unknown until it is settled |
+| [I4895](https://majordomus.dev/plan/i4895/) | READY | 0 | — | Intent criteria name the command or test that judges them |
 
 ## Findings
 
@@ -82,7 +83,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1900` | shares .ai/repo/ci/gates.yaml with I4488; they may not run concurrently |
 | WARN | `scope_conflict` | `I1900` | shares .ai/repo/ci/gates.yaml with I4532; they may not run concurrently |
 | WARN | `scope_conflict` | `I1900` | shares apps/majordomus-cli/src/capability/builtin/intents.rs with I4622; they may not run concurrently |
+| WARN | `scope_conflict` | `I1900` | shares apps/majordomus-cli/src/intent.rs with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3258` | shares apps/majordomus-cli/src/intent.rs with I3395; they may not run concurrently |
 | WARN | `scope_conflict` | `I3258` | shares apps/majordomus-cli/src/intent.rs with I4322; they may not run concurrently |
 | WARN | `scope_conflict` | `I3258` | shares apps/majordomus-cli/src/intent.rs with I4325; they may not run concurrently |
 | WARN | `scope_conflict` | `I3258` | shares apps/majordomus-cli/tests/intent.rs with I4481; they may not run concurrently |
+| WARN | `scope_conflict` | `I3258` | shares apps/majordomus-cli/src/intent.rs with I4895; they may not run concurrently |

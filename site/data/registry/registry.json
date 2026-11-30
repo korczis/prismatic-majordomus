@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "5a4c3664b6a62c6ba91fb98689d206c5e5ad9ad415d7bf6a5c1e15c66d739f87",
+    "fingerprint": "9236fa345010bfc0208768fd0189ebb20ce756819c826d8686a0f1603ef0e499",
     "summary": {
-      "total": 4152,
+      "total": 4157,
       "builtin": 235,
-      "declarative": 3917,
+      "declarative": 3922,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3917
+        "resource": 3922
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3927
+        "implemented": 3932
       },
       "mcp_tools": 219,
-      "mcp_resources": 3975,
+      "mcp_resources": 3980,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1335,
+        "capabilities": 1340,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "4e4fc4e7b112e3a666face2bc9fd82f02205d60a82c10201c3dd8bdcb1f5347c",
+    "fingerprint": "f39211bbd8fa9bc16f62cdd6d0debb8ad6760e134cf37fce3f531de56d1d5e0e",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1335,
+      "issue": 1340,
       "knowledge": 233,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 147709
+        "bytes": 148009
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -112371,7 +112371,7 @@
         "path": ".ai/repo/project/intents/nothing-in-the-mesh-waits-on-something-dead.yaml",
         "section": "project",
         "source_class": "intent",
-        "bytes": 2608
+        "bytes": 2507
       },
       {
         "uri": "majordomus://intent/one-bar-and-one-language-on-every-surface",
@@ -118894,7 +118894,7 @@
         "path": ".ai/repo/project/issues/I3090.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2205
+        "bytes": 2329
       },
       {
         "uri": "majordomus://issue/I3091",
@@ -119796,7 +119796,7 @@
         "path": ".ai/repo/project/issues/I3184.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3114
+        "bytes": 4925
       },
       {
         "uri": "majordomus://issue/I3185",
@@ -125956,7 +125956,7 @@
         "path": ".ai/repo/project/issues/I4530.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 6351
+        "bytes": 8192
       },
       {
         "uri": "majordomus://issue/I4531",
@@ -126077,7 +126077,7 @@
         "path": ".ai/repo/project/issues/I4572.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2167
+        "bytes": 4172
       },
       {
         "uri": "majordomus://issue/I4573",
@@ -127200,6 +127200,61 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 5843
+      },
+      {
+        "uri": "majordomus://issue/I4892",
+        "kind": "issue",
+        "identity": "I4892",
+        "title": "An outdated runtime or a lagging checkout is told to every session and to the monitor",
+        "description": "Every session and the monitor are told, without asking, when the shared server of a checkout runs an older version than the newest published release or than the installed executable, and when the checkout is behind its trunk past the policy's checkout.trunk_distance.warn_behind. The server compares its own version with releases/latest.json (read from the distribution the installer uses, cached, never on entering a repository) and with the installed executable's version; the brief and the SessionStart hook carry one line naming the running version, the newest published one, the installed one and the trunk distance, with the remedy; the monitor emits runtime.outdated and checkout.lagging events once per transition. The SessionStart hook prefers the newer of the checkout's launcher and the installed executable and says which it chose.",
+        "path": ".ai/repo/project/issues/I4892.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5259
+      },
+      {
+        "uri": "majordomus://issue/I4893",
+        "kind": "issue",
+        "identity": "I4893",
+        "title": "A mesh page refused to a LAN-address caller names the loopback URL that shows it",
+        "description": "When the server refuses one of Router::LOCAL_ONLY_PAGES (or a local_only capability such as /api/v1/mesh/peers) to a caller that is this machine reached through one of its own non-loopback addresses, the 403 names the loopback URL that shows the same page (http://127.0.0.1:<port><path>, the path and query kept) and says why the address it was asked on is refused. A caller from another host keeps today's refusal, with no loopback URL, because that URL would not reach this machine for it.",
+        "path": ".ai/repo/project/issues/I4893.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3414
+      },
+      {
+        "uri": "majordomus://issue/I4894",
+        "kind": "issue",
+        "identity": "I4894",
+        "title": "plan drift reads what is published, not a stale local observation",
+        "description": "plan drift and plan delivery's live answer judge the published release and the forge's merged pull requests from an observation they know to be current, or they say how old it is and what is not read. The published version is read from the newest successful Pages deployment's commit only when the observation is younger than a declared bound; an older observation is reported as stale in the answer's sources (with its observed_at and age), the published stage and the merged_titles matching are marked not read rather than answered from it, and the remedy (`majordomus served forge`) is named. A drift run in a checkout whose observation is stale never reports a published version from it.",
+        "path": ".ai/repo/project/issues/I4894.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3761
+      },
+      {
+        "uri": "majordomus://issue/I4895",
+        "kind": "issue",
+        "identity": "I4895",
+        "title": "Intent criteria name the command or test that judges them",
+        "description": "Every satisfaction criterion of an intent names, as its evidence, the test, case, claim or recorded command that judges it, instead of the placeholder `majordomus intent explain <its own intent>`, which the engine reads as never met by itself. Each replacement is judged per criterion against what the repository already proves; a criterion that nothing proves yet keeps a planned proof in its text and is listed as unproven, not given an invented reference. The work starts with the intents nearest to closure (a-visitor-understands-and-checks-majordomus, operation-convergence) and then the rest; intent validate warns on a criterion whose ref is its own intent's explain command.",
+        "path": ".ai/repo/project/issues/I4895.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3944
+      },
+      {
+        "uri": "majordomus://issue/I4896",
+        "kind": "issue",
+        "identity": "I4896",
+        "title": "The published mesh snapshot leads to the live view",
+        "description": "On majordomus.dev, the banner of a snapshot page leads to what shows that page live: for /ui/mesh/ the page explains that the mesh view is served on the owner's own machine at http://127.0.0.1:<port>/ui/mesh (ADR 0220: local-only) and how to open it, instead of the generic /ui/live/ page; and every route the published snapshot links, /ui/peers/ among them, either exists in the publication or is not linked.",
+        "path": ".ai/repo/project/issues/I4896.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2727
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -144128,7 +144183,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1335
+      "objects": 1340
     },
     {
       "name": "knowledge",
