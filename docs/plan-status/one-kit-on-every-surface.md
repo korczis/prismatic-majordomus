@@ -39,4 +39,3 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3793` | shares share/cockpit with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I3795` | shares docs/DESIGN_SYSTEM.md with I4594; they may not run concurrently |
 | WARN | `scope_conflict` | `I3795` | shares scripts/lib/ui-audit.mjs with I4853; they may not run concurrently |
-| WARN | `scope_conflict` | `I4594` | shares apps/majordomus-cli/src/design/kit.rs with I4848; they may not run concurrently |
