@@ -21225,6 +21225,54 @@
         }
       },
       {
+        "id": "majordomus://feature/landing",
+        "kind": "feature",
+        "label": "landing",
+        "summary": "A change lands on the master it was judged against, or it does not land",
+        "route": "/cockpit/objects/feature/landing",
+        "source": ".ai/repo/features/landing.md",
+        "status": "draft",
+        "facts": {
+          "adrs": [
+            "adr-0101",
+            "adr-0129",
+            "adr-0138",
+            "adr-0167"
+          ],
+          "areas": [
+            "coordination"
+          ],
+          "docs": [
+            "docs/INTEGRATION.md",
+            "docs/PLANNING.md"
+          ],
+          "domain": "coordination",
+          "featured": false,
+          "modules": [
+            "integration"
+          ],
+          "related": [
+            "coordination",
+            "planning",
+            "ci"
+          ],
+          "rules": [
+            "project.integration-follows-the-current-master",
+            "project.the-cooperation-model-is-the-owners-word",
+            "project.a-push-runs-what-ci-would-find-first",
+            "project.the-projection-is-applied-at-landing"
+          ],
+          "short_title": "Landing",
+          "tags": [
+            "integration",
+            "landing",
+            "trains",
+            "pull-requests"
+          ],
+          "weight": 35
+        }
+      },
+      {
         "id": "majordomus://feature/mesh",
         "kind": "feature",
         "label": "mesh",
@@ -21669,6 +21717,57 @@
           ],
           "use_cases": [],
           "weight": 47
+        }
+      },
+      {
+        "id": "majordomus://feature/releases",
+        "kind": "feature",
+        "label": "releases",
+        "summary": "Landed work becomes a release whose version the contract decides and every surface offers",
+        "route": "/cockpit/objects/feature/releases",
+        "source": ".ai/repo/features/releases.md",
+        "status": "draft",
+        "facts": {
+          "adrs": [
+            "adr-0051",
+            "adr-0131"
+          ],
+          "areas": [
+            "verification"
+          ],
+          "claims": [
+            "release-is-complete-or-absent",
+            "release-prerelease-channel"
+          ],
+          "docs": [
+            "docs/RELEASE.md",
+            "docs/DISTRIBUTION.md"
+          ],
+          "domain": "surfaces",
+          "featured": false,
+          "kinds": [
+            "release-record"
+          ],
+          "modules": [
+            "release"
+          ],
+          "related": [
+            "install",
+            "landing"
+          ],
+          "rules": [
+            "project.the-version-is-measured",
+            "project.release-is-a-projection",
+            "project.the-site-offers-the-release-it-published"
+          ],
+          "short_title": "Releases",
+          "tags": [
+            "release",
+            "version",
+            "changelog",
+            "publication"
+          ],
+          "weight": 125
         }
       },
       {
@@ -138005,6 +138104,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://feature/landing",
+        "target": "kind:feature",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://feature/mesh",
         "target": "kind:feature",
         "kind": "is_a"
@@ -138036,6 +138140,11 @@
       },
       {
         "source": "majordomus://feature/reasoning",
+        "target": "kind:feature",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://feature/releases",
         "target": "kind:feature",
         "kind": "is_a"
       },
@@ -170326,8 +170435,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4630,
-      "edges": 10412,
+      "nodes": 4632,
+      "edges": 10414,
       "acyclic": false,
       "truncated": false
     }

@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "5a4c3664b6a62c6ba91fb98689d206c5e5ad9ad415d7bf6a5c1e15c66d739f87",
+    "fingerprint": "fc5bbe012d1170ef28b23d333898d666ad525b9cd27c7bbd5d29ff8c5e4f460e",
     "summary": {
-      "total": 4152,
+      "total": 4154,
       "builtin": 235,
-      "declarative": 3917,
+      "declarative": 3919,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3917
+        "resource": 3919
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3927
+        "implemented": 3929
       },
       "mcp_tools": 219,
-      "mcp_resources": 3975,
+      "mcp_resources": 3977,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -99981,7 +99981,7 @@
         "title": "feature",
         "description": "Declarative objects of kind 'feature' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 29,
+        "capabilities": 31,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "4e4fc4e7b112e3a666face2bc9fd82f02205d60a82c10201c3dd8bdcb1f5347c",
+    "fingerprint": "f121b7d4c1c2ab0b39ef1e2c79379e350799c411eaab922376a8b67f613de1d8",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100882,7 +100882,7 @@
       "distribution-model": 1,
       "document": 362,
       "domain": 6,
-      "feature": 29,
+      "feature": 31,
       "gap": 6,
       "implementation": 54,
       "intent": 46,
@@ -111324,6 +111324,23 @@
         ]
       },
       {
+        "uri": "majordomus://feature/landing",
+        "kind": "feature",
+        "identity": "landing",
+        "title": "A change lands on the master it was judged against, or it does not land",
+        "description": "The integration executor observes the forge, decides each pull request's relation to master with git rather than the forge's mergeable flag, and lands one ready head at a time by a non-forced fast-forward, verifying the landing afterwards; stacked pull requests are a typed train the command line, HTTP, MCP and the Cockpit show; the merge-delivery gate reads a pull request's merge before it exists and refuses one that would move the committed delivery; and the GitHub projection of the plan is applied by the landing itself.",
+        "path": ".ai/repo/features/landing.md",
+        "section": "features",
+        "source_class": "feature",
+        "bytes": 2748,
+        "tags": [
+          "integration",
+          "landing",
+          "trains",
+          "pull-requests"
+        ]
+      },
+      {
         "uri": "majordomus://feature/mesh",
         "kind": "feature",
         "identity": "mesh",
@@ -111436,6 +111453,23 @@
           "reasoning",
           "advisors",
           "review"
+        ]
+      },
+      {
+        "uri": "majordomus://feature/releases",
+        "kind": "feature",
+        "identity": "releases",
+        "title": "Landed work becomes a release whose version the contract decides and every surface offers",
+        "description": "The release module compares the capability registry of the last release with the tree, as contracts in both directions, and decides the minimum version; a workflow raises the declared version when the contract requires it and never tags; release.currency measures the landed work past the last release and how long it has waited; the changelog is one typed value nobody writes; and the site build derives the release it offers from the newest record and the published metadata, checked before the push and against the live site after it.",
+        "path": ".ai/repo/features/releases.md",
+        "section": "features",
+        "source_class": "feature",
+        "bytes": 2319,
+        "tags": [
+          "release",
+          "version",
+          "changelog",
+          "publication"
         ]
       },
       {
@@ -144091,7 +144125,7 @@
       "identity": [
         "id"
       ],
-      "objects": 29
+      "objects": 31
     },
     {
       "name": "gap",
