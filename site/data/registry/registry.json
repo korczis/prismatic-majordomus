@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "a0e0eb77bafeabdd71ef61b52e80ba5bef5baa6805514042e6bd431a81990a57",
+    "fingerprint": "d1d3fdfed8548e851c01658bb70a19a9b61feff327858f903556ba4ebfcb156c",
     "summary": {
-      "total": 4186,
+      "total": 4188,
       "builtin": 235,
-      "declarative": 3951,
+      "declarative": 3953,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3951
+        "resource": 3953
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3961
+        "implemented": 3963
       },
       "mcp_tools": 219,
-      "mcp_resources": 4009,
+      "mcp_resources": 4011,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1357,
+        "capabilities": 1359,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "62b001175db7edb93edb88a36d59461a5123e9f90e98a181fccb939b8d7ed572",
+    "fingerprint": "d1bbe78d2b494b7a099eb7113e3556ef298574868d68e435cea61099a3d90d39",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 47,
-      "issue": 1357,
+      "issue": 1359,
       "knowledge": 235,
       "mesh-declaration": 1,
       "milestone": 121,
@@ -108531,7 +108531,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 149697
+        "bytes": 149855
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127308,6 +127308,17 @@
         "bytes": 5915
       },
       {
+        "uri": "majordomus://issue/I4879",
+        "kind": "issue",
+        "identity": "I4879",
+        "title": "The share gate refuses what a review of I4869 found it let through",
+        "description": "scripts/lib/share-check.mjs refuses: a canonical whose target is in another language than the page, names any language's homepage from another page, or is noindex for an indexable page; one meta key spelt by both name and property; a self-canonical page of a multilingual build with no hreflang alternate, two hrefs for one hreflang, an x-default that is not a content page, an alternate or a sitemap loc off the site's origin; a share image whose extension serves another type than its bytes; a redirect (classed by its head's title, not by text anywhere) that leads to an error or redirect page; single-asterisk and double-underscore emphasis, an unresolved translation placeholder (<tN>) and a credential-shaped token in any preview value. test/cases/4864 also holds validate.yml's site job to running scripts/site-check.",
+        "path": ".ai/repo/project/issues/I4879.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3221
+      },
+      {
         "uri": "majordomus://issue/I4880",
         "kind": "issue",
         "identity": "I4880",
@@ -127448,7 +127459,7 @@
         "path": ".ai/repo/project/issues/I4893.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3414
+        "bytes": 3474
       },
       {
         "uri": "majordomus://issue/I4894",
@@ -127481,7 +127492,18 @@
         "path": ".ai/repo/project/issues/I4896.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2727
+        "bytes": 2803
+      },
+      {
+        "uri": "majordomus://issue/I4914",
+        "kind": "issue",
+        "identity": "I4914",
+        "title": "A MAJORDOMUS_BIN that reaches a launcher is refused at once, on every path that runs it",
+        "description": "When MAJORDOMUS_BIN resolves to the installer's launcher (~/.local/bin/majordomus), to the versioned bin/majordomus entry it execs, or to a wrapper script that calls either, every path that runs the named executable refuses it before running it, with one bounded failure that names the fix: point MAJORDOMUS_BIN at <prefix>/versions/<v>/libexec/majordomus-cli or at a worktree's apps/majordomus-cli/target/debug/majordomus, or unset it. A wrapper the content check cannot recognise is still stopped by a re-entry bound: an environment counter the entry path raises on every pass, refusing past a small depth instead of running again.",
+        "path": ".ai/repo/project/issues/I4914.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4181
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -135334,7 +135356,7 @@
         "path": ".ai/repo/rules/project/every-page-carries-its-share-contract.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 6001,
+        "bytes": 6525,
         "tags": [
           "web",
           "seo",
@@ -142004,7 +142026,7 @@
         "identity": "test/cases/4864_every_page_carries_its_share_contract.sh",
         "path": "test/cases/4864_every_page_carries_its_share_contract.sh",
         "source_class": "case",
-        "bytes": 3804
+        "bytes": 4800
       },
       {
         "uri": "majordomus://test/test/cases/486_rustdoc_composition.sh",
@@ -144508,7 +144530,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1357
+      "objects": 1359
     },
     {
       "name": "knowledge",
