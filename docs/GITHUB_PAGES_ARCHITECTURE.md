@@ -700,7 +700,7 @@ reads `offered`. When the published release is the newer, the build serves its t
 the metadata beside the pages names what they offer. `scripts/site-build --release` prints the
 derivation alone.
 
-It is checked three times: `scripts/site-check` (section 17b) refuses a build whose homepage,
+It is checked four times: `scripts/site-check` (section 17b) refuses a build whose homepage,
 `/build.json` and `/releases/latest.json` disagree, or whose two committed projections of the latest release do;
 the deploy's `the release it offers` step runs `scripts/pages release-live` once the site serves
 the new commit; and `scripts/ci/pages-check` asks the same probe as section 5 of `pages-live`, on
@@ -708,6 +708,25 @@ the schedule and at `finish`. A disagreement younger than `deploy.release_window
 (`.ai/repo/ci/pages.yaml`) after GitHub's release is a publication in flight; older, or a site
 offering a version GitHub has not published, is a failure. The rule is
 `project.the-site-offers-the-release-it-published`.
+
+`release-live` reads the stable channel with `curl`, and nothing it reads is what a person sees:
+on 2026-11-06 the hero named the superseded pre-release 1.0.0-alpha.9 for hours after
+1.0.0-alpha.10 was published, while every check was green (I4530). The fourth reading is the page
+as a browser renders it. `scripts/release-probe` loads the published homepage in Chromium with its
+cache bypassed (Playwright through `scripts/lib/browser.mjs`, `CHROME_BIN` honoured) and holds it
+to what was published: the trust strip's `data-release`, `/releases/latest.json` and GitHub's
+newest release name one version and the navbar badge names it; the hero names the newest
+published pre-release ahead of that version and no other; the footer names `/build.json`'s
+commit; with `--expect <tag>`, that tag is GitHub's newest release and the page names it. It
+writes `home.png` and `result.json` and exits 0 when they agree, 10 naming both sides of each
+disagreement and 12 when a surface could not be read; without a browser it skips locally and
+exits 12 under `CI=true`. The deploy job runs it after `the release it offers` (step `the homepage
+in a real browser`, `--wait 60`), `release.yml` runs it in its `live` job after publish with
+`--expect` and the tag (`--wait 600`, for the Pages build the publish asks for), and each keeps
+the directory as the run's `release-probe` artifact. `--public <dir>` serves a built tree at the
+site's origin and `--github <file>` reads the releases from a file, so
+`test/cases/4563_the_live_site_is_probed_in_a_real_browser.sh` proves every verdict without the
+network.
 
 ### When a deploy does not happen
 
