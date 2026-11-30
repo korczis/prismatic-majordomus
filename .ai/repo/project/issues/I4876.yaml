@@ -1,0 +1,35 @@
+id: I4876
+milestone: mesh-journal-converges
+title: "A capacity refusal names the node at its limit and the limit that refused, not only the relay"
+slug: a-capacity-refusal-names-the-node-at-its-limit
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "When `Journal::ingest` refuses an event for capacity, record which node's quota refused it and which limit did (streams of the journal, streams of the node, events of the node, or pending), and carry that through the round's report into `mesh verify`'s `rejections` check. The check's detail then names the refusing node and limit beside the relay peer whose round was refused. Its remediation names the count that matches that limit and says that a runtime restarted less than its expiry plus PEER_RETENTION (15 min) ago has compacted nothing for expiry yet."
+why: "Found by session prismatic-majordomus-af on 2026-11-29. At 10:55 CET, jetson's freshly restarted 1.4.0 hub answered `majordomus mesh verify` with ok:false on `rejections`: \"9d652b2c-1baf3f33: 0 accepted, 209 refused, 209 of them capacity\". The remediation said to count the journal's events per node (I2825), but the journal held only 6 events of node 9d652b2c, so that count pointed nowhere. By 12:35, after a restart elsewhere, verify read ok:true. A read-only diagnosis at origin/master found the cause of the misdirection. The storm is keyed by the outbound peer whose round was refused, and a peer relays every node's streams. So 9d652b2c was the relay, not the full node. The node most likely at its limit was 641bdb94: at 12:35 it held 57 streams, against a per-node limit of 64 and a compaction threshold of 48. That part is inferred, not measured: neither the check nor the journal records which node refused. I2825 (done 2026-10-26) added the `rejections` check, its dominant reason, and compaction of a node at three quarters of its quota. It neither names the refusing node nor distinguishes the four capacity limits. I3994 compacts superseded session_beat events, which bears on events per node but not on streams per node or on the report. PR #2620 (open, unmerged, branch fix/a-superseded-mesh-stream-is-compacted-at-once, Refs I2825) compacts a restart-replaced stream after the expiry alone and compacts on the heartbeat after a capacity refusal. It shortens the window but leaves the detail and the remediation as they are."
+current_state: "Measured at origin/master 54fcf798031 on 2026-11-29. `Journal::ingest` refuses an event as `Rejection::Capacity` (apps/majordomus-cli/src/mesh/journal.rs:1530) in four places, each counted in memory. The first is the journal's stream limit, MAX_STREAMS 1024 (journal.rs:2787-2789). The second is the per-node stream limit, MAX_STREAMS_PER_NODE 64 (journal.rs:2793-2797). The third is the per-node event limit, MAX_EVENTS_PER_NODE 20000, counting held plus pending (journal.rs:2798-2806). The fourth is the pending limit, MAX_PENDING 256 per stream and MAX_PENDING_TOTAL 4096 (journal.rs:2822-2824). The node checked is the one named in the event's stream id (`event.stream.node()`, journal.rs:2792), not the sending peer. `IngestReport` (journal.rs:1561-1570) counts rejections by reason only, so neither the node nor the limit leaves `ingest`. `mesh verify` builds its storms from `storm_of(&peer.runtime, &round)` (apps/majordomus-cli/src/mesh/cooperation.rs:4116, storm_of at cooperation.rs:4973-4976). The round is the one ingested from the outbound peer's sync answer (cooperation.rs:3283-3285). The `rejections` detail therefore names the relay runtime (cooperation.rs:5011-5022). The capacity remediation (cooperation.rs:5030) says to count events per node in .ai/local/state/mesh/journal.jsonl. That count measures neither the 64-stream limit nor the in-memory pending limits, and it says nothing about a restart. A reloaded journal learns every stream at load time (`learned_at: Instant::now()`, journal.rs:1874; `silent_for`, journal.rs:1928-1930). `compact` drops only a stream silent for more than expiry + retention (journal.rs:3375), and the supervisor passes PEER_RETENTION, 15 minutes (cooperation.rs:160, 2148-2150). A runtime restarted less than expiry + 15 min ago therefore compacts nothing for expiry, even when a node sits at its stream limit."
+desired_state: "A capacity storm in `mesh verify` reads as the relay peer, plus the node whose limit refused and which limit it was, with the count held against that limit. The remediation for that limit names the count that would show it: streams per node, events per node, or pending. When the runtime started less than expiry + PEER_RETENTION ago, it also says that nothing has been compacted for expiry yet and when it will be. A person reading verify on a freshly restarted hub goes straight to the full node instead of counting the relay's events."
+scope:
+  - "apps/majordomus-cli/src/mesh/journal.rs"
+  - "apps/majordomus-cli/src/mesh/cooperation.rs"
+  - "docs/MESH.md"
+  - ".ai/repo/project/issues/I4876.yaml"
+non_scope:
+  - "Changing any capacity limit or the compaction thresholds"
+  - "Compacting a restart-replaced stream sooner: PR #2620 (I2825)"
+  - "Compacting superseded session beats: I3994"
+depends_on: []
+acceptance_criteria:
+  - "A lib test of mesh::journal: an ingest refused at the per-node stream limit reports the node named in the event's stream id and the limit `streams_per_node`, with the held count. Ingests refused at the event and pending limits report `events_per_node` and `pending` with the right node."
+  - "A lib test of mesh::cooperation: a storm from relay peer R whose events were refused at node N's stream limit gives a `rejections` detail naming R, N and the stream limit with its count. With the refusing node removed from the report, the test fails."
+  - "The capacity remediation for a stream-limit refusal names streams per node, not events in journal.jsonl. For an event-limit refusal it names events per node. Each assertion fails against the remediation text at cooperation.rs:5030."
+  - "With the runtime started less than expiry + PEER_RETENTION before the verify, the remediation says that nothing has been compacted for expiry yet and names the remaining window. With the runtime started earlier, it does not say so."
+  - "docs/MESH.md's capacity row names the four limits, the node the detail names, and the post-restart window"
+validation:
+  - "bin/majordomus plan validate"
+  - "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib -- mesh::journal mesh::cooperation"
+evidence_required:
+  - "a_capacity_refusal_names_its_node_and_limit"
+  - "the_capacity_remediation_names_the_right_count_and_window"
+serves: []
+created_at: 2026-11-29
