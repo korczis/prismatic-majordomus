@@ -86,7 +86,9 @@ never from a list of names.
    authored paths (decided by a chain of `git merge-tree`), derived files regenerated once
    after the merge commit, one validation run judging every member, a red member dropped and
    fixed on its own branch, and one pinned merge landing the top, after which the forge marks
-   every contained pull request merged. A release's bump may ride inside a top.
+   every contained pull request merged. While the trunk allocates nothing at landing, a
+   release's bump may ride inside a top; under `release.allocation: landing` (ADR 0134) a top
+   carries its landing's allocation instead, never a hand bump (amendment of 2026-11-30).
 3. **Always current.** A stale checkout or branch is brought current without asking anyone,
    after what it holds is preserved: `git stash create` and `git update-ref
    refs/rescue/<name>` for uncommitted work, a patch under `<repository>-rescue/` for
@@ -174,3 +176,23 @@ not in its form; carrying them to their members' branches is owed. How a top's b
 the label its pull request carries and how it lists its fixes are practice in
 `docs/INTEGRATION.md`, not part of the decision. What may reach master is unchanged: a head
 whose `ci` succeeded and which contains the current master.
+
+## Amendment, 2026-11-30: under landing allocation nobody bumps by hand
+
+ADR 0134 allocates the version at landing: under `release.allocation: landing` the integration
+executor's refresh writes the version a landing raises the trunk to, and a combined top writes
+the same number with `majordomus release bump --allocate` and a `Version-Allocated` trailer. At
+17:52Z on 2026-11-30 session 4873c434-768a-41e5-b893-858b3beef7a0 asked the owner through
+AskUserQuestion, in Czech, how to amend the cooperation rule, whose release seat still "bumps"
+and whose clause 2, like decision 2 here, said "a release's bump may ride inside a top". The
+owner chose "Amend as proposed (Recommended)", whose text was: "Release seat: tags, records and
+verifies, and no longer bumps. Top: carries its landing's allocation (`release bump --allocate`
++ trailer), never a hand bump. Lander: additionally refuses a head that does not carry its
+allocation (`needs_refresh version_unallocated`). The same change goes into ADR 0167. The flip
+lands alone, after C1–C4." Rule `project.the-cooperation-model-is-the-owners-word` version 4
+records it, and decision 2 above now reads with it. Both hold under `release.allocation:
+landing`; the flip itself is I4844's, landed alone, and until it lands the trunk allocates
+nothing at landing and a release's bump may still ride inside a top. Decision 4's release seat
+under landing tags, records and verifies the version the landings allocated. What may reach
+master is unchanged, and the lander gains one refusal: a head that does not carry its
+allocation stays queued.
