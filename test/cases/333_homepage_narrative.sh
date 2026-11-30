@@ -73,6 +73,8 @@ fresh() {
   # command a stable feature carries
   printf '%s\n' '{"scenarios":[{"use_case":"a","route":"/use-cases/a/"}],"walkthrough":[{"label":"init"}]}' > "$F/site/data/generated/terminal.json"
   printf '<html><head><title>a</title></head><body>a</body></html>\n' > "$F/site/public/use-cases/a/index.html"
+  # README.md's Limitations, as generate-site-data extracts them: the homepage renders each
+  printf '%s\n' '{"limitations_md":"- Scope overlap between worktrees is `reported`, never\n  blocked.\n- It measures no money at all.\n"}' > "$F/site/data/generated/readme.json"
   cat > "$F/site/public/index.html" <<'HTML'
 <html><head><title>Fixture — Keep the work moving</title><script defer src="https://x.test/js/app.js"></script></head><body><main>
 <section id="hero"><h1>t</h1><a href="/features/good/">good</a>
@@ -90,7 +92,7 @@ fresh() {
 <div data-surfaces x-data="{}"><select data-surface-picker><option value="one.show" selected>one.show</option></select>
 <dl><div><dd><a data-surface-id="one.show" href="/r/">one.show</a></dd></div><div><dd data-surface="cli">majordomus one show</dd></div><div><dd><a data-surface="http" href="/docs/api/">GET /api/v1/one</a></dd></div><div><dd data-surface="mcp">majordomus_one</dd></div></dl></div></section>
 <section id="how"><dl><dt>x</dt><dd>7</dd></dl></section>
-<section id="install"><code>curl -fsSL https://x.test/install.sh | sh</code> then <code>majordomus init</code>, check with <code>majordomus --version</code> <a href="/getting-started/">go</a></section>
+<section id="install"><code>curl -fsSL https://x.test/install.sh | sh</code> then <code>majordomus init</code>, check with <code>majordomus --version</code> <a href="/getting-started/">go</a><div data-limits><ul><li>Scope overlap between worktrees is <code>reported</code>, never blocked.</li><li>It measures no money at all.</li></ul><a href="/limitations/">all</a></div></section>
 </main></body></html>
 HTML
   # one capability on every surface, and the slice the picker fetches (case 406 exercises these)
@@ -116,7 +118,7 @@ expect_finding() { # <exit> <pattern> <what>
 # --- a clean tree passes, every check reporting
 fresh
 expect_finding 0 '^OK   narrative ' "a clean tree"
-for c in substance figures sentence scenarios nodes honesty map install runtime providers trust surfaces interfaces product evidence declared promises present weight indexing; do grep -q "^OK   $c " out.txt || { echo "    a clean tree did not report $c"; cat out.txt; exit 1; }; done
+for c in substance figures sentence scenarios limits nodes honesty map install runtime providers trust surfaces interfaces product evidence declared promises present weight indexing; do grep -q "^OK   $c " out.txt || { echo "    a clean tree did not report $c"; cat out.txt; exit 1; }; done
 
 # --- narrative, both directions and the order
 fresh; sed -i.bak 's#<section id="how">#<section id="extra"><a href="/x/">x</a></section><section id="how">#' "$F/site/public/index.html"
@@ -372,6 +374,16 @@ fresh; sed -i.bak 's#<a href="/use-cases/a/" data-scenario="a">a</a>##' "$F/site
 expect_finding 10 "the hero offers \\[\\], terminal.json's recorded refusals derive \\['a'\\]" "a recorded refusal not offered"
 fresh; sed -i.bak 's#<li><a href="/features/good/" data-feature="good">good</a></li>##' "$F/site/public/index.html"
 expect_finding 10 "step:init names \\[\\], the product model derives \\['good'\\]" "a step naming none of its features"
+# --- limits (I4873): the homepage says where each answer stops, every README limitation of it
+fresh; sed -i.bak 's#<div data-limits>.*</div></section>#</section>#' "$F/site/public/index.html"
+expect_finding 10 'renders no data-limits block' "a homepage that says nowhere where it stops"
+fresh; sed -i.bak 's#<li>It measures no money at all.</li>##' "$F/site/public/index.html"
+expect_finding 10 "does not render 1 of the 2 Limitations bullet\\(s\\): \\['It measures no money at all.'\\]" "a limitation the homepage drops"
+fresh; sed -i.bak 's#<a href="/limitations/">all</a>##' "$F/site/public/index.html"
+expect_finding 10 'the data-limits block does not link /limitations/' "a limits block without the whole page"
+fresh; rm "$F/site/data/generated/readme.json"
+expect_finding 10 'limits +site/data/generated/readme.json missing' "readme.json missing"
+grep -q '^OK   narrative ' out.txt || { echo "    a missing readme.json stopped the other checks"; cat out.txt; exit 1; }
 # an input only these checks read is their finding when missing, and stops no other check
 fresh; rm "$F/site/data/generated/terminal.json"
 expect_finding 10 'scenarios +site/data/generated/terminal.json missing' "terminal.json missing"
