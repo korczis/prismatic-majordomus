@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "5a4c3664b6a62c6ba91fb98689d206c5e5ad9ad415d7bf6a5c1e15c66d739f87",
+    "fingerprint": "b36889f63061c3ef49e1d9076449166ddd75044b81778529e6b3b37defdb771f",
     "summary": {
-      "total": 4152,
+      "total": 4155,
       "builtin": 235,
-      "declarative": 3917,
+      "declarative": 3920,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3917
+        "resource": 3920
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3927
+        "implemented": 3930
       },
       "mcp_tools": 219,
-      "mcp_resources": 3975,
+      "mcp_resources": 3978,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1335,
+        "capabilities": 1338,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "4e4fc4e7b112e3a666face2bc9fd82f02205d60a82c10201c3dd8bdcb1f5347c",
+    "fingerprint": "4f995bc18007a257da096e83b5977958387351cad90bb6404df8a6fa6fdd8ee4",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1335,
+      "issue": 1338,
       "knowledge": 233,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 147709
+        "bytes": 147730
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -113339,7 +113339,7 @@
         "path": ".ai/repo/project/issues/I0828.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1452
+        "bytes": 1945
       },
       {
         "uri": "majordomus://issue/I0829",
@@ -119543,7 +119543,7 @@
         "path": ".ai/repo/project/issues/I3161.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2781
+        "bytes": 3262
       },
       {
         "uri": "majordomus://issue/I3162",
@@ -124273,7 +124273,7 @@
         "path": ".ai/repo/project/issues/I4260.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3247
+        "bytes": 3752
       },
       {
         "uri": "majordomus://issue/I4261",
@@ -127200,6 +127200,39 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 5843
+      },
+      {
+        "uri": "majordomus://issue/I4915",
+        "kind": "issue",
+        "identity": "I4915",
+        "title": "update writes a provider region through a symlinked target, or refuses and names the link; it never changes the file's type",
+        "description": "When a projection target is a symbolic link, `majordomus update` (and init, where it writes a provider file) splices the generated region into the file the link resolves to, inside the repository, and leaves the link itself as it was; a link that resolves outside the repository, dangles or loops is refused with the link's path and its target, and nothing is written. No path changes from a link to a regular file, or the reverse.",
+        "path": ".ai/repo/project/issues/I4915.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3069
+      },
+      {
+        "uri": "majordomus://issue/I4916",
+        "kind": "issue",
+        "identity": "I4916",
+        "title": "When the shipped majordomus-cli cannot start, the wrapper says so with the loader's error, never `unknown command`",
+        "description": "In an installed tree, when bin/majordomus asks libexec/majordomus-cli whether it owns a command and the executable does not start (the dynamic loader refuses it, it is not executable, or it dies by a signal), the wrapper stops with `majordomus-cli could not start: <its stderr>` and a non-zero exit distinct from usage, instead of falling through to `unknown command: <cmd>`.",
+        "path": ".ai/repo/project/issues/I4916.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3346
+      },
+      {
+        "uri": "majordomus://issue/I4917",
+        "kind": "issue",
+        "identity": "I4917",
+        "title": "majordomus worktree answers in a repository whose trunk is main: the trunk is derived and verified to exist, never read as master",
+        "description": "`majordomus worktree` (and every worktree subcommand that compares a branch with the trunk) uses only a trunk branch that resolves in the repository. detect_trunk accepts a candidate only when its ref exists, so a remote HEAD that names a branch the remote no longer has falls through to the next source, and a trunk that cannot be told is refused by name with the remedy, never passed to git as `master`.",
+        "path": ".ai/repo/project/issues/I4917.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3427
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -144128,7 +144161,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1335
+      "objects": 1338
     },
     {
       "name": "knowledge",

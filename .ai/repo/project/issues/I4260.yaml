@@ -38,3 +38,8 @@ evidence:
     result: "From oscilla-ff (OSCILLA session cae276ab, 2026-11-15), a third adopter. finish --check refused the pre-push three times in one session where the work honestly reached past the task's scope: R050 (modulation.js), V503 (audio/clock.js and the synth sinks) and V508 (main.js). The only remedy each time was finish --outcome partial and a fresh start with the wider scope."
     url: "https://github.com/korczis/oscilla/pull/562"
     recorded_at: 2026-11-15T19:10:56Z
+  - covers: adopter-u-tygra-1b
+    type: manual
+    command: "majordomus start \"<task>\" --scope <paths>; majordomus check; majordomus handover --close"
+    result: "From adopter u-tygra-1b (a Zola site, majordomus 1.4.0), handed over by the landing seat on 2026-11-30. A task's scope was widened mid-task, and the only exit was handover --close followed by a fresh start, so one piece of work became two tasks. A recorded scope add would have kept it as one task."
+    recorded_at: 2026-11-30T22:38:30Z
