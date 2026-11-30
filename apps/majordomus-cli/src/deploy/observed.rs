@@ -108,6 +108,53 @@ pub struct ObservedDeployment {
     pub log_url: Option<String>,
 }
 
+impl ObservedDeployment {
+    /// Whether it put its commit in place: `success`, or `inactive`, which the forge marks a
+    /// successful deployment once a newer one to the same environment succeeds — deployed,
+    /// then replaced (I4332).
+    pub fn deployed(&self) -> bool {
+        matches!(self.state.as_str(), "success" | "inactive")
+    }
+
+    /// Whether it ended without putting its commit in place: `failure` or `error`. Neither is
+    /// waited for. A deployment queued, pending, waiting or in progress is still on its way,
+    /// and one the forge reported no status for (`unknown`) may not have begun (I4332).
+    pub fn failed(&self) -> bool {
+        matches!(self.state.as_str(), "failure" | "error")
+    }
+}
+
+impl DeploymentObservation {
+    /// The forge's release of `tag`, matched by the whole tag, so `v1.2.0-dev.1` is never
+    /// read as `v1.2.0` or `v1.2.0-dev.10` (I4332). A published release of the tag leads a
+    /// draft of it.
+    pub fn release(&self, tag: &str) -> Option<&ObservedRelease> {
+        let of_tag = || self.releases.iter().filter(move |r| r.tag == tag);
+        of_tag().find(|r| !r.draft).or_else(|| of_tag().next())
+    }
+
+    /// The environment a release is deployed to, derived from where the forge has deployed
+    /// (I4332): the one environment observed, else `github-pages` wherever a Pages site is
+    /// deployed beside others. Several others, or none, name no release environment, and
+    /// then no deployment is judged.
+    pub fn release_environment(&self) -> Option<&str> {
+        let mut named: Vec<&str> = self
+            .deployments
+            .iter()
+            .map(|d| d.environment.as_str())
+            .collect();
+        named.sort_unstable();
+        named.dedup();
+        if named.len() == 1 {
+            return named.first().copied();
+        }
+        named.into_iter().find(|e| *e == PAGES_ENVIRONMENT)
+    }
+}
+
+/// The environment a GitHub Pages site is deployed to, in the forge's words.
+pub const PAGES_ENVIRONMENT: &str = crate::plan::delivery::PAGES_ENVIRONMENT;
+
 // Newest first: what is live now leads, whatever order the forge answered in.
 impl crate::order::Ordered for ObservedDeployment {
     fn order_key(&self) -> crate::order::OrderKey<'_> {
@@ -764,5 +811,89 @@ mod tests {
         )
         .unwrap();
         assert!(refresh_with(&gh, blocked.path()).is_err());
+    }
+
+    /// A deployment is in place once it succeeded, or succeeded and was replaced (inactive);
+    /// it failed on a failure or an error; one queued, pending, waiting, running or with no
+    /// status at all is neither (I4332).
+    #[test]
+    fn a_deployment_is_in_place_failed_or_neither() {
+        let o = parse("o/r", "t", &answer());
+        let mut d = o.deployments[0].clone();
+        for (state, deployed, failed) in [
+            ("success", true, false),
+            ("inactive", true, false),
+            ("queued", false, false),
+            ("pending", false, false),
+            ("waiting", false, false),
+            ("in_progress", false, false),
+            ("unknown", false, false),
+            ("failure", false, true),
+            ("error", false, true),
+        ] {
+            d.state = state.into();
+            assert_eq!((d.deployed(), d.failed()), (deployed, failed), "{state}");
+        }
+    }
+
+    /// A release is found by its whole tag, a pre-release among them, and a published one
+    /// leads a draft of the same tag; the release environment is the one observed, else the
+    /// Pages site beside others, else none (I4332).
+    #[test]
+    fn a_release_is_found_by_its_whole_tag_and_its_environment_is_derived() {
+        let release = |tag: &str, draft: bool| ObservedRelease {
+            tag: tag.into(),
+            name: None,
+            published_at: None,
+            url: format!("{tag}{draft}"),
+            prerelease: tag.contains('-'),
+            draft,
+        };
+        let mut o = parse("o/r", "t", &answer());
+        o.releases = vec![
+            release("v1.2.0-dev.10", false),
+            release("v1.2.0-dev.1", true),
+            release("v1.2.0-dev.1", false),
+            release("v1.1.0", true),
+        ];
+        let url = |tag: &str| o.release(tag).map(|r| r.url.clone());
+        assert_eq!(url("v1.2.0-dev.1").as_deref(), Some("v1.2.0-dev.1false"));
+        assert_eq!(url("v1.2.0-dev.10").as_deref(), Some("v1.2.0-dev.10false"));
+        assert_eq!(
+            url("v1.1.0").as_deref(),
+            Some("v1.1.0true"),
+            "a draft alone is the draft"
+        );
+        assert_eq!(url("v1.2.0"), None, "no prefix of a tag is the tag");
+        assert_eq!(url("v1.2.0-dev"), None);
+
+        assert_eq!(
+            o.release_environment(),
+            Some(PAGES_ENVIRONMENT),
+            "github-pages beside production"
+        );
+        let only = |envs: &[&str]| {
+            let mut one = o.clone();
+            one.deployments = envs
+                .iter()
+                .map(|e| ObservedDeployment {
+                    environment: (*e).into(),
+                    ..o.deployments[0].clone()
+                })
+                .collect();
+            one.release_environment().map(str::to_string)
+        };
+        assert_eq!(
+            only(&["production", "production"]).as_deref(),
+            Some("production")
+        );
+        assert_eq!(only(&["github-pages"]).as_deref(), Some("github-pages"));
+        assert_eq!(
+            only(&["production", "staging"]),
+            None,
+            "several others name none"
+        );
+        assert_eq!(only(&[]), None);
+        assert_eq!(PAGES_ENVIRONMENT, "github-pages");
     }
 }

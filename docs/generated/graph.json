@@ -75585,7 +75585,7 @@
             "a-version-follows-every-session#measured"
           ],
           "slug": "an-interrupted-publish-is-named",
-          "updated_at": "2026-10-28",
+          "updated_at": "2026-11-29T11:31:26Z",
           "validation": [
             "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib release::currency::",
             "MJ_TEST_JOBS=4 bash test/run.sh 3470_the_release_follows_the_work"

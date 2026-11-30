@@ -901,9 +901,11 @@ EOF
 # 2026-10-19: a measured version after every session and milestone). The measurement is the
 # executable's, read here and judged nowhere else. Current is OK. Owed work, landed and
 # waiting for the release seat, is a WARN, and overdue, past the six hours it may wait, is a
-# WARN saying so. Unknown (no trunk, no release this clone can read) is INFO. A clone with no
-# remote-tracking branch says so the same way whether or not the executable is at hand,
-# because the use-case catalogue records this line, as it does trunk's.
+# WARN saying so. A half-published release, tagged with no forge Release (interrupted) or
+# released with no successful deployment (not_deployed), is a WARN whose sentence names the
+# step that finishes it (I4332). Unknown (no trunk, no release this clone can read) is INFO.
+# A clone with no remote-tracking branch says so the same way whether or not the executable
+# is at hand, because the use-case catalogue records this line, as it does trunk's.
 mj_report_release_currency() {
   if [ -z "$(git -C "$MJ_ROOT" for-each-ref --count=1 --format='%(refname)' refs/remotes 2>/dev/null)" ]; then
     mj_info clone "release" "no remote-tracking branch, so whether the trunk's landed work is released cannot be measured"
@@ -926,6 +928,7 @@ mj_report_release_currency() {
     current) mj_ok clone "release" "$summary" ;;
     owed) mj_warn clone "release" "$summary" "the release seat releases it: majordomus run release.currency" ;;
     overdue) mj_warn clone "release" "OVERDUE: $summary" "the release seat releases it now: majordomus run release.currency" ;;
+    interrupted|not_deployed) mj_warn clone "release" "$summary" "the release seat finishes the publish: majordomus run release.currency" ;;
     unknown) mj_info clone "release" "$summary" "majordomus run release.currency" ;;
     *) mj_info clone "release" "whether the trunk is released could not be read (majordomus run release.currency)" ;;
   esac

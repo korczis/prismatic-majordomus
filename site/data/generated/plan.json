@@ -73148,7 +73148,17 @@
       "evidence_required": [
         "interrupted_publish_is_named"
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "covers": "interrupted_publish_is_named",
+          "type": "test",
+          "command": "MJ_TEST_JOBS=2 bash test/run.sh 3470_the_release_follows_the_work; cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib release::currency::",
+          "result": "case 3470: 1 passed under bash 5.3 and under a /bin/bash 3.2 PATH shim; against 1.4.0 (a6ec54678de) it fails at 5d (stance current), against edb02111d94 at the mid-publish line (interrupted); lib release::currency, deploy::observed and the brief release tests: 33 passed, 0 failed (lundra)",
+          "artifact": "",
+          "commit": "c81c584a96b4fd8f18562aa88241ae408c125fbc",
+          "recorded_at": "2026-11-29T11:31:26Z"
+        }
+      ],
       "risk": "",
       "completion": "",
       "started_at": "",

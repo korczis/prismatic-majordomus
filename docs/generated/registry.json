@@ -2689,7 +2689,7 @@
                       "type": "null"
                     }
                   ],
-                  "description": "Current, owed, overdue or unknown, when the capability answered."
+                  "description": "Current, owed, overdue, interrupted, not deployed or unknown, when the capability\nanswered."
                 },
                 "landed": {
                   "type": "integer",
@@ -2725,6 +2725,16 @@
                   "type": "string",
                   "const": "overdue",
                   "description": "Work has landed past it, and has waited at least `OVERDUE_AFTER`."
+                },
+                {
+                  "type": "string",
+                  "const": "interrupted",
+                  "description": "The release is tagged and the forge holds no Release of it: the publish stopped after\nits tag (I4332)."
+                },
+                {
+                  "type": "string",
+                  "const": "not_deployed",
+                  "description": "The forge holds its Release and no successful deployment of it to the release's\nenvironment: the publish stopped after its Release (I4332)."
                 },
                 {
                   "type": "string",
@@ -84715,7 +84725,7 @@
       "module": "release",
       "kind": "query",
       "title": "Whether the trunk's landed work is released",
-      "description": "How much landed work the trunk holds past the last release, since when, and at which version, measured when asked (I3070). The last release is the newer of the release the layer records and the newest version tag the trunk contains: a tag is pushed before its record lands. Landed work is every commit of the trunk past it except merges and release commits. A landing is a commit of the trunk's first-parent history, and the work has waited since the oldest landing that brought anything but release commits. The stance is current when nothing has landed past the release, owed when work has, and overdue once it has waited longer than six hours. The version the public contract requires is decided by the version selection release.version makes, but only from a recorded release and only in a checkout at the trunk; otherwise the answer says which it is not. Ask with next false to leave the version out, as the brief and doctor do. It reads git and the clock, so it is never committed into derived data.",
+      "description": "How much landed work the trunk holds past the last release, since when, and at which version, measured when asked (I3070). The last release is the newer of the release the layer records and the newest version tag the trunk contains: a tag is pushed before its record lands. Landed work is every commit of the trunk past it except merges and release commits. A landing is a commit of the trunk's first-parent history, and the work has waited since the oldest landing that brought anything but release commits. The stance is current when nothing has landed past the release, owed when work has, and overdue once it has waited longer than six hours. A half-published release is a stance of its own, judged from the forge observation deploy.observed reads (I4332): interrupted when the release is tagged and an observation made an hour or more after its annotated tag holds no published Release of it, and not_deployed when the Release is there and no deployment that carries it to the environment a release is deployed to (github-pages for a Pages site) succeeded, because the newest failed or none had in an observation made an hour or more after the Release; the summary then names the step that finishes the publish. Each window is judged as of the observation, never as of now: an observation made while the publish ran is publishing while the hour is open and not observed once it has closed. A forge that was not observed, or not since the tag, and a lightweight tag, which carries no time, decide neither, and the summary says the forge was not observed. The version the public contract requires is decided by the version selection release.version makes, but only from a recorded release and only in a checkout at the trunk; otherwise the answer says which it is not. Ask with next false to leave the version out, as the brief and doctor do. It reads git and the clock, so it is never committed into derived data.",
       "input": {
         "name": "ReleaseCurrencyInput",
         "schema": {
@@ -84830,6 +84840,17 @@
                 "$ref": "#/$defs/ReleaseChange"
               },
               "description": "The landed changes, newest first, at most `LISTED`."
+            },
+            "publication": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ReleaseCurrencyPublication"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Whether the release was published to the end, as the forge was last observed (I4332);\nabsent when there is no release to judge."
             }
           },
           "required": [
@@ -84858,6 +84879,16 @@
                   "type": "string",
                   "const": "overdue",
                   "description": "Work has landed past it, and has waited at least `OVERDUE_AFTER`."
+                },
+                {
+                  "type": "string",
+                  "const": "interrupted",
+                  "description": "The release is tagged and the forge holds no Release of it: the publish stopped after\nits tag (I4332)."
+                },
+                {
+                  "type": "string",
+                  "const": "not_deployed",
+                  "description": "The forge holds its Release and no successful deployment of it to the release's\nenvironment: the publish stopped after its Release (I4332)."
                 },
                 {
                   "type": "string",
@@ -85058,6 +85089,96 @@
                 "title"
               ],
               "description": "A record of the layer that a commit names in its own text.\n\nInferred, never declared beside the commit: an issue id or a milestone id appearing in a\nsubject or a body is a reference, and the layer already holds the object it refers to. A\nreference to something the layer does not have is not carried — a link to a record that\ndoes not exist is worse than no link, because the reader cannot tell until they follow it.\n\n```\nuse majordomus_cli::release::model::Reference;\nlet r = Reference {\n    kind: \"issue\".into(),\n    id: \"I1305\".into(),\n    title: \"An observed contract has a fingerprint\".into(),\n    route: Some(\"/plan/i1305/\".into()),\n};\nlet json = serde_json::to_value(&r).unwrap();\nassert_eq!(json[\"id\"], \"I1305\");\nassert_eq!(json[\"route\"], \"/plan/i1305/\");\n// a reference the site has no page for carries no route rather than an invented one\nlet bare = Reference { route: None, ..r };\nassert!(serde_json::to_value(&bare).unwrap().get(\"route\").is_none());\n```"
+            },
+            "ReleaseCurrencyPublication": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "$ref": "#/$defs/ReleaseCurrencyPublished",
+                  "description": "How far it was published."
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "The publication in words: the sentence of a half-state, with its finishing step, or\nthe clause the summary carries otherwise."
+                },
+                "observed_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "When the forge was last observed, RFC 3339."
+                },
+                "tagged_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "When the release was tagged, RFC 3339: its annotated tag's date; absent for a\nlightweight tag, which carries none."
+                },
+                "forge_release": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The forge Release's page, when it has one."
+                },
+                "environment": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The environment a release is deployed to, as the forge's deployments name it."
+                },
+                "deployed_commit": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The commit of the newest deployment that carries the release, else the release's own."
+                },
+                "deployment_state": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "How that deployment ended, lower case as the forge states it; absent when none carries\nthe release."
+                }
+              },
+              "required": [
+                "state",
+                "summary"
+              ],
+              "description": "Whether the release the trunk is measured from was published to the end: its forge Release,\nand a successful deployment of its commit, or of a newer one, to the release's environment\n(I4332).\n\n```\nuse majordomus_cli::release::currency::{Publication, Published};\nlet unobserved = Publication::unobserved(\"forge not observed (majordomus served forge records it)\");\nassert_eq!(unobserved.state, Published::Unobserved);\nassert!(unobserved.summary.starts_with(\"forge not observed\"));\n```"
+            },
+            "ReleaseCurrencyPublished": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "published",
+                  "description": "Its forge Release is published (a pre-release is; a draft is not), and the release's\nenvironment holds a successful deployment of it, or the forge deploys to no environment\na release could be judged by."
+                },
+                {
+                  "type": "string",
+                  "const": "publishing",
+                  "description": "A step was not taken yet when the forge was observed, and `PUBLISH_WINDOW` has not\npassed since: the publish may still be running."
+                },
+                {
+                  "type": "string",
+                  "const": "interrupted",
+                  "description": "Tagged, and no forge Release of the tag in an observation made `PUBLISH_WINDOW` or\nmore after it."
+                },
+                {
+                  "type": "string",
+                  "const": "not_deployed",
+                  "description": "Released, and no successful deployment of it: the newest that carries it failed, or none\ndid in an observation made `PUBLISH_WINDOW` or more after the Release."
+                },
+                {
+                  "type": "string",
+                  "const": "unobserved",
+                  "description": "The forge was not observed, not since the tag, not since its window closed, or its\nobservation cannot be read; or a lightweight tag gives no time to judge it from: neither\nhalf-state is judged."
+                }
+              ],
+              "description": "How far the release was published, as the forge was last observed (I4332).\n\n```\nuse majordomus_cli::release::currency::Published;\nassert_eq!(serde_json::to_value(Published::NotDeployed).unwrap(), \"not_deployed\");\n```"
             }
           }
         }

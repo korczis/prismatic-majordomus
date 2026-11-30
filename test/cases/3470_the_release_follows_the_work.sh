@@ -21,6 +21,14 @@
 #                                            most": git clone writes no reflog for the remote-
 #                                            tracking trunk, while the clone it came from reads
 #                                            the landing in its reflog (I3076)
+#   a tag the forge holds no Release of      interrupted, three hours after its tag, naming the
+#                                            step that finishes it, in the brief and doctor too
+#                                            (I4332); a -dev.N tag is judged by its own Release
+#   its Release, a successful deployment     current, as today: tagged, its record not landed yet
+#   its Release, its deployment failed       not deployed, naming github-pages, the commit and
+#                                            the state, in the brief and doctor too
+#   no forge observation, or one made        neither: the line says the forge was not observed
+#   before the publish's hour closed
 #   a clone with no remote                   unknown, and doctor says what it cannot measure
 #
 # A landing is dated by the reflog of the remote-tracking trunk, so each push here records its
@@ -237,6 +245,96 @@ field "$f" .summary | grep -qF 'for at most 2 h' \
   && field "$f" .summary | grep -qF 'this clone holds no record of when it landed' \
   || { echo "    the fresh clone's answer does not label its bound: $f"; exit 1; }
 echo "    a fresh clone bounds the wait by the commit time and says so, where its origin's clone reads the reflog"
+
+# ---------------------------------------------------------------- 5d. a publish stopped half-way
+# What the forge holds is read from the record `majordomus served forge` writes, never from the
+# network: the fixture writes that record (I4332). v0.3.0 is tagged three hours ago.
+# stamp AGO: the RFC 3339 time AGO seconds ago, on GNU and BSD date alike
+stamp() { t=$(( $(date +%s) - $1 )); date -u -d "@$t" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -r "$t" +%Y-%m-%dT%H:%M:%SZ; }
+# observe OBSERVED-AGO RELEASES DEPLOYMENTS: the record of an observation made OBSERVED-AGO
+observe() {
+  mkdir -p .ai/local/state/integration
+  printf '{"schema":1,"repository":"example/fixture","repository_url":"https://forge.example/example/fixture","observed_at":"%s","deployments":%s,"releases":%s}\n' \
+    "$(stamp "$1")" "$3" "$2" > .ai/local/state/integration/deployments.json
+}
+# forge TAG PUBLISHED-AGO [PRERELEASE]: one forge release
+forge() { printf '{"tag":"%s","url":"https://forge.example/example/fixture/releases/tag/%s","published_at":"%s","prerelease":%s,"draft":false}' "$1" "$1" "$(stamp "$2")" "${3:-false}"; }
+# pages SHA STATE CREATED-AGO: one deployment to github-pages
+pages() { printf '{"id":"1","environment":"github-pages","sha":"%s","created_at":"%s","state":"%s"}' "$1" "$(stamp "$3")" "$2"; }
+git reset -q --hard "$published"
+land "feat: the third" 10800
+GIT_COMMITTER_DATE="@$(( $(date +%s) - 10800 )) +0000" git tag -a -m v0.3.0 v0.3.0
+push
+third="$(git rev-parse HEAD)"
+short="$(printf '%s' "$third" | cut -c1-11)"
+finish='with no forge Release — the publish stopped after its tag (finish: create the Release for v0.3.0, then its record)'
+
+observe 3600 "[$(forge v0.2.0 20000)]" '[]'
+c="$(currency)"
+[ "$(field "$c" .stance)" = interrupted ] || { echo "    a tag with no forge Release is not interrupted: $c"; exit 1; }
+field "$c" .summary | grep -qF "v0.3.0 tagged 3 h " && field "$c" .summary | grep -qF "$finish" \
+  || { echo "    the interrupted answer does not name its finishing step: $c"; exit 1; }
+b="$("$RB" brief --format json 2>/dev/null)"
+[ "$(field "$b" .release.stance)" = interrupted ] || { echo "    the brief's release section is not interrupted: $(field "$b" .release)"; exit 1; }
+field "$b" '.lines[]' | grep -F "$finish" | grep -q '^release      WARN v0.3.0 tagged 3 h ' \
+  || { echo "    the brief does not warn with the finishing step:"; field "$b" '.lines[]' | sed 's/^/    | /'; exit 1; }
+field "$b" .line | grep -qF 'release INTERRUPTED' || { echo "    the brief's one line does not name it: $(field "$b" .line)"; exit 1; }
+"$MJ" doctor > "$S/doctor.out" 2>&1 || true
+grep '^WARN' "$S/doctor.out" | grep 'release' | grep -F "$finish" | grep -qF 'v0.3.0 tagged 3 h ' \
+  || { echo "    doctor does not warn of the interrupted publish:"; grep -i release "$S/doctor.out" | sed 's/^/    | /'; exit 1; }
+echo "    a tag the forge holds no Release of is interrupted, and the brief and doctor name the step that finishes it"
+
+GIT_COMMITTER_DATE="@$(( $(date +%s) - 9000 )) +0000" git tag -a -m v0.4.0-dev.1 v0.4.0-dev.1
+push
+observe 60 "[$(forge v0.4.0 8000), $(forge v0.3.0 10000)]" "[$(pages "$third" success 9500)]"
+c="$(currency)"
+[ "$(field "$c" .stance)" = interrupted ] && field "$c" .summary | grep -qF 'create the Release for v0.4.0-dev.1' \
+  || { echo "    a -dev.N tag is read as released by its final's Release: $c"; exit 1; }
+observe 60 "[$(forge v0.4.0-dev.1 8000 true), $(forge v0.3.0 10000)]" "[$(pages "$third" success 7500)]"
+c="$(currency)"
+[ "$(field "$c" .stance)" = current ] && [ "$(field "$c" .publication.state)" = published ] \
+  || { echo "    a -dev.N tag with its own pre-release Release and its deployment is not published: $c"; exit 1; }
+git tag -d v0.4.0-dev.1 >/dev/null && git push -q origin :refs/tags/v0.4.0-dev.1 2>/dev/null
+echo "    a -dev.N tag is judged by its own pre-release Release, never by its final's"
+
+observe 600 "[$(forge v0.3.0 10000)]" "[$(pages "$third" success 9500)]"
+c="$(currency)"
+[ "$(field "$c" .stance)" = current ] \
+  && [ "$(field "$c" .summary)" = 'origin/master holds no landed work past v0.3.0 (tagged, its record not landed yet)' ] \
+  || { echo "    a released and deployed tag does not read as today: $c"; exit 1; }
+echo "    a tag with its forge Release and a successful deployment reads as today: tagged, its record not landed yet"
+
+observe 600 "[$(forge v0.3.0 10000)]" "[$(pages "$third" failure 9500)]"
+c="$(currency)"
+[ "$(field "$c" .stance)" = not_deployed ] \
+  && field "$c" .summary | grep -qF "v0.3.0 released 2 h " \
+  && field "$c" .summary | grep -qF "not deployed — github-pages at $short: failure (finish: redeploy v0.3.0, then verify it)" \
+  || { echo "    a Release whose deployment failed is not 'not deployed' with its environment, commit and state: $c"; exit 1; }
+b="$("$RB" brief --format json 2>/dev/null)"
+field "$b" '.lines[]' | grep -q "^release      WARN v0.3.0 released .* not deployed — github-pages at $short: failure" \
+  && field "$b" .line | grep -qF 'release NOT DEPLOYED' \
+  || { echo "    the brief does not warn that it is not deployed:"; field "$b" '.lines[]' | sed 's/^/    | /'; field "$b" .line; exit 1; }
+"$MJ" doctor > "$S/doctor.out" 2>&1 || true
+grep '^WARN' "$S/doctor.out" | grep 'release' | grep -qF "not deployed — github-pages at $short: failure (finish: redeploy v0.3.0, then verify it)" \
+  || { echo "    doctor does not warn that it is not deployed:"; grep -i release "$S/doctor.out" | sed 's/^/    | /'; exit 1; }
+echo "    a Release whose deployment failed is not deployed, naming github-pages, the commit and the state, in the brief and doctor too"
+
+rm -f .ai/local/state/integration/deployments.json
+c="$(currency)"
+[ "$(field "$c" .stance)" = current ] && field "$c" .summary | grep -qF '; forge not observed' \
+  || { echo "    with no forge observation the tag is judged, or the line does not say so: $c"; exit 1; }
+observe 20000 "[$(forge v0.2.0 30000)]" '[]'
+c="$(currency)"
+[ "$(field "$c" .stance)" = current ] && field "$c" .summary | grep -qF '; forge not observed since v0.3.0 was tagged' \
+  || { echo "    an observation older than the tag judged it, or the line does not say so: $c"; exit 1; }
+# observed two minutes after the tag, while the publish ran: the hour has closed since, and a
+# record that predates its close is no finding
+observe 10680 "[$(forge v0.2.0 30000)]" '[]'
+c="$(currency)"
+[ "$(field "$c" .stance)" = current ] && field "$c" .summary | grep -qF '; forge not observed since the hour after v0.3.0 was tagged' \
+  || { echo "    an observation made mid-publish was read as a fault: $c"; exit 1; }
+rm -f .ai/local/state/integration/deployments.json
+echo "    with no forge observation, none since the tag or none since its hour closed, neither half-state is answered and the line says so"
 
 # ---------------------------------------------------------------- 6. no remote
 git remote remove origin
