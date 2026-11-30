@@ -60,7 +60,6 @@ caller who finds out by breaking.
 majordomus release analyze                     # the tree against the last release
 majordomus release analyze --explain           # every movement, and why each counts
 majordomus release analyze --format json       # the canonical VersionPlan every surface renders
-majordomus release analyze --base origin/main  # landing on that trunk (default: the repository's)
 scripts/ci/version-matches-surface             # the gate: the same thing, mapping exit codes
 majordomus release bump                        # raise the one authored version to the measured minimum
 ```
