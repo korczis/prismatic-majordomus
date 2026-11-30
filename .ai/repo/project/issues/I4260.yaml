@@ -5,26 +5,28 @@ slug: a-task-scope-grows-on-the-record
 priority: p2
 profile: implementation
 parallel_safe: true
-objective: "`majordomus scope add <path>...` widens the active task's scope and appends a ledger line naming who widened it and why."
+objective: "`majordomus scope widen <path>... --because <reason>` widens the active task's scope and appends a ledger line naming who widened it and why."
 why: "An adopter's field report (a private Python client repository adopted from the v1.0.0-alpha.8 release on 2026-10-27, with the plan model, project rules, knowledge, skills, Claude Code capture and a GitHub projection all in use) found: work that legitimately grew (a lock file, a new test directory) could only be accepted by `finish --outcome partial` and a second `start` with the wider scope."
 current_state: "start fixes the scope for the task's life. Data point 2026-11-25: a third adopter widened two scopes in one day by finish --outcome partial and a fresh start, the same remedy each time. The same day a start was refused twice for its form: the scope list is comma-separated (a space-separated list was read as more task words) and an undeclared exemption class is refused."
-desired_state: "`majordomus scope add <path>...` widens the active task's scope and appends a ledger line naming who widened it and why."
+desired_state: "`majordomus scope widen <path>... --because <reason>` widens the active task's scope and appends a ledger line naming who widened it and why."
 scope:
   - ".ai/repo/project/issues/I4260.yaml"
   - "lib/start.sh"
   - "lib/check.sh"
   - "bin/majordomus"
-  - "test/cases/4260_a_scope_widens_on_the_record.sh"
+  - "test/cases/2114_a_task_scope_is_widened_in_place.sh"
 depends_on: []
 acceptance_criteria:
   - "A path added to the scope stops failing check"
   - "The ledger names the widening"
 validation:
-  - "bash test/run.sh 4260_a_scope_widens_on_the_record"
+  - "bash test/run.sh 2114_a_task_scope_is_widened_in_place"
 evidence_required:
   - "case_a_task_scope_grows_on_the_record"
 created_at: 2026-10-27
-updated_at: 2026-10-27
+updated_at: 2026-11-29T11:30:42Z
+started_at: 2026-11-29T11:30:42Z
+started_event: sha256:6631746ec178ba1f973a9958c2dced978d667c854324b441a1883c49ba20b41f
 evidence:
   - covers: second-adopter
     type: manual

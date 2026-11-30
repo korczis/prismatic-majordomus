@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-second-adopter-is-served](https://majordomus.dev/plan/a-second-adopter-is-served/) | ACTIVE | 15/59 | 42 | 2 | 0 | 0 | 0 | Each finding is fixed generically, with no test of whether the repository is this one: by a declaration, a derivation or a default that an adopter can state. Each fix carries a case that fails without it, its derived files regenerated and its page of the documentation corrected. |
+| [a-second-adopter-is-served](https://majordomus.dev/plan/a-second-adopter-is-served/) | ACTIVE | 15/59 | 41 | 2 | 1 | 0 | 0 | Each finding is fixed generically, with no test of whether the repository is this one: by a declaration, a derivation or a default that an adopter can state. Each fix carries a case that fails without it, its derived files regenerated and its page of the documentation corrected. |
 
 ## Issues
 
@@ -29,7 +29,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4257](https://majordomus.dev/plan/i4257/) | DONE | 0 | — | init projects into an existing CLAUDE.md or AGENTS.md as a region |
 | [I4258](https://majordomus.dev/plan/i4258/) | DONE | 0 | — | Documents below docs/ are knowledge without a hand-declared class each |
 | [I4259](https://majordomus.dev/plan/i4259/) | READY | 0 | — | A document's own metadata and a folded YAML scalar are diagnosed, not just refused |
-| [I4260](https://majordomus.dev/plan/i4260/) | READY | 0 | — | A task's scope can be widened, with the widening recorded |
+| [I4260](https://majordomus.dev/plan/i4260/) | ACTIVE | 0 | — | A task's scope can be widened, with the widening recorded |
 | [I4261](https://majordomus.dev/plan/i4261/) | DONE | 0 | — | An issue names the external requirement it serves, and a milestone its due date |
 | [I4262](https://majordomus.dev/plan/i4262/) | READY | 0 | — | An adopter gets the commit-message guard the projection's rules assume |
 | [I4263](https://majordomus.dev/plan/i4263/) | READY | 0 | — | An adopter's README and wiki show the plan, rules and knowledge from the layer, regenerated |
