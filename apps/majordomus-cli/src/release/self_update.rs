@@ -247,9 +247,9 @@ impl Installation {
                 exe.display()
             ));
         };
-        let prefix = versions
-            .parent()
-            .ok_or_else(|| format!("{} has no prefix above it", versions.display()))?;
+        // a path whose last component is `versions` always has a parent: the empty path when
+        // it is relative, so the prefix is then the directory the executable was named from
+        let prefix = versions.parent().unwrap_or(versions);
         let version_file = tree.join("share/version.txt");
         let text = std::fs::read_to_string(&version_file)
             .map_err(|e| format!("{} could not be read: {e}", version_file.display()))?;
@@ -564,5 +564,51 @@ mod tests {
             manual.verified
         );
         assert_eq!(manual.installed.as_deref(), Some("1.0.0"));
+    }
+
+    /// The running version is the target: nothing applies, and nothing is refused.
+    #[test]
+    fn the_running_version_as_target_is_current() {
+        let same = decide(&v("1.0.0"), Some(&v("1.0.0")), None);
+        assert_eq!(same.verdict, Verdict::Current);
+        assert_eq!(same.refusal, None);
+        assert!(same.reason.contains("nothing applies"), "{}", same.reason);
+    }
+
+    /// Every way a path is no installation `install.sh` made says so in its own sentence.
+    #[test]
+    fn every_way_an_executable_is_no_installation_says_why() {
+        let root = tempfile::tempdir().unwrap();
+        let launcher = root.path().join("bin/majordomus");
+        // a bare name has no tree above it
+        let bare = Installation::locate(Path::new("majordomus-cli"), Some(&launcher));
+        assert!(bare.unwrap_err().contains("no installation tree"));
+        // a tree under versions/ with no version file
+        let tree = root.path().join("share/majordomus/versions/0.9.0");
+        std::fs::create_dir_all(tree.join("share")).unwrap();
+        let exe = tree.join("libexec/majordomus-cli");
+        let unread = Installation::locate(&exe, Some(&launcher)).unwrap_err();
+        assert!(unread.contains("could not be read"), "{unread}");
+        // a version file that states no version
+        std::fs::write(tree.join("share/version.txt"), "# a header only\n").unwrap();
+        let blank = Installation::locate(&exe, Some(&launcher)).unwrap_err();
+        assert!(blank.contains("states no version line"), "{blank}");
+        // a version, but no launcher, or a launcher with no directory
+        std::fs::write(tree.join("share/version.txt"), "version=0.9.0\n").unwrap();
+        let unnamed = Installation::locate(&exe, None).unwrap_err();
+        assert!(
+            unnamed.contains("MAJORDOMUS_LAUNCHER is not set"),
+            "{unnamed}"
+        );
+        let rootless = Installation::locate(&exe, Some(Path::new("/"))).unwrap_err();
+        assert!(rootless.contains("has no directory"), "{rootless}");
+        // a relative tree is laid out under the directory it was named from
+        let relative = Installation::locate(
+            Path::new("versions/0.9.0/libexec/majordomus-cli"),
+            Some(&launcher),
+        );
+        assert!(relative
+            .unwrap_err()
+            .contains("versions/0.9.0/share/version.txt"));
     }
 }

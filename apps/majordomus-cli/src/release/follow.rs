@@ -1191,5 +1191,101 @@ mod tests {
                 .detail
                 .contains("follows nothing: the mesh declaration is disabled")
         );
+        // a pinned node is left alone until a person applies, and says how
+        let c = doctor_check(Ok("pinned"), Some("1.4.0"), &nodes[..1]);
+        assert!(
+            c.ok && c.detail.contains("this node is pinned"),
+            "{}",
+            c.detail
+        );
+        assert!(c.detail.contains("self update --apply"), "{}", c.detail);
+    }
+
+    /// The declaration's section: an absent interval is the default, one below the minimum
+    /// is refused, and every spelling of a machine's override is read and nothing else.
+    #[test]
+    fn the_declaration_and_the_override_are_read_as_written() {
+        let read: FollowConfig = serde_json::from_value(serde_json::json!({})).unwrap();
+        assert_eq!(read, FollowConfig::default());
+        assert_eq!(read.check_interval_seconds, DEFAULT_CHECK_INTERVAL);
+        let hasty = FollowConfig {
+            check_interval_seconds: MIN_CHECK_INTERVAL - 1,
+            ..FollowConfig::default()
+        };
+        let why = hasty.validate().unwrap_err();
+        assert!(why.contains("below the minimum of 60"), "{why}");
+        for (word, said) in [
+            ("off", Override::Off),
+            (" check ", Override::Check),
+            ("follow", Override::Follow),
+            ("follow-dirty", Override::FollowDirty),
+        ] {
+            assert_eq!(Override::parse(word), Some(said), "{word}");
+        }
+        assert_eq!(Override::parse("on"), None);
+        assert_eq!(Follow::Stable.as_str(), "stable");
+        assert_eq!(Follow::Pinned.as_str(), "pinned");
+        assert_eq!(Follow::Off.as_str(), "off");
+    }
+
+    /// One applier per installation: a prefix that is not there cannot hold the lock, and a
+    /// lock path that cannot be removed is reported after the second try, not looped on.
+    #[test]
+    fn an_apply_lock_that_cannot_be_taken_says_where() {
+        let dir = tempfile::tempdir().unwrap();
+        let missing = dir.path().join("no-such-prefix");
+        let why = ApplyLock::take(&missing).err().unwrap();
+        let lock = missing.join("self-update.lock").display().to_string();
+        assert!(why.starts_with(&lock), "{why}");
+        // a directory where the lock file belongs: it exists, names no process, and cannot be
+        // removed as a file, so both tries meet it
+        std::fs::create_dir(dir.path().join("self-update.lock")).unwrap();
+        let why = ApplyLock::take(dir.path()).err().unwrap();
+        assert!(why.ends_with("could not be taken"), "{why}");
+    }
+
+    /// Who owns a server: an MCP session, a pipe, or a positive idle bound; a server with no
+    /// bound, or an idle bound of zero or nonsense, runs until it is stopped.
+    #[test]
+    fn a_server_is_client_owned_by_a_pipe_an_mcp_session_or_an_idle_bound() {
+        let args = |a: &[&str]| a.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert!(client_owned(&args(&["majordomus-cli", "serve"]), true));
+        assert!(client_owned(&args(&["majordomus-cli", "mcp"]), false));
+        assert!(client_owned(
+            &args(&["majordomus-cli", "serve", "--idle", "1800"]),
+            false
+        ));
+        assert!(client_owned(
+            &args(&["majordomus-cli", "serve", "--idle=60"]),
+            false
+        ));
+        assert!(!client_owned(
+            &args(&["majordomus-cli", "serve", "--idle", "0"]),
+            false
+        ));
+        assert!(!client_owned(
+            &args(&["majordomus-cli", "serve", "--idle", "soon"]),
+            false
+        ));
+        assert!(!client_owned(
+            &args(&["majordomus-cli", "serve", "--idle"]),
+            false
+        ));
+        assert!(!client_owned(&args(&["majordomus-cli", "serve"]), false));
+        assert!(!client_owned(&[], false));
+    }
+
+    /// The newest of several announced versions is the trigger, and a node a major release
+    /// ahead of the reference is not behind it.
+    #[test]
+    fn the_newest_announcement_triggers_and_ahead_is_never_behind() {
+        let peers = vec!["1.4.0".to_string(), "1.6.0".into(), "1.5.0".into()];
+        assert_eq!(
+            announced_newer("1.3.0", &peers, &[]).as_deref(),
+            Some("1.6.0")
+        );
+        let v = |s| super::super::version::Version::parse(s).unwrap();
+        assert_eq!(releases_behind(&v("2.0.0"), &v("1.4.0")), 0);
+        assert_eq!(releases_behind(&v("1.0.0"), &v("2.0.0")), u64::MAX);
     }
 }

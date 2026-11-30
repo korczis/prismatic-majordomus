@@ -383,9 +383,8 @@ impl Round<'_> {
                          is published: {}",
                         a.output.join(" / ")
                     );
-                    if !state.failed.contains(&target) {
-                        state.failed.push(target.clone());
-                    }
+                    // the gate holds a version that failed here before, so it is not listed yet
+                    state.failed.push(target.clone());
                 }
                 // the installer never ran: another applier holds the installation, or the
                 // installer could not be read; nothing failed, and the next round asks again
@@ -446,6 +445,17 @@ fn linked_versions(ctx: &Context) -> Vec<String> {
 /// follow setting of every linked runtime from its card. The judgement is
 /// [`follow::doctor_check`].
 pub(crate) fn rollout_check(ctx: &Context) -> crate::mesh::doctor::DoctorCheck {
+    let exe = std::env::current_exe().ok();
+    let launcher = std::env::var_os("MAJORDOMUS_LAUNCHER").map(std::path::PathBuf::from);
+    rollout_check_at(ctx, exe.as_deref(), launcher.as_deref())
+}
+
+/// [`rollout_check`] for the executable `exe` and the launcher it answers through.
+fn rollout_check_at(
+    ctx: &Context,
+    exe: Option<&std::path::Path>,
+    launcher: Option<&std::path::Path>,
+) -> crate::mesh::doctor::DoctorCheck {
     let resolved = crate::capability::builtin::mesh::resolved_declaration(ctx);
     let own_follow = match resolved.declaration {
         None => Err("the repository declares no mesh".to_string()),
@@ -453,11 +463,7 @@ pub(crate) fn rollout_check(ctx: &Context) -> crate::mesh::doctor::DoctorCheck {
         Some(Ok(c)) if !c.enabled => Err("the mesh declaration is disabled".to_string()),
         Some(Ok(c)) => Ok(Mode::resolve(&c.self_update, Override::from_env()).follow),
     };
-    let exe = std::env::current_exe().ok();
-    let launcher = std::env::var_os("MAJORDOMUS_LAUNCHER").map(std::path::PathBuf::from);
-    let at = exe
-        .as_deref()
-        .and_then(|e| Installation::locate(e, launcher.as_deref()).ok());
+    let at = exe.and_then(|e| Installation::locate(e, launcher).ok());
     let stable = at
         .as_ref()
         .and_then(|a| follow::read_state(&a.prefix))
@@ -473,11 +479,7 @@ pub(crate) fn rollout_check(ctx: &Context) -> crate::mesh::doctor::DoctorCheck {
     }];
     if let Some(c) = ctx.mesh.cooperation() {
         nodes.extend(c.peers().into_iter().map(|p| follow::RolloutNode {
-            name: if p.name.is_empty() {
-                p.runtime.clone()
-            } else {
-                p.name.clone()
-            },
+            name: shown_name(&p.name, &p.runtime),
             version: Some(p.version.clone()).filter(|v| !v.is_empty()),
             follow: follow::follow_of(&p.features),
             this_node: false,
@@ -491,6 +493,11 @@ pub(crate) fn rollout_check(ctx: &Context) -> crate::mesh::doctor::DoctorCheck {
         stable.as_deref(),
         &nodes,
     )
+}
+
+/// The name a runtime is shown by: its display name, or its runtime key when it has none.
+fn shown_name(name: &str, runtime: &str) -> String {
+    if name.is_empty() { runtime } else { name }.to_string()
 }
 
 /// Hand the running server over to the version just installed, by the mechanism that
@@ -572,8 +579,12 @@ pub fn module() -> ModuleDescriptor {
 
 /// The release base: the operator's override, as install.sh reads it, else the model's.
 fn release_base(declared: &str) -> String {
-    std::env::var("MAJORDOMUS_RELEASE_BASE_URL")
-        .ok()
+    release_base_from(std::env::var("MAJORDOMUS_RELEASE_BASE_URL").ok(), declared)
+}
+
+/// [`release_base`], given the override the environment holds.
+fn release_base_from(overridden: Option<String>, declared: &str) -> String {
+    overridden
         .filter(|s| !s.trim().is_empty())
         .unwrap_or_else(|| declared.to_string())
         .trim_end_matches('/')
@@ -1422,62 +1433,63 @@ mod tests {
         );
     }
 
-    #[test]
-    fn the_rollout_check_reads_the_declaration_and_every_linked_card() {
-        let declare = |metadata: Option<serde_json::Value>| {
-            let repo = crate::synthetic::SyntheticRepository::small().unwrap();
-            let mut index = repo.index().unwrap();
-            index.distribution = None;
-            if let Some(metadata) = metadata {
-                index.objects.push(crate::model::Object {
-                    kind: crate::mesh::KIND.into(),
-                    identity: "majordomus".into(),
-                    uri: "majordomus://mesh-declaration/majordomus".into(),
-                    title: None,
-                    description: None,
-                    metadata,
-                    body: String::new(),
-                    content: String::new(),
-                    media_type: "application/yaml",
-                    provenance: crate::model::Provenance {
-                        path: ".ai/repo/mesh/majordomus.yaml".into(),
-                        directory: ".ai/repo/mesh".into(),
-                        source_class: "mesh-declaration".into(),
-                        section: None,
-                        bytes: 0,
-                        member: None,
-                    },
-                });
-            }
-            let registry = capability::CapabilityRegistry::builder()
-                .with_modules(vec![module()])
-                .with_index(&index)
-                .build()
-                .unwrap();
-            let ctx = Context::new(std::sync::Arc::new(index), std::sync::Arc::new(registry));
-            (repo, ctx)
-        };
-        let declared = |extra: serde_json::Value| {
-            let mut m = serde_json::json!({
+    /// A context whose index carries the mesh declaration `extra` completes, or none.
+    fn mesh_context(
+        extra: Option<serde_json::Value>,
+    ) -> (crate::synthetic::SyntheticRepository, Context) {
+        let repo = crate::synthetic::SyntheticRepository::small().unwrap();
+        let mut index = repo.index().unwrap();
+        index.distribution = None;
+        if let Some(extra) = extra {
+            let mut metadata = serde_json::json!({
                 "schema": "mesh/v1", "kind": "mesh-declaration", "id": "majordomus",
             });
             for (k, v) in extra.as_object().unwrap() {
-                m[k] = v.clone();
+                metadata[k] = v.clone();
             }
-            Some(m)
-        };
-        let (_a, absent) = declare(None);
+            index.objects.push(crate::model::Object {
+                kind: crate::mesh::KIND.into(),
+                identity: "majordomus".into(),
+                uri: "majordomus://mesh-declaration/majordomus".into(),
+                title: None,
+                description: None,
+                metadata,
+                body: String::new(),
+                content: String::new(),
+                media_type: "application/yaml",
+                provenance: crate::model::Provenance {
+                    path: ".ai/repo/mesh/majordomus.yaml".into(),
+                    directory: ".ai/repo/mesh".into(),
+                    source_class: "mesh-declaration".into(),
+                    section: None,
+                    bytes: 0,
+                    member: None,
+                },
+            });
+        }
+        let registry = capability::CapabilityRegistry::builder()
+            .with_modules(vec![module()])
+            .with_index(&index)
+            .build()
+            .unwrap();
+        let ctx = Context::new(std::sync::Arc::new(index), std::sync::Arc::new(registry));
+        (repo, ctx)
+    }
+
+    #[test]
+    fn the_rollout_check_reads_the_declaration_and_every_linked_card() {
+        let (_a, absent) = mesh_context(None);
         assert!(rollout_check(&absent).detail.contains("declares no mesh"));
-        let (_b, off) = declare(declared(serde_json::json!({"enabled": false})));
+        let (_b, off) = mesh_context(Some(serde_json::json!({"enabled": false})));
         assert!(
             rollout_check(&off).detail.contains("is disabled"),
             "{}",
             rollout_check(&off).detail
         );
-        let (_c, broken) = declare(declared(serde_json::json!({"enabled": "maybe"})));
+        let (_c, broken) = mesh_context(Some(serde_json::json!({"enabled": "maybe"})));
         let b = rollout_check(&broken);
         assert!(b.detail.contains("does not parse"), "{}", b.detail);
-        let (_d, on) = declare(declared(serde_json::json!({"enabled": true})));
+        let (_d, on) = mesh_context(Some(serde_json::json!({"enabled": true})));
         let net = std::sync::Arc::new(crate::mesh::testing::Net::default());
         let here = crate::mesh::testing::runtime(&net, "here:1");
         let _old = crate::mesh::testing::runtime_at_version(&net, "old:1", "0.1.0");
@@ -1511,5 +1523,105 @@ mod tests {
             ..Mode::resolve(&follow::FollowConfig::default(), None)
         };
         follow_loop(&ctx, &mode, repo.root(), false);
+    }
+
+    /// The follower runs only for an enabled declaration that does not switch it off, and
+    /// otherwise says which of them kept it from running.
+    #[test]
+    fn the_follower_mode_names_what_keeps_it_off() {
+        let (_a, broken) = mesh_context(Some(serde_json::json!({"enabled": "maybe"})));
+        let why = follower_mode(&broken).unwrap_err();
+        assert!(why.contains("does not parse"), "{why}");
+        let (_b, disabled) = mesh_context(Some(serde_json::json!({"enabled": false})));
+        assert_eq!(
+            follower_mode(&disabled).unwrap_err(),
+            "the mesh declaration is disabled"
+        );
+        let (_c, off) = mesh_context(Some(serde_json::json!({
+            "enabled": true, "self_update": {"follow": "off"},
+        })));
+        let why = follower_mode(&off).unwrap_err();
+        assert!(why.starts_with("follow is off ("), "{why}");
+        let (_d, on) = mesh_context(Some(serde_json::json!({"enabled": true})));
+        assert_eq!(follower_mode(&on).unwrap().follow, Follow::Stable);
+    }
+
+    /// An installer that reports no verification still installed what was read back: the
+    /// record says the provenance was verified, which an unattended apply requires.
+    #[test]
+    fn an_install_read_back_without_a_report_of_its_verification_is_recorded() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut done = report(Verdict::Upgrade, dir.path());
+        done.applied = Some(Applied {
+            verified: None,
+            ..applied(0, Some("1.3.0"), false)
+        });
+        let (s, asked) = round(dir.path(), Some(false), 1, Verdict::Upgrade, Some(done));
+        let s = s.unwrap();
+        assert_eq!(asked, 1);
+        assert!(s.reason.contains("(verified provenance)"), "{}", s.reason);
+        assert_eq!(s.installed.as_deref(), Some("1.3.0"));
+    }
+
+    /// The rollout check of an installed runtime: before any record, the newest version on
+    /// the mesh is the bar; with one, the stable pointer the follower last read is.
+    #[test]
+    fn the_rollout_check_reads_an_installation_and_its_record() {
+        let (_r, on) = mesh_context(Some(serde_json::json!({"enabled": true})));
+        let dir = tempfile::tempdir().unwrap();
+        let laid = lay_out(dir.path(), "1.2.0");
+        let c = rollout_check_at(&on, Some(laid.exe.as_path()), Some(laid.launcher.as_path()));
+        assert!(
+            c.detail.contains("v1.2.0 (the newest version on the mesh"),
+            "{}",
+            c.detail
+        );
+        let record = FollowState {
+            stable: Some("1.4.0".into()),
+            ..FollowState::default()
+        };
+        follow::write_state(&laid.prefix, &record).unwrap();
+        let c = rollout_check_at(&on, Some(laid.exe.as_path()), Some(laid.launcher.as_path()));
+        assert!(
+            c.detail
+                .contains("v1.4.0 (the stable pointer) reached 0 of 1 known runtime(s)"),
+            "{}",
+            c.detail
+        );
+        assert!(
+            c.detail
+                .contains("this runtime v1.2.0 is 2 releases behind"),
+            "{}",
+            c.detail
+        );
+    }
+
+    #[test]
+    fn a_name_a_base_and_a_staged_installer_are_what_they_were_given() {
+        assert_eq!(shown_name("", "abc:1"), "abc:1");
+        assert_eq!(shown_name("hub", "abc:1"), "hub");
+        assert_eq!(release_base_from(None, "https://m.dev/"), "https://m.dev");
+        assert_eq!(
+            release_base_from(Some("  ".into()), "https://m.dev"),
+            "https://m.dev"
+        );
+        assert_eq!(
+            release_base_from(Some("http://127.0.0.1:8/".into()), "https://m.dev"),
+            "http://127.0.0.1:8"
+        );
+        let why = admit_base("ftp://x", true).unwrap_err();
+        assert!(why.contains("not an http(s) URL"), "{why}");
+        assert!(admit_base("http://x", false)
+            .unwrap_err()
+            .contains("plain http"));
+        assert!(admit_base("https://x", false).is_ok());
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(dir.path().join("install.sh")).unwrap();
+        assert!(
+            stage(dir.path(), "install.sh", b"echo").is_err(),
+            "a directory is in the way"
+        );
+        let staged = stage(&dir.path().join("fresh"), "install.sh", b"echo").unwrap();
+        assert_eq!(std::fs::read(staged).unwrap(), b"echo");
     }
 }

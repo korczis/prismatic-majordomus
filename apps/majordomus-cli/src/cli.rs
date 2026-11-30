@@ -5409,7 +5409,16 @@ pub fn node_http_host(
     if enrolled.is_none() {
         return checkout_http_host(flag, root);
     }
-    let environment = std::env::var(HTTP_HOST_ENV).ok();
+    node_http_host_in(flag, root, enrolled, std::env::var(HTTP_HOST_ENV).ok())
+}
+
+/// [`node_http_host`] for an enrolled machine, given what [`HTTP_HOST_ENV`] holds.
+fn node_http_host_in(
+    flag: Option<&str>,
+    root: &std::path::Path,
+    enrolled: Option<&str>,
+    environment: Option<String>,
+) -> (String, HostOrigin) {
     let linked = crate::repository::git_identity(root).is_some_and(|g| g.linked);
     let (host, origin) = resolve_node_http_host(flag, environment.as_deref(), linked, enrolled);
     match origin {
@@ -9353,5 +9362,83 @@ mod tests {
         assert!(not_a_number.contains("is not a duration"), "{not_a_number}");
         let unknown = parse_duration("3w").unwrap_err();
         assert!(unknown.contains("unknown unit"), "{unknown}");
+    }
+
+    /// An enrolled machine binds every interface unless a flag or the environment names one,
+    /// and a linked worktree leaves an environment's interface to the primary checkout; each
+    /// bind the enrolment or the environment chose is logged (ADR 0234).
+    #[test]
+    fn an_enrolled_machine_binds_by_flag_environment_worktree_or_enrolment() {
+        assert_eq!(
+            resolve_node_http_host(None, None, false, Some("n1")),
+            (MESH_NODE_HOST.to_string(), HostOrigin::MeshNode)
+        );
+        let dir = tempfile::tempdir().unwrap();
+        let git = |args: &[&str], cwd: &std::path::Path| {
+            let out = std::process::Command::new("git")
+                .args(args)
+                .current_dir(cwd)
+                .env("GIT_CONFIG_GLOBAL", "/dev/null")
+                .env("GIT_CONFIG_NOSYSTEM", "1")
+                .output()
+                .unwrap();
+            assert!(out.status.success(), "git {args:?}: {out:?}");
+        };
+        let primary = dir.path().join("primary");
+        std::fs::create_dir_all(&primary).unwrap();
+        git(&["init", "-q"], &primary);
+        git(
+            &[
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@t",
+                "commit",
+                "-q",
+                "--allow-empty",
+                "-m",
+                "root",
+            ],
+            &primary,
+        );
+        let linked = dir.path().join("linked");
+        git(
+            &[
+                "worktree",
+                "add",
+                "-q",
+                "--detach",
+                &linked.display().to_string(),
+            ],
+            &primary,
+        );
+        let env = |host: &str| Some(host.to_string());
+        let subscriber = tracing_subscriber::fmt()
+            .with_max_level(tracing::Level::INFO)
+            .with_writer(std::io::sink)
+            .finish();
+        crate::logging::with_scoped(subscriber, || {
+            assert_eq!(
+                node_http_host_in(None, &primary, Some("n1"), None),
+                (MESH_NODE_HOST.to_string(), HostOrigin::MeshNode)
+            );
+            assert_eq!(
+                node_http_host_in(None, &primary, Some("n1"), env("10.0.0.7")),
+                ("10.0.0.7".to_string(), HostOrigin::Environment)
+            );
+            assert_eq!(
+                node_http_host_in(None, &linked, Some("n1"), env("10.0.0.7")),
+                (LOOPBACK_HOST.to_string(), HostOrigin::LinkedWorktree)
+            );
+            assert_eq!(
+                node_http_host_in(Some("10.0.0.9"), &primary, Some("n1"), None).1,
+                HostOrigin::Flag
+            );
+        });
+        // the process's own environment, read for an enrolled machine; a flag decides
+        assert_eq!(
+            node_http_host(Some("10.0.0.9"), &primary, Some("n1")).1,
+            HostOrigin::Flag
+        );
     }
 }
