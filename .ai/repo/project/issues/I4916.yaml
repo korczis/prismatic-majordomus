@@ -1,0 +1,31 @@
+id: I4916
+milestone: a-stranger-adopts-it-unaided
+title: "When the shipped majordomus-cli cannot start, the wrapper says so with the loader's error, never `unknown command`"
+slug: a-cli-that-cannot-start-is-named
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "In an installed tree, when bin/majordomus asks libexec/majordomus-cli whether it owns a command and the executable does not start (the dynamic loader refuses it, it is not executable, or it dies by a signal), the wrapper stops with `majordomus-cli could not start: <its stderr>` and a non-zero exit distinct from usage, instead of falling through to `unknown command: <cmd>`."
+why: "Reported by adopter u-tygra-1b (a Zola site, majordomus 1.4.0), handed over by the landing seat on 2026-11-30. On a GitLab CI job in debian:bookworm-slim, install.sh reported success, and then `majordomus design ...` answered `unknown command: design`. The likely cause is that the linux-gnu build needs a newer glibc than the image has, so libexec/majordomus-cli could not start. At master ce920ad21fc, mj_rust_command in bin/majordomus (lines 125 and 136) probes `\"$shipped\" help \"$1\" >/dev/null 2>&1`. A loader failure is therefore indistinguishable from exit 2 (no such command), and the loader's message is discarded, which is why the cause above is still only likely. The installer half of the same failure, installing a build that cannot start and reporting success, is issue I2106, carried by PR #3242 (the installer runs `libexec/majordomus-cli --version` after unpacking and falls back to the musl build). The I2106 record is on that PR's branch and not yet on master, so it is related here in text rather than as a dependency."
+current_state: "Measured at master ce920ad21fc on 2026-11-30. mj_rust_command treats any non-zero exit of the `help` probe as 'not this program's command'. install.sh on master runs only the shell launcher after installing; PR #3242 (I2106, open) adds the native start check and the musl fallback."
+desired_state: "An installed tree whose majordomus-cli cannot start says so, with the loader's own words, on the first command that needs it. With I2106 landed, install.sh refuses to install such a build at all."
+scope:
+  - "bin/majordomus"
+  - "test/cases/4916_a_cli_that_cannot_start_is_named.sh"
+non_scope:
+  - "The installer's start check and musl fallback: I2106 (PR #3242)"
+  - "Building for an older glibc"
+depends_on: []
+serves:
+  - "a-stranger-adopts-it-unaided#first-refusal-in-ten-minutes"
+acceptance_criteria:
+  - "Case 4916: in a fixture installed tree whose libexec/majordomus-cli exits 127 with a loader-style message on stderr, `majordomus design kit` exits non-zero with `majordomus-cli could not start:` followed by that message, and the output does not contain `unknown command`"
+  - "A command the executable answers `help` with exit 2 for is still reported as `unknown command`"
+  - "Negative control: with the start check removed, the case finds `unknown command: design`"
+  - "The record of I2106 (when it reaches master) and this one name each other, so the installer and the wrapper are judged as one failure"
+validation:
+  - "bin/majordomus plan validate"
+  - "MJ_TEST_JOBS=2 bash test/run.sh 4916_a_cli_that_cannot_start_is_named"
+evidence_required:
+  - "a_cli_that_cannot_start_is_named"
+created_at: 2026-11-30

@@ -1,0 +1,32 @@
+id: I4915
+milestone: a-stranger-adopts-it-unaided
+title: "update writes a provider region through a symlinked target, or refuses and names the link; it never changes the file's type"
+slug: a-symlinked-provider-target-keeps-its-type
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "When a projection target is a symbolic link, `majordomus update` (and init, where it writes a provider file) splices the generated region into the file the link resolves to, inside the repository, and leaves the link itself as it was; a link that resolves outside the repository, dangles or loops is refused with the link's path and its target, and nothing is written. No path changes from a link to a regular file, or the reverse."
+why: "Reported by adopter u-tygra-1b (a Zola site, majordomus 1.4.0), handed over by the landing seat on 2026-11-30. The adopter tracked CLAUDE.md as a symlink (git mode 120000) to .claude/CLAUDE.md. After init and update, CLAUDE.md was a regular file holding the generated region, and `git status` showed `T CLAUDE.md`: the type changed, the link was gone, and .claude/CLAUDE.md no longer received the region. Nothing was said. At master ce920ad21fc, lib/update.sh:153 publishes a projection with `cp \"$out\" \"$MJ_ROOT/$tgt.mj-tmp\" && mv \"$MJ_ROOT/$tgt.mj-tmp\" \"$MJ_ROOT/$tgt\"`: mj_region_splice reads through the link, and the rename then replaces the link with a regular file."
+current_state: "Measured at master ce920ad21fc on 2026-11-30. lib/update.sh plans and writes each target by its path; nothing tests whether the path is a link. lib/common.sh:550 already fingerprints a link by its readlink text, so the tool can tell a link from a file, but update does not ask."
+desired_state: "A symlinked provider target keeps its git mode 120000 across init and update; the region lands in the file the link names, or the run is refused naming the link."
+scope:
+  - "lib/update.sh"
+  - "lib/init.sh"
+  - "test/cases/4915_a_symlinked_provider_target_keeps_its_type.sh"
+non_scope:
+  - "Following links for files that are not projection targets"
+  - "Choosing for the adopter whether CLAUDE.md should be a link"
+depends_on: []
+serves:
+  - "a-stranger-adopts-it-unaided#init-says-what-it-found"
+acceptance_criteria:
+  - "Case 4915: in a fixture repository whose tracked CLAUDE.md is a symlink to .claude/CLAUDE.md, init then update leave `git ls-files -s CLAUDE.md` at mode 120000, `git status --porcelain` shows no `T`, and the region is present in .claude/CLAUDE.md"
+  - "A symlinked target that resolves outside the repository, dangles or loops is refused, naming the link and its target, and the tree is byte-identical to before"
+  - "A second update over the linked target reports it unchanged"
+  - "Negative control: with the link handling removed, the case finds CLAUDE.md turned into a regular file"
+validation:
+  - "bin/majordomus plan validate"
+  - "MJ_TEST_JOBS=2 bash test/run.sh 4915_a_symlinked_provider_target_keeps_its_type"
+evidence_required:
+  - "a_symlinked_provider_target_keeps_its_type"
+created_at: 2026-11-30
