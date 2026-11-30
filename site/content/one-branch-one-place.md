@@ -4,7 +4,7 @@ description = "Several sessions working on one repository each need a checkout o
 template = "page.html"
 [extra]
 lang = "en"
-related = ["claimed-before-it-is-built/", "a-session-ends-the-work-does-not/", "written-once-derived-everywhere/"]
+related = ["claimed-before-it-is-built/", "a-session-ends-the-work-does-not/", "written-once-derived-everywhere/", "every-runtime-on-the-host/"]
 [extra.translations]
 cs = "jedna-vetev-jedno-misto/"
 +++

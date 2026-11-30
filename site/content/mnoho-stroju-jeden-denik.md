@@ -6,7 +6,7 @@ template = "page.html"
 lang = "cs"
 translated_from = "many-machines-one-journal/"
 source_digest = "560a4c75475d925f32cefd98071a0575cb255bce5ffb9b571cfd8879b743a42e"
-related = ["kresla-ne-jmena/", "zabrano-driv-nez-se-stavi/", "session-skonci-prace-ne/", "pochybnost-rozhodne-experiment/"]
+related = ["kresla-ne-jmena/", "zabrano-driv-nez-se-stavi/", "session-skonci-prace-ne/", "pochybnost-rozhodne-experiment/", "zaznam-ne-zprava/"]
 [extra.translations]
 en = "many-machines-one-journal/"
 +++

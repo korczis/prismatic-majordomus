@@ -6,7 +6,7 @@ template = "page.html"
 lang = "cs"
 translated_from = "a-saving-is-measured-not-claimed/"
 source_digest = "5d707131b94dc156fef348a33451037489669c9853c1736db887eee33c712aac"
-related = ["mlceni-neni-verdikt/", "dokumentace-kterou-lze-odmitnout/", "pochybnost-rozhodne-experiment/"]
+related = ["mlceni-neni-verdikt/", "dokumentace-kterou-lze-odmitnout/", "pochybnost-rozhodne-experiment/", "build-se-pta-nez-zacne/"]
 [extra.translations]
 en = "a-saving-is-measured-not-claimed/"
 +++
