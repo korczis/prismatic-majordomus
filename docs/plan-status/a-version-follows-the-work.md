@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-version-follows-the-work](https://majordomus.dev/plan/a-version-follows-the-work/) | ACTIVE | 1/6 | 4 | 1 | 0 | 0 | 0 | One capability, release.currency, answers how much landed work the trunk holds past the last release, since when, and which version the contract requires for it. The brief, doctor and /ui/delivery read it. A task holding the release seat cannot finish completed once that work has waited past its threshold. project.land-and-publish names the capability's case as its proof. |
+| [a-version-follows-the-work](https://majordomus.dev/plan/a-version-follows-the-work/) | ACTIVE | 1/12 | 6 | 5 | 0 | 0 | 0 | One capability, release.currency, answers how much landed work the trunk holds past the last release, since when, and which version the contract requires for it. The brief, doctor and /ui/delivery read it. A task holding the release seat cannot finish completed once that work has waited past its threshold. project.land-and-publish names the capability's case as its proof. |
 
 ## Issues
 
@@ -21,6 +21,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3076](https://majordomus.dev/plan/i3076/) | READY | 1 | I3070 | The landing clock's first source is measured, a fresh clone's wait is a labelled bound, and case 3470 shows a decided version |
 | [I4332](https://majordomus.dev/plan/i4332/) | READY | 1 | I3070 | A release left half-published is named with its finishing step: tagged with no forge Release, or released with no successful deployment |
 | [I4419](https://majordomus.dev/plan/i4419/) | BLOCKED | 1 | I3070, I4326 | A release that waits behind a starved forge says so: release.currency keeps its stance and names the forge as the cause, and doctor's remedy stops telling the seat to release now |
+| [I4838](https://majordomus.dev/plan/i4838/) | READY | 0 | — | Under release.allocation: landing the version-surface gate refuses a pull request's hand bump instead of demanding one |
+| [I4839](https://majordomus.dev/plan/i4839/) | BLOCKED | 2 | I4332, I4419, I4838 | The release lifecycle is one typed state machine over the existing workflow, from allocation to a verified release |
+| [I4841](https://majordomus.dev/plan/i4841/) | READY | 0 | — | Under release.allocation: landing the version workflow opens no bump pull request and refuses loudly when master owes one |
+| [I4842](https://majordomus.dev/plan/i4842/) | BLOCKED | 1 | I4838 | Under release.allocation: landing release bump writes only the landing's allocation, so a combined top carries the number the executor would |
+| [I4843](https://majordomus.dev/plan/i4843/) | BLOCKED | 1 | I4838 | Every landing path owes its allocation: a head that carries master owes its number, a record of a contained release owes no floor, and an allocation is no version bump |
+| [I4844](https://majordomus.dev/plan/i4844/) | BLOCKED | 2 | I4838, I4841, I4842, I4843 | This repository allocates its version at landing: release.allocation flips to landing, landed alone by the landing seat |
 
 ## Findings
 
@@ -46,8 +52,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3072` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I4004; they may not run concurrently |
 | WARN | `scope_conflict` | `I3072` | shares docs/RELEASE.md with I4332; they may not run concurrently |
 | WARN | `scope_conflict` | `I3072` | shares docs/RELEASE.md with I4342; they may not run concurrently |
+| WARN | `scope_conflict` | `I3072` | shares lib/finish.sh with I4703; they may not run concurrently |
 | WARN | `scope_conflict` | `I3076` | shares test/cases/3470_the_release_follows_the_work.sh with I3825; they may not run concurrently |
 | WARN | `scope_conflict` | `I3076` | shares test/cases/3470_the_release_follows_the_work.sh with I3837; they may not run concurrently |
 | WARN | `scope_conflict` | `I3076` | shares docs/RELEASE.md with I4332; they may not run concurrently |
 | WARN | `scope_conflict` | `I3076` | shares docs/RELEASE.md with I4342; they may not run concurrently |
 | WARN | `scope_conflict` | `I4332` | shares docs/RELEASE.md with I4342; they may not run concurrently |
+| WARN | `scope_conflict` | `I4838` | shares apps/majordomus-cli/src/cli.rs with I4849; they may not run concurrently |
+| WARN | `scope_conflict` | `I4838` | shares scripts/ci/run-plan with I4850; they may not run concurrently |
+| WARN | `scope_conflict` | `I4838` | shares .ai/repo/ci/gates.yaml with I4862; they may not run concurrently |

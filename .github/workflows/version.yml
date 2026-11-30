@@ -22,6 +22,12 @@
 # surface already requires and opens a pull request with it, which is the same shape #305
 # settled for the release record — "the record reaches master through review, not through a
 # protected push". Automatic up to the point where a person is the point.
+#
+# Under `release.allocation: landing` (ADR 0134) the actor is the integration executor, which
+# raises the version in the refresh before a pull request lands. A bump pull request from here
+# would then be a hand bump, the thing that policy removes, so this workflow proposes only under
+# `allocation: off`. Under `landing` an owed version on master means a landing bypassed the
+# allocation: the run fails and names both numbers, and opens nothing.
 name: version
 
 on:
@@ -84,13 +90,40 @@ jobs:
             echo "owed=yes" >> "$GITHUB_OUTPUT"
             echo "::notice::the surface requires $required and this tree declares $declared"
           fi
+          # Who raises the version (ADR 0134): `off`, this workflow by a proposal; `landing`, the
+          # integration executor at landing. `release next` publishes the policy's word; with
+          # base and head both HEAD it measures nothing and only reads it. Held in a variable,
+          # not a file: the raise step commits the tree with `git add -A`.
+          next="$("$BIN" release next --base HEAD --head HEAD --format json)"
+          allocation="$(printf '%s\n' "$next" | jq -r '.allocation')"
+          case "$allocation" in
+            off|landing) ;;
+            *) echo "::error::release next named no allocation this workflow knows: '$allocation'"
+               exit 1 ;;
+          esac
+          echo "allocation=$allocation" >> "$GITHUB_OUTPUT"
+          echo "::notice::release.allocation is $allocation"
+
+      # Under `allocation: landing` nothing here proposes: the executor raises the version when a
+      # pull request lands, so master owing one means a landing went past the allocation. That
+      # is a defect to see, not a bump to propose; the run fails loudly and opens nothing.
+      - name: refuse it
+        if: steps.ask.outputs.owed == 'yes' && steps.ask.outputs.allocation == 'landing'
+        env:
+          REQUIRED: ${{ steps.ask.outputs.required }}
+          DECLARED: ${{ steps.ask.outputs.declared }}
+        run: |
+          echo "::error::master declares $DECLARED and its surface requires $REQUIRED under" \
+            "release.allocation: landing: a landing bypassed the allocation, ADR 0134." \
+            "Nothing is proposed; the integration executor raises the version at landing."
+          exit 1
 
       # The bump is written by the tool, never by this file: `release bump` raises every site
       # that states a version at once, which is the whole reason it exists — two writers
       # disagreeing is the defect ADR 0051 removed, and a workflow editing Cargo.toml with sed
       # would put it back.
       - name: raise it
-        if: steps.ask.outputs.owed == 'yes'
+        if: steps.ask.outputs.owed == 'yes' && steps.ask.outputs.allocation == 'off'
         env:
           GH_TOKEN: ${{ github.token }}
           REQUIRED: ${{ steps.ask.outputs.required }}
