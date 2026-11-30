@@ -1,0 +1,131 @@
+#!/usr/bin/env bash
+# scripts/wait-until: wait for a command to succeed, bounded in time, in memory and in signals.
+#
+#   scripts/wait-until --every <sec> --for <sec> [--max-rss-mb <n>] -- <command...>
+#
+# Runs <command> once per period until it exits 0, then prints that round's stdout and exits 0.
+# One word after `--` is a bash command line (`-- 'ssh host grep -q DONE log'`); several words
+# are an argument vector run as given. --every may be fractional (0.5); --for is whole seconds.
+#
+# Exit codes:
+#   0    the command succeeded; its stdout of that round is printed
+#   2    usage
+#   11   deadline: --for seconds passed without a success; the last round's exit status and
+#        the tail of its stderr are printed on stderr
+#   13   this process's own RSS passed --max-rss-mb (default 256)
+#   129, 130, 143   stopped by HUP, INT or TERM, at once, with every child it started gone
+#
+# Why this exists (I4899, .ai/repo/knowledge/curated/a-background-watcher-is-a-bounded-bash-script.md):
+# agents' background watchers were zsh loops of the form
+#   trap 'kill 0' EXIT TERM INT; for i in $(seq ...); do out=$(...); ...; sleep 60; done
+# In zsh 5.9, once that trap fires (an `exit`, the loop's end, a TERM), `kill 0` signals the
+# trap's own process group, the TERM handler runs again, and the process never exits while its
+# RSS grows about 9.5 MB/s; only SIGKILL stops it. On 2026-10-26 and 2026-11-30 such loops reached
+# 15-141 GB, filled swap and took the disk under the push floor. So this watcher:
+#   - is bash, whatever shell started it;
+#   - signals only the processes it started, by their own process group id, never `kill 0`;
+#   - exits on TERM, INT and HUP at once instead of handling them and carrying on;
+#   - keeps no output in shell variables: each round writes one temporary file, overwritten
+#     the next round and removed on exit;
+#   - checks its own RSS every round and stops itself past the bound;
+#   - bounds the command's own run by the deadline, so a hung ssh cannot outlive it.
+set -u
+
+usage() {
+  printf 'usage: scripts/wait-until --every <sec> --for <sec> [--max-rss-mb <n>] -- <command...>\n' >&2
+  exit 2
+}
+
+every="" deadline="" max_rss_mb=256
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --every) [ $# -ge 2 ] || usage; every=$2; shift 2 ;;
+    --for) [ $# -ge 2 ] || usage; deadline=$2; shift 2 ;;
+    --max-rss-mb) [ $# -ge 2 ] || usage; max_rss_mb=$2; shift 2 ;;
+    -h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --) shift; break ;;
+    *) usage ;;
+  esac
+done
+[ $# -ge 1 ] || usage
+printf '%s' "$every" | grep -Eq '^[0-9]+(\.[0-9]+)?$' || usage
+printf '%s' "$deadline" | grep -Eq '^[0-9]+$' || usage
+printf '%s' "$max_rss_mb" | grep -Eq '^[0-9]+$' || usage
+case "$every" in 0|0.|0.0|0.00|0.000) usage ;; esac
+[ "$max_rss_mb" -gt 0 ] || usage
+
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/wait-until.XXXXXX") || exit 1
+child="" sleeper="" timer=""
+
+# Every process this script starts is a job of its own (set -m), so it leads a process group
+# whose id is its pid. Stopping one is `kill -- -<pid>`: that group and nothing else.
+stop_group() {
+  [ -n "$1" ] || return 0
+  kill -TERM -- "-$1" 2>/dev/null || kill -TERM "$1" 2>/dev/null || true
+}
+cleanup() {
+  stop_group "$child"; stop_group "$sleeper"; stop_group "$timer"
+  child="" sleeper="" timer=""
+  rm -rf "$tmp"
+}
+on_signal() {
+  trap - EXIT HUP INT TERM
+  cleanup
+  exit "$1"
+}
+trap cleanup EXIT
+trap 'on_signal 129' HUP
+trap 'on_signal 130' INT
+trap 'on_signal 143' TERM
+set -m
+
+run_round() {
+  if [ $# -eq 1 ]; then
+    bash -c "$1" </dev/null >"$tmp/out" 2>"$tmp/err" &
+  else
+    "$@" </dev/null >"$tmp/out" 2>"$tmp/err" &
+  fi
+  child=$!
+  # The command may hang (an ssh to a host that went away); the deadline bounds it too.
+  left=$((deadline - SECONDS + 1))
+  [ "$left" -ge 1 ] || left=1
+  ( trap - HUP INT TERM; sleep "$left"; kill -TERM -- "-$child" 2>/dev/null ) </dev/null >/dev/null 2>&1 &
+  timer=$!
+  status=0
+  wait "$child" 2>/dev/null || status=$?
+  child=""
+  stop_group "$timer"; wait "$timer" 2>/dev/null; timer=""
+  return "$status"
+}
+
+SECONDS=0
+rounds=0
+last=0
+while :; do
+  rounds=$((rounds + 1))
+  if run_round "$@"; then
+    cat "$tmp/out"
+    exit 0
+  else
+    last=$?
+  fi
+  rss_kb=$(ps -o rss= -p "$$" 2>/dev/null | tr -d ' ')
+  if [ -n "$rss_kb" ] && [ "$rss_kb" -gt $((max_rss_mb * 1024)) ]; then
+    printf 'wait-until: own RSS %s KB passed the bound of %s MB after %s round(s); stopping\n' \
+      "$rss_kb" "$max_rss_mb" "$rounds" >&2
+    exit 13
+  fi
+  if [ "$SECONDS" -gt "$deadline" ]; then
+    printf 'wait-until: no success within %s s (%s round(s)); last exit %s\n' \
+      "$deadline" "$rounds" "$last" >&2
+    if [ -s "$tmp/err" ]; then
+      printf 'wait-until: the last round said on stderr:\n' >&2
+      tail -n 20 "$tmp/err" >&2
+    fi
+    exit 11
+  fi
+  sleep "$every" >/dev/null 2>&1 &
+  sleeper=$!
+  wait "$sleeper" 2>/dev/null
+  sleeper=""
+done
