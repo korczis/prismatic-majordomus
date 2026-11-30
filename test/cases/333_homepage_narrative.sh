@@ -36,7 +36,7 @@ F="$PWD/fixture"
 promises() { printf '\n[promises]\n"unattended" = ""\n' >> "$F/site/data/homepage.toml"; }
 fresh() {
   rm -rf "$F"; mkdir -p "$F/site/data/registry" "$F/site/public/plan/i0001" "$F/site/public/features/good" "$F/site/public/features/draft"
-  printf 'order = ["hero", "how", "install"]\n\n[budget]\nhtml_bytes = 4000\nassets_bytes = 100\ninline_json_bytes = 20\n' > "$F/site/data/homepage.toml"
+  printf 'order = ["hero", "how", "refuses", "install"]\n\n[budget]\nhtml_bytes = 4000\nassets_bytes = 100\ninline_json_bytes = 20\n' > "$F/site/data/homepage.toml"
   promises
   # the hand-written copy, clean: no declared word, no feature that is not stable
   printf '[hero]\ntitle = "Keep the work moving"\n' > "$F/site/data/marketing.toml"
@@ -92,7 +92,8 @@ fresh() {
 <div data-surfaces x-data="{}"><select data-surface-picker><option value="one.show" selected>one.show</option></select>
 <dl><div><dd><a data-surface-id="one.show" href="/r/">one.show</a></dd></div><div><dd data-surface="cli">majordomus one show</dd></div><div><dd><a data-surface="http" href="/docs/api/">GET /api/v1/one</a></dd></div><div><dd data-surface="mcp">majordomus_one</dd></div></dl></div></section>
 <section id="how"><dl><dt>x</dt><dd>7</dd></dl></section>
-<section id="install"><code>curl -fsSL https://x.test/install.sh | sh</code> then <code>majordomus init</code>, check with <code>majordomus --version</code> <a href="/getting-started/">go</a><div data-limits><ul><li>Scope overlap between worktrees is <code>reported</code>, never blocked.</li><li>It measures no money at all.</li></ul><a href="/limitations/">all</a></div></section>
+<section id="refuses"><div data-limits><ul><li>Scope overlap between worktrees is <code>reported</code>, never blocked.</li><li>It measures no money at all.</li></ul><a href="/limitations/">all</a></div></section>
+<section id="install"><code>curl -fsSL https://x.test/install.sh | sh</code> then <code>majordomus init</code>, check with <code>majordomus --version</code> <a href="/getting-started/">go</a></section>
 </main></body></html>
 HTML
   # one capability on every surface, and the slice the picker fetches (case 406 exercises these)
@@ -123,9 +124,9 @@ for c in substance figures sentence scenarios limits nodes honesty map install r
 # --- narrative, both directions and the order
 fresh; sed -i.bak 's#<section id="how">#<section id="extra"><a href="/x/">x</a></section><section id="how">#' "$F/site/public/index.html"
 expect_finding 10 'renders section\(s\) site/data/homepage.toml does not declare: extra' "an undeclared section"
-fresh; printf 'order = ["hero", "how", "proof", "install"]\n' > "$F/site/data/homepage.toml"
+fresh; printf 'order = ["hero", "how", "refuses", "proof", "install"]\n' > "$F/site/data/homepage.toml"
 expect_finding 10 'declares section\(s\) the homepage does not render: proof' "a declared section not rendered"
-fresh; printf 'order = ["how", "hero", "install"]\n' > "$F/site/data/homepage.toml"
+fresh; printf 'order = ["how", "hero", "refuses", "install"]\n' > "$F/site/data/homepage.toml"
 expect_finding 10 'out of the declared order' "sections out of order"
 
 # --- substance
@@ -383,6 +384,23 @@ fresh; sed -i.bak 's#<a href="/limitations/">all</a>##' "$F/site/public/index.ht
 expect_finding 10 'the data-limits block does not link /limitations/' "a limits block without the whole page"
 fresh; rm "$F/site/data/generated/readme.json"
 expect_finding 10 'limits +site/data/generated/readme.json missing' "readme.json missing"
+fresh; sed -i.bak 's#<li>It measures no money at all.</li>#<li>It measures no money.</li>#' "$F/site/public/index.html"
+expect_finding 10 "does not render 1 of the 2 Limitations bullet\\(s\\) as written" "a limitation rendered shortened"
+fresh; sed -i.bak 's#<div data-limits>#<div data-limits hidden>#' "$F/site/public/index.html"
+expect_finding 10 'the data-limits block is hidden' "a limits block the reader cannot see"
+fresh; python3 - "$F/site/public/index.html" <<'PY'
+import re, sys
+p = sys.argv[1]; s = open(p).read()
+blk = re.search(r'<div data-limits>.*?</ul><a href="/limitations/">all</a></div>', s).group(0)
+s = s.replace(blk, '<a href="/challenge/">c</a>', 1)
+s = s.replace('<a href="/getting-started/">go</a>', '<a href="/getting-started/">go</a>' + blk, 1)
+open(p, "w").write(s)
+PY
+expect_finding 10 'the data-limits block is not inside the #refuses section' "a limits block away from the refusal"
+fresh; printf '%s\n' '{"limitations_md":""}' > "$F/site/data/generated/readme.json"
+expect_finding 10 'readme.json carries no Limitations bullets' "a README with no Limitations"
+fresh; mkdir -p "$F/site/public/cs"; sed 's#<li>It measures no money at all.</li>##' "$F/site/public/index.html" > "$F/site/public/cs/index.html"
+expect_finding 10 '/cs/: the data-limits block renders 1 item\(s\)' "a language copy dropping a limitation"
 grep -q '^OK   narrative ' out.txt || { echo "    a missing readme.json stopped the other checks"; cat out.txt; exit 1; }
 # an input only these checks read is their finding when missing, and stops no other check
 fresh; rm "$F/site/data/generated/terminal.json"

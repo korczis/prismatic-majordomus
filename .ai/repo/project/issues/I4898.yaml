@@ -1,0 +1,35 @@
+id: I4898
+milestone: a-visitor-understands-and-checks-majordomus
+title: "No gate, finish or check depends on a model call; the copy says that, and a structural test holds it"
+slug: no-gate-depends-on-a-model-call
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Replace the absolute \"never invokes a model\" with the claim the code supports: no gate, `finish`, `check` or derive depends on a model call, and the optional advisors (majordomus reasoning, scripts/advisor-consult, share/advisors.yaml, ADR 0098) are consulted only on request and never decide acceptance. Declare it in docs/CLAIMS.yaml with a structural test that fails when a gate, the finish contract or a check reaches an advisor adapter, and reword every hand-written projection to it."
+why: "The I4873 claims audit of 2026-11-30 found \"never invokes a model\" in README.md, site/data/marketing.toml ([providers].boundary) and site/data/manifesto.toml with no CLAIMS.yaml id and no test. prismatic-majordomus-46 then pointed out that it is false as written: Majordomus can call models through its optional advisors (chatgpt, gemini, codex, claude-api, ollama, lmstudio). A sentence that is false as written must neither stay nor simply vanish; the narrower statement is the product's actual boundary."
+current_state: "Measured at 1ee5d5c502b: the sentence appears in README.md, docs/CLI.md, docs/CONCEPTS.md, docs/LAUNCH.md, site/content-src/the-bet-on-a-layer.md, site/data/marketing.toml and site/data/manifesto.toml; docs/CLAIMS.yaml declares no claim for it."
+desired_state: "docs/CLAIMS.yaml declares the narrower claim, guaranteed, with a test that walks the gate, finish, check and derive call paths and refuses one that reaches an advisor adapter, plus a negative fixture that adds such a call and is refused; every projection says the narrower claim."
+depends_on: []
+scope:
+  - "docs/CLAIMS.yaml"
+  - "site/data/marketing.toml"
+  - "site/data/manifesto.toml"
+  - "docs/CLI.md"
+  - "docs/CONCEPTS.md"
+  - "docs/LAUNCH.md"
+  - "site/content-src/the-bet-on-a-layer.md"
+  - "test/cases"
+non_scope:
+  - "README.md, which moves with I4897 after #3243 lands"
+  - "Removing or changing the advisors themselves"
+acceptance_criteria:
+  - "The claim is guaranteed in docs/CLAIMS.yaml and its test fails on a fixture where a gate reaches an advisor"
+  - "homepage-check `promises` passes with the reworded copy"
+validation:
+  - "scripts/ci/homepage-check"
+evidence_required:
+  - "no_gate_depends_on_a_model_call"
+serves:
+  - "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
+created_at: 2026-11-30
+updated_at: 2026-11-30

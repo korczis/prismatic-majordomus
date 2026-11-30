@@ -80,10 +80,11 @@
 #               og:description) and the built homepage title say exactly it, in its own case
 #   scenarios   the hero offers the challenge first, then exactly the use cases terminal.json
 #               derives from the recorded refusals, in their order, each linking its built page
-#   limits      the homepage says where each answer stops: a data-limits block renders every
-#               bullet of README.md's Limitations section, as readme.json carries it, and links
-#               /limitations/; the copy may not promise more than the README admits (I4873)
-#   nodes      each problem card and lifecycle step names exactly the features the product
+#   limits      the homepage says where each answer stops: one visible data-limits element
+#               inside #refuses renders every bullet of README.md's Limitations section, as
+#               readme.json carries it, whole and in order, and links /limitations/; each
+#               language copy renders as many bullets (I4873)
+#   nodes       each problem card and lifecycle step names exactly the features the product
 #               model derives for it (a domain's, or those whose commands contain the step's)
 #   product     the hero opens the product: the first interface a person opens, as the data
 #               orders them — exactly once, named by its feature, at its mount when a
@@ -489,46 +490,89 @@ elif sc:
 else:
     ok("scenarios", f"the hero offers the challenge and the {len(want_sc)} use case(s) the recorded refusals derive, each linking its page")
 
-# limits (I4873): the homepage says where each answer stops. It renders, in a data-limits
-# block, every bullet of README.md's Limitations section as scripts/generate-site-data
-# extracts it into readme.json, and links the whole page; a bullet is recognised by its
-# opening words, so the rendering (Markdown, entities, typographic quotes) does not matter.
+# limits (I4873): the homepage says where each answer stops. One visible element marked
+# data-limits, inside the #refuses section, renders every bullet of README.md's Limitations
+# section as scripts/generate-site-data extracts it into readme.json: as many list items as
+# bullets, each item the whole bullet in order. Markdown is reduced the way it renders (a
+# link to its text, code and emphasis markers dropped; underscores are kept, since an
+# identifier carries them), entities and typographic quotes are normalised on both sides.
+# Every language copy of the homepage renders as many items, its words being a translation.
 def plain_text(s):
     s = html.unescape(re.sub(r"<[^>]+>", " ", s))
     s = s.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
     # an inline tag removed before punctuation leaves "reported , never": close that gap
-    return re.sub(r"\s+([,.;:!?)])", r"\1", " ".join(s.split()))
+    s = re.sub(r"\s+([,.;:!?)])", r"\1", " ".join(s.split()))
+    return re.sub(r"([(])\s+", r"\1", s)
+
+def plain_md(s):
+    s = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", s)
+    s = re.sub(r"`([^`]*)`", r"\1", s)
+    s = re.sub(r"(\*\*|\*)(?=\S)(.+?)(?<=\S)\1", r"\2", s)
+    return plain_text(s)
+
+def element_at(doc, start):
+    """the whole element whose opening tag begins at start, nested divs counted."""
+    depth, i = 0, start
+    for m in re.finditer(r"<(/?)div\b[^>]*>", doc[start:]):
+        depth += -1 if m.group(1) else 1
+        if depth == 0:
+            return doc[start:start + m.end()]
+    return doc[start:]
+
+def limits_block(doc):
+    """(the data-limits element, its problems) in one rendered homepage."""
+    probs = []
+    opens = list(re.finditer(r"<div\b[^>]*\bdata-limits\b[^>]*>", doc))
+    if not opens:
+        return None, ["the homepage renders no data-limits block, so it does not say where each answer stops"]
+    if len(opens) > 1:
+        probs.append(f"the homepage renders {len(opens)} data-limits blocks, not one")
+    m = opens[0]
+    if re.search(r'\bhidden\b|x-show|x-cloak|display:\s*none', m.group(0)):
+        probs.append("the data-limits block is hidden")
+    sec = re.search(r'<section\b[^>]*\bid="refuses"[^>]*>', doc)
+    end = doc.find("</section>", sec.end()) if sec else -1
+    if not sec or not (sec.end() <= m.start() < end):
+        probs.append("the data-limits block is not inside the #refuses section")
+    return element_at(doc, m.start()), probs
 
 rdm = load_own(["limits"], "site/data/generated/readme.json")
 lim_md = rdm.get("limitations_md") or ""
-want_lim = []
-for item in re.split(r"(?m)^- ", lim_md)[1:]:
-    words = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", item)
-    words = re.sub(r"[`*_]", "", words)
-    want_lim.append(" ".join(words.split()[:6]))
+want_lim = [plain_md(item) for item in re.split(r"(?m)^- ", lim_md)[1:]]
 lm = []
-start = home.find("data-limits")
 if missing_inputs.get("limits"):
     pass
 elif not want_lim:
     lm.append("readme.json carries no Limitations bullets, so the homepage has nothing to say where it stops")
-elif start < 0:
-    lm.append("the homepage renders no data-limits block, so it does not say where each answer stops")
 else:
-    ends = [i for i in (home.find("<details", start), home.find("</section>", start)) if i >= 0]
-    block = home[start:min(ends) if ends else len(home)]
-    text = plain_text(block)
-    absent = [w for w in want_lim if w not in text]
-    if absent:
-        lm.append(f"the data-limits block does not render {len(absent)} of the {len(want_lim)} Limitations bullet(s): {absent!r}")
-    if not re.search(r'href="[^"]*/limitations/"', block):
-        lm.append("the data-limits block does not link /limitations/")
+    block, probs = limits_block(home)
+    lm.extend(probs)
+    if block is not None:
+        got = [plain_text(li) for li in re.findall(r"<li\b[^>]*>(.*?)</li>", block, re.S)]
+        if len(got) != len(want_lim):
+            lm.append(f"the data-limits block renders {len(got)} item(s), README.md's Limitations have {len(want_lim)}")
+        absent = [w[:60] for w, g in zip(want_lim, got) if w != g]
+        if absent:
+            lm.append(f"the data-limits block does not render {len(absent)} of the {len(want_lim)} Limitations bullet(s) as written: {absent!r}")
+        if not re.search(r'href="[^"]*/limitations/"', block):
+            lm.append("the data-limits block does not link /limitations/")
+    # every language copy of the homepage renders as many items (its words are a translation)
+    for lang in sorted(d for d in os.listdir(pub) if re.fullmatch(r"[a-z]{2}", d)):
+        lp = os.path.join(pub, lang, "index.html")
+        if not os.path.exists(lp):
+            continue
+        lblock, lprobs = limits_block(open(lp).read())
+        lm.extend(f"/{lang}/: {x}" for x in lprobs)
+        if lblock is not None:
+            n = len(re.findall(r"<li\b", lblock))
+            if n != len(want_lim):
+                lm.append(f"/{lang}/: the data-limits block renders {n} item(s), README.md's Limitations have {len(want_lim)}")
 if missing_inputs.get("limits"):
     bad("limits", f"{', '.join(missing_inputs['limits'])} missing, so where the homepage stops is not judged")
 elif lm:
     bad("limits", "; ".join(lm))
 else:
-    ok("limits", f"the homepage renders all {len(want_lim)} of README.md's Limitations bullets and links /limitations/")
+    ok("limits", f"the homepage renders all {len(want_lim)} of README.md's Limitations bullets, whole, inside #refuses, in every language, and links /limitations/")
 
 # nodes (I3224): each problem card and each lifecycle step names exactly the features the
 # product model derives for it, in weight order: a problem its domain's stable features, a

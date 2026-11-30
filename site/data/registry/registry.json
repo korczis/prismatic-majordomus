@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "d0f22e3ea6bb8d8956b674fca5c73303e5e9ad3bb31dbcbcddbb73bedc02be4c",
+    "fingerprint": "f7485839c9659f7278d06b6d39f663cd2697fb430743d1f0aacd530fcbe7c504",
     "summary": {
-      "total": 4136,
+      "total": 4139,
       "builtin": 235,
-      "declarative": 3901,
+      "declarative": 3904,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3901
+        "resource": 3904
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3911
+        "implemented": 3914
       },
       "mcp_tools": 219,
-      "mcp_resources": 3959,
+      "mcp_resources": 3962,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1332,
+        "capabilities": 1335,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "da5ed35a67ca1f7c5f4f7a8869818abcaa219f6a50c53f2bb2e6d9494b0a12dd",
+    "fingerprint": "6127b3cbb6cfcb22a89ffab78aefe079ae280770b5a054aaab03f27eefa362fb",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1332,
+      "issue": 1335,
       "knowledge": 222,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 146786
+        "bytes": 147141
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127169,6 +127169,39 @@
         "bytes": 2205
       },
       {
+        "uri": "majordomus://issue/I4897",
+        "kind": "issue",
+        "identity": "I4897",
+        "title": "The product sentence says Majordomus checks before it counts, in all six of its projections at once",
+        "description": "Change the one declared product sentence from \\\"Your AI agents say the work is done. Majordomus makes them prove it.\\\" to \\\"Your AI agents say the work is done. Majordomus checks before it counts.\\\" in one slice, in every projection homepage-check's `sentence` check binds word for word: site/data/marketing.toml [hero] title and subtitle (the declaration), README.md's bold line, site/config.toml's description, share/design/brand/social-card.svg, docs/LAUNCH.md (projected to site/content/docs/launch.md), and the tagline site/data/generated/project.json derives, together with the Czech translation memory entries of the old sentence.",
+        "path": ".ai/repo/project/issues/I4897.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3673
+      },
+      {
+        "uri": "majordomus://issue/I4898",
+        "kind": "issue",
+        "identity": "I4898",
+        "title": "No gate, finish or check depends on a model call; the copy says that, and a structural test holds it",
+        "description": "Replace the absolute \\\"never invokes a model\\\" with the claim the code supports: no gate, `finish`, `check` or derive depends on a model call, and the optional advisors (majordomus reasoning, scripts/advisor-consult, share/advisors.yaml, ADR 0098) are consulted only on request and never decide acceptance. Declare it in docs/CLAIMS.yaml with a structural test that fails when a gate, the finish contract or a check reaches an advisor adapter, and reword every hand-written projection to it.",
+        "path": ".ai/repo/project/issues/I4898.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2637
+      },
+      {
+        "uri": "majordomus://issue/I4900",
+        "kind": "issue",
+        "identity": "I4900",
+        "title": "The site probe starts one browser before it starts many, so its first batch never times out cold",
+        "description": "Before scripts/site-probe hands routes to its parallel pool (the xargs -P$SITE_PROBE_JOBS at scripts/site-probe:443), run one dump_title against a route of the shard and wait for it, so the browser's profile, font and binary caches are warm when the first SITE_PROBE_JOBS workers start at once; a warm-up that itself fails is reported as the browser failing to start, not as a route finding.",
+        "path": ".ai/repo/project/issues/I4900.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2407
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -139807,7 +139840,7 @@
         "identity": "test/cases/333_homepage_narrative.sh",
         "path": "test/cases/333_homepage_narrative.sh",
         "source_class": "case",
-        "bytes": 41245
+        "bytes": 42657
       },
       {
         "uri": "majordomus://test/test/cases/3340_a_fresh_init_leaves_doctor_clean.sh",
@@ -143924,7 +143957,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1332
+      "objects": 1335
     },
     {
       "name": "knowledge",
