@@ -632,7 +632,9 @@ pub fn enrolled_here(ctx: &Context) -> Option<String> {
     if !resolved.committed {
         return None;
     }
-    let config = resolved.declaration?.ok()?;
+    let Some(Ok(config)) = resolved.declaration else {
+        return None;
+    };
     if !config.enabled {
         return None;
     }

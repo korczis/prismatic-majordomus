@@ -1128,6 +1128,29 @@ fn enrolment_lists_this_machines_key_once_and_opens_the_mesh_here() {
         json!("127.0.0.1"),
         "a trunk copy that does not parse enrols nobody"
     );
+
+    // enrolled on the trunk again, the key listed is only this machine's while its identity
+    // file is there and loads: none is created here, and a malformed one is never replaced
+    f.commit("enrol this machine again");
+    assert_eq!(desired_host(), json!("0.0.0.0"), "the trunk lists it again");
+    let identity = state.join("majordomus").join("node.json");
+    let kept = std::fs::read_to_string(&identity).unwrap();
+    std::fs::remove_file(&identity).unwrap();
+    assert_eq!(desired_host(), json!("127.0.0.1"), "no identity file");
+    assert!(!identity.exists(), "asking creates no identity");
+    std::fs::write(&identity, "not an identity\n").unwrap();
+    assert_eq!(
+        desired_host(),
+        json!("127.0.0.1"),
+        "an identity that does not load"
+    );
+    assert_eq!(
+        std::fs::read_to_string(&identity).unwrap(),
+        "not an identity\n",
+        "a malformed identity is never replaced"
+    );
+    std::fs::write(&identity, kept).unwrap();
+    assert_eq!(desired_host(), json!("0.0.0.0"), "the identity back");
 }
 
 /// `mesh enrol` in `f` under `env` (a `None` removes the variable): the exit code, stdout
