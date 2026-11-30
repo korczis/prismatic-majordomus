@@ -1,0 +1,56 @@
+id: I4869
+milestone: a-visitor-understands-and-checks-majordomus
+title: "Every published page carries a complete share contract in its head, and site-check refuses a page that does not"
+slug: every-page-carries-its-share-contract
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "site/templates/base.html, the site's one head emitter, gives every page og:locale from a locale map declared beside the site's languages (site/i18n/languages.json), og:image with og:image:type, og:image:width and og:image:height read from the served asset by get_image_metadata, og:image:alt, and twitter:title, twitter:description, twitter:image:alt; the homepage's og:title is its title; the 404 page is noindex and names no canonical. The i18n pass (scripts/lib/site-i18n.mjs, shareTags) sets og:locale on every page and copy, emits og:locale:alternate from the same alternates it emits as hreflang, sets og:url to the canonical, and writes twitter:title and twitter:description from the finished og:title and og:description (a Tera block's text cannot be emitted twice, and the copies are translated after the template). A new validator, scripts/lib/share-check.mjs, reads every HTML file of the built tree, classifies each by a rule derived from the tree and the declarations that compose it (content, redirect, error, or a mount another generator writes: the static directories docs/generated/web.json composes and the snapshots .ai/repo/ci/pages.yaml holds), and refuses a content page whose head is incomplete, conflicting, unresolvable or unsafe; scripts/site-check relays it, so validate.yml's site-build job and pages.yml's deploy job (scripts/pages check) both stop on it."
+why: "The owner asked on 2026-11-29 that every page be optimised for search and carry Open Graph and Twitter tags to the full extent, with previews that look right when shared on X, LinkedIn and Facebook, enforced through .ai/. Measured that day on majordomus.dev (gh-pages 637a6ef32db, built from 54fcf798031): every page shares one image, /images/social-card.png, with no og:image:type, width, height or alt, no og:locale, no twitter:title, twitter:description or twitter:image:alt; the homepage's og:title is the bare product name; /no-such-page-xyz/ answers 404 with a canonical naming the homepage and the product sentence as its description. Nothing checks a page's share metadata: homepage-check holds only robots and the sitemap to site/data/nav.toml. Owner answers, recorded verbatim (session e9374997-d38f-434d-a0bc-2ec2cf9370a2, 2026-11-29T11:45Z). Q: 'gh-pages is 850.5 MB of the 1 GB Pages limit (12,620 HTML pages; 2,724 in the sitemap, half of them /cs/). A card per indexable page would add roughly 100 MB. Which granularity should the share-card renderer use?' A: 'Tiered (Recommended)' (own card for each sharable landing page, the section's card for every other page). Q: 'The brief is several PRs of work. Which slice goes first in this session?' A: 'SEO contract first (Recommended)' (complete head on every page, a built-site validator, a .ai rule, negative fixtures and a pages gate; cards follow)."
+current_state: "At origin/master 54fcf798031: site/templates/base.html:59-66 emits og:type, og:site_name, og:title, og:description, og:url, og:image (one asset for every page), twitter:card and twitter:image; :37 emits the canonical unconditionally, so 404.html names the homepage canonical; scripts/lib/site-i18n.mjs switchLanguage() rewrites canonical and hreflang for the /cs/ copies and nothing of Open Graph's locale; no check reads og:* or twitter:* of the built tree."
+desired_state: "Every content page of the built tree carries one title, one description, one canonical that resolves to a content page of the build, the full Open Graph and Twitter set with absolute https URLs, an og:image whose declared type and dimensions are the decoded asset's, og:locale agreeing with the page's language and og:locale:alternate with its hreflang alternates, and no localhost, local path or markup in any of them; the 404 page is noindex with no canonical; a redirect leads to a page the build holds; a mount another generator writes is classified by the declaration that composes it. scripts/site-check fails the build when any of this does not hold, and prints the derived inventory: published, content, indexable, noindex, redirect, error and foreign pages, and the unique share assets."
+scope:
+  - "site/templates/base.html"
+  - "site/templates/404.html"
+  - "site/i18n/languages.json"
+  - "scripts/lib/site-i18n.mjs"
+  - "scripts/lib/share-check.mjs"
+  - "scripts/lib/share-check.test.mjs"
+  - "scripts/site-check"
+  - ".ai/repo/rules/project/every-page-carries-its-share-contract.v1.md"
+  - "test/cases/4864_every_page_carries_its_share_contract.sh"
+  - "docs/GITHUB_PAGES_ARCHITECTURE.md"
+  - ".ai/repo/project/issues/I4869.yaml"
+  - ".ai/repo/project/issues/I4870.yaml"
+  - ".ai/repo/project/issues/I4871.yaml"
+  - ".ai/repo/project/issues/I4872.yaml"
+  - ".ai/repo/project/issues/I4873.yaml"
+  - ".ai/repo/project/intents/a-visitor-understands-and-checks-majordomus.yaml"
+non_scope:
+  - "A card per page or per section: the tiered renderer is its own issue (I4870)"
+  - "JSON-LD structured data, which needs the i18n pass to carry its strings into each copy (I4871)"
+  - "The heads of the mounts other generators write (/rustdoc/, the Cockpit and UI snapshots), classified here and migrated by I4872"
+  - "The README and homepage copy of the product brief (I4873)"
+  - "GitHub's repository social preview, a repository setting with no meta tag"
+acceptance_criteria:
+  - "A built content page lacking any one of title, description, canonical, og:title, og:description, og:type, og:url, og:site_name, og:locale, og:image, og:image:type, og:image:width, og:image:height, og:image:alt, twitter:card, twitter:title, twitter:description, twitter:image or twitter:image:alt is refused, naming the page and the tag"
+  - "A second canonical or any duplicated Open Graph singleton is refused; repeated og:locale:alternate is not"
+  - "A canonical naming a page the build does not hold, a redirect, an error page, or the homepage from another page is refused; og:url other than the canonical is refused"
+  - "An og:image that is missing from the build, is not an image, or whose declared type or dimensions differ from the decoded asset is refused, and so is a share asset over 500 kB"
+  - "og:locale not matching the page's language, an og:locale:alternate without a matching hreflang alternate, and an hreflang alternate not answered back are refused"
+  - "A value carrying localhost, a loopback address, a local absolute path, a raw tag or Markdown markup is refused"
+  - "A new HTML file with no head contract under no declared foreign mount is refused; a new valid page and its copy pass without being named anywhere"
+  - "The 404 page is noindex, names no canonical and is out of the sitemap; a page in the sitemap is a content page whose canonical is itself"
+  - "scripts/site-check fails when share-check exits non-zero, including when it prints no failure"
+validation:
+  - "node --test scripts/lib/share-check.test.mjs"
+  - "bash test/run.sh 4864_every_page_carries_its_share_contract"
+  - "scripts/site-build && scripts/site-check"
+evidence_required:
+  - "share_contract_refuses_each_mutation"
+  - "built_site_passes_share_check"
+serves:
+  - "a-visitor-understands-and-checks-majordomus#every-page-carries-its-share-contract"
+depends_on: []
+created_at: 2026-11-29
+updated_at: 2026-11-29

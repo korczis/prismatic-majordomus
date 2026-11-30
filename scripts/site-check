@@ -1752,6 +1752,26 @@ rm -f "$HOMEROWS"
 [ "$home_rc" = 0 ] || [ "$fails" != "$home_before" ] \
   || bad homepage "homepage-check exited $home_rc and $home_said; a failed run that recorded no failure has not passed"
 
+# 13n. every page the build publishes is classified, and every content page carries the share
+# contract in its head: one title, description and canonical, the full Open Graph and Twitter
+# set with an image whose declared type and size are the asset's, a locale agreeing with its
+# language and alternates (rule project.every-page-carries-its-share-contract). The judge is
+# scripts/lib/share-check.mjs over the built tree, relayed verbatim like homepage-check's, and
+# it owes the same verdict for silence: a failed run that recorded nothing has not passed.
+SHAREROWS="$(mktemp "${TMPDIR:-/tmp}/mj-share.XXXXXX")"; share_rc=0; share_before="$fails"
+node "$ROOT/scripts/lib/share-check.mjs" "$PUB" --root "$ROOT" > "$SHAREROWS" 2>&1 || share_rc=$?
+while IFS= read -r line; do
+  case "$line" in
+    OK*) printf '%s\n' "$line" ;;
+    FAIL*) printf '%s\n' "$line"; fails=$((fails+1)) ;;
+    *) printf 'FAIL share      %s\n' "$line"; fails=$((fails+1)) ;;
+  esac
+done < "$SHAREROWS"
+share_said="printed nothing"; [ ! -s "$SHAREROWS" ] || share_said="printed no failure"
+rm -f "$SHAREROWS"
+[ "$share_rc" = 0 ] || [ "$fails" != "$share_before" ] \
+  || bad share "share-check exited $share_rc and $share_said; a failed run that recorded no failure has not passed"
+
 # 13c. the why section links both ways: every moment reaches its commands, responsibilities and
 # claims, and every one of those pages carries a link back. A one-way link is how the section
 # drifted out of the rest of the site before — the pages knew about the tool, the tool did not

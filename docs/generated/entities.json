@@ -26,7 +26,7 @@
       "title": "Rules",
       "description": "Every rule in force here — the vendored doctrine package and this repository's own — with the class it declares, the artefacts it names as its enforcement, whether the tree holds them, and the rules either side of it in the dependency graph.",
       "weight": 46,
-      "count": 192,
+      "count": 193,
       "dir": "rules",
       "statuses": [
         "active"
@@ -176,7 +176,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1327
+      "count": 1332
     },
     {
       "kind": "knowledge",
@@ -248,7 +248,7 @@
       "route": "/rules/",
       "title": "Rules",
       "reason": null,
-      "count": 192
+      "count": 193
     },
     {
       "kind": "scope",
@@ -288,7 +288,7 @@
       "route": null,
       "title": null,
       "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-      "count": 712
+      "count": 713
     },
     {
       "kind": "use-case",
@@ -19635,6 +19635,13 @@
         },
         {
           "edge": "depends_on",
+          "label": "project.every-page-carries-its-share-contract@1",
+          "kind": "rule",
+          "route": "/rules/project-every-page-carries-its-share-contract-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
           "label": "project.execution-events-are-typed@1",
           "kind": "rule",
           "route": "/rules/project-execution-events-are-typed-1/",
@@ -20551,6 +20558,40 @@
     },
     {
       "kind": "rule",
+      "id": "majordomus://rule/project.every-page-carries-its-share-contract@1",
+      "identity": "project.every-page-carries-its-share-contract@1",
+      "slug": "project-every-page-carries-its-share-contract-1",
+      "cockpit": "/cockpit/objects/rule/project-every-page-carries-its-share-contract-1",
+      "title": "Every page the build publishes is classified, and every content page carries the full share contract in its head",
+      "status": "active",
+      "tags": [
+        "web",
+        "seo",
+        "social",
+        "projections",
+        "publication"
+      ],
+      "source": ".ai/repo/rules/project/every-page-carries-its-share-contract.v1.md",
+      "references": [
+        {
+          "edge": "depends_on",
+          "label": "project.derived-once@1",
+          "kind": "rule",
+          "route": "/rules/project-derived-once-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.homepage-tells-a-declared-story@2",
+          "kind": "rule",
+          "route": "/rules/project-homepage-tells-a-declared-story-2/",
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "rule",
       "id": "majordomus://rule/project.every-wait-is-bounded@2",
       "identity": "project.every-wait-is-bounded@2",
       "slug": "project-every-wait-is-bounded-2",
@@ -20985,6 +21026,13 @@
           "label": "adr-0210",
           "kind": "adr",
           "route": "/adrs/adr-0210/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.every-page-carries-its-share-contract@1",
+          "kind": "rule",
+          "route": "/rules/project-every-page-carries-its-share-contract-1/",
           "external": false
         }
       ]
