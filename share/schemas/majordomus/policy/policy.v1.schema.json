@@ -451,6 +451,61 @@
         }
       }
     },
+    "documents": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The generated regions of hand-written Markdown documents (I4263): each names its target file, its region and the generator that writes it; site_url is where generated links point (absent: paths inside the repository), routes the pages of this repository that site serves by kind, badges whether that site publishes the glance as live badges.",
+      "properties": {
+        "site_url": {
+          "type": "string"
+        },
+        "badges": {
+          "type": "boolean"
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "path"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "target",
+              "region",
+              "generator"
+            ],
+            "properties": {
+              "target": {
+                "type": "string"
+              },
+              "region": {
+                "type": "string"
+              },
+              "generator": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
     "benchmark": {
       "type": "object",
       "additionalProperties": false,

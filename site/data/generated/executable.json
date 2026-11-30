@@ -4208,6 +4208,13 @@
         "test": "test/cases/84_distribution_model.sh"
       },
       {
+        "id": "document-regions",
+        "implementation": "apps/majordomus-cli/src/document_regions.rs",
+        "route": "/guarantees/document-regions/",
+        "status": "guaranteed",
+        "test": "test/cases/4263_a_document_region_is_a_projection.sh"
+      },
+      {
         "id": "context-selection-counted",
         "implementation": "apps/majordomus-cli/src/economics/context.rs",
         "route": "/guarantees/context-selection-counted/",
@@ -4803,7 +4810,7 @@
   },
   "counts": {
     "capabilities": 235,
-    "claims": 93,
+    "claims": 94,
     "modules": 62
   },
   "generator": "majordomus-cli 1.4.0",

@@ -702,6 +702,17 @@ gates:
     runs: scripts/ci/merge-delivery-check
     summary: a pull request into the trunk proves, at its merge as the forge will title it, the merged and released tallies site/data/generated/delivery.json commits; each issue that would move is named with its cause, the title (retitle, then re-run) or a moved trunk or head (scripts/derive at the head, the trunk merged first if it moved); a run that is no pull request into the trunk, or a tree with no projection, has nothing to judge
 
+  # I4263/I4861: the generated regions of hand-written documents (the README's glance, plan
+  # status, profiles and commands, the generator list of docs/SCHEMAS.md) go stale when a record
+  # moves, not when a path of their own changes: a milestone changes state, a command is added to
+  # share/commands.yaml. So every plan runs it, as a check of what the executable would write now.
+  - id: document-regions
+    job: structure
+    lane: feedback
+    always: true
+    runs: bin/majordomus-cli generate --check regions
+    summary: every region documents.regions declares in the policy (README.md, docs/SCHEMAS.md, ...) says what its generator writes now, and docs/generated/glance.json, the figures of the README's live badges, is current
+
   - id: providers-data
     job: structure
     lane: feedback

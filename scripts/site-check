@@ -1136,6 +1136,40 @@ relay_check controls "$ROOT/scripts/ci/interaction-check" "OK   controls     " "
 for a in app.css js/nav.js js/search.js js/alpine.min.js js/theme.js js/mermaid.min.js js/diagrams.js js/charts.js js/echarts.min.js js/graph.js js/cytoscape.min.js images/logo-mark.svg images/logo.svg images/social-card.png favicon.svg giallo-light.css giallo-dark.css; do
   [ -f "$PUB/$a" ] || bad asset "$a missing from site/public"
 done; ok asset "css, nav, search, alpine, mermaid, echarts, cytoscape, theme, diagrams, charts, graph, images, highlighting present"
+# 7a. what the README reads live from this site (I4861): one shields.io endpoint document per
+# figure of docs/generated/glance.json, saying exactly that figure, and every chart image the
+# README embeds drawn here with its labels. The figures are the executable's (the glance
+# generator); this holds the publication to them, so a badge can never show a number the
+# repository did not count. The coverage chart needs the deployment's own reading of the forge
+# (site/data/trends.json) and is held only where the build had it.
+GLANCE="$ROOT/docs/generated/glance.json"
+# the policy decides whether the site publishes badges, not the presence of the file: a glance
+# the generator should have written and did not is a missing badge, never "badges off"
+BADGES="$(awk '/^documents:/{d=1; next} /^[^ #]/{d=0} d && /^  badges:/{print $2; exit}' "$ROOT/.ai/repo/policy.yaml")"
+if [ "$BADGES" = true ] && [ ! -f "$GLANCE" ]; then
+  bad badges "the policy publishes badges (documents.badges) and docs/generated/glance.json is absent (run: majordomus generate regions)"
+elif [ "$BADGES" = true ]; then
+  bdiff="$(jq -r '.facts[] | [.id, .label, .value, .color] | @tsv' "$GLANCE" \
+    | while IFS="$MJ_TAB" read -r b_id b_label b_value b_color; do
+        b_f="$PUB/badges/$b_id.json"
+        [ -f "$b_f" ] || { echo "/badges/$b_id.json is missing"; continue; }
+        jq -e --arg l "$b_label" --arg m "$b_value" --arg c "$b_color" \
+          '.schemaVersion == 1 and .label == $l and .message == $m and .color == $c' "$b_f" >/dev/null 2>&1 \
+          || echo "/badges/$b_id.json does not say $b_label: $b_value"
+      done)"
+  [ -z "$bdiff" ] && ok badges "every figure of the glance is a live badge saying exactly that figure" \
+    || bad badges "$(printf '%s' "$bdiff" | paste -sd';' -)"
+  cdiff=""
+  for c_name in $(grep -oE 'https://majordomus\.dev/charts/[a-z-]+\.svg' "$ROOT/README.md" | sed 's#.*/##; s#\.svg$##' | LC_ALL=C sort -u); do
+    [ "$c_name" = trends-coverage ] && [ ! -f "$SITE/data/trends.json" ] && continue
+    c_svg="$PUB/charts/$c_name.svg"
+    { [ -f "$c_svg" ] && grep -q '^<svg' "$c_svg" && grep -q '<text' "$c_svg"; } || cdiff="$cdiff /charts/$c_name.svg"
+  done
+  [ -z "$cdiff" ] && ok charts "every chart the README embeds is drawn, with its labels" \
+    || bad charts "missing or drawn without labels:$cdiff"
+else
+  ok badges "the policy publishes no badges (documents.badges is not true)"
+fi
 grep -qE '^[[:space:]]*\.dark ' "$PUB/giallo-dark.css" && ok darkcss "giallo-dark.css scoped under .dark" || bad darkcss "giallo-dark.css not scoped under .dark (site-build post-step)"
 # 7b. the status vocabulary: every state word a rendered badge carries is one the design
 # declaration files under a status. A word it does not know renders neutral and says nothing,

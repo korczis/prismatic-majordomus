@@ -437,3 +437,55 @@ projections:
     target: GEMINI.md
   - provider: bb
     target: .bb/AGENTS.md
+
+# ---------------------------------------------------------------- document regions
+# The generated parts of hand-written Markdown (I4263, docs/claims/document-regions.md): each
+# entry names a file, a region in it and the generator that writes the region; the rest of the
+# file is its author's. `majordomus update` and `majordomus generate` write them, doctor reports
+# one edited by hand, and `generate --check` (gate document-regions) one that went stale. A
+# document gains a region by an entry here and its two markers, never by a change to the tool;
+# the generators are listed in docs/SCHEMAS.md, in a region of their own.
+#
+# `site_url` is where generated links point, by the `routes` below. `badges: true` says that site publishes the glance
+# as live badges (scripts/site-build writes /badges/<id>.json from docs/generated/glance.json),
+# so the README's glance carries badge images and no figure of its own: the figures change on
+# nearly every commit, the region does not, and the README stops conflicting on them.
+documents:
+  site_url: https://majordomus.dev
+  badges: true
+  # The pages of this repository the site serves, by kind; a kind without a route links to its
+  # source in the repository. The tool's own pages (capabilities, commands) link to the site
+  # the distribution model names (share/distribution.yaml), which is this one here.
+  routes:
+    - kind: release
+      path: /changelog/
+    - kind: rules
+      path: /rules/
+    - kind: adrs
+      path: /adrs/
+    - kind: skills
+      path: /skills/
+    - kind: plan
+      path: /plan/
+    - kind: milestone
+      path: /plan/{id}/
+    - kind: cases
+      path: /evidence/
+    - kind: profiles
+      path: /profiles/
+  regions:
+    - target: README.md
+      region: glance
+      generator: glance
+    - target: README.md
+      region: plan-status
+      generator: plan-status
+    - target: README.md
+      region: profiles
+      generator: profiles
+    - target: README.md
+      region: commands
+      generator: commands
+    - target: docs/SCHEMAS.md
+      region: region-generators
+      generator: region-generators

@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-visitor-understands-and-checks-majordomus](https://majordomus.dev/plan/a-visitor-understands-and-checks-majordomus/) | ACTIVE | 6/8 | 1 | 0 | 1 | 0 | 0 | The hero links every recorded refusal and the challenge, every problem and step leads to its derived features and evidence, and the published page is probed after deploy. |
+| [a-visitor-understands-and-checks-majordomus](https://majordomus.dev/plan/a-visitor-understands-and-checks-majordomus/) | ACTIVE | 6/9 | 1 | 1 | 1 | 0 | 0 | The hero links every recorded refusal and the challenge, every problem and step leads to its derived features and evidence, and the published page is probed after deploy. |
 
 ## Issues
 
@@ -23,6 +23,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3324](https://majordomus.dev/plan/i3324/) | DONE | 2 | I3223 | After every deploy the published homepage's hero choices are probed and found reachable |
 | [I3843](https://majordomus.dev/plan/i3843/) | READY | 1 | I3134 | The homepage title says the product sentence as declared, and in Czech on the Czech homepage |
 | [I4530](https://majordomus.dev/plan/i4530/) | ACTIVE | 0 | — | The live site is probed in a real browser after every deploy and release, and the deploy is held to what it shows |
+| [I4861](https://majordomus.dev/plan/i4861/) | BLOCKED | 1 | I4263 | The README is always current: its figures, tables and charts are generated regions and live badges, held by a rule |
 
 ## Findings
 

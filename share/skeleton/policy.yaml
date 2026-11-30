@@ -219,6 +219,13 @@ projections:
   - provider: gemini
     target: GEMINI.md
 
+# Generated regions of the documents people write (I4263): one entry per region, naming the
+# Markdown file, the region (one word, unique in that file) and the generator that writes it,
+# e.g. `- {target: README.md, region: plan, generator: plan-status}` written as a block. The
+# generators are listed by `majordomus generate regions`'s documentation (docs/SCHEMAS.md);
+# `site_url` and `routes` send the links to a published site. None by default: declare a
+# `documents:` block with `regions:` to give a document one.
+
 # The user interface and the design kit it is built on (I4336). `kit` names the kit the UI
 # declares ("" is none, and the licence gate is then skipped). `visibility` is declared,
 # never fetched: a public tree never carries a licensed file of the kit, and a public tree

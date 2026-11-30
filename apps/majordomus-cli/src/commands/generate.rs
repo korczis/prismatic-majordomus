@@ -25,6 +25,7 @@ pub fn run(args: GenerateArgs) -> Result<u8> {
         GenerateTarget::Registry => &[Target::Registry],
         GenerateTarget::Allow => &[Target::Allow],
         GenerateTarget::Providers => &[Target::Providers],
+        GenerateTarget::Regions => &[Target::Regions],
         GenerateTarget::Editors => &[Target::Editors],
         GenerateTarget::Site => &[Target::Site],
         GenerateTarget::Distribution => &[Target::Distribution],
@@ -37,16 +38,31 @@ pub fn run(args: GenerateArgs) -> Result<u8> {
         GenerateTarget::Design => &[Target::Design],
         GenerateTarget::Economics => &[Target::Economics],
     };
-    let artifacts = generate::plan(&app, targets)?;
+    let planned = generate::plan(&app, targets);
+    let root = args
+        .out
+        .clone()
+        .unwrap_or_else(|| app.repository.root().to_path_buf());
+    // Asked for the document regions alone, it first says where each one stands — the one
+    // reading of their markers, which doctor, watch and update ask for instead of parsing
+    // the documents again — and does so even when the plan cannot be made (a malformed
+    // region is then one of the states it names).
+    if args.target == GenerateTarget::Regions {
+        let policy = crate::policy::LoadedPolicy::load(&app.repository)?;
+        let rendered = planned.as_deref().unwrap_or(&[]);
+        let mut out = std::io::stdout().lock();
+        for (target, region, state) in
+            crate::document_regions::states(&root, &policy.policy.documents.regions, rendered)
+        {
+            writeln!(out, "region {} {target} {region}", state.word()).map_err(Error::Transport)?;
+        }
+    }
+    let artifacts = planned?;
     // the contract before the bytes: an artifact that carries no provenance, declares an
     // encoding its suffix contradicts, or breaks the schema it names is never written and
     // never reported in sync
     let schemas = generate::GeneratedSchemas::load(&app.share.generated_schemas_dir())?;
     generate::verify(&artifacts, &schemas)?;
-    let root = args
-        .out
-        .clone()
-        .unwrap_or_else(|| app.repository.root().to_path_buf());
     // An editor's project file at a projected path that this generator did not write is the
     // person's, and nothing here overwrites it; a projection the plan no longer contains is
     // ours and stale (ADR 0140). Both only where the editors were planned.

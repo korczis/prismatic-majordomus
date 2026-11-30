@@ -132,6 +132,15 @@
       "note": "How a repository that already has a hand-written CLAUDE.md adopts Majordomus. An edit outside the markers is never drift; an edit inside them is caught. Malformed markers are refused, not guessed at."
     },
     {
+      "id": "claim:document-regions",
+      "kind": "claim",
+      "label": "Any Markdown file can hold named regions written by a generator the policy names, and a region edited by hand is drift",
+      "status": "guaranteed",
+      "route": "/guarantees/document-regions/",
+      "external": false,
+      "note": "The README's glance, profiles, commands and plan status are such regions. update and generate write them, doctor and watch report one that differs from the hash its own begin marker carries, generate --check one that no longer says what its generator would, and the text around them stays its author's."
+    },
+    {
       "id": "claim:dispatcher-wiring",
       "kind": "claim",
       "label": "Wiring is found in a hook or in any subhook of the directory that hook dispatches to",
@@ -2384,6 +2393,13 @@
       "external": false
     },
     {
+      "id": "impl:apps/majordomus-cli/src/document_regions.rs",
+      "kind": "implementation",
+      "label": "apps/majordomus-cli/src/document_regions.rs",
+      "route": null,
+      "external": false
+    },
+    {
       "id": "impl:apps/majordomus-cli/src/economics/claims.rs",
       "kind": "implementation",
       "label": "apps/majordomus-cli/src/economics/claims.rs",
@@ -4099,6 +4115,13 @@
       "route": "https://github.com/korczis/prismatic-majordomus/blob/master/test/cases/41_project_status.sh"
     },
     {
+      "id": "test:test/cases/4263_a_document_region_is_a_projection.sh",
+      "kind": "test",
+      "label": "test/cases/4263_a_document_region_is_a_projection.sh",
+      "external": true,
+      "route": "https://github.com/korczis/prismatic-majordomus/blob/master/test/cases/4263_a_document_region_is_a_projection.sh"
+    },
+    {
       "id": "test:test/cases/42_dag_waves.sh",
       "kind": "test",
       "label": "test/cases/42_dag_waves.sh",
@@ -4680,6 +4703,11 @@
     },
     {
       "source": "claim:region-projection",
+      "target": "source:docs/SCHEMAS.md",
+      "kind": "specified_by"
+    },
+    {
+      "source": "claim:document-regions",
       "target": "source:docs/SCHEMAS.md",
       "kind": "specified_by"
     },
@@ -5934,6 +5962,11 @@
       "kind": "implemented_by"
     },
     {
+      "source": "claim:document-regions",
+      "target": "impl:apps/majordomus-cli/src/document_regions.rs",
+      "kind": "implemented_by"
+    },
+    {
       "source": "claim:dispatcher-wiring",
       "target": "impl:lib/doctor.sh",
       "kind": "implemented_by"
@@ -7121,6 +7154,11 @@
     {
       "source": "claim:region-projection",
       "target": "test:test/cases/13_region_projection.sh",
+      "kind": "proved_by"
+    },
+    {
+      "source": "claim:document-regions",
+      "target": "test:test/cases/4263_a_document_region_is_a_projection.sh",
       "kind": "proved_by"
     },
     {

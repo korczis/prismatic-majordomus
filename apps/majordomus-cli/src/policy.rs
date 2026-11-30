@@ -45,6 +45,80 @@ pub struct Projection {
     pub mode: ProjectionMode,
 }
 
+/// `documents:` of the policy: which Markdown files carry a generated region, what writes
+/// each one, and where its links go.
+///
+/// ```
+/// use majordomus_cli::policy::DocumentsPolicy;
+/// let d: DocumentsPolicy = serde_json::from_str(
+///     r#"{"site_url": "https://example.org", "badges": true,
+///         "routes": [{"kind": "rules", "path": "/rules/"}],
+///         "regions": [{"target": "README.md", "region": "glance", "generator": "glance"}]}"#,
+/// ).unwrap();
+/// assert_eq!(d.regions[0].generator, "glance");
+/// assert_eq!(d.routes[0].path, "/rules/");
+/// assert!(DocumentsPolicy::default().regions.is_empty(), "absent declares no region");
+/// assert!(serde_json::from_str::<DocumentsPolicy>(r#"{"sites": 1}"#).is_err());
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
+pub struct DocumentsPolicy {
+    /// The published site the generated links point at, without a trailing slash; absent,
+    /// every link is a path inside the repository.
+    #[serde(default)]
+    pub site_url: Option<String>,
+    /// Whether that site publishes the glance as live badges under `<site_url>/badges/`
+    /// (and `docs/generated/glance.{json,yaml}` is written for it to read).
+    #[serde(default)]
+    pub badges: bool,
+    /// The pages of this repository its site serves, by kind (`release`, `rules`, `adrs`,
+    /// `skills`, `plan`, `milestone`, `cases`, `profiles`); a kind with no route links to its
+    /// source in the repository, so a link never names a page the site does not have.
+    #[serde(default)]
+    pub routes: Vec<DocumentRoute>,
+    /// Every generated region, one entry per region.
+    #[serde(default)]
+    pub regions: Vec<DocumentRegion>,
+}
+
+/// One page kind the site serves: `documents.routes[]`.
+///
+/// ```
+/// use majordomus_cli::policy::DocumentRoute;
+/// let r: DocumentRoute = serde_json::from_str(r#"{"kind": "milestone", "path": "/plan/{id}/"}"#).unwrap();
+/// assert_eq!(r.path.replace("{id}", "m1"), "/plan/m1/");
+/// assert!(serde_json::from_str::<DocumentRoute>(r#"{"kind": "x"}"#).is_err(), "a route names its path");
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DocumentRoute {
+    /// The kind of page.
+    pub kind: String,
+    /// Its path under `site_url`; `{id}` stands for the object's identity (`/plan/{id}/`).
+    pub path: String,
+}
+
+/// One generated region of a hand-written document: `documents.regions[]`.
+///
+/// ```
+/// use majordomus_cli::policy::DocumentRegion;
+/// let r: DocumentRegion = serde_json::from_str(
+///     r#"{"target": "README.md", "region": "plan", "generator": "plan-status"}"#,
+/// ).unwrap();
+/// assert_eq!((r.target.as_str(), r.region.as_str()), ("README.md", "plan"));
+/// assert!(serde_json::from_str::<DocumentRegion>(r#"{"target": "R.md", "region": "a"}"#).is_err());
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DocumentRegion {
+    /// The repository-relative Markdown file that holds the region.
+    pub target: String,
+    /// The region's name, unique within its target: what its markers carry.
+    pub region: String,
+    /// The generator that writes it, one of `GENERATORS` in the document regions module.
+    pub generator: String,
+}
+
 /// `context:` of the policy, the part the projections need.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Default)]
 pub struct ContextPolicy {
@@ -154,6 +228,11 @@ pub struct Policy {
     /// `projections:`.
     #[serde(default)]
     pub projections: Vec<Projection>,
+    /// `documents:` — the generated regions of hand-written Markdown documents, and the
+    /// site their links and live badges point at (I4263, the document regions module).
+    /// Absent declares none, and no document is touched.
+    #[serde(default)]
+    pub documents: DocumentsPolicy,
     /// `server:` — the timings a lease contest between two processes is judged by. Absent
     /// keeps the constants `lease.rs` declares, so a policy that predates the block, or one
     /// that could not be read, does not silently change how a server is taken over.

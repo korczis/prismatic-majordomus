@@ -184,6 +184,7 @@
         2,
         10,
         12,
+        13,
         15
       ],
       "tests": {
@@ -198,11 +199,13 @@
           "33_event_registry",
           "3405_a_misplaced_artifact_is_refused",
           "4225_the_fleet_pack_installs_only_what_it_lists",
-          "4257_init_keeps_a_hand_written_provider_file"
+          "4257_init_keeps_a_hand_written_provider_file",
+          "4263_a_document_region_is_a_projection"
         ],
         "negative": [
           "03_update",
-          "13_region_projection"
+          "13_region_projection",
+          "4263_a_document_region_is_a_projection"
         ]
       },
       "demo_data": {
@@ -343,6 +346,7 @@
           "4225_the_fleet_pack_installs_only_what_it_lists",
           "4226_ci_judges_from_the_kit_evidence_secret",
           "4227_a_fleet_skill_is_proved_by_its_pack",
+          "4263_a_document_region_is_a_projection",
           "4400_a_profile_axis_names_the_limit_it_derives",
           "54_session_lifecycle_hooks",
           "55_session_context",
@@ -449,6 +453,7 @@
           "21_decision_question",
           "22_history",
           "24_prompt_search",
+          "4263_a_document_region_is_a_projection",
           "708_health_sees_a_stopped_knowledge_writer",
           "83_doctor_budget",
           "95_skills"

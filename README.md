@@ -11,6 +11,21 @@
   <a href="https://majordomus.dev/roadmap/">roadmap</a>
 </p>
 
+<!-- majordomus:begin region=glance generator=glance content=91ed0db62367c77f (generated; edit the policy, then run majordomus update) -->
+
+<p align="center">
+  <a href="https://majordomus.dev/changelog/"><img alt="release, live" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fmajordomus.dev%2Fbadges%2Frelease.json"></a>
+  <a href="https://majordomus.dev/registry/"><img alt="capabilities, live" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fmajordomus.dev%2Fbadges%2Fcapabilities.json"></a>
+  <a href="https://majordomus.dev/rules/"><img alt="rules, live" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fmajordomus.dev%2Fbadges%2Frules.json"></a>
+  <a href="https://majordomus.dev/adrs/"><img alt="decisions, live" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fmajordomus.dev%2Fbadges%2Fadrs.json"></a>
+  <a href="https://majordomus.dev/skills/"><img alt="skills, live" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fmajordomus.dev%2Fbadges%2Fskills.json"></a>
+  <a href="https://majordomus.dev/plan/"><img alt="issues done, live" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fmajordomus.dev%2Fbadges%2Fissues-done.json"></a>
+  <a href="https://majordomus.dev/plan/"><img alt="issues open, live" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fmajordomus.dev%2Fbadges%2Fissues-open.json"></a>
+  <a href="https://majordomus.dev/evidence/"><img alt="test cases, live" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fmajordomus.dev%2Fbadges%2Fcases.json"></a>
+</p>
+
+<!-- majordomus:end region=glance -->
+
 # Prismatic Majordomus
 
 **Your AI agents say the work is done. Majordomus makes them prove it.**
@@ -49,6 +64,22 @@ finish: refused, 1 unmet
 ```bash
 curl -fsSL https://majordomus.dev/install.sh | sh
 ```
+
+## Live now
+
+Everything below is published from this repository at every deployment of master; the badges
+above are read from the same publication each time this page is opened.
+
+| Open | What you get |
+|---|---|
+| [The challenge](https://majordomus.dev/challenge/) | an agent strays, claims it is done and comes back; watch the contract refuse it |
+| [The plan](https://majordomus.dev/plan/) · [roadmap](https://majordomus.dev/roadmap/) · [status](docs/PLAN_STATUS.md) | every milestone and issue with its derived state, the dependency graph and what may run next |
+| [Changelog](https://majordomus.dev/changelog/) · [releases](https://github.com/korczis/prismatic-majordomus/releases) | every release with the work it carried, composed from the layer's own records |
+| [Evidence](https://majordomus.dev/evidence/) · [claims](docs/SITE_CLAIMS.md) | every claim wired to the document, the code and the test behind it |
+| [Registry](https://majordomus.dev/registry/) · [commands](https://majordomus.dev/commands/) | every capability, its MCP tool, HTTP route and command, generated from one declaration |
+| [The UI](https://majordomus.dev/docs/majordomus-ui/) · [the Cockpit](https://majordomus.dev/docs/cockpit/) | what `majordomus ui` and `/cockpit` show on your machine, screen by screen |
+| [Mesh](https://majordomus.dev/docs/mesh/) · [monitor](https://majordomus.dev/docs/monitor/) | many machines on one journal of signed sessions, claims and handovers, followed in one stream |
+| [Coverage and CI cost](https://majordomus.dev/trends/) · [token economics](https://majordomus.dev/economics/) | what each master run measured and cost, and what a session consumes with and without the tool |
 
 ## See it
 
@@ -96,13 +127,17 @@ generated from this repository at every publication:
 | [The challenge](https://majordomus.dev/challenge/) | an agent strays, claims it is done and comes back; watch it being refused | recorded run |
 | [The film](https://korczis.github.io/majordomus-reel/) | every feature in one vertical film, narration, frames and sound rendered from code, its facts derived from the release | p5.js, Cytoscape.js, Apache ECharts |
 
-Two of them as they stand at the last publication, each a link to the live chart:
+Three of them, rendered with Apache ECharts from the data of the last publication; each
+image opens the interactive chart it is drawn from, where every bar and point is a link:
 
 <p align="center">
-  <a href="https://majordomus.dev/trends/"><img src="site/static/images/readme/trends-coverage.png" alt="Coverage of master over time (lines, functions, regions), drawn with Apache ECharts on majordomus.dev/trends" width="860"></a>
+  <a href="https://majordomus.dev/plan/#chart-milestones"><img src="https://majordomus.dev/charts/plan-milestones.svg" alt="Issues of the largest milestones by derived state, drawn with Apache ECharts from the published plan; opens the interactive chart on majordomus.dev/plan" width="860"></a>
 </p>
 <p align="center">
-  <a href="https://majordomus.dev/economics/"><img src="site/static/images/readme/economics-context-selection.png" alt="Context selection at each recorded run, drawn with Apache ECharts on majordomus.dev/economics" width="860"></a>
+  <a href="https://majordomus.dev/trends/#chart-trends-coverage"><img src="https://majordomus.dev/charts/trends-coverage.svg" alt="Coverage of master over time (lines, functions, regions), drawn with Apache ECharts; opens the interactive chart on majordomus.dev/trends" width="860"></a>
+</p>
+<p align="center">
+  <a href="https://majordomus.dev/economics/#chart-context-history"><img src="https://majordomus.dev/charts/context-history.svg" alt="The context reduction ratio at each recorded run, drawn with Apache ECharts; opens the interactive chart on majordomus.dev/economics" width="860"></a>
 </p>
 
 On your own machine, `majordomus ui` serves how the delivery stands, every tile naming the
@@ -281,6 +316,9 @@ reads the same ten sentences from the same place, whichever tool it is.
 
 ## Doctrine
 
+<details>
+<summary><strong>How a principle becomes a check a machine decides, and how doctor proves the wiring</strong></summary>
+
 A principle is a sentence a worker reads. A **doctrine** is the part of a principle a
 machine can decide, and it names the code that decides it. Every rule Majordomus
 enforces is a portable rule object — one Markdown file with YAML front matter — in the
@@ -322,20 +360,29 @@ majordomus check --rule <id>   # run one rule
 
 Full model, and what was deliberately left out: [`docs/DOCTRINE.md`](docs/DOCTRINE.md).
 
+</details>
+
 ## Execution profiles
 
-| profile | capability | effort | verbosity | context | verification | checkpoint |
-|---|---|---|---|---|---|---|
-| `routine` | fast | low | terse | task, state | verify command if files changed | 30m |
-| `implementation` | standard | medium | concise | + decisions, files | verify command | 15m |
-| `debugging` | strong | high → xhigh | concise | + failing output, history | verify command, regression test | 15m |
-| `deep-work` | strongest | high → xhigh | detailed | + architecture | verify command, decision record | 30m |
+<!-- majordomus:begin region=profiles generator=profiles content=2899cce4b0388f29 (generated; edit the policy, then run majordomus update) -->
+
+| profile | for | capability | effort | verbosity | context | verification | checkpoint |
+|---|---|---|---|---|---|---|---|
+| [`debugging`](https://majordomus.dev/profiles/) | reproduce, isolate, fix, and prove a defect fixed | strong | high → xhigh | concise | task, current state, decisions, relevant files, failing output, knowledge | verify command required, regression test required | 15m |
+| [`deep-work`](https://majordomus.dev/profiles/) | design, architecture, cross-cutting change, or a problem with no known shape | strongest | high → xhigh | detailed | task, current state, decisions, relevant files, architecture notes, knowledge | verify command required, decision record required | 30m |
+| [`implementation`](https://majordomus.dev/profiles/) | build a described feature or change within a known design | standard | medium | concise | task, current state, decisions, relevant files, knowledge | verify command required | 15m |
+| [`routine`](https://majordomus.dev/profiles/) | small, well-understood changes; rename, bump, wording, one-line fixes | fast | low | terse | task, current state | - | 30m |
+
+<!-- majordomus:end region=profiles -->
 
 Capability classes are not vendor model names; the projection tells the worker to pick
 the closest its environment offers. Each axis is a separate field. Add a profile by
 adding a file. Full schema: [`docs/SCHEMAS.md`](docs/SCHEMAS.md).
 
 ## Example workflow
+
+<details>
+<summary><strong>One task from start to handover, with real output</strong></summary>
 
 ```
 $ majordomus start "fix OAuth callback" --scope lib/auth --profile debugging
@@ -364,6 +411,8 @@ Git state: advanced
 
 A walk-through with real output is in [`examples/minimal/`](examples/minimal/).
 
+</details>
+
 ## Provider adapters
 
 ```mermaid
@@ -372,6 +421,7 @@ flowchart LR
     P -->|majordomus update| A[AGENTS.md]
     P -->|majordomus update| G[GEMINI.md]
     P -->|majordomus update| T["any target the policy names"]
+    L[".ai/repo/ layer<br/>plan · profiles · records"] -->|"majordomus update<br/>(documents.regions)"| D["named regions of README.md<br/>and other documents"]
     R[".ai/repo/rules/<br/>the rules themselves"]
     C -.->|read by the worker, never copied| R
     A -.-> R
@@ -388,34 +438,66 @@ table, rule bullets, a rules or lifecycle or finish-contract heading — and a
 `share/providers/`; a repository that needs a different adapter puts its own at
 `.ai/repo/providers/<provider>.tmpl`, and the rules stay where they are.
 
+The same projection reaches the documents people write. A Markdown file the policy's
+`documents.regions` names holds generated regions between two markers, each written by a
+named generator out of the layer, and the rest of the file stays its author's; the glance,
+the profiles, the commands and the plan's status on this page are such regions. How to add
+one: [`docs/claims/document-regions.md`](docs/claims/document-regions.md).
+
 ## Commands
 
-| command | answers | writes | exit |
-|---|---|---|---|
-| `init` | create the `.ai/` layer here | yes; refuses to overwrite, `--extend` adds what is missing | 0 / 2 / 10 / 13 / 15 |
-| `migrate` | move pre-`.ai` project data from `.majordomus/` into `.ai/` | git moves, a verified backup, the index | 0 / 2 / 10 / 12 / 13 / 15 |
-| `rules` | the effective rule set: vendored baseline plus project rules, resolved | only `vendor update` | 0 / 2 / 10 / 11 / 12 / 13 / 15 |
-| `doctor` | is Majordomus itself real and wired here? | no | 0 / 2 / 10 / 12 |
-| `start <task>` | begin a scoped task under a profile | task record, ledger | 0 / 2 / 10 / 12 / 15 |
-| `check` | is the task consistent with policy, scope, state? | no (`--checkpoint` updates one timestamp) | 0 / 2 / 10 / 12 / 13 |
-| `watch` | what has drifted? | no | 0 / 2 / 10 / 11 |
-| `doctrine` | what rules are enforced, by what, and are they wired? | no | 0 / 2 / 10 / 12 / 13 |
-| `update` | regenerate projections from policy | projections | 0 / 2 / 10 / 12 / 15 |
-| `handover` | write a continuation record; `--resolve` finds one | one new file | 0 / 2 / 10 / 12 / 13 |
-| `finish` | evaluate the finish contract | task record, ledger | 0 / 2 / 10 / 12 / 13 / 15 |
-| `skills` | the repository's skills: list, show one, check every one against its contract | no | 0 / 2 / 10 / 12 / 13 |
-| `bench` | how long does every public command take here, cold and warm, against the baseline? | local evidence under `.ai/local/benchmarks/`; the baseline only with `--write-baseline` | 0 / 2 / 10 / 12 / 13 / 15 |
-| `archive` | a snapshot of the tracked tree that can be read, or checked, somewhere else | an archive under `tmp/archives/`, or wherever `--out` says | 0 / 2 / 10 / 12 / 13 / 15 |
+Every public command of the shell tool, generated from [`share/commands.yaml`](share/commands.yaml);
+each name opens its page, and the full reference is [`docs/CLI.md`](docs/CLI.md). Everything
+else is the Rust executable's: `majordomus <command> --help`, or the
+[registry](https://majordomus.dev/registry/).
 
-Exit codes are a contract: `0` ok, `2` usage, `10` contract unmet, `11` drift found,
-`12` missing artifact, `13` internal error, `15` refused. There is no "warn and
-continue". Details: [`docs/CLI.md`](docs/CLI.md).
+<!-- majordomus:begin region=commands generator=commands content=5ee967713bb0b30a (generated; edit the policy, then run majordomus update) -->
+
+| command | answers | class | exit |
+|---|---|---|---|
+| [`init`](https://majordomus.dev/commands/init/) | Create the .ai/ layer in this repository, and refuse to overwrite an existing one. | generated-output-mutating | 0 / 2 / 10 / 13 / 15 |
+| [`update`](https://majordomus.dev/commands/update/) | Regenerate every provider instruction file from the one policy, deterministically. | generated-output-mutating | 0 / 2 / 10 / 12 / 13 / 15 |
+| [`doctor`](https://majordomus.dev/commands/doctor/) | It checks governance only: is Majordomus itself healthy, and is every enforcement it declares actually wired here? | read-only | 0 / 2 / 10 / 12 |
+| [`watch`](https://majordomus.dev/commands/watch/) | What has drifted since the last update — policy, projections, state, retention. | read-only | 0 / 2 / 10 / 11 |
+| [`start`](https://majordomus.dev/commands/start/) | Begin one scoped task under a profile, and refuse while another is active. | state-mutating | 0 / 2 / 10 / 12 / 15 |
+| [`context`](https://majordomus.dev/commands/context/) | What the next worker needs to know now, in authority order and within a budget. | read-only | 0 / 2 / 10 / 11 / 12 |
+| [`checkpoint`](https://majordomus.dev/commands/checkpoint/) | Record compact progress inside the active task, so the next worker does not start over. | state-mutating | 0 / 2 / 10 / 12 / 13 / 15 |
+| [`handover`](https://majordomus.dev/commands/handover/) | Write an append-only continuation record, and resolve the most relevant prior one. | state-mutating | 0 / 2 / 10 / 12 / 13 |
+| [`check`](https://majordomus.dev/commands/check/) | Is the current task still consistent with its policy, its scope and this checkout? | read-only | 0 / 2 / 10 / 12 / 13 |
+| [`finish`](https://majordomus.dev/commands/finish/) | Evaluate the finish contract and refuse the outcome if any line of it is unmet. | state-mutating | 0 / 2 / 10 / 12 / 13 / 15 |
+| [`history`](https://majordomus.dev/commands/history/) | Read the append-only ledger back, filtered by task, event or time. | read-only | 0 / 2 / 10 / 13 / 15 |
+| [`decision`](https://majordomus.dev/commands/decision/) | Record a decision that was made between real alternatives, with its reason, and read them back. | state-mutating | 0 / 2 / 12 |
+| [`question`](https://majordomus.dev/commands/question/) | Open a question that blocks acceptance, resolve it, and list what is still open. | state-mutating | 0 / 2 / 12 |
+| [`prompt`](https://majordomus.dev/commands/prompt/) | List, show and render the repository's own prompt assets, substituting known tokens only. | read-only | 0 / 2 / 10 / 12 |
+| [`evidence`](https://majordomus.dev/commands/evidence/) | Record evidence against the active task: one obligation it declared, discharged, or one validation gate of the CI model that has reported — each as a ledger line carrying the hash of the files it was taken over. | state-mutating | 0 / 2 / 12 / 13 / 15 |
+| [`skills`](https://majordomus.dev/commands/skills/) | The repository's skills — provider-neutral procedures under the skills section — listed, shown and checked from the one catalogue every surface reads. | read-only | 0 / 2 / 10 / 12 / 13 |
+| [`capture`](https://majordomus.dev/commands/capture/) | Record the person's raw prompts from a provider hook as a record with its renderings, draw the episode boundary from the provider's own lifecycle hooks, install those hooks, reconcile and prune the archive, and report what each provider actually does here. | generated-output-mutating | 0 / 2 / 10 / 12 / 13 / 15 |
+| [`search`](https://majordomus.dev/commands/search/) | Find a durable record without reading all of them, in authority order. | read-only | 0 / 2 / 12 |
+| [`doctrine`](https://majordomus.dev/commands/doctrine/) | What rules are enforced, by what, and whether each one is actually wired. | read-only | 0 / 2 / 10 / 12 / 13 |
+| [`plan`](https://majordomus.dev/commands/plan/) | The milestone and issue model — validate it, read it, and move one issue through it. | state-mutating | 0 / 2 / 10 / 12 / 13 / 15 |
+| [`version`](https://majordomus.dev/commands/version/) | Print the version, without needing a repository or an installation. | read-only | 0 |
+| [`session`](https://majordomus.dev/commands/session/) | Open, inspect and close one execution episode. | state-mutating | 0 / 2 / 10 / 12 / 13 / 15 |
+| [`knowledge`](https://majordomus.dev/commands/knowledge/) | The compiled index over what this repository states, and the candidate records it derives from what an episode did. | state-mutating | 0 / 2 / 10 / 12 / 13 |
+| [`adr`](https://majordomus.dev/commands/adr/) | The repository's architecture decisions as objects: list, show, ask for the next free identity, propose one with provenance, and validate the whole set against this tree and every other ref. | state-mutating | 0 / 2 / 10 / 12 / 13 / 15 |
+| [`usecase`](https://majordomus.dev/commands/usecase/) | The executable use cases: list, show, validate, run against the real tool, coverage, impact, scaffold. | state-mutating | 0 / 2 / 10 / 12 / 13 |
+| [`rules`](https://majordomus.dev/commands/rules/) | The effective rule set, vendored baseline plus project rules. | generated-output-mutating | 0 / 2 / 10 / 11 / 12 / 13 / 15 |
+| [`migrate`](https://majordomus.dev/commands/migrate/) | Move pre-.ai project data from .majordomus/ into .ai/, explicitly and backed up. | generated-output-mutating | 0 / 2 / 10 / 12 / 13 / 15 |
+| [`recover`](https://majordomus.dev/commands/recover/) | Close episodes nobody ended, fold duplicate records, classify the stores' stray files. | state-mutating | 0 / 2 / 10 / 12 |
+| [`bench`](https://majordomus.dev/commands/bench/) | Time every public command of the registry, cold and warm, and compare with the baseline. | generated-output-mutating | 0 / 2 / 10 / 12 / 13 / 15 |
+| [`archive`](https://majordomus.dev/commands/archive/) | Take a snapshot of the tracked tree that can be read, or checked, somewhere else. | generated-output-mutating | 0 / 2 / 10 / 12 / 13 / 15 |
+
+Exit codes are a contract: `0` ok, `2` usage, `10` contract unmet, `11` drift found, `12` missing artifact, `13` internal error, `15` refused. There is no "warn and continue".
+
+<!-- majordomus:end region=commands -->
 
 Every command reports where its time went with `MJ_TIMING=1`, and `bench` holds the
 accepted state in a tracked baseline; how that works, and the rules behind it, is
 [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md).
 
 ## Mesh and models
+
+<details>
+<summary><strong>Several machines on one repository: identities, links, one signed journal, and the model catalogue</strong></summary>
 
 Sessions on several machines can work one repository without colliding. Each machine holds
 one Ed25519 node identity; each checkout's server is a runtime of the mesh. Runtimes find
@@ -484,7 +566,12 @@ excluded candidate. Both are ordinary capability modules: the CLI, `/api/v1/mesh
 same state. `docs/MESH.md` (threat model included) and `docs/MODELS.md` are the deep
 ends; ADR 0050, ADR 0067 and ADR 0049 are the decisions.
 
+</details>
+
 ## Worktrees
+
+<details>
+<summary><strong>Where every checkout of a branch lives, derived from git rather than chosen</strong></summary>
 
 Several sessions on one repository need several checkouts, and git has no opinion about
 where they go — so every caller has one, and the answers accumulate. Majordomus derives
@@ -511,7 +598,12 @@ uncommitted work, fingerprinted before and after. The pre-commit hook refuses a 
 branch committed from anywhere but its canonical worktree. Details:
 [`docs/WORKTREES.md`](docs/WORKTREES.md); the decision: ADR 21.
 
+</details>
+
 ## From a pull request to master
+
+<details>
+<summary><strong>How one engine takes every open pull request to master</strong></summary>
 
 Implemented is not delivered. One engine, `majordomus prs` (ADR 0101), takes every open pull
 request from the forge to master, and every surface reads its one assessment:
@@ -535,11 +627,15 @@ as one train whose top is validated once, and only one session at a time holds t
 [`docs/INTEGRATION.md`](docs/INTEGRATION.md) is the manual; `majordomus prs status` and
 `majordomus prs explain <number>` say where each pull request stands and why.
 
+</details>
+
 ## Customisation
 
 - **Rules workers read:** rule objects under `.ai/repo/rules/project/`, one Markdown
   file each; the vendored baseline changes only through `rules vendor update`.
 - **Which files are generated:** the `projections` list in the policy.
+- **Which parts of a document are generated:** `documents.regions` in the policy, one entry
+  per region and a generator from the list in [`docs/SCHEMAS.md`](docs/SCHEMAS.md#document-regions).
 - **What "done" means:** `verification.finish_requires` in the policy, plus per-profile
   `verification.*` fields.
 - **Budget for the always-loaded file:** `context.always_loaded_budget_lines`.
@@ -599,6 +695,20 @@ majordomus plan rgraph         # the same graph, as a diagram
 
 Rendered at [the roadmap](https://majordomus.dev/roadmap/), with the
 current state as a document in [`docs/PLAN_STATUS.md`](docs/PLAN_STATUS.md), one page per milestone.
+Where it stands now, generated from the same records:
+
+<!-- majordomus:begin region=plan-status generator=plan-status content=7d6e573ca7327cb4 (generated; edit the policy, then run majordomus update) -->
+
+**Active milestone:** [A durable record names the worker that wrote it](https://majordomus.dev/plan/m002/) (`M002`): A durable record either names the worker that produced it or is refused, and a record written from one session can never arrive attributed to another session's task.
+
+| milestones | count |
+|---|---|
+| PLANNED | [28](https://majordomus.dev/plan/) |
+| BLOCKED | [32](https://majordomus.dev/plan/) |
+| ACTIVE | [53](https://majordomus.dev/plan/) |
+| DONE | [7](https://majordomus.dev/plan/) |
+
+<!-- majordomus:end region=plan-status -->
 
 Each step is gated by the previous one being real, and that is an invariant rather than a
 promise: a milestone whose dependencies are not accepted is blocked, and finishing every
@@ -606,6 +716,9 @@ issue inside it does not release it. [`docs/ROADMAP.md`](docs/ROADMAP.md) explai
 ordering, the gate and the claim linkage are derived.
 
 ## Interfaces
+
+<details>
+<summary><strong>One capability registry projected to MCP, HTTP, OpenAPI, the Cockpit, the command line and the site</strong></summary>
 
 The Rust executable under [`apps/majordomus-cli/`](apps/majordomus-cli/) exposes the same
 `.ai/` layer to programs through several interfaces that are all derived from
@@ -631,7 +744,8 @@ The whole picture, with discovery, the object index and how drift is refused, is
 
 Every generated file in the repository comes out of the same executable: `majordomus
 generate` writes `docs/generated/`, `share/allow/`, the provider bootstraps `AGENTS.md`
-and `CLAUDE.md` (from the policy and the templates), and the site's registry and product
+and `CLAUDE.md` (from the policy and the templates), the generated regions of this README
+and of [`docs/SCHEMAS.md`](docs/SCHEMAS.md), and the site's registry and product
 datasets under `site/data/registry/`; `majordomus generate --check` says which of them is
 stale, and CI refuses a merge or a deploy from a stale one. The website's own generator
 consumes two of those files and nothing else of the crate, so `just derive` regenerates
@@ -793,6 +907,8 @@ shared server's lifecycle and the client configurations:
 [`docs/MCP.md`](docs/MCP.md). The kinds and their schemas are read at run time from
 [`share/kinds.yaml`](share/kinds.yaml) and [`share/schemas/`](share/schemas/), and the shell
 tool's allow-lists under `share/allow/` are generated from those schemas.
+
+</details>
 
 ## Contributing
 

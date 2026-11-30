@@ -645,6 +645,13 @@
       "source": "the policy `.ai/repo/policy.yaml` and the `gemini` template, stamped by the projection itself"
     },
     {
+      "document": "regions/README.md",
+      "format": "markdown",
+      "path": "README.md",
+      "schema": null,
+      "source": "the generated regions documents.regions[] of the policy declares for README.md; the rest of the file is its author's"
+    },
+    {
       "document": "design-mark",
       "format": "text",
       "path": "apps/majordomus-cli/src/cockpit/logo-mark.svg",
@@ -713,6 +720,13 @@
       "path": "docs/INSTALL.md",
       "schema": null,
       "source": "share/install/INSTALL.md.in (the prose) and share/distribution.yaml (every platform, name and URL)"
+    },
+    {
+      "document": "regions/docs/SCHEMAS.md",
+      "format": "markdown",
+      "path": "docs/SCHEMAS.md",
+      "schema": null,
+      "source": "the generated regions documents.regions[] of the policy declares for docs/SCHEMAS.md; the rest of the file is its author's"
     },
     {
       "document": "artifacts",
@@ -860,6 +874,20 @@
       "path": "docs/generated/entities.json",
       "schema": null,
       "source": "the composed graph under site/data/publication.toml"
+    },
+    {
+      "document": "glance",
+      "format": "json",
+      "path": "docs/generated/glance.json",
+      "schema": "majordomus/glance/v1",
+      "source": "the layer's index, the derived plan and the capability registry, counted"
+    },
+    {
+      "document": "glance",
+      "format": "yaml",
+      "path": "docs/generated/glance.yaml",
+      "schema": "majordomus/glance/v1",
+      "source": "the layer's index, the derived plan and the capability registry, counted"
     },
     {
       "document": "graph",
@@ -2549,6 +2577,15 @@
     },
     {
       "formats": [
+        "json",
+        "yaml"
+      ],
+      "id": "glance",
+      "schema": "majordomus/glance/v1",
+      "source": "the layer's index, the derived plan and the capability registry, counted"
+    },
+    {
+      "formats": [
         "json"
       ],
       "id": "graph",
@@ -3055,6 +3092,20 @@
       ],
       "id": "providers/gemini",
       "source": "the policy `.ai/repo/policy.yaml` and the `gemini` template, stamped by the projection itself"
+    },
+    {
+      "formats": [
+        "markdown"
+      ],
+      "id": "regions/README.md",
+      "source": "the generated regions documents.regions[] of the policy declares for README.md; the rest of the file is its author's"
+    },
+    {
+      "formats": [
+        "markdown"
+      ],
+      "id": "regions/docs/SCHEMAS.md",
+      "source": "the generated regions documents.regions[] of the policy declares for docs/SCHEMAS.md; the rest of the file is its author's"
     },
     {
       "formats": [

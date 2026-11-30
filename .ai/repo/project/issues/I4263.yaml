@@ -7,12 +7,24 @@ profile: implementation
 parallel_safe: true
 objective: "A projection may target any Markdown file in mode region with a named generator (plan-status, rules, knowledge, adrs, skills), checked by doctor like the provider projections."
 why: "An adopter's field report (a private Python client repository adopted from the v1.0.0-alpha.8 release on 2026-10-27, with the plan model, project rules, knowledge, skills, Claude Code capture and a GitHub projection all in use) found: the adopter wanted its README and wiki to show plan status, the rule index and the knowledge index, always current; projections cover provider files only, so it wrote its own region generator."
-current_state: "Only provider instruction files are projections."
-desired_state: "A projection may target any Markdown file in mode region with a named generator (plan-status, rules, knowledge, adrs, skills), checked by doctor like the provider projections."
+current_state: "Only provider instruction files are projections. The executable has no generator a document region could name; lib/update.sh renders provider templates only."
+desired_state: "A projection may target any Markdown file in mode region with a named generator (plan-status, rules, knowledge, adrs, skills), checked by doctor like the provider projections. Implemented as a typed generator registry in the executable (ADR 0069): the policy's documents.regions[] names target, region and generator; generate regions and update write them; doctor and watch report a hand-edited region from the hash its begin marker carries."
 scope:
   - ".ai/repo/project/issues/I4263.yaml"
   - "lib/update.sh"
+  - "lib/doctor.sh"
+  - "lib/common.sh"
   - "docs/SCHEMAS.md"
+  - "docs/CLAIMS.yaml"
+  - "docs/claims/document-regions.md"
+  - "apps/majordomus-cli/src/document_regions.rs"
+  - "apps/majordomus-cli/src/document_regions/tests.rs"
+  - "apps/majordomus-cli/tests/document_regions.rs"
+  - "apps/majordomus-cli/src/policy.rs"
+  - "apps/majordomus-cli/src/generate.rs"
+  - "share/schemas/majordomus/policy/policy.v1.schema.json"
+  - "share/schemas/generated/glance.schema.json"
+  - "scripts/gitattributes"
   - "test/cases/4263_a_document_region_is_a_projection.sh"
 depends_on: []
 acceptance_criteria:
@@ -22,5 +34,8 @@ validation:
   - "bash test/run.sh 4263_a_document_region_is_a_projection"
 evidence_required:
   - "case_adopter_documents_carry_generated_region"
+non_scope:
+  - "Next step, a follow-up: apply document regions to the other hand-written docs, from the Markdown inventory of 2026-11-29"
+  - "Next step, a follow-up: add the rules, knowledge, adrs and skills generators the objective names, one function each in GENERATORS"
 created_at: 2026-10-27
-updated_at: 2026-10-27
+updated_at: 2026-11-29

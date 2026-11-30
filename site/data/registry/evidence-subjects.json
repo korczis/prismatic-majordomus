@@ -1529,6 +1529,11 @@
     },
     {
       "kind": "claim",
+      "subject": "claim:document-regions",
+      "path": "/evidence/claims/document-regions/"
+    },
+    {
+      "kind": "claim",
       "subject": "claim:drift-watch",
       "path": "/evidence/claims/drift-watch/"
     },
@@ -8382,6 +8387,29 @@
       "mechanisms": [],
       "findings": []
     },
+    "claim:document-regions": {
+      "kind": "claim",
+      "id": "document-regions",
+      "status": "guaranteed",
+      "page": "/evidence/claims/document-regions/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "test": "suite:4263_a_document_region_is_a_projection",
+          "path": "test/cases/4263_a_document_region_is_a_projection.sh",
+          "category": "e2e",
+          "inputs": [
+            "docs/SCHEMAS.md",
+            "apps/majordomus-cli/src/document_regions.rs",
+            "test/cases/4263_a_document_region_is_a_projection.sh"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "claim:drift-watch": {
       "kind": "claim",
       "id": "drift-watch",
@@ -14880,6 +14908,12 @@
         },
         {
           "via": "negative",
+          "test": "suite:4263_a_document_region_is_a_projection",
+          "path": "test/cases/4263_a_document_region_is_a_projection.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
           "test": "suite:4400_a_profile_axis_names_the_limit_it_derives",
           "path": "test/cases/4400_a_profile_axis_names_the_limit_it_derives.sh",
           "category": "e2e"
@@ -19462,6 +19496,12 @@
           "category": "e2e"
         },
         {
+          "via": "behaviour",
+          "test": "suite:4263_a_document_region_is_a_projection",
+          "path": "test/cases/4263_a_document_region_is_a_projection.sh",
+          "category": "e2e"
+        },
+        {
           "via": "negative",
           "test": "suite:03_update",
           "path": "test/cases/03_update.sh",
@@ -19471,6 +19511,12 @@
           "via": "negative",
           "test": "suite:13_region_projection",
           "path": "test/cases/13_region_projection.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4263_a_document_region_is_a_projection",
+          "path": "test/cases/4263_a_document_region_is_a_projection.sh",
           "category": "e2e"
         }
       ],
@@ -19648,6 +19694,12 @@
           "via": "negative",
           "test": "suite:24_prompt_search",
           "path": "test/cases/24_prompt_search.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4263_a_document_region_is_a_projection",
+          "path": "test/cases/4263_a_document_region_is_a_projection.sh",
           "category": "e2e"
         },
         {
@@ -27784,6 +27836,47 @@
       "mechanisms": [],
       "findings": []
     },
+    "rule:project.readme-figures-are-generated": {
+      "kind": "rule",
+      "id": "project.readme-figures-are-generated",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:3365_the_readme_exit_codes_are_the_contracts",
+          "path": "test/cases/3365_the_readme_exit_codes_are_the_contracts.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/3365_the_readme_exit_codes_are_the_contracts.sh",
+            ".ai/repo/rules/project/readme-figures-are-generated.v1.md"
+          ]
+        },
+        {
+          "via": "rule",
+          "test": "suite:4263_a_document_region_is_a_projection",
+          "path": "test/cases/4263_a_document_region_is_a_projection.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/4263_a_document_region_is_a_projection.sh",
+            ".ai/repo/rules/project/readme-figures-are-generated.v1.md"
+          ]
+        },
+        {
+          "via": "rule",
+          "test": "suite:4833_the_readme_reads_its_figures_live",
+          "path": "test/cases/4833_the_readme_reads_its_figures_live.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/4833_the_readme_reads_its_figures_live.sh",
+            ".ai/repo/rules/project/readme-figures-are-generated.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "rule:project.reclaim-only-what-you-own": {
       "kind": "rule",
       "id": "project.reclaim-only-what-you-own",
@@ -30486,6 +30579,7 @@
     "crate:dashboard",
     "crate:directories",
     "crate:discovery_has_its_owners",
+    "crate:document_regions",
     "crate:economics",
     "crate:editors",
     "crate:engine",
@@ -30692,7 +30786,6 @@
     "suite:3362_every_snapshot_read_can_ask_the_forge",
     "suite:3363_what_mutates_is_said_as_it_is",
     "suite:3364_a_page_names_the_layout_in_force",
-    "suite:3365_the_readme_exit_codes_are_the_contracts",
     "suite:3366_a_proof_word_is_earned",
     "suite:3367_a_session_is_told_what_to_proceed_with_and_why",
     "suite:3380_the_blackboard_is_one_projection",
