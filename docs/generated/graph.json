@@ -85397,6 +85397,47 @@
         }
       },
       {
+        "id": "majordomus://issue/I4878",
+        "kind": "issue",
+        "label": "I4878",
+        "summary": "A repeated devtask.implement request never starts a second run, also concurrently and under load, and case 4003 reports the count it read",
+        "route": "/cockpit/objects/issue/i4878",
+        "source": ".ai/repo/project/issues/I4878.yaml",
+        "facts": {
+          "created_at": "2026-11-30",
+          "depends_on": [
+            "I4003"
+          ],
+          "evidence_required": [
+            "concurrent_implement_requests_start_one_run",
+            "case_4003_devtask_implement_claims_creates_and_starts_once"
+          ],
+          "milestone": "a-session-proceeds-through-the-mesh",
+          "non_scope": [
+            "The speed of case 4003 or of the before-push plan on a loaded machine",
+            "A delay, barrier or test hook in product code: the interleaving is forced by the test's own fixture",
+            "executions.start's own key admission, which ExecutionStore::create_once already decides under one lock (I4000)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/capability/builtin/devtask.rs",
+            "apps/majordomus-cli/src/execution/store.rs",
+            "test/cases/4003_devtask_implement_claims_creates_and_starts_once.sh",
+            ".ai/repo/project/issues/I4878.yaml"
+          ],
+          "serves": [
+            "a-session-proceeds-through-the-mesh#an-implement-request-runs-once"
+          ],
+          "slug": "a-repeated-devtask-request-starts-once",
+          "updated_at": "2026-11-30",
+          "validation": [
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4003_devtask_implement_claims_creates_and_starts_once"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -156531,6 +156572,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4878",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4878",
+        "target": "majordomus://issue/I4003",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4878",
+        "target": "majordomus://milestone/a-session-proceeds-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -169527,8 +169583,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4607,
-      "edges": 10378,
+      "nodes": 4608,
+      "edges": 10381,
       "acyclic": false,
       "truncated": false
     }

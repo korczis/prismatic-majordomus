@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-session-proceeds-through-the-mesh](https://majordomus.dev/plan/a-session-proceeds-through-the-mesh/) | PLANNED | 0/18 | 11 | 7 | 0 | 0 | 0 | A session asks /proceed what to do, receives one idempotent work order derived from intent_realization and the claim-aware plan, takes it under a mesh claim held by the run, starts it once, reports it and schedules its own next step until the intent is met; /watchdog wakes, hands over and reaps a stalled loop from deadlines; heavy work shares the machine through one slot. |
+| [a-session-proceeds-through-the-mesh](https://majordomus.dev/plan/a-session-proceeds-through-the-mesh/) | PLANNED | 0/19 | 11 | 8 | 0 | 0 | 0 | A session asks /proceed what to do, receives one idempotent work order derived from intent_realization and the claim-aware plan, takes it under a mesh claim held by the run, starts it once, reports it and schedules its own next step until the intent is met; /watchdog wakes, hands over and reaps a stalled loop from deadlines; heavy work shares the machine through one slot. |
 
 ## Issues
 
@@ -33,6 +33,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4742](https://majordomus.dev/plan/i4742/) | BLOCKED | 2 | I4006, I4670 | Who runs a long-lived service is a mesh record, and a helper whose launcher died is named an orphan |
 | [I4753](https://majordomus.dev/plan/i4753/) | READY | 0 | — | Starting work on an issue takes an exclusive mesh claim on that issue, and a second session that starts the same issue is refused with the holder named |
 | [I4754](https://majordomus.dev/plan/i4754/) | READY | 0 | — | Overlapping pull requests of different sessions get a proposed landing order, sent to each owning session for agreement, and the lander keeps an agreed order |
+| [I4878](https://majordomus.dev/plan/i4878/) | BLOCKED | 3 | I4003 | A repeated devtask.implement request never starts a second run, also concurrently and under load, and case 4003 reports the count it read |
 
 ## Findings
 
