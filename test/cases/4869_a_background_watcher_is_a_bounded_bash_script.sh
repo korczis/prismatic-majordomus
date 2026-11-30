@@ -87,8 +87,11 @@ left=$(find "$TMPDIR" -name 'wait-until.*' | wc -l | tr -d ' ')
 
 echo "  6 280 rounds keep its RSS flat"
 echo 0 > "$S/n"
+# The counter is replaced by a rename, so a read here never meets a file the round is
+# still writing (an empty read is not a number).
 "$W" --every 0.01 --for 120 -- \
-  "n=\$(cat '$S/n'); echo \$((n+1)) > '$S/n'; [ \$n -ge 400 ]" >/dev/null 2>&1 &
+  "n=\$(cat '$S/n'); echo \$((n+1)) > '$S/n.new' && mv '$S/n.new' '$S/n'; [ \$n -ge 400 ]" \
+  >/dev/null 2>&1 &
 w=$!
 for _ in $(seq 1 200); do [ "$(cat "$S/n")" -ge 20 ] && break; sleep 0.05; done
 r1=$(ps -o rss= -p "$w" | tr -d ' '); n1=$(cat "$S/n")
