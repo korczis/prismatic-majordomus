@@ -178,7 +178,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <code class="font-mono text-heading">majordomus://skill/integrator</code>
       <span class="mj-badge mj-badge--active relative" data-status="active"><span aria-hidden="true">•</span>aktivní</span>
 
-      <span class="font-mono text-xs text-body-subtle">verze 7</span><span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading">integrace</span><span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading">přistání</span><span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading">ci</span><span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading">release</span><span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading">delivery</span><span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading">mesh</span>
+      <span class="font-mono text-xs text-body-subtle">verze 8</span><span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading">integrace</span><span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading">přistání</span><span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading">ci</span><span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading">release</span><span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading">delivery</span><span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading">mesh</span>
     </div>
     <div class="mb-8 grid gap-4 sm:grid-cols-2">
       <div class="rounded-base border border-default bg-neutral-primary-soft p-4">
@@ -299,6 +299,17 @@ failed seven cases on master and on the top alike. Before a member is blamed or 
 run the failing cases on the base on the same host (<code>bash test/run.sh &lt;cases&gt;</code> in a
 detached worktree of master); identical failures are the host's, and the top is judged
 on a host whose pinned tools match (the macOS differences of <code>docs/INTEGRATION.md</code> aside).</li>
+<li><strong>A case red on every top is a finding until its cause is named.</strong> Calling a failure the
+host's names what the host lacks that CI's job has, and then asks whether every place the
+changed code runs has it. Case 10 failed on the judging host of trains 29 to 32 the same
+way ("plan delivery --at exits 12 in the fixture") and was read as a host quirk; it was
+#2946 (I3769) calling an executable that <code>pages.yml</code>'s deploy job does not have, so CI's
+job, which had one, was green, and master's first Pages run after train 32 (42339976144)
+died at build. Fixed by #2959 and #2960; the same failure on four tops was the evidence.</li>
+<li><strong>Read the red job, not the fan-ins.</strong> A pull request's run that is not an
+<code>integration/*</code> branch cancels itself at its first red ("a failed branch run ends here"),
+so every other shard then reads <code>cancelled</code>. The job to read is the one with a failed step:
+<code>gh api repos/&lt;owner&gt;/&lt;repo&gt;/actions/runs/&lt;id&gt;/jobs --jq '.jobs[] | select([.steps[] | select(.conclusion == "failure")] | length &gt; 0) | .name'</code>.</li>
 <li><strong>Run what the budget leaves out when a record is renamed.</strong> <code>run-plan --before-push</code>
 runs a structure gate only when CI recorded it at 15 s or less and the sum stays within
 120 s (<code>.ai/repo/ci/structure-durations.tsv</code>), so core-check and knowledge-nodes are
@@ -411,9 +422,9 @@ its run or commit, and the blocker with its owner where it stopped.</p>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Odkud to pochází</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/54fcf798031378b5cdb6a25ae1e824b6d0a7c550/.ai/repo/skills/integrator/SKILL.md">.ai/repo/skills/integrator/SKILL.md</a></dd>
-      <dt class="text-body-subtle">hash obsahu</dt><dd class="min-w-0 break-all font-mono text-heading">51978699e1a3308de263a3de1b9e3e17a8578f931cebcb30da0e6617d12d37fb</dd>
-      <dt class="text-body-subtle">kontrakt</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/54fcf798031378b5cdb6a25ae1e824b6d0a7c550/share/schemas/majordomus/skill/skill.v1.schema.json">share/schemas/majordomus/skill/skill.v1.schema.json</a></dd>
+      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/ce920ad21fc3dcf86610fa14458fd53721edbeb0/.ai/repo/skills/integrator/SKILL.md">.ai/repo/skills/integrator/SKILL.md</a></dd>
+      <dt class="text-body-subtle">hash obsahu</dt><dd class="min-w-0 break-all font-mono text-heading">821e2a6c78af03e565061b428ee7e0509670f524dde09838d9fab36b02187e51</dd>
+      <dt class="text-body-subtle">kontrakt</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/ce920ad21fc3dcf86610fa14458fd53721edbeb0/share/schemas/majordomus/skill/skill.v1.schema.json">share/schemas/majordomus/skill/skill.v1.schema.json</a></dd>
       <dt class="text-body-subtle">dostupné také jako</dt><dd class="min-w-0 font-mono text-heading">Zdroj MCP <code>majordomus://skill/integrator</code> · <code>majordomus skills show integrator</code></dd>
     </dl>
     <p class="mt-3 text-sm text-body">Tato stránka je vygenerována z výše uvedeného souboru pomocí <code class="font-mono text-heading">scripts/generate-site-data</code>; úprava stránky nic nezmění, úprava souboru změní všechny povrchy.</p>
@@ -468,16 +479,16 @@ its run or commit, and the blocker with its owner where it stopped.</p>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/54fcf798031378b5cdb6a25ae1e824b6d0a7c550/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/54fcf798031378b5cdb6a25ae1e824b6d0a7c550/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/54fcf798031378b5cdb6a25ae1e824b6d0a7c550/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/ce920ad21fc3dcf86610fa14458fd53721edbeb0/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/ce920ad21fc3dcf86610fa14458fd53721edbeb0/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/ce920ad21fc3dcf86610fa14458fd53721edbeb0/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.4.0">v1.4.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/54fcf798031378b5cdb6a25ae1e824b6d0a7c550" class="font-mono underline">54fcf79</a> · inputs <span class="font-mono">f90d3b066257</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.4.0">v1.4.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/ce920ad21fc3dcf86610fa14458fd53721edbeb0" class="font-mono underline">ce920ad</a> · inputs <span class="font-mono">053ea86d17eb</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

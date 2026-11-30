@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "54fcf798031378b5cdb6a25ae1e824b6d0a7c550",
+  "commit": "ce920ad21fc3dcf86610fa14458fd53721edbeb0",
   "source_version": "1.4.0",
-  "registry_fingerprint": "936e730dc883347b5fa755e5f4f28acdeec61f573d01122e00c029741b65f0fc"
+  "registry_fingerprint": "5a4c3664b6a62c6ba91fb98689d206c5e5ad9ad415d7bf6a5c1e15c66d739f87"
  },
  "counts": {
-  "pages": 6689,
-  "capabilities": 4129,
+  "pages": 6705,
+  "capabilities": 4152,
   "cli_commands": 130,
   "http_routes": 223,
   "mcp_tools": 219,
-  "mcp_resources": 3952,
+  "mcp_resources": 3975,
   "modules": 96
  },
  "kinds": [
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1327
+   "count": 1335
   },
   {
    "kind": "knowledge",
@@ -166,7 +166,7 @@
    "route": null,
    "title": null,
    "reason": "Curated knowledge is written for the worker reading the layer, not for a visitor: it is the orientation a session starts from, and it changes with the work rather than with the product.",
-   "count": 222
+   "count": 233
   },
   {
    "kind": "mesh-declaration",
@@ -270,7 +270,7 @@
    "route": null,
    "title": null,
    "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-   "count": 712
+   "count": 716
   },
   {
    "kind": "use-case",
@@ -15839,7 +15839,7 @@
   {
    "route": "/cs/plan/i4524/",
    "title": "I4524 — Telemetry does not run for a validate run that was cancelled",
-   "description": "The export job of .github/workflows/telemetry.yml carries `if: github.event.workflow_run.conclusion != 'cancelled'`. A validate run that was cancelled then starts no telemetry job and takes no hosted runner slot: the workflow run is recorded as skipped and no runner is assigned. The model .ai/repo/ci/telemetry.yaml declares the same condition (trigger.skip_conclusions: [cancelled]), and the workflow stays its adapter. Case 4524 reads the workflow and the model and fails when the job has no such condition or when the two disagree. docs/CI.md, section Telemetry, says a cancelled run is not exported, and why.",
+   "description": "The export job of .github/workflows/telemetry.yml carries `if: github.event.workflow_run.conclusion != 'cancelled'`. A validate run that was cancelled then starts no telemetry job and takes no hosted runner slot: the workflow run is recorded as skipped and no runner is assigned. The model .ai/repo/ci/telemetry.yaml declares the same condition (trigger.skip_conclusions: [cancelled]), and the workflow stays its adapter. Case 4653 reads the workflow and the model and fails when the job has no such condition or when the two disagree. docs/CI.md, section Telemetry, says a cancelled run is not exported, and why.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -16095,6 +16095,12 @@
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
+   "route": "/cs/plan/i4610/",
+   "title": "I4610 — The pre-push finish --check names a pushed tree that its branch's last finished task did not verify, and says what to do",
+   "description": "Once a task is finished, `finish --check` compares the tree of the commit a push publishes for this checkout's branch with the `verify.tree` of the branch's last `task.finished` event, and when they differ prints both tree ids and the remedy: re-run the verification over the pushed tree, or say why not. The policy key `verification.pushed_tree_unverified` (off, info, warning, error) decides the level; absent is warning, error refuses the push.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
    "route": "/cs/plan/i4612/",
    "title": "I4612 — The skills-unenforced remedy an adopter can follow: declare the CI model's gate that runs `skills verify`, not this tree's `scripts/ci-plan`",
    "description": "When an active skill is unenforced because no CI gate selected by a change to its SKILL.md runs `skills verify`, the finding's remedy says what an adopter does: declare `.ai/repo/ci/gates.yaml` (or extend it) with a gate whose `runs` contains `majordomus skills verify`, selected by a class matching the skill's path, and run that command in a CI job. `scripts/ci-plan` is named only where it exists.",
@@ -16158,6 +16164,12 @@
    "route": "/cs/plan/i4634/",
    "title": "I4634 — A pull request does not land a merge whose delivery differs from the committed projection: plan.delivery reads an anticipated merge and a combined top's member merges, and the gate merge-delivery refuses the rest",
    "description": "`majordomus plan delivery --at <commit> --merge-title <t> --merge-branch <b>` reads the commit as the merge into the trunk of a pull request with that title and head branch, as the forge's merge commit will name it, and its source `anticipated_merge` says so. Without `at` the inputs are refused. The merge subject the landing seat writes for a member of a combined top, `Merge #<n> (<branch>) into the combined top on <sha>`, names that pull request and branch, so a top's head proves its members before it merges. The gate merge-delivery (scripts/ci/merge-delivery-check, job structure, every plan) reads the pull request's title, head branch and base from the runner's event, asks the executable for the delivery at the checked-out test merge with and without the anticipated merge, and refuses (exit 10) when its merged or released tally differs from site/data/generated/delivery.json. It names each issue that would move, with its cause and remedy: the title or branch (retitle, then re-run, because a retitle starts no validate run) or a trunk or head that moved (merge the trunk, run scripts/derive).",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4652/",
+   "title": "I4652 — start's refusal over an active task names who opened it and how long ago, and offers a worktree of its own when that task is another session's",
+   "description": "When `majordomus start` meets an active task in the checkout it still refuses (exit 15), and the refusal now says whose task it is: the episode that opened it (task.started's session, mj_task_opening_session), whether that episode is still open here, its worker and provider session when the open record carries them, and the task's age from started_at. When the opener is a session other than the caller's, the refusal names `majordomus worktree create <branch>` and `cd \\\"$(majordomus worktree path <branch>)\\\"` as the way forward before finish or handover --close, because closing another session's task is not the caller's to do. When the caller opened the task, the advice stays finish or handover --close.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -16266,6 +16278,42 @@
    "route": "/cs/plan/i4685/",
    "title": "I4685 — The published-site gate resolves the deploy subject's abbreviated commit once, so an abbreviation that is ambiguous in the reading clone is still the commit it names",
    "description": "scripts/ci/pages-check resolves the abbreviated commit named by the deploy subject once, as a commit (`git rev-parse --verify <abbrev>^{commit}`). It then asks every git question with that full id: the ancestry test against the trunk, the distance behind it, the published tree's web.json and pages.yaml, and the owed-publication range. The abbreviation stays what the served identity is compared against.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4701/",
+   "title": "I4701 — A commit that adds an issue's record is that issue's creation, never its delivery, whatever else the commit changes",
+   "description": "plan.delivery passes over, for one issue, every naming commit or merge whose change against its first parent adds that issue's record (`.ai/repo/project/issues/<id>.yaml` absent before, present after). The commit created the issue, so it cannot have delivered it. The rule is per issue: other issues the same commit names are judged as before, and a commit that only plans stays planning by I2749's path rule. The newest commit passed over this way is reported in the issue's `planned` proof with `via: created`, so a reader sees why the commit that names the issue did not make it merged.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4702/",
+   "title": "I4702 — An issue whose work is its records declares `delivery: record`, and drift reads it as delivered by its evidence, not as done without trace",
+   "description": "Add an optional `delivery` field to the issue schema, with the values `change` (the default) and `record`. An issue that declares `delivery: record` is delivered by its own stamps and evidence: its work is a record, a decision or an observation, and no merge will name it. plan delivery reports its stage as `record` once it is DONE. plan drift never classes it as done_without_trace. Its delivery is a merge only if a commit outside the plan's records names it, and then drift reports that commit as a contradiction of the declaration. plan validate, in both plan engines, refuses `delivery: record` on an issue whose scope names a path outside `.ai/repo/` and the projections derived from it. The remedy of done_without_trace names the field.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4703/",
+   "title": "I4703 — A task another session opened is closed only when the liveness predicate says its worktree is reclaimable; otherwise finish refuses and names the evidence of life",
+   "description": "When the caller of `finish` (any outcome) or `handover` is not the episode that opened the active task, the runtime asks the one liveness predicate of I4346 (worktree.liveness) about the task's worktree before it writes anything. It proceeds only on `reclaim`. On `keep`, it refuses with exit 15 and names each piece of evidence of life: a process whose working directory is inside the worktree (other than the caller and the server), a file in the worktree's index or work tree changed since the task's last checkpoint and not in a commit, a mtime newer than the policy's session.stranded_after, or a mesh claim or board announcement that names the worktree. A predicate that cannot read its input refuses, as every destructive sweep does (project.destructive-sweeps-fail-closed). The caller's own task, judged by the ADR 0164 attribution as today, is never asked. The same check guards `recover tasks` (I4416). A refused close is a ledger event, task.close_refused, carrying the evidence.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4704/",
+   "title": "I4704 — plan.findings derives every open finding from the layer: what is blocked, left out of scope with no follow-up, handed to another repository, not run, partial or drifting, each with its locator",
+   "description": "A read-only capability plan.findings (CLI `majordomus plan findings [--json] [--live]`, MCP majordomus_plan_findings, GET /api/v1/plan/findings) answers one list of findings computed from the layer and written by nobody. Each finding has `kind`, `text`, `path`, `line`, `record`, `follow_up` (the open issue ids that take it over, empty when none does) and `label`. The label is OBSERVED when a record states the open status itself, and DERIVED when the answer computed it from several records. Built-in kinds: `blocked` (an open issue with a dependency that is not done, naming the blocker), `out-of-scope` (a non_scope entry of a DONE issue that no open issue cites), `not-run` and `partial` (an evidence result or a task outcome carrying a status the policy declares open, such as NOT RUN, PARTIAL or FAIL), `outbound` (an intent, critique or proposal addressed to another repository with no recorded answer), and `drift` (plan.drift's non-advisory findings, read only with `--live`, since they depend on the moment). A repository adds its own vocabulary under a policy key `findings:` (open statuses, Markdown table columns, front-matter fields and an in-document marker). The output carries the same fields as a repository-local generator that an adopter already runs, so that generator can become a thin projection of this capability. A derived page under docs/ is regenerated by the existing derive step and checked fresh by it.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4705/",
+   "title": "I4705 — Every source reference in a tracked document resolves, checked by one capability, and a document declared live refuses a commit that leaves one of its references dangling",
+   "description": "A read-only capability refs (CLI `majordomus refs check|index|impact`, MCP majordomus_refs_check, GET /api/v1/refs) reads the source references in tracked Markdown and judges each against the tree. A reference is an inline code span whose first segment is a tracked top-level entry, in one of the forms `path`, `path/`, `path:Symbol` or `path:line[-line]`, or a pathspec in a front-matter `tracks:` list. A file must be tracked. A directory must hold tracked files. A symbol must occur as a whole word in its file. A line must exist in the file, and a line reference whose document also quotes the cited text is judged against that text. A pathspec must match at least one file. `check` names each dangling reference with its document and line and exits 10. `index` answers the reverse index from each cited file to the documents that cite it. `impact <rev-range>` names the documents citing a file the range changed. The policy key `references.live` declares the documents, such as a capability matrix or a status table, whose references must always resolve. The derive step and the pre-commit doctor refuse a change that leaves one of them dangling, while any other document is reported only. A document whose front matter says `status: superseded` or `deprecated` is history and is not judged. The resolver is the one I4583 uses for outbound drafts, not a second one.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4706/",
+   "title": "I4706 — A dependency the policy declares consumed from outside changes only by a pin bump to a commit its upstream holds, and every other change to it is refused at commit and at push",
+   "description": "A policy key `dependencies.consumed` lists the paths of dependencies that the repository consumes and must never edit. Each entry is a git submodule, or a vendored directory with a declared sync command, and names its upstream (a remote URL and optionally a branch). commit.validate, run by the commit-msg hook, and `finish --check`, run by the pre-push hook, judge each commit that touches such a path. For a submodule, the only allowed change is its gitlink, moving to a commit that is reachable from the declared upstream branch or tag at the time of the check. A gitlink that points at a commit the upstream does not hold is refused, because that commit was made by editing the dependency locally. For a vendored directory, a change is allowed only when the commit's trailer names the declared sync command and the tree equals what that command produces. doctor names a declared submodule whose checkout is dirty or detached from its pinned commit. A refusal names the path, the commit and the remedy: change the dependency upstream, then bump the pin.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -33767,7 +33815,7 @@
   {
    "route": "/plan/i4524/",
    "title": "I4524 — Telemetry does not run for a validate run that was cancelled",
-   "description": "The export job of .github/workflows/telemetry.yml carries `if: github.event.workflow_run.conclusion != 'cancelled'`. A validate run that was cancelled then starts no telemetry job and takes no hosted runner slot: the workflow run is recorded as skipped and no runner is assigned. The model .ai/repo/ci/telemetry.yaml declares the same condition (trigger.skip_conclusions: [cancelled]), and the workflow stays its adapter. Case 4524 reads the workflow and the model and fails when the job has no such condition or when the two disagree. docs/CI.md, section Telemetry, says a cancelled run is not exported, and why.",
+   "description": "The export job of .github/workflows/telemetry.yml carries `if: github.event.workflow_run.conclusion != 'cancelled'`. A validate run that was cancelled then starts no telemetry job and takes no hosted runner slot: the workflow run is recorded as skipped and no runner is assigned. The model .ai/repo/ci/telemetry.yaml declares the same condition (trigger.skip_conclusions: [cancelled]), and the workflow stays its adapter. Case 4653 reads the workflow and the model and fails when the job has no such condition or when the two disagree. docs/CI.md, section Telemetry, says a cancelled run is not exported, and why.",
    "section": "The plan"
   },
   {
@@ -34023,6 +34071,12 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i4610/",
+   "title": "I4610 — The pre-push finish --check names a pushed tree that its branch's last finished task did not verify, and says what to do",
+   "description": "Once a task is finished, `finish --check` compares the tree of the commit a push publishes for this checkout's branch with the `verify.tree` of the branch's last `task.finished` event, and when they differ prints both tree ids and the remedy: re-run the verification over the pushed tree, or say why not. The policy key `verification.pushed_tree_unverified` (off, info, warning, error) decides the level; absent is warning, error refuses the push.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/i4612/",
    "title": "I4612 — The skills-unenforced remedy an adopter can follow: declare the CI model's gate that runs `skills verify`, not this tree's `scripts/ci-plan`",
    "description": "When an active skill is unenforced because no CI gate selected by a change to its SKILL.md runs `skills verify`, the finding's remedy says what an adopter does: declare `.ai/repo/ci/gates.yaml` (or extend it) with a gate whose `runs` contains `majordomus skills verify`, selected by a class matching the skill's path, and run that command in a CI job. `scripts/ci-plan` is named only where it exists.",
@@ -34086,6 +34140,12 @@
    "route": "/plan/i4634/",
    "title": "I4634 — A pull request does not land a merge whose delivery differs from the committed projection: plan.delivery reads an anticipated merge and a combined top's member merges, and the gate merge-delivery refuses the rest",
    "description": "`majordomus plan delivery --at <commit> --merge-title <t> --merge-branch <b>` reads the commit as the merge into the trunk of a pull request with that title and head branch, as the forge's merge commit will name it, and its source `anticipated_merge` says so. Without `at` the inputs are refused. The merge subject the landing seat writes for a member of a combined top, `Merge #<n> (<branch>) into the combined top on <sha>`, names that pull request and branch, so a top's head proves its members before it merges. The gate merge-delivery (scripts/ci/merge-delivery-check, job structure, every plan) reads the pull request's title, head branch and base from the runner's event, asks the executable for the delivery at the checked-out test merge with and without the anticipated merge, and refuses (exit 10) when its merged or released tally differs from site/data/generated/delivery.json. It names each issue that would move, with its cause and remedy: the title or branch (retitle, then re-run, because a retitle starts no validate run) or a trunk or head that moved (merge the trunk, run scripts/derive).",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4652/",
+   "title": "I4652 — start's refusal over an active task names who opened it and how long ago, and offers a worktree of its own when that task is another session's",
+   "description": "When `majordomus start` meets an active task in the checkout it still refuses (exit 15), and the refusal now says whose task it is: the episode that opened it (task.started's session, mj_task_opening_session), whether that episode is still open here, its worker and provider session when the open record carries them, and the task's age from started_at. When the opener is a session other than the caller's, the refusal names `majordomus worktree create <branch>` and `cd \\\"$(majordomus worktree path <branch>)\\\"` as the way forward before finish or handover --close, because closing another session's task is not the caller's to do. When the caller opened the task, the advice stays finish or handover --close.",
    "section": "The plan"
   },
   {
@@ -34194,6 +34254,42 @@
    "route": "/plan/i4685/",
    "title": "I4685 — The published-site gate resolves the deploy subject's abbreviated commit once, so an abbreviation that is ambiguous in the reading clone is still the commit it names",
    "description": "scripts/ci/pages-check resolves the abbreviated commit named by the deploy subject once, as a commit (`git rev-parse --verify <abbrev>^{commit}`). It then asks every git question with that full id: the ancestry test against the trunk, the distance behind it, the published tree's web.json and pages.yaml, and the owed-publication range. The abbreviation stays what the served identity is compared against.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4701/",
+   "title": "I4701 — A commit that adds an issue's record is that issue's creation, never its delivery, whatever else the commit changes",
+   "description": "plan.delivery passes over, for one issue, every naming commit or merge whose change against its first parent adds that issue's record (`.ai/repo/project/issues/<id>.yaml` absent before, present after). The commit created the issue, so it cannot have delivered it. The rule is per issue: other issues the same commit names are judged as before, and a commit that only plans stays planning by I2749's path rule. The newest commit passed over this way is reported in the issue's `planned` proof with `via: created`, so a reader sees why the commit that names the issue did not make it merged.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4702/",
+   "title": "I4702 — An issue whose work is its records declares `delivery: record`, and drift reads it as delivered by its evidence, not as done without trace",
+   "description": "Add an optional `delivery` field to the issue schema, with the values `change` (the default) and `record`. An issue that declares `delivery: record` is delivered by its own stamps and evidence: its work is a record, a decision or an observation, and no merge will name it. plan delivery reports its stage as `record` once it is DONE. plan drift never classes it as done_without_trace. Its delivery is a merge only if a commit outside the plan's records names it, and then drift reports that commit as a contradiction of the declaration. plan validate, in both plan engines, refuses `delivery: record` on an issue whose scope names a path outside `.ai/repo/` and the projections derived from it. The remedy of done_without_trace names the field.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4703/",
+   "title": "I4703 — A task another session opened is closed only when the liveness predicate says its worktree is reclaimable; otherwise finish refuses and names the evidence of life",
+   "description": "When the caller of `finish` (any outcome) or `handover` is not the episode that opened the active task, the runtime asks the one liveness predicate of I4346 (worktree.liveness) about the task's worktree before it writes anything. It proceeds only on `reclaim`. On `keep`, it refuses with exit 15 and names each piece of evidence of life: a process whose working directory is inside the worktree (other than the caller and the server), a file in the worktree's index or work tree changed since the task's last checkpoint and not in a commit, a mtime newer than the policy's session.stranded_after, or a mesh claim or board announcement that names the worktree. A predicate that cannot read its input refuses, as every destructive sweep does (project.destructive-sweeps-fail-closed). The caller's own task, judged by the ADR 0164 attribution as today, is never asked. The same check guards `recover tasks` (I4416). A refused close is a ledger event, task.close_refused, carrying the evidence.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4704/",
+   "title": "I4704 — plan.findings derives every open finding from the layer: what is blocked, left out of scope with no follow-up, handed to another repository, not run, partial or drifting, each with its locator",
+   "description": "A read-only capability plan.findings (CLI `majordomus plan findings [--json] [--live]`, MCP majordomus_plan_findings, GET /api/v1/plan/findings) answers one list of findings computed from the layer and written by nobody. Each finding has `kind`, `text`, `path`, `line`, `record`, `follow_up` (the open issue ids that take it over, empty when none does) and `label`. The label is OBSERVED when a record states the open status itself, and DERIVED when the answer computed it from several records. Built-in kinds: `blocked` (an open issue with a dependency that is not done, naming the blocker), `out-of-scope` (a non_scope entry of a DONE issue that no open issue cites), `not-run` and `partial` (an evidence result or a task outcome carrying a status the policy declares open, such as NOT RUN, PARTIAL or FAIL), `outbound` (an intent, critique or proposal addressed to another repository with no recorded answer), and `drift` (plan.drift's non-advisory findings, read only with `--live`, since they depend on the moment). A repository adds its own vocabulary under a policy key `findings:` (open statuses, Markdown table columns, front-matter fields and an in-document marker). The output carries the same fields as a repository-local generator that an adopter already runs, so that generator can become a thin projection of this capability. A derived page under docs/ is regenerated by the existing derive step and checked fresh by it.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4705/",
+   "title": "I4705 — Every source reference in a tracked document resolves, checked by one capability, and a document declared live refuses a commit that leaves one of its references dangling",
+   "description": "A read-only capability refs (CLI `majordomus refs check|index|impact`, MCP majordomus_refs_check, GET /api/v1/refs) reads the source references in tracked Markdown and judges each against the tree. A reference is an inline code span whose first segment is a tracked top-level entry, in one of the forms `path`, `path/`, `path:Symbol` or `path:line[-line]`, or a pathspec in a front-matter `tracks:` list. A file must be tracked. A directory must hold tracked files. A symbol must occur as a whole word in its file. A line must exist in the file, and a line reference whose document also quotes the cited text is judged against that text. A pathspec must match at least one file. `check` names each dangling reference with its document and line and exits 10. `index` answers the reverse index from each cited file to the documents that cite it. `impact <rev-range>` names the documents citing a file the range changed. The policy key `references.live` declares the documents, such as a capability matrix or a status table, whose references must always resolve. The derive step and the pre-commit doctor refuse a change that leaves one of them dangling, while any other document is reported only. A document whose front matter says `status: superseded` or `deprecated` is history and is not judged. The resolver is the one I4583 uses for outbound drafts, not a second one.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4706/",
+   "title": "I4706 — A dependency the policy declares consumed from outside changes only by a pin bump to a commit its upstream holds, and every other change to it is refused at commit and at push",
+   "description": "A policy key `dependencies.consumed` lists the paths of dependencies that the repository consumes and must never edit. Each entry is a git submodule, or a vendored directory with a declared sync command, and names its upstream (a remote URL and optionally a branch). commit.validate, run by the commit-msg hook, and `finish --check`, run by the pre-push hook, judge each commit that touches such a path. For a submodule, the only allowed change is its gitlink, moving to a commit that is reachable from the declared upstream branch or tag at the time of the check. A gitlink that points at a commit the upstream does not hold is refused, because that commit was made by editing the dependency locally. For a vendored directory, a change is allowed only when the commit's trailer names the declared sync command and the tree equals what that command produces. doctor names a declared submodule whose checkout is dirty or detached from its pinned commit. A refusal names the path, the commit and the remedy: change the dependency upstream, then bump the pin.",
    "section": "The plan"
   },
   {
@@ -38393,7 +38489,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.4.0 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.4.0, built from commit 54fcf798031378b5cdb6a25ae1e824b6d0a7c550: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.4.0, built from commit ce920ad21fc3dcf86610fa14458fd53721edbeb0: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.4.0 — Rust API reference"
   },
   {
