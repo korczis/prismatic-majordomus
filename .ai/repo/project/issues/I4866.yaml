@@ -1,0 +1,30 @@
+id: I4866
+milestone: ci-critical-path
+title: "The validate coverage job frees the hosted runner's preinstalled toolchains before it measures, and logs df -h / before and after"
+slug: the-coverage-runner-frees-its-disk
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "The coverage job of .github/workflows/validate.yml gains one bounded step before taiki-e/install-action@cargo-llvm-cov, \"free the runner disk for the instrumented build\": it prints `df -h /`, removes /usr/share/dotnet, /usr/local/lib/android, /opt/ghc, /usr/local/.ghcup and /opt/hostedtoolcache/CodeQL, prunes the docker images, and prints `df -h /` again, so the instrumented build of majordomus-cli and its profiles fit on the runner's root disk."
+why: "Three validate runs lost their hosted runner (\"The hosted runner lost communication with the server\") about 46 minutes into the coverage job's `rust-coverage --report --export` step, with no log: train 28d's run 46235800376, an earlier run of #3225, and #3225's run 46249099786 (job 141303123357). validate.yml frees no disk; ubuntu-latest has about 14 GB free on /, and an instrumented build plus its profiles of majordomus-cli takes about 19 GiB on this project's own measurement. A full root disk kills the runner agent without a log. The cause is inferred, not proven: the two `df -h /` lines of the new step prove or refute it on the next run."
+current_state: "Measured at origin/master 54fcf798031 on 2026-11-29: the coverage job (validate.yml, job `coverage`) runs checkout, the differential's base, setup-rust with llvm-tools-preview, taiki-e/install-action@cargo-llvm-cov, then `../../scripts/rust-coverage --report --export ../../coverage.json`; no step of validate.yml removes a preinstalled toolchain or reports the free disk."
+desired_state: "The coverage job frees the preinstalled toolchains it never uses before it installs cargo-llvm-cov and measures, bounded at 5 minutes, and its log carries `df -h /` before and after; the next coverage runs keep their runner through the measure step, or the df lines show the disk was not the cause."
+scope:
+  - ".github/workflows/validate.yml"
+  - ".ai/repo/project/issues/I4866.yaml"
+non_scope:
+  - "Moving the coverage job to a larger or self-hosted runner"
+  - "Shrinking the instrumented build itself (profile, crates measured)"
+  - "Any other job of validate.yml"
+depends_on: []
+serves: []
+acceptance_criteria:
+  - "The coverage job frees the preinstalled toolchains (dotnet, android, ghc, ghcup, CodeQL, docker images) in a step before taiki-e/install-action@cargo-llvm-cov, bounded by timeout-minutes"
+  - "That step logs `df -h /` before and after the removal"
+  - "The cases that read validate.yml (26, 28, 132, 3019, 18, 17, 122, 2999) pass unchanged"
+  - "The next validate runs' coverage jobs keep their runner through the measure step, or their df lines refute the disk as the cause"
+validation:
+  - "MJ_TEST_JOBS=1 bash test/run.sh 26_ci_wiring 28_catalogue 132_coverage_differential 3019_a_failed_branch_run_cancels_itself 18_doctrine_wiring 17_doctrine_enforcement 122_liveness_gate 2999_delivery_is_expedited_only_where_the_rule_says"
+evidence_required:
+  - "the_coverage_runner_frees_its_disk"
+created_at: 2026-11-29

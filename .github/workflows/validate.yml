@@ -1047,6 +1047,18 @@ jobs:
         uses: ./.github/actions/setup-rust
         with:
           components: llvm-tools-preview
+      # The hosted runner has about 14 GB free on /, and the instrumented build and its profiles
+      # take more: three runs (28d, and #3225 twice) lost the runner about 46 minutes into the
+      # measure step, with no log, which is what a full disk does to the runner agent. Free the
+      # preinstalled toolchains this job never uses (about 25 GB), and print what is left.
+      - name: free the runner disk for the instrumented build
+        working-directory: .
+        timeout-minutes: 5
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force >/dev/null 2>&1 || true
+          df -h /
       - uses: taiki-e/install-action@cargo-llvm-cov
       # One instrumented run, one export, two verdicts read from it: the measurement exists
       # once (docs/COVERAGE.md) and neither gate re-instruments. This step holds nothing —

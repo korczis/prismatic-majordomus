@@ -81,14 +81,22 @@ IFS=$old_ifs
 if [ "$me" = "${SLOW_CMD:-}" ]; then
   case " $* " in *"$SLOW_HAS"*) sleep "$SLOW_SECONDS" ;; esac
 fi
-# HOLD_RULES names a file of lines `cmd|glob|mark|until|after`: a call of cmd whose arguments
-# match the glob touches mark, waits (up to 30 s) until the file until exists, runs, and then
-# touches after. Two installers are put in one order by them.
+# HOLD_RULES names a file of lines `cmd|glob|mark|until|after[|nth]`: a call of cmd whose
+# arguments match the glob touches mark, waits (up to 30 s) until the file until exists, runs,
+# and then touches after. With nth, only the nth such call does (counted per rule, beside the
+# rules file). Two installers are put in one order by them.
 after=''
 if [ -n "${HOLD_RULES:-}" ]; then
-  while IFS='|' read -r h_cmd h_glob h_mark h_until h_after; do
+  h_line=0
+  while IFS='|' read -r h_cmd h_glob h_mark h_until h_after h_nth; do
+    h_line=$((h_line + 1))
     [ "$me" = "$h_cmd" ] || continue
     case " $* " in $h_glob) ;; *) continue ;; esac
+    if [ -n "$h_nth" ]; then
+      h_seen=$(( $(cat "$HOLD_RULES.$h_line" 2>/dev/null || echo 0) + 1 ))
+      echo "$h_seen" > "$HOLD_RULES.$h_line"
+      [ "$h_seen" = "$h_nth" ] || continue
+    fi
     if [ -n "$h_mark" ]; then : > "$h_mark"; fi
     w=0
     while [ -n "$h_until" ] && [ ! -e "$h_until" ] && [ "$w" -lt 300 ]; do
@@ -303,6 +311,18 @@ race "two updates at once on a stale lock"
 # breaker's lock stale; A takes it over and holds a fresh one; only then does B rename it,
 # finds A alive in it and puts it back, and A breaks the main lock under its own breaker
 # lock. The shim's hold rules force that order; neither may fail and exactly one breaks.
+# Two installers that each wait on a lock without end are the defect these steps look for, so
+# the bound on the pair is the case's: at most 120 s, then both are stopped and the step fails.
+wait_pair() { # <label> <hold dir>
+  ( sleep 120; : > "$2/dog"; kill "$a" "$b" ) > /dev/null 2>&1 & dog=$!
+  ra=0; wait "$a" || ra=$?
+  rb=0; wait "$b" || rb=$?
+  kill "$dog" 2>/dev/null || true
+  cat "$T/race.a/out" "$T/race.b/out" > "$T/race.out"
+  [ -e "$2/dog" ] && die "$1: the two installations were still waiting after 120 s: $(cat "$T/race.out")"
+  [ "$ra" = 0 ] || die "$1: A failed: $(cat "$T/race.a/out")"
+  [ "$rb" = 0 ] || die "$1: B failed: $(cat "$T/race.b/out")"
+}
 restore old
 sh -c 'exit 0' & gone=$!; wait "$gone" 2>/dev/null || true
 sh -c 'exit 0' & gone_breaker=$!; wait "$gone_breaker" 2>/dev/null || true
@@ -317,11 +337,7 @@ inst_env PATH="$SHIM:$PATH" FAULT_SHIM="$SHIM" HOLD_RULES="$H/a.rules" \
   sh "$ROOT/site/static/install.sh" --force > "$T/race.a/out" 2>&1 & a=$!
 inst_env PATH="$SHIM:$PATH" FAULT_SHIM="$SHIM" HOLD_RULES="$H/b.rules" \
   sh "$ROOT/site/static/install.sh" --force --version "v$OLD" > "$T/race.b/out" 2>&1 & b=$!
-ra=0; wait "$a" || ra=$?
-rb=0; wait "$b" || rb=$?
-cat "$T/race.a/out" "$T/race.b/out" > "$T/race.out"
-[ "$ra" = 0 ] || die "a breaker race: A failed: $(cat "$T/race.a/out")"
-[ "$rb" = 0 ] || die "a breaker race: B failed: $(cat "$T/race.b/out")"
+wait_pair "a breaker race" "$H"
 for m in a.enter b.enter a.holds b.back; do
   [ -e "$H/$m" ] || die "a breaker race: the order was not forced ($m never happened): $(cat "$T/race.out")"
 done
@@ -337,6 +353,45 @@ case "$winner" in "$OLD"|"$VERSION") ;; *) die "a breaker race: the launcher nam
 [ "$(ls -A "$PREFIX" | tr '\n' ' ')" = "versions " ] || die "a breaker race: the prefix holds $(ls -A "$PREFIX")"
 [ "$(ls -A "$PREFIX/versions" | tr '\n' ' ')" = "$winner " ] || die "a breaker race: the trees are $(ls -A "$PREFIX/versions")"
 echo "    a breaker race: one breaker, A; B put the live breaker lock back"
+# ... and in the order in which a breaker loses sight of its own lock: B judges the stopped
+# breaker's lock stale; A takes it over and makes its own; B renames A's lock aside, and while
+# it is aside A looks for it twice (before breaking and before releasing), finds nothing and
+# leaves it; only then does B find A alive in it and put it back. The lock now names A, a live
+# process, and before the fix neither installation ever took it again: both waited on it
+# without end, past any bound. A releases its own lock when it meets it, and the two finish.
+restore old
+sh -c 'exit 0' & gone=$!; wait "$gone" 2>/dev/null || true
+sh -c 'exit 0' & gone_breaker=$!; wait "$gone_breaker" 2>/dev/null || true
+mkdir "$PREFIX/.lock" && echo "$gone" > "$PREFIX/.lock/pid"
+mkdir "$PREFIX/.lock.break" && echo "$gone_breaker" > "$PREFIX/.lock.break/pid"
+H="$T/hold-own"; rm -rf "$H"; mkdir -p "$H" "$T/race.a" "$T/race.b"
+printf '%s\n' "mv|*/.lock.break */.lock.break.stale.*|$H/a.enter|$H/b.enter|" \
+  "sed|*/.lock.break/pid *|$H/a.check|$H/b.renamed||2" \
+  "sed|*/.lock.break/pid *|||$H/a.released|3" \
+  "sed|*/.lock/pid *||$H/b.back||4" > "$H/a.rules"
+printf '%s\n' "mv|*/.lock.break */.lock.break.stale.*|$H/b.enter|$H/a.check|" \
+  "mv|*/.lock.break.stale.* */.lock.break |$H/b.renamed|$H/a.released|$H/b.back" > "$H/b.rules"
+inst_env PATH="$SHIM:$PATH" FAULT_SHIM="$SHIM" HOLD_RULES="$H/a.rules" \
+  sh "$ROOT/site/static/install.sh" --force > "$T/race.a/out" 2>&1 & a=$!
+inst_env PATH="$SHIM:$PATH" FAULT_SHIM="$SHIM" HOLD_RULES="$H/b.rules" \
+  sh "$ROOT/site/static/install.sh" --force --version "v$OLD" > "$T/race.b/out" 2>&1 & b=$!
+wait_pair "a lost breaker lock" "$H"
+for m in a.enter b.enter a.check b.renamed a.released b.back; do
+  [ -e "$H/$m" ] || die "a lost breaker lock: the order was not forced ($m never happened): $(cat "$T/race.out")"
+done
+[ "$(grep -c "took over the lock of a lock breaker that was stopped: .*(process $gone_breaker is gone)" "$T/race.a/out")" = 1 ] \
+  || die "a lost breaker lock: A did not take over the stopped breaker: $(cat "$T/race.a/out")"
+grep -q "took over the lock of a lock breaker" "$T/race.b/out" \
+  && die "a lost breaker lock: B took over a breaker lock whose holder was alive: $(cat "$T/race.b/out")"
+grep -q "released its own lock breaker's lock, which another installation had put back" "$T/race.a/out" \
+  || die "a lost breaker lock: A did not release its own lock: $(cat "$T/race.a/out")"
+[ "$(grep -c "took over the lock of an installation that was stopped" "$T/race.out")" = 1 ] \
+  || die "a lost breaker lock: the stale lock was not broken exactly once: $(cat "$T/race.out")"
+winner="$("$BIN/majordomus" version | sed 's/^majordomus //')"
+case "$winner" in "$OLD"|"$VERSION") ;; *) die "a lost breaker lock: the launcher names $winner" ;; esac
+[ "$(ls -A "$PREFIX" | tr '\n' ' ')" = "versions " ] || die "a lost breaker lock: the prefix holds $(ls -A "$PREFIX")"
+[ "$(ls -A "$PREFIX/versions" | tr '\n' ' ')" = "$winner " ] || die "a lost breaker lock: the trees are $(ls -A "$PREFIX/versions")"
+echo "    a lost breaker lock: A released its own lock that B put back, and both finished"
 
 # --- 7. the lock's own edges ------------------------------------------------------------------------
 # a lock that names no process: an older installer's, or one killed between the two writes

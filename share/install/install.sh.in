@@ -653,9 +653,20 @@ release_break_lock() {
 # one step, to a name of this process's own, and its holder is read again there: a rename
 # freezes what it names, since a holder reaches its lock only by its path. A live holder
 # means the lock changed hands between the look and the rename, and it is put back where its
-# holder looks for it. Answers 0 when a stopped breaker's lock was removed.
+# holder looks for it. Answers 0 when a stopped breaker's lock was removed, or this process's
+# own.
+#
+# A live lock that names this process is its own, put back by another installation that had
+# renamed it aside while this one looked for it: this one found it gone and left it, and no
+# decision of this process is under way here, so it is released. Left, it would name a live
+# process forever, and both installations would wait on it without end.
 take_over_breaker() {
-  lock_stale "$MJ_LOCK.break" || return 1
+  if ! lock_stale "$MJ_LOCK.break"; then
+    [ "$MJ_LOCK_HOLDER" = "$$" ] || return 1
+    say "released its own lock breaker's lock, which another installation had put back: $MJ_LOCK.break"
+    release_break_lock
+    return 0
+  fi
   stale_break="$MJ_LOCK.break.stale.$$"
   rm -rf "$stale_break"
   mv "$MJ_LOCK.break" "$stale_break" 2>/dev/null || return 1

@@ -1,4 +1,4 @@
-# majordomus-timeout: 420
+# majordomus-timeout: 600
 # majordomus-covers: capability:self.update
 # The server of an enrolled node follows the stable release by itself, by consent, and hands
 # over in order (ADR 0161, ADR 0235; I2721). Against a complete local release served over a
