@@ -48,9 +48,13 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3310` | shares lib/common.sh with I4467; they may not run concurrently |
 | WARN | `scope_conflict` | `I3310` | shares lib/start.sh with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I3310` | shares lib/start.sh with I4581; they may not run concurrently |
+| WARN | `scope_conflict` | `I3310` | shares docs/CLI.md with I4610; they may not run concurrently |
 | WARN | `scope_conflict` | `I3310` | shares docs/CLI.md with I4632; they may not run concurrently |
+| WARN | `scope_conflict` | `I3310` | shares lib/start.sh with I4652; they may not run concurrently |
 | WARN | `scope_conflict` | `I3310` | shares docs/CLI.md with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I3310` | shares docs/CLI.md with I4671; they may not run concurrently |
+| WARN | `scope_conflict` | `I3310` | shares docs/CLI.md with I4704; they may not run concurrently |
+| WARN | `scope_conflict` | `I3310` | shares docs/CLI.md with I4706; they may not run concurrently |
 | WARN | `scope_conflict` | `I3310` | shares lib/common.sh with I4741; they may not run concurrently |
 | WARN | `scope_conflict` | `I3310` | shares lib/start.sh with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I3310` | shares lib/common.sh with I4789; they may not run concurrently |
@@ -75,6 +79,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4671; they may not run concurrently |
 | WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4673; they may not run concurrently |
 | WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4674; they may not run concurrently |
+| WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4706; they may not run concurrently |
 | WARN | `scope_conflict` | `I4323` | shares lib/common.sh with I4741; they may not run concurrently |
 | WARN | `scope_conflict` | `I4323` | shares lib/common.sh with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4781; they may not run concurrently |
@@ -87,6 +92,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I4671; they may not run concurrently |
 | WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I4673; they may not run concurrently |
 | WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I4674; they may not run concurrently |
+| WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I4706; they may not run concurrently |
 | WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I4781; they may not run concurrently |
 | WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I4783; they may not run concurrently |
 | WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I4793; they may not run concurrently |

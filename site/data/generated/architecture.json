@@ -580,6 +580,16 @@
       "external": false
     },
     {
+      "id": ".ai/local/state/verify",
+      "kind": "artifact",
+      "label": "local/state/verify",
+      "command": null,
+      "summary": null,
+      "read_only": null,
+      "route": null,
+      "external": false
+    },
+    {
       "id": ".ai/repo/skills",
       "kind": "artifact",
       "label": "repo/skills",
@@ -1069,6 +1079,11 @@
     {
       "source": "lib/finish.sh",
       "target": ".ai/local/state/checkpoints",
+      "kind": "reads"
+    },
+    {
+      "source": "lib/finish.sh",
+      "target": ".ai/local/state/ledger.jsonl",
       "kind": "reads"
     },
     {
@@ -2307,6 +2322,11 @@
       "kind": "uses"
     },
     {
+      "source": "lib/start.sh",
+      "target": ".ai/local/state/sessions-open",
+      "kind": "uses"
+    },
+    {
       "source": "lib/update.sh",
       "target": ".ai/local/state/checkpoints",
       "kind": "uses"
@@ -2389,6 +2409,11 @@
     {
       "source": "lib/finish.sh",
       "target": ".ai/local/state/current.yaml",
+      "kind": "writes"
+    },
+    {
+      "source": "lib/finish.sh",
+      "target": ".ai/local/state/verify",
       "kind": "writes"
     },
     {
