@@ -85626,6 +85626,53 @@
         }
       },
       {
+        "id": "majordomus://issue/I4879",
+        "kind": "issue",
+        "label": "I4879",
+        "summary": "The share gate refuses what a review of I4869 found it let through",
+        "route": "/cockpit/objects/issue/i4879",
+        "source": ".ai/repo/project/issues/I4879.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Every finding of the review has a fixture that is refused, and the clean fixture tree still passes",
+            "case 4864 fails when validate.yml's site job stops running scripts/site-check"
+          ],
+          "created_at": "2026-11-30",
+          "depends_on": [
+            "I4869"
+          ],
+          "desired_state": "Each case above is refused with its own finding in scripts/lib/share-check.test.mjs, and the valid fixtures (escaped placeholders, '2 * 3', snake_case, a quoted title through shareTags) still pass.",
+          "evidence_required": [
+            "share_gate_refuses_the_review_findings"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "The emitters (base.html, site-i18n.mjs), unchanged: the review found no defect in what they write"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/lib/share-check.mjs",
+            "scripts/lib/share-check.test.mjs",
+            "scripts/site-check",
+            "test/cases/4864_every_page_carries_its_share_contract.sh",
+            ".ai/repo/rules/project/every-page-carries-its-share-contract.v1.md",
+            "docs/GITHUB_PAGES_ARCHITECTURE.md",
+            ".ai/repo/project/issues/I4879.yaml"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#every-page-carries-its-share-contract"
+          ],
+          "slug": "the-share-gate-has-no-holes",
+          "updated_at": "2026-11-30",
+          "validation": [
+            "node --test scripts/lib/share-check.test.mjs",
+            "bash test/run.sh 4864_every_page_carries_its_share_contract"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -156856,6 +156903,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4879",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4879",
+        "target": "majordomus://issue/I4869",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4879",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -169872,8 +169934,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4614,
-      "edges": 10395,
+      "nodes": 4615,
+      "edges": 10398,
       "acyclic": false,
       "truncated": false
     }

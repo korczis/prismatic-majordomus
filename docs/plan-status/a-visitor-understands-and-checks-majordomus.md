@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-visitor-understands-and-checks-majordomus](https://majordomus.dev/plan/a-visitor-understands-and-checks-majordomus/) | ACTIVE | 6/13 | 3 | 3 | 1 | 0 | 0 | The hero links every recorded refusal and the challenge, every problem and step leads to its derived features and evidence, and the published page is probed after deploy. |
+| [a-visitor-understands-and-checks-majordomus](https://majordomus.dev/plan/a-visitor-understands-and-checks-majordomus/) | ACTIVE | 6/14 | 3 | 4 | 1 | 0 | 0 | The hero links every recorded refusal and the challenge, every problem and step leads to its derived features and evidence, and the published page is probed after deploy. |
 
 ## Issues
 
@@ -28,6 +28,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4871](https://majordomus.dev/plan/i4871/) | BLOCKED | 1 | I4869 | Content pages carry JSON-LD derived from their head, in the page's own language |
 | [I4872](https://majordomus.dev/plan/i4872/) | BLOCKED | 1 | I4869 | The mounts other generators write carry the site's share contract: rustdoc, the Cockpit and UI snapshots |
 | [I4873](https://majordomus.dev/plan/i4873/) | READY | 0 | — | The README and the homepage lead with the problem, the refusal and the first check, and say what Majordomus does not guarantee |
+| [I4879](https://majordomus.dev/plan/i4879/) | BLOCKED | 1 | I4869 | The share gate refuses what a review of I4869 found it let through |
 
 ## Findings
 
