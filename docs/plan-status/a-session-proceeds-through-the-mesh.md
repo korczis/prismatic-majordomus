@@ -9,17 +9,17 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-session-proceeds-through-the-mesh](https://majordomus.dev/plan/a-session-proceeds-through-the-mesh/) | PLANNED | 0/18 | 11 | 7 | 0 | 0 | 0 | A session asks /proceed what to do, receives one idempotent work order derived from intent_realization and the claim-aware plan, takes it under a mesh claim held by the run, starts it once, reports it and schedules its own next step until the intent is met; /watchdog wakes, hands over and reaps a stalled loop from deadlines; heavy work shares the machine through one slot. |
+| [a-session-proceeds-through-the-mesh](https://majordomus.dev/plan/a-session-proceeds-through-the-mesh/) | ACTIVE | 1/18 | 12 | 5 | 0 | 0 | 0 | A session asks /proceed what to do, receives one idempotent work order derived from intent_realization and the claim-aware plan, takes it under a mesh claim held by the run, starts it once, reports it and schedules its own next step until the intent is met; /watchdog wakes, hands over and reaps a stalled loop from deadlines; heavy work shares the machine through one slot. |
 
 ## Issues
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
-| [I4000](https://majordomus.dev/plan/i4000/) | READY | 0 | — | A repeated executions.start with the same key answers one execution |
-| [I4001](https://majordomus.dev/plan/i4001/) | BLOCKED | 1 | I4000 | The execution state machine has Authorizing, Claimed, Verifying, Refused and UnknownOutcome |
+| [I4000](https://majordomus.dev/plan/i4000/) | DONE | 0 | — | A repeated executions.start with the same key answers one execution |
+| [I4001](https://majordomus.dev/plan/i4001/) | READY | 1 | I4000 | The execution state machine has Authorizing, Claimed, Verifying, Refused and UnknownOutcome |
 | [I4002](https://majordomus.dev/plan/i4002/) | READY | 0 | — | Worktree.create is a typed writing capability |
 | [I4003](https://majordomus.dev/plan/i4003/) | BLOCKED | 2 | I4000, I4001, I4002, I4004 | Devtask.implement runs readiness, preflight, claim, worktree and one execution |
-| [I4004](https://majordomus.dev/plan/i4004/) | BLOCKED | 1 | I4000 | The executor takes the issue's mesh claim in the handler and releases it when the run ends |
+| [I4004](https://majordomus.dev/plan/i4004/) | READY | 1 | I4000 | The executor takes the issue's mesh claim in the handler and releases it when the run ends |
 | [I4005](https://majordomus.dev/plan/i4005/) | BLOCKED | 3 | I4003 | Proceed.step answers one idempotent work order |
 | [I4006](https://majordomus.dev/plan/i4006/) | READY | 0 | — | Machine.slot is a counting machine-wide slot for heavy work |
 | [I4007](https://majordomus.dev/plan/i4007/) | READY | 0 | — | An idle serve exits by itself after a bound |
@@ -38,12 +38,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | level | code | subject | message |
 |---|---|---|---|
-| WARN | `scope_conflict` | `I4000` | shares apps/majordomus-cli/src/capability/builtin/executions.rs with I4002; they may not run concurrently |
-| WARN | `scope_conflict` | `I4000` | shares apps/majordomus-cli/src/capability/builtin/executions.rs with I4006; they may not run concurrently |
-| WARN | `scope_conflict` | `I4000` | shares apps/majordomus-cli/src/capability/builtin/executions.rs with I4327; they may not run concurrently |
-| WARN | `scope_conflict` | `I4000` | shares apps/majordomus-cli/src/capability/builtin/executions.rs with I4468; they may not run concurrently |
-| WARN | `scope_conflict` | `I4000` | shares apps/majordomus-cli/src/execution/store.rs with I4486; they may not run concurrently |
-| WARN | `scope_conflict` | `I4000` | shares apps/majordomus-cli/src/execution/store.rs with I4622; they may not run concurrently |
+| WARN | `scope_conflict` | `I4001` | shares apps/majordomus-cli/src/execution/model.rs with I4004; they may not run concurrently |
+| WARN | `scope_conflict` | `I4001` | shares share/schemas/majordomus with I4787; they may not run concurrently |
 | WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/capability/builtin with I4006; they may not run concurrently |
 | WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/capability/builtin with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/capability/builtin with I4291; they may not run concurrently |
@@ -70,13 +66,13 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/capability/builtin with I4599; they may not run concurrently |
 | WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/capability/builtin with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/capability/builtin with I4632; they may not run concurrently |
-| WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/capability/builtin with I4634; they may not run concurrently |
 | WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/capability/builtin with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/capability/builtin with I4674; they may not run concurrently |
 | WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/capability/builtin with I4675; they may not run concurrently |
 | WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/capability/builtin with I4679; they may not run concurrently |
 | WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/capability/builtin with I4680; they may not run concurrently |
 | WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/worktree with I4684; they may not run concurrently |
+| WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/capability/builtin with I4704; they may not run concurrently |
 | WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/capability/builtin with I4740; they may not run concurrently |
 | WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/capability/builtin with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/capability/builtin with I4778; they may not run concurrently |
@@ -113,12 +109,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/capability/builtin with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/capability/builtin with I4632; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/commands with I4633; they may not run concurrently |
-| WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/capability/builtin with I4634; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/capability/builtin with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/capability/builtin with I4674; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/capability/builtin with I4675; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/capability/builtin with I4679; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/capability/builtin with I4680; they may not run concurrently |
+| WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/capability/builtin with I4704; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/capability/builtin with I4740; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares .ai/repo/policy.yaml with I4741; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/capability/builtin with I4753; they may not run concurrently |
@@ -135,6 +131,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4008` | shares scripts/ci/run-plan with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I4008` | shares .githooks/pre-push with I4573; they may not run concurrently |
 | WARN | `scope_conflict` | `I4008` | shares scripts/ci/run-plan with I4588; they may not run concurrently |
+| WARN | `scope_conflict` | `I4008` | shares .githooks/pre-push with I4610; they may not run concurrently |
 | WARN | `scope_conflict` | `I4008` | shares scripts/ci/run-plan with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I4668` | shares lib/doctor.sh with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I4668` | shares lib/doctor.sh with I4671; they may not run concurrently |
@@ -145,6 +142,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4668` | shares docs/MESH.md with I4678; they may not run concurrently |
 | WARN | `scope_conflict` | `I4668` | shares apps/majordomus-cli/src/cli.rs with I4680; they may not run concurrently |
 | WARN | `scope_conflict` | `I4668` | shares docs/MESH.md with I4683; they may not run concurrently |
+| WARN | `scope_conflict` | `I4668` | shares share/skeleton/policy.yaml with I4704; they may not run concurrently |
+| WARN | `scope_conflict` | `I4668` | shares lib/doctor.sh with I4706; they may not run concurrently |
 | WARN | `scope_conflict` | `I4668` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4740; they may not run concurrently |
 | WARN | `scope_conflict` | `I4668` | shares docs/MESH.md with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I4668` | shares lib/doctor.sh with I4781; they may not run concurrently |
@@ -159,6 +158,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4674` | shares docs/MESH.md with I4678; they may not run concurrently |
 | WARN | `scope_conflict` | `I4674` | shares apps/majordomus-cli/src/cli.rs with I4680; they may not run concurrently |
 | WARN | `scope_conflict` | `I4674` | shares docs/MESH.md with I4683; they may not run concurrently |
+| WARN | `scope_conflict` | `I4674` | shares share/skeleton/policy.yaml with I4704; they may not run concurrently |
+| WARN | `scope_conflict` | `I4674` | shares lib/doctor.sh with I4706; they may not run concurrently |
 | WARN | `scope_conflict` | `I4674` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4740; they may not run concurrently |
 | WARN | `scope_conflict` | `I4674` | shares docs/MESH.md with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I4674` | shares lib/doctor.sh with I4781; they may not run concurrently |
