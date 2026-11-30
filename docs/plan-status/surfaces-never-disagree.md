@@ -50,6 +50,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `no_evidence_required` | `I3009` | requires no evidence; nothing gates its completion |
 | WARN | `scope_conflict` | `I2655` | shares scripts/ci/homepage-check with I3837; they may not run concurrently |
 | WARN | `scope_conflict` | `I2655` | shares scripts/ci/homepage-check with I3843; they may not run concurrently |
+| WARN | `scope_conflict` | `I2656` | shares share/ui/src/ui.css with I4880; they may not run concurrently |
 | WARN | `scope_conflict` | `I2842` | shares .github/workflows/pages.yml with I2867; they may not run concurrently |
 | WARN | `scope_conflict` | `I2842` | shares docs/GITHUB_PAGES_ARCHITECTURE.md with I2901; they may not run concurrently |
 | WARN | `scope_conflict` | `I2842` | shares docs/GITHUB_PAGES_ARCHITECTURE.md with I2902; they may not run concurrently |
