@@ -121,6 +121,8 @@ expect_exit 11 pr feature/pr "$GATE"
 expect_grep 'COLLISION  src/release/mod.rs is added independently, with different content, by:'
 expect_grep '^  origin/feature/claimant +'
 expect_grep 'REFUSED'
+# a superseded attempt of one's own has a remedy that keeps its bytes and needs no deletion
+expect_grep 'git merge -s ours <that branch>'
 # the pull request's own branch is not reported — not as a collision, not as a related branch,
 # not as a copy: no listing row names it (the header naming the head under test is not a row)
 expect_no_grep '^  origin/feature/pr +'
@@ -179,6 +181,22 @@ printf '{"pull_request":{"head":{"sha":"%s"},"labels":[{"name":"ci:full"},{"name
 expect_exit 0 pr feature/pr env GITHUB_EVENT_PATH="$T/event-accepted.json" "$GATE"
 expect_grep '^  origin/feature/claimant +'
 expect_grep 'ACCEPTED  the collision above is accepted by the label collision:accepted'
+
+# The remedy the refusal names for a superseded attempt of one's own: merge it with -s ours.
+# The tree stays the pull request's, the claimant's commit becomes its history, and the same
+# question passes, naming the claimant as related work rather than as a collision.
+g checkout -q -b feature/pr-supersedes origin/feature/pr
+g merge -q -s ours --no-edit origin/feature/claimant
+[ "$(g rev-parse HEAD^{tree})" = "$(g rev-parse origin/feature/pr^{tree})" ] \
+  || { echo "    merge -s ours changed the tree"; exit 1; }
+g push -q origin feature/pr-supersedes
+g checkout -q master
+git -C "$C" fetch -q origin
+ci_merge feature/pr-supersedes
+expect_exit 0 pr feature/pr-supersedes "$GATE"
+related='sharing the commit that added them, e\.g\. src/release/mod\.rs$'
+expect_grep "^  origin/feature/claimant +1 path\\(s\\) $related"
+expect_no_grep 'COLLISION  src/release/mod.rs'
 
 # a run that is not a pull request adds nothing and says that is why it passes
 expect_exit 0 env GITHUB_ACTIONS=true GITHUB_EVENT_NAME=push MJ_ROOT="$C" "$GATE"

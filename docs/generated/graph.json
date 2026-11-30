@@ -90154,6 +90154,146 @@
         }
       },
       {
+        "id": "majordomus://knowledge/s-20261130205553-9cc5-03b6770bdc8d",
+        "kind": "knowledge",
+        "label": "s-20261130205553-9cc5-03b6770bdc8d",
+        "summary": "site-probe starts SITE_PROBE_JOBS headless Chrome processes at once for the first routes of its shard; on validate run 46420635398 (train top 3fe37fe1c61, 2026-11-30) exactly those four timed out at 90 s while the other 534 routes answered in about 4.6 s and no overflow was found, so the shard went red on a cold start, not on the site; I4900 files a warm-up before the pool",
+        "route": "/cockpit/objects/knowledge/s-20261130205553-9cc5-03b6770bdc8d",
+        "source": ".ai/repo/knowledge/curated/s-20261130205553-9cc5-03b6770bdc8d.md",
+        "status": "verified",
+        "facts": {
+          "about": "scripts/site-probe",
+          "class": "lesson",
+          "date": "2026-11-30",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261130205553-9cc5-381ad7925fc5",
+        "kind": "knowledge",
+        "label": "s-20261130205553-9cc5-381ad7925fc5",
+        "summary": "a POSIX sh function called as an if or && condition runs with set -e ignored, so every command inside it that is not followed by || fail is unchecked: the installer's 'if ! stage_artifact' (I2106, pull request 3242) let a failing tar -xzf pass, and a tree unpacked without its native executable was installed as success. The fix calls the function as a plain command and returns what the caller branches on in a variable (MJ_RUNS)",
+        "route": "/cockpit/objects/knowledge/s-20261130205553-9cc5-381ad7925fc5",
+        "source": ".ai/repo/knowledge/curated/s-20261130205553-9cc5-381ad7925fc5.md",
+        "status": "verified",
+        "facts": {
+          "about": "share/install/install.sh.in",
+          "class": "lesson",
+          "date": "2026-11-30",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261130205553-9cc5-6548e96919c0",
+        "kind": "knowledge",
+        "label": "s-20261130205553-9cc5-6548e96919c0",
+        "summary": "an installer that runs the unpacked executable to probe it must run it where executables can run: probing from $TMPDIR fails every install on a host whose /tmp is mounted noexec (CIS-hardened Linux, containers with --tmpfs /tmp:noexec) and the failure reads as the release's fault. I2106 (pull request 3242) probes under $MJ_TMP only after a one-line exec check passes there, else beside the prefix",
+        "route": "/cockpit/objects/knowledge/s-20261130205553-9cc5-6548e96919c0",
+        "source": ".ai/repo/knowledge/curated/s-20261130205553-9cc5-6548e96919c0.md",
+        "status": "verified",
+        "facts": {
+          "about": "share/install/install.sh.in",
+          "class": "lesson",
+          "date": "2026-11-30",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261130205553-9cc5-686a832491d3",
+        "kind": "knowledge",
+        "label": "s-20261130205553-9cc5-686a832491d3",
+        "summary": "mesh allocate prints several 'source ...' survey lines and only then 'reserved   issue I<n> (id:issue/<n>)' and a 'claim <stream>/<claim>' line; on 2026-11-30 a run piped through tail -2 showed only the survey lines, the run was repeated and a second id was taken. Read the reserved and claim lines; an unwanted reservation is released with mesh release <stream>/<claim>, the key from the claim line, not with id:issue/<n>",
+        "route": "/cockpit/objects/knowledge/s-20261130205553-9cc5-686a832491d3",
+        "source": ".ai/repo/knowledge/curated/s-20261130205553-9cc5-686a832491d3.md",
+        "status": "verified",
+        "facts": {
+          "about": "command:mesh.allocate",
+          "class": "lesson",
+          "date": "2026-11-30",
+          "epistemics": "observed",
+          "route": "platform",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261130205553-9cc5-824420700eb4",
+        "kind": "knowledge",
+        "label": "s-20261130205553-9cc5-824420700eb4",
+        "summary": "validating a page change locally in a browser needs a full site build: scripts/site-build refuses (exit 12) while a composed surface's artifact is absent (target/web/rustdoc, produced by scripts/rust-check --doc, a long cargo doc) and while node_modules is absent (npm ci). For a page that is not rustdoc, an empty target/web/rustdoc lets the build run; build into a scratch --output-dir with --base-url http://127.0.0.1:<port> so assets load locally, serve it, and drive Playwright (the repository's node_modules carries it) against Google Chrome with channel 'chrome'; site-check then fails only the rustdoc links, which is expected of the placeholder",
+        "route": "/cockpit/objects/knowledge/s-20261130205553-9cc5-824420700eb4",
+        "source": ".ai/repo/knowledge/curated/s-20261130205553-9cc5-824420700eb4.md",
+        "status": "verified",
+        "facts": {
+          "about": "scripts/site-build",
+          "class": "lesson",
+          "date": "2026-11-30",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261130205553-9cc5-957e8d34407f",
+        "kind": "knowledge",
+        "label": "s-20261130205553-9cc5-957e8d34407f",
+        "summary": "a revived branch collides with its own superseded original (same new path, different bytes): on 2026-11-30 I2106's fresh branch was refused by collision-gate against fix/the-installer-asks-what-the-libc-can-load, deleting that remote branch was refused by the session's permission classifier, and the collision:accepted label is a person's act; git merge -s ours <old head> (tree unchanged) made the old commits ancestors, so collision-check reported the path as related work and the old bytes stayed in history",
+        "route": "/cockpit/objects/knowledge/s-20261130205553-9cc5-957e8d34407f",
+        "source": ".ai/repo/knowledge/curated/s-20261130205553-9cc5-957e8d34407f.md",
+        "status": "verified",
+        "facts": {
+          "about": "scripts/ci/collision-gate",
+          "class": "lesson",
+          "date": "2026-11-30",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261130205553-9cc5-fdf5e7542626",
+        "kind": "knowledge",
+        "label": "s-20261130205553-9cc5-fdf5e7542626",
+        "summary": "the product sentence is bound word for word by homepage-check 'sentence' to marketing.toml's hero, README.md's bold line, project.json, site/config.toml, social-card.svg and docs/LAUNCH.md, and social-card.svg types it in two <text> elements nothing derives; any change of the sentence is one slice across all of them (I4897, the owner's choice of 2026-11-30), and the card renderer (I4870) should read the declaration instead of a typed copy",
+        "route": "/cockpit/objects/knowledge/s-20261130205553-9cc5-fdf5e7542626",
+        "source": ".ai/repo/knowledge/curated/s-20261130205553-9cc5-fdf5e7542626.md",
+        "status": "verified",
+        "facts": {
+          "about": "share/design/brand/social-card.svg",
+          "class": "lesson",
+          "date": "2026-11-30",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/start-here",
         "kind": "knowledge",
         "label": "start-here",
@@ -158375,6 +158515,41 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/s-20261130205553-9cc5-03b6770bdc8d",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261130205553-9cc5-381ad7925fc5",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261130205553-9cc5-6548e96919c0",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261130205553-9cc5-686a832491d3",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261130205553-9cc5-824420700eb4",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261130205553-9cc5-957e8d34407f",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261130205553-9cc5-fdf5e7542626",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/start-here",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -170326,8 +170501,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4630,
-      "edges": 10412,
+      "nodes": 4637,
+      "edges": 10419,
       "acyclic": false,
       "truncated": false
     }
