@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-version-follows-the-work](https://majordomus.dev/plan/a-version-follows-the-work/) | ACTIVE | 1/12 | 6 | 5 | 0 | 0 | 0 | One capability, release.currency, answers how much landed work the trunk holds past the last release, since when, and which version the contract requires for it. The brief, doctor and /ui/delivery read it. A task holding the release seat cannot finish completed once that work has waited past its threshold. project.land-and-publish names the capability's case as its proof. |
+| [a-version-follows-the-work](https://majordomus.dev/plan/a-version-follows-the-work/) | ACTIVE | 1/13 | 6 | 6 | 0 | 0 | 0 | One capability, release.currency, answers how much landed work the trunk holds past the last release, since when, and which version the contract requires for it. The brief, doctor and /ui/delivery read it. A task holding the release seat cannot finish completed once that work has waited past its threshold. project.land-and-publish names the capability's case as its proof. |
 
 ## Issues
 
@@ -27,6 +27,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4842](https://majordomus.dev/plan/i4842/) | BLOCKED | 1 | I4838 | Under release.allocation: landing release bump writes only the landing's allocation, so a combined top carries the number the executor would |
 | [I4843](https://majordomus.dev/plan/i4843/) | BLOCKED | 1 | I4838 | Every landing path owes its allocation: a head that carries master owes its number, a record of a contained release owes no floor, and an allocation is no version bump |
 | [I4844](https://majordomus.dev/plan/i4844/) | BLOCKED | 2 | I4838, I4841, I4842, I4843 | This repository allocates its version at landing: release.allocation flips to landing, landed alone by the landing seat |
+| [I4906](https://majordomus.dev/plan/i4906/) | BLOCKED | 2 | I4843 | release analyze matches a oneOf variant by its discriminator, so an optional property added to a variant is a minor, and CarriesMaster publishes owes_version |
 
 ## Findings
 

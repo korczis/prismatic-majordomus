@@ -1,0 +1,34 @@
+id: I4906
+title: "release analyze matches a oneOf variant by its discriminator, so an optional property added to a variant is a minor, and CarriesMaster publishes owes_version"
+milestone: a-version-follows-the-work
+slug: release-analyze-matches-a-variant-by-its-discriminator
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "In apps/majordomus-cli/src/release/compat.rs, compare the variants of an output or input oneOf/anyOf by their discriminator (the `kind` const of a serde-tagged enum) rather than as whole JSON values: a variant present on both sides is diffed property by property with the rules a plain object already gets (an added optional output property is minor, a removed or retyped one major, a newly required input property major), and only a discriminator that appears or disappears is a variant new (minor) or gone (major). Variants with no discriminator keep today's whole-value comparison. Then remove `#[schemars(skip)]` from RelationToMaster::CarriesMaster.owes_version (apps/majordomus-cli/src/integration/model.rs), so the published schema describes the field again."
+why: "I4843 added an optional `owes_version` to the carries_master variant of RelationToMaster. On the wire it is additive (optional, skipped when absent, the variant allows more properties), but release analyze compares a oneOf variant as one JSON value (compat.rs, the oneOf/anyOf loop calling values()), so the changed variant read as 'the variant ... is gone' (major) plus 'the variant ... is new' (minor): against origin/master ce920ad21fc, C4's build implied major, next minimum 2.0.0, from three `~ output $defs.RelationToMaster.oneOf` lines. C4 kept the v1.4.0 published variant with `#[schemars(skip)]` on the field, the precedent of #2640, which brought it to implied minor, next minimum 1.5.0; the published schema now under-describes the output. The root cause is the analyzer, filed on the landing seat's request through the coordinator on 2026-11-30."
+current_state: "Measured on feature/I4843-every-landing-path-owes-its-allocation with its own build, against origin/master ce920ad21fc: with the field published the analysis implied major (12 changed, 3 breaking oneOf lines); with `#[schemars(skip)]` it implies minor (6 changed). The test the_published_carries_master_variant_is_the_one_v1_4_0_published (integration/model.rs) holds the skipped variant to v1.4.0's properties."
+desired_state: "Adding an optional property to an output variant of a tagged enum reads as minor in release analyze, removing or retyping one still reads as major, and RelationToMaster's carries_master variant publishes owes_version with the test changed to hold it published."
+scope:
+  - "apps/majordomus-cli/src/release/compat.rs"
+  - "apps/majordomus-cli/src/integration/model.rs"
+  - "docs/RELEASE.md"
+  - "docs/generated"
+  - "site"
+  - ".ai/repo/project/issues/I4906.yaml"
+non_scope:
+  - "allOf, which stays named and breaking"
+acceptance_criteria:
+  - "A unit test in release/compat.rs: an optional property added to a variant matched by its `kind` const is minor; the same property removed, retyped or made required (on input) is major; a `kind` that disappears is major and one that appears is minor; a oneOf without discriminators is compared as before"
+  - "Once it lands, the `#[schemars(skip)]` on RelationToMaster::CarriesMaster.owes_version is removed, the published schema of the carries_master variant names owes_version, and the_published_carries_master_variant_is_the_one_v1_4_0_published is replaced by a test that holds the field published"
+  - "release analyze of that tree against the last release reports the carries_master change as minor, never major"
+validation:
+  - "cargo test --lib release::compat"
+  - "cargo test --lib integration::model"
+  - "majordomus release analyze --explain"
+  - "majordomus plan validate"
+evidence_required:
+  - "suite"
+depends_on:
+  - I4843
+created_at: 2026-11-30

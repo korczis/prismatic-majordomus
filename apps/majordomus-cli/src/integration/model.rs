@@ -284,7 +284,16 @@ pub enum RelationToMaster {
         /// The version a landing of this head allocates, when master allocates at landing
         /// (ADR 0134) and the head does not carry it: it owes a refresh, as an up-to-date head
         /// does. Absent when the policy does not allocate, or the head carries it.
+        ///
+        /// Written and read on the wire, but left out of the published schema: v1.4.0
+        /// published this variant as `kind`, `behind` and `authored`, and a variant of a
+        /// `oneOf` that changes at all is one a caller could hold that is gone (release
+        /// analyze counts it major). An old reader ignores the extra key, since the variant
+        /// allows more properties; the precedent is #2640's published endpoint, kept as it
+        /// was while the rule is held where it is written and read. The test
+        /// `the_published_carries_master_variant_is_the_one_v1_4_0_published` holds it.
         #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[schemars(skip)]
         owes_version: Option<String>,
     },
     /// The head does not contain master, but the merge is clean with the derived driver.
@@ -1337,6 +1346,54 @@ mod vocabulary_branches {
     //! The wire vocabulary's refusals and less common forms, each asked directly.
 
     use super::*;
+
+    /// The surface v1.4.0 published for `carries_master`: its properties and what it
+    /// requires. A change to the variant reads to a caller as the variant gone, so this
+    /// fails if the old surface disappears, while the field the landing owes still travels.
+    #[test]
+    fn the_published_carries_master_variant_is_the_one_v1_4_0_published() {
+        let schema = serde_json::to_value(schemars::schema_for!(RelationToMaster)).unwrap();
+        let variants = schema["oneOf"].as_array().expect("a oneOf of variants");
+        let carries = variants
+            .iter()
+            .find(|v| v["properties"]["kind"]["const"] == "carries_master")
+            .expect("the carries_master variant is published");
+        let mut props: Vec<&str> = carries["properties"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect();
+        props.sort_unstable();
+        assert_eq!(props, ["authored", "behind", "kind"]);
+        assert_eq!(
+            carries["required"],
+            serde_json::json!(["kind", "behind", "authored"])
+        );
+        assert_ne!(carries["additionalProperties"], serde_json::json!(false));
+
+        let owed = RelationToMaster::CarriesMaster {
+            behind: 2,
+            authored: vec!["a.rs".into()],
+            owes_version: Some("1.5.0".into()),
+        };
+        let wire = serde_json::to_value(&owed).unwrap();
+        assert_eq!(wire["owes_version"], "1.5.0", "the owed version still travels");
+        let back: RelationToMaster = serde_json::from_value(wire).unwrap();
+        assert_eq!(back, owed);
+        let old: RelationToMaster = serde_json::from_value(
+            serde_json::json!({"kind": "carries_master", "behind": 2, "authored": ["a.rs"]}),
+        )
+        .unwrap();
+        assert_eq!(
+            old,
+            RelationToMaster::CarriesMaster {
+                behind: 2,
+                authored: vec!["a.rs".into()],
+                owes_version: None,
+            }
+        );
+    }
 
     #[test]
     fn a_check_bound_to_an_app_names_it() {

@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "d6df12ed87439d3575b0e6a6753a2c75227eb5bd60214d420c4b821e9f80aae3",
+    "fingerprint": "886f5fe667154974253203488590295a664d7d30da20f0de87818ee4deac36a6",
     "summary": {
-      "total": 4137,
+      "total": 4138,
       "builtin": 235,
-      "declarative": 3902,
+      "declarative": 3903,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3902
+        "resource": 3903
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3912
+        "implemented": 3913
       },
       "mcp_tools": 219,
-      "mcp_resources": 3960,
+      "mcp_resources": 3961,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -40599,13 +40599,6 @@
                         },
                         "description": "Authored (non-derived) paths the merge changes."
                       },
-                      "owes_version": {
-                        "type": [
-                          "string",
-                          "null"
-                        ],
-                        "description": "The version a landing of this head allocates, when master allocates at landing\n(ADR 0134) and the head does not carry it: it owes a refresh, as an up-to-date head\ndoes. Absent when the policy does not allocate, or the head carries it."
-                      },
                       "kind": {
                         "type": "string",
                         "const": "carries_master"
@@ -42474,13 +42467,6 @@
                           "type": "string"
                         },
                         "description": "Authored (non-derived) paths the merge changes."
-                      },
-                      "owes_version": {
-                        "type": [
-                          "string",
-                          "null"
-                        ],
-                        "description": "The version a landing of this head allocates, when master allocates at landing\n(ADR 0134) and the head does not carry it: it owes a refresh, as an up-to-date head\ndoes. Absent when the policy does not allocate, or the head carries it."
                       },
                       "kind": {
                         "type": "string",
@@ -44451,13 +44437,6 @@
                           "type": "string"
                         },
                         "description": "Authored (non-derived) paths the merge changes."
-                      },
-                      "owes_version": {
-                        "type": [
-                          "string",
-                          "null"
-                        ],
-                        "description": "The version a landing of this head allocates, when master allocates at landing\n(ADR 0134) and the head does not carry it: it owes a refresh, as an up-to-date head\ndoes. Absent when the policy does not allocate, or the head carries it."
                       },
                       "kind": {
                         "type": "string",
@@ -100320,7 +100299,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1334,
+        "capabilities": 1335,
         "capability_ids": []
       },
       {
@@ -101030,7 +101009,7 @@
     ]
   },
   "index": {
-    "fingerprint": "450c3a1e887865a490e1ff43ef076e59ab156d199acb63ea7a0e6410552a4668",
+    "fingerprint": "970efe1b6905c5ac3a3bb1780779256f81ea72c02919b3470b2d7618f584894a",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -101070,7 +101049,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1334,
+      "issue": 1335,
       "knowledge": 222,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -108694,7 +108673,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 146674
+        "bytes": 146681
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127375,6 +127354,17 @@
         "bytes": 2395
       },
       {
+        "uri": "majordomus://issue/I4906",
+        "kind": "issue",
+        "identity": "I4906",
+        "title": "release analyze matches a oneOf variant by its discriminator, so an optional property added to a variant is a minor, and CarriesMaster publishes owes_version",
+        "description": "In apps/majordomus-cli/src/release/compat.rs, compare the variants of an output or input oneOf/anyOf by their discriminator (the `kind` const of a serde-tagged enum) rather than as whole JSON values: a variant present on both sides is diffed property by property with the rules a plain object already gets (an added optional output property is minor, a removed or retyped one major, a newly required input property major), and only a discriminator that appears or disappears is a variant new (minor) or gone (major). Variants with no discriminator keep today's whole-value comparison. Then remove `#[schemars(skip)]` from RelationToMaster::CarriesMaster.owes_version (apps/majordomus-cli/src/integration/model.rs), so the published schema describes the field again.",
+        "path": ".ai/repo/project/issues/I4906.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3928
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -144112,7 +144102,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1334
+      "objects": 1335
     },
     {
       "name": "knowledge",
