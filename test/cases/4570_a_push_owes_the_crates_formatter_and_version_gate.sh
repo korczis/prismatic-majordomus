@@ -9,7 +9,7 @@
 #                                                         exit 1
 #   the same file formatted                               ok rust-fmt, exit 0
 #   a plan that selects version-surface, the gate fails   FAILED version-surface, the fix is
-#                                                         named `majordomus release bump`
+#                                                         `release analyze --explain`
 #   a plan that selects neither (no crate change)         neither runs
 #
 # The formatter is real (`cargo fmt --check` on a one-file fixture crate, which builds
@@ -64,11 +64,11 @@ rc=0; RUST=1 plan || rc=$?
 [ "$rc" = 0 ] || { cat "$T/out"; fail "a formatted crate exited $rc"; }
 grep -q '^  ok     rust-fmt' "$T/out" || { cat "$T/out"; fail "rust-fmt did not run on a crate change"; }
 
-# version-surface fails: refused, naming the bump
+# version-surface fails: refused, naming the analysis, which names the fix
 rc=0; SURFACE=1 SURFACE_RC=1 plan || rc=$?
 [ "$rc" = 1 ] || { cat "$T/out"; fail "a failing version-surface exited $rc, not 1"; }
 grep -q '^  FAILED version-surface' "$T/out" || { cat "$T/out"; fail "version-surface did not fail"; }
-grep -q 'fix: majordomus release bump' "$T/out" || { cat "$T/out"; fail "the bump is not named"; }
+grep -q 'fix: majordomus release analyze --explain' "$T/out" || { cat "$T/out"; fail "the analysis is not named"; }
 rc=0; SURFACE=1 plan || rc=$?
 [ "$rc" = 0 ] && grep -q '^  ok     version-surface' "$T/out" || { cat "$T/out"; fail "a holding version-surface did not pass"; }
 

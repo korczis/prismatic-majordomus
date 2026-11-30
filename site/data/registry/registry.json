@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "936e730dc883347b5fa755e5f4f28acdeec61f573d01122e00c029741b65f0fc",
+    "fingerprint": "28a694cc6c4bc5651973448f1840cda372347f0ed9bd028aeae41e4dd2e24cf7",
     "summary": {
-      "total": 4129,
+      "total": 4137,
       "builtin": 235,
-      "declarative": 3894,
+      "declarative": 3902,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3894
+        "resource": 3902
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3904
+        "implemented": 3912
       },
       "mcp_tools": 219,
-      "mcp_resources": 3952,
+      "mcp_resources": 3960,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -83304,7 +83304,7 @@
         "module": "release",
         "kind": "query",
         "title": "What the public contract did, and the smallest version it allows",
-        "description": "The public capability surface of this tree against the one the last release published, every movement of it named with the reason it counts for what it does, and the smallest version this tree may therefore declare. The compatibility level is measured from the contract rather than read off the commit subjects: a capability, route, MCP tool, command, or a required field of either schema that a caller could hold and cannot any more is breaking whatever the commit that removed it called itself. What the commits said about themselves is carried beside the verdict as evidence, and the answer says when the two disagree.",
+        "description": "The public capability surface of this tree against the one the last release published, every movement of it named with the reason it counts for what it does, and the smallest version this tree may therefore declare. The compatibility level is measured from the contract rather than read off the commit subjects: a capability, route, MCP tool, command, or a required field of either schema that a caller could hold and cannot any more is breaking whatever the commit that removed it called itself. What the commits said about themselves is carried beside the verdict as evidence, and the answer says when the two disagree. When the trunk the tree lands on (`base`, by default the trunk this repository names) commits `release.allocation: landing`, a pull request does not raise the version (ADR 0134): one that leaves it alone passes with the note `version-allocated-at-landing` and `landing` says what its landing allocates, and one that declares any number other than its fork's, its allocation or one a `Version-Allocated` trailer names is refused as `version-raised-by-hand`; the trunk itself is still held to the requirement.",
         "input": {
           "name": "ReleaseAnalysisInput",
           "schema": {
@@ -83317,9 +83317,16 @@
                   "null"
                 ],
                 "description": "A ref to compare with instead of the last release: `v0.4.0`, or any commit that\ncarries a committed registry."
+              },
+              "base": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The trunk this tree lands on, whose committed policy says whether the version is\nallocated at landing (ADR 0134); when absent, the remote-tracking ref of the trunk this\nrepository names, and no trunk at all when it names none."
               }
             },
-            "description": "Which release to measure this tree against.\n\n```\nuse majordomus_cli::capability::builtin::release::AnalysisInput;\n// Absent means the last release the layer records, which is the canonical baseline.\nlet input = AnalysisInput::default();\nassert!(input.since.is_none());\nlet explicit = AnalysisInput { since: Some(\"v0.4.0\".into()) };\nassert_eq!(explicit.since.as_deref(), Some(\"v0.4.0\"));\n```",
+            "description": "Which release to measure this tree against, and the trunk it lands on.\n\n```\nuse majordomus_cli::capability::builtin::release::AnalysisInput;\n// Absent means the last release the layer records, which is the canonical baseline,\n// and the trunk the repository names.\nlet input = AnalysisInput::default();\nassert!(input.since.is_none() && input.base.is_none());\nlet explicit = AnalysisInput { since: Some(\"v0.4.0\".into()), base: Some(\"main\".into()) };\nassert_eq!(explicit.since.as_deref(), Some(\"v0.4.0\"));\n```",
             "title": "ReleaseAnalysisInput"
           }
         },
@@ -83403,6 +83410,17 @@
                   "$ref": "#/$defs/ReleaseDiagnostic"
                 },
                 "description": "Anything incoherent about the release state, whatever the verdict."
+              },
+              "landing": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ReleaseLandingGate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "What the tree is held to when the trunk it lands on allocates the version at landing\n(ADR 0134, slice C); absent when it does not, and the verdict is then exactly what it\nwas before."
               }
             },
             "required": [
@@ -83423,7 +83441,7 @@
               "commits",
               "understated"
             ],
-            "description": "The whole answer: what moved, what that requires, and what the tree declares.\n\nOne value, and every surface renders it — the command line, `/api/v1/release/analysis`,\nthe MCP tool, the Cockpit panel, the generated document and the CI gate. There is no\nsecond computation anywhere, which is the property that makes the number mean something.\n\n```\nuse majordomus_cli::release::compat::{Status, VersionPlan};\n# use majordomus_cli::release::compat::{Baseline, CommitEvidence, Impact, Policy};\n# use majordomus_cli::release::version::Version;\nlet plan = VersionPlan {\n    policy: Policy::for_version(Version::parse(\"0.5.0\").unwrap()),\n    baseline: Baseline {\n        version: \"0.5.0\".into(), reference: \"v0.5.0\".into(), read_at: \"3a032c1e\".into(),\n        commit: \"3a032c1e\".into(), recorded: true, atoms: 300, fingerprint: \"sha256:a\".into(),\n    },\n    declared_version: \"0.5.0\".into(),\n    tool_version: \"0.5.0\".into(),\n    writers_agree: true,\n    atoms: 333,\n    fingerprint: \"sha256:b\".into(),\n    implied: Impact::Minor,\n    required: Impact::Minor,\n    declared: Impact::None,\n    required_version: \"0.6.0\".into(),\n    status: Status::Blocked,\n    breaking: false,\n    changes: Vec::new(),\n    commits: CommitEvidence { commits: 24, implied: Impact::Patch, breaking: Vec::new() },\n    understated: true,\n    diagnostics: Vec::new(),\n};\n// The contract requires a minor and the version declares none: this tree may not land.\nassert_eq!(plan.status, Status::Blocked);\nassert!(plan.declared < plan.required);\nassert!(plan.understated, \"the commit subjects claim less than the contract did\");\n```",
+            "description": "The whole answer: what moved, what that requires, and what the tree declares.\n\nOne value, and every surface renders it — the command line, `/api/v1/release/analysis`,\nthe MCP tool, the Cockpit panel, the generated document and the CI gate. There is no\nsecond computation anywhere, which is the property that makes the number mean something.\n\n```\nuse majordomus_cli::release::compat::{Status, VersionPlan};\n# use majordomus_cli::release::compat::{Baseline, CommitEvidence, Impact, Policy};\n# use majordomus_cli::release::version::Version;\nlet plan = VersionPlan {\n    policy: Policy::for_version(Version::parse(\"0.5.0\").unwrap()),\n    baseline: Baseline {\n        version: \"0.5.0\".into(), reference: \"v0.5.0\".into(), read_at: \"3a032c1e\".into(),\n        commit: \"3a032c1e\".into(), recorded: true, atoms: 300, fingerprint: \"sha256:a\".into(),\n    },\n    declared_version: \"0.5.0\".into(),\n    tool_version: \"0.5.0\".into(),\n    writers_agree: true,\n    atoms: 333,\n    fingerprint: \"sha256:b\".into(),\n    implied: Impact::Minor,\n    required: Impact::Minor,\n    declared: Impact::None,\n    required_version: \"0.6.0\".into(),\n    status: Status::Blocked,\n    breaking: false,\n    changes: Vec::new(),\n    commits: CommitEvidence { commits: 24, implied: Impact::Patch, breaking: Vec::new() },\n    understated: true,\n    diagnostics: Vec::new(),\n    landing: None,\n};\n// The contract requires a minor and the version declares none: this tree may not land.\nassert_eq!(plan.status, Status::Blocked);\nassert!(plan.declared < plan.required);\nassert!(plan.understated, \"the commit subjects claim less than the contract did\");\n```",
             "title": "ReleaseVersionPlan",
             "$defs": {
               "ReleasePolicy": {
@@ -83716,6 +83734,151 @@
                   }
                 ],
                 "description": "How much a diagnostic matters.\n\nAn error says the plan itself cannot be trusted and blocks the verdict; a warning says\nsomething about the release state is wrong and the verdict stands anyway; a note says\nsomething true and not wrong, so that the warnings keep meaning what they say.\n\n```\nuse majordomus_cli::release::compat::Severity;\nassert_ne!(Severity::Error, Severity::Warning);\nassert_ne!(Severity::Warning, Severity::Note);\n```"
+              },
+              "ReleaseLandingGate": {
+                "type": "object",
+                "properties": {
+                  "base": {
+                    "type": "string",
+                    "description": "The trunk the tree lands on, as it was named."
+                  },
+                  "on_trunk": {
+                    "type": "boolean",
+                    "description": "Whether the tree judged is the trunk itself. Its version is then no pull request's,\nand a version below what the contract requires is refused as it always was."
+                  },
+                  "fork": {
+                    "type": "string",
+                    "description": "The commit where the tree's history forked from the trunk."
+                  },
+                  "fork_version": {
+                    "type": "string",
+                    "description": "The version the fork declares: what a pull request that leaves the version alone\ncarries."
+                  },
+                  "allocated": {
+                    "$ref": "#/$defs/LandingDecision",
+                    "description": "What the landing of this tree onto the trunk allocates, and why."
+                  },
+                  "trailers": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The numbers `Version-Allocated` trailers name on the commits between the fork and the\nhead, oldest first."
+                  }
+                },
+                "required": [
+                  "base",
+                  "on_trunk",
+                  "fork",
+                  "fork_version",
+                  "allocated"
+                ],
+                "description": "What the `version-surface` gate holds a tree to when the trunk it lands on allocates the\nversion at landing (ADR 0134, slice C): the numbers a pull request may carry, and what\nits landing will raise the version to.\n\nA pull request does not choose its version there, so the numbers it may carry are the\nones it did not choose: the version where it forked (`LandingGate::fork_version`),\nthe version its landing allocates (`LandingGate::allocated`), and a number a\n`Version-Allocated` trailer between the fork and the head says a landing already took\n(`LandingGate::trailers`). Anything else is a hand bump.\n\n```\nuse majordomus_cli::release::compat::Impact;\nuse majordomus_cli::release::landing::{decide, Allocation, LandingGate, ReleasePolicy};\nuse majordomus_cli::release::version::Version;\nlet policy = ReleasePolicy { allocation: Allocation::Landing, floor: Impact::Minor, exempt: vec![] };\nlet gate = LandingGate {\n    base: \"origin/master\".into(),\n    on_trunk: false,\n    fork: \"c0ffee\".into(),\n    fork_version: \"0.4.0\".into(),\n    allocated: decide(Version::parse(\"0.5.0\").unwrap(), Impact::None, &policy, &[\"a.rs\".into()]),\n    trailers: vec![\"0.5.0\".into()],\n};\nassert!(gate.allows(\"0.4.0\") && gate.allows(\"0.6.0\") && gate.allows(\"0.5.0\"));\nassert!(!gate.allows(\"0.7.0\"), \"a number nobody allocated is a hand bump\");\n```"
+              },
+              "LandingDecision": {
+                "type": "object",
+                "properties": {
+                  "schema": {
+                    "type": "string",
+                    "description": "`DECISION_SCHEMA`."
+                  },
+                  "trunk_version": {
+                    "type": "string",
+                    "description": "What the trunk declares: the number the next one is raised from."
+                  },
+                  "observed": {
+                    "$ref": "#/$defs/ReleaseImpact",
+                    "description": "How far the change moves the public contract, measured (ADR 0051)."
+                  },
+                  "required_by_compatibility": {
+                    "$ref": "#/$defs/ReleaseImpact",
+                    "description": "What that movement requires under the version's mode."
+                  },
+                  "floor": {
+                    "$ref": "#/$defs/ReleaseImpact",
+                    "description": "The policy's floor, or `none` when an exemption applied."
+                  },
+                  "exemption": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/AppliedExemption"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The exemption that lowered the floor, if one did."
+                  },
+                  "selected": {
+                    "$ref": "#/$defs/ReleaseImpact",
+                    "description": "The larger of the requirement and the floor."
+                  },
+                  "next_version": {
+                    "type": "string",
+                    "description": "The trunk's version raised by `selected`."
+                  },
+                  "allocation": {
+                    "$ref": "#/$defs/ReleaseAllocation",
+                    "description": "Whether the policy allocates at landing; the decision is computed either way."
+                  },
+                  "mode": {
+                    "$ref": "#/$defs/ReleasePolicyMode",
+                    "description": "The compatibility mode the trunk's version puts in force."
+                  },
+                  "explanation": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "One sentence per step, in the order the decision was made."
+                  }
+                },
+                "required": [
+                  "schema",
+                  "trunk_version",
+                  "observed",
+                  "required_by_compatibility",
+                  "floor",
+                  "selected",
+                  "next_version",
+                  "allocation",
+                  "mode",
+                  "explanation"
+                ],
+                "description": "What a landing allocates, and why, step by step.\n\n```\nuse majordomus_cli::release::compat::Impact;\nuse majordomus_cli::release::landing::{decide, LandingDecision, ReleasePolicy, DECISION_SCHEMA};\nuse majordomus_cli::release::version::Version;\nlet d: LandingDecision = decide(Version::parse(\"1.2.3\").unwrap(), Impact::None, &ReleasePolicy::default(), &[]);\nassert_eq!(d.schema, DECISION_SCHEMA);\nassert_eq!(d.next_version, \"1.2.3\", \"nothing moved and nothing is owed\");\n```"
+              },
+              "AppliedExemption": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The class's id."
+                  },
+                  "reason": {
+                    "type": "string",
+                    "description": "The class's description, which is the reason the floor did not apply."
+                  }
+                },
+                "required": [
+                  "id",
+                  "reason"
+                ],
+                "description": "The exemption a decision applied, by class.\n\n```\nuse majordomus_cli::release::landing::AppliedExemption;\nlet e = AppliedExemption { id: \"plan-records\".into(), reason: \"plan records\".into() };\nassert_eq!(e.id, \"plan-records\");\n```"
+              },
+              "ReleaseAllocation": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "off",
+                    "description": "The version is raised by whoever changes the contract, as before ADR 0134."
+                  },
+                  {
+                    "type": "string",
+                    "const": "landing",
+                    "description": "The integration executor raises it at landing; a pull request does not."
+                  }
+                ],
+                "description": "Whether the integration executor allocates the version when it lands a pull request.\n\n```\nuse majordomus_cli::release::landing::Allocation;\n// a policy that says nothing changes nothing: a pull request raises its own version\nassert_eq!(Allocation::default(), Allocation::Off);\nlet a: Allocation = serde_json::from_str(\"\\\"landing\\\"\").unwrap();\nassert_eq!(a.as_str(), \"landing\");\n```"
               }
             }
           }
@@ -100136,7 +100299,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1327,
+        "capabilities": 1334,
         "capability_ids": []
       },
       {
@@ -100752,7 +100915,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 712,
+        "capabilities": 713,
         "capability_ids": []
       },
       {
@@ -100846,7 +101009,7 @@
     ]
   },
   "index": {
-    "fingerprint": "679dada1e77cbfcf1941fc944e162dcae258ce0b503d459bd72861b69510d491",
+    "fingerprint": "2d8c9b23ee3ec1bef5a961f3e6180f6d9c70a31939057eaa530e1149ee4893ff",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +101049,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1327,
+      "issue": 1334,
       "knowledge": 222,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -100900,7 +101063,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 712,
+      "test": 713,
       "use-case": 49,
       "workspace": 1
     },
@@ -108375,7 +108538,7 @@
         "title": "Pull-request integration",
         "path": "docs/INTEGRATION.md",
         "source_class": "document",
-        "bytes": 88499
+        "bytes": 88666
       },
       {
         "uri": "majordomus://document/docs/INTEGRATION_ROLLOUT.md",
@@ -108510,7 +108673,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 146281
+        "bytes": 146674
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -108582,7 +108745,7 @@
         "title": "The release — a changelog nobody writes, and one writer for the version",
         "path": "docs/RELEASE.md",
         "source_class": "document",
-        "bytes": 48260
+        "bytes": 49973
       },
       {
         "uri": "majordomus://document/docs/ROADMAP.md",
@@ -127114,6 +127277,83 @@
         "bytes": 5843
       },
       {
+        "uri": "majordomus://issue/I4838",
+        "kind": "issue",
+        "identity": "I4838",
+        "title": "Under release.allocation: landing the version-surface gate refuses a pull request's hand bump instead of demanding one",
+        "description": "Add landing::landing_gate (git only, read under the base's committed policy through policy_at, moved from integration/allocate.rs into release/landing.rs) and an optional VersionPlan.landing; one status_of rule in compat.rs: under landing on a pull request a version outside {the fork's, next_for(base, head), a Version-Allocated trailer's in fork..head} is the Error version-raised-by-hand, and a version below the contract's requirement is the Note version-allocated-at-landing; the trunk keeps today's deficit rule. release.analysis and `release analyze` gain --base; the renderer names the right fix; the adapter's header and run-plan's before-push hint follow.",
+        "path": ".ai/repo/project/issues/I4838.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4409
+      },
+      {
+        "uri": "majordomus://issue/I4839",
+        "kind": "issue",
+        "identity": "I4839",
+        "title": "The release lifecycle is one typed state machine over the existing workflow, from allocation to a verified release",
+        "description": "A release::lifecycle module and a read-only release.lifecycle capability: states allocated, tagged with the pipeline phases read from .ai/repo/ci/release.yaml as data, published, record_proposed, recorded, deployed, verified, superseded, and the faults interrupted, not_deployed and forge_starved; each transition names its actor and next command; release.currency, the brief, doctor and the Cockpit read it.",
+        "path": ".ai/repo/project/issues/I4839.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2437
+      },
+      {
+        "uri": "majordomus://issue/I4840",
+        "kind": "issue",
+        "identity": "I4840",
+        "title": "The version manifest is read from the policy, so an installed repository allocates and gates with the same engine",
+        "description": "Add release.manifest {path, format: cargo} (default apps/majordomus-cli/Cargo.toml) to ReleasePolicy; every reader and writer of version::MANIFEST and LOCK takes the path from the policy, the executor's from master's committed policy. Whether an adopter without a committed registry is judged by the floor alone (release.contract: none) is the owner's decision under ADR 0134:79, asked before it is built.",
+        "path": ".ai/repo/project/issues/I4840.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2857
+      },
+      {
+        "uri": "majordomus://issue/I4841",
+        "kind": "issue",
+        "identity": "I4841",
+        "title": "Under release.allocation: landing the version workflow opens no bump pull request and refuses loudly when master owes one",
+        "description": "Read the allocation (release next --base HEAD --head HEAD, or the analysis's landing block); gate the raise step on allocation off; under landing an owed version is an ::error:: naming declared and required, exit 1, nothing opened; the CI model states the same.",
+        "path": ".ai/repo/project/issues/I4841.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2297
+      },
+      {
+        "uri": "majordomus://issue/I4842",
+        "kind": "issue",
+        "identity": "I4842",
+        "title": "Under release.allocation: landing release bump writes only the landing's allocation, so a combined top carries the number the executor would",
+        "description": "In commands/release.rs bump, when the trunk's committed policy allocates at landing: refuse a plain, --level and --exact bump with nothing written; add --allocate [--base REF] that writes landing::next_for(trunk, HEAD).next_version through version::write and prints allocate::trailer for the commit message.",
+        "path": ".ai/repo/project/issues/I4842.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2512
+      },
+      {
+        "uri": "majordomus://issue/I4843",
+        "kind": "issue",
+        "identity": "I4843",
+        "title": "Every landing path owes its allocation: a head that carries master owes its number, a record of a contained release owes no floor, and an allocation is no version bump",
+        "description": "Compute owes_version for RelationToMaster::CarriesMaster (relation.rs:263-273) and refuse it in freshness (classify.rs:1584); extend records_release_of (landing.rs:221-234) to an added v<X>.yaml whose tag vX is an ancestor of the base; under allocates_at(master) let relation::version_bump (relation.rs:390-403) report none for a head whose number is its allocation.",
+        "path": ".ai/repo/project/issues/I4843.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3069
+      },
+      {
+        "uri": "majordomus://issue/I4844",
+        "kind": "issue",
+        "identity": "I4844",
+        "title": "This repository allocates its version at landing: release.allocation flips to landing, landed alone by the landing seat",
+        "description": "Set release.allocation: landing in .ai/repo/policy.yaml, rewrite its comment, mark ADR 0134 accepted with its Delivery, and land the change alone on a master that release analyze passes; record the first landing's Version-Allocated trailer as evidence.",
+        "path": ".ai/repo/project/issues/I4844.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2395
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -135864,7 +136104,7 @@
         "path": ".ai/repo/rules/project/the-version-is-measured.v2.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 11919,
+        "bytes": 12428,
         "tags": [
           "release",
           "versioning",
@@ -141230,7 +141470,7 @@
         "identity": "test/cases/4570_a_push_owes_the_crates_formatter_and_version_gate.sh",
         "path": "test/cases/4570_a_push_owes_the_crates_formatter_and_version_gate.sh",
         "source_class": "case",
-        "bytes": 4347
+        "bytes": 4385
       },
       {
         "uri": "majordomus://test/test/cases/4574_the_record_dispatch_approves_the_record_pull_request_run.sh",
@@ -141343,6 +141583,14 @@
         "path": "test/cases/47_mutation.sh",
         "source_class": "case",
         "bytes": 13320
+      },
+      {
+        "uri": "majordomus://test/test/cases/4830_a_pull_request_does_not_raise_the_version.sh",
+        "kind": "test",
+        "identity": "test/cases/4830_a_pull_request_does_not_raise_the_version.sh",
+        "path": "test/cases/4830_a_pull_request_does_not_raise_the_version.sh",
+        "source_class": "case",
+        "bytes": 15169
       },
       {
         "uri": "majordomus://test/test/cases/484_the_version_is_authored_once.sh",
@@ -143843,7 +144091,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1327
+      "objects": 1334
     },
     {
       "name": "knowledge",
@@ -144005,7 +144253,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 712
+      "objects": 713
     },
     {
       "name": "use-case",
@@ -161580,6 +161828,18 @@
                 "defaults": []
               },
               {
+                "name": "base",
+                "long": "base",
+                "positional": false,
+                "help": "The trunk this tree lands on, whose committed policy says whether the version is allocated at landing; when absent, the remote-tracking ref of the trunk this repository names",
+                "value_name": "REF",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
                 "name": "explain",
                 "long": "explain",
                 "positional": false,
@@ -161865,6 +162125,32 @@
                 "positional": false,
                 "help": "Set exactly this version; refused when it is below the measured minimum",
                 "value_name": "VERSION",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "allocate",
+                "long": "allocate",
+                "positional": false,
+                "help": "Write the version a landing of HEAD onto the trunk allocates, and print the Version-Allocated trailer its commit carries; only where the trunk allocates at landing (ADR 0134)",
+                "value_name": "ALLOCATE",
+                "takes_value": false,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "base",
+                "long": "base",
+                "positional": false,
+                "help": "The trunk HEAD lands on, whose committed policy says whether the version is allocated at landing; when absent, the remote-tracking ref of the trunk this repository names",
+                "value_name": "REF",
                 "takes_value": true,
                 "required": false,
                 "global": false,
@@ -183478,7 +183764,7 @@
         "name": "majordomus_release_analysis",
         "id": "release.analysis",
         "title": "What the public contract did, and the smallest version it allows",
-        "description": "The public capability surface of this tree against the one the last release published, every movement of it named with the reason it counts for what it does, and the smallest version this tree may therefore declare. The compatibility level is measured from the contract rather than read off the commit subjects: a capability, route, MCP tool, command, or a required field of either schema that a caller could hold and cannot any more is breaking whatever the commit that removed it called itself. What the commits said about themselves is carried beside the verdict as evidence, and the answer says when the two disagree.",
+        "description": "The public capability surface of this tree against the one the last release published, every movement of it named with the reason it counts for what it does, and the smallest version this tree may therefore declare. The compatibility level is measured from the contract rather than read off the commit subjects: a capability, route, MCP tool, command, or a required field of either schema that a caller could hold and cannot any more is breaking whatever the commit that removed it called itself. What the commits said about themselves is carried beside the verdict as evidence, and the answer says when the two disagree. When the trunk the tree lands on (`base`, by default the trunk this repository names) commits `release.allocation: landing`, a pull request does not raise the version (ADR 0134): one that leaves it alone passes with the note `version-allocated-at-landing` and `landing` says what its landing allocates, and one that declares any number other than its fork's, its allocation or one a `Version-Allocated` trailer names is refused as `version-raised-by-hand`; the trunk itself is still held to the requirement.",
         "kind": "query",
         "read_only": true,
         "effect": "read",

@@ -1097,6 +1097,7 @@
     "schema-ReleaseDiagnostic": "docs/api/release/",
     "schema-ReleaseImpact": "docs/api/release/",
     "schema-ReleaseInput": "docs/api/mesh/",
+    "schema-ReleaseLandingGate": "docs/api/release/",
     "schema-ReleasePolicy": "docs/api/release/",
     "schema-ReleasePolicyMode": "docs/api/release/",
     "schema-ReleaseProducedBy": "docs/api/release/",
@@ -1442,7 +1443,7 @@
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
     "operations": 223,
-    "schemas": 1153,
+    "schemas": 1154,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -2640,6 +2641,7 @@
     "ReleaseDiagnostic": "release",
     "ReleaseImpact": "release",
     "ReleaseInput": "mesh",
+    "ReleaseLandingGate": "release",
     "ReleasePolicy": "release",
     "ReleasePolicyMode": "release",
     "ReleaseProducedBy": "release",
@@ -34552,7 +34554,9 @@
       "used_by": [
         "release.next"
       ],
-      "used_by_schemas": [],
+      "used_by_schemas": [
+        "ReleaseLandingGate"
+      ],
       "values": [],
       "variants": []
     },
@@ -52354,6 +52358,65 @@
       "variants": []
     },
     {
+      "description": "What the `version-surface` gate holds a tree to when the trunk it lands on allocates the\nversion at landing (ADR 0134, slice C): the numbers a pull request may carry, and what\nits landing will raise the version to.\n\nA pull request does not choose its version there, so the numbers it may carry are the\nones it did not choose: the version where it forked (`LandingGate::fork_version`),\nthe version its landing allocates (`LandingGate::allocated`), and a number a\n`Version-Allocated` trailer between the fork and the head says a landing already took\n(`LandingGate::trailers`). Anything else is a hand bump.\n\n```\nuse majordomus_cli::release::compat::Impact;\nuse majordomus_cli::release::landing::{decide, Allocation, LandingGate, ReleasePolicy};\nuse majordomus_cli::release::version::Version;\nlet policy = ReleasePolicy { allocation: Allocation::Landing, floor: Impact::Minor, exempt: vec![] };\nlet gate = LandingGate {\n    base: \"origin/master\".into(),\n    on_trunk: false,\n    fork: \"c0ffee\".into(),\n    fork_version: \"0.4.0\".into(),\n    allocated: decide(Version::parse(\"0.5.0\").unwrap(), Impact::None, &policy, &[\"a.rs\".into()]),\n    trailers: vec![\"0.5.0\".into()],\n};\nassert!(gate.allows(\"0.4.0\") && gate.allows(\"0.6.0\") && gate.allows(\"0.5.0\"));\nassert!(!gate.allows(\"0.7.0\"), \"a number nobody allocated is a hand bump\");\n```",
+      "home": "release",
+      "is_enum": false,
+      "name": "ReleaseLandingGate",
+      "properties": [
+        {
+          "description": "The trunk the tree lands on, as it was named.",
+          "name": "base",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Whether the tree judged is the trunk itself. Its version is then no pull request's,\nand a version below what the contract requires is refused as it always was.",
+          "name": "on_trunk",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "The commit where the tree's history forked from the trunk.",
+          "name": "fork",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The version the fork declares: what a pull request that leaves the version alone\ncarries.",
+          "name": "fork_version",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What the landing of this tree onto the trunk allocates, and why.",
+          "name": "allocated",
+          "refs": [
+            "LandingDecision"
+          ],
+          "required": true,
+          "type": "LandingDecision"
+        },
+        {
+          "description": "The numbers `Version-Allocated` trailers name on the commits between the fork and the\nhead, oldest first.",
+          "name": "trailers",
+          "refs": [],
+          "required": false,
+          "type": "array of string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "ReleaseVersionPlan"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "The compatibility policy, named and versioned.\n\n```\nuse majordomus_cli::release::compat::{Impact, Policy, POLICY_SCHEMA};\nuse majordomus_cli::release::version::Version;\nlet policy = Policy::for_version(Version::parse(\"0.5.0\").unwrap());\nassert_eq!(policy.schema, POLICY_SCHEMA, \"a verdict carries the rules it was reached under\");\nassert_eq!(policy.required_of(Impact::Major), Impact::Minor);\n```",
       "home": "release",
       "is_enum": false,
@@ -52839,7 +52902,7 @@
       "variants": []
     },
     {
-      "description": "The whole answer: what moved, what that requires, and what the tree declares.\n\nOne value, and every surface renders it — the command line, `/api/v1/release/analysis`,\nthe MCP tool, the Cockpit panel, the generated document and the CI gate. There is no\nsecond computation anywhere, which is the property that makes the number mean something.\n\n```\nuse majordomus_cli::release::compat::{Status, VersionPlan};\n#### use majordomus_cli::release::compat::{Baseline, CommitEvidence, Impact, Policy};\n#### use majordomus_cli::release::version::Version;\nlet plan = VersionPlan {\n    policy: Policy::for_version(Version::parse(\"0.5.0\").unwrap()),\n    baseline: Baseline {\n        version: \"0.5.0\".into(), reference: \"v0.5.0\".into(), read_at: \"3a032c1e\".into(),\n        commit: \"3a032c1e\".into(), recorded: true, atoms: 300, fingerprint: \"sha256:a\".into(),\n    },\n    declared_version: \"0.5.0\".into(),\n    tool_version: \"0.5.0\".into(),\n    writers_agree: true,\n    atoms: 333,\n    fingerprint: \"sha256:b\".into(),\n    implied: Impact::Minor,\n    required: Impact::Minor,\n    declared: Impact::None,\n    required_version: \"0.6.0\".into(),\n    status: Status::Blocked,\n    breaking: false,\n    changes: Vec::new(),\n    commits: CommitEvidence { commits: 24, implied: Impact::Patch, breaking: Vec::new() },\n    understated: true,\n    diagnostics: Vec::new(),\n};\n// The contract requires a minor and the version declares none: this tree may not land.\nassert_eq!(plan.status, Status::Blocked);\nassert!(plan.declared < plan.required);\nassert!(plan.understated, \"the commit subjects claim less than the contract did\");\n```",
+      "description": "The whole answer: what moved, what that requires, and what the tree declares.\n\nOne value, and every surface renders it — the command line, `/api/v1/release/analysis`,\nthe MCP tool, the Cockpit panel, the generated document and the CI gate. There is no\nsecond computation anywhere, which is the property that makes the number mean something.\n\n```\nuse majordomus_cli::release::compat::{Status, VersionPlan};\n#### use majordomus_cli::release::compat::{Baseline, CommitEvidence, Impact, Policy};\n#### use majordomus_cli::release::version::Version;\nlet plan = VersionPlan {\n    policy: Policy::for_version(Version::parse(\"0.5.0\").unwrap()),\n    baseline: Baseline {\n        version: \"0.5.0\".into(), reference: \"v0.5.0\".into(), read_at: \"3a032c1e\".into(),\n        commit: \"3a032c1e\".into(), recorded: true, atoms: 300, fingerprint: \"sha256:a\".into(),\n    },\n    declared_version: \"0.5.0\".into(),\n    tool_version: \"0.5.0\".into(),\n    writers_agree: true,\n    atoms: 333,\n    fingerprint: \"sha256:b\".into(),\n    implied: Impact::Minor,\n    required: Impact::Minor,\n    declared: Impact::None,\n    required_version: \"0.6.0\".into(),\n    status: Status::Blocked,\n    breaking: false,\n    changes: Vec::new(),\n    commits: CommitEvidence { commits: 24, implied: Impact::Patch, breaking: Vec::new() },\n    understated: true,\n    diagnostics: Vec::new(),\n    landing: None,\n};\n// The contract requires a minor and the version declares none: this tree may not land.\nassert_eq!(plan.status, Status::Blocked);\nassert!(plan.declared < plan.required);\nassert!(plan.understated, \"the commit subjects claim less than the contract did\");\n```",
       "home": "release",
       "is_enum": false,
       "name": "ReleaseVersionPlan",
@@ -52980,6 +53043,15 @@
           ],
           "required": false,
           "type": "array of ReleaseDiagnostic"
+        },
+        {
+          "description": "What the tree is held to when the trunk it lands on allocates the version at landing\n(ADR 0134, slice C); absent when it does not, and the verdict is then exactly what it\nwas before.",
+          "name": "landing",
+          "refs": [
+            "ReleaseLandingGate"
+          ],
+          "required": false,
+          "type": "ReleaseLandingGate | null"
         }
       ],
       "type": "object",
@@ -81283,7 +81355,7 @@
           "cache_detail": "",
           "cli": "",
           "curl": "curl -s \"http://127.0.0.1:8741/api/v1/release/analysis\"",
-          "description": "The public capability surface of this tree against the one the last release published, every movement of it named with the reason it counts for what it does, and the smallest version this tree may therefore declare. The compatibility level is measured from the contract rather than read off the commit subjects: a capability, route, MCP tool, command, or a required field of either schema that a caller could hold and cannot any more is breaking whatever the commit that removed it called itself. What the commits said about themselves is carried beside the verdict as evidence, and the answer says when the two disagree.",
+          "description": "The public capability surface of this tree against the one the last release published, every movement of it named with the reason it counts for what it does, and the smallest version this tree may therefore declare. The compatibility level is measured from the contract rather than read off the commit subjects: a capability, route, MCP tool, command, or a required field of either schema that a caller could hold and cannot any more is breaking whatever the commit that removed it called itself. What the commits said about themselves is carried beside the verdict as evidence, and the answer says when the two disagree. When the trunk the tree lands on (`base`, by default the trunk this repository names) commits `release.allocation: landing`, a pull request does not raise the version (ADR 0134): one that leaves it alone passes with the note `version-allocated-at-landing` and `landing` says what its landing allocates, and one that declares any number other than its fork's, its allocation or one a `Version-Allocated` trailer names is refused as `version-raised-by-hand`; the trunk itself is still held to the requirement.",
           "home": "release",
           "id": "release.analysis",
           "kind": "query",
@@ -81295,6 +81367,13 @@
               "description": "A ref to compare with instead of the last release: `v0.4.0`, or any commit that\ncarries a committed registry.",
               "examples": [],
               "name": "since",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "description": "The trunk this tree lands on, whose committed policy says whether the version is\nallocated at landing (ADR 0134); when absent, the remote-tracking ref of the trunk this\nrepository names, and no trunk at all when it names none.",
+              "examples": [],
+              "name": "base",
               "required": false,
               "type": "string"
             }

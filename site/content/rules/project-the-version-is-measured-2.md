@@ -113,6 +113,13 @@ and applies it — `plan → validate → apply(plan)`, never a second computati
 `--exact` may name a version **above** the measured minimum, reported with its provenance,
 and are refused below it with nothing written. A version never goes down.
 
+**Under `release.allocation: landing` the measured minimum is the landing's to reach**
+(ADR 0134). The trunk's committed policy decides it, never the branch's. A pull request
+carries the version where it forked, the one its landing allocates, or one a
+`Version-Allocated` trailer names; a deficit against the contract is then a note, and any
+other number is refused as `version-raised-by-hand`. The trunk itself is held to the minimum
+as before.
+
 **Below 1.0.0 the required bump is a minor for any surface change, gone or new.** Semantic
 versioning grants `0.y.z` a blanket exemption and Elm refuses that exemption by starting
 every package at 1.0.0; this project is 0.x and has earned neither answer, so it takes the

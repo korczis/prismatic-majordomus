@@ -18,41 +18,12 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use crate::release::landing::{self, Allocation, LandingDecision, ReleasePolicy};
+use crate::release::landing::{self, show, Allocation, LandingDecision, ReleasePolicy};
 use crate::release::version::{self, MANIFEST};
 
-/// The trailer a refresh commit carries when it allocated a version.
-pub const TRAILER: &str = "Version-Allocated";
-
-/// The release policy master commits, at `master` in the clone at `root`.
-///
-/// Read from the commit, never from a working tree: the relation of a head to master is
-/// cached by the pair of commit ids as a fact forever ([`super::relation`]), so whatever it
-/// depends on must be a fact of those commits; and the trunk's policy is the one a landing
-/// onto it obeys, whatever the executor's own checkout says. A directory with no
-/// `.ai/manifest.yaml`, and a master that commits no policy, allocate nothing: the default,
-/// `off`. A committed policy that cannot be read is an error, never `off`, because a refresh
-/// made without its allocation lands a head that owes a number.
-///
-/// ```text
-/// policy_at(Path::new("/tmp"), "master")  ->  Ok(ReleasePolicy { allocation: Off, .. })
-/// ```
-pub fn policy_at(root: &Path, master: &str) -> Result<ReleasePolicy, String> {
-    if !root.join(".ai/manifest.yaml").is_file() {
-        return Ok(ReleasePolicy::default());
-    }
-    let repo = crate::repository::Repository::open(root)
-        .map_err(|e| format!("the repository could not be opened: {e}"))?;
-    let rel = repo
-        .section_path(crate::policy::POLICY_SECTION)
-        .ok_or_else(|| "the manifest names no policy section".to_string())?;
-    let Some(text) = show(root, master, &rel) else {
-        return Ok(ReleasePolicy::default());
-    };
-    crate::metadata::yaml::parse_into::<crate::policy::Policy>(&text)
-        .map(|p| p.release)
-        .map_err(|e| format!("{master}:{rel} could not be read: {e}"))
-}
+/// The trailer a refresh commit carries when it allocated a version, and the policy master
+/// commits: both are the landing's, and the version-surface gate reads them too.
+pub use crate::release::landing::{policy_at, TRAILER};
 
 /// Whether master allocates at landing. An unreadable policy answers no, which is the
 /// stricter answer for a classification: the version conflict stays a person's.
@@ -165,18 +136,6 @@ fn merge_verdict(
             String::from_utf8_lossy(stderr).trim()
         )),
     }
-}
-
-fn show(root: &Path, rev: &str, path: &str) -> Option<String> {
-    let out = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["show", &format!("{rev}:{path}")])
-        .output()
-        .ok()?;
-    out.status
-        .success()
-        .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
 /// Whether a merge of `head` into `master` conflicts on the manifest only because the two

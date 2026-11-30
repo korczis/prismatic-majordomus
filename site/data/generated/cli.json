@@ -20422,6 +20422,18 @@
           "value_name": "REF"
         },
         {
+          "defaults": [],
+          "global": false,
+          "help": "The trunk this tree lands on, whose committed policy says whether the version is allocated at landing; when absent, the remote-tracking ref of the trunk this repository names",
+          "long": "base",
+          "name": "base",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "REF"
+        },
+        {
           "defaults": [
             "false"
           ],
@@ -20746,6 +20758,32 @@
           "required": false,
           "takes_value": true,
           "value_name": "VERSION"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": false,
+          "help": "Write the version a landing of HEAD onto the trunk allocates, and print the Version-Allocated trailer its commit carries; only where the trunk allocates at landing (ADR 0134)",
+          "long": "allocate",
+          "name": "allocate",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "ALLOCATE"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "The trunk HEAD lands on, whose committed policy says whether the version is allocated at landing; when absent, the remote-tracking ref of the trunk this repository names",
+          "long": "base",
+          "name": "base",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "REF"
         },
         {
           "defaults": [
@@ -42266,7 +42304,7 @@
     }
   ],
   "counts": {
-    "arguments": 1833,
+    "arguments": 1836,
     "commands": 266,
     "examples": 265,
     "runnable": 231

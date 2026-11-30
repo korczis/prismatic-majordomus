@@ -69,14 +69,15 @@ impl BenchmarkCases for ChangelogInput {
     }
 }
 
-/// Which release to measure this tree against.
+/// Which release to measure this tree against, and the trunk it lands on.
 ///
 /// ```
 /// use majordomus_cli::capability::builtin::release::AnalysisInput;
-/// // Absent means the last release the layer records, which is the canonical baseline.
+/// // Absent means the last release the layer records, which is the canonical baseline,
+/// // and the trunk the repository names.
 /// let input = AnalysisInput::default();
-/// assert!(input.since.is_none());
-/// let explicit = AnalysisInput { since: Some("v0.4.0".into()) };
+/// assert!(input.since.is_none() && input.base.is_none());
+/// let explicit = AnalysisInput { since: Some("v0.4.0".into()), base: Some("main".into()) };
 /// assert_eq!(explicit.since.as_deref(), Some("v0.4.0"));
 /// ```
 #[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema)]
@@ -87,6 +88,11 @@ pub struct AnalysisInput {
     /// A ref to compare with instead of the last release: `v0.4.0`, or any commit that
     /// carries a committed registry.
     pub since: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// The trunk this tree lands on, whose committed policy says whether the version is
+    /// allocated at landing (ADR 0134); when absent, the remote-tracking ref of the trunk this
+    /// repository names, and no trunk at all when it names none.
+    pub base: Option<String>,
 }
 
 impl BenchmarkCases for AnalysisInput {
@@ -252,7 +258,7 @@ pub fn module() -> ModuleDescriptor {
             capability! {
                 id: ANALYSIS_ID,
                 title: "What the public contract did, and the smallest version it allows",
-                description: "The public capability surface of this tree against the one the last release published, every movement of it named with the reason it counts for what it does, and the smallest version this tree may therefore declare. The compatibility level is measured from the contract rather than read off the commit subjects: a capability, route, MCP tool, command, or a required field of either schema that a caller could hold and cannot any more is breaking whatever the commit that removed it called itself. What the commits said about themselves is carried beside the verdict as evidence, and the answer says when the two disagree.",
+                description: "The public capability surface of this tree against the one the last release published, every movement of it named with the reason it counts for what it does, and the smallest version this tree may therefore declare. The compatibility level is measured from the contract rather than read off the commit subjects: a capability, route, MCP tool, command, or a required field of either schema that a caller could hold and cannot any more is breaking whatever the commit that removed it called itself. What the commits said about themselves is carried beside the verdict as evidence, and the answer says when the two disagree. When the trunk the tree lands on (`base`, by default the trunk this repository names) commits `release.allocation: landing`, a pull request does not raise the version (ADR 0134): one that leaves it alone passes with the note `version-allocated-at-landing` and `landing` says what its landing allocates, and one that declares any number other than its fork's, its allocation or one a `Version-Allocated` trailer names is refused as `version-raised-by-hand`; the trunk itself is still held to the requirement.",
                 input: AnalysisInput,
                 output: VersionPlan,
                 stability: Stability::Implemented,
@@ -417,11 +423,16 @@ fn version(ctx: &Context, _: Empty) -> Result<VersionReport, CapabilityError> {
 /// is the false negative this whole subsystem exists to stop.
 fn analysis(ctx: &Context, input: AnalysisInput) -> Result<VersionPlan, CapabilityError> {
     let root = std::path::Path::new(&ctx.index.repository.root);
+    // A trunk that cannot be told is no trunk that allocates: the gate is then what it was.
+    let base = input
+        .base
+        .or_else(|| crate::delivery::revision::trunk_ref(root).ok());
     release::compat::analyze(
         root,
         &ctx.registry,
         &ctx.index.objects,
         input.since.as_deref(),
+        base.as_deref(),
     )
     .map_err(|e| CapabilityError::NotFound(e.to_string()))
 }
