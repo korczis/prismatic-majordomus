@@ -541,12 +541,22 @@ than its sources, the installed release (`MAJORDOMUS_INSTALLED_BIN`, by default 
 generation: the commit its `RELEASE.json` names is in this repository and carries every crate
 input of the working tree unchanged (`mj_rust_same_generation` in `lib/rust_bin.sh`, the rule the
 gates borrow an executable on). It says so on stderr. A version string is not a generation, so any
-other release is refused: exit 12, naming why and the explicit build, `just build`, which the
+other release is not taken. Before refusing, the launcher asks the other worktrees of this
+checkout (`mj_rust_sibling`, I4618): a worktree's executable answers when it sits where cargo
+builds it, is not older than that worktree's own sources, that worktree's crate has no
+uncommitted or untracked change, and the commit it checks out carries this tree's crate inputs
+byte for byte (`mj_rust_same_generation`, with the generation taken from that worktree's `HEAD`).
+The first that fits answers, and the launcher names it on stderr; nothing is built or copied, and
+each call asks again, so a rebuild there is judged by the next command. A shared target directory
+(`CARGO_TARGET_DIR`) names one executable for every worktree, so none is asked. When none fits,
+the launcher refuses: exit 12, naming the installed release's reason, each worktree it judged
+with why it was not taken, and the explicit build, `just build`, which the
 client reports as a failed server — a session told it has no server can be fixed, one served by a
 release of another crate answers for a tree it was not built from. The same answer holds for every
 command of the launcher, not `mcp` alone. A file inside the repository is never taken for the
-installed release, nor one that does not answer `--version`. The case is
-`test/cases/3177_a_client_always_gets_a_server.sh`; every entry path and gate is held to it by
+installed release, nor one that does not answer `--version`. The cases are
+`test/cases/3177_a_client_always_gets_a_server.sh` and, for the borrowing,
+`test/cases/4618_the_resolver_borrows_a_sibling_executable.sh`; every entry path and gate is held to it by
 `test/cases/3958_no_entry_path_or_gate_builds.sh`.
 
 `just mcp`, `just serve`
