@@ -131,6 +131,7 @@ jobs:
       site_probe: ${{ steps.plan.outputs.site_probe }}
       site_languages: ${{ steps.plan.outputs.site_languages }}
       ui_audit: ${{ steps.plan.outputs.ui_audit }}
+      js_coverage: ${{ steps.plan.outputs.js_coverage }}
       interaction_probe: ${{ steps.plan.outputs.interaction_probe }}
       macos: ${{ steps.plan.outputs.macos }}
       mesh_lab: ${{ steps.plan.outputs.mesh_lab }}
@@ -1723,9 +1724,11 @@ jobs:
 
   ui-checks:
     needs: [plan, build, rustdoc-surface]
-    if: needs.plan.outputs.ui_audit == 'true'
-    # the bounded steps add up to 40 + 10 + 10 + 15 minutes, and the setup is about 13
-    timeout-minutes: 90
+    # js-coverage is selected with ui-audit (gates.yaml); its measurement is this job's browser
+    # cases, so the job runs for either
+    if: needs.plan.outputs.ui_audit == 'true' || needs.plan.outputs.js_coverage == 'true'
+    # the bounded steps add up to 40 + 10 + 10 + 15 + 5 minutes, and the setup is about 13
+    timeout-minutes: 100
     runs-on: ubuntu-latest
     env:
       # every gate's receipts, "<gate><TAB><step outcome><TAB><source>": what the ci verdict asks each selected gate for
@@ -1762,9 +1765,49 @@ jobs:
       # not have: each declares "# majordomus-skip-runs-in: ui" and is excused there only
       # because it is held here, against the executable this job built, with no skip excused
       # (3220, the IDD loop walked end to end).
+      # Every browser these cases launch through scripts/lib/browser.mjs records V8's coverage of
+      # the scripts the executable serves into MJ_JS_COVERAGE_DIR (I4888), which the js-coverage
+      # gate below reads.
       - name: the cases that drive the UI in a browser
         if: success() || (!cancelled() && startsWith(github.head_ref, 'integration/'))
+        env:
+          MJ_JS_COVERAGE_DIR: ${{ github.workspace }}/target/js-coverage
         run: scripts/ci/timed --bound 900 ui-audit ui-cases timings.tsv bash test/run.sh --no-skips --runs-in ui
+      # The base the browser coverage gate diffs against, fetched as the coverage job fetches the
+      # Rust differential's: the pull request's base commit alone, or master's history when HEAD
+      # is not its tip. A base git cannot resolve is UNKNOWN (exit 13), never a pass.
+      - name: the browser coverage gate's base
+        if: needs.plan.outputs.js_coverage == 'true' && (success() || (!cancelled() && startsWith(github.head_ref, 'integration/')))
+        timeout-minutes: 10
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BASE" ]; then
+            git fetch --no-tags --depth=1 origin "$BASE"
+          elif [ "$(git rev-parse HEAD)" = "$(git rev-parse --verify --quiet refs/remotes/origin/master)" ]; then
+            echo "HEAD is origin/master's tip: the gate's base is HEAD itself, and nothing is fetched"
+          else
+            git fetch --no-tags --unshallow origin +refs/heads/master:refs/remotes/origin/master
+          fi
+      # project.new-code-is-covered for browser JavaScript: every changed line under share/ui and
+      # share/cockpit ran in the cases above, or says why it cannot (scripts/js-coverage).
+      - name: every changed line of browser JavaScript ran in a browser
+        if: needs.plan.outputs.js_coverage == 'true' && (success() || (!cancelled() && startsWith(github.head_ref, 'integration/')))
+        env:
+          MJ_COVERAGE_BASE: ${{ github.event.pull_request.base.sha }}
+        run: scripts/ci/timed --bound 300 js-coverage js-coverage-gate timings.tsv scripts/js-coverage gate --browser target/js-coverage
+      - name: the browser coverage, per file and line
+        if: always() && needs.plan.outputs.js_coverage == 'true' && hashFiles('target/js-coverage/*.json') != ''
+        run: scripts/js-coverage report --browser target/js-coverage --lcov target/js-coverage.lcov --out target/js-coverage-lines.json
+      - if: always() && needs.plan.outputs.js_coverage == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: js-coverage
+          path: |
+            target/js-coverage.lcov
+            target/js-coverage-lines.json
+          if-no-files-found: ignore
+          retention-days: 14
       - if: always()
         run: scripts/ci/summary --job ui --timings timings.tsv --fact "checks=once" --fact "npm cache hit=${{ steps.site.outputs.npm-cache-hit }}" --fact "rust cache hit=${{ steps.rust.outputs.cache-hit }}"
       - if: always()
@@ -2177,7 +2220,7 @@ jobs:
   # setting and is not made here; until it is required, this is a verdict a person can read
   # and not one the merge obeys.
   ci:
-    needs: [plan, build, rustdoc-surface, structure, structure-b, suite, rust, coverage, bench, site, site-probe, interactions, ui, cockpit, mesh-lab, macos, install, pages]
+    needs: [plan, build, rustdoc-surface, structure, structure-b, suite, rust, coverage, bench, site, site-probe, interactions, ui-checks, ui, cockpit, mesh-lab, macos, install, pages]
     if: always()
     timeout-minutes: 15
     # The verdict builds nothing: it reads the needs, the receipts and the timings. On

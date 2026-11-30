@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `4e200d641087`.
+Generated from canonical inputs `7b279e4e2a53`.
 
 ## Milestones
 
@@ -557,13 +557,13 @@ Generated from canonical inputs `4e200d641087`.
 
 ## Findings
 
-12076 finding(s), each on the page of the milestone its subject is or belongs to:
+12091 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
 | [`M002`](plan-status/M002.md) | 34 |
 | [`M003`](plan-status/M003.md) | 9 |
-| [`M004`](plan-status/M004.md) | 528 |
+| [`M004`](plan-status/M004.md) | 529 |
 | [`a-bounded-task-is-carried-to-accepted-work`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) | 235 |
 | [`a-change-is-judged-in-minutes`](plan-status/a-change-is-judged-in-minutes.md) | 114 |
 | [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 245 |
@@ -584,7 +584,7 @@ Generated from canonical inputs `4e200d641087`.
 | [`a-test-fails-when-the-code-is-wrong`](plan-status/a-test-fails-when-the-code-is-wrong.md) | 50 |
 | [`a-version-follows-the-work`](plan-status/a-version-follows-the-work.md) | 25 |
 | [`a-visitor-understands-and-checks-majordomus`](plan-status/a-visitor-understands-and-checks-majordomus.md) | 3 |
-| [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 742 |
+| [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 745 |
 | [`an-authorised-node-connects-from-anywhere`](plan-status/an-authorised-node-connects-from-anywhere.md) | 9 |
 | [`an-outcome-becomes-a-reviewed-plan`](plan-status/an-outcome-becomes-a-reviewed-plan.md) | 18 |
 | [`an-unmet-criterion-is-drafted-into-work`](plan-status/an-unmet-criterion-is-drafted-into-work.md) | 170 |
@@ -596,7 +596,7 @@ Generated from canonical inputs `4e200d641087`.
 | [`command-and-deployment-criteria-are-judged`](plan-status/command-and-deployment-criteria-are-judged.md) | 6 |
 | [`delivery-economics-are-measured-over-declared-windows`](plan-status/delivery-economics-are-measured-over-declared-windows.md) | 1 |
 | [`derived-data-integrity`](plan-status/derived-data-integrity.md) | 33 |
-| [`development-runtime`](plan-status/development-runtime.md) | 1053 |
+| [`development-runtime`](plan-status/development-runtime.md) | 1057 |
 | [`every-session-joins-the-mesh`](plan-status/every-session-joins-the-mesh.md) | 38 |
 | [`every-sessions-usage-is-observed`](plan-status/every-sessions-usage-is-observed.md) | 60 |
 | [`every-surface-follows-what-changed`](plan-status/every-surface-follows-what-changed.md) | 19 |
@@ -609,7 +609,7 @@ Generated from canonical inputs `4e200d641087`.
 | [`intent-lifecycle`](plan-status/intent-lifecycle.md) | 64 |
 | [`knowledge-acts-on-what-it-learns`](plan-status/knowledge-acts-on-what-it-learns.md) | 115 |
 | [`landing-survives-any-session`](plan-status/landing-survives-any-session.md) | 15 |
-| [`mcp-transports-are-reliable`](plan-status/mcp-transports-are-reliable.md) | 241 |
+| [`mcp-transports-are-reliable`](plan-status/mcp-transports-are-reliable.md) | 242 |
 | [`measurements-are-tracked-over-time`](plan-status/measurements-are-tracked-over-time.md) | 16 |
 | [`merging-and-referencing-are-enforced`](plan-status/merging-and-referencing-are-enforced.md) | 62 |
 | [`mesh-journal-converges`](plan-status/mesh-journal-converges.md) | 226 |
@@ -622,12 +622,12 @@ Generated from canonical inputs `4e200d641087`.
 | [`runtime-adapters`](plan-status/runtime-adapters.md) | 8 |
 | [`runtime-lifecycle`](plan-status/runtime-lifecycle.md) | 49 |
 | [`runtime-trust`](plan-status/runtime-trust.md) | 52 |
-| [`safe-self-update`](plan-status/safe-self-update.md) | 604 |
-| [`surfaces-never-disagree`](plan-status/surfaces-never-disagree.md) | 435 |
+| [`safe-self-update`](plan-status/safe-self-update.md) | 607 |
+| [`surfaces-never-disagree`](plan-status/surfaces-never-disagree.md) | 437 |
 | [`test-evidence`](plan-status/test-evidence.md) | 24 |
 | [`the-corpus-is-registered-before-it-runs`](plan-status/the-corpus-is-registered-before-it-runs.md) | 4 |
 | [`the-host-knows-its-runtimes`](plan-status/the-host-knows-its-runtimes.md) | 34 |
-| [`the-mesh-works-out-of-the-box`](plan-status/the-mesh-works-out-of-the-box.md) | 350 |
+| [`the-mesh-works-out-of-the-box`](plan-status/the-mesh-works-out-of-the-box.md) | 351 |
 | [`the-plan-says-what-a-fix-unblocks`](plan-status/the-plan-says-what-a-fix-unblocks.md) | 37 |
 | [`the-proof-tests-are-registered-before-they-run`](plan-status/the-proof-tests-are-registered-before-they-run.md) | 11 |
 | [`the-session-domain-is-written-once`](plan-status/the-session-domain-is-written-once.md) | 5 |
