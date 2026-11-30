@@ -1206,6 +1206,17 @@ mod tests {
     /// even in a directory that is no repository, while `1.0.0-alpha.1` gets past the
     /// argument and fails only on what it then reads. A level that is not one is refused
     /// the same way.
+    /// A dry run asking for `level` or `exact` and nothing else.
+    fn asked<'a>(level: Option<&'a str>, exact: Option<&'a str>) -> Ask<'a> {
+        Ask {
+            level,
+            exact,
+            allocate: false,
+            base: None,
+            dry_run: true,
+        }
+    }
+
     #[test]
     fn bump_refuses_an_exact_that_is_no_version_before_reading_the_repository() {
         let empty = tempfile::tempdir().expect("a temporary directory");
@@ -1219,7 +1230,7 @@ mod tests {
             format: OutputFormat::Text,
         };
         for junk in ["banana", "1.2", "1.0.0-alpha.01", "v1.2.3"] {
-            match bump(&args, None, Some(junk), true) {
+            match bump(&args, asked(None, Some(junk))) {
                 Err(Error::Refused { code: 2, reason }) => {
                     assert!(
                         reason.contains(&format!("'{junk}' is not a version"))
@@ -1230,7 +1241,7 @@ mod tests {
                 other => panic!("--exact {junk}: expected a refusal with exit 2, got {other:?}"),
             }
         }
-        match bump(&args, Some("huge"), None, true) {
+        match bump(&args, asked(Some("huge"), None)) {
             Err(Error::Refused { code: 2, reason }) => {
                 assert!(reason.contains("'huge' is not a level"), "{reason}")
             }
@@ -1238,7 +1249,7 @@ mod tests {
         }
         // a pre-release is a version: the argument is accepted, and what fails is the
         // directory, which holds no repository
-        let alpha = bump(&args, None, Some("1.0.0-alpha.1"), true);
+        let alpha = bump(&args, asked(None, Some("1.0.0-alpha.1")));
         assert!(
             !matches!(alpha, Err(Error::Refused { code: 2, .. }) | Ok(_)),
             "{alpha:?}"
