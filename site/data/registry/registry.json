@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "5a4c3664b6a62c6ba91fb98689d206c5e5ad9ad415d7bf6a5c1e15c66d739f87",
+    "fingerprint": "ed2c24fd1031b4d28defbb930b8778447f5d37792cf3eb4554b85e494eb080c1",
     "summary": {
-      "total": 4152,
+      "total": 4166,
       "builtin": 235,
-      "declarative": 3917,
+      "declarative": 3931,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3917
+        "resource": 3931
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3927
+        "implemented": 3941
       },
       "mcp_tools": 219,
-      "mcp_resources": 3975,
+      "mcp_resources": 3989,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -99677,7 +99677,7 @@
         "title": "critique",
         "description": "Declarative objects of kind 'critique' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 41,
+        "capabilities": 42,
         "capability_ids": []
       },
       {
@@ -100087,7 +100087,7 @@
         "title": "intent",
         "description": "Declarative objects of kind 'intent' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 46,
+        "capabilities": 47,
         "capability_ids": []
       },
       {
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1335,
+        "capabilities": 1346,
         "capability_ids": []
       },
       {
@@ -100278,7 +100278,7 @@
         "title": "milestone",
         "description": "Declarative objects of kind 'milestone' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 120,
+        "capabilities": 121,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "4e4fc4e7b112e3a666face2bc9fd82f02205d60a82c10201c3dd8bdcb1f5347c",
+    "fingerprint": "324de5e83957346eaab5637c1f919018fdca3dfe53672612cb2297957e7b5ff9",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100876,7 +100876,7 @@
       "claim": 250,
       "command": 31,
       "context": 39,
-      "critique": 41,
+      "critique": 42,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
@@ -100885,11 +100885,11 @@
       "feature": 29,
       "gap": 6,
       "implementation": 54,
-      "intent": 46,
-      "issue": 1335,
+      "intent": 47,
+      "issue": 1346,
       "knowledge": 233,
       "mesh-declaration": 1,
-      "milestone": 120,
+      "milestone": 121,
       "moment": 38,
       "policy": 1,
       "profile": 4,
@@ -107396,6 +107396,17 @@
         "bytes": 16381
       },
       {
+        "uri": "majordomus://critique/any-work-is-implemented-from-the-ui-through-the-mesh",
+        "kind": "critique",
+        "identity": "any-work-is-implemented-from-the-ui-through-the-mesh",
+        "title": "any-work-is-implemented-from-the-ui-through-the-mesh",
+        "description": "ce920ad21fc",
+        "path": ".ai/repo/project/critiques/any-work-is-implemented-from-the-ui-through-the-mesh.yaml",
+        "section": "project",
+        "source_class": "critique",
+        "bytes": 9436
+      },
+      {
         "uri": "majordomus://critique/campaigns-are-provenance-the-plan-reads",
         "kind": "critique",
         "identity": "campaigns-are-provenance-the-plan-reads",
@@ -108510,7 +108521,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 147709
+        "bytes": 149130
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -112207,6 +112218,17 @@
         "section": "project",
         "source_class": "intent",
         "bytes": 2254
+      },
+      {
+        "uri": "majordomus://intent/any-work-is-implemented-from-the-ui-through-the-mesh",
+        "kind": "intent",
+        "identity": "any-work-is-implemented-from-the-ui-through-the-mesh",
+        "title": "From /ui the owner opens any issue, milestone or intent, clicks Implement, and the run is placed on the mesh, streamed live to every screen watching it, kept, and survives what fails",
+        "description": "The owner opens an issue, a milestone or an intent on /ui, reads its details and what its work has reached (pull request, train, landing, release), and clicks Implement. The click, admitted only on the owner's own machine, asks for a confirmation the server issues and checks, and it starts devtask.implement once, however often it is clicked. The run is placed on a node or a peer of the mesh that has room for it under the disk floors, the memory gate, the builder limit and the exclusive claims, and a worker adapter runs it there in the issue's own worktree. Its output streams to the browser over the executions WebSocket and is persisted, so a reload or a late viewer replays it and several computers watch the same run at once through their own trusted nodes. A dropped connection resumes from the last event it saw; a run whose node or server is lost is shown as interrupted with every kept event and is never re-run by itself, so nothing is lost silently. The same action and live panel appear on every entity page whose kind a capability implements, derived from the capability registry together with their HTTP, MCP and command-line projections. A project rule and a CI gate enforce all of this; real-browser tests and coverage of every new line prove it; and it is documented, told on the landing page, reachable from the app's navigation and dashboard, released and deployed. It extends the-owner-directs-work-from-the-ui, whose moves stop at plan.transition, and a-session-proceeds-through-the-mesh, whose devtask.implement (I4003) is the one take path; it takes over the unlanded intent an-issue-is-implemented-from-one-click (ADR 0225 and I3980-I3986, pull request 2520, closed as stale on 2026-11-28 with its head a8ff99d9694 kept on its branch), whose bytes its issues revive. Source: the owner's order of 2026-11-30, recorded with majordomus decision add, verbatim: 'z ui musi jit spustit implementaci jakehokoliv intent/milestone/issues a automaticky se pouzije mesh, nodes, peerws, vse se prubezne aktualizuje, vyuzije se vsech features majordomus' (from the UI it must be possible to start the implementation of any intent, milestone or issue; the mesh, nodes and peers are used automatically; everything updates continuously; every Majordomus feature is used); and its refinement of the same day, verbatim: 'chci v \\\"/ui\\\" route otevrit issue ci milestone, videt detaily, kliknout \\\"implement\\\" ci podobny button a pustit se implementace pres mesh, pres web socket se mi streamuje output, mam persistence, muzi videt na vice pc, pres websocket, je resilient, robust, deployed and documented, and enforecd + all derived/infered/dynamic/generic/pages/api stuff as well, covered with tests, documented, updated landing page, app integration' (on a /ui route I open an issue or a milestone, see its details, click Implement or a similar button, and the implementation runs through the mesh; the output streams to me over a WebSocket; it is persisted; I can watch it on several computers over the WebSocket; it is resilient, robust, deployed, documented and enforced, with every derived, inferred, dynamic and generic page and API, covered with tests, documented, with the landing page updated and the app integrated).",
+        "path": ".ai/repo/project/intents/any-work-is-implemented-from-the-ui-through-the-mesh.yaml",
+        "section": "project",
+        "source_class": "intent",
+        "bytes": 11817
       },
       {
         "uri": "majordomus://intent/campaigns-are-provenance-the-plan-reads",
@@ -127202,6 +127224,127 @@
         "bytes": 5843
       },
       {
+        "uri": "majordomus://issue/I4880",
+        "kind": "issue",
+        "identity": "I4880",
+        "title": "The /ui issue, milestone and intent pages show their details and one Implement action, confirmed by the server on the owner's machine and started once",
+        "description": "Add to the issue inspector (/ui/prs?issue=<id>, ui/prs.rs), the milestone inspector (/ui/roadmap?milestone=<id>, ui/milestone.rs) and the intent inspector (/ui/roadmap?intent=<id>, ui/intent.rs) the record's details, what its work has reached as plan.flight derives it (pull request, train, landing, release, with I4332's release currency and I2709's carrier of a red trunk where they exist) and one Implement action, adapted from a Flowbite Pro block on the --mj-* tokens (ADR 0230, no Pro source verbatim). On an issue the action starts devtask.implement; on a milestone or an intent it starts devtask.implement for each issue the waves admit now, each its own execution. The server issues the confirmation: a first request answers a preview naming the issues, the effect and a confirmation bound to the issue and its idempotency key, and only a request carrying it starts. Starts and confirmations are admitted only from loopback under the server's own origin (ADR 0126: no signed remote start of a repository_mutation). Build this as the shared start path I3225 adopts, not beside it. Over HTTP with no worker, devtask.implement records a queued execution that says why instead of creating nothing, so one execution id exists to be answered; case 4003 and case 4005 are brought to that contract.",
+        "path": ".ai/repo/project/issues/I4880.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5033
+      },
+      {
+        "uri": "majordomus://issue/I4881",
+        "kind": "issue",
+        "identity": "I4881",
+        "title": "A confirmed Implement is placed on this node or on a peer that asked, with room under the floors and claims, and a worker adapter runs it within its bounds until its evidence and pushed branch",
+        "description": "Give devtask.implement a placement step and a worker. Placement is one pure, read-only function with property cases (I4827) over the candidates this node and the peers that asked for work; it reads liveness and version from mesh.nodes and the nodes' outcome records (I4817; no channel of its own), free disk against the floor and the builder count against the limit from the one machine-readable source I3825 and I4006 establish, available memory against the memory gate (I4829's min_available_mem_gib), and the issue's exclusive claim, and it answers the chosen candidate or a refusal naming the node at its limit (I4876's form). The worker adapter declared beside its provider in share/providers.yaml, revived from I3982's worker/mod.rs on a8ff99d9694, runs headless in the issue's worktree within the per-run and per-fan-out token and cost bounds read from policy data, shown in I4880's confirmation preview and enforced by the adapter. Provider and forge credentials stay in the environment of the node that runs the work, never in an input, an event or the journal. The run ends by running the issue's validation, recording it as evidence (revived from I3986) and pushing the branch; opening the pull request is a separate delivery execution the page offers (ADR 0225 decision 6, done is not delivered). Tests use a fixture worker adapter and a fixture forge (a local bare remote and a stub pull-request API), never a provider.",
+        "path": ".ai/repo/project/issues/I4881.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4910
+      },
+      {
+        "uri": "majordomus://issue/I4882",
+        "kind": "issue",
+        "identity": "I4882",
+        "title": "A run's output and steps stream to the browser as typed execution events over /events, and Cancel on the live panel stops it",
+        "description": "Turn the worker adapter's output and steps into the existing typed execution events (log, progress, step.started, step.completed; execution/event.rs), bounded per line and redacted of secrets (rule project.executions-carry-no-secret). The pages of I4880 follow the run on the one /events WebSocket (http/events.rs:67, ADR 0033) through the existing client (share/ui/socket.js, data-follows-executions) and render its output in a live panel adapted from a Flowbite Pro block on the --mj-* tokens; nothing polls while the socket is open. The panel's Cancel calls executions.cancel from loopback; the adapter stops the worker's process group (stop by exact pid, never a pattern), and the issue's claim is released.",
+        "path": ".ai/repo/project/issues/I4882.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3170
+      },
+      {
+        "uri": "majordomus://issue/I4883",
+        "kind": "issue",
+        "identity": "I4883",
+        "title": "A reload or a late viewer replays a run's events from I4480's journal past the memory bound, then follows live, and a dropped range is named",
+        "description": "Build on the execution journal I4480 writes under .ai/local/state/executions/ (it appends each accepted execution and each event and bounds the journal): make /events?after=<seq> and the run panel read past the in-memory bound from that journal, so a reload or a viewer that joins late replays from the first kept event and then follows live with no gap and no duplicate at the seam; report a range the bound dropped as truncated with its sequence numbers; and bound the kept events per execution, so one long run cannot evict the others. This issue writes no second journal.",
+        "path": ".ai/repo/project/issues/I4883.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2801
+      },
+      {
+        "uri": "majordomus://issue/I4884",
+        "kind": "issue",
+        "identity": "I4884",
+        "title": "Several computers follow one run live, each through its own trusted node relaying the run's /events; any other remote caller is refused by name",
+        "description": "Let a person on another computer follow a run through their own node, the path ADR 0220 decision 4 names until browser sign-in (I1205) lands: the viewer's node, a trusted mesh node, subscribes to the run's executions on the node that started it over the mesh's authenticated node-to-node channel and serves the same events on its own loopback /events and run panel. The starting node admits that subscription only from a trusted node identity, read-only, and refuses every other remote caller by the router's named reason (http/router.rs:575-581 stays the default). The relay starts, cancels and confirms nothing (ADR 0126). One run's events fan out to the local page and every relay in the same order from the same store, under a bounded number of subscribers. The decision admitting a trusted node's read of executions is recorded, as an amendment of ADR 0220 decision 4 or a decision record allocated with plan.allocate, before the code admits it.",
+        "path": ".ai/repo/project/issues/I4884.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3502
+      },
+      {
+        "uri": "majordomus://issue/I4885",
+        "kind": "issue",
+        "identity": "I4885",
+        "title": "Nothing of a run is lost silently: a viewer resumes from its last event, an interrupted run is shown with every kept event and never re-run by itself, and implementing it again is a new attempt",
+        "description": "Make a UI-started run survive what fails without replaying it blind. The browser client resumes /events from the last sequence it rendered after any drop and says when it is reconnecting (share/ui/socket.js already watches the heartbeat at :117). A run whose worker or server stopped is shown as interrupted, or as UnknownOutcome after a restart (I4480's rule, which is final), with every kept event, and the issue's claim is released when its lease runs out (rule project.an-exclusive-claim-lives-by-its-holders-progress). Nothing re-runs it by itself (ADR 0225 decision 2). The page offers Implement again, which starts a new execution under a derived attempt key (implement-<issue>-attempt-<n>), never the old key, so the idempotency store neither returns the lost run nor refuses the new one. Every range of events that cannot be delivered is named on the page and in executions.events.",
+        "path": ".ai/repo/project/issues/I4885.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3583
+      },
+      {
+        "uri": "majordomus://issue/I4886",
+        "kind": "issue",
+        "identity": "I4886",
+        "title": "A capability declares the entity kind it implements, and every page, API, tool and command of that kind gets its action and live panel from that declaration",
+        "description": "Add to the canonical capability declaration (capability! under apps/majordomus-cli/src/capability/builtin/) the entity kind a capability implements and the readiness it asks, and let majordomus generate derive from it (ADR 0004): the action and the live run panel on every /ui and /cockpit page of that kind, the HTTP route, the MCP tool and the command line. devtask.implement declares issue; the milestone and intent actions of I4880 become derived from devtask.milestone's graph and the intent's milestones. I4880's action, built as the shared start path I3225 adopts, becomes the derived one and no page keeps markup of its own. Every new capability gets its property cases by I4827.",
+        "path": ".ai/repo/project/issues/I4886.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3018
+      },
+      {
+        "uri": "majordomus://issue/I4887",
+        "kind": "issue",
+        "identity": "I4887",
+        "title": "A project rule and a CI gate refuse an implementable kind without its derived action or live panel, a run screen that only polls, and an implementation started outside devtask.implement",
+        "description": "Write a project rule under .ai/repo/rules/project/ stating the contract of the intent any-work-is-implemented-from-the-ui-through-the-mesh, and a check it proves: a case wired into the CI model (.ai/repo/ci/gates.yaml) that refuses a tree where a kind some capability implements has a /ui or /cockpit page without its derived action or live panel, where a screen that follows a run has no /events subscription, or where code starts an implementation by any path but devtask.implement. Prove the check against a build it must refuse (a planted mutant per refusal).",
+        "path": ".ai/repo/project/issues/I4887.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2184
+      },
+      {
+        "uri": "majordomus://issue/I4888",
+        "kind": "issue",
+        "identity": "I4888",
+        "title": "Browser JavaScript coverage is gated from the first line, and one real-browser walk of Implement grows a step with each issue of the milestone",
+        "description": "Land first, so no line of the milestone is written ungated. Collect V8 coverage of share/ui and share/cockpit from the Playwright runs (driven by scripts/lib/browser.mjs, like test/cases/3220), join it with the Rust coverage per file and line, and add a gate that refuses any changed line no test ran, with exemptions written with their reason and listed in every run (the owner's standing order; template sonic-playground's coverage script). Wire it as a CI job and an entry in .ai/repo/ci/gates.yaml. Write the walk case on a fixture issue: today it opens the issue's /ui page and reads its details; I4880 to I4885 each add their step (click Implement twice, run with the fixture worker and fixture forge, stream, cancel, two viewers through a relay, socket drop, server restart, Implement again), and it ends on the run's evidence. This lifts I3122's non-scope on browser coverage.",
+        "path": ".ai/repo/project/issues/I4888.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3237
+      },
+      {
+        "uri": "majordomus://issue/I4889",
+        "kind": "issue",
+        "identity": "I4889",
+        "title": "UI-started implementation is documented, claimed, told on the landing page, reachable from the navigation and dashboard, released and deployed",
+        "description": "Document how a run is started, placed, streamed, kept and watched (docs/EXECUTIONS.md, a dispatch section in docs/MESH.md, docs/CLI.md for the derived commands), add the claim to docs/CLAIMS.yaml with its claim page, tell it on the landing page through the homepage's declared story (rule project.homepage-tells-a-declared-story), put it in the app's navigation (declared once, rule project.navigation-is-declared-once) and the dashboard's first panel (what runs, where, and its live output), and verify that the released executable and the deployed pages serve it (majordomus served, the pages deployment of that release).",
+        "path": ".ai/repo/project/issues/I4889.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2790
+      },
+      {
+        "uri": "majordomus://issue/I4891",
+        "kind": "issue",
+        "identity": "I4891",
+        "title": "A run is placed on a remote node that consents, in that node's own checkout, reporting back under a signed process_state capability and fenced against a stale holder",
+        "description": "Widen I4881's placement to remote nodes, the largest trust widening the mesh can make, only after its decision. First write the decision record (allocated with plan.allocate) for the owner: an owner-enrolled node declares that it consents to implement work, which capabilities it offers and with what bounds; the placed work travels as I3198's assignment offer, which the node accepts or refuses with a reason; the node creates the worktree in its own checkout; it reports into the starting node's execution through a report capability whose effect is process_state with signed input (ADR 0126 decision 2), never through executions.report as it stands; credentials stay in the node's environment; and re-placing after a loss is a new attempt. Until the owner accepts it, the code is off. Then build it: the issue's claim and the branch push carry I3174's fencing epoch, so a partitioned node that heals is refused when it pushes or reports under the old epoch; a lost remote node's run is shown interrupted with its kept events, and docs/MESH.md gains the section saying the mesh now runs consented work.",
+        "path": ".ai/repo/project/issues/I4891.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4039
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -131966,6 +132109,17 @@
         "section": "project",
         "source_class": "milestone",
         "bytes": 4379
+      },
+      {
+        "uri": "majordomus://milestone/the-ui-implements-through-the-mesh",
+        "kind": "milestone",
+        "identity": "the-ui-implements-through-the-mesh",
+        "title": "Implement on a /ui issue, milestone or intent page runs the work on the mesh, streamed, kept and watched from anywhere",
+        "description": "I4880 to I4889 and I4891 make the intent any-work-is-implemented-from-the-ui-through-the-mesh true, in the owner's order: the coverage gate and the walk harness first (I4888, no dependency), then a thin end-to-end slice (the button I4880, the run on this node or an asking peer I4881, the stream and Cancel I4882), then persistence (I4883, on I4480's journal) and viewers on other computers through their nodes (I4884), then resilience (I4885), then the derived pages and API (I4886, with I3225), the rule and gate (I4887), and the documentation, landing page and deployment (I4889); placement on a consenting remote node (I4891) follows the owner's decision and I3198 and I3174.",
+        "path": ".ai/repo/project/milestones/the-ui-implements-through-the-mesh.yaml",
+        "section": "project",
+        "source_class": "milestone",
+        "bytes": 6355
       },
       {
         "uri": "majordomus://milestone/the-ui-runs-and-explains",
@@ -144035,7 +144189,7 @@
       "identity": [
         "intent"
       ],
-      "objects": 41
+      "objects": 42
     },
     {
       "name": "deployment",
@@ -144118,7 +144272,7 @@
       "identity": [
         "id"
       ],
-      "objects": 46
+      "objects": 47
     },
     {
       "name": "issue",
@@ -144128,7 +144282,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1335
+      "objects": 1346
     },
     {
       "name": "knowledge",
@@ -144158,7 +144312,7 @@
       "identity": [
         "id"
       ],
-      "objects": 120
+      "objects": 121
     },
     {
       "name": "moment",
