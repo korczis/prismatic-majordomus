@@ -81221,8 +81221,9 @@
             ".ai/repo/rules/project/ui-uses-flowbite-pro.v1.md",
             ".github/workflows/validate.yml",
             ".ai/repo/ci/gates.yaml",
-            "test/cases",
-            "test/fixtures"
+            "test/fixtures",
+            "scripts/ci/run-plan",
+            ".githooks/pre-push"
           ],
           "serves": [
             "one-kit-on-every-surface#one-page-frame",
@@ -86818,12 +86819,21 @@
             ".ai/repo/project/issues/I2291.yaml",
             ".ai/repo/project/issues/I2292.yaml",
             ".ai/repo/project/issues/I4849.yaml",
-            "apps/majordomus-cli",
             "docs/MESH.md",
             "lib/capture.sh",
             "lib/finish.sh",
             "lib/start.sh",
-            "test/cases"
+            "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+            "apps/majordomus-cli/src/cli.rs",
+            "apps/majordomus-cli/src/cli/local.rs",
+            "apps/majordomus-cli/src/commands/mesh.rs",
+            "apps/majordomus-cli/src/mcp/protocol.rs",
+            "apps/majordomus-cli/src/mesh/briefing.rs",
+            "apps/majordomus-cli/src/mesh/mod.rs",
+            "apps/majordomus-cli/tests/mcp_initialize_mesh.rs",
+            "apps/majordomus-cli/tests/mesh_briefing.rs",
+            "test/cases/1025_the_start_briefs_the_mesh.sh",
+            "test/cases/1026_a_session_is_on_the_mesh_while_it_works.sh"
           ],
           "serves": [],
           "slug": "the-mesh-briefing-slices-land-or-retire",
@@ -86866,10 +86876,14 @@
             "docs/SITE_CLAIMS.md",
             "docs/WORKING_BESIDE_OTHER_SESSIONS.md",
             "lib/doctor.sh",
-            "scripts/ci",
             "scripts/shell-coverage",
-            "test/cases",
-            "test/run.sh"
+            "test/run.sh",
+            "scripts/ci/release-verdict",
+            "scripts/ci/run-plan",
+            "test/cases/1031_doctor_names_a_poisoned_git_config.sh",
+            "test/cases/1032_a_release_tag_is_pushed_only_from_a_judged_commit.sh",
+            "test/cases/1033_release_verdict_waits_for_a_check_that_does_not_exist_yet.sh",
+            "test/cases/1034_working_beside_other_sessions_is_written_where_it_is_read.sh"
           ],
           "serves": [],
           "slug": "the-10-10-prevention-branches-land-or-retire",
@@ -86952,7 +86966,7 @@
             "docs/CLI.md",
             "lib/init.sh",
             "lib/update.sh",
-            "test/cases"
+            "test/cases/2997_init_projects_into_a_region_over_a_hand_written_target.sh"
           ],
           "serves": [],
           "slug": "the-second-adoption-run-fixes-land-or-retire",
@@ -86990,12 +87004,21 @@
             ".ai/repo/project/issues/I3601.yaml",
             ".ai/repo/project/issues/I3604.yaml",
             ".ai/repo/project/issues/I4853.yaml",
-            "apps/majordomus-cli",
             "docs/MAJORDOMUS_UI.md",
             "docs/UI.md",
-            "scripts/lib",
-            "scripts/ui",
-            "test/cases"
+            "apps/majordomus-cli/src/ui/mod.rs",
+            "apps/majordomus-cli/src/ui/prs.rs",
+            "apps/majordomus-cli/src/ui/trains.rs",
+            "scripts/lib/ui-audit.mjs",
+            "scripts/lib/ui-discover.mjs",
+            "scripts/lib/ui-navbar-locale.mjs",
+            "scripts/lib/ui-run.mjs",
+            "scripts/lib/ui.test.mjs",
+            "test/cases/26_ci_wiring.sh",
+            "test/cases/94_ci_plan.sh",
+            "test/cases/3600_a_translated_bar_is_the_source_bar.sh",
+            "test/cases/3604_every_page_is_audited_by_exactly_one_shard.sh",
+            "test/cases/3605_a_split_audit_reports_what_one_runner_reports.sh"
           ],
           "serves": [],
           "slug": "the-ui-language-and-trains-branches-land-or-retire",
@@ -87032,7 +87055,13 @@
             ".ai/repo/project/issues/I2856.yaml",
             ".ai/repo/project/issues/I2857.yaml",
             ".ai/repo/project/issues/I4854.yaml",
-            "apps/majordomus-cli"
+            "apps/majordomus-cli/src/capability/builtin/brief.rs",
+            "apps/majordomus-cli/src/capability/builtin/server.rs",
+            "apps/majordomus-cli/src/commands/brief.rs",
+            "apps/majordomus-cli/src/commands/mesh.rs",
+            "apps/majordomus-cli/src/commands/monitor.rs",
+            "apps/majordomus-cli/tests/brief.rs",
+            "apps/majordomus-cli/tests/server_status.rs"
           ],
           "serves": [],
           "slug": "a-command-asks-its-server-branches-land-or-retire",
@@ -87109,7 +87138,7 @@
           "scope": [
             ".ai/repo/project/issues/I4201.yaml",
             ".ai/repo/project/issues/I4856.yaml",
-            "apps/majordomus-cli"
+            "apps/majordomus-cli/src/http/follow.rs"
           ],
           "serves": [],
           "slug": "the-follower-heartbeat-branch-lands-or-retires",
@@ -87227,13 +87256,23 @@
             ".ai/repo/project/issues/I4561.yaml",
             ".ai/repo/project/issues/I4562.yaml",
             ".ai/repo/project/issues/I4859.yaml",
-            "apps/majordomus-cli",
             "docs/BRIEF.md",
             "lib/history.sh",
             "share/events.yaml",
-            "share/mods",
-            "test/cases",
-            "test/run.sh"
+            "test/run.sh",
+            "apps/majordomus-cli/src/capability/builtin/brief.rs",
+            "apps/majordomus-cli/src/capability/builtin/proceed.rs",
+            "apps/majordomus-cli/src/commands/prs.rs",
+            "apps/majordomus-cli/src/intent_realization.rs",
+            "apps/majordomus-cli/src/ledger.rs",
+            "share/mods/claude-code/majordomus-brief/hooks/register.test.ts",
+            "share/mods/claude-code/majordomus-brief/hooks/register.ts",
+            "share/mods/claude-code/majordomus-brief/README.md",
+            "test/cases/1065_a_session_briefs_itself.sh",
+            "test/cases/133_plan_transition.sh",
+            "test/cases/282_the_ledger_envelope_is_reserved.sh",
+            "test/cases/3367_a_session_is_told_what_to_proceed_with_and_why.sh",
+            "test/cases/4250_the_brief_reports_only_what_changed.sh"
           ],
           "serves": [],
           "slug": "the-11-08-brief-ledger-and-proceed-branches-land-or-retire",
@@ -87459,8 +87498,7 @@
             "lib/context.sh",
             "apps/majordomus-cli/src/capability/builtin/brief.rs",
             "share/events.yaml",
-            "docs/CLI.md",
-            "test/cases"
+            "docs/CLI.md"
           ],
           "serves": [
             "a-session-record-says-what-it-served#no-shell-session-semantics"
