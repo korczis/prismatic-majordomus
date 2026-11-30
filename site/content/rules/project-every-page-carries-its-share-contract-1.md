@@ -1,0 +1,86 @@
++++
+title = "Every page the build publishes is classified, and every content page carries the full share contract in its head"
+description = "Every page the build publishes is classified, and every content page carries the full share contract in its head"
+weight = 112
+[extra]
+kind = "rule"
+slug = "project-every-page-carries-its-share-contract-1"
+identity = "project.every-page-carries-its-share-contract@1"
+status = "active"
+source = ".ai/repo/rules/project/every-page-carries-its-share-contract.v1.md"
++++
+{% raw %}
+
+## Rationale
+
+On 2026-11-29 the owner ordered that every page of majordomus.dev be optimised for search and
+carry Open Graph and Twitter tags to the full extent, so that a link shared on X, LinkedIn or
+Facebook previews well, and that this be enforced. Measured the same day on the published site
+(gh-pages 637a6ef32db): every page named one image with no type, size or alt; no page named
+its Open Graph locale or a Twitter title or description; the homepage's og:title was the bare
+product name; and the 404 page named the homepage as its canonical, which tells a search engine
+that every missing address is a copy of the homepage. Nothing read a page's share metadata, so
+none of this was anybody's finding.
+
+The tags are written by templates, but a template is not what is shared: the i18n pass rewrites
+every page after the template, and a mount another generator writes carries no template of the
+site at all. A rule held to the templates would pass while the published head was wrong. This
+one is held to the built tree, parsed as a crawler or a link preview receives it.
+
+## Required behaviour
+
+Every HTML file of the built tree has exactly one class, derived and never listed:
+
+- **foreign**: below a mount another generator writes, as the web topology composes it
+  (`docs/generated/web.json`, the static directories published beside the site) or the
+  publication holds it as a snapshot (`.ai/repo/ci/pages.yaml` `snapshots`). Counted by mount and
+  held to nothing yet; I4872 brings them under the contract.
+- **redirect**: a Zola alias. Its refresh target is a page the build holds; it is never in the
+  sitemap.
+- **error**: `404.html` in any language. Noindex, no canonical, no `og:url`, never in the sitemap.
+- **content**: every other file, a new one included. A file with no head contract is a content
+  page that fails, never a file that is skipped.
+
+A content page carries exactly one non-empty `<title>`, `description`, `canonical`, `og:title`,
+`og:description`, `og:type`, `og:url`, `og:site_name`, `og:locale`, `og:image`, `og:image:type`,
+`og:image:width`, `og:image:height`, `og:image:alt`, `twitter:card`, `twitter:title`,
+`twitter:description`, `twitter:image` and `twitter:image:alt`, and at most one robots meta.
+`og:locale:alternate` may repeat, one per other locale.
+
+- The canonical is absolute, on the origin `site/config.toml` declares, resolves to a content
+  page of the build whose own canonical is itself, and names the homepage only from a homepage.
+  `og:url` is the canonical.
+- `og:image` and `twitter:image` resolve to a file of the build whose bytes are an image;
+  `og:image:type`, `og:image:width` and `og:image:height` are what those bytes say; no share
+  asset is larger than 500 kB (the target is 300 kB, reported).
+- `og:locale` is the locale `site/i18n/languages.json` maps the page's language to, and the
+  `og:locale:alternate` set is exactly the locales of its hreflang alternates. A page that is
+  its own canonical names itself among its alternates, and each alternate exists, is in the
+  language it claims and names the page back.
+- No title, description, Open Graph or Twitter text carries a raw tag, Markdown, a template
+  marker, a loopback address, a local path or a `file:` URL, and no head element is malformed.
+- Every sitemap entry is an indexable content page whose canonical is itself.
+
+The head is written in one place, `site/templates/base.html`, with the image's type and size read
+from the served asset by `get_image_metadata`; the i18n pass (`scripts/lib/site-i18n.mjs`
+`shareTags`) is the one step after it, because only it knows the copies: it sets `og:locale`,
+`og:locale:alternate`, `og:url` from the canonical, and `twitter:title` and
+`twitter:description` from the finished Open Graph values.
+
+## Enforcement
+
+`scripts/lib/share-check.mjs` judges the built tree and prints the derived inventory.
+`scripts/site-check` relays it and fails when it exits non-zero, including when it printed no
+failure; `scripts/site-check` runs in validate.yml's site-build job and, through
+`scripts/pages check`, in pages.yml's deploy job before anything is pushed to gh-pages.
+`scripts/lib/share-check.test.mjs` holds the validator to a fixture tree: a valid tree and a new
+valid page with its copy pass, and every mutation above is refused with its own finding.
+`test/cases/4864_every_page_carries_its_share_contract.sh` runs those tests and holds
+site-check to relaying the validator and to failing on its silent exit.
+
+## Not covered
+
+Whether a platform renders the preview as intended is the platform's: local checks prove the
+head and the asset, not X's, LinkedIn's or Facebook's crop or cache. Structured data (I4871),
+per-page and per-section cards (I4870) and the foreign mounts (I4872) are their own issues.
+{% endraw %}
