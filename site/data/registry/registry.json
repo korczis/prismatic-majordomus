@@ -6,7 +6,7 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "6fed219687c6ccfe06221810b8cadacbefb672f6063d2203385ae7130912ac35",
+    "fingerprint": "3ef2b961043539ddbd7e55c9be92c72d1548d3f77f94635e3cfcbfb87ce3a0c3",
     "summary": {
       "total": 4167,
       "builtin": 240,
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "3e034ec9c093de9107dcec4b56e3af1cafc8280e98b63083cda6078d909309d4",
+    "fingerprint": "e7fcdb262238907fdca205ec435e21f1acf8967b1f67e27f55b23ad028da6524",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -110466,7 +110466,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 148121
+        "bytes": 148100
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -112500,7 +112500,7 @@
         "title": "Coverage of the Rust crate is measured with test code out of the denominator, on every change that can affect the crate and on every push to master, and the build fails under the floor in scripts/rust-coverage-threshold or under the session/continuity domain's own floor in scripts/session-coverage-threshold",
         "path": "docs/claims/rust-coverage-floor.md",
         "source_class": "claim_page",
-        "bytes": 5908
+        "bytes": 5966
       },
       {
         "uri": "majordomus://document/docs/claims/rust-evidence-gates.md",
@@ -129172,12 +129172,12 @@
         "uri": "majordomus://issue/I4866",
         "kind": "issue",
         "identity": "I4866",
-        "title": "The validate coverage job frees the hosted runner's preinstalled toolchains before it measures, and logs df -h / before and after",
-        "description": "The coverage job of .github/workflows/validate.yml gains one bounded step before taiki-e/install-action@cargo-llvm-cov, \\\"free the runner disk for the instrumented build\\\": it prints `df -h /`, removes /usr/share/dotnet, /usr/local/lib/android, /opt/ghc, /usr/local/.ghcup and /opt/hostedtoolcache/CodeQL, prunes the docker images, and prints `df -h /` again, so the instrumented build of majordomus-cli and its profiles fit on the runner's root disk.",
+        "title": "The coverage job logs its disk, and the instrumented run measures the library and the tests, not the benches",
+        "description": "scripts/rust-coverage runs `cargo llvm-cov --lib --tests --no-fail-fast --json` instead of `cargo llvm-cov --all-targets ...`, so the coverage job's one instrumented run measures the library's unit tests and every test target and never runs benches/*.rs; the coverage job of .github/workflows/validate.yml keeps its bounded step that prints `df -h /` before and after removing the preinstalled toolchains, as logging of the disk.",
         "path": ".ai/repo/project/issues/I4866.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3239
+        "bytes": 4306
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -140485,7 +140485,7 @@
         "identity": "test/cases/132_coverage_differential.sh",
         "path": "test/cases/132_coverage_differential.sh",
         "source_class": "case",
-        "bytes": 17865
+        "bytes": 19096
       },
       {
         "uri": "majordomus://test/test/cases/132_health_sees_a_stopped_writer.sh",
@@ -140893,7 +140893,7 @@
         "identity": "test/cases/2721_a_node_follows_the_stable_release.sh",
         "path": "test/cases/2721_a_node_follows_the_stable_release.sh",
         "source_class": "case",
-        "bytes": 10173
+        "bytes": 11870
       },
       {
         "uri": "majordomus://test/test/cases/272_diagrams_are_drawn.sh",
@@ -143901,7 +143901,7 @@
         "identity": "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
         "path": "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
         "source_class": "case",
-        "bytes": 7126
+        "bytes": 7114
       },
       {
         "uri": "majordomus://test/test/cases/53_status_vocabulary.sh",

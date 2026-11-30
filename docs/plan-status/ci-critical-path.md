@@ -67,7 +67,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4570](https://majordomus.dev/plan/i4570/) | DONE | 0 | — | The before-push plan runs the formatter and the version-surface gate, the two seconds-long Rust gates a pull request was refused on after passing it |
 | [I4576](https://majordomus.dev/plan/i4576/) | DONE | 0 | — | The integration lease's holder record is never empty or half written while its holder renews it, so no reader of it gets a lease without a holder |
 | [I4592](https://majordomus.dev/plan/i4592/) | DONE | 0 | — | The github-projection apply job checks out the trunk's history blobless, bounded at 10 minutes |
-| [I4866](https://majordomus.dev/plan/i4866/) | READY | 0 | — | The validate coverage job frees the hosted runner's preinstalled toolchains before it measures, and logs df -h / before and after |
+| [I4866](https://majordomus.dev/plan/i4866/) | READY | 0 | — | The coverage job logs its disk, and the instrumented run measures the library and the tests, not the benches |
 
 ## Findings
 
@@ -256,6 +256,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I4807; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I4808; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I4816; they may not run concurrently |
+| WARN | `scope_conflict` | `I2115` | shares test/cases with I4866; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares .ai/repo/ci/gates.yaml with I2374; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I2411; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares .ai/repo/ci/gates.yaml with I2662; they may not run concurrently |
@@ -451,6 +452,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4807; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4808; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4816; they may not run concurrently |
+| WARN | `scope_conflict` | `I2350` | shares test/cases with I4866; they may not run concurrently |
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I3837; they may not run concurrently |
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I3843; they may not run concurrently |
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I3932; they may not run concurrently |

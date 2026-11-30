@@ -85964,36 +85964,41 @@
         "id": "majordomus://issue/I4866",
         "kind": "issue",
         "label": "I4866",
-        "summary": "The validate coverage job frees the hosted runner's preinstalled toolchains before it measures, and logs df -h / before and after",
+        "summary": "The coverage job logs its disk, and the instrumented run measures the library and the tests, not the benches",
         "route": "/cockpit/objects/issue/i4866",
         "source": ".ai/repo/project/issues/I4866.yaml",
         "facts": {
-          "acceptance_criteria": [
-            "The coverage job frees the preinstalled toolchains (dotnet, android, ghc, ghcup, CodeQL, docker images) in a step before taiki-e/install-action@cargo-llvm-cov, bounded by timeout-minutes",
-            "That step logs `df -h /` before and after the removal",
-            "The cases that read validate.yml (26, 28, 132, 3019, 18, 17, 122, 2999) pass unchanged",
-            "The next validate runs' coverage jobs keep their runner through the measure step, or their df lines refute the disk as the cause"
-          ],
           "created_at": "2026-11-29",
           "depends_on": [],
           "evidence_required": [
-            "the_coverage_runner_frees_its_disk"
+            "the_coverage_run_measures_the_library_and_the_tests_not_the_benches"
           ],
           "milestone": "ci-critical-path",
           "non_scope": [
             "Moving the coverage job to a larger or self-hosted runner",
-            "Shrinking the instrumented build itself (profile, crates measured)",
+            "Changing the coverage thresholds or what scripts/rust-coverage drops as test code",
+            "The bench job of validate.yml and the benchmark baselines",
             "Any other job of validate.yml"
           ],
           "parallel_safe": true,
           "priority": "p1",
           "profile": "implementation",
           "scope": [
+            "scripts/rust-coverage",
             ".github/workflows/validate.yml",
+            "test/cases/132_coverage_differential.sh",
+            "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
+            "docs/claims/rust-coverage-floor.md",
+            "site/content/guarantees/rust-coverage-floor.md",
             ".ai/repo/project/issues/I4866.yaml"
           ],
           "serves": [],
-          "slug": "the-coverage-runner-frees-its-disk"
+          "slug": "the-coverage-runner-frees-its-disk",
+          "updated_at": "2026-11-30",
+          "validation": [
+            "MJ_TEST_JOBS=1 bash test/run.sh 132_coverage_differential 536_the_coverage_gate_names_the_failing_test 26_ci_wiring 94_ci_plan",
+            "scripts/ci/english-only-check"
+          ]
         }
       },
       {

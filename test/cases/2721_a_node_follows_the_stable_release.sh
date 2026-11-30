@@ -1,10 +1,10 @@
-# majordomus-timeout: 600
+# majordomus-timeout: 420
 # majordomus-covers: capability:self.update
 # The server of an enrolled node follows the stable release by itself, by consent, and hands
 # over in order (ADR 0161, ADR 0235; I2721). Against a complete local release served over a
 # real HTTP connection, as case 2720 serves it: an older release is installed by install.sh,
 # a fixture repository declares a mesh that admits the node's key, and the installed tool's own
-# server runs the follower with a two-second interval.
+# server runs the follower with a one-second interval.
 #
 # What is proved, through the real server and the real installer:
 #   1. over a checkout with uncommitted changes the follower defers, installs nothing, and its
@@ -90,7 +90,7 @@ serve() { # name
   # exec, so that the pid recorded is the server's own and a kill reaches it
   ( cd "$R" && exec env -u MAJORDOMUS_SHARE -u MAJORDOMUS_BIN -u MAJORDOMUS_LAUNCHER -u MAJORDOMUS_SELF_UPDATE \
       HOME="$HOMEDIR" MAJORDOMUS_NO_BUILD=1 MAJORDOMUS_RELEASE_BASE_URL="$HTTP_BASE" MAJORDOMUS_INSECURE_BASE_URL=1 \
-      HUB_SEED="$SEED" XDG_STATE_HOME="$T/state" MAJORDOMUS_SELF_UPDATE_INTERVAL=2 \
+      HUB_SEED="$SEED" XDG_STATE_HOME="$T/state" MAJORDOMUS_SELF_UPDATE_INTERVAL=1 \
       MAJORDOMUS_GH="$GH" MAJORDOMUS_REQUIRE_PROVENANCE=0 \
       "$BIN/majordomus" serve --port 0 --idle 3600 --discovery filesystem --node-seed-env HUB_SEED \
       </dev/null >"$T/$1.log" 2>&1 ) &
@@ -132,8 +132,8 @@ mesh | jq -e '(.active // false) == true' >/dev/null || { echo "    the enrolled
 wait_state '.step == "hold" and (.reason | contains("uncommitted"))' 60
 [ "$("$BIN/majordomus" version)" = "majordomus $older" ] || { echo "    the follower upgraded over a dirty checkout"; exit 1; }
 [ ! -d "$PREFIX/versions/$VERSION" ] || { echo "    a deferred round installed v$VERSION"; exit 1; }
-out="$(cd "$R" && release_env MAJORDOMUS_SELF_UPDATE_INTERVAL=2 "$BIN/majordomus" self update --check 2>&1 || true)"
-for want in "follower     stable every 2s, dirty checkout defers" "last round   hold"; do
+out="$(cd "$R" && release_env MAJORDOMUS_SELF_UPDATE_INTERVAL=1 "$BIN/majordomus" self update --check 2>&1 || true)"
+for want in "follower     stable every 1s, dirty checkout defers" "last round   hold"; do
   printf '%s\n' "$out" | grep -qF "$want" || { echo "    self update --check did not say '$want': $out"; exit 1; }
 done
 
@@ -159,15 +159,35 @@ mesh | jq -e '(.active // false) == true' >/dev/null || { echo "    the mesh clo
 [ ! -e "$PREFIX/self-update.lock" ] || { echo "    the apply lock outlived the round"; exit 1; }
 
 # --- 3. what the installer's verification refuses is installed nowhere, and not retried ------
-bad="9.9.9"
-fixture --version "$bad"
+# v$bad is derived from the good release, not packed a third time, and is published only once
+# its archives are tampered with: latest.json is written last, in one rename, so no round of
+# the follower can install v$bad before its archive is the refused one. Each archive keeps its
+# size and loses its digest, so what refuses it is the installer's digest check.
+bad="9.9.9"; BADMETA="$FIX/releases/v$bad.json"
+sed -e "s/v$VERSION/v$bad/g" -e "s/\"version\": \"$VERSION\"/\"version\": \"$bad\"/" \
+  "$T/latest.good" > "$BADMETA"
+jq -e --arg v "$bad" '.version == $v and .tag == "v\($v)" and (.artifacts | length) > 0
+  and all(.artifacts[]; .name as $n | ($n | contains("-v\($v)-")) and (.url | endswith($n)))' \
+  "$BADMETA" >/dev/null || { echo "    v$bad could not be derived from v$VERSION: $(cat "$BADMETA")"; exit 1; }
+field() { jq -r --arg t "$2" --arg f "$3" '.artifacts[$t][$f] | tostring' "$1"; } # meta triple field
 found=0
-for f in "$FIX"/*"$bad"*; do
-  case "$f" in *.json|*.sh) continue ;; esac
-  [ -f "$f" ] && { printf 'tampered' >> "$f"; found=1; }
+for triple in $(jq -r '.artifacts | keys[]' "$T/latest.good"); do
+  good="$FIX/$(field "$T/latest.good" "$triple" name)"; f="$FIX/$(field "$BADMETA" "$triple" name)"
+  [ -f "$good" ] || continue
+  cp "$good" "$f"
+  printf 'tampered' | dd of="$f" bs=1 seek=$(( $(wc -c < "$f") / 2 )) conv=notrunc 2>/dev/null
+  [ "$(wc -c < "$f" | tr -d ' ')" = "$(field "$BADMETA" "$triple" size)" ] \
+    || { echo "    the tampered $f is not the size its release records"; exit 1; }
+  [ "$(sha256_of_file "$f")" != "$(field "$BADMETA" "$triple" sha256)" ] \
+    || { echo "    the tampered $f still matches its digest"; exit 1; }
+  found=1
 done
-[ "$found" -eq 1 ] || { echo "    the fixture of v$bad carries no archive to tamper with: $(ls "$FIX")"; exit 1; }
+[ "$found" -eq 1 ] || { echo "    v$VERSION carries no archive to derive v$bad from: $(ls "$FIX")"; exit 1; }
+cp "$BADMETA" "$FIX/releases/latest.json.new"
+mv "$FIX/releases/latest.json.new" "$FIX/releases/latest.json"
 wait_state ".failed | index(\"$bad\") != null" 120
+grep -q "v$bad did not install.*does not match its digest" "$T/follow.log" \
+  || { echo "    the installer's digest check is not what refused v$bad:"; tail -30 "$T/follow.log" | sed 's/^/      /'; exit 1; }
 [ "$("$BIN/majordomus" version)" = "majordomus $VERSION" ] || { echo "    a refused archive moved the installation"; exit 1; }
 [ ! -d "$PREFIX/versions/$bad" ] || { echo "    a refused archive left a version tree"; exit 1; }
 wait_state ".step == \"hold\" and (.reason | contains(\"failed to install here\"))" 30
