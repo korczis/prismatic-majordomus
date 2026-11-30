@@ -1,0 +1,32 @@
+id: I4905
+milestone: a-visitor-understands-and-checks-majordomus
+title: "Which built page is indexable is decided once, and the sitemap writer, homepage-check and the share-contract check all read that one decision"
+slug: indexable-is-decided-once
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "One predicate decides whether a built page is indexable (not noindex, not a redirect or error page, not a duplicate that names another page canonical), and the sitemap the build writes, homepage-check's indexing rule and the share-contract check of I4869 read it, so that a change to which pages are listed cannot pass one check and fail another."
+why: "On 2026-11-30 the share-contract work of I4869 (pull request 3246) stopped listing the /cs/ copies whose canonical names an authored counterpart, and homepage-check's indexing rule, which required every page without noindex in the sitemap, failed validate run 46387667581 on 30 of them. Commit 51214e13cef taught homepage-check the exemption by hand: a page that names another page canonical is a duplicate, exempt from the sitemap and refused in it. The definition of indexable is now written twice, in scripts/lib/site-i18n.mjs (the sitemap) and in scripts/ci/homepage-check (the rule), and a third reader (the share-contract classifier) classifies pages again."
+current_state: "Measured at origin/master ce920ad21fc and on branch feature/every-page-carries-its-share-contract at cd8f5324796. scripts/lib/site-i18n.mjs sitemap() writes every indexable page per language and says the English sitemap decides which pages are indexable; scripts/ci/homepage-check (header lines 97-99 and the indexing block that reads sitemap.xml) holds noindex pages out of the sitemap and, after 51214e13cef, exempts and refuses canonical duplicates; scripts/lib/share-check.mjs on the I4869 branch classifies every built HTML file as content, redirect, error or foreign. Each reader decides indexability itself."
+desired_state: "A single declared predicate decides indexability; the sitemap writer, homepage-check and the share check import or call it; case 4905 changes the predicate's inputs once and every reader follows, and a reader that redefines it is refused."
+scope:
+  - "scripts/lib/site-i18n.mjs"
+  - "scripts/ci/homepage-check"
+  - "test/cases/4905_indexable_is_decided_once.sh"
+  - ".ai/repo/project/issues/I4905.yaml"
+non_scope:
+  - "The share contract itself and its validator (I4869, pull request 3246); scripts/lib/share-check.mjs joins this scope once I4869 has landed"
+  - "Which languages a page is translated into (rule project.the-site-is-always-fully-multilingual)"
+depends_on: []
+acceptance_criteria:
+  - "Case 4905: a built fixture with a noindex page, a redirect, a 404 page and a /cs/ copy naming its English page canonical: the sitemap lists none of the four, homepage-check passes, all from one predicate; once I4869 has landed, its share check classifies the four as not indexable from the same predicate"
+  - "Case 4905: a mutant of homepage-check that keeps its own rule ('every page without noindex is in the sitemap') fails against the same fixture"
+  - "test/cases/333_homepage_narrative.sh passes unchanged"
+validation:
+  - "bin/majordomus plan validate"
+  - "bash test/run.sh 4905_indexable_is_decided_once 333_homepage_narrative"
+evidence_required:
+  - "indexable_is_decided_once"
+serves:
+  - "a-visitor-understands-and-checks-majordomus#the-published-page-is-probed"
+created_at: 2026-11-30

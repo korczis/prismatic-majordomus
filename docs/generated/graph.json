@@ -85777,6 +85777,167 @@
         }
       },
       {
+        "id": "majordomus://issue/I4902",
+        "kind": "issue",
+        "label": "I4902",
+        "summary": "The cooperation rule says that a checkout another session works in, and the server its sessions attach to, are moved only after the board is told, so 'brought current without asking' no longer reads as licence to move the primary checkout under its workers",
+        "route": "/cockpit/objects/issue/i4902",
+        "source": ".ai/repo/project/issues/I4902.yaml",
+        "facts": {
+          "created_at": "2026-11-30",
+          "depends_on": [],
+          "evidence_required": [
+            "the_cooperation_rule_names_a_checkout_others_work_in"
+          ],
+          "milestone": "a-session-proceeds-through-the-mesh",
+          "non_scope": [
+            "The typed worktree update and the serve ensure fast-forward themselves (rule project.a-checkout-serves-the-current-trunk, I4418)",
+            "The notice that a server runs an outdated release (I4892)",
+            "Any change of the rule before the owner decides: the rule records the owner's word"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "docs",
+          "scope": [
+            ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md",
+            ".ai/repo/providers/claude-code.tmpl",
+            ".ai/repo/providers/agents.tmpl",
+            ".ai/repo/providers/gemini.tmpl",
+            "CLAUDE.md",
+            "AGENTS.md",
+            "GEMINI.md",
+            "test/cases/3150_the_cooperation_model_is_one_record.sh",
+            "test/cases/3824_the_bootstrap_says_what_the_cooperation_rule_says.sh",
+            ".ai/repo/adrs/0167-work-moves-through-seats-on-the-mesh-and-lands-in-combined-tops.md",
+            ".ai/repo/project/issues/I4902.yaml"
+          ],
+          "serves": [
+            "a-session-proceeds-through-the-mesh#two-sessions-never-share-an-item"
+          ],
+          "slug": "a-checkout-others-work-in-is-moved-after-the-board-is-told",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bash test/run.sh 3150_the_cooperation_model_is_one_record 3824_the_bootstrap_says_what_the_cooperation_rule_says"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4903",
+        "kind": "issue",
+        "label": "I4903",
+        "summary": "The pre-push's ui check is bounded by what the push changed: a local site build under site/public or target/web is not re-read page by page on every push, and the check says which trees it read and how many pages",
+        "route": "/cockpit/objects/issue/i4903",
+        "source": ".ai/repo/project/issues/I4903.yaml",
+        "facts": {
+          "created_at": "2026-11-30",
+          "depends_on": [],
+          "evidence_required": [
+            "the_pre_push_ui_check_is_bounded_by_the_push"
+          ],
+          "milestone": "a-change-is-judged-in-minutes",
+          "non_scope": [
+            "The static invariants the check holds (the rule project.every-link-and-control-is-tested and the WCAG 2.1.1 scan itself)",
+            "Which CI job, if any, reads the rendered pages of the site it builds: decided in this issue only as far as the option it adds"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/ui",
+            "scripts/lib/ui-static.mjs",
+            "docs/UI.md",
+            "test/cases/4903_the_pre_push_ui_check_is_bounded_by_the_push.sh",
+            ".ai/repo/project/issues/I4903.yaml"
+          ],
+          "serves": [
+            "a-change-is-judged-in-minutes#a-regression-fails-its-budget"
+          ],
+          "slug": "the-pre-push-ui-check-is-bounded-by-the-push",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bash test/run.sh 4903_the_pre_push_ui_check_is_bounded_by_the_push"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4904",
+        "kind": "issue",
+        "label": "I4904",
+        "summary": "When the executable cannot answer intents.binding, start's refusal carries the executable's own reason and remedy, not only its exit status",
+        "route": "/cockpit/objects/issue/i4904",
+        "source": ".ai/repo/project/issues/I4904.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Case 4904: with a stand-in executable that writes a known refusal to stderr and exits 12, `majordomus start` exits non-zero and its output carries that refusal line and the remedy it names",
+            "Case 4904: with a stand-in that answers a valid binding, start behaves as before and prints nothing from stderr",
+            "Negative control: case 4904's first assertion fails against lib/intent_binding.sh as it is at ce920ad21fc"
+          ],
+          "created_at": "2026-11-30",
+          "depends_on": [],
+          "evidence_required": [
+            "a_binding_refusal_carries_the_executables_reason"
+          ],
+          "milestone": "intent-bound-work",
+          "non_scope": [
+            "Which executable the resolver chooses (I4618, I4627)",
+            "The binding's own decision (intents.binding)"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "lib/intent_binding.sh",
+            "test/cases/4904_a_binding_refusal_carries_the_executables_reason.sh",
+            ".ai/repo/project/issues/I4904.yaml"
+          ],
+          "serves": [
+            "intent-bound-work#start-is-gated"
+          ],
+          "slug": "a-binding-refusal-carries-the-executables-reason",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bash test/run.sh 4904_a_binding_refusal_carries_the_executables_reason 960_a_task_starts_bound_to_what_it_serves"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4905",
+        "kind": "issue",
+        "label": "I4905",
+        "summary": "Which built page is indexable is decided once, and the sitemap writer, homepage-check and the share-contract check all read that one decision",
+        "route": "/cockpit/objects/issue/i4905",
+        "source": ".ai/repo/project/issues/I4905.yaml",
+        "facts": {
+          "created_at": "2026-11-30",
+          "depends_on": [],
+          "evidence_required": [
+            "indexable_is_decided_once"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "The share contract itself and its validator (I4869, pull request 3246); scripts/lib/share-check.mjs joins this scope once I4869 has landed",
+            "Which languages a page is translated into (rule project.the-site-is-always-fully-multilingual)"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "scripts/lib/site-i18n.mjs",
+            "scripts/ci/homepage-check",
+            "test/cases/4905_indexable_is_decided_once.sh",
+            ".ai/repo/project/issues/I4905.yaml"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#the-published-page-is-probed"
+          ],
+          "slug": "indexable-is-decided-once",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bash test/run.sh 4905_indexable_is_decided_once 333_homepage_narrative"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -90145,6 +90306,266 @@
           "about": ".github/workflows/validate.yml",
           "class": "lesson",
           "date": "2026-11-12",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261130205301-433f-3e93ba1871ad",
+        "kind": "knowledge",
+        "label": "s-20261130205301-433f-3e93ba1871ad",
+        "summary": "detecting an outdated runtime is pull-only: on 2026-11-30 the primary checkout stood 117 commits behind origin/master and declared 1.2.0, and its shared server had been running 1.2.0 for about 4 days while 1.4.0 had been tagged on 2026-11-28, and no surface told any worker attached to it; a notice is owed by I4892 (filed in pull request 3262)",
+        "route": "/cockpit/objects/knowledge/s-20261130205301-433f-3e93ba1871ad",
+        "source": ".ai/repo/knowledge/curated/s-20261130205301-433f-3e93ba1871ad.md",
+        "status": "verified",
+        "facts": {
+          "about": "capability:release.currency",
+          "class": "lesson",
+          "date": "2026-11-30",
+          "epistemics": "observed",
+          "route": "platform",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261130205301-433f-4e4d495711b0",
+        "kind": "knowledge",
+        "label": "s-20261130205301-433f-4e4d495711b0",
+        "summary": "on 2026-11-30 workers announced ready heads to the landing seat over the mesh and by direct message rather than landing them themselves, and the seat's trains stayed intact; a review by a peer session of another checkout (of pull request 3246, then of I4879) found real defects the author's passing cases had not",
+        "route": "/cockpit/objects/knowledge/s-20261130205301-433f-4e4d495711b0",
+        "source": ".ai/repo/knowledge/curated/s-20261130205301-433f-4e4d495711b0.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/integrator/SKILL.md",
+          "class": "lesson",
+          "date": "2026-11-30",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261130205301-433f-6db7258004b4",
+        "kind": "knowledge",
+        "label": "s-20261130205301-433f-6db7258004b4",
+        "summary": "the share-contract validator of I4869 (pull request 3246) reported 3,530 findings on its first run over a real build; most were defects of the validator's own parser (tags read without regard to quotes, escapes decoded before matching), and the genuine ones were Markdown in descriptions and duplicate pages in the sitemap; a new validator of a built tree is run over a real build, and its findings sorted into its own defects and the tree's, before either side is trusted",
+        "route": "/cockpit/objects/knowledge/s-20261130205301-433f-6db7258004b4",
+        "source": ".ai/repo/knowledge/curated/s-20261130205301-433f-6db7258004b4.md",
+        "status": "verified",
+        "facts": {
+          "about": "scripts/site-check",
+          "class": "lesson",
+          "date": "2026-11-30",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261130205301-433f-75b33f89e365",
+        "kind": "knowledge",
+        "label": "s-20261130205301-433f-75b33f89e365",
+        "summary": "on 2026-11-30 delegated agents hit the account's usage limit mid-task twice and stopped with uncommitted work, one of them a records branch with 84 staged files, which the parent session reviewed and committed; an agent commits each slice as soon as it validates and pushes it, because a stopped agent cannot commit and staged work is invisible to every other worker",
+        "route": "/cockpit/objects/knowledge/s-20261130205301-433f-75b33f89e365",
+        "source": ".ai/repo/knowledge/curated/s-20261130205301-433f-75b33f89e365.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/workflows/task-lifecycle.md",
+          "class": "lesson",
+          "date": "2026-11-30",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261130205301-433f-79ac412c5e7f",
+        "kind": "knowledge",
+        "label": "s-20261130205301-433f-79ac412c5e7f",
+        "summary": "majordomus mesh allocate from the command line failed again on 2026-11-30 with 'Resource temporarily unavailable (os error 35)' while a POST to /api/v1/plan/allocate over curl on the same machine reserved ids; I4675 owns the defect and records the recurrence",
+        "route": "/cockpit/objects/knowledge/s-20261130205301-433f-79ac412c5e7f",
+        "source": ".ai/repo/knowledge/curated/s-20261130205301-433f-79ac412c5e7f.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/commands/mesh.rs",
+          "class": "lesson",
+          "date": "2026-11-30",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261130205301-433f-7e755d3b29bf",
+        "kind": "knowledge",
+        "label": "s-20261130205301-433f-7e755d3b29bf",
+        "summary": "clause 3 of the cooperation rule, and the bootstrap's 'a stale checkout or branch is preserved in a refs/rescue/ ref and then brought current without asking', read as licence to fast-forward the primary checkout and restart its server; on 2026-11-30 another worker was working from the primary checkout and the landing seat asked that such a move be coordinated on the board first; the rule exempts a branch other sessions read and says nothing of a checkout other sessions work in or a server they attach to, whose restart drops their mesh sessions and claims; 'without asking' means without the owner's permission, not without telling the workers in the checkout, and I4902 proposes that wording to the owner",
+        "route": "/cockpit/objects/knowledge/s-20261130205301-433f-7e755d3b29bf",
+        "source": ".ai/repo/knowledge/curated/s-20261130205301-433f-7e755d3b29bf.md",
+        "status": "verified",
+        "facts": {
+          "about": "rule:project.the-cooperation-model-is-the-owners-word",
+          "class": "lesson",
+          "date": "2026-11-30",
+          "epistemics": "observed",
+          "route": "enforcement",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261130205301-433f-803bb62a9aac",
+        "kind": "knowledge",
+        "label": "s-20261130205301-433f-803bb62a9aac",
+        "summary": "majordomus start refused with 'the executable could not answer intents.binding (exit 12)' when MAJORDOMUS_BIN named the installed release and MAJORDOMUS_SHARE the worktree's share; mj_binding_ask discards the executable's stderr, so the launcher's own refusal and the remedy it names never reached the worker, a wrapper around start then exited with no message at all, and building the worktree's own executable was found by trial",
+        "route": "/cockpit/objects/knowledge/s-20261130205301-433f-803bb62a9aac",
+        "source": ".ai/repo/knowledge/curated/s-20261130205301-433f-803bb62a9aac.md",
+        "status": "verified",
+        "facts": {
+          "about": "lib/intent_binding.sh",
+          "class": "lesson",
+          "date": "2026-11-30",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261130205301-433f-9e8f6868ecc9",
+        "kind": "knowledge",
+        "label": "s-20261130205301-433f-9e8f6868ecc9",
+        "summary": "on 2026-11-30 one session's parallel building agents took the Mac to 18 GiB free with swap full and more than five builders, past the rule's five builders and 35 GiB floor, until the landing seat throttled them; heavy steps sent to the Linux build host with majordomus offload were the escape, and parallel read-only diagnosis agents with narrow, evidence-tagged briefs did not press the machine (four reports in about 7 to 12 minutes)",
+        "route": "/cockpit/objects/knowledge/s-20261130205301-433f-9e8f6868ecc9",
+        "source": ".ai/repo/knowledge/curated/s-20261130205301-433f-9e8f6868ecc9.md",
+        "status": "verified",
+        "facts": {
+          "about": "rule:project.the-cooperation-model-is-the-owners-word",
+          "class": "lesson",
+          "date": "2026-11-30",
+          "epistemics": "observed",
+          "route": "enforcement",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261130205301-433f-d385ab81e7fe",
+        "kind": "knowledge",
+        "label": "s-20261130205301-433f-d385ab81e7fe",
+        "summary": "scripts/ui check reads every .html under site/public and target/web whenever they exist; on 2026-11-30 a pre-push in a worktree holding a local full site build (about 6,400 pages) ran it for about 3.5 hours at 97% CPU, and the next pre-push, with that ignored build output removed, took 268 s; docs/UI.md said the check costs milliseconds and needs no built site",
+        "route": "/cockpit/objects/knowledge/s-20261130205301-433f-d385ab81e7fe",
+        "source": ".ai/repo/knowledge/curated/s-20261130205301-433f-d385ab81e7fe.md",
+        "status": "verified",
+        "facts": {
+          "about": "scripts/ui",
+          "class": "lesson",
+          "date": "2026-11-30",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261130205301-433f-e28e838e19ea",
+        "kind": "knowledge",
+        "label": "s-20261130205301-433f-e28e838e19ea",
+        "summary": "every repository's primary checkout asks for port 8741, so a fixed default port is shared by every repository on a machine: on 2026-11-30 another repository's 1.2.0 server bound to 127.0.0.1:8741 answered every loopback client of this repository, whose own server had bound *:8741 on macOS without an error, so this repository's mesh view was invisible; docs/MCP.md says a taken port is replaced by a free one, and a wildcard bind beside a specific-address bind is not refused as taken on macOS; I4890 fixes the bind (its pull request is pending)",
+        "route": "/cockpit/objects/knowledge/s-20261130205301-433f-e28e838e19ea",
+        "source": ".ai/repo/knowledge/curated/s-20261130205301-433f-e28e838e19ea.md",
+        "status": "verified",
+        "facts": {
+          "about": "docs/MCP.md",
+          "class": "lesson",
+          "date": "2026-11-30",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261130205301-433f-e5cc8e8ac194",
+        "kind": "knowledge",
+        "label": "s-20261130205301-433f-e5cc8e8ac194",
+        "summary": "an AskUserQuestion written in Czech reached the owner on 2026-11-30 with its diacritics broken (mojibake), so the owner read a question nobody had written; a question to the owner is written in ASCII-safe English, as the repository's language rule asks, or its encoding is checked in what the owner sees",
+        "route": "/cockpit/objects/knowledge/s-20261130205301-433f-e5cc8e8ac194",
+        "source": ".ai/repo/knowledge/curated/s-20261130205301-433f-e5cc8e8ac194.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/providers/claude-code.tmpl",
+          "class": "lesson",
+          "date": "2026-11-30",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261130205301-433f-e7e30ffb11cb",
+        "kind": "knowledge",
+        "label": "s-20261130205301-433f-e7e30ffb11cb",
+        "summary": "dropping the duplicate /cs/ copies from the sitemap failed homepage-check's indexing rule, which required every page without noindex in the sitemap (validate run 46387667581, 30 copies); commit 51214e13cef (pull request 3246) made a page that names another page canonical a duplicate, exempt from and refused in the sitemap; two checks over one artefact held two definitions of indexable, and I4905 owes one predicate both read",
+        "route": "/cockpit/objects/knowledge/s-20261130205301-433f-e7e30ffb11cb",
+        "source": ".ai/repo/knowledge/curated/s-20261130205301-433f-e7e30ffb11cb.md",
+        "status": "verified",
+        "facts": {
+          "about": "scripts/ci/homepage-check",
+          "class": "lesson",
+          "date": "2026-11-30",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261130205301-433f-ef3c6eebe132",
+        "kind": "knowledge",
+        "label": "s-20261130205301-433f-ef3c6eebe132",
+        "summary": "the evolve run of 2026-11-30 could not announce its numbers as step 3 says: its MCP server did not connect, peers.announce is refused over plain HTTP, and majordomus mesh allocate failed with os error 35 (I4675); a session opened with majordomus mesh session open and a POST to the worktree server's /api/v1/plan/allocate naming it reserved I4902 to I4905 as exclusive mesh claims, a plain POST without a session being refused",
+        "route": "/cockpit/objects/knowledge/s-20261130205301-433f-ef3c6eebe132",
+        "source": ".ai/repo/knowledge/curated/s-20261130205301-433f-ef3c6eebe132.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/evolve/SKILL.md",
+          "class": "lesson",
+          "date": "2026-11-30",
           "epistemics": "observed",
           "route": "project",
           "tags": [
@@ -157255,6 +157676,46 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4902",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4902",
+        "target": "majordomus://milestone/a-session-proceeds-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4903",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4903",
+        "target": "majordomus://milestone/a-change-is-judged-in-minutes",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4904",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4904",
+        "target": "majordomus://milestone/intent-bound-work",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4905",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4905",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -158371,6 +158832,71 @@
       },
       {
         "source": "majordomus://knowledge/s-20261112053142-0101-db0cff44b2ad",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261130205301-433f-3e93ba1871ad",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261130205301-433f-4e4d495711b0",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261130205301-433f-6db7258004b4",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261130205301-433f-75b33f89e365",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261130205301-433f-79ac412c5e7f",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261130205301-433f-7e755d3b29bf",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261130205301-433f-803bb62a9aac",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261130205301-433f-9e8f6868ecc9",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261130205301-433f-d385ab81e7fe",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261130205301-433f-e28e838e19ea",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261130205301-433f-e5cc8e8ac194",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261130205301-433f-e7e30ffb11cb",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261130205301-433f-ef3c6eebe132",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -170326,8 +170852,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4630,
-      "edges": 10412,
+      "nodes": 4647,
+      "edges": 10433,
       "acyclic": false,
       "truncated": false
     }

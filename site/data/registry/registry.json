@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "5a4c3664b6a62c6ba91fb98689d206c5e5ad9ad415d7bf6a5c1e15c66d739f87",
+    "fingerprint": "6d87cf29028be6009620f81644b84b4a4fcf6b3eb5d9b195297ba28f9616ca44",
     "summary": {
-      "total": 4152,
+      "total": 4169,
       "builtin": 235,
-      "declarative": 3917,
+      "declarative": 3934,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3917
+        "resource": 3934
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3927
+        "implemented": 3944
       },
       "mcp_tools": 219,
-      "mcp_resources": 3975,
+      "mcp_resources": 3992,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1335,
+        "capabilities": 1339,
         "capability_ids": []
       },
       {
@@ -100144,7 +100144,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 233,
+        "capabilities": 246,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "4e4fc4e7b112e3a666face2bc9fd82f02205d60a82c10201c3dd8bdcb1f5347c",
+    "fingerprint": "3038b99233ae288c80376e0ed371a711f6092d9cc72b2d4a7585bf7cf9802a1e",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,8 +100886,8 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1335,
-      "knowledge": 233,
+      "issue": 1339,
+      "knowledge": 246,
       "mesh-declaration": 1,
       "milestone": 120,
       "moment": 38,
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 147709
+        "bytes": 148532
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -108672,7 +108672,7 @@
         "title": "UI conformance — `scripts/ui`",
         "path": "docs/UI.md",
         "source_class": "document",
-        "bytes": 23805
+        "bytes": 24280
       },
       {
         "uri": "majordomus://document/docs/USE_CASES.md",
@@ -126605,7 +126605,7 @@
         "path": ".ai/repo/project/issues/I4675.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3614
+        "bytes": 3896
       },
       {
         "uri": "majordomus://issue/I4676",
@@ -127200,6 +127200,50 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 5843
+      },
+      {
+        "uri": "majordomus://issue/I4902",
+        "kind": "issue",
+        "identity": "I4902",
+        "title": "The cooperation rule says that a checkout another session works in, and the server its sessions attach to, are moved only after the board is told, so 'brought current without asking' no longer reads as licence to move the primary checkout under its workers",
+        "description": "Propose to the owner, for decision, one wording of clause 3 of rule project.the-cooperation-model-is-the-owners-word and of the bootstrap sentence generated from it, so that the rule and the landing seat's practice agree. The proposal keeps 'without asking' (nobody asks the owner for permission to bring a tree current) and adds that a checkout another session works in, and above all the primary checkout whose shared server other sessions attach to, is moved only after the move is announced on the board and its workers have released it; the bootstrap files then say the same through the provider templates and `majordomus update`.",
+        "path": ".ai/repo/project/issues/I4902.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5119
+      },
+      {
+        "uri": "majordomus://issue/I4903",
+        "kind": "issue",
+        "identity": "I4903",
+        "title": "The pre-push's ui check is bounded by what the push changed: a local site build under site/public or target/web is not re-read page by page on every push, and the check says which trees it read and how many pages",
+        "description": "`scripts/ui check` as the pre-push runs it reads the tracked markup by default and reads rendered pages only when asked to (an explicit option naming the build tree), with a per-page cost that grows linearly, and prints the trees and the number of pages it read. In CI the gate ui-check runs in the structure job, where no site is built, so the rendered-page half runs only where a person or a job asks for it; whether the site job adopts it is decided here.",
+        "path": ".ai/repo/project/issues/I4903.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4346
+      },
+      {
+        "uri": "majordomus://issue/I4904",
+        "kind": "issue",
+        "identity": "I4904",
+        "title": "When the executable cannot answer intents.binding, start's refusal carries the executable's own reason and remedy, not only its exit status",
+        "description": "mj_binding_ask keeps what the executable wrote on stderr when `run intents.binding` fails, and MJ_BIND_WHY carries its last meaningful line (for exit 12, the launcher's refusal and the remedy it names), so `majordomus start`, `plan start` and every other caller of the binding print why the binding could not be asked and what to run, rather than 'exit 12' alone.",
+        "path": ".ai/repo/project/issues/I4904.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3026
+      },
+      {
+        "uri": "majordomus://issue/I4905",
+        "kind": "issue",
+        "identity": "I4905",
+        "title": "Which built page is indexable is decided once, and the sitemap writer, homepage-check and the share-contract check all read that one decision",
+        "description": "One predicate decides whether a built page is indexable (not noindex, not a redirect or error page, not a duplicate that names another page canonical), and the sitemap the build writes, homepage-check's indexing rule and the share-contract check of I4869 read it, so that a change to which pages are listed cannot pass one check and fail another.",
+        "path": ".ai/repo/project/issues/I4905.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3484
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -130573,6 +130617,201 @@
         "section": "knowledge",
         "source_class": "candidates",
         "bytes": 2453,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-3e93ba1871ad",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-3e93ba1871ad",
+        "title": "detecting an outdated runtime is pull-only: on 2026-11-30 the primary checkout stood 117 commits behind origin/master and declared 1.2.0, and its shared server had been running 1.2.0 for about 4 days while 1.4.0 had been tagged on 2026-11-28, and no surface told any worker attached to it; a notice is owed by I4892 (filed in pull request 3262)",
+        "description": "Observed as drift about capability:release.currency in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-3e93ba1871ad.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2080,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-4e4d495711b0",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-4e4d495711b0",
+        "title": "on 2026-11-30 workers announced ready heads to the landing seat over the mesh and by direct message rather than landing them themselves, and the seat's trains stayed intact; a review by a peer session of another checkout (of pull request 3246, then of I4879) found real defects the author's passing cases had not",
+        "description": "Observed as workaround about .ai/repo/skills/integrator/SKILL.md in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-4e4d495711b0.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1835,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-6db7258004b4",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-6db7258004b4",
+        "title": "the share-contract validator of I4869 (pull request 3246) reported 3,530 findings on its first run over a real build; most were defects of the validator's own parser (tags read without regard to quotes, escapes decoded before matching), and the genuine ones were Markdown in descriptions and duplicate pages in the sitemap; a new validator of a built tree is run over a real build, and its findings sorted into its own defects and the tree's, before either side is trusted",
+        "description": "Observed as friction about scripts/site-check in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-6db7258004b4.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2406,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-75b33f89e365",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-75b33f89e365",
+        "title": "on 2026-11-30 delegated agents hit the account's usage limit mid-task twice and stopped with uncommitted work, one of them a records branch with 84 staged files, which the parent session reviewed and committed; an agent commits each slice as soon as it validates and pushes it, because a stopped agent cannot commit and staged work is invisible to every other worker",
+        "description": "Observed as repetition about .ai/repo/workflows/task-lifecycle.md in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-75b33f89e365.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2024,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-79ac412c5e7f",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-79ac412c5e7f",
+        "title": "majordomus mesh allocate from the command line failed again on 2026-11-30 with 'Resource temporarily unavailable (os error 35)' while a POST to /api/v1/plan/allocate over curl on the same machine reserved ids; I4675 owns the defect and records the recurrence",
+        "description": "Observed as repetition about apps/majordomus-cli/src/commands/mesh.rs in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-79ac412c5e7f.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1850,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-7e755d3b29bf",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-7e755d3b29bf",
+        "title": "clause 3 of the cooperation rule, and the bootstrap's 'a stale checkout or branch is preserved in a refs/rescue/ ref and then brought current without asking', read as licence to fast-forward the primary checkout and restart its server; on 2026-11-30 another worker was working from the primary checkout and the landing seat asked that such a move be coordinated on the board first; the rule exempts a branch other sessions read and says nothing of a checkout other sessions work in or a server they attach to, whose restart drops their mesh sessions and claims; 'without asking' means without the owner's permission, not without telling the workers in the checkout, and I4902 proposes that wording to the owner",
+        "description": "Observed as friction about rule:project.the-cooperation-model-is-the-owners-word in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-7e755d3b29bf.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3581,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-803bb62a9aac",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-803bb62a9aac",
+        "title": "majordomus start refused with 'the executable could not answer intents.binding (exit 12)' when MAJORDOMUS_BIN named the installed release and MAJORDOMUS_SHARE the worktree's share; mj_binding_ask discards the executable's stderr, so the launcher's own refusal and the remedy it names never reached the worker, a wrapper around start then exited with no message at all, and building the worktree's own executable was found by trial",
+        "description": "Observed as defect about lib/intent_binding.sh in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-803bb62a9aac.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2474,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-9e8f6868ecc9",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-9e8f6868ecc9",
+        "title": "on 2026-11-30 one session's parallel building agents took the Mac to 18 GiB free with swap full and more than five builders, past the rule's five builders and 35 GiB floor, until the landing seat throttled them; heavy steps sent to the Linux build host with majordomus offload were the escape, and parallel read-only diagnosis agents with narrow, evidence-tagged briefs did not press the machine (four reports in about 7 to 12 minutes)",
+        "description": "Observed as friction about rule:project.the-cooperation-model-is-the-owners-word in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-9e8f6868ecc9.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2422,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-d385ab81e7fe",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-d385ab81e7fe",
+        "title": "scripts/ui check reads every .html under site/public and target/web whenever they exist; on 2026-11-30 a pre-push in a worktree holding a local full site build (about 6,400 pages) ran it for about 3.5 hours at 97% CPU, and the next pre-push, with that ignored build output removed, took 268 s; docs/UI.md said the check costs milliseconds and needs no built site",
+        "description": "Observed as defect about scripts/ui in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-d385ab81e7fe.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2075,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-e28e838e19ea",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-e28e838e19ea",
+        "title": "every repository's primary checkout asks for port 8741, so a fixed default port is shared by every repository on a machine: on 2026-11-30 another repository's 1.2.0 server bound to 127.0.0.1:8741 answered every loopback client of this repository, whose own server had bound *:8741 on macOS without an error, so this repository's mesh view was invisible; docs/MCP.md says a taken port is replaced by a free one, and a wildcard bind beside a specific-address bind is not refused as taken on macOS; I4890 fixes the bind (its pull request is pending)",
+        "description": "Observed as defect about docs/MCP.md in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-e28e838e19ea.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2542,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-e5cc8e8ac194",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-e5cc8e8ac194",
+        "title": "an AskUserQuestion written in Czech reached the owner on 2026-11-30 with its diacritics broken (mojibake), so the owner read a question nobody had written; a question to the owner is written in ASCII-safe English, as the repository's language rule asks, or its encoding is checked in what the owner sees",
+        "description": "Observed as friction about .ai/repo/providers/claude-code.tmpl in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-e5cc8e8ac194.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1713,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-e7e30ffb11cb",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-e7e30ffb11cb",
+        "title": "dropping the duplicate /cs/ copies from the sitemap failed homepage-check's indexing rule, which required every page without noindex in the sitemap (validate run 46387667581, 30 copies); commit 51214e13cef (pull request 3246) made a page that names another page canonical a duplicate, exempt from and refused in the sitemap; two checks over one artefact held two definitions of indexable, and I4905 owes one predicate both read",
+        "description": "Observed as defect about scripts/ci/homepage-check in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-e7e30ffb11cb.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2255,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-ef3c6eebe132",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-ef3c6eebe132",
+        "title": "the evolve run of 2026-11-30 could not announce its numbers as step 3 says: its MCP server did not connect, peers.announce is refused over plain HTTP, and majordomus mesh allocate failed with os error 35 (I4675); a session opened with majordomus mesh session open and a POST to the worktree server's /api/v1/plan/allocate naming it reserved I4902 to I4905 as exclusive mesh claims, a plain POST without a session being refused",
+        "description": "Observed as friction about .ai/repo/skills/evolve/SKILL.md in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-ef3c6eebe132.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2304,
         "tags": [
           "derived",
           "observation"
@@ -137421,7 +137660,7 @@
         "path": ".ai/repo/skills/evolve/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 16018,
+        "bytes": 16662,
         "tags": [
           "knowledge",
           "review",
@@ -144128,7 +144367,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1335
+      "objects": 1339
     },
     {
       "name": "knowledge",
@@ -144138,7 +144377,7 @@
       "identity": [
         "id"
       ],
-      "objects": 233
+      "objects": 246
     },
     {
       "name": "mesh-declaration",
