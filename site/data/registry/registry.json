@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "936e730dc883347b5fa755e5f4f28acdeec61f573d01122e00c029741b65f0fc",
+    "fingerprint": "b83ce204a8a44982bb84e960aac9f0b5ac52b7f9f3a27475c1b3787a1c78d68a",
     "summary": {
-      "total": 4129,
+      "total": 4130,
       "builtin": 235,
-      "declarative": 3894,
+      "declarative": 3895,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3894
+        "resource": 3895
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3904
+        "implemented": 3905
       },
       "mcp_tools": 219,
-      "mcp_resources": 3952,
+      "mcp_resources": 3953,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100144,7 +100144,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 222,
+        "capabilities": 223,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "679dada1e77cbfcf1941fc944e162dcae258ce0b503d459bd72861b69510d491",
+    "fingerprint": "aae3bce59538e2ff8ed335fe61c02a0086bf68a0ac0a5b6fb460e3d753ed675c",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100887,7 +100887,7 @@
       "implementation": 54,
       "intent": 46,
       "issue": 1327,
-      "knowledge": 222,
+      "knowledge": 223,
       "mesh-declaration": 1,
       "milestone": 120,
       "moment": 38,
@@ -102823,7 +102823,7 @@
         "path": ".ai/repo/adrs/0167-work-moves-through-seats-on-the-mesh-and-lands-in-combined-tops.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 10930,
+        "bytes": 12711,
         "tags": [
           "integration",
           "governance",
@@ -130419,6 +130419,23 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/the-release-seat-allocates-not-bumps",
+        "kind": "knowledge",
+        "identity": "the-release-seat-allocates-not-bumps",
+        "title": "Owner decision 2026-11-30 (17:52Z): under release.allocation: landing nobody writes the version by hand; the release seat tags, records and verifies, a top carries its landing's allocation, and the lander refuses a head without it",
+        "description": "When a session reads or amends what the release seat, a combined top or the guarded lander does with the version once the trunk allocates it at landing (ADR 0134, I4844)",
+        "path": ".ai/repo/knowledge/curated/the-release-seat-allocates-not-bumps.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3840,
+        "tags": [
+          "decision",
+          "release",
+          "integration",
+          "owner-answer"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/the-supervision-primitives",
         "kind": "knowledge",
         "identity": "the-supervision-primitives",
@@ -135665,15 +135682,15 @@
         ]
       },
       {
-        "uri": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@3",
+        "uri": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@4",
         "kind": "rule",
-        "identity": "project.the-cooperation-model-is-the-owners-word@3",
+        "identity": "project.the-cooperation-model-is-the-owners-word@4",
         "title": "Work moves through seats held as mesh claims, a worker lands its own green head, and every checkout is kept current",
-        "description": "The owner's operating decision of 2026-10-16, relaxed by the owner on 2026-10-20 and amended by the owner on 2026-11-01 (a member's fix may travel inside a train top with attribution). A seat (landing, release, repair, worker) is an exclusive mesh claim and nothing else; a worker lands its own green pull request through the guarded lander's queue, pinned to the head its ci judged; the landing seat composes combined tops only when heads must ship together, and a member's fix may travel inside a top as its own commit that names the member and is then carried to the member's branch; a stale checkout or branch is preserved in a rescue ref and brought current without asking; the release seat tags on master's own green ci whenever master holds landed work past the last tag. At most five builders run on one machine and none starts below 35 GiB free. Every surface that describes the model reads this record or the live claims, never a copy.",
+        "description": "The owner's operating decision of 2026-10-16, relaxed by the owner on 2026-10-20 and amended by the owner on 2026-11-01 (a member's fix may travel inside a train top with attribution) and on 2026-11-30 (under release.allocation: landing, ADR 0134, nobody writes the version by hand: the release seat no longer bumps, a top carries its landing's allocation, and the lander refuses a head that does not). A seat (landing, release, repair, worker) is an exclusive mesh claim and nothing else; a worker lands its own green pull request through the guarded lander's queue, pinned to the head its ci judged; the landing seat composes combined tops only when heads must ship together, and a member's fix may travel inside a top as its own commit that names the member and is then carried to the member's branch; a stale checkout or branch is preserved in a rescue ref and brought current without asking; the release seat tags on master's own green ci whenever master holds landed work past the last tag, and under release.allocation: landing it records and verifies the version the landings allocated rather than bumping it. At most five builders run on one machine and none starts below 35 GiB free. Every surface that describes the model reads this record or the live claims, never a copy.",
         "path": ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 16362,
+        "bytes": 20305,
         "tags": [
           "process",
           "integration",
@@ -143853,7 +143870,7 @@
       "identity": [
         "id"
       ],
-      "objects": 222
+      "objects": 223
     },
     {
       "name": "mesh-declaration",
