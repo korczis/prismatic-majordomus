@@ -483,6 +483,27 @@ fixture_repo() {
     fi
     :                       # the loop body never ends on a false test: `set -e` would stop it
   done
+  fixture_covered_workflows "$dst"
+}
+
+# fixture_covered_workflows <dst>
+#
+# A fixture that carries the suite brings the workflows its cases declare they cover
+# (`# majordomus-covers: workflow:<file>`). Doctor resolves each declaration against
+# .github/workflows/, which a fixture holds as soon as it copies one file there, so a fixture
+# with the cases and without a named file fails doctor in every place that runs it: case 4653
+# names telemetry.yml, and case 10 (through fixture_repo) and case 28 (its own tool copy)
+# refused on it. Only a file this repository has is copied: a declaration that names a
+# workflow the repository lacks still fails, in the fixture as in the repository's own doctor.
+fixture_covered_workflows() {
+  local dst="$1" f
+  [ -d "$dst/test/cases" ] && [ -d "$ROOT/.github/workflows" ] || return 0
+  for f in $(sed -n 's/^# majordomus-covers:.*workflow:\([A-Za-z0-9._-]*\).*/\1/p' \
+    "$dst"/test/cases/*.sh 2>/dev/null | LC_ALL=C sort -u); do
+    [ -f "$ROOT/.github/workflows/$f" ] && [ ! -e "$dst/.github/workflows/$f" ] || continue
+    mkdir -p "$dst/.github/workflows"
+    cp "$ROOT/.github/workflows/$f" "$dst/.github/workflows/$f"
+  done
 }
 
 # A local HTTP server over a directory, for the cases that must exercise a real download
