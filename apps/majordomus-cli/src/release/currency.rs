@@ -1645,6 +1645,40 @@ mod tests {
         );
     }
 
+    /// The observation comes from another host, whose clock this reader's may trail: an
+    /// observation made at the hour's close, or after it, that holds no successful deployment
+    /// is a finding even while this clock still reads before the close, 30 s behind the
+    /// observer's. The reader's clock alone would call it still publishing (I4332).
+    #[test]
+    fn a_reader_whose_clock_trails_the_observer_judges_as_of_the_observation() {
+        let (c, sha, t0, objects) = tagged("v1.2.0");
+        let work = c.work();
+        let released = t0 + 600;
+        let release = vec![forge("v1.2.0", false, Some(released))];
+        let running = vec![deployment("github-pages", &sha, "in_progress", t0 + 660)];
+        for observed in [released + WINDOW, released + WINDOW + 10] {
+            observe(&c, observed, release.clone(), running.clone());
+            let behind = measure(&work, &objects, at(observed - 30));
+            assert_eq!(
+                behind.stance,
+                Stance::NotDeployed,
+                "observed at {observed}, read 30 s earlier: {}",
+                behind.summary
+            );
+            assert!(
+                behind
+                    .summary
+                    .contains(": in_progress (finish: redeploy v1.2.0"),
+                "{}",
+                behind.summary
+            );
+        }
+        // the same trailing clock, an observation inside the hour: still publishing
+        observe(&c, released + WINDOW - 1, release, running);
+        let inside = measure(&work, &objects, at(released + WINDOW - 31));
+        assert_eq!(inside.publication.unwrap().state, Published::Publishing);
+    }
+
     /// A lightweight tag carries no time: with no Release observed nothing is judged, however
     /// late the observation; with its Release observed, the deployment is judged from the
     /// Release, and a built site is dated against the tag's commit (I4332).
