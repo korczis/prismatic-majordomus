@@ -233,7 +233,7 @@ test('a share image that is missing, not an image, mis-declared or too large is 
 
 test('a value carrying a raw tag, markup, a loopback address or a local path is refused', () => {
   refused((f) => { f['features/index.html'] = page({ route: '/features/', description: 'see http://localhost:8080/' }); }, /description carries a loopback address/);
-  refused((f) => { f['features/index.html'] = page({ route: '/features/', description: 'built in /Users/someone/dev' }); }, /description carries a local path/);
+  refused((f) => { f['features/index.html'] = page({ route: '/features/', description: `built in ${['', 'Users', 'someone', 'dev'].join('/')}` }); }, /description carries a local path/);
   refused((f) => { f['features/index.html'] = page({ route: '/features/' }).replace('content="What it does."', 'content="a **bold** claim"'); }, /description carries Markdown/);
   refused((f) => { f['features/index.html'] = page({ route: '/features/', description: 'a {{ key }}' }); }, /carries a template marker/);
   refused((f) => { f['features/index.html'] = page({ route: '/features/' }).replace('content="What it does."', 'content="What <i>it</i> does."'); }, /description carries a raw tag/);
