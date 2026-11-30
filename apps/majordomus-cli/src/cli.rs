@@ -101,6 +101,9 @@ pub enum Command {
     Evidence(EvidenceArgs),
     /// Whether a deployment serves the commit it was meant to: observe the build identity it serves, judged by commit containment, and read each deployment's recorded standing against a commit
     Served(ServedArgs),
+    /// This installation itself: report or apply an upgrade to the published stable release, through the one installer (ADR 0161)
+    #[command(name = "self")]
+    SelfUpdate(SelfArgs),
     /// Every Majordomus runtime of this user on this host, from any directory and with no server: each checkout's server as its lease says, with version, repository, port and node, found through the host index and the process table
     Runtimes(RuntimesArgs),
     /// The tree a deployment's provider receives, assembled outside the checkout from the deployment object at one commit: its build inputs, the provider's generated files, the buildpack line and the executable built at that commit
@@ -1130,6 +1133,8 @@ pub enum MeshCommand {
     Doctor(MeshDoctorArgs),
     /// What the host firewall must admit for the declared mesh and whether it does; `apply` admits it, as root
     Firewall(MeshFirewallArgs),
+    /// The hub as a service of this host: its units, its manager, its answer, its versions and its update; `install`, `uninstall` and `update` change it
+    Hub(MeshHubArgs),
     /// Every machine and runtime this checkout's server cooperates with, each link's state, and the active sessions; --full for every session and claim
     Peers(MeshViewArgs),
     /// One runtime: its machine, liveness, link, sessions and claims; exits 10 when it is not known here
@@ -1434,6 +1439,107 @@ pub struct MeshFirewallApplyArgs {
     #[arg(long)]
     /// The port this checkout's server listens on beyond loopback, when it does
     pub port: Option<u16>,
+    #[command(flatten)]
+    /// Where the repository is and how to answer.
+    pub query: MeshQueryArgs,
+}
+
+#[derive(Debug, Args)]
+/// `mesh hub`: whether this machine's hub runs as its host's service and follows the
+/// release, each answer a check, exit 10 when one fails. `install`, `uninstall` and `update`
+/// change it, and plan unless `--apply` is given.
+///
+/// ```
+/// use clap::Parser;
+/// use majordomus_cli::cli::{Cli, Command, MeshCommand, MeshHubArgs, MeshHubCommand};
+///
+/// let cli = Cli::try_parse_from(["majordomus", "mesh", "hub", "--port", "8791"]).unwrap();
+/// let Command::Mesh(mesh) = cli.command else { panic!("expected `mesh`") };
+/// let MeshCommand::Hub(hub) = mesh.command else { panic!("expected `hub`") };
+/// let hub: MeshHubArgs = hub;
+/// assert_eq!(hub.port, Some(8791));
+/// assert!(hub.command.is_none());
+///
+/// let cli = Cli::try_parse_from(["majordomus", "mesh", "hub", "install", "--apply"]).unwrap();
+/// let Command::Mesh(mesh) = cli.command else { panic!("expected `mesh`") };
+/// let MeshCommand::Hub(hub) = mesh.command else { panic!("expected `hub`") };
+/// assert!(matches!(hub.command, Some(MeshHubCommand::Install(ref a)) if a.apply));
+/// ```
+pub struct MeshHubArgs {
+    #[command(subcommand)]
+    /// `install`, `uninstall`, `update`, or nothing for the status.
+    pub command: Option<MeshHubCommand>,
+    #[arg(long)]
+    /// The hub port; default the port the declaration gives this machine, else 8791
+    pub port: Option<u16>,
+    #[arg(long)]
+    /// A staging directory that stands for the home: no service manager or hub is asked
+    pub root: Option<String>,
+    #[command(flatten)]
+    /// Where the repository is and how to answer.
+    pub query: MeshQueryArgs,
+}
+
+#[derive(Debug, Subcommand)]
+/// The `mesh hub` subcommands. Each plans by default and changes the host only with
+/// `--apply`; none is offered over HTTP or MCP.
+///
+/// ```
+/// use clap::Parser;
+/// use majordomus_cli::cli::{Cli, Command, MeshCommand, MeshHubCommand};
+///
+/// for word in ["install", "uninstall", "update"] {
+///     let cli = Cli::try_parse_from(["majordomus", "mesh", "hub", word]).unwrap();
+///     let Command::Mesh(mesh) = cli.command else { panic!("expected `mesh`") };
+///     let MeshCommand::Hub(hub) = mesh.command else { panic!("expected `hub`") };
+///     assert!(hub.command.is_some());
+/// }
+/// assert!(Cli::try_parse_from(["majordomus", "mesh", "hub", "restart"]).is_err());
+/// ```
+pub enum MeshHubCommand {
+    /// Write the hub's launchd agent or systemd user unit and its hourly update from the declaration, and load them; a second install does nothing; exits 10 when it refuses
+    Install(MeshHubChangeArgs),
+    /// Stop the hub and its update and remove their units
+    Uninstall(MeshHubChangeArgs),
+    /// Bring the hub to the published release: install it, move the hub checkout to its tag, restart, and roll back when the hub does not answer
+    Update(MeshHubChangeArgs),
+}
+
+#[derive(Debug, Args)]
+/// The arguments of `mesh hub install`, `uninstall` and `update`: `--apply` to carry the
+/// plan out, and the status's own options.
+///
+/// ```
+/// use clap::Parser;
+/// use majordomus_cli::cli::{Cli, Command, MeshCommand, MeshHubChangeArgs, MeshHubCommand};
+///
+/// let cli = Cli::try_parse_from(["majordomus", "mesh", "hub", "update", "--apply", "--port", "8792"]).unwrap();
+/// let Command::Mesh(mesh) = cli.command else { panic!("expected `mesh`") };
+/// let MeshCommand::Hub(hub) = mesh.command else { panic!("expected `hub`") };
+/// let Some(MeshHubCommand::Update(update)) = hub.command else { panic!("expected `update`") };
+/// let update: MeshHubChangeArgs = update;
+/// assert!(update.apply);
+/// assert_eq!(update.port, Some(8792));
+/// ```
+pub struct MeshHubChangeArgs {
+    #[arg(long)]
+    /// Carry the plan out; without it nothing changes
+    pub apply: bool,
+    #[arg(long)]
+    /// The hub port; default the port the declaration gives this machine, else 8791
+    pub port: Option<u16>,
+    #[arg(long)]
+    /// The executable the units run; default the installer's launcher
+    pub executable: Option<String>,
+    #[arg(long)]
+    /// The release origin; default MAJORDOMUS_RELEASE_BASE_URL, else `https://majordomus.dev`
+    pub release_base: Option<String>,
+    #[arg(long)]
+    /// A staging directory that stands for the home: files only, no command
+    pub root: Option<String>,
+    #[arg(long)]
+    /// Update: try again the versions that failed on this node
+    pub retry: bool,
     #[command(flatten)]
     /// Where the repository is and how to answer.
     pub query: MeshQueryArgs,
@@ -3633,6 +3739,73 @@ pub enum DriftGateArg {
 }
 
 #[derive(Debug, Args)]
+/// `majordomus self`: this installation itself, read from the executable's own tree and the
+/// launcher it runs through, never from the repository it is asked in.
+///
+/// ```
+/// use clap::Parser;
+/// use majordomus_cli::cli::{Cli, Command, SelfArgs, SelfCommand};
+/// let cli = Cli::try_parse_from(["majordomus", "self", "update", "--check"]).unwrap();
+/// let Command::SelfUpdate(args) = cli.command else { panic!("self") };
+/// let args: SelfArgs = args;   // the group's own arguments
+/// assert!(matches!(args.command, SelfCommand::Update { check: true, apply: false, .. }));
+/// let cli = Cli::try_parse_from(["majordomus", "self", "update", "--apply", "--version", "v1.0.0"]).unwrap();
+/// let Command::SelfUpdate(args) = cli.command else { panic!("self") };
+/// assert!(matches!(args.command, SelfCommand::Update { apply: true, version: Some(ref v), .. } if v == "v1.0.0"));
+/// assert!(Cli::try_parse_from(["majordomus", "self", "update", "--check", "--apply"]).is_err());
+/// ```
+pub struct SelfArgs {
+    #[command(flatten)]
+    /// Where and how the repository is read.
+    pub repo: RepoArgs,
+
+    #[command(subcommand)]
+    /// `update`.
+    pub command: SelfCommand,
+
+    #[arg(long, value_enum, default_value_t = OutputFormat::Text, global = true)]
+    /// Output shape
+    pub format: OutputFormat,
+}
+
+#[derive(Debug, Subcommand)]
+/// The subcommands of `majordomus self`: `update` is the command line of `self.update`, and
+/// a command line and nothing else, because applied it replaces the executable that answers.
+///
+/// ```
+/// use clap::Parser;
+/// use majordomus_cli::cli::{Cli, Command, SelfCommand};
+/// let cli = Cli::try_parse_from(["majordomus", "self", "update", "--base-url", "https://example.test"]).unwrap();
+/// let Command::SelfUpdate(args) = cli.command else { panic!("self") };
+/// let SelfCommand::Update { apply, base_url, .. } = args.command;
+/// assert!(!apply, "without --apply it only reports");
+/// assert_eq!(base_url.as_deref(), Some("https://example.test"));
+/// ```
+pub enum SelfCommand {
+    /// Report (--check, the default) or apply (--apply) an upgrade to the published stable release, through install.sh
+    Update {
+        /// Report what applies and write nothing (the default)
+        #[arg(long, conflicts_with = "apply")]
+        check: bool,
+        /// Install the target by re-running the published install.sh with this installation's prefix
+        #[arg(long)]
+        apply: bool,
+        /// The release to move to (v1.0.0 or 1.0.0; default: the stable pointer)
+        #[arg(long)]
+        version: Option<String>,
+        /// The release base to read from (default: MAJORDOMUS_RELEASE_BASE_URL, else the installer base of share/distribution.yaml)
+        #[arg(long)]
+        base_url: Option<String>,
+        /// Bound on each metadata read, in seconds (default 20)
+        #[arg(long)]
+        timeout: Option<u64>,
+        /// Install only an archive whose provenance was verified (MAJORDOMUS_REQUIRE_PROVENANCE=1, whatever the environment says); what every unattended caller passes
+        #[arg(long)]
+        require_provenance: bool,
+    },
+}
+
+#[derive(Debug, Args)]
 /// `majordomus runtimes --host`: every Majordomus runtime of this user on this host, read
 /// without a repository and without a server (I3184). It is the command-line projection of
 /// `server.runtimes`, answered in this process from the host index and the process table
@@ -4925,8 +5098,9 @@ pub struct McpArgs {
     pub standalone: bool,
 
     /// Interface the shared server binds when this process is the one that starts it;
-    /// without it, the one `MAJORDOMUS_HTTP_HOST` names on this machine, and loopback
-    /// (`127.0.0.1`) when that is unset
+    /// without it, the one `MAJORDOMUS_HTTP_HOST` names on this machine, else every
+    /// interface on a machine the committed mesh declaration enrols (ADR 0234), else
+    /// loopback (`127.0.0.1`)
     #[arg(long, value_name = "HOST")]
     pub http_host: Option<String>,
 
@@ -5026,7 +5200,17 @@ pub enum HostOrigin {
     /// [`HTTP_HOST_ENV`] named one, and the checkout is a linked worktree, which does not
     /// take it: [`LOOPBACK_HOST`] ([`checkout_http_host`]).
     LinkedWorktree,
+    /// Neither a flag nor [`HTTP_HOST_ENV`], and this machine's node key is listed by the
+    /// trunk's committed, enabled mesh declaration: [`MESH_NODE_HOST`], so that the
+    /// machine the repository enrolled can be dialed by its peers (ADR 0234,
+    /// [`resolve_node_http_host`]).
+    MeshNode,
 }
+
+/// The interface the server of an enrolled mesh node binds when nothing else names one:
+/// every interface, so that multicast, a rendezvous and the tailnet each advertise an
+/// address another machine can dial (ADR 0234).
+pub const MESH_NODE_HOST: &str = "0.0.0.0";
 
 /// The interface a local server binds: the flag when one was given, else what
 /// [`HTTP_HOST_ENV`] names, else loopback. A variable that is set and blank is unset.
@@ -5153,6 +5337,103 @@ pub fn resolve_checkout_http_host(
     }
 }
 
+/// [`resolve_checkout_http_host`] for a machine the repository may have enrolled in its mesh.
+///
+/// `enrolled` is this machine's node id when the trunk's committed mesh declaration is
+/// enabled and lists this machine's key
+/// (`capability::builtin::mesh::enrolled_here`), and `None` otherwise. Only when
+/// nothing else named an interface — no flag, no [`HTTP_HOST_ENV`] — does it move the bind,
+/// to [`MESH_NODE_HOST`], in the primary checkout and in a linked worktree alike: each is a
+/// runtime of the mesh, and a runtime on loopback advertises an address no peer can dial. A
+/// tracked file alone cannot move it, because the key it must list is this machine's own;
+/// a machine opts out with `MAJORDOMUS_HTTP_HOST=127.0.0.1` (ADR 0234).
+///
+/// ```
+/// use majordomus_cli::cli::{resolve_node_http_host, HostOrigin};
+/// // enrolled, and nothing else names an interface: every interface
+/// assert_eq!(
+///     resolve_node_http_host(None, None, false, Some("641bdb94")),
+///     ("0.0.0.0".to_string(), HostOrigin::MeshNode)
+/// );
+/// assert_eq!(
+///     resolve_node_http_host(None, None, true, Some("641bdb94")),
+///     ("0.0.0.0".to_string(), HostOrigin::MeshNode)
+/// );
+/// // not enrolled: loopback, as before
+/// assert_eq!(
+///     resolve_node_http_host(None, None, false, None),
+///     ("127.0.0.1".to_string(), HostOrigin::Default)
+/// );
+/// // the machine's variable and a flag still win, loopback included: that is the opt-out
+/// assert_eq!(
+///     resolve_node_http_host(None, Some("127.0.0.1"), false, Some("641bdb94")),
+///     ("127.0.0.1".to_string(), HostOrigin::Environment)
+/// );
+/// assert_eq!(
+///     resolve_node_http_host(Some("127.0.0.1"), None, false, Some("641bdb94")),
+///     ("127.0.0.1".to_string(), HostOrigin::Flag)
+/// );
+/// ```
+pub fn resolve_node_http_host(
+    flag: Option<&str>,
+    environment: Option<&str>,
+    linked: bool,
+    enrolled: Option<&str>,
+) -> (String, HostOrigin) {
+    match resolve_checkout_http_host(flag, environment, linked) {
+        (_, HostOrigin::Default) if enrolled.is_some() => {
+            (MESH_NODE_HOST.to_string(), HostOrigin::MeshNode)
+        }
+        resolved => resolved,
+    }
+}
+
+/// [`checkout_http_host`] for a machine the repository may have enrolled in its mesh: what
+/// `serve` and the server `mcp` elects bind ([`resolve_node_http_host`]). A bind the
+/// enrolment chose says so in the log, naming the node and the opt-out.
+///
+/// ```
+/// use majordomus_cli::cli::{node_http_host, HostOrigin};
+/// let plain = tempfile::tempdir().unwrap();
+/// // a flag is the answer whether or not the machine is enrolled
+/// assert_eq!(
+///     node_http_host(Some("10.0.0.1"), plain.path(), Some("641bdb94")),
+///     ("10.0.0.1".to_string(), HostOrigin::Flag)
+/// );
+/// ```
+pub fn node_http_host(
+    flag: Option<&str>,
+    root: &std::path::Path,
+    enrolled: Option<&str>,
+) -> (String, HostOrigin) {
+    if enrolled.is_none() {
+        return checkout_http_host(flag, root);
+    }
+    let environment = std::env::var(HTTP_HOST_ENV).ok();
+    let linked = crate::repository::git_identity(root).is_some_and(|g| g.linked);
+    let (host, origin) = resolve_node_http_host(flag, environment.as_deref(), linked, enrolled);
+    match origin {
+        HostOrigin::MeshNode => tracing::info!(
+            host = %host,
+            node = enrolled.unwrap_or_default(),
+            "binding {host}: this machine's key (node {}) is listed by the committed, enabled \
+             mesh declaration, so this server is the machine's mesh runtime and its peers must \
+             be able to dial it (ADR 0234); {HTTP_HOST_ENV}=127.0.0.1 keeps it on loopback",
+            enrolled.unwrap_or_default()
+        ),
+        HostOrigin::Environment => tracing::info!(
+            host = %host,
+            "binding {host}: {HTTP_HOST_ENV} names it for this machine"
+        ),
+        HostOrigin::LinkedWorktree => tracing::info!(
+            "binding {LOOPBACK_HOST}: {HTTP_HOST_ENV} names the machine's interface, and a \
+             linked worktree leaves it to the primary checkout's server (--host binds one)"
+        ),
+        _ => {}
+    }
+    (host, origin)
+}
+
 #[derive(Debug, Args)]
 /// `majordomus serve`.
 pub struct ServeArgs {
@@ -5165,7 +5446,8 @@ pub struct ServeArgs {
     pub command: Option<ServeCommand>,
 
     /// Interface to bind; without it, the one `MAJORDOMUS_HTTP_HOST` names on this machine,
-    /// and loopback (`127.0.0.1`) when that is unset
+    /// else every interface on a machine the committed mesh declaration enrols (ADR 0234),
+    /// else loopback (`127.0.0.1`)
     #[arg(long, value_name = "HOST")]
     pub host: Option<String>,
 
@@ -6750,6 +7032,17 @@ pub const EXAMPLES: &[CommandExamples] = &[
             argv: &["deploy", "slug", "--executable", "majordomus", "--out", "/nonexistent/slug"],
             setup: &[],
             expect: Expect::ExitCode(15),
+        }],
+    },
+    CommandExamples {
+        command: "self update",
+        examples: &[ExampleDoc {
+            id: "self-update-unreachable",
+            title: "A release base that cannot be reached answers nothing, and nothing is installed",
+            description: "Reads the stable pointer under the release base and judges it against the running version, writing nothing. Nothing listens on the discard port, so the pointer is not read and the answer is exit 12, the unanswered question. Against the published site the same command reports `upgrade` (with --apply: installs through install.sh and reads the version back), `current`, or a refused downgrade, pre-release or unlisted version (10).",
+            argv: &["self", "update", "--check", "--base-url", "https://127.0.0.1:9", "--timeout", "1"],
+            setup: &[],
+            expect: Expect::ExitCode(12),
         }],
     },
     CommandExamples {
@@ -8523,6 +8816,50 @@ pub const EXAMPLES: &[CommandExamples] = &[
             title: "Admit the mesh through the host firewall, as root",
             description: "Runs the commands `mesh firewall` renders — one allow per rule and source network on ufw or nftables, the executable admitted on the macOS application firewall — and asks the firewall again, so the verdict is its own. It refuses, running nothing, without root or without a backend, and exits 10, as here, where nothing is declared and the example does not run as root.",
             argv: &["mesh", "firewall", "apply"],
+            setup: &[],
+            expect: Expect::ExitCode(10),
+        }],
+    },
+    CommandExamples {
+        command: "mesh hub",
+        examples: &[ExampleDoc {
+            id: "mesh-hub",
+            title: "Whether this machine's hub runs as a service and follows the release",
+            description: "Each unit file of the hub's service against what install renders, whether the service manager has it loaded and running, whether the hub answers on its port and with which version, the runtimes it is linked with, the published and installed versions and the update's last run. Here, in a staging home with nothing installed, the units are missing and the report exits 10.",
+            argv: &["mesh", "hub", "--root", "hub-home"],
+            setup: &[],
+            expect: Expect::ExitCode(10),
+        }],
+    },
+    CommandExamples {
+        command: "mesh hub install",
+        examples: &[ExampleDoc {
+            id: "mesh-hub-install",
+            title: "Install the hub as a service of this host",
+            description: "Renders the launch agent or the systemd user unit of the hub and its hourly update from the declaration, and with --apply writes and loads them. It refuses on a machine the declaration does not name as a hub, and exits 10, as here, where nothing is declared.",
+            argv: &["mesh", "hub", "install", "--root", "hub-home"],
+            setup: &[],
+            expect: Expect::ExitCode(10),
+        }],
+    },
+    CommandExamples {
+        command: "mesh hub uninstall",
+        examples: &[ExampleDoc {
+            id: "mesh-hub-uninstall",
+            title: "What removing the hub's service would do",
+            description: "Plans the stop of the hub and its update and the removal of their unit files; --apply carries it out. Here, in an empty staging home, nothing is owed.",
+            argv: &["mesh", "hub", "uninstall", "--root", "hub-home"],
+            setup: &[],
+            expect: Expect::StdoutContains(&["ok"]),
+        }],
+    },
+    CommandExamples {
+        command: "mesh hub update",
+        examples: &[ExampleDoc {
+            id: "mesh-hub-update",
+            title: "What bringing the hub to the published release would do",
+            description: "Asks the release origin, the executable and the hub for their versions and plans the update: current, install, restart onto the installed release, defer, or skip a version that failed here. Here no release origin answers and no hub runs, so the decision is unknown and it exits 10.",
+            argv: &["mesh", "hub", "update", "--root", "hub-home", "--release-base", "http://127.0.0.1:9", "--executable", "/nonexistent/majordomus"],
             setup: &[],
             expect: Expect::ExitCode(10),
         }],

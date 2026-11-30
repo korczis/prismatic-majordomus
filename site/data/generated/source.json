@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "source_version": "1.4.0",
-  "source_hash": "053ea86d17eb60ba4fa0a710171a52aaabd85c8e0a14894352637d1c96e0360c",
+  "source_version": "1.5.0",
+  "source_hash": "872894cac35b96961e815e0e10a481b577a1716c308c43d33c36b9f27cd81df2",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -611,6 +611,8 @@
     "test/cases/25_continuity_lifecycle.sh",
     "test/cases/26_ci_wiring.sh",
     "test/cases/271_adr_allocation.sh",
+    "test/cases/2720_self_update_wraps_the_installer.sh",
+    "test/cases/2721_a_node_follows_the_stable_release.sh",
     "test/cases/272_diagrams_are_drawn.sh",
     "test/cases/273_navigation_is_declared_once.sh",
     "test/cases/274_commit_policy.sh",
@@ -948,9 +950,13 @@
     "test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
     "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
     "test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh",
+    "test/cases/4654_an_enrolled_machine_binds_the_mesh_facing_interface.sh",
+    "test/cases/4655_a_mesh_read_does_not_wait_on_a_build.sh",
     "test/cases/4665_a_host_lists_its_runtimes.sh",
     "test/cases/46_cross_surface.sh",
     "test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh",
+    "test/cases/4783_the_hub_service_is_written_by_a_capability.sh",
+    "test/cases/4798_an_interrupted_update_recovers.sh",
     "test/cases/47_mutation.sh",
     "test/cases/484_the_version_is_authored_once.sh",
     "test/cases/486_rustdoc_composition.sh",
@@ -2940,6 +2946,8 @@
     ".ai/repo/project/issues/I4806.yaml",
     ".ai/repo/project/issues/I4807.yaml",
     ".ai/repo/project/issues/I4808.yaml",
-    ".ai/repo/project/issues/I4810.yaml"
+    ".ai/repo/project/issues/I4810.yaml",
+    ".ai/repo/project/issues/I4816.yaml",
+    ".ai/repo/project/issues/I4866.yaml"
   ]
 }
