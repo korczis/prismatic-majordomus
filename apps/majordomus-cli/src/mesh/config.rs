@@ -569,6 +569,14 @@ mod tests {
                 .contains("master:m.yaml: cooperation.expiry_seconds 6 is under three heartbeats"),
             "{cooperation}"
         );
+        let hasty = refusal(serde_json::json!({
+            "schema": "mesh/v1", "kind": "mesh-declaration", "id": "x",
+            "self_update": { "check_interval_seconds": 1 }
+        }));
+        assert!(
+            hasty.contains("master:m.yaml: self_update.check_interval_seconds 1 is below"),
+            "{hasty}"
+        );
     }
 
     /// A progress ttl a working session could lapse inside — under four heartbeats, so one

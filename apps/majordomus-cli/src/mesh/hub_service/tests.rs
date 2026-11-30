@@ -1260,3 +1260,48 @@ fn a_rollback_waits_for_nobody_and_takes_over_a_stale_lock() {
     assert_eq!(std::fs::read_to_string(&lock).unwrap(), "99");
     assert_eq!(lock_age(&home.path().join("absent"), 0), None);
 }
+
+#[test]
+fn a_private_origin_is_named_to_every_install_and_a_failed_download_installs_nothing() {
+    let home = tempfile::tempdir().unwrap();
+    let s = spec(Manager::SystemdUser, home.path());
+    let fake = Fake::new();
+    fake.installed("1.2.0");
+    with_fake!(fake, Manager::SystemdUser, false, h);
+    let mut run = Run {
+        host: &h,
+        spec: &s,
+        base: "http://127.0.0.1:9",
+        prefix: home.path().join("prefix"),
+        steps: Vec::new(),
+    };
+    // `self update` is told the origin that is not the release's
+    assert_eq!(run.self_update("1.3.0"), SelfUpdate::Installed);
+    assert!(fake.called("env MAJORDOMUS_RELEASE_BASE_URL=http://127.0.0.1:9 "));
+    // a forward install by the installer asks for no --force
+    assert!(run.installer("1.3.0", false));
+    assert!(fake.called("MAJORDOMUS_RELEASE_BASE_URL=http://127.0.0.1:9 sh"));
+    assert!(!fake.called("--force"));
+    // a download that fails runs no installer, and the lock is let go
+    fake.answer("curl -fsSL", false, "offline");
+    let before = fake.calls.borrow().len();
+    assert!(!run.installer("1.4.0", false));
+    assert!(!fake.calls.borrow()[before..]
+        .iter()
+        .any(|c| c.contains(" sh ")));
+    assert!(!run.prefix.join("self-update.lock").exists());
+}
+
+#[test]
+fn a_lock_written_before_the_epoch_has_no_age() {
+    let home = tempfile::tempdir().unwrap();
+    let ancient = home.path().join("ancient.lock");
+    std::fs::write(&ancient, "7").unwrap();
+    std::fs::File::options()
+        .write(true)
+        .open(&ancient)
+        .unwrap()
+        .set_modified(std::time::UNIX_EPOCH - std::time::Duration::from_secs(60))
+        .unwrap();
+    assert_eq!(lock_age(&ancient, 1_000_000), None);
+}

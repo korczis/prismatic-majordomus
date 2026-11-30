@@ -668,4 +668,13 @@ mod tests {
             ["http://100.64.0.2:8791", "http://[fd7a::2]:8791"]
         );
     }
+
+    /// A peer is asked on the declared port, then on the checkout's, and on one port once
+    /// when the two are the same (ADR 0234).
+    #[test]
+    fn a_port_declared_as_the_checkouts_is_asked_once() {
+        assert_eq!(ports(8791, 8741), [8791, 8741]);
+        assert_eq!(ports(8741, 8741), [8741]);
+        assert_eq!(ports_said(&ports(8741, 8741)), "port 8741");
+    }
 }

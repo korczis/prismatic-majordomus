@@ -500,4 +500,23 @@ mod tests {
             vec!["enabled: the trunk's declaration is disabled"]
         );
     }
+
+    /// Whether and how often a node upgrades itself is the trunk's word alone: a branch's
+    /// own `self_update` section is replaced by the trunk's, and the replacement is named.
+    #[test]
+    fn a_branch_cannot_change_how_a_node_follows_the_release() {
+        let trunk = config(serde_json::json!({
+            "schema": "mesh/v1", "kind": "mesh-declaration", "id": "x",
+        }));
+        let branch = config(serde_json::json!({
+            "schema": "mesh/v1", "kind": "mesh-declaration", "id": "x",
+            "self_update": { "check_interval_seconds": 600 },
+        }));
+        let (held, narrowed) = narrow(branch, &trunk);
+        assert_eq!(held.self_update, trunk.self_update);
+        assert_eq!(
+            narrowed,
+            vec!["self_update: the trunk's section is the one obeyed"]
+        );
+    }
 }
