@@ -6,7 +6,7 @@ template = "page.html"
 lang = "cs"
 translated_from = "seats-not-names/"
 source_digest = "ba64b391f7679aa9b77b23e0cb16dff20bfb0c5860c12687d17422c5e6f746d7"
-related = ["vsechno-v-jednom-proudu/", "teze/", "vlozene-zadani-se-stava-planem/", "plan-se-napadne-driv-nez-se-postavi/", "zabrano-driv-nez-se-stavi/", "mnoho-stroju-jeden-denik/"]
+related = ["vsechno-v-jednom-proudu/", "teze/", "vlozene-zadani-se-stava-planem/", "plan-se-napadne-driv-nez-se-postavi/", "zabrano-driv-nez-se-stavi/", "mnoho-stroju-jeden-denik/", "pristani-se-posuzuje-tam-kam-pristava/"]
 [extra.translations]
 en = "seats-not-names/"
 +++
