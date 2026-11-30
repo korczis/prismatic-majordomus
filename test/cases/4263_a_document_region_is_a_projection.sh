@@ -22,7 +22,7 @@ commit() { git add -A >/dev/null 2>&1; git commit -qm "$1" >/dev/null 2>&1 || tr
 cat > README.md <<'MD'
 # A project
 
-Hand-written introduction. Nothing here is generated.
+Hand-written introduction. Nothing here is generated. Agents read AGENTS.md.
 
 ## Where the work stands
 
@@ -119,7 +119,7 @@ cat >> .ai/repo/policy.yaml <<'YAML'
       region: plan
       generator: plan-status
 YAML
-printf '# A project\n' > README.md
+printf '# A project\n\nAgents read AGENTS.md.\n' > README.md
 commit "a document that shows the markers as an example"
 expect_exit 0 "$MJ" update
 [ "$(grep -c '^<!-- majordomus:begin region=plan ' DOCS.md)" = 2 ] \

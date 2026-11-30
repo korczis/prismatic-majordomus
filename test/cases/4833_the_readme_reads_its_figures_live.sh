@@ -15,23 +15,22 @@ expect_file "$README"
 node --test "$ROOT/scripts/lib/readme-live.test.mjs" > unit.txt 2>&1 \
   || { echo "    the live badges' and charts' unit tests fail"; grep -E '^not ok|Error' unit.txt | head -20; exit 1; }
 
-# --- every region the policy gives the README is present and matches its own hash
-MJ_ROOT="$ROOT"; MJ_LIB_DIR="$ROOT/lib"; MJ_BIN_DIR="$ROOT/bin"; MJ_VERSION=case
-export MJ_ROOT MJ_LIB_DIR MJ_BIN_DIR MJ_VERSION
-# shellcheck source=../../lib/common.sh
-. "$ROOT/lib/common.sh"
+# --- every region the policy gives the README is present and current, as the executable
+#     judges it (`generate --check regions` names each region and where it stands)
 regions="$(awk '/^documents:/{d=1} d && /^    - target: README.md$/{getline; sub(/.*region: /, ""); print}' "$ROOT/.ai/repo/policy.yaml")"
 for r in glance plan-status profiles commands; do
   printf '%s\n' "$regions" | grep -qx "$r" || { echo "    the policy gives README.md no '$r' region"; exit 1; }
 done
+states() { "$ROOT/bin/majordomus-cli" generate --check regions --repo "$ROOT" "$@" 2>/dev/null | sed -n 's/^region //p'; }
+judged="$(states)"
 for r in $regions; do
-  st="$(mj_doc_region_state README.md "$r")"
-  [ "$st" = ok ] || { echo "    README.md region '$r' is $st (run: majordomus update)"; exit 1; }
+  st="$(printf '%s\n' "$judged" | awk -v r="$r" '$2 == "README.md" && $3 == r { print $1 }')"
+  [ "$st" = ok ] || { echo "    README.md region '$r' is '${st:-not judged}' (run: majordomus update)"; exit 1; }
 done
-# negative control: the same check over a copy whose region was edited by hand
+# negative control: the same judgement over a copy whose region was edited by hand
 mkdir -p copy; cp "$README" copy/README.md
 awk '/^<!-- majordomus:end region=profiles -->$/ { print "| `extra` | typed by hand |" } { print }' copy/README.md > copy/r && mv copy/r copy/README.md
-[ "$(MJ_ROOT="$PWD/copy" mj_doc_region_state README.md profiles)" = edited ] \
+states --out "$PWD/copy" | grep -qx 'edited README.md profiles' \
   || { echo "    a hand-edited region of a copy was not told apart"; exit 1; }
 
 # --- the prose outside the regions and the code fences states no figure of the layer
