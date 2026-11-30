@@ -474,6 +474,17 @@ gates:
     runs: scripts/ci/coverage-differential
     summary: every executable line, function and region a change adds or touches under the crate is covered by a test, measured against the branch's merge-base with the trunk over the same export and test-exclusion as the crate gate; new debt is refused, legacy debt on untouched lines is not this gate's business (project.new-code-is-covered)
 
+  # The browser's half of project.new-code-is-covered (I4888): every changed line of browser
+  # JavaScript under share/ui and share/cockpit ran in a real browser during the cases the ui
+  # job drives (majordomus-skip-runs-in: ui), measured as V8 coverage by scripts/lib/browser.mjs.
+  # In the ui-checks job because that is where those cases run; selected wherever the UI audit is
+  # for a change to browser code, and by the gate's own files.
+  - id: js-coverage
+    job: ui-checks
+    lane: proof
+    runs: rm -rf target/js-coverage && MJ_JS_COVERAGE_DIR="$PWD/target/js-coverage" bash test/run.sh --no-skips --runs-in ui && scripts/js-coverage gate --browser target/js-coverage
+    summary: every line of browser JavaScript a change adds or modifies under share/ui and share/cockpit ran in a real browser in the cases the ui job drives, measured as V8 coverage against the branch's merge-base with the trunk; a line that cannot run says why, and every reason is listed on every run; no reading is BLOCKED and an unnamed base UNKNOWN, never a pass (project.new-code-is-covered)
+
   # macOS, because the one committed baseline is macOS's. On demand for the reason below:
   # its runner is the scarce one, and a queued benchmark check is not a measurement.
   - id: rust-bench
@@ -1181,7 +1192,7 @@ classes:
   # union of every matching class, so both apply.
   - id: cockpit
     paths: [share/cockpit/**, scripts/cockpit-assets, scripts/cockpit-probe, scripts/lib/cockpit-probe.mjs, scripts/lib/ui-routes.mjs]
-    gates: [cockpit-assets, cockpit-probe, rust-check, site-build, order-check, design, ui-audit]
+    gates: [cockpit-assets, cockpit-probe, rust-check, site-build, order-check, design, ui-audit, js-coverage]
 
   # the UI's own assets and screens (`majordomus ui`, ADR 0135): its stylesheet source, its
   # compiled stylesheet and script, and the Rust module that renders it. Without this class
@@ -1189,7 +1200,14 @@ classes:
   # a stale compiled ui.css would have passed.
   - id: ui
     paths: [share/ui/**, apps/majordomus-cli/src/ui/**]
-    gates: [cockpit-assets, cockpit-probe, rust-check, rust-integration, design, ui-audit]
+    gates: [cockpit-assets, cockpit-probe, rust-check, rust-integration, design, ui-audit, js-coverage]
+
+  # the browser coverage gate's own files and the walk it is measured by (I4888): the gate, its
+  # reading of V8's coverage, the capture every browser of scripts/lib/browser.mjs records with,
+  # the Implement walk's fixture and the two cases that hold them
+  - id: browser-coverage
+    paths: [scripts/js-coverage, scripts/lib/js-coverage.mjs, scripts/lib/js-coverage.test.mjs, scripts/lib/browser-coverage.mjs, test/fixtures/ui-implement/**, test/cases/4873_the_ui_implement_walk_reads_an_issue.sh, test/cases/4874_the_browser_coverage_gate_refuses_an_unrun_line.sh]
+    gates: [js-coverage, ui-audit, shell-suite]
 
   # the design tokens and their projections. The canonical file reaches every surface, so a
   # change here is selected by the site, the Cockpit and the crate at once; the class exists
@@ -1260,7 +1278,7 @@ classes:
   # the site: templates, assets, styles, scripts, its build dependencies and its scripts
   - id: site
     paths: [site/**, assets/**, package.json, package-lock.json, .nojekyll, scripts/site-build, scripts/site-check, scripts/site-basepath-check, scripts/site-probe, scripts/site-serve, scripts/site-translate, scripts/lib/site-i18n*.mjs, scripts/ui, scripts/lib/ui-*.mjs, scripts/interaction-probe, scripts/lib/interactions.mjs, scripts/lib/interaction-specs/**, scripts/lib/browser.mjs, scripts/lib/project-links.awk]
-    gates: [shell-suite, site-basepath, site-build, site-probe, site-languages, ui-audit, order-check, design, nav-check, interaction-probe, entity-check]
+    gates: [shell-suite, site-basepath, site-build, site-probe, site-languages, ui-audit, order-check, design, nav-check, interaction-probe, entity-check, js-coverage]
 
   # the release pipeline's own scripts: they pack, verify and record what a tag publishes,
   # and they ask the executable for every name they use, so the crate's registry checks and

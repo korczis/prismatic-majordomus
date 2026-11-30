@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "ed2c24fd1031b4d28defbb930b8778447f5d37792cf3eb4554b85e494eb080c1",
+    "fingerprint": "264282b3b0df96a7fc247ba1dbf4f38b74988cc98fecce99dae756ec86eb6fb4",
     "summary": {
-      "total": 4166,
+      "total": 4168,
       "builtin": 235,
-      "declarative": 3931,
+      "declarative": 3933,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3931
+        "resource": 3933
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3941
+        "implemented": 3943
       },
       "mcp_tools": 219,
-      "mcp_resources": 3989,
+      "mcp_resources": 3991,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 716,
+        "capabilities": 718,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "324de5e83957346eaab5637c1f919018fdca3dfe53672612cb2297957e7b5ff9",
+    "fingerprint": "6ae8c3497ad791d764328150e004f114d702353397b77e58e78019d0b1275d0e",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100900,7 +100900,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 716,
+      "test": 718,
       "use-case": 49,
       "workspace": 1
     },
@@ -127320,7 +127320,7 @@
         "path": ".ai/repo/project/issues/I4888.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3237
+        "bytes": 3623
       },
       {
         "uri": "majordomus://issue/I4889",
@@ -141800,6 +141800,22 @@
         "bytes": 13766
       },
       {
+        "uri": "majordomus://test/test/cases/4873_the_ui_implement_walk_reads_an_issue.sh",
+        "kind": "test",
+        "identity": "test/cases/4873_the_ui_implement_walk_reads_an_issue.sh",
+        "path": "test/cases/4873_the_ui_implement_walk_reads_an_issue.sh",
+        "source_class": "case",
+        "bytes": 7683
+      },
+      {
+        "uri": "majordomus://test/test/cases/4874_the_browser_coverage_gate_refuses_an_unrun_line.sh",
+        "kind": "test",
+        "identity": "test/cases/4874_the_browser_coverage_gate_refuses_an_unrun_line.sh",
+        "path": "test/cases/4874_the_browser_coverage_gate_refuses_an_unrun_line.sh",
+        "source_class": "case",
+        "bytes": 5391
+      },
+      {
         "uri": "majordomus://test/test/cases/487_rustdoc_staleness.sh",
         "kind": "test",
         "identity": "test/cases/487_rustdoc_staleness.sh",
@@ -144444,7 +144460,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 716
+      "objects": 718
     },
     {
       "name": "use-case",

@@ -86245,8 +86245,13 @@
           "profile": "implementation",
           "scope": [
             "scripts/js-coverage",
+            "scripts/lib/js-coverage.mjs",
+            "scripts/lib/js-coverage.test.mjs",
+            "scripts/lib/browser-coverage.mjs",
             "scripts/lib/browser.mjs",
             "test/fixtures/ui-implement",
+            "test/cases/4873_the_ui_implement_walk_reads_an_issue.sh",
+            "test/cases/4874_the_browser_coverage_gate_refuses_an_unrun_line.sh",
             ".ai/repo/ci/gates.yaml",
             ".github/workflows/validate.yml",
             ".ai/repo/project/issues/I4888.yaml"
@@ -86257,7 +86262,8 @@
           "slug": "it-is-proved-in-a-real-browser",
           "updated_at": "2026-11-30",
           "validation": [
-            "scripts/js-coverage",
+            "bash test/run.sh 4874_the_browser_coverage_gate_refuses_an_unrun_line",
+            "bash test/run.sh --no-skips --runs-in ui 4873_the_ui_implement_walk_reads_an_issue",
             "scripts/ui test",
             "majordomus plan validate"
           ]
@@ -114894,6 +114900,20 @@
         "label": "test/cases/486_rustdoc_composition.sh",
         "route": "/cockpit/objects/test/test-cases-486-rustdoc-composition-sh",
         "source": "test/cases/486_rustdoc_composition.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4873_the_ui_implement_walk_reads_an_issue.sh",
+        "kind": "test",
+        "label": "test/cases/4873_the_ui_implement_walk_reads_an_issue.sh",
+        "route": "/cockpit/objects/test/test-cases-4873-the-ui-implement-walk-reads-an-issue-sh",
+        "source": "test/cases/4873_the_ui_implement_walk_reads_an_issue.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4874_the_browser_coverage_gate_refuses_an_unrun_line.sh",
+        "kind": "test",
+        "label": "test/cases/4874_the_browser_coverage_gate_refuses_an_unrun_line.sh",
+        "route": "/cockpit/objects/test/test-cases-4874-the-browser-coverage-gate-refuses-an-unrun-line-sh",
+        "source": "test/cases/4874_the_browser_coverage_gate_refuses_an_unrun_line.sh"
       },
       {
         "id": "majordomus://test/test/cases/487_rustdoc_staleness.sh",
@@ -166086,6 +166106,16 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4873_the_ui_implement_walk_reads_an_issue.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4874_the_browser_coverage_gate_refuses_an_unrun_line.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/487_rustdoc_staleness.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -171207,8 +171237,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4644,
-      "edges": 10459,
+      "nodes": 4646,
+      "edges": 10461,
       "acyclic": false,
       "truncated": false
     }
