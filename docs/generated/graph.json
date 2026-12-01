@@ -85820,6 +85820,333 @@
         }
       },
       {
+        "id": "majordomus://issue/I4838",
+        "kind": "issue",
+        "label": "I4838",
+        "summary": "Under release.allocation: landing the version-surface gate refuses a pull request's hand bump instead of demanding one",
+        "route": "/cockpit/objects/issue/i4838",
+        "source": ".ai/repo/project/issues/I4838.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Case 4830: under off the gate refuses an additive change with exit 10, as case 112 does",
+            "Case 4830: under master's landing policy a branch that does not touch the version exits 0 and its JSON carries landing.allocated.next_version and the note version-allocated-at-landing",
+            "Case 4830: a branch declaring a number other than the fork's and the allocation exits 10 with version-raised-by-hand naming it, the trunk's and the allocation",
+            "Case 4830: a head carrying a Version-Allocated trailer exits 0, also after master moved on",
+            "Case 4830: a landing policy only on the branch changes nothing; the trunk under landing with a deficit still exits 10; the adapter and the engine exit alike",
+            "Before the change, case 4830 fails at its second section"
+          ],
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "evidence_required": [
+            "suite"
+          ],
+          "milestone": "a-version-follows-the-work",
+          "non_scope": [
+            "Flipping .ai/repo/policy.yaml (I4844, the landing seat's)",
+            "version.yml (I4841)",
+            "release next's own policy source (the working tree, capability/builtin/release.rs:440-443)"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/release/landing.rs",
+            "apps/majordomus-cli/src/release/compat.rs",
+            "apps/majordomus-cli/src/integration/allocate.rs",
+            "apps/majordomus-cli/src/capability/builtin/release.rs",
+            "apps/majordomus-cli/src/commands/release.rs",
+            "apps/majordomus-cli/src/cli.rs",
+            "scripts/ci/version-matches-surface",
+            "scripts/ci/run-plan",
+            "test/cases/4830_a_pull_request_does_not_raise_the_version.sh",
+            "test/cases/4570_a_push_owes_the_crates_formatter_and_version_gate.sh",
+            "docs/RELEASE.md",
+            ".ai/repo/rules/project/the-version-is-measured.v2.md",
+            ".ai/repo/ci/gates.yaml",
+            ".ai/repo/project/issues/I4838.yaml"
+          ],
+          "slug": "a-pull-request-does-not-raise-the-version",
+          "validation": [
+            "bash test/run.sh 4830_a_pull_request_does_not_raise_the_version 112_version_matches_surface 4570_a_push_owes_the_crates_formatter_and_version_gate",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4839",
+        "kind": "issue",
+        "label": "I4839",
+        "summary": "The release lifecycle is one typed state machine over the existing workflow, from allocation to a verified release",
+        "route": "/cockpit/objects/issue/i4839",
+        "source": ".ai/repo/project/issues/I4839.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A new case walks a fixture through every state and both faults, and fails before the change",
+            "release.currency's stance is derived from the lifecycle"
+          ],
+          "created_at": "2026-11-29",
+          "current_state": "Measured at origin/master 54fcf798031: currency knows current/owed/overdue (release/currency.rs:79-111); no type names a release's stage.",
+          "depends_on": [
+            "I4332",
+            "I4419",
+            "I4838"
+          ],
+          "desired_state": "One answer says where the newest allocated version and the newest release stand, why, and who acts next; an unobserved forge yields no fault.",
+          "evidence_required": [
+            "suite"
+          ],
+          "milestone": "a-version-follows-the-work",
+          "non_scope": [
+            "Replacing release.yml or cutting releases"
+          ],
+          "parallel_safe": false,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/release/lifecycle.rs",
+            "apps/majordomus-cli/src/release/mod.rs",
+            "apps/majordomus-cli/src/release/currency.rs",
+            "apps/majordomus-cli/src/deploy/observed.rs",
+            "apps/majordomus-cli/src/capability/builtin/release.rs",
+            "apps/majordomus-cli/src/commands/release.rs",
+            "apps/majordomus-cli/src/capability/builtin/brief.rs",
+            "lib/doctor.sh",
+            "docs/RELEASE.md",
+            ".ai/repo/project/issues/I4839.yaml"
+          ],
+          "slug": "the-release-lifecycle-is-one-state-machine",
+          "validation": [
+            "bash test/run.sh 3470_the_release_follows_the_work",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4840",
+        "kind": "issue",
+        "label": "I4840",
+        "summary": "The version manifest is read from the policy, so an installed repository allocates and gates with the same engine",
+        "route": "/cockpit/objects/issue/i4840",
+        "source": ".ai/repo/project/issues/I4840.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A new case: an adopter fixture with a root Cargo.toml and release.manifest set allocates through release next and the executor's refresh",
+            "Cases 112, 1060 and 1061 pass unchanged",
+            "Before the change, the new case fails"
+          ],
+          "created_at": "2026-11-29",
+          "current_state": "Measured at origin/master 54fcf798031: As cited above, at origin/master 54fcf798031.",
+          "depends_on": [
+            "I4838"
+          ],
+          "desired_state": "An adopter with a root Cargo.toml and allocation landing gets release next, the gate and the executor's refresh working; a policy that names nothing behaves exactly as today.",
+          "evidence_required": [
+            "suite"
+          ],
+          "milestone": "a-second-adopter-is-served",
+          "non_scope": [
+            "Non-Cargo manifest formats",
+            "This repository's share/version.txt projection"
+          ],
+          "parallel_safe": false,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/release/version.rs",
+            "apps/majordomus-cli/src/release/landing.rs",
+            "apps/majordomus-cli/src/release/compat.rs",
+            "apps/majordomus-cli/src/integration/allocate.rs",
+            "apps/majordomus-cli/src/integration/relation.rs",
+            "apps/majordomus-cli/src/integration/classify.rs",
+            "apps/majordomus-cli/src/commands/release.rs",
+            "apps/majordomus-cli/src/policy.rs",
+            "share/schemas/majordomus/policy/policy.v1.schema.json",
+            "share/skeleton/policy.yaml",
+            "share/allow/policy.txt",
+            "docs/RELEASE.md",
+            ".ai/repo/project/issues/I4840.yaml"
+          ],
+          "slug": "the-version-manifest-is-the-policys",
+          "validation": [
+            "bash test/run.sh 112_version_matches_surface 1060_the_version_is_allocated_at_landing 1061_the_executor_allocates_the_version_at_landing",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4841",
+        "kind": "issue",
+        "label": "I4841",
+        "summary": "Under release.allocation: landing the version workflow opens no bump pull request and refuses loudly when master owes one",
+        "route": "/cockpit/objects/issue/i4841",
+        "source": ".ai/repo/project/issues/I4841.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Case 353: the step that runs gh pr create is conditioned on allocation off, and a landing-branch step opens nothing and fails on an owed version",
+            "Before the change, case 353 fails at the new assertion"
+          ],
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "desired_state": "Under off the workflow behaves as today; under landing it never runs release bump or gh pr create, and an owed answer on master fails the run with the reason that a landing bypassed the allocation.",
+          "evidence_required": [
+            "suite"
+          ],
+          "milestone": "a-version-follows-the-work",
+          "non_scope": [
+            "Tagging or releasing (still forbidden, .ai/repo/ci/version.yaml:50-55)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".github/workflows/version.yml",
+            ".ai/repo/ci/version.yaml",
+            "test/cases/353_the_version_bump_has_an_actor.sh",
+            ".ai/repo/project/issues/I4841.yaml"
+          ],
+          "serves": [
+            "a-version-follows-every-session#measured"
+          ],
+          "slug": "the-version-workflow-proposes-nothing-under-landing",
+          "validation": [
+            "bash test/run.sh 353_the_version_bump_has_an_actor",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4842",
+        "kind": "issue",
+        "label": "I4842",
+        "summary": "Under release.allocation: landing release bump writes only the landing's allocation, so a combined top carries the number the executor would",
+        "route": "/cockpit/objects/issue/i4842",
+        "source": ".ai/repo/project/issues/I4842.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Case 4830: under landing a plain bump exits non-zero and writes nothing; --allocate writes the allocation and prints its Version-Allocated trailer",
+            "Case 112 passes unchanged",
+            "Before the change, the --allocate section fails"
+          ],
+          "created_at": "2026-11-29",
+          "current_state": "Measured at origin/master 54fcf798031: bump knows nothing of release.allocation (commands/release.rs:538-603).",
+          "depends_on": [
+            "I4838"
+          ],
+          "evidence_required": [
+            "suite"
+          ],
+          "milestone": "a-version-follows-the-work",
+          "non_scope": [
+            "Composing tops as a capability (ADR 0167:132-135)"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/commands/release.rs",
+            "apps/majordomus-cli/src/cli.rs",
+            "apps/majordomus-cli/src/cli/local.rs",
+            "test/cases/4830_a_pull_request_does_not_raise_the_version.sh",
+            "docs/RELEASE.md",
+            "docs/INTEGRATION.md",
+            ".ai/repo/project/issues/I4842.yaml"
+          ],
+          "slug": "release-bump-writes-the-landing-allocation",
+          "validation": [
+            "bash test/run.sh 4830_a_pull_request_does_not_raise_the_version 112_version_matches_surface",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4843",
+        "kind": "issue",
+        "label": "I4843",
+        "summary": "Every landing path owes its allocation: a head that carries master owes its number, a record of a contained release owes no floor, and an allocation is no version bump",
+        "route": "/cockpit/objects/issue/i4843",
+        "source": ".ai/repo/project/issues/I4843.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Case 1060: after tag v0.4.0 and master at 0.5.0, a pull request adding v0.4.0.yaml with docs/INSTALL.md reports floor none; an edit of a written record still owes minor",
+            "A CarriesMaster head that does not carry its allocation is needs_refresh version_unallocated",
+            "A refreshed head carrying its allocation has no version_bump factor",
+            "Before the change, the new 1060 section fails"
+          ],
+          "created_at": "2026-11-29",
+          "current_state": "Measured at origin/master 54fcf798031: As cited in the objective and why, at origin/master 54fcf798031.",
+          "depends_on": [
+            "I4838"
+          ],
+          "evidence_required": [
+            "suite"
+          ],
+          "milestone": "a-version-follows-the-work",
+          "non_scope": [
+            "The guarded lander outside the repository (a precondition of I4844)"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/integration/relation.rs",
+            "apps/majordomus-cli/src/integration/classify.rs",
+            "apps/majordomus-cli/src/release/landing.rs",
+            "test/cases/1060_the_version_is_allocated_at_landing.sh",
+            "test/cases/1061_the_executor_allocates_the_version_at_landing.sh",
+            "docs/INTEGRATION.md",
+            ".ai/repo/adrs/0134-the-version-is-allocated-at-landing.md",
+            ".ai/repo/project/issues/I4843.yaml"
+          ],
+          "slug": "every-landing-path-owes-its-allocation",
+          "validation": [
+            "bash test/run.sh 1060_the_version_is_allocated_at_landing 1061_the_executor_allocates_the_version_at_landing",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4844",
+        "kind": "issue",
+        "label": "I4844",
+        "summary": "This repository allocates its version at landing: release.allocation flips to landing, landed alone by the landing seat",
+        "route": "/cockpit/objects/issue/i4844",
+        "source": ".ai/repo/project/issues/I4844.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The flip lands as its own pull request after I4838, I4841, I4842 and I4843",
+            "git log origin/master --grep Version-Allocated names the first landing after it",
+            "The guarded lander refuses a head that owes its version"
+          ],
+          "created_at": "2026-11-29",
+          "current_state": "Measured at origin/master 54fcf798031: allocation off, floor minor (.ai/repo/policy.yaml:61-63); master declares 1.4.0 = v1.4.0.",
+          "depends_on": [
+            "I4838",
+            "I4841",
+            "I4842",
+            "I4843"
+          ],
+          "desired_state": "After the flip lands, every open head needs a refresh; the first landing on master carries Version-Allocated; version.yml proposes nothing; the guarded lander refuses a head that owes its version.",
+          "evidence_required": [
+            "suite"
+          ],
+          "milestone": "a-version-follows-the-work",
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/policy.yaml",
+            ".ai/repo/adrs/0134-the-version-is-allocated-at-landing.md",
+            "docs/RELEASE.md",
+            ".ai/repo/project/issues/I4844.yaml"
+          ],
+          "slug": "this-repository-allocates-at-landing",
+          "validation": [
+            "majordomus plan validate",
+            "majordomus release next --format json"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I4847",
         "kind": "issue",
         "label": "I4847",
@@ -157997,6 +158324,126 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4838",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4838",
+        "target": "majordomus://milestone/a-version-follows-the-work",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4839",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4839",
+        "target": "majordomus://issue/I4332",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4839",
+        "target": "majordomus://issue/I4419",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4839",
+        "target": "majordomus://issue/I4838",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4839",
+        "target": "majordomus://milestone/a-version-follows-the-work",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4840",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4840",
+        "target": "majordomus://issue/I4838",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4840",
+        "target": "majordomus://milestone/a-second-adopter-is-served",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4841",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4841",
+        "target": "majordomus://milestone/a-version-follows-the-work",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4842",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4842",
+        "target": "majordomus://issue/I4838",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4842",
+        "target": "majordomus://milestone/a-version-follows-the-work",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4843",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4843",
+        "target": "majordomus://issue/I4838",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4843",
+        "target": "majordomus://milestone/a-version-follows-the-work",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4844",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4844",
+        "target": "majordomus://issue/I4838",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4844",
+        "target": "majordomus://issue/I4841",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4844",
+        "target": "majordomus://issue/I4842",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4844",
+        "target": "majordomus://issue/I4843",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4844",
+        "target": "majordomus://milestone/a-version-follows-the-work",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I4847",
         "target": "kind:issue",
         "kind": "is_a"
@@ -171238,8 +171685,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4647,
-      "edges": 10441,
+      "nodes": 4654,
+      "edges": 10465,
       "acyclic": false,
       "truncated": false
     }

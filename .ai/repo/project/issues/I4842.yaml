@@ -1,0 +1,33 @@
+id: I4842
+title: "Under release.allocation: landing release bump writes only the landing's allocation, so a combined top carries the number the executor would"
+milestone: a-version-follows-the-work
+slug: release-bump-writes-the-landing-allocation
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "In commands/release.rs bump, when the trunk's committed policy allocates at landing: refuse a plain, --level and --exact bump with nothing written; add --allocate [--base REF] that writes landing::next_for(trunk, HEAD).next_version through version::write and prints allocate::trailer for the commit message."
+why: "ADR 0134 (.ai/repo/adrs/0134-the-version-is-allocated-at-landing.md), planned 2026-11-29 from a read-only design at origin/master 54fcf798031 on the owner's order 'pokracuj s dotahovanim milestones, dotahni ten versioning, rychle obratky release, vse je popsano v .ai/'; the landing seat (prismatic-majordomus-84) took slice C into this lane and keeps the flip. Train tops raise the version themselves (docs/INTEGRATION.md:710; the open top #3225 declares 1.5.0 from 1.4.0) and land by an admin merge that bypasses the executor (ADR 0167:84-89); today's bump writes analyze's minimum (commands/release.rs:599-603)."
+current_state: "Measured at origin/master 54fcf798031: bump knows nothing of release.allocation (commands/release.rs:538-603)."
+desired_state: "A composer runs `majordomus release bump --allocate`, commits with the printed Version-Allocated trailer, and the version-surface gate and the freshness gate both accept the top; under off bump is unchanged (case 112:187-223)."
+scope:
+  - "apps/majordomus-cli/src/commands/release.rs"
+  - "apps/majordomus-cli/src/cli.rs"
+  - "apps/majordomus-cli/src/cli/local.rs"
+  - "test/cases/4830_a_pull_request_does_not_raise_the_version.sh"
+  - "docs/RELEASE.md"
+  - "docs/INTEGRATION.md"
+  - ".ai/repo/project/issues/I4842.yaml"
+non_scope:
+  - "Composing tops as a capability (ADR 0167:132-135)"
+acceptance_criteria:
+  - "Case 4830: under landing a plain bump exits non-zero and writes nothing; --allocate writes the allocation and prints its Version-Allocated trailer"
+  - "Case 112 passes unchanged"
+  - "Before the change, the --allocate section fails"
+validation:
+  - "bash test/run.sh 4830_a_pull_request_does_not_raise_the_version 112_version_matches_surface"
+  - "majordomus plan validate"
+evidence_required:
+  - "suite"
+depends_on:
+  - I4838
+created_at: 2026-11-29

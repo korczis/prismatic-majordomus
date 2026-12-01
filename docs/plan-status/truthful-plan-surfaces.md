@@ -156,6 +156,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3319` | shares .ai/repo/ci/gates.yaml with I4488; they may not run concurrently |
 | WARN | `scope_conflict` | `I3319` | shares .ai/repo/adrs/0017-an-episode-that-opens-is-handed-what-the-last-one-left.md with I4500; they may not run concurrently |
 | WARN | `scope_conflict` | `I3319` | shares .ai/repo/ci/gates.yaml with I4532; they may not run concurrently |
+| WARN | `scope_conflict` | `I3319` | shares .ai/repo/ci/gates.yaml with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I3319` | shares apps/majordomus-cli/src/quality with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I3319` | shares scripts/ci/no-machine-paths with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I3319` | shares apps/majordomus-cli/src/quality with I4853; they may not run concurrently |

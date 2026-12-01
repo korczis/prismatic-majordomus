@@ -69,6 +69,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4586` | shares test/cases/4586_a_deriver_names_a_missing_object.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares scripts/ci/run-plan with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares .githooks/pre-commit with I4788; they may not run concurrently |
+| WARN | `scope_conflict` | `I4588` | shares scripts/ci/run-plan with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares test/cases/4588_a_gate_refuses_an_index_that_moved_under_it.sh with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares scripts/ci/run-plan with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares test/cases/4588_a_gate_refuses_an_index_that_moved_under_it.sh with I4852; they may not run concurrently |
@@ -81,6 +82,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4630` | shares lib/plan.sh with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares lib/plan.sh with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares lib/plan.sh with I4792; they may not run concurrently |
+| WARN | `scope_conflict` | `I4630` | shares scripts/ci/run-plan with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares test/cases/4630_a_directory_scope_names_no_missing_file.sh with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares scripts/ci/run-plan with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares test/cases/4630_a_directory_scope_names_no_missing_file.sh with I4852; they may not run concurrently |
