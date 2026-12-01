@@ -1115,6 +1115,19 @@ mod tests {
         p.scenes.iter().find(|s| s.id == id).expect("the scene")
     }
 
+    /// The execution screen gets its route from the capability that owns the description.
+    #[test]
+    fn execution_route_comes_from_capability_description() {
+        let repo = SyntheticRepository::small().expect("synthetic repository");
+        let ctx = repo.context().expect("capability context");
+
+        assert_eq!(
+            http_route(&ctx, EXECUTIONS.capability).as_deref(),
+            Some("/api/v1/executions")
+        );
+        assert_eq!(http_route(&ctx, "not.a.capability"), None);
+    }
+
     /// Source status in the projection preserves whether a read is stale or still pending.
     #[test]
     fn source_freshness_preserves_stale_and_pending_readings() {
