@@ -468,8 +468,8 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `site/data/registry/distribution.json` | `site-distribution` | json | 3001 | `8c39b26c985419e7` |
 | `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 888388 | `73844809c6e41844` |
 | `site/data/registry/product-graph.json` | `site-product-graph` | json | 112747 | `66e62765b7a7d008` |
-| `site/data/registry/product.json` | `site-product` | json | 789673 | `72f965d36cd07419` |
-| `site/data/registry/registry.json` | `site-registry` | json | 9415537 | `e01a0616b726e76e` |
+| `site/data/registry/product.json` | `site-product` | json | 789673 | `e9ad1a067e7e1bde` |
+| `site/data/registry/registry.json` | `site-registry` | json | 9415537 | `79add8acdf1d03cd` |
 | `site/data/registry/why-graph.json` | `site-why-graph` | json | 180162 | `0e114c4c23dea371` |
 | `site/data/registry/why.json` | `site-why` | json | 349923 | `39f8685c9b896c75` |
 | `site/static/favicon.svg` | `design-mark` | text | 903 | `b994e39b5c565e7d` |
