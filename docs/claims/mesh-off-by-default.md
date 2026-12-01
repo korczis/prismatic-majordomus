@@ -3,9 +3,8 @@
 ## What it means
 
 The repository's standing posture — nothing leaves the machine — survives the existence
-of the mesh subsystem. A clone with no `.ai/repo/mesh/*.yaml` (what the skeleton a new
-repository starts from ships), or one whose declaration carries `enabled: false`, runs
-exactly as before: no UDP socket, no broadcast, no rendezvous request, no node identity
+of the mesh subsystem. A clone with no `.ai/repo/mesh/*.yaml`, or one whose declaration carries
+`enabled: false`, runs exactly as before: no UDP socket, no broadcast, no rendezvous request, no node identity
 file. Turning the mesh on is a person editing the declaration, having it reviewed, and
 committing it — an auditable act in history, never an environment variable or a flag
 someone forgets was set.
@@ -31,12 +30,17 @@ decision and answers the repository's "Intentionally Absent" list point by point
 ```
 majordomus mesh status          # inactive, with the reason, in a repository with no declaration
 majordomus mesh doctor          # the declaration check names the default posture
-ls share/skeleton/ai/repo       # the skeleton ships no mesh/ declaration
+cat share/skeleton/ai/repo/mesh/mesh.yaml  # seeded enabled, with no machine allowed
 ```
 
 This repository is the counter-example the guarantee allows: its own declaration is committed
 enabled (`grep enabled .ai/repo/mesh/majordomus.yaml`; `docs/MESH.md`, "This repository's
 mesh"), which is the reviewed, committed act described above, not a default that changed.
+
+`majordomus init` seeds the declaration enabled with an empty allowlist (ADR 0221): enabled
+is then necessary but not enough, and a machine whose key the declaration does not list opens
+no socket until `majordomus mesh enrol` lists it and that change is committed (I2261). The
+act stays a reviewed commit; only which line of the declaration it changes has moved.
 
 `apps/majordomus-cli/tests/mesh.rs` (`a_disabled_declaration_opens_nothing_and_says_why`)
 is the executable form: a server over a disabled declaration answers `active: false`

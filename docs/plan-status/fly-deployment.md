@@ -75,6 +75,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I0925` | shares .ai/repo/rules/project with I4605; they may not run concurrently |
 | WARN | `scope_conflict` | `I0925` | shares .ai/repo/rules/project with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I0925` | shares .ai/repo/rules/project with I4862; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares .ai/repo/rules/project with I4943; they may not run concurrently |
 | WARN | `scope_conflict` | `I0926` | shares site with I1007; they may not run concurrently |
 | WARN | `scope_conflict` | `I0926` | shares site with I3754; they may not run concurrently |
 | WARN | `scope_conflict` | `I0926` | shares site with I4701; they may not run concurrently |

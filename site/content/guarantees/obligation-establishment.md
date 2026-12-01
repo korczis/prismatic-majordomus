@@ -113,8 +113,10 @@ majordomus finish --outcome completed --note done
 
 ## What it does not cover
 
-`deploy` and `verify` are still discharged by a person, deliberately. `majordomus deployment`
-reads the declared deployment object and contacts nothing — no capability in
+`deploy` and `verify` are still discharged by a person, deliberately. The capability
+`deploy.get` (MCP `majordomus_deployment`, `GET /api/v1/deployment`; the command line's
+`majordomus deploy` has only `slug`) reads the declared deployment object and contacts
+nothing — no capability in
 `apps/majordomus-cli/src/capability/builtin/deploy.rs` reaches the provider, which is a rule
 of that module and not an oversight — and the object it reads is declared rather than
 running, so there is no host to ask. A check that always passed would be worse than a gap

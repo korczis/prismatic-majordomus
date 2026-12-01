@@ -160,7 +160,7 @@ composes, because there is no episode without a worker to have one.
 | `majordomus: the executable is older than the sources`, and no server comes up | entry refuses to start a runtime from stale code | `just build`; the next `cd` ensures one |
 | `server ◐` on the entry line while the addresses are listed | a server answers, from another version or a replaced executable; the banner's service marks say `○`, not `✓` | `majordomus serve stop`, then `serve ensure` |
 | `rules ?` or `enforced ?` on the entry line | the rule corpus is counted from the index, which entry never builds, and no full run has cached a count | `majordomus env preflight --full` |
-| the peers board is empty although others are working | the board is one server's memory, and each checkout has its own server | `majordomus serve status` names every server of the repository and what each holds |
+| the peers board is empty although others are working | each checkout's server holds its own board, and `peers.list` gathers every one of them (ADR 0044) into the one blackboard (ADR 0176); an answer with `complete: false` means a checkout's server could not be asked, and `boards` says which and why | `majordomus blackboard`, or `majordomus run peers.list`; `majordomus serve status` names every server of the repository and what each holds |
 
 ## Where each fact lives
 
