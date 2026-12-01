@@ -6,7 +6,7 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "d90b3fed5563cd328f763e0ef55eda5dc6b24bbd6ed94afc140f29ce646bfa5a",
+    "fingerprint": "7ff5fe93a811eeb59fd2bc565fb88445e98f6014e35759b98fd45f9d77b2d6c1",
     "summary": {
       "total": 4158,
       "builtin": 235,
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "387b5bd3fdf90f567edadb2bb374999dbbfee07617b7994ed662fd60356509a7",
+    "fingerprint": "4875e5934eff84ededc3fe6fe054bf34340bfc33dfaf8d13655b3040737cf1e3",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -108375,7 +108375,7 @@
         "title": "Pull-request integration",
         "path": "docs/INTEGRATION.md",
         "source_class": "document",
-        "bytes": 89068
+        "bytes": 89100
       },
       {
         "uri": "majordomus://document/docs/INTEGRATION_ROLLOUT.md",
@@ -108429,7 +108429,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 102835
+        "bytes": 102895
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -130628,7 +130628,7 @@
         "path": ".ai/repo/knowledge/curated/s-20261201091800-7927-226f94796f60.md",
         "section": "knowledge",
         "source_class": "curated",
-        "bytes": 2586,
+        "bytes": 2619,
         "tags": [
           "derived",
           "observation"
@@ -130639,11 +130639,11 @@
         "kind": "knowledge",
         "identity": "s-20261201091800-7927-2e1c10cd12a2",
         "title": "ssh joins its arguments into one command line that the remote login shell parses again: a multi-line script passed as arguments after 'ssh <host> bash -s --' reached the Linux build host's zsh split at its newlines, so its cd and cp ran in zsh, failed, and the run still exited 0. Ship a command to another host as a file (scp, then bash <file>) or on stdin, never as ssh arguments",
-        "description": "Observed as friction about .ai/repo/knowledge/curated/long-running-shell-on-this-machine.md in episode s-20261201091800-7927.",
+        "description": "Observed as friction about docs/OFFLOAD.md (and the workspace note on long-running shells on this machine) on 2026-12-01.",
         "path": ".ai/repo/knowledge/curated/s-20261201091800-7927-2e1c10cd12a2.md",
         "section": "knowledge",
         "source_class": "curated",
-        "bytes": 2555,
+        "bytes": 2498,
         "tags": [
           "derived",
           "observation"
@@ -137541,7 +137541,7 @@
         "path": ".ai/repo/skills/integrator/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 18583,
+        "bytes": 18694,
         "tags": [
           "integration",
           "landing",

@@ -667,11 +667,11 @@ The procedure:
    what a local run can prove. A macOS machine differs from CI's `ubuntu-latest`: bash 3.2,
    BSD tools and another browser stack. So a platform-dependent case that passes there can
    fail in CI, and ui-audit and site-probe are judged by CI, not here. Clause 7 starts no
-   build below 35 GiB free, a test run needs 45 and a coverage run 54, and an exception is
-   only the owner's recorded decision. When the composer's machine has less room, it does not
-   build the top's executable: CI's coverage and rust jobs are then the judges of coverage
-   and of the crate's tests, and the composer says so in the top's pull request. The composer
-   pushes only a top that passed what it could run.
+   build below 35 GiB free, a test or coverage run waits for room above that floor for what
+   it writes, and an exception is only the owner's recorded decision. When the composer's
+   machine has less room, it does not build the top's executable: CI's coverage and rust
+   jobs are then the judges of coverage and of the crate's tests, and the composer says so in
+   the top's pull request. The composer pushes only a top that passed what it could run.
 3. **A pre-push failure on a train top refuses the push.** Since version 3 of
    [`project.a-push-runs-what-ci-would-find-first`](../.ai/repo/rules/project/a-push-runs-what-ci-would-find-first.v3.md),
    `.githooks/pre-push` refuses a push that carries a ref under `refs/heads/integration/train-*`

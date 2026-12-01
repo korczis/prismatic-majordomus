@@ -115,8 +115,9 @@ when its own pre-push judgement passed, not when it is committed:
   copied there or a heredoc on ssh's standard input, is what
   `project.a-derive-offload-waits-its-turn` forbids and `docs/OFFLOAD.md` ("A build over ssh
   is refused before it runs") describes. The composer judges on its own machine within its
-  floors: 35 GiB free to build, 45 to test, 54 for coverage, an exception to them only as the
-  owner's recorded decision. What does not fit is judged by CI's jobs, and the ready report
+  floors: no build below 35 GiB free (clause 7 of
+  `project.the-cooperation-model-is-the-owners-word`), a test or coverage run only with room
+  above that floor for what it writes, an exception only as the owner's recorded decision. What does not fit is judged by CI's jobs, and the ready report
   names which judge ran what. `git bundle` may still carry commits between machines; it does
   not make the receiving host a judging host. The host that once judged by hand also lacked
   CI's tools: on 2026-11-05 lundra refused train 25b's top at pre-push with
