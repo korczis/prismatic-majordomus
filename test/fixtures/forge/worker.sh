@@ -5,8 +5,8 @@
 #
 # Run in the issue's worktree with the prompt as its last argument, it:
 #   - writes one system line and one assistant message carrying 120 tokens of usage;
-#   - says what credential it can see in its environment, on purpose, so that a test proves
-#     the run scrubs it before the line becomes an event;
+#   - says what forge credential it can see in its environment, on purpose, so that a test
+#     proves the run hands it none (only the push is given one);
 #   - writes implemented.txt with the prompt's first line and commits it on the branch;
 #   - ends with a result message carrying the run's total usage and cost.
 # A prompt that asks it to "spend beyond its bound" makes it report usage forever instead,

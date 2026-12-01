@@ -33679,7 +33679,7 @@
           "type": "integer (uint)"
         },
         {
-          "description": "How many files held nothing an execution could be rebuilt from, and were removed.",
+          "description": "How many files held nothing an execution could be rebuilt from, or could not be read,\nand were set aside beside the journal as `<id>.jsonl.damaged`.",
           "name": "unreadable_files",
           "refs": [],
           "required": true,
@@ -67998,7 +67998,7 @@
           "type": "integer | null"
         },
         {
-          "description": "The estimated cost the run may reach, in US cents.",
+          "description": "The estimated cost the run may reach, in US cents. An adapter reports its cost only in\nits final line, so this bound is judged after the fact, when that line arrives.",
           "name": "max_cost_cents",
           "refs": [],
           "required": false,

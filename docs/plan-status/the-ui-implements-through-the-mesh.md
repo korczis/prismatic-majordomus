@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [the-ui-implements-through-the-mesh](https://majordomus.dev/plan/the-ui-implements-through-the-mesh/) | ACTIVE | 0/12 | 1 | 10 | 1 | 0 | 0 | I4880 to I4889 and I4891 make the intent any-work-is-implemented-from-the-ui-through-the-mesh true, in the owner's order: the coverage gate and the walk harness first (I4888, no dependency), then a thin end-to-end slice (the button I4880, the run on this node or an asking peer I4881, the stream and Cancel I4882), then persistence (I4883, on I4480's journal) and viewers on other computers through their nodes (I4884), then resilience (I4885), then the derived pages and API (I4886, with I3225), the rule and gate (I4887), and the documentation, landing page and deployment (I4889); placement on a consenting remote node (I4891) follows the owner's decision and I3198 and I3174. |
+| [the-ui-implements-through-the-mesh](https://majordomus.dev/plan/the-ui-implements-through-the-mesh/) | ACTIVE | 0/15 | 1 | 13 | 1 | 0 | 0 | I4880 to I4889 and I4891 make the intent any-work-is-implemented-from-the-ui-through-the-mesh true, in the owner's order: the coverage gate and the walk harness first (I4888, no dependency), then a thin end-to-end slice (the button I4880, the run on this node or an asking peer I4881, the stream and Cancel I4882), then persistence (I4883, on I4480's journal) and viewers on other computers through their nodes (I4884), then resilience (I4885), then the derived pages and API (I4886, with I3225), the rule and gate (I4887), and the documentation, landing page and deployment (I4889); placement on a consenting remote node (I4891) follows the owner's decision and I3198 and I3174. |
 
 ## Issues
 
@@ -27,6 +27,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4889](https://majordomus.dev/plan/i4889/) | BLOCKED | 6 | I4887, I4888, I4884, I4885 | UI-started implementation is documented, claimed, told on the landing page, reachable from the navigation and dashboard, released and deployed |
 | [I4891](https://majordomus.dev/plan/i4891/) | BLOCKED | 6 | I4881, I4885, I3198, I3174 | A run is placed on a remote node that consents, in that node's own checkout, reporting back under a signed process_state capability and fenced against a stale holder |
 | [I4924](https://majordomus.dev/plan/i4924/) | BLOCKED | 4 | I4881 | A forge that answers 201 with a chunked body opens a pull request devtask.deliver reads, not one it calls \"not a pull request\" |
+| [I4946](https://majordomus.dev/plan/i4946/) | BLOCKED | 4 | I4883 | The execution journal is written outside the store's lock, so a slow disk stalls no reader of the store |
+| [I4947](https://majordomus.dev/plan/i4947/) | BLOCKED | 4 | I4883 | Two servers on one checkout never share one execution journal |
+| [I4948](https://majordomus.dev/plan/i4948/) | BLOCKED | 4 | I4881 | Hour-long issue runs hold a bounded share of the execution engine, so a delivery is never starved |
 
 ## Findings
 

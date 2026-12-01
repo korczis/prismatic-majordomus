@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "f137150624c66f221baff5cac7cb7cabb674923303260cc492f13270d8e8c33b",
+    "fingerprint": "caf47f5a057958dbfc98c0695b87a7643621b919f5ec8f2a79f9fd32f3c40061",
     "summary": {
-      "total": 4171,
+      "total": 4174,
       "builtin": 237,
-      "declarative": 3934,
+      "declarative": 3937,
       "by_kind": {
         "command": 44,
         "query": 193,
-        "resource": 3934
+        "resource": 3937
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 72,
-        "implemented": 3944
+        "implemented": 3947
       },
       "mcp_tools": 220,
-      "mcp_resources": 3992,
+      "mcp_resources": 3995,
       "http_routes": 224,
       "cli_commands": 130,
       "modules": 96,
@@ -21071,7 +21071,7 @@
                     ],
                     "format": "uint64",
                     "minimum": 0,
-                    "description": "The estimated cost the run may reach, in US cents."
+                    "description": "The estimated cost the run may reach, in US cents. An adapter reports its cost only in\nits final line, so this bound is judged after the fact, when that line arrives."
                   }
                 },
                 "description": "How much one run may spend, as its adapter reports it; `None` bounds nothing.\n\n```\nuse majordomus_cli::worker::Bounds;\nlet b = Bounds { max_tokens: Some(10), max_cost_cents: None };\nassert_eq!(serde_json::to_value(&b).unwrap()[\"max_tokens\"], 10);\nassert!(Bounds::default().max_tokens.is_none());\n```"
@@ -22487,7 +22487,7 @@
                     ],
                     "format": "uint64",
                     "minimum": 0,
-                    "description": "The estimated cost the run may reach, in US cents."
+                    "description": "The estimated cost the run may reach, in US cents. An adapter reports its cost only in\nits final line, so this bound is judged after the fact, when that line arrives."
                   }
                 },
                 "description": "How much one run may spend, as its adapter reports it; `None` bounds nothing.\n\n```\nuse majordomus_cli::worker::Bounds;\nlet b = Bounds { max_tokens: Some(10), max_cost_cents: None };\nassert_eq!(serde_json::to_value(&b).unwrap()[\"max_tokens\"], 10);\nassert!(Bounds::default().max_tokens.is_none());\n```"
@@ -36009,7 +36009,7 @@
                     "type": "integer",
                     "format": "uint",
                     "minimum": 0,
-                    "description": "How many files held nothing an execution could be rebuilt from, and were removed."
+                    "description": "How many files held nothing an execution could be rebuilt from, or could not be read,\nand were set aside beside the journal as `<id>.jsonl.damaged`."
                   },
                   "write_failures": {
                     "type": "integer",
@@ -101969,7 +101969,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1347,
+        "capabilities": 1350,
         "capability_ids": []
       },
       {
@@ -102679,7 +102679,7 @@
     ]
   },
   "index": {
-    "fingerprint": "b1bc7b431628740e6957ca2b4cb4876d20e2d3d2d573e8b1a09b1aeaef00a3b9",
+    "fingerprint": "7eb6013cb6ffffbbe333be0041b3f5c88efde08cebe864ccbb38126058cd0220",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102719,7 +102719,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 47,
-      "issue": 1347,
+      "issue": 1350,
       "knowledge": 233,
       "mesh-declaration": 1,
       "milestone": 121,
@@ -110354,7 +110354,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 148927
+        "bytes": 148948
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -129189,6 +129189,39 @@
         "bytes": 2761
       },
       {
+        "uri": "majordomus://issue/I4946",
+        "kind": "issue",
+        "identity": "I4946",
+        "title": "The execution journal is written outside the store's lock, so a slow disk stalls no reader of the store",
+        "description": "Move the journal's file I/O (append, compaction, forget) out from under ExecutionStore's mutex, keeping the order of events per execution, so that one slow write blocks no publish, read or event stream of another execution.",
+        "path": ".ai/repo/project/issues/I4946.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2155
+      },
+      {
+        "uri": "majordomus://issue/I4947",
+        "kind": "issue",
+        "identity": "I4947",
+        "title": "Two servers on one checkout never share one execution journal",
+        "description": "Make the execution journal of a checkout owned by one server at a time (a lock taken when the journal is opened, or a directory per server run), so that a second server on the same checkout neither reads another's live executions as recovered nor compacts or quarantines files another server is still appending to.",
+        "path": ".ai/repo/project/issues/I4947.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2202
+      },
+      {
+        "uri": "majordomus://issue/I4948",
+        "kind": "issue",
+        "identity": "I4948",
+        "title": "Hour-long issue runs hold a bounded share of the execution engine, so a delivery is never starved",
+        "description": "Give the executions that work for an issue (devtask.run, which may run for an hour) a concurrency cap of their own below the engine's max_running, so that devtask.deliver and every other execution always find a worker.",
+        "path": ".ai/repo/project/issues/I4948.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1969
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -146142,7 +146175,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1347
+      "objects": 1350
     },
     {
       "name": "knowledge",

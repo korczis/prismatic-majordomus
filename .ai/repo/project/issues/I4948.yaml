@@ -1,0 +1,30 @@
+id: I4948
+milestone: the-ui-implements-through-the-mesh
+title: "Hour-long issue runs hold a bounded share of the execution engine, so a delivery is never starved"
+slug: issue-runs-hold-a-bounded-share-of-the-engine
+priority: p2
+profile: implementation
+parallel_safe: true
+serves:
+  - "any-work-is-implemented-from-the-ui-through-the-mesh#the-click-is-placed-on-the-mesh"
+objective: "Give the executions that work for an issue (devtask.run, which may run for an hour) a concurrency cap of their own below the engine's max_running, so that devtask.deliver and every other execution always find a worker."
+why: "An independent review of #3283 (I4881) found that devtask.run executions take ordinary slots of ExecutionEngine's max_running (4): four hour-long runs leave devtask.deliver, executions.demonstrate and every other start queued until one ends. The review-findings builder (fix/ui-mission-review-findings) made placement count the runs it places against the node's builders and disk, and recorded this cap as a follow-up."
+current_state: "Read on 5452d88f71a: ExecutionEngine::dispatch bounds only the total running handlers and the serial policy; an issue's run is not told apart from any other execution."
+desired_state: "Executions carrying an issue may hold at most max_running - 1 workers (or a declared share), and a queued delivery starts while they run."
+scope:
+  - "apps/majordomus-cli/src/execution/engine.rs"
+  - "apps/majordomus-cli/src/execution/store.rs"
+  - ".ai/repo/project/issues/I4948.yaml"
+non_scope:
+  - "Placement across the mesh (I4891)"
+depends_on:
+  - "I4881"
+acceptance_criteria:
+  - "With max_running issue runs in flight, a devtask.deliver started after them runs before any of them ends"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib execution::engine"
+  - "majordomus plan validate"
+evidence_required:
+  - "apps/majordomus-cli/src/execution/engine.rs"
+created_at: 2026-12-01
+updated_at: 2026-12-01

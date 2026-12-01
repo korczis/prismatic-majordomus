@@ -15203,7 +15203,7 @@ capabilities:
                   - "null"
                 format: uint64
                 minimum: 0
-                description: "The estimated cost the run may reach, in US cents."
+                description: "The estimated cost the run may reach, in US cents. An adapter reports its cost only in\nits final line, so this bound is judged after the fact, when that line arrives."
             description: "How much one run may spend, as its adapter reports it; `None` bounds nothing.\n\n```\nuse majordomus_cli::worker::Bounds;\nlet b = Bounds { max_tokens: Some(10), max_cost_cents: None };\nassert_eq!(serde_json::to_value(&b).unwrap()[\"max_tokens\"], 10);\nassert!(Bounds::default().max_tokens.is_none());\n```"
     output:
       name: RunReport
@@ -16191,7 +16191,7 @@ capabilities:
                   - "null"
                 format: uint64
                 minimum: 0
-                description: "The estimated cost the run may reach, in US cents."
+                description: "The estimated cost the run may reach, in US cents. An adapter reports its cost only in\nits final line, so this bound is judged after the fact, when that line arrives."
             description: "How much one run may spend, as its adapter reports it; `None` bounds nothing.\n\n```\nuse majordomus_cli::worker::Bounds;\nlet b = Bounds { max_tokens: Some(10), max_cost_cents: None };\nassert_eq!(serde_json::to_value(&b).unwrap()[\"max_tokens\"], 10);\nassert!(Bounds::default().max_tokens.is_none());\n```"
     provenance:
       source: builtin
@@ -25794,7 +25794,7 @@ capabilities:
                 type: integer
                 format: uint
                 minimum: 0
-                description: "How many files held nothing an execution could be rebuilt from, and were removed."
+                description: "How many files held nothing an execution could be rebuilt from, or could not be read,\nand were set aside beside the journal as `<id>.jsonl.damaged`."
               write_failures:
                 type: integer
                 format: uint

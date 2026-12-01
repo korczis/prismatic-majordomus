@@ -463,7 +463,7 @@ impl LiveStream {
                 for id in ids {
                     let (events, cut, gone) = self.replay(id);
                     truncated |= cut;
-                    dropped.extend(gone.map(|range| DroppedEvents {
+                    dropped.extend(gone.into_iter().map(|range| DroppedEvents {
                         execution_id: id.to_string(),
                         from: range.from,
                         to: range.to,
@@ -557,39 +557,36 @@ impl LiveStream {
     }
 
     /// Every kept event of one execution after the cursor, page by page until caught up —
-    /// from the journal past the memory bound, then from memory (I4883) — whether the history
-    /// before the first had already been dropped, and which sequences were.
+    /// from the journal past the memory bound, then from memory (I4883) — whether any of the
+    /// history after the cursor had already been dropped, and which sequences were.
     ///
     /// One page is [`MAX_REPLAY`]; the whole replay is bounded by the store's own
     /// retention, so the loop ends. Taking only the first page would leave the events
     /// between it and the moment of subscription unwritten, with `stream.ready` claiming
-    /// nothing was missing.
+    /// nothing was missing; and every page's dropped range is the replay's, since a page
+    /// after the first can start after a gap (lines a journal lost between two it kept).
     fn replay(
         &self,
         id: &ExecutionId,
     ) -> (
         Vec<Arc<ExecutionEvent>>,
         bool,
-        Option<crate::execution::DroppedRange>,
+        Vec<crate::execution::DroppedRange>,
     ) {
-        let Some(first) = self.store.events(id, self.after, MAX_REPLAY) else {
-            return (Vec::new(), false, None);
-        };
-        let truncated = first.truncated;
-        let dropped = first.dropped;
-        let mut more = first.more;
-        let mut cursor = first.last_sequence;
-        let mut events = first.events;
-        while more {
-            let Some(page) = self.store.events(id, cursor, MAX_REPLAY) else {
-                break;
-            };
-            if page.events.is_empty() {
-                break;
-            }
-            more = page.more;
+        let mut events = Vec::new();
+        let mut truncated = false;
+        let mut dropped = Vec::new();
+        let mut cursor = self.after;
+        while let Some(page) = self.store.events(id, cursor, MAX_REPLAY) {
+            truncated |= page.truncated;
+            dropped.extend(page.dropped);
+            // a page that moved nothing on ends the replay, whatever it says follows
+            let more = page.more && !page.events.is_empty();
             cursor = page.last_sequence;
             events.extend(page.events);
+            if !more {
+                break;
+            }
         }
         (events, truncated, dropped)
     }
@@ -1339,5 +1336,78 @@ mod tests {
         fn flush(&mut self) -> std::io::Result<()> {
             Ok(())
         }
+    }
+
+    /// A gap in a journal (lines lost between two it kept) ends a replay page, and the page
+    /// after it starts past the gap: `stream.ready` names that page's dropped range too, where
+    /// it once named only the first page's.
+    #[test]
+    fn a_gap_after_the_first_replay_page_is_named_in_the_ready_frame() {
+        let root = tempfile::tempdir().unwrap();
+        let id = ExecutionId::fresh();
+        {
+            let before = ExecutionStore::new(Limits::default());
+            before.open_journal(root.path()).unwrap();
+            create(&before, &id);
+            before.publish(&id, EventPayload::Started);
+            for n in 0..4 {
+                before.publish(
+                    &id,
+                    EventPayload::Log {
+                        stream: crate::execution::LogStream::Handler,
+                        message: format!("line {n}"),
+                    },
+                );
+            }
+            before.publish(
+                &id,
+                EventPayload::Completed {
+                    output: serde_json::json!({}),
+                },
+            );
+        }
+        // the lines of events 3 and 4 lost from the file
+        let file = root
+            .path()
+            .join(crate::execution::durable::JOURNAL_DIR)
+            .join(format!("{id}.jsonl"));
+        let kept: String = std::fs::read_to_string(&file)
+            .unwrap()
+            .lines()
+            .filter(|l| {
+                let line: serde_json::Value = serde_json::from_str(l).unwrap();
+                !matches!(line["event"]["sequence"].as_u64(), Some(3 | 4))
+            })
+            .map(|l| format!("{l}\n"))
+            .collect();
+        std::fs::write(&file, kept).unwrap();
+        let store = Arc::new(ExecutionStore::new(Limits::default()));
+        store.open_journal(root.path()).unwrap();
+
+        let accepted = accept(
+            &store,
+            &upgrade_request(&format!("{PATH}?execution={id}&after=0")),
+        )
+        .expect("accepted");
+        let sink = SharedSink::new(10);
+        accepted.serve_until(Box::new(sink.clone()), || true);
+        let frames: Vec<serde_json::Value> = sink
+            .frames()
+            .iter()
+            .map(|f| serde_json::from_str(f).unwrap())
+            .collect();
+        let ready = &frames[0];
+        assert_eq!(ready["type"], "stream.ready");
+        assert_eq!(ready["data"]["replayed"], 5, "{ready}");
+        assert_eq!(ready["data"]["truncated"], true);
+        assert_eq!(
+            ready["data"]["dropped"],
+            serde_json::json!([{ "execution_id": id.to_string(), "from": 3, "to": 4 }])
+        );
+        let sequences: Vec<u64> = frames[1..]
+            .iter()
+            .filter_map(|f| f["sequence"].as_u64())
+            .collect();
+        assert_eq!(sequences, [1, 2, 5, 6, 7]);
     }
 }

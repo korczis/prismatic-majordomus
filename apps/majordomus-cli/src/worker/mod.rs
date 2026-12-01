@@ -7,15 +7,17 @@
 //! `MAJORDOMUS_WORKER_ADAPTER` ([`select`]). [`run`] starts it headless in the issue's
 //! worktree, as the leader of a process group of its own, and folds every line it writes into
 //! the execution's events, in order. It reads the usage the adapter reports on the declared
-//! seam (`stream-json`: each assistant message's `usage`, the final result's `usage` and
-//! `total_cost_usd`) and stops the whole group, naming the bound, when the tokens or the cost
-//! reach the run's [`Bounds`]; a deadline and a cancellation stop it too.
+//! seam (`stream-json`: each assistant message's `usage`, once per message id and with the
+//! prompt cache's tokens, the final result's `usage` and `total_cost_usd`) and stops the whole
+//! group, naming the bound, when the tokens reach the run's [`Bounds`] or, once the final
+//! result reports it, the cost does; a deadline and a cancellation stop it too. Once the
+//! worker exits, whatever it left running in its group is stopped with it.
 //!
 //! ```text
 //!   select(spec) ──► run(adapter, assignment, progress, secrets)
 //!                         │ spawn in the worktree, own process group, node's environment
 //!                         │ stdout / stderr ──► scrub ──► Progress::stream ──► events
-//!                         │ usage lines ──► Usage ──► Bounds
+//!                         │ usage lines ──► Meter ──► Bounds
 //!                         ▼
 //!          Outcome: succeeded · failed(exit) · timed out · cancelled · bound reached
 //!   validate(commands) ──► Check per command (the run's evidence)
@@ -23,9 +25,12 @@
 //! ```
 //!
 //! Credentials stay where they are: in the environment of the node that runs the work. The
-//! child inherits that environment; nothing here copies a value of it into an input, an event
-//! or a report, and every line the child writes is scrubbed of the values of the node's
-//! credential variables ([`secrets_of`]) before it becomes an event.
+//! worker and the validation inherit that environment less every credential variable but the
+//! provider's own key ([`withhold_credentials`]); only the push is given the forge's, and it
+//! sends nothing whose commits carry a credential's value. Nothing here copies a value of the
+//! environment into an input, an event or a report, and every line a child writes is scrubbed
+//! of the values of the node's credential variables ([`secrets_of`]) before it becomes an
+//! event.
 //!
 //! ```
 //! use majordomus_cli::worker::{select, Adapter};
@@ -66,7 +71,8 @@ pub struct Bounds {
     /// The tokens the run may use.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_tokens: Option<u64>,
-    /// The estimated cost the run may reach, in US cents.
+    /// The estimated cost the run may reach, in US cents. An adapter reports its cost only in
+    /// its final line, so this bound is judged after the fact, when that line arrives.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_cost_cents: Option<u64>,
 }
@@ -115,10 +121,26 @@ pub struct Usage {
     pub cost_cents: u64,
 }
 
+/// The tokens one `usage` object of `stream-json` counts: input, output, and the input
+/// written to and read from the prompt cache, which a provider bills and a bound must see.
+fn tokens_of(usage: &serde_json::Value) -> u64 {
+    [
+        "input_tokens",
+        "output_tokens",
+        "cache_creation_input_tokens",
+        "cache_read_input_tokens",
+    ]
+    .iter()
+    .filter_map(|k| usage.get(*k).and_then(serde_json::Value::as_u64))
+    .fold(0u64, u64::saturating_add)
+}
+
 impl Usage {
-    /// Fold one line of `stream-json` output in. An assistant message's usage adds to the
-    /// tokens; the final result's usage and cost are the run's totals and replace what was
-    /// counted when they are larger. Any other line changes nothing.
+    /// Fold one line of `stream-json` output in, with no memory of the lines before it. An
+    /// assistant message's usage adds to the tokens; the final result's usage and cost are the
+    /// run's totals and replace what was counted when they are larger. Any other line changes
+    /// nothing. A run reads its adapter through a [`Meter`], which also counts a message
+    /// written as several events once.
     ///
     /// ```
     /// use majordomus_cli::worker::Usage;
@@ -126,26 +148,26 @@ impl Usage {
     /// u.read("plain text");
     /// u.read(r#"{"type":"result","total_cost_usd":1.0}"#);
     /// assert_eq!((u.tokens, u.cost_cents), (0, 100));
+    /// u.read(r#"{"type":"assistant","message":{"usage":{"cache_read_input_tokens":5}}}"#);
+    /// assert_eq!(u.tokens, 5, "the prompt cache counts");
     /// ```
     pub fn read(&mut self, line: &str) {
         let Ok(v) = serde_json::from_str::<serde_json::Value>(line) else {
             return;
         };
-        let tokens = |u: &serde_json::Value| {
-            ["input_tokens", "output_tokens"]
-                .iter()
-                .filter_map(|k| u.get(*k).and_then(serde_json::Value::as_u64))
-                .sum::<u64>()
-        };
+        self.fold(&v);
+    }
+
+    fn fold(&mut self, v: &serde_json::Value) {
         match v.get("type").and_then(serde_json::Value::as_str) {
             Some("assistant") => {
                 if let Some(u) = v.pointer("/message/usage") {
-                    self.tokens = self.tokens.saturating_add(tokens(u));
+                    self.tokens = self.tokens.saturating_add(tokens_of(u));
                 }
             }
             Some("result") => {
                 if let Some(u) = v.get("usage") {
-                    self.tokens = self.tokens.max(tokens(u));
+                    self.tokens = self.tokens.max(tokens_of(u));
                 }
                 if let Some(usd) = v.get("total_cost_usd").and_then(serde_json::Value::as_f64) {
                     self.cost_cents = self.cost_cents.max((usd * 100.0).ceil() as u64);
@@ -173,6 +195,75 @@ impl Usage {
             .max_cost_cents
             .filter(|m| self.cost_cents >= *m)
             .map(|max| ("cost", self.cost_cents, max))
+    }
+}
+
+/// What a run has spent so far, read from its adapter's `stream-json` line by line: a
+/// [`Usage`] that remembers each assistant message by its `message.id`.
+///
+/// A provider writes one assistant event per content block of a message, each repeating the
+/// message's id and its usage so far, so adding every event's usage counts one message as many
+/// times as it has blocks. A meter counts each message once, at the largest usage any of its
+/// events reported. The cost is known only from the final `result` line, so a cost bound is
+/// judged after the fact: it is checked as soon as that line arrives, never during the run;
+/// a token bound is checked on every line.
+///
+/// ```
+/// use majordomus_cli::worker::Meter;
+/// let mut m = Meter::default();
+/// let block = r#"{"type":"assistant","message":{"id":"m1","usage":{"input_tokens":3,"output_tokens":4,"cache_read_input_tokens":10}}}"#;
+/// m.read(block);
+/// m.read(block);
+/// assert_eq!(m.usage().tokens, 17, "one message, two blocks, counted once");
+/// m.read(r#"{"type":"assistant","message":{"id":"m1","usage":{"input_tokens":3,"output_tokens":9,"cache_read_input_tokens":10}}}"#);
+/// assert_eq!(m.usage().tokens, 22, "its largest usage");
+/// ```
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Meter {
+    usage: Usage,
+    /// What each message id has been counted at so far.
+    messages: BTreeMap<String, u64>,
+}
+
+impl Meter {
+    /// Fold one line in: an assistant message with an id adds only what its usage grew by
+    /// since that id was last counted; one without an id, and every other line, as
+    /// [`Usage::read`] folds it.
+    ///
+    /// ```
+    /// use majordomus_cli::worker::Meter;
+    /// let mut m = Meter::default();
+    /// m.read(r#"{"type":"assistant","message":{"usage":{"input_tokens":2}}}"#);
+    /// m.read("not json");
+    /// assert_eq!(m.usage().tokens, 2);
+    /// ```
+    pub fn read(&mut self, line: &str) {
+        let Ok(v) = serde_json::from_str::<serde_json::Value>(line) else {
+            return;
+        };
+        let message = match v.get("type").and_then(serde_json::Value::as_str) {
+            Some("assistant") => v.pointer("/message/id").and_then(serde_json::Value::as_str),
+            _ => None,
+        };
+        match (message, v.pointer("/message/usage")) {
+            (Some(id), Some(u)) => {
+                let now = tokens_of(u);
+                let counted = self.messages.entry(id.to_string()).or_insert(0);
+                let grew = now.saturating_sub(*counted);
+                *counted = (*counted).max(now);
+                self.usage.tokens = self.usage.tokens.saturating_add(grew);
+            }
+            _ => self.usage.fold(&v),
+        }
+    }
+
+    /// What the run has spent so far.
+    ///
+    /// ```
+    /// assert_eq!(majordomus_cli::worker::Meter::default().usage().tokens, 0);
+    /// ```
+    pub fn usage(&self) -> Usage {
+        self.usage
     }
 }
 
@@ -384,9 +475,8 @@ pub fn select(
 }
 
 /// The values of this node's credential variables, which no line a worker writes may carry
-/// into an event: every variable whose name says it holds a secret (`TOKEN`, `SECRET`,
-/// `PASSWORD`, `PASSWD`, `CREDENTIAL`, `API_KEY`, `PRIVATE_KEY`, `AUTH`, or a name ending
-/// `_KEY`) with a value of at least eight characters, longest first.
+/// into an event: every variable whose name says it holds a secret ([`names_a_credential`])
+/// with a value of at least eight characters, longest first.
 ///
 /// ```
 /// use majordomus_cli::worker::secrets_of;
@@ -395,24 +485,10 @@ pub fn select(
 /// assert_eq!(secrets_of(env), ["ghp_0123456789"]);
 /// ```
 pub fn secrets_of(env: impl IntoIterator<Item = (String, String)>) -> Vec<String> {
-    const SAYS_SECRET: &[&str] = &[
-        "TOKEN",
-        "SECRET",
-        "PASSWORD",
-        "PASSWD",
-        "CREDENTIAL",
-        "API_KEY",
-        "PRIVATE_KEY",
-        "AUTH",
-    ];
     // longest first, so that a secret holding a shorter one is scrubbed whole
     let held: std::collections::BTreeSet<(std::cmp::Reverse<usize>, String)> = env
         .into_iter()
-        .filter(|(name, value)| {
-            let name = name.to_ascii_uppercase();
-            value.len() >= 8
-                && (SAYS_SECRET.iter().any(|s| name.contains(s)) || name.ends_with("_KEY"))
-        })
+        .filter(|(name, value)| value.len() >= 8 && names_a_credential(name))
         .map(|(_, value)| (std::cmp::Reverse(value.len()), value))
         .collect();
     held.into_iter().map(|(_, value)| value).collect()
@@ -493,11 +569,88 @@ impl std::fmt::Display for Outcome {
     }
 }
 
+/// How long a run waits, once its program has ended or been stopped, for its readers to
+/// reach the end of its pipes. A pipe still open after that is held by a process that left
+/// the program's group, and is abandoned to it: the run answers anyway.
+const GRACE: Duration = Duration::from_secs(2);
+
+/// What a driven program wrote, as a run keeps it: the SHA-256 of every line, scrubbed, one
+/// after another with a newline between them, and the last line. Nothing else is kept, so a
+/// program that writes without end costs a run no memory.
+struct Written {
+    digest: sha2::Sha256,
+    lines: usize,
+    last: Option<String>,
+}
+
+impl Written {
+    fn new() -> Self {
+        Written {
+            digest: <sha2::Sha256 as sha2::Digest>::new(),
+            lines: 0,
+            last: None,
+        }
+    }
+
+    fn take(&mut self, line: String) {
+        use sha2::Digest;
+        if self.lines > 0 {
+            self.digest.update(b"\n");
+        }
+        self.digest.update(line.as_bytes());
+        self.lines += 1;
+        self.last = Some(line);
+    }
+
+    /// The hex SHA-256 of the lines joined by newlines: what
+    /// `crate::policy::sha256_hex(&lines.join("\n"))` gives.
+    fn sha256_hex(self) -> String {
+        use sha2::Digest;
+        format!("{:x}", self.digest.finalize())
+    }
+}
+
+/// Join every reader that ends within `grace`, and abandon the rest: a reader still blocked
+/// on a pipe some process outside the group holds open is left to that process.
+fn join_within(readers: Vec<std::thread::JoinHandle<()>>, grace: Duration) {
+    let until = Instant::now() + grace;
+    while readers.iter().any(|r| !r.is_finished()) && Instant::now() < until {
+        std::thread::sleep(POLL);
+    }
+    for reader in readers.into_iter().filter(|r| r.is_finished()) {
+        let _ = reader.join();
+    }
+}
+
+/// One line of a program's output, as bytes up to a newline, read whatever its encoding: a
+/// byte sequence that is not UTF-8 is replaced, never a reason to stop reading (a reader that
+/// stopped would leave the program to die of SIGPIPE on its next write).
+fn read_lines(reader: impl Read, mut each: impl FnMut(String) -> bool) {
+    let mut reader = BufReader::new(reader);
+    let mut buf = Vec::new();
+    loop {
+        buf.clear();
+        match reader.read_until(b'\n', &mut buf) {
+            Ok(0) | Err(_) => return,
+            Ok(_) => {
+                while matches!(buf.last(), Some(b'\n' | b'\r')) {
+                    buf.pop();
+                }
+                if !each(String::from_utf8_lossy(&buf).into_owned()) {
+                    return;
+                }
+            }
+        }
+    }
+}
+
 /// Run `cmd` in `dir` with no stdin, streaming every line it writes, scrubbed, into
 /// `progress`, and asking `on_line` of each line of standard output whether to stop. Ends
 /// when the program exits, at `deadline`, on cancellation or when `on_line` answers an
-/// outcome; in the last three cases the whole group is stopped first. The lines are returned
-/// too, scrubbed, for a digest. An error is a program that could not start.
+/// outcome; in the last three cases the whole group is stopped first, and once the program
+/// has exited its group is stopped too, so that nothing it left running holds its pipes.
+/// What it wrote is returned as a digest and its last line. An error is a program that could
+/// not start.
 fn drive(
     cmd: &mut Command,
     dir: &Path,
@@ -505,7 +658,7 @@ fn drive(
     progress: &Progress,
     secrets: &[String],
     mut on_line: impl FnMut(&str) -> Option<Outcome>,
-) -> Result<(Outcome, Vec<String>), String> {
+) -> Result<(Outcome, Written), String> {
     cmd.current_dir(dir)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
@@ -527,20 +680,15 @@ fn drive(
     .map(|(stream, reader)| {
         let tx = tx.clone();
         // a receiver that is gone ends the reader: nobody is listening any more
-        std::thread::spawn(move || {
-            let _ = BufReader::new(reader)
-                .lines()
-                .map_while(Result::ok)
-                .try_for_each(|line| tx.send((stream, line)));
-        })
+        std::thread::spawn(move || read_lines(reader, |line| tx.send((stream, line)).is_ok()))
     })
     .collect();
     drop(tx);
-    let mut lines = Vec::new();
-    let mut take = |stream: LogStream, line: String, lines: &mut Vec<String>| {
+    let mut written = Written::new();
+    let mut take = |stream: LogStream, line: String, written: &mut Written| {
         let clean = scrub(&line, secrets);
         progress.stream(stream, &clean);
-        lines.push(clean);
+        written.take(clean);
         if stream == LogStream::Stdout {
             on_line(&line)
         } else {
@@ -550,8 +698,9 @@ fn drive(
     let started = Instant::now();
     let ended = 'run: loop {
         // a wait that cannot be asked is asked again, until the deadline ends the run; once the
-        // program exited its readers are let finish, so that every line it wrote is taken below,
-        // and a bound its last line reaches still counts
+        // program exited, whatever it left running in its group is stopped and its readers are
+        // let finish, so that every line it wrote is taken below, and a bound its last line
+        // reaches still counts
         let exited = match child.try_wait() {
             Ok(Some(status)) if status.success() => Some(Outcome::Succeeded),
             Ok(Some(status)) => Some(Outcome::Failed {
@@ -560,12 +709,11 @@ fn drive(
             _ => None,
         };
         if exited.is_some() {
-            readers.drain(..).for_each(|reader| {
-                let _ = reader.join();
-            });
+            crate::process::kill_group(&mut child);
+            join_within(std::mem::take(&mut readers), GRACE);
         }
         while let Ok((stream, line)) = rx.try_recv() {
-            if let Some(stop) = take(stream, line, &mut lines) {
+            if let Some(stop) = take(stream, line, &mut written) {
                 crate::process::kill_group(&mut child);
                 break 'run stop;
             }
@@ -586,17 +734,84 @@ fn drive(
         }
         std::thread::sleep(POLL);
     };
-    // a stopped program's readers end with its group; what they took after the stop is dropped
-    readers.into_iter().for_each(|reader| {
-        let _ = reader.join();
-    });
-    Ok((ended, lines))
+    // a stopped program's readers end with its group; what they took after the stop is
+    // dropped, and a reader a process outside the group still holds is abandoned to it
+    join_within(readers, GRACE);
+    Ok((ended, written))
+}
+
+/// The provider credentials an adapter may keep: the key of the provider it runs, which it
+/// cannot work without. Every other credential variable of the node is withheld from it.
+pub const ADAPTER_CREDENTIALS: &[&str] = &[
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_AUTH_TOKEN",
+    "CLAUDE_CODE_OAUTH_TOKEN",
+    "OPENAI_API_KEY",
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY",
+];
+
+/// Whether a variable's name says it holds a credential: `TOKEN`, `SECRET`, `PASSWORD`,
+/// `PASSWD`, `CREDENTIAL`, `API_KEY`, `PRIVATE_KEY`, `AUTH`, or a name ending `_KEY`.
+///
+/// ```
+/// use majordomus_cli::worker::names_a_credential;
+/// assert!(names_a_credential("GH_TOKEN") && names_a_credential("aws_secret_key"));
+/// assert!(!names_a_credential("HOME"));
+/// ```
+pub fn names_a_credential(name: &str) -> bool {
+    const SAYS_SECRET: &[&str] = &[
+        "TOKEN",
+        "SECRET",
+        "PASSWORD",
+        "PASSWD",
+        "CREDENTIAL",
+        "API_KEY",
+        "PRIVATE_KEY",
+        "AUTH",
+    ];
+    let name = name.to_ascii_uppercase();
+    SAYS_SECRET.iter().any(|s| name.contains(s)) || name.ends_with("_KEY")
+}
+
+/// Withhold from `cmd` every credential variable it would inherit or was given, except the
+/// ones `keep` names: the forge's credentials (`MAJORDOMUS_FORGE_TOKEN`, `GH_TOKEN`,
+/// `GITHUB_TOKEN`) reach only the push, never the worker or the validation it is judged by.
+/// Answers the names withheld.
+///
+/// ```
+/// use majordomus_cli::worker::withhold_credentials;
+/// let mut cmd = std::process::Command::new("true");
+/// cmd.env("GH_TOKEN", "x").env("ANTHROPIC_API_KEY", "y");
+/// let withheld = withhold_credentials(&mut cmd, &["ANTHROPIC_API_KEY"]);
+/// assert!(withheld.contains(&"GH_TOKEN".to_string()));
+/// assert!(!withheld.contains(&"ANTHROPIC_API_KEY".to_string()));
+/// ```
+pub fn withhold_credentials(cmd: &mut Command, keep: &[&str]) -> Vec<String> {
+    let given: Vec<std::ffi::OsString> = cmd
+        .get_envs()
+        .filter(|(_, value)| value.is_some())
+        .map(|(name, _)| name.to_os_string())
+        .collect();
+    let names: std::collections::BTreeSet<String> = std::env::vars_os()
+        .map(|(name, _)| name)
+        .chain(given)
+        .filter_map(|name| name.into_string().ok())
+        .filter(|name| names_a_credential(name) && !keep.contains(&name.as_str()))
+        .collect();
+    for name in &names {
+        cmd.env_remove(name);
+    }
+    names.into_iter().collect()
 }
 
 /// Run an adapter for an assignment: the worker's run, with its usage held to the
-/// assignment's bounds. The node's environment is the child's, with the execution's id and
-/// the bounds added (`MAJORDOMUS_EXECUTION_ID`, `MAJORDOMUS_RUN_MAX_TOKENS`,
-/// `MAJORDOMUS_RUN_MAX_COST_CENTS`) so an adapter that can bound itself does too.
+/// assignment's bounds. The node's environment is the child's, less every credential but the
+/// provider's own ([`ADAPTER_CREDENTIALS`], [`withhold_credentials`]), with the execution's id
+/// and the bounds added (`MAJORDOMUS_EXECUTION_ID`, `MAJORDOMUS_RUN_MAX_TOKENS`,
+/// `MAJORDOMUS_RUN_MAX_COST_CENTS`) so an adapter that can bound itself does too. The tokens
+/// are counted on every line ([`Meter`]); the cost only when the adapter's final line reports
+/// it, so a cost bound is judged after the fact.
 ///
 /// ```
 /// use majordomus_cli::execution::Progress;
@@ -613,6 +828,7 @@ pub fn run(
     secrets: &[String],
 ) -> Result<(Outcome, Usage), String> {
     let mut cmd = adapter.command(assignment);
+    withhold_credentials(&mut cmd, ADAPTER_CREDENTIALS);
     cmd.env("MAJORDOMUS_EXECUTION_ID", &assignment.execution);
     if let Some(t) = assignment.bounds.max_tokens {
         cmd.env("MAJORDOMUS_RUN_MAX_TOKENS", t.to_string());
@@ -620,7 +836,7 @@ pub fn run(
     if let Some(c) = assignment.bounds.max_cost_cents {
         cmd.env("MAJORDOMUS_RUN_MAX_COST_CENTS", c.to_string());
     }
-    let mut usage = Usage::default();
+    let mut meter = Meter::default();
     let bounds = assignment.bounds;
     let (outcome, _) = drive(
         &mut cmd,
@@ -629,8 +845,9 @@ pub fn run(
         progress,
         secrets,
         |line| {
-            usage.read(line);
-            usage
+            meter.read(line);
+            meter
+                .usage()
                 .reached(&bounds)
                 .map(|(bound, used, limit)| Outcome::BoundReached {
                     bound: bound.to_string(),
@@ -640,7 +857,7 @@ pub fn run(
         },
     )
     .map_err(|e| format!("{}: {e}", adapter.id()))?;
-    Ok((outcome, usage))
+    Ok((outcome, meter.usage()))
 }
 
 /// One validation command run as evidence: what ran, at which commit, how it ended, and the
@@ -683,7 +900,9 @@ fn head_of(dir: &Path) -> Option<String> {
 
 /// Run each validation command in `worktree` with `sh -c`, one after another, each within
 /// what is left of `deadline`, and answer one [`Check`] per command: the run's evidence. A
-/// command that fails does not stop the rest, so the evidence names every one.
+/// command that fails does not stop the rest, so the evidence names every one. No command
+/// inherits a credential of the node ([`withhold_credentials`]): what the worker wrote is run
+/// here, and only the push is given the forge's.
 ///
 /// ```
 /// use majordomus_cli::execution::Progress;
@@ -708,19 +927,21 @@ pub fn validate(
             let left = until.saturating_duration_since(started);
             let mut cmd = Command::new("sh");
             cmd.args(["-c", command]);
-            let (exit, lines) = match drive(&mut cmd, worktree, left, progress, secrets, |_| None) {
-                Ok((Outcome::Failed { exit }, lines)) => (exit, lines),
-                Ok((Outcome::Succeeded, lines)) => (Some(0), lines),
-                Ok((_, lines)) => (None, lines),
-                Err(e) => (None, vec![e]),
-            };
+            withhold_credentials(&mut cmd, &[]);
+            let (exit, output_sha256) =
+                match drive(&mut cmd, worktree, left, progress, secrets, |_| None) {
+                    Ok((Outcome::Failed { exit }, written)) => (exit, written.sha256_hex()),
+                    Ok((Outcome::Succeeded, written)) => (Some(0), written.sha256_hex()),
+                    Ok((_, written)) => (None, written.sha256_hex()),
+                    Err(e) => (None, crate::policy::sha256_hex(&e)),
+                };
             Check {
                 command: command.clone(),
                 commit,
                 exit,
                 ok: exit == Some(0),
                 elapsed_ms: started.elapsed().as_millis() as u64,
-                output_sha256: crate::policy::sha256_hex(&lines.join("\n")),
+                output_sha256,
             }
         })
         .collect()
@@ -746,7 +967,9 @@ pub struct Pushed {
 
 /// Push `branch` from `worktree` to `remote`, fast-forward only, through git and whatever
 /// credential the node's environment and git configuration hold. The output is streamed
-/// scrubbed; the reason when the push is refused.
+/// scrubbed; the reason when the push is refused. Nothing is sent when a commit the remote
+/// does not have yet carries the value of one of the node's credentials (`secrets`), in its
+/// changes or its message ([`carries_a_credential`]).
 ///
 /// ```
 /// use majordomus_cli::execution::Progress;
@@ -763,16 +986,20 @@ pub fn push(
     progress: &Progress,
     secrets: &[String],
 ) -> Result<Pushed, String> {
+    let started = Instant::now();
+    if let Some(why) = carries_a_credential(worktree, remote, deadline, secrets) {
+        return Err(format!(
+            "the push of {branch} to {remote} was refused before it was sent: {why}"
+        ));
+    }
     let mut cmd = Command::new("git");
     cmd.args(["push", remote, &format!("HEAD:refs/heads/{branch}")]);
-    let (outcome, lines) = drive(&mut cmd, worktree, deadline, progress, secrets, |_| None)?;
+    let left = deadline.saturating_sub(started.elapsed());
+    let (outcome, written) = drive(&mut cmd, worktree, left, progress, secrets, |_| None)?;
     if !outcome.ok() {
         return Err(format!(
             "the push of {branch} to {remote} did not succeed ({outcome}): {}",
-            lines
-                .last()
-                .map(String::as_str)
-                .unwrap_or("git said nothing")
+            written.last.as_deref().unwrap_or("git said nothing")
         ));
     }
     Ok(Pushed {
@@ -780,6 +1007,56 @@ pub fn push(
         branch: branch.to_string(),
         commit: head_of(worktree).unwrap_or_default(),
     })
+}
+
+/// Why the commits `worktree` would push to `remote` may not leave this node, if they may
+/// not: one of them carries the value of a credential in `secrets`, in a change or a message,
+/// or what they carry could not be read within `deadline` (a push that cannot be checked is
+/// not sent). The commits are the ones no ref of `remote` already holds.
+fn carries_a_credential(
+    worktree: &Path,
+    remote: &str,
+    deadline: Duration,
+    secrets: &[String],
+) -> Option<String> {
+    if secrets.is_empty() {
+        return None;
+    }
+    let mut cmd = Command::new("git");
+    cmd.arg("-C")
+        .arg(worktree)
+        .args(["log", "-p", "--no-color", "--no-ext-diff", "HEAD", "--not"])
+        .arg(format!("--remotes={remote}"));
+    withhold_credentials(&mut cmd, &[]);
+    let read = crate::process::run_bounded(&mut cmd, deadline, POLL);
+    let text = match read {
+        Ok(crate::process::Bounded {
+            status: Some(status),
+            stdout,
+            ..
+        }) if status.success() => stdout,
+        // nothing to read the commits of is not a leak: the push itself says why it fails
+        Ok(crate::process::Bounded {
+            status: Some(_), ..
+        })
+        | Err(_) => return None,
+        Ok(_) => {
+            return Some("what it would push could not be read within its deadline".to_string())
+        }
+    };
+    if secrets.iter().any(|s| contains(&text, s.as_bytes())) {
+        Some(
+            "a commit it would push carries the value of one of this node's credential variables"
+                .to_string(),
+        )
+    } else {
+        None
+    }
+}
+
+/// Whether `needle` occurs in `haystack`.
+fn contains(haystack: &[u8], needle: &[u8]) -> bool {
+    !needle.is_empty() && haystack.windows(needle.len()).any(|w| w == needle)
 }
 
 /// The program's path: itself when it names a path, else the first match on `PATH`.
@@ -1111,5 +1388,323 @@ mod tests {
         .unwrap_err();
         assert!(refused.contains("did not succeed"), "{refused}");
         assert_eq!(head_of(dir.path()), None);
+    }
+
+    /// What a run wrote to its events, as one text: a store, an execution and a progress that
+    /// reports into it.
+    fn reporting() -> (
+        std::sync::Arc<crate::execution::ExecutionStore>,
+        crate::execution::ExecutionId,
+        Progress,
+    ) {
+        use std::sync::atomic::AtomicBool;
+        use std::sync::Arc;
+        let store = Arc::new(crate::execution::ExecutionStore::new(Default::default()));
+        let id = crate::execution::ExecutionId::fresh();
+        store
+            .create_once(
+                id.clone(),
+                crate::execution::Seed {
+                    capability: "c",
+                    title: "t",
+                    input: serde_json::json!({}),
+                    cancellable: true,
+                    actor: crate::execution::Actor::of(crate::execution::ActorKind::Internal),
+                    repository: crate::execution::RepositoryRef {
+                        name: "r".into(),
+                        id: "r".into(),
+                        branch: None,
+                    },
+                },
+                None,
+            )
+            .unwrap();
+        let progress = Progress::reporting(
+            Arc::clone(&store),
+            id.clone(),
+            Arc::new(AtomicBool::new(false)),
+        );
+        (store, id, progress)
+    }
+
+    fn written(
+        store: &crate::execution::ExecutionStore,
+        id: &crate::execution::ExecutionId,
+    ) -> String {
+        store
+            .events(id, 0, 1000)
+            .unwrap()
+            .events
+            .iter()
+            .map(|e| serde_json::to_string(&**e).unwrap())
+            .collect()
+    }
+
+    /// A worker that exits leaving a process of its group holding its standard output ends
+    /// the run at once, and nothing of its group outlives the run: the run stops the group
+    /// once its leader exits, rather than waiting for the pipe to close (it waited 300 s).
+    #[cfg(unix)]
+    #[test]
+    fn a_worker_that_leaves_a_process_holding_its_output_is_stopped_with_its_group() {
+        let dir = tempfile::tempdir().unwrap();
+        let leader = dir.path().join("leader");
+        let script = format!("echo $$ > '{}'; sleep 300 & echo started", leader.display());
+        let started = Instant::now();
+        let (outcome, _) = run(
+            &sh(&script),
+            &Assignment::new("x", dir.path(), ""),
+            &Progress::silent(),
+            &[],
+        )
+        .unwrap();
+        assert_eq!(outcome, Outcome::Succeeded);
+        assert!(
+            started.elapsed() < Duration::from_secs(30),
+            "the run waited for its leftover process: {:?}",
+            started.elapsed()
+        );
+        let pgid: libc::pid_t = std::fs::read_to_string(&leader)
+            .unwrap()
+            .trim()
+            .parse()
+            .unwrap();
+        let mut alive = true;
+        for _ in 0..250 {
+            // SAFETY: signal 0 sends nothing; it asks whether the group has a member
+            alive = unsafe { libc::killpg(pgid, 0) } == 0;
+            if !alive {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert!(!alive, "a member of the group {pgid} outlived the run");
+    }
+
+    /// The worker and the validation never see the forge's credentials or any other
+    /// credential variable of the node; the worker keeps its provider's key.
+    #[test]
+    fn the_worker_and_the_validation_inherit_no_forge_credential() {
+        struct Leaky;
+        impl Adapter for Leaky {
+            fn id(&self) -> &str {
+                "leaky"
+            }
+            fn available(&self) -> Result<(), String> {
+                Ok(())
+            }
+            fn command(&self, _: &Assignment) -> Command {
+                let mut cmd = Command::new("sh");
+                cmd.args([
+                    "-c",
+                    "echo \"gh=${GH_TOKEN:-unset} forge=${MAJORDOMUS_FORGE_TOKEN:-unset} \
+                     github=${GITHUB_TOKEN:-unset} provider=${ANTHROPIC_API_KEY:-unset}\"",
+                ])
+                .env("GH_TOKEN", "ghp_planted_4881_value")
+                .env("MAJORDOMUS_FORGE_TOKEN", "forge-planted-4881-value")
+                .env("GITHUB_TOKEN", "github-planted-4881-value")
+                .env("ANTHROPIC_API_KEY", "sk-provider-4881-value");
+                cmd
+            }
+        }
+        assert!(Leaky.available().is_ok() && Leaky.id() == "leaky");
+        let (store, id, progress) = reporting();
+        let dir = tempfile::tempdir().unwrap();
+        let (outcome, _) = run(
+            &Leaky,
+            &Assignment::new("x", dir.path(), ""),
+            &progress,
+            &[],
+        )
+        .unwrap();
+        assert!(outcome.ok());
+        let events = written(&store, &id);
+        assert!(
+            events.contains("gh=unset forge=unset github=unset provider=sk-provider-4881-value"),
+            "{events}"
+        );
+        // a validation command inherits none of this process's credential variables
+        std::env::set_var(
+            "MAJORDOMUS_TEST_4881_VALIDATION_TOKEN",
+            "planted-validation-4881",
+        );
+        let checks = validate(
+            dir.path(),
+            &["test -z \"$MAJORDOMUS_TEST_4881_VALIDATION_TOKEN\"".into()],
+            Duration::from_secs(30),
+            &Progress::silent(),
+            &[],
+        );
+        std::env::remove_var("MAJORDOMUS_TEST_4881_VALIDATION_TOKEN");
+        assert!(
+            checks[0].ok,
+            "the validation saw the credential: {checks:?}"
+        );
+        assert!(names_a_credential("aws_secret_key") && !names_a_credential("HOME"));
+    }
+
+    /// A branch whose commits carry the value of a credential is not pushed, and a push whose
+    /// commits cannot be read in time is not sent either.
+    #[test]
+    fn a_push_whose_commits_carry_a_credential_is_refused_before_it_is_sent() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("wt");
+        let bare = dir.path().join("forge.git");
+        let git = |cwd: &Path, args: &[&str]| {
+            assert!(Command::new("git")
+                .current_dir(cwd)
+                .args([
+                    "-c",
+                    "user.name=t",
+                    "-c",
+                    "user.email=t@t",
+                    "-c",
+                    "commit.gpgsign=false"
+                ])
+                .args(args)
+                .status()
+                .unwrap()
+                .success());
+        };
+        std::fs::create_dir_all(&root).unwrap();
+        git(dir.path(), &["init", "-q", "--bare", "forge.git"]);
+        git(&root, &["init", "-q"]);
+        git(&root, &["commit", "-q", "--allow-empty", "-m", "one"]);
+        git(&root, &["remote", "add", "origin", bare.to_str().unwrap()]);
+        let secrets = vec!["planted-push-token-4881".to_string()];
+        // nothing planted: the push goes
+        push(
+            &root,
+            "origin",
+            "feature/I1-clean",
+            Duration::from_secs(30),
+            &Progress::silent(),
+            &secrets,
+        )
+        .unwrap();
+        std::fs::write(root.join("leak.txt"), "token = planted-push-token-4881\n").unwrap();
+        git(&root, &["add", "leak.txt"]);
+        git(&root, &["commit", "-q", "-m", "two"]);
+        let refused = push(
+            &root,
+            "origin",
+            "feature/I1-leak",
+            Duration::from_secs(30),
+            &Progress::silent(),
+            &secrets,
+        )
+        .unwrap_err();
+        assert!(
+            refused.contains("was refused before it was sent"),
+            "{refused}"
+        );
+        assert!(!refused.contains("planted-push-token-4881"), "{refused}");
+        let on_forge = Command::new("git")
+            .arg("--git-dir")
+            .arg(&bare)
+            .args(["rev-parse", "--verify", "-q", "refs/heads/feature/I1-leak"])
+            .status()
+            .unwrap();
+        assert!(!on_forge.success(), "the leaking branch reached the forge");
+        let unread = push(
+            &root,
+            "origin",
+            "feature/I1-late",
+            Duration::ZERO,
+            &Progress::silent(),
+            &secrets,
+        )
+        .unwrap_err();
+        assert!(unread.contains("could not be read"), "{unread}");
+        // a worktree that is not there has nothing to read: the push says why it fails
+        let gone = push(
+            Path::new("/no/such/worktree-4881"),
+            "origin",
+            "b",
+            Duration::from_secs(5),
+            &Progress::silent(),
+            &secrets,
+        )
+        .unwrap_err();
+        assert!(!gone.contains("refused before"), "{gone}");
+        assert!(!contains(b"abc", b"") && contains(b"abc", b"bc"));
+    }
+
+    /// One message written as several events is counted once, at its largest usage, with the
+    /// prompt cache's tokens; the bound stops the run at the message that reaches it.
+    #[test]
+    fn usage_counts_each_message_once_with_its_cache_and_the_bound_stops_where_it_is_reached() {
+        let dir = tempfile::tempdir().unwrap();
+        let event = |id: &str, out: u64| {
+            format!(
+                r#"echo '{{"type":"assistant","message":{{"id":"{id}","usage":{{"input_tokens":10,"output_tokens":{out},"cache_creation_input_tokens":5,"cache_read_input_tokens":15}}}}}}'"#
+            )
+        };
+        // m1: 40 tokens, written three times; m2: 40, twice; m3: 50
+        let script = [
+            event("m1", 10),
+            event("m1", 10),
+            event("m1", 10),
+            event("m2", 10),
+            event("m2", 10),
+            event("m3", 20),
+            "sleep 30".to_string(),
+        ]
+        .join("; ");
+        let a = Assignment::new("x", dir.path(), "").bounded(Bounds {
+            max_tokens: Some(100),
+            max_cost_cents: None,
+        });
+        let (outcome, usage) = run(&sh(&script), &a, &Progress::silent(), &[]).unwrap();
+        assert_eq!(
+            outcome,
+            Outcome::BoundReached {
+                bound: "tokens".into(),
+                used: 130,
+                limit: 100
+            }
+        );
+        assert_eq!(usage.tokens, 130);
+
+        let mut m = Meter::default();
+        m.read(r#"{"type":"assistant","message":{"id":"a","usage":{"input_tokens":1,"cache_read_input_tokens":9}}}"#);
+        m.read(r#"{"type":"assistant","message":{"id":"a","usage":{"input_tokens":1,"cache_read_input_tokens":9}}}"#);
+        m.read(r#"{"type":"assistant","message":{"usage":{"output_tokens":2}}}"#);
+        m.read(r#"{"type":"result","total_cost_usd":0.011,"usage":{"input_tokens":3}}"#);
+        m.read("not json");
+        assert_eq!(
+            m.usage(),
+            Usage {
+                tokens: 12,
+                cost_cents: 2
+            }
+        );
+        let mut u = Usage::default();
+        u.read(r#"{"type":"assistant","message":{"usage":{"cache_creation_input_tokens":4}}}"#);
+        assert_eq!(u.tokens, 4);
+    }
+
+    /// Output that is not UTF-8 is read on, replaced, rather than ending the reader and
+    /// leaving the program to die of SIGPIPE; the evidence's digest is the one the joined
+    /// lines give.
+    #[test]
+    fn output_that_is_not_utf8_is_read_on_and_the_digest_is_of_the_lines() {
+        let dir = tempfile::tempdir().unwrap();
+        let (outcome, _) = run(
+            &sh("printf 'bad \\377 byte\\n'; sleep 0.3; i=0; while [ $i -lt 200 ]; do echo after $i; i=$((i+1)); done"),
+            &Assignment::new("x", dir.path(), ""),
+            &Progress::silent(),
+            &[],
+        )
+        .unwrap();
+        assert_eq!(outcome, Outcome::Succeeded);
+        let checks = validate(
+            dir.path(),
+            &["printf 'a\\nb\\r\\n'".into(), "true".into()],
+            Duration::from_secs(30),
+            &Progress::silent(),
+            &[],
+        );
+        assert_eq!(checks[0].output_sha256, crate::policy::sha256_hex("a\nb"));
+        assert_eq!(checks[1].output_sha256, crate::policy::sha256_hex(""));
     }
 }
