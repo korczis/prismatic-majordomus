@@ -6,7 +6,7 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "944d2cf72e49e92441f71847ff837684f987313dc9904442205bfc7140754887",
+    "fingerprint": "bcdfffd65e01e14c298e66c4ea31d43417f15275f0913b2d26b01e24680e08af",
     "summary": {
       "total": 4198,
       "builtin": 235,
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "9180a0d4af5ecf86f4e0b0e6934b5eb8c4507f567ac83824e15825f39f242932",
+    "fingerprint": "45a964d8d9c5505358fbfd70780cb6d698c5e7783fd4245b4358ef17fb334043",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -131126,11 +131126,11 @@
         "kind": "knowledge",
         "identity": "s-20261201091800-7927-2e1c10cd12a2",
         "title": "ssh joins its arguments into one command line that the remote login shell parses again: a multi-line script passed as arguments after 'ssh <host> bash -s --' reached the Linux build host's zsh split at its newlines, so its cd and cp ran in zsh, failed, and the run still exited 0. Ship a command to another host as a file (scp, then bash <file>) or on stdin, never as ssh arguments",
-        "description": "Observed as friction about .ai/repo/knowledge/curated/long-running-shell-on-this-machine.md in episode s-20261201091800-7927.",
+        "description": "Observed as friction about long-running-shell-on-this-machine.md, a curated note of the ~/dev workspace repository rather than this one, in episode s-20261201091800-7927.",
         "path": ".ai/repo/knowledge/curated/s-20261201091800-7927-2e1c10cd12a2.md",
         "section": "knowledge",
         "source_class": "curated",
-        "bytes": 2555,
+        "bytes": 2689,
         "tags": [
           "derived",
           "observation"
