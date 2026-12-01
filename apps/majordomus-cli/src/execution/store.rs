@@ -834,6 +834,17 @@ impl ExecutionStore {
     /// Where the worker a run of `id` spawns is named (I4885), while this server writes a
     /// journal: `<id>.worker.pid` beside its file, read by the next server to stop a worker
     /// this one leaves behind.
+    ///
+    /// ```
+    /// use majordomus_cli::execution::{ExecutionId, ExecutionStore, Limits};
+    /// let store = ExecutionStore::new(Limits::default());
+    /// let id = ExecutionId::fresh();
+    /// assert!(store.worker_file(&id).is_none(), "no journal, no name");
+    /// let root = tempfile::tempdir().unwrap();
+    /// store.open_journal(root.path()).unwrap();
+    /// let file = store.worker_file(&id).unwrap();
+    /// assert!(file.ends_with(format!(".ai/local/state/executions/{id}.worker.pid")));
+    /// ```
     pub fn worker_file(&self, id: &ExecutionId) -> Option<std::path::PathBuf> {
         if self.journal_closed.get().is_some() {
             return None;

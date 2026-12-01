@@ -430,6 +430,13 @@ pub struct WorkerRecord {
 
 impl WorkerRecord {
     /// The record of the process `pid`, spawned now in `worktree`.
+    ///
+    /// ```
+    /// use majordomus_cli::execution::WorkerRecord;
+    /// let me = WorkerRecord::of(std::process::id(), std::path::Path::new("/wt"));
+    /// assert_eq!((me.pid, me.worktree.as_str()), (std::process::id(), "/wt"));
+    /// assert!(me.started.is_some(), "ps names this process's start");
+    /// ```
     pub fn of(pid: u32, worktree: &Path) -> WorkerRecord {
         WorkerRecord {
             pid,
@@ -441,6 +448,14 @@ impl WorkerRecord {
 
     /// Write it to `path`, synced: a worker the next server cannot read about is a worker it
     /// cannot stop.
+    ///
+    /// ```
+    /// use majordomus_cli::execution::WorkerRecord;
+    /// let dir = tempfile::tempdir().unwrap();
+    /// let me = WorkerRecord::of(std::process::id(), dir.path());
+    /// me.write(&dir.path().join("x.worker.pid")).unwrap();
+    /// assert!(me.write(&dir.path().join("missing").join("x.worker.pid")).is_err());
+    /// ```
     pub fn write(&self, path: &Path) -> std::io::Result<()> {
         let mut file = std::fs::File::create(path)?;
         file.write_all(serde_json::to_string(self).unwrap_or_default().as_bytes())?;
