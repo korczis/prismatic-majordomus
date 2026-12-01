@@ -39,5 +39,6 @@ validation:
   - "gh pr list --state all --search \"I4848\""
 evidence_required:
   - "four_finished_branches_of_10_10_land_or_retire"
-serves: []
+serves:
+  - "intent-bound-work#resume-detects-drift"
 created_at: 2026-11-29

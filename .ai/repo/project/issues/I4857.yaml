@@ -35,5 +35,6 @@ validation:
   - "gh pr list --state all --search \"I4857\""
 evidence_required:
   - "the_mesh_cache_trio_lands_or_retires"
-serves: []
+serves:
+  - "a-build-reuses-what-the-mesh-already-built#a-second-node-reuses"
 created_at: 2026-11-29

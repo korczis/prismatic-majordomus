@@ -35,5 +35,6 @@ validation:
   - "gh pr list --state all --search \"I4860\""
 evidence_required:
   - "the_owner_packs_records_and_the_unknown_command_usage"
-serves: []
+serves:
+  - "campaigns-are-provenance-the-plan-reads#campaign-is-indexed"
 created_at: 2026-11-29

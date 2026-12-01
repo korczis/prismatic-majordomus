@@ -86777,6 +86777,9 @@
             ".ai/repo/ci/gates.yaml",
             ".ai/repo/project/issues/I4838.yaml"
           ],
+          "serves": [
+            "a-version-follows-every-session#measured"
+          ],
           "slug": "a-pull-request-does-not-raise-the-version",
           "validation": [
             "bash test/run.sh 4830_a_pull_request_does_not_raise_the_version 112_version_matches_surface 4570_a_push_owes_the_crates_formatter_and_version_gate",
@@ -86825,6 +86828,9 @@
             "lib/doctor.sh",
             "docs/RELEASE.md",
             ".ai/repo/project/issues/I4839.yaml"
+          ],
+          "serves": [
+            "a-version-follows-every-session#the-seat-releases"
           ],
           "slug": "the-release-lifecycle-is-one-state-machine",
           "validation": [
@@ -86963,6 +86969,9 @@
             "docs/INTEGRATION.md",
             ".ai/repo/project/issues/I4842.yaml"
           ],
+          "serves": [
+            "a-version-follows-every-session#measured"
+          ],
           "slug": "release-bump-writes-the-landing-allocation",
           "validation": [
             "bash test/run.sh 4830_a_pull_request_does_not_raise_the_version 112_version_matches_surface",
@@ -87009,6 +87018,9 @@
             ".ai/repo/adrs/0134-the-version-is-allocated-at-landing.md",
             ".ai/repo/project/issues/I4843.yaml"
           ],
+          "serves": [
+            "a-version-follows-every-session#measured"
+          ],
           "slug": "every-landing-path-owes-its-allocation",
           "validation": [
             "bash test/run.sh 1060_the_version_is_allocated_at_landing 1061_the_executor_allocates_the_version_at_landing",
@@ -87050,6 +87062,9 @@
             ".ai/repo/adrs/0134-the-version-is-allocated-at-landing.md",
             "docs/RELEASE.md",
             ".ai/repo/project/issues/I4844.yaml"
+          ],
+          "serves": [
+            "a-version-follows-every-session#measured"
           ],
           "slug": "this-repository-allocates-at-landing",
           "validation": [
@@ -87142,7 +87157,9 @@
             "share/schemas",
             "test/cases"
           ],
-          "serves": [],
+          "serves": [
+            "intent-bound-work#resume-detects-drift"
+          ],
           "slug": "four-finished-branches-of-10-10-land-or-retire",
           "validation": [
             "bin/majordomus plan validate",
@@ -87516,7 +87533,9 @@
             "share/mesh-cache-provider",
             "test/cases"
           ],
-          "serves": [],
+          "serves": [
+            "a-build-reuses-what-the-mesh-already-built#a-second-node-reuses"
+          ],
           "slug": "the-mesh-cache-trio-lands-or-retires",
           "validation": [
             "bin/majordomus plan validate",
@@ -87639,7 +87658,9 @@
             ".ai/repo/project/issues/I2231.yaml",
             ".ai/repo/project/issues/I4860.yaml"
           ],
-          "serves": [],
+          "serves": [
+            "campaigns-are-provenance-the-plan-reads#campaign-is-indexed"
+          ],
           "slug": "the-owner-packs-records-and-the-unknown-command-usage",
           "validation": [
             "bin/majordomus plan validate",
