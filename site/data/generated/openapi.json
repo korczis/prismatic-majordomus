@@ -768,6 +768,7 @@
     "schema-IssuePurpose": "docs/api/intents/",
     "schema-IssueTrace": "docs/api/trace/",
     "schema-JobMedian": "docs/api/delivery/",
+    "schema-JournalStatus": "docs/api/executions/",
     "schema-JournalTallies": "docs/api/mesh/",
     "schema-JudgedCommit": "docs/api/commit/",
     "schema-Judgement": "docs/api/served/",
@@ -1456,7 +1457,7 @@
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
     "operations": 224,
-    "schemas": 1166,
+    "schemas": 1167,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -2325,6 +2326,7 @@
     "IssuePurpose": "intents",
     "IssueTrace": "trace",
     "JobMedian": "delivery",
+    "JournalStatus": "executions",
     "JournalTallies": "mesh",
     "JudgedCommit": "commit",
     "Judgement": "served",
@@ -24757,6 +24759,15 @@
           ],
           "required": true,
           "type": "array of ExecutionView"
+        },
+        {
+          "description": "What the execution journal said when this server started (I4480): how many\nexecutions an earlier server accepted were read back, how many of them now read\n`unknown_outcome`, and how many lines could not be read. Absent when this process\nkeeps no journal (a command run alone, not a server).",
+          "name": "journal",
+          "refs": [
+            "JournalStatus"
+          ],
+          "required": false,
+          "type": "JournalStatus | null"
         }
       ],
       "type": "object",
@@ -33589,6 +33600,63 @@
       "used_by": [],
       "used_by_schemas": [
         "TrendsReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "What the journal said when the store opened it, for `executions.list` and the log.\n\n```\nuse majordomus_cli::execution::journal::JournalStatus;\nlet status = JournalStatus::default();\nassert_eq!((status.recovered, status.damaged_lines), (0, 0));\n```",
+      "home": "executions",
+      "is_enum": false,
+      "name": "JournalStatus",
+      "properties": [
+        {
+          "description": "The directory, relative to the checkout's root.",
+          "name": "path",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "How many executions were read back when this server started.",
+          "name": "recovered",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "How many of those had not finished and now read `unknown_outcome`: the process that\naccepted them ended, and whether their work happened is not known.",
+          "name": "unknown_outcome",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "How many lines could not be read (a torn last line, a line of another version) and\nwere passed over.",
+          "name": "damaged_lines",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "How many files held nothing an execution could be rebuilt from, and were removed.",
+          "name": "unreadable_files",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "How many writes to the journal failed since this server started. A failed write never\nfails an execution; it is counted here and logged.",
+          "name": "write_failures",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "ExecutionList"
       ],
       "values": [],
       "variants": []

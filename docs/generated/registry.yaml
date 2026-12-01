@@ -25320,6 +25320,11 @@ capabilities:
             items:
               "$ref": "#/$defs/ExecutionView"
             description: "The executions, newest first."
+          journal:
+            anyOf:
+              - "$ref": "#/$defs/JournalStatus"
+              - type: "null"
+            description: "What the execution journal said when this server started (I4480): how many\nexecutions an earlier server accepted were read back, how many of them now read\n`unknown_outcome`, and how many lines could not be read. Absent when this process\nkeeps no journal (a command run alone, not a server)."
         required:
           - count
           - remembered
@@ -25742,6 +25747,45 @@ capabilities:
               - websocket
               - cockpit
             description: "Where to read more about one execution, in this server's own terms.\n\nEvery value is derived from the registry's declared routes and from the live channel's\nown constant, so a route that moves moves here too and no client holds a path this\nserver does not serve."
+          JournalStatus:
+            type: object
+            properties:
+              path:
+                type: string
+                description: "The directory, relative to the checkout's root."
+              recovered:
+                type: integer
+                format: uint
+                minimum: 0
+                description: How many executions were read back when this server started.
+              unknown_outcome:
+                type: integer
+                format: uint
+                minimum: 0
+                description: "How many of those had not finished and now read `unknown_outcome`: the process that\naccepted them ended, and whether their work happened is not known."
+              damaged_lines:
+                type: integer
+                format: uint
+                minimum: 0
+                description: "How many lines could not be read (a torn last line, a line of another version) and\nwere passed over."
+              unreadable_files:
+                type: integer
+                format: uint
+                minimum: 0
+                description: "How many files held nothing an execution could be rebuilt from, and were removed."
+              write_failures:
+                type: integer
+                format: uint
+                minimum: 0
+                description: "How many writes to the journal failed since this server started. A failed write never\nfails an execution; it is counted here and logged."
+            required:
+              - path
+              - recovered
+              - unknown_outcome
+              - damaged_lines
+              - unreadable_files
+              - write_failures
+            description: "What the journal said when the store opened it, for `executions.list` and the log.\n\n```\nuse majordomus_cli::execution::journal::JournalStatus;\nlet status = JournalStatus::default();\nassert_eq!((status.recovered, status.damaged_lines), (0, 0));\n```"
     provenance:
       source: builtin
       module: majordomus_cli::capability::builtin::executions

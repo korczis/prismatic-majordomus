@@ -129,14 +129,62 @@ cannot be read. It never moves back to `running` by itself: a reconciliation rea
 evidence first and moves it to `verifying` or straight to the outcome it found, and a stop
 asked of it answers `outcome_unknown` and changes nothing.
 
+### Across a restart: the journal
+
+A server keeps a journal of what it accepted (I4480, `execution::journal`), so that an
+execution outlives the process that accepted it as a **record**, never as work that runs
+again. The server of a checkout opens it before its first request; a command run alone keeps
+none.
+
+- **Where.** `.ai/local/state/executions/<id>.jsonl` of the checkout: checkout state like
+  `.ai/local/state/served/`, never tracked, never replicated.
+- **What.** One JSON object a line, `journal: 1`, with either `snapshot` (the execution as it
+  stood, written at acceptance, when its input was placed, at its outcome and at the head of
+  a compacted file, with `accepted`, the nanosecond it was accepted, to order executions a
+  second apart) or `event` (one event exactly as the stream carried it). A reader takes the
+  last snapshot and folds the events after its `last_sequence` into it, as the store builds
+  a snapshot, so the record a restart answers is the one the stream described.
+- **How much.** The store's own `Limits`. A file holds at most `max_events` event lines: the
+  append that reaches the bound writes the file again with its newest three quarters behind a
+  fresh snapshot, so a long run costs a constant amount of disk and its history reads
+  `truncated` from the first sequence it no longer holds. The number of files is the number
+  of executions the store remembers: a record the bound forgets is removed from disk in the
+  same step.
+- **At start.** Every execution the journal holds is read back. One that had finished is
+  answered unchanged — its output, its times, its events. One found `queued`, `claimed`,
+  `running`, `verifying` or `cancelling` moves to `unknown_outcome` with an
+  `execution.unknown_outcome` event whose error (`unavailable`) says the server process that
+  accepted it ended and in which state; a queued one is said `claimed` first, as a silent
+  reporter's is, since the process that held it may have entered the handler. One found
+  `authorizing` was never let run and fails saying so. No separate interrupted state exists.
+- **Settled.** What a restart read back is final here: the store refuses every event about
+  it (a reconciliation is a caller's act, not this server's), a stop is answered
+  `outcome_unknown`, it holds no running slot and keeps no server from going idle, and the
+  bound forgets it as it forgets a finished one. Nothing runs it again by itself.
+- **Cursors.** Sequences are kept: `executions.events?after=<n>` with a cursor read before
+  the restart answers what follows it — the restart's own `unknown_outcome` — and nothing it
+  had seen.
+- **Keys.** An idempotency key is read back with its execution, but the digest of the input
+  is never written to disk, so a start repeated with the key after a restart is refused
+  `409 conflict` naming the execution it started, never run a second time.
+- **Damage.** A line that does not parse — the torn last line of a killed process — is
+  counted and passed over, never fatal: every complete line before it counts, and the file
+  is written again whole. A file with no snapshot is removed and counted.
+- **Secrets.** An input reaches the store already redacted by its schema, the worker scrubs
+  what it prints before a line is an event, and every string of every journal line passes
+  `redaction::redact_secrets` on its way to disk.
+- **Failures.** A write that fails is counted and logged, never fatal to the execution.
+
+`executions.list` answers what the journal said at start under `journal`: `path`,
+`recovered`, `unknown_outcome`, `damaged_lines`, `unreadable_files`, `write_failures`.
+
 ### What is not here
 
-An execution does not outlive the server that holds it. There is no durable queue, no
-retry, no schedule and no execution that survives a restart. Every limit is typed on
-`execution::store::Limits` — how many executions are remembered, how many events each, how
-long a log line may be, how many run at once, how far a subscriber may fall behind — and
-each has a defined behaviour at the bound rather than an unwritten one. Nothing above the
-store names a `Mutex`, so a durable store is a substitution rather than a rewrite.
+There is no durable queue, no retry and no schedule: an execution read back from the journal
+is a record, and nothing runs it again. Every limit is typed on `execution::store::Limits` —
+how many executions are remembered, how many events each, how long a log line may be, how
+many run at once, how far a subscriber may fall behind — and each has a defined behaviour at
+the bound rather than an unwritten one.
 
 ## Running one
 
@@ -192,10 +240,11 @@ starts sent at the same instant with one key are one execution. A key is held ex
 long as the store holds the execution it started — the bound below forgets the oldest
 finished one, and the server's memory ends with the server — and since `majordomus run`
 executes in its own process, a key given to it is held there. The guarantee is therefore
-one server's retention and no longer: a key sent again after the server restarted, or after
-its execution was forgotten, starts a new execution. Across a restart what refuses a second
-run of one issue is that issue's exclusive mesh claim (I4004, below), for as long as the
-first run's claim stands, not the key. The input is matched by the digest of its canonical
+one server's retention and no longer: a key sent again after its execution was forgotten
+starts a new execution. Across a restart the journal reads the key back without its digest,
+so a key sent again then is refused `409 conflict` naming the execution it started; what
+refuses a second run of one issue is also that issue's exclusive mesh claim (I4004, below),
+for as long as the first run's claim stands. The input is matched by the digest of its canonical
 JSON, so the order a client wrote the keys in does not matter; the digest never leaves the
 store. Without a key every start starts an execution, as before.
 
@@ -400,8 +449,9 @@ The live panel offers what the run's state allows, each answer the server's:
 - **Close**, which stops following one run (the run goes on; its Cockpit page follows it) and,
   with the last one closed, hands the panel back to the screen's refresh.
 
-The events are held in the server's memory, within its retention: a run read past that bound
-or after a restart is I4883's, a second viewer on another machine I4884's.
+The events are held in the server's memory, within its retention, and in its journal: after a
+restart the run reads `unknown_outcome` with every event the journal kept (I4480). A run read
+past the memory bound is I4883's, a second viewer on another machine I4884's.
 
 ## One plane per checkout: `majordomus run` and the server
 
@@ -432,8 +482,9 @@ serve this checkout (its lease names a URL, and the server there answers for thi
   never a phantom in the list, and never reported as completed. A run that comes back
   reconciles it with the outcome it reports; a `started` from it is passed over.
 
-What this does not change: the work runs where the run is, never in the server, and the
-history is still the server's memory — it ends with that server.
+What this does not change: the work runs where the run is, never in the server. The server
+journals a reported execution as it journals its own, so after a restart it reads
+`unknown_outcome` like any other that had not finished.
 
 ## The event protocol
 
@@ -654,8 +705,9 @@ origin. The Cockpit's content-security policy allows connections to this origin 
 
 | limit | default | at the bound |
 |---|---|---|
-| executions remembered | 200 | the oldest **finished** one is forgotten; a running one never is |
+| executions remembered | 200 | the oldest **finished** one (or one read back from the journal) is forgotten, with its journal file; a running one never is |
 | events retained per execution | 2000 | the oldest are dropped, and the snapshot and every history page say `truncated` |
+| event lines in one journal file | 2000 (`max_events`) | the file is written again with its newest 1500 behind a fresh snapshot |
 | log line | 2000 characters | cut, with a marker |
 | executions running at once | 4 | further ones wait `queued`, and `execution.queued` says how many are ahead |
 | a subscriber's queue | 512 | events are dropped for that client, which is told `stream.lagged` |
@@ -681,7 +733,8 @@ answers the ones this process is running with.
 | `not executable: 'x' is a resource: it is read, never executed` | a declarative object was named | read it with `objects.get` |
 | `invalid input: /steps: "many" is not of type "integer"` | the input does not satisfy the capability's own schema | the schema is in the OpenAPI document and on the capability's Cockpit page |
 | `409 conflict: the idempotency key 'k' already started x-… of … with a different input` | a start reused a key with another input | send the same input to be answered that execution, or a new key to start another |
-| `no execution x-… in this process` | it never ran here, or it has been forgotten | an execution lives in the server that holds it; `executions.list` says what is remembered |
+| `no execution x-… here` | it never ran here, or it has been forgotten | a server holds what it and the servers of this checkout before it accepted, within the bound; `executions.list` says what is remembered |
+| `unavailable: the server process that accepted this execution ended while it was running…` | the server was stopped or killed while the execution had not finished; it is `unknown_outcome` and is not run again | read what the capability leaves behind (a worktree, a branch, a pull request) and start it again if the work did not happen |
 | `majordomus run: no server is serving this repository, so this execution is visible to this process only…` | `run` found no server answering for this checkout | start `majordomus serve` before the run to see it there; a run never starts one |
 | `majordomus run: the server at … did not take this run's report (…)` | the server refused or did not answer; an older server has no `executions.report` | the run carries on; the reason in parentheses is the server's |
 | `unavailable: process N, which ran this execution and reported it here, has not reported for … s` | the run was killed, or lost its way to the server, for 30 s; the execution is `unknown_outcome` | the terminal that ran it has the outcome; a run that reports again reconciles it |
@@ -715,7 +768,8 @@ answers the ones this process is running with.
 | the whole path from outside the executable | behaviourally verified (`test/cases/100_execution_plane.sh`) |
 | a run reported to the server: applied once and in order, resumed after a gap, a stop handed back, a silent reporter's outcome unknown and reconciled by its return | behaviourally verified (`execution::store`) |
 | a run listed by the server while in flight, the same outcome after it, a stop asked of the server reaching the run, the plain line with no server | behaviourally verified, by polling the server (`test/cases/3024_a_run_is_seen_by_the_server.sh`) |
-| durability, retry, scheduling, an execution outliving its process | not implemented, and `Limits` is where a durable store would be substituted |
+| the journal: three executions read back after a kill, a finished one unchanged and two `unknown_outcome` with every kept event, a cursor's meaning kept, nothing run again; the bound filled past and held; a torn last line counted; a write failure never fatal; no credential in the file | behaviourally verified (`execution::journal`, `execution::store`, `tests/executions.rs`, `tests/execution_output_stream.rs`) |
+| retry, scheduling, running an execution again after a restart | not implemented: a restart answers a record, and a caller decides |
 | a capability backed by a process, with its output as `stdout`/`stderr` log events | not implemented; the event model carries the streams for it |
 | reading the client's frames, and therefore an immediate close | not implemented; the reason is in `http::ws` |
 

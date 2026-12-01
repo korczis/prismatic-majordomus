@@ -78805,6 +78805,12 @@
           "priority": "p1",
           "profile": "implementation",
           "scope": [
+            "apps/majordomus-cli/src/execution/journal.rs",
+            "apps/majordomus-cli/src/execution/mod.rs",
+            "apps/majordomus-cli/src/shared.rs",
+            "apps/majordomus-cli/tests/execution_output_stream.rs",
+            ".ai/repo/project/issues/I4924.yaml",
+            "test/cases/4873_the_ui_implement_walk_reads_an_issue.sh",
             "apps/majordomus-cli/src/execution/store.rs",
             "apps/majordomus-cli/src/execution/model.rs",
             "apps/majordomus-cli/src/execution/event.rs",
@@ -78824,7 +78830,7 @@
             "nothing-in-the-mesh-waits-on-something-dead#states-are-classified"
           ],
           "slug": "an-execution-survives-a-restart-as-a-record",
-          "updated_at": "2026-10-30",
+          "updated_at": "2026-12-01",
           "validation": [
             "bin/majordomus plan validate",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib execution",
@@ -86409,6 +86415,51 @@
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_placement",
             "test/mesh-lab/run",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4924",
+        "kind": "issue",
+        "label": "I4924",
+        "summary": "A forge that answers 201 with a chunked body opens a pull request devtask.deliver reads, not one it calls \\\"not a pull request\\\"",
+        "route": "/cockpit/objects/issue/i4924",
+        "source": ".ai/repo/project/issues/I4924.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A forge answering 201 with Transfer-Encoding: chunked and the pull request's JSON split over several chunks is read as that pull request, and devtask.deliver reports its number and URL",
+            "A chunked body past ReplyBound.bytes is refused as oversized, as a Content-Length body is",
+            "A malformed chunk size is refused with a message that names it, never fed to the JSON reader"
+          ],
+          "created_at": "2026-12-01",
+          "depends_on": [
+            "I4881"
+          ],
+          "evidence_required": [
+            "apps/majordomus-cli/src/mcp/bridge.rs"
+          ],
+          "milestone": "the-ui-implements-through-the-mesh",
+          "non_scope": [
+            "Any other change to devtask.deliver",
+            "HTTP/2 or a client library in place of the bridge's own HTTP/1.1"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/mcp/bridge.rs",
+            "apps/majordomus-cli/tests/mcp_bridge_resend.rs",
+            "test/fixtures/forge",
+            ".ai/repo/project/issues/I4924.yaml"
+          ],
+          "serves": [
+            "any-work-is-implemented-from-the-ui-through-the-mesh#the-output-streams-to-the-browser"
+          ],
+          "slug": "a-chunked-forge-reply-is-read-whole",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mcp::bridge",
             "majordomus plan validate"
           ]
         }
@@ -158205,6 +158256,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4924",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4924",
+        "target": "majordomus://issue/I4881",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4924",
+        "target": "majordomus://milestone/the-ui-implements-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -171301,8 +171367,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4648,
-      "edges": 10467,
+      "nodes": 4649,
+      "edges": 10470,
       "acyclic": false,
       "truncated": false
     }
