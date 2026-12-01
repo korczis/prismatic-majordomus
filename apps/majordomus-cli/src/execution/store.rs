@@ -365,6 +365,10 @@ struct Record {
     /// Read back from the journal at start (I4480): the process that ran it is gone, so
     /// nothing moves it again, and the bound may forget it as it forgets a finished one.
     recovered: bool,
+    /// Read back from the journal at start, whatever has happened to it since: an outcome
+    /// said unknown by the restart, not by its own reporter, which a reporter heard from
+    /// again may still settle, and so may still be asked to stop.
+    restored: bool,
     /// How many event lines its journal file holds.
     journaled: usize,
     /// When it was accepted, in nanoseconds since the epoch: what its journal orders it by.
@@ -647,6 +651,7 @@ impl ExecutionStore {
             digest: None,
             key,
             recovered: false,
+            restored: true,
             journaled: events.len(),
             accepted,
         };
@@ -1221,6 +1226,7 @@ impl ExecutionStore {
             digest: idempotency.map(|i| i.digest.clone()),
             key: idempotency.map(|i| i.key.clone()),
             recovered: false,
+            restored: false,
             journaled: 0,
             accepted: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -1560,10 +1566,10 @@ impl ExecutionStore {
                 return CancelOutcome::AlreadyFinished(state);
             }
             if state == ExecutionState::UnknownOutcome {
-                // a reporter heard from since its outcome was said unknown still runs it, and
-                // is told at its next report, as a queued one there is; for any other, a stop
-                // changes nothing
-                if record.reported.is_none() || record.recovered {
+                // a reporter heard from since a restart said its outcome unknown still runs
+                // it, and is told at its next report, as a queued one there is; for any other
+                // (an outcome its own reporter said unknown included), a stop changes nothing
+                if !record.restored || record.reported.is_none() || record.recovered {
                     return CancelOutcome::OutcomeUnknown;
                 }
                 if record.cancel_requested {

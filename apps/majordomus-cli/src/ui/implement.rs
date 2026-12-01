@@ -36,8 +36,8 @@
 //! channel replays it from its first kept event — past the memory bound, from the journal —
 //! before it goes live. What the bound dropped is named by its sequences.
 //!
-//! The panel is rendered only for an id the plan holds: an issue or a milestone `plan`
-//! derives, or an intent the index carries. Any other `?issue=`, `?milestone=` or `?intent=`
+//! The panel is rendered only for an id the repository holds: an issue, a milestone or an
+//! intent record, as `objects.get` answers it. Any other `?issue=`, `?milestone=` or `?intent=`
 //! is answered that nothing can be implemented, and the request printed for a terminal is
 //! built as JSON and shell-quoted, so no id reaches it as shell text. The panel names what
 //! bounds it in the browser: the most events the server replays for one run
@@ -71,18 +71,20 @@ pub const WORK: &str = "devtask.run";
 /// run beyond it is shown in the state the server rendered, and its own page follows it.
 pub const FOLLOW_MAX: usize = 8;
 
-/// Whether the plan holds `id` as a `kind`: an issue or a milestone `plan` derives, or an
-/// intent the index carries. The panel is rendered for nothing else.
+/// Whether the repository holds `id` as a `kind`: an issue, a milestone or an intent record,
+/// as `objects.get` answers it (ADR 0012: a page reads what a capability answered, never the
+/// index). The panel is rendered for nothing else.
 fn held(ctx: &Context, kind: &str, id: &str) -> bool {
-    match kind {
-        "issue" => crate::plan::Plan::build(&ctx.index).issue(id).is_some(),
-        "milestone" => crate::plan::Plan::build(&ctx.index).milestone(id).is_some(),
-        _ => ctx
-            .index
-            .objects
-            .iter()
-            .any(|o| o.kind == crate::intent::INTENT && o.identity == id),
-    }
+    let kind = match kind {
+        "issue" => crate::plan::ISSUE,
+        "milestone" => crate::plan::MILESTONE,
+        _ => crate::intent::INTENT,
+    };
+    ctx.execute(
+        "objects.get",
+        json!({ "uri": format!("majordomus://{kind}/{id}") }),
+    )
+    .is_ok()
 }
 
 /// The issues a panel of `kind` and `id` starts: the issue itself, the issues of a milestone,
