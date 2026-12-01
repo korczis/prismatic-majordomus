@@ -1,0 +1,34 @@
+id: "I4932"
+milestone: "the-mesh-works-out-of-the-box"
+title: "The owner's iMac, which runs a hub and is trusted, is a declared rendezvous endpoint, and a trusted hub left undeclared is refused"
+slug: "the-imac-hub-is-a-declared-rendezvous"
+priority: "p2"
+profile: "implementation"
+parallel_safe: true
+objective: "Declare the hub the owner's iMac (aaba18ea) already runs as a rendezvous endpoint of this repository's mesh, by its tailnet address, so that every server of the fleet registers with it, and hold the declaration to the rule its drift broke: every machine under trust.allow runs a hub, so every trusted node id is named over an endpoint, unless its key says it runs none."
+why: "The owner asked on 2026-12-01: \"jsou zapojeni do mesh vsechny machines na tailscales via service/systemd/launchd/brewservice?\" (are all the machines on tailscale joined to the mesh through a service: systemd, launchd or brew services?). The answer observed that day: yes, all five live tailnet machines run a hub as a service — lundra and jetson as systemd user units with lingering on, the two MacBook Pros and the iMac as the launchd agent dev.majordomus.hub (majordomus serve --host 0.0.0.0 --port 8791 --idle 0, RunAtLoad, KeepAlive) — but the declaration says otherwise for one of them. The iMac (node aaba18ea, tailnet host imac-4, 100.122.86.48; LAN 192.168.100.50) answers on http://100.122.86.48:8791, its key aaadec26... is in trust.allow, and it is linked in the live mesh (runtime aaba18ea-6dcfd1480164dfd2, 11 handshakes and 10 reconnects), yet rendezvous.endpoints lists jetson, lundra and the two MacBook Pros and not the iMac. It reaches the fleet only through multicast on its segment and the tailscale provider, and no server whose declaration is the repository's dials it: declaration and reality drifted, and nothing refused the drift."
+current_state: "Verified on origin/master cbbca8e33af. .ai/repo/mesh/majordomus.yaml declares six rendezvous endpoints (jetson LAN and tailnet, lundra LAN and tailnet, 641bdb94 and 5d81b5c9 by tailnet) and five keys under trust.allow, aaba18ea (the iMac) among them; its header comment enumerates the hubs as jetson, lundra and the owner's two MacBook Pros. docs/MESH.md, \"This repository's mesh\", names the same four hubs in its rendezvous row and in \"Where the hubs are\". test/cases/494_the_mesh_is_declared_and_held.sh refuses a declaration with no hub or with fewer keys than the trust row names, and test/cases/491_the_mesh_is_on_here.sh holds every hub to a private or tailnet address; neither relates a trusted machine to an endpoint, so a trusted hub left out of rendezvous.endpoints passes every case."
+desired_state: "rendezvous.endpoints lists http://100.122.86.48:8791 right after the second MacBook Pro's entry, under the comment `the owner's iMac (aaba18ea): tailnet` (its LAN address is a DHCP lease, as the MacBooks' are), and the comments over jetson's and lundra's endpoints name their node ids. The header comment and docs/MESH.md name the iMac among the hubs, say every trusted machine runs a hub, and record the services observed on 2026-12-01. Case 494 refuses a declaration in which a node id that opens a trust.allow comment is named in no endpoint comment, unless that comment says `(no hub)`."
+scope:
+  - ".ai/repo/mesh/majordomus.yaml"
+  - ".ai/repo/project/issues/I4932.yaml"
+  - "docs/MESH.md"
+  - "test/cases/494_the_mesh_is_declared_and_held.sh"
+non_scope:
+  - "The hosted hub's https endpoint and key (I3827)"
+  - "Declaring the iMac's LAN address, which DHCP moves"
+  - "A typed installer for the hub's launchd agent or systemd unit (ADR 0059)"
+  - "Deriving the hub set from the live mesh or the tailnet instead of the reviewed declaration"
+acceptance_criteria:
+  - "The committed declaration lists http://100.122.86.48:8791 under rendezvous.endpoints, the index reads it, and case 491 still holds it to a tailnet address"
+  - "Case 494 passes over the committed declaration: every node id that opens a trust.allow comment is named over an endpoint"
+  - "Negative: case 494 derives the declaration without the iMac's endpoint and its check names aaba18ea"
+  - "Negative: the same declaration with the iMac's key marked (no hub) owes no endpoint"
+  - "majordomus mesh doctor and majordomus plan validate hold"
+validation:
+  - "MJ_TEST_JOBS=2 bash test/run.sh 491_the_mesh_is_on_here 494_the_mesh_is_declared_and_held"
+  - "majordomus plan validate"
+evidence_required:
+  - "test_the_imac_hub_is_a_declared_rendezvous"
+depends_on: []
+updated_at: 2026-12-01

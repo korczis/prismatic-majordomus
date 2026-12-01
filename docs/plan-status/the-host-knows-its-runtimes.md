@@ -59,3 +59,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3184` | shares docs/MESH.md with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I3184` | shares apps/majordomus-cli/src/capability/builtin/server.rs with I4854; they may not run concurrently |
 | WARN | `scope_conflict` | `I3184` | shares README.md with I4858; they may not run concurrently |
+| WARN | `scope_conflict` | `I3184` | shares docs/MESH.md with I4932; they may not run concurrently |

@@ -88094,6 +88094,49 @@
         }
       },
       {
+        "id": "majordomus://issue/I4932",
+        "kind": "issue",
+        "label": "I4932",
+        "summary": "The owner's iMac, which runs a hub and is trusted, is a declared rendezvous endpoint, and a trusted hub left undeclared is refused",
+        "route": "/cockpit/objects/issue/i4932",
+        "source": ".ai/repo/project/issues/I4932.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The committed declaration lists http://100.122.86.48:8791 under rendezvous.endpoints, the index reads it, and case 491 still holds it to a tailnet address",
+            "Case 494 passes over the committed declaration: every node id that opens a trust.allow comment is named over an endpoint",
+            "Negative: case 494 derives the declaration without the iMac's endpoint and its check names aaba18ea",
+            "Negative: the same declaration with the iMac's key marked (no hub) owes no endpoint",
+            "majordomus mesh doctor and majordomus plan validate hold"
+          ],
+          "depends_on": [],
+          "evidence_required": [
+            "test_the_imac_hub_is_a_declared_rendezvous"
+          ],
+          "milestone": "the-mesh-works-out-of-the-box",
+          "non_scope": [
+            "The hosted hub's https endpoint and key (I3827)",
+            "Declaring the iMac's LAN address, which DHCP moves",
+            "A typed installer for the hub's launchd agent or systemd unit (ADR 0059)",
+            "Deriving the hub set from the live mesh or the tailnet instead of the reviewed declaration"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/mesh/majordomus.yaml",
+            ".ai/repo/project/issues/I4932.yaml",
+            "docs/MESH.md",
+            "test/cases/494_the_mesh_is_declared_and_held.sh"
+          ],
+          "slug": "the-imac-hub-is-a-declared-rendezvous",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "MJ_TEST_JOBS=2 bash test/run.sh 491_the_mesh_is_on_here 494_the_mesh_is_declared_and_held",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -160480,6 +160523,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4932",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4932",
+        "target": "majordomus://milestone/the-mesh-works-out-of-the-box",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -173596,8 +173649,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4690,
-      "edges": 10564,
+      "nodes": 4691,
+      "edges": 10566,
       "acyclic": false,
       "truncated": false
     }
