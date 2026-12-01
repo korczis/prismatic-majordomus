@@ -50,7 +50,11 @@ pub const DELIVER: &str = "devtask.deliver";
 fn member_of(ctx: &Context, capability: &str, pointer: &str) -> Option<String> {
     ctx.execute("capabilities.describe", json!({ "id": capability }))
         .ok()
-        .and_then(|d| d.pointer(pointer).and_then(Value::as_str).map(str::to_string))
+        .and_then(|d| {
+            d.pointer(pointer)
+                .and_then(Value::as_str)
+                .map(str::to_string)
+        })
 }
 
 /// The Implement panel for `kind` (`issue`, `milestone` or `intent`) and `id`.

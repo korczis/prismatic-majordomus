@@ -102,7 +102,10 @@ impl Live {
         let mut seen = Vec::new();
         while Instant::now() < deadline {
             let Some(frame) = self.next() else { break };
-            if frame["type"].as_str().is_some_and(|t| t.starts_with("stream.")) {
+            if frame["type"]
+                .as_str()
+                .is_some_and(|t| t.starts_with("stream."))
+            {
                 continue;
             }
             let done = stop(&frame);
@@ -172,7 +175,10 @@ fn implement(s: &Served, issue: &str) -> String {
         None,
     );
     assert_eq!(status, 200, "{preview}");
-    let token = preview["confirmation"]["token"].as_str().unwrap().to_string();
+    let token = preview["confirmation"]["token"]
+        .as_str()
+        .unwrap()
+        .to_string();
     let (status, started) = post(
         s,
         "/api/v1/devtask/start",
@@ -253,19 +259,29 @@ fn a_run_streams_its_lines_in_order_bounded_and_scrubbed_and_cancel_stops_its_pr
         .filter(|(_, f)| f["type"] == "execution.issue_claim")
         .map(|(_, f)| f["data"]["standing"].as_str().unwrap())
         .collect::<Vec<_>>();
-    assert_eq!(held.last(), Some(&"held"), "the run holds the issue's claim: {held:?}");
+    assert_eq!(
+        held.last(),
+        Some(&"held"),
+        "the run holds the issue's claim: {held:?}"
+    );
     let lines = log_lines(&frames);
     let stdout: Vec<&str> = lines
         .iter()
         .filter(|(_, stream, _)| stream == "stdout")
         .map(|(_, _, m)| m.as_str())
         .collect();
-    assert_eq!(&stdout[..3], [
-        "line 1 of the work on I0001",
-        "line 2 of the work on I0001",
-        "line 3 of the work on I0001",
-    ]);
-    assert_eq!(stdout[3], "the worker sees GH_TOKEN=«credential»", "{stdout:?}");
+    assert_eq!(
+        &stdout[..3],
+        [
+            "line 1 of the work on I0001",
+            "line 2 of the work on I0001",
+            "line 3 of the work on I0001",
+        ]
+    );
+    assert_eq!(
+        stdout[3], "the worker sees GH_TOKEN=«credential»",
+        "{stdout:?}"
+    );
     assert_eq!(stdout.last(), Some(&"waiting to be cancelled"));
     assert!(lines
         .iter()
@@ -276,7 +292,11 @@ fn a_run_streams_its_lines_in_order_bounded_and_scrubbed_and_cancel_stops_its_pr
     assert!(long.ends_with('…'), "the cut is marked");
     // arriving as written, a fifth of a second apart, never in one batch at the end
     let first = lines.iter().find(|l| l.2.starts_with("line 1")).unwrap().0;
-    let last = lines.iter().find(|l| l.2 == "waiting to be cancelled").unwrap().0;
+    let last = lines
+        .iter()
+        .find(|l| l.2 == "waiting to be cancelled")
+        .unwrap()
+        .0;
     assert!(
         last.duration_since(first) >= Duration::from_millis(500),
         "the lines arrived together: {:?}",
