@@ -132,6 +132,14 @@ pub fn reaches_loopback(host: &str) -> bool {
 }
 
 /// What a listener already on a port turned out to be (I4890).
+///
+/// ```
+/// use majordomus_cli::http::server::{probe_listener, HolderKind};
+/// // a listener that accepts and never answers is silent
+/// let quiet = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+/// let url = format!("http://{}", quiet.local_addr().unwrap());
+/// assert_eq!(probe_listener(&url).unwrap().kind, HolderKind::Silent);
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum HolderKind {
     /// A Majordomus server, by what its index says it serves.
@@ -176,6 +184,15 @@ pub struct Holder {
 
 impl Holder {
     /// The checkout a Majordomus holder serves, `None` for any other listener.
+    ///
+    /// ```
+    /// use majordomus_cli::http::server::{Holder, HolderKind};
+    /// let ours = Holder { address: "127.0.0.1:8741".into(), kind: HolderKind::Majordomus {
+    ///     version: "1.4.0".into(), repository: "r".into(), repository_id: "c0de".into() } };
+    /// assert_eq!(ours.repository_id(), Some("c0de"));
+    /// let other = Holder { kind: HolderKind::Silent, ..ours };
+    /// assert_eq!(other.repository_id(), None);
+    /// ```
     pub fn repository_id(&self) -> Option<&str> {
         match &self.kind {
             HolderKind::Majordomus { repository_id, .. } => Some(repository_id),
@@ -211,8 +228,8 @@ impl std::fmt::Display for Holder {
 }
 
 /// Who listens at `url` (`http://host:port`), or `None` when nothing accepts a connection
-/// there (I4890). Bounded as a whole: [`HOLDER_CONNECT`] to accept, then [`HOLDER_ANSWER`]
-/// for the request and the entire reply, however the holder sends it.
+/// there (I4890). Bounded as a whole: half a second to accept, then one second for the
+/// request and the entire reply, however the holder sends it.
 ///
 /// ```
 /// use majordomus_cli::http::server::probe_listener;

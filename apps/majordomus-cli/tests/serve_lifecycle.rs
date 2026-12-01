@@ -997,8 +997,8 @@ fn ensure_is_not_held_by_a_holder_that_streams_on_the_port_it_asks_for() {
             std::thread::spawn(move || {
                 let mut buf = [0u8; 4096];
                 let _ = stream.read(&mut buf);
-                let _ = stream
-                    .write_all(b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n\r\n");
+                let _ =
+                    stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n\r\n");
                 while stream.write_all(b"data: tick\n\n").is_ok() {
                     std::thread::sleep(Duration::from_millis(50));
                 }
