@@ -19,6 +19,8 @@ scope:
   - ".ai/repo/project/issues/I4842.yaml"
 non_scope:
   - "Composing tops as a capability (ADR 0167:132-135)"
+serves:
+  - "a-version-follows-every-session#measured"
 acceptance_criteria:
   - "Case 4830: under landing a plain bump exits non-zero and writes nothing; --allocate writes the allocation and prints its Version-Allocated trailer"
   - "Case 112 passes unchanged"
@@ -30,6 +32,4 @@ evidence_required:
   - "suite"
 depends_on:
   - I4838
-serves:
-  - "a-version-follows-every-session#measured"
 created_at: 2026-11-29

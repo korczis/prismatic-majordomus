@@ -28,6 +28,8 @@ non_scope:
   - "Flipping .ai/repo/policy.yaml (I4844, the landing seat's)"
   - "version.yml (I4841)"
   - "release next's own policy source (the working tree, capability/builtin/release.rs:440-443)"
+serves:
+  - "a-version-follows-every-session#measured"
 acceptance_criteria:
   - "Case 4830: under off the gate refuses an additive change with exit 10, as case 112 does"
   - "Case 4830: under master's landing policy a branch that does not touch the version exits 0 and its JSON carries landing.allocated.next_version and the note version-allocated-at-landing"
@@ -41,6 +43,4 @@ validation:
 evidence_required:
   - "suite"
 depends_on: []
-serves:
-  - "a-version-follows-every-session#measured"
 created_at: 2026-11-29

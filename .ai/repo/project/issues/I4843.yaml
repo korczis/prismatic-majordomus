@@ -20,6 +20,8 @@ scope:
   - ".ai/repo/project/issues/I4843.yaml"
 non_scope:
   - "The guarded lander outside the repository (a precondition of I4844)"
+serves:
+  - "a-version-follows-every-session#measured"
 acceptance_criteria:
   - "Case 1060: after tag v0.4.0 and master at 0.5.0, a pull request adding v0.4.0.yaml with docs/INSTALL.md reports floor none; an edit of a written record still owes minor"
   - "A CarriesMaster head that does not carry its allocation is needs_refresh version_unallocated"
@@ -32,6 +34,4 @@ evidence_required:
   - "suite"
 depends_on:
   - I4838
-serves:
-  - "a-version-follows-every-session#measured"
 created_at: 2026-11-29
