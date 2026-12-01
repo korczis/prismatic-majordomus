@@ -17,6 +17,7 @@
 
 [Website](https://majordomus.dev) ·
 **[The challenge: watch it refuse an agent](https://majordomus.dev/challenge/)** ·
+[The film](https://korczis.github.io/majordomus-reel/) ·
 [CLI reference](docs/CLI.md) ·
 [File schemas](docs/SCHEMAS.md) ·
 [What is guaranteed, advisory, planned, or rejected](docs/SITE_CLAIMS.md) ·
@@ -93,6 +94,7 @@ generated from this repository at every publication:
 | [How the site is derived](https://majordomus.dev/architecture/) | the website as a projection of the repository | Mermaid |
 | [Why you need this](https://majordomus.dev/why/) | the operational failure modes AI-heavy teams meet, and what Majordomus does and does not do about each | Cytoscape.js |
 | [The challenge](https://majordomus.dev/challenge/) | an agent strays, claims it is done and comes back; watch it being refused | recorded run |
+| [The film](https://korczis.github.io/majordomus-reel/) | every feature in one vertical film, narration, frames and sound rendered from code, its facts derived from the release | p5.js, Cytoscape.js, Apache ECharts |
 
 Two of them as they stand at the last publication, each a link to the live chart:
 
@@ -553,7 +555,10 @@ Unknown keys anywhere are errors, so a typo fails loudly.
 - not a prompt library or a memory system
 - not a daemon, database, queue, or hosted service; the Rust executable's `mcp` and
   `serve` are processes a client or a person starts and owns, one shared server per
-  repository on the loopback interface that ends when its last client leaves. Most of what
+  repository on the loopback interface that ends when its last client leaves. The host's
+  inventory of those servers (`majordomus runtimes --host`) needs no process of its own: it
+  is read from each checkout's lease, found through a disposable cache of checkout roots and
+  the process table, by whoever asks. Most of what
   they serve reads; the capabilities whose registry effect is `repository_mutation` write
   the repository, and the `initialize` instructions every client reads name them
   ([`docs/MCP.md`](docs/MCP.md))
