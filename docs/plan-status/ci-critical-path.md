@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [ci-critical-path](https://majordomus.dev/plan/ci-critical-path/) | ACTIVE | 26/53 | 17 | 10 | 0 | 0 | 0 | The change-to-verdict path runs p50 under 40 s and p95 under 60 s warm, and merge-to-verified-deploy p50 under 45 s and p95 under 60 s, measured on GitHub with warm, partial and cold reported apart, every skip of a gate explained by the repository's own impact model, and no required test removed, skipped or made advisory to reach the number. |
+| [ci-critical-path](https://majordomus.dev/plan/ci-critical-path/) | ACTIVE | 27/53 | 16 | 10 | 0 | 0 | 0 | The change-to-verdict path runs p50 under 40 s and p95 under 60 s warm, and merge-to-verified-deploy p50 under 45 s and p95 under 60 s, measured on GitHub with warm, partial and cold reported apart, every skip of a gate explained by the repository's own impact model, and no required test removed, skipped or made advisory to reach the number. |
 
 ## Issues
 
@@ -37,7 +37,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3942](https://majordomus.dev/plan/i3942/) | READY | 0 | — | Linux's per-argument cap is measured on every host, so an oversized jq argument fails where it is written |
 | [I3943](https://majordomus.dev/plan/i3943/) | DONE | 0 | — | A second list of gates outside the model is found when it is put back |
 | [I3944](https://majordomus.dev/plan/i3944/) | BLOCKED | 1 | I3937 | The two readers of the CI model give every gate, and the plan, the same reason in the same words |
-| [I3945](https://majordomus.dev/plan/i3945/) | READY | 0 | — | The site generator's input list reaches jq through a file, not as one command-line argument |
+| [I3945](https://majordomus.dev/plan/i3945/) | DONE | 0 | — | The site generator's input list reaches jq through a file, not as one command-line argument |
 | [I3946](https://majordomus.dev/plan/i3946/) | BLOCKED | 2 | I3944 | Every gate of the CI model declares its lane, and both readers refuse a lane they cannot read |
 | [I3947](https://majordomus.dev/plan/i3947/) | BLOCKED | 3 | I3946 | A plan asked at a tier selects only the lanes that tier runs, and both readers of the CI model agree on it |
 | [I3949](https://majordomus.dev/plan/i3949/) | DONE | 0 | — | A printf piped into grep -q under pipefail is refused, and a here-string replaces it |
@@ -133,7 +133,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I3937; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I3938; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I3942; they may not run concurrently |
-| WARN | `scope_conflict` | `I2115` | shares scripts/generate-site-data with I3945; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I3961; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I3973; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I3974; they may not run concurrently |
@@ -468,7 +467,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2350` | shares .ai/repo/ci/gates.yaml with I4862; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4863; they may not run concurrently |
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I3837; they may not run concurrently |
-| WARN | `scope_conflict` | `I3825` | shares test/cases with I3843; they may not run concurrently |
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I3932; they may not run concurrently |
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I3992; they may not run concurrently |
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I4001; they may not run concurrently |
@@ -519,7 +517,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3937` | shares .ai/repo/ci/gates.yaml with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I3937` | shares test/cases/94_ci_plan.sh with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I3937` | shares .ai/repo/ci/gates.yaml with I4862; they may not run concurrently |
-| WARN | `scope_conflict` | `I3945` | shares scripts/generate-site-data with I4862; they may not run concurrently |
 | WARN | `scope_conflict` | `I4154` | shares apps/majordomus-cli/src/http/follow.rs with I4481; they may not run concurrently |
 | WARN | `scope_conflict` | `I4154` | shares apps/majordomus-cli/src/http/follow.rs with I4856; they may not run concurrently |
 | WARN | `scope_conflict` | `I4513` | shares scripts/pages with I4533; they may not run concurrently |
