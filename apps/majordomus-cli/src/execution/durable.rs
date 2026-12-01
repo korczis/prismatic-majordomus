@@ -63,7 +63,7 @@ struct Line {
 /// What the journal said when the store opened it, for `executions.list` and the log.
 ///
 /// ```
-/// use majordomus_cli::execution::journal::JournalStatus;
+/// use majordomus_cli::execution::JournalStatus;
 /// let status = JournalStatus::default();
 /// assert_eq!((status.recovered, status.damaged_lines), (0, 0));
 /// ```
@@ -103,25 +103,25 @@ pub struct Recovered {
 
 /// The journal of one checkout's executions.
 #[derive(Debug)]
-pub struct Journal {
+pub struct ExecutionJournal {
     dir: PathBuf,
 }
 
-impl Journal {
+impl ExecutionJournal {
     /// The journal in `dir`, created when it is not there.
-    pub fn open(dir: &Path) -> std::io::Result<Journal> {
+    pub fn in_dir(dir: &Path) -> std::io::Result<ExecutionJournal> {
         std::fs::create_dir_all(dir)?;
-        Ok(Journal {
+        Ok(ExecutionJournal {
             dir: dir.to_path_buf(),
         })
     }
 
-    /// The directory.
+    /// The directory the files are in, for a message that names where a write failed.
     pub fn dir(&self) -> &Path {
         &self.dir
     }
 
-    /// The file of one execution.
+    /// The file of one execution: `<id>.jsonl` in the directory, whether it exists or not.
     pub fn file(&self, id: &ExecutionId) -> PathBuf {
         self.dir.join(format!("{id}.jsonl"))
     }
@@ -132,7 +132,8 @@ impl Journal {
         std::fs::write(self.file(&snapshot.id), snapshot_line(snapshot, accepted))
     }
 
-    /// Append one event.
+    /// Append one event to its execution's file, which [`Self::accept`] must have started:
+    /// an execution with no file is an error, never a file begun mid-stream.
     pub fn append_event(&self, event: &ExecutionEvent) -> std::io::Result<()> {
         self.append(
             &event.execution_id,
@@ -370,7 +371,7 @@ mod tests {
     #[test]
     fn a_file_reads_back_its_last_snapshot_and_its_events_and_counts_what_it_cannot_read() {
         let dir = tempfile::tempdir().unwrap();
-        let journal = Journal::open(&dir.path().join("executions")).unwrap();
+        let journal = ExecutionJournal::in_dir(&dir.path().join("executions")).unwrap();
         let id = ExecutionId::fresh();
         journal.accept(&snapshot(&id), 1).unwrap();
         for n in 1..=3 {
@@ -404,7 +405,7 @@ mod tests {
     #[test]
     fn a_gap_starts_the_kept_run_again_and_compaction_keeps_the_newest() {
         let dir = tempfile::tempdir().unwrap();
-        let journal = Journal::open(dir.path()).unwrap();
+        let journal = ExecutionJournal::in_dir(dir.path()).unwrap();
         let id = ExecutionId::fresh();
         journal.accept(&snapshot(&id), 1).unwrap();
         for n in [1, 2, 5, 6, 7] {
@@ -443,7 +444,7 @@ mod tests {
     #[test]
     fn read_all_skips_strangers_removes_leftovers_and_files_with_no_snapshot() {
         let dir = tempfile::tempdir().unwrap();
-        let journal = Journal::open(dir.path()).unwrap();
+        let journal = ExecutionJournal::in_dir(dir.path()).unwrap();
         let kept = ExecutionId::fresh();
         journal.accept(&snapshot(&kept), 1).unwrap();
         let headless = ExecutionId::fresh();
@@ -472,7 +473,7 @@ mod tests {
     #[test]
     fn no_credential_the_redactor_knows_reaches_the_file() {
         let dir = tempfile::tempdir().unwrap();
-        let journal = Journal::open(dir.path()).unwrap();
+        let journal = ExecutionJournal::in_dir(dir.path()).unwrap();
         let token = format!("{}{}", "ghp_", "a".repeat(36));
         let id = ExecutionId::fresh();
         let mut accepted = snapshot(&id);
@@ -497,7 +498,7 @@ mod tests {
     #[test]
     fn a_failure_to_read_or_write_is_an_error_not_a_panic() {
         let dir = tempfile::tempdir().unwrap();
-        let journal = Journal::open(dir.path()).unwrap();
+        let journal = ExecutionJournal::in_dir(dir.path()).unwrap();
         let id = ExecutionId::fresh();
         assert!(
             journal.append_event(&log(&id, 1)).is_err(),
@@ -517,11 +518,11 @@ mod tests {
         std::fs::create_dir(dir.path().join(format!("{other}.jsonl.partial"))).unwrap();
         assert!(journal.compact(&snapshot(&other), 1, 1).is_err());
         // the directory itself gone from under the journal
-        let gone = Journal::open(&dir.path().join("gone")).unwrap();
+        let gone = ExecutionJournal::in_dir(&dir.path().join("gone")).unwrap();
         std::fs::remove_dir(gone.dir()).unwrap();
         assert!(gone.read_all().is_err());
         let blocked = dir.path().join("blocked");
         std::fs::write(&blocked, "a file").unwrap();
-        assert!(Journal::open(&blocked.join("executions")).is_err());
+        assert!(ExecutionJournal::in_dir(&blocked.join("executions")).is_err());
     }
 }

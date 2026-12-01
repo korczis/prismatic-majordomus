@@ -131,7 +131,7 @@ asked of it answers `outcome_unknown` and changes nothing.
 
 ### Across a restart: the journal
 
-A server keeps a journal of what it accepted (I4480, `execution::journal`), so that an
+A server keeps a journal of what it accepted (I4480, `execution::durable`), so that an
 execution outlives the process that accepted it as a **record**, never as work that runs
 again. The server of a checkout opens it before its first request; a command run alone keeps
 none.
@@ -768,7 +768,7 @@ answers the ones this process is running with.
 | the whole path from outside the executable | behaviourally verified (`test/cases/100_execution_plane.sh`) |
 | a run reported to the server: applied once and in order, resumed after a gap, a stop handed back, a silent reporter's outcome unknown and reconciled by its return | behaviourally verified (`execution::store`) |
 | a run listed by the server while in flight, the same outcome after it, a stop asked of the server reaching the run, the plain line with no server | behaviourally verified, by polling the server (`test/cases/3024_a_run_is_seen_by_the_server.sh`) |
-| the journal: three executions read back after a kill, a finished one unchanged and two `unknown_outcome` with every kept event, a cursor's meaning kept, nothing run again; the bound filled past and held; a torn last line counted; a write failure never fatal; no credential in the file | behaviourally verified (`execution::journal`, `execution::store`, `tests/executions.rs`, `tests/execution_output_stream.rs`) |
+| the journal: three executions read back after a kill, a finished one unchanged and two `unknown_outcome` with every kept event, a cursor's meaning kept, nothing run again; the bound filled past and held; a torn last line counted; a write failure never fatal; no credential in the file | behaviourally verified (`execution::durable`, `execution::store`, `tests/executions.rs`, `tests/execution_output_stream.rs`) |
 | retry, scheduling, running an execution again after a restart | not implemented: a restart answers a record, and a caller decides |
 | a capability backed by a process, with its output as `stdout`/`stderr` log events | not implemented; the event model carries the streams for it |
 | reading the client's frames, and therefore an immediate close | not implemented; the reason is in `http::ws` |

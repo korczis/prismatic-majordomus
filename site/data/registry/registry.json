@@ -6,7 +6,7 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "e07b1f48d96244cc8dc61898c1fb095c92448f38e81d4f59374d91803d5eb628",
+    "fingerprint": "f1903f94133d9d529bfb55e8c4296dbee1d144a413ca3088fba85ecc2fa45cbf",
     "summary": {
       "total": 4171,
       "builtin": 237,
@@ -35993,7 +35993,7 @@
                   "unreadable_files",
                   "write_failures"
                 ],
-                "description": "What the journal said when the store opened it, for `executions.list` and the log.\n\n```\nuse majordomus_cli::execution::journal::JournalStatus;\nlet status = JournalStatus::default();\nassert_eq!((status.recovered, status.damaged_lines), (0, 0));\n```"
+                "description": "What the journal said when the store opened it, for `executions.list` and the log.\n\n```\nuse majordomus_cli::execution::JournalStatus;\nlet status = JournalStatus::default();\nassert_eq!((status.recovered, status.damaged_lines), (0, 0));\n```"
               }
             }
           }
@@ -102646,7 +102646,7 @@
     ]
   },
   "index": {
-    "fingerprint": "06dadd7dcf07e6d6f897b56c1a03210d0a3ceb5cd1049f4b17d3e9911365e574",
+    "fingerprint": "00c0096392c8e66af3f0d970dd9c26d8f39c9e8f9ab40c7a71336434e24e03da",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {

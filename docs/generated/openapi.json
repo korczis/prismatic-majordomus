@@ -47150,7 +47150,7 @@
           "unreadable_files",
           "write_failures"
         ],
-        "description": "What the journal said when the store opened it, for `executions.list` and the log.\n\n```\nuse majordomus_cli::execution::journal::JournalStatus;\nlet status = JournalStatus::default();\nassert_eq!((status.recovered, status.damaged_lines), (0, 0));\n```"
+        "description": "What the journal said when the store opened it, for `executions.list` and the log.\n\n```\nuse majordomus_cli::execution::JournalStatus;\nlet status = JournalStatus::default();\nassert_eq!((status.recovered, status.damaged_lines), (0, 0));\n```"
       },
       "JournalTallies": {
         "type": "object",

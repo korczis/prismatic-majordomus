@@ -12,7 +12,7 @@
 //! reading the snapshot and a client reading the stream can never disagree about what
 //! happened, only about how much of it they have seen.
 //!
-//! A server keeps a journal behind the store (I4480, [`super::journal`]): once
+//! A server keeps a journal behind the store (I4480, `execution::durable`): once
 //! [`ExecutionStore::open_journal`] has been called, every accepted execution and every event
 //! is appended to `.ai/local/state/executions/`, under the same [`Limits`], and the next
 //! server reads it back at start. What it finds unfinished there it answers as
@@ -27,8 +27,8 @@ use std::time::{Duration, Instant};
 
 use serde_json::Value;
 
+use super::durable::{ExecutionJournal, JournalStatus, Recovered, JOURNAL_DIR};
 use super::event::{EventPayload, ExecutionEvent};
-use super::journal::{Journal, JournalStatus, Recovered, JOURNAL_DIR};
 use super::model::{
     Actor, Execution, ExecutionError, ExecutionId, ExecutionState, IdempotencyKey, ProgressView,
     RepositoryRef, StepState, StepView,
@@ -418,7 +418,7 @@ pub struct ExecutionStore {
     inner: Mutex<Inner>,
     next_subscriber: AtomicU64,
     /// The journal, once [`ExecutionStore::open_journal`] opened one.
-    journal: OnceLock<Journal>,
+    journal: OnceLock<ExecutionJournal>,
     /// How many journal writes failed.
     journal_failures: AtomicUsize,
 }
@@ -474,10 +474,14 @@ impl ExecutionStore {
     /// assert!(after.publish(&id, EventPayload::Started).is_none(), "never run again");
     /// ```
     pub fn open_journal(&self, root: &Path) -> std::io::Result<JournalStatus> {
-        let opened = Journal::open(&root.join(JOURNAL_DIR))?;
+        let opened = ExecutionJournal::in_dir(&root.join(JOURNAL_DIR))?;
         let journal = self.journal.get_or_init(|| opened);
-        let (mut found, unreadable_files) = journal.read_all()?;
-        found.sort_by(|a, b| (a.accepted, &a.snapshot.id).cmp(&(b.accepted, &b.snapshot.id)));
+        let (read, unreadable_files) = journal.read_all()?;
+        // oldest accepted first, as the store held them: what the bound forgets first
+        let found: BTreeMap<(u64, ExecutionId), Recovered> = read
+            .into_iter()
+            .map(|r| ((r.accepted, r.snapshot.id.clone()), r))
+            .collect();
         let mut status = JournalStatus {
             path: JOURNAL_DIR.to_string(),
             unreadable_files,
@@ -486,7 +490,7 @@ impl ExecutionStore {
         let mut published = Vec::new();
         {
             let mut inner = self.lock();
-            for recovered in found {
+            for recovered in found.into_values() {
                 status.recovered += 1;
                 status.damaged_lines += recovered.damaged;
                 let damaged = recovered.damaged > 0;
@@ -592,6 +596,16 @@ impl ExecutionStore {
 
     /// What the journal said when it was opened, with the writes that failed since; `None`
     /// when this store keeps no journal.
+    ///
+    /// ```
+    /// use majordomus_cli::execution::{ExecutionStore, Limits};
+    /// let store = ExecutionStore::new(Limits::default());
+    /// assert!(store.journal_status().is_none(), "a command run alone keeps none");
+    /// let root = tempfile::tempdir().unwrap();
+    /// store.open_journal(root.path()).unwrap();
+    /// let status = store.journal_status().unwrap();
+    /// assert_eq!((status.path.as_str(), status.write_failures), (".ai/local/state/executions", 0));
+    /// ```
     pub fn journal_status(&self) -> Option<JournalStatus> {
         let mut status = self.lock().journal_status.clone()?;
         status.write_failures = self.journal_failures.load(Ordering::Relaxed);
@@ -601,7 +615,7 @@ impl ExecutionStore {
     /// One write to the journal, when there is one. A failure is counted and logged and never
     /// fails the execution: the work is the point, and its record is a convenience a restart
     /// reads.
-    fn journal_write(&self, write: impl FnOnce(&Journal) -> std::io::Result<()>) {
+    fn journal_write(&self, write: impl FnOnce(&ExecutionJournal) -> std::io::Result<()>) {
         if let Some(journal) = self.journal.get() {
             if let Err(e) = write(journal) {
                 self.journal_failures.fetch_add(1, Ordering::Relaxed);
@@ -1338,6 +1352,29 @@ impl ExecutionStore {
 
     /// How many executions keep this server busy: those not finished, less the ones read
     /// back from the journal, which nothing will move again. What the idle timer reads.
+    ///
+    /// ```
+    /// use majordomus_cli::execution::{Actor, ActorKind, EventPayload, ExecutionId};
+    /// use majordomus_cli::execution::{ExecutionStore, Limits, RepositoryRef};
+    /// let root = tempfile::tempdir().unwrap();
+    /// let start = |store: &ExecutionStore| {
+    ///     let id = ExecutionId::fresh();
+    ///     store.create(id.clone(), "demo.x", "Demo", serde_json::json!({}), true,
+    ///         Actor::of(ActorKind::Internal),
+    ///         RepositoryRef { name: "r".into(), id: "r".into(), branch: None });
+    ///     store.publish(&id, EventPayload::Started);
+    /// };
+    /// let before = ExecutionStore::new(Limits::default());
+    /// before.open_journal(root.path()).unwrap();
+    /// start(&before);
+    /// assert_eq!(before.working(), 1);
+    /// drop(before);
+    /// let after = ExecutionStore::new(Limits::default());
+    /// after.open_journal(root.path()).unwrap();
+    /// assert_eq!((after.active(), after.working()), (1, 0), "unknown, and nobody's work");
+    /// start(&after);
+    /// assert_eq!(after.working(), 1);
+    /// ```
     pub fn working(&self) -> usize {
         self.lock()
             .records
@@ -1522,7 +1559,7 @@ fn traced(event: &ExecutionEvent, deliveries: usize) {
 /// bound, and write the snapshot once the execution has an outcome (or an unknown one), so
 /// that a restart reads its times and output exactly as they were.
 fn journal_event(
-    journal: &Journal,
+    journal: &ExecutionJournal,
     record: &mut Record,
     event: &ExecutionEvent,
     limits: Limits,

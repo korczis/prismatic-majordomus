@@ -1591,7 +1591,7 @@ artifacts:
     schema: majordomus/capability-graph/v1
     source: the composed graph of the registry and the index
     bytes: 6922907
-    sha256: 1436bc29dbc2c49d8e4650c6be9bac97e0801f4f68fc635a4e5dccf9808b6138
+    sha256: 33902a5b050928c1b76d9a9f4922b20274f86eeebb4f72c83925b8f3667b94e5
   - path: docs/generated/graph.schema.json
     document: graph-schema
     format: json
@@ -1974,14 +1974,14 @@ artifacts:
     document: openapi
     format: json
     source: the canonical Majordomus capability registry
-    bytes: 2995123
-    sha256: f62b1b163ad6105c36aa4e0e705ff8a4b40368bbfdef0696ade6e7662905a0cd
+    bytes: 2995114
+    sha256: c15a317f309b498c4e4765847c8c98098015683405882c0a9f0f057a20d4de58
   - path: docs/generated/openapi.yaml
     document: openapi
     format: yaml
     source: the canonical Majordomus capability registry
-    bytes: 2425489
-    sha256: 9fc20a705a5ca48b62f07fffe1f375024dd142ddbdeb0b334e61d14d2c347739
+    bytes: 2425480
+    sha256: 316d06817598a8f384b648f170229730e032c2fc855c36daf295e49615fce299
   - path: docs/generated/providers.json
     document: providers
     format: json
@@ -2007,15 +2007,15 @@ artifacts:
     format: json
     schema: majordomus/capability-registry/v1
     source: the canonical capability registry
-    bytes: 4623929
-    sha256: 409030cd851a1f67c9838dbcc3914e6afe9df4c5af3ca07370f90c38838e4301
+    bytes: 4623920
+    sha256: 635b82a82ca31c806f09cec8d70e4ed64c0efe5df598324ccc28245a88777274
   - path: docs/generated/registry.yaml
     document: registry
     format: yaml
     schema: majordomus/capability-registry/v1
     source: the canonical capability registry
-    bytes: 3734589
-    sha256: 63c6fc1de1e25b89b2097a4e3f57768792b3d74b5dccf5ff8554aa82219792e5
+    bytes: 3734580
+    sha256: 10dd86bc3ce4a1bea83f5c51fc2ff2cdb69487e449202bfb41b8ee4f430a57f0
   - path: docs/generated/web.json
     document: web
     format: json
@@ -2392,8 +2392,8 @@ artifacts:
     format: json
     schema: majordomus-site-registry/v2
     source: "the capability registry and the index of this repository's layer"
-    bytes: 9452534
-    sha256: f0a16021a4e8dfe16ce104feb8deb714837380dceacf78d4a4dde64237252962
+    bytes: 9452525
+    sha256: 813668e3e16167af349b9d56d26cfbb1a5266c34a429b1256e63622882248f4c
   - path: site/data/registry/why-graph.json
     document: site-why-graph
     format: json
