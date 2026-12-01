@@ -381,7 +381,11 @@ the probe and without a generation — and publishes. The duplication is deliber
 the publication path cannot depend on a job it does not wait for, and what it repeats costs
 seconds.
 
-Concurrency: a pull request's runs here are superseded by its next commit; every other run of
+Concurrency: a pull request runs here one run at a time, and a started run reaches its verdict
+or its own first red (`cancel-in-progress: false`). Its next commit is not run at once: that
+run waits in the group, pending with no jobs, and replaces any commit still waiting there, so
+a head pushed while the previous head's run is in flight reads pending until that run ends;
+cancelling the superseded head's run frees the group (I3903 automates it). Every other run of
 this workflow is its own group and neither waits for nor cancels another, so a run held up by
 a scarce runner does not hold up the next commit's evidence. Deployments are serialised —
 `pages.yml` runs one deployment at a time and never cancels the one in flight; GitHub keeps only

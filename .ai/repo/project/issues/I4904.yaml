@@ -1,0 +1,31 @@
+id: I4904
+milestone: intent-bound-work
+title: "When the executable cannot answer intents.binding, start's refusal carries the executable's own reason and remedy, not only its exit status"
+slug: a-binding-refusal-carries-the-executables-reason
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "mj_binding_ask keeps what the executable wrote on stderr when `run intents.binding` fails, and MJ_BIND_WHY carries its last meaningful line (for exit 12, the launcher's refusal and the remedy it names), so `majordomus start`, `plan start` and every other caller of the binding print why the binding could not be asked and what to run, rather than 'exit 12' alone."
+why: "On 2026-11-30 `majordomus start` in a worktree refused with 'the executable could not answer intents.binding (exit 12)' while MAJORDOMUS_BIN named the installed release and MAJORDOMUS_SHARE the worktree's share. Exit 12 is the launcher's refusal for want of an executable of the tree's generation (lib/rust_bin.sh), whose message names `just build` and why the release was not used, but mj_binding_ask discards the executable's stderr. The worker found the remedy (building the worktree's own executable) by trial, after a wrapper around start had made it exit with no message at all."
+current_state: "Measured at origin/master ce920ad21fc. lib/intent_binding.sh mj_binding_ask runs `\"$bin\" run intents.binding --input \"$input\" --quiet --format json --repo \"$MJ_ROOT\" 2>/dev/null`; on a non-zero exit or an empty answer it sets MJ_BIND_WHY to 'the executable could not answer intents.binding (exit $rc)' and MJ_BIND_FIX to the same command, with nothing the executable said. lib/rust_bin.sh refuses with exit 12 and a message naming `just build` and the reason."
+desired_state: "A start refused because the binding could not be asked names the executable's own refusal and remedy; case 4904 makes the executable refuse with exit 12 and a known message and finds that message in start's output."
+scope:
+  - "lib/intent_binding.sh"
+  - "test/cases/4904_a_binding_refusal_carries_the_executables_reason.sh"
+  - ".ai/repo/project/issues/I4904.yaml"
+non_scope:
+  - "Which executable the resolver chooses (I4618, I4627)"
+  - "The binding's own decision (intents.binding)"
+depends_on: []
+acceptance_criteria:
+  - "Case 4904: with a stand-in executable that writes a known refusal to stderr and exits 12, `majordomus start` exits non-zero and its output carries that refusal line and the remedy it names"
+  - "Case 4904: with a stand-in that answers a valid binding, start behaves as before and prints nothing from stderr"
+  - "Negative control: case 4904's first assertion fails against lib/intent_binding.sh as it is at ce920ad21fc"
+validation:
+  - "bin/majordomus plan validate"
+  - "bash test/run.sh 4904_a_binding_refusal_carries_the_executables_reason 960_a_task_starts_bound_to_what_it_serves"
+evidence_required:
+  - "a_binding_refusal_carries_the_executables_reason"
+serves:
+  - "intent-bound-work#start-is-gated"
+created_at: 2026-11-30

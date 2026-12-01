@@ -1,7 +1,7 @@
 ---
 schema: skill/v1
 id: evolve
-version: 5
+version: 6
 title: Evolve the repository's know-how
 description: Turn what sessions observed into reviewed knowledge and into the rule, skill, document or test each lesson belongs in, then deliver the change and tell every peer what moved.
 status: active
@@ -176,6 +176,15 @@ written; `majordomus adr next` and `scripts/case-numbers next` survey refs and o
 words, not every machine's claims, so their answer is a candidate to announce and never a
 number to take on its own.
 
+When the MCP server does not connect, the board is out of reach: `peers.announce` needs an
+MCP session and is refused over plain HTTP. Open a mesh session instead (`majordomus mesh
+session open --session <id> --intent <what this run does>`) and reserve each number with a
+POST to the worktree server's `/api/v1/plan/allocate` naming it
+(`{"kind":"issue","session":"<id>"}`); the reservation is an exclusive mesh claim on the
+number, and the same call without a session is refused. On 2026-11-30 the MCP server of an
+evolve run did not connect and `majordomus mesh allocate` failed with os error 35 (I4675);
+this route reserved I4902 to I4905.
+
 Follow `majordomus://skill/implement` for the change. Refused here: a new directory,
 registry or database for lessons; a rule with no way to be decided; a number, a list or a
 link typed into a page that a generator owns.
@@ -204,8 +213,11 @@ the tree's generation; a version string never shows that, because a version is n
 Run the worktree's own `bin/majordomus`: when its crate is the release's, it says it is
 answering through the installed release, and every step of this skill goes through it
 unchanged. Set `MAJORDOMUS_BIN` by hand only in a checkout whose own executable is stale,
-and only after `git diff --quiet <the release's commit> -- apps/majordomus-cli
-rust-toolchain.toml lib bin share` holds; name the release's executable
+and only after `git diff --quiet <the release's commit> -- $MJ_RUST_CRATE_INPUTS lib bin
+share` holds, with the crate's inputs read from `lib/rust_bin.sh`, which declares them (today
+`apps/majordomus-cli rust-toolchain.toml docs/COCKPIT.md site/data/kit/icons.toml`): a list
+typed here missed the last two, so a check could pass on an executable of another generation;
+name the release's executable
 (`libexec/majordomus-cli` under the installed version), never a launcher, which
 `MAJORDOMUS_BIN` refuses to name, and set `MAJORDOMUS_BIN_COMMIT` to that commit. The
 derive of record under the floor stays `majordomus offload derive .`. On 2026-11-10 an

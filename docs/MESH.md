@@ -1241,6 +1241,12 @@ the same capabilities from their Capabilities pages.
    ([Compaction](#compaction)), not a divergence of anything live.
 5. Server logs carry `runtime_id`, `peer`, `link_id`, `session_id`, `repository_id` and the
    refusal `code` on every link event.
+6. **A link that expires and is re-accepted** ("mesh link expired: no exchange within the
+   expiry") on a host that builds is that host thrashing, not the mesh: read its memory and
+   I/O pressure (`/proc/pressure/memory`, `/proc/pressure/io`), its load and how many
+   compilers run before suspecting the link. A hub is an ordinary user process and misses its
+   exchange window when its host swaps (curated note
+   `a-thrashing-build-host-expires-its-hubs-links`).
 
 ## Testing and evidence
 
