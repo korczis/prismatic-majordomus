@@ -329,6 +329,45 @@ A confirmation is not spent by its use: it is bound to the keys, so a repeated c
 already started. The confirmations are held in the server's memory and end with it
 (`execution::confirmation`).
 
+#### The run streams to the page, and Cancel stops it
+
+Once a start is answered, the same panel follows each execution it names live (I4882): one
+channel per execution on the one [live channel](#the-live-channel), at the address the
+execution's own `links.websocket` names, through the Cockpit's one client (`socket.js`). The
+channel replays the execution's retained history and then goes live; when it drops, the client
+reconnects with its bounded backoff and asks `after=<the last sequence it saw>`, so the server
+replays only the gap. Nothing polls the execution while the channel is open: the page asks
+nothing of `/api/v1/executions` over HTTP.
+
+Every typed event is rendered as it arrives, through `textContent`:
+
+| event | on the panel |
+|---|---|
+| `execution.log` | a line of the run's output, `stderr` marked, already bounded (`max_log_chars`, 2000 characters, the cut marked `…`) and scrubbed of the node's credentials by the worker before it was an event |
+| `execution.step.started`, `execution.step.completed` | a timeline item per step (`work`, `validation`, `push`, `deliver`), marked done or not done with what it said |
+| `execution.queued`, `started`, `cancelling`, `completed`, `failed`, `cancelled`, `refused`, `unknown_outcome` | the run's state badge, and a timeline item |
+| every other event (`execution.diagnostic` `not_placed`, `placed`, `evidence`; `execution.issue_claim`; `execution.progress`; one this build does not know) | a timeline item with the fields a reader looks for: its code, its standing, its summary, its detail |
+
+The live panel offers what the run's state allows, each answer the server's:
+
+- **Cancel** while the run has not ended: `POST` of `{"id": <run>}` to the execution's own
+  `links.cancel` (`executions.cancel`). The worker adapter's run stops the worker's whole
+  process group (the group the run spawned, never a pattern), the run ends `cancelled`, and
+  the issue's claim is settled `released` before the last event; the panel says so. A cancel
+  from another origin or host is refused `403` by the router, like every state-changing
+  request (ADR 0126).
+- **Retry placement** while the run is held `queued`: the same confirmed start again, which
+  places the held run if a candidate has room now.
+- **Deliver** once a run succeeded: `executions.start` of `devtask.deliver` with
+  `{"execution": <run>}`, followed in the same panel. Its route and capability are rendered
+  into the panel from `capabilities.describe` (`data-mj-implement-run`,
+  `data-mj-implement-deliver`); an executable without them offers no Deliver.
+- **Close**, which stops following one run (the run goes on; its Cockpit page follows it) and,
+  with the last one closed, hands the panel back to the screen's refresh.
+
+The events are held in the server's memory, within its retention: a run read past that bound
+or after a restart is I4883's, a second viewer on another machine I4884's.
+
 ## One plane per checkout: `majordomus run` and the server
 
 `majordomus run` executes in its own process — the cost and the failure modes of a run are

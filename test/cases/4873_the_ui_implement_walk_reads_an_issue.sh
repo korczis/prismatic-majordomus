@@ -37,6 +37,20 @@ FX="$ROOT/test/fixtures/ui-implement"
 . "$FX/fixture.sh"
 ui_implement_fixture
 
+# The node the walk is served by asks for work by naming a worker adapter at a path where none is
+# yet (I4881's placement holds the run queued, as steps 20 and 30 read it); step 40 puts the
+# fixture worker there, and takes it away again. The node's forge is a stub step 40 serves on a
+# port chosen here, its credential a planted value no page may show (I4882), and this machine's
+# room is not what the walk measures.
+MAJORDOMUS_WORKER_ADAPTER="$PWD/.forge/worker.sh"
+UI_IMPLEMENT_FORGE_PORT="$(node -e 'const s=require("net").createServer().listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close();})')"
+MAJORDOMUS_FORGE_API="http://127.0.0.1:$UI_IMPLEMENT_FORGE_PORT"
+MAJORDOMUS_FORGE_REPOSITORY=owner/repo
+GH_TOKEN=planted-credential-4882-walk
+MAJORDOMUS_MIN_FREE_MB=0 MAJORDOMUS_MAX_BUILDERS=0 MAJORDOMUS_MIN_AVAILABLE_MEM_GIB=0
+export MAJORDOMUS_WORKER_ADAPTER UI_IMPLEMENT_FORGE_PORT MAJORDOMUS_FORGE_API MAJORDOMUS_FORGE_REPOSITORY \
+  GH_TOKEN MAJORDOMUS_MIN_FREE_MB MAJORDOMUS_MAX_BUILDERS MAJORDOMUS_MIN_AVAILABLE_MEM_GIB
+
 # The share/ the server reads: a copy, in a repository of its own, so that a line can be planted
 # in it and judged against the commit before it, while the first walk serves this tree's bytes.
 mkdir -p tree && cp -R "$ROOT/share" tree/share

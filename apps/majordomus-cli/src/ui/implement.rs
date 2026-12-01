@@ -16,6 +16,19 @@
 //! do, and the same request is printed for a terminal beside it. A start writes the
 //! repository: the router refuses it from another machine or another origin (ADR 0126), and
 //! the panel says so rather than pretending otherwise.
+//!
+//! Once a start is answered the panel follows each execution live (I4882): one channel per
+//! execution on the one `/events` WebSocket, through the Cockpit's one client
+//! (`share/ui/socket.js`, named by the page's `data-socket-lib`), at the address the
+//! execution's own links name, and it renders the run's typed events as they arrive: its
+//! steps, its output lines (already bounded and scrubbed of credentials by the worker), its
+//! diagnostics, its claim and its end. Nothing polls while the socket is open. The live panel
+//! offers Cancel (the execution's own `cancel` link, `executions.cancel`), Retry placement for
+//! a run still held queued (the same confirmed start again) and Deliver for a run that
+//! succeeded (`executions.start` of `devtask.deliver`, followed the same way). Deliver's route
+//! and capability come from `capabilities.describe` too, rendered here as
+//! `data-mj-implement-run` and `data-mj-implement-deliver`; an executable without either
+//! renders neither, and the panel offers no Deliver.
 
 use serde_json::{json, Value};
 
@@ -26,6 +39,19 @@ use super::view::{nothing, panel};
 
 /// The capability the action asks.
 pub const CAPABILITY: &str = "devtask.start";
+
+/// The capability the live panel's Deliver is started through.
+pub const RUN: &str = "executions.start";
+
+/// The capability the live panel's Deliver starts, through [`RUN`].
+pub const DELIVER: &str = "devtask.deliver";
+
+/// The member at `pointer` of `capability`'s description, when this executable has it.
+fn member_of(ctx: &Context, capability: &str, pointer: &str) -> Option<String> {
+    ctx.execute("capabilities.describe", json!({ "id": capability }))
+        .ok()
+        .and_then(|d| d.pointer(pointer).and_then(Value::as_str).map(str::to_string))
+}
 
 /// The Implement panel for `kind` (`issue`, `milestone` or `intent`) and `id`.
 pub fn action(ctx: &Context, kind: &str, id: &str) -> El {
@@ -57,7 +83,16 @@ pub fn action(ctx: &Context, kind: &str, id: &str) -> El {
         _ => format!("the issues intent {id} admits now"),
     };
     let request = format!(r#"{{"kind":"{kind}","id":"{id}"}}"#);
-    let body = el("div")
+    let mut body = el("div");
+    for (attr, capability, pointer) in [
+        ("data-mj-implement-run", RUN, "/exposure/http/path"),
+        ("data-mj-implement-deliver", DELIVER, "/id"),
+    ] {
+        if let Some(value) = member_of(ctx, capability, pointer) {
+            body = body.attr(attr, value);
+        }
+    }
+    let body = body
         .class("mj-ui-detail")
         .attr("id", "implement")
         .attr("data-mj-implement", kind)
@@ -76,7 +111,7 @@ pub fn action(ctx: &Context, kind: &str, id: &str) -> El {
                 .child(el("h3").class("mj-ui-detail-title").text(format!("Implement {id}"))),
         )
         .child(el("p").class("mj-ui-lead").text(format!(
-            "Implements {what}: the server answers a preview naming each issue, the key it starts under and every issue it leaves, with a confirmation it issued. Only that confirmation starts anything, and a second click or a second tab is answered the same executions."
+            "Implements {what}: the server answers a preview naming each issue, the key it starts under and every issue it leaves, with a confirmation it issued. Only that confirmation starts anything, and a second click or a second tab is answered the same executions. Each run then streams here as it happens: its steps and its output, with Cancel while it runs."
         )))
         .child(
             el("p")
@@ -130,6 +165,15 @@ mod tests {
             "{html}"
         );
         assert!(html.contains("repository mutation"), "{html}");
+        // the live panel's Deliver route and capability are the descriptors' own
+        assert!(
+            html.contains(r#"data-mj-implement-run="/api/v1/executions/start""#),
+            "{html}"
+        );
+        assert!(
+            html.contains(r#"data-mj-implement-deliver="devtask.deliver""#),
+            "{html}"
+        );
         assert!(html.contains("disabled"), "the script enables it: {html}");
         assert!(!html.contains("confirm("), "no browser dialog: {html}");
         let milestone = action(&ctx, "milestone", "m-first").render();
@@ -141,15 +185,15 @@ mod tests {
         assert!(intent.contains("intent x admits now"), "{intent}");
     }
 
-    #[test]
-    fn without_the_capability_the_panel_says_so_and_offers_nothing() {
+    /// The panel of a server whose registry lacks `without`.
+    fn rendered_without(without: &[&str]) -> String {
         let repo = crate::synthetic::SyntheticRepository::small().unwrap();
         let index = repo.index().unwrap();
         let modules = crate::capability::builtin::modules()
             .into_iter()
             .map(|mut m| {
                 m.capabilities
-                    .retain(|e| e.capability.id.as_str() != CAPABILITY);
+                    .retain(|e| !without.contains(&e.capability.id.as_str()));
                 m
             })
             .collect();
@@ -159,8 +203,21 @@ mod tests {
             .build()
             .unwrap();
         let ctx = Context::new(std::sync::Arc::new(index), std::sync::Arc::new(registry));
-        let html = action(&ctx, "issue", "I0001").render();
+        action(&ctx, "issue", "I0001").render()
+    }
+
+    #[test]
+    fn without_the_capability_the_panel_says_so_and_offers_nothing() {
+        let html = rendered_without(&[CAPABILITY, RUN, DELIVER]);
         assert!(html.contains("has no devtask.start"), "{html}");
         assert!(!html.contains("data-mj-implement="), "{html}");
+    }
+
+    #[test]
+    fn without_start_or_deliver_the_live_panel_names_no_route_for_them() {
+        let html = rendered_without(&[RUN, DELIVER]);
+        assert!(html.contains(r#"data-mj-implement="issue""#), "{html}");
+        assert!(!html.contains("data-mj-implement-deliver"), "{html}");
+        assert!(!html.contains("data-mj-implement-run"), "{html}");
     }
 }

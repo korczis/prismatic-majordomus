@@ -125,8 +125,19 @@ export function install(form) {
 // never a browser dialog's: the first request answers a preview — the issues it would start,
 // each under its key, the ones it leaves and why, and a confirmation the server issued — and
 // only a request carrying that confirmation starts. The keys are the server's too, so a second
-// click, a second tab or a lost answer clicked again is answered the same executions. The run
-// is not waited for here: each execution's own page follows it, and this links there.
+// click, a second tab or a lost answer clicked again is answered the same executions.
+//
+// Each execution it answers is then followed live, here (I4882): one channel per execution on
+// the one /events WebSocket, at the address the execution's own links name, through the
+// Cockpit's one client (the page names it, `data-socket-lib`), which resumes from the last
+// sequence it saw when the channel drops. Nothing is polled. Every typed event is rendered as
+// it arrives: the run's output lines (bounded and scrubbed of credentials before they were
+// events), its steps, and every other event as a line of its own, so an event type this build
+// does not know is shown rather than dropped. The live panel offers what the run's state
+// allows: Cancel while it has not ended (the execution's own `cancel` link), Retry placement
+// while it is held queued (the same confirmed start again), Deliver once it succeeded
+// (`executions.start` of the delivery capability the panel names, followed the same way), and
+// Close. Every route and capability id is the execution's links' or the panel's.
 
 /** Wire one Implement panel: ask for the preview, show it, and start what it names once confirmed. */
 export function installImplement(panel) {
@@ -138,6 +149,11 @@ export function installImplement(panel) {
   const holder = panel.querySelector('[data-mj-implement-preview]');
   if (!kind || !id || !start || !ask || !holder || 'mjWired' in panel.dataset) return;
   panel.dataset.mjWired = '';
+  const run = panel.dataset.mjImplementRun;
+  const delivery = panel.dataset.mjImplementDeliver;
+  // the runs this panel follows, by execution id, and the confirmation they were started under
+  const followed = new Map();
+  let confirmation = null;
   ask.disabled = false;
   ask.addEventListener('click', preview);
 
@@ -217,11 +233,185 @@ export function installImplement(panel) {
     holder.dataset.mjImplementExecutions = ids.join(' ');
     holder.appendChild(box);
     settle(false);
+    confirmation = token;
+    for (const r of runs) watch(r.issue, r.execution || {}, 'run');
+  }
+
+  // Flowbite Pro's activity timeline beside a terminal card, adapted on the kit's classes: one
+  // block per execution, its state and its channel as badges, its steps and events as a
+  // timeline, its output as lines, and the answers its state allows
+  async function watch(label, execution, role) {
+    if (!execution.id || followed.has(execution.id)) return;
+    const block = node('section', 'mj-ui-detail');
+    block.dataset.mjRun = execution.id;
+    block.dataset.mjRunRole = role;
+    block.setAttribute('aria-label', 'Run ' + execution.id + ' of ' + label);
+    const head = node('div', 'mj-ui-badges');
+    const named = label + ' · ' + execution.capability + ' · ' + execution.id;
+    head.appendChild(node('span', 'mj-ui-mono mj-ui-dim', named));
+    const badge = node('span', 'mj-badge');
+    badge.dataset.mjRunState = '';
+    const channel = node('span', 'mj-badge mj-badge--offline', 'connecting');
+    channel.dataset.mjRunChannel = '';
+    head.append(badge, channel);
+    const timeline = node('ol', 'mj-ui-timeline');
+    timeline.dataset.mjRunSteps = '';
+    const output = node('pre', 'mj-pre');
+    output.dataset.mjRunOutput = '';
+    output.setAttribute('aria-live', 'polite');
+    const said = node('p', 'mj-ui-dim');
+    said.dataset.mjRunSaid = '';
+    said.setAttribute('role', 'status');
+    const actions = node('div', 'mj-ui-badges');
+    actions.dataset.mjRunActions = '';
+    block.append(head, timeline, output, said, actions);
+    runsArea().appendChild(block);
+    const links = execution.links || {};
+    const live = { block, badge, channel, timeline, output, said, actions, label, role, links };
+    followed.set(execution.id, live);
+    panel.setAttribute('aria-busy', 'true'); // a followed run is the reader's until closed
+    become(live, execution.state);
+    let client = null;
+    try {
+      client = await import(document.body.dataset.socketLib);
+    } catch (e) {
+      // a page that names no client, or a snapshot: the execution's own page follows it
+    }
+    const none = 'no live channel on this page: the execution\'s own page follows it';
+    if (!client || !links.websocket) return tell(live, none);
+    live.socket = client.follow(links.websocket, {
+      message: (frame) => render(live, frame),
+      state: (state) => {
+        live.channel.className = 'mj-badge mj-badge--' + state;
+        live.channel.textContent = state;
+      },
+      // a reconnection resumes from the cursor; a gap no replay fills is said
+      resync: (why) => why !== 'reconnect'
+        && tell(live, 'the channel said ' + why + ': the execution\'s own page holds its history'),
+    });
+  }
+
+  function render(live, frame) {
+    const d = frame.data || {};
+    if (frame.type === 'execution.log') {
+      const marked = d.stream === 'stderr' ? 'mj-status--stderr' : '';
+      const line = node('span', marked, d.message + '\n');
+      line.dataset.mjRunLine = d.stream;
+      live.output.appendChild(line);
+      return;
+    }
+    if (frame.type === 'execution.step.completed') {
+      const step = live.timeline.querySelector('[data-mj-run-step="' + CSS.escape(d.name) + '"]')
+        || entry(live, frame, d.name);
+      step.dataset.mjRunStepState = d.ok ? 'ok' : 'failed';
+      const ended = (d.ok ? 'done' : 'not done') + (d.detail ? ': ' + d.detail : '');
+      step.querySelector('.mj-ui-timeline-body').appendChild(node('span', 'mj-ui-dim', ended));
+      return;
+    }
+    const item = entry(live, frame, frame.type === 'execution.step.started' ? d.name : '');
+    item.querySelector('.mj-ui-timeline-body').appendChild(node('span', 'mj-ui-dim', summaryOf(d)));
+    const state = STATE_OF[frame.type];
+    if (state) become(live, state);
+  }
+
+  // one timeline item: what happened, and when
+  function entry(live, frame, step) {
+    const li = node('li', 'mj-ui-timeline-item');
+    li.dataset.mjRunEvent = frame.type;
+    if (step) li.dataset.mjRunStep = step;
+    const dot = node('span', 'mj-ui-timeline-dot');
+    dot.setAttribute('aria-hidden', 'true');
+    const body = node('div', 'mj-ui-timeline-body');
+    const title = (frame.data && frame.data.title) || frame.type.replace(/^execution\./, '');
+    body.appendChild(node('span', 'mj-ui-timeline-title', title));
+    const when = node('time', 'mj-ui-timeline-when', String(frame.timestamp || '').slice(11, 19));
+    when.setAttribute('datetime', frame.timestamp || '');
+    li.append(dot, body, when);
+    live.timeline.appendChild(li);
+    return li;
+  }
+
+  // the run's state, said by its badge, and the answers it allows
+  function become(live, state) {
+    live.state = state;
+    live.badge.className = 'mj-badge mj-badge--' + state;
+    live.badge.textContent = state;
+    live.block.dataset.mjRunState = state;
+    if (ENDED.includes(state) && live.socket) live.socket.close();
+    const stopped = 'cancelled: the worker was stopped; the timeline says where its claim stands';
+    if (state === 'cancelled') tell(live, stopped);
+    live.actions.textContent = '';
+    const offers = [
+      ['Cancel', 'cancel', live.links.cancel && !ENDED.includes(state), () => cancel(live)],
+      ['Retry placement', 'retry', live.role === 'run' && state === 'queued' && confirmation,
+        () => retry(live)],
+      ['Deliver', 'deliver', live.role === 'run' && state === 'succeeded' && run && delivery,
+        () => deliver(live)],
+      ['Close', 'close', true, () => close(live)],
+    ];
+    for (const [text, name, , act] of offers.filter((o) => o[2])) {
+      const tone = name === 'close' ? '' : ' mj-btn--accent';
+      const button = node('button', 'mj-btn mj-btn--sm' + tone, text);
+      button.type = 'button';
+      button.dataset.mjRunAct = name;
+      button.addEventListener('click', async () => {
+        button.disabled = true; // one click, one request
+        await act();
+        button.disabled = false;
+      });
+      live.actions.appendChild(button);
+    }
+  }
+
+  async function cancel(live) {
+    const answer = await api(live.links.cancel, post({ id: live.block.dataset.mjRun }));
+    // the run's own end may have arrived first, and is what the panel keeps saying then
+    const asked = answer.ok ? 'cancel asked: the run says when it has stopped' : refusal(answer);
+    if (!answer.ok || !ENDED.includes(live.state)) tell(live, asked);
+  }
+
+  // the same confirmed start again: a run still held is placed if a worker has room now
+  async function retry(live) {
+    const answer = await api(start, post({ kind, id, confirmation }));
+    const runs = (answer.body && answer.body.started) || [];
+    const again = runs.find((r) => (r.execution || {}).id === live.block.dataset.mjRun);
+    const why = again && again.pending ? ' (' + again.pending + ')' : '';
+    tell(live, again ? 'placement asked again: ' + again.standing + why : refusal(answer));
+  }
+
+  async function deliver(live) {
+    const input = { execution: live.block.dataset.mjRun };
+    const answer = await api(run, post({ capability: delivery, input }));
+    if (!answer.ok || !answer.body) return tell(live, refusal(answer));
+    tell(live, 'delivery started: ' + answer.body.id);
+    watch('delivery of ' + live.label, answer.body, 'delivery');
+  }
+
+  // close one run's block and its channel; the run itself goes on, and its own page follows it
+  function close(live) {
+    if (live.socket) live.socket.close();
+    followed.delete(live.block.dataset.mjRun);
+    live.block.remove();
+    if (!followed.size) panel.setAttribute('aria-busy', 'false');
+  }
+
+  function tell(live, text) {
+    live.said.textContent = text;
+  }
+
+  // the place the followed runs are shown, below the preview, made once
+  function runsArea() {
+    let area = panel.querySelector('[data-mj-implement-runs]');
+    if (!area) {
+      area = node('div', '');
+      area.dataset.mjImplementRuns = '';
+      panel.appendChild(area);
+    }
+    return area;
   }
 
   function failed(answer) {
-    const error = answer.body && answer.body.error;
-    say('fail', error ? error.code + ': ' + error.message : 'not answered (' + answer.status + ')');
+    say('fail', refusal(answer));
     settle(false);
   }
 
@@ -238,6 +428,34 @@ export function installImplement(panel) {
     line.setAttribute('role', tone === 'fail' ? 'alert' : 'status');
     holder.appendChild(line);
   }
+}
+
+// what each typed event says of the run's state; one this build does not know changes nothing
+const STATE_OF = {
+  'execution.queued': 'queued',
+  'execution.started': 'running',
+  'execution.cancelling': 'cancelling',
+  'execution.completed': 'succeeded',
+  'execution.failed': 'failed',
+  'execution.cancelled': 'cancelled',
+  'execution.refused': 'refused',
+  'execution.unknown_outcome': 'unknown',
+};
+const ENDED = ['succeeded', 'failed', 'cancelled', 'refused'];
+
+// one line for any event's data: the fields a reader looks for, whichever the event carries
+function summaryOf(d) {
+  const error = d.error ? d.error.code + ': ' + d.error.message : '';
+  const progress = d.current !== undefined ? d.current + (d.total ? '/' + d.total : '') : '';
+  const output = d.output || {};
+  return [d.code, d.standing, d.holder, d.by, progress, d.summary, d.message, d.detail, error,
+    output.ended, output.url]
+    .filter((v) => v !== undefined && v !== null && v !== '').join(' · ');
+}
+
+function refusal(answer) {
+  const error = answer.body && answer.body.error;
+  return error ? error.code + ': ' + error.message : 'not answered (' + answer.status + ')';
 }
 
 function post(body) {

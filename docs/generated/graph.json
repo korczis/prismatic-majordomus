@@ -85985,13 +85985,18 @@
             "apps/majordomus-cli/src/ui/prs.rs",
             "share/ui",
             "apps/majordomus-cli/tests/execution_output_stream.rs",
-            ".ai/repo/project/issues/I4882.yaml"
+            ".ai/repo/project/issues/I4882.yaml",
+            "apps/majordomus-cli/src/ui/implement.rs",
+            "share/cockpit/moves.js",
+            "test/fixtures/ui-implement",
+            "test/cases/4873_the_ui_implement_walk_reads_an_issue.sh",
+            "docs/EXECUTIONS.md"
           ],
           "serves": [
             "any-work-is-implemented-from-the-ui-through-the-mesh#the-output-streams-to-the-browser"
           ],
           "slug": "the-output-streams-to-the-browser",
-          "updated_at": "2026-11-30",
+          "updated_at": "2026-12-01",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test execution_output_stream",
             "majordomus plan validate"
