@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "ce920ad21fc3dcf86610fa14458fd53721edbeb0",
+  "commit": "cbbca8e33aff6702cb01f9d84d414c5d3f6f128f",
   "source_version": "1.4.0",
-  "registry_fingerprint": "5a4c3664b6a62c6ba91fb98689d206c5e5ad9ad415d7bf6a5c1e15c66d739f87"
+  "registry_fingerprint": "e20dc2266cbc4a6d7c8bb134f72560eeeaa82e22ae9281bec4e9a7f46cc8ddfa"
  },
  "counts": {
-  "pages": 6705,
-  "capabilities": 4152,
+  "pages": 6801,
+  "capabilities": 4212,
   "cli_commands": 130,
   "http_routes": 223,
   "mcp_tools": 219,
-  "mcp_resources": 3975,
+  "mcp_resources": 4035,
   "modules": 96
  },
  "kinds": [
@@ -54,7 +54,7 @@
    "route": "/guarantees/",
    "title": null,
    "reason": null,
-   "count": 250
+   "count": 251
   },
   {
    "kind": "command",
@@ -78,7 +78,7 @@
    "route": null,
    "title": null,
    "reason": "A critique is the adversarial pass over one intent's plan, written by a worker, and work started under the intent without it or with a blocking finding open fails intent validation (ADR 0073). It is planning state of this repository; what the plan became is published on /plan/.",
-   "count": 41
+   "count": 43
   },
   {
    "kind": "deployment",
@@ -110,7 +110,7 @@
    "route": null,
    "title": null,
    "reason": "A document of the layer is prose already published where it belongs — /docs/, /method/, /context/ — and a second address for the same words is the duplication this file exists to prevent.",
-   "count": 362
+   "count": 363
   },
   {
    "kind": "domain",
@@ -150,7 +150,7 @@
    "route": null,
    "title": null,
    "reason": "An intent's stage and criteria are derived on every read from the plan and the evidence ledger (ADR 0070); a static page would freeze a derivation at the commit the site was built from. The milestones that realise an intent are published on /plan/, and `majordomus intent show` and the Cockpit's /cockpit/intents answer for the intent itself.",
-   "count": 46
+   "count": 47
   },
   {
    "kind": "issue",
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1335
+   "count": 1380
   },
   {
    "kind": "knowledge",
@@ -166,7 +166,7 @@
    "route": null,
    "title": null,
    "reason": "Curated knowledge is written for the worker reading the layer, not for a visitor: it is the orientation a session starts from, and it changes with the work rather than with the product.",
-   "count": 233
+   "count": 238
   },
   {
    "kind": "mesh-declaration",
@@ -182,7 +182,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 120
+   "count": 121
   },
   {
    "kind": "moment",
@@ -230,7 +230,7 @@
    "route": "/rules/",
    "title": "Rules",
    "reason": null,
-   "count": 192
+   "count": 193
   },
   {
    "kind": "scope",
@@ -270,7 +270,7 @@
    "route": null,
    "title": null,
    "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-   "count": 716
+   "count": 719
   },
   {
    "kind": "use-case",
@@ -7617,6 +7617,12 @@
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
+   "route": "/cs/guarantees/record-attribution/",
+   "title": "A durable record names the session that wrote it, and is filed under the active task only when no other open episode opened that task",
+   "description": "Every durable record carries the session that ran the command: a decision, a question opened or resolved, a checkpoint, check --checkpoint, a handover, and knowledge observe. The session is stamped on the record's ledger line as session. The record is filed under the active task, as task_id, unless a different episode that is still open opened that task. In that one case it is still written, but with no task. A worker's decision cannot land in somebody else's task, and nothing is refused for want of an identity (ADR 0164).",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
    "route": "/cs/guarantees/record-resolution/",
    "title": "Správný předchozí záznam se vyřeší podle worktree a větve a nesouvisející se nikdy nenabídne",
    "description": "handover --resolve, checkpoint --show a context odpovídají na stejnou otázku: který ze záznamů na disku se týká práce, která se tu právě děje? Odpověď je deterministická, je vysvětlená a když neexistuje bezpečná odpověď, řekne to místo nabídnutí nejbližší věci.",
@@ -9875,7 +9881,7 @@
   {
    "route": "/cs/plan/i1900/",
    "title": "I1900 — Záměr je typovaný záznam, jehož fáze a splnění jsou odvozeny",
-   "description": "Dodat řez 1 milníku intent-lifecycle: druh a schéma záměru, read-only schopnosti intent.list, intent.record, intent.validate a intent.preflight na každém povrchu a kontrolu intent-check.",
+   "description": "Deliver slice 1 of the intent-lifecycle milestone: the intent kind and schema, the read-only capabilities intents.list, intents.record, intents.validate and intents.preflight on every surface, and the intent-check gate.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -10206,6 +10212,12 @@
    "route": "/cs/plan/i2075/",
    "title": "I2075 — Kandidát se směruje podle toho, čeho se týká",
    "description": "Odvodit trasu pro každého kandidáta pozorování z jeho předmětu, v pořadí z ADR 0118: command:, capability:, rule:majordomus.*, vendorovaný adresář pravidel nebo share/ nástroje uvnitř repozitáře -> platform; jiné rule: nebo gate: -> enforcement; cesta, kterou rozsah deklaruje jako generovanou nebo .gitattributes značí merge=derived -> generator; docs/ -> documentation; cokoli jiného -> project.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i2106/",
+   "title": "I2106 — The installer installs a Linux build this machine's C library can load",
+   "description": "Decide the Linux build by what the host can load rather than by which C library it has: after the archive is verified and unpacked, run its native executable; when the glibc build cannot start and the release offers a musl build for the architecture, install that instead and say why, naming the loader's error; when neither starts, install nothing.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -14116,8 +14128,8 @@
   },
   {
    "route": "/cs/plan/i3793/",
-   "title": "I3793 — One copy control and one tab control ship to every surface",
-   "description": "Make kit.js's dependency-free copy and tab controls the only ones: replace the Alpine copy button and Alpine tabs on the site with them, and ship them to /ui and the Cockpit as byte copies held by scripts/cockpit-assets --check, the way nav.js and theme.js already travel, so a code block, a command or a set of tabs behaves the same on every surface.",
+   "title": "I3793 — One copy control ships to every surface",
+   "description": "Make kit.js's dependency-free copy control the only one: replace the Alpine copy button on the site with it, and ship it to /ui and the Cockpit as a byte copy held by scripts/cockpit-assets --check, the way nav.js and theme.js already travel, so a code block or a command copies the same on every surface. The tab half of this issue (one tab control on every surface) moved on 2026-11-17 to I4536 (slice S2 of milestone one-frame-one-kit-one-library-per-job), where the one tab control is Flowbite tabs, so that the tab control is built once and not twice; this issue keeps the copy control. I4535 (S1 of that milestone) later moves this one copy control under share/design/js/core/clipboard.js as a move, not a second implementation.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -15825,6 +15837,18 @@
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
+   "route": "/cs/plan/i4520/",
+   "title": "I4520 — finish runs its verify command in the caller's environment, not with the launcher's own MJ_* exported",
+   "description": "`majordomus finish --verify-command <cmd>` runs <cmd> with the MJ_* environment of the process that called majordomus, not the one majordomus built for itself: bin/majordomus records the MJ_* variables it inherited before it exports any, and lib/finish.sh unsets every MJ_* variable and MAJORDOMUS_LAUNCHER inside the verify subshell, then re-exports the inherited ones (MJ_FINISH_OUTCOME stays unset, as before). A verify command then judges the tree as a worker running it by hand, the pre-push hook and CI do.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4521/",
+   "title": "I4521 — A use-case scenario is recorded with the fleet pack off, so its evidence is the same on every machine",
+   "description": "lib/usecase.sh mj_uc_run_one pins the fleet pack off for the scenario it records (MAJORDOMUS_FLEET=off, exported beside MAJORDOMUS_REASONING_MODE=ci), and lib/fleet.sh reads it: mj_fleet_present and mj_fleet_install see no pack while it is set, and the doctor still prints the default path it would look under, so a scenario's output does not depend on whether the recording machine keeps a pack. A case records a scenario with a fake pack present under XDG_CONFIG_HOME and MAJORDOMUS_FLEET_PACK and gets byte-identical evidence to the same recording with none.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
    "route": "/cs/plan/i4522/",
    "title": "I4522 — A repository's release records are judged against the repository's own distribution model, or on internal consistency alone when it declares none, never against the installed tool's",
    "description": "Release records under .ai/repo/releases are judged against the distribution model of the repository that carries them: the distribution-model object its own knowledge sources index (Model::from_index, apps/majordomus-cli/src/distribution/mod.rs:370), which in this repository is share/distribution.yaml through the `distribution` class of .ai/repo/knowledge/sources.yaml:246-250. The installed tool's model, Model::load(&app.share) and Model::locate(&share), stays what describes this build, its installer and its archive names, and stops being what a repository's records are measured against. Releases::findings and Release::findings (apps/majordomus-cli/src/distribution/release.rs:348 and :134) take the repository's model as an Option: with a model, every finding they make today is made against it; with none, the model-bound findings (a target the model does not declare or does not publish, a name the naming function does not derive, a URL outside the model's download prefix; release.rs:174-199) are not made, and the record is judged on internal consistency alone: a semantic version, no pre-release on the stable channel, tag equal to `v` and the version (release.rs:106), every required target carried by an artifact, no target twice, no tag twice, a URL ending in its own tag and name, a 64-hex digest and a non-zero size. The judgement is chosen in one function every caller asks (the generator, distribution validate, distribution metadata, the distribution status capability), so the generator and the command line cannot judge one record two ways. A finding names which model it was judged against, or that it was judged on internal consistency because the repository declares none.",
@@ -15882,6 +15906,84 @@
    "route": "/cs/plan/i4533/",
    "title": "I4533 — The published site stays under GitHub Pages' size limit",
    "description": "Bound the tree scripts/pages publishes to gh-pages: a measured budget with margin under GitHub's 1 GB Pages limit (900 MB or lower) that scripts/pages check or scripts/site-check refuses with the three largest contributors named, and a decision on what leaves the tree or is compressed so the deploy fits; a case proves the bound.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4534/",
+   "title": "I4534 — The open UI pull requests and the older one-kit records each get a recorded end, the routes are inventoried, and the kit's gates start as ratchets, before the reintegration touches their paths",
+   "description": "Slice S0 of milestone one-frame-one-kit-one-library-per-job, in four parts. (1) The gates first. Its first commit adopts the kit with majordomus design kit adopt flowbite-pro (ADR 0230, decision 4: ui.kit, the repository's section of rule project.ui-uses-flowbite-pro, the design-kit-on-push and design-kit enforcement entries), so design licence and the gate come from the adoption and not from a hand-written workflow step, and makes design kit --check a ratchet in validate.yml, the pre-push hook and scripts/ci/run-plan (a gate of .ai/repo/ci/gates.yaml): it fails when the finding count exceeds a committed baseline (6 on 2026-11-17: 4 S3, 2 S5), and the baseline only shrinks. The same commit adds the ratchet case that refuses a page without the one frame's mark, a component class outside the kit (share/design/kit.css and share/design/primitives.css, with today's mj-ui- classes as the baseline I4537 shrinks) and a construction of ECharts, D3, p5, Alpine, Cytoscape or Chart.js outside share/design/js, each beyond a committed baseline that only shrinks; later slices shrink the baselines and I4546 holds them at zero. (2) Each of the nine open UI pull requests #2583, #1761, #1346, #1345, #1178, #1050, #966, #933, #2349, and every other open pull request whose diff touches a slice's scope, is assessed through the one integration engine (majordomus prs explain <n>) and carried to one end: landed through the landing seat's queue, absorbed into the slice that owns its paths (its commits kept, its pull request open until that slice merges), superseded by a named pull request, or held by the owner. A refs/rescue/ ref is written for each head before any branch is rewritten or any pull request is closed. (3) The pile-up the owner named on 2026-11-17 ('nakupene/nahromazene ukoly v .ai/ jsou nedotazene ... hromadi se issues/mrs/prs/intents') is given one end per record, read from its status on master, and no record is cancelled without a reason naming the slice that replaces it: I4334 and I4377 are delivered (plan delivery reads them released in v1.0.0-alpha.10 at 4346f610652 and fd411938fa2 while their records read READY), so their done stamps are recorded through plan done with the delivering commit as evidence; I3793's tab half moved to I4536 (I3793's record says so) and its copy control stays, later moved by I4535 under share/design/js/core without a second implementation; I3794 stays as I4535's dependency; I3790, I3791, I3795, I3796 and I3797 stay in their milestone (I3790 and I3791 wait on I2747, pull request #1294); I3792 and I2654 are merged into I4542 and I2656 into I4541, each closed by that slice naming its delivering commit; I4494 stays as I4541's dependency and I4495 as I4539's. (4) The routes are inventoried ('review vsech rotes'): every route of web.surfaces, the /ui router's route table, the Cockpit's route table (case 760) and the site's sections, each with the capability answers or data files it renders, read from those sources and never hand-listed; for every /ui screen and /cockpit page that render the same answers, a verdict: one page and a link from the other, or both kept with the ADR 0135 reason (delivery vocabulary against operations vocabulary); the swagger page and the handbook are listed exempt from the frame with the milestone's reasons. The inventory is the input of I4538 (SCREENS), I4544 (llms.txt) and I4546 (route coverage).",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4535/",
+   "title": "I4535 — One share/design/js/core module set, served from its own asset root, holds every shared client helper, and every byte copy and hand-kept near-duplicate is gone",
+   "description": "Slice S1 of milestone one-frame-one-kit-one-library-per-job, landed as ordered pull requests, one step each. Step 0, the asset root: serve share/design as an asset root of its own (Assets::under(share, 'design', '/design/assets/'), routed in cockpit/mod.rs and ui/mod.rs) and extend rewrite_imports to version /design/assets specifiers, because cockpit/assets.rs resolve_relative refuses a '..' past the surface root and canonicalize refuses a symlink, so neither /ui nor /cockpit can import share/design/js/core today; the cases of this step join the ratchet gate I4534 started. Step 1, socket: socket.js moves to the core; executions, monitor, peers, live.js and SOCKET_LIB are repointed, cases 100_execution_plane, 3382, 3383, 3386 and 3409 are repathed, both copies and the socket line of scripts/cockpit-assets COPIES are deleted, which also ends one tab loading two socket.js module instances. Step 2, the bar: nav.js and theme.js move to the core and load as type=module on all three surfaces at once (BAR_SCRIPTS of ui/shell.rs and cockpit/view.rs to the /design/assets URLs; scripts/site-build, site/templates/base.html, scripts/site-check and scripts/lib/site-pages.awk follow), and the six copies and the COPIES machinery are deleted; rule project.the-ui-wears-the-sites-navbar, whose required behaviour 3 asks for those byte copies, is amended in the same pull request to name share/design/js/core as the one served source. Step 3, the near-duplicates, one consumer per pull request: tokens.js (declared, resolve, hex, token, mix, measure, motionMs, motionAllowed, palette), load.js, clipboard.js and tip.js; clipboard.js is the home of I3793's one copy control, moved and not reimplemented. It absorbs #1178 (the Observatory hears executions as they happen), whose socket client lands on the core in step 1, as I4534's verdict proposes. The two Cytoscape setups are not deduplicated here: they are about 3 % similar and are rewritten onto ECharts and D3 by I4541.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4536/",
+   "title": "I4536 — Flowbite JS, vendored from npm 4.0.2 and CSP-checked, drives collapse, dropdown, modal, drawer, tabs and tooltip on every surface",
+   "description": "Slice S2 of milestone one-frame-one-kit-one-library-per-job. Vendor Flowbite JS from the npm flowbite 4.0.2 package.json already pins, built by scripts/cockpit-assets and scripts/site-build into the served tree and checked against the /ui and /cockpit CSP. Delete the collapse and dropdown of site/nav.js; move tabs, modal, drawer and tooltip (site/kit.js, site/search.js, the Cockpit palette, the graph detail panes) onto Flowbite's data attributes and its initialisers, re-run after a fragment swap. ADR 0230 (Flowbite Pro is adapted onto Tailwind 4) is proposed; this slice builds on it and asks the owner to accept it through the ADR process. The owner's order of 2026-11-07 does not name ADR 0230 and is not read as accepting it. Initialise per fragment: Flowbite's initDropdowns and its siblings construct a new instance for every matching element of the whole document, and the constructor binds listeners before the instance registry refuses a duplicate (node_modules/flowbite/dist/flowbite.js:6804-6820, 7026, 8336-8345), so re-running initFlowbite after a swap binds every existing toggle twice; a swapped fragment's elements are instantiated alone through the component constructors. Flowbite's Dropdown and Collapse have no Escape handling or focus return (only Drawer, Modal and Tooltip handle Escape, flowbite.js:6455, 7375, 8173), which site/nav.js:5-8 does today; the keyboard behaviour is kept by a core extension that drives Flowbite's instance API, never by reading the data attributes. The tab half of I3793 (one tab control on every surface) moved here on 2026-11-17 and I3793's record no longer carries it, so the one tab control is built once, as Flowbite tabs; I3793 keeps the copy control. The collapse and dropdown this slice deletes live in the one nav.js, share/design/js/core/nav.js after I4535 step 2, and the bar's script tags of ui/shell.rs and cockpit/view.rs load the vendored Flowbite file beside it.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4537/",
+   "title": "I4537 — One component kit: the /ui and Cockpit El kits merge into web/kit, the Tera kit emits the same markup contract, and a case holds the two together",
+   "description": "Slice S3 of milestone one-frame-one-kit-one-library-per-job. Merge apps/majordomus-cli/src/ui/view.rs into the Cockpit's El kit as apps/majordomus-cli/src/web/kit, one implementation each of card, kpi, table, badge, hero, meter, timeline, breadcrumbs, pagination, facts and alert. Remove the .mj-ui-* classes and the duplicate stat and kpi CSS so share/design/kit.css is the one stylesheet of the kit. Bring site/templates/kit to emit the same markup contract, and add a case that renders every component through both renderers and compares the structure and classes. The mj-ui- baseline this slice reads is the one I4534's ratchet case started, and it only shrinks. It absorbs #2583 (the Blackboard is the board of the work, I4236), whose screen is rebuilt on the merged kit, as I4534's verdict proposes; #2583 stays open until this slice merges and is closed naming the delivering commit.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4538/",
+   "title": "I4538 — One Pro page frame serves /ui and /cockpit, /ui SCREENS is derived from the router's route table, and the site wears the Pro navbar and footer",
+   "description": "Slice S4 of milestone one-frame-one-kit-one-library-per-job. Replace ui/shell.rs page and cockpit/view.rs page with one frame on the Flowbite Pro shell: a fixed navbar, the sidebar drawer an aside labelled Sidebar that both drawer attributes name, and a page header with its breadcrumb. The frame is shared mechanics in the sense of ADR 0135 (0135:65-75), not a shared surface: it takes each surface's own navigation, title suffix and body root as input, so /ui keeps its delivery-vocabulary screens and CSS-only menu toggle (ui/shell.rs:134-140) and the Cockpit keeps its areas, its Alpine root x-data=cockpit and its palette (cockpit/view.rs:110-113); neither surface's pages or areas are reshaped. SCREENS is the one declaration of /ui's navigation, held to the router by a test (ui/mod.rs:137-140, 517-536); the capability registry declares capabilities, not screens, so SCREENS is derived from the router's own route table, and no registry entry is invented for a screen. The /ui and /cockpit page-duplication verdicts of I4534's route inventory are carried out here: a page the verdict makes one is served once and linked from the other surface. Put site/templates/base.html on the Pro navbar and footer. web/html.rs page with its inline CSS uses the same frame or is retired.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4539/",
+   "title": "I4539 — One advanced table component, rendered on the server and enhanced on the client, lists issues, prs, capabilities, skills, objects, executions and commands",
+   "description": "Slice S5 of milestone one-frame-one-kit-one-library-per-job. Add one table component to web/kit and its enhancement to share/design/js/table: search, filter, sort, pagination, column visibility, CSV and JSON export and a row link. Without script the table is the server's page of the list, paginated as the Cockpit's Window and pagination already do (cockpit/view.rs:606-670), never every row of capabilities.list (3920) or objects (3689); the client enhances the page it was given and asks the list's own capability filters for more. Adopt it on the issues, prs, capabilities, skills, objects, executions and commands lists of /ui and /cockpit. Every entity cell renders through I4540's resolver. It absorbs #966 (/ is the UI's front door, and the capabilities are faceted, I2480, I2479), whose faceted capability list becomes this table's filters, as I4534's verdict proposes; #966 stays open until this slice merges and is closed naming the delivering commit.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4540/",
+   "title": "I4540 — One link resolver maps every entity id and every chart and graph mark to its canonical page on each surface, and case 1091 refuses an id or a mark without its link",
+   "description": "Slice S6 of milestone one-frame-one-kit-one-library-per-job. Add one resolver, apps/majordomus-cli/src/web/links, that maps an id of an issue, PR, commit, run, capability, rule, skill, intent, milestone, peer, worktree or release to its canonical page on /ui, /cockpit and the site, and the same table generated into site/data by majordomus generate for a Tera macro to read: Zola runs its own Tera and cannot call a function of this executable. Detection is by markup, not by text: every entity a component renders carries a data-entity mark, and the case refuses an entity cell without a link; the regex-shaped ids (I1234, #123, a commit sha) are also scanned in text, while name-shaped ids (a capability, rule, skill, intent, milestone, peer or worktree name) are not, because they cannot be told from prose. Every id cell of every kit component goes through it. Extend case 1091 so that an id rendered as plain text fails it. The resolver also gives every chart and graph mark that stands for an entity (a node, an edge, a bar, a slice, a point) its href, through share/design/js/links, which reads the same generated table: a chart or graph definition names the entity of each mark, the modules of I4541 and I4542 and the wrapper of I4828 open that href on activation, and a mark that stands for no entity is declared so in its definition. This is the owner's rule of 2026-11-14 (Visuals, derivation and links): 'every mark and every name leads to its page'; I4828's everything-interlinked gate reads this resolver.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4541/",
+   "title": "I4541 — Graphs are ECharts graph series and bespoke layouts are D3, through one share/design/js/graph module, the duplicated PR and milestone dependency graphs become one each, and Cytoscape leaves",
+   "description": "Slice S7 of milestone one-frame-one-kit-one-library-per-job, re-scoped on 2026-11-17 by the owner's rule of 2026-11-14 (Visuals, derivation and links): 'ECharts for charts and graphs, D3 for bespoke layouts and force physics ... no Chart.js or Cytoscape'. Add share/design/js/graph: it draws a graph as an ECharts graph series, constructed through I4542's chart module (this module gives it graph data, token styling through the core, one keyboard model and a Flowbite drawer for a node's details), and draws the bespoke layouts, the trains view and the milestone dependency DAG, with D3 (d3-force for force physics), vendored from npm at the version package.json pins. Every graph is mounted through I4828's visual wrapper, and every node and edge that stands for an entity takes its href from I4540's resolver. share/cockpit/graph.js, share/cockpit/trains.js, the graph part of share/ui/ui.js and site/graph.js become callers of it; Cytoscape leaves package.json, share/cockpit/vendor and share/ui/vendor. This is a rewrite and not a deduplication: the two Cockpit Cytoscape setups are about 3 % similar (peer spike of 2026-11-17). The PR dependency graph (/ui/prs and /cockpit/trains) and the milestone dependency graph (/ui/roadmap, /roadmap/ and the Mermaid of /plan/ and /dag/) are drawn once each. three.js is measured against ECharts and D3 for the mesh topology page (/cockpit/graphs/topology): on the same data, the frame time, the node count drawn and the reading each view gives are recorded; three.js stays only when the record names a reading the D3 view cannot give, and otherwise the topology page moves to D3 and three leaves package.json. It absorbs I2656 (the diagram viewer serves the Cockpit and /ui, milestone surfaces-never-disagree): a Mermaid diagram on /ui and /cockpit is drawn through the site's one diagram viewer (site/diagrams.js, moved under share/design/js), and I2656 is closed by this slice naming its delivering commit. It builds on I4494's bounded neighbourhood, on which it depends.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4542/",
+   "title": "I4542 — ECharts draws every chart of the three surfaces through share/design/js/chart, the activity time series leaves p5, p5 keeps the kiosk's generative scenes through share/design/js/scene, and /ui/trends and /trends/ share one definition",
+   "description": "Slice S8 of milestone one-frame-one-kit-one-library-per-job. Move site/charts.js's ECharts 6.0.0 integration into share/design/js/chart, the one place ECharts is constructed (for charts and for the graph series of I4541), and load it on /ui and /cockpit as on the site. /ui/trends and the site's /trends/ draw site/data/trends.json through it. The Rust SVG lines of apps/majordomus-cli/src/ui/trends.rs, the Rust SVG donut, the Tera SVG sparkline and the p5 time series of share/cockpit/activity.js become ECharts charts, or a static fallback declared with its reason and drawn from the page's table. Every chart is mounted through I4828's visual wrapper, and every mark that stands for an entity takes its href from I4540's resolver. p5 stays for generative art only, as the owner's rule of 2026-11-14 (Visuals, derivation and links) sets ('p5 for generative art'): the observatory kiosk's scenes (share/ui/observatory-kiosk.js, ADR 0160) construct p5 only through share/design/js/scene, which this slice adds, and p5 is vendored once rather than into both share/cockpit/vendor and share/ui/vendor. The Chart.js question is answered by the owner's rule of 2026-11-14: 'no Chart.js or Cytoscape'; Chart.js is rejected, the intent's non-goal cites that rule, and this slice is not gated on a further answer. ADR 0152 (a diagram and a chart on the site are one viewer each) stays proposed; its status is the owner's act. It absorbs I2654 (a chart is held to its table by a gate) and I3792 (every chart on every surface is drawn from a table on its page), each closed by this slice naming its delivering commit.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4543/",
+   "title": "I4543 — Alpine runs as one CSP build everywhere, the site's inline x-data become Alpine.data components in one module, and the duplicate tabs and copy controls retire",
+   "description": "Slice S9 of milestone one-frame-one-kit-one-library-per-job. Serve one Alpine 3.17.1 CSP build on /ui, /cockpit and the site, imported through share/design/js/behaviour. Move every inline x-data expression of site/templates into named Alpine.data components registered by that module, so the site's markup runs under the /ui and /cockpit CSP. Retire the duplicate tabs and copy controls in favour of Flowbite tabs (I4536) and the one copy control (I3793's, homed in share/design/js/core/clipboard.js by I4535).",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4544/",
+   "title": "I4544 — Every page carries rel=alternate JSON of the data it shows, and /ui and the site publish an llms.txt derived from the route registry",
+   "description": "Slice S10 of milestone one-frame-one-kit-one-library-per-job. Every /ui, /cockpit and site page carries one link rel=alternate type=application/json per capability answer or data file it renders (a /ui screen reads up to six, ui/idd.rs), each titled by its source, beside the existing hreflang alternates of site/templates/base.html:51-57. A static snapshot (web/report/snapshot.rs) rewrites an alternate to the JSON it carries or drops it, never leaving a link to an /api route a publication does not serve. /ui serves /ui/llms.txt and the site publishes /llms.txt, each derived from the route registry (the route inventory of I4534, the derived SCREENS of I4538 and the site's sections), never hand-written.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4545/",
+   "title": "I4545 — The handbook loads ECharts, Mermaid and highlight.js vendored at the site's versions instead of from cdnjs",
+   "description": "Slice S11 of milestone one-frame-one-kit-one-library-per-job. The handbook is one HTML file published as a claude.ai Artifact (docs/HANDBOOK.md, ADR 0149), which has no served tree and loads external scripts only from cdnjs, jsdelivr and unpkg. Its five libraries (markdown-it, highlight.js, dompurify, mermaid, echarts: handbook/cs/extras10.js:6-13) are inlined at build time into the built file: ECharts and Mermaid from the versions package.json pins (6.0.0 and 11.12.0); markdown-it and dompurify, which package.json does not pin, are added to it as pinned build dependencies; highlight.js leaves when I2747's one highlighter (ADR 0166, decision 7; PR #1294) reaches the handbook. The measured size of the built file is recorded before and after.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4546/",
+   "title": "I4546 — Every route, kit component and share/design/js module is covered by a probe or a case, the published copy is probed after the deploy, and every gate of the plan is held at zero",
+   "description": "Slice S12 of milestone one-frame-one-kit-one-library-per-job, the last one: it tightens the gates that I4534 and I4828 started as ratchets to zero, and closes the coverage the owner found missing on 2026-11-17 ('nema 100 % coveratge'). Every route of I4534's route inventory is visited by a ui-shard probe, every kit component and every share/design/js module (core, chart, graph, scene, behaviour, table, links, visual) is driven by an interaction spec or a case on every surface it appears on, and a case fails on a route, component or module none covers. The design kit --check ratchet and the baselines of I4534's ratchet case (frame mark, component class, library construction) and of I4828's two gates are empty, and the gates run without a baseline from here on; the library case fails on any import of cytoscape or chart.js anywhere in the tree and on a construction of ECharts, D3, p5 or Alpine outside share/design/js. The probes cover the mesh topology page (three.js or its D3 successor, by I4541's verdict), the activity chart and the observatory kiosk's p5 scenes. After the pages deploy, a browser probe of the published copy (the site and the /ui and /cockpit snapshot) finds every page of the route inventory served with the frame mark and its visuals drawn. It absorbs #933 (seven widths, a reduced-motion pass and a rendering budget), whose widths, reduced-motion pass and budget become this slice's site probe, as I4534's verdict proposes; #933 stays open until this slice merges and is closed naming the delivering commit.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -16545,6 +16647,180 @@
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
+   "route": "/cs/plan/i4812/",
+   "title": "I4812 — The Cockpit's JavaScript is measured by a coverage run, and a gate refuses a changed line no test ran",
+   "description": "Deliver slice 4's remainder of milestone intent-lifecycle: the Cockpit's own scripts under share/cockpit/ are measured with V8 coverage from the browser suite that drives the Cockpit, and a gate in the cockpit lane refuses a change whose added or modified lines under share/cockpit/ no test ran, by file and line, with exemptions written down and listed in every run.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4813/",
+   "title": "I4813 — A GitHub milestone is closed only when the intents it serves are satisfied, and the drift check agrees",
+   "description": "Deliver slice 5 of milestone intent-lifecycle: the GitHub projection of a milestone carries the intents it serves, and the projection closes a milestone only when its derived status is DONE and every intent naming it reads satisfied; scripts/ci/github-check derives the same wanted state, so the closure rule and the drift check cannot contradict each other.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4814/",
+   "title": "I4814 — start --issue carries the issue's evidence_required and the obligations its paths imply into the task's requires",
+   "description": "When a task starts with --issue, write the issue's evidence_required and the obligations its paths imply into the task's requires, so check and finish hold them without a hand-typed --requires; case 960 proves it, for the bounded task/coordination row of milestone a-bounded-task-is-carried-to-accepted-work.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4828/",
+   "title": "I4828 — Every chart, graph and scene is a driven model in one maximise and deep-link wrapper, and project.viz-ergonomics and project.everything-interlinked ship as blocking rules with their gates",
+   "description": "Slice S13 of milestone one-frame-one-kit-one-library-per-job, taken after S1 and S2 (I4535, I4536) and before S7 and S8 (I4541, I4542), which mount every graph and chart through it. Add one wrapper, share/design/js/visual, that every chart, graph and scene on /ui, /cockpit and the site is mounted through. It opens the visual to the full viewport and back (a Flowbite modal driven through I4536's instance API), closes it with Escape and returns focus to the control that opened it, gives it a deep link (its fragment address, ADR 0152's #diagram-<name> form), and holds the visual's driven state (its parameters, time, filters and selection) in the URL, so a reload or a shared link restores it. It is grown from the full-viewport and Escape handling site/diagrams.js already has (toggleFullscreen, line 255), which moves into the wrapper, rather than written a second time. A visual that is not driven declares itself static with its reason in its definition, and the wrapper shows the reason. Ship the rules project.viz-ergonomics and project.everything-interlinked under .ai/repo/rules/project, class: blocking, after the owner's template rules of those names, each tested by a gate that runs in scripts/ci/run-plan (the local verify, its gates declared in .ai/repo/ci/gates.yaml), validate.yml and the pre-push hook: viz-ergonomics refuses a chart, graph or scene mounted outside the wrapper, or with neither driven state in the URL nor a static declaration with a reason; everything-interlinked refuses an entity name or a mark standing for an entity without the link I4540's resolver gives it (until I4540 lands it reads the data-entity mark). Both gates start as ratchets over a committed baseline of today's visuals and marks that only shrinks; I4541 and I4542 shrink it as they mount each visual, and I4546 holds it at zero. Add an interaction spec that, on every visual of the three surfaces, maximises it, presses Escape, changes a driven parameter, reloads the URL and finds the state restored.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4838/",
+   "title": "I4838 — Under release.allocation: landing the version-surface gate refuses a pull request's hand bump instead of demanding one",
+   "description": "Add landing::landing_gate (git only, read under the base's committed policy through policy_at, moved from integration/allocate.rs into release/landing.rs) and an optional VersionPlan.landing; one status_of rule in compat.rs: under landing on a pull request a version outside {the fork's, next_for(base, head), a Version-Allocated trailer's in fork..head} is the Error version-raised-by-hand, and a version below the contract's requirement is the Note version-allocated-at-landing; the trunk keeps today's deficit rule. release.analysis and `release analyze` gain --base; the renderer names the right fix; the adapter's header and run-plan's before-push hint follow.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4839/",
+   "title": "I4839 — The release lifecycle is one typed state machine over the existing workflow, from allocation to a verified release",
+   "description": "A release::lifecycle module and a read-only release.lifecycle capability: states allocated, tagged with the pipeline phases read from .ai/repo/ci/release.yaml as data, published, record_proposed, recorded, deployed, verified, superseded, and the faults interrupted, not_deployed and forge_starved; each transition names its actor and next command; release.currency, the brief, doctor and the Cockpit read it.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4840/",
+   "title": "I4840 — The version manifest is read from the policy, so an installed repository allocates and gates with the same engine",
+   "description": "Add release.manifest {path, format: cargo} (default apps/majordomus-cli/Cargo.toml) to ReleasePolicy; every reader and writer of version::MANIFEST and LOCK takes the path from the policy, the executor's from master's committed policy. Whether an adopter without a committed registry is judged by the floor alone (release.contract: none) is the owner's decision under ADR 0134:79, asked before it is built.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4841/",
+   "title": "I4841 — Under release.allocation: landing the version workflow opens no bump pull request and refuses loudly when master owes one",
+   "description": "Read the allocation (release next --base HEAD --head HEAD, or the analysis's landing block); gate the raise step on allocation off; under landing an owed version is an ::error:: naming declared and required, exit 1, nothing opened; the CI model states the same.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4842/",
+   "title": "I4842 — Under release.allocation: landing release bump writes only the landing's allocation, so a combined top carries the number the executor would",
+   "description": "In commands/release.rs bump, when the trunk's committed policy allocates at landing: refuse a plain, --level and --exact bump with nothing written; add --allocate [--base REF] that writes landing::next_for(trunk, HEAD).next_version through version::write and prints allocate::trailer for the commit message.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4843/",
+   "title": "I4843 — Every landing path owes its allocation: a head that carries master owes its number, a record of a contained release owes no floor, and an allocation is no version bump",
+   "description": "Compute owes_version for RelationToMaster::CarriesMaster (relation.rs:263-273) and refuse it in freshness (classify.rs:1584); extend records_release_of (landing.rs:221-234) to an added v<X>.yaml whose tag vX is an ancestor of the base; under allocates_at(master) let relation::version_bump (relation.rs:390-403) report none for a head whose number is its allocation.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4844/",
+   "title": "I4844 — This repository allocates its version at landing: release.allocation flips to landing, landed alone by the landing seat",
+   "description": "Set release.allocation: landing in .ai/repo/policy.yaml, rewrite its comment, mark ADR 0134 accepted with its Delivery, and land the change alone on a master that release analyze passes; record the first landing's Version-Allocated trailer as evidence.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4847/",
+   "title": "I4847 — ADR 0212 is superseded by a decision that ChatGPT reaches Majordomus only through supported mechanisms, and remote writes get an intent of their own",
+   "description": "Write the ADR that supersedes ADR 0212: ChatGPT reaches Majordomus only through officially supported mechanisms (a remote MCP connector or MCP App, and the OpenAI API for programmatic workers), never by reading or resuming browser chats. Propose a new intent for remote writes by a vendor connector or remote worker (submitting intents, requesting execution; with authentication, scoped authorisation and confirmation), move the criterion a-proposal-names-its-source and I3286 to it, and leave a-vendor-reads-and-never-writes on the workspace intent as it is.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4848/",
+   "title": "I4848 — The four finished branches without a pull request of 2026-10-10 land or are retired with their bytes kept",
+   "description": "Each stranded branch below and the ids it carries (I1993, I1994, I2109) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4849/",
+   "title": "I4849 — The every-session-joins-the-mesh slices I2285-I2287 and I2290-I2292 land or are retired against what master already does",
+   "description": "Each stranded branch below and the ids it carries (I2285, I2286, I2287, I2290, I2291, I2292) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4850/",
+   "title": "I4850 — The prevention branches of 2026-10-10 (I2293, I2294, I2295, I2302) land or are retired",
+   "description": "Each stranded branch below and the ids it carries (I2293, I2294, I2295, I2302) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4851/",
+   "title": "I4851 — The release follow-up records of 2026-10-13 (I2639-I2643) land or are retired",
+   "description": "Each stranded branch below and the ids it carries (I2639, I2640, I2641, I2642, I2643) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4852/",
+   "title": "I4852 — The second adoption run's fixes (I2586, I2589, I2599, I2600, I2603, I2606) land or are retired",
+   "description": "Each stranded branch below and the ids it carries (I2586, I2589, I2599, I2600, I2603, I2606) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4853/",
+   "title": "I4853 — The UI branches of 2026-10-19/20 (I3600, I3601, I3604) land or are retired",
+   "description": "Each stranded branch below and the ids it carries (I3600, I3601, I3604) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4854/",
+   "title": "I4854 — The branches where a command and the brief ask their server without building the index (I2856, I2857) land or are retired",
+   "description": "Each stranded branch below and the ids it carries (I2856, I2857) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4855/",
+   "title": "I4855 — The campaign records branch of 2026-10-20 (I3439-I3447) lands or is retired",
+   "description": "Each stranded branch below and the ids it carries (I3439, I3440, I3441, I3442, I3443, I3444, I3447) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4856/",
+   "title": "I4856 — The branch where a blackboard follower ends at its failed heartbeat (I4201) lands or is retired",
+   "description": "Each stranded branch below and the ids it carries (I4201) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4857/",
+   "title": "I4857 — The mesh-cache branches of 2026-10-24/25 (I3997, I3998, I4224) land or are retired",
+   "description": "Each stranded branch below and the ids it carries (I3997, I3998, I4224) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4858/",
+   "title": "I4858 — The README v2 branch (the README opens on the contract it enforces) lands or is retired",
+   "description": "Each stranded branch below reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4859/",
+   "title": "I4859 — The branches of 2026-11-08 (I4250, I4559, I4561, I4562: brief facts, ledger writer, proceed in flight) land or are retired",
+   "description": "Each stranded branch below and the ids it carries (I4250, I4559, I4561, I4562) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4860/",
+   "title": "I4860 — The owner-packs planning branch (I2130-I2231) lands or is retired, and an unknown command lists the executable's commands under an issue of its own",
+   "description": "Each stranded branch below and the ids it carries (I2130, I2136, I2138, I2141, I2142, I2143, I2144, I2146, I2231) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4862/",
+   "title": "I4862 — Every relative link in a hand-written Markdown document resolves, fragments included, and the site projection refuses a link it would turn into plain text",
+   "description": "scripts/ci/reference-check decides every link of every tracked hand-written Markdown document offline (scripts/lib/markdown-links.awk): an inline link or image, a reference definition and an <a href> name a tracked file or directory against the document's own directory, and a fragment names an anchor its target document has under the site's slug rule. scripts/generate-site-data refuses (exit 10) a projected document that links to a path git does not track instead of projecting the link as plain text.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4863/",
+   "title": "I4863 — An unevidenced skill's hint gives the whole recording recipe, with its case filled in",
+   "description": "When `skills check` (and doctor through it) warns that a skill's evidence is stale or not run, the finding prints the three commands that record it, with the test filled in: for a suite case `MJ_TEST_REPORT=<report> bash test/run.sh <case>`, then `majordomus evidence stamp --producer suite --report <report> --out <stamp>`, then `majordomus evidence record --suite <report> --provenance <stamp>`; for a crate test the crate pair docs/EVIDENCE.md states. Or, instead of printing them, `majordomus skills verify --record <skill-id>` runs the tests naming the skill and records their evidence in one step.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4864/",
+   "title": "I4864 — A build host's Rust slots have one owner: every cargo job on a declared offload host holds an exclusive mesh claim on one of the host's slots, a waiter is queued, and offload probe shows the holders",
+   "description": "Each declared offload host states how many Rust jobs it runs at once (`rust_slots`, 2 for lundra). Every cargo job a majordomus command starts on such a host (offload derive, a remote test or coverage run, a remote build) first takes an exclusive mesh claim `host/<id>/rust-slot/<n>`, n from 1 up to the host's rust_slots, and releases it when the job exits, on success, on failure and on a signal. A job that finds every slot held is queued in arrival order and named in the queue, not left to retry a gate of its own. `offload probe` and `offload hosts` list each host's slots with the holder of each (session, purpose, pid on the host, taken_at) and the waiters.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4865/",
+   "title": "I4865 — A handover can be closed or superseded: `handover close <record> --because <commit|pr|issue>` marks it superseded without deleting it, and context, the brief and `handover --resolve` stop surfacing it",
+   "description": "Add `majordomus handover close <record> --because <ref>`, where ref is a commit, a pull request (#n) or an issue id that resolves. It marks the handover record superseded, with the ref, the time and the closing session, through the typed domain, and deletes nothing: the record stays readable and `handover --list` still lists it, marked superseded. `majordomus context`, the session brief and `handover --resolve` skip superseded records when they choose the handover to surface. The mark is written by the typed domain, not by lib/handover.sh, and the skip lives in the one resolver the milestone keeps, so the shell gains no record write and no second resolver.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
    "route": "/cs/plan/idd-reads-at-a-glance/",
    "title": "idd-reads-at-a-glance — Pracovní prostor záměrů se čte na první pohled a vede všude, kam odkazuje",
    "description": "Pracoviště se čte v pořadí, v jakém se člověk ptá (co je záměr, co chybí, co dělat dál, práce, důkazy), každé id na něm je odkaz, jeho čísla jsou čísla záměru, jeho texty se vykreslují jediným rendererem prózy UI, nabízí jednu primární akci a pravidla auditu od nynějška drží holá id a surový markdown mimo každou stránku /ui.",
@@ -16662,6 +16938,12 @@
    "route": "/cs/plan/mesh-peers-execute-assigned-work/",
    "title": "mesh-peers-execute-assigned-work — Práce se peerovi nabízí podle schopnosti pod ohraničeným leasem a běží tam jako provedení",
    "description": "Zadání nabízí, přijímá nebo odmítá peer, jehož deklarované schopnosti a profil provádění je splňují, a přijaté běží přes rovinu provádění pod stejnou autorizací jako lokální volání.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/one-frame-one-kit-one-library-per-job/",
+   "title": "one-frame-one-kit-one-library-per-job — /ui, /cockpit and the site are one page frame, one component kit, one client core and one library per job, every visual a driven model, every entity linked and every page readable by a model",
+   "description": "A reader meets one frame, one kit and one behaviour on /ui, /cockpit and majordomus.dev: the Flowbite Pro shell, one component per kind in both renderers, Flowbite JS for every interactive control, ECharts for charts and graphs, D3 for bespoke layouts and force physics, p5 for the kiosk's generative scenes, Alpine CSP components for behaviour, every visual a maximisable, deep-linked model whose state is in the URL, one advanced table on every list, every id and every mark a link, and every page with a JSON alternate and an llms.txt beside it. The gates land first, as ratchets over a baseline that only shrinks (I4534, slice S0, for design kit and the frame, kit and library case; I4828 for project.viz-ergonomics and project.everything-interlinked), and I4546 holds them at zero last. The plan is the 14 slices I4534 to I4546 and I4828, taken in dependency order; each is one pull request except I4535, which lands its deletion order one step per pull request.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -19488,6 +19770,12 @@
    "route": "/cs/rules/project-github-projection-gated-1/",
    "title": "Projekci na GitHub kontroluje kontrola, ne to, že si někdo vzpomene ji spustit",
    "description": "Projekci na GitHub kontroluje kontrola, ne to, že si někdo vzpomene ji spustit",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/rules/project-hand-written-links-resolve-1/",
+   "title": "Every link a hand-written document carries resolves, and nothing hides a broken one",
+   "description": "Every link a hand-written document carries resolves, and nothing hides a broken one",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -25593,6 +25881,12 @@
    "section": "Guaranteed, advisory, planned"
   },
   {
+   "route": "/guarantees/record-attribution/",
+   "title": "A durable record names the session that wrote it, and is filed under the active task only when no other open episode opened that task",
+   "description": "Every durable record carries the session that ran the command: a decision, a question opened or resolved, a checkpoint, check --checkpoint, a handover, and knowledge observe. The session is stamped on the record's ledger line as session. The record is filed under the active task, as task_id, unless a different episode that is still open opened that task. In that one case it is still written, but with no task. A worker's decision cannot land in somebody else's task, and nothing is refused for want of an identity (ADR 0164).",
+   "section": "Guaranteed, advisory, planned"
+  },
+  {
    "route": "/guarantees/record-resolution/",
    "title": "The right prior record is resolved by worktree and branch, and an unrelated one is never offered",
    "description": "handover --resolve, checkpoint --show and context all answer the same question: of the records on disk, which one is about the work happening here? The answer is deterministic, it is explained, and when there is no safe answer it says so instead of offering the nearest thing.",
@@ -27851,7 +28145,7 @@
   {
    "route": "/plan/i1900/",
    "title": "I1900 — An intent is a typed record whose stage and satisfaction are derived",
-   "description": "Deliver slice 1 of the intent-lifecycle milestone: the intent kind and schema, the read-only capabilities intent.list, intent.record, intent.validate and intent.preflight on every surface, and the intent-check gate.",
+   "description": "Deliver slice 1 of the intent-lifecycle milestone: the intent kind and schema, the read-only capabilities intents.list, intents.record, intents.validate and intents.preflight on every surface, and the intent-check gate.",
    "section": "The plan"
   },
   {
@@ -28182,6 +28476,12 @@
    "route": "/plan/i2075/",
    "title": "I2075 — A candidate is routed by what it is about",
    "description": "Derive route for every observation candidate from its subject, in ADR 0118's order: command:, capability:, rule:majordomus.*, the vendored rules directory, or the tool's share/ when inside the repository -> platform; another rule: or gate: -> enforcement; a path the scope declares generated or .gitattributes marks merge=derived -> generator; docs/ -> documentation; anything else -> project.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i2106/",
+   "title": "I2106 — The installer installs a Linux build this machine's C library can load",
+   "description": "Decide the Linux build by what the host can load rather than by which C library it has: after the archive is verified and unpacked, run its native executable; when the glibc build cannot start and the release offers a musl build for the architecture, install that instead and say why, naming the loader's error; when neither starts, install nothing.",
    "section": "The plan"
   },
   {
@@ -32092,8 +32392,8 @@
   },
   {
    "route": "/plan/i3793/",
-   "title": "I3793 — One copy control and one tab control ship to every surface",
-   "description": "Make kit.js's dependency-free copy and tab controls the only ones: replace the Alpine copy button and Alpine tabs on the site with them, and ship them to /ui and the Cockpit as byte copies held by scripts/cockpit-assets --check, the way nav.js and theme.js already travel, so a code block, a command or a set of tabs behaves the same on every surface.",
+   "title": "I3793 — One copy control ships to every surface",
+   "description": "Make kit.js's dependency-free copy control the only one: replace the Alpine copy button on the site with it, and ship it to /ui and the Cockpit as a byte copy held by scripts/cockpit-assets --check, the way nav.js and theme.js already travel, so a code block or a command copies the same on every surface. The tab half of this issue (one tab control on every surface) moved on 2026-11-17 to I4536 (slice S2 of milestone one-frame-one-kit-one-library-per-job), where the one tab control is Flowbite tabs, so that the tab control is built once and not twice; this issue keeps the copy control. I4535 (S1 of that milestone) later moves this one copy control under share/design/js/core/clipboard.js as a move, not a second implementation.",
    "section": "The plan"
   },
   {
@@ -33801,6 +34101,18 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i4520/",
+   "title": "I4520 — finish runs its verify command in the caller's environment, not with the launcher's own MJ_* exported",
+   "description": "`majordomus finish --verify-command <cmd>` runs <cmd> with the MJ_* environment of the process that called majordomus, not the one majordomus built for itself: bin/majordomus records the MJ_* variables it inherited before it exports any, and lib/finish.sh unsets every MJ_* variable and MAJORDOMUS_LAUNCHER inside the verify subshell, then re-exports the inherited ones (MJ_FINISH_OUTCOME stays unset, as before). A verify command then judges the tree as a worker running it by hand, the pre-push hook and CI do.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4521/",
+   "title": "I4521 — A use-case scenario is recorded with the fleet pack off, so its evidence is the same on every machine",
+   "description": "lib/usecase.sh mj_uc_run_one pins the fleet pack off for the scenario it records (MAJORDOMUS_FLEET=off, exported beside MAJORDOMUS_REASONING_MODE=ci), and lib/fleet.sh reads it: mj_fleet_present and mj_fleet_install see no pack while it is set, and the doctor still prints the default path it would look under, so a scenario's output does not depend on whether the recording machine keeps a pack. A case records a scenario with a fake pack present under XDG_CONFIG_HOME and MAJORDOMUS_FLEET_PACK and gets byte-identical evidence to the same recording with none.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/i4522/",
    "title": "I4522 — A repository's release records are judged against the repository's own distribution model, or on internal consistency alone when it declares none, never against the installed tool's",
    "description": "Release records under .ai/repo/releases are judged against the distribution model of the repository that carries them: the distribution-model object its own knowledge sources index (Model::from_index, apps/majordomus-cli/src/distribution/mod.rs:370), which in this repository is share/distribution.yaml through the `distribution` class of .ai/repo/knowledge/sources.yaml:246-250. The installed tool's model, Model::load(&app.share) and Model::locate(&share), stays what describes this build, its installer and its archive names, and stops being what a repository's records are measured against. Releases::findings and Release::findings (apps/majordomus-cli/src/distribution/release.rs:348 and :134) take the repository's model as an Option: with a model, every finding they make today is made against it; with none, the model-bound findings (a target the model does not declare or does not publish, a name the naming function does not derive, a URL outside the model's download prefix; release.rs:174-199) are not made, and the record is judged on internal consistency alone: a semantic version, no pre-release on the stable channel, tag equal to `v` and the version (release.rs:106), every required target carried by an artifact, no target twice, no tag twice, a URL ending in its own tag and name, a 64-hex digest and a non-zero size. The judgement is chosen in one function every caller asks (the generator, distribution validate, distribution metadata, the distribution status capability), so the generator and the command line cannot judge one record two ways. A finding names which model it was judged against, or that it was judged on internal consistency because the repository declares none.",
@@ -33858,6 +34170,84 @@
    "route": "/plan/i4533/",
    "title": "I4533 — The published site stays under GitHub Pages' size limit",
    "description": "Bound the tree scripts/pages publishes to gh-pages: a measured budget with margin under GitHub's 1 GB Pages limit (900 MB or lower) that scripts/pages check or scripts/site-check refuses with the three largest contributors named, and a decision on what leaves the tree or is compressed so the deploy fits; a case proves the bound.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4534/",
+   "title": "I4534 — The open UI pull requests and the older one-kit records each get a recorded end, the routes are inventoried, and the kit's gates start as ratchets, before the reintegration touches their paths",
+   "description": "Slice S0 of milestone one-frame-one-kit-one-library-per-job, in four parts. (1) The gates first. Its first commit adopts the kit with majordomus design kit adopt flowbite-pro (ADR 0230, decision 4: ui.kit, the repository's section of rule project.ui-uses-flowbite-pro, the design-kit-on-push and design-kit enforcement entries), so design licence and the gate come from the adoption and not from a hand-written workflow step, and makes design kit --check a ratchet in validate.yml, the pre-push hook and scripts/ci/run-plan (a gate of .ai/repo/ci/gates.yaml): it fails when the finding count exceeds a committed baseline (6 on 2026-11-17: 4 S3, 2 S5), and the baseline only shrinks. The same commit adds the ratchet case that refuses a page without the one frame's mark, a component class outside the kit (share/design/kit.css and share/design/primitives.css, with today's mj-ui- classes as the baseline I4537 shrinks) and a construction of ECharts, D3, p5, Alpine, Cytoscape or Chart.js outside share/design/js, each beyond a committed baseline that only shrinks; later slices shrink the baselines and I4546 holds them at zero. (2) Each of the nine open UI pull requests #2583, #1761, #1346, #1345, #1178, #1050, #966, #933, #2349, and every other open pull request whose diff touches a slice's scope, is assessed through the one integration engine (majordomus prs explain <n>) and carried to one end: landed through the landing seat's queue, absorbed into the slice that owns its paths (its commits kept, its pull request open until that slice merges), superseded by a named pull request, or held by the owner. A refs/rescue/ ref is written for each head before any branch is rewritten or any pull request is closed. (3) The pile-up the owner named on 2026-11-17 ('nakupene/nahromazene ukoly v .ai/ jsou nedotazene ... hromadi se issues/mrs/prs/intents') is given one end per record, read from its status on master, and no record is cancelled without a reason naming the slice that replaces it: I4334 and I4377 are delivered (plan delivery reads them released in v1.0.0-alpha.10 at 4346f610652 and fd411938fa2 while their records read READY), so their done stamps are recorded through plan done with the delivering commit as evidence; I3793's tab half moved to I4536 (I3793's record says so) and its copy control stays, later moved by I4535 under share/design/js/core without a second implementation; I3794 stays as I4535's dependency; I3790, I3791, I3795, I3796 and I3797 stay in their milestone (I3790 and I3791 wait on I2747, pull request #1294); I3792 and I2654 are merged into I4542 and I2656 into I4541, each closed by that slice naming its delivering commit; I4494 stays as I4541's dependency and I4495 as I4539's. (4) The routes are inventoried ('review vsech rotes'): every route of web.surfaces, the /ui router's route table, the Cockpit's route table (case 760) and the site's sections, each with the capability answers or data files it renders, read from those sources and never hand-listed; for every /ui screen and /cockpit page that render the same answers, a verdict: one page and a link from the other, or both kept with the ADR 0135 reason (delivery vocabulary against operations vocabulary); the swagger page and the handbook are listed exempt from the frame with the milestone's reasons. The inventory is the input of I4538 (SCREENS), I4544 (llms.txt) and I4546 (route coverage).",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4535/",
+   "title": "I4535 — One share/design/js/core module set, served from its own asset root, holds every shared client helper, and every byte copy and hand-kept near-duplicate is gone",
+   "description": "Slice S1 of milestone one-frame-one-kit-one-library-per-job, landed as ordered pull requests, one step each. Step 0, the asset root: serve share/design as an asset root of its own (Assets::under(share, 'design', '/design/assets/'), routed in cockpit/mod.rs and ui/mod.rs) and extend rewrite_imports to version /design/assets specifiers, because cockpit/assets.rs resolve_relative refuses a '..' past the surface root and canonicalize refuses a symlink, so neither /ui nor /cockpit can import share/design/js/core today; the cases of this step join the ratchet gate I4534 started. Step 1, socket: socket.js moves to the core; executions, monitor, peers, live.js and SOCKET_LIB are repointed, cases 100_execution_plane, 3382, 3383, 3386 and 3409 are repathed, both copies and the socket line of scripts/cockpit-assets COPIES are deleted, which also ends one tab loading two socket.js module instances. Step 2, the bar: nav.js and theme.js move to the core and load as type=module on all three surfaces at once (BAR_SCRIPTS of ui/shell.rs and cockpit/view.rs to the /design/assets URLs; scripts/site-build, site/templates/base.html, scripts/site-check and scripts/lib/site-pages.awk follow), and the six copies and the COPIES machinery are deleted; rule project.the-ui-wears-the-sites-navbar, whose required behaviour 3 asks for those byte copies, is amended in the same pull request to name share/design/js/core as the one served source. Step 3, the near-duplicates, one consumer per pull request: tokens.js (declared, resolve, hex, token, mix, measure, motionMs, motionAllowed, palette), load.js, clipboard.js and tip.js; clipboard.js is the home of I3793's one copy control, moved and not reimplemented. It absorbs #1178 (the Observatory hears executions as they happen), whose socket client lands on the core in step 1, as I4534's verdict proposes. The two Cytoscape setups are not deduplicated here: they are about 3 % similar and are rewritten onto ECharts and D3 by I4541.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4536/",
+   "title": "I4536 — Flowbite JS, vendored from npm 4.0.2 and CSP-checked, drives collapse, dropdown, modal, drawer, tabs and tooltip on every surface",
+   "description": "Slice S2 of milestone one-frame-one-kit-one-library-per-job. Vendor Flowbite JS from the npm flowbite 4.0.2 package.json already pins, built by scripts/cockpit-assets and scripts/site-build into the served tree and checked against the /ui and /cockpit CSP. Delete the collapse and dropdown of site/nav.js; move tabs, modal, drawer and tooltip (site/kit.js, site/search.js, the Cockpit palette, the graph detail panes) onto Flowbite's data attributes and its initialisers, re-run after a fragment swap. ADR 0230 (Flowbite Pro is adapted onto Tailwind 4) is proposed; this slice builds on it and asks the owner to accept it through the ADR process. The owner's order of 2026-11-07 does not name ADR 0230 and is not read as accepting it. Initialise per fragment: Flowbite's initDropdowns and its siblings construct a new instance for every matching element of the whole document, and the constructor binds listeners before the instance registry refuses a duplicate (node_modules/flowbite/dist/flowbite.js:6804-6820, 7026, 8336-8345), so re-running initFlowbite after a swap binds every existing toggle twice; a swapped fragment's elements are instantiated alone through the component constructors. Flowbite's Dropdown and Collapse have no Escape handling or focus return (only Drawer, Modal and Tooltip handle Escape, flowbite.js:6455, 7375, 8173), which site/nav.js:5-8 does today; the keyboard behaviour is kept by a core extension that drives Flowbite's instance API, never by reading the data attributes. The tab half of I3793 (one tab control on every surface) moved here on 2026-11-17 and I3793's record no longer carries it, so the one tab control is built once, as Flowbite tabs; I3793 keeps the copy control. The collapse and dropdown this slice deletes live in the one nav.js, share/design/js/core/nav.js after I4535 step 2, and the bar's script tags of ui/shell.rs and cockpit/view.rs load the vendored Flowbite file beside it.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4537/",
+   "title": "I4537 — One component kit: the /ui and Cockpit El kits merge into web/kit, the Tera kit emits the same markup contract, and a case holds the two together",
+   "description": "Slice S3 of milestone one-frame-one-kit-one-library-per-job. Merge apps/majordomus-cli/src/ui/view.rs into the Cockpit's El kit as apps/majordomus-cli/src/web/kit, one implementation each of card, kpi, table, badge, hero, meter, timeline, breadcrumbs, pagination, facts and alert. Remove the .mj-ui-* classes and the duplicate stat and kpi CSS so share/design/kit.css is the one stylesheet of the kit. Bring site/templates/kit to emit the same markup contract, and add a case that renders every component through both renderers and compares the structure and classes. The mj-ui- baseline this slice reads is the one I4534's ratchet case started, and it only shrinks. It absorbs #2583 (the Blackboard is the board of the work, I4236), whose screen is rebuilt on the merged kit, as I4534's verdict proposes; #2583 stays open until this slice merges and is closed naming the delivering commit.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4538/",
+   "title": "I4538 — One Pro page frame serves /ui and /cockpit, /ui SCREENS is derived from the router's route table, and the site wears the Pro navbar and footer",
+   "description": "Slice S4 of milestone one-frame-one-kit-one-library-per-job. Replace ui/shell.rs page and cockpit/view.rs page with one frame on the Flowbite Pro shell: a fixed navbar, the sidebar drawer an aside labelled Sidebar that both drawer attributes name, and a page header with its breadcrumb. The frame is shared mechanics in the sense of ADR 0135 (0135:65-75), not a shared surface: it takes each surface's own navigation, title suffix and body root as input, so /ui keeps its delivery-vocabulary screens and CSS-only menu toggle (ui/shell.rs:134-140) and the Cockpit keeps its areas, its Alpine root x-data=cockpit and its palette (cockpit/view.rs:110-113); neither surface's pages or areas are reshaped. SCREENS is the one declaration of /ui's navigation, held to the router by a test (ui/mod.rs:137-140, 517-536); the capability registry declares capabilities, not screens, so SCREENS is derived from the router's own route table, and no registry entry is invented for a screen. The /ui and /cockpit page-duplication verdicts of I4534's route inventory are carried out here: a page the verdict makes one is served once and linked from the other surface. Put site/templates/base.html on the Pro navbar and footer. web/html.rs page with its inline CSS uses the same frame or is retired.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4539/",
+   "title": "I4539 — One advanced table component, rendered on the server and enhanced on the client, lists issues, prs, capabilities, skills, objects, executions and commands",
+   "description": "Slice S5 of milestone one-frame-one-kit-one-library-per-job. Add one table component to web/kit and its enhancement to share/design/js/table: search, filter, sort, pagination, column visibility, CSV and JSON export and a row link. Without script the table is the server's page of the list, paginated as the Cockpit's Window and pagination already do (cockpit/view.rs:606-670), never every row of capabilities.list (3920) or objects (3689); the client enhances the page it was given and asks the list's own capability filters for more. Adopt it on the issues, prs, capabilities, skills, objects, executions and commands lists of /ui and /cockpit. Every entity cell renders through I4540's resolver. It absorbs #966 (/ is the UI's front door, and the capabilities are faceted, I2480, I2479), whose faceted capability list becomes this table's filters, as I4534's verdict proposes; #966 stays open until this slice merges and is closed naming the delivering commit.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4540/",
+   "title": "I4540 — One link resolver maps every entity id and every chart and graph mark to its canonical page on each surface, and case 1091 refuses an id or a mark without its link",
+   "description": "Slice S6 of milestone one-frame-one-kit-one-library-per-job. Add one resolver, apps/majordomus-cli/src/web/links, that maps an id of an issue, PR, commit, run, capability, rule, skill, intent, milestone, peer, worktree or release to its canonical page on /ui, /cockpit and the site, and the same table generated into site/data by majordomus generate for a Tera macro to read: Zola runs its own Tera and cannot call a function of this executable. Detection is by markup, not by text: every entity a component renders carries a data-entity mark, and the case refuses an entity cell without a link; the regex-shaped ids (I1234, #123, a commit sha) are also scanned in text, while name-shaped ids (a capability, rule, skill, intent, milestone, peer or worktree name) are not, because they cannot be told from prose. Every id cell of every kit component goes through it. Extend case 1091 so that an id rendered as plain text fails it. The resolver also gives every chart and graph mark that stands for an entity (a node, an edge, a bar, a slice, a point) its href, through share/design/js/links, which reads the same generated table: a chart or graph definition names the entity of each mark, the modules of I4541 and I4542 and the wrapper of I4828 open that href on activation, and a mark that stands for no entity is declared so in its definition. This is the owner's rule of 2026-11-14 (Visuals, derivation and links): 'every mark and every name leads to its page'; I4828's everything-interlinked gate reads this resolver.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4541/",
+   "title": "I4541 — Graphs are ECharts graph series and bespoke layouts are D3, through one share/design/js/graph module, the duplicated PR and milestone dependency graphs become one each, and Cytoscape leaves",
+   "description": "Slice S7 of milestone one-frame-one-kit-one-library-per-job, re-scoped on 2026-11-17 by the owner's rule of 2026-11-14 (Visuals, derivation and links): 'ECharts for charts and graphs, D3 for bespoke layouts and force physics ... no Chart.js or Cytoscape'. Add share/design/js/graph: it draws a graph as an ECharts graph series, constructed through I4542's chart module (this module gives it graph data, token styling through the core, one keyboard model and a Flowbite drawer for a node's details), and draws the bespoke layouts, the trains view and the milestone dependency DAG, with D3 (d3-force for force physics), vendored from npm at the version package.json pins. Every graph is mounted through I4828's visual wrapper, and every node and edge that stands for an entity takes its href from I4540's resolver. share/cockpit/graph.js, share/cockpit/trains.js, the graph part of share/ui/ui.js and site/graph.js become callers of it; Cytoscape leaves package.json, share/cockpit/vendor and share/ui/vendor. This is a rewrite and not a deduplication: the two Cockpit Cytoscape setups are about 3 % similar (peer spike of 2026-11-17). The PR dependency graph (/ui/prs and /cockpit/trains) and the milestone dependency graph (/ui/roadmap, /roadmap/ and the Mermaid of /plan/ and /dag/) are drawn once each. three.js is measured against ECharts and D3 for the mesh topology page (/cockpit/graphs/topology): on the same data, the frame time, the node count drawn and the reading each view gives are recorded; three.js stays only when the record names a reading the D3 view cannot give, and otherwise the topology page moves to D3 and three leaves package.json. It absorbs I2656 (the diagram viewer serves the Cockpit and /ui, milestone surfaces-never-disagree): a Mermaid diagram on /ui and /cockpit is drawn through the site's one diagram viewer (site/diagrams.js, moved under share/design/js), and I2656 is closed by this slice naming its delivering commit. It builds on I4494's bounded neighbourhood, on which it depends.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4542/",
+   "title": "I4542 — ECharts draws every chart of the three surfaces through share/design/js/chart, the activity time series leaves p5, p5 keeps the kiosk's generative scenes through share/design/js/scene, and /ui/trends and /trends/ share one definition",
+   "description": "Slice S8 of milestone one-frame-one-kit-one-library-per-job. Move site/charts.js's ECharts 6.0.0 integration into share/design/js/chart, the one place ECharts is constructed (for charts and for the graph series of I4541), and load it on /ui and /cockpit as on the site. /ui/trends and the site's /trends/ draw site/data/trends.json through it. The Rust SVG lines of apps/majordomus-cli/src/ui/trends.rs, the Rust SVG donut, the Tera SVG sparkline and the p5 time series of share/cockpit/activity.js become ECharts charts, or a static fallback declared with its reason and drawn from the page's table. Every chart is mounted through I4828's visual wrapper, and every mark that stands for an entity takes its href from I4540's resolver. p5 stays for generative art only, as the owner's rule of 2026-11-14 (Visuals, derivation and links) sets ('p5 for generative art'): the observatory kiosk's scenes (share/ui/observatory-kiosk.js, ADR 0160) construct p5 only through share/design/js/scene, which this slice adds, and p5 is vendored once rather than into both share/cockpit/vendor and share/ui/vendor. The Chart.js question is answered by the owner's rule of 2026-11-14: 'no Chart.js or Cytoscape'; Chart.js is rejected, the intent's non-goal cites that rule, and this slice is not gated on a further answer. ADR 0152 (a diagram and a chart on the site are one viewer each) stays proposed; its status is the owner's act. It absorbs I2654 (a chart is held to its table by a gate) and I3792 (every chart on every surface is drawn from a table on its page), each closed by this slice naming its delivering commit.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4543/",
+   "title": "I4543 — Alpine runs as one CSP build everywhere, the site's inline x-data become Alpine.data components in one module, and the duplicate tabs and copy controls retire",
+   "description": "Slice S9 of milestone one-frame-one-kit-one-library-per-job. Serve one Alpine 3.17.1 CSP build on /ui, /cockpit and the site, imported through share/design/js/behaviour. Move every inline x-data expression of site/templates into named Alpine.data components registered by that module, so the site's markup runs under the /ui and /cockpit CSP. Retire the duplicate tabs and copy controls in favour of Flowbite tabs (I4536) and the one copy control (I3793's, homed in share/design/js/core/clipboard.js by I4535).",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4544/",
+   "title": "I4544 — Every page carries rel=alternate JSON of the data it shows, and /ui and the site publish an llms.txt derived from the route registry",
+   "description": "Slice S10 of milestone one-frame-one-kit-one-library-per-job. Every /ui, /cockpit and site page carries one link rel=alternate type=application/json per capability answer or data file it renders (a /ui screen reads up to six, ui/idd.rs), each titled by its source, beside the existing hreflang alternates of site/templates/base.html:51-57. A static snapshot (web/report/snapshot.rs) rewrites an alternate to the JSON it carries or drops it, never leaving a link to an /api route a publication does not serve. /ui serves /ui/llms.txt and the site publishes /llms.txt, each derived from the route registry (the route inventory of I4534, the derived SCREENS of I4538 and the site's sections), never hand-written.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4545/",
+   "title": "I4545 — The handbook loads ECharts, Mermaid and highlight.js vendored at the site's versions instead of from cdnjs",
+   "description": "Slice S11 of milestone one-frame-one-kit-one-library-per-job. The handbook is one HTML file published as a claude.ai Artifact (docs/HANDBOOK.md, ADR 0149), which has no served tree and loads external scripts only from cdnjs, jsdelivr and unpkg. Its five libraries (markdown-it, highlight.js, dompurify, mermaid, echarts: handbook/cs/extras10.js:6-13) are inlined at build time into the built file: ECharts and Mermaid from the versions package.json pins (6.0.0 and 11.12.0); markdown-it and dompurify, which package.json does not pin, are added to it as pinned build dependencies; highlight.js leaves when I2747's one highlighter (ADR 0166, decision 7; PR #1294) reaches the handbook. The measured size of the built file is recorded before and after.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4546/",
+   "title": "I4546 — Every route, kit component and share/design/js module is covered by a probe or a case, the published copy is probed after the deploy, and every gate of the plan is held at zero",
+   "description": "Slice S12 of milestone one-frame-one-kit-one-library-per-job, the last one: it tightens the gates that I4534 and I4828 started as ratchets to zero, and closes the coverage the owner found missing on 2026-11-17 ('nema 100 % coveratge'). Every route of I4534's route inventory is visited by a ui-shard probe, every kit component and every share/design/js module (core, chart, graph, scene, behaviour, table, links, visual) is driven by an interaction spec or a case on every surface it appears on, and a case fails on a route, component or module none covers. The design kit --check ratchet and the baselines of I4534's ratchet case (frame mark, component class, library construction) and of I4828's two gates are empty, and the gates run without a baseline from here on; the library case fails on any import of cytoscape or chart.js anywhere in the tree and on a construction of ECharts, D3, p5 or Alpine outside share/design/js. The probes cover the mesh topology page (three.js or its D3 successor, by I4541's verdict), the activity chart and the observatory kiosk's p5 scenes. After the pages deploy, a browser probe of the published copy (the site and the /ui and /cockpit snapshot) finds every page of the route inventory served with the frame mark and its visuals drawn. It absorbs #933 (seven widths, a reduced-motion pass and a rendering budget), whose widths, reduced-motion pass and budget become this slice's site probe, as I4534's verdict proposes; #933 stays open until this slice merges and is closed naming the delivering commit.",
    "section": "The plan"
   },
   {
@@ -34521,6 +34911,180 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i4812/",
+   "title": "I4812 — The Cockpit's JavaScript is measured by a coverage run, and a gate refuses a changed line no test ran",
+   "description": "Deliver slice 4's remainder of milestone intent-lifecycle: the Cockpit's own scripts under share/cockpit/ are measured with V8 coverage from the browser suite that drives the Cockpit, and a gate in the cockpit lane refuses a change whose added or modified lines under share/cockpit/ no test ran, by file and line, with exemptions written down and listed in every run.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4813/",
+   "title": "I4813 — A GitHub milestone is closed only when the intents it serves are satisfied, and the drift check agrees",
+   "description": "Deliver slice 5 of milestone intent-lifecycle: the GitHub projection of a milestone carries the intents it serves, and the projection closes a milestone only when its derived status is DONE and every intent naming it reads satisfied; scripts/ci/github-check derives the same wanted state, so the closure rule and the drift check cannot contradict each other.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4814/",
+   "title": "I4814 — start --issue carries the issue's evidence_required and the obligations its paths imply into the task's requires",
+   "description": "When a task starts with --issue, write the issue's evidence_required and the obligations its paths imply into the task's requires, so check and finish hold them without a hand-typed --requires; case 960 proves it, for the bounded task/coordination row of milestone a-bounded-task-is-carried-to-accepted-work.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4828/",
+   "title": "I4828 — Every chart, graph and scene is a driven model in one maximise and deep-link wrapper, and project.viz-ergonomics and project.everything-interlinked ship as blocking rules with their gates",
+   "description": "Slice S13 of milestone one-frame-one-kit-one-library-per-job, taken after S1 and S2 (I4535, I4536) and before S7 and S8 (I4541, I4542), which mount every graph and chart through it. Add one wrapper, share/design/js/visual, that every chart, graph and scene on /ui, /cockpit and the site is mounted through. It opens the visual to the full viewport and back (a Flowbite modal driven through I4536's instance API), closes it with Escape and returns focus to the control that opened it, gives it a deep link (its fragment address, ADR 0152's #diagram-<name> form), and holds the visual's driven state (its parameters, time, filters and selection) in the URL, so a reload or a shared link restores it. It is grown from the full-viewport and Escape handling site/diagrams.js already has (toggleFullscreen, line 255), which moves into the wrapper, rather than written a second time. A visual that is not driven declares itself static with its reason in its definition, and the wrapper shows the reason. Ship the rules project.viz-ergonomics and project.everything-interlinked under .ai/repo/rules/project, class: blocking, after the owner's template rules of those names, each tested by a gate that runs in scripts/ci/run-plan (the local verify, its gates declared in .ai/repo/ci/gates.yaml), validate.yml and the pre-push hook: viz-ergonomics refuses a chart, graph or scene mounted outside the wrapper, or with neither driven state in the URL nor a static declaration with a reason; everything-interlinked refuses an entity name or a mark standing for an entity without the link I4540's resolver gives it (until I4540 lands it reads the data-entity mark). Both gates start as ratchets over a committed baseline of today's visuals and marks that only shrinks; I4541 and I4542 shrink it as they mount each visual, and I4546 holds it at zero. Add an interaction spec that, on every visual of the three surfaces, maximises it, presses Escape, changes a driven parameter, reloads the URL and finds the state restored.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4838/",
+   "title": "I4838 — Under release.allocation: landing the version-surface gate refuses a pull request's hand bump instead of demanding one",
+   "description": "Add landing::landing_gate (git only, read under the base's committed policy through policy_at, moved from integration/allocate.rs into release/landing.rs) and an optional VersionPlan.landing; one status_of rule in compat.rs: under landing on a pull request a version outside {the fork's, next_for(base, head), a Version-Allocated trailer's in fork..head} is the Error version-raised-by-hand, and a version below the contract's requirement is the Note version-allocated-at-landing; the trunk keeps today's deficit rule. release.analysis and `release analyze` gain --base; the renderer names the right fix; the adapter's header and run-plan's before-push hint follow.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4839/",
+   "title": "I4839 — The release lifecycle is one typed state machine over the existing workflow, from allocation to a verified release",
+   "description": "A release::lifecycle module and a read-only release.lifecycle capability: states allocated, tagged with the pipeline phases read from .ai/repo/ci/release.yaml as data, published, record_proposed, recorded, deployed, verified, superseded, and the faults interrupted, not_deployed and forge_starved; each transition names its actor and next command; release.currency, the brief, doctor and the Cockpit read it.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4840/",
+   "title": "I4840 — The version manifest is read from the policy, so an installed repository allocates and gates with the same engine",
+   "description": "Add release.manifest {path, format: cargo} (default apps/majordomus-cli/Cargo.toml) to ReleasePolicy; every reader and writer of version::MANIFEST and LOCK takes the path from the policy, the executor's from master's committed policy. Whether an adopter without a committed registry is judged by the floor alone (release.contract: none) is the owner's decision under ADR 0134:79, asked before it is built.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4841/",
+   "title": "I4841 — Under release.allocation: landing the version workflow opens no bump pull request and refuses loudly when master owes one",
+   "description": "Read the allocation (release next --base HEAD --head HEAD, or the analysis's landing block); gate the raise step on allocation off; under landing an owed version is an ::error:: naming declared and required, exit 1, nothing opened; the CI model states the same.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4842/",
+   "title": "I4842 — Under release.allocation: landing release bump writes only the landing's allocation, so a combined top carries the number the executor would",
+   "description": "In commands/release.rs bump, when the trunk's committed policy allocates at landing: refuse a plain, --level and --exact bump with nothing written; add --allocate [--base REF] that writes landing::next_for(trunk, HEAD).next_version through version::write and prints allocate::trailer for the commit message.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4843/",
+   "title": "I4843 — Every landing path owes its allocation: a head that carries master owes its number, a record of a contained release owes no floor, and an allocation is no version bump",
+   "description": "Compute owes_version for RelationToMaster::CarriesMaster (relation.rs:263-273) and refuse it in freshness (classify.rs:1584); extend records_release_of (landing.rs:221-234) to an added v<X>.yaml whose tag vX is an ancestor of the base; under allocates_at(master) let relation::version_bump (relation.rs:390-403) report none for a head whose number is its allocation.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4844/",
+   "title": "I4844 — This repository allocates its version at landing: release.allocation flips to landing, landed alone by the landing seat",
+   "description": "Set release.allocation: landing in .ai/repo/policy.yaml, rewrite its comment, mark ADR 0134 accepted with its Delivery, and land the change alone on a master that release analyze passes; record the first landing's Version-Allocated trailer as evidence.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4847/",
+   "title": "I4847 — ADR 0212 is superseded by a decision that ChatGPT reaches Majordomus only through supported mechanisms, and remote writes get an intent of their own",
+   "description": "Write the ADR that supersedes ADR 0212: ChatGPT reaches Majordomus only through officially supported mechanisms (a remote MCP connector or MCP App, and the OpenAI API for programmatic workers), never by reading or resuming browser chats. Propose a new intent for remote writes by a vendor connector or remote worker (submitting intents, requesting execution; with authentication, scoped authorisation and confirmation), move the criterion a-proposal-names-its-source and I3286 to it, and leave a-vendor-reads-and-never-writes on the workspace intent as it is.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4848/",
+   "title": "I4848 — The four finished branches without a pull request of 2026-10-10 land or are retired with their bytes kept",
+   "description": "Each stranded branch below and the ids it carries (I1993, I1994, I2109) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4849/",
+   "title": "I4849 — The every-session-joins-the-mesh slices I2285-I2287 and I2290-I2292 land or are retired against what master already does",
+   "description": "Each stranded branch below and the ids it carries (I2285, I2286, I2287, I2290, I2291, I2292) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4850/",
+   "title": "I4850 — The prevention branches of 2026-10-10 (I2293, I2294, I2295, I2302) land or are retired",
+   "description": "Each stranded branch below and the ids it carries (I2293, I2294, I2295, I2302) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4851/",
+   "title": "I4851 — The release follow-up records of 2026-10-13 (I2639-I2643) land or are retired",
+   "description": "Each stranded branch below and the ids it carries (I2639, I2640, I2641, I2642, I2643) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4852/",
+   "title": "I4852 — The second adoption run's fixes (I2586, I2589, I2599, I2600, I2603, I2606) land or are retired",
+   "description": "Each stranded branch below and the ids it carries (I2586, I2589, I2599, I2600, I2603, I2606) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4853/",
+   "title": "I4853 — The UI branches of 2026-10-19/20 (I3600, I3601, I3604) land or are retired",
+   "description": "Each stranded branch below and the ids it carries (I3600, I3601, I3604) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4854/",
+   "title": "I4854 — The branches where a command and the brief ask their server without building the index (I2856, I2857) land or are retired",
+   "description": "Each stranded branch below and the ids it carries (I2856, I2857) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4855/",
+   "title": "I4855 — The campaign records branch of 2026-10-20 (I3439-I3447) lands or is retired",
+   "description": "Each stranded branch below and the ids it carries (I3439, I3440, I3441, I3442, I3443, I3444, I3447) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4856/",
+   "title": "I4856 — The branch where a blackboard follower ends at its failed heartbeat (I4201) lands or is retired",
+   "description": "Each stranded branch below and the ids it carries (I4201) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4857/",
+   "title": "I4857 — The mesh-cache branches of 2026-10-24/25 (I3997, I3998, I4224) land or are retired",
+   "description": "Each stranded branch below and the ids it carries (I3997, I3998, I4224) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4858/",
+   "title": "I4858 — The README v2 branch (the README opens on the contract it enforces) lands or is retired",
+   "description": "Each stranded branch below reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4859/",
+   "title": "I4859 — The branches of 2026-11-08 (I4250, I4559, I4561, I4562: brief facts, ledger writer, proceed in flight) land or are retired",
+   "description": "Each stranded branch below and the ids it carries (I4250, I4559, I4561, I4562) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4860/",
+   "title": "I4860 — The owner-packs planning branch (I2130-I2231) lands or is retired, and an unknown command lists the executable's commands under an issue of its own",
+   "description": "Each stranded branch below and the ids it carries (I2130, I2136, I2138, I2141, I2142, I2143, I2144, I2146, I2231) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4862/",
+   "title": "I4862 — Every relative link in a hand-written Markdown document resolves, fragments included, and the site projection refuses a link it would turn into plain text",
+   "description": "scripts/ci/reference-check decides every link of every tracked hand-written Markdown document offline (scripts/lib/markdown-links.awk): an inline link or image, a reference definition and an <a href> name a tracked file or directory against the document's own directory, and a fragment names an anchor its target document has under the site's slug rule. scripts/generate-site-data refuses (exit 10) a projected document that links to a path git does not track instead of projecting the link as plain text.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4863/",
+   "title": "I4863 — An unevidenced skill's hint gives the whole recording recipe, with its case filled in",
+   "description": "When `skills check` (and doctor through it) warns that a skill's evidence is stale or not run, the finding prints the three commands that record it, with the test filled in: for a suite case `MJ_TEST_REPORT=<report> bash test/run.sh <case>`, then `majordomus evidence stamp --producer suite --report <report> --out <stamp>`, then `majordomus evidence record --suite <report> --provenance <stamp>`; for a crate test the crate pair docs/EVIDENCE.md states. Or, instead of printing them, `majordomus skills verify --record <skill-id>` runs the tests naming the skill and records their evidence in one step.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4864/",
+   "title": "I4864 — A build host's Rust slots have one owner: every cargo job on a declared offload host holds an exclusive mesh claim on one of the host's slots, a waiter is queued, and offload probe shows the holders",
+   "description": "Each declared offload host states how many Rust jobs it runs at once (`rust_slots`, 2 for lundra). Every cargo job a majordomus command starts on such a host (offload derive, a remote test or coverage run, a remote build) first takes an exclusive mesh claim `host/<id>/rust-slot/<n>`, n from 1 up to the host's rust_slots, and releases it when the job exits, on success, on failure and on a signal. A job that finds every slot held is queued in arrival order and named in the queue, not left to retry a gate of its own. `offload probe` and `offload hosts` list each host's slots with the holder of each (session, purpose, pid on the host, taken_at) and the waiters.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4865/",
+   "title": "I4865 — A handover can be closed or superseded: `handover close <record> --because <commit|pr|issue>` marks it superseded without deleting it, and context, the brief and `handover --resolve` stop surfacing it",
+   "description": "Add `majordomus handover close <record> --because <ref>`, where ref is a commit, a pull request (#n) or an issue id that resolves. It marks the handover record superseded, with the ref, the time and the closing session, through the typed domain, and deletes nothing: the record stays readable and `handover --list` still lists it, marked superseded. `majordomus context`, the session brief and `handover --resolve` skip superseded records when they choose the handover to surface. The mark is written by the typed domain, not by lib/handover.sh, and the skip lives in the one resolver the milestone keeps, so the shell gains no record write and no second resolver.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/idd-reads-at-a-glance/",
    "title": "idd-reads-at-a-glance — The intent workspace reads at a glance and leads everywhere it names",
    "description": "The workspace reads in the order a person asks (what the intent is, what is missing, what to do next, the work, the evidence), every id on it is a link, its numbers are the intent's, its texts render through the UI's one prose renderer, it offers one primary action, and audit rules keep bare ids and raw markdown off every /ui page from now on.",
@@ -34638,6 +35202,12 @@
    "route": "/plan/mesh-peers-execute-assigned-work/",
    "title": "mesh-peers-execute-assigned-work — Work is offered to a peer by capability under a fenced lease, and runs there as an execution",
    "description": "An assignment is offered, accepted or refused by a peer whose declared capabilities and execution profile satisfy it, and an accepted one runs through the execution plane under the same authorisation as a local call.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/one-frame-one-kit-one-library-per-job/",
+   "title": "one-frame-one-kit-one-library-per-job — /ui, /cockpit and the site are one page frame, one component kit, one client core and one library per job, every visual a driven model, every entity linked and every page readable by a model",
+   "description": "A reader meets one frame, one kit and one behaviour on /ui, /cockpit and majordomus.dev: the Flowbite Pro shell, one component per kind in both renderers, Flowbite JS for every interactive control, ECharts for charts and graphs, D3 for bespoke layouts and force physics, p5 for the kiosk's generative scenes, Alpine CSP components for behaviour, every visual a maximisable, deep-linked model whose state is in the URL, one advanced table on every list, every id and every mark a link, and every page with a JSON alternate and an llms.txt beside it. The gates land first, as ratchets over a baseline that only shrinks (I4534, slice S0, for design kit and the frame, kit and library case; I4828 for project.viz-ergonomics and project.everything-interlinked), and I4546 holds them at zero last. The plan is the 14 slices I4534 to I4546 and I4828, taken in dependency order; each is one pull request except I4535, which lands its deletion order one step per pull request.",
    "section": "The plan"
   },
   {
@@ -37821,6 +38391,15 @@
    "section": "Rules"
   },
   {
+   "route": "/rules/project-hand-written-links-resolve-1/",
+   "title": "Every link a hand-written document carries resolves, and nothing hides a broken one",
+   "description": "Every link a hand-written document carries resolves, and nothing hides a broken one",
+   "kind": "rule",
+   "id": "majordomus://rule/project.hand-written-links-resolve@1",
+   "source": ".ai/repo/rules/project/hand-written-links-resolve.v1.md",
+   "section": "Rules"
+  },
+  {
    "route": "/rules/project-homepage-tells-a-declared-story-2/",
    "title": "The homepage tells the story its declaration names, in that order, and the site is indexed by one declared policy",
    "description": "The homepage tells the story its declaration names, in that order, and the site is indexed by one declared policy",
@@ -38489,7 +39068,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.4.0 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.4.0, built from commit ce920ad21fc3dcf86610fa14458fd53721edbeb0: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.4.0, built from commit cbbca8e33aff6702cb01f9d84d414c5d3f6f128f: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.4.0 — Rust API reference"
   },
   {
