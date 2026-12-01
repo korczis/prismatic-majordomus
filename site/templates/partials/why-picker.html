@@ -1,0 +1,30 @@
+{#- "What slows you down with agents?" (I4873b): the moments that declare themselves featured,
+    in the catalogue's own order, each one a <details> a reader opens without JavaScript and can
+    link to (#problem-<id>). Every line inside is a join of the Why catalogue, nothing typed:
+    the signal a reader recognises it by (the moment's first signal), the command that answers
+    it (its first command, linked to the command's page), the claim that holds the answer (the first the moment declares) with
+    the verdict the claims matrix gives it (a claim that is not guaranteed is where the answer
+    stops), and a use case whose recorded run passed. homepage-check `picker` holds the list
+    to why.json and every join to its source. A link to #problem-<id> lands below the sticky
+    header and, with JavaScript, opens that moment. -#}
+{%- set catalogue = load_data(path="data/registry/why.json") -%}
+{%- set caps = load_data(path="data/generated/capabilities.json") -%}
+{%- set ucat = load_data(path="data/generated/catalogue.json") -%}
+{%- set featured = [w for w in catalogue.moments if w.status == "stable" and w.featured] -%}
+{%- set base = config.base_url | trim_end(pat="/") -%}
+<ol class="mt-4 grid gap-2 lg:grid-cols-2 [&_details]:rounded-base [&_details]:border [&_details]:border-default [&_details]:bg-neutral-primary [&_summary]:cursor-pointer [&_summary]:px-4 [&_summary]:py-3 [&_summary]:text-heading [&_a]:text-fg-brand [&_a]:underline [&_details]:scroll-mt-24" data-why-picker x-data x-init="const d = location.hash.startsWith('#problem-') && document.getElementById(location.hash.slice(1)); if (d) d.open = true">
+  {%- for w in featured %}
+  {%- set cl = [c for c in caps.claims if w.claims | length and c.id == w.claims[0]] %}
+  {%- set uc = [u for u in ucat.use_cases if u.id in w.use_cases and u.evidence.result == "pass"] %}
+  <li class="min-w-0"><details id="problem-{{ w.id }}" data-why-moment="{{ w.id }}">
+    <summary>{{ w.hook }}</summary>
+    <div class="space-y-2 border-t border-default px-4 py-3 text-sm">
+      {%- if w.signals | length %}<p>You recognise it: {{ w.signals[0].text }}</p>{% endif %}
+      {%- if w.commands | length %}<p>Answered by <a href="{{ base }}/commands/{{ w.commands[0] }}/" data-why-command="{{ w.commands[0] }}" class="font-mono">majordomus {{ w.commands[0] }}</a>{% if cl | length %}, held by <a href="{{ base }}/guarantees/{{ cl[0].id }}/" data-why-claim="{{ cl[0].id }}">{{ cl[0].id }}</a> ({{ cl[0].status }}){% endif %}.</p>{% endif %}
+      {%- if uc | length %}<p>Recorded: <a href="{{ base }}/use-cases/{{ uc[0].id }}/" data-why-use-case="{{ uc[0].id }}">{{ uc[0].title }}</a></p>{% endif %}
+      <p><a href="{{ base }}{{ w.route }}">The whole moment, and where it stops &rarr;</a></p>
+    </div>
+  </details></li>
+  {%- endfor %}
+</ol>
+<p class="mt-4 text-sm"><a href="{{ get_url(path='/why/', trailing_slash=true) }}" class="font-medium text-fg-brand hover:underline">All {{ catalogue.counts.moments }}, by who you are and by what part of operations they fall under &rarr;</a></p>

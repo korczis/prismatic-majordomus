@@ -63,6 +63,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4588` | shares test/cases/4588_a_gate_refuses_an_index_that_moved_under_it.sh with I4900; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares lib/project.awk with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares lib/plan.sh with I4682; they may not run concurrently |
+| WARN | `scope_conflict` | `I4630` | shares lib/plan.sh with I4702; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares lib/plan.sh with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares lib/plan.sh with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares lib/plan.sh with I4792; they may not run concurrently |

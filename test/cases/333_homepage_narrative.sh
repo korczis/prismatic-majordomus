@@ -24,7 +24,11 @@
 # whose release changes are not the newest release record's, counted by the changelog's groups,
 # or whose delivery stages are not the inferred delivery's (I2851), a count inside a link read;
 # and a count of the plan's issues back on the hero, linked or not, or a block marked as one,
-# and a /roadmap/ count the plan does not give (I3917, rule v2).
+# and a /roadmap/ count the plan does not give (I3917, rule v2); and the problem picker
+# (I4873b): a featured moment missing, the moments out of the catalogue's order, a command
+# that is not the moment's first, a use case whose recorded run failed offered in place of
+# the one that passed, a moment with no #problem anchor, and no Why catalogue at all; and a
+# recorded-story step linking another step's anchor, or a use-case page without its anchor.
 # Rule: project.homepage-tells-a-declared-story.
 . "$ROOT/test/lib.sh"
 CHECK="$ROOT/scripts/ci/homepage-check"
@@ -57,9 +61,12 @@ fresh() {
   printf '%s\n' '{"surfaces":[{"id":"app","kind":"static-directory","mount":"/","artifact":"site/public","availability":"published-only"},{"id":"ref","kind":"static-directory","mount":"/ref","artifact":"target/web/ref","availability":"both"}]}' > "$F/docs/generated/web.json"
   printf '<html><head><title>r</title><script src="https://x.test/js/mermaid.min.js"></script></head><body>r</body></html>\n' > "$F/site/public/ref/index.html"
   printf '<html><head><title>a</title></head><body>a</body></html>\n' > "$F/site/public/ref/api/index.html"
-  printf '%s\n' '{"use_cases":[{"id":"a"},{"id":"b"},{"id":"c"}],"categories":[{"id":"x"},{"id":"y"}]}' > "$F/site/data/generated/catalogue.json"
-  # the claims matrix, the design tones and no recorded evidence: the proof band says unknown
-  printf '%s\n' '{"status_order":["guaranteed"],"claims":[]}' > "$F/site/data/generated/capabilities.json"
+  # three use cases in two areas (the trust card counts them); b's recorded run failed and c's
+  # passed, so the picker's moment that names both offers c
+  printf '%s\n' '{"use_cases":[{"id":"a"},{"id":"b","evidence":{"result":"fail"}},{"id":"c","evidence":{"result":"pass"}}],"categories":[{"id":"x"},{"id":"y"}]}' > "$F/site/data/generated/catalogue.json"
+  # the claims matrix, the design tones and no recorded evidence: the proof band says unknown;
+  # two planned claims (no guaranteed one, so the band still declares 0) the picker joins
+  printf '%s\n' '{"status_order":["guaranteed"],"claims":[{"id":"c-one","status":"planned"},{"id":"c-two","status":"planned"}]}' > "$F/site/data/generated/capabilities.json"
   printf '%s\n' '{"states":{"guaranteed":"neutral","unknown":"neutral"}}' > "$F/site/data/registry/design.json"
   printf '%s\n' '{"commit":"abcdef1234567890","dirty":false,"release":{"version":"9.9.9","published_at":"2026-09-16T00:00:00Z"}}' > "$F/site/data/build.json"
   # the one product sentence (marketing.toml's hero) and every projection of it saying it
@@ -72,9 +79,14 @@ fresh() {
   # one recorded refusal the hero offers after the challenge, and one walkthrough step whose
   # command a stable feature carries
   printf '%s\n' '{"scenarios":[{"use_case":"a","route":"/use-cases/a/"}],"walkthrough":[{"label":"init"}]}' > "$F/site/data/generated/terminal.json"
-  printf '<html><head><title>a</title></head><body>a</body></html>\n' > "$F/site/public/use-cases/a/index.html"
+  # the recorded run's page carries the anchor of the one step the homepage's story links
+  printf '<html><head><title>a</title></head><body><ol><li id="step-s1">a</li></ol></body></html>\n' > "$F/site/public/use-cases/a/index.html"
   # README.md's Limitations, as generate-site-data extracts them: the homepage renders each
   printf '%s\n' '{"limitations_md":"- Scope overlap between worktrees is `reported`, never\n  blocked.\n- It measures no money at all.\n"}' > "$F/site/data/generated/readme.json"
+  # the Why catalogue: two featured stable moments the picker offers, in this order, and one
+  # stable moment that is not featured and is not offered. m1's first claim in the matrix's
+  # first declared claim is c-two, and its first use case with a passing run is c
+  printf '%s\n' '{"moments":[{"id":"m1","status":"stable","featured":true,"route":"/why/m1/","commands":["init","check"],"claims":["c-two","c-one"],"use_cases":["b","c"]},{"id":"m2","status":"stable","featured":true,"route":"/why/m2/","commands":["finish"],"claims":[],"use_cases":[]},{"id":"m3","status":"stable","featured":false,"route":"/why/m3/","commands":["init"],"claims":[],"use_cases":[]}]}' > "$F/site/data/registry/why.json"
   cat > "$F/site/public/index.html" <<'HTML'
 <html><head><title>Fixture — Keep the work moving</title><script defer src="https://x.test/js/app.js"></script></head><body><main>
 <section id="hero"><h1>t</h1><a href="/features/good/">good</a>
@@ -89,6 +101,9 @@ fresh() {
 </dl>
 <dl data-hero-figures><div><dt><a href="/features/good/">good</a></dt><dd>1</dd></div></dl>
 <dl data-claims-proof><div><dt>guaranteed claims, declared</dt><dd data-declared="guaranteed">0</dd><dd data-supported="unmeasured">not yet measured</dd></div></dl>
+<ol data-why-picker><li><details id="problem-m1" data-why-moment="m1"><summary>m1</summary><a href="/commands/init/" data-why-command="init">init</a><a href="/guarantees/c-two/" data-why-claim="c-two">c-two</a><a href="/use-cases/c/" data-why-use-case="c">c</a><a href="/why/m1/">m1</a></details></li>
+<li><details id="problem-m2" data-why-moment="m2"><summary>m2</summary><a href="/commands/finish/" data-why-command="finish">finish</a><a href="/why/m2/">m2</a></details></li></ol>
+<ol data-recorded-story="a"><li><a href="/use-cases/a/#step-s1" data-story-step="s1">s1</a></li></ol>
 <div data-surfaces x-data="{}"><select data-surface-picker><option value="one.show" selected>one.show</option></select>
 <dl><div><dd><a data-surface-id="one.show" href="/r/">one.show</a></dd></div><div><dd data-surface="cli">majordomus one show</dd></div><div><dd><a data-surface="http" href="/docs/api/">GET /api/v1/one</a></dd></div><div><dd data-surface="mcp">majordomus_one</dd></div></dl></div></section>
 <section id="how"><dl><dt>x</dt><dd>7</dd></dl></section>
@@ -119,7 +134,7 @@ expect_finding() { # <exit> <pattern> <what>
 # --- a clean tree passes, every check reporting
 fresh
 expect_finding 0 '^OK   narrative ' "a clean tree"
-for c in substance figures sentence scenarios limits nodes honesty map install runtime providers trust surfaces interfaces product evidence declared promises present weight indexing; do grep -q "^OK   $c " out.txt || { echo "    a clean tree did not report $c"; cat out.txt; exit 1; }; done
+for c in substance figures sentence scenarios limits picker story nodes honesty map install runtime providers trust surfaces interfaces product evidence declared promises present weight indexing; do grep -q "^OK   $c " out.txt || { echo "    a clean tree did not report $c"; cat out.txt; exit 1; }; done
 
 # --- narrative, both directions and the order
 fresh; sed -i.bak 's#<section id="how">#<section id="extra"><a href="/x/">x</a></section><section id="how">#' "$F/site/public/index.html"
@@ -314,7 +329,7 @@ expect_finding 12 'web.json is missing' "a topology that cannot be read"
 #     or a declared problem that is not a shown domain each fail
 domains() { # the model shows domain alpha, whose one member is the stable feature `good`
   printf '%s\n' '{"features":[{"id":"good","route":"/features/good/","status":"stable","domain":"alpha","weight":1,"commands":["init"]},{"id":"draft","route":"/features/draft/","status":"draft"}],"domains":[{"id":"alpha","route":"/domains/alpha/","status":"stable","features":[{"id":"good","route":"/features/good/"}]},{"id":"empty","route":"/domains/empty/","status":"stable","features":[]}],"providers":[{"id":"one","title":"Tool One"},{"id":"two","title":"Tool Two","route":"/providers/two/"}],"evidence":{"available":false,"claims":{}}}' > "$F/site/data/registry/product.json"
-  printf 'order = ["hero", "how", "install"]\nproblems = ["alpha"]\n\n[budget]\nhtml_bytes = 4000\nassets_bytes = 100\ninline_json_bytes = 20\n' > "$F/site/data/homepage.toml"
+  printf 'order = ["hero", "how", "refuses", "install"]\nproblems = ["alpha"]\n\n[budget]\nhtml_bytes = 4000\nassets_bytes = 100\ninline_json_bytes = 20\n' > "$F/site/data/homepage.toml"
   promises
   sed -i.bak 's#<section id="how">#<section id="how"><a href="\#domain-alpha" data-problem="alpha">p</a><ol><li id="domain-alpha" data-domain="alpha"><a href="/features/good/">good</a><a href="/domains/alpha/">alpha</a></li></ol><p data-node-features="problem:alpha"><a href="/features/good/" data-feature="good">good</a></p>#' "$F/site/public/index.html"
 }
@@ -328,7 +343,7 @@ fresh; domains; sed -i.bak 's#data-domain="alpha"><a href="/features/good/">good
 expect_finding 10 'member good is not linked from its own map entry' "a member linked elsewhere on the page and not in its entry"
 fresh; sed -i.bak 's#"domains":\[\],##' "$F/site/data/registry/product.json"
 expect_finding 10 'carries no domains key' "a model with no domains key is not a model with no domains"
-fresh; domains; printf 'order = ["hero", "how", "install"]\nproblems = ["empty"]\n\n[budget]\nhtml_bytes = 4000\nassets_bytes = 100\ninline_json_bytes = 20\n' > "$F/site/data/homepage.toml"
+fresh; domains; printf 'order = ["hero", "how", "refuses", "install"]\nproblems = ["empty"]\n\n[budget]\nhtml_bytes = 4000\nassets_bytes = 100\ninline_json_bytes = 20\n' > "$F/site/data/homepage.toml"
 expect_finding 10 "problem 'empty', which is not a domain the map shows" "a problem whose domain is not shown"
 
 # --- promises: a declared word is held to its claim, and a feature that is not stable is not named
@@ -379,7 +394,7 @@ expect_finding 10 "step:init names \\[\\], the product model derives \\['good'\\
 fresh; sed -i.bak 's#<div data-limits>.*</div></section>#</section>#' "$F/site/public/index.html"
 expect_finding 10 'renders no data-limits block' "a homepage that says nowhere where it stops"
 fresh; sed -i.bak 's#<li>It measures no money at all.</li>##' "$F/site/public/index.html"
-expect_finding 10 "does not render 1 of the 2 Limitations bullet\\(s\\): \\['It measures no money at all.'\\]" "a limitation the homepage drops"
+expect_finding 10 "the data-limits block renders 1 item\\(s\\), README.md's Limitations have 2" "a limitation the homepage drops"
 fresh; sed -i.bak 's#<a href="/limitations/">all</a>##' "$F/site/public/index.html"
 expect_finding 10 'the data-limits block does not link /limitations/' "a limits block without the whole page"
 fresh; rm "$F/site/data/generated/readme.json"
@@ -409,6 +424,36 @@ grep -qE '^FAIL nodes +site/data/generated/terminal.json missing' out.txt || { e
 grep -q '^OK   narrative ' out.txt || { echo "    a missing terminal.json stopped the other checks"; cat out.txt; exit 1; }
 rc=0; MJ_ROOT="$F" "$CHECK" --only evidence > out.txt 2>&1 || rc=$?
 [ "$rc" = 0 ] || { echo "    --only evidence exited $rc when terminal.json was missing"; cat out.txt; exit 1; }
+
+# --- picker (I4873b): "What slows you down" offers exactly the Why catalogue's featured stable
+#     moments, in its order, each anchored and joined to its first command, the first claim it
+#     declares and its first use case whose recorded run passed
+fresh; sed -i.bak 's#<li><details id="problem-m2".*</details></li></ol>#</ol>#' "$F/site/public/index.html"
+expect_finding 10 "the picker offers \\['m1'\\], why.json features \\['m1', 'm2'\\]" "a featured moment the picker drops"
+fresh; python3 - "$F/site/public/index.html" <<'PY'
+import re, sys
+p = sys.argv[1]; s = open(p).read()
+one = re.search(r'<li><details id="problem-m1".*?</details></li>', s).group(0)
+two = re.search(r'<li><details id="problem-m2".*?</details></li>', s).group(0)
+s = s.replace(one, "\0").replace(two, one).replace("\0", two)
+open(p, "w").write(s)
+PY
+expect_finding 10 "the picker offers \\['m2', 'm1'\\], why.json features \\['m1', 'm2'\\]" "the moments out of the catalogue's order"
+fresh; sed -i.bak 's#data-why-command="init"#data-why-command="check"#' "$F/site/public/index.html"
+expect_finding 10 "m1 names command 'check', why.json's first is 'init'" "a command that is not the moment's first"
+fresh; sed -i.bak 's#<a href="/use-cases/c/" data-why-use-case="c">c</a>#<a href="/use-cases/b/" data-why-use-case="b">b</a>#' "$F/site/public/index.html"
+expect_finding 10 "m1 names use case 'b', its first with a passing run is 'c'; m1 offers use case 'b', whose recorded run did not pass" "a failed run offered in place of the passing one"
+fresh; sed -i.bak 's# id="problem-m1"##' "$F/site/public/index.html"
+expect_finding 10 'm1 has no #problem-m1 anchor' "a moment a reader cannot link to"
+fresh; rm "$F/site/data/registry/why.json"
+expect_finding 10 'picker +site/data/registry/why.json missing' "why.json missing"
+grep -q '^OK   narrative ' out.txt || { echo "    a missing why.json stopped the other checks"; cat out.txt; exit 1; }
+
+# --- story (I4873b): each step of the recorded story opens its own step of the recorded run
+fresh; sed -i.bak 's|#step-s1" data-story-step="s1"|#step-s2" data-story-step="s1"|' "$F/site/public/index.html"
+expect_finding 10 'step s1 links /use-cases/a/#step-s2, not its own step of a' "a story step linking another step"
+fresh; sed -i.bak 's# id="step-s1"##' "$F/site/public/use-cases/a/index.html"
+expect_finding 10 '/use-cases/a/ carries no #step-s1' "a use-case page without the step's anchor"
 
 # --- present: the template's text states no present it does not read (case 3105 holds the rest)
 fresh; printf '<p>Milestones under way</p>\n' >> "$F/site/templates/index.html"

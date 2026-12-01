@@ -111,6 +111,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3841` | shares docs/generated with I4674; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares docs/generated with I4680; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares site/content with I4684; they may not run concurrently |
+| WARN | `scope_conflict` | `I3841` | shares site/content with I4702; they may not run concurrently |
+| WARN | `scope_conflict` | `I3841` | shares site/content with I4704; they may not run concurrently |
+| WARN | `scope_conflict` | `I3841` | shares site/content with I4706; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares site/content with I4718; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares site/content with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares site/content with I4754; they may not run concurrently |
@@ -136,11 +139,13 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4349` | shares test/cases/4349_checkout_time_and_repository_size_have_a_budget.sh with I4898; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares test/cases/4349_checkout_time_and_repository_size_have_a_budget.sh with I4900; they may not run concurrently |
 | WARN | `scope_conflict` | `I4524` | shares docs/CI.md with I4569; they may not run concurrently |
-| WARN | `scope_conflict` | `I4524` | shares test/cases/4524_telemetry_does_not_run_for_a_cancelled_validate_run.sh with I4898; they may not run concurrently |
-| WARN | `scope_conflict` | `I4524` | shares test/cases/4524_telemetry_does_not_run_for_a_cancelled_validate_run.sh with I4900; they may not run concurrently |
+| WARN | `scope_conflict` | `I4524` | shares test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh with I4898; they may not run concurrently |
+| WARN | `scope_conflict` | `I4524` | shares test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh with I4900; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares lib/doctor.sh with I4673; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares lib/doctor.sh with I4674; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares lib/finish.sh with I4681; they may not run concurrently |
+| WARN | `scope_conflict` | `I4671` | shares share/skeleton/policy.yaml with I4704; they may not run concurrently |
+| WARN | `scope_conflict` | `I4671` | shares lib/doctor.sh with I4706; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares lib/doctor.sh with I4781; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares lib/doctor.sh with I4783; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares share/skeleton/policy.yaml with I4788; they may not run concurrently |

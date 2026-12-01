@@ -88,6 +88,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3299` | shares apps/majordomus-cli/src/commands/bench.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares lib/plan.sh with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares lib/plan.sh with I4682; they may not run concurrently |
+| WARN | `scope_conflict` | `I3299` | shares lib/plan.sh with I4702; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares lib/plan.sh with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares lib/plan.sh with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares lib/check.sh with I4789; they may not run concurrently |

@@ -245,10 +245,11 @@
       <li class="min-w-0"><a href="{{ base }}{{ a.route }}" class="inline-flex max-w-full rounded-full border border-default bg-neutral-primary px-4 py-2 text-sm font-medium text-heading hover:border-brand-subtle hover:bg-neutral-secondary-medium" data-audience="{{ a.id }}">{{ a.title }}</a></li>
       {%- endfor %}
     </ul>
-    <details class="mt-6 min-w-0 rounded-base border border-default bg-neutral-primary">
-      <summary class="cursor-pointer px-4 py-3 text-base font-medium text-heading">{{ m.recognise.more }}</summary>
-      <div class="border-t border-default p-4">{% include "partials/why-cards.html" %}</div>
-    </details>
+    {#- the problem picker (I4873b): open the moment that slows you down and see the command
+        that answers it, the claim that holds the answer and a recorded run, all joined from the
+        Why catalogue (partials/why-picker.html; homepage-check `picker` holds it to the data) -#}
+    <h3 class="mt-10 text-xl font-bold tracking-tight text-heading" id="what-slows-you-down">{{ m.recognise.more }}</h3>
+    {% include "partials/why-picker.html" %}
   </div>
 </section>
 
@@ -471,7 +472,9 @@
       {%- for s in ch.steps %}{% if s.actor == "worker" or s.argv[0] == "finish" or s.argv[0] == "check" %}
       <li class="flex min-w-0 gap-3">
         <span class="mt-0.5 inline-flex w-20 shrink-0 justify-center">{% if s.actor == "worker" %}<span class="font-mono text-xs text-body-subtle">worker</span>{% else %}{{ <badge status={s.outcome} /> }}{% endif %}</span>
-        <span class="min-w-0 text-sm leading-relaxed text-heading">{{ s.note }}</span>
+        {#- each step opens the same step of the recorded run, its command and its output, on
+            the use case's page (use-case.html renders id="step-<id>"), so the story is a way in -#}
+        <a href="{{ base }}/use-cases/{{ ch.use_case.id }}/#step-{{ s.id }}" data-story-step="{{ s.id }}" class="min-w-0 text-sm leading-relaxed text-heading hover:underline">{{ s.note }}</a>
       </li>
       {%- endif %}{% endfor %}
     </ol>
@@ -518,18 +521,9 @@
       <p class="mt-4 text-sm font-medium"><a href="{{ get_url(path="/limitations/", trailing_slash=true) }}" class="text-fg-brand hover:underline">Every limitation, and what each claim leaves open &rarr;</a></p>
     </div>
     {%- endif %}
-    <details class="mt-8 min-w-0 rounded-xl border border-default bg-neutral-primary-soft">
-      <summary class="cursor-pointer px-4 py-3 text-base font-medium text-heading">{{ m.refuses.more }} ({{ term.counts.refusals }})</summary>
-      <ol class="divide-y divide-default border-t border-default" aria-label="Recorded refusals">
-        {%- for r in term.refusals %}
-        <li class="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1 px-4 py-3">
-          <span class="min-w-0 break-all font-mono text-xs text-heading">$ {{ r.command }}</span>
-          <span class="shrink-0 font-mono text-xs"><span class="text-body-subtle">exit</span> <span class="ms-1 rounded bg-danger-soft px-1.5 py-0.5 font-semibold text-fg-danger-strong">{{ r.exit }}</span></span>
-          <a href="{{ base }}{{ r.route }}" class="min-w-0 text-xs font-medium text-fg-brand hover:underline">{{ r.use_case_title }} &rarr;</a>
-        </li>
-        {%- endfor %}
-      </ol>
-    </details>
+    {#- every recorded refusal is a step of its use case, and the catalogue carries them all:
+        the homepage links it instead of inlining the list (homepage-check `weight`) -#}
+    <p class="mt-8 text-sm font-medium"><a href="{{ get_url(path="/use-cases/", trailing_slash=true) }}" class="text-fg-brand hover:underline" data-refusals="{{ term.counts.refusals }}">{{ m.refuses.more }} ({{ term.counts.refusals }}) &rarr;</a></p>
   </div>
 </section>
 

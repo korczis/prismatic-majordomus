@@ -84,6 +84,11 @@
 #               inside #refuses renders every bullet of README.md's Limitations section, as
 #               readme.json carries it, whole and in order, and links /limitations/; each
 #               language copy renders as many bullets (I4873)
+#   picker      "What slows you down": the data-why-picker list names exactly the Why
+#               catalogue's featured stable moments, in its order, each an anchored <details>
+#               whose command, claim and recorded use case are the catalogue's joins (I4873b)
+#   story       each step of the recorded story links its own step of the use case's page,
+#               and that page carries the step's anchor (I4873b)
 #   nodes       each problem card and lifecycle step names exactly the features the product
 #               model derives for it (a domain's, or those whose commands contain the step's)
 #   product     the hero opens the product: the first interface a person opens, as the data
@@ -573,6 +578,81 @@ elif lm:
     bad("limits", "; ".join(lm))
 else:
     ok("limits", f"the homepage renders all {len(want_lim)} of README.md's Limitations bullets, whole, inside #refuses, in every language, and links /limitations/")
+
+# picker (I4873b): the problem picker is the Why catalogue's featured moments and nothing else,
+# each joined as partials/why-picker.html joins it: its first command, the first claim it
+# declares (when the claims matrix holds it), and the first of its use cases whose recorded run passed.
+why_cat = load_own(["picker"], "site/data/registry/why.json")
+caps_pk = load_own(["picker"], "site/data/generated/capabilities.json")
+ucat_pk = load_own(["picker"], "site/data/generated/catalogue.json")
+pk = []
+if not missing_inputs.get("picker"):
+    feat = [w for w in why_cat.get("moments", []) if w.get("status") == "stable" and w.get("featured")]
+    mb = re.search(r"<ol\b[^>]*\bdata-why-picker\b[^>]*>(.*?)</ol>", home, re.S)
+    if not feat:
+        pk.append("why.json declares no featured stable moment, so the picker has nothing to offer")
+    elif not mb:
+        pk.append("the homepage renders no data-why-picker list")
+    else:
+        items = re.split(r"(?=<details\b)", mb.group(1))[1:]
+        got = [re.search(r'data-why-moment="([^"]+)"', it).group(1) if re.search(r'data-why-moment="([^"]+)"', it) else "?" for it in items]
+        want = [w["id"] for w in feat]
+        if got != want:
+            pk.append(f"the picker offers {got}, why.json features {want}")
+        by_id = {w["id"]: w for w in feat}
+        for it, mid in zip(items, got):
+            w = by_id.get(mid)
+            if not w:
+                continue
+            if f'id="problem-{mid}"' not in it:
+                pk.append(f"{mid} has no #problem-{mid} anchor")
+            if w.get("route") and f'{w["route"]}"' not in it:
+                pk.append(f"{mid} does not link its moment page {w['route']}")
+            cmds = w.get("commands") or []
+            c = re.search(r'data-why-command="([^"]+)"', it)
+            if cmds and (not c or c.group(1) != cmds[0]):
+                pk.append(f"{mid} names command {c.group(1) if c else None!r}, why.json's first is {cmds[0]!r}")
+            first = (w.get("claims") or [None])[0]
+            cl = [x["id"] for x in caps_pk.get("claims", []) if first and x.get("id") == first]
+            k = re.search(r'data-why-claim="([^"]+)"', it)
+            if cl and (not k or k.group(1) != cl[0]):
+                pk.append(f"{mid} names claim {k.group(1) if k else None!r}, the first it declares is {cl[0]!r}")
+            ok_uc = [u["id"] for u in ucat_pk.get("use_cases", []) if u.get("id") in (w.get("use_cases") or []) and (u.get("evidence") or {}).get("result") == "pass"]
+            u = re.search(r'data-why-use-case="([^"]+)"', it)
+            if ok_uc and (not u or u.group(1) != ok_uc[0]):
+                pk.append(f"{mid} names use case {u.group(1) if u else None!r}, its first with a passing run is {ok_uc[0]!r}")
+            if u and u.group(1) not in ok_uc:
+                pk.append(f"{mid} offers use case {u.group(1)!r}, whose recorded run did not pass")
+if missing_inputs.get("picker"):
+    bad("picker", f"{', '.join(missing_inputs['picker'])} missing, so the problem picker is not judged")
+elif pk:
+    bad("picker", "; ".join(pk))
+else:
+    ok("picker", f"the problem picker offers the {len(feat)} featured moment(s) of why.json, each anchored and joined to its command, claim and a passing recorded run")
+
+# story (I4873b): the recorded story is a way into the recorded run: each step links its step
+# on the use case's own page, and that page carries the anchor
+st = []
+sm = re.search(r'<ol\b[^>]*\bdata-recorded-story="([^"]+)"[^>]*>(.*?)</ol>', home, re.S)
+if sm:
+    ucid, body = sm.group(1), sm.group(2)
+    steps = re.findall(r'<a href="[^"]*/use-cases/([^/"]+)/#step-([^"]+)" data-story-step="([^"]+)"', body)
+    lis = len(re.findall(r"<li\b", body))
+    if len(steps) != lis:
+        st.append(f"{lis - len(steps)} of the story's {lis} step(s) link no step of the recorded run")
+    page = os.path.join(pub, "use-cases", ucid, "index.html")
+    ptext = open(page).read() if os.path.exists(page) else ""
+    for u, anchor_id, sid in steps:
+        if u != ucid or anchor_id != sid:
+            st.append(f"step {sid} links /use-cases/{u}/#step-{anchor_id}, not its own step of {ucid}")
+        elif f'id="step-{sid}"' not in ptext:
+            st.append(f"/use-cases/{ucid}/ carries no #step-{sid}")
+if not sm:
+    ok("story", "the homepage renders no recorded story, so there is nothing to link")
+elif st:
+    bad("story", "; ".join(st))
+else:
+    ok("story", f"each of the recorded story's {len(steps)} step(s) opens its own step of /use-cases/{ucid}/")
 
 # nodes (I3224): each problem card and each lifecycle step names exactly the features the
 # product model derives for it, in weight order: a problem its domain's stable features, a
