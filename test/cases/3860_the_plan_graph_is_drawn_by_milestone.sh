@@ -20,6 +20,9 @@ mj_runs python3 || skip "$(mj_runs_why python3)"
 # The ceiling, on the elements the HTML carries: one row and one link per milestone edge, the
 # graph's link list per milestone, the page's frame. 3,000 is twice what 100 milestones and 111
 # edges need at the tree this case lands with; a page that needs more is one to split again.
+# The edge table names the issue pairs behind each edge as text (I4939): at three elements per
+# pair it passed 3,000 on 2026-12-01 at 121 milestones, 167 edges and 266 pairs. The page now
+# grows by about nine elements per milestone edge and by none per issue pair.
 ELEMENT_CEILING=3000
 PLAN="$ROOT/site/data/generated/plan.json"
 

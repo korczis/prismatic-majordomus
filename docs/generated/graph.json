@@ -88094,6 +88094,51 @@
         }
       },
       {
+        "id": "majordomus://issue/I4939",
+        "kind": "issue",
+        "label": "I4939",
+        "summary": "/plan/dag/ names the issue pairs behind each milestone edge as text, so the page grows with milestone edges and not with issue pairs",
+        "route": "/cockpit/objects/issue/i4939",
+        "source": ".ai/repo/project/issues/I4939.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "/plan/dag/ names every issue pair behind each milestone edge, as text, with no element per pair",
+            "scripts/site-check still fails when a crossing issue edge of plan.json is missing from /plan/dag/, and does not match one identifier inside a longer one",
+            "Case 3860 passes at the tree this lands with, and its comment states what the page grows with"
+          ],
+          "created_at": "2026-12-01",
+          "current_state": "site/templates/dag.html renders every crossing issue pair as <span><a>from</a> → <a>to</a></span>; scripts/site-check greps that link markup for every crossing edge.",
+          "depends_on": [],
+          "evidence_required": [
+            "case_the_plan_graph_is_drawn_by_milestone"
+          ],
+          "milestone": "a-change-is-judged-in-minutes",
+          "non_scope": [
+            "Raising case 3860's element ceiling or the site probe's budget",
+            "The milestone graph itself and the milestone pages, which already link every issue"
+          ],
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            "site/templates/dag.html",
+            "scripts/site-check",
+            "test/cases/3860_the_plan_graph_is_drawn_by_milestone.sh",
+            ".ai/repo/project/issues/I4939.yaml",
+            "site/data/generated",
+            "docs/generated",
+            "docs/plan-status"
+          ],
+          "serves": [
+            "a-change-is-judged-in-minutes#pr-verdict-within-five-minutes"
+          ],
+          "slug": "the-plan-graph-lists-issue-pairs-as-text",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "bash test/run.sh 3860_the_plan_graph_is_drawn_by_milestone"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -160480,6 +160525,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4939",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4939",
+        "target": "majordomus://milestone/a-change-is-judged-in-minutes",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -173596,8 +173651,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4690,
-      "edges": 10564,
+      "nodes": 4691,
+      "edges": 10566,
       "acyclic": false,
       "truncated": false
     }

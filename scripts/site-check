@@ -1585,7 +1585,8 @@ while IFS="$MJ_TAB" read -r from to mfrom mto; do
     page="$PUB/plan/$(printf '%s' "$mfrom" | tr 'A-Z' 'a-z')/index.html"
     grep -qF -- "$from --&gt; $to" "$page" || bad tiles "edge $from --> $to is in plan.json but not in the graph milestone $mfrom's page draws"
   else
-    grep -qE -- ">$from</a> → <a href=\"[^\"]*\" class=\"[^\"]*\">$to</a>" "$PUB/plan/dag/index.html" \
+    # the pairs are text, "I1 → I2, I3 → I4" (I4939): delimit both ids so I1 is not read in I12
+    grep -qE -- "[ :]$from → $to(,|<|$)" "$PUB/plan/dag/index.html" \
       || bad tiles "edge $from --> $to crosses $mfrom and $mto and is not listed on /plan/dag/"
   fi
 done < "$PAGEROWS.found"

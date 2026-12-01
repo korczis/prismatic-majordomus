@@ -1,0 +1,34 @@
+id: I4939
+milestone: a-change-is-judged-in-minutes
+title: "/plan/dag/ names the issue pairs behind each milestone edge as text, so the page grows with milestone edges and not with issue pairs"
+slug: the-plan-graph-lists-issue-pairs-as-text
+priority: p0
+profile: implementation
+objective: "Hold /plan/dag/ under case 3860's element ceiling as the backlog grows: the edge table names the issue pairs behind each milestone edge as plain text in one cell (each issue is linked from its milestone's page, which the row already links), instead of a span and two links per pair, and scripts/site-check matches a crossing edge in that text."
+why: "On 2026-12-01 train 20261130h (#3273, validate 46650493964, head 9d96f105e70) went red in site: case 3860 measured /plan/dag/ at 3,094 elements over its ceiling of 3,000. I3841 bounded the graph by milestones but left three elements per crossing issue pair in the edge table (a nowrap span and a link at each end), so the table still grows with the backlog: master cbbca8e33af carries 167 milestone edges and 266 crossing pairs, about 2,300 table elements, which with the page's frame (about 715) already passes 3,000; the train adds 6 edges and 8 pairs. Every train after it fails site on this case until the page is split again, which is what the case's own comment prescribes."
+current_state: "site/templates/dag.html renders every crossing issue pair as <span><a>from</a> → <a>to</a></span>; scripts/site-check greps that link markup for every crossing edge."
+desired_state: "The issues cell of each milestone edge row is its count and the pairs as text, 'I1 → I2, I3 → I4', in one element; scripts/site-check finds each crossing edge in that text with the identifiers delimited; /plan/dag/ is about 800 elements lighter at master and grows by nine elements per milestone edge and none per issue pair."
+scope:
+  - "site/templates/dag.html"
+  - "scripts/site-check"
+  - "test/cases/3860_the_plan_graph_is_drawn_by_milestone.sh"
+  - ".ai/repo/project/issues/I4939.yaml"
+  - "site/data/generated"
+  - "docs/generated"
+  - "docs/plan-status"
+non_scope:
+  - "Raising case 3860's element ceiling or the site probe's budget"
+  - "The milestone graph itself and the milestone pages, which already link every issue"
+serves:
+  - "a-change-is-judged-in-minutes#pr-verdict-within-five-minutes"
+depends_on: []
+acceptance_criteria:
+  - "/plan/dag/ names every issue pair behind each milestone edge, as text, with no element per pair"
+  - "scripts/site-check still fails when a crossing issue edge of plan.json is missing from /plan/dag/, and does not match one identifier inside a longer one"
+  - "Case 3860 passes at the tree this lands with, and its comment states what the page grows with"
+validation:
+  - "bash test/run.sh 3860_the_plan_graph_is_drawn_by_milestone"
+evidence_required:
+  - "case_the_plan_graph_is_drawn_by_milestone"
+created_at: 2026-12-01
+updated_at: 2026-12-01

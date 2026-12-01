@@ -21,7 +21,7 @@
         <tr class="border-t border-default align-top">
           <td class="px-4 py-2"><a href="{{ get_url(path="/plan/" ~ (e.from | lower) ~ "/", trailing_slash=true) }}" class="font-mono text-xs text-fg-brand underline">{{ e.from }}</a> <span class="text-heading">{{ f.title }}</span></td>
           <td class="px-4 py-2"><a href="{{ get_url(path="/plan/" ~ (e.to | lower) ~ "/", trailing_slash=true) }}" class="font-mono text-xs text-fg-brand underline">{{ e.to }}</a> <span class="text-heading">{{ t.title }}</span></td>
-          <td class="px-4 py-2 font-mono text-xs text-body"><data value="{{ e.count }}">{{ e.count }}</data>:{%- for i in e.issues %} <span class="whitespace-nowrap"><a href="{{ get_url(path="/plan/" ~ (i.from | lower) ~ "/", trailing_slash=true) }}" class="text-fg-brand underline">{{ i.from }}</a> → <a href="{{ get_url(path="/plan/" ~ (i.to | lower) ~ "/", trailing_slash=true) }}" class="text-fg-brand underline">{{ i.to }}</a></span>{%- endfor %}</td>
+          <td class="px-4 py-2 font-mono text-xs text-body"><data value="{{ e.count }}">{{ e.count }}</data>:{%- for i in e.issues %} {{ i.from }} → {{ i.to }}{% if not loop.last %},{% endif %}{%- endfor %}</td>
         </tr>
         {%- endfor %}
       </tbody>

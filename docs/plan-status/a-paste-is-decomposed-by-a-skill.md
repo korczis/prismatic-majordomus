@@ -42,3 +42,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3400` | shares .ai/repo/skills with I4530; they may not run concurrently |
 | WARN | `scope_conflict` | `I3400` | shares apps/majordomus-cli/tests/skills.rs with I4612; they may not run concurrently |
 | WARN | `scope_conflict` | `I3400` | shares apps/majordomus-cli/tests/skills.rs with I4863; they may not run concurrently |
+| WARN | `scope_conflict` | `I3400` | shares site/data/generated/skills.json with I4939; they may not run concurrently |

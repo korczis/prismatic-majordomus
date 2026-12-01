@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "e20dc2266cbc4a6d7c8bb134f72560eeeaa82e22ae9281bec4e9a7f46cc8ddfa",
+    "fingerprint": "cf7e264a1bc0bd9356e0ddef19a81033d97a78861569453f889d9359b6ccbc59",
     "summary": {
-      "total": 4212,
+      "total": 4213,
       "builtin": 235,
-      "declarative": 3977,
+      "declarative": 3978,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3977
+        "resource": 3978
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3987
+        "implemented": 3988
       },
       "mcp_tools": 219,
-      "mcp_resources": 4035,
+      "mcp_resources": 4036,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1380,
+        "capabilities": 1381,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "bb17a4aa6bc95c0118e8461065da0b76778f883ff529d00107abfd12eea01b40",
+    "fingerprint": "aa7277c63c8ea7b748ddbca0ce9824d55c35632602497d2b1598c9779e4170c5",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 47,
-      "issue": 1380,
+      "issue": 1381,
       "knowledge": 238,
       "mesh-declaration": 1,
       "milestone": 121,
@@ -108542,7 +108542,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 152814
+        "bytes": 153008
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127749,6 +127749,17 @@
         "bytes": 4090
       },
       {
+        "uri": "majordomus://issue/I4939",
+        "kind": "issue",
+        "identity": "I4939",
+        "title": "/plan/dag/ names the issue pairs behind each milestone edge as text, so the page grows with milestone edges and not with issue pairs",
+        "description": "Hold /plan/dag/ under case 3860's element ceiling as the backlog grows: the edge table names the issue pairs behind each milestone edge as plain text in one cell (each issue is linked from its milestone's page, which the row already links), instead of a span and two links per pair, and scripts/site-check matches a crossing edge in that text.",
+        "path": ".ai/repo/project/issues/I4939.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2919
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -141438,7 +141449,7 @@
         "identity": "test/cases/3860_the_plan_graph_is_drawn_by_milestone.sh",
         "path": "test/cases/3860_the_plan_graph_is_drawn_by_milestone.sh",
         "source_class": "case",
-        "bytes": 4643
+        "bytes": 4910
       },
       {
         "uri": "majordomus://test/test/cases/3861_a_remote_caller_never_sees_the_executions.sh",
@@ -144803,7 +144814,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1380
+      "objects": 1381
     },
     {
       "name": "knowledge",
