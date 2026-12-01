@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "e20dc2266cbc4a6d7c8bb134f72560eeeaa82e22ae9281bec4e9a7f46cc8ddfa",
+    "fingerprint": "3907ab4b1ae3c7092b343ed85fb037ed140f7b878c8c86d96bab5b922d3ffe7d",
     "summary": {
-      "total": 4212,
+      "total": 4213,
       "builtin": 235,
-      "declarative": 3977,
+      "declarative": 3978,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3977
+        "resource": 3978
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3987
+        "implemented": 3988
       },
       "mcp_tools": 219,
-      "mcp_resources": 4035,
+      "mcp_resources": 4036,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1380,
+        "capabilities": 1381,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "bb17a4aa6bc95c0118e8461065da0b76778f883ff529d00107abfd12eea01b40",
+    "fingerprint": "565811d9635a8edab9a0473197ba3b3aac65b4b51b68e5a5ff16fbafd6da282f",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 47,
-      "issue": 1380,
+      "issue": 1381,
       "knowledge": 238,
       "mesh-declaration": 1,
       "milestone": 121,
@@ -108461,7 +108461,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 104929
+        "bytes": 105819
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -108542,7 +108542,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 152814
+        "bytes": 153006
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127749,6 +127749,17 @@
         "bytes": 4090
       },
       {
+        "uri": "majordomus://issue/I4932",
+        "kind": "issue",
+        "identity": "I4932",
+        "title": "The owner's iMac, which runs a hub and is trusted, is a declared rendezvous endpoint, and a trusted hub left undeclared is refused",
+        "description": "Declare the hub the owner's iMac (aaba18ea) already runs as a rendezvous endpoint of this repository's mesh, by its tailnet address, so that every server of the fleet registers with it, and hold the declaration to the rule its drift broke: every machine under trust.allow runs a hub, so every trusted node id is named over an endpoint, unless its key says it runs none.",
+        "path": ".ai/repo/project/issues/I4932.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4546
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -131344,7 +131355,7 @@
         "identity": "majordomus",
         "path": ".ai/repo/mesh/majordomus.yaml",
         "source_class": "mesh-declaration",
-        "bytes": 4150
+        "bytes": 4496
       },
       {
         "uri": "majordomus://milestone/M000",
@@ -142390,7 +142401,7 @@
         "identity": "test/cases/494_the_mesh_is_declared_and_held.sh",
         "path": "test/cases/494_the_mesh_is_declared_and_held.sh",
         "source_class": "case",
-        "bytes": 12054
+        "bytes": 14247
       },
       {
         "uri": "majordomus://test/test/cases/495_the_firewall_admits_the_mesh.sh",
@@ -144803,7 +144814,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1380
+      "objects": 1381
     },
     {
       "name": "knowledge",
