@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "32ee43d2e80ce8d3bbd578958dc8ac421767cba964403e9a89db8f81582ef190",
+    "fingerprint": "cad8296091eb95d0a07d93e54fce804072da6590fa2de3336a5ac12da1eaf213",
     "summary": {
-      "total": 4176,
+      "total": 4179,
       "builtin": 235,
-      "declarative": 3941,
+      "declarative": 3944,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3941
+        "resource": 3944
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3951
+        "implemented": 3954
       },
       "mcp_tools": 219,
-      "mcp_resources": 3999,
+      "mcp_resources": 4002,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1359,
+        "capabilities": 1360,
         "capability_ids": []
       },
       {
@@ -100607,7 +100607,7 @@
         "title": "rule",
         "description": "Declarative objects of kind 'rule' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 192,
+        "capabilities": 193,
         "capability_ids": []
       },
       {
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 716,
+        "capabilities": 717,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "7c1ddf4dde342da1d0b8aa61a4ff65252d8b5891601f32539407e65a70fb694f",
+    "fingerprint": "584deafa3740426f5167178653a0eeb49938af68130f182dbe749344e66bdb63",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1359,
+      "issue": 1360,
       "knowledge": 233,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -100895,12 +100895,12 @@
       "profile": 4,
       "prompt": 5,
       "release-record": 46,
-      "rule": 192,
+      "rule": 193,
       "scope": 1,
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 716,
+      "test": 717,
       "use-case": 49,
       "workspace": 1
     },
@@ -108078,7 +108078,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 50804
+        "bytes": 51391
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 149784
+        "bytes": 149993
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -108672,7 +108672,7 @@
         "title": "UI conformance — `scripts/ui`",
         "path": "docs/UI.md",
         "source_class": "document",
-        "bytes": 23805
+        "bytes": 24304
       },
       {
         "uri": "majordomus://document/docs/USE_CASES.md",
@@ -127433,6 +127433,17 @@
         "bytes": 3736
       },
       {
+        "uri": "majordomus://issue/I4862",
+        "kind": "issue",
+        "identity": "I4862",
+        "title": "Every relative link in a hand-written Markdown document resolves, fragments included, and the site projection refuses a link it would turn into plain text",
+        "description": "scripts/ci/reference-check decides every link of every tracked hand-written Markdown document offline (scripts/lib/markdown-links.awk): an inline link or image, a reference definition and an <a href> name a tracked file or directory against the document's own directory, and a fragment names an anchor its target document has under the site's slug rule. scripts/generate-site-data refuses (exit 10) a projected document that links to a path git does not track instead of projecting the link as plain text.",
+        "path": ".ai/repo/project/issues/I4862.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4328
+      },
+      {
         "uri": "majordomus://issue/I4863",
         "kind": "issue",
         "identity": "I4863",
@@ -135253,7 +135264,7 @@
         "path": ".ai/repo/rules/project/every-link-and-control-is-tested.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 5972,
+        "bytes": 6202,
         "tags": [
           "site",
           "ui",
@@ -135372,6 +135383,24 @@
           "github",
           "enforcement",
           "drift"
+        ]
+      },
+      {
+        "uri": "majordomus://rule/project.hand-written-links-resolve@1",
+        "kind": "rule",
+        "identity": "project.hand-written-links-resolve@1",
+        "title": "Every link a hand-written document carries resolves, and nothing hides a broken one",
+        "description": "A relative link in a tracked hand-written Markdown document names a tracked file or directory against the document's own directory, a fragment names an anchor its target has, and no projection turns a link that resolves nowhere into plain text.",
+        "path": ".ai/repo/rules/project/hand-written-links-resolve.v1.md",
+        "section": "rules",
+        "source_class": "rule",
+        "bytes": 6838,
+        "tags": [
+          "documentation",
+          "links",
+          "references",
+          "site",
+          "testing"
         ]
       },
       {
@@ -141891,7 +141920,15 @@
         "identity": "test/cases/47_mutation.sh",
         "path": "test/cases/47_mutation.sh",
         "source_class": "case",
-        "bytes": 13320
+        "bytes": 13421
+      },
+      {
+        "uri": "majordomus://test/test/cases/4832_hand_written_links_resolve.sh",
+        "kind": "test",
+        "identity": "test/cases/4832_hand_written_links_resolve.sh",
+        "path": "test/cases/4832_hand_written_links_resolve.sh",
+        "source_class": "case",
+        "bytes": 10919
       },
       {
         "uri": "majordomus://test/test/cases/484_the_version_is_authored_once.sh",
@@ -142147,7 +142184,7 @@
         "identity": "test/cases/53_status_vocabulary.sh",
         "path": "test/cases/53_status_vocabulary.sh",
         "source_class": "case",
-        "bytes": 5694
+        "bytes": 5795
       },
       {
         "uri": "majordomus://test/test/cases/540_the_cockpit_says_only_what_it_knows.sh",
@@ -144392,7 +144429,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1359
+      "objects": 1360
     },
     {
       "name": "knowledge",
@@ -144489,7 +144526,7 @@
         "id",
         "version"
       ],
-      "objects": 192
+      "objects": 193
     },
     {
       "name": "scope",
@@ -144554,7 +144591,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 716
+      "objects": 717
     },
     {
       "name": "use-case",

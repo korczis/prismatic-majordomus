@@ -65,7 +65,7 @@ MJ_ROOT="$ROOT"; export MJ_ROOT; mj_resolve_layout
 PJ="$(mj_rel "$MJ_PROJECT_DIR")"; AI="$(mj_rel "$MJ_AI_DIR")"; LOCAL="$(mj_rel "$MJ_AI_LOCAL_DIR")"
 # common.sh installs its own EXIT trap, so the staging cleanup is chained after sourcing it
 # rather than before, or the later trap would silently replace this one and leak the directory.
-trap 'rm -rf "$STAGE" "${RULES_TMP:-}" "${LINK_TRACKED:-}" "${LINK_DOCS:-}"; mj_cleanup' EXIT
+trap 'rm -rf "$STAGE" "${RULES_TMP:-}" "${LINK_TRACKED:-}" "${LINK_DOCS:-}" "${LINK_BROKEN:-}"; mj_cleanup' EXIT
 command -v jq >/dev/null || { echo "generate-site-data: jq is required" >&2; exit 12; }
 GEN_VERSION=1
 
@@ -620,13 +620,23 @@ done | jq -Rn '[inputs | split("\t") | {key: .[0], value: .[1]}] | from_entries'
 # each document. These replace the hand-kept LINKSED and DOCLINK rewrites at every call site below,
 # which left every link they did not list resolving against the page URL instead (197 of them 404ed).
 LINK_TRACKED="$(mktemp "${TMPDIR:-/tmp}/mj.links.tracked.XXXXXX")"; LINK_DOCS="$(mktemp "${TMPDIR:-/tmp}/mj.links.docs.XXXXXX")"
+# A link to a path git does not track is broken. Outside the record trees it is not projected as
+# plain text but collected here, and the run refuses below, once every document has been read:
+# a link turned into text is a broken link that scripts/ci/link-check can no longer see. A tree
+# that is a partial copy of this one cannot decide that — a test fixture copies the documents and
+# not every file they link to — and says so with MJ_SITE_DATA_PARTIAL_TREE=1 (test/lib.sh
+# fixture_repo); so does a tree in which git tracks nothing. There the link keeps its text.
+LINK_BROKEN="$(mktemp "${TMPDIR:-/tmp}/mj.links.broken.XXXXXX")"
+LINK_BROKEN_ARG="$LINK_BROKEN"
 git -C "$ROOT" ls-files > "$LINK_TRACKED" 2>/dev/null || : > "$LINK_TRACKED"
+if [ "${MJ_SITE_DATA_PARTIAL_TREE:-0}" = 1 ] || [ ! -s "$LINK_TRACKED" ]; then LINK_BROKEN_ARG=""; fi
 printf '%s' "$DOC_ROUTES" | jq -r 'to_entries[] | "docs/\(.key)\t\(.value)"' > "$LINK_DOCS"
 LINK_REPO="$(jq -r '.repository_url' "$OUT/project.json")"
 # project_links <path> [zola|url]: rewrite the Markdown on stdin as a page of the site would need it
 project_links() {
   awk -v src="${1#"$ROOT"/}" -v repo="$LINK_REPO" -v tracked="$LINK_TRACKED" -v docs="$LINK_DOCS" \
-      -v mode="${2:-zola}" -v base="$SITE_BASE" -f "$ROOT/scripts/lib/project-links.awk"
+      -v mode="${2:-zola}" -v base="$SITE_BASE" -v broken="$LINK_BROKEN_ARG" \
+      -f "$ROOT/scripts/lib/markdown-scan.awk" -f "$ROOT/scripts/lib/project-links.awk"
 }
 # ---------------------------------------------------------------- commands.json (from share/commands.yaml)
 GEN_T0="$(mj_phase_begin "gen:commands.json_from_share_com")"
@@ -2426,7 +2436,9 @@ i=0; jq -r '.capabilities[] | [.id, .slug, .source_path] | @tsv' "$OUT/executabl
     | project_links apps/majordomus-cli/README.md \
     | awk -f "$ROOT/scripts/lib/project-markdown.awk"
   printf '{%% endraw %%}\n'; } > "$CONTENT_ROOT/registry/executable.md"
-rm -f "$LINK_TRACKED" "$LINK_DOCS"
+# $LINK_TRACKED and $LINK_DOCS stay until the exit trap: the generated documents are projected
+# further down (project_doc "$n" "$STAGE/$n.md"), and removing them here made every relative link
+# of those pages resolve against nothing and silently lose its link (found by I4862).
 mj_phase_end "gen:executable_routes" "$GEN_T0"
 # ---------------------------------------------------------------- /docs/cli/** (the native command line, as routes)
 GEN_T0="$(mj_phase_begin "gen:cli_routes")"
@@ -2742,6 +2754,15 @@ done
 GEN_T0="$(mj_phase_begin "gen:staged_output_complete")"
 # Everything above wrote into $STAGE only. Nothing under the repository has changed yet, so a
 # failure before this point leaves the previous generation intact.
+
+# A projected document linked to something git does not track (project.hand-written-links-resolve):
+# refused under --check and before a publish alike, with every such link named.
+if [ -s "$LINK_BROKEN" ]; then
+  echo "generate-site-data: a projected document links to a path git does not track; correct the link" >&2
+  echo "against the document's own directory (scripts/ci/reference-check names its line):" >&2
+  LC_ALL=C sort -u "$LINK_BROKEN" | sed 's/^/  /' >&2
+  exit 10
+fi
 
 if [ "$CHECK" = 1 ]; then
   rc=0

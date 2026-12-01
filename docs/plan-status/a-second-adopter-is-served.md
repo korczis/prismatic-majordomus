@@ -800,6 +800,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4808` | shares docs/CLI.md with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4852` | shares test/cases with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I4852` | shares test/cases with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I4852` | shares test/cases with I4862; they may not run concurrently |
 | WARN | `scope_conflict` | `I4852` | shares test/cases with I4863; they may not run concurrently |
 | WARN | `scope_conflict` | `I4852` | shares docs/CLI.md with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4863` | shares test/cases/4863_an_unevidenced_hint_gives_the_whole_recording_recipe.sh with I4865; they may not run concurrently |
