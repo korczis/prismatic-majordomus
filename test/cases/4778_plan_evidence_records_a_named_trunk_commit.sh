@@ -34,6 +34,9 @@ git branch -M main
 git commit -q --allow-empty -m "trunk: the first landing"
 git commit -q --allow-empty -m "trunk: the second landing"
 git init -q --bare "$T/remote.git"
+# the bare remote's HEAD names the branch pushed to it, whatever init.defaultBranch says: a
+# clone of a remote whose HEAD names an absent branch comes back empty, not shallow (step 6)
+git -C "$T/remote.git" symbolic-ref HEAD refs/heads/main
 git remote add origin "$T/remote.git"
 git push -q -u origin main
 git remote set-head origin main >/dev/null
