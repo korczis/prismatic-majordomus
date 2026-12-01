@@ -982,6 +982,59 @@ fn ensure_does_not_sit_behind_another_repositorys_server_on_the_loopback_address
     assert_eq!(code, 0);
 }
 
+/// Review of I4890: the probe that asks who holds a port bounded each read, not the reply,
+/// so a holder that streams on `GET /` held `bind` without a bound and `serve ensure` never
+/// reached a server of its own. The probe is bounded as a whole now: `ensure` takes a free
+/// port within its wait and says the port it asked for is held by an HTTP listener that is
+/// not a Majordomus server.
+#[test]
+fn ensure_is_not_held_by_a_holder_that_streams_on_the_port_it_asks_for() {
+    let f = Fixture::new();
+    let streaming = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = streaming.local_addr().unwrap().port();
+    std::thread::spawn(move || {
+        for mut stream in streaming.incoming().flatten() {
+            std::thread::spawn(move || {
+                let mut buf = [0u8; 4096];
+                let _ = stream.read(&mut buf);
+                let _ = stream
+                    .write_all(b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n\r\n");
+                while stream.write_all(b"data: tick\n\n").is_ok() {
+                    std::thread::sleep(Duration::from_millis(50));
+                }
+            });
+        }
+    });
+    let args = [
+        "serve", "ensure", "--format", "json", "--wait", "40", "--idle", "120", "--port",
+    ];
+    let out = common::majordomus()
+        .args(args)
+        .arg(port.to_string())
+        .current_dir(f.root())
+        .env("MAJORDOMUS_SHARE", dist_share())
+        .env("MAJORDOMUS_HTTP_HOST", "0.0.0.0")
+        .output()
+        .expect("run majordomus");
+    let text = String::from_utf8_lossy(&out.stdout).into_owned();
+    let err = String::from_utf8_lossy(&out.stderr).into_owned();
+    let a: Value = serde_json::from_str(&text)
+        .unwrap_or_else(|e| panic!("ensure printed no JSON ({e}): {text}\nstderr: {err}"));
+    assert_eq!(out.status.code(), Some(0), "{a}\n{err}");
+    assert_eq!(a["standing"], "ready", "{a}");
+    assert!(
+        !a["url"].as_str().unwrap().ends_with(&format!(":{port}")),
+        "{a}"
+    );
+    let note = a["displaced"].as_str().unwrap_or_default();
+    assert!(
+        note.contains("is held by a listener that is not a Majordomus server (HTTP 200 to GET /)"),
+        "{a}"
+    );
+    let (code, _, _) = mj(&f.root(), &["serve", "stop"]);
+    assert_eq!(code, 0);
+}
+
 #[test]
 fn stop_leaves_a_server_of_another_checkout_alone() {
     let mine = Fixture::new();

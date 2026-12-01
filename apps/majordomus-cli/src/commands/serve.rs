@@ -1232,15 +1232,13 @@ mod tests {
             "{note}"
         );
         assert!(note.ends_with("this server took 1 instead"), "{note}");
-        drop(held);
+        // nothing listens on port 1: a port freed by this test could be taken by another
+        // test running beside it before the assertion (review of I4890)
         assert_eq!(
-            displaced(asked, Some("http://0.0.0.0:1")).as_deref(),
+            displaced(1, Some("http://0.0.0.0:2")).as_deref(),
             Some(
-                format!(
-                    "this server is on port 1, not on {asked}, which this checkout asks for and \
-                     which nothing holds now"
-                )
-                .as_str()
+                "this server is on port 2, not on 1, which this checkout asks for and which \
+                 nothing holds now"
             )
         );
         assert_eq!(

@@ -92,14 +92,22 @@ pub struct Bound {
     address: String,
 }
 
-/// How long a listener already on a port is given to accept a connection, and then to say
-/// what it is, before it is described without its own words.
+/// How long a listener already on a port is given to accept a connection, and then, for
+/// the whole exchange rather than for each read, to say what it is, before it is described
+/// without its own words. A holder that streams, trickles or keeps the connection open
+/// cannot hold a bind longer than the two together.
 const HOLDER_CONNECT: std::time::Duration = std::time::Duration::from_millis(500);
 const HOLDER_ANSWER: std::time::Duration = std::time::Duration::from_secs(1);
 
+/// The most of a holder's reply that is read: its index is a few hundred bytes, and a
+/// listener that sends more is described by its status line alone.
+const HOLDER_REPLY_BYTES: usize = 64 * 1024;
+
 /// Whether a socket bound on `host` would also be what a loopback caller reaches: the
-/// wildcard addresses, the loopback ones, and a name such as `localhost`, which resolves to
-/// one. An address of another interface leaves loopback callers to whoever holds loopback.
+/// wildcard addresses, the loopback ones, and a name that resolves to one of them, such as
+/// `localhost`. An address of another interface, a name that resolves only to such
+/// addresses, and a name that does not resolve leave loopback callers to whoever holds
+/// loopback, so nothing is asked about it.
 ///
 /// ```
 /// use majordomus_cli::http::server::reaches_loopback;
@@ -109,73 +117,254 @@ const HOLDER_ANSWER: std::time::Duration = std::time::Duration::from_secs(1);
 /// assert!(reaches_loopback("127.0.0.1"));
 /// assert!(reaches_loopback("localhost"));
 /// assert!(!reaches_loopback("192.0.2.1"));
+/// assert!(!reaches_loopback("no-such-host.invalid"));
 /// ```
 pub fn reaches_loopback(host: &str) -> bool {
-    match host
-        .trim_start_matches('[')
-        .trim_end_matches(']')
-        .parse::<std::net::IpAddr>()
-    {
-        Ok(ip) => ip.is_unspecified() || ip.is_loopback(),
-        Err(_) => true,
+    use std::net::ToSocketAddrs;
+    let bare = host.trim_start_matches('[').trim_end_matches(']');
+    let serves_loopback = |ip: std::net::IpAddr| ip.is_unspecified() || ip.is_loopback();
+    match bare.parse::<std::net::IpAddr>() {
+        Ok(ip) => serves_loopback(ip),
+        Err(_) => (bare, 0)
+            .to_socket_addrs()
+            .is_ok_and(|mut addrs| addrs.any(|a| serves_loopback(a.ip()))),
     }
 }
 
-/// Who already listens at `url` (`http://host:port`), in words, or `None` when nothing
-/// accepts a connection there (I4890). A Majordomus server is named by the repository its
-/// index says it serves; anything else is described by what it did with a probe.
+/// What a listener already on a port turned out to be (I4890).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum HolderKind {
+    /// A Majordomus server, by what its index says it serves.
+    Majordomus {
+        /// The version it answers with.
+        version: String,
+        /// The repository's name.
+        repository: String,
+        /// The checkout's identity, the `repository_id` of its index.
+        repository_id: String,
+    },
+    /// An HTTP listener that is not a Majordomus server, by the status it gave `GET /`.
+    OtherHttp {
+        /// The status code of its reply.
+        status: u16,
+    },
+    /// A listener that accepted the connection and then answered with something that is
+    /// not HTTP, closed it, or failed it; the words say which.
+    NotHttp {
+        /// What it did.
+        did: String,
+    },
+    /// A listener that accepted the connection and said nothing within the bound.
+    Silent,
+}
+
+/// Who already listens at an address, and what it is (I4890).
 ///
 /// ```
-/// use majordomus_cli::http::server::describe_listener;
+/// use majordomus_cli::http::server::{Holder, HolderKind};
+/// let h = Holder { address: "127.0.0.1:8741".into(), kind: HolderKind::OtherHttp { status: 404 } };
+/// assert_eq!(h.to_string(), "127.0.0.1:8741 is held by a listener that is not a Majordomus server (HTTP 404 to GET /)");
+/// assert_eq!(h.repository_id(), None);
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Holder {
+    /// `host:port` as asked.
+    pub address: String,
+    /// What answered there.
+    pub kind: HolderKind,
+}
+
+impl Holder {
+    /// The checkout a Majordomus holder serves, `None` for any other listener.
+    pub fn repository_id(&self) -> Option<&str> {
+        match &self.kind {
+            HolderKind::Majordomus { repository_id, .. } => Some(repository_id),
+            _ => None,
+        }
+    }
+}
+
+impl std::fmt::Display for Holder {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} is held by ", self.address)?;
+        match &self.kind {
+            HolderKind::Majordomus {
+                version,
+                repository,
+                repository_id,
+            } => write!(
+                f,
+                "the Majordomus {version} server of repository {repository} ({repository_id})"
+            ),
+            HolderKind::OtherHttp { status } => write!(
+                f,
+                "a listener that is not a Majordomus server (HTTP {status} to GET /)"
+            ),
+            HolderKind::NotHttp { did } => write!(f, "a listener that {did}"),
+            HolderKind::Silent => write!(
+                f,
+                "a listener that does not answer HTTP within {} ms",
+                HOLDER_ANSWER.as_millis()
+            ),
+        }
+    }
+}
+
+/// Who listens at `url` (`http://host:port`), or `None` when nothing accepts a connection
+/// there (I4890). Bounded as a whole: [`HOLDER_CONNECT`] to accept, then [`HOLDER_ANSWER`]
+/// for the request and the entire reply, however the holder sends it.
+///
+/// ```
+/// use majordomus_cli::http::server::probe_listener;
 /// // nothing listens on port 1 of the loopback address, and an address that is not one
 /// // names no listener
-/// assert_eq!(describe_listener("http://127.0.0.1:1"), None);
-/// assert_eq!(describe_listener("http://"), None);
+/// assert_eq!(probe_listener("http://127.0.0.1:1"), None);
+/// assert_eq!(probe_listener("http://"), None);
 /// ```
-pub fn describe_listener(url: &str) -> Option<String> {
+pub fn probe_listener(url: &str) -> Option<Holder> {
     use std::net::ToSocketAddrs;
     let address = url.strip_prefix("http://").unwrap_or(url);
     let socket = address.to_socket_addrs().ok()?.next()?;
-    std::net::TcpStream::connect_timeout(&socket, HOLDER_CONNECT).ok()?;
-    // marked as a probe, so that asking who holds a port does not keep that server alive
-    let probe = [(crate::idle::PROBE_HEADER, "1")];
-    let what = match crate::mcp::bridge::request(url, "GET", "/", &probe, None, HOLDER_ANSWER) {
-        Ok(reply) => {
+    let stream = std::net::TcpStream::connect_timeout(&socket, HOLDER_CONNECT).ok()?;
+    let kind = match ask_index(stream, address) {
+        Ok((status, body)) => {
             let index: serde_json::Value =
-                serde_json::from_str(&reply.body).unwrap_or(serde_json::Value::Null);
+                serde_json::from_str(&body).unwrap_or(serde_json::Value::Null);
             if index["name"] == "majordomus" {
                 let field = |key: &str| index[key].as_str().unwrap_or("unknown").to_string();
-                format!(
-                    "the Majordomus {} server of repository {} ({})",
-                    field("version"),
-                    field("repository"),
-                    field("repository_id")
-                )
+                HolderKind::Majordomus {
+                    version: field("version"),
+                    repository: field("repository"),
+                    repository_id: field("repository_id"),
+                }
             } else {
-                format!(
-                    "a listener that is not a Majordomus server (HTTP {} to GET /)",
-                    reply.status
-                )
+                HolderKind::OtherHttp { status }
             }
         }
-        Err(_) => format!(
-            "a listener that does not answer HTTP within {} ms",
-            HOLDER_ANSWER.as_millis()
-        ),
+        Err(kind) => kind,
     };
-    Some(format!("{address} is held by {what}"))
+    Some(Holder {
+        address: address.to_string(),
+        kind,
+    })
 }
 
-/// Who already listens on the loopback address of `port`: [`describe_listener`] of
-/// `127.0.0.1:<port>`, the address every local client of a checkout's server calls.
+/// [`probe_listener`] in words, the form a log line or a reason carries.
+///
+/// ```
+/// use majordomus_cli::http::server::describe_listener;
+/// assert_eq!(describe_listener("http://127.0.0.1:1"), None);
+/// ```
+pub fn describe_listener(url: &str) -> Option<String> {
+    probe_listener(url).map(|h| h.to_string())
+}
+
+/// Send `GET /` marked as a probe, so that asking who holds a port does not keep that server
+/// alive, and read the reply until it is whole, the holder closes, or the deadline passes.
+/// The status and the body when a status line arrived; otherwise what the holder did.
+fn ask_index(
+    mut stream: std::net::TcpStream,
+    address: &str,
+) -> std::result::Result<(u16, String), HolderKind> {
+    use std::io::{Read, Write};
+    let deadline = std::time::Instant::now() + HOLDER_ANSWER;
+    let left = || deadline.saturating_duration_since(std::time::Instant::now());
+    let failed = |e: std::io::Error| HolderKind::NotHttp {
+        did: format!("accepts a connection and then fails it ({e})"),
+    };
+    stream
+        .set_write_timeout(Some(HOLDER_ANSWER))
+        .map_err(failed)?;
+    write!(
+        stream,
+        "GET / HTTP/1.1\r\nHost: {address}\r\n{}: 1\r\nConnection: close\r\n\r\n",
+        crate::idle::PROBE_HEADER
+    )
+    .map_err(failed)?;
+    let mut raw = Vec::new();
+    let mut chunk = [0u8; 4096];
+    let mut timed_out = false;
+    loop {
+        let wait = left();
+        if wait.is_zero() {
+            timed_out = true;
+            break;
+        }
+        if reply_is_whole(&raw) || raw.len() >= HOLDER_REPLY_BYTES {
+            break;
+        }
+        stream.set_read_timeout(Some(wait)).map_err(failed)?;
+        match stream.read(&mut chunk) {
+            Ok(0) => break,
+            Ok(n) => raw.extend_from_slice(&chunk[..n]),
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+            Err(e)
+                if matches!(
+                    e.kind(),
+                    std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
+                ) =>
+            {
+                timed_out = true;
+                break;
+            }
+            Err(e) => {
+                if raw.is_empty() {
+                    return Err(failed(e));
+                }
+                break;
+            }
+        }
+    }
+    if raw.is_empty() {
+        return Err(if timed_out {
+            HolderKind::Silent
+        } else {
+            HolderKind::NotHttp {
+                did: "accepts a connection and closes it without answering".into(),
+            }
+        });
+    }
+    let text = String::from_utf8_lossy(&raw);
+    let status = text
+        .strip_prefix("HTTP/")
+        .and_then(|rest| rest.split_whitespace().nth(1))
+        .and_then(|code| code.parse::<u16>().ok())
+        .ok_or_else(|| HolderKind::NotHttp {
+            did: "answers with something that is not HTTP".into(),
+        })?;
+    let body = text
+        .split_once("\r\n\r\n")
+        .map(|(_, body)| body.to_string())
+        .unwrap_or_default();
+    Ok((status, body))
+}
+
+/// Whether `raw` holds a reply's head and as many body bytes as its `Content-Length` says,
+/// so that a holder keeping the connection open after a whole reply is not waited for.
+fn reply_is_whole(raw: &[u8]) -> bool {
+    let Some(end) = raw.windows(4).position(|w| w == b"\r\n\r\n") else {
+        return false;
+    };
+    let head = String::from_utf8_lossy(&raw[..end]);
+    head.lines()
+        .filter_map(|line| line.split_once(':'))
+        .find(|(name, _)| name.trim().eq_ignore_ascii_case("content-length"))
+        .and_then(|(_, value)| value.trim().parse::<usize>().ok())
+        .is_some_and(|length| raw.len() >= end + 4 + length)
+}
+
+/// Who already listens on the loopback address of `port`: [`probe_listener`] of
+/// `127.0.0.1:<port>`, the address every local client of a checkout's server calls, and of
+/// `[::1]:<port>` when nothing answers on the first.
 ///
 /// ```
 /// use majordomus_cli::http::server::loopback_holder;
 /// // nothing listens on port 1 of the loopback address
 /// assert_eq!(loopback_holder(1), None);
 /// ```
-pub fn loopback_holder(port: u16) -> Option<String> {
-    describe_listener(&format!("http://127.0.0.1:{port}"))
+pub fn loopback_holder(port: u16) -> Option<Holder> {
+    probe_listener(&format!("http://127.0.0.1:{port}"))
+        .or_else(|| probe_listener(&format!("http://[::1]:{port}")))
 }
 
 /// Bind `host:port`; `0` picks a free port. The error names the address when it fails.
@@ -222,6 +411,10 @@ pub fn bind(host: &str, port: u16) -> Result<Bound> {
 /// answer — the canonical object that said so, named in the log so the operator can read
 /// which file decided the address. A hosted process that bound loopback would be
 /// unreachable inside its own machine, which is why this path exists at all.
+///
+/// The loopback check of [`bind`] (I4890) is not made here, on purpose: the declared
+/// address is the contract, a fallback port would break it, and a deployment's host runs no
+/// second repository's development server whose loopback port it could shadow.
 pub fn bind_declared(host: &str, port: u16, source: &str) -> Result<Bound> {
     let server = Arc::new(Server::http((host, port)).map_err(|e| Error::Http {
         reason: format!("cannot bind {host}:{port}: {e}"),
@@ -693,7 +886,7 @@ mod tests {
     fn a_listener_that_is_not_majordomus_is_described_by_what_it_did() {
         let port = foreign_listener(404, "not found");
         assert_eq!(
-            loopback_holder(port),
+            loopback_holder(port).map(|h| h.to_string()),
             Some(format!(
                 "127.0.0.1:{port} is held by a listener that is not a Majordomus server \
                  (HTTP 404 to GET /)"
@@ -702,10 +895,126 @@ mod tests {
         // a listener that accepts and never answers
         let silent = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let port = silent.local_addr().unwrap().port();
-        let said = loopback_holder(port).unwrap();
+        let said = loopback_holder(port).unwrap().to_string();
         assert!(said.contains("does not answer HTTP within"), "{said}");
         // and an address of another interface is not asked about loopback at all
         assert!(!reaches_loopback("192.0.2.1"));
+    }
+
+    /// A holder that answers on its own terms: `serve` hands each accepted connection to
+    /// `answer` on a thread of its own, as another process would.
+    fn holder(answer: fn(std::net::TcpStream)) -> u16 {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            for stream in listener.incoming().flatten() {
+                std::thread::spawn(move || answer(stream));
+            }
+        });
+        port
+    }
+
+    /// Review of I4890: the probe's timeout bounded each read, and the reply was read to the
+    /// end of the connection, so a holder that streams kept `bind` waiting without a bound.
+    /// The whole exchange is bounded now, and what arrived is still described.
+    #[test]
+    fn a_holder_that_streams_cannot_hold_a_bind_past_the_probe_bound() {
+        use std::io::{Read, Write};
+        let port = holder(|mut s| {
+            let mut buf = [0u8; 1024];
+            let _ = s.read(&mut buf);
+            let _ = s.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n\r\n");
+            while s.write_all(b"data: tick\n\n").is_ok() {
+                std::thread::sleep(std::time::Duration::from_millis(50));
+            }
+        });
+        let started = std::time::Instant::now();
+        let said = loopback_holder(port).expect("a holder").to_string();
+        let took = started.elapsed();
+        assert!(
+            took < HOLDER_CONNECT + HOLDER_ANSWER + std::time::Duration::from_millis(500),
+            "the probe took {took:?}"
+        );
+        assert!(
+            said.ends_with(
+                "is held by a listener that is not a Majordomus server (HTTP 200 to GET /)"
+            ),
+            "{said}"
+        );
+        let started = std::time::Instant::now();
+        assert!(bind("127.0.0.1", port).is_err());
+        assert!(
+            started.elapsed()
+                < HOLDER_CONNECT + HOLDER_ANSWER + std::time::Duration::from_millis(500)
+        );
+    }
+
+    /// Review of I4890: a holder that sends a whole reply and keeps the connection open was
+    /// described as one that does not answer. A whole reply is read by its length.
+    #[test]
+    fn a_keep_alive_holder_is_named_by_its_whole_reply() {
+        use std::io::{Read, Write};
+        let port = holder(|mut s| {
+            let mut buf = [0u8; 1024];
+            let _ = s.read(&mut buf);
+            let body = r#"{"name":"majordomus","version":"1.3.0","repository":"kept-alive","repository_id":"0ac1"}"#;
+            let _ = write!(
+                s,
+                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: keep-alive\r\n\r\n{body}",
+                body.len()
+            );
+            std::thread::sleep(std::time::Duration::from_secs(5));
+        });
+        let started = std::time::Instant::now();
+        let found = loopback_holder(port).expect("a holder");
+        assert!(started.elapsed() < HOLDER_ANSWER, "it waited for the close");
+        assert_eq!(found.repository_id(), Some("0ac1"));
+        assert_eq!(
+            found.to_string(),
+            format!("127.0.0.1:{port} is held by the Majordomus 1.3.0 server of repository kept-alive (0ac1)")
+        );
+    }
+
+    /// Review of I4890: every probe failure read as "does not answer HTTP". A holder that
+    /// closes at once, and one that answers in another protocol, are said to be that.
+    #[test]
+    fn a_holder_is_described_by_what_it_did_with_the_probe() {
+        use std::io::{Read, Write};
+        // reads the request, so that its close is a close and not a reset
+        let closes = holder(|mut s| {
+            let mut buf = [0u8; 1024];
+            let _ = s.read(&mut buf);
+        });
+        let said = loopback_holder(closes).expect("a holder");
+        assert_eq!(
+            said.kind,
+            HolderKind::NotHttp {
+                did: "accepts a connection and closes it without answering".into()
+            },
+            "{said}"
+        );
+        let speaks_other = holder(|mut s| {
+            let mut buf = [0u8; 1024];
+            let _ = s.read(&mut buf);
+            let _ = s.write_all(b"SSH-2.0-OpenSSH_9.9\r\n");
+        });
+        let said = loopback_holder(speaks_other).expect("a holder");
+        assert_eq!(
+            said.to_string(),
+            format!("127.0.0.1:{speaks_other} is held by a listener that answers with something that is not HTTP")
+        );
+        assert_eq!(said.repository_id(), None);
+    }
+
+    /// Review of I4890: every host name counted as loopback, so a bind to a named interface
+    /// was refused whenever anything held the loopback port. A name is asked about loopback
+    /// only when it resolves there.
+    #[test]
+    fn only_a_name_that_resolves_to_loopback_is_checked_against_it() {
+        assert!(reaches_loopback("localhost"));
+        assert!(!reaches_loopback("no-such-host.invalid"));
+        assert!(!reaches_loopback("[2001:db8::1]"));
+        assert!(reaches_loopback("[::]"));
     }
 
     #[test]

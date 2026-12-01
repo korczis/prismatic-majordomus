@@ -500,15 +500,13 @@ pub fn standing_of(
         };
     };
     if !answers(url) {
-        // and who does answer there, when something does: another repository's server on
-        // the same port is how a checkout's own server came to be unreachable (I4890)
-        let held = crate::http::server::describe_listener(url)
-            .map(|holder| format!("; {holder}"))
-            .unwrap_or_default();
+        // who does answer there is not asked here: this verdict sits under shell entry's
+        // answer budget and every round of `serve ensure`, and a second probe would spend
+        // it (review of I4890). `server.status` asks, through `naming_holder`.
         return (
             ServerStanding::Stale,
             Some(format!(
-                "the server the lease names at {url} does not answer for this checkout{held}"
+                "the server the lease names at {url} does not answer for this checkout"
             )),
         );
     }
@@ -563,6 +561,38 @@ pub fn local_half(root: &Path) -> String {
     Repository::open(root)
         .map(|r| r.local_path())
         .unwrap_or_else(|_| ".ai/local".to_string())
+}
+
+/// A stale lease's reason, with who answers at its address when that is somebody else
+/// (I4890): another repository's server on the same port is how a checkout's own server came
+/// to be unreachable on 2026-11-30. A holder that is this checkout's own server (busy, or
+/// slower than the probe) is not named: it is not a foreign holder, and saying so would
+/// send a person looking for one.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::server::naming_holder;
+/// use majordomus_cli::http::server::{Holder, HolderKind};
+/// let theirs = Holder { address: "127.0.0.1:8741".into(), kind: HolderKind::Majordomus {
+///     version: "1.2.0".into(), repository: "other".into(), repository_id: "f0a2".into() } };
+/// assert_eq!(
+///     naming_holder(Some("gone".into()), Some(theirs.clone()), "c0de").as_deref(),
+///     Some("gone; 127.0.0.1:8741 is held by the Majordomus 1.2.0 server of repository other (f0a2)")
+/// );
+/// // this checkout's own server, and nobody at all, add nothing
+/// assert_eq!(naming_holder(Some("gone".into()), Some(theirs), "f0a2").as_deref(), Some("gone"));
+/// assert_eq!(naming_holder(Some("gone".into()), None, "c0de").as_deref(), Some("gone"));
+/// ```
+pub fn naming_holder(
+    reason: Option<String>,
+    holder: Option<crate::http::server::Holder>,
+    checkout_id: &str,
+) -> Option<String> {
+    match holder {
+        Some(h) if h.repository_id() != Some(checkout_id) => {
+            Some(format!("{}; {h}", reason.unwrap_or_default()))
+        }
+        _ => reason,
+    }
 }
 
 /// Where the server of one checkout stands, with the lease the verdict was read from.
@@ -1160,6 +1190,17 @@ fn server_status(ctx: &Context, input: ServerStatusInput) -> Result<ServerStatus
         let (standing, reason, read) = standing_at(&worktree, &local_half);
         let own = read.document().is_some_and(lease::is_own);
         let url = read.document().and_then(|d| d.url.as_deref());
+        let checkout_id = repository::identity(&worktree);
+        // who answers at a stale lease's address, asked here and nowhere on a hot path
+        // (I4890): `server.status` is the question a person asks when a server is unreachable
+        let reason = match (standing, url) {
+            (ServerStanding::Stale, Some(url)) if !own => naming_holder(
+                reason,
+                crate::http::server::probe_listener(url),
+                &checkout_id,
+            ),
+            _ => reason,
+        };
         let peers = match standing {
             // this process's own board is in memory; asking it over the wire would queue
             // behind this very request (lease::is_own)
@@ -1181,7 +1222,7 @@ fn server_status(ctx: &Context, input: ServerStatusInput) -> Result<ServerStatus
             writer,
         );
         ServerView {
-            checkout_id: repository::identity(&worktree),
+            checkout_id,
             primary: *primary,
             this_checkout: worktree == root,
             branch: branch.clone(),
@@ -1719,11 +1760,14 @@ mod tests {
         })
     }
 
-    /// I4890: a lease whose address another repository's server answers is stale, and the
-    /// reason names that repository, so `serve status` says why this checkout's server cannot
-    /// be reached rather than only that it cannot.
+    /// I4890: a lease whose address another repository's server answers is stale, and
+    /// `server.status` names that repository, so a person learns why this checkout's server
+    /// cannot be reached rather than only that it cannot. The verdict itself asks nothing
+    /// more (review of I4890): it sits under shell entry's 250 ms budget, so even a holder
+    /// that never answers costs it nothing, and this checkout's own server is not named as
+    /// a foreign holder.
     #[test]
-    fn a_stale_lease_names_whoever_answers_at_its_address() {
+    fn a_stale_lease_names_whoever_answers_at_its_address_only_where_asked() {
         use std::io::{Read, Write};
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let url = format!("http://{}", listener.local_addr().unwrap());
@@ -1739,23 +1783,47 @@ mod tests {
                 );
             }
         });
-        let lease = LeaseFile::Document(LeaseDocument {
-            url: Some(url.clone()),
-            ..match serving("1.0.0") {
-                LeaseFile::Document(d) => d,
-                _ => unreachable!(),
-            }
-        });
-        let (standing, reason) = standing_of(&lease, Duration::ZERO, |_| false, "1.0.0");
+        let lease_at = |url: &str| {
+            LeaseFile::Document(LeaseDocument {
+                url: Some(url.to_string()),
+                ..match serving("1.0.0") {
+                    LeaseFile::Document(d) => d,
+                    _ => unreachable!(),
+                }
+            })
+        };
+        let plain =
+            format!("the server the lease names at {url} does not answer for this checkout");
+        let (standing, reason) = standing_of(&lease_at(&url), Duration::ZERO, |_| false, "1.0.0");
         assert_eq!(standing, ServerStanding::Stale);
+        assert_eq!(reason.as_deref(), Some(plain.as_str()));
+
+        let holder = crate::http::server::probe_listener(&url);
         let address = url.trim_start_matches("http://");
         assert_eq!(
-            reason.expect("a reason"),
+            naming_holder(reason.clone(), holder.clone(), "c0de").expect("a reason"),
             format!(
-                "the server the lease names at {url} does not answer for this checkout; \
-                 {address} is held by the Majordomus 1.2.0 server of repository \
+                "{plain}; {address} is held by the Majordomus 1.2.0 server of repository \
                  another-repository (f0a2337d)"
             )
+        );
+        assert_eq!(
+            naming_holder(reason, holder, "f0a2337d").as_deref(),
+            Some(plain.as_str())
+        );
+
+        // a holder that accepts and never answers costs the verdict nothing
+        let silent = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let silent_url = format!("http://{}", silent.local_addr().unwrap());
+        let started = std::time::Instant::now();
+        let (standing, reason) =
+            standing_of(&lease_at(&silent_url), Duration::ZERO, |_| false, "1.0.0");
+        assert_eq!(standing, ServerStanding::Stale);
+        assert!(!reason.unwrap_or_default().contains("is held by"));
+        assert!(
+            started.elapsed() < Duration::from_millis(100),
+            "the verdict probed the holder: {:?}",
+            started.elapsed()
         );
     }
 
