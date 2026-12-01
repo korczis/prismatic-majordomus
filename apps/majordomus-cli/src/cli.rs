@@ -375,7 +375,7 @@ pub struct BlackboardArgs {
 /// let cli = Cli::try_parse_from(["majordomus", "brief", "--line", "--session", "abc"]).unwrap();
 /// let Command::Brief(args) = cli.command else { panic!("not the brief command") };
 /// let args: BriefArgs = args;
-/// assert!(args.line && !args.keep_awake && !args.this_checkout);
+/// assert!(args.line && !args.keep_awake && !args.this_checkout && !args.warnings);
 /// assert_eq!(args.session.as_deref(), Some("abc"));
 /// assert!(matches!(args.format, OutputFormat::Text));
 /// ```
@@ -391,6 +391,10 @@ pub struct BriefArgs {
     #[arg(long)]
     /// Print what a session is told at its start about keeping itself awake, then the one-line brief
     pub keep_awake: bool,
+
+    #[arg(long)]
+    /// Print the brief's warnings alone, one per line, and nothing when all is current: a runtime older than the installed or published release, a checkout lagging its trunk
+    pub warnings: bool,
 
     #[arg(long, value_name = "ID")]
     /// The provider's own session identity: the brief names the open episode it owns

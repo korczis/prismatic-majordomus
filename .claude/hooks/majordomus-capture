@@ -9,9 +9,41 @@
 # It must never reject what the person is doing, so every path out of it is exit 0
 # or the exit of a command that is itself contracted never to return 2.
 root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd) || exit 0
-for mj in "$root/bin/majordomus" "$root/.majordomus/bin/majordomus"; do
-  [ -x "$mj" ] && break
-  mj=
+# The version a launcher runs: the installer's names it in its exec line, a tree's own
+# launcher in the share/version.txt beside it. Empty when neither says.
+mj_v() {
+  v=$(sed -n 's|^exec "\(.*\)/versions/\([^/]*\)/bin/majordomus".*|\2|p' "$1" 2>/dev/null | head -n 1)
+  [ -n "$v" ] || v=$(sed -n 's/^version=//p' "$(dirname -- "$1")/../share/version.txt" 2>/dev/null | head -n 1)
+  printf '%s' "$v"
+}
+# Whether version $1 is newer than $2, by its numbered parts; a pre-release suffix is read past.
+mj_newer() {
+  [ -n "$1" ] && [ -n "$2" ] || return 1
+  set -- "${1%%-*}." "${2%%-*}."
+  while [ -n "$1$2" ]; do
+    x=${1%%.*}; y=${2%%.*}
+    case "${x:-0}${y:-0}" in *[!0-9]*) return 1 ;; esac
+    [ "${x:-0}" -gt "${y:-0}" ] && return 0
+    [ "${x:-0}" -lt "${y:-0}" ] && return 1
+    set -- "${1#*.}" "${2#*.}"
+  done
+  return 1
+}
+mj=
+for c in "$root/bin/majordomus" "$root/.majordomus/bin/majordomus"; do
+  [ -x "$c" ] && { mj=$c; break; }
 done
-[ -n "$mj" ] || mj=$(command -v majordomus) || exit 0
+inst=$(command -v majordomus 2>/dev/null) || inst=
+chose=
+if [ -n "$inst" ] && [ "$inst" != "$mj" ]; then
+  if [ -z "$mj" ]; then
+    mj=$inst
+  elif mj_newer "$(mj_v "$inst")" "$(mj_v "$mj")"; then
+    chose="Launcher: $inst ($(mj_v "$inst")), newer than this checkout's $mj ($(mj_v "$mj")), which was passed over."
+    mj=$inst
+  elif mj_newer "$(mj_v "$mj")" "$(mj_v "$inst")"; then
+    chose="Launcher: $mj ($(mj_v "$mj")), newer than the installed $inst ($(mj_v "$inst"))."
+  fi
+fi
+[ -n "$mj" ] || exit 0
 exec "$mj" --repo "$root" capture prompt --provider claude-code

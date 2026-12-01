@@ -779,6 +779,7 @@
     "schema-KnowledgeGroup": "docs/api/knowledge-base/",
     "schema-KnowledgeRecord": "docs/api/knowledge-base/",
     "schema-KnowledgeStatus": "docs/api/knowledge-base/",
+    "schema-KnownVersion": "docs/api/brief/",
     "schema-LabelEffect": "docs/api/integration/",
     "schema-LabelPolicy": "docs/api/integration/",
     "schema-LandingDecision": "docs/api/release/",
@@ -1104,6 +1105,7 @@
     "schema-ReleaseReference": "docs/api/release/",
     "schema-ReleaseSection": "docs/api/release/",
     "schema-ReleaseSeverity": "docs/api/release/",
+    "schema-ReleaseStanding": "docs/api/brief/",
     "schema-ReleaseStatus": "docs/api/release/",
     "schema-ReleaseSurfaceChange": "docs/api/release/",
     "schema-ReleaseSurfaceKind": "docs/api/release/",
@@ -1167,6 +1169,7 @@
     "schema-RulesVerdict": "docs/api/rules/",
     "schema-RunOwner": "docs/api/mesh/",
     "schema-RunRecord": "docs/api/mesh/",
+    "schema-RuntimeCurrency": "docs/api/brief/",
     "schema-RuntimeNode": "docs/api/mesh/",
     "schema-RuntimeState": "docs/api/shared/",
     "schema-RuntimeTransition": "docs/api/shared/",
@@ -1442,7 +1445,7 @@
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
     "operations": 223,
-    "schemas": 1153,
+    "schemas": 1156,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -2322,6 +2325,7 @@
     "KnowledgeGroup": "knowledge-base",
     "KnowledgeRecord": "knowledge-base",
     "KnowledgeStatus": "knowledge-base",
+    "KnownVersion": "brief",
     "LabelEffect": "integration",
     "LabelPolicy": "integration",
     "LandingDecision": "release",
@@ -2647,6 +2651,7 @@
     "ReleaseReference": "release",
     "ReleaseSection": "release",
     "ReleaseSeverity": "release",
+    "ReleaseStanding": "brief",
     "ReleaseStatus": "release",
     "ReleaseSurfaceChange": "release",
     "ReleaseSurfaceKind": "release",
@@ -2710,6 +2715,7 @@
     "RulesVerdict": "rules",
     "RunOwner": "mesh",
     "RunRecord": "mesh",
+    "RuntimeCurrency": "brief",
     "RuntimeNode": "mesh",
     "RuntimeState": "shared",
     "RuntimeTransition": "shared",
@@ -34397,6 +34403,35 @@
       "variants": []
     },
     {
+      "description": "A version and where it was read.\n\n```\nuse majordomus_cli::release::standing::KnownVersion;\nlet k = KnownVersion { version: \"1.4.0\".into(), from: \"/opt/latest.json\".into() };\nassert_eq!(serde_json::to_value(&k).unwrap()[\"version\"], \"1.4.0\");\n```",
+      "home": "brief",
+      "is_enum": false,
+      "name": "KnownVersion",
+      "properties": [
+        {
+          "description": "The version.",
+          "name": "version",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Where it was read: a launcher's path, a file's path.",
+          "name": "from",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "RuntimeCurrency"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "What a label does to a pull request that carries it.",
       "home": "integration",
       "is_enum": true,
@@ -40459,7 +40494,7 @@
       "is_enum": true,
       "name": "MonitorSource",
       "properties": [],
-      "type": "\"mesh\" | \"executor\" | \"github\"",
+      "type": "\"mesh\" | \"executor\" | \"github\" | \"runtime\"",
       "used_by": [],
       "used_by_schemas": [
         "MonitorSignal",
@@ -40477,6 +40512,10 @@
         {
           "description": "GitHub: pull requests opened, merged and closed, and finished workflow runs.",
           "value": "github"
+        },
+        {
+          "description": "This checkout's runtime: an outdated version or a lagging checkout, and their clearing.",
+          "value": "runtime"
         }
       ],
       "variants": []
@@ -52679,6 +52718,53 @@
       "variants": []
     },
     {
+      "description": "Where a checkout's runtime and tree stand, with the warnings worth telling.\n\n```\nuse majordomus_cli::release::standing::{judge_runtime, ReleaseStanding};\nuse majordomus_cli::worktree::trunk::TrunkStanding;\nlet s = ReleaseStanding { runtime: judge_runtime(\"1.4.0\", \"s\", None, None),\n    checkout: TrunkStanding::Current, behind: Some(0), warnings: vec![] };\nassert!(!s.lagging());\nassert!(serde_json::to_value(&s).unwrap().get(\"warnings\").is_none(), \"nothing to tell\");\n```",
+      "home": "brief",
+      "is_enum": false,
+      "name": "ReleaseStanding",
+      "properties": [
+        {
+          "description": "The runtime against the installed and published release.",
+          "name": "runtime",
+          "refs": [
+            "RuntimeCurrency"
+          ],
+          "required": true,
+          "type": "RuntimeCurrency"
+        },
+        {
+          "description": "The checkout against its trunk, as `checkout.trunk_distance` judges it.",
+          "name": "checkout",
+          "refs": [
+            "TrunkStanding"
+          ],
+          "required": true,
+          "type": "TrunkStanding"
+        },
+        {
+          "description": "Commits the checkout lacks of its remote trunk, when measured.",
+          "name": "behind",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "One line per thing worth acting on, each with its remedy; empty when all is current.",
+          "name": "warnings",
+          "refs": [],
+          "required": false,
+          "type": "array of string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "SessionBrief"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "Whether the tree may land or ship as it stands.\n\n```\nuse majordomus_cli::release::compat::Status;\nassert_ne!(Status::Ok, Status::Blocked);\n```",
       "home": "release",
       "is_enum": true,
@@ -56648,6 +56734,74 @@
       "variants": []
     },
     {
+      "description": "Where the running version stands against the installed and the published one.\n\n```\nuse majordomus_cli::release::standing::{judge_runtime, RuntimeCurrency};\nlet r: RuntimeCurrency = judge_runtime(\"1.4.0\", \"this executable\", None, None);\nassert!(!r.outdated && r.remedy.is_none());\nassert_eq!(serde_json::to_value(&r).unwrap()[\"running_is\"], \"this executable\");\n```",
+      "home": "brief",
+      "is_enum": false,
+      "name": "RuntimeCurrency",
+      "properties": [
+        {
+          "description": "The version that runs.",
+          "name": "running",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What runs it: `the server of this checkout`, or `this executable` when none serves it.",
+          "name": "running_is",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The published version, as last read, when it is known.",
+          "name": "published",
+          "refs": [
+            "KnownVersion"
+          ],
+          "required": false,
+          "type": "KnownVersion | null"
+        },
+        {
+          "description": "The installed version, when a launcher of the installer is on `PATH`.",
+          "name": "installed",
+          "refs": [
+            "KnownVersion"
+          ],
+          "required": false,
+          "type": "KnownVersion | null"
+        },
+        {
+          "description": "Whether what runs is older than either.",
+          "name": "outdated",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "What brings it current, when it is outdated.",
+          "name": "remedy",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The warning, one line, when it is outdated.",
+          "name": "line",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "ReleaseStanding"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "One runtime in the peer tree.",
       "home": "mesh",
       "is_enum": false,
@@ -58441,6 +58595,15 @@
           ],
           "required": false,
           "type": "RuntimeState | null"
+        },
+        {
+          "description": "Whether the version that runs this checkout is older than the installed or the\npublished release, and whether the checkout lags its trunk past\n`checkout.trunk_distance.warn_behind` (I4892). Each warning is also a line of `lines`,\nand the session-start hook prints them into the first context. Absent from the answer\nof a server older than the field.",
+          "name": "currency",
+          "refs": [
+            "ReleaseStanding"
+          ],
+          "required": false,
+          "type": "ReleaseStanding | null"
         }
       ],
       "type": "object",
@@ -65648,6 +65811,7 @@
       "type": "\"current\" | \"lagging\" | \"stale\" | \"unjudged\" | \"unmeasured\"",
       "used_by": [],
       "used_by_schemas": [
+        "ReleaseStanding",
         "TrunkDistance"
       ],
       "values": [
@@ -77805,7 +77969,7 @@
       "slug": "models"
     },
     {
-      "description": "Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures) and GitHub (pull requests opened, merged and closed, finished workflow runs), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133).",
+      "description": "Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures), GitHub (pull requests opened, merged and closed, finished workflow runs) and this checkout's runtime (a version older than the installed or published release, a checkout lagging its trunk, and their clearing, I4892), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133).",
       "name": "monitor",
       "operations": [
         {
@@ -77854,7 +78018,7 @@
               "type": "integer (uint64)"
             },
             {
-              "description": "A comma-separated subset of `mesh`, `executor` and `github` (default: all three).",
+              "description": "A comma-separated subset of `mesh`, `executor`, `github` and `runtime` (default: all four).",
               "examples": [
                 {
                   "case": "local-first-page",

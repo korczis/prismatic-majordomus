@@ -39082,6 +39082,20 @@
           "value_name": "KEEP_AWAKE"
         },
         {
+          "defaults": [
+            "false"
+          ],
+          "global": false,
+          "help": "Print the brief's warnings alone, one per line, and nothing when all is current: a runtime older than the installed or published release, a checkout lagging its trunk",
+          "long": "warnings",
+          "name": "warnings",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "WARNINGS"
+        },
+        {
           "defaults": [],
           "global": false,
           "help": "The provider's own session identity: the brief names the open episode it owns",
@@ -42266,7 +42280,7 @@
     }
   ],
   "counts": {
-    "arguments": 1833,
+    "arguments": 1834,
     "commands": 266,
     "examples": 265,
     "runnable": 231

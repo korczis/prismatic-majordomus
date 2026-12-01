@@ -366,6 +366,26 @@ impl SharedServer {
                     }
                 });
         }
+        // What runs here against the installed and the published release, and this checkout
+        // against its trunk, looked at every interval and recorded once per change, for the
+        // monitor's runtime source (I4892). Only while the lease is this server's: a successor
+        // records for itself.
+        if let Some(notices) = crate::capability::builtin::server::runtime_file_beside(lease.path())
+            .map(|state| state.with_file_name("notices.jsonl"))
+        {
+            let path = lease.path().to_path_buf();
+            let token = lease.token().to_string();
+            crate::release::standing::watch(
+                lease.root().to_path_buf(),
+                notices,
+                Arc::clone(&stopping),
+                move || {
+                    LeaseFile::read(&path)
+                        .document()
+                        .is_some_and(|d| d.token == token)
+                },
+            );
+        }
         tracing::info!(
             url = %url,
             lease = %lease.path().display(),

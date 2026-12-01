@@ -14,6 +14,11 @@
 //! - a source that cannot be read is a [`MonitorSourceState`] with its reason, never an
 //!   empty list, so that silence means nothing happened rather than nothing was asked.
 //!
+//! The fourth source is this checkout's own runtime: the notices its shared server records
+//! when the version it runs falls behind the installed or published release, or the checkout
+//! falls behind its trunk, and when either is current again (I4892). Each is recorded once
+//! per change, so each is one signal and never one per look.
+//!
 //! The monitor writes nothing and keeps no store: every signal is derived from a record that
 //! already exists, and the cursor carries each source's own position, so a page after a
 //! cursor repeats nothing and a reconnect is the same question asked again.
@@ -21,6 +26,7 @@
 pub(crate) mod executor;
 pub(crate) mod github;
 pub(crate) mod mesh;
+pub(crate) mod runtime;
 #[cfg(test)]
 pub(crate) mod testing;
 
@@ -46,14 +52,17 @@ pub enum MonitorSource {
     Executor,
     /// GitHub: pull requests opened, merged and closed, and finished workflow runs.
     Github,
+    /// This checkout's runtime: an outdated version or a lagging checkout, and their clearing.
+    Runtime,
 }
 
 impl MonitorSource {
     /// Every source, in the order a page reports them.
-    pub(crate) const ALL: [MonitorSource; 3] = [
+    pub(crate) const ALL: [MonitorSource; 4] = [
         MonitorSource::Mesh,
         MonitorSource::Executor,
         MonitorSource::Github,
+        MonitorSource::Runtime,
     ];
 
     /// The name a reader writes in `sources=`.
@@ -62,6 +71,7 @@ impl MonitorSource {
             MonitorSource::Mesh => "mesh",
             MonitorSource::Executor => "executor",
             MonitorSource::Github => "github",
+            MonitorSource::Runtime => "runtime",
         }
     }
 
@@ -208,8 +218,8 @@ pub struct MonitorPage {
 
 /// Where a reader stands in every source; one token, so a page names the next one.
 ///
-/// The token is `m<lamport>.<seq>.<stream>~x<line>~g<unix>`, with a part left out for a
-/// source that has no position yet. A reader treats it as opaque.
+/// The token is `m<lamport>.<seq>.<stream>~x<line>~g<unix>~r<line>`, with a part left out for
+/// a source that has no position yet. A reader treats it as opaque.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct Cursor {
     /// The mesh journal's causal key of the last event read.
@@ -218,6 +228,8 @@ pub(crate) struct Cursor {
     pub(crate) executor: Option<usize>,
     /// The time of the last GitHub signal read, in Unix seconds.
     pub(crate) github: Option<u64>,
+    /// How many lines of this checkout's runtime notices were read.
+    pub(crate) runtime: Option<usize>,
 }
 
 impl Cursor {
@@ -254,6 +266,11 @@ impl Cursor {
                         format!("the github part of cursor {token:?} is not a Unix time")
                     })?)
                 }
+                "r" => {
+                    cursor.runtime = Some(rest.parse().map_err(|_| {
+                        format!("the runtime part of cursor {token:?} is not a line count")
+                    })?)
+                }
                 _ => return Err(format!("cursor {token:?} has an unknown part {part:?}")),
             }
         }
@@ -271,6 +288,9 @@ impl Cursor {
         }
         if let Some(g) = self.github {
             parts.push(format!("g{g}"));
+        }
+        if let Some(r) = self.runtime {
+            parts.push(format!("r{r}"));
         }
         parts.join("~")
     }
@@ -370,6 +390,7 @@ pub(crate) struct Reads {
     pub(crate) mesh: Result<SourceRead<mesh::Position>, (MonitorSourceHealth, String)>,
     pub(crate) executor: Result<SourceRead<usize>, (MonitorSourceHealth, String)>,
     pub(crate) github: Result<SourceRead<u64>, (MonitorSourceHealth, String)>,
+    pub(crate) runtime: Result<SourceRead<usize>, (MonitorSourceHealth, String)>,
 }
 
 /// Assemble a page from what the sources read.
@@ -409,17 +430,24 @@ pub(crate) fn assemble(
         &mut states,
         &mut suppressed,
     );
+    let runtime = lane(
+        reads.runtime,
+        MonitorSource::Runtime,
+        &mut states,
+        &mut suppressed,
+    );
     lanes.push(mesh.iter().map(|(_, s)| s.clone()).collect());
     lanes.push(executor.iter().map(|(_, s)| s.clone()).collect());
     lanes.push(github.iter().map(|(_, s)| s.clone()).collect());
+    lanes.push(runtime.iter().map(|(_, s)| s.clone()).collect());
 
     let total: usize = lanes.iter().map(Vec::len).sum();
-    let mut taken = [0usize; 3];
+    let mut taken = [0usize; 4];
     let mut signals = Vec::new();
     if resuming {
         // k-way merge by time, each lane in its own order; stop at the limit
         while signals.len() < limit {
-            let next = (0..3)
+            let next = (0..lanes.len())
                 .filter(|&l| taken[l] < lanes[l].len())
                 .min_by_key(|&l| (lanes[l][taken[l]].at, l));
             let Some(l) = next else { break };
@@ -440,7 +468,12 @@ pub(crate) fn assemble(
         all.sort_by_key(|s| s.at);
         let skip = all.len().saturating_sub(limit);
         signals = all.split_off(skip);
-        taken = [lanes[0].len(), lanes[1].len(), lanes[2].len()];
+        taken = [
+            lanes[0].len(),
+            lanes[1].len(),
+            lanes[2].len(),
+            lanes[3].len(),
+        ];
     }
 
     advance(&mut cursor.mesh, &mesh.positions, taken[0], mesh.high);
@@ -451,6 +484,12 @@ pub(crate) fn assemble(
         executor.high,
     );
     advance(&mut cursor.github, &github.positions, taken[2], github.high);
+    advance(
+        &mut cursor.runtime,
+        &runtime.positions,
+        taken[3],
+        runtime.high,
+    );
     for state in &mut states {
         let index = MonitorSource::ALL
             .iter()
@@ -602,10 +641,11 @@ mod tests {
             }),
             executor: Some(540),
             github: Some(1_791_661_234),
+            runtime: Some(3),
         };
         assert_eq!(
             cursor.token(),
-            "m31247.12.641bdb94-b10f19aa-80c5335b~x540~g1791661234"
+            "m31247.12.641bdb94-b10f19aa-80c5335b~x540~g1791661234~r3"
         );
         assert_eq!(Cursor::parse(&cursor.token()).unwrap(), cursor);
         assert_eq!(Cursor::parse("").unwrap(), Cursor::default());
@@ -617,6 +657,7 @@ mod tests {
         assert!(Cursor::parse("m12").is_err());
         assert!(Cursor::parse("xseven").is_err());
         assert!(Cursor::parse("gsoon").is_err());
+        assert!(Cursor::parse("rtwo").is_err());
         assert!(Cursor::parse("q1").is_err());
     }
 
@@ -649,6 +690,10 @@ mod tests {
         assert_eq!(
             MonitorSource::parse("executor"),
             Some(MonitorSource::Executor)
+        );
+        assert_eq!(
+            MonitorSource::parse("runtime"),
+            Some(MonitorSource::Runtime)
         );
         assert_eq!(MonitorSource::parse("slack"), None);
     }
@@ -684,7 +729,28 @@ mod tests {
                     .collect(),
                 suppressed: 0,
             }),
+            runtime: Err((MonitorSourceHealth::Skipped, "not asked for".into())),
         }
+    }
+
+    /// The runtime's notices are a lane of their own: merged by time with the others, and
+    /// its cursor stands after the last line it read.
+    #[test]
+    fn the_runtime_lane_is_merged_by_time_and_resumes_after_its_last_line() {
+        let mut r = reads(vec![(10, 100)], vec![], vec![]);
+        r.runtime = Ok(SourceRead {
+            high: Some(2),
+            signals: vec![
+                (1, signal(50, MonitorSource::Runtime)),
+                (2, signal(150, MonitorSource::Runtime)),
+            ],
+            suppressed: 0,
+        });
+        let page = assemble(r, &Cursor::default(), true, 2);
+        let ats: Vec<u64> = page.signals.iter().map(|s| s.at).collect();
+        assert_eq!(ats, vec![50, 100]);
+        assert!(page.more);
+        assert_eq!(Cursor::parse(&page.cursor).unwrap().runtime, Some(1));
     }
 
     #[test]

@@ -1662,11 +1662,29 @@ Mesh session: $joined — this session is on the mesh under that id; claim the p
       . "$MJ_LIB_DIR/rust_bin.sh"
       monitor="$(mj_rust_monitor_brief "$MJ_ROOT" "$MJ_HOME")" ;;
   esac
-  mj_derive_briefing "$server" "$mesh" "$monitor" 2>/dev/null || mj_session_context_log "$provider start event: the briefing could not be assembled"
+  # Whether what runs this checkout is older than the installed or published release, and
+  # whether the checkout lags its trunk (I4892): the brief's warnings, under the server line.
+  local currency; currency="$(mj_capture_currency)"
+  mj_derive_briefing "$server" "$mesh" "$monitor" "$currency" 2>/dev/null || mj_session_context_log "$provider start event: the briefing could not be assembled"
   # How to keep itself awake and reporting (ADR 0136), told to every provider's session the
   # policy switches it for, whether or not a mod of that provider shows the brief as well.
   [ "$(mj_pol session.brief_on_interval)" = true ] && mj_capture_keep_awake "$psession"
   return 0
+}
+
+# The brief's warnings, one per line and nothing when all is current: a runtime older than
+# the installed or published release, a checkout lagging its trunk past warn_behind (I4892).
+# The executable's own `brief --warnings`, which reads the published version from what was
+# last cached and never from the network. Best-effort, like the server and mesh lines.
+mj_capture_currency() {
+  local bin share
+  # shellcheck source=rust_bin.sh
+  . "$MJ_LIB_DIR/rust_bin.sh"
+  bin="$(mj_rust_bin "$MJ_HOME")"
+  { [ -x "$bin" ] && ! mj_rust_stale "$MJ_HOME" "$bin"; } || return 0
+  share="$(mj_rust_share "$MJ_ROOT")"
+  [ -n "$share" ] && export MAJORDOMUS_SHARE="$share"
+  "$bin" brief --repo "$MJ_ROOT" --this-checkout --warnings 2>/dev/null || true
 }
 
 # What the session is told about keeping itself awake, and the brief as it stands: the
@@ -2459,11 +2477,52 @@ mj_capture_shim_body() {
     printf '# It must never reject what the person is doing, so every path out of it is exit 0\n'
     printf '# or the exit of a command that is itself contracted never to return 2.\n'
     printf 'root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd) || exit 0\n'
-    printf 'for mj in "$root/bin/majordomus" "$root/.majordomus/bin/majordomus"; do\n'
-    printf '  [ -x "$mj" ] && break\n'
-    printf '  mj=\n'
-    printf 'done\n'
-    printf '[ -n "$mj" ] || mj=$(command -v majordomus) || exit 0\n'
+    # The newer of the checkout's launcher and the installed one runs (I4892): a checkout
+    # that fell behind kept its sessions on its own old launcher, and its server on the old
+    # version, for four days after a newer one was installed (2026-11-30).
+    cat <<'SHIM'
+# The version a launcher runs: the installer's names it in its exec line, a tree's own
+# launcher in the share/version.txt beside it. Empty when neither says.
+mj_v() {
+  v=$(sed -n 's|^exec "\(.*\)/versions/\([^/]*\)/bin/majordomus".*|\2|p' "$1" 2>/dev/null | head -n 1)
+  [ -n "$v" ] || v=$(sed -n 's/^version=//p' "$(dirname -- "$1")/../share/version.txt" 2>/dev/null | head -n 1)
+  printf '%s' "$v"
+}
+# Whether version $1 is newer than $2, by its numbered parts; a pre-release suffix is read past.
+mj_newer() {
+  [ -n "$1" ] && [ -n "$2" ] || return 1
+  set -- "${1%%-*}." "${2%%-*}."
+  while [ -n "$1$2" ]; do
+    x=${1%%.*}; y=${2%%.*}
+    case "${x:-0}${y:-0}" in *[!0-9]*) return 1 ;; esac
+    [ "${x:-0}" -gt "${y:-0}" ] && return 0
+    [ "${x:-0}" -lt "${y:-0}" ] && return 1
+    set -- "${1#*.}" "${2#*.}"
+  done
+  return 1
+}
+mj=
+for c in "$root/bin/majordomus" "$root/.majordomus/bin/majordomus"; do
+  [ -x "$c" ] && { mj=$c; break; }
+done
+inst=$(command -v majordomus 2>/dev/null) || inst=
+chose=
+if [ -n "$inst" ] && [ "$inst" != "$mj" ]; then
+  if [ -z "$mj" ]; then
+    mj=$inst
+  elif mj_newer "$(mj_v "$inst")" "$(mj_v "$mj")"; then
+    chose="Launcher: $inst ($(mj_v "$inst")), newer than this checkout's $mj ($(mj_v "$mj")), which was passed over."
+    mj=$inst
+  elif mj_newer "$(mj_v "$mj")" "$(mj_v "$inst")"; then
+    chose="Launcher: $mj ($(mj_v "$mj")), newer than the installed $inst ($(mj_v "$inst"))."
+  fi
+fi
+[ -n "$mj" ] || exit 0
+SHIM
+    # the start event alone may write to stdout: the provider adds it to the first context
+    case "$args" in
+      *'--event start'*) printf '[ -z "$chose" ] || printf \047%%s\\n\047 "$chose"\n' ;;
+    esac
     if [ "$latency" = async ]; then
       printf '# Nothing downstream reads what this writes, so the person does not wait for it.\n'
       printf '# The payload is taken here and the work is left running under nohup, detached\n'

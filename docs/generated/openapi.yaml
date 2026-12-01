@@ -96,7 +96,7 @@ tags:
   - name: models
     description: "The model catalogue the distribution declares — vendors, canonical model references, typed capabilities, context windows, lifecycle — and the explainable routing over it: what a stated need selects, what stands behind it, and why every excluded model fell out. Declared data; nothing here calls a model or reads a credential's value."
   - name: monitor
-    description: "Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures) and GitHub (pull requests opened, merged and closed, finished workflow runs), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133)."
+    description: "Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures), GitHub (pull requests opened, merged and closed, finished workflow runs) and this checkout's runtime (a version older than the installed or published release, a checkout lagging its trunk, and their clearing, I4892), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133)."
   - name: objects
     description: "The declarative objects of the repository's AI layer: rules, prompts, profiles, policy, documents, milestones, issues, claims, and whatever kinds the repository adds; listed, read by URI, and searched."
   - name: obligations
@@ -9255,7 +9255,7 @@ paths:
           required: false
           schema:
             type: string
-          description: "A comma-separated subset of `mesh`, `executor` and `github` (default: all three)."
+          description: "A comma-separated subset of `mesh`, `executor`, `github` and `runtime` (default: all four)."
           examples:
             local-first-page:
               value: "mesh,executor"
@@ -32424,6 +32424,19 @@ components:
         - knowledge_on_end
         - knowledge_on_compact
       description: "Whether the deriver is still writing, and what it last wrote.\n\nThe judgement is ADR 0052's, applied to this writer: while episodes keep closing, a\nderivation follows every close. It compares episode ids, never line order or timestamps\nbetween the two events, because the close derives before it appends `session.closed`.\nIt is the freshness half of the judgement only; whether the close path and the\ncompaction adapter still call the deriver is read from the source by the shell\nvalidator, which is where the source is.\n\n```\nuse majordomus_cli::capability::builtin::knowledge_base::KnowledgeStatus;\nlet fresh: KnowledgeStatus = serde_json::from_str(r#\"{\n  \"present\": false, \"branch\": \"master\", \"closed_without_derivation\": 0, \"candidates\": 0,\n  \"on_this_branch\": 0, \"freshness\": \"unknown\", \"freshness_reason\": \"no episode has closed here\",\n  \"judged\": false, \"stopped_writer\": false, \"knowledge_on_end\": true, \"knowledge_on_compact\": true\n}\"#).unwrap();\nassert!(!fresh.present, \"a fresh clone has no ledger, and that is not a fault\");\nassert!(!fresh.stopped_writer);\n```"
+    KnownVersion:
+      type: object
+      properties:
+        version:
+          type: string
+          description: The version.
+        from:
+          type: string
+          description: "Where it was read: a launcher's path, a file's path."
+      required:
+        - version
+        - from
+      description: "A version and where it was read.\n\n```\nuse majordomus_cli::release::standing::KnownVersion;\nlet k = KnownVersion { version: \"1.4.0\".into(), from: \"/opt/latest.json\".into() };\nassert_eq!(serde_json::to_value(&k).unwrap()[\"version\"], \"1.4.0\");\n```"
     LabelEffect:
       oneOf:
         - type: string
@@ -35784,6 +35797,9 @@ components:
         - type: string
           const: github
           description: "GitHub: pull requests opened, merged and closed, and finished workflow runs."
+        - type: string
+          const: runtime
+          description: "This checkout's runtime: an outdated version or a lagging checkout, and their clearing."
       description: Where a signal comes from.
     MonitorSourceHealth:
       oneOf:
@@ -42587,6 +42603,31 @@ components:
           const: note
           description: Nothing is wrong; the reader is told something about the release state anyway.
       description: "How much a diagnostic matters.\n\nAn error says the plan itself cannot be trusted and blocks the verdict; a warning says\nsomething about the release state is wrong and the verdict stands anyway; a note says\nsomething true and not wrong, so that the warnings keep meaning what they say.\n\n```\nuse majordomus_cli::release::compat::Severity;\nassert_ne!(Severity::Error, Severity::Warning);\nassert_ne!(Severity::Warning, Severity::Note);\n```"
+    ReleaseStanding:
+      type: object
+      properties:
+        runtime:
+          "$ref": "#/components/schemas/RuntimeCurrency"
+          description: The runtime against the installed and published release.
+        checkout:
+          "$ref": "#/components/schemas/TrunkStanding"
+          description: "The checkout against its trunk, as `checkout.trunk_distance` judges it."
+        behind:
+          type:
+            - integer
+            - "null"
+          format: uint64
+          minimum: 0
+          description: "Commits the checkout lacks of its remote trunk, when measured."
+        warnings:
+          type: array
+          items:
+            type: string
+          description: "One line per thing worth acting on, each with its remedy; empty when all is current."
+      required:
+        - runtime
+        - checkout
+      description: "Where a checkout's runtime and tree stand, with the warnings worth telling.\n\n```\nuse majordomus_cli::release::standing::{judge_runtime, ReleaseStanding};\nuse majordomus_cli::worktree::trunk::TrunkStanding;\nlet s = ReleaseStanding { runtime: judge_runtime(\"1.4.0\", \"s\", None, None),\n    checkout: TrunkStanding::Current, behind: Some(0), warnings: vec![] };\nassert!(!s.lagging());\nassert!(serde_json::to_value(&s).unwrap().get(\"warnings\").is_none(), \"nothing to tell\");\n```"
     ReleaseStatus:
       oneOf:
         - type: string
@@ -44775,6 +44816,43 @@ components:
         - cwd
         - owner
       description: A run record as the host keeps it while the run lives.
+    RuntimeCurrency:
+      type: object
+      properties:
+        running:
+          type: string
+          description: The version that runs.
+        running_is:
+          type: string
+          description: "What runs it: `the server of this checkout`, or `this executable` when none serves it."
+        published:
+          anyOf:
+            - "$ref": "#/components/schemas/KnownVersion"
+            - type: "null"
+          description: "The published version, as last read, when it is known."
+        installed:
+          anyOf:
+            - "$ref": "#/components/schemas/KnownVersion"
+            - type: "null"
+          description: "The installed version, when a launcher of the installer is on `PATH`."
+        outdated:
+          type: boolean
+          description: Whether what runs is older than either.
+        remedy:
+          type:
+            - string
+            - "null"
+          description: "What brings it current, when it is outdated."
+        line:
+          type:
+            - string
+            - "null"
+          description: "The warning, one line, when it is outdated."
+      required:
+        - running
+        - running_is
+        - outdated
+      description: "Where the running version stands against the installed and the published one.\n\n```\nuse majordomus_cli::release::standing::{judge_runtime, RuntimeCurrency};\nlet r: RuntimeCurrency = judge_runtime(\"1.4.0\", \"this executable\", None, None);\nassert!(!r.outdated && r.remedy.is_none());\nassert_eq!(serde_json::to_value(&r).unwrap()[\"running_is\"], \"this executable\");\n```"
     RuntimeNode:
       type: object
       properties:
@@ -45729,6 +45807,11 @@ components:
             - "$ref": "#/components/schemas/RuntimeState"
             - type: "null"
           description: "Where this checkout's runtime stands, and its last recorded transition, as\n`server.status` derives it (I3179). Absent from the answer of a server older than the\nfield."
+        currency:
+          anyOf:
+            - "$ref": "#/components/schemas/ReleaseStanding"
+            - type: "null"
+          description: "Whether the version that runs this checkout is older than the installed or the\npublished release, and whether the checkout lags its trunk past\n`checkout.trunk_distance.warn_behind` (I4892). Each warning is also a line of `lines`,\nand the session-start hook prints them into the first context. Absent from the answer\nof a server older than the field."
       required:
         - at
         - line

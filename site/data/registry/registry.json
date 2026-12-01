@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "5a4c3664b6a62c6ba91fb98689d206c5e5ad9ad415d7bf6a5c1e15c66d739f87",
+    "fingerprint": "634a1bb8b0dba873b35655caf29efd1db8063df5303f9336049894db300cfc7e",
     "summary": {
-      "total": 4152,
+      "total": 4154,
       "builtin": 235,
-      "declarative": 3917,
+      "declarative": 3919,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3917
+        "resource": 3919
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3927
+        "implemented": 3929
       },
       "mcp_tools": 219,
-      "mcp_resources": 3975,
+      "mcp_resources": 3977,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -1588,6 +1588,11 @@
                     "type": "string",
                     "const": "github",
                     "description": "GitHub: pull requests opened, merged and closed, and finished workflow runs."
+                  },
+                  {
+                    "type": "string",
+                    "const": "runtime",
+                    "description": "This checkout's runtime: an outdated version or a lagging checkout, and their clearing."
                   }
                 ],
                 "description": "Where a signal comes from."
@@ -1905,6 +1910,17 @@
                   }
                 ],
                 "description": "Where this checkout's runtime stands, and its last recorded transition, as\n`server.status` derives it (I3179). Absent from the answer of a server older than the\nfield."
+              },
+              "currency": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ReleaseStanding"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Whether the version that runs this checkout is older than the installed or the\npublished release, and whether the checkout lags its trunk past\n`checkout.trunk_distance.warn_behind` (I4892). Each warning is also a line of `lines`,\nand the session-start hook prints them into the first context. Absent from the answer\nof a server older than the field."
               }
             },
             "required": [
@@ -2494,6 +2510,147 @@
                   }
                 ],
                 "description": "Who recorded a transition. Each state has its one kind of writer: the serving process\nrecords its own `starting`, `ready` and `stopping`, because only it knows them; a reader\nthat finds the server gone records `stopped` or `failed`, because a dead process records\nnothing.\n\n```\nuse majordomus_cli::capability::builtin::server::RuntimeWriter;\nassert_eq!(serde_json::to_value(RuntimeWriter::ServeEnsure).unwrap(), \"serve_ensure\");\nassert_eq!(RuntimeWriter::reader_named(Some(\"reap_orphans\")), RuntimeWriter::ReapOrphans);\nassert_eq!(RuntimeWriter::reader_named(Some(\"server\")), RuntimeWriter::ServerStatus);\nassert_eq!(RuntimeWriter::reader_named(None), RuntimeWriter::ServerStatus);\n```"
+              },
+              "ReleaseStanding": {
+                "type": "object",
+                "properties": {
+                  "runtime": {
+                    "$ref": "#/$defs/RuntimeCurrency",
+                    "description": "The runtime against the installed and published release."
+                  },
+                  "checkout": {
+                    "$ref": "#/$defs/TrunkStanding",
+                    "description": "The checkout against its trunk, as `checkout.trunk_distance` judges it."
+                  },
+                  "behind": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Commits the checkout lacks of its remote trunk, when measured."
+                  },
+                  "warnings": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "One line per thing worth acting on, each with its remedy; empty when all is current."
+                  }
+                },
+                "required": [
+                  "runtime",
+                  "checkout"
+                ],
+                "description": "Where a checkout's runtime and tree stand, with the warnings worth telling.\n\n```\nuse majordomus_cli::release::standing::{judge_runtime, ReleaseStanding};\nuse majordomus_cli::worktree::trunk::TrunkStanding;\nlet s = ReleaseStanding { runtime: judge_runtime(\"1.4.0\", \"s\", None, None),\n    checkout: TrunkStanding::Current, behind: Some(0), warnings: vec![] };\nassert!(!s.lagging());\nassert!(serde_json::to_value(&s).unwrap().get(\"warnings\").is_none(), \"nothing to tell\");\n```"
+              },
+              "RuntimeCurrency": {
+                "type": "object",
+                "properties": {
+                  "running": {
+                    "type": "string",
+                    "description": "The version that runs."
+                  },
+                  "running_is": {
+                    "type": "string",
+                    "description": "What runs it: `the server of this checkout`, or `this executable` when none serves it."
+                  },
+                  "published": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/KnownVersion"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The published version, as last read, when it is known."
+                  },
+                  "installed": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/KnownVersion"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The installed version, when a launcher of the installer is on `PATH`."
+                  },
+                  "outdated": {
+                    "type": "boolean",
+                    "description": "Whether what runs is older than either."
+                  },
+                  "remedy": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "What brings it current, when it is outdated."
+                  },
+                  "line": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The warning, one line, when it is outdated."
+                  }
+                },
+                "required": [
+                  "running",
+                  "running_is",
+                  "outdated"
+                ],
+                "description": "Where the running version stands against the installed and the published one.\n\n```\nuse majordomus_cli::release::standing::{judge_runtime, RuntimeCurrency};\nlet r: RuntimeCurrency = judge_runtime(\"1.4.0\", \"this executable\", None, None);\nassert!(!r.outdated && r.remedy.is_none());\nassert_eq!(serde_json::to_value(&r).unwrap()[\"running_is\"], \"this executable\");\n```"
+              },
+              "KnownVersion": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "string",
+                    "description": "The version."
+                  },
+                  "from": {
+                    "type": "string",
+                    "description": "Where it was read: a launcher's path, a file's path."
+                  }
+                },
+                "required": [
+                  "version",
+                  "from"
+                ],
+                "description": "A version and where it was read.\n\n```\nuse majordomus_cli::release::standing::KnownVersion;\nlet k = KnownVersion { version: \"1.4.0\".into(), from: \"/opt/latest.json\".into() };\nassert_eq!(serde_json::to_value(&k).unwrap()[\"version\"], \"1.4.0\");\n```"
+              },
+              "TrunkStanding": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "current",
+                    "description": "Behind by less than the warn threshold, or not behind at all."
+                  },
+                  {
+                    "type": "string",
+                    "const": "lagging",
+                    "description": "At or past the warn threshold: what it serves is old enough to mislead."
+                  },
+                  {
+                    "type": "string",
+                    "const": "stale",
+                    "description": "At or past the fail threshold: what it serves is the wrong tree."
+                  },
+                  {
+                    "type": "string",
+                    "const": "unjudged",
+                    "description": "Behind, and the policy declares no threshold to judge the distance by."
+                  },
+                  {
+                    "type": "string",
+                    "const": "unmeasured",
+                    "description": "The distance could not be measured: no trunk, no remote-tracking trunk, no `HEAD`."
+                  }
+                ],
+                "description": "Where a checkout stands against the remote trunk.\n\n```\nuse majordomus_cli::worktree::trunk::TrunkStanding;\nlet s: TrunkStanding = serde_json::from_str(r#\"\"lagging\"\"#).unwrap();\nassert_eq!(s, TrunkStanding::Lagging);\nassert_eq!(serde_json::to_value(TrunkStanding::Unmeasured).unwrap(), \"unmeasured\");\n```"
               }
             }
           }
@@ -65039,7 +65196,7 @@
                   "string",
                   "null"
                 ],
-                "description": "A comma-separated subset of `mesh`, `executor` and `github` (default: all three)."
+                "description": "A comma-separated subset of `mesh`, `executor`, `github` and `runtime` (default: all four)."
               },
               "for": {
                 "type": [
@@ -65227,6 +65384,11 @@
                     "type": "string",
                     "const": "github",
                     "description": "GitHub: pull requests opened, merged and closed, and finished workflow runs."
+                  },
+                  {
+                    "type": "string",
+                    "const": "runtime",
+                    "description": "This checkout's runtime: an outdated version or a lagging checkout, and their clearing."
                   }
                 ],
                 "description": "Where a signal comes from."
@@ -100136,7 +100298,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1335,
+        "capabilities": 1336,
         "capability_ids": []
       },
       {
@@ -100305,7 +100467,7 @@
       {
         "id": "monitor",
         "title": "The monitor",
-        "description": "Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures) and GitHub (pull requests opened, merged and closed, finished workflow runs), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133).",
+        "description": "Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures), GitHub (pull requests opened, merged and closed, finished workflow runs) and this checkout's runtime (a version older than the installed or published release, a checkout lagging its trunk, and their clearing, I4892), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133).",
         "stability": "experimental",
         "source": "builtin",
         "capabilities": 1,
@@ -100752,7 +100914,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 716,
+        "capabilities": 717,
         "capability_ids": []
       },
       {
@@ -100846,7 +101008,7 @@
     ]
   },
   "index": {
-    "fingerprint": "4e4fc4e7b112e3a666face2bc9fd82f02205d60a82c10201c3dd8bdcb1f5347c",
+    "fingerprint": "4306634b92df5b734335b9ff2dfa658980d37d273bb80c6482f049251eeca737",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +101048,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1335,
+      "issue": 1336,
       "knowledge": 233,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -100900,7 +101062,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 716,
+      "test": 717,
       "use-case": 49,
       "workspace": 1
     },
@@ -108213,7 +108375,7 @@
         "title": "Distribution",
         "path": "docs/DISTRIBUTION.md",
         "source_class": "document",
-        "bytes": 42696
+        "bytes": 44901
       },
       {
         "uri": "majordomus://document/docs/DOCTRINE.md",
@@ -108447,7 +108609,7 @@
         "title": "The monitor",
         "path": "docs/MONITOR.md",
         "source_class": "document",
-        "bytes": 10082
+        "bytes": 11342
       },
       {
         "uri": "majordomus://document/docs/OFFLOAD.md",
@@ -108510,7 +108672,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 147709
+        "bytes": 147843
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -111640,7 +111802,7 @@
         "identity": "lib/capture.sh",
         "path": "lib/capture.sh",
         "source_class": "library",
-        "bytes": 170507
+        "bytes": 173215
       },
       {
         "uri": "majordomus://implementation/lib/changed.sh",
@@ -111720,7 +111882,7 @@
         "identity": "lib/derive.sh",
         "path": "lib/derive.sh",
         "source_class": "library",
-        "bytes": 34007
+        "bytes": 34265
       },
       {
         "uri": "majordomus://implementation/lib/doctor.sh",
@@ -127202,6 +127364,17 @@
         "bytes": 5843
       },
       {
+        "uri": "majordomus://issue/I4892",
+        "kind": "issue",
+        "identity": "I4892",
+        "title": "An outdated runtime or a lagging checkout is told to every session and to the monitor",
+        "description": "Every session and the monitor are told, without asking, when the shared server of a checkout runs an older version than the newest published release or than the installed executable, and when the checkout is behind its trunk past the policy's checkout.trunk_distance.warn_behind. The server compares its own version with releases/latest.json (read from the distribution the installer uses, cached, never on entering a repository) and with the installed executable's version; the brief and the SessionStart hook carry one line naming the running version, the newest published one, the installed one and the trunk distance, with the remedy; the monitor emits runtime.outdated and checkout.lagging events once per transition. The SessionStart hook prefers the newer of the checkout's launcher and the installed executable and says which it chose.",
+        "path": ".ai/repo/project/issues/I4892.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5259
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -141662,6 +141835,14 @@
         "bytes": 12982
       },
       {
+        "uri": "majordomus://test/test/cases/4892_an_outdated_runtime_is_told_to_every_session.sh",
+        "kind": "test",
+        "identity": "test/cases/4892_an_outdated_runtime_is_told_to_every_session.sh",
+        "path": "test/cases/4892_an_outdated_runtime_is_told_to_every_session.sh",
+        "source_class": "case",
+        "bytes": 10414
+      },
+      {
         "uri": "majordomus://test/test/cases/489_rustdoc_deploy.sh",
         "kind": "test",
         "identity": "test/cases/489_rustdoc_deploy.sh",
@@ -144128,7 +144309,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1335
+      "objects": 1336
     },
     {
       "name": "knowledge",
@@ -144290,7 +144471,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 716
+      "objects": 717
     },
     {
       "name": "use-case",
@@ -177933,6 +178114,20 @@
             "positional": false,
             "help": "Print what a session is told at its start about keeping itself awake, then the one-line brief",
             "value_name": "KEEP_AWAKE",
+            "takes_value": false,
+            "required": false,
+            "global": false,
+            "possible_values": [],
+            "defaults": [
+              "false"
+            ]
+          },
+          {
+            "name": "warnings",
+            "long": "warnings",
+            "positional": false,
+            "help": "Print the brief's warnings alone, one per line, and nothing when all is current: a runtime older than the installed or published release, a checkout lagging its trunk",
+            "value_name": "WARNINGS",
             "takes_value": false,
             "required": false,
             "global": false,
