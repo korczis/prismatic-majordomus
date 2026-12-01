@@ -1,0 +1,47 @@
+id: "I4930"
+milestone: "the-mesh-works-out-of-the-box"
+title: "Entering a checkout whose own executable is stale or missing brings its runtime up from the best executable this machine has, and says which"
+slug: "entry-brings-a-runtime-up-from-a-stale-checkout"
+priority: "p1"
+profile: "implementation"
+parallel_safe: true
+objective: "Make the three entry paths of a checkout (direnv's `bin/majordomus-env enter`, the provider's start event in lib/capture.sh, and `start`'s mesh claim in lib/common.sh) bring the shared server up when the checkout's own executable is stale or missing, without building: from one decision, lib/rust_bin.sh's mj_rust_runtime, which takes MAJORDOMUS_BIN (never a launcher), the tree's own current build, an executable of this tree's generation (the installed release or a sibling worktree's build), then the installed release of the same semver major run on its own share, and refuses only when none qualifies. Every path says which executable serves and whether it is older than this checkout's sources."
+why: "OBSERVED 2026-12-01: the owner asked (session 751367b0-7665-46d9-8e7b-468f228d00c6) \"jaktoze automaticky nespolupracuji pres direnv autoload mesh a/nebo pres claude code start hook a musi se neustale rucne pripojovat do mesh? vzdyt je to v .ai reseno jiz mnohokrat\" (why do sessions not cooperate automatically through direnv autoload or the Claude Code start hook, and have to be joined to the mesh by hand over and over?). The SessionStart of that session said \"Shared server: not ensured: the executable is older than its sources (run `just build`)\" and direnv printed \"majordomus: the executable is older than the sources; what follows is the previous build. Run `just build`\". Because no ordinary command builds (ADR 0224), every new or updated worktree had no server, so no mesh session, `start` claimed nothing, the pre-push refused `FAIL mesh — this task's scope was never claimed on it`, and every worker reconnected by hand with `serve ensure`, while the installed release 1.4.0, of the very same crate, answered the same checkout's commands. Owner decision, 2026-12-01 ~14:55Z, same session: the orchestrator asked \"Bod 2: aby `env enter` a SessionStart při zastaralé debug binárce spustily server z nainstalovaného releasu (`~/.local/bin/majordomus` 1.4.0) místo odmítnutí. To mění chování ADR 0043/0224, takže potřebuji tvoje rozhodnutí.\" (point 2: env enter and SessionStart start the server from the installed release instead of refusing when the debug binary is stale; this changes ADR 0043/0224, so your decision is needed) and the owner answered \"ano, vse z toho using our best agents / peers / mesh in parallel, deploy, integrate asap, document it, reflect in markdkowns, gh pages, landing page, verify, validate, /evolve\"."
+current_state: "Verified on origin/master cbbca8e33af. bin/majordomus-env:56 exports MAJORDOMUS_RUNTIME=off when mj_rust_stale and exits before `env enter` when the executable is missing; lib/capture.sh mj_capture_ensure_server answers 'not ensured: the executable is older than its sources' on the same test; lib/common.sh mj_mesh_task_bin and mj_mesh_task_ensure_server use mj_rust_bin and mj_rust_stale, a third copy of the decision (start in a fresh worktree warned 'there is no executable to bring a server up with' at 15:03Z while bin/majordomus-cli had just answered serve ensure through the installed release). lib/rust_bin.sh mj_rust_resolve already answers commands through a release or sibling build of this tree's generation (ADR 0224, I4618); no entry path asked it."
+desired_state: "One function, mj_rust_runtime, decides for all three entry paths; a stale or missing own executable brings the server up from a same-generation executable on this tree's share or a compatible installed release on its own share (`--share`/MAJORDOMUS_SHARE per call, never exported, never this checkout's share for another crate), and the entry line, the briefing's server line and `start` say which executable serves, its version and commit, and whether it is older than this checkout's sources at HEAD. MAJORDOMUS_RUNTIME=off, --no-runtime and session.ensure_server_on_start=false still start nothing; a MAJORDOMUS_BIN naming a launcher is refused at once; entry never builds and exits 0. Once the checkout is built, `env enter` says when its server still runs another executable and names `majordomus serve stop`. ADR 0043 carries the amendment."
+scope:
+  - "lib/rust_bin.sh"
+  - "bin/majordomus-env"
+  - "lib/capture.sh"
+  - "lib/common.sh"
+  - "apps/majordomus-cli/src/commands/env.rs"
+  - "scripts/ci/entry-converges"
+  - "test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh"
+  - "test/cases/107_runtime_staleness_is_loud.sh"
+  - "test/cases/118_entry_converges_by_rule.sh"
+  - "test/cases/190_entry_is_automatic.sh"
+  - ".ai/repo/adrs/0043-entering-the-repository-brings-its-runtime-up.md"
+  - ".ai/repo/rules/project/entry-converges.v2.md"
+  - "docs/ENTRY.md"
+  - ".ai/repo/project/issues/I4930.yaml"
+non_scope:
+  - "Building the executable on entry (ADR 0224 stands)"
+  - "Letting commands of this tree (bin/majordomus-cli, bin/majordomus-mcp) answer through a release of another crate: they keep mj_rust_resolve's same-generation rule"
+  - "Automatic takeover of a release's server by the checkout's own build at an equal version string: the election (I2163) is unchanged; entry says so instead"
+acceptance_criteria:
+  - "Stale own build, installed release of this tree's generation: the adapter runs the release's `env enter --no-banner --no-bridge --wait 0` on this tree's share, names it, and the stale build still writes the environment with MAJORDOMUS_RUNTIME=off"
+  - "Stale own build, compatible older release: run on the release's own share; the line names its version, commit, this checkout's HEAD, 'older than this checkout's sources' and `just build`"
+  - "Missing own build: the same runtime after the missing line; nothing exported"
+  - "Negative: an incompatible major, or no installed release: no runtime, the refusal says why, exit 0"
+  - "Negative: MAJORDOMUS_RUNTIME=off, --no-runtime and the export subcommand run nothing"
+  - "Negative: MAJORDOMUS_BIN naming a launcher is refused within seconds and nothing loops"
+  - "The start event's server line, mesh join, mesh leave and mesh line, and start's ensure, claim and release, ask the same executable on the same share"
+validation:
+  - "MJ_TEST_JOBS=2 bash test/run.sh 4927_entry_brings_a_runtime_up_from_a_stale_checkout 107_runtime_staleness_is_loud 108_entry_converges_on_a_server 118_entry_converges_by_rule 190_entry_is_automatic 3151_a_task_is_claimed_when_it_starts 4618_the_resolver_borrows_a_sibling_executable"
+  - "scripts/ci/entry-converges --no-suite"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml a_built_checkout_served_by_another_executable_is_told_so"
+  - "majordomus plan validate"
+evidence_required:
+  - "test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh"
+depends_on: []
+updated_at: 2026-12-01

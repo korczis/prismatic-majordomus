@@ -1640,6 +1640,9 @@ mj_capture_session_start() {
   # nobody has started yet is owed one, and the briefing says where it stands. It travels as
   # an argument rather than as a variable the briefing reaches for: two files sharing a name
   # is a data flow no reader — and no shellcheck — can follow.
+  # The executable the runtime comes from is decided once, here, in this shell, so that the
+  # server line, the mesh join and the mesh line below ask the same one (I4930).
+  mj_capture_runtime || true
   local server; server="$(mj_capture_ensure_server "$provider")"
   # The session joins the mesh before anything is said to it (I2734): until it does, every
   # other machine sees at most a nameless board connection, and a worker that never
@@ -1684,33 +1687,54 @@ mj_capture_keep_awake() {
   "$bin" "$@" 2>/dev/null || true
 }
 
+# The executable this checkout's runtime is brought up from and asked through:
+# mj_rust_runtime's answer (lib/rust_bin.sh, I4930), the one the shell entry and `start` get
+# too. Asked once per hook process: the first call decides, and every later one — in this
+# shell or a subshell of it — reads the answer. False, with MJ_RUST_RUNTIME_WHY, when there is
+# no executable to run.
+mj_capture_runtime() {
+  if [ "${MJ_CAPTURE_RUNTIME_ASKED:-}" != 1 ]; then
+    # shellcheck source=rust_bin.sh
+    . "$MJ_LIB_DIR/rust_bin.sh"
+    MJ_CAPTURE_RUNTIME_ASKED=1
+    mj_rust_runtime "$MJ_HOME" || true
+  fi
+  [ -n "${MJ_RUST_RUNTIME:-}" ]
+}
+
+# Run that executable for one call, on its own share: a release of another crate is given the
+# share it shipped with, and never this checkout's, which Share::locate would otherwise read.
+mj_capture_runtime_run() {
+  local share="${MJ_RUST_RUNTIME_SHARE:-}"
+  [ -n "$share" ] || share="$(mj_rust_share "$MJ_ROOT")"
+  if [ -n "$share" ]; then MAJORDOMUS_SHARE="$share" "$MJ_RUST_RUNTIME" "$@"
+  else "$MJ_RUST_RUNTIME" "$@"; fi
+}
+
 # Make sure the repository's shared server serves this checkout, on the start event, and
 # answer one line for the briefing: where it stands. Best-effort and never load-bearing —
-# nothing here decides the event — and never a build: an executable that is not there, or
-# is older than its sources, is named, not compiled, because a hook is not the place to
-# start a compiler and a server from stale code would answer with yesterday's tree. The
-# executable's own `serve ensure` does the rest: it starts a server as a process of its own
-# when none answers, waits until it is ready, and starts nothing when one already is.
+# nothing here decides the event — and never a build (ADR 0224): a hook is not the place to
+# start a compiler. When this tree's own executable is not there or is older than its
+# sources, the server comes from the best executable this machine already has
+# (mj_capture_runtime) and the line says which, and that it is not this tree's code (ADR
+# 0043, amended 2026-12-01): a session that cannot reach the mesh is the larger loss. Only
+# when there is none at all is the server not ensured. The executable's own `serve ensure`
+# does the rest: it starts a server as a process of its own when none answers, waits until
+# it is ready, and starts nothing when one already is.
 mj_capture_ensure_server() {
-  local provider="$1" bin share line
+  local provider="$1" line
   [ "$(mj_pol session.ensure_server_on_start)" = false ] && { printf 'not ensured: session.ensure_server_on_start is false\n'; return 0; }
-  # shellcheck source=rust_bin.sh
-  . "$MJ_LIB_DIR/rust_bin.sh"
-  bin="$(mj_rust_bin "$MJ_HOME")"
-  if [ ! -x "$bin" ]; then
-    mj_session_context_log "$provider start event: the executable is not built; no server ensured"
-    printf 'not ensured: the executable is not built (run `just build`)\n'; return 0
+  if ! mj_capture_runtime; then
+    mj_session_context_log "$provider start event: $MJ_RUST_RUNTIME_WHY; no server ensured"
+    printf 'not ensured: %s (run `just build`)\n' "$MJ_RUST_RUNTIME_WHY"; return 0
   fi
-  if mj_rust_stale "$MJ_HOME" "$bin"; then
-    mj_session_context_log "$provider start event: the executable is older than its sources; no server ensured"
-    printf 'not ensured: the executable is older than its sources (run `just build`)\n'; return 0
-  fi
-  share="$(mj_rust_share "$MJ_ROOT")"
-  [ -n "$share" ] && export MAJORDOMUS_SHARE="$share"
+  [ -z "$MJ_RUST_RUNTIME_NOTE" ] || mj_session_context_log "$provider start event: $MJ_RUST_RUNTIME_NOTE"
   mkdir -p "$MJ_STATE_DIR/mcp" 2>/dev/null || { printf 'not ensured: %s is not writable\n' "$MJ_STATE_DIR/mcp"; return 0; }
-  line="$("$bin" serve ensure --repo "$MJ_ROOT" 2>>"$MJ_STATE_DIR/mcp/ensure.log")" \
+  line="$(mj_capture_runtime_run serve ensure --repo "$MJ_ROOT" 2>>"$MJ_STATE_DIR/mcp/ensure.log")" \
     || mj_session_context_log "$provider start event: the server did not converge: $line"
-  printf '%s\n' "${line:-not ensured: serve ensure said nothing}"
+  line="${line:-not ensured: serve ensure said nothing}"
+  [ -z "$MJ_RUST_RUNTIME_NOTE" ] || line="$line — $MJ_RUST_RUNTIME_NOTE"
+  printf '%s\n' "$line"
 }
 
 # The id a provider session has on the mesh: the provider's own durable name for the
@@ -1724,14 +1748,10 @@ mj_capture_mesh_session() { printf '%s-%s' "$1" "$2"; }
 # server: the mesh lives in its memory, and no request leaves this file. A task is named
 # only while it is active — a handed-over task from last week is not what this session does.
 mj_capture_mesh_join() {
-  local provider="$1" psession="$2" server="$3" bin share id
+  local provider="$1" psession="$2" server="$3" id
   [ -n "$psession" ] || return 0
   case "$server" in ready\ http://*) ;; *) return 0 ;; esac
-  # shellcheck source=rust_bin.sh
-  . "$MJ_LIB_DIR/rust_bin.sh"
-  bin="$(mj_rust_bin "$MJ_HOME")"; [ -x "$bin" ] || return 0
-  share="$(mj_rust_share "$MJ_ROOT")"
-  [ -n "$share" ] && export MAJORDOMUS_SHARE="$share"
+  mj_capture_runtime || return 0
   id="$(mj_capture_mesh_session "$provider" "$psession")"
   # --client-pid auto: the client that ran this hook, so that its end closes the session even
   # when it never fires its end event (I3810)
@@ -1744,7 +1764,7 @@ mj_capture_mesh_join() {
   if [ -n "$MJ_RECORD_TASK" ] && [ "$(mj_cur outcome)" = active ]; then
     set -- "$@" --task "$MJ_RECORD_TASK" --intent "$(mj_cur task)"
   fi
-  if "$bin" "$@" >/dev/null 2>&1; then printf '%s\n' "$id"
+  if mj_capture_runtime_run "$@" >/dev/null 2>&1; then printf '%s\n' "$id"
   else mj_session_context_log "$provider start event: the session did not join the mesh as $id"; fi
   return 0
 }
@@ -1752,14 +1772,10 @@ mj_capture_mesh_join() {
 # Close this provider session on the mesh at its end, so that its claims end everywhere at
 # once rather than when its runtime stops beating. Best-effort, like the join.
 mj_capture_mesh_leave() {
-  local provider="$1" psession="$2" bin share
+  local provider="$1" psession="$2"
   [ -n "$psession" ] || return 0
-  # shellcheck source=rust_bin.sh
-  . "$MJ_LIB_DIR/rust_bin.sh"
-  bin="$(mj_rust_bin "$MJ_HOME")"; [ -x "$bin" ] || return 0
-  share="$(mj_rust_share "$MJ_ROOT")"
-  [ -n "$share" ] && export MAJORDOMUS_SHARE="$share"
-  "$bin" mesh session close --repo "$MJ_ROOT" --format json \
+  mj_capture_runtime || return 0
+  mj_capture_runtime_run mesh session close --repo "$MJ_ROOT" --format json \
     --session "$(mj_capture_mesh_session "$provider" "$psession")" >/dev/null 2>&1 || true
   return 0
 }
@@ -1777,18 +1793,14 @@ mj_capture_mesh_leave() {
 # mesh lives in its memory — and reads the declaration from the index. No request leaves
 # this file: SECURITY.md's one declared request stays the one in context.sh.
 mj_capture_mesh_line() {
-  local server="$1" decl bin share out
+  local server="$1" decl out
   case "$server" in ready\ http://*) ;; *) return 0 ;; esac
   decl="$(mj_git ls-files -- .ai/repo/mesh 2>/dev/null | grep -E '^\.ai/repo/mesh/[^/]+\.ya?ml$' | head -n 1 || true)"
   [ -n "$decl" ] || return 0
   mj_has jq || return 0
-  # shellcheck source=rust_bin.sh
-  . "$MJ_LIB_DIR/rust_bin.sh"
-  bin="$(mj_rust_bin "$MJ_HOME")"; [ -x "$bin" ] || return 0
-  share="$(mj_rust_share "$MJ_ROOT")"
-  [ -n "$share" ] && export MAJORDOMUS_SHARE="$share"
+  mj_capture_runtime || return 0
   # exit 10 is a failed check, and the report is printed either way
-  out="$("$bin" mesh doctor --repo "$MJ_ROOT" --format json 2>/dev/null)" || true
+  out="$(mj_capture_runtime_run mesh doctor --repo "$MJ_ROOT" --format json 2>/dev/null)" || true
   [ -n "$out" ] || return 0
   printf '%s' "$out" | jq -r --arg decl "$decl" '
     def check($n): [.checks[]? | select(.check == $n)][0];

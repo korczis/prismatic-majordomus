@@ -138,6 +138,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/capability/builtin with I4863; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/capability/builtin with I4864; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/capability/builtin with I4865; they may not run concurrently |
+| WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/commands with I4930; they may not run concurrently |
 | WARN | `scope_conflict` | `I4007` | shares docs/MCP.md with I4306; they may not run concurrently |
 | WARN | `scope_conflict` | `I4007` | shares docs/MCP.md with I4323; they may not run concurrently |
 | WARN | `scope_conflict` | `I4007` | shares apps/majordomus-cli/src/commands/serve.rs with I4418; they may not run concurrently |
@@ -192,9 +193,11 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4741` | shares lib/handover.sh with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I4741` | shares lib/common.sh with I4789; they may not run concurrently |
 | WARN | `scope_conflict` | `I4741` | shares lib/handover.sh with I4865; they may not run concurrently |
+| WARN | `scope_conflict` | `I4741` | shares lib/common.sh with I4930; they may not run concurrently |
 | WARN | `scope_conflict` | `I4753` | shares lib/plan.sh with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I4753` | shares lib/common.sh with I4789; they may not run concurrently |
 | WARN | `scope_conflict` | `I4753` | shares lib/plan.sh with I4792; they may not run concurrently |
 | WARN | `scope_conflict` | `I4753` | shares lib/start.sh with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I4753` | shares lib/start.sh with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I4753` | shares lib/common.sh with I4865; they may not run concurrently |
+| WARN | `scope_conflict` | `I4753` | shares lib/common.sh with I4930; they may not run concurrently |

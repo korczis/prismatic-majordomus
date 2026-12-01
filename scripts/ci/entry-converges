@@ -17,9 +17,11 @@
 #      reading the repository there and test/cases/100 holds that half — this is the half
 #      that rule's word list never covered.
 #   2. the shell's door ensures the way the agent's door does: it reads the same switch, it
-#      honours MAJORDOMUS_RUNTIME, the adapter turns the runtime off rather than ensuring
-#      from an executable older than its sources, and the convergence is the one function
-#      `serve ensure` calls rather than a second implementation of it.
+#      honours MAJORDOMUS_RUNTIME, the adapter turns the runtime off for an executable older
+#      than its sources, and the convergence is the one function `serve ensure` calls rather
+#      than a second implementation of it. Which executable a stale or missing one's runtime
+#      comes from instead is one decision, lib/rust_bin.sh's mj_rust_runtime, asked by the
+#      adapter, the start event and `start` alike (ADR 0043 amended 2026-12-01, I4930).
 #   3. the switch and the budgets are declared wherever a key of the policy must be.
 #      `session.ensure_server_on_start`, `benchmark.budget.enter_ms` and
 #      `benchmark.budget.enter_cold_ms` in this repository's policy, in the skeleton a new
@@ -157,14 +159,20 @@ else
 fi
 # The adapter still looks for a stale executable — and since ADR 0043 it must also refuse to
 # ensure a runtime from one, because a server started from stale code answers with a tree
-# that is no longer there.
+# that is no longer there. Since the amendment of 2026-12-01 (I4930) the runtime comes from
+# the executable mj_rust_runtime names instead, and every entry path asks that one function:
+# three paths deciding for themselves are three answers to "does this checkout cooperate".
 if grep -q 'mj_rust_stale' bin/majordomus-env 2>/dev/null; then ok "bin/majordomus-env names a stale executable rather than rebuilding it"
 else fail "bin/majordomus-env does not consult mj_rust_stale; a stale executable would go unnamed"; fi
-if grep -Eq 'MAJORDOMUS_RUNTIME=off' bin/majordomus-env 2>/dev/null; then
+if executable_text < bin/majordomus-env 2>/dev/null | grep -Eq 'export MAJORDOMUS_RUNTIME=off'; then
   ok "bin/majordomus-env ensures no runtime from a stale executable"
 else
   fail "bin/majordomus-env does not turn the runtime off for a stale executable; entry would start a server from code that is no longer in the tree"
 fi
+for f in bin/majordomus-env lib/capture.sh lib/common.sh; do
+  if grep -q 'mj_rust_runtime' "$f" 2>/dev/null; then ok "$f asks mj_rust_runtime which executable brings the runtime up"
+  else fail "$f does not ask mj_rust_runtime; an entry path deciding for itself which executable serves can disagree with the others"; fi
+done
 
 # --------------------------------------------- 3. the switch and the budgets are declared
 #
@@ -214,8 +222,8 @@ if [ -f "$CAPTURE" ]; then
   else fail "$CAPTURE never runs 'serve ensure'; the start event converges on nothing"; fi
   if grep -q "$SWITCH" "$CAPTURE"; then ok "the start path reads session.$SWITCH before ensuring"
   else fail "$CAPTURE does not read session.$SWITCH; the switch would be declared and unread"; fi
-  if grep -q 'mj_rust_stale' "$CAPTURE"; then ok "the start path names a stale executable rather than rebuilding it"
-  else fail "$CAPTURE does not consult mj_rust_stale; a server could be started from stale code"; fi
+  if grep -q 'mj_capture_runtime' "$CAPTURE"; then ok "the start path ensures from the executable mj_rust_runtime names, never a stale one, never rebuilt"
+  else fail "$CAPTURE does not ask mj_rust_runtime; a server could be started from stale code"; fi
   if executable_text < "$CAPTURE" | grep -Eq "$BUILDERS"; then
     fail "$CAPTURE runs a builder; nothing on entry may build the executable"
   else ok "$CAPTURE runs no builder"; fi

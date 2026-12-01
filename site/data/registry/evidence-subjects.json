@@ -26423,6 +26423,16 @@
             "test/cases/192_entry_across_checkouts_and_clients.sh",
             ".ai/repo/rules/project/entry-converges.v2.md"
           ]
+        },
+        {
+          "via": "rule",
+          "test": "suite:4927_entry_brings_a_runtime_up_from_a_stale_checkout",
+          "path": "test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh",
+            ".ai/repo/rules/project/entry-converges.v2.md"
+          ]
         }
       ],
       "mechanisms": [],
