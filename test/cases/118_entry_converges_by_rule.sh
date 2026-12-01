@@ -59,7 +59,7 @@ expect_grep 'project\.the-lease-is-read-once' "$RULE"
 # not copy shows up as a finding on the clean fixture, which is the right way round: the
 # fixture is told to be complete rather than the gate told to be lenient.
 FX="$T/fixture"
-for p in .envrc bin/majordomus-env lib/capture.sh lib/common.sh lib/derive.sh \
+for p in .envrc bin/majordomus-env lib/capture.sh lib/common.sh lib/derive.sh lib/rust_bin.sh \
          .claude/hooks/majordomus-session-start \
          .ai/repo/policy.yaml share/skeleton/policy.yaml share/allow/policy.txt \
          share/schemas/majordomus/policy/policy.v1.schema.json \
@@ -145,6 +145,19 @@ sed 's/mj_rust_runtime/mj_rust_bin/g' "$T/pristine" > "$FX/lib/common.sh"
 expect_exit 10 gate
 expect_grep 'lib/common.sh does not ask mj_rust_runtime'
 restore lib/common.sh
+
+# and a helper beside it that picks this tree's own executable, as the keep-awake brief did:
+# it asks mj_rust_runtime somewhere, so only the second check can see it
+save lib/capture.sh
+printf 'mj_capture_bypass() { bin="$(mj_rust_bin "$MJ_HOME")"; "$bin" brief; }\n' >> "$FX/lib/capture.sh"
+expect_exit 10 gate
+expect_grep 'lib/capture.sh picks an executable of its own'
+restore lib/capture.sh
+save lib/rust_bin.sh
+sed 's/  mj_rust_runtime_once "${2:-$1}" || return 0/  mj_mb_bin="$(mj_rust_bin "${2:-$1}")"/' "$T/pristine" > "$FX/lib/rust_bin.sh"
+expect_exit 10 gate
+expect_grep "mj_rust_monitor_brief picks an executable of its own"
+restore lib/rust_bin.sh
 
 # ------------------------------------------------- 1c. the shell's door ensures like the agent's
 save apps/majordomus-cli/src/commands/env.rs

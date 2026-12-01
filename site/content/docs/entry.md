@@ -154,9 +154,10 @@ checkout it claims to serve. Both doors decide staleness with the same `mj_rust_
 amended 2026-12-01; I4930). A checkout that cooperates with nobody is the larger loss, so
 every door — the `cd`, the provider's start event and `start` — asks `mj_rust_runtime` in
 `lib/rust_bin.sh` for the best executable this machine already has, in this order:
-`MAJORDOMUS_BIN` (never a launcher); the tree's own current build; an executable of this
-tree's generation (the installed release, or another worktree's build of the same crate), on
-this tree's share; the installed release of the same semver major, on **its own** share.
+`MAJORDOMUS_BIN` (never a launcher); the tree's own current build; the installed release of
+the same semver major, on **its own** share; another worktree's build of the same crate, on
+this tree's share, when no release qualifies. A stand-in never starts a server where one
+already answers for the checkout — it would take that server's lease — and says so instead.
 The line then reads, for example:
 
 ```
@@ -194,6 +195,7 @@ composes, because there is no episode without a worker to have one.
 | a second banner right after the first | direnv re-evaluated entry because the lease moved under `watch_file`; a server arriving or leaving draws the two-line form, never the box again | nothing |
 | `majordomus: the executable is older than the sources`, then `no runtime comes up either: …` | entry refuses to start a runtime from stale code, and no stand-in qualifies (the line names why) | `just build`; the next `cd` ensures one |
 | `majordomus: this checkout's executable is … ; the runtime comes from …` | the runtime runs a stand-in, named with its version and commit | nothing; `just build` for this tree's code |
+| `majordomus: … a server already serves it at <url>, and the stand-in … does not replace it` | a server answers for this checkout, and a stand-in never takes its lease | nothing |
 | `majordomus: this checkout is served by <path> <version>, not by its own build …` | the checkout was built after a stand-in started its server; an equal version is not taken over | `majordomus serve stop`, then enter again |
 | `majordomus: MAJORDOMUS_BIN names …, a Majordomus launcher, not the executable` | a launcher named there would run itself without end | unset `MAJORDOMUS_BIN`, or name the built executable |
 | `server ◐` on the entry line while the addresses are listed | a server answers, from another version or a replaced executable; the banner's service marks say `○`, not `✓` | `majordomus serve stop`, then `serve ensure` |

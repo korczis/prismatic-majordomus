@@ -421,34 +421,50 @@ mj_rust_compatible() {
 # The executable entering this checkout brings its runtime up from (I4930, ADR 0043's
 # amendment of 2026-12-01): one decision for every entry path — `bin/majordomus-env` on a
 # `cd`, a provider's start event (lib/capture.sh), and `start` claiming its scope on the mesh
-# (lib/common.sh) — so that no two of them can disagree about whether this checkout cooperates.
-# Called in the caller's own shell, never in a command substitution, because it answers in
-# variables:
+# (lib/common.sh) — and for every client those paths run afterwards (the mesh join, line and
+# leave, the keep-awake brief, the monitor brief), so that no two of them can disagree about
+# whether this checkout cooperates. Called in the caller's own shell, never in a command
+# substitution, because it answers in variables:
 #
 #   MJ_RUST_RUNTIME        the executable to run `serve ensure` and the mesh client from
-#   MJ_RUST_RUNTIME_SHARE  the share it must be given as `--share`, when it is not of this
-#                          tree's generation; empty when this tree's share is its own
+#   MJ_RUST_RUNTIME_SHARE  the share it runs on: an installed release's own, this tree's
+#                          otherwise (empty: let the executable find one)
 #   MJ_RUST_RUNTIME_NOTE   one line saying it is not this tree's own current build; empty
 #                          when it is, or when MAJORDOMUS_BIN named it
+#   MJ_RUST_RUNTIME_STATE  `not built` or `older than its sources` when a stand-in was asked
 #   MJ_RUST_RUNTIME_WHY    why there is none, when it returns 1
 #
 # In order:
 #   1. MAJORDOMUS_BIN as named — never a launcher, which would exec itself without end
 #   2. the tree's own executable, when mj_rust_stale says it is current
-#   3. what mj_rust_resolve answers a command of this tree with: the installed release of this
-#      tree's generation, or an executable another worktree built of it
-#   4. the installed release of a compatible version (mj_rust_compatible against
-#      share/version.txt): older (or newer) code than this checkout's sources, run as its own
-#      executable on its own share, never this checkout's — Share::locate would otherwise read
-#      the repository's share/ with a binary of another crate — and said so
+#   3. the installed release of a compatible version (mj_rust_compatible against
+#      share/version.txt), run as its own Rust executable on its own share, never this
+#      checkout's — Share::locate would otherwise read the repository's share/ with a binary
+#      that may be of another crate — and said so, with the commit it was built from and how
+#      that commit stands to this checkout's HEAD
+#   4. another worktree's build of this tree's generation (mj_rust_sibling), on this tree's
+#      share, when no installed release can stand in
 #   5. nothing: return 1. The caller says what it always said: run `just build`.
+#
+# The order is the entry budget's (`benchmark.budget.enter_cold_ms`): this runs on every `cd`
+# into a stale checkout, so the release is judged from files and one `--version` of its own
+# executable (tens of milliseconds), and the walk over every worktree that mj_rust_sibling
+# makes (about a second over a hundred worktrees) is paid only when no release qualifies.
+# Whether the release is of this tree's generation is not asked here: its own share is right
+# for it either way, and the line says which commit it was built from.
+#
+# A stand-in (3 or 4) brings a server up only where none answers: mj_rust_runtime_may_ensure
+# asks before every ensure, because a stand-in of a newer version would otherwise take the
+# lease from a server that serves this checkout and retire it, with its clients attached.
 #
 # Nothing is built (ADR 0224): the runtime is the best executable already on this machine,
 # and a stale tree's own code arrives with the explicit build. The wire protocol is not
 # probed here: the mesh negotiates it with every peer itself.
 mj_rust_runtime() {
   mj_rt_root="$1"
-  MJ_RUST_RUNTIME=""; MJ_RUST_RUNTIME_SHARE=""; MJ_RUST_RUNTIME_NOTE=""; MJ_RUST_RUNTIME_WHY=""
+  MJ_RUST_RUNTIME=""; MJ_RUST_RUNTIME_NOTE=""; MJ_RUST_RUNTIME_WHY=""; MJ_RUST_RUNTIME_STATE=""
+  MJ_RUST_RUNTIME_SHARE="$(mj_rust_share "$mj_rt_root")"
+  MJ_RUST_RUNTIME_FOR="$mj_rt_root"
   if [ -n "${MAJORDOMUS_BIN:-}" ]; then
     if [ ! -x "$MAJORDOMUS_BIN" ]; then
       MJ_RUST_RUNTIME_WHY="the executable is not built: MAJORDOMUS_BIN names $MAJORDOMUS_BIN, which is not an executable"; return 1
@@ -461,53 +477,106 @@ mj_rust_runtime() {
   fi
   mj_rt_own="$(mj_rust_bin "$mj_rt_root")"
   if ! mj_rust_stale "$mj_rt_root" "$mj_rt_own"; then MJ_RUST_RUNTIME="$mj_rt_own"; return 0; fi
-  mj_rt_state="not built"
-  [ -x "$mj_rt_own" ] && mj_rt_state="older than its sources"
-  mj_rt_head="$(git -C "$mj_rt_root" rev-parse --short=11 HEAD 2>/dev/null)" || mj_rt_head=""
-  mj_rt_inst="$(mj_rust_installed "$mj_rt_root")" || mj_rt_inst=""
-  # 3. this tree's generation, as a command of this tree would be answered
-  if mj_rt_gen="$(mj_rust_resolve "$mj_rt_root" '' 2>/dev/null)" && [ -x "$mj_rt_gen" ]; then
-    if [ -n "$mj_rt_inst" ] && [ "$mj_rt_gen" = "$mj_rt_inst" ]; then
-      mj_rt_rel="$(mj_rust_release_root "$mj_rt_inst")" || mj_rt_rel=""
-      [ -n "$mj_rt_rel" ] && [ -x "$mj_rt_rel/libexec/majordomus-cli" ] \
-        && ! mj_rust_is_launcher "$mj_rt_rel/libexec/majordomus-cli" \
-        && mj_rt_gen="$mj_rt_rel/libexec/majordomus-cli"
-      MJ_RUST_RUNTIME_NOTE="this checkout's executable is $mj_rt_state; the runtime comes from the installed release $mj_rt_gen $(mj_rust_release_version "$mj_rt_inst" || echo '(version unknown)'), built from $(printf '%.11s' "$(mj_rust_built_commit "$mj_rt_inst")"), whose crate this tree carries unchanged"
+  MJ_RUST_RUNTIME_STATE="not built"
+  [ -x "$mj_rt_own" ] && MJ_RUST_RUNTIME_STATE="older than its sources"
+  mj_rt_state="$MJ_RUST_RUNTIME_STATE"
+  # 3. the installed release: its launcher, never one inside this checkout, and the Rust
+  #    executable of its distribution, which must answer --version
+  mj_rt_why="no installed release stands in for it"
+  mj_rt_inst="${MAJORDOMUS_INSTALLED_BIN:-${MJ_INSTALL_DIR:-$HOME/.local/bin}/majordomus}"
+  mj_rt_exe=""
+  if [ -x "$mj_rt_inst" ] && ! mj_rust_owns "$mj_rt_root" "$(dirname "$mj_rt_inst")"; then
+    mj_rt_rel="$(mj_rust_release_root "$mj_rt_inst")" || mj_rt_rel=""
+    # its own Rust executable when the distribution ships one, the installed launcher (which
+    # execs its own distribution, never through MAJORDOMUS_BIN) when it does not
+    mj_rt_exe="$mj_rt_inst"
+    [ -n "$mj_rt_rel" ] && [ -x "$mj_rt_rel/libexec/majordomus-cli" ] \
+      && ! mj_rust_is_launcher "$mj_rt_rel/libexec/majordomus-cli" \
+      && mj_rt_exe="$mj_rt_rel/libexec/majordomus-cli"
+    "$mj_rt_exe" --version >/dev/null 2>&1 || mj_rt_exe=""
+  fi
+  if [ -n "$mj_rt_exe" ]; then
+    mj_rt_theirs="$(mj_rust_release_version "$mj_rt_inst")" || mj_rt_theirs=""
+    mj_rt_ours="$(mj_rust_tree_version "$mj_rt_root")" || mj_rt_ours=""
+    if [ -z "$mj_rt_theirs" ] || [ -z "$mj_rt_ours" ] || ! mj_rust_compatible "$mj_rt_theirs" "$mj_rt_ours"; then
+      mj_rt_why="the installed release $mj_rt_inst (${mj_rt_theirs:-version unknown}) is not compatible with this tree (${mj_rt_ours:-version unknown})"
+    elif [ -z "$mj_rt_rel" ] || [ ! -f "$mj_rt_rel/share/kinds.yaml" ]; then
+      mj_rt_why="the installed release $mj_rt_inst ships no share of its own to run on"
     else
-      MJ_RUST_RUNTIME_NOTE="this checkout's executable is $mj_rt_state; the runtime comes from $mj_rt_gen, built in the worktree ${mj_rt_gen%/apps/majordomus-cli/target/*}, whose checked-out crate this tree carries unchanged"
-    fi
-    MJ_RUST_RUNTIME="$mj_rt_gen"; return 0
-  fi
-  # 4. a compatible installed release, on its own share
-  if [ -z "$mj_rt_inst" ]; then
-    MJ_RUST_RUNTIME_WHY="the executable is $mj_rt_state, and no installed release stands in for it"; return 1
-  fi
-  mj_rt_theirs="$(mj_rust_release_version "$mj_rt_inst")" || mj_rt_theirs=""
-  mj_rt_ours="$(mj_rust_tree_version "$mj_rt_root")" || mj_rt_ours=""
-  if [ -z "$mj_rt_theirs" ] || [ -z "$mj_rt_ours" ] || ! mj_rust_compatible "$mj_rt_theirs" "$mj_rt_ours"; then
-    MJ_RUST_RUNTIME_WHY="the executable is $mj_rt_state, and the installed release $mj_rt_inst (${mj_rt_theirs:-version unknown}) is not compatible with this tree (${mj_rt_ours:-version unknown})"
-    return 1
-  fi
-  mj_rt_rel="$(mj_rust_release_root "$mj_rt_inst")" || mj_rt_rel=""
-  if [ -z "$mj_rt_rel" ] || [ ! -f "$mj_rt_rel/share/kinds.yaml" ]; then
-    MJ_RUST_RUNTIME_WHY="the executable is $mj_rt_state, and the installed release $mj_rt_inst ships no share of its own to run on"
-    return 1
-  fi
-  mj_rt_exe="$mj_rt_inst"
-  [ -x "$mj_rt_rel/libexec/majordomus-cli" ] && ! mj_rust_is_launcher "$mj_rt_rel/libexec/majordomus-cli" \
-    && mj_rt_exe="$mj_rt_rel/libexec/majordomus-cli"
-  mj_rt_built="$(mj_rust_built_commit "$mj_rt_inst")" || mj_rt_built=""
-  mj_rt_age="not built from this checkout's sources at $mj_rt_head"
-  if [ -n "$mj_rt_built" ] && [ -n "$mj_rt_head" ]; then
-    if git -C "$mj_rt_root" merge-base --is-ancestor "$mj_rt_built" HEAD 2>/dev/null; then
-      mj_rt_age="older than this checkout's sources at $mj_rt_head"
-    elif git -C "$mj_rt_root" merge-base --is-ancestor HEAD "$mj_rt_built" 2>/dev/null; then
-      mj_rt_age="newer than this checkout's sources at $mj_rt_head"
+      mj_rt_head="$(git -C "$mj_rt_root" rev-parse HEAD 2>/dev/null)" || mj_rt_head=""
+      mj_rt_built="$(mj_rust_built_commit "$mj_rt_inst")" || mj_rt_built=""
+      mj_rt_age="not built from this checkout's history (at $(printf '%.11s' "$mj_rt_head"))"
+      if [ -n "$mj_rt_built" ] && [ -n "$mj_rt_head" ]; then
+        if [ "$(git -C "$mj_rt_root" rev-parse -q --verify "$mj_rt_built^{commit}" 2>/dev/null)" = "$mj_rt_head" ]; then
+          mj_rt_age="the commit this checkout has checked out"
+        elif git -C "$mj_rt_root" merge-base --is-ancestor "$mj_rt_built" HEAD 2>/dev/null; then
+          mj_rt_age="older than this checkout's sources at $(printf '%.11s' "$mj_rt_head")"
+        elif git -C "$mj_rt_root" merge-base --is-ancestor HEAD "$mj_rt_built" 2>/dev/null; then
+          mj_rt_age="newer than this checkout's sources at $(printf '%.11s' "$mj_rt_head")"
+        fi
+      fi
+      MJ_RUST_RUNTIME="$mj_rt_exe"; MJ_RUST_RUNTIME_SHARE="$mj_rt_rel/share"
+      MJ_RUST_RUNTIME_NOTE="this checkout's executable is $mj_rt_state; the runtime comes from the installed release $mj_rt_exe $mj_rt_theirs${mj_rt_built:+, built from $(printf '%.11s' "$mj_rt_built")}, $mj_rt_age, on its own share; run \`just build\` for this tree's code"
+      return 0
     fi
   fi
-  MJ_RUST_RUNTIME="$mj_rt_exe"; MJ_RUST_RUNTIME_SHARE="$mj_rt_rel/share"
-  MJ_RUST_RUNTIME_NOTE="this checkout's executable is $mj_rt_state; the runtime comes from the installed release $mj_rt_exe $mj_rt_theirs${mj_rt_built:+, built from $(printf '%.11s' "$mj_rt_built")}, $mj_rt_age, on its own share; run \`just build\` for this tree's code"
-  return 0
+  # 4. another worktree's build of this tree's generation
+  if mj_rt_sib="$(mj_rust_sibling "$mj_rt_root")"; then
+    MJ_RUST_RUNTIME="$mj_rt_sib"
+    MJ_RUST_RUNTIME_NOTE="this checkout's executable is $mj_rt_state; the runtime comes from $mj_rt_sib, built in the worktree ${mj_rt_sib%/apps/majordomus-cli/target/*}, whose checked-out crate this tree carries unchanged"
+    return 0
+  fi
+  MJ_RUST_RUNTIME_WHY="the executable is $mj_rt_state, and $mj_rt_why"
+  return 1
+}
+
+# mj_rust_runtime_once <tool-root>
+#
+# mj_rust_runtime, decided once per process for one tool root: the start event asks it for the
+# server line, the mesh join, the mesh line, the keep-awake and the monitor brief, and each of
+# those reads the same answer rather than walking the worktrees again.
+mj_rust_runtime_once() {
+  if [ "${MJ_RUST_RUNTIME_FOR:-}" != "$1" ]; then mj_rust_runtime "$1" || true; fi
+  [ -n "${MJ_RUST_RUNTIME:-}" ]
+}
+
+# mj_rust_runtime_run <args...>
+#
+# Run the executable mj_rust_runtime chose for one call, on the share it chose: a release of
+# another crate is handed the share it shipped with, and nothing this process runs afterwards
+# inherits it.
+mj_rust_runtime_run() {
+  if [ -n "${MJ_RUST_RUNTIME_SHARE:-}" ]; then MAJORDOMUS_SHARE="$MJ_RUST_RUNTIME_SHARE" "$MJ_RUST_RUNTIME" "$@"
+  else "$MJ_RUST_RUNTIME" "$@"; fi
+}
+
+# mj_rust_runtime_serving <repository-root>
+#
+# Does a server already answer for this checkout? Asked of the chosen executable's own `env
+# export` — the fast snapshot every entry takes, one lease read and one probe, exporting
+# MAJORDOMUS_URL only for a server that answered — never of the lease directly
+# (project.the-lease-is-read-once). True with the address in MJ_RUST_RUNTIME_URL. A stand-in
+# asks this before it ensures anything, so that it never takes the lease from a server that
+# serves the checkout: a newer stand-in's convergence would replace an older server, and the
+# clients attached to it would be left on a retired one (I3770's defect).
+mj_rust_runtime_serving() {
+  MJ_RUST_RUNTIME_URL=""
+  mj_sv_out="$(mj_rust_runtime_run env export --shell sh --repo "$1" 2>/dev/null)" || return 1
+  MJ_RUST_RUNTIME_URL="$(printf '%s\n' "$mj_sv_out" | sed -n "s/^export MAJORDOMUS_URL='\\([^']*\\)'.*/\\1/p" | head -n 1)"
+  [ -n "$MJ_RUST_RUNTIME_URL" ]
+}
+
+# mj_rust_runtime_may_ensure <repository-root>
+#
+# May the chosen executable ensure this checkout's server? Always for this tree's own build and
+# for one MAJORDOMUS_BIN names; for a stand-in only when no server answers
+# (mj_rust_runtime_serving). When one does, MJ_RUST_RUNTIME_NOTE is replaced by the line that
+# says so, and the address is in MJ_RUST_RUNTIME_URL.
+mj_rust_runtime_may_ensure() {
+  [ -n "$MJ_RUST_RUNTIME_NOTE" ] || return 0
+  mj_rust_runtime_serving "$1" || return 0
+  MJ_RUST_RUNTIME_NOTE="this checkout's executable is $MJ_RUST_RUNTIME_STATE; a server already serves it at $MJ_RUST_RUNTIME_URL, and the stand-in $MJ_RUST_RUNTIME does not replace it"
+  return 1
 }
 
 # The data directory the executable reads kinds and schemas from at run time, when this
@@ -2312,11 +2381,10 @@ mj_rust_reasoning_report() {
 mj_rust_monitor_brief() {
   mj_mb_root="$1"
   command -v jq >/dev/null 2>&1 || return 0
-  mj_mb_bin="$(mj_rust_bin "${2:-$1}")"
-  [ -x "$mj_mb_bin" ] || return 0
-  mj_mb_share="$(mj_rust_share "${2:-$1}")"
-  mj_mb_out="$( ( [ -z "$mj_mb_share" ] || export MAJORDOMUS_SHARE="$mj_mb_share"
-    "$mj_mb_bin" monitor --repo "$mj_mb_root" --since 1h --limit 200 --sources mesh,executor --format json ) 2>/dev/null)" || return 0
+  # the executable this checkout's runtime comes from (mj_rust_runtime, I4930): the mesh it
+  # reads lives in that runtime's memory
+  mj_rust_runtime_once "${2:-$1}" || return 0
+  mj_mb_out="$(mj_rust_runtime_run monitor --repo "$mj_mb_root" --since 1h --limit 200 --sources mesh,executor --format json 2>/dev/null)" || return 0
   printf '%s' "$mj_mb_out" | jq -r '
     select(.signals != null)
     | "\(.signals | length) signal(s) in the last hour, \(.for_you) for you, \(.suppressed) folded away as noise — majordomus monitor --follow streams it",

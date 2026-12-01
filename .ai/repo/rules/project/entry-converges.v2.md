@@ -143,10 +143,11 @@ so a checkout where they disagree cannot exist.
 
 **A stale or missing executable still brings the runtime up — from another one, said so.**
 ADR 0043's amendment of 2026-12-01 (I4930): the stale build ensures nothing itself, but the
-runtime comes from the executable `mj_rust_runtime` in `lib/rust_bin.sh` names — one of this
-tree's generation, or an installed release of the same semver major running on its own
-share — and the entry line, the briefing and `start` say which, and that it is not this
-tree's code. Only when none qualifies is no runtime ensured. The adapter, the start event and
+runtime comes from the executable `mj_rust_runtime` in `lib/rust_bin.sh` names — an
+installed release of the same semver major running on its own share, or another worktree's
+build of this crate — and the entry line, the briefing and `start` say which, and that it is
+not this tree's code. A stand-in never ensures where a server already answers: it would take
+that server's lease. Only when none qualifies is no runtime ensured. The adapter, the start event and
 `start` ask that one function, so no entry path can decide alone whether this checkout
 cooperates. Nothing is built for it (ADR 0224).
 
@@ -179,7 +180,8 @@ per check and exits 10 on any finding. It decides, mechanically:
   `MAJORDOMUS_RUNTIME`, and that the adapter turns the runtime off when the executable is
   stale rather than ensuring from it;
 - that the adapter, `lib/capture.sh` and `lib/common.sh` each ask `mj_rust_runtime` which
-  executable brings the runtime up, rather than deciding for themselves;
+  executable brings the runtime up, and that neither the start path's helpers nor the monitor
+  brief pick an executable of their own beside it;
 - that the bootstrap command converges through the same function `serve ensure` does, rather
   than through a second implementation;
 - that `session.ensure_server_on_start`, `benchmark.budget.enter_ms` and

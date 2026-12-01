@@ -1676,15 +1676,13 @@ Mesh session: $joined — this session is on the mesh under that id; claim the p
 # executable's own `brief --keep-awake`, asked of the server just ensured. Best-effort, like
 # the server and mesh lines: an executable that is missing or stale says nothing here.
 mj_capture_keep_awake() {
-  local psession="${1:-}" bin
-  # shellcheck source=rust_bin.sh
-  . "$MJ_LIB_DIR/rust_bin.sh"
-  bin="$(mj_rust_bin "$MJ_HOME")"
-  { [ -x "$bin" ] && ! mj_rust_stale "$MJ_HOME" "$bin"; } || return 0
+  local psession="${1:-}"
+  # the executable the runtime was ensured from (mj_capture_runtime), never one chosen here
+  mj_capture_runtime || return 0
   set -- brief --repo "$MJ_ROOT" --keep-awake --this-checkout
   [ -n "$psession" ] && set -- "$@" --session "$psession"
   printf '\n## Keeping awake\n\n'
-  "$bin" "$@" 2>/dev/null || true
+  mj_rust_runtime_run "$@" 2>/dev/null || true
 }
 
 # The executable this checkout's runtime is brought up from and asked through:
@@ -1693,22 +1691,9 @@ mj_capture_keep_awake() {
 # shell or a subshell of it — reads the answer. False, with MJ_RUST_RUNTIME_WHY, when there is
 # no executable to run.
 mj_capture_runtime() {
-  if [ "${MJ_CAPTURE_RUNTIME_ASKED:-}" != 1 ]; then
-    # shellcheck source=rust_bin.sh
-    . "$MJ_LIB_DIR/rust_bin.sh"
-    MJ_CAPTURE_RUNTIME_ASKED=1
-    mj_rust_runtime "$MJ_HOME" || true
-  fi
-  [ -n "${MJ_RUST_RUNTIME:-}" ]
-}
-
-# Run that executable for one call, on its own share: a release of another crate is given the
-# share it shipped with, and never this checkout's, which Share::locate would otherwise read.
-mj_capture_runtime_run() {
-  local share="${MJ_RUST_RUNTIME_SHARE:-}"
-  [ -n "$share" ] || share="$(mj_rust_share "$MJ_ROOT")"
-  if [ -n "$share" ]; then MAJORDOMUS_SHARE="$share" "$MJ_RUST_RUNTIME" "$@"
-  else "$MJ_RUST_RUNTIME" "$@"; fi
+  # shellcheck source=rust_bin.sh
+  . "$MJ_LIB_DIR/rust_bin.sh"
+  mj_rust_runtime_once "$MJ_HOME"
 }
 
 # Make sure the repository's shared server serves this checkout, on the start event, and
@@ -1728,9 +1713,14 @@ mj_capture_ensure_server() {
     mj_session_context_log "$provider start event: $MJ_RUST_RUNTIME_WHY; no server ensured"
     printf 'not ensured: %s (run `just build`)\n' "$MJ_RUST_RUNTIME_WHY"; return 0
   fi
+  # a stand-in never replaces a server that answers for this checkout: that server is the line
+  if ! mj_rust_runtime_may_ensure "$MJ_ROOT"; then
+    mj_session_context_log "$provider start event: $MJ_RUST_RUNTIME_NOTE"
+    printf 'ready %s — %s\n' "$MJ_RUST_RUNTIME_URL" "$MJ_RUST_RUNTIME_NOTE"; return 0
+  fi
   [ -z "$MJ_RUST_RUNTIME_NOTE" ] || mj_session_context_log "$provider start event: $MJ_RUST_RUNTIME_NOTE"
   mkdir -p "$MJ_STATE_DIR/mcp" 2>/dev/null || { printf 'not ensured: %s is not writable\n' "$MJ_STATE_DIR/mcp"; return 0; }
-  line="$(mj_capture_runtime_run serve ensure --repo "$MJ_ROOT" 2>>"$MJ_STATE_DIR/mcp/ensure.log")" \
+  line="$(mj_rust_runtime_run serve ensure --repo "$MJ_ROOT" 2>>"$MJ_STATE_DIR/mcp/ensure.log")" \
     || mj_session_context_log "$provider start event: the server did not converge: $line"
   line="${line:-not ensured: serve ensure said nothing}"
   [ -z "$MJ_RUST_RUNTIME_NOTE" ] || line="$line — $MJ_RUST_RUNTIME_NOTE"
@@ -1764,7 +1754,7 @@ mj_capture_mesh_join() {
   if [ -n "$MJ_RECORD_TASK" ] && [ "$(mj_cur outcome)" = active ]; then
     set -- "$@" --task "$MJ_RECORD_TASK" --intent "$(mj_cur task)"
   fi
-  if mj_capture_runtime_run "$@" >/dev/null 2>&1; then printf '%s\n' "$id"
+  if mj_rust_runtime_run "$@" >/dev/null 2>&1; then printf '%s\n' "$id"
   else mj_session_context_log "$provider start event: the session did not join the mesh as $id"; fi
   return 0
 }
@@ -1775,7 +1765,7 @@ mj_capture_mesh_leave() {
   local provider="$1" psession="$2"
   [ -n "$psession" ] || return 0
   mj_capture_runtime || return 0
-  mj_capture_runtime_run mesh session close --repo "$MJ_ROOT" --format json \
+  mj_rust_runtime_run mesh session close --repo "$MJ_ROOT" --format json \
     --session "$(mj_capture_mesh_session "$provider" "$psession")" >/dev/null 2>&1 || true
   return 0
 }
@@ -1800,7 +1790,7 @@ mj_capture_mesh_line() {
   mj_has jq || return 0
   mj_capture_runtime || return 0
   # exit 10 is a failed check, and the report is printed either way
-  out="$(mj_capture_runtime_run mesh doctor --repo "$MJ_ROOT" --format json 2>/dev/null)" || true
+  out="$(mj_rust_runtime_run mesh doctor --repo "$MJ_ROOT" --format json 2>/dev/null)" || true
   [ -n "$out" ] || return 0
   printf '%s' "$out" | jq -r --arg decl "$decl" '
     def check($n): [.checks[]? | select(.check == $n)][0];

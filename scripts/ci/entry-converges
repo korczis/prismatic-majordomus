@@ -173,6 +173,18 @@ for f in bin/majordomus-env lib/capture.sh lib/common.sh; do
   if grep -q 'mj_rust_runtime' "$f" 2>/dev/null; then ok "$f asks mj_rust_runtime which executable brings the runtime up"
   else fail "$f does not ask mj_rust_runtime; an entry path deciding for itself which executable serves can disagree with the others"; fi
 done
+# Asking it once is not enough: a function beside it that picks this tree's own executable
+# (`mj_rust_bin`, gated by `mj_rust_stale`) answers from a different executable than the one
+# the runtime came from, or from none at all in a stale checkout. The start event's and
+# start's helpers, and the monitor brief the start event prints, may pick none of their own.
+for f in lib/capture.sh lib/common.sh; do
+  if executable_text < "$f" 2>/dev/null | grep -Eq 'mj_rust_(bin|stale)([[:space:]]|"|$)'; then
+    fail "$f picks an executable of its own (mj_rust_bin or mj_rust_stale) beside mj_rust_runtime; every client of the start path asks the one runtime choice"
+  else ok "$f picks no executable of its own beside mj_rust_runtime"; fi
+done
+if sed -n '/^mj_rust_monitor_brief()/,/^}/p' lib/rust_bin.sh 2>/dev/null | executable_text | grep -Eq 'mj_rust_(bin|stale)([[:space:]]|"|$)'; then
+  fail "lib/rust_bin.sh's mj_rust_monitor_brief picks an executable of its own; the mesh it reads lives in the runtime mj_rust_runtime chose"
+else ok "lib/rust_bin.sh's mj_rust_monitor_brief asks the runtime mj_rust_runtime chose"; fi
 
 # --------------------------------------------- 3. the switch and the budgets are declared
 #

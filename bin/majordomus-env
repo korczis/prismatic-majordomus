@@ -44,7 +44,8 @@ fi
 # the convergence is the one `serve ensure` runs; its assignments are discarded, because the
 # environment a shell is handed is this tree's to write, never another build's. A release of
 # another crate runs on its own share (MJ_RUST_RUNTIME_SHARE), which the server it starts
-# inherits, and never on this checkout's.
+# inherits, and never on this checkout's. A stand-in starts nothing where a server already
+# answers (mj_rust_runtime_may_ensure): it would take that server's lease and retire it.
 entry_runtime() {
   [ "${1:-}" = enter ] || return 0
   [ "${MAJORDOMUS_RUNTIME:-}" != off ] || return 0
@@ -58,14 +59,15 @@ entry_runtime() {
     printf 'majordomus: no runtime comes up either: %s\n' "$MJ_RUST_RUNTIME_WHY" >&2
     return 0
   fi
+  # a stand-in never replaces a server that answers for this checkout: it says so instead
+  if ! mj_rust_runtime_may_ensure "${er_repo:-$root}"; then
+    printf 'majordomus: %s\n' "$MJ_RUST_RUNTIME_NOTE" >&2
+    return 0
+  fi
   [ -z "$MJ_RUST_RUNTIME_NOTE" ] || printf 'majordomus: %s\n' "$MJ_RUST_RUNTIME_NOTE" >&2
   set -- env enter --shell sh --no-banner --no-bridge --wait 0
   [ -z "$er_repo" ] || set -- "$@" --repo "$er_repo"
-  (
-    [ -z "$MJ_RUST_RUNTIME_SHARE" ] || { MAJORDOMUS_SHARE="$MJ_RUST_RUNTIME_SHARE"; export MAJORDOMUS_SHARE; }
-    MAJORDOMUS_LOG="${MAJORDOMUS_LOG:-error}"; export MAJORDOMUS_LOG
-    "$MJ_RUST_RUNTIME" "$@" >/dev/null
-  ) || true
+  MAJORDOMUS_LOG="${MAJORDOMUS_LOG:-error}" mj_rust_runtime_run "$@" >/dev/null || true
 }
 
 # A launcher named as the executable would exec itself without end, silently, on every `cd`:
