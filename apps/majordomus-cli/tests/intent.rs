@@ -365,6 +365,69 @@ fn a_command_criterion_is_judged_not_current_by_a_near_miss_a_failing_run_or_a_l
     assert_eq!(judged(&f).0, "stale", "a receipt of another revision");
 }
 
+/// I3255: when one command recorded several tests, the criterion is judged by the latest of
+/// those receipts, whichever test it was and wherever the ledger orders it.
+#[test]
+fn a_command_criterion_is_judged_by_the_latest_receipt_of_its_command() {
+    let f = Fixture::new();
+    let command = "bash test/run.sh --strict";
+    with_command_criterion(&f, "it-verifies", command);
+    f.write(
+        "test/cases/01_y.sh",
+        "# majordomus-covers: none\n. \"$ROOT/test/lib.sh\"\ntrue\n",
+    );
+    f.commit("a second case the same command runs");
+    let run = |case: &str, outcome: Outcome, at: &str| {
+        let id = TestId::of(case).unwrap();
+        let source = std::fs::read(f.path(&id.source())).unwrap();
+        Execution {
+            test: id.as_string(),
+            runner: Runner::Suite,
+            source: id.source(),
+            outcome,
+            seconds: 1,
+            commit: f.git(&["rev-parse", "HEAD"]).trim().to_string(),
+            working_tree: "clean".into(),
+            digest: digest_of(&source),
+            at: at.into(),
+            origin: Origin::Local,
+            command: command.to_string(),
+            run: None,
+        }
+    };
+    let record = |first: Execution, second: Execution| {
+        let mut ledger = Ledger::empty();
+        ledger.merge([first, second]);
+        ledger.save(&f.root()).unwrap();
+        f.commit("record two runs of one command");
+    };
+
+    // the later receipt failed: the earlier pass of another test does not carry it, though the
+    // ledger orders the failing test first
+    record(
+        run("test/cases/00_x.sh", Outcome::Fail, "2026-11-07T00:00:02Z"),
+        run("test/cases/01_y.sh", Outcome::Pass, "2026-11-07T00:00:01Z"),
+    );
+    let (state, met, proof, _) = command_criterion(&f, "it-verifies");
+    assert_eq!(
+        (state.as_str(), met, proof.as_str()),
+        ("failing", false, "failing"),
+        "the latest receipt of the command is the failing one"
+    );
+
+    // the later receipt passed: the earlier failure is superseded
+    record(
+        run("test/cases/00_x.sh", Outcome::Pass, "2026-11-07T00:00:04Z"),
+        run("test/cases/01_y.sh", Outcome::Fail, "2026-11-07T00:00:03Z"),
+    );
+    let (state, met, proof, _) = command_criterion(&f, "it-verifies");
+    assert_eq!(
+        (state.as_str(), met, proof.as_str()),
+        ("current", true, "proven"),
+        "the latest receipt of the command is the passing one"
+    );
+}
+
 /// I3255, third and fourth criteria: intent-lifecycle#model-is-gated, as master declares it,
 /// is judged rather than read not_derivable; and a criterion whose reference is `majordomus
 /// intent explain <its own intent>` is a placeholder, never current even beside a passing
