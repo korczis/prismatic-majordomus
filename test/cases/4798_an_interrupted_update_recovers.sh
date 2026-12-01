@@ -223,14 +223,17 @@ lock_names_killed() {
 }
 
 # --- 1-4. a stop before the swap: the previous version runs, untouched --------------------------
-stage() { # <label> <cmd> <has> <when> <lock left: 0|1>
+# The archive is unpacked twice and its launcher asked for its version twice: once into a
+# directory of its own before the lock, where the native executable is probed (I2106), and
+# once into the staging tree under the lock. <nth> names which matching call is stopped.
+stage() { # <label> <cmd> <has> <nth> <when> <lock left: 0|1>
   restore old
-  faulted "$1" KILL "$2" "$3" 1 "$4"
+  faulted "$1" KILL "$2" "$3" "$4" "$5"
   [ "$FIRED" = 1 ] || die "$1: the stop never happened (the installer made no matching $2 call): $(cat "$FD/out")"
   [ "$RC" != 0 ] || die "$1: a stopped installer exited 0"
   usable "$1" "$OLD"
   [ -d "$PREFIX/versions/$VERSION" ] && die "$1: a tree of the new version exists before the swap"
-  if [ "$5" = 1 ]; then
+  if [ "$6" = 1 ]; then
     lock_names_killed "$1"
     [ -d "$PREFIX/.staging.$KILLED" ] || die "$1: the staging tree it was killed in is not there"
   else
@@ -238,10 +241,11 @@ stage() { # <label> <cmd> <has> <when> <lock left: 0|1>
   fi
   recovered "$1"
 }
-stage "an interrupted download" curl "$name" partial 0
-stage "a kill while verifying the digest" "$DIGEST" "$name" before 0
-stage "a kill after unpacking" tar "-xzf" after 1
-stage "a kill during the health check" sed '\(.*\)' before 1
+stage "an interrupted download" curl "$name" 1 partial 0
+stage "a kill while verifying the digest" "$DIGEST" "$name" 1 before 0
+stage "a kill after unpacking the probe" tar "-xzf" 1 after 0
+stage "a kill after unpacking" tar ".staging." 1 after 1
+stage "a kill during the health check" sed '\(.*\)' 2 before 1
 
 # --- 5. every rename and every removal of the swap, killed and terminated -------------------------
 every_call() { # <from snapshot> <signal> <cmd> <label> [installer args...]
