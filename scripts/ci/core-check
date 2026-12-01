@@ -100,7 +100,8 @@ scripts/ci/no-machine-paths
 # gate above, one step further from the deploy: a document that points at a file which has
 # moved costs a reader the time to look and teaches them a layout that is wrong, and nothing
 # else notices — the site builds, the schemas validate, the suite passes. `reference-check`
-# says what it checks and what it exempts.
+# says what it checks and what it exempts; since I4862 that includes every relative link and
+# fragment of a hand-written document (project.hand-written-links-resolve).
 step "every reference resolves"
 scripts/ci/reference-check
 # The committed derived site data must match the canonical files it is generated from.
