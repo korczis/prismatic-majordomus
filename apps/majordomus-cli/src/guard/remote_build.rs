@@ -18,7 +18,13 @@
 //! - a script handed to a shell (`bash -c '…'`, `sh -lc '…'`) or to `eval`, read again;
 //! - `ssh`, whose options are skipped the way OpenSSH's `getopt` does (`-o X`, `-p22`, `-tt`,
 //!   options after the destination, `--`), and whose remote command is the rest of its words
-//!   joined by spaces and read again, as the remote shell reads it.
+//!   joined by spaces and read again, as the remote shell reads it;
+//! - a script a shell reads from its standard input (`bash -s`, `sh`, or ssh with no remote
+//!   command, whose login shell reads it), when the command line carries that input: a
+//!   here-document (`<<`, `<<-`, its delimiter quoted or not), a here-string (`<<<`), or what
+//!   the left side of a pipe is seen to write (I4926). `ssh lundra bash -s <<'EOF' … cargo …
+//!   EOF` starts a build its remote command, `bash -s`, does not show. A file redirected from
+//!   the local disk (`< build.sh`) is not on the command line, and is let through.
 //!
 //! A command run on a host the offload declaration names (`.ai/repo/offload/*.yaml`, by its
 //! id, its address or the first label of its name) is refused when its program is a build:
@@ -111,24 +117,41 @@ pub(crate) fn declared_hosts(root: &Path) -> Vec<OffloadHost> {
 
 /// The build `command` would start on one of `hosts`, read as a shell reads it.
 pub(crate) fn remote_build(command: &str, hosts: &[OffloadHost]) -> Option<RemoteBuild> {
-    scan(command, hosts, None, 0)
+    scan(command, None, hosts, None, 0)
 }
 
 /// Where a script runs: here (`None`), or on a declared host, by its id and the destination
 /// the command spelt.
 type On<'a> = Option<(&'a str, &'a str)>;
 
-fn scan(script: &str, hosts: &[OffloadHost], on: On<'_>, depth: u8) -> Option<RemoteBuild> {
+/// The build `script` starts where it runs, its commands reading `stdin` when the command
+/// line gives them no standard input of their own: the input of the command that runs the
+/// script reaches every command in it that reads its own.
+fn scan(
+    script: &str,
+    stdin: Option<&str>,
+    hosts: &[OffloadHost],
+    on: On<'_>,
+    depth: u8,
+) -> Option<RemoteBuild> {
     if depth > DEPTH {
         return None;
     }
     commands(script)
         .iter()
-        .find_map(|words| judge(words, hosts, on, depth))
+        .find_map(|c| judge(&c.words, c.stdin.as_deref().or(stdin), hosts, on, depth))
 }
 
-/// The build one simple command starts where it runs, if it starts one.
-fn judge(words: &[String], hosts: &[OffloadHost], on: On<'_>, depth: u8) -> Option<RemoteBuild> {
+/// The build one simple command starts where it runs, if it starts one. `stdin` is the text
+/// the command line gives it on its standard input, which a shell reading its script from
+/// there runs.
+fn judge(
+    words: &[String],
+    stdin: Option<&str>,
+    hosts: &[OffloadHost],
+    on: On<'_>,
+    depth: u8,
+) -> Option<RemoteBuild> {
     let words = unwrap(words);
     let (program, args) = words.split_first()?;
     let name = basename(program);
@@ -137,23 +160,23 @@ fn judge(words: &[String], hosts: &[OffloadHost], on: On<'_>, depth: u8) -> Opti
             let (destination, rest) = ssh_target(args)?;
             let host = declared(hosts, host_of(destination));
             let remote = rest.join(" ");
-            match host {
-                Some(h) => scan(
-                    &remote,
-                    hosts,
-                    Some((h.id.as_str(), destination)),
-                    depth + 1,
-                ),
-                // an undeclared host is not judged, but a hop it makes to a declared one is
-                None => scan(&remote, hosts, None, depth + 1),
-            }
+            // with no remote command, the login shell on the host reads its script from ssh's
+            // standard input
+            let (script, input) = if rest.is_empty() {
+                (stdin.unwrap_or_default(), None)
+            } else {
+                (remote.as_str(), stdin)
+            };
+            // an undeclared host is not judged, but a hop it makes to a declared one is
+            let on = host.map(|h| (h.id.as_str(), destination));
+            scan(script, input, hosts, on, depth + 1)
         }
         "bash" | "sh" | "zsh" | "dash" | "ksh" => match shell_script(args) {
-            Script::Inline(s) => scan(s, hosts, on, depth + 1),
+            Script::Inline(s) => scan(s, stdin, hosts, on, depth + 1),
             Script::File(f) => build_on(f, &args[1..], on),
-            Script::None => None,
+            Script::None => scan(stdin?, None, hosts, on, depth + 1),
         },
-        "eval" => scan(&args.join(" "), hosts, on, depth + 1),
+        "eval" => scan(&args.join(" "), stdin, hosts, on, depth + 1),
         _ => build_on(program, args, on),
     }
 }
@@ -281,20 +304,25 @@ enum Script<'a> {
     Inline(&'a str),
     /// A script file.
     File(&'a str),
-    /// Nothing: an interactive shell.
+    /// None on the command line: the shell reads its script from its standard input, and is
+    /// interactive when that is a terminal.
     None,
 }
 
 /// The script a shell's `args` hand it: the first word after its options when one of them
-/// carries `c` (`-c`, `-lc`, `-ec`), otherwise the first word, a file.
+/// carries `c` (`-c`, `-lc`, `-ec`), none when one carries `s` (`bash -s a b` reads its
+/// script from standard input and takes `a b` as its arguments), otherwise the first word, a
+/// file.
 fn shell_script(args: &[String]) -> Script<'_> {
     let mut inline = false;
+    let mut stdin = false;
     for a in args {
         if a == "--" {
             continue;
         }
         if let Some(flags) = a.strip_prefix('-').filter(|f| !f.starts_with('-')) {
             inline |= flags.contains('c');
+            stdin |= flags.contains('s');
             continue;
         }
         if a.starts_with("--") {
@@ -302,6 +330,8 @@ fn shell_script(args: &[String]) -> Script<'_> {
         }
         return if inline {
             Script::Inline(a)
+        } else if stdin {
+            Script::None
         } else {
             Script::File(a)
         };
@@ -377,47 +407,124 @@ fn declared(hosts: &[OffloadHost], host: String) -> Option<&OffloadHost> {
 enum Token {
     /// A word, its quotes removed.
     Word(String),
-    /// What ends a simple command: `;`, `&`, `|`, a newline, a parenthesis or a backtick.
+    /// What ends a simple command: `;`, `&`, `&&`, `||`, a newline, a parenthesis or a
+    /// backtick.
     End,
+    /// A pipe, `|` or `|&`: it ends a simple command and hands what it writes to the next.
+    Pipe,
     /// A redirection: the word after it is its target, not an argument.
     Redirect,
+    /// A here-document's operator, `<<`, or `<<-` (`true`) whose body loses its leading tabs:
+    /// the word after it is its delimiter, or its body once the line has been read.
+    HereDoc(bool),
+    /// A here-string's operator, `<<<`: the word after it is the command's standard input.
+    HereString,
+    /// A here-document's body, in place of its delimiter.
+    Body(String),
 }
 
-/// The simple commands of `script`, each its words, a redirection's target left out.
-fn commands(script: &str) -> Vec<Vec<String>> {
+/// One simple command: its words, a redirection's target left out, and the text the command
+/// line gives it on its standard input, when it gives it any.
+#[derive(Debug, Default)]
+struct SimpleCommand {
+    words: Vec<String>,
+    stdin: Option<String>,
+}
+
+impl SimpleCommand {
+    /// What the command writes into a pipe, as far as the command line shows it: the
+    /// arguments of `echo` after its options joined by spaces, as it prints them, and those of
+    /// `printf` one to a line, its format among them, as `printf '%s\n' a b` prints them, a
+    /// `\n` escape in either read as a newline; or else the command's own standard input, as
+    /// `cat`, `tee` or a filter passes it on. The reading is wider than what is written,
+    /// never narrower, and it is asked only of a pipe into a shell that reads its script from
+    /// it; a command whose output the line does not show (`cat build.sh`, `ps`) gives none.
+    fn output(&self) -> Option<String> {
+        let words = unwrap(&self.words);
+        let (program, args) = words.split_first()?;
+        let args = skip_options(args, &[]);
+        let text = match basename(program) {
+            "echo" => args.join(" "),
+            "printf" => args.join("\n"),
+            _ => return self.stdin.clone(),
+        };
+        Some(text.replace("\\n", "\n"))
+    }
+}
+
+/// The simple commands of `script`, each its words and its standard input.
+fn commands(script: &str) -> Vec<SimpleCommand> {
     let mut out = Vec::new();
-    let mut current = Vec::new();
+    let mut current = SimpleCommand::default();
     let mut target = false;
+    let mut here_string = false;
     for t in tokens(script) {
         match t {
+            Token::Word(w) if here_string => {
+                here_string = false;
+                current.stdin = Some(w);
+            }
             Token::Word(_) if target => target = false,
-            Token::Word(w) => current.push(w),
-            Token::Redirect => target = true,
+            Token::Word(w) => current.words.push(w),
+            Token::Redirect | Token::HereDoc(_) => target = true,
+            Token::HereString => here_string = true,
+            Token::Body(b) => {
+                target = false;
+                current.stdin = Some(b);
+            }
             Token::End => {
                 target = false;
+                here_string = false;
                 out.push(std::mem::take(&mut current));
+            }
+            Token::Pipe => {
+                target = false;
+                here_string = false;
+                let left = std::mem::take(&mut current);
+                current.stdin = left.output();
+                out.push(left);
             }
         }
     }
     out.push(current);
-    out.retain(|c| !c.is_empty());
+    out.retain(|c| !c.words.is_empty());
     out
 }
 
 /// The tokens of `script`, quoted as a POSIX shell quotes: `'…'` literally, `"…"` with `\`
 /// escaping `"`, `\`, `$` and a backtick, `\` outside quotes escaping one character, `#` at
-/// the start of a word opening a comment to the end of the line.
+/// the start of a word opening a comment to the end of the line. The body of a here-document
+/// is read from the lines after the one that opened it, as a shell reads it, and takes its
+/// delimiter's place.
 fn tokens(script: &str) -> Vec<Token> {
     let mut out = Vec::new();
     let mut word = String::new();
     let mut open = false;
+    // where the line being read begins in `out`
+    let mut line = 0;
     let mut chars = script.chars().peekable();
     while let Some(c) = chars.next() {
         match c {
             ' ' | '\t' => flush(&mut word, &mut open, &mut out),
-            '\n' | ';' | '|' | '(' | ')' | '`' => {
+            '\n' => {
                 flush(&mut word, &mut open, &mut out);
                 out.push(Token::End);
+                here_documents(&mut out[line..], &mut chars);
+                line = out.len();
+            }
+            ';' | '(' | ')' | '`' => {
+                flush(&mut word, &mut open, &mut out);
+                out.push(Token::End);
+            }
+            '|' if chars.next_if_eq(&'|').is_some() => {
+                flush(&mut word, &mut open, &mut out);
+                out.push(Token::End);
+            }
+            '|' => {
+                flush(&mut word, &mut open, &mut out);
+                // `|&` pipes standard error too
+                let _ = chars.next_if_eq(&'&');
+                out.push(Token::Pipe);
             }
             '&' if chars.peek() == Some(&'>') => {
                 flush(&mut word, &mut open, &mut out);
@@ -428,7 +535,22 @@ fn tokens(script: &str) -> Vec<Token> {
                 flush(&mut word, &mut open, &mut out);
                 out.push(Token::End);
             }
-            '<' | '>' => {
+            '<' => {
+                flush(&mut word, &mut open, &mut out);
+                let mut run = 1;
+                while chars.next_if_eq(&'<').is_some() {
+                    run += 1;
+                }
+                out.push(match run {
+                    1 => {
+                        while chars.next_if(|n| matches!(n, '>' | '&')).is_some() {}
+                        Token::Redirect
+                    }
+                    2 => Token::HereDoc(chars.next_if_eq(&'-').is_some()),
+                    _ => Token::HereString,
+                });
+            }
+            '>' => {
                 flush(&mut word, &mut open, &mut out);
                 while chars.next_if(|n| matches!(n, '>' | '<' | '&')).is_some() {}
                 out.push(Token::Redirect);
@@ -466,6 +588,49 @@ fn tokens(script: &str) -> Vec<Token> {
     }
     flush(&mut word, &mut open, &mut out);
     out
+}
+
+/// The bodies of the here-documents `line` opened, read in their order from the lines after
+/// it, each in place of its delimiter. A delimiter the script never reaches ends its body at
+/// the end of the script, as a shell ends it.
+fn here_documents(line: &mut [Token], chars: &mut std::iter::Peekable<std::str::Chars<'_>>) {
+    for i in 1..line.len() {
+        let Token::HereDoc(strip) = &line[i - 1] else {
+            continue;
+        };
+        let strip = *strip;
+        let Token::Word(delimiter) = &line[i] else {
+            continue;
+        };
+        let body = here_document(chars, delimiter, strip);
+        line[i] = Token::Body(body);
+    }
+}
+
+/// One here-document's body: the lines up to the one that is `delimiter`, their leading tabs
+/// taken off when `strip` (`<<-`). The body is kept as written whether its delimiter was
+/// quoted or not: what an unquoted one expands is a parameter or a substitution, which the
+/// script read from it shows as well.
+fn here_document(
+    chars: &mut std::iter::Peekable<std::str::Chars<'_>>,
+    delimiter: &str,
+    strip: bool,
+) -> String {
+    let mut body = String::new();
+    while chars.peek().is_some() {
+        let read: String = chars.by_ref().take_while(|c| *c != '\n').collect();
+        let text = if strip {
+            read.trim_start_matches('\t')
+        } else {
+            read.as_str()
+        };
+        if text == delimiter {
+            break;
+        }
+        body.push_str(text);
+        body.push('\n');
+    }
+    body
 }
 
 /// The word being read, as a token, when one is open.
@@ -591,6 +756,76 @@ mod tests {
     }
 
     #[test]
+    fn a_build_on_sshs_standard_input_is_refused() {
+        use Token::*;
+        for command in [
+            "ssh lundra bash -s <<'EOF'\ncd ~/dev/x\ncargo test\nEOF",
+            "ssh lundra bash -s <<-EOF\n\tcd ~/dev/x\n\tcargo test\n\tEOF\n",
+            "ssh lundra bash -s <<EOF\ncargo test\nEOF",
+            "ssh lundra bash -s <<\"EOF\"\ncargo test\nEOF",
+            "ssh lundra sh -s <<'EOF'\ncargo build\nEOF",
+            "ssh lundra zsh -s <<'EOF'\ncargo build\nEOF",
+            "ssh lundra bash -s x y <<'EOF'\ncargo build\nEOF",
+            "ssh lundra <<'EOF'\ncargo test\nEOF",
+            "ssh lundra 'cd dev/x && bash -s' <<'EOF'\ncargo test\nEOF",
+            "ssh gateway ssh lundra bash -s <<'EOF'\ncargo test\nEOF",
+            "ssh lundra bash -s <<EOF\n\tEOF\ncargo test\nEOF",
+            "ssh lundra bash -s <<EOF\ncargo test",
+            "ssh lundra bash -s <<'EOF'\nuptime\nEOF\nssh lundra cargo b",
+            "printf 'cargo build\\n' | ssh lundra bash",
+            "printf '%s\\n' 'cd x' 'cargo build' | ssh lundra bash -s",
+            "echo -e 'cd x\\ncargo test' |& ssh lundra bash",
+            "cat <<'EOF' | ssh lundra bash\ncargo test\nEOF",
+            "ssh lundra bash <<< 'cargo test'",
+            "ssh lundra bash <<<\"cd x; cargo test\"",
+        ] {
+            let r = refused(command);
+            assert_eq!(
+                (r.host.as_str(), r.destination.as_str(), r.program.as_str()),
+                ("lundra", "lundra", "cargo"),
+                "{command}"
+            );
+        }
+        allowed("ssh lundra bash -s <<'EOF'\ndf -h\nps aux | grep cargo\ngrep cargo log\nEOF");
+        allowed("ssh lundra bash -s <<-EOF\n\tdf -h\n\tEOF\n");
+        allowed("ssh elsewhere bash -s <<'EOF'\ncargo test\nEOF");
+        allowed("ssh elsewhere bash <<< 'cargo test'");
+        allowed("ssh lundra bash -s < build.sh");
+        allowed("ssh lundra bash -s <<'EOF'");
+        allowed("ssh lundra 'cat > notes' <<'EOF'\ncargo test\nEOF");
+        allowed("bash -s <<'EOF'\ncargo test\nEOF");
+        allowed("ps aux | ssh lundra bash");
+        allowed("cat build.sh | ssh lundra bash");
+        allowed("echo cargo test || ssh lundra bash");
+        allowed("echo cargo test | ssh lundra 'cat > notes'");
+
+        let w = |s: &str| Word(s.to_string());
+        assert_eq!(tokens("a | b"), vec![w("a"), Pipe, w("b")]);
+        assert_eq!(tokens("a |& b"), vec![w("a"), Pipe, w("b")]);
+        assert_eq!(tokens("a || b"), vec![w("a"), End, w("b")]);
+        assert_eq!(tokens("a < f"), vec![w("a"), Redirect, w("f")]);
+        assert_eq!(tokens("a <<< 'b c'"), vec![w("a"), HereString, w("b c")]);
+        assert_eq!(
+            tokens("a <<-'E' x\n\tbody\n\tE\nb"),
+            vec![
+                w("a"),
+                HereDoc(true),
+                Body("body\n".to_string()),
+                w("x"),
+                End,
+                w("b")
+            ]
+        );
+        assert_eq!(
+            tokens("a <<E\n"),
+            vec![w("a"), HereDoc(false), Body(String::new()), End],
+            "a body the script never reaches is empty"
+        );
+        assert_eq!(shell_script(&words(&["-s", "a"])), Script::None);
+        assert_eq!(shell_script(&words(&["-ls", "x"])), Script::None);
+    }
+
+    #[test]
     fn a_nesting_deeper_than_the_limit_is_let_through() {
         let mut command = "cargo build".to_string();
         for _ in 0..=DEPTH {
@@ -600,7 +835,7 @@ mod tests {
             remote_build(&format!("ssh lundra {}", shell_quote(&command)), &cluster()),
             None
         );
-        assert!(scan("ssh lundra cargo b", &cluster(), None, DEPTH + 1).is_none());
+        assert!(scan("ssh lundra cargo b", None, &cluster(), None, DEPTH + 1).is_none());
     }
 
     fn shell_quote(s: &str) -> String {
@@ -709,10 +944,14 @@ h"#
         assert_eq!(tokens("a # b c\nd"), vec![w("a"), End, w("d")], "a comment");
         assert_eq!(tokens("$(x)"), vec![w("$"), End, w("x"), End]);
         assert_eq!(
-            commands("a > f b; c"),
+            command_words("a > f b; c"),
             vec![words(&["a", "b"]), words(&["c"])]
         );
-        assert_eq!(commands(">"), Vec::<Vec<String>>::new());
+        assert_eq!(command_words(">"), Vec::<Vec<String>>::new());
+    }
+
+    fn command_words(script: &str) -> Vec<Vec<String>> {
+        commands(script).into_iter().map(|c| c.words).collect()
     }
 
     #[test]

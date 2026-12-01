@@ -230,7 +230,12 @@ exits 2 when the command starts a build on a declared host, with the rule
   assignments and the wrappers that run another program (`env A=B`, `nice -n 10`, `nohup`,
   `timeout`, `sudo`). A script given to `bash -c`, `sh -lc` or `eval` is read again, and so
   is ssh's remote command, after its options (`-o X`, `-p22`, `-tt`, options after the
-  destination, `--`); a hop through an undeclared host to a declared one is judged too.
+  destination, `--`); a hop through an undeclared host to a declared one is judged too. When
+  the remote command is a shell that reads its script from standard input (`bash -s`, `sh`,
+  `zsh -s`, or no remote command at all), what the command line feeds ssh is read as that
+  shell's script: a here-document (`<<'EOF'`, `<<-EOF`), a here-string (`<<<`), or a pipe from
+  `echo`, `printf` or `cat <<EOF` (I4926). A script redirected from a local file (`< x.sh`)
+  is not on the command line and is let through.
 - **A build** is `cargo` (but not `cargo --version` or `--list`), `rustc`, `scripts/derive`
   or a `scripts/rust-*` script, wherever it is spelt from. A read (`ps`, `df`, `uptime`,
   `grep cargo`), `ssh <host> majordomus offload …` and an interactive login are let through.
