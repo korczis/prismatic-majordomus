@@ -1,0 +1,37 @@
+id: I4940
+milestone: a-change-is-judged-in-minutes
+title: "plan validate refuses an open issue that depends on a cancelled one, which would stay BLOCKED for good"
+slug: a-cancelled-dependency-is-refused
+priority: p1
+profile: implementation
+objective: "Make a dependency on a cancelled issue a named failure of plan validate (cancelled_dependency) in both derivations, the executable's plan::derive and lib/project.awk, for every issue that is neither cancelled nor DONE, and remove the two such dependencies master carries."
+why: "A cancelled issue is never DONE and an issue is BLOCKED while a dependency is not DONE, so an issue waiting on a cancelled one is BLOCKED for ever and no finding says so: on 2026-12-01 I0916 waited on I0914 (cancelled 2026-10-14 with Fly.io) and I2975 on I2974 (proceed take, retired by the owner 2026-11-02), each invisible among 493 BLOCKED issues and 12,720 warnings. Found by the zero-backlog analysis of 5d's session zero-backlog-20261201."
+current_state: "plan validate reports unknown, self and duplicate dependencies and cycles, but not a dependency on a cancelled issue; I0916 and I2975 are BLOCKED on cancelled issues."
+desired_state: "plan validate fails with cancelled_dependency naming the dependent and the cancelled issue, in the executable and in lib/project.awk alike; a cancelled or DONE dependent is not reported; docs/PLANNING.md lists the finding; I0916 no longer depends on I0914 and I2975 no longer on I2974."
+scope:
+  - "apps/majordomus-cli/src/plan.rs"
+  - "lib/project.awk"
+  - "docs/PLANNING.md"
+  - ".ai/repo/project/issues/I4940.yaml"
+  - ".ai/repo/project/issues/I0916.yaml"
+  - ".ai/repo/project/issues/I2975.yaml"
+  - "site/data/generated"
+  - "docs/generated"
+  - "docs/plan-status"
+non_scope:
+  - "Treating a cancelled dependency as satisfied: the dependent's premise changed, and a person decides what replaces it"
+  - "Milestone dependencies on cancelled milestones"
+serves:
+  - "a-change-is-judged-in-minutes#pr-verdict-within-five-minutes"
+depends_on: []
+acceptance_criteria:
+  - "plan validate fails with cancelled_dependency for an open issue whose dependency is cancelled, and reports nothing for a cancelled or DONE dependent"
+  - "The executable and lib/project.awk report the same finding with the same message"
+  - "plan validate passes on the tree this lands with"
+validation:
+  - "majordomus plan validate"
+  - "cargo test -p majordomus-cli --lib plan::tests::a_dependency_on_a_cancelled_issue_is_refused_while_the_issue_is_open"
+evidence_required:
+  - "unit_cancelled_dependency_refused"
+created_at: 2026-12-01
+updated_at: 2026-12-01

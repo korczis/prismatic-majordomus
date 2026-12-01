@@ -28750,8 +28750,7 @@
           "created_at": "2026-09-06",
           "current_state": "The registry holds the capability routes and the router serves them. Nothing derives verification from either, and the served topology is being reshaped on other branches.",
           "depends_on": [
-            "I0905",
-            "I0914"
+            "I0905"
           ],
           "desired_state": "The smoke suite enumerates what the registry and the resolved surface topology say is served, verifies each according to its kind, and gains a new route automatically when one is registered.",
           "evidence_required": [
@@ -28775,7 +28774,7 @@
             "test/cases"
           ],
           "slug": "registry-derived-smoke-suite",
-          "updated_at": "2026-09-06",
+          "updated_at": "2026-12-01",
           "validation": [
             "bash test/run.sh",
             "cargo test --workspace --all-features"
@@ -48381,9 +48380,7 @@
           ],
           "created_at": "2026-10-18",
           "current_state": "No proceed skill exists.",
-          "depends_on": [
-            "I2974"
-          ],
+          "depends_on": [],
           "desired_state": "The skill is generated, named in the skill catalogue, and a case refuses a proceed skill that restates a rule or a workflow step.",
           "evidence_required": [
             "case_the_proceed_skill_names_only_the_command"
@@ -48400,7 +48397,7 @@
             "a-session-proceeds#a-session-is-told-what-to-take"
           ],
           "slug": "proceed-is-a-generated-skill",
-          "updated_at": "2026-10-18",
+          "updated_at": "2026-12-01",
           "validation": [
             "majordomus plan validate"
           ],
@@ -88090,6 +88087,54 @@
           "validation": [
             "bin/majordomus plan validate",
             "bin/majordomus shell check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4940",
+        "kind": "issue",
+        "label": "I4940",
+        "summary": "plan validate refuses an open issue that depends on a cancelled one, which would stay BLOCKED for good",
+        "route": "/cockpit/objects/issue/i4940",
+        "source": ".ai/repo/project/issues/I4940.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "plan validate fails with cancelled_dependency for an open issue whose dependency is cancelled, and reports nothing for a cancelled or DONE dependent",
+            "The executable and lib/project.awk report the same finding with the same message",
+            "plan validate passes on the tree this lands with"
+          ],
+          "created_at": "2026-12-01",
+          "current_state": "plan validate reports unknown, self and duplicate dependencies and cycles, but not a dependency on a cancelled issue; I0916 and I2975 are BLOCKED on cancelled issues.",
+          "depends_on": [],
+          "evidence_required": [
+            "unit_cancelled_dependency_refused"
+          ],
+          "milestone": "a-change-is-judged-in-minutes",
+          "non_scope": [
+            "Treating a cancelled dependency as satisfied: the dependent's premise changed, and a person decides what replaces it",
+            "Milestone dependencies on cancelled milestones"
+          ],
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/plan.rs",
+            "lib/project.awk",
+            "docs/PLANNING.md",
+            ".ai/repo/project/issues/I4940.yaml",
+            ".ai/repo/project/issues/I0916.yaml",
+            ".ai/repo/project/issues/I2975.yaml",
+            "site/data/generated",
+            "docs/generated",
+            "docs/plan-status"
+          ],
+          "serves": [
+            "a-change-is-judged-in-minutes#pr-verdict-within-five-minutes"
+          ],
+          "slug": "a-cancelled-dependency-is-refused",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "majordomus plan validate",
+            "cargo test -p majordomus-cli --lib plan::tests::a_dependency_on_a_cancelled_issue_is_refused_while_the_issue_is_open"
           ]
         }
       },
@@ -142826,11 +142871,6 @@
       },
       {
         "source": "majordomus://issue/I0916",
-        "target": "majordomus://issue/I0914",
-        "kind": "depends_on"
-      },
-      {
-        "source": "majordomus://issue/I0916",
         "target": "majordomus://milestone/fly-deployment",
         "kind": "belongs_to"
       },
@@ -148563,11 +148603,6 @@
         "source": "majordomus://issue/I2975",
         "target": "kind:issue",
         "kind": "is_a"
-      },
-      {
-        "source": "majordomus://issue/I2975",
-        "target": "majordomus://issue/I2974",
-        "kind": "depends_on"
       },
       {
         "source": "majordomus://issue/I2975",
@@ -160477,6 +160512,16 @@
       {
         "source": "majordomus://issue/I4865",
         "target": "majordomus://milestone/the-session-domain-is-written-once",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4940",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4940",
+        "target": "majordomus://milestone/a-change-is-judged-in-minutes",
         "kind": "belongs_to"
       },
       {
@@ -173596,7 +173641,7 @@
       }
     ],
     "metadata": {
-      "nodes": 4690,
+      "nodes": 4691,
       "edges": 10564,
       "acyclic": false,
       "truncated": false

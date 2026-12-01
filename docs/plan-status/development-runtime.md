@@ -195,6 +195,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1997` | shares docs/MCP.md with I2914; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares docs/MCP.md with I2918; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares docs/MCP.md with I2919; they may not run concurrently |
+| WARN | `scope_conflict` | `I1997` | shares test/cases with I2975; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares docs/MCP.md with I3003; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares docs/MCP.md with I3004; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares docs/MCP.md with I3005; they may not run concurrently |
@@ -403,6 +404,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2059` | shares docs/MCP.md with I2914; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares docs/MCP.md with I2918; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares docs/MCP.md with I2919; they may not run concurrently |
+| WARN | `scope_conflict` | `I2059` | shares test/cases with I2975; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares docs/MCP.md with I3003; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares docs/MCP.md with I3004; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares docs/MCP.md with I3005; they may not run concurrently |
@@ -602,6 +604,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2114` | shares docs/CLI.md with I2914; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares docs/CLI.md with I2918; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares docs/CLI.md with I2919; they may not run concurrently |
+| WARN | `scope_conflict` | `I2114` | shares test/cases with I2975; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares docs/CLI.md with I3003; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares docs/CLI.md with I3004; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares docs/CLI.md with I3005; they may not run concurrently |
@@ -972,6 +975,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2714` | shares docs/DEVELOPMENT_RUNTIME.md with I2914; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares docs/DEVELOPMENT_RUNTIME.md with I2918; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares docs/DEVELOPMENT_RUNTIME.md with I2919; they may not run concurrently |
+| WARN | `scope_conflict` | `I2714` | shares test/cases with I2975; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares docs/DEVELOPMENT_RUNTIME.md with I3003; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares docs/DEVELOPMENT_RUNTIME.md with I3004; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares docs/DEVELOPMENT_RUNTIME.md with I3005; they may not run concurrently |
@@ -1192,6 +1196,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3317` | shares apps/majordomus-cli/src/capability/builtin/executions.rs with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I3317` | shares apps/majordomus-cli/src/execution with I4486; they may not run concurrently |
 | WARN | `scope_conflict` | `I3317` | shares apps/majordomus-cli/src/execution with I4622; they may not run concurrently |
+| WARN | `scope_conflict` | `I3317` | shares docs/generated/openapi.json with I4940; they may not run concurrently |
 | WARN | `scope_conflict` | `I3836` | shares scripts/generate-site-data with I3841; they may not run concurrently |
 | WARN | `scope_conflict` | `I3836` | shares scripts/generate-site-data with I3945; they may not run concurrently |
 | WARN | `scope_conflict` | `I3836` | shares docs/WORKTREES.md with I4002; they may not run concurrently |

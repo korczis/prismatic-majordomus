@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "e20dc2266cbc4a6d7c8bb134f72560eeeaa82e22ae9281bec4e9a7f46cc8ddfa",
+    "fingerprint": "ad5ebabc09d2b99de2bb4e2c6a126de802dda8f94a70d642eecd7ed204d2aa55",
     "summary": {
-      "total": 4212,
+      "total": 4213,
       "builtin": 235,
-      "declarative": 3977,
+      "declarative": 3978,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3977
+        "resource": 3978
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3987
+        "implemented": 3988
       },
       "mcp_tools": 219,
-      "mcp_resources": 4035,
+      "mcp_resources": 4036,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1380,
+        "capabilities": 1381,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "bb17a4aa6bc95c0118e8461065da0b76778f883ff529d00107abfd12eea01b40",
+    "fingerprint": "c27774abbe6dda521e304b855bd7bb6ad3dd1b7ea6632f000f5d539db4d3fb59",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 47,
-      "issue": 1380,
+      "issue": 1381,
       "knowledge": 238,
       "mesh-declaration": 1,
       "milestone": 121,
@@ -108533,7 +108533,7 @@
         "title": "Planning — milestones, issues, and the graph between them",
         "path": "docs/PLANNING.md",
         "source_class": "document",
-        "bytes": 50132
+        "bytes": 50338
       },
       {
         "uri": "majordomus://document/docs/PLAN_STATUS.md",
@@ -108542,7 +108542,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 152814
+        "bytes": 153190
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -111921,7 +111921,7 @@
         "identity": "lib/project.awk",
         "path": "lib/project.awk",
         "source_class": "engine",
-        "bytes": 23882
+        "bytes": 24186
       },
       {
         "uri": "majordomus://implementation/lib/project.sh",
@@ -113732,7 +113732,7 @@
         "path": ".ai/repo/project/issues/I0916.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2674
+        "bytes": 2664
       },
       {
         "uri": "majordomus://issue/I0917",
@@ -118286,7 +118286,7 @@
         "path": ".ai/repo/project/issues/I2975.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1313
+        "bytes": 1304
       },
       {
         "uri": "majordomus://issue/I2976",
@@ -127747,6 +127747,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 4090
+      },
+      {
+        "uri": "majordomus://issue/I4940",
+        "kind": "issue",
+        "identity": "I4940",
+        "title": "plan validate refuses an open issue that depends on a cancelled one, which would stay BLOCKED for good",
+        "description": "Make a dependency on a cancelled issue a named failure of plan validate (cancelled_dependency) in both derivations, the executable's plan::derive and lib/project.awk, for every issue that is neither cancelled nor DONE, and remove the two such dependencies master carries.",
+        "path": ".ai/repo/project/issues/I4940.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2613
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -144803,7 +144814,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1380
+      "objects": 1381
     },
     {
       "name": "knowledge",

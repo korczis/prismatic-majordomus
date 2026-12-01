@@ -130,6 +130,8 @@ END {
       indeg[id]++
       rdep[d] = rdep[d] == "" ? id : rdep[d] "," id
       edges[++en] = d "\t" id
+      # a cancelled issue is never DONE: an open issue waiting on it is BLOCKED for good (I4940)
+      if (cancelled[d] && !cancelled[id] && !done[id]) finding("FAIL", "cancelled_dependency", id, "depends on " d ", which is cancelled and can never be DONE: drop the dependency or name what replaced it")
     }
     if (it[id, "milestone"] == "") finding("FAIL", "no_milestone", id, "names no milestone")
     else if (!(it[id, "milestone"] in mseen)) finding("FAIL", "unknown_milestone", id, "names milestone " it[id, "milestone"] ", which does not exist")

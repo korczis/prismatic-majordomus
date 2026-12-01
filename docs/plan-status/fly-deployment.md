@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [fly-deployment](https://majordomus.dev/plan/fly-deployment/) | ACTIVE | 8/29 | 10 | 11 | 0 | 0 | 9 | One canonical deployment object under .ai/repo/deployments/ describes the image; a typed Rust model parses and validates it; the Dockerfile, its ignore file, the GHCR image that docker-image.yml and release.yml build, its smoke derived from the route registry, the doctor checks, the documentation and the cockpit view are projections of that object and of the capability registry, each checked for drift. The published image runs as a non-root user, carries no secret and no developer path, answers live and ready in its smoke, and has measured size, cold-start and memory baselines. Re-scoped 2026-10-14 from a Fly.io deployment, which the owner disconnected on 2026-10-12. |
+| [fly-deployment](https://majordomus.dev/plan/fly-deployment/) | ACTIVE | 8/29 | 11 | 10 | 0 | 0 | 9 | One canonical deployment object under .ai/repo/deployments/ describes the image; a typed Rust model parses and validates it; the Dockerfile, its ignore file, the GHCR image that docker-image.yml and release.yml build, its smoke derived from the route registry, the doctor checks, the documentation and the cockpit view are projections of that object and of the capability registry, each checked for drift. The published image runs as a non-root user, carries no secret and no developer path, answers live and ready in its smoke, and has measured size, cold-start and memory baselines. Re-scoped 2026-10-14 from a Fly.io deployment, which the owner disconnected on 2026-10-12. |
 
 ## Issues
 
@@ -30,7 +30,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I0913](https://majordomus.dev/plan/i0913/) | CANCELLED | 3 | I0902, I0903 | The provider configuration is generated, and the cheap profile is declared |
 | [I0914](https://majordomus.dev/plan/i0914/) | CANCELLED | 4 | I0903, I0909, I0913 | One deployment core, one command, and a dry run that mutates nothing |
 | [I0915](https://majordomus.dev/plan/i0915/) | CANCELLED | 5 | I0914 | Deployment joins the diagnostics that already exist |
-| [I0916](https://majordomus.dev/plan/i0916/) | BLOCKED | 5 | I0905, I0914 | The smoke suite is derived from the route registry, never written twice |
+| [I0916](https://majordomus.dev/plan/i0916/) | READY | 3 | I0905 | The smoke suite is derived from the route registry, never written twice |
 | [I0917](https://majordomus.dev/plan/i0917/) | CANCELLED | 5 | I0914 | A bad deployment can be undone deterministically |
 | [I0918](https://majordomus.dev/plan/i0918/) | CANCELLED | 2 | I0902 | The bootstrap credential is used once and belongs to nothing |
 | [I0919](https://majordomus.dev/plan/i0919/) | BLOCKED | 4 | I0909 | Nothing secret and nothing local leaves in the image |
@@ -58,6 +58,10 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | level | code | subject | message |
 |---|---|---|---|
+| WARN | `scope_conflict` | `I0916` | shares test/cases with I2485; they may not run concurrently |
+| WARN | `scope_conflict` | `I0916` | shares test/cases with I3754; they may not run concurrently |
+| WARN | `scope_conflict` | `I0916` | shares test/cases with I3827; they may not run concurrently |
+| WARN | `scope_conflict` | `I0916` | shares test/cases with I4701; they may not run concurrently |
 | WARN | `scope_conflict` | `I0925` | shares .ai/repo/rules/project with I3087; they may not run concurrently |
 | WARN | `scope_conflict` | `I0925` | shares .ai/repo/rules/project with I3089; they may not run concurrently |
 | WARN | `scope_conflict` | `I0925` | shares .ai/repo/rules/project with I3110; they may not run concurrently |

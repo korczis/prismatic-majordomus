@@ -60,6 +60,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4350` | shares apps/majordomus-cli/src/plan.rs with I4464; they may not run concurrently |
 | WARN | `scope_conflict` | `I4350` | shares apps/majordomus-cli/src/plan.rs with I4596; they may not run concurrently |
 | WARN | `scope_conflict` | `I4350` | shares apps/majordomus-cli/src/plan.rs with I4704; they may not run concurrently |
+| WARN | `scope_conflict` | `I4350` | shares apps/majordomus-cli/src/plan.rs with I4940; they may not run concurrently |
 | WARN | `scope_conflict` | `I4357` | shares lib/adr.sh with I4362; they may not run concurrently |
 | WARN | `scope_conflict` | `I4357` | shares .githooks/pre-commit with I4374; they may not run concurrently |
 | WARN | `scope_conflict` | `I4357` | shares lib/plan.sh with I4410; they may not run concurrently |

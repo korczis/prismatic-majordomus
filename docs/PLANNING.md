@@ -94,6 +94,9 @@ these is a distinct finding naming the issue that caused it:
 - a dependency on an issue that does not exist
 - an issue that depends on itself
 - the same dependency named twice
+- an open issue that depends on a cancelled one (`cancelled_dependency`): a cancelled issue
+  is never `DONE`, so the dependent would stay `BLOCKED` for good; drop the dependency or name
+  what replaced it
 - an issue naming a milestone that does not exist
 - a cycle, with every issue trapped in or behind it named
 - an issue that is `ACTIVE`, `VERIFY` or `DONE` while a dependency is not `DONE`

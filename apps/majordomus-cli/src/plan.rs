@@ -822,13 +822,26 @@ fn derive(mut header: PlanProject, mraw: Vec<PlanMilestoneRaw>, iraw: Vec<PlanIs
                 continue;
             }
             edge.insert((r.id.clone(), d.clone()));
-            if let Some(dn) = ix(d) {
+            let dn = ix(d);
+            if let Some(dn) = dn {
                 dependents[dn].push(r.id.clone());
             }
             edges.push(PlanEdge {
                 from: d.clone(),
                 to: r.id.clone(),
             });
+            // a cancelled issue is never DONE, so an open issue waiting on it is BLOCKED for
+            // good (I4940): the dependency is dropped or names what replaced it
+            if dn.is_some_and(|dn| iraw[dn].cancelled) && !r.cancelled && !done[n] {
+                v.fail(
+                    "cancelled_dependency",
+                    &r.id,
+                    format!(
+                        "depends on {d}, which is cancelled and can never be DONE: drop the \
+                         dependency or name what replaced it"
+                    ),
+                );
+            }
         }
         if r.milestone.is_empty() {
             v.fail("no_milestone", &r.id, "names no milestone".into());
@@ -1948,6 +1961,35 @@ mod tests {
         assert_eq!(f.message, "depends on I9999, which is not an issue");
         assert_eq!(p.issue("I0001").unwrap().depends_on, vec!["I9999"]);
         assert!(p.issue("I0001").unwrap().blocked_by.is_empty());
+    }
+
+    /// An open issue waiting on a cancelled one is blocked for good, so it is refused by
+    /// name (I4940); a cancelled issue may keep the dependency it was filed with.
+    #[test]
+    fn a_dependency_on_a_cancelled_issue_is_refused_while_the_issue_is_open() {
+        let mut gone = issue("I0001", "M000", &[]);
+        gone.cancelled = true;
+        let mut also_gone = issue("I0003", "M000", &["I0001"]);
+        also_gone.cancelled = true;
+        let p = derive(
+            header(),
+            vec![milestone("M000", &[])],
+            vec![gone, issue("I0002", "M000", &["I0001"]), also_gone],
+        );
+        let found: Vec<_> = p
+            .findings
+            .iter()
+            .filter(|f| f.code == "cancelled_dependency")
+            .collect();
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert_eq!(found[0].level, "FAIL");
+        assert_eq!(found[0].subject, "I0002");
+        assert!(
+            found[0].message.starts_with("depends on I0001, which is cancelled"),
+            "{}",
+            found[0].message
+        );
+        assert_eq!(p.issue("I0002").unwrap().status, "BLOCKED");
     }
 
     /// The next issue is the lowest wave, then the highest priority, then the id — and the
