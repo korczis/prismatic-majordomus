@@ -3061,6 +3061,9 @@ mod tests {
         fn claim(&self, _: &str) -> Option<ClaimStanding> {
             None
         }
+        fn command(&self, command: &str) -> CommandStanding {
+            Table::new().command(command)
+        }
         fn deployment(&self, _: &str) -> bool {
             false
         }
