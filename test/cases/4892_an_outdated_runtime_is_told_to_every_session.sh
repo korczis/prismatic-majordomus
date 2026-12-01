@@ -19,6 +19,9 @@
 #     current, checkout.current once.
 . "$ROOT/test/lib.sh"
 RB="$(rust_bin)" || rust_bin_exit $?
+# one spelling of the scratch directory: macOS's TMPDIR ends in a slash, and the hook spells
+# the paths it names the way `cd && pwd` does
+T="$(cd "$T" && pwd)"
 export MAJORDOMUS_SHARE="$ROOT/share" MAJORDOMUS_BIN="$RB"
 unset MAJORDOMUS_MONITOR_FOR MAJORDOMUS_RELEASE_LATEST_FILE
 
