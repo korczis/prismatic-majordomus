@@ -88094,6 +88094,53 @@
         }
       },
       {
+        "id": "majordomus://issue/I4928",
+        "kind": "issue",
+        "label": "I4928",
+        "summary": "A mesh runtime filter that matches nothing is refused naming the machines, and one that names a machine narrows the machines listed too",
+        "route": "/cockpit/objects/issue/i4928",
+        "source": ".ai/repo/project/issues/I4928.yaml",
+        "facts": {
+          "created_at": "2026-12-01",
+          "depends_on": [],
+          "evidence_required": [
+            "a_runtime_filter_that_names_nothing_is_refused_and_one_that_names_a_machine_narrows",
+            "a_runtime_filter_names_a_machine_or_is_refused",
+            "a_narrowed_answer_says_what_its_filters_kept"
+          ],
+          "milestone": "the-mesh-works-out-of-the-box",
+          "non_scope": [
+            "mesh.peer (one runtime), whose not-found answer already names the value: unchanged",
+            "A server that lost its checkout lease answering an empty mesh: I3770",
+            "The session-start capture and server ensure: I4930",
+            "The rendezvous endpoints of the declaration: I4932"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4928.yaml",
+            "apps/majordomus-cli/src/mesh/page.rs",
+            "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+            "docs/MESH.md",
+            "docs/generated/registry.json",
+            "docs/generated/registry.yaml",
+            "docs/generated/openapi.json",
+            "docs/generated/openapi.yaml",
+            "docs/generated/modules/mesh.md",
+            "site/data/generated/openapi.json",
+            "site/data/registry/registry.json"
+          ],
+          "serves": [],
+          "slug": "a-mesh-filter-that-matches-nothing-says-so",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::page",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib a_runtime_filter_that_names_nothing_is_refused",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -160480,6 +160527,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4928",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4928",
+        "target": "majordomus://milestone/the-mesh-works-out-of-the-box",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -173596,8 +173653,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4690,
-      "edges": 10564,
+      "nodes": 4691,
+      "edges": 10566,
       "acyclic": false,
       "truncated": false
     }

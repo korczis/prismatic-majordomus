@@ -12453,7 +12453,7 @@
       "get": {
         "operationId": "mesh.peers",
         "summary": "Who cooperates, machine by machine",
-        "description": "Machine → runtime → session → claim: every runtime this one is linked to or has heard through the journal, grouped by machine, local first; each runtime with its liveness, the milliseconds since its beat rose, its link and its newest live claim. The default `summary` view lists only the active sessions, each with its live claims counted and its intent cut; `view=full` lists every session with every claim. `session` and `runtime` narrow either. Remote and local runtimes share one shape, and the whole fold's digest closes the answer: equal digests, equal state.",
+        "description": "Machine → runtime → session → claim: every runtime this one is linked to or has heard through the journal, grouped by machine, local first; each runtime with its liveness, the milliseconds since its beat rose, its link and its newest live claim. The default `summary` view lists only the active sessions, each with its live claims counted and its intent cut; `view=full` lists every session with every claim. `session` and `runtime` narrow either, the machines listed with the sessions; a `runtime` naming no runtime or machine is refused with the machines known here, and a narrowed answer says in `filter` what it kept. Remote and local runtimes share one shape, and the whole fold's digest closes the answer: equal digests, equal state.",
         "tags": [
           "mesh"
         ],
@@ -12522,7 +12522,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Only what belongs to this runtime: `<node>-<runtime>`, or a node id for every runtime\nof that machine."
+            "description": "Only what belongs to this runtime: `<node>-<runtime>`, or, for every runtime of one\nmachine, its node id, the first eight or more characters of it, or the machine's name\nas an answer shows it. A value that names no runtime or machine of the mesh is refused\nwith the machines it knows, never answered as an empty mesh (I4928)."
           },
           {
             "name": "kind",
@@ -13635,7 +13635,7 @@
       "get": {
         "operationId": "mesh.state",
         "summary": "The state every linked runtime converges on",
-        "description": "The journal folded. The default `summary` view is bounded whatever the history: sessions and claims counted by standing, each runtime with its liveness, its counts and its newest live claim, the open review requests and the handovers nobody has taken, and the digest two runtimes compare. `view=full` is every session, every claim with its standing (held, released, expired, conflicted with its winner), the advisory overlaps, every handover with who consumed it, every review request with its answers, and every stream's liveness on this runtime's clock. `claims=live`, `after` (a Lamport stamp), `session` and `runtime` narrow either view; the digest is always the whole fold's.",
+        "description": "The journal folded. The default `summary` view is bounded whatever the history: sessions and claims counted by standing, each runtime with its liveness, its counts and its newest live claim, the open review requests and the handovers nobody has taken, and the digest two runtimes compare. `view=full` is every session, every claim with its standing (held, released, expired, conflicted with its winner), the advisory overlaps, every handover with who consumed it, every review request with its answers, and every stream's liveness on this runtime's clock. `claims=live`, `after` (a Lamport stamp), `session` and `runtime` narrow either view, and a narrowed answer says in `filter` what it kept; a `runtime` naming no runtime or machine is refused with the machines known here. The digest is always the whole fold's.",
         "tags": [
           "mesh"
         ],
@@ -13704,7 +13704,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Only what belongs to this runtime: `<node>-<runtime>`, or a node id for every runtime\nof that machine."
+            "description": "Only what belongs to this runtime: `<node>-<runtime>`, or, for every runtime of one\nmachine, its node id, the first eight or more characters of it, or the machine's name\nas an answer shows it. A value that names no runtime or machine of the mesh is refused\nwith the machines it knows, never answered as an empty mesh (I4928)."
           },
           {
             "name": "kind",
@@ -49676,6 +49676,42 @@
         ],
         "description": "Whether a record rests on something another worker can retrieve. Derived from the\nsources by `RecordBody::evidence`; a record carries no field that says it.\n\n```\nuse majordomus_cli::mesh::records::EvidenceState;\nassert_eq!(serde_json::to_value(EvidenceState::Asserted).unwrap(), \"asserted\");\n```"
       },
+      "MeshFilterMatch": {
+        "type": "object",
+        "properties": {
+          "runtime": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What `runtime` was resolved to: the runtime key, or the node id of the machine it\nnamed."
+          },
+          "runtimes": {
+            "type": "integer",
+            "format": "uint",
+            "minimum": 0,
+            "description": "How many runtimes the filters admit."
+          },
+          "sessions": {
+            "type": "integer",
+            "format": "uint",
+            "minimum": 0,
+            "description": "How many sessions the filters kept, whatever their standing."
+          },
+          "claims": {
+            "type": "integer",
+            "format": "uint",
+            "minimum": 0,
+            "description": "How many claims the filters kept, whatever their standing."
+          }
+        },
+        "required": [
+          "runtimes",
+          "sessions",
+          "claims"
+        ],
+        "description": "What the filters of a query kept, told beside a narrowed answer so that an empty one\nsays it is the filter's doing and not an empty mesh (I4928). Absent when nothing\nnarrowed the answer.\n\n```\nuse majordomus_cli::mesh::page::FilterMatch;\n\nlet m = FilterMatch { runtime: Some(\"641bdb94dae9f62268abf5ca73c11e15\".into()),\n    runtimes: 1, sessions: 0, claims: 0 };\nassert_eq!(serde_json::to_value(&m).unwrap()[\"sessions\"], 0);\n```"
+      },
       "MeshHandoff": {
         "type": "object",
         "properties": {
@@ -50747,6 +50783,17 @@
               }
             ],
             "description": "The build-cache offers this runtime reads from the journal, and every record it does\nnot read as one with why (I2671); absent when the journal holds none."
+          },
+          "filter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeshFilterMatch"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the filters kept, when any narrowed the answer: an empty answer that says so is\nthe filter's doing, not an empty mesh (I4928)."
           }
         },
         "required": [
@@ -54504,6 +54551,17 @@
               "null"
             ],
             "description": "The digest of the cooperation state: equal digests, equal state."
+          },
+          "filter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeshFilterMatch"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the filters kept, when any narrowed the answer: an empty tree that says so is\nthe filter's doing, not an empty mesh (I4928)."
           }
         },
         "required": [

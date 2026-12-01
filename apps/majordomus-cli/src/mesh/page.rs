@@ -154,8 +154,10 @@ pub struct Query {
     /// Only what belongs to this session: its key (`<stream>/<session>`) or its bare id.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub session: Option<String>,
-    /// Only what belongs to this runtime: `<node>-<runtime>`, or a node id for every runtime
-    /// of that machine.
+    /// Only what belongs to this runtime: `<node>-<runtime>`, or, for every runtime of one
+    /// machine, its node id, the first eight or more characters of it, or the machine's name
+    /// as an answer shows it. A value that names no runtime or machine of the mesh is refused
+    /// with the machines it knows, never answered as an empty mesh (I4928).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub runtime: Option<String>,
     /// Only this collection; the others are answered empty.
@@ -222,6 +224,81 @@ impl Query {
             .is_none_or(|wanted| runtime == wanted || runtime.split('-').next() == Some(wanted))
     }
 
+    /// This query with its `runtime` resolved against `known`, every runtime the mesh knows
+    /// as `(<node>-<runtime>, the display name of its machine)`: a runtime key stays as it
+    /// is, and a node id, a node id prefix of eight or more characters (what a machine without
+    /// a card is shown as) or a machine's name becomes that machine's node id. A value that
+    /// names nothing, or more than one machine, is refused: an empty answer to a typo reads
+    /// as "nobody is in the mesh", and a worker reading it reconnects by hand (I4928).
+    ///
+    /// ```
+    /// use majordomus_cli::mesh::page::{FilterRefusal, Query};
+    ///
+    /// let node = "641bdb94dae9f62268abf5ca73c11e15";
+    /// let known = [(format!("{node}-0000000000000001"), "641bdb94".to_string())];
+    /// let ask = |v: &str| Query { runtime: Some(v.into()), ..Query::default() }
+    ///     .resolve_runtime(&known);
+    /// assert_eq!(ask("641bdb94").unwrap().runtime.as_deref(), Some(node));
+    /// assert!(matches!(ask("bogus"), Err(FilterRefusal::UnknownRuntime { .. })));
+    /// ```
+    pub fn resolve_runtime(&self, known: &[(String, String)]) -> Result<Query, FilterRefusal> {
+        let Some(wanted) = self.runtime.as_deref().map(str::trim) else {
+            return Ok(self.clone());
+        };
+        let resolved = |runtime: &str| Query {
+            runtime: Some(runtime.to_string()),
+            ..self.clone()
+        };
+        if known.iter().any(|(key, _)| key == wanted) {
+            return Ok(resolved(wanted));
+        }
+        // node id → the name its machine is shown by
+        let machines: BTreeMap<&str, &str> = known
+            .iter()
+            .map(|(key, name)| (key.split('-').next().unwrap_or(key), name.as_str()))
+            .collect();
+        let names = |node: &str, name: &str| {
+            let prefix = wanted.len() >= 8
+                && node
+                    .get(..wanted.len())
+                    .is_some_and(|p| p.eq_ignore_ascii_case(wanted));
+            node.eq_ignore_ascii_case(wanted) || prefix || name.eq_ignore_ascii_case(wanted)
+        };
+        let hits: Vec<&str> = machines
+            .iter()
+            .filter(|&(&node, &name)| names(node, name))
+            .map(|(node, _)| *node)
+            .collect();
+        let told = |nodes: &[&str]| -> Vec<String> {
+            nodes
+                .iter()
+                .map(|node| format!("{} ({node})", machines[node]))
+                .collect()
+        };
+        match hits.as_slice() {
+            [node] => Ok(resolved(node)),
+            [] => Err(FilterRefusal::UnknownRuntime {
+                asked: wanted.to_string(),
+                known: told(&machines.keys().copied().collect::<Vec<_>>()),
+            }),
+            _ => Err(FilterRefusal::AmbiguousRuntime {
+                asked: wanted.to_string(),
+                machines: told(&hits),
+            }),
+        }
+    }
+
+    /// Whether any filter chooses what the answer holds; `view`, `kind` and `limit` only
+    /// shape it.
+    fn narrows(&self) -> bool {
+        self.claims.is_some()
+            || self.after.is_some()
+            || self.session.is_some()
+            || self.runtime.is_some()
+            || self.open.is_some()
+            || self.matching.is_some()
+    }
+
     fn admits_lamport(&self, lamport: u64) -> bool {
         self.after.is_none_or(|after| lamport > after)
     }
@@ -244,6 +321,102 @@ impl Query {
             .flatten()
             .any(|text| text.to_lowercase().contains(&wanted))
     }
+}
+
+/// Why a filter was refused rather than answered: it names nothing the mesh knows, or more
+/// than one machine (I4928).
+///
+/// ```
+/// use majordomus_cli::mesh::page::FilterRefusal;
+///
+/// let refusal = FilterRefusal::UnknownRuntime { asked: "bogus".into(),
+///     known: vec!["lundra (aaaa)".into()] };
+/// assert!(refusal.to_string().starts_with("unknown_runtime: "));
+/// assert!(refusal.to_string().contains("lundra (aaaa)"));
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum FilterRefusal {
+    /// `runtime` names no runtime, node id, node id prefix or machine name of the mesh.
+    #[error(
+        "unknown_runtime: `{asked}` names no runtime or machine of this mesh; `runtime` takes \
+         `<node>-<runtime>`, a node id, its first eight or more characters, or a machine's \
+         name; the machines known here: {}",
+        listed(.known)
+    )]
+    UnknownRuntime {
+        /// The value asked.
+        asked: String,
+        /// Every machine known here, `<name> (<node id>)`.
+        known: Vec<String>,
+    },
+    /// `runtime` names more than one machine: a shared name or a short prefix.
+    #[error(
+        "ambiguous_runtime: `{asked}` names {} machines: {}; ask by node id",
+        .machines.len(),
+        listed(.machines)
+    )]
+    AmbiguousRuntime {
+        /// The value asked.
+        asked: String,
+        /// The machines it names, `<name> (<node id>)`.
+        machines: Vec<String>,
+    },
+}
+
+/// Machines told in a refusal, `none` when there are none.
+fn listed(machines: &[String]) -> String {
+    if machines.is_empty() {
+        "none".to_string()
+    } else {
+        machines.join(", ")
+    }
+}
+
+/// What the filters of a query kept, told beside a narrowed answer so that an empty one
+/// says it is the filter's doing and not an empty mesh (I4928). Absent when nothing
+/// narrowed the answer.
+///
+/// ```
+/// use majordomus_cli::mesh::page::FilterMatch;
+///
+/// let m = FilterMatch { runtime: Some("641bdb94dae9f62268abf5ca73c11e15".into()),
+///     runtimes: 1, sessions: 0, claims: 0 };
+/// assert_eq!(serde_json::to_value(&m).unwrap()["sessions"], 0);
+/// ```
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[schemars(rename = "MeshFilterMatch")]
+pub struct FilterMatch {
+    /// What `runtime` was resolved to: the runtime key, or the node id of the machine it
+    /// named.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub runtime: Option<String>,
+    /// How many runtimes the filters admit.
+    pub runtimes: usize,
+    /// How many sessions the filters kept, whatever their standing.
+    pub sessions: usize,
+    /// How many claims the filters kept, whatever their standing.
+    pub claims: usize,
+}
+
+/// What `query` kept of the mesh, `narrowed` being the state it narrowed and `runtimes` the
+/// runtimes the answer lists; nothing when the query narrows nothing.
+///
+/// ```
+/// use majordomus_cli::mesh::page::{matched, Query};
+/// use majordomus_cli::mesh::state::CooperationState;
+///
+/// assert_eq!(matched(&Query::default(), &CooperationState::default(), 3), None);
+/// let typo = Query { matching: Some("I0000".into()), ..Query::default() };
+/// let m = matched(&typo, &CooperationState::default(), 3).unwrap();
+/// assert_eq!((m.runtimes, m.sessions, m.claims), (3, 0, 0));
+/// ```
+pub fn matched(query: &Query, narrowed: &CooperationState, runtimes: usize) -> Option<FilterMatch> {
+    query.narrows().then(|| FilterMatch {
+        runtime: query.runtime.clone(),
+        runtimes,
+        sessions: narrowed.sessions.len(),
+        claims: narrowed.claims.len(),
+    })
 }
 
 /// The newest `limit` of `items` by `stamp`, in their own order; all of them without a limit.
@@ -1553,5 +1726,171 @@ mod tests {
         let full: Query = serde_json::from_str(r#"{"view":"full","claims":"live"}"#).unwrap();
         assert_eq!(full.view(), View::Full);
         assert!(serde_json::from_str::<Query>(r#"{"bogus":1}"#).is_err());
+    }
+
+    /// I4928: a runtime filter takes a runtime key, a node id, a prefix of it as long as the
+    /// display name or longer, or the machine's name; a value that names no machine, or more
+    /// than one, is refused naming the machines, never answered as an empty mesh.
+    #[test]
+    fn a_runtime_filter_names_a_machine_or_is_refused() {
+        let (_j, state) = history();
+        let key = state.sessions[0].runtime.clone();
+        let node = key.split('-').next().unwrap().to_string();
+        let far = "f".repeat(32);
+        let known = vec![
+            (key.clone(), node[..8].to_string()),
+            (format!("{far}-0000000000000009"), "lundra".to_string()),
+        ];
+        let ask = |v: &str| {
+            Query {
+                runtime: Some(v.into()),
+                view: Some(View::Full),
+                ..Query::default()
+            }
+            .resolve_runtime(&known)
+        };
+        let exact = ask(&key).unwrap();
+        assert_eq!(
+            exact.runtime.as_deref(),
+            Some(key.as_str()),
+            "a runtime key stays"
+        );
+        let upper = node.to_uppercase();
+        for name in [node.as_str(), &node[..8], &node[..12], upper.as_str()] {
+            let q = ask(name).unwrap();
+            assert_eq!(q.runtime.as_deref(), Some(node.as_str()), "{name}");
+            assert_eq!(q.view(), View::Full, "the other filters are kept");
+            let kept = narrow(&state, &q).sessions.len();
+            assert_eq!(
+                kept,
+                state.sessions.len(),
+                "{name}: every session of the machine"
+            );
+        }
+        let lundra = ask(" LUNDRA ").unwrap();
+        assert_eq!(
+            lundra.runtime.as_deref(),
+            Some(far.as_str()),
+            "a machine's name"
+        );
+        assert!(
+            narrow(&state, &lundra).sessions.is_empty(),
+            "another machine's"
+        );
+
+        let Err(FilterRefusal::UnknownRuntime { asked, known: told }) = ask("bogus") else {
+            panic!("a value that names nothing is refused");
+        };
+        assert_eq!(asked, "bogus");
+        assert_eq!(told.len(), 2, "every machine: {told:?}");
+        assert!(told.contains(&format!("lundra ({far})")), "{told:?}");
+        assert!(
+            matches!(ask(&node[..7]), Err(FilterRefusal::UnknownRuntime { .. })),
+            "a prefix shorter than a display name names nothing"
+        );
+
+        let twins = vec![
+            (key.clone(), "twin".to_string()),
+            (format!("{far}-0000000000000009"), "twin".to_string()),
+        ];
+        let twin = Query {
+            runtime: Some("twin".into()),
+            ..Query::default()
+        };
+        let refused = twin.resolve_runtime(&twins).unwrap_err();
+        assert!(
+            matches!(&refused, FilterRefusal::AmbiguousRuntime { machines, .. } if machines.len() == 2),
+            "{refused:?}"
+        );
+        assert!(
+            refused
+                .to_string()
+                .starts_with("ambiguous_runtime: `twin` names 2 machines: twin ("),
+            "{refused}"
+        );
+
+        assert_eq!(
+            Query::default().resolve_runtime(&[]).unwrap(),
+            Query::default(),
+            "no filter, nothing to resolve"
+        );
+        let alone = Query {
+            runtime: Some("x".into()),
+            ..Query::default()
+        };
+        let none = alone.resolve_runtime(&[]).unwrap_err();
+        assert!(
+            none.to_string()
+                .starts_with("unknown_runtime: `x` names no"),
+            "{none}"
+        );
+        assert!(
+            none.to_string().ends_with("the machines known here: none"),
+            "{none}"
+        );
+    }
+
+    /// I4928: an answer the filters narrowed says what they kept, so that an empty one is
+    /// the filter's doing and reads so; an answer nothing narrowed says nothing.
+    #[test]
+    fn a_narrowed_answer_says_what_its_filters_kept() {
+        let (_j, state) = history();
+        assert_eq!(
+            matched(&Query::default(), &state, 1),
+            None,
+            "nothing narrowed"
+        );
+        let shape = Query {
+            view: Some(View::Full),
+            kind: Some(Kind::Claims),
+            limit: Some(1),
+            ..Query::default()
+        };
+        assert_eq!(
+            matched(&shape, &state, 1),
+            None,
+            "view, kind and limit only shape it"
+        );
+        let typo = Query {
+            matching: Some("no such words".into()),
+            ..Query::default()
+        };
+        let m = matched(&typo, &narrow(&state, &typo), 1).unwrap();
+        assert_eq!(
+            (m.runtime, m.runtimes, m.sessions, m.claims),
+            (None, 1, 0, 0)
+        );
+        let open = Query {
+            open: Some(true),
+            ..Query::default()
+        };
+        let m = matched(&open, &narrow(&state, &open), 1).unwrap();
+        assert_eq!(
+            (m.sessions, m.claims),
+            (2, 2),
+            "the two active sessions, the two live claims"
+        );
+        let runtime = state.sessions[0].runtime.clone();
+        for q in [
+            Query {
+                claims: Some(ClaimFilter::Live),
+                ..Query::default()
+            },
+            Query {
+                after: Some(0),
+                ..Query::default()
+            },
+            Query {
+                session: Some("s1".into()),
+                ..Query::default()
+            },
+            Query {
+                runtime: Some(runtime.clone()),
+                ..Query::default()
+            },
+        ] {
+            let m = matched(&q, &narrow(&state, &q), 1).expect("a filter narrows");
+            assert_eq!(m.runtime, q.runtime, "{q:?}");
+        }
     }
 }
