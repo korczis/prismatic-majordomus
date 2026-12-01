@@ -1123,7 +1123,7 @@ mod tests {
         ids.sort_unstable();
         ids.dedup();
         assert_eq!(ids.len(), SCENES.len());
-        assert_eq!(SCENES.len(), 15);
+        assert_eq!(SCENES.len(), 16);
         for s in SCENES {
             assert_eq!(
                 s.requires.is_empty(),
