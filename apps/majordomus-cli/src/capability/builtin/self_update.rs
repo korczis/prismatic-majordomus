@@ -230,18 +230,33 @@ fn follow_loop(ctx: &Context, mode: &Mode, root: &std::path::Path, owned: bool) 
     );
     // the first round waits a little, so a server's start is never also a download
     std::thread::sleep(follow::jittered(mode.interval_seconds.min(30), seed));
+    follow_rounds(
+        ctx,
+        follow::jittered(mode.interval_seconds, seed),
+        &mut |trigger| follow_round(ctx, mode, root, owned, trigger),
+    );
+    tracing::info!("self-update follower ends: this executable is no installation");
+}
+
+/// The follower's rounds after its first wait: `round` until it returns nothing, waiting
+/// `wait` (or less, see [`wait_for_round`]) between two of them.
+///
+/// A function of its own, not the tail of [`follow_loop`], for the coverage measurement: a
+/// server that exits within its first wait has entered `follow_loop` and never reached a round,
+/// and with the loop in `follow_loop` the loop body's count (rounds less entries) came out
+/// negative over the merged profiles and saturated (28c, run 46660155768: 26 entries, 13 rounds).
+/// Here the entries are the rounds' own, so every count stays consistent.
+fn follow_rounds(
+    ctx: &Context,
+    wait: std::time::Duration,
+    round: &mut dyn FnMut(Option<String>) -> Option<FollowState>,
+) {
     let mut trigger = None;
     let mut seen: Vec<String> = Vec::new();
-    while let Some(state) = follow_round(ctx, mode, root, owned, trigger.take()) {
+    while let Some(state) = round(trigger.take()) {
         tracing::info!(step = ?state.step, "self-update: {}", state.reason);
-        trigger = wait_for_round(
-            ctx,
-            &state.running,
-            follow::jittered(mode.interval_seconds, seed),
-            &mut seen,
-        );
+        trigger = wait_for_round(ctx, &state.running, wait, &mut seen);
     }
-    tracing::info!("self-update follower ends: this executable is no installation");
 }
 
 /// One round of the follower: check, gate, and when every consent holds apply through
@@ -1523,6 +1538,28 @@ mod tests {
             ..Mode::resolve(&follow::FollowConfig::default(), None)
         };
         follow_loop(&ctx, &mode, repo.root(), false);
+    }
+
+    /// The rounds run while a round returns a record, waiting between two of them, and end on
+    /// the first round that returns nothing: in this process, so that the loop's body is
+    /// measured by a copy whose profile no running thread can leave inconsistent.
+    #[test]
+    fn the_follower_rounds_run_until_a_round_returns_nothing() {
+        let (_repo, ctx) = bare_context();
+        let record = |reason: &str| FollowState {
+            running: "1.0.0".into(),
+            reason: reason.into(),
+            ..FollowState::default()
+        };
+        let mut records = vec![record("second"), record("first")];
+        let mut asked = Vec::new();
+        follow_rounds(&ctx, std::time::Duration::ZERO, &mut |trigger| {
+            asked.push(trigger);
+            records.pop()
+        });
+        // two rounds with a record, the third with none; no linked runtime, so no trigger
+        assert_eq!(asked, vec![None, None, None]);
+        assert!(records.is_empty());
     }
 
     /// The follower runs only for an enabled declaration that does not switch it off, and
