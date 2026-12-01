@@ -220,7 +220,7 @@ step before it passed:
 | readiness | `devtask.issue`'s verdict | refused `not_ready: <issue>: <reason>; blocked by …` |
 | preflight | `intents.preflight` for the issue | refused `invalid_intent: <issue>: <the preflight's refusal>` |
 | claim | would the issue's exclusive mesh claim be admitted now? asked through the same admission `Cooperation::claim` applies, and not taken | refused `claim_conflict: <issue> is claimed on the mesh: session … holds …` |
-| worker | the attached MCP peer whose call this is | **`queued`**, with the reason: one execution of `devtask.run` is held `queued` under the key, with an `execution.diagnostic` (`not_placed`) saying why; no worktree is made and no claim taken until something places it (I4880; placement is I4881's) |
+| worker | the attached MCP peer whose call this is | **`queued`**, with the reason in `pending` (the field this answer has always carried; the standing `pending`, which created nothing, is no longer answered): one execution of `devtask.run` is held `queued` under the key, with an `execution.diagnostic` (`not_placed`) saying why; no worktree is made and no claim taken until something places it (I4880; placement is I4881's) |
 | worktree | `worktree.create` on `feature/<id>-<slug>` | its own refusal |
 | execution | `executions.start` of `devtask.run` for the issue, under the key | its own refusal |
 

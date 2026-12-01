@@ -147,7 +147,7 @@ commit "the intent's plan is critiqued"
 jq -e '.state == "succeeded" and .output.standing == "queued"
   and .output.idempotency_key == "implement-I0002" and .output.execution.state == "queued"
   and .output.execution.capability == "devtask.run"
-  and (.output.queued_because | startswith("no worker is attached"))' "$W/act.json" >/dev/null \
+  and (.output.pending | startswith("no worker is attached"))' "$W/act.json" >/dev/null \
   || { note "acting on the order did not hold one queued run under its key:"; cat "$W/act.json"; }
 # a clean, recorded pass of the criterion's case: the runner's own report, stamped and recorded
 bash test/cases/01_a.sh || { echo "    the fixture's case does not pass"; exit 1; }

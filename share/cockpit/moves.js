@@ -207,7 +207,7 @@ export function installImplement(panel) {
       const link = node('a', 'mj-link', execution.id);
       link.href = (execution.links && execution.links.cockpit) || '#';
       li.appendChild(link);
-      if (run.queued_because) li.appendChild(node('span', 'mj-ui-dim', ' (' + run.queued_because + ')'));
+      if (run.pending) li.appendChild(node('span', 'mj-ui-dim', ' (' + run.pending + ')'));
       ul.appendChild(li);
     }
     box.appendChild(ul);

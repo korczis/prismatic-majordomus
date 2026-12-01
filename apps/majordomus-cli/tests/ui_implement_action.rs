@@ -251,7 +251,7 @@ fn only_the_servers_own_confirmation_starts_and_nothing_else_does() {
     assert_eq!(started["standing"], "started");
     let run = &started["started"][0];
     assert_eq!(run["standing"], "queued", "{started}");
-    assert!(run["queued_because"]
+    assert!(run["pending"]
         .as_str()
         .unwrap()
         .starts_with("no worker is attached"));

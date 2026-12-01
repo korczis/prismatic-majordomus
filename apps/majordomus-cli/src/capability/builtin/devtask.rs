@@ -391,9 +391,9 @@ impl BenchmarkCases for ImplementInput {
 /// ```
 /// use majordomus_cli::capability::builtin::devtask::ImplementStanding;
 /// let words: Vec<String> = [ImplementStanding::Started, ImplementStanding::Deduplicated,
-///     ImplementStanding::Queued].iter()
+///     ImplementStanding::Queued, ImplementStanding::Pending].iter()
 ///     .map(|s| serde_json::to_value(s).unwrap().as_str().unwrap().to_string()).collect();
-/// assert_eq!(words, ["started", "deduplicated", "queued"]);
+/// assert_eq!(words, ["started", "deduplicated", "queued", "pending"]);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
@@ -407,6 +407,10 @@ pub enum ImplementStanding {
     /// take the run: one execution of the run is held `queued` under the key, saying why, with
     /// no worktree made and no claim taken, until something places it (I4880, I4881).
     Queued,
+    /// What a request with no worker answered before I4880, when nothing was created. It is no
+    /// longer answered (such a request is [`Self::Queued`]); the word stays in the contract so
+    /// that an answer an older server gave still reads.
+    Pending,
 }
 
 /// One step of the sequence and how it came out.
@@ -435,7 +439,7 @@ pub struct ImplementStep {
 /// let queued = ImplementAnswer {
 ///     issue: "I4003".into(), standing: ImplementStanding::Queued,
 ///     idempotency_key: "implement-I4003".into(), branch: "feature/I4003-x".into(),
-///     steps: vec![], queued_because: Some("no worker is attached".into()),
+///     steps: vec![], pending: Some("no worker is attached".into()),
 ///     worker: None, worktree: None, execution: None,
 /// };
 /// let json = serde_json::to_value(&queued).unwrap();
@@ -446,7 +450,8 @@ pub struct ImplementStep {
 pub struct ImplementAnswer {
     /// The issue.
     pub issue: String,
-    /// `started`, `deduplicated` or `queued`. A refusal is not an answer: it is an error
+    /// `started`, `deduplicated` or `queued` (`pending` only from a server before I4880). A
+    /// refusal is not an answer: it is an error
     /// naming its cause (`not_ready`, `invalid_intent`, `claim_conflict`).
     pub standing: ImplementStanding,
     /// The key the execution is held under.
@@ -455,9 +460,11 @@ pub struct ImplementAnswer {
     pub branch: String,
     /// The steps, in the order they ran.
     pub steps: Vec<ImplementStep>,
-    /// Why the run is queued rather than started; absent otherwise.
+    /// Why the run waits rather than runs: since I4880 the run is then held `queued` under
+    /// the key and this says why (no worker is attached); absent when it started. The name is
+    /// the one this answer has always carried, so a client that read it keeps reading it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub queued_because: Option<String>,
+    pub pending: Option<String>,
     /// The worker the run was handed to: the attached peer that asked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub worker: Option<String>,
@@ -490,7 +497,14 @@ pub enum WorkKind {
 }
 
 impl WorkKind {
-    /// The word on the wire, and the first half of a confirmation's subject.
+    /// The word on the wire, and the first half of a confirmation's subject, so that a
+    /// confirmation of a milestone is never one of an issue with the same id.
+    ///
+    /// ```
+    /// use majordomus_cli::capability::builtin::devtask::WorkKind;
+    /// assert_eq!(WorkKind::Issue.as_str(), "issue");
+    /// assert_eq!(WorkKind::Intent.as_str(), "intent");
+    /// ```
     pub fn as_str(self) -> &'static str {
         match self {
             WorkKind::Issue => "issue",
@@ -550,7 +564,15 @@ pub enum StartStanding {
     Started,
 }
 
-/// One issue the work admits now, under the key it starts with.
+/// One issue the work admits now, under the key it starts with and on the branch its work
+/// will be on: what a preview shows a person before they confirm.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::devtask::AdmittedIssue;
+/// let a = AdmittedIssue { issue: "I1".into(), title: "T".into(),
+///     idempotency_key: "implement-I1".into(), branch: "feature/I1-t".into() };
+/// assert_eq!(serde_json::to_value(&a).unwrap()["idempotency_key"], "implement-I1");
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct AdmittedIssue {
     /// The issue.
@@ -563,7 +585,14 @@ pub struct AdmittedIssue {
     pub branch: String,
 }
 
-/// One issue the work leaves now, and why.
+/// One issue the work leaves now, and why, in the words of what decided it: the readiness,
+/// the wave that serialised it, or the refusal `devtask.implement` gave on the way.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::devtask::LeftIssue;
+/// let l = LeftIssue { issue: "I2".into(), why: "blocked: waits for I1".into() };
+/// assert_eq!(serde_json::to_value(&l).unwrap()["why"], "blocked: waits for I1");
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct LeftIssue {
     /// The issue.
@@ -572,7 +601,14 @@ pub struct LeftIssue {
     pub why: String,
 }
 
-/// The confirmation a preview hands out.
+/// The confirmation a preview hands out, which only this server can admit and only for the
+/// work the preview named.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::devtask::WorkConfirmation;
+/// let c = WorkConfirmation { token: "ab".into(), expires_in_seconds: 300 };
+/// assert_eq!(serde_json::to_value(&c).unwrap()["expires_in_seconds"], 300);
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct WorkConfirmation {
     /// What the confirmed request sends back as `confirmation`.
@@ -581,7 +617,19 @@ pub struct WorkConfirmation {
     pub expires_in_seconds: u64,
 }
 
-/// The answer of `devtask.start`.
+/// The answer of `devtask.start`: on a preview, what would start and the confirmation that
+/// starts exactly it; on a confirmed start, `devtask.implement`'s answer for each issue. The
+/// effect and what a start does travel on both, so a page shows them in the server's words.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::devtask::{StartStanding, WorkKind, WorkStartAnswer};
+/// let preview = WorkStartAnswer { kind: WorkKind::Issue, id: "I1".into(), title: "T".into(),
+///     standing: StartStanding::Preview, effect: "repository_mutation".into(), does: "…".into(),
+///     admitted: vec![], left: vec![], confirmation: None, started: vec![] };
+/// let json = serde_json::to_value(&preview).unwrap();
+/// assert_eq!(json["standing"], "preview");
+/// assert!(json.get("started").is_none(), "a preview started nothing, and says nothing of it");
+/// ```
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 pub struct WorkStartAnswer {
     /// What was asked for.
@@ -802,13 +850,13 @@ fn implement(
         .clamp(1, MAX_DEADLINE_MINUTES);
     let branch = branch_of(id, &planned.slug);
     let mut steps = Vec::new();
-    let answer = |standing, steps, queued_because, worker, worktree, execution| ImplementAnswer {
+    let answer = |standing, steps, pending, worker, worktree, execution| ImplementAnswer {
         issue: id.to_string(),
         standing,
         idempotency_key: key_text.clone(),
         branch: branch.clone(),
         steps,
-        queued_because,
+        pending,
         worker,
         worktree,
         execution,
@@ -1910,7 +1958,7 @@ mod tests {
         let answer = implement(&ctx, &request("I0001", None), worker_of(&ctx)).unwrap();
         assert_eq!(answer.standing, ImplementStanding::Queued);
         assert!(answer
-            .queued_because
+            .pending
             .as_deref()
             .unwrap()
             .starts_with("no worker is attached"));
@@ -1998,12 +2046,14 @@ mod tests {
                 .map(|a| a.execution.clone().unwrap().view.execution.id.to_string())
                 .collect();
             assert_eq!(ids[0], ids[1], "round {round}: two executions for one key");
-            let mut standings: Vec<ImplementStanding> =
-                answers.iter().map(|a| a.standing).collect();
-            standings.sort_by_key(|s| format!("{s:?}"));
+            let count =
+                |want: ImplementStanding| answers.iter().filter(|a| a.standing == want).count();
             assert_eq!(
-                standings,
-                [ImplementStanding::Deduplicated, ImplementStanding::Queued],
+                (
+                    count(ImplementStanding::Queued),
+                    count(ImplementStanding::Deduplicated)
+                ),
+                (1, 1),
                 "round {round}: one recorded it, the other was answered it"
             );
         }

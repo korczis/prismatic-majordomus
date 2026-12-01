@@ -13338,7 +13338,7 @@ capabilities:
             description: The issue.
           standing:
             "$ref": "#/$defs/ImplementStanding"
-            description: "`started`, `deduplicated` or `queued`. A refusal is not an answer: it is an error\nnaming its cause (`not_ready`, `invalid_intent`, `claim_conflict`)."
+            description: "`started`, `deduplicated` or `queued` (`pending` only from a server before I4880). A\nrefusal is not an answer: it is an error\nnaming its cause (`not_ready`, `invalid_intent`, `claim_conflict`)."
           idempotency_key:
             type: string
             description: The key the execution is held under.
@@ -13350,11 +13350,11 @@ capabilities:
             items:
               "$ref": "#/$defs/ImplementStep"
             description: "The steps, in the order they ran."
-          queued_because:
+          pending:
             type:
               - string
               - "null"
-            description: Why the run is queued rather than started; absent otherwise.
+            description: "Why the run waits rather than runs: since I4880 the run is then held `queued` under\nthe key and this says why (no worker is attached); absent when it started. The name is\nthe one this answer has always carried, so a client that read it keeps reading it."
           worker:
             type:
               - string
@@ -13376,7 +13376,7 @@ capabilities:
           - idempotency_key
           - branch
           - steps
-        description: "The answer of `devtask.implement`: where the request stands, every step it took, and —\nwhen it started or found one — the execution with the links to follow it.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{ImplementAnswer, ImplementStanding};\nlet queued = ImplementAnswer {\n    issue: \"I4003\".into(), standing: ImplementStanding::Queued,\n    idempotency_key: \"implement-I4003\".into(), branch: \"feature/I4003-x\".into(),\n    steps: vec![], queued_because: Some(\"no worker is attached\".into()),\n    worker: None, worktree: None, execution: None,\n};\nlet json = serde_json::to_value(&queued).unwrap();\nassert_eq!(json[\"standing\"], \"queued\");\nassert!(json.get(\"worktree\").is_none(), \"nothing was made, and nothing says so\");\n```"
+        description: "The answer of `devtask.implement`: where the request stands, every step it took, and —\nwhen it started or found one — the execution with the links to follow it.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{ImplementAnswer, ImplementStanding};\nlet queued = ImplementAnswer {\n    issue: \"I4003\".into(), standing: ImplementStanding::Queued,\n    idempotency_key: \"implement-I4003\".into(), branch: \"feature/I4003-x\".into(),\n    steps: vec![], pending: Some(\"no worker is attached\".into()),\n    worker: None, worktree: None, execution: None,\n};\nlet json = serde_json::to_value(&queued).unwrap();\nassert_eq!(json[\"standing\"], \"queued\");\nassert!(json.get(\"worktree\").is_none(), \"nothing was made, and nothing says so\");\n```"
         title: ImplementAnswer
         "$defs":
           ImplementStanding:
@@ -13390,7 +13390,10 @@ capabilities:
               - type: string
                 const: queued
                 description: "Everything that could be judged was judged and passed, but no worker is attached to\ntake the run: one execution of the run is held `queued` under the key, saying why, with\nno worktree made and no claim taken, until something places it (I4880, I4881)."
-            description: "Where a request to implement an issue stands once it is answered.\n\n```\nuse majordomus_cli::capability::builtin::devtask::ImplementStanding;\nlet words: Vec<String> = [ImplementStanding::Started, ImplementStanding::Deduplicated,\n    ImplementStanding::Queued].iter()\n    .map(|s| serde_json::to_value(s).unwrap().as_str().unwrap().to_string()).collect();\nassert_eq!(words, [\"started\", \"deduplicated\", \"queued\"]);\n```"
+              - type: string
+                const: pending
+                description: "What a request with no worker answered before I4880, when nothing was created. It is no\nlonger answered (such a request is `Self::Queued`); the word stays in the contract so\nthat an answer an older server gave still reads."
+            description: "Where a request to implement an issue stands once it is answered.\n\n```\nuse majordomus_cli::capability::builtin::devtask::ImplementStanding;\nlet words: Vec<String> = [ImplementStanding::Started, ImplementStanding::Deduplicated,\n    ImplementStanding::Queued, ImplementStanding::Pending].iter()\n    .map(|s| serde_json::to_value(s).unwrap().as_str().unwrap().to_string()).collect();\nassert_eq!(words, [\"started\", \"deduplicated\", \"queued\", \"pending\"]);\n```"
           ImplementStep:
             type: object
             properties:
@@ -15106,7 +15109,7 @@ capabilities:
           - does
           - admitted
           - left
-        description: "The answer of `devtask.start`."
+        description: "The answer of `devtask.start`: on a preview, what would start and the confirmation that\nstarts exactly it; on a confirmed start, `devtask.implement`'s answer for each issue. The\neffect and what a start does travel on both, so a page shows them in the server's words.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{StartStanding, WorkKind, WorkStartAnswer};\nlet preview = WorkStartAnswer { kind: WorkKind::Issue, id: \"I1\".into(), title: \"T\".into(),\n    standing: StartStanding::Preview, effect: \"repository_mutation\".into(), does: \"…\".into(),\n    admitted: vec![], left: vec![], confirmation: None, started: vec![] };\nlet json = serde_json::to_value(&preview).unwrap();\nassert_eq!(json[\"standing\"], \"preview\");\nassert!(json.get(\"started\").is_none(), \"a preview started nothing, and says nothing of it\");\n```"
         title: WorkStartAnswer
         "$defs":
           WorkKind:
@@ -15150,7 +15153,7 @@ capabilities:
               - title
               - idempotency_key
               - branch
-            description: "One issue the work admits now, under the key it starts with."
+            description: "One issue the work admits now, under the key it starts with and on the branch its work\nwill be on: what a preview shows a person before they confirm.\n\n```\nuse majordomus_cli::capability::builtin::devtask::AdmittedIssue;\nlet a = AdmittedIssue { issue: \"I1\".into(), title: \"T\".into(),\n    idempotency_key: \"implement-I1\".into(), branch: \"feature/I1-t\".into() };\nassert_eq!(serde_json::to_value(&a).unwrap()[\"idempotency_key\"], \"implement-I1\");\n```"
           LeftIssue:
             type: object
             properties:
@@ -15163,7 +15166,7 @@ capabilities:
             required:
               - issue
               - why
-            description: "One issue the work leaves now, and why."
+            description: "One issue the work leaves now, and why, in the words of what decided it: the readiness,\nthe wave that serialised it, or the refusal `devtask.implement` gave on the way.\n\n```\nuse majordomus_cli::capability::builtin::devtask::LeftIssue;\nlet l = LeftIssue { issue: \"I2\".into(), why: \"blocked: waits for I1\".into() };\nassert_eq!(serde_json::to_value(&l).unwrap()[\"why\"], \"blocked: waits for I1\");\n```"
           WorkConfirmation:
             type: object
             properties:
@@ -15178,7 +15181,7 @@ capabilities:
             required:
               - token
               - expires_in_seconds
-            description: The confirmation a preview hands out.
+            description: "The confirmation a preview hands out, which only this server can admit and only for the\nwork the preview named.\n\n```\nuse majordomus_cli::capability::builtin::devtask::WorkConfirmation;\nlet c = WorkConfirmation { token: \"ab\".into(), expires_in_seconds: 300 };\nassert_eq!(serde_json::to_value(&c).unwrap()[\"expires_in_seconds\"], 300);\n```"
           ImplementAnswer:
             type: object
             properties:
@@ -15187,7 +15190,7 @@ capabilities:
                 description: The issue.
               standing:
                 "$ref": "#/$defs/ImplementStanding"
-                description: "`started`, `deduplicated` or `queued`. A refusal is not an answer: it is an error\nnaming its cause (`not_ready`, `invalid_intent`, `claim_conflict`)."
+                description: "`started`, `deduplicated` or `queued` (`pending` only from a server before I4880). A\nrefusal is not an answer: it is an error\nnaming its cause (`not_ready`, `invalid_intent`, `claim_conflict`)."
               idempotency_key:
                 type: string
                 description: The key the execution is held under.
@@ -15199,11 +15202,11 @@ capabilities:
                 items:
                   "$ref": "#/$defs/ImplementStep"
                 description: "The steps, in the order they ran."
-              queued_because:
+              pending:
                 type:
                   - string
                   - "null"
-                description: Why the run is queued rather than started; absent otherwise.
+                description: "Why the run waits rather than runs: since I4880 the run is then held `queued` under\nthe key and this says why (no worker is attached); absent when it started. The name is\nthe one this answer has always carried, so a client that read it keeps reading it."
               worker:
                 type:
                   - string
@@ -15225,7 +15228,7 @@ capabilities:
               - idempotency_key
               - branch
               - steps
-            description: "The answer of `devtask.implement`: where the request stands, every step it took, and —\nwhen it started or found one — the execution with the links to follow it.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{ImplementAnswer, ImplementStanding};\nlet queued = ImplementAnswer {\n    issue: \"I4003\".into(), standing: ImplementStanding::Queued,\n    idempotency_key: \"implement-I4003\".into(), branch: \"feature/I4003-x\".into(),\n    steps: vec![], queued_because: Some(\"no worker is attached\".into()),\n    worker: None, worktree: None, execution: None,\n};\nlet json = serde_json::to_value(&queued).unwrap();\nassert_eq!(json[\"standing\"], \"queued\");\nassert!(json.get(\"worktree\").is_none(), \"nothing was made, and nothing says so\");\n```"
+            description: "The answer of `devtask.implement`: where the request stands, every step it took, and —\nwhen it started or found one — the execution with the links to follow it.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{ImplementAnswer, ImplementStanding};\nlet queued = ImplementAnswer {\n    issue: \"I4003\".into(), standing: ImplementStanding::Queued,\n    idempotency_key: \"implement-I4003\".into(), branch: \"feature/I4003-x\".into(),\n    steps: vec![], pending: Some(\"no worker is attached\".into()),\n    worker: None, worktree: None, execution: None,\n};\nlet json = serde_json::to_value(&queued).unwrap();\nassert_eq!(json[\"standing\"], \"queued\");\nassert!(json.get(\"worktree\").is_none(), \"nothing was made, and nothing says so\");\n```"
           ImplementStanding:
             oneOf:
               - type: string
@@ -15237,7 +15240,10 @@ capabilities:
               - type: string
                 const: queued
                 description: "Everything that could be judged was judged and passed, but no worker is attached to\ntake the run: one execution of the run is held `queued` under the key, saying why, with\nno worktree made and no claim taken, until something places it (I4880, I4881)."
-            description: "Where a request to implement an issue stands once it is answered.\n\n```\nuse majordomus_cli::capability::builtin::devtask::ImplementStanding;\nlet words: Vec<String> = [ImplementStanding::Started, ImplementStanding::Deduplicated,\n    ImplementStanding::Queued].iter()\n    .map(|s| serde_json::to_value(s).unwrap().as_str().unwrap().to_string()).collect();\nassert_eq!(words, [\"started\", \"deduplicated\", \"queued\"]);\n```"
+              - type: string
+                const: pending
+                description: "What a request with no worker answered before I4880, when nothing was created. It is no\nlonger answered (such a request is `Self::Queued`); the word stays in the contract so\nthat an answer an older server gave still reads."
+            description: "Where a request to implement an issue stands once it is answered.\n\n```\nuse majordomus_cli::capability::builtin::devtask::ImplementStanding;\nlet words: Vec<String> = [ImplementStanding::Started, ImplementStanding::Deduplicated,\n    ImplementStanding::Queued, ImplementStanding::Pending].iter()\n    .map(|s| serde_json::to_value(s).unwrap().as_str().unwrap().to_string()).collect();\nassert_eq!(words, [\"started\", \"deduplicated\", \"queued\", \"pending\"]);\n```"
           ImplementStep:
             type: object
             properties:

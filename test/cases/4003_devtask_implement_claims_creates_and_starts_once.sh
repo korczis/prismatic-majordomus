@@ -14,6 +14,8 @@
 #   an issue whose intent link
 #     points at nothing           -> refused invalid_intent; nothing created
 #   an issue somebody else claims -> refused claim_conflict naming the holder; nothing created
+#   devtask.start, as a page asks -> a preview with the server's confirmation; a forged one is
+#                                    refused; nothing created (I4880)
 #   the attached worker asks      -> started: a new worktree, one execution of devtask.run
 #                                    that holds the issue's exclusive claim (execution-<id>)
 #   the same request again        -> the same execution, deduplicated; still one execution
@@ -142,7 +144,7 @@ http_implement() { # name
 }
 code="$(http_implement http)"
 [ "$code" = 200 ] || { echo "    a request nobody can take was not answered ($code):"; sed 's/^/      /' "$S/http.json"; exit 1; }
-jq -e '.standing == "queued" and (.queued_because | startswith("no worker is attached"))
+jq -e '.standing == "queued" and (.pending | startswith("no worker is attached"))
        and ([.steps[] | [.step, .ok]] == [["readiness",true],["preflight",true],["claim",true],["worker",false],["execution",true]])
        and .execution.capability == "devtask.run" and .execution.state == "queued"
        and .idempotency_key == "implement-I0001" and (has("worktree") | not)' "$S/http.json" >/dev/null \
@@ -174,6 +176,22 @@ refusal_of overlap | grep -q "^claim_conflict: I0001 .*somebody-else.*$OTHER" \
 nothing_created "claim_conflict" 1
 curl -sS --max-time 30 -X POST -H 'Content-Type: application/json' \
   -d "{\"claim\":\"$OTHER\"}" "$U/api/v1/mesh/claims/release" > "$S/released.json"
+
+# ---------------------------------------------------------------- a page's preview starts nothing
+# devtask.start, what a /ui inspector asks (I4880): the preview names the issue under the key it
+# would start with and a confirmation the server issued, and starts nothing; a confirmation the
+# server never issued is refused by name
+mcp 3 tools/call '{"name":"majordomus_devtask_start","arguments":{"kind":"issue","id":"I0001","idempotency_key":"click-1"}}' \
+  -H "mcp-session-id: $SID" > "$S/preview.json"
+jq -e '.result.structuredContent | .standing == "preview" and .admitted[0].issue == "I0001"
+       and .admitted[0].idempotency_key == "click-1" and (.confirmation.token | length == 32)
+       and .effect == "repository_mutation"' "$S/preview.json" >/dev/null \
+  || { echo "    devtask.start did not answer a preview:"; jq -c . "$S/preview.json"; exit 1; }
+mcp 4 tools/call '{"name":"majordomus_devtask_start","arguments":{"kind":"issue","id":"I0001","confirmation":"forged"}}' \
+  -H "mcp-session-id: $SID" > "$S/forged.json"
+refusal_of forged | grep -q '^unconfirmed: this server did not issue that confirmation' \
+  || { echo "    a confirmation the server never issued was not refused:"; jq -c . "$S/forged.json"; exit 1; }
+nothing_created "a preview and a forged confirmation" 1
 
 # ---------------------------------------------------------------- the worker asks: one run, claimed
 implement first '{"issue":"I0001","idempotency_key":"click-1"}'
