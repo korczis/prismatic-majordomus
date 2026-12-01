@@ -37,6 +37,13 @@
 # commands that admit them, `sudo majordomus mesh firewall apply` admits them, and the
 # doctor's `firewall` check fails on a machine whose firewall observably drops them
 # (docs/MESH.md, "The host firewall"). Nothing here configures a firewall; it is read.
+#
+# The hosted hub (ADR 0220, I3827) is the one public endpoint: the Gigalixir application
+# prismatic-majordomus, reached over https only, its key held there as the secret
+# MAJORDOMUS_MESH_NODE_SEED and listed below by the owner's decision of 2026-12-01
+# (.ai/repo/knowledge/curated/the-hosted-hub-key-is-provisioned-and-trusted.md). It is a path
+# from anywhere, never a dependency: a node that cannot reach it backs off and keeps every
+# other path, and a working tree that wants no public rendezvous narrows it out.
 schema: mesh/v1
 kind: mesh-declaration
 id: majordomus
@@ -61,6 +68,8 @@ rendezvous:
     - http://100.120.245.51:8791
     # the owner's second MacBook Pro (5d81b5c9): tailnet
     - http://100.108.237.68:8791
+    # the hosted hub (Gigalixir prismatic-majordomus, ADR 0220): public, https only
+    - https://prismatic-majordomus.gigalixirapp.com
   interval_seconds: 30
 trust:
   policy: deny_unknown
@@ -75,3 +84,5 @@ trust:
     - f945cae627707f2df99d292285414e40635e2baa5ae3b1a5243ab854334fe6e9
     # 25c9758f — lundra (hub)
     - 7cf4caea612d67ac8b75ea090acd8a9d1c0051d53aac3fcfd18ee59ca8aedf4c
+    # the hosted hub (Gigalixir prismatic-majordomus; seed in MAJORDOMUS_MESH_NODE_SEED)
+    - 99ccc36201fe4e1d039faabe5b8674a88af639ceeaa78bc4198d830a5a78ff3e
