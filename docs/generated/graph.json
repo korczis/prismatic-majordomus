@@ -86168,7 +86168,9 @@
             "docs/INTEGRATION.md",
             "test/cases/4915_a_derived_only_dirty_member_is_train_ready.sh"
           ],
-          "serves": [],
+          "serves": [
+            "landing-survives-any-session#trains-are-composed"
+          ],
           "slug": "a-derived-only-dirty-member-is-train-ready",
           "validation": [
             "bin/majordomus plan validate",
