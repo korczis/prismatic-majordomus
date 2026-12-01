@@ -86231,6 +86231,25 @@
         }
       },
       {
+        "id": "majordomus://knowledge/a-thrashing-build-host-expires-its-hubs-links",
+        "kind": "knowledge",
+        "label": "a-thrashing-build-host-expires-its-hubs-links",
+        "summary": "A hub on a build host that thrashes misses its exchange window: links expire and are re-accepted, which reads as mesh flapping",
+        "route": "/cockpit/objects/knowledge/a-thrashing-build-host-expires-its-hubs-links",
+        "source": ".ai/repo/knowledge/curated/a-thrashing-build-host-expires-its-hubs-links.md",
+        "status": "verified",
+        "facts": {
+          "class": "lesson",
+          "date": "2026-11-29",
+          "epistemics": "observed",
+          "tags": [
+            "mesh",
+            "hub",
+            "build-host"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-wiring-check-proves-a-string-not-an-effect",
         "kind": "knowledge",
         "label": "a-wiring-check-proves-a-string-not-an-effect",
@@ -90478,7 +90497,7 @@
         "id": "majordomus://knowledge/s-20261130205301-433f-d385ab81e7fe",
         "kind": "knowledge",
         "label": "s-20261130205301-433f-d385ab81e7fe",
-        "summary": "scripts/ui check reads every .html under site/public and target/web whenever they exist; on 2026-11-30 a pre-push in a worktree holding a local full site build (about 6,400 pages) ran it for about 3.5 hours at 97% CPU, and the next pre-push, with that ignored build output removed, took 268 s; docs/UI.md said the check costs milliseconds and needs no built site",
+        "summary": "scripts/ui check reads every .html under site/public and target/web whenever they exist; on 2026-11-30 a pre-push in a worktree holding a local full site build (about 6,400 pages) ran it for about 3.5 hours, and the next pre-push, with that ignored build output removed, took 268 s; docs/UI.md said the check costs milliseconds and needs no built site",
         "route": "/cockpit/objects/knowledge/s-20261130205301-433f-d385ab81e7fe",
         "source": ".ai/repo/knowledge/curated/s-20261130205301-433f-d385ab81e7fe.md",
         "status": "verified",
@@ -157936,6 +157955,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/a-thrashing-build-host-expires-its-hubs-links",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/a-wiring-check-proves-a-string-not-an-effect",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -171027,8 +171051,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4654,
-      "edges": 10440,
+      "nodes": 4655,
+      "edges": 10441,
       "acyclic": false,
       "truncated": false
     }

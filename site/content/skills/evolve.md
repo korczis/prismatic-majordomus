@@ -211,8 +211,11 @@ the tree's generation; a version string never shows that, because a version is n
 Run the worktree's own `bin/majordomus`: when its crate is the release's, it says it is
 answering through the installed release, and every step of this skill goes through it
 unchanged. Set `MAJORDOMUS_BIN` by hand only in a checkout whose own executable is stale,
-and only after `git diff --quiet <the release's commit> -- apps/majordomus-cli
-rust-toolchain.toml lib bin share` holds; name the release's executable
+and only after `git diff --quiet <the release's commit> -- $MJ_RUST_CRATE_INPUTS lib bin
+share` holds, with the crate's inputs read from `lib/rust_bin.sh`, which declares them (today
+`apps/majordomus-cli rust-toolchain.toml docs/COCKPIT.md site/data/kit/icons.toml`): a list
+typed here missed the last two, so a check could pass on an executable of another generation;
+name the release's executable
 (`libexec/majordomus-cli` under the installed version), never a launcher, which
 `MAJORDOMUS_BIN` refuses to name, and set `MAJORDOMUS_BIN_COMMIT` to that commit. The
 derive of record under the floor stays `majordomus offload derive .`. On 2026-11-10 an

@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "f0ec6d7b8d21c13fcd268007944166475a2932f61cafd47e1041f3ca8d634395",
+    "fingerprint": "556e85f2a35bd8fc9a714672a7fd20e7b0faf2475206e61a3f5536910c81fd56",
     "summary": {
-      "total": 4176,
+      "total": 4177,
       "builtin": 235,
-      "declarative": 3941,
+      "declarative": 3942,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3941
+        "resource": 3942
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3951
+        "implemented": 3952
       },
       "mcp_tools": 219,
-      "mcp_resources": 3999,
+      "mcp_resources": 4000,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100144,7 +100144,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 253,
+        "capabilities": 254,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "aabae7dcf4899ff9e6145dbc24651bc3d1b547b11711fc229b17633f3ca726b7",
+    "fingerprint": "b9d13b7cc9a07c24e2b570c0d4bd16e234c83c9c002b7a756a02bb173c41af9d",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100887,7 +100887,7 @@
       "implementation": 54,
       "intent": 46,
       "issue": 1339,
-      "knowledge": 253,
+      "knowledge": 254,
       "mesh-declaration": 1,
       "milestone": 120,
       "moment": 38,
@@ -108078,7 +108078,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 50804
+        "bytes": 51178
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -108429,7 +108429,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 102482
+        "bytes": 102950
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -127491,6 +127491,22 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/a-thrashing-build-host-expires-its-hubs-links",
+        "kind": "knowledge",
+        "identity": "a-thrashing-build-host-expires-its-hubs-links",
+        "title": "A hub on a build host that thrashes misses its exchange window: links expire and are re-accepted, which reads as mesh flapping",
+        "description": "When a mesh link to a hub flaps while that host builds.",
+        "path": ".ai/repo/knowledge/curated/a-thrashing-build-host-expires-its-hubs-links.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2492,
+        "tags": [
+          "mesh",
+          "hub",
+          "build-host"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/a-wiring-check-proves-a-string-not-an-effect",
         "kind": "knowledge",
         "identity": "a-wiring-check-proves-a-string-not-an-effect",
@@ -130746,12 +130762,12 @@
         "uri": "majordomus://knowledge/s-20261130205301-433f-d385ab81e7fe",
         "kind": "knowledge",
         "identity": "s-20261130205301-433f-d385ab81e7fe",
-        "title": "scripts/ui check reads every .html under site/public and target/web whenever they exist; on 2026-11-30 a pre-push in a worktree holding a local full site build (about 6,400 pages) ran it for about 3.5 hours at 97% CPU, and the next pre-push, with that ignored build output removed, took 268 s; docs/UI.md said the check costs milliseconds and needs no built site",
+        "title": "scripts/ui check reads every .html under site/public and target/web whenever they exist; on 2026-11-30 a pre-push in a worktree holding a local full site build (about 6,400 pages) ran it for about 3.5 hours, and the next pre-push, with that ignored build output removed, took 268 s; docs/UI.md said the check costs milliseconds and needs no built site",
         "description": "Observed as defect about scripts/ui in episode s-20261130205301-433f.",
         "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-d385ab81e7fe.md",
         "section": "knowledge",
         "source_class": "curated",
-        "bytes": 2075,
+        "bytes": 2053,
         "tags": [
           "derived",
           "observation"
@@ -137765,7 +137781,7 @@
         "path": ".ai/repo/skills/evolve/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 16662,
+        "bytes": 16910,
         "tags": [
           "knowledge",
           "review",
@@ -144482,7 +144498,7 @@
       "identity": [
         "id"
       ],
-      "objects": 253
+      "objects": 254
     },
     {
       "name": "mesh-declaration",
