@@ -140,6 +140,7 @@ fn an_enrolled_installed_node_refuses_unverified_provenance_then_installs_and_ha
 
     let home = dir.path().join("home");
     std::fs::create_dir_all(&home).unwrap();
+    let log = dir.path().join("server.log");
     let mut command = Command::new(&launcher);
     without_session_environment(&mut command);
     let mut server = command
@@ -166,7 +167,7 @@ fn an_enrolled_installed_node_refuses_unverified_provenance_then_installs_and_ha
         .env("MAJORDOMUS_REQUIRE_PROVENANCE", "0")
         .stdin(Stdio::piped())
         .stdout(Stdio::null())
-        .stderr(Stdio::null())
+        .stderr(std::fs::File::create(&log).unwrap())
         .spawn()
         .expect("the installed server starts");
 
@@ -209,7 +210,23 @@ fn an_enrolled_installed_node_refuses_unverified_provenance_then_installs_and_ha
         .contains("serve ensure: ready"));
     assert!(!prefix.join("self-update.lock").exists());
 
+    // the follower ends before the server does: with its version file gone this executable is
+    // no installation, so the next round returns nothing and the thread leaves its loop. The
+    // coverage profile the server writes as it exits is then never written while that thread
+    // is inside the loop, which made a measurement of it untrustworthy (28c, run 46637359686)
+    std::fs::remove_file(prefix.join("versions/0.0.9/share/version.txt")).unwrap();
+    wait_for("the follower ends", Duration::from_secs(60), || {
+        std::fs::read_to_string(&log)
+            .unwrap_or_default()
+            .contains("self-update follower ends")
+    });
+
+    // closing stdin stops the server by its own return, so it writes its profile
     drop(server.stdin.take());
+    let until = Instant::now() + Duration::from_secs(60);
+    while Instant::now() < until && server.try_wait().unwrap().is_none() {
+        std::thread::sleep(Duration::from_millis(250));
+    }
     let _ = server.kill();
     let _ = server.wait();
 }
