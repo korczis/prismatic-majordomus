@@ -1,0 +1,28 @@
+id: I4900
+milestone: a-visitor-understands-and-checks-majordomus
+title: "The site probe starts one browser before it starts many, so its first batch never times out cold"
+slug: the-site-probe-warms-its-browser-first
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Before scripts/site-probe hands routes to its parallel pool (the xargs -P$SITE_PROBE_JOBS at scripts/site-probe:443), run one dump_title against a route of the shard and wait for it, so the browser's profile, font and binary caches are warm when the first SITE_PROBE_JOBS workers start at once; a warm-up that itself fails is reported as the browser failing to start, not as a route finding."
+why: "Validate run 46420635398 on the train top 3fe37fe1c61 (PR #3225) failed site-probe-shard (5) with four findings 'the browser did not answer within 90s' on /a-saving-is-measured-not-claimed/, /adrs/adr-0004/, /adrs/adr-0010/ and /adrs/adr-0016/: routes 1-4 of the shard, the first batch of four headless Chrome processes started together. The other 534 routes answered at about 4.6 s each, no overflow was found in 1614 measurements, no member touched those routes or the probe, and the same shard passed on the branch's earlier heads (runs 46375838255, 46249099786). The landing seat treats it as a rerunnable flake; a flake that costs a train's validation slot is worth removing. Diagnosed by prismatic-majordomus-af for the landing seat on 2026-11-30."
+current_state: "scripts/site-probe starts SITE_PROBE_JOBS browser processes at once for the first routes of its shard, each with the 90 s watchdog at scripts/site-probe:153-162."
+desired_state: "The first batch starts after one warmed browser has answered; a cold-start hang shows once, as the warm-up's own failure, instead of as several route findings."
+depends_on: []
+scope:
+  - "scripts/site-probe"
+  - "test/cases"
+non_scope:
+  - "The watchdog's 90 s bound and the shard partition"
+acceptance_criteria:
+  - "scripts/site-probe --self-check passes"
+  - "A case runs the probe with a stand-in browser whose first start sleeps past the bound and shows one warm-up failure, not one finding per route of the first batch"
+validation:
+  - "scripts/site-probe --self-check"
+evidence_required:
+  - "the_site_probe_warms_its_browser_first"
+serves:
+  - "a-visitor-understands-and-checks-majordomus#the-published-page-is-probed"
+created_at: 2026-11-30
+updated_at: 2026-11-30

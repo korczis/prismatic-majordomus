@@ -22908,7 +22908,7 @@
             "A second product catalogue for the site",
             "Audience-specific copies of facts"
           ],
-          "updated_at": "2026-10-18"
+          "updated_at": "2026-11-29"
         }
       },
       {
@@ -85777,6 +85777,368 @@
         }
       },
       {
+        "id": "majordomus://issue/I4869",
+        "kind": "issue",
+        "label": "I4869",
+        "summary": "Every published page carries a complete share contract in its head, and site-check refuses a page that does not",
+        "route": "/cockpit/objects/issue/i4869",
+        "source": ".ai/repo/project/issues/I4869.yaml",
+        "facts": {
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "evidence_required": [
+            "share_contract_refuses_each_mutation",
+            "built_site_passes_share_check"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "A card per page or per section: the tiered renderer is its own issue (I4870)",
+            "JSON-LD structured data, which needs the i18n pass to carry its strings into each copy (I4871)",
+            "The heads of the mounts other generators write (/rustdoc/, the Cockpit and UI snapshots), classified here and migrated by I4872",
+            "The README and homepage copy of the product brief (I4873)",
+            "GitHub's repository social preview, a repository setting with no meta tag"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "site/templates/base.html",
+            "site/templates/404.html",
+            "site/i18n/languages.json",
+            "scripts/lib/site-i18n.mjs",
+            "scripts/lib/share-check.mjs",
+            "scripts/lib/share-check.test.mjs",
+            "scripts/site-check",
+            ".ai/repo/rules/project/every-page-carries-its-share-contract.v1.md",
+            "test/cases/4864_every_page_carries_its_share_contract.sh",
+            "docs/GITHUB_PAGES_ARCHITECTURE.md",
+            ".ai/repo/project/issues/I4869.yaml",
+            ".ai/repo/project/issues/I4870.yaml",
+            ".ai/repo/project/issues/I4871.yaml",
+            ".ai/repo/project/issues/I4872.yaml",
+            ".ai/repo/project/issues/I4873.yaml",
+            ".ai/repo/project/intents/a-visitor-understands-and-checks-majordomus.yaml"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#every-page-carries-its-share-contract"
+          ],
+          "slug": "every-page-carries-its-share-contract",
+          "updated_at": "2026-11-29",
+          "validation": [
+            "node --test scripts/lib/share-check.test.mjs",
+            "bash test/run.sh 4864_every_page_carries_its_share_contract",
+            "scripts/site-build && scripts/site-check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4870",
+        "kind": "issue",
+        "label": "I4870",
+        "summary": "Each sharable landing page has its own share card and every other page its section's, rendered deterministically at build time",
+        "route": "/cockpit/objects/issue/i4870",
+        "source": ".ai/repo/project/issues/I4870.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Two builds of one tree write byte-identical cards",
+            "A card's text overflowing its box, a missing glyph or an unloaded font fails the build",
+            "Added cards stay under 20 MB in total and each under 300 kB"
+          ],
+          "created_at": "2026-11-29",
+          "current_state": "Every page names /images/social-card.png, copied from share/design/brand/social-card.png, whose text lines are typed into share/design/brand/social-card.svg.",
+          "depends_on": [
+            "I4869"
+          ],
+          "evidence_required": [
+            "cards_are_deterministic_and_tiered"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "Cards for pages below the receipt sections (plan, registry, sessions), which keep their section's"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/lib/share-cards.mjs",
+            "scripts/site-build",
+            "site/templates/base.html",
+            "share/design/brand",
+            "site/data/nav.toml"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#every-page-carries-its-share-contract"
+          ],
+          "slug": "tiered-share-cards",
+          "updated_at": "2026-11-29",
+          "validation": [
+            "node --test scripts/lib/share-cards.test.mjs",
+            "scripts/site-build && scripts/site-check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4871",
+        "kind": "issue",
+        "label": "I4871",
+        "summary": "Content pages carry JSON-LD derived from their head, in the page's own language",
+        "route": "/cockpit/objects/issue/i4871",
+        "source": ".ai/repo/project/issues/I4871.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A copy's JSON-LD name and description are the copy's og:title and og:description",
+            "A string carrying </script> cannot end the element"
+          ],
+          "created_at": "2026-11-29",
+          "current_state": "No page carries JSON-LD.",
+          "depends_on": [
+            "I4869"
+          ],
+          "desired_state": "Every content page's JSON-LD parses, agrees with its head and is in its language.",
+          "evidence_required": [
+            "structured_data_agrees_with_the_head"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "Rich-result eligibility, which only Google decides"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "site/templates/base.html",
+            "scripts/lib/site-i18n.mjs",
+            "scripts/lib/share-check.mjs"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#every-page-carries-its-share-contract"
+          ],
+          "slug": "pages-carry-structured-data",
+          "updated_at": "2026-11-29",
+          "validation": [
+            "node --test scripts/lib/share-check.test.mjs"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4872",
+        "kind": "issue",
+        "label": "I4872",
+        "summary": "The mounts other generators write carry the site's share contract: rustdoc, the Cockpit and UI snapshots",
+        "route": "/cockpit/objects/issue/i4872",
+        "source": ".ai/repo/project/issues/I4872.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "share-check holds every /rustdoc/ page to the content contract"
+          ],
+          "created_at": "2026-11-29",
+          "current_state": "share-check reports the foreign pages by mount and holds them to nothing.",
+          "depends_on": [
+            "I4869"
+          ],
+          "desired_state": "No mount is foreign unless its generator offers no head hook.",
+          "evidence_required": [
+            "foreign_mounts_carry_the_contract"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "Indexing the snapshots"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".github/actions/rustdoc",
+            "apps/majordomus-cli/src/ui",
+            "scripts/lib/share-check.mjs"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#every-page-carries-its-share-contract"
+          ],
+          "slug": "foreign-mounts-carry-the-share-contract",
+          "updated_at": "2026-11-29",
+          "validation": [
+            "scripts/site-check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4873",
+        "kind": "issue",
+        "label": "I4873",
+        "summary": "The README and the homepage lead with the problem, the refusal and the first check, and say what Majordomus does not guarantee",
+        "route": "/cockpit/objects/issue/i4873",
+        "source": ".ai/repo/project/issues/I4873.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "homepage-check passes with the declared order and budget",
+            "Every command shown is run by a case"
+          ],
+          "created_at": "2026-11-29",
+          "current_state": "The homepage already declares eight sections, links a recorded challenge and the refusals of the use-case catalogue, and reads the product sentence once (I3134).",
+          "depends_on": [],
+          "desired_state": "A first-time reader of either surface can say what problem it solves, how, what it does not promise, and run the first check.",
+          "evidence_required": [
+            "readme_and_homepage_lead_with_the_problem"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "A new demo engine, a second product catalogue, or figures no measurement supports"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "README.md",
+            "site/data/marketing.toml",
+            "site/data/homepage.toml",
+            "site/templates/index.html"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
+          ],
+          "slug": "readme-and-homepage-lead-with-the-problem",
+          "updated_at": "2026-11-29",
+          "validation": [
+            "scripts/ci/homepage-check",
+            "bash test/run.sh 333_homepage_narrative"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4897",
+        "kind": "issue",
+        "label": "I4897",
+        "summary": "The product sentence says Majordomus checks before it counts, in all six of its projections at once",
+        "route": "/cockpit/objects/issue/i4897",
+        "source": ".ai/repo/project/issues/I4897.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "homepage-check `sentence` passes on the full build with the new sentence",
+            "git grep finds the old sentence in no tracked file but plan records",
+            "Ordered after #3243 (README regions) and I4870 (share cards) land, so the README and the card change once"
+          ],
+          "created_at": "2026-11-30",
+          "depends_on": [
+            "I4873"
+          ],
+          "evidence_required": [
+            "the_product_sentence_checks_before_it_counts"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "Text between majordomus:begin and majordomus:end markers in README.md (I4263, I4861)",
+            "The share-card renderer and its gallery (I4870), which reads the declared sentence"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "site/data/marketing.toml",
+            "README.md",
+            "site/config.toml",
+            "share/design/brand/social-card.svg",
+            "docs/LAUNCH.md",
+            "site/content/docs/launch.md",
+            "site/i18n/cs/memory"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
+          ],
+          "slug": "the-product-sentence-checks-before-it-counts",
+          "updated_at": "2026-11-30",
+          "validation": [
+            "scripts/ci/homepage-check",
+            "bash test/run.sh 333_homepage_narrative"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4898",
+        "kind": "issue",
+        "label": "I4898",
+        "summary": "No gate, finish or check depends on a model call; the copy says that, and a structural test holds it",
+        "route": "/cockpit/objects/issue/i4898",
+        "source": ".ai/repo/project/issues/I4898.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The claim is guaranteed in docs/CLAIMS.yaml and its test fails on a fixture where a gate reaches an advisor",
+            "homepage-check `promises` passes with the reworded copy"
+          ],
+          "created_at": "2026-11-30",
+          "depends_on": [],
+          "evidence_required": [
+            "no_gate_depends_on_a_model_call"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "README.md, which moves with I4897 after #3243 lands",
+            "Removing or changing the advisors themselves"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "docs/CLAIMS.yaml",
+            "site/data/marketing.toml",
+            "site/data/manifesto.toml",
+            "docs/CLI.md",
+            "docs/CONCEPTS.md",
+            "docs/LAUNCH.md",
+            "site/content-src/the-bet-on-a-layer.md",
+            "test/cases"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
+          ],
+          "slug": "no-gate-depends-on-a-model-call",
+          "updated_at": "2026-11-30",
+          "validation": [
+            "scripts/ci/homepage-check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4900",
+        "kind": "issue",
+        "label": "I4900",
+        "summary": "The site probe starts one browser before it starts many, so its first batch never times out cold",
+        "route": "/cockpit/objects/issue/i4900",
+        "source": ".ai/repo/project/issues/I4900.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "scripts/site-probe --self-check passes",
+            "A case runs the probe with a stand-in browser whose first start sleeps past the bound and shows one warm-up failure, not one finding per route of the first batch"
+          ],
+          "created_at": "2026-11-30",
+          "current_state": "scripts/site-probe starts SITE_PROBE_JOBS browser processes at once for the first routes of its shard, each with the 90 s watchdog at scripts/site-probe:153-162.",
+          "depends_on": [],
+          "desired_state": "The first batch starts after one warmed browser has answered; a cold-start hang shows once, as the warm-up's own failure, instead of as several route findings.",
+          "evidence_required": [
+            "the_site_probe_warms_its_browser_first"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "The watchdog's 90 s bound and the shard partition"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "scripts/site-probe",
+            "test/cases"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#the-published-page-is-probed"
+          ],
+          "slug": "the-site-probe-warms-its-browser-first",
+          "updated_at": "2026-11-30",
+          "validation": [
+            "scripts/site-probe --self-check"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -102378,6 +102740,30 @@
         }
       },
       {
+        "id": "majordomus://rule/project.every-page-carries-its-share-contract@1",
+        "kind": "rule",
+        "label": "project.every-page-carries-its-share-contract@1",
+        "summary": "Every page the build publishes is classified, and every content page carries the full share contract in its head",
+        "route": "/cockpit/objects/rule/project-every-page-carries-its-share-contract-1",
+        "source": ".ai/repo/rules/project/every-page-carries-its-share-contract.v1.md",
+        "status": "active",
+        "facts": {
+          "class": "blocking",
+          "depends_on": [
+            "project.homepage-tells-a-declared-story@2",
+            "project.derived-once@1"
+          ],
+          "statement": "Hold the built site, not its templates, to one share contract on every page; a page added anywhere inherits it without being listed, and a page that breaks it stops the publication.",
+          "tags": [
+            "web",
+            "seo",
+            "social",
+            "projections",
+            "publication"
+          ]
+        }
+      },
+      {
         "id": "majordomus://rule/project.every-wait-is-bounded@2",
         "kind": "rule",
         "label": "project.every-wait-is-bounded@2",
@@ -114241,6 +114627,13 @@
         "label": "test/cases/484_the_version_is_authored_once.sh",
         "route": "/cockpit/objects/test/test-cases-484-the-version-is-authored-once-sh",
         "source": "test/cases/484_the_version_is_authored_once.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4864_every_page_carries_its_share_contract.sh",
+        "kind": "test",
+        "label": "test/cases/4864_every_page_carries_its_share_contract.sh",
+        "route": "/cockpit/objects/test/test-cases-4864-every-page-carries-its-share-contract-sh",
+        "source": "test/cases/4864_every_page_carries_its_share_contract.sh"
       },
       {
         "id": "majordomus://test/test/cases/486_rustdoc_composition.sh",
@@ -157255,6 +157648,106 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4869",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4869",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4870",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4870",
+        "target": "majordomus://issue/I4869",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4870",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4871",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4871",
+        "target": "majordomus://issue/I4869",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4871",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4872",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4872",
+        "target": "majordomus://issue/I4869",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4872",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4873",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4873",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4897",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4897",
+        "target": "majordomus://issue/I4873",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4897",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4898",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4898",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4900",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4900",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -160987,6 +161480,21 @@
       {
         "source": "majordomus://rule/project.every-link-and-control-is-tested@1",
         "target": "majordomus://rule/project.ui-conformance@1",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.every-page-carries-its-share-contract@1",
+        "target": "kind:rule",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://rule/project.every-page-carries-its-share-contract@1",
+        "target": "majordomus://rule/project.derived-once@1",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.every-page-carries-its-share-contract@1",
+        "target": "majordomus://rule/project.homepage-tells-a-declared-story@2",
         "kind": "depends_on"
       },
       {
@@ -165196,6 +165704,11 @@
       },
       {
         "source": "majordomus://test/test/cases/484_the_version_is_authored_once.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4864_every_page_carries_its_share_contract.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -170326,8 +170839,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4630,
-      "edges": 10412,
+      "nodes": 4640,
+      "edges": 10436,
       "acyclic": false,
       "truncated": false
     }

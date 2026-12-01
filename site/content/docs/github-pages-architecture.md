@@ -612,6 +612,41 @@ route is typed by hand into a template, the generator or the navigation. `script
 then fetches every declared command route from a running server and reads the deepest command
 page back.
 
+## How a page reads when it is shared
+
+Every page carries its search and share metadata in the head the server sends, and the built
+tree is held to it (rule `project.every-page-carries-its-share-contract`, issue I4869).
+
+<div class="overflow-x-auto" tabindex="0">
+
+| Where | What it writes |
+|---|---|
+| `site/templates/base.html` | robots, `<title>`, description, canonical, `og:type`, `og:site_name`, `og:locale` (the page's language through `site/i18n/languages.json` `locales`), `og:title`, `og:description`, `og:url`, `og:image` with `og:image:type`, `og:image:width` and `og:image:height` read from the asset by `get_image_metadata`, `og:image:alt`, `twitter:card`, `twitter:image`, `twitter:image:alt` |
+| a page template | its own `title`, `description`, `ogtitle` and `ogdescription` blocks; `404.html` overrides `robots`, `identity` and `ogurl` so the error page is noindex and names no canonical |
+| `scripts/lib/site-i18n.mjs` `shareTags` | after translation, on every page and copy: `og:locale`, one `og:locale:alternate` per other language its hreflang alternates name, `og:url` equal to the canonical, `twitter:title` and `twitter:description` from the finished Open Graph values |
+| `scripts/lib/share-check.mjs` | judges the built tree (below); `scripts/site-check` section 13n relays it |
+
+</div>
+
+
+`share-check` gives every HTML file one class, derived and never listed: **foreign** (below a
+mount `docs/generated/web.json` composes or `.ai/repo/ci/pages.yaml` holds as a snapshot),
+**redirect** (a Zola alias), **error** (`404.html`) or **content** (everything else, a new file
+included). A content page owes one non-empty title, description and canonical and every Open
+Graph and Twitter singleton; a canonical that resolves to a content page of the build which is
+its own canonical; an image whose decoded type and size are the declared ones, under 500 kB;
+locales that agree with the language and the alternates; alternates that answer back; and no
+tag, Markdown, template marker, loopback address or local path in any value. A sitemap entry
+is an indexable content page whose canonical is itself. It prints the derived inventory
+(published, content, indexable, noindex, redirect, error and foreign pages, and the share
+assets) on every run.
+
+**Adding a page** needs nothing here: a page that extends `base.html` (directly or through
+`page.html` or `screen.html`) inherits the head and the check, and its copy in every language
+inherits the locale and the alternates. Give it a specific `title` and `description` in its
+front matter or blocks; the check refuses an empty one, not a dull one. The tests are
+`scripts/lib/share-check.test.mjs` and `test/cases/4864_every_page_carries_its_share_contract.sh`.
+
 ## Responsive strategy
 
 Mobile-first: base classes describe the phone layout, `sm:`/`md:`/`lg:`/`xl:` add columns.

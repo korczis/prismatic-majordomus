@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "5a4c3664b6a62c6ba91fb98689d206c5e5ad9ad415d7bf6a5c1e15c66d739f87",
+    "fingerprint": "340432b7ca4e95836253bd202595ad407c5193feb6242980d653f662e6b5f0ca",
     "summary": {
-      "total": 4152,
+      "total": 4162,
       "builtin": 235,
-      "declarative": 3917,
+      "declarative": 3927,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3917
+        "resource": 3927
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3927
+        "implemented": 3937
       },
       "mcp_tools": 219,
-      "mcp_resources": 3975,
+      "mcp_resources": 3985,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1335,
+        "capabilities": 1343,
         "capability_ids": []
       },
       {
@@ -100607,7 +100607,7 @@
         "title": "rule",
         "description": "Declarative objects of kind 'rule' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 192,
+        "capabilities": 193,
         "capability_ids": []
       },
       {
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 716,
+        "capabilities": 717,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "4e4fc4e7b112e3a666face2bc9fd82f02205d60a82c10201c3dd8bdcb1f5347c",
+    "fingerprint": "8d818e6e140bbc7ded3c25abde97d3639d8c94873666defc2d2dfda7c45b458c",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1335,
+      "issue": 1343,
       "knowledge": 233,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -100895,12 +100895,12 @@
       "profile": 4,
       "prompt": 5,
       "release-record": 46,
-      "rule": 192,
+      "rule": 193,
       "scope": 1,
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 716,
+      "test": 717,
       "use-case": 49,
       "workspace": 1
     },
@@ -108321,7 +108321,7 @@
         "title": "GitHub Pages architecture",
         "path": "docs/GITHUB_PAGES_ARCHITECTURE.md",
         "source_class": "document",
-        "bytes": 65413
+        "bytes": 68089
       },
       {
         "uri": "majordomus://document/docs/GITHUB_PAGES_PERFORMANCE.md",
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 147709
+        "bytes": 148569
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -112195,7 +112195,7 @@
         "path": ".ai/repo/project/intents/a-visitor-understands-and-checks-majordomus.yaml",
         "section": "project",
         "source_class": "intent",
-        "bytes": 2874
+        "bytes": 3459
       },
       {
         "uri": "majordomus://intent/an-authorised-node-connects-from-anywhere",
@@ -127202,6 +127202,94 @@
         "bytes": 5843
       },
       {
+        "uri": "majordomus://issue/I4869",
+        "kind": "issue",
+        "identity": "I4869",
+        "title": "Every published page carries a complete share contract in its head, and site-check refuses a page that does not",
+        "description": "site/templates/base.html, the site's one head emitter, gives every page og:locale from a locale map declared beside the site's languages (site/i18n/languages.json), og:image with og:image:type, og:image:width and og:image:height read from the served asset by get_image_metadata, og:image:alt, and twitter:title, twitter:description, twitter:image:alt; the homepage's og:title is its title; the 404 page is noindex and names no canonical. The i18n pass (scripts/lib/site-i18n.mjs, shareTags) sets og:locale on every page and copy, emits og:locale:alternate from the same alternates it emits as hreflang, sets og:url to the canonical, and writes twitter:title and twitter:description from the finished og:title and og:description (a Tera block's text cannot be emitted twice, and the copies are translated after the template). A new validator, scripts/lib/share-check.mjs, reads every HTML file of the built tree, classifies each by a rule derived from the tree and the declarations that compose it (content, redirect, error, or a mount another generator writes: the static directories docs/generated/web.json composes and the snapshots .ai/repo/ci/pages.yaml holds), and refuses a content page whose head is incomplete, conflicting, unresolvable or unsafe; scripts/site-check relays it, so validate.yml's site-build job and pages.yml's deploy job (scripts/pages check) both stop on it.",
+        "path": ".ai/repo/project/issues/I4869.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 7501
+      },
+      {
+        "uri": "majordomus://issue/I4870",
+        "kind": "issue",
+        "identity": "I4870",
+        "title": "Each sharable landing page has its own share card and every other page its section's, rendered deterministically at build time",
+        "description": "A build-time renderer (Playwright, already a site dependency, with a vendored OFL font so no system fallback is used) draws a 1200x630 PNG card per sharable landing page (homepage, features, why, use cases, domains, method, essays, section indexes) and per section and language for every other page, each content-addressed from its title, summary, locale, design fingerprint and renderer version, never from the repository's commit. base.html names the card of the page or of its section; share-check (I4869) already refuses a card whose type or size is not the asset's. A gallery of every card and the parsed heads beside local LinkedIn, Facebook, X and search compositions, labelled as local simulations, is kept as a CI artifact.",
+        "path": ".ai/repo/project/issues/I4870.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2515
+      },
+      {
+        "uri": "majordomus://issue/I4871",
+        "kind": "issue",
+        "identity": "I4871",
+        "title": "Content pages carry JSON-LD derived from their head, in the page's own language",
+        "description": "base.html emits WebSite on the homepage and WebPage with a BreadcrumbList from the page's ancestors on every content page, every string escaped for a script element and taken from the same title, description and canonical the head carries; SoftwareSourceCode on the homepage from project.json (repository, licence, language). The i18n pass carries each string into the copy's language as it does the description; share-check refuses JSON that does not parse, a url other than the canonical, an inLanguage other than the page's, and any type the visible page does not support (no offers, ratings or reviews).",
+        "path": ".ai/repo/project/issues/I4871.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1859
+      },
+      {
+        "uri": "majordomus://issue/I4872",
+        "kind": "issue",
+        "identity": "I4872",
+        "title": "The mounts other generators write carry the site's share contract: rustdoc, the Cockpit and UI snapshots",
+        "description": "The rustdoc reference (about 4,100 pages) gets a head fragment through rustdoc's --html-in-header naming the site, a locale and the reference's section card; the Cockpit and UI snapshots (about 2,100 pages) are classified as the record surfaces they are, noindex, with their section's metadata from their own renderer. share-check then holds each to the content contract instead of counting it as foreign.",
+        "path": ".ai/repo/project/issues/I4872.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1603
+      },
+      {
+        "uri": "majordomus://issue/I4873",
+        "kind": "issue",
+        "identity": "I4873",
+        "title": "The README and the homepage lead with the problem, the refusal and the first check, and say what Majordomus does not guarantee",
+        "description": "The README opens on one sentence and two paths (try it, see a refusal), one reproduced refusal from a recorded run, the three problems (an unverified done, a session without a handover, parallel work in one space) each with its mechanism and its limit, the path from install to the first task, who it suits and who it does not, and what it does not do (finish is a contract, not a sandbox; scope overlap is reported, not locked; records are not memory of every conversation). The homepage's declared sections say the same from the same sources, with one primary and one secondary call. Every claim is audited against docs/CLAIMS.yaml and its evidence before it is strengthened.",
+        "path": ".ai/repo/project/issues/I4873.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2205
+      },
+      {
+        "uri": "majordomus://issue/I4897",
+        "kind": "issue",
+        "identity": "I4897",
+        "title": "The product sentence says Majordomus checks before it counts, in all six of its projections at once",
+        "description": "Change the one declared product sentence from \\\"Your AI agents say the work is done. Majordomus makes them prove it.\\\" to \\\"Your AI agents say the work is done. Majordomus checks before it counts.\\\" in one slice, in every projection homepage-check's `sentence` check binds word for word: site/data/marketing.toml [hero] title and subtitle (the declaration), README.md's bold line, site/config.toml's description, share/design/brand/social-card.svg, docs/LAUNCH.md (projected to site/content/docs/launch.md), and the tagline site/data/generated/project.json derives, together with the Czech translation memory entries of the old sentence.",
+        "path": ".ai/repo/project/issues/I4897.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3673
+      },
+      {
+        "uri": "majordomus://issue/I4898",
+        "kind": "issue",
+        "identity": "I4898",
+        "title": "No gate, finish or check depends on a model call; the copy says that, and a structural test holds it",
+        "description": "Replace the absolute \\\"never invokes a model\\\" with the claim the code supports: no gate, `finish`, `check` or derive depends on a model call, and the optional advisors (majordomus reasoning, scripts/advisor-consult, share/advisors.yaml, ADR 0098) are consulted only on request and never decide acceptance. Declare it in docs/CLAIMS.yaml with a structural test that fails when a gate, the finish contract or a check reaches an advisor adapter, and reword every hand-written projection to it.",
+        "path": ".ai/repo/project/issues/I4898.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2637
+      },
+      {
+        "uri": "majordomus://issue/I4900",
+        "kind": "issue",
+        "identity": "I4900",
+        "title": "The site probe starts one browser before it starts many, so its first batch never times out cold",
+        "description": "Before scripts/site-probe hands routes to its parallel pool (the xargs -P$SITE_PROBE_JOBS at scripts/site-probe:443), run one dump_title against a route of the shard and wait for it, so the browser's profile, font and binary caches are warm when the first SITE_PROBE_JOBS workers start at once; a warm-up that itself fails is reported as the browser failing to start, not as a route finding.",
+        "path": ".ai/repo/project/issues/I4900.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2407
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -134999,6 +135087,24 @@
         ]
       },
       {
+        "uri": "majordomus://rule/project.every-page-carries-its-share-contract@1",
+        "kind": "rule",
+        "identity": "project.every-page-carries-its-share-contract@1",
+        "title": "Every page the build publishes is classified, and every content page carries the full share contract in its head",
+        "description": "Every HTML file of the built site is a content page, a redirect, an error page or a page of a mount another generator writes, by a rule derived from the tree and the declarations that compose it. A content page carries one title, description and canonical, the full Open Graph and Twitter set with an image whose declared type and size are the served asset's, and a locale agreeing with its language and its hreflang alternates; scripts/lib/share-check.mjs refuses one that does not, through scripts/site-check, before the site is published.",
+        "path": ".ai/repo/rules/project/every-page-carries-its-share-contract.v1.md",
+        "section": "rules",
+        "source_class": "rule",
+        "bytes": 6001,
+        "tags": [
+          "web",
+          "seo",
+          "social",
+          "projections",
+          "publication"
+        ]
+      },
+      {
         "uri": "majordomus://rule/project.every-wait-is-bounded@2",
         "kind": "rule",
         "identity": "project.every-wait-is-bounded@2",
@@ -139995,7 +140101,7 @@
         "identity": "test/cases/333_homepage_narrative.sh",
         "path": "test/cases/333_homepage_narrative.sh",
         "source_class": "case",
-        "bytes": 39042
+        "bytes": 47268
       },
       {
         "uri": "majordomus://test/test/cases/3340_a_fresh_init_leaves_doctor_clean.sh",
@@ -141636,6 +141742,14 @@
         "path": "test/cases/484_the_version_is_authored_once.sh",
         "source_class": "case",
         "bytes": 8507
+      },
+      {
+        "uri": "majordomus://test/test/cases/4864_every_page_carries_its_share_contract.sh",
+        "kind": "test",
+        "identity": "test/cases/4864_every_page_carries_its_share_contract.sh",
+        "path": "test/cases/4864_every_page_carries_its_share_contract.sh",
+        "source_class": "case",
+        "bytes": 3804
       },
       {
         "uri": "majordomus://test/test/cases/486_rustdoc_composition.sh",
@@ -144128,7 +144242,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1335
+      "objects": 1343
     },
     {
       "name": "knowledge",
@@ -144225,7 +144339,7 @@
         "id",
         "version"
       ],
-      "objects": 192
+      "objects": 193
     },
     {
       "name": "scope",
@@ -144290,7 +144404,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 716
+      "objects": 717
     },
     {
       "name": "use-case",

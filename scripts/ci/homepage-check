@@ -80,6 +80,15 @@
 #               og:description) and the built homepage title say exactly it, in its own case
 #   scenarios   the hero offers the challenge first, then exactly the use cases terminal.json
 #               derives from the recorded refusals, in their order, each linking its built page
+#   limits      the homepage says where each answer stops: one visible data-limits element
+#               inside #refuses renders every bullet of README.md's Limitations section, as
+#               readme.json carries it, whole and in order, and links /limitations/; each
+#               language copy renders as many bullets (I4873)
+#   picker      "What slows you down": the data-why-picker list names exactly the Why
+#               catalogue's featured stable moments, in its order, each an anchored <details>
+#               whose command, claim and recorded use case are the catalogue's joins (I4873b)
+#   story       each step of the recorded story links its own step of the use case's page,
+#               and that page carries the step's anchor (I4873b)
 #   nodes       each problem card and lifecycle step names exactly the features the product
 #               model derives for it (a domain's, or those whose commands contain the step's)
 #   product     the hero opens the product: the first interface a person opens, as the data
@@ -96,7 +105,10 @@
 #   indexing    a page below a section nav.toml lists under [indexing] unlisted carries
 #               <meta name="robots" content="noindex"> and is absent from sitemap.xml; every
 #               other page has no noindex it did not ask for in its own front matter and is
-#               present in sitemap.xml; nothing marked noindex is in the sitemap
+#               present in sitemap.xml, unless its canonical names another page: such a page
+#               is a duplicate (a copy of an article written in another language), and it is
+#               out of the sitemap (rule project.every-page-carries-its-share-contract, I4869);
+#               nothing marked noindex is in the sitemap
 #
 # Output: one `OK`/`FAIL` line per check in site-check's format. Exit 0 clean, 10 findings,
 # 12 when site/public or a declaration it reads is missing.
@@ -482,6 +494,165 @@ elif sc:
     bad("scenarios", "; ".join(sc))
 else:
     ok("scenarios", f"the hero offers the challenge and the {len(want_sc)} use case(s) the recorded refusals derive, each linking its page")
+
+# limits (I4873): the homepage says where each answer stops. One visible element marked
+# data-limits, inside the #refuses section, renders every bullet of README.md's Limitations
+# section as scripts/generate-site-data extracts it into readme.json: as many list items as
+# bullets, each item the whole bullet in order. Markdown is reduced the way it renders (a
+# link to its text, code and emphasis markers dropped; underscores are kept, since an
+# identifier carries them), entities and typographic quotes are normalised on both sides.
+# Every language copy of the homepage renders as many items, its words being a translation.
+def plain_text(s):
+    s = html.unescape(re.sub(r"<[^>]+>", " ", s))
+    s = s.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
+    # an inline tag removed before punctuation leaves "reported , never": close that gap
+    s = re.sub(r"\s+([,.;:!?)])", r"\1", " ".join(s.split()))
+    return re.sub(r"([(])\s+", r"\1", s)
+
+def plain_md(s):
+    s = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", s)
+    s = re.sub(r"`([^`]*)`", r"\1", s)
+    s = re.sub(r"(\*\*|\*)(?=\S)(.+?)(?<=\S)\1", r"\2", s)
+    return plain_text(s)
+
+def element_at(doc, start):
+    """the whole element whose opening tag begins at start, nested divs counted."""
+    depth, i = 0, start
+    for m in re.finditer(r"<(/?)div\b[^>]*>", doc[start:]):
+        depth += -1 if m.group(1) else 1
+        if depth == 0:
+            return doc[start:start + m.end()]
+    return doc[start:]
+
+def limits_block(doc):
+    """(the data-limits element, its problems) in one rendered homepage."""
+    probs = []
+    opens = list(re.finditer(r"<div\b[^>]*\bdata-limits\b[^>]*>", doc))
+    if not opens:
+        return None, ["the homepage renders no data-limits block, so it does not say where each answer stops"]
+    if len(opens) > 1:
+        probs.append(f"the homepage renders {len(opens)} data-limits blocks, not one")
+    m = opens[0]
+    if re.search(r'\bhidden\b|x-show|x-cloak|display:\s*none', m.group(0)):
+        probs.append("the data-limits block is hidden")
+    sec = re.search(r'<section\b[^>]*\bid="refuses"[^>]*>', doc)
+    end = doc.find("</section>", sec.end()) if sec else -1
+    if not sec or not (sec.end() <= m.start() < end):
+        probs.append("the data-limits block is not inside the #refuses section")
+    return element_at(doc, m.start()), probs
+
+rdm = load_own(["limits"], "site/data/generated/readme.json")
+lim_md = rdm.get("limitations_md") or ""
+want_lim = [plain_md(item) for item in re.split(r"(?m)^- ", lim_md)[1:]]
+lm = []
+if missing_inputs.get("limits"):
+    pass
+elif not want_lim:
+    lm.append("readme.json carries no Limitations bullets, so the homepage has nothing to say where it stops")
+else:
+    block, probs = limits_block(home)
+    lm.extend(probs)
+    if block is not None:
+        got = [plain_text(li) for li in re.findall(r"<li\b[^>]*>(.*?)</li>", block, re.S)]
+        if len(got) != len(want_lim):
+            lm.append(f"the data-limits block renders {len(got)} item(s), README.md's Limitations have {len(want_lim)}")
+        absent = [w[:60] for w, g in zip(want_lim, got) if w != g]
+        if absent:
+            lm.append(f"the data-limits block does not render {len(absent)} of the {len(want_lim)} Limitations bullet(s) as written: {absent!r}")
+        if not re.search(r'href="[^"]*/limitations/"', block):
+            lm.append("the data-limits block does not link /limitations/")
+    # every language copy of the homepage renders as many items (its words are a translation)
+    for lang in sorted(d for d in os.listdir(pub) if re.fullmatch(r"[a-z]{2}", d)):
+        lp = os.path.join(pub, lang, "index.html")
+        if not os.path.exists(lp):
+            continue
+        lblock, lprobs = limits_block(open(lp).read())
+        lm.extend(f"/{lang}/: {x}" for x in lprobs)
+        if lblock is not None:
+            n = len(re.findall(r"<li\b", lblock))
+            if n != len(want_lim):
+                lm.append(f"/{lang}/: the data-limits block renders {n} item(s), README.md's Limitations have {len(want_lim)}")
+if missing_inputs.get("limits"):
+    bad("limits", f"{', '.join(missing_inputs['limits'])} missing, so where the homepage stops is not judged")
+elif lm:
+    bad("limits", "; ".join(lm))
+else:
+    ok("limits", f"the homepage renders all {len(want_lim)} of README.md's Limitations bullets, whole, inside #refuses, in every language, and links /limitations/")
+
+# picker (I4873b): the problem picker is the Why catalogue's featured moments and nothing else,
+# each joined as partials/why-picker.html joins it: its first command, the first claim it
+# declares (when the claims matrix holds it), and the first of its use cases whose recorded run passed.
+why_cat = load_own(["picker"], "site/data/registry/why.json")
+caps_pk = load_own(["picker"], "site/data/generated/capabilities.json")
+ucat_pk = load_own(["picker"], "site/data/generated/catalogue.json")
+pk = []
+if not missing_inputs.get("picker"):
+    feat = [w for w in why_cat.get("moments", []) if w.get("status") == "stable" and w.get("featured")]
+    mb = re.search(r"<ol\b[^>]*\bdata-why-picker\b[^>]*>(.*?)</ol>", home, re.S)
+    if not feat:
+        pk.append("why.json declares no featured stable moment, so the picker has nothing to offer")
+    elif not mb:
+        pk.append("the homepage renders no data-why-picker list")
+    else:
+        items = re.split(r"(?=<details\b)", mb.group(1))[1:]
+        got = [re.search(r'data-why-moment="([^"]+)"', it).group(1) if re.search(r'data-why-moment="([^"]+)"', it) else "?" for it in items]
+        want = [w["id"] for w in feat]
+        if got != want:
+            pk.append(f"the picker offers {got}, why.json features {want}")
+        by_id = {w["id"]: w for w in feat}
+        for it, mid in zip(items, got):
+            w = by_id.get(mid)
+            if not w:
+                continue
+            if f'id="problem-{mid}"' not in it:
+                pk.append(f"{mid} has no #problem-{mid} anchor")
+            if w.get("route") and f'{w["route"]}"' not in it:
+                pk.append(f"{mid} does not link its moment page {w['route']}")
+            cmds = w.get("commands") or []
+            c = re.search(r'data-why-command="([^"]+)"', it)
+            if cmds and (not c or c.group(1) != cmds[0]):
+                pk.append(f"{mid} names command {c.group(1) if c else None!r}, why.json's first is {cmds[0]!r}")
+            first = (w.get("claims") or [None])[0]
+            cl = [x["id"] for x in caps_pk.get("claims", []) if first and x.get("id") == first]
+            k = re.search(r'data-why-claim="([^"]+)"', it)
+            if cl and (not k or k.group(1) != cl[0]):
+                pk.append(f"{mid} names claim {k.group(1) if k else None!r}, the first it declares is {cl[0]!r}")
+            ok_uc = [u["id"] for u in ucat_pk.get("use_cases", []) if u.get("id") in (w.get("use_cases") or []) and (u.get("evidence") or {}).get("result") == "pass"]
+            u = re.search(r'data-why-use-case="([^"]+)"', it)
+            if ok_uc and (not u or u.group(1) != ok_uc[0]):
+                pk.append(f"{mid} names use case {u.group(1) if u else None!r}, its first with a passing run is {ok_uc[0]!r}")
+            if u and u.group(1) not in ok_uc:
+                pk.append(f"{mid} offers use case {u.group(1)!r}, whose recorded run did not pass")
+if missing_inputs.get("picker"):
+    bad("picker", f"{', '.join(missing_inputs['picker'])} missing, so the problem picker is not judged")
+elif pk:
+    bad("picker", "; ".join(pk))
+else:
+    ok("picker", f"the problem picker offers the {len(feat)} featured moment(s) of why.json, each anchored and joined to its command, claim and a passing recorded run")
+
+# story (I4873b): the recorded story is a way into the recorded run: each step links its step
+# on the use case's own page, and that page carries the anchor
+st = []
+sm = re.search(r'<ol\b[^>]*\bdata-recorded-story="([^"]+)"[^>]*>(.*?)</ol>', home, re.S)
+if sm:
+    ucid, body = sm.group(1), sm.group(2)
+    steps = re.findall(r'<a href="[^"]*/use-cases/([^/"]+)/#step-([^"]+)" data-story-step="([^"]+)"', body)
+    lis = len(re.findall(r"<li\b", body))
+    if len(steps) != lis:
+        st.append(f"{lis - len(steps)} of the story's {lis} step(s) link no step of the recorded run")
+    page = os.path.join(pub, "use-cases", ucid, "index.html")
+    ptext = open(page).read() if os.path.exists(page) else ""
+    for u, anchor_id, sid in steps:
+        if u != ucid or anchor_id != sid:
+            st.append(f"step {sid} links /use-cases/{u}/#step-{anchor_id}, not its own step of {ucid}")
+        elif f'id="step-{sid}"' not in ptext:
+            st.append(f"/use-cases/{ucid}/ carries no #step-{sid}")
+if not sm:
+    ok("story", "the homepage renders no recorded story, so there is nothing to link")
+elif st:
+    bad("story", "; ".join(st))
+else:
+    ok("story", f"each of the recorded story's {len(steps)} step(s) opens its own step of /use-cases/{ucid}/")
 
 # nodes (I3224): each problem card and each lifecycle step names exactly the features the
 # product model derives for it, in weight order: a problem its domain's stable features, a
@@ -1432,6 +1603,7 @@ for loc in re.findall(r"<loc>([^<]+)</loc>", sitemap):
     path = re.sub(r"^https?://[^/]+", "", html.unescape(loc)) or "/"
     locs.add(path)
 noindex_re = re.compile(r'<meta name="robots" content="noindex">')
+canonical_re = re.compile(r'<link rel="canonical" href="([^"]*)">')
 problems = []
 pages = 0
 for dirpath, _, files in site_walk():
@@ -1448,13 +1620,19 @@ for dirpath, _, files in site_walk():
     # the whole head, not a prefix of it: a long description must not hide the robots meta
     has_noindex = bool(noindex_re.search(text.split("</head>", 1)[0]))
     in_sitemap = path in locs
+    # a page that names another page canonical is that page's duplicate: never in the sitemap
+    canon = canonical_re.search(text.split("</head>", 1)[0])
+    canon_path = (re.sub(r"^https?://[^/]+", "", html.unescape(canon.group(1))) or "/") if canon else path
+    duplicate = canon_path != path
+    if duplicate and in_sitemap:
+        problems.append(f"{path} names {canon_path} canonical and is in sitemap.xml")
     if by_policy and not has_noindex:
         problems.append(f"{path} is below an unlisted section and carries no noindex")
     if by_policy and in_sitemap:
         problems.append(f"{path} is below an unlisted section and is in sitemap.xml")
     if has_noindex and in_sitemap:
         problems.append(f"{path} carries noindex and is in sitemap.xml")
-    if not has_noindex and not in_sitemap:
+    if not has_noindex and not in_sitemap and not duplicate:
         problems.append(f"{path} is indexable and absent from sitemap.xml")
 if problems:
     for p in problems[:12]:
@@ -1462,7 +1640,7 @@ if problems:
     if len(problems) > 12:
         bad("indexing", f"... and {len(problems) - 12} more")
 else:
-    ok("indexing", f"{pages} page(s): everything below {', '.join('/' + u + '/' for u in unlisted) or 'no section'} is noindex and out of the sitemap, and every other page is indexable and in it")
+    ok("indexing", f"{pages} page(s): everything below {', '.join('/' + u + '/' for u in unlisted) or 'no section'} is noindex and out of the sitemap, and every other page is indexable and in it, but for the duplicates that name another page canonical")
 
 sys.exit(10 if fails else 0)
 PY

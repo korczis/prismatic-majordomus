@@ -1,0 +1,37 @@
+id: I4897
+milestone: a-visitor-understands-and-checks-majordomus
+title: "The product sentence says Majordomus checks before it counts, in all six of its projections at once"
+slug: the-product-sentence-checks-before-it-counts
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Change the one declared product sentence from \"Your AI agents say the work is done. Majordomus makes them prove it.\" to \"Your AI agents say the work is done. Majordomus checks before it counts.\" in one slice, in every projection homepage-check's `sentence` check binds word for word: site/data/marketing.toml [hero] title and subtitle (the declaration), README.md's bold line, site/config.toml's description, share/design/brand/social-card.svg, docs/LAUNCH.md (projected to site/content/docs/launch.md), and the tagline site/data/generated/project.json derives, together with the Czech translation memory entries of the old sentence."
+why: "The claims audit of 2026-11-30 for I4873 marked the sentence an overclaim: Majordomus refuses unfinished work, while an agent proves nothing. The product sentence is the owner's wording (I3134), so the owner was asked. Record: session e9374997-d38f-434d-a0bc-2ec2cf9370a2 (prismatic-majordomus-46), AskUserQuestion, 2026-11-30 at about 18:55Z. The question asked whether to change the hero sentence, which the audit marked as an overclaim (Majordomus refuses unfinished work, but agents need not prove anything; the sentence reads \"Your AI agents say the work is done. Majordomus makes them prove it.\"), in all six projections in a separate slice. The owner chose the option marked recommended, verbatim: \"'…checks before it counts.'\", that is \"Your AI agents say the work is done. Majordomus checks before it counts.\" The owner-facing question rendered with broken diacritics; the options were unambiguous. Relayed to prismatic-majordomus-af by prismatic-majordomus-46 the same evening."
+current_state: "Measured on feature/I4873-readme-and-homepage-lead-with-the-problem at 1ee5d5c502b: the old sentence is in README.md, site/data/marketing.toml, site/config.toml, share/design/brand/social-card.svg, docs/LAUNCH.md and site/content/docs/launch.md, in three Czech memory files (site/i18n/cs/memory/70.jsonl, 9d.jsonl, a8.jsonl), and in the record of I3843. homepage-check `sentence` refuses any projection that differs from the declaration."
+desired_state: "Every projection reads the new sentence, homepage-check `sentence` passes on the built site, the social card renders it without overflow, the Czech homepage carries an admitted translation of it, and no tracked file outside the plan records still carries the old one."
+depends_on:
+  - I4873
+scope:
+  - "site/data/marketing.toml"
+  - "README.md"
+  - "site/config.toml"
+  - "share/design/brand/social-card.svg"
+  - "docs/LAUNCH.md"
+  - "site/content/docs/launch.md"
+  - "site/i18n/cs/memory"
+non_scope:
+  - "Text between majordomus:begin and majordomus:end markers in README.md (I4263, I4861)"
+  - "The share-card renderer and its gallery (I4870), which reads the declared sentence"
+acceptance_criteria:
+  - "homepage-check `sentence` passes on the full build with the new sentence"
+  - "git grep finds the old sentence in no tracked file but plan records"
+  - "Ordered after #3243 (README regions) and I4870 (share cards) land, so the README and the card change once"
+validation:
+  - "scripts/ci/homepage-check"
+  - "bash test/run.sh 333_homepage_narrative"
+evidence_required:
+  - "the_product_sentence_checks_before_it_counts"
+serves:
+  - "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
+created_at: 2026-11-30
+updated_at: 2026-11-30

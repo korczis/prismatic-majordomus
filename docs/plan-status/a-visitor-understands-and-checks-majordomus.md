@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-visitor-understands-and-checks-majordomus](https://majordomus.dev/plan/a-visitor-understands-and-checks-majordomus/) | ACTIVE | 6/8 | 1 | 0 | 1 | 0 | 0 | The hero links every recorded refusal and the challenge, every problem and step leads to its derived features and evidence, and the published page is probed after deploy. |
+| [a-visitor-understands-and-checks-majordomus](https://majordomus.dev/plan/a-visitor-understands-and-checks-majordomus/) | ACTIVE | 6/16 | 5 | 4 | 1 | 0 | 0 | The hero links every recorded refusal and the challenge, every problem and step leads to its derived features and evidence, and the published page is probed after deploy. |
 
 ## Issues
 
@@ -23,6 +23,14 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3324](https://majordomus.dev/plan/i3324/) | DONE | 2 | I3223 | After every deploy the published homepage's hero choices are probed and found reachable |
 | [I3843](https://majordomus.dev/plan/i3843/) | READY | 1 | I3134 | The homepage title says the product sentence as declared, and in Czech on the Czech homepage |
 | [I4530](https://majordomus.dev/plan/i4530/) | ACTIVE | 0 | — | The live site is probed in a real browser after every deploy and release, and the deploy is held to what it shows |
+| [I4869](https://majordomus.dev/plan/i4869/) | READY | 0 | — | Every published page carries a complete share contract in its head, and site-check refuses a page that does not |
+| [I4870](https://majordomus.dev/plan/i4870/) | BLOCKED | 1 | I4869 | Each sharable landing page has its own share card and every other page its section's, rendered deterministically at build time |
+| [I4871](https://majordomus.dev/plan/i4871/) | BLOCKED | 1 | I4869 | Content pages carry JSON-LD derived from their head, in the page's own language |
+| [I4872](https://majordomus.dev/plan/i4872/) | BLOCKED | 1 | I4869 | The mounts other generators write carry the site's share contract: rustdoc, the Cockpit and UI snapshots |
+| [I4873](https://majordomus.dev/plan/i4873/) | READY | 0 | — | The README and the homepage lead with the problem, the refusal and the first check, and say what Majordomus does not guarantee |
+| [I4897](https://majordomus.dev/plan/i4897/) | BLOCKED | 1 | I4873 | The product sentence says Majordomus checks before it counts, in all six of its projections at once |
+| [I4898](https://majordomus.dev/plan/i4898/) | READY | 0 | — | No gate, finish or check depends on a model call; the copy says that, and a structural test holds it |
+| [I4900](https://majordomus.dev/plan/i4900/) | READY | 0 | — | The site probe starts one browser before it starts many, so its first batch never times out cold |
 
 ## Findings
 
@@ -31,3 +39,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4530` | shares .github/workflows/pages.yml with I4532; they may not run concurrently |
 | WARN | `scope_conflict` | `I4530` | shares .github/workflows/pages.yml with I4533; they may not run concurrently |
 | WARN | `scope_conflict` | `I4530` | shares .github/workflows/pages.yml with I4569; they may not run concurrently |
+| WARN | `scope_conflict` | `I4530` | shares test/cases/4563_the_live_site_is_probed_in_a_real_browser.sh with I4898; they may not run concurrently |
+| WARN | `scope_conflict` | `I4530` | shares test/cases/4563_the_live_site_is_probed_in_a_real_browser.sh with I4900; they may not run concurrently |
+| WARN | `scope_conflict` | `I4869` | shares test/cases/4864_every_page_carries_its_share_contract.sh with I4898; they may not run concurrently |
+| WARN | `scope_conflict` | `I4869` | shares test/cases/4864_every_page_carries_its_share_contract.sh with I4900; they may not run concurrently |
+| WARN | `scope_conflict` | `I4873` | shares site/data/marketing.toml with I4898; they may not run concurrently |
+| WARN | `scope_conflict` | `I4898` | shares test/cases with I4900; they may not run concurrently |

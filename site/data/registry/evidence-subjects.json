@@ -26530,6 +26530,29 @@
       ],
       "findings": []
     },
+    "rule:project.every-page-carries-its-share-contract": {
+      "kind": "rule",
+      "id": "project.every-page-carries-its-share-contract",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:4864_every_page_carries_its_share_contract",
+          "path": "test/cases/4864_every_page_carries_its_share_contract.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/4864_every_page_carries_its_share_contract.sh",
+            ".ai/repo/rules/project/every-page-carries-its-share-contract.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [
+        "scripts/lib/share-check.test.mjs"
+      ],
+      "findings": []
+    },
     "rule:project.every-wait-is-bounded": {
       "kind": "rule",
       "id": "project.every-wait-is-bounded",
