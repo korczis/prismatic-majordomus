@@ -81,6 +81,25 @@ pub struct Subject {
     /// cannot redirect, so the snapshot writes one page per name that sends a reader on, and
     /// only when the page it leads to is in the snapshot: never a redirect to nothing.
     pub redirects: &'static [(&'static str, &'static str)],
+    /// Routes whose answer is read from what the commit does not hold: the forge's open
+    /// pull requests, the nearest validated run, the machines the mesh sees. Every page of
+    /// such a route is written as it read, but nothing it links to joins the snapshot
+    /// through it, and the views it is asked with a key of the minute (`?pr=…`) are no
+    /// page at all, so the page set is the commit's and a redeploy of one commit swaps no
+    /// page (I4925). A link to such a view leads to the live page and is not counted as
+    /// left out: no bound would ever hold it.
+    pub(crate) volatile: &'static [Volatile],
+}
+
+/// A route whose answer is read from what the commit does not hold ([`Subject::volatile`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Volatile {
+    /// The route: its own page and every view of it are read at the minute.
+    pub(crate) route: &'static str,
+    /// The query keys whose views name what only that minute had (a pull request, a node),
+    /// and so are no page; `None` for every key. A view by a key of the commit's (an issue
+    /// of the plan) stays a page: it is reached through the commit's own screens.
+    pub(crate) minute_keys: Option<&'static [&'static str]>,
 }
 
 /// The UI's snapshot (ADR 0141).
@@ -99,6 +118,36 @@ pub const UI: Subject = Subject {
     // publication holds no page of it until its public-safe form exists (I2984).
     withheld: &[crate::ui::peers::ROUTE],
     redirects: crate::ui::observatory::REDIRECTS,
+    // The PR Drain and the Dashboard's pull-request panel list the forge's open pull
+    // requests at the minute of the read (213 one deploy, 309 the next), and Evidence lists
+    // the claims of the nearest validated run (54, then 20): measured between gh-pages
+    // 49d22de0be6 and 7e87aca410a, two deploys of ce920ad21fc (I4925). The drain's
+    // inspector of an issue (`?issue=`) reads `plan.issues` and is linked from the Issues,
+    // Roadmap, Milestone and Intent screens, so it stays a page; its pull requests, tabs
+    // and search are the forge's. A claim's view is linked from Evidence alone, so none
+    // is a page. The Mesh names the machines the mesh sees as it reads.
+    volatile: &[
+        Volatile {
+            route: crate::ui::prs::ROUTE,
+            minute_keys: Some(&["pr", "disposition", "lane", "q"]),
+        },
+        Volatile {
+            route: crate::ui::prs::PANEL,
+            minute_keys: None,
+        },
+        Volatile {
+            route: crate::ui::dashboard::PULL_REQUESTS_PANEL,
+            minute_keys: None,
+        },
+        Volatile {
+            route: crate::ui::evidence::ROUTE,
+            minute_keys: None,
+        },
+        Volatile {
+            route: crate::ui::mesh::ROUTE,
+            minute_keys: Some(&["node"]),
+        },
+    ],
 };
 
 /// The Cockpit's snapshot (ADR 0147).
@@ -118,6 +167,18 @@ pub const COCKPIT: Subject = Subject {
     // a publication (ADR 0014, docs/COCKPIT.md).
     withheld: &["/cockpit/continuity"],
     redirects: &[],
+    // both draw the last recorded forge observation: the open pull requests and the trains
+    // the landing seat has pushed, whatever they were at the minute of the read
+    volatile: &[
+        Volatile {
+            route: "/cockpit/integration",
+            minute_keys: None,
+        },
+        Volatile {
+            route: "/cockpit/trains",
+            minute_keys: None,
+        },
+    ],
 };
 
 /// Every subject there is a snapshot of.
@@ -155,7 +216,9 @@ pub struct Snapshot {
     /// The asset files copied beside the pages.
     pub assets: Vec<String>,
     /// UI pages a page links to that are not in the snapshot: past the bound, or a query no
-    /// file can stand for. Each link to one leads to the live page.
+    /// file can stand for. Each link to one leads to the live page. Neither what a
+    /// [`Subject::volatile`] page links to nor a volatile route's view is listed: what the
+    /// forge said at the minute of the read is no part of the commit's list.
     pub left_out: Vec<String>,
     /// The bound the run was given.
     pub limit: usize,
@@ -199,23 +262,37 @@ pub fn render(
     // taken one page per family in turn (a family is a route and the one key it is asked
     // with: every rule's inspector, every issue's), so that a bound leaves each family the
     // same share instead of the first long list all of it.
+    //
+    // The order is the pages' own, never the order a reading met them in: families take
+    // their turn by name and each gives its least page first, so a screen that lists its
+    // links in another order, or a family met a page later, leaves the page set as it was
+    // (I4925). The bound is then the only thing that decides what a family's share holds.
     let mut seeds: VecDeque<String> = seeds.into();
     let mut seen: BTreeSet<String> = seeds.iter().cloned().collect();
-    let mut families: Vec<(String, VecDeque<String>)> = Vec::new();
-    let mut turn = 0usize;
+    let mut families: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut served: Option<String> = None;
     let mut pages: BTreeMap<String, String> = BTreeMap::new();
-    let mut rendered: Vec<(String, String)> = Vec::new();
+    let mut rendered: Vec<(String, String, String)> = Vec::new();
     let mut assets: BTreeSet<String> = BTreeSet::new();
     while pages.len() < limit.max(1) {
         let target = match seeds.pop_front() {
             Some(seed) => seed,
             None => {
-                // the next family that still has a page, starting after the last one served
-                let waiting = families.len();
-                let next = (0..waiting)
-                    .map(|i| (turn + i) % waiting)
-                    .find(|i| !families[*i].1.is_empty());
-                let Some(i) = next else {
+                // the next family by name after the last one served, around to the first;
+                // a family is dropped the moment it is empty, so every one here has a page
+                let next = served
+                    .as_ref()
+                    .and_then(|last| {
+                        families
+                            .range::<String, _>((
+                                std::ops::Bound::Excluded(last),
+                                std::ops::Bound::Unbounded,
+                            ))
+                            .next()
+                    })
+                    .or_else(|| families.iter().next())
+                    .map(|(name, _)| name.clone());
+                let Some(name) = next else {
                     stopped_by = "complete";
                     break;
                 };
@@ -223,11 +300,13 @@ pub fn render(
                     stopped_by = "budget";
                     break;
                 }
-                turn = i + 1;
-                match families[i].1.pop_front() {
-                    Some(target) => target,
-                    None => break,
+                let queue = families.get_mut(&name).expect("a family just named");
+                let target = queue.pop_first().expect("a family here is never empty");
+                if queue.is_empty() {
+                    families.remove(&name);
                 }
+                served = Some(name);
+                target
             }
         };
         let Some(file) = subject.page_file(&target) else {
@@ -245,23 +324,22 @@ pub fn render(
             continue;
         }
         let html = response.body.text().into_owned();
+        // what a volatile page links to is what the forge or a run said at this minute: it
+        // reaches the reader on this page and the snapshot through no other
+        let follows = !subject.is_volatile(&target);
         for link in links(&html) {
             let link = unescape(&link);
             if let Some(name) = subject.asset_name(&link) {
                 assets.insert(name);
-            } else if subject.page_file(&link).is_some() {
+            } else if follows && subject.page_file(&link).is_some() {
                 let key = subject.canonical(&link);
                 if seen.insert(key.clone()) {
-                    let family = family(&key);
-                    match families.iter_mut().find(|(name, _)| *name == family) {
-                        Some((_, queue)) => queue.push_back(key),
-                        None => families.push((family, VecDeque::from([key]))),
-                    }
+                    families.entry(family(&key)).or_default().insert(key);
                 }
             }
         }
         pages.insert(target.clone(), file.clone());
-        rendered.push((file, html));
+        rendered.push((target, file, html));
     }
 
     // the assets first: a page names only the ones the snapshot holds
@@ -290,7 +368,10 @@ pub fn render(
     let mut left_out: BTreeSet<String> = BTreeSet::new();
     let mut frame: Option<String> = None;
     let home = std::env::var_os("HOME").map(PathBuf::from);
-    for (file, html) in &rendered {
+    for (target, file, html) in &rendered {
+        // a volatile page's links are relinked like any other's, and what they miss is no
+        // part of the commit's list of what was left out
+        let mut missed = BTreeSet::new();
         let page = rewrite(
             subject,
             html,
@@ -299,7 +380,11 @@ pub fn render(
             &held,
             &outside,
             &origin,
-            &mut left_out,
+            if subject.is_volatile(target) {
+                &mut missed
+            } else {
+                &mut left_out
+            },
         );
         let page = without_machine_paths(&page, root, home.as_deref());
         write(&dir, file, &page)?;
@@ -406,30 +491,61 @@ fn relink_into(
 /// snapshot, where a link into a Cockpit that was not yet published was led to the live
 /// page with the path it meant: those paths are what a reader of the UI will follow first,
 /// so they are read before the bound can leave them out. No list of them is kept anywhere.
+///
+/// The seeds are the commit's whatever was written before (I4925). A UI read after an
+/// earlier Cockpit snapshot led its links to that snapshot's pages instead of the live page:
+/// such a link is a seed too, by the page it was led to, so a second reading of one commit
+/// seeds what the first did. And a [`Subject::volatile`] page of the UI seeds only the
+/// Cockpit pages it names by path (a capability its source lines cite, which the code
+/// decides), never a view asked with a query (an object of a pull request the forge listed
+/// at that minute).
 pub fn cockpit_seeds(root: &Path) -> Vec<String> {
     let mut seeds: Vec<String> = crate::cockpit::static_routes()
         .iter()
         .map(|(path, _)| path.to_string())
         .filter(|path| COCKPIT.page_file(path).is_some())
         .collect();
+    // a link led to the live page with the path it meant, or one led to a page an earlier
+    // Cockpit snapshot holds, in the order the page names them
     let wanted = regex::Regex::new(&format!(
-        r##"{}#({}/[^"#&<> ]*)"##,
-        regex::escape(LIVE_PAGE),
-        regex::escape(COCKPIT.prefix)
+        r##"{live}#({cockpit}/[^"#&<> ]*)|(?:"|&quot;)({cockpit}/[^"#?&<> ]*)"##,
+        live = regex::escape(LIVE_PAGE),
+        cockpit = regex::escape(COCKPIT.prefix)
     ))
-    .expect("the pattern of a link the UI led to its live page compiles");
-    let ui = root.join(GENERATED_ROOT).join(UI.id);
-    let mut names: Vec<String> = pages_of(root, &UI)
+    .expect("the pattern of a link the UI led into the Cockpit compiles");
+    let held: BTreeMap<String, String> = pages_of(root, &COCKPIT)
         .unwrap_or_default()
-        .into_values()
+        .into_iter()
+        .map(|(target, file)| {
+            let directory = file.strip_suffix("index.html").unwrap_or(&file).to_string();
+            (format!("{}/{directory}", COCKPIT.prefix), target)
+        })
         .collect();
+    let ui = root.join(GENERATED_ROOT).join(UI.id);
+    let page_of: BTreeMap<String, String> = pages_of(root, &UI)
+        .unwrap_or_default()
+        .into_iter()
+        .map(|(target, file)| (file, target))
+        .collect();
+    let mut names: Vec<&String> = page_of.keys().collect();
     crate::order::canonical_strings(&mut names);
-    for file in names.into_iter().map(|name| ui.join(name)) {
-        let Ok(html) = std::fs::read_to_string(&file) else {
+    for name in names {
+        let Ok(html) = std::fs::read_to_string(ui.join(name)) else {
             continue;
         };
+        let volatile = UI.is_volatile(&page_of[name]);
         for found in wanted.captures_iter(&html) {
-            let target = COCKPIT.canonical(&unescape(&found[1]));
+            let target = match (found.get(1), found.get(2)) {
+                (Some(live), _) => COCKPIT.canonical(&unescape(live.as_str())),
+                (None, Some(led)) => match held.get(&unescape(led.as_str())) {
+                    Some(target) => target.clone(),
+                    None => continue,
+                },
+                (None, None) => continue,
+            };
+            if volatile && target.contains('?') {
+                continue;
+            }
             if COCKPIT.page_file(&target).is_some() && !seeds.contains(&target) {
                 seeds.push(target);
             }
@@ -610,6 +726,9 @@ impl Subject {
             })
             .filter(|(k, _)| self.fragment.is_empty() || k != self.fragment)
             .collect();
+        if pairs.iter().any(|(k, _)| self.is_minute_key(route, k)) {
+            return None; // a view of what the forge said at this minute: only a process answers it
+        }
         match pairs.as_slice() {
             [] => Some(format!("{base}index.html")),
             [(k, v)] if !k.is_empty() && !v.is_empty() => {
@@ -617,6 +736,58 @@ impl Subject {
             }
             _ => None,
         }
+    }
+}
+
+impl Subject {
+    /// Whether `target`, a route with or without its query, is one of [`Subject::volatile`].
+    ///
+    /// ```text
+    /// /ui/prs           volatile: its page is written, its links are not followed
+    /// /ui/prs?pr=3275   volatile: and no page at all
+    /// /ui/prsx          not: only shares letters
+    /// ```
+    fn is_volatile(&self, target: &str) -> bool {
+        self.volatile_route(target).is_some()
+    }
+
+    /// The [`Volatile`] whose route `target` is a page of, with or without its query.
+    fn volatile_route(&self, target: &str) -> Option<&Volatile> {
+        let path = target.split(['?', '#']).next().unwrap_or(target);
+        let route = if path.len() > self.prefix.len() {
+            path.trim_end_matches('/')
+        } else {
+            path
+        };
+        self.volatile.iter().find(|v| v.route == route)
+    }
+
+    /// Whether `key` asks `route` for what only the minute of the read had: such a view is
+    /// no page of the snapshot under any bound.
+    ///
+    /// ```text
+    /// /ui/prs   pr      the minute's: a pull request the forge listed
+    /// /ui/prs   issue   the commit's: an issue of the plan
+    /// ```
+    fn is_minute_key(&self, route: &str, key: &str) -> bool {
+        match self.volatile_route(route).map(|v| v.minute_keys) {
+            Some(None) => true,
+            Some(Some(keys)) => keys.contains(&key),
+            None => false,
+        }
+    }
+
+    /// Whether `target` is a view [`Subject::is_minute_key`] says no bound holds.
+    fn is_minute_view(&self, target: &str) -> bool {
+        let target = target.split('#').next().unwrap_or(target);
+        let Some((route, query)) = target.split_once('?') else {
+            return false;
+        };
+        query
+            .split('&')
+            .filter_map(|pair| pair.split('=').next())
+            .filter(|k| !k.is_empty() && (self.fragment.is_empty() || *k != self.fragment))
+            .any(|k| self.is_minute_key(route, &decode(k)))
     }
 }
 
@@ -787,7 +958,10 @@ fn relink(
             return format!("{}{target}{fragment}", up(file));
         }
         let missing = subject.canonical(link);
-        left_out.insert(missing.clone());
+        if !subject.is_minute_view(&missing) {
+            // a view of the minute is no page under any bound: not left out, only live
+            left_out.insert(missing.clone());
+        }
         return format!("{}{LIVE_PAGE}#{}", up(file), missing);
     }
     let bare = link.split('#').next().unwrap_or(link);
@@ -1458,12 +1632,18 @@ mod tests {
             root.path(),
             &COCKPIT,
             &|request| cockpit.handle(request),
-            seeds,
+            seeds.clone(),
             &topology,
             400,
             600,
         )
         .expect("the Cockpit's snapshot");
+        // the UI's links now lead into that snapshot, and a second reading is seeded the same
+        assert_eq!(
+            cockpit_seeds(root.path()),
+            seeds,
+            "the seeds do not depend on a Cockpit snapshot written before"
+        );
 
         // the UI's files were corrected: a link into the Cockpit names a page it holds
         let (held, _) = cockpit_links(&first.dir, &first.pages);
@@ -1494,5 +1674,230 @@ mod tests {
             None,
             "not a snapshot's surface"
         );
+    }
+
+    #[test]
+    fn a_volatile_route_is_a_page_and_its_views_are_not() {
+        assert!(UI.is_volatile("/ui/prs"));
+        assert!(UI.is_volatile("/ui/prs/"));
+        assert!(UI.is_volatile("/ui/prs?pr=3275#checks"));
+        assert!(!UI.is_volatile("/ui/prsx"), "only shares letters");
+        assert!(!UI.is_volatile("/ui"));
+        assert!(COCKPIT.is_volatile("/cockpit/trains"));
+        assert_eq!(UI.page_file("/ui/prs").as_deref(), Some("prs/index.html"));
+        assert_eq!(
+            UI.page_file("/ui/panels/drain?fragment").as_deref(),
+            Some("panels/drain/index.html"),
+            "the panel itself is a page"
+        );
+        assert_eq!(
+            UI.page_file("/ui/prs?pr=3275"),
+            None,
+            "this minute's pull request"
+        );
+        for minute in [
+            "/ui/prs?disposition=ready",
+            "/ui/prs?lane=repair",
+            "/ui/prs?q=x",
+        ] {
+            assert_eq!(
+                UI.page_file(minute),
+                None,
+                "{minute}: the forge's tabs and search"
+            );
+        }
+        assert_eq!(
+            UI.page_file("/ui/mesh?node=641bdb94"),
+            None,
+            "a node seen at the minute"
+        );
+        assert_eq!(UI.page_file("/ui/mesh").as_deref(), Some("mesh/index.html"));
+        assert_eq!(
+            COCKPIT.page_file("/cockpit/integration?pr=1"),
+            None,
+            "every view of a route with no key of the commit's"
+        );
+        // a view by a key of the commit's stays a page, though its route is volatile: the
+        // issue inspector reads the plan; a claim's view is linked from Evidence alone
+        assert_eq!(
+            UI.page_file("/ui/prs?issue=I0001").as_deref(),
+            Some("prs/_issue/I0001/index.html")
+        );
+        assert_eq!(UI.page_file("/ui/evidence?claim=c"), None);
+        assert!(UI.is_minute_view("/ui/prs?pr=7#checks"));
+        assert!(
+            UI.is_minute_view("/ui/prs?issue=I1&pr=7"),
+            "any key of the minute"
+        );
+        assert!(!UI.is_minute_view("/ui/prs?issue=I1"));
+        assert!(!UI.is_minute_view("/ui/prs"), "the route itself is a page");
+        assert!(
+            !UI.is_minute_view("/ui/roadmap?milestone=M1"),
+            "not a volatile route"
+        );
+        assert!(COCKPIT.is_minute_view("/cockpit/trains?train=28f"));
+        // a link to a volatile view leads to the live page and is not counted as left out
+        let outside = Outside {
+            kept: Vec::new(),
+            rebased: Vec::new(),
+            snapshots: Vec::new(),
+        };
+        let mut left = BTreeSet::new();
+        let go = |l: &str, left: &mut BTreeSet<String>| {
+            relink(
+                &UI,
+                l,
+                "index.html",
+                &BTreeMap::new(),
+                &BTreeSet::new(),
+                &outside,
+                left,
+            )
+        };
+        assert_eq!(
+            go("/ui/prs?pr=7", &mut left),
+            "live/index.html#/ui/prs?pr=7"
+        );
+        assert!(left.is_empty(), "{left:?}");
+        go("/ui/roadmap?milestone=M1", &mut left);
+        go("/ui/prs?issue=I0001", &mut left);
+        assert_eq!(
+            left.into_iter().collect::<Vec<_>>(),
+            ["/ui/prs?issue=I0001", "/ui/roadmap?milestone=M1"],
+            "a page past the bound is, an issue inspector of the drain too"
+        );
+    }
+
+    /// Two snapshots of one commit hold one page set and say the same about what they left
+    /// out, though the forge answered differently each time and every other page named its
+    /// links in another order (I4925: two deploys of ce920ad21fc
+    /// swapped 34 UI and 205 Cockpit pages).
+    #[test]
+    fn two_snapshots_of_one_commit_hold_one_page_set() {
+        let repo = crate::synthetic::SyntheticRepository::new(crate::synthetic::Shape::default())
+            .expect("a synthetic repository");
+        let ctx = repo.context().expect("a context");
+        let share = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../share");
+        let ui = crate::ui::Ui::new(std::sync::Arc::clone(&ctx), "0.0.0-test", Some(&share));
+        let seeds = || -> Vec<String> {
+            crate::ui::SCREENS
+                .iter()
+                .map(|s| s.route.to_string())
+                .chain(crate::ui::PANELS.iter().map(|p| p.to_string()))
+                .collect()
+        };
+        let root = tempfile::tempdir().unwrap();
+        let topology =
+            crate::web::discover::discover(root.path(), crate::web::discover::Runtime::full())
+                .expect("a topology");
+        // The UI at minute `n`: a volatile page names this minute's pull request and a page
+        // that exists only now, and on an odd minute every other page first names all its
+        // links again, last to first, so a reading meets them in the opposite order.
+        let minute = |n: u32| {
+            let ui = &ui;
+            move |request: &Request| -> Response {
+                if request
+                    .query
+                    .iter()
+                    .any(|(_, v)| v.starts_with("of-minute-"))
+                {
+                    return Response::new(
+                        200,
+                        "text/html; charset=utf-8",
+                        "<main></main>".to_string(),
+                    );
+                }
+                let response = ui.handle(request);
+                if response.status != 200 || !response.content_type.starts_with("text/html") {
+                    return response;
+                }
+                let html = response.body.text().into_owned();
+                let first = if UI.is_volatile(&request.path) {
+                    format!(
+                        r#"<a href="/ui/prs?pr={n}">#{n}</a><a href="/ui/governance?rule=of-minute-{n}">r</a><a href="/ui/prs?issue=of-minute-{n}">i</a>"#
+                    )
+                } else if n % 2 == 1 {
+                    links(&html)
+                        .iter()
+                        .rev()
+                        .map(|l| format!(r#"<a href="{l}">again</a>"#))
+                        .collect()
+                } else {
+                    String::new()
+                };
+                Response::new(200, response.content_type, format!("{first}{html}"))
+            }
+        };
+        let bound = seeds().len() + 24;
+        let read = |n: u32| {
+            render(root.path(), &UI, &minute(n), seeds(), &topology, bound, 600)
+                .expect("a snapshot")
+        };
+        let (one, two) = (read(0), read(1));
+        assert_eq!(
+            one.stopped_by,
+            "limit",
+            "the bound decided: {}",
+            one.pages.len()
+        );
+        assert_eq!(two.stopped_by, "limit");
+        let keys = |s: &Snapshot| s.pages.keys().cloned().collect::<Vec<_>>();
+        assert_eq!(keys(&one), keys(&two), "one commit, one page set");
+        assert_eq!(one.pages, two.pages, "and one file for each");
+        assert_eq!(
+            one.left_out, two.left_out,
+            "and one list of what was left out"
+        );
+        for snapshot in [&one, &two] {
+            assert!(
+                !snapshot
+                    .pages
+                    .keys()
+                    .chain(snapshot.left_out.iter())
+                    .any(|p| UI.is_minute_view(p) || p.contains("of-minute-")),
+                "nothing of the minute: {:?}",
+                snapshot.pages.keys().collect::<Vec<_>>()
+            );
+            assert!(
+                snapshot.pages.contains_key(crate::ui::prs::ROUTE),
+                "the drain itself is"
+            );
+        }
+        // the page still names this minute's pull request, as the live page
+        let drain = std::fs::read_to_string(two.dir.join("prs/index.html")).unwrap();
+        assert!(
+            drain.contains("live/index.html#/ui/prs?pr=1"),
+            "the drain names it"
+        );
+        // and the drain's inspector of an issue is a page when a screen of the commit's links
+        // it: over a repository with a plan, the Issues screen's issues are read there
+        let planned = crate::synthetic::SyntheticRepository::planned();
+        let planned_ui = crate::ui::Ui::new(
+            std::sync::Arc::clone(&planned.context().expect("a context")),
+            "0.0.0-test",
+            Some(&share),
+        );
+        let planned_root = tempfile::tempdir().unwrap();
+        let planned_topology = crate::web::discover::discover(
+            planned_root.path(),
+            crate::web::discover::Runtime::full(),
+        )
+        .expect("a topology");
+        let held = render(
+            planned_root.path(),
+            &UI,
+            &|request| planned_ui.handle(request),
+            seeds(),
+            &planned_topology,
+            seeds().len() + 400,
+            600,
+        )
+        .expect("a snapshot of a repository with a plan");
+        assert!(
+            held.pages.keys().any(|p| p.starts_with("/ui/prs?issue=")),
+            "an issue inspector: {:?}",
+            held.pages.keys().collect::<Vec<_>>()
+        );
+        assert!(!held.pages.keys().any(|p| UI.is_minute_view(p)));
     }
 }
