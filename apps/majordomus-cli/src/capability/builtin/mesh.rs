@@ -33,7 +33,7 @@ use crate::mesh::journal::{
     blocked_reason, ClaimMode, Cursor, CursorError, MeshEvent, SessionInfo, StreamId,
     StreamLiveness,
 };
-use crate::mesh::link::{LinkReply, RefusalCode, Signed, HELLO_PATH, SYNC_PATH};
+use crate::mesh::link::{LinkReply, RefusalCode, Signed, HELLO_PATH, RELAY_PATH, SYNC_PATH};
 use crate::mesh::page::{self, ClaimBrief, Query, Summary, View};
 use crate::mesh::records::{
     select as select_records, RecordKind, RecordList, RecordQuery, RecordWrite, RecordWriteAnswer,
@@ -2008,6 +2008,13 @@ fn mesh_link_sync(ctx: &Context, input: Signed) -> Result<LinkReply, CapabilityE
     })
 }
 
+fn mesh_link_relay(ctx: &Context, input: Signed) -> Result<LinkReply, CapabilityError> {
+    Ok(match ctx.mesh.cooperation() {
+        Some(c) => ctx.mesh.relays().accept(&c, ctx.executions.store(), &input),
+        None => not_active(ctx),
+    })
+}
+
 /// The module.
 pub fn module() -> ModuleDescriptor {
     module! {
@@ -2507,6 +2514,21 @@ pub fn module() -> ModuleDescriptor {
             }
             // a sync round is signed under the link's key and verified before anything is ingested
             .authenticates_its_input(),
+            capability! {
+                id: "mesh.link.relay",
+                kind: CapabilityKind::Command,
+                title: "Relay one execution to a trusted node",
+                description: "What a trusted runtime of this repository posts to follow one execution this runtime holds, for a person watching it on another computer through that runtime (I4884, ADR 0244): a request signed by the requesting node's key under its own domain, naming its card, the runtime it asks, the execution and the last sequence it holds. Admitted only when the card is well-formed, the signature is its key's, the timestamp is within the skew, the request is addressed to this runtime, the repository is this one, the key is trusted here and a slot is free among the 8 relays one run admits; the first check that fails decides the refusal, by the link protocol's typed codes, counted and listed with the other refused link messages. Answered, signed, with the execution's snapshot and its events after the cursor, read from the same store and through the same replay as this node's own live channel, held open up to 3 s when there is none yet. It reads: nothing in it starts, cancels or confirms anything, and the only state it changes is the relay's slot.",
+                input: Signed,
+                output: LinkReply,
+                stability: Stability::Experimental,
+                exposure: Exposure { mcp: None, http: post(RELAY_PATH), cli: None },
+                tags: ["mesh", "cooperation", "link", "executions"],
+                handler: mesh_link_relay,
+            }
+            // a relay request is signed by the reading node and verified against the trust
+            // policy before anything is read; it changes only its own relay slot (ADR 0244)
+            .authenticates_its_input(),
         ],
     }
 }
@@ -2661,6 +2683,7 @@ mod tests {
             ),
             ("mesh.link.hello", None, HELLO_PATH),
             ("mesh.link.sync", None, SYNC_PATH),
+            ("mesh.link.relay", None, RELAY_PATH),
         ];
         let ids: Vec<&str> = m
             .capabilities

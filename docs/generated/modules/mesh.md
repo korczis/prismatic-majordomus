@@ -5,7 +5,7 @@
 
 The mesh of this process: discovery — authenticated observations of other running Majordomus instances in one registry — and cooperation — authenticated links to trusted runtimes of the same repository, replicating sessions, claims, handovers and reviews through one journal every runtime folds into the same state. Discovery grants nothing; a link is admitted per peer, and nothing a peer sends executes anything here.
 
-Stability: experimental. Capabilities: 33.
+Stability: experimental. Capabilities: 34.
 
 ## `mesh.beat` — Say a session is making progress
 
@@ -385,6 +385,27 @@ The link handshake another runtime posts: a signed hello carrying its runtime ca
 | benchmark | required |
 | provenance | builtin majordomus_cli::capability::builtin::mesh |
 | tags | mesh, cooperation, link |
+
+| input | type | required | description |
+|---|---|---|---|
+| `body` | object | yes | The message. |
+| `sig` | string | yes | Hex Ed25519 over the domain and the canonical JSON of `body`. |
+
+Output: `LinkReply`.
+
+## `mesh.link.relay` — Relay one execution to a trusted node
+
+What a trusted runtime of this repository posts to follow one execution this runtime holds, for a person watching it on another computer through that runtime (I4884, ADR 0244): a request signed by the requesting node's key under its own domain, naming its card, the runtime it asks, the execution and the last sequence it holds. Admitted only when the card is well-formed, the signature is its key's, the timestamp is within the skew, the request is addressed to this runtime, the repository is this one, the key is trusted here and a slot is free among the 8 relays one run admits; the first check that fails decides the refusal, by the link protocol's typed codes, counted and listed with the other refused link messages. Answered, signed, with the execution's snapshot and its events after the cursor, read from the same store and through the same replay as this node's own live channel, held open up to 3 s when there is none yet. It reads: nothing in it starts, cancels or confirms anything, and the only state it changes is the relay's slot.
+
+| | |
+|---|---|
+| kind | command |
+| stability | experimental |
+| HTTP | `POST /api/v1/mesh/link/relay` |
+| cache | — |
+| benchmark | required |
+| provenance | builtin majordomus_cli::capability::builtin::mesh |
+| tags | mesh, cooperation, link, executions |
 
 | input | type | required | description |
 |---|---|---|---|

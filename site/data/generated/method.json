@@ -38,7 +38,7 @@
     }
   ],
   "diagrams": {
-    "axes": "flowchart TD\n    I[\"Intent<br/><small>one task, started once</small>\"]\n    A0[\"Profile<br/><small>4 profiles</small>\"]\n    A1[\"Workflow<br/><small>4 workflows</small>\"]\n    C[\"Capability<br/><small>237 · declared once</small>\"]\n    I --> A0 --> A1 --> C\n    S0[\"Command line<br/><small>130 of 237</small>\"]\n    C --> S0\n    S1[\"HTTP + OpenAPI<br/><small>224 of 237</small>\"]\n    C --> S1\n    S2[\"MCP tools and resources<br/><small>220 of 237</small>\"]\n    C --> S2\n    M([\"Model<br/><small>chosen per run · named in no file of the layer</small>\"])\n    A1 -. \"executed by\" .-> M",
+    "axes": "flowchart TD\n    I[\"Intent<br/><small>one task, started once</small>\"]\n    A0[\"Profile<br/><small>4 profiles</small>\"]\n    A1[\"Workflow<br/><small>4 workflows</small>\"]\n    C[\"Capability<br/><small>239 · declared once</small>\"]\n    I --> A0 --> A1 --> C\n    S0[\"Command line<br/><small>130 of 239</small>\"]\n    C --> S0\n    S1[\"HTTP + OpenAPI<br/><small>226 of 239</small>\"]\n    C --> S1\n    S2[\"MCP tools and resources<br/><small>221 of 239</small>\"]\n    C --> S2\n    M([\"Model<br/><small>chosen per run · named in no file of the layer</small>\"])\n    A1 -. \"executed by\" .-> M",
     "governance": "flowchart TD\n    L0[\"Doctrine<br/><small>10 principles · years</small>\"]\n    L1[\"Policy<br/><small>3 projections · months to years</small>\"]\n    L2[\"Rule<br/><small>50 rules · months</small>\"]\n    L3[\"Enforcement<br/><small>50 validators · the implementation that answers it</small>\"]\n    L4[\"Diagnostic<br/><small>4 reporting commands · one run</small>\"]\n    L0 --> L1 --> L2 --> L3 --> L4\n    L4 -. \"exit 10 · the commit does not land\" .-> L2"
   },
   "example": {
@@ -62,9 +62,9 @@
   "exposure": {
     "by_module": [
       {
-        "capabilities": 33,
+        "capabilities": 34,
         "cli": 10,
-        "http": 30,
+        "http": 31,
         "mcp": 28,
         "module": "mesh"
       },
@@ -76,18 +76,18 @@
         "module": "plan"
       },
       {
+        "capabilities": 9,
+        "cli": 6,
+        "http": 9,
+        "mcp": 8,
+        "module": "executions"
+      },
+      {
         "capabilities": 8,
         "cli": 7,
         "http": 8,
         "mcp": 8,
         "module": "continuity"
-      },
-      {
-        "capabilities": 8,
-        "cli": 6,
-        "http": 8,
-        "mcp": 7,
-        "module": "executions"
       },
       {
         "capabilities": 8,
@@ -496,14 +496,14 @@
         "module": "web"
       }
     ],
-    "capabilities": 237,
+    "capabilities": 239,
     "combinations": [
       {
         "count": 119,
         "surfaces": "cli + http + mcp"
       },
       {
-        "count": 99,
+        "count": 100,
         "surfaces": "http + mcp"
       },
       {
@@ -511,7 +511,7 @@
         "surfaces": "cli"
       },
       {
-        "count": 6,
+        "count": 7,
         "surfaces": "http"
       },
       {
@@ -531,12 +531,12 @@
         "label": "Command line"
       },
       {
-        "count": 224,
+        "count": 226,
         "id": "http",
         "label": "HTTP + OpenAPI"
       },
       {
-        "count": 220,
+        "count": 221,
         "id": "mcp",
         "label": "MCP tools and resources"
       }

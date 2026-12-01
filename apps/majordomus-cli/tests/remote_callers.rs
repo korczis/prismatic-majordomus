@@ -173,7 +173,7 @@ fn a_signed_link_message_from_another_host_reaches_its_handler() {
     let ids: Vec<&str> = signed.iter().map(|c| c.id.as_str()).collect();
     assert_eq!(
         ids,
-        ["mesh.link.hello", "mesh.link.sync", "mesh.register"],
+        ["mesh.link.hello", "mesh.link.relay", "mesh.link.sync", "mesh.register"],
         "a signed input is declared by exactly the handlers that verify one"
     );
     for c in signed {

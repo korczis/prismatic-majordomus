@@ -65,7 +65,8 @@ IPv4-mapped form a dual-stack socket reports — runs a capability only when:
    `signed_input`), and only a command whose effect is `process_state` may declare it: a
    signature proves who sent a message, not that its sender may change tracked files here.
    Today exactly three capabilities declare it: `mesh.link.hello`, `mesh.link.sync` and
-   `mesh.register`.
+   `mesh.register` — and, since ADR 0244, `mesh.link.relay`, a trusted node's read of one
+   execution, which changes nothing but its own relay slot.
 
 Everything else is refused before its handler runs, with one new error category,
 `forbidden` (HTTP 403), carrying one sentence on every transport

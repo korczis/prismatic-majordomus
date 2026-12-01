@@ -754,6 +754,15 @@
         "status": "query"
       },
       {
+        "id": "capability:executions.follow",
+        "kind": "capability",
+        "label": "executions.follow",
+        "summary": "Follow an execution another node runs",
+        "route": "/cockpit/capabilities/executions.follow",
+        "source": "apps/majordomus-cli/src/capability/builtin/executions.rs",
+        "status": "command"
+      },
+      {
         "id": "capability:executions.get",
         "kind": "capability",
         "label": "executions.get",
@@ -1263,6 +1272,15 @@
         "label": "mesh.link.hello",
         "summary": "Open a link (the handshake)",
         "route": "/cockpit/capabilities/mesh.link.hello",
+        "source": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+        "status": "command"
+      },
+      {
+        "id": "capability:mesh.link.relay",
+        "kind": "capability",
+        "label": "mesh.link.relay",
+        "summary": "Relay one execution to a trusted node",
+        "route": "/cockpit/capabilities/mesh.link.relay",
         "source": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
         "status": "command"
       },
@@ -3525,6 +3543,14 @@
         "external": true
       },
       {
+        "id": "file:apps/majordomus-cli/src/mesh/link.rs",
+        "kind": "file",
+        "label": "link.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/src/mesh/link.rs",
+        "external": true
+      },
+      {
         "id": "file:apps/majordomus-cli/src/mesh/manager.rs",
         "kind": "file",
         "label": "manager.rs",
@@ -3538,6 +3564,14 @@
         "label": "registry.rs",
         "summary": "named by the layer; not an object of this index",
         "source": "apps/majordomus-cli/src/mesh/registry.rs",
+        "external": true
+      },
+      {
+        "id": "file:apps/majordomus-cli/src/mesh/relay.rs",
+        "kind": "file",
+        "label": "relay.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/src/mesh/relay.rs",
         "external": true
       },
       {
@@ -9956,6 +9990,41 @@
             "profiles",
             "policy",
             "enforcement"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://adr/adr-0244",
+        "kind": "adr",
+        "label": "adr-0244",
+        "summary": "A trusted node reads another node's executions through a signed, read-only relay, and a person on another computer follows a run through their own node",
+        "route": "/cockpit/objects/adr/adr-0244",
+        "source": ".ai/repo/adrs/0244-a-trusted-node-reads-another-node-s-executions-through-a-sig.md",
+        "status": "proposed",
+        "facts": {
+          "date": "2026-12-01",
+          "related": [
+            "file:.ai/repo/adrs/0126-a-caller-beyond-loopback-reads-and-changes-nothing-it-cannot-authenticate.md",
+            "file:.ai/repo/adrs/0220-a-hosted-server-is-a-rendezvous-only-over-tls-with-its-key-held-as-a-secret.md",
+            "file:.ai/repo/adrs/0067-mesh-cooperation-is-authenticated-links-and-one-replicated-journal.md",
+            "file:.ai/repo/project/issues/I4884.yaml",
+            "rule:project.mesh-cooperation-is-authenticated",
+            "file:apps/majordomus-cli/src/mesh/relay.rs",
+            "file:apps/majordomus-cli/src/mesh/link.rs",
+            "file:apps/majordomus-cli/src/http/router.rs",
+            "file:apps/majordomus-cli/src/http/events.rs",
+            "file:apps/majordomus-cli/src/capability/builtin/executions.rs",
+            "file:docs/MESH.md",
+            "file:docs/EXECUTIONS.md",
+            "test:apps/majordomus-cli/tests/execution_remote_viewers.rs",
+            "test:apps/majordomus-cli/tests/remote_callers.rs",
+            "test:test/cases/4873_the_ui_implement_walk_reads_an_issue.sh"
+          ],
+          "tags": [
+            "mesh",
+            "security",
+            "executions",
+            "http"
           ]
         }
       },
@@ -86080,7 +86149,10 @@
             "A caller that is neither loopback nor a trusted node identity is refused on /events and on the executions reads with the router's named reason",
             "A start, cancel or confirmation sent through a relay is refused",
             "The number of subscribers per run is bounded and a refused subscriber is told why",
-            "The decision admitting trusted nodes' reads is recorded before the code admits them"
+            "The decision admitting trusted nodes' reads is recorded before the code admits them",
+            "A remote cancel is not admitted: a relayed run's links carry no cancel, and the viewer's node refuses executions.cancel of it naming the runtime that runs it (ADR 0244 decision 3)",
+            "A viewer keeps following while the node that runs the work is killed and restarted, and resumes from its cursor through that node's replay to the same history",
+            "A second node's /ui page follows the run in a real browser, event for event with the origin's page (case 4873, step 70)"
           ],
           "created_at": "2026-11-30",
           "current_state": "Verified on ce920ad21fc: mesh nodes authenticate each other for claims, handovers and reviews (docs/MESH.md); no node relays another node's executions; I1205 (web sign-in) is planned and not built.",
@@ -86089,7 +86161,9 @@
             "I4883"
           ],
           "evidence_required": [
-            "apps/majordomus-cli/tests/execution_remote_viewers.rs"
+            "apps/majordomus-cli/tests/execution_remote_viewers.rs",
+            "test/fixtures/ui-implement/steps/70-a-second-node-s-page-follows-the-run.mjs",
+            ".ai/repo/adrs/0244-a-trusted-node-reads-another-node-s-executions-through-a-sig.md"
           ],
           "milestone": "the-ui-implements-through-the-mesh",
           "non_scope": [
@@ -86103,18 +86177,26 @@
             "apps/majordomus-cli/src/http/router.rs",
             "apps/majordomus-cli/src/http/events.rs",
             "apps/majordomus-cli/src/capability/builtin/executions.rs",
+            "apps/majordomus-cli/src/capability/builtin/mesh.rs",
             "apps/majordomus-cli/src/mesh",
+            "apps/majordomus-cli/src/ui/implement.rs",
+            "share/cockpit/moves.js",
             ".ai/repo/adrs",
             "apps/majordomus-cli/tests/execution_remote_viewers.rs",
+            "apps/majordomus-cli/tests/remote_callers.rs",
+            "test/fixtures/ui-implement/steps",
+            "docs/MESH.md",
+            "docs/EXECUTIONS.md",
             ".ai/repo/project/issues/I4884.yaml"
           ],
           "serves": [
             "any-work-is-implemented-from-the-ui-through-the-mesh#several-computers-watch-one-run"
           ],
           "slug": "several-computers-watch-one-run",
-          "updated_at": "2026-11-30",
+          "updated_at": "2026-12-01",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test execution_remote_viewers",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::relay",
             "majordomus plan validate"
           ]
         }
@@ -118975,6 +119057,14 @@
         "external": true
       },
       {
+        "id": "test:apps/majordomus-cli/tests/execution_remote_viewers.rs",
+        "kind": "test",
+        "label": "execution_remote_viewers.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/tests/execution_remote_viewers.rs",
+        "external": true
+      },
+      {
         "id": "test:apps/majordomus-cli/tests/knowledge_base.rs",
         "kind": "test",
         "label": "knowledge_base.rs",
@@ -120335,6 +120425,21 @@
         "kind": "projects"
       },
       {
+        "source": "capability:executions.follow",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:executions.follow",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:executions.follow",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
         "source": "capability:executions.get",
         "target": "projection:cli",
         "kind": "projects"
@@ -121291,6 +121396,16 @@
       },
       {
         "source": "capability:mesh.link.hello",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.link.relay",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.link.relay",
         "target": "projection:http",
         "kind": "projects"
       },
@@ -130937,6 +131052,86 @@
       {
         "source": "majordomus://adr/adr-0232",
         "target": "majordomus://test/test/cases/4400_a_profile_axis_names_the_limit_it_derives.sh",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "file:apps/majordomus-cli/src/capability/builtin/executions.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "file:apps/majordomus-cli/src/http/events.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "file:apps/majordomus-cli/src/http/router.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "file:apps/majordomus-cli/src/mesh/link.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "file:apps/majordomus-cli/src/mesh/relay.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "kind:adr",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "majordomus://adr/adr-0067",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "majordomus://adr/adr-0126",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "majordomus://adr/adr-0220",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "majordomus://document/docs/EXECUTIONS.md",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "majordomus://document/docs/MESH.md",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "majordomus://issue/I4884",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "majordomus://rule/project.mesh-cooperation-is-authenticated@2",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "majordomus://test/test/cases/4873_the_ui_implement_walk_reads_an_issue.sh",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "test:apps/majordomus-cli/tests/execution_remote_viewers.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "test:apps/majordomus-cli/tests/remote_callers.rs",
         "kind": "put_in_force"
       },
       {
@@ -170571,6 +170766,11 @@
       },
       {
         "source": "module:executions",
+        "target": "capability:executions.follow",
+        "kind": "composes"
+      },
+      {
+        "source": "module:executions",
         "target": "capability:executions.get",
         "kind": "composes"
       },
@@ -170852,6 +171052,11 @@
       {
         "source": "module:mesh",
         "target": "capability:mesh.link.hello",
+        "kind": "composes"
+      },
+      {
+        "source": "module:mesh",
+        "target": "capability:mesh.link.relay",
         "kind": "composes"
       },
       {
@@ -171376,8 +171581,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4649,
-      "edges": 10470,
+      "nodes": 4655,
+      "edges": 10493,
       "acyclic": false,
       "truncated": false
     }

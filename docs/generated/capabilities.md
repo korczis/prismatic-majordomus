@@ -32,7 +32,7 @@ Every capability this executable ships, as the registry holds it. MCP tools and 
 | `environment` | Repository environment | behaviorally_verified | 3 | [`modules/environment.md`](modules/environment.md) |
 | `episodes` | Episodes | behaviorally_verified | 3 | [`modules/episodes.md`](modules/episodes.md) |
 | `evidence` | Evidence | behaviorally_verified | 5 | [`modules/evidence.md`](modules/evidence.md) |
-| `executions` | Executions | behaviorally_verified | 8 | [`modules/executions.md`](modules/executions.md) |
+| `executions` | Executions | behaviorally_verified | 9 | [`modules/executions.md`](modules/executions.md) |
 | `gates` | Completion gates | behaviorally_verified | 4 | [`modules/gates.md`](modules/gates.md) |
 | `graph` | Graphs | behaviorally_verified | 2 | [`modules/graph.md`](modules/graph.md) |
 | `guard` | Edit guard | experimental | 1 | [`modules/guard.md`](modules/guard.md) |
@@ -44,7 +44,7 @@ Every capability this executable ships, as the registry holds it. MCP tools and 
 | `layout` | Layer layout | behaviorally_verified | 1 | [`modules/layout.md`](modules/layout.md) |
 | `lifecycle` | Session lifecycle | behaviorally_verified | 5 | [`modules/lifecycle.md`](modules/lifecycle.md) |
 | `mcp` | MCP projection | experimental | 1 | [`modules/mcp.md`](modules/mcp.md) |
-| `mesh` | Mesh | experimental | 33 | [`modules/mesh.md`](modules/mesh.md) |
+| `mesh` | Mesh | experimental | 34 | [`modules/mesh.md`](modules/mesh.md) |
 | `models` | Models | experimental | 2 | [`modules/models.md`](modules/models.md) |
 | `monitor` | The monitor | experimental | 1 | [`modules/monitor.md`](modules/monitor.md) |
 | `objects` | Objects | behaviorally_verified | 4 | [`modules/objects.md`](modules/objects.md) |
@@ -152,6 +152,7 @@ Every capability this executable ships, as the registry holds it. MCP tools and 
 | `executions.cancel` | `executions` | command | behaviorally_verified | `majordomus_execution_cancel` | — | `POST /api/v1/executions/cancel` | `majordomus executions cancel` | — | waived (transient_state) |
 | `executions.demonstrate` | `executions` | query | behaviorally_verified | `majordomus_demonstrate_execution` | — | `GET /api/v1/executions/demonstrate` | — | — | required |
 | `executions.events` | `executions` | query | behaviorally_verified | `majordomus_execution_events` | — | `GET /api/v1/executions/events` | `majordomus executions events` | — | waived (transient_state) |
+| `executions.follow` | `executions` | command | experimental | `majordomus_execution_follow` | — | `POST /api/v1/executions/follow` | — | — | waived (transient_state) |
 | `executions.get` | `executions` | query | behaviorally_verified | `majordomus_execution` | — | `GET /api/v1/executions/get` | `majordomus executions show` | — | waived (transient_state) |
 | `executions.list` | `executions` | query | behaviorally_verified | `majordomus_executions` | `majordomus://executions` | `GET /api/v1/executions` | `majordomus executions list` | — | required |
 | `executions.protocol` | `executions` | query | behaviorally_verified | `majordomus_execution_protocol` | `majordomus://executions/protocol` | `GET /api/v1/executions/protocol` | `majordomus executions protocol` | — | required |
@@ -209,6 +210,7 @@ Every capability this executable ships, as the registry holds it. MCP tools and 
 | `mesh.handover.publish` | `mesh` | command | experimental | `majordomus_mesh_handover_publish` | — | `POST /api/v1/mesh/handovers` | — | — | waived (transient_state) |
 | `mesh.identity` | `mesh` | query | experimental | `majordomus_mesh_identity` | — | `GET /api/v1/mesh/identity` | `majordomus mesh identity` | — | required |
 | `mesh.link.hello` | `mesh` | command | experimental | — | — | `POST /api/v1/mesh/link/hello` | — | — | required |
+| `mesh.link.relay` | `mesh` | command | experimental | — | — | `POST /api/v1/mesh/link/relay` | — | — | required |
 | `mesh.link.sync` | `mesh` | command | experimental | — | — | `POST /api/v1/mesh/link/sync` | — | — | required |
 | `mesh.nodes` | `mesh` | query | experimental | `majordomus_mesh_nodes` | — | `GET /api/v1/mesh/nodes` | — | — | required |
 | `mesh.peer` | `mesh` | query | experimental | `majordomus_mesh_peer` | — | `GET /api/v1/mesh/peer` | — | — | required |

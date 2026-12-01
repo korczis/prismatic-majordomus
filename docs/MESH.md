@@ -472,6 +472,49 @@ anything; a run is started only on the node that asked. The whole sequence, the 
 bounds, the evidence and the separate delivery are
 [docs/EXECUTIONS.md](EXECUTIONS.md#placement-this-node-or-a-peer-that-asked).
 
+### A run followed from another computer
+
+The execution journal is a checkout's and is not replicated, and a browser on another computer
+holds nothing this server could authenticate (ADR 0126). A person there follows a run through
+their own node: that node, a trusted runtime of this repository, reads the run from the runtime
+that holds it over the relay below, and serves it on its own loopback `/events`, reads and
+`/ui` run panel (I4884, ADR 0244). The node that runs the work keeps refusing every caller beyond
+loopback on `/events` and the executions reads, by the router's named reason.
+
+- **The request.** The viewer's node posts a `RelayRequest` to `POST /api/v1/mesh/link/relay`
+  (`mesh.link.relay`), signed by its node key under the domain
+  `majordomus-mesh-link-relay-request/v1`: its card, the runtime asked (`to`), the execution, the
+  last sequence it holds (`after`), how long it may wait for the next event (at most 3 s, under
+  the link client's silence bound), a timestamp and a nonce. It travels through the same
+  `LinkTransport` as a sync round, TLS included for an `https://` endpoint.
+- **Admission**, in this order, the first failure deciding the refusal: cooperation running
+  (`not_active`); the shape of a relay request and a well-formed card (`malformed`); the card's
+  key signed it (`signature`); the timestamp within ±300 s (`stale`); addressed to this runtime
+  (`misaddressed`); the same repository (`repository_mismatch`); the key trusted by the policy
+  in force (`untrusted`); an execution id (`malformed`); a slot free among the eight one run
+  admits, a slot held while its relay keeps asking within 30 s (`capacity`). Every refusal is
+  counted in `refused_in` and listed on `mesh.cooperation` with the other refused link messages.
+- **The answer**, signed by the answering runtime under `majordomus-mesh-link-relay-answer/v1`:
+  the execution's snapshot (absent when this runtime holds no such execution, which takes no
+  slot), its events after the cursor exactly as the store holds them — from the journal past
+  the memory bound (I4883) — up to 200 events and the sync round's byte budget, `more` when the
+  rest follows next round, and the range the bound dropped. A value too large for one answer is
+  withheld, named and sized (`{"withheld": "too_large"}`), never cut silently.
+- **The follower** (`executions.follow` on the viewer's node) resolves the runtime among its
+  linked peers — a link is admitted only under trust — and asks round after round from the last
+  sequence its mirror holds. It applies an answer only when the origin's signature verifies and
+  the nonce is its request's, and stops on a refusal it cannot outlast (`untrusted`,
+  `signature`, …) or when the run has ended; it retries a transport failure, `capacity`,
+  `not_active` and `stale`, reading the origin's card again every round, so a restarted origin is
+  found where it now answers and followed from the cursor. A node follows at most 32 runs.
+- **Read-only.** A relay request names no verb. Nothing in it starts, cancels or confirms
+  anything; its only effect at the origin is its slot. On the viewer's node a relayed run's
+  links carry no `cancel` and `executions.cancel` refuses it `403` naming the runtime that runs
+  it. A remote cancel is not admitted (ADR 0244 decision 3): it is a write a node key cannot
+  authorise for a person, and waits for browser sign-in (I1205).
+
+The feature word `relay` on a runtime's card says it serves the route.
+
 ## Handovers
 
 `majordomus handover` writes a record under the checkout's `.ai/local/state/handovers/`.
@@ -808,11 +851,12 @@ What the mesh defends against, and how:
 | a forged or replayed liveness report | beats are signed by their origin and only a higher signed beat counts; a relayed age is clamped to the expiry; a stream is created from a mark only when the mark verifies, its origin is trusted and its beat is fresh |
 | a branch or an uncommitted edit that adds a key, a hub, a seed or `tofu` | the declaration in force is the working tree's with every widening of the trunk's committed copy removed; `mesh doctor` names each ignored line (`trust-root`), and `mesh-check` refuses a committed `tofu` (I2135) |
 | a hostile handover consumed here | every front-matter field is single-line at ingest; the record's file name keeps only timestamp digits, hex and `[A-Za-z0-9_-]`, and a path outside the handovers directory is refused |
-| a host on the network posting claims, sessions, handovers or reviews for this node to sign | a request from an address that is not loopback runs only a capability that reads or whose input is a signed message (`mesh.link.hello`, `mesh.link.sync`, `mesh.register`); every other route answers 403 `forbidden` before its handler runs (ADR 0126) |
+| a host on the network posting claims, sessions, handovers or reviews for this node to sign | a request from an address that is not loopback runs only a capability that reads or whose input is a signed message (`mesh.link.hello`, `mesh.link.sync`, `mesh.link.relay`, `mesh.register`); every other route answers 403 `forbidden` before its handler runs (ADR 0126) |
 | a web page driving the server (DNS rebinding) | a state-changing request from a browser is accepted only from the server's own origin and only when addressed by an IP literal or `localhost` |
 | a registration that maps the mesh | a refused registration is answered with the refusal alone; an admitted one learns the hub and, only when its own key is trusted, the trusted nodes of its own repositories, never observed strangers or another repository (I2133, I3826) |
 | a remote reader of the mesh's working state | the capabilities that show it (`mesh.status`, `mesh.state`, `mesh.peers`, `mesh.peer`, `mesh.nodes`, `mesh.events`, `mesh.cooperation`, `mesh.doctor`, `mesh.firewall`, `peers.list`, `monitor.stream`) are declared local-only and answer 403 `forbidden` to a caller beyond loopback, and so do `/ui/mesh` and `/cockpit/{mesh,peers,monitor}`; liveness, the repository's reads, `mesh.identity` and the signed-input routes (`mesh.register`, `mesh.link.*`) stay open (ADR 0220 decision 4, I3826) |
-| a remote reader of what this process runs | the live channel's upgrade (`/events`), `executions.list`, `executions.get`, `executions.events`, `executions.demonstrate` and `/cockpit/executions` answer a caller beyond loopback 403 `forbidden`: an execution of a local-only read must not leak through the channel that reports it (I3842) |
+| a remote reader of what this process runs | the live channel's upgrade (`/events`), `executions.list`, `executions.get`, `executions.events`, `executions.demonstrate` and `/cockpit/executions` answer a caller beyond loopback 403 `forbidden`: an execution of a local-only read must not leak through the channel that reports it (I3842). A trusted node reads one execution through the signed relay (`mesh.link.relay`, ADR 0244), and serves it to its own loopback only |
+| a relay that writes, or reads beyond its bound | a relay request names no verb and changes only its own slot; a relayed run's links carry no `cancel` and the viewer's `executions.cancel` refuses it by name; one run admits eight relays and refuses the ninth `capacity`, and the viewer applies only what the origin signed (ADR 0244) |
 | a stranger's hellos | the replay cache and the refusal list hold only what a trusted key of this repository sent, or are capped |
 | a stale peer holding a scope forever | claims live only while the holder's beat rises |
 | publishing arbitrary files | handover publication reads only `.ai/local/state/handovers/` |
@@ -1218,7 +1262,7 @@ and the cursor of everything held, from which a reader follows what comes next.
 **HTTP and OpenAPI.** `GET /api/v1/mesh`, `/nodes`, `/identity`, `/doctor`, `/firewall?port=`, `/cooperation`,
 `/peers`, `/peer?runtime=`, `/state`, `/events?cursor=&after=&limit=&newest=`; `POST /api/v1/mesh/register`,
 `/verify`, `/sessions`, `/sessions/close`, `/claims`, `/claims/release`, `/handovers`,
-`/handovers/consume`, `/reviews`, `/reviews/answer`, `/reviews/withdraw`, `/link/hello`, `/link/sync`. The schemas
+`/handovers/consume`, `/reviews`, `/reviews/answer`, `/reviews/withdraw`, `/link/hello`, `/link/sync`, `/link/relay`. The schemas
 are in `/openapi.json`, generated from the capability declarations.
 
 **MCP.** `majordomus_mesh`, `_nodes`, `_identity`, `_doctor`, `_firewall`, `_register`, `_cooperation`, `_peers`,
@@ -1268,6 +1312,7 @@ the same capabilities from their Capabilities pages.
 | the host firewall | the committed declaration derives the group's port; the doctor carries `firewall`; no declaration needs nothing; a declaration naming this machine as a hub derives the hub rule from its private range alone; `apply` refuses without root, running nothing; the MCP tool answers | `test/run.sh 495_the_firewall_admits_the_mesh` | CI `suite` |
 | two runtimes in process | the real link protocol over an in-process transport: a runtime compacted while it slept is heard again whole; takers and answers outlive their runs; a taken handover keeps its stopped publisher nowhere | `cargo test --test mesh_compaction`, `test/run.sh 493_mesh_compaction_keeps_what_is_live` | CI `rust`, `suite` |
 | multi-process integration | separate `majordomus serve` processes with separate keys over TCP: two-runtime cooperation (sessions, claims, conflicts, reviews, handover, CLI parity, verify), repository isolation, untrusted key, SIGKILL expiry and restart, three runtimes in a line, hostile messages over HTTP, two worktrees under one key | `cargo test --test mesh_cooperation` | CI `rust`, `macos` |
+| a run followed from another computer | three `majordomus serve` processes with separate keys: two viewers read the origin's run frame for frame on their own `/events`; an untrusted key, a malformed relay and the ninth relay of one run are refused by code; a viewer's cancel is refused by name; the router refuses a remote caller on `/events` and the executions reads; a viewer follows the origin through a SIGKILL and restart to the same history. In a real browser, a second node's `/ui` panel shows the origin's run event for event (case 4873, step 70) | `cargo test --test execution_remote_viewers`, `cargo test --lib mesh::relay`, `test/run.sh 4873_the_ui_implement_walk_reads_an_issue` | CI `rust`, `ui` |
 | network lab | four Linux containers on one docker bridge: multicast discovery with no seeds, full-mesh handshake, repository isolation, cross-node claim and conflict, cross-node handover, three-node convergence, network partition and healing, process crash and restart, `mesh verify` in a node | `test/mesh-lab/run` → `target/mesh-lab/evidence.json` | CI `mesh-lab` |
 | physical machines | the procedure below | manual | recorded when run |
 

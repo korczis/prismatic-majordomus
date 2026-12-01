@@ -467,7 +467,40 @@ also shows the runs this server already holds for its issues (`data-mj-implement
 started in another tab, on an earlier visit or before a restart is followed as one this tab
 started, and its channel replays it from its first kept event — past the memory bound, from
 the journal — before it goes live; a range the bound dropped is said on the run's block by its
-sequences (`data-mj-run-dropped`) (I4883). A second viewer on another machine is I4884's.
+sequences (`data-mj-run-dropped`) (I4883).
+
+#### Another computer follows the run through its own node
+
+A person on another computer watches a run through their own node, a trusted runtime of the
+same repository (I4884, [ADR 0244](https://github.com/korczis/prismatic-majordomus/blob/@source-ref@/.ai/repo/adrs/0244-a-trusted-node-reads-another-node-s-executions-through-a-sig.md)).
+The browser there never reaches the node that runs the work — that node's `/events` and
+executions reads answer only a caller on its own machine — and reads its own node instead:
+
+1. The viewer's node is asked to follow the run: `executions.follow` (`POST
+   /api/v1/executions/follow`, MCP `majordomus_execution_follow`) with the execution's id and
+   the runtime that runs it, its runtime key as `mesh.cooperation` lists it (or its node id when
+   that node has one runtime linked). The answer names that runtime and carries this node's own
+   links to the run.
+2. The viewer's node relays the run over the mesh's signed relay (`mesh.link.relay`,
+   [docs/MESH.md](@/docs/mesh.md#a-run-followed-from-another-computer)): round after round, from the
+   last sequence it holds, believing only what the origin signed, and keeps a mirror of it —
+   the origin's events, unchanged: the same ids, sequences and timestamps.
+3. The viewer's node serves the mirror read-only: `executions.get`, `executions.events`,
+   `executions.list` (as `relayed`, beside this node's own) and its loopback `/events`, which
+   answers a subscription to a relayed run from the mirror over the same protocol, replay and
+   live alike. Its Implement panel on `/ui` renders the relayed runs of its issues with the role
+   `relay` (`data-mj-run-role="relay"`), names the runtime that runs each
+   (`data-mj-run-relayed`, and `links.origin`), and offers no Cancel, Retry or Deliver.
+
+The links of a relayed run name the node serving it (`links.origin`) and carry an empty
+`cancel`: a stop is asked on the node that runs the run. `executions.cancel` of a relayed run
+on the viewer's node is refused `403` `forbidden`, naming that runtime; no relay request starts,
+cancels or confirms anything (ADR 0244 decision 3). A follower that loses the origin — killed,
+restarting — retries, finds the origin where its new card says, and resumes from its cursor
+through the origin's own replay (I4883): a run the restart answered `unknown_outcome` reads so
+on the viewer's page too, with every event before it. One run admits at most eight relays at
+the origin, and a node follows at most 32 runs on others; a further one is refused, naming the
+bound.
 
 ## One plane per checkout: `majordomus run` and the server
 
@@ -715,6 +748,12 @@ operator can read it. No backtrace and no path inside this crate reaches a clien
 **Origin.** The live channel and every state-changing route refuse a request from another
 origin. The Cockpit's content-security policy allows connections to this origin only.
 
+**Another host.** The live channel and the executions reads answer only a caller on this
+machine (ADR 0220 decision 4, I3842), and every writer refuses a caller beyond loopback (ADR
+0126). A person on another computer reads a run through their own trusted node, which relays it
+read-only over the mesh's signed relay (ADR 0244): nothing starts, cancels or confirms through a
+relay, and a key the trust policy does not list reads nothing.
+
 ## Limits, and what happens at each
 
 <div class="overflow-x-auto" tabindex="0">
@@ -728,6 +767,9 @@ origin. The Cockpit's content-security policy allows connections to this origin 
 | executions running at once | 4 | further ones wait `queued`, and `execution.queued` says how many are ahead |
 | a subscriber's queue | 512 | events are dropped for that client, which is told `stream.lagged` |
 | live channels | 64 | a further connection is refused `503` with the reason |
+| relays of one run, at the node that runs it | 8, each holding its slot while it asks (30 s) | a further relay is refused `capacity`, naming the bound |
+| runs one node follows on others | 32 | a further `executions.follow` is refused, naming the bound |
+| events of one followed run in the mirror | 2000 | the oldest are dropped, and a replay names the range |
 | one frame of the live channel | 256 KiB | an output or input over it is written as a reference to the snapshot |
 | a serial capability (a command) | one at a time | a second execution of it waits for the first |
 | events in one report from a run | 500, and three quarters of the 1 MiB body bound | refused above 500; the run sends the rest in the next report |

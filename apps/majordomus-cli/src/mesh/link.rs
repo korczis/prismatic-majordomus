@@ -58,9 +58,15 @@ pub const HELLO_PATH: &str = "/api/v1/mesh/link/hello";
 /// The route a sync round is posted to.
 pub const SYNC_PATH: &str = "/api/v1/mesh/link/sync";
 
+/// The route a trusted node posts a relay request to, to read one execution of the runtime
+/// it asks (I4884, ADR 0244; `super::relay`).
+pub const RELAY_PATH: &str = "/api/v1/mesh/link/relay";
+
 /// What this executable's links can carry. A peer lacking a feature is told so with
-/// [`RefusalCode::FeatureUnsupported`] when an operation needs it of that peer.
-pub const FEATURES: &[&str] = &["sessions", "claims", "handovers", "reviews"];
+/// [`RefusalCode::FeatureUnsupported`] when an operation needs it of that peer. `relay` is
+/// the read of another runtime's executions (I4884): a runtime whose card lacks it serves no
+/// [`RELAY_PATH`], and a viewer is told so rather than retrying a route that is not there.
+pub const FEATURES: &[&str] = &["sessions", "claims", "handovers", "reviews", "relay"];
 
 /// The largest link message, serialized, in bytes: under the HTTP server's one-megabyte
 /// body bound, so the protocol refuses before the transport has to.
@@ -109,7 +115,7 @@ pub const LINK_REPLY_WITHIN: Duration = Duration::from_secs(20);
 /// let node = NodeIdentity::ephemeral().unwrap();
 /// let hello = sign(&node, Domain::Hello, serde_json::json!({ "proto_min": 1 }));
 /// assert!(verify_signed(&node.public.public_key, Domain::Hello, &hello));
-/// for other in [Domain::Welcome, Domain::SyncRequest, Domain::SyncAnswer] {
+/// for other in [Domain::Welcome, Domain::SyncRequest, Domain::SyncAnswer, Domain::RelayRequest, Domain::RelayAnswer] {
 ///     assert!(!verify_signed(&node.public.public_key, other, &hello), "domains do not cross");
 /// }
 /// ```
@@ -123,6 +129,10 @@ pub enum Domain {
     SyncRequest,
     /// An answerer's sync answer.
     SyncAnswer,
+    /// A trusted node's read of one execution of the runtime it asks (I4884).
+    RelayRequest,
+    /// That runtime's answer: the execution and its events after the reader's cursor.
+    RelayAnswer,
 }
 
 impl Domain {
@@ -132,6 +142,8 @@ impl Domain {
             Domain::Welcome => b"majordomus-mesh-link-welcome/v1\n",
             Domain::SyncRequest => b"majordomus-mesh-link-sync-request/v1\n",
             Domain::SyncAnswer => b"majordomus-mesh-link-sync-answer/v1\n",
+            Domain::RelayRequest => b"majordomus-mesh-link-relay-request/v1\n",
+            Domain::RelayAnswer => b"majordomus-mesh-link-relay-answer/v1\n",
         }
     }
 }

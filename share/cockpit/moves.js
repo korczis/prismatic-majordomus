@@ -160,7 +160,7 @@ export function installImplement(panel) {
   // loaded — in another tab, on an earlier visit, before a restart — followed and replayed as
   // one this tab started (I4883)
   for (const known of JSON.parse(panel.dataset.mjImplementKnown || '[]')) {
-    watch(known.issue, known.execution, 'run');
+    watch(known.issue, known.execution, known.role || 'run');
   }
 
   async function preview() {
@@ -284,6 +284,14 @@ export function installImplement(panel) {
     followed.set(execution.id, live);
     panel.setAttribute('aria-busy', 'true'); // a followed run is the reader's until closed
     become(live, execution.state);
+    // a run another node runs, followed through this one (I4884): read-only here, and its
+    // links name that node, where it is cancelled or delivered
+    const origin = links.origin;
+    if (origin) {
+      block.dataset.mjRunRelayed = origin.runtime;
+      tell(live, 'relayed read-only from ' + (origin.name || origin.runtime)
+        + ': it is cancelled or delivered on that node');
+    }
     let client = null;
     try {
       client = await import(document.body.dataset.socketLib);

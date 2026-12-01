@@ -4890,6 +4890,77 @@ paths:
       x-majordomus-mcp:
         tool: majordomus_execution_events
       x-majordomus-cli: executions events
+  "/api/v1/executions/follow":
+    post:
+      operationId: executions.follow
+      summary: Follow an execution another node runs
+      description: "Follow, through this node, an execution a linked trusted runtime of this repository runs, so that a person on this computer watches it live (I4884, ADR 0244): this node reads it from that runtime over the mesh's signed relay (`mesh.link.relay`), from the last sequence it holds, round after round, believes only what that runtime signed, and serves it read-only on its own `executions.get`, `executions.events`, `executions.list` (`relayed`) and loopback `/events`, with the same events in the same order, and to the Implement panel of its own `/ui`. The links it answers name the runtime that runs it, and carry no cancel: a cancel, a start or a delivery is asked on that runtime, and `executions.cancel` here refuses a relayed execution by name. A restart of that runtime is followed through: the follower retries, finds it where its new card says, and resumes from its cursor. One follower per execution, at most 32 at once; following one already followed answers it again. Changes this process's memory only."
+      tags:
+        - executions
+      requestBody:
+        required: true
+        description: "The input of `executions.follow`."
+        content:
+          "application/json":
+            schema:
+              "$ref": "#/components/schemas/FollowInput"
+      responses:
+        "200":
+          description: "Follow an execution another node runs: the result."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/FollowedExecution"
+        "400":
+          description: "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "404":
+          description: "`not_found`: The input names something the repository does not hold."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "409":
+          description: "`conflict`: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "422":
+          description: "`refused`: The command was understood and turned down for the reason the message gives."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "500":
+          description: "`internal`: The capability failed for a reason of its own; the message names it."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        default:
+          description: "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+      x-majordomus-id: executions.follow
+      x-majordomus-kind: command
+      x-majordomus-stability: experimental
+      x-majordomus-provenance:
+        source: builtin
+        module: majordomus_cli::capability::builtin::executions
+      x-majordomus-benchmark:
+        policy: waived
+        reason: transient_state
+      x-majordomus-cache:
+        policy: disabled
+      x-majordomus-effect: process_state
+      x-majordomus-mcp:
+        tool: majordomus_execution_follow
   "/api/v1/executions/get":
     get:
       operationId: executions.get
@@ -7915,6 +7986,79 @@ paths:
               schema:
                 "$ref": "#/components/schemas/ErrorBody"
       x-majordomus-id: mesh.link.hello
+      x-majordomus-kind: command
+      x-majordomus-stability: experimental
+      x-majordomus-provenance:
+        source: builtin
+        module: majordomus_cli::capability::builtin::mesh
+      x-majordomus-benchmark:
+        policy: required
+      x-majordomus-cache:
+        policy: disabled
+      x-majordomus-effect: process_state
+  "/api/v1/mesh/link/relay":
+    post:
+      operationId: mesh.link.relay
+      summary: Relay one execution to a trusted node
+      description: "What a trusted runtime of this repository posts to follow one execution this runtime holds, for a person watching it on another computer through that runtime (I4884, ADR 0244): a request signed by the requesting node's key under its own domain, naming its card, the runtime it asks, the execution and the last sequence it holds. Admitted only when the card is well-formed, the signature is its key's, the timestamp is within the skew, the request is addressed to this runtime, the repository is this one, the key is trusted here and a slot is free among the 8 relays one run admits; the first check that fails decides the refusal, by the link protocol's typed codes, counted and listed with the other refused link messages. Answered, signed, with the execution's snapshot and its events after the cursor, read from the same store and through the same replay as this node's own live channel, held open up to 3 s when there is none yet. It reads: nothing in it starts, cancels or confirms anything, and the only state it changes is the relay's slot."
+      tags:
+        - mesh
+      requestBody:
+        required: true
+        description: "The input of `mesh.link.relay`."
+        content:
+          "application/json":
+            schema:
+              "$ref": "#/components/schemas/Signed"
+            examples:
+              malformed:
+                value:
+                  body: {}
+                  sig: ""
+      responses:
+        "200":
+          description: "Relay one execution to a trusted node: the result."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/LinkReply"
+        "400":
+          description: "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "404":
+          description: "`not_found`: The input names something the repository does not hold."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "409":
+          description: "`conflict`: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "422":
+          description: "`refused`: The command was understood and turned down for the reason the message gives."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "500":
+          description: "`internal`: The capability failed for a reason of its own; the message names it."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        default:
+          description: "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+      x-majordomus-id: mesh.link.relay
       x-majordomus-kind: command
       x-majordomus-stability: experimental
       x-majordomus-provenance:
@@ -27067,6 +27211,11 @@ components:
         cockpit:
           type: string
           description: The page a person opens.
+        origin:
+          anyOf:
+            - "$ref": "#/components/schemas/RelayOrigin"
+            - type: "null"
+          description: "The node that runs it, for an execution this node follows on another (I4884, ADR\n0244): this node serves its snapshot, history and live channel read-only, and `cancel`\nis empty, because a stop is asked on the node that runs it. Absent for this node's own."
       required:
         - self
         - events
@@ -27112,6 +27261,11 @@ components:
             - "$ref": "#/components/schemas/JournalStatus"
             - type: "null"
           description: "What the execution journal said when this server started (I4480): how many\nexecutions an earlier server accepted were read back, how many of them now read\n`unknown_outcome`, and how many lines could not be read. Absent when this process\nkeeps no journal (a command run alone, not a server)."
+        relayed:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ExecutionView"
+          description: "The executions this node follows on other nodes (I4884, `executions.follow`), newest\nfirst, under the same filter, each read-only with links that name the node running it.\nAbsent when it follows none."
       required:
         - count
         - remembered
@@ -28137,6 +28291,74 @@ components:
         - executable_tagged
         - readings
       description: "The latest release, and every source that was asked for it."
+    FollowInput:
+      type: object
+      additionalProperties: false
+      properties:
+        execution:
+          type: string
+          description: "The execution's id, as the node that runs it names it."
+        node:
+          type: string
+          description: "The linked runtime that runs it: its runtime key (`<node>-<runtime>`, as\n`mesh.cooperation` lists it), or its node id when that node has one runtime linked."
+      required:
+        - execution
+        - node
+      description: "The input of `executions.follow`: which execution, on which linked node."
+    FollowStanding:
+      type: object
+      properties:
+        following:
+          "$ref": "#/components/schemas/Following"
+          description: Where it stands.
+        detail:
+          type:
+            - string
+            - "null"
+          description: "Why, when it retries or was refused."
+      required:
+        - following
+      description: "What a follower says about the run it follows: where it stands, and why when it is not\nsimply following."
+    FollowedExecution:
+      type: object
+      properties:
+        execution:
+          type: string
+          description: The execution followed.
+        origin:
+          "$ref": "#/components/schemas/RelayOrigin"
+          description: The runtime it runs on.
+        started:
+          type: boolean
+          description: "Whether this request started the follower; `false` when it was already following."
+        standing:
+          "$ref": "#/components/schemas/FollowStanding"
+          description: Where the follower stands.
+        links:
+          "$ref": "#/components/schemas/ExecutionLinks"
+          description: "This node's links to the execution: its snapshot, history and live channel, read-only,\nnaming the node that runs it."
+      required:
+        - execution
+        - origin
+        - started
+        - standing
+        - links
+      description: "The answer of `executions.follow`: who runs it, where the follower stands, and this node's\nown links to read it by."
+    Following:
+      oneOf:
+        - type: string
+          const: following
+          description: The last round was answered and applied.
+        - type: string
+          const: retrying
+          description: "The last round failed and the next is coming: the origin restarting, unlinked for now,\nor a bound full there."
+        - type: string
+          const: ended
+          description: The run reached its end at the origin and the mirror holds it all.
+        - type: string
+          const: refused
+          description: "The origin refused the follower, or answered what it could not believe; nothing more is\nasked."
+      description: "Where a followed run stands, as the follower says it.\n\n```\nuse majordomus_cli::mesh::relay::Following;\nassert_eq!(serde_json::to_value(Following::Retrying).unwrap(), \"retrying\");\nassert!(Following::Following.live() && Following::Retrying.live());\nassert!(!Following::Ended.live() && !Following::Refused.live());\n```"
     Fonts:
       type: object
       additionalProperties: false
@@ -42275,6 +42497,23 @@ components:
             - reason
           description: "Git could not answer (the head is not fetched, or git failed); the reason."
       description: "What the pull request's head is to the current master, decided locally by git with\nthis repository's own merge drivers — never by the forge's `mergeable`, which cannot\nrun the derived-file driver and calls nearly every pull request here conflicting."
+    RelayOrigin:
+      type: object
+      properties:
+        runtime:
+          type: string
+          description: "`<node>-<runtime>`: the runtime's durable identity on the mesh."
+        node:
+          type: string
+          description: "The node: the digest of its key."
+        name:
+          type: string
+          description: "The node's display name."
+          default: ""
+      required:
+        - runtime
+        - node
+      description: "The runtime a relayed execution runs on: what a viewer's links name as the node serving it.\n\n```\nuse majordomus_cli::mesh::relay::RelayOrigin;\nlet origin = RelayOrigin { runtime: \"n-r\".into(), node: \"n\".into(), name: \"a\".into() };\nassert_eq!(serde_json::to_value(&origin).unwrap()[\"runtime\"], \"n-r\");\n```"
     ReleaseAllocation:
       oneOf:
         - type: string

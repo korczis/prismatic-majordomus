@@ -424,6 +424,11 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:executions.follow",
+      "path": "/evidence/capabilities/executions-follow/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:executions.get",
       "path": "/evidence/capabilities/executions-get/"
     },
@@ -706,6 +711,11 @@
       "kind": "capability",
       "subject": "capability:mesh.link.hello",
       "path": "/evidence/capabilities/mesh-link-hello/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:mesh.link.relay",
+      "path": "/evidence/capabilities/mesh-link-relay/"
     },
     {
       "kind": "capability",
@@ -5060,6 +5070,16 @@
       "mechanisms": [],
       "findings": []
     },
+    "capability:executions.follow": {
+      "kind": "capability",
+      "id": "executions.follow",
+      "page": "/evidence/capabilities/executions-follow/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "capability:executions.get": {
       "kind": "capability",
       "id": "executions.get",
@@ -5774,6 +5794,16 @@
       "kind": "capability",
       "id": "mesh.link.hello",
       "page": "/evidence/capabilities/mesh-link-hello/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:mesh.link.relay": {
+      "kind": "capability",
+      "id": "mesh.link.relay",
+      "page": "/evidence/capabilities/mesh-link-relay/",
       "programs": [],
       "members": [],
       "routes": [],
@@ -21973,6 +22003,18 @@
       "mechanisms": [],
       "findings": []
     },
+    "mcp:majordomus_execution_follow": {
+      "kind": "mcp",
+      "id": "majordomus_execution_follow",
+      "alias_of": "capability:executions.follow",
+      "programs": [],
+      "members": [
+        "capability:executions.follow"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "mcp:majordomus_execution_protocol": {
       "kind": "mcp",
       "id": "majordomus_execution_protocol",
@@ -30535,6 +30577,7 @@
     "crate:environment",
     "crate:execution_event_journal",
     "crate:execution_output_stream",
+    "crate:execution_remote_viewers",
     "crate:external_extension",
     "crate:generate_check",
     "crate:generated_documents",
