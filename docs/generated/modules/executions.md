@@ -5,7 +5,7 @@
 
 Running a capability of this registry as work that can be watched: started, followed event by event over the live channel, read back afterwards, and asked to stop. One plane per checkout: `majordomus run` executes in its own process and reports the execution to the server already serving the checkout, so that server lists it beside its own; with no server it says that nothing else can see the run. In memory; an execution does not outlive the server that holds it.
 
-Stability: behaviorally_verified. Capabilities: 8.
+Stability: behaviorally_verified. Capabilities: 9.
 
 ## `executions.cancel` — Ask an execution to stop
 
@@ -76,6 +76,29 @@ The retained events of one execution, oldest first, after a sequence number. Thi
 | `limit` | integer or null | no | How many, oldest first; the default and the bound are both `500`. |
 
 Output: `EventHistory`.
+
+## `executions.follow` — Follow an execution another node runs
+
+Follow, through this node, an execution a linked trusted runtime of this repository runs, so that a person on this computer watches it live (I4884, ADR 0244): this node reads it from that runtime over the mesh's signed relay (`mesh.link.relay`), from the last sequence it holds, round after round, believes only what that runtime signed, and serves it read-only on its own `executions.get`, `executions.events`, `executions.list` (`relayed`) and loopback `/events`, with the same events in the same order, and to the Implement panel of its own `/ui`. The links it answers name the runtime that runs it, and carry no cancel: a cancel, a start or a delivery is asked on that runtime, and `executions.cancel` here refuses a relayed execution by name. A restart of that runtime is followed through: the follower retries, finds it where its new card says, and resumes from its cursor. One follower per execution, at most 32 at once; following one already followed answers it again. Changes this process's memory only.
+
+| | |
+|---|---|
+| kind | command |
+| stability | experimental |
+| MCP tool | `majordomus_execution_follow` |
+| HTTP | `POST /api/v1/executions/follow` |
+| cache | — |
+| benchmark | waived (transient_state) |
+| provenance | builtin majordomus_cli::capability::builtin::executions |
+| tags | executions, control-plane, mesh |
+
+| input | type | required | description |
+|---|---|---|---|
+| `execution` | string | yes | The execution's id, as the node that runs it names it. |
+| `node` | string | yes | The linked runtime that runs it: its runtime key (`<node>-<runtime>`, as
+`mesh.cooperation` lists it), or its node id when that node has one runtime linked. |
+
+Output: `FollowedExecution`.
 
 ## `executions.get` — One execution
 

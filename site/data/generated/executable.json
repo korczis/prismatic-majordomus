@@ -1343,6 +1343,23 @@
       "tool": "majordomus_execution_events"
     },
     {
+      "api_anchor": "/docs/api/executions/#op-executions-follow",
+      "claims": [],
+      "cli": null,
+      "id": "executions.follow",
+      "kind": "command",
+      "module": "executions",
+      "module_route": "/registry/modules/executions/",
+      "resource": null,
+      "route": "/registry/capabilities/executions-follow/",
+      "slug": "executions-follow",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/executions.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/executions.rs",
+      "tests": [],
+      "title": "Follow an execution another node runs",
+      "tool": "majordomus_execution_follow"
+    },
+    {
       "api_anchor": "/docs/api/executions/#op-executions-get",
       "claims": [],
       "cli": "majordomus executions show",
@@ -2389,6 +2406,23 @@
       "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/mesh.rs",
       "tests": [],
       "title": "Open a link (the handshake)",
+      "tool": null
+    },
+    {
+      "api_anchor": "/docs/api/mesh/#op-mesh-link-relay",
+      "claims": [],
+      "cli": null,
+      "id": "mesh.link.relay",
+      "kind": "command",
+      "module": "mesh",
+      "module_route": "/registry/modules/mesh/",
+      "resource": null,
+      "route": "/registry/capabilities/mesh-link-relay/",
+      "slug": "mesh-link-relay",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/mesh.rs",
+      "tests": [],
+      "title": "Relay one execution to a trusted node",
       "tool": null
     },
     {
@@ -4836,7 +4870,7 @@
     ]
   },
   "counts": {
-    "capabilities": 237,
+    "capabilities": 239,
     "claims": 93,
     "modules": 62
   },
@@ -5486,6 +5520,11 @@
           "slug": "executions-events"
         },
         {
+          "id": "executions.follow",
+          "route": "/registry/capabilities/executions-follow/",
+          "slug": "executions-follow"
+        },
+        {
           "id": "executions.get",
           "route": "/registry/capabilities/executions-get/",
           "slug": "executions-get"
@@ -5917,6 +5956,11 @@
           "id": "mesh.link.hello",
           "route": "/registry/capabilities/mesh-link-hello/",
           "slug": "mesh-link-hello"
+        },
+        {
+          "id": "mesh.link.relay",
+          "route": "/registry/capabilities/mesh-link-relay/",
+          "slug": "mesh-link-relay"
         },
         {
           "id": "mesh.link.sync",

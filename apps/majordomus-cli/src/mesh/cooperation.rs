@@ -2078,6 +2078,46 @@ impl Cooperation {
         &self.own_key
     }
 
+    /// This runtime's own card, as its hello carries it: what a relay request names its
+    /// sender with (I4884, `super::relay`).
+    pub(crate) fn own_card(&self) -> &RuntimeCard {
+        &self.card
+    }
+
+    /// The key this runtime signs with: a relay request and a relay answer are signed by the
+    /// same node key a hello is, under their own domains (I4884).
+    pub(crate) fn identity(&self) -> &NodeIdentity {
+        &self.identity
+    }
+
+    /// The transport links travel through: a relay request is posted the way a sync round
+    /// is, and nowhere else (I4884).
+    pub(crate) fn transport(&self) -> Arc<dyn LinkTransport> {
+        Arc::clone(&self.transport)
+    }
+
+    /// The card of a linked peer by its runtime key, and the trust its link was admitted
+    /// under: where a relay viewer dials the runtime it follows, read again every round so a
+    /// restarted peer's new address is found (I4884). `None` when nothing is linked under it.
+    pub(crate) fn peer_card(&self, runtime_key: &str) -> Option<(RuntimeCard, TrustState)> {
+        let table = self.table.lock().expect("cooperation table");
+        table
+            .peers
+            .get(runtime_key)
+            .map(|peer| (peer.card.clone(), peer.trust.clone()))
+    }
+
+    /// Refuse an inbound relay request: counted and listed with every other refused link
+    /// message, by the same typed codes (I4884).
+    pub(crate) fn refuse_relay(
+        &self,
+        code: RefusalCode,
+        detail: String,
+        runtime: Option<String>,
+    ) -> LinkReply {
+        self.refuse_in(code, detail, runtime)
+    }
+
     /// The journal this runtime writes to and every peer's events land in. Handed out
     /// rather than wrapped because reading the mesh is reading events: a caller that wants
     /// marks, tallies or the raw stream takes them from here, and the operations above

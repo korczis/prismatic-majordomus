@@ -35,6 +35,11 @@
 //! before the server restarted is shown and followed as one this tab started, and its
 //! channel replays it from its first kept event — past the memory bound, from the journal —
 //! before it goes live. What the bound dropped is named by its sequences.
+//!
+//! A run this node follows on another node (`executions.follow`, I4884) is rendered the same
+//! way with the role `relay`: its channel is this node's own `/events`, served from the mirror
+//! of it, and the panel offers no Cancel, Retry or Deliver for it, only the node that runs it,
+//! which its links name.
 
 use serde_json::{json, Value};
 
@@ -114,6 +119,28 @@ fn known_runs(ctx: &Context, kind: &str, id: &str) -> Vec<Value> {
         })
         .collect();
     runs.reverse();
+    // and the runs this node follows on another node for the same issues (I4884): followed as
+    // relays, read-only, their links naming the node that runs them
+    let relayed = crate::capability::builtin::executions::relayed_views(ctx, Some(WORK));
+    runs.extend(relayed.into_iter().rev().filter_map(|view| {
+        let issue = view
+            .execution
+            .input
+            .get("issue")
+            .and_then(Value::as_str)
+            .filter(|i| issues.iter().any(|known| known == i))?
+            .to_string();
+        Some(json!({
+            "issue": issue,
+            "role": "relay",
+            "execution": {
+                "id": view.execution.id,
+                "capability": view.execution.capability,
+                "state": view.execution.state,
+                "links": view.links,
+            },
+        }))
+    }));
     runs
 }
 

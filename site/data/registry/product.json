@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.4.0"
   },
-  "fingerprint": "1a3bea2f55a5b0080d04cf338c3f55936a2292d8a16aef22990c06d05f2a1754",
+  "fingerprint": "4d3cbe227db80f97cc489bc3b3ae2808e27a7672108f25f45151ad8940e843a4",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -1162,7 +1162,7 @@
         "use_cases": 6,
         "rules": 13,
         "enforced_rules": 11,
-        "capabilities": 95,
+        "capabilities": 96,
         "moments": 17
       },
       "evidence": {
@@ -3229,7 +3229,7 @@
         "use_cases": 10,
         "rules": 15,
         "enforced_rules": 14,
-        "capabilities": 156,
+        "capabilities": 158,
         "moments": 38
       },
       "evidence": {
@@ -4067,6 +4067,14 @@
               "cli": "majordomus executions events"
             },
             {
+              "id": "executions.follow",
+              "title": "Follow an execution another node runs",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_execution_follow",
+              "route": "POST /api/v1/executions/follow"
+            },
+            {
               "id": "executions.get",
               "title": "One execution",
               "kind": "query",
@@ -4605,10 +4613,10 @@
         "ui"
       ],
       "counts": {
-        "capabilities": 26,
-        "mcp_tools": 25,
+        "capabilities": 27,
+        "mcp_tools": 26,
         "mcp_resources": 10,
-        "http_routes": 26,
+        "http_routes": 27,
         "cli_paths": 9,
         "commands": 0,
         "objects": 0,
@@ -5750,6 +5758,13 @@
               "route": "POST /api/v1/mesh/link/hello"
             },
             {
+              "id": "mesh.link.relay",
+              "title": "Relay one execution to a trusted node",
+              "kind": "command",
+              "stability": "experimental",
+              "route": "POST /api/v1/mesh/link/relay"
+            },
+            {
               "id": "mesh.link.sync",
               "title": "One sync round of a link",
               "kind": "command",
@@ -6005,10 +6020,10 @@
         "reasoning"
       ],
       "counts": {
-        "capabilities": 33,
+        "capabilities": 34,
         "mcp_tools": 28,
         "mcp_resources": 2,
-        "http_routes": 30,
+        "http_routes": 31,
         "cli_paths": 10,
         "commands": 0,
         "objects": 1,
@@ -7589,7 +7604,7 @@
       "kind_refs": [
         {
           "name": "adr",
-          "objects": 170
+          "objects": 171
         },
         {
           "name": "knowledge",
@@ -7870,11 +7885,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 768,
+        "mcp_resources": 769,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 765,
+        "objects": 766,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -9856,6 +9871,13 @@
               "route": "POST /api/v1/mesh/link/hello"
             },
             {
+              "id": "mesh.link.relay",
+              "title": "Relay one execution to a trusted node",
+              "kind": "command",
+              "stability": "experimental",
+              "route": "POST /api/v1/mesh/link/relay"
+            },
+            {
               "id": "mesh.link.sync",
               "title": "One sync round of a link",
               "kind": "command",
@@ -10552,10 +10574,10 @@
       ],
       "backlinks": [],
       "counts": {
-        "capabilities": 73,
+        "capabilities": 74,
         "mcp_tools": 64,
         "mcp_resources": 9,
-        "http_routes": 68,
+        "http_routes": 69,
         "cli_paths": 26,
         "commands": 0,
         "objects": 1,
@@ -11155,6 +11177,13 @@
               "route": "POST /api/v1/mesh/link/hello"
             },
             {
+              "id": "mesh.link.relay",
+              "title": "Relay one execution to a trusted node",
+              "kind": "command",
+              "stability": "experimental",
+              "route": "POST /api/v1/mesh/link/relay"
+            },
+            {
               "id": "mesh.link.sync",
               "title": "One sync round of a link",
               "kind": "command",
@@ -11683,6 +11712,14 @@
               "cli": "majordomus executions events"
             },
             {
+              "id": "executions.follow",
+              "title": "Follow an execution another node runs",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_execution_follow",
+              "route": "POST /api/v1/executions/follow"
+            },
+            {
               "id": "executions.get",
               "title": "One execution",
               "kind": "query",
@@ -12065,10 +12102,10 @@
         "observatory"
       ],
       "counts": {
-        "capabilities": 115,
-        "mcp_tools": 103,
+        "capabilities": 117,
+        "mcp_tools": 104,
         "mcp_resources": 18,
-        "http_routes": 109,
+        "http_routes": 111,
         "cli_paths": 50,
         "commands": 0,
         "objects": 0,
@@ -17755,7 +17792,7 @@
     "kinds": [
       {
         "id": "adr",
-        "title": "adr (170)",
+        "title": "adr (171)",
         "features": [
           "knowledge"
         ]
@@ -18920,19 +18957,19 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4171,
-    "builtin": 237,
-    "declarative": 3934,
+    "capabilities": 4174,
+    "builtin": 239,
+    "declarative": 3935,
     "modules": 62,
-    "mcp_tools": 220,
-    "mcp_resources": 3992,
-    "http_routes": 224,
+    "mcp_tools": 221,
+    "mcp_resources": 3993,
+    "http_routes": 226,
     "cli_commands": 231,
     "shell_commands": 30,
     "kinds": 34,
-    "objects": 3934,
+    "objects": 3935,
     "by_kind": {
-      "adr": 170,
+      "adr": 171,
       "application": 5,
       "area": 9,
       "audience": 8,

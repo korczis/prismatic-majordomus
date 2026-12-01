@@ -76,7 +76,8 @@ a trusted node.
    only when it presents a request signed by a key in `trust.allow`; anyone else gets the
    liveness of the server and a refusal that says how to be trusted. The repository's other
    reads stay as ADR 0126 left them. A browser user signs in through I1205 when it lands; until
-   then a person reads the hub's mesh through their own trusted node.
+   then a person reads the hub's mesh through their own trusted node — and, by ADR 0244, a run
+   another node executes, which their node relays read-only.
 5. **Registration does not tell a stranger who is trusted.** `mesh.register` answers an
    untrusted caller with the hub's own envelope only, never the candidates of trusted nodes.
 6. **Default, and optional.** The hub's URL is added to `rendezvous.endpoints` of this

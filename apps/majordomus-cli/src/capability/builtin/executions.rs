@@ -65,6 +65,11 @@ pub struct ExecutionLinks {
     pub websocket: String,
     /// The page a person opens.
     pub cockpit: String,
+    /// The node that runs it, for an execution this node follows on another (I4884, ADR
+    /// 0244): this node serves its snapshot, history and live channel read-only, and `cancel`
+    /// is empty, because a stop is asked on the node that runs it. Absent for this node's own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub origin: Option<crate::mesh::relay::RelayOrigin>,
 }
 
 impl ExecutionLinks {
@@ -84,6 +89,20 @@ impl ExecutionLinks {
             cancel: route("executions.cancel"),
             websocket: format!("{}?execution={query}", crate::http::events::PATH),
             cockpit: format!("{}/executions/{query}", crate::cockpit::PREFIX),
+            origin: None,
+        }
+    }
+
+    /// The links of an execution this node follows on `origin`: its own reads, and no cancel.
+    pub fn relayed(
+        ctx: &Context,
+        id: &ExecutionId,
+        origin: crate::mesh::relay::RelayOrigin,
+    ) -> Self {
+        ExecutionLinks {
+            cancel: String::new(),
+            origin: Some(origin),
+            ..ExecutionLinks::of(ctx, id)
         }
     }
 }
@@ -103,6 +122,28 @@ impl ExecutionView {
         let links = ExecutionLinks::of(ctx, &execution.id);
         ExecutionView { execution, links }
     }
+
+    fn relayed(
+        ctx: &Context,
+        execution: Execution,
+        origin: crate::mesh::relay::RelayOrigin,
+    ) -> Self {
+        let links = ExecutionLinks::relayed(ctx, &execution.id, origin);
+        ExecutionView { execution, links }
+    }
+}
+
+/// The executions this node follows on other nodes, newest first, of `capability` when one is
+/// named, each with links that name the node running it (I4884): what `executions.list`
+/// answers beside this node's own, and what the run panel follows.
+pub fn relayed_views(ctx: &Context, capability: Option<&str>) -> Vec<ExecutionView> {
+    ctx.mesh
+        .relays()
+        .mirror()
+        .list(capability)
+        .into_iter()
+        .map(|(execution, origin)| ExecutionView::relayed(ctx, execution, origin))
+        .collect()
 }
 
 fn parse_id(text: &str) -> Result<ExecutionId, CapabilityError> {
@@ -288,6 +329,11 @@ pub struct ExecutionList {
     /// keeps no journal (a command run alone, not a server).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub journal: Option<crate::execution::JournalStatus>,
+    /// The executions this node follows on other nodes (I4884, `executions.follow`), newest
+    /// first, under the same filter, each read-only with links that name the node running it.
+    /// Absent when it follows none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub relayed: Vec<ExecutionView>,
 }
 
 fn executions_list(ctx: &Context, input: ListInput) -> Result<ExecutionList, CapabilityError> {
@@ -306,6 +352,11 @@ fn executions_list(ctx: &Context, input: ListInput) -> Result<ExecutionList, Cap
             .map(|e| ExecutionView::of(ctx, e))
             .collect(),
         journal: store.journal_status(),
+        relayed: relayed_views(ctx, input.capability.as_deref())
+            .into_iter()
+            .filter(|v| input.state.is_none_or(|s| v.execution.state == s))
+            .take(limit)
+            .collect(),
     })
 }
 
@@ -332,6 +383,10 @@ fn executions_get(ctx: &Context, input: GetInput) -> Result<ExecutionView, Capab
         .store()
         .get(&id)
         .map(|e| ExecutionView::of(ctx, e))
+        .or_else(|| {
+            let (execution, origin) = ctx.mesh.relays().mirror().get(&id)?;
+            Some(ExecutionView::relayed(ctx, execution, origin))
+        })
         .ok_or_else(|| {
             CapabilityError::NotFound(format!(
                 "no execution {id} here; a server keeps what it and the servers of this checkout before it accepted, as long as the bound holds them"
@@ -387,13 +442,20 @@ fn executions_events(ctx: &Context, input: EventsInput) -> Result<EventHistory, 
     let id = parse_id(&input.id)?;
     let store = ctx.executions.store();
     store.abandon_silent(REPORT_SILENCE);
-    let snapshot = store
-        .get(&id)
-        .ok_or_else(|| CapabilityError::NotFound(format!("no execution {id} in this process")))?;
     let limit = input.limit.unwrap_or(MAX_EVENTS).min(MAX_EVENTS);
-    let page = store
-        .events(&id, input.after.unwrap_or(0), limit)
-        .ok_or_else(|| CapabilityError::NotFound(format!("no execution {id} in this process")))?;
+    let after = input.after.unwrap_or(0);
+    let mirror = ctx.mesh.relays().mirror();
+    // this node's own, or one it follows on another node (I4884), read the same way
+    let (snapshot, page) = match store.get(&id) {
+        Some(snapshot) => (Some(snapshot), store.events(&id, after, limit)),
+        None => (
+            mirror.get(&id).map(|(e, _)| e),
+            mirror.events(&id, after, limit),
+        ),
+    };
+    let missing = || CapabilityError::NotFound(format!("no execution {id} in this process"));
+    let snapshot = snapshot.ok_or_else(missing)?;
+    let page = page.ok_or_else(missing)?;
     Ok(EventHistory {
         execution_id: id.to_string(),
         state: snapshot.state,
@@ -441,6 +503,21 @@ fn executions_cancel(ctx: &Context, input: CancelInput) -> Result<CancelReport, 
         Some(peer) => peer.to_string(),
         None => "client".to_string(),
     };
+    // a run this node follows on another is read here and stopped there (I4884, ADR 0244)
+    if ctx.executions.store().get(&id).is_none() {
+        if let Some(origin) = ctx.mesh.relays().mirror().origin_of(&id) {
+            return Err(CapabilityError::Forbidden(format!(
+                "{id} runs on {} ({}) and is relayed here read-only: a cancel is asked on the \
+                 node that runs it, never through a relay (ADR 0244)",
+                origin.runtime,
+                if origin.name.is_empty() {
+                    "unnamed"
+                } else {
+                    &origin.name
+                }
+            )));
+        }
+    }
     let outcome = match ctx.executions.cancel(&id, &by) {
         CancelOutcome::Requested => "requested",
         CancelOutcome::AlreadyRequested => "already_requested",
@@ -462,6 +539,57 @@ fn executions_cancel(ctx: &Context, input: CancelInput) -> Result<CancelReport, 
         cancellable,
         execution: ExecutionView::of(ctx, execution),
     })
+}
+
+// ---------------------------------------------------------------- executions.follow
+
+#[derive(Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+/// The input of `executions.follow`: which execution, on which linked node.
+pub struct FollowInput {
+    /// The execution's id, as the node that runs it names it.
+    pub execution: String,
+    /// The linked runtime that runs it: its runtime key (`<node>-<runtime>`, as
+    /// `mesh.cooperation` lists it), or its node id when that node has one runtime linked.
+    pub node: String,
+}
+
+impl BenchmarkCases for FollowInput {
+    fn benchmark_cases(_: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
+        Vec::new()
+    }
+}
+
+#[derive(Debug, Serialize, Deserialize, JsonSchema)]
+/// The answer of `executions.follow`: who runs it, where the follower stands, and this node's
+/// own links to read it by.
+pub struct FollowedExecution {
+    /// The execution, its origin, and the follower.
+    #[serde(flatten)]
+    pub follow: crate::mesh::relay::FollowAnswer,
+    /// This node's links to the execution: its snapshot, history and live channel, read-only,
+    /// naming the node that runs it.
+    pub links: ExecutionLinks,
+}
+
+fn executions_follow(
+    ctx: &Context,
+    input: FollowInput,
+) -> Result<FollowedExecution, CapabilityError> {
+    use crate::mesh::relay::FollowError;
+    let id = parse_id(&input.execution)?;
+    let follow = ctx
+        .mesh
+        .relays()
+        .follow(&ctx.mesh, &input.node, id.clone())
+        .map_err(|e| match e {
+            FollowError::NotFound(why) => CapabilityError::NotFound(why),
+            FollowError::NotActive(why) | FollowError::Refused(why) => {
+                CapabilityError::Refused(why)
+            }
+        })?;
+    let links = ExecutionLinks::relayed(ctx, &id, follow.origin.clone());
+    Ok(FollowedExecution { follow, links })
 }
 
 // ---------------------------------------------------------------- executions.report
@@ -883,6 +1011,19 @@ pub fn module() -> ModuleDescriptor {
                 handler: executions_cancel,
             },
             capability! {
+                id: "executions.follow",
+                kind: CapabilityKind::Command,
+                title: "Follow an execution another node runs",
+                description: "Follow, through this node, an execution a linked trusted runtime of this repository runs, so that a person on this computer watches it live (I4884, ADR 0244): this node reads it from that runtime over the mesh's signed relay (`mesh.link.relay`), from the last sequence it holds, round after round, believes only what that runtime signed, and serves it read-only on its own `executions.get`, `executions.events`, `executions.list` (`relayed`) and loopback `/events`, with the same events in the same order, and to the Implement panel of its own `/ui`. The links it answers name the runtime that runs it, and carry no cancel: a cancel, a start or a delivery is asked on that runtime, and `executions.cancel` here refuses a relayed execution by name. A restart of that runtime is followed through: the follower retries, finds it where its new card says, and resumes from its cursor. One follower per execution, at most 32 at once; following one already followed answers it again. Changes this process's memory only.",
+                input: FollowInput,
+                output: FollowedExecution,
+                stability: Stability::Experimental,
+                exposure: Exposure { mcp: mcp("majordomus_execution_follow"), http: post("/api/v1/executions/follow"), cli: None },
+                tags: ["executions", "control-plane", "mesh"],
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::TransientState },
+                handler: executions_follow,
+            },
+            capability! {
                 id: "executions.report",
                 kind: CapabilityKind::Command,
                 title: "Report an execution another process runs",
@@ -1006,6 +1147,12 @@ mod tests {
                 "executions.cancel",
                 Some("majordomus_execution_cancel"),
                 "/api/v1/executions/cancel",
+                CapabilityKind::Command,
+            ),
+            (
+                "executions.follow",
+                Some("majordomus_execution_follow"),
+                "/api/v1/executions/follow",
                 CapabilityKind::Command,
             ),
             (

@@ -165,6 +165,9 @@ pub struct MeshRuntime {
     /// its key ([`Reopen`]); set by the server that activated it, cleared by
     /// [`MeshRuntime::stop`].
     reopen: Mutex<Option<Reopen>>,
+    /// The runs this node relays to trusted nodes, and the runs it follows on them (I4884,
+    /// ADR 0244): there for as long as the runtime is, whether or not cooperation runs.
+    relays: Arc<super::relay::Relays>,
 }
 
 impl Default for MeshRuntime {
@@ -187,6 +190,7 @@ impl MeshRuntime {
             cooperation_reason: Mutex::new(None),
             decided: AtomicBool::new(false),
             reopen: Mutex::new(None),
+            relays: Arc::new(super::relay::Relays::default()),
         }
     }
 
@@ -373,6 +377,12 @@ impl MeshRuntime {
         if slot.as_ref().is_none_or(|held| held.stopped()) {
             *slot = Some(cooperation);
         }
+    }
+
+    /// The relays of this runtime (I4884, ADR 0244): the runs trusted nodes read here, and
+    /// the runs this node follows on them, mirrored for its own `/events`.
+    pub fn relays(&self) -> &Arc<super::relay::Relays> {
+        &self.relays
     }
 
     /// Record why cooperation is not running while the mesh is.
@@ -693,6 +703,8 @@ impl MeshRuntime {
     pub fn stop(&self) {
         // a stopped runtime is never reopened: the server that registered it is going away
         *self.reopen.lock().expect("mesh reopen") = None;
+        // and follows nothing any more: every relay viewer ends at its next round (I4884)
+        self.relays.stop();
         if let Some(cooperation) = self.cooperation.lock().expect("mesh cooperation").as_ref() {
             cooperation.stop();
         }

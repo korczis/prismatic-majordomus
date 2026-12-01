@@ -56,7 +56,8 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::execution::{
-    Delivery, EventPayload, ExecutionEvent, ExecutionId, ExecutionStore, Filter, PROTOCOL_VERSION,
+    Delivery, EventPage, EventPayload, ExecutionEvent, ExecutionId, ExecutionStore, Filter,
+    PROTOCOL_VERSION,
 };
 
 use super::router::{Request, Response};
@@ -209,6 +210,44 @@ pub struct Withheld {
     pub itself: String,
 }
 
+/// What a live channel reads: the subscription it follows and the history it replays.
+///
+/// This process's own [`ExecutionStore`] is one; the mirror of the runs this node follows on
+/// another node (`crate::mesh::relay::Mirror`, I4884) is the other, so a run relayed from
+/// another computer is served to this node's page over the same protocol, frame for frame.
+pub trait EventSource: Send + Sync {
+    /// Listen to what `filter` wants.
+    fn subscribe(&self, filter: Filter) -> (u64, std::sync::mpsc::Receiver<Delivery>);
+    /// Stop listening.
+    fn unsubscribe(&self, subscriber: u64);
+    /// A page of one execution's kept events after a cursor.
+    fn events(&self, id: &ExecutionId, after: u64, limit: usize) -> Option<EventPage>;
+}
+
+impl EventSource for ExecutionStore {
+    fn subscribe(&self, filter: Filter) -> (u64, std::sync::mpsc::Receiver<Delivery>) {
+        ExecutionStore::subscribe(self, filter)
+    }
+    fn unsubscribe(&self, subscriber: u64) {
+        ExecutionStore::unsubscribe(self, subscriber)
+    }
+    fn events(&self, id: &ExecutionId, after: u64, limit: usize) -> Option<EventPage> {
+        ExecutionStore::events(self, id, after, limit)
+    }
+}
+
+impl EventSource for crate::mesh::relay::Mirror {
+    fn subscribe(&self, filter: Filter) -> (u64, std::sync::mpsc::Receiver<Delivery>) {
+        crate::mesh::relay::Mirror::subscribe(self, filter)
+    }
+    fn unsubscribe(&self, subscriber: u64) {
+        crate::mesh::relay::Mirror::unsubscribe(self, subscriber)
+    }
+    fn events(&self, id: &ExecutionId, after: u64, limit: usize) -> Option<EventPage> {
+        crate::mesh::relay::Mirror::events(self, id, after, limit)
+    }
+}
+
 /// How many live channels this process has open.
 static OPEN: AtomicUsize = AtomicUsize::new(0);
 
@@ -296,7 +335,7 @@ impl Accepted {
 pub const LOOK: Duration = Duration::from_secs(1);
 
 struct LiveStream {
-    store: Arc<ExecutionStore>,
+    store: Arc<dyn EventSource>,
     filter: Filter,
     after: u64,
     /// How long the channel stays quiet before it pings and writes a heartbeat.
@@ -373,6 +412,16 @@ pub(crate) fn accept_follow(
     )
 }
 
+/// The executions a request to [`PATH`] names, those that parse: what the router asks to
+/// tell a run this node follows on another node from one it runs (I4884).
+pub fn named(req: &Request) -> Vec<ExecutionId> {
+    req.query
+        .iter()
+        .filter(|(key, _)| key == "execution")
+        .filter_map(|(_, value)| ExecutionId::parse(value))
+        .collect()
+}
+
 /// Decide what a request to [`PATH`] means: an accepted connection, or the response to
 /// send instead.
 ///
@@ -384,6 +433,16 @@ pub(crate) fn accept_follow(
 /// [`Withheld`] reference names as the place the whole value is read.
 pub fn accept(
     store: &Arc<ExecutionStore>,
+    req: &Request,
+    snapshot: &str,
+) -> Result<Accepted, Response> {
+    accept_from(Arc::clone(store) as Arc<dyn EventSource>, req, snapshot)
+}
+
+/// [`accept`], reading `source`: what the router hands a request for runs this node follows
+/// on another node, served from the mirror of them (I4884).
+pub fn accept_from(
+    source: Arc<dyn EventSource>,
     req: &Request,
     snapshot: &str,
 ) -> Result<Accepted, Response> {
@@ -431,7 +490,7 @@ pub fn accept(
     Ok(Accepted {
         accept,
         stream: Followed::Executions(LiveStream {
-            store: Arc::clone(store),
+            store: source,
             filter,
             after,
             heartbeat: HEARTBEAT,

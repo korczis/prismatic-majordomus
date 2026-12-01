@@ -9,7 +9,7 @@
       "title": "Decisions",
       "description": "Every architecture decision this repository has recorded, with what it supersedes, what it put in force, and what has since referred back to it. One page per decision, generated from the decision's own file.",
       "weight": 45,
-      "count": 170,
+      "count": 171,
       "dir": "adrs",
       "statuses": [
         "accepted",
@@ -38,7 +38,7 @@
       "route": "/adrs/",
       "title": "Decisions",
       "reason": null,
-      "count": 170
+      "count": 171
     },
     {
       "kind": "application",
@@ -4545,6 +4545,13 @@
           "kind": "adr",
           "route": "/adrs/adr-0220/",
           "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0244",
+          "kind": "adr",
+          "route": "/adrs/adr-0244/",
+          "external": false
         }
       ]
     },
@@ -7646,6 +7653,13 @@
           "label": "adr-0220",
           "kind": "adr",
           "route": "/adrs/adr-0220/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0244",
+          "kind": "adr",
+          "route": "/adrs/adr-0244/",
           "external": false
         }
       ]
@@ -14649,7 +14663,15 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0244",
+          "kind": "adr",
+          "route": "/adrs/adr-0244/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "adr",
@@ -15109,6 +15131,130 @@
           "kind": "test",
           "route": null,
           "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "adr",
+      "id": "majordomus://adr/adr-0244",
+      "identity": "adr-0244",
+      "slug": "adr-0244",
+      "cockpit": "/cockpit/objects/adr/adr-0244",
+      "title": "A trusted node reads another node's executions through a signed, read-only relay, and a person on another computer follows a run through their own node",
+      "status": "proposed",
+      "tags": [
+        "mesh",
+        "security",
+        "executions",
+        "http"
+      ],
+      "source": ".ai/repo/adrs/0244-a-trusted-node-reads-another-node-s-executions-through-a-sig.md",
+      "references": [
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/capability/builtin/executions.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/http/events.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/http/router.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/mesh/link.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/mesh/relay.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0067",
+          "kind": "adr",
+          "route": "/adrs/adr-0067/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0126",
+          "kind": "adr",
+          "route": "/adrs/adr-0126/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0220",
+          "kind": "adr",
+          "route": "/adrs/adr-0220/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "docs/EXECUTIONS.md",
+          "kind": "document",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "docs/MESH.md",
+          "kind": "document",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "I4884",
+          "kind": "issue",
+          "route": "/plan/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "project.mesh-cooperation-is-authenticated@2",
+          "kind": "rule",
+          "route": "/rules/project-mesh-cooperation-is-authenticated-2/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "test/cases/4873_the_ui_implement_walk_reads_an_issue.sh",
+          "kind": "test",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/tests/execution_remote_viewers.rs",
+          "kind": "test",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/tests/remote_callers.rs",
+          "kind": "test",
+          "route": null,
+          "external": true
         }
       ],
       "referenced_by": []
@@ -21672,6 +21818,13 @@
           "label": "adr-0167",
           "kind": "adr",
           "route": "/adrs/adr-0167/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0244",
+          "kind": "adr",
+          "route": "/adrs/adr-0244/",
           "external": false
         },
         {

@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 237 | 189 | 0 | 48 |
-| http | 224 | 187 | 0 | 37 |
-| mcp | 220 | 184 | 0 | 36 |
+| direct | 239 | 190 | 0 | 49 |
+| http | 226 | 188 | 0 | 38 |
+| mcp | 221 | 184 | 0 | 37 |
 | system | 14 | 14 | 0 | 0 |
-| total | 695 | 574 | 0 | 121 |
+| total | 700 | 576 | 0 | 124 |
 
 ## Capabilities
 
@@ -95,6 +95,7 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `executions.cancel` | executions | command | — | waived | waived | waived | — |
 | `executions.demonstrate` | executions | query | — | covered | covered | covered | `immediate` |
 | `executions.events` | executions | query | — | waived | waived | waived | — |
+| `executions.follow` | executions | command | — | waived | waived | waived | — |
 | `executions.get` | executions | query | — | waived | waived | waived | — |
 | `executions.list` | executions | query | — | covered | covered | covered | `recent` |
 | `executions.protocol` | executions | query | — | covered | covered | covered | `default` |
@@ -152,6 +153,7 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `mesh.handover.publish` | mesh | command | — | waived | waived | waived | — |
 | `mesh.identity` | mesh | query | — | covered | covered | covered | `default` |
 | `mesh.link.hello` | mesh | command | — | covered | — | covered | `malformed` |
+| `mesh.link.relay` | mesh | command | — | covered | — | covered | `malformed` |
 | `mesh.link.sync` | mesh | command | — | covered | — | covered | `malformed` |
 | `mesh.nodes` | mesh | query | — | covered | covered | covered | `default` |
 | `mesh.peer` | mesh | query | — | covered | covered | covered | `unknown` |
