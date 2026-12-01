@@ -6,7 +6,7 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "f1903f94133d9d529bfb55e8c4296dbee1d144a413ca3088fba85ecc2fa45cbf",
+    "fingerprint": "f137150624c66f221baff5cac7cb7cabb674923303260cc492f13270d8e8c33b",
     "summary": {
       "total": 4171,
       "builtin": 237,
@@ -33699,6 +33699,17 @@
               "truncated": {
                 "type": "boolean",
                 "description": "Whether events before this page had already been dropped by the store's bound."
+              },
+              "dropped": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/DroppedRange"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The events between the cursor and this page that the bound dropped, by sequence\n(I4883): absent when nothing was."
               }
             },
             "required": [
@@ -34464,6 +34475,28 @@
                   "correlation_id"
                 ],
                 "description": "Why an execution ended badly, in the repository's diagnostic vocabulary rather than in\nRust's: a code a program branches on, a sentence a person reads, and where to look.\n\nA panic message and a backtrace are never in here. The engine catches a panicking\nhandler and reports `internal` with the execution's correlation id; the panic itself is\non the process's own error stream, where the operator running the server can read it."
+              },
+              "DroppedRange": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "The first sequence dropped."
+                  },
+                  "to": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "The last sequence dropped."
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "description": "A run of an execution's events the bound dropped, `from` to `to`, both included (I4883).\n\n```\nuse majordomus_cli::execution::DroppedRange;\nlet gone = DroppedRange { from: 1, to: 40 };\nassert_eq!(serde_json::to_value(gone).unwrap(), serde_json::json!({ \"from\": 1, \"to\": 40 }));\n```"
               }
             }
           }
@@ -102646,7 +102679,7 @@
     ]
   },
   "index": {
-    "fingerprint": "00c0096392c8e66af3f0d970dd9c26d8f39c9e8f9ab40c7a71336434e24e03da",
+    "fingerprint": "b1bc7b431628740e6957ca2b4cb4876d20e2d3d2d573e8b1a09b1aeaef00a3b9",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -110114,7 +110147,7 @@
         "title": "Executions — watching a capability call happen",
         "path": "docs/EXECUTIONS.md",
         "source_class": "document",
-        "bytes": 53162
+        "bytes": 55117
       },
       {
         "uri": "majordomus://document/docs/EXTRACTION_REPORT.md",
@@ -129065,7 +129098,7 @@
         "path": ".ai/repo/project/issues/I4883.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2801
+        "bytes": 3192
       },
       {
         "uri": "majordomus://issue/I4884",

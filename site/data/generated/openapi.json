@@ -513,6 +513,7 @@
     "schema-DriftedObject": "docs/api/objects/",
     "schema-DropReason": "docs/api/pack/",
     "schema-DroppedFile": "docs/api/pack/",
+    "schema-DroppedRange": "docs/api/executions/",
     "schema-DryRunProof": "docs/api/integration/",
     "schema-Durability": "docs/api/mesh/",
     "schema-EconomicsCheck": "docs/api/economics/",
@@ -1457,7 +1458,7 @@
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
     "operations": 224,
-    "schemas": 1167,
+    "schemas": 1168,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -2071,6 +2072,7 @@
     "DriftedObject": "objects",
     "DropReason": "pack",
     "DroppedFile": "pack",
+    "DroppedRange": "executions",
     "DryRunProof": "integration",
     "Durability": "mesh",
     "EconomicsCheck": "economics",
@@ -18882,6 +18884,35 @@
       "variants": []
     },
     {
+      "description": "A run of an execution's events the bound dropped, `from` to `to`, both included (I4883).\n\n```\nuse majordomus_cli::execution::DroppedRange;\nlet gone = DroppedRange { from: 1, to: 40 };\nassert_eq!(serde_json::to_value(gone).unwrap(), serde_json::json!({ \"from\": 1, \"to\": 40 }));\n```",
+      "home": "executions",
+      "is_enum": false,
+      "name": "DroppedRange",
+      "properties": [
+        {
+          "description": "The first sequence dropped.",
+          "name": "from",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "The last sequence dropped.",
+          "name": "to",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "EventHistory"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "The verdict: what was compared, what moved, and what the cycle observed.",
       "home": "integration",
       "is_enum": false,
@@ -22848,6 +22879,15 @@
           "refs": [],
           "required": true,
           "type": "boolean"
+        },
+        {
+          "description": "The events between the cursor and this page that the bound dropped, by sequence\n(I4883): absent when nothing was.",
+          "name": "dropped",
+          "refs": [
+            "DroppedRange"
+          ],
+          "required": false,
+          "type": "DroppedRange | null"
         }
       ],
       "type": "object",

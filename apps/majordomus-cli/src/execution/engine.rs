@@ -163,8 +163,10 @@ impl std::fmt::Debug for ExecutionEngine {
 }
 
 impl Default for ExecutionEngine {
+    /// An engine with the default limits, and the event bounds an operator set in the
+    /// environment ([`Limits::from_environment`]).
     fn default() -> Self {
-        Self::new(Limits::default())
+        Self::new(Limits::from_environment(|name| std::env::var(name).ok()))
     }
 }
 

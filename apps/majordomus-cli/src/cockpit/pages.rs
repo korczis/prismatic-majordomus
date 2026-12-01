@@ -6775,6 +6775,7 @@ pub fn execution(ctx: &Context, id: &str) -> Page {
             last_sequence: e.last_sequence,
             more: false,
             truncated: e.events_truncated,
+            dropped: None,
         });
 
     let what = card_with(

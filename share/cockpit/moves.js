@@ -156,6 +156,12 @@ export function installImplement(panel) {
   let confirmation = null;
   ask.disabled = false;
   ask.addEventListener('click', preview);
+  // the runs this server already holds for the panel's issues, started before this page
+  // loaded — in another tab, on an earlier visit, before a restart — followed and replayed as
+  // one this tab started (I4883)
+  for (const known of JSON.parse(panel.dataset.mjImplementKnown || '[]')) {
+    watch(known.issue, known.execution, 'run');
+  }
 
   async function preview() {
     ask.disabled = true;
@@ -241,7 +247,14 @@ export function installImplement(panel) {
   // block per execution, its state and its channel as badges, its steps and events as a
   // timeline, its output as lines, and the answers its state allows
   async function watch(label, execution, role) {
-    if (!execution.id || followed.has(execution.id)) return;
+    if (!execution.id) return;
+    // one already followed (a run started before the page loaded, I4883) offers what this start
+    // now allows: Retry placement once the server confirmed it
+    const known = followed.get(execution.id);
+    if (known) {
+      panel.setAttribute('aria-busy', 'true'); // still the reader's, as below
+      return become(known, known.state);
+    }
     const block = node('section', 'mj-ui-detail');
     block.dataset.mjRun = execution.id;
     block.dataset.mjRunRole = role;
@@ -284,6 +297,14 @@ export function installImplement(panel) {
       state: (state) => {
         live.channel.className = 'mj-badge mj-badge--' + state;
         live.channel.textContent = state;
+      },
+      // what the bound dropped before the replay is said by its sequences (I4883)
+      ready: (data) => {
+        for (const gone of (data.dropped || []).filter((d) => d.execution_id === execution.id)) {
+          live.block.dataset.mjRunDropped = gone.from + '-' + gone.to;
+          tell(live, 'events ' + gone.from + ' to ' + gone.to
+            + ' of this run were dropped by the bound; it is shown from ' + (gone.to + 1));
+        }
       },
       // a reconnection resumes from the cursor; a gap no replay fills is said
       resync: (why) => why !== 'reconnect'

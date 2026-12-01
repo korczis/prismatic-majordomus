@@ -70,6 +70,7 @@ pub use model::{
 pub use redact::redact;
 pub use sink::Progress;
 pub use store::{
-    Admission, AdoptError, CancelOutcome, Delivery, EventPage, ExecutionStore, Filter, Idempotency,
-    KeyConflict, Limits, ReportOutcome, Seed, REPORT_HEARTBEAT, REPORT_SILENCE,
+    Admission, AdoptError, CancelOutcome, Delivery, DroppedRange, EventPage, ExecutionStore,
+    Filter, Idempotency, KeyConflict, Limits, ReportOutcome, Seed, REPORT_HEARTBEAT,
+    REPORT_SILENCE,
 };

@@ -496,6 +496,7 @@ impl Follower {
             executions: Vec::new(),
             replayed: 0,
             truncated: false,
+            dropped: Vec::new(),
             heartbeat_seconds: HEARTBEAT.as_secs(),
             epoch: Some(epoch.clone()),
         };

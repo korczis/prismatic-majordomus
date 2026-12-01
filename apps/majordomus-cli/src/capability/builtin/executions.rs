@@ -377,6 +377,10 @@ pub struct EventHistory {
     pub more: bool,
     /// Whether events before this page had already been dropped by the store's bound.
     pub truncated: bool,
+    /// The events between the cursor and this page that the bound dropped, by sequence
+    /// (I4883): absent when nothing was.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dropped: Option<crate::execution::DroppedRange>,
 }
 
 fn executions_events(ctx: &Context, input: EventsInput) -> Result<EventHistory, CapabilityError> {
@@ -397,6 +401,7 @@ fn executions_events(ctx: &Context, input: EventsInput) -> Result<EventHistory, 
         last_sequence: page.last_sequence,
         more: page.more,
         truncated: page.truncated,
+        dropped: page.dropped,
     })
 }
 

@@ -144,10 +144,13 @@ none.
   second apart) or `event` (one event exactly as the stream carried it). A reader takes the
   last snapshot and folds the events after its `last_sequence` into it, as the store builds
   a snapshot, so the record a restart answers is the one the stream described.
-- **How much.** The store's own `Limits`. A file holds at most `max_events` event lines: the
-  append that reaches the bound writes the file again with its newest three quarters behind a
-  fresh snapshot, so a long run costs a constant amount of disk and its history reads
-  `truncated` from the first sequence it no longer holds. The number of files is the number
+- **How much.** The store's own `Limits`. A file holds at most `max_journal_events` event
+  lines (10 000, never fewer than memory's `max_events`), per execution, so one long run cannot
+  push another's events out: the append that reaches the bound writes the file again with its
+  newest three quarters behind a fresh snapshot, so a long run costs a constant amount of disk
+  and its history reads `truncated` from the first sequence it no longer holds. An operator
+  sets both bounds with `MAJORDOMUS_EXECUTION_MAX_EVENTS` and
+  `MAJORDOMUS_EXECUTION_JOURNAL_EVENTS`. The number of files is the number
   of executions the store remembers: a record the bound forgets is removed from disk in the
   same step.
 - **At start.** Every execution the journal holds is read back. One that had finished is
@@ -174,6 +177,15 @@ none.
   what it prints before a line is an event, and every string of every journal line passes
   `redaction::redact_secrets` on its way to disk.
 - **Failures.** A write that fails is counted and logged, never fatal to the execution.
+
+- **Replay past memory (I4883).** A cursor older than what memory holds is answered from the
+  journal: `executions.events?after=<n>` and the live channel's replay read the file's events
+  after the cursor, densely, page by page, and continue from memory where it begins, so a
+  reload, a late viewer or a viewer after a restart reads a long run from its first kept event,
+  then follows it live, with no gap and no event twice at the seam (the channel subscribes
+  before it replays and skips what the replay wrote). What neither holds is named by its
+  sequences: `dropped: {"from", "to"}` on the history page, and
+  `dropped: [{"execution_id", "from", "to"}]` on `stream.ready`.
 
 `executions.list` answers what the journal said at start under `journal`: `path`,
 `recovered`, `unknown_outcome`, `damaged_lines`, `unreadable_files`, `write_failures`.
@@ -450,8 +462,12 @@ The live panel offers what the run's state allows, each answer the server's:
   with the last one closed, hands the panel back to the screen's refresh.
 
 The events are held in the server's memory, within its retention, and in its journal: after a
-restart the run reads `unknown_outcome` with every event the journal kept (I4480). A run read
-past the memory bound is I4883's, a second viewer on another machine I4884's.
+restart the run reads `unknown_outcome` with every event the journal kept (I4480). The panel
+also shows the runs this server already holds for its issues (`data-mj-implement-known`): one
+started in another tab, on an earlier visit or before a restart is followed as one this tab
+started, and its channel replays it from its first kept event — past the memory bound, from
+the journal — before it goes live; a range the bound dropped is said on the run's block by its
+sequences (`data-mj-run-dropped`) (I4883). A second viewer on another machine is I4884's.
 
 ## One plane per checkout: `majordomus run` and the server
 
@@ -707,7 +723,7 @@ origin. The Cockpit's content-security policy allows connections to this origin 
 |---|---|---|
 | executions remembered | 200 | the oldest **finished** one (or one read back from the journal) is forgotten, with its journal file; a running one never is |
 | events retained per execution | 2000 | the oldest are dropped, and the snapshot and every history page say `truncated` |
-| event lines in one journal file | 2000 (`max_events`) | the file is written again with its newest 1500 behind a fresh snapshot |
+| event lines in one journal file | 10000 (`max_journal_events`, never below `max_events`) | the file is written again with its newest 7500 behind a fresh snapshot; a replay names the range it dropped |
 | log line | 2000 characters | cut, with a marker |
 | executions running at once | 4 | further ones wait `queued`, and `execution.queued` says how many are ahead |
 | a subscriber's queue | 512 | events are dropped for that client, which is told `stream.lagged` |
@@ -769,6 +785,7 @@ answers the ones this process is running with.
 | a run reported to the server: applied once and in order, resumed after a gap, a stop handed back, a silent reporter's outcome unknown and reconciled by its return | behaviourally verified (`execution::store`) |
 | a run listed by the server while in flight, the same outcome after it, a stop asked of the server reaching the run, the plain line with no server | behaviourally verified, by polling the server (`test/cases/3024_a_run_is_seen_by_the_server.sh`) |
 | the journal: three executions read back after a kill, a finished one unchanged and two `unknown_outcome` with every kept event, a cursor's meaning kept, nothing run again; the bound filled past and held; a torn last line counted; a write failure never fatal; no credential in the file | behaviourally verified (`execution::durable`, `execution::store`, `tests/executions.rs`, `tests/execution_output_stream.rs`) |
+| replay past the memory bound: a late viewer reading a live run from its first event with no seam, a dropped range named on the socket and the history, one long run keeping its own bound, a restart's channel replaying the kept events before the unknown outcome; the panel following a run started before the page loaded, on a reload, to a late viewer and after a restart | behaviourally verified (`execution::store`, `ui::implement`, `tests/execution_event_journal.rs`, `test/cases/4873_the_ui_implement_walk_reads_an_issue.sh` (step 50 of `test/fixtures/ui-implement`)) |
 | retry, scheduling, running an execution again after a restart | not implemented: a restart answers a record, and a caller decides |
 | a capability backed by a process, with its output as `stdout`/`stderr` log events | not implemented; the event model carries the streams for it |
 | reading the client's frames, and therefore an immediate close | not implemented; the reason is in `http::ws` |

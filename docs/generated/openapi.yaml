@@ -23869,6 +23869,23 @@ components:
         - path
         - reason
       description: "One dropped file the report names. Derived files are counted, not listed: they are a\nfunction of files that are in the pack.\n\nThe examples below plan a repository holding `main.rs` and a `logo.png` whose content is\nbinary, with a distribution whose `chat` profile has limits and whose `bare` one has none.\n\n```\nuse majordomus_cli::pack::{plan, DropReason, DroppedFile};\n# use std::process::Command;\n# let dir = tempfile::tempdir().unwrap();\n# let (root, share) = (dir.path().join(\"repo\"), dir.path().join(\"share\"));\n# std::fs::create_dir_all(&root).unwrap();\n# std::fs::create_dir_all(&share).unwrap();\n# std::fs::write(share.join(\"archive.yaml\"), \"default: chat\\nprofiles:\\n  - id: chat\\n    binary: drop\\n    artifacts: drop\\n    shards:\\n      max_count: 5\\n      max_tokens: 4000\\n  - id: bare\\n    binary: drop\\n\").unwrap();\n# let git = |a: &[&str]| assert!(Command::new(\"git\").arg(\"-C\").arg(&root)\n#     .args([\"-c\", \"user.email=t@example.com\", \"-c\", \"user.name=t\"]).args(a)\n#     .status().unwrap().success());\n# git(&[\"init\", \"-q\"]);\n# std::fs::write(root.join(\"main.rs\"), \"fn main() {}\\n\").unwrap();\n# std::fs::write(root.join(\"logo.png\"), b\"\\x89PNG\\0\\x01\").unwrap();\n# git(&[\"add\", \"-A\"]);\n# git(&[\"commit\", \"-q\", \"-m\", \"one\"]);\nlet dropped = plan(&root, &share, None).plan.dropped_files;\nlet want = DroppedFile { path: \"logo.png\".into(), reason: DropReason::Binary };\nassert_eq!(dropped, [want]);\n```"
+    DroppedRange:
+      type: object
+      properties:
+        from:
+          type: integer
+          format: uint64
+          minimum: 0
+          description: The first sequence dropped.
+        to:
+          type: integer
+          format: uint64
+          minimum: 0
+          description: The last sequence dropped.
+      required:
+        - from
+        - to
+      description: "A run of an execution's events the bound dropped, `from` to `to`, both included (I4883).\n\n```\nuse majordomus_cli::execution::DroppedRange;\nlet gone = DroppedRange { from: 1, to: 40 };\nassert_eq!(serde_json::to_value(gone).unwrap(), serde_json::json!({ \"from\": 1, \"to\": 40 }));\n```"
     DryRunProof:
       type: object
       properties:
@@ -25986,6 +26003,11 @@ components:
         truncated:
           type: boolean
           description: "Whether events before this page had already been dropped by the store's bound."
+        dropped:
+          anyOf:
+            - "$ref": "#/components/schemas/DroppedRange"
+            - type: "null"
+          description: "The events between the cursor and this page that the bound dropped, by sequence\n(I4883): absent when nothing was."
       required:
         - execution_id
         - state
