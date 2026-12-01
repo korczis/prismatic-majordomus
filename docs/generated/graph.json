@@ -86177,6 +86177,94 @@
         }
       },
       {
+        "id": "majordomus://issue/I4919",
+        "kind": "issue",
+        "label": "I4919",
+        "summary": "A deploy refuses a published tree over the Pages byte budget",
+        "route": "/cockpit/objects/issue/i4919",
+        "source": ".ai/repo/project/issues/I4919.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "scripts/pages size-budget prints 900000000 and 980000000 tab-separated for this repository's model, and neither number is written in scripts/site-deploy, scripts/pages or .github/workflows/pages.yml",
+            "size-budget exits 12 for an absent bound, a bound that is not a whole number, and a warn not below refuse",
+            "A tree under warn is pushed, its bytes and files printed per top-level directory largest first, and the bytes printed equal the sum git ls-tree -r -l reads on the pushed gh-pages tree",
+            "A tree at warn is pushed with a warning naming the bound and what remains before the refusal",
+            "A tree at exactly refuse, and one past it, is refused with exit 10 naming its bytes and deploy.size.refuse, with and without --dry-run, and gh-pages is not moved",
+            "A model that declares deploy.size without refuse refuses the deploy; a tree with no publication model is measured and reported and held to nothing",
+            "A site-deploy with the refusal line removed pushes the tree case 4916 calls over budget (negative control)",
+            "Every line the change adds to scripts/site-deploy and scripts/pages runs in case 4916"
+          ],
+          "created_at": "2026-12-01",
+          "depends_on": [],
+          "evidence_required": [
+            "case_a_deploy_refuses_a_tree_over_the_pages_byte_budget"
+          ],
+          "milestone": "finished-work-reaches-a-verified-release",
+          "non_scope": [
+            "Shrinking the published tree (the UI and Cockpit snapshots, rustdoc, the Czech copy): the refusal names the directories, the reduction is its own work",
+            "The snapshot churn between redeploys of one commit (I4920)",
+            "The --release-metadata path, which adds two release documents onto the tree the last full deploy measured",
+            "Any change to the Rust crate or to .github/workflows/pages.yml"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/ci/pages.yaml",
+            "scripts/pages",
+            "scripts/site-deploy",
+            "test/cases/4916_a_deploy_refuses_a_tree_over_the_pages_byte_budget.sh",
+            ".ai/repo/project/issues/I4919.yaml"
+          ],
+          "serves": [
+            "finished-work-reaches-a-verified-release#the-site-never-goes-back"
+          ],
+          "slug": "a-deploy-refuses-a-tree-over-the-pages-byte-budget",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "bash test/run.sh 4916_a_deploy_refuses_a_tree_over_the_pages_byte_budget",
+            "bash test/run.sh 96_site_deploy 2983_the_published_ui_is_the_trunks 97_pages_fast_path",
+            "scripts/ci/shell-lint",
+            "majordomus shell check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4920",
+        "kind": "issue",
+        "label": "I4920",
+        "summary": "A redeploy of the same commit adds no bytes to the published tree",
+        "route": "/cockpit/objects/issue/i4920",
+        "source": ".ai/repo/project/issues/I4920.yaml",
+        "facts": {
+          "created_at": "2026-12-01",
+          "depends_on": [],
+          "desired_state": "A redeploy of a commit gh-pages already serves changes no byte under ui/ or cockpit/, and a case reading two snapshots of one commit holds them identical.",
+          "evidence_required": [
+            "case_a_redeploy_of_the_same_commit_adds_no_bytes"
+          ],
+          "milestone": "finished-work-reaches-a-verified-release",
+          "non_scope": [
+            "The byte budget the deploy enforces (I4919)",
+            "Any fix in this record: it states the evidence and the hypothesis, and the fix is planned when the hypothesis is tested"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4920.yaml"
+          ],
+          "serves": [
+            "finished-work-reaches-a-verified-release#the-site-never-goes-back"
+          ],
+          "slug": "a-redeploy-of-the-same-commit-adds-no-bytes",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "git diff --stat <gh-pages deploy of C> <a second deploy of C> -- ui cockpit prints nothing"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-background-watcher-is-a-bounded-bash-script",
         "kind": "knowledge",
         "label": "a-background-watcher-is-a-bounded-bash-script",
@@ -115129,6 +115217,13 @@
         "label": "test/cases/490_rustdoc_new_module.sh",
         "route": "/cockpit/objects/test/test-cases-490-rustdoc-new-module-sh",
         "source": "test/cases/490_rustdoc_new_module.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4916_a_deploy_refuses_a_tree_over_the_pages_byte_budget.sh",
+        "kind": "test",
+        "label": "test/cases/4916_a_deploy_refuses_a_tree_over_the_pages_byte_budget.sh",
+        "route": "/cockpit/objects/test/test-cases-4916-a-deploy-refuses-a-tree-over-the-pages-byte-budget-sh",
+        "source": "test/cases/4916_a_deploy_refuses_a_tree_over_the_pages_byte_budget.sh"
       },
       {
         "id": "majordomus://test/test/cases/491_the_mesh_is_on_here.sh",
@@ -158201,6 +158296,26 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4919",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4919",
+        "target": "majordomus://milestone/finished-work-reaches-a-verified-release",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4920",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4920",
+        "target": "majordomus://milestone/finished-work-reaches-a-verified-release",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-background-watcher-is-a-bounded-bash-script",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -166291,6 +166406,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4916_a_deploy_refuses_a_tree_over_the_pages_byte_budget.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/491_the_mesh_is_on_here.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -171387,8 +171507,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4663,
-      "edges": 10455,
+      "nodes": 4666,
+      "edges": 10460,
       "acyclic": false,
       "truncated": false
     }

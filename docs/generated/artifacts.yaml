@@ -1584,14 +1584,14 @@ artifacts:
     format: json
     source: the composed graph under site/data/publication.toml
     bytes: 736951
-    sha256: 06ed7682c2dcd5ca8907dc59263462ff17b30f5bf033a23f5c4f46a5d3d417c4
+    sha256: c495fa4cb8291168dfe6ed3cc046f3d0f9709fb6f16a3e8f679a4ce4b86b90e2
   - path: docs/generated/graph.json
     document: graph
     format: json
     schema: majordomus/capability-graph/v1
     source: the composed graph of the registry and the index
-    bytes: 6928004
-    sha256: a32083e8159162b488f4796edb17468ff204b46670d87b41c8096f1feb2666a6
+    bytes: 6933946
+    sha256: 07e26e0eb169dc5d64875c3e923ec5a9a3b0755760306451ab753429920b7dbd
   - path: docs/generated/graph.schema.json
     document: graph-schema
     format: json
@@ -2372,28 +2372,28 @@ artifacts:
     format: json
     schema: majordomus-site-evidence-subjects/v1
     source: "the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases"
-    bytes: 887595
-    sha256: 57541581e09bc8700beb13aa7431780aca6f9a472697dc8fa756b5d362e8f4cd
+    bytes: 887664
+    sha256: 068cac532fb88248f18f85ada235118872eea8824b7976f57f29817cb413fbed
   - path: site/data/registry/product-graph.json
     document: site-product-graph
     format: json
     source: "the features, what they are made of, and the interfaces that follow, as the derived `product` graph"
     bytes: 112747
-    sha256: 8153d2b99a5b5d70cbbf1d5571b95a045a6498cafe4b49f095b417521ac321f7
+    sha256: 72c7826c2453c556475927a3d8fb17b6489a1eacd8bc9ef0f68f9d7c0418e029
   - path: site/data/registry/product.json
     document: site-product
     format: json
     schema: majordomus-site-product/v1
     source: "the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology"
     bytes: 789295
-    sha256: 8ac3fe203558049af0b25791f9067291846972c161a8b60d34dd05d530fed5cb
+    sha256: 1322fd5bed96de6a01b689d47fbaaf8a08e592886eed0c8c05fee8d6a9bfdf20
   - path: site/data/registry/registry.json
     document: site-registry
     format: json
     schema: majordomus-site-registry/v2
     source: "the capability registry and the index of this repository's layer"
-    bytes: 9371404
-    sha256: 6e7ab3a9d419a8177ddbc21f81ab635f163d172ed30dc5cc13370df7e213d986
+    bytes: 9373241
+    sha256: 5ee4fc2a95afa874a9a06664a7e5250aaefc24b226e0c11a0975556387597180
   - path: site/data/registry/why-graph.json
     document: site-why-graph
     format: json

@@ -68,6 +68,18 @@ deploy:
   # else: no request ever replaced it, because the old predicate refused while it was in
   # flight.
   build_hung_after: 1500
+  # How many bytes the tree a deploy pushes to the deploy branch may hold. GitHub Pages refuses
+  # to publish a site over 1 GB, and nothing measured the tree before 2026-12-01 (I4919), when
+  # three successive gh-pages trees held 891.8, 919.0 and 966.8 MB (`git ls-tree -r -l`, bytes
+  # / 10^6): 33 MB of headroom, with two redeploys of one commit adding 48 MB between them
+  # (I4920). `scripts/site-deploy` sums the blob sizes of the tree it is about to commit, as
+  # `git ls-tree -r -l` reads them, prints them per top-level directory, warns at or past
+  # `warn` and refuses, exit 10, at or past `refuse`, before anything is pushed. Bytes, decimal,
+  # as GitHub states its limit. `scripts/pages size-budget` is the one reading of these two;
+  # neither number is written anywhere else.
+  size:
+    warn: 900000000
+    refuse: 980000000
   publish: scripts/site-deploy --skip-build
   # What the publishing clone must be able to answer, and therefore what it must be given.
   #

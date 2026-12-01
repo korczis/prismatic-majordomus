@@ -1,0 +1,43 @@
+id: I4919
+milestone: finished-work-reaches-a-verified-release
+title: "A deploy refuses a published tree over the Pages byte budget"
+slug: a-deploy-refuses-a-tree-over-the-pages-byte-budget
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "scripts/site-deploy measures the tree it is about to commit to the deploy branch (the sum of the blob sizes git ls-tree -r -l reads, kept release documents included), prints it per top-level directory on every deploy, warns at or past deploy.size.warn and refuses, exit 10 and before any push, at or past deploy.size.refuse. The two bounds are declared once, under deploy.size of .ai/repo/ci/pages.yaml (900 MB and 980 MB, decimal bytes), and read through scripts/pages size-budget alone."
+why: "GitHub Pages does not publish a site over 1 GB. A deploy past it leaves the public site on the previous commit while every gate of the site's own pages stays green, and nothing in the deploy path measured the tree: on 2026-12-01 the gh-pages tree stood at 966.8 MB with 33 MB of headroom, nobody had been told, and the incoming trains add og tags to every page and a new homepage."
+current_state: "Measured 2026-12-01 02:18Z with git ls-tree -r -l on gh-pages: 637a6ef32db (from 54fcf79) 891.8 MB in 13804 files; 49d22de0be6 (from ce920ad) 919.0 MB in 13963; 7e87aca410a (from ce920ad again) 966.8 MB in 14205. Breakdown of 7e87aca: ui 173 MB, rustdoc 163, cockpit 89, plan 75 + cs/plan 76, docs 50 + cs/docs 46, guarantees 34 + cs/guarantees 35, registry 28 + cs/registry 28, cs/rules 24. scripts/site-deploy refused a dirty tree, an unmerged HEAD, a lost CNAME and a missing or stale snapshot, and measured no bytes; .ai/repo/ci/pages.yaml declared no size."
+desired_state: "deploy.size.warn and deploy.size.refuse are declared once in the publication model and printed by scripts/pages size-budget, which is 12 for an absent, malformed or inverted bound. Every deploy prints the bytes and files of the tree it would push, per top-level directory, largest first. A tree at or past warn is pushed with a warning naming what remains; a tree at or past refuse is refused with its bytes and the bound named, and nothing is pushed, in a dry run too. A model whose bound cannot be read refuses the deploy; a tree with no model is measured and held to nothing."
+scope:
+  - ".ai/repo/ci/pages.yaml"
+  - "scripts/pages"
+  - "scripts/site-deploy"
+  - "test/cases/4916_a_deploy_refuses_a_tree_over_the_pages_byte_budget.sh"
+  - ".ai/repo/project/issues/I4919.yaml"
+non_scope:
+  - "Shrinking the published tree (the UI and Cockpit snapshots, rustdoc, the Czech copy): the refusal names the directories, the reduction is its own work"
+  - "The snapshot churn between redeploys of one commit (I4920)"
+  - "The --release-metadata path, which adds two release documents onto the tree the last full deploy measured"
+  - "Any change to the Rust crate or to .github/workflows/pages.yml"
+serves:
+  - "finished-work-reaches-a-verified-release#the-site-never-goes-back"
+acceptance_criteria:
+  - "scripts/pages size-budget prints 900000000 and 980000000 tab-separated for this repository's model, and neither number is written in scripts/site-deploy, scripts/pages or .github/workflows/pages.yml"
+  - "size-budget exits 12 for an absent bound, a bound that is not a whole number, and a warn not below refuse"
+  - "A tree under warn is pushed, its bytes and files printed per top-level directory largest first, and the bytes printed equal the sum git ls-tree -r -l reads on the pushed gh-pages tree"
+  - "A tree at warn is pushed with a warning naming the bound and what remains before the refusal"
+  - "A tree at exactly refuse, and one past it, is refused with exit 10 naming its bytes and deploy.size.refuse, with and without --dry-run, and gh-pages is not moved"
+  - "A model that declares deploy.size without refuse refuses the deploy; a tree with no publication model is measured and reported and held to nothing"
+  - "A site-deploy with the refusal line removed pushes the tree case 4916 calls over budget (negative control)"
+  - "Every line the change adds to scripts/site-deploy and scripts/pages runs in case 4916"
+validation:
+  - "bash test/run.sh 4916_a_deploy_refuses_a_tree_over_the_pages_byte_budget"
+  - "bash test/run.sh 96_site_deploy 2983_the_published_ui_is_the_trunks 97_pages_fast_path"
+  - "scripts/ci/shell-lint"
+  - "majordomus shell check"
+evidence_required:
+  - "case_a_deploy_refuses_a_tree_over_the_pages_byte_budget"
+depends_on: []
+created_at: 2026-12-01
+updated_at: 2026-12-01

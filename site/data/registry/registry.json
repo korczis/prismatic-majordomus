@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "fc1bf1bd116f1c74b1ded4969342abf197bacc936e77db3d3993f25a613f504c",
+    "fingerprint": "78f24df68e9528f9a47c7b8a28926c28a2296c03c3d30c535a31fb1fbe18a6b3",
     "summary": {
-      "total": 4185,
+      "total": 4188,
       "builtin": 235,
-      "declarative": 3950,
+      "declarative": 3953,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3950
+        "resource": 3953
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3960
+        "implemented": 3963
       },
       "mcp_tools": 219,
-      "mcp_resources": 4008,
+      "mcp_resources": 4011,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1345,
+        "capabilities": 1347,
         "capability_ids": []
       },
       {
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 717,
+        "capabilities": 718,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "f418e8b6f9ea124996c8dc39e9b8b99eee99c209c58cf4f3a3f2ecee08115b03",
+    "fingerprint": "e637dd8000ef7af8c54288c2cd99f0c4dea0a737770da875916133fabdac99e7",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1345,
+      "issue": 1347,
       "knowledge": 255,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -100900,7 +100900,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 717,
+      "test": 718,
       "use-case": 49,
       "workspace": 1
     },
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 149149
+        "bytes": 149420
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127312,6 +127312,28 @@
         "bytes": 6031
       },
       {
+        "uri": "majordomus://issue/I4919",
+        "kind": "issue",
+        "identity": "I4919",
+        "title": "A deploy refuses a published tree over the Pages byte budget",
+        "description": "scripts/site-deploy measures the tree it is about to commit to the deploy branch (the sum of the blob sizes git ls-tree -r -l reads, kept release documents included), prints it per top-level directory on every deploy, warns at or past deploy.size.warn and refuses, exit 10 and before any push, at or past deploy.size.refuse. The two bounds are declared once, under deploy.size of .ai/repo/ci/pages.yaml (900 MB and 980 MB, decimal bytes), and read through scripts/pages size-budget alone.",
+        "path": ".ai/repo/project/issues/I4919.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4540
+      },
+      {
+        "uri": "majordomus://issue/I4920",
+        "kind": "issue",
+        "identity": "I4920",
+        "title": "A redeploy of the same commit adds no bytes to the published tree",
+        "description": "Two deploys of one source commit publish the same UI and Cockpit snapshots, page for page and byte for byte, so the published tree's size is a function of the commit and not of the runner that read the snapshots or the minute it read them.",
+        "path": ".ai/repo/project/issues/I4920.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3324
+      },
+      {
         "uri": "majordomus://knowledge/a-background-watcher-is-a-bounded-bash-script",
         "kind": "knowledge",
         "identity": "a-background-watcher-is-a-bounded-bash-script",
@@ -137848,7 +137870,7 @@
         "path": ".ai/repo/skills/deploy-site/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 8149,
+        "bytes": 8540,
         "tags": [
           "site",
           "deploy",
@@ -142137,6 +142159,14 @@
         "bytes": 6250
       },
       {
+        "uri": "majordomus://test/test/cases/4916_a_deploy_refuses_a_tree_over_the_pages_byte_budget.sh",
+        "kind": "test",
+        "identity": "test/cases/4916_a_deploy_refuses_a_tree_over_the_pages_byte_budget.sh",
+        "path": "test/cases/4916_a_deploy_refuses_a_tree_over_the_pages_byte_budget.sh",
+        "source_class": "case",
+        "bytes": 9587
+      },
+      {
         "uri": "majordomus://test/test/cases/491_the_mesh_is_on_here.sh",
         "kind": "test",
         "identity": "test/cases/491_the_mesh_is_on_here.sh",
@@ -144579,7 +144609,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1345
+      "objects": 1347
     },
     {
       "name": "knowledge",
@@ -144741,7 +144771,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 717
+      "objects": 718
     },
     {
       "name": "use-case",
