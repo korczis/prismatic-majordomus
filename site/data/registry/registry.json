@@ -6,7 +6,7 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "c005676f982c6ab9fe8684da25deaf8302f8bb13910799e9f7d9fc3bb21d1e56",
+    "fingerprint": "b686c09a4c4105ba1465491901901228f70bb1ebfc252f0967cd8cf6807a014c",
     "summary": {
       "total": 4154,
       "builtin": 235,
@@ -2543,7 +2543,7 @@
                   "runtime",
                   "checkout"
                 ],
-                "description": "Where a checkout's runtime and tree stand, with the warnings worth telling."
+                "description": "Where a checkout's runtime and tree stand, with the warnings worth telling.\n\n```\nuse majordomus_cli::release::standing::{judge_runtime, ReleaseStanding};\nuse majordomus_cli::worktree::trunk::TrunkStanding;\nlet s = ReleaseStanding { runtime: judge_runtime(\"1.4.0\", \"s\", None, None),\n    checkout: TrunkStanding::Current, behind: Some(0), warnings: vec![] };\nassert!(!s.lagging());\nassert!(serde_json::to_value(&s).unwrap().get(\"warnings\").is_none(), \"nothing to tell\");\n```"
               },
               "RuntimeCurrency": {
                 "type": "object",
@@ -2602,7 +2602,7 @@
                   "running_is",
                   "outdated"
                 ],
-                "description": "Where the running version stands against the installed and the published one."
+                "description": "Where the running version stands against the installed and the published one.\n\n```\nuse majordomus_cli::release::standing::{judge_runtime, RuntimeCurrency};\nlet r: RuntimeCurrency = judge_runtime(\"1.4.0\", \"this executable\", None, None);\nassert!(!r.outdated && r.remedy.is_none());\nassert_eq!(serde_json::to_value(&r).unwrap()[\"running_is\"], \"this executable\");\n```"
               },
               "KnownVersion": {
                 "type": "object",
@@ -101008,7 +101008,7 @@
     ]
   },
   "index": {
-    "fingerprint": "75dbbdbd48a36d71605d2cc4df2a177e219af852a5747d0d704199c36b9af4b4",
+    "fingerprint": "84455dc7d5f0f3d221a8e35979b7bc8f8b93e062d570daa4d301574dee56b4f6",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {

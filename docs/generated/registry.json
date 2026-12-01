@@ -3013,7 +3013,7 @@
                 "runtime",
                 "checkout"
               ],
-              "description": "Where a checkout's runtime and tree stand, with the warnings worth telling."
+              "description": "Where a checkout's runtime and tree stand, with the warnings worth telling.\n\n```\nuse majordomus_cli::release::standing::{judge_runtime, ReleaseStanding};\nuse majordomus_cli::worktree::trunk::TrunkStanding;\nlet s = ReleaseStanding { runtime: judge_runtime(\"1.4.0\", \"s\", None, None),\n    checkout: TrunkStanding::Current, behind: Some(0), warnings: vec![] };\nassert!(!s.lagging());\nassert!(serde_json::to_value(&s).unwrap().get(\"warnings\").is_none(), \"nothing to tell\");\n```"
             },
             "RuntimeCurrency": {
               "type": "object",
@@ -3072,7 +3072,7 @@
                 "running_is",
                 "outdated"
               ],
-              "description": "Where the running version stands against the installed and the published one."
+              "description": "Where the running version stands against the installed and the published one.\n\n```\nuse majordomus_cli::release::standing::{judge_runtime, RuntimeCurrency};\nlet r: RuntimeCurrency = judge_runtime(\"1.4.0\", \"this executable\", None, None);\nassert!(!r.outdated && r.remedy.is_none());\nassert_eq!(serde_json::to_value(&r).unwrap()[\"running_is\"], \"this executable\");\n```"
             },
             "KnownVersion": {
               "type": "object",

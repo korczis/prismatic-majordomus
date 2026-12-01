@@ -101,6 +101,13 @@ pub struct KnownVersion {
 }
 
 /// The installation a launcher on `PATH` executes.
+///
+/// ```
+/// use majordomus_cli::release::standing::Installed;
+/// let i = Installed { launcher: "/u/.local/bin/majordomus".into(),
+///     prefix: "/u/.local/share/majordomus".into(), version: "1.4.0".into() };
+/// assert!(i.launcher.ends_with("bin/majordomus") && i.version == "1.4.0");
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Installed {
     /// The launcher.
@@ -205,6 +212,13 @@ pub fn published(named: Option<OsString>, prefix: Option<&Path>) -> Option<Known
 }
 
 /// Where the running version stands against the installed and the published one.
+///
+/// ```
+/// use majordomus_cli::release::standing::{judge_runtime, RuntimeCurrency};
+/// let r: RuntimeCurrency = judge_runtime("1.4.0", "this executable", None, None);
+/// assert!(!r.outdated && r.remedy.is_none());
+/// assert_eq!(serde_json::to_value(&r).unwrap()["running_is"], "this executable");
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct RuntimeCurrency {
     /// The version that runs.
@@ -294,6 +308,15 @@ pub fn judge_runtime(
 }
 
 /// Where a checkout's runtime and tree stand, with the warnings worth telling.
+///
+/// ```
+/// use majordomus_cli::release::standing::{judge_runtime, ReleaseStanding};
+/// use majordomus_cli::worktree::trunk::TrunkStanding;
+/// let s = ReleaseStanding { runtime: judge_runtime("1.4.0", "s", None, None),
+///     checkout: TrunkStanding::Current, behind: Some(0), warnings: vec![] };
+/// assert!(!s.lagging());
+/// assert!(serde_json::to_value(&s).unwrap().get("warnings").is_none(), "nothing to tell");
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct ReleaseStanding {
     /// The runtime against the installed and published release.
@@ -310,6 +333,15 @@ pub struct ReleaseStanding {
 
 impl ReleaseStanding {
     /// Whether the checkout lags its trunk: at or past `warn_behind`.
+    ///
+    /// ```
+    /// use majordomus_cli::release::standing::{judge_runtime, ReleaseStanding};
+    /// use majordomus_cli::worktree::trunk::TrunkStanding;
+    /// let at = |checkout| ReleaseStanding { runtime: judge_runtime("1.4.0", "s", None, None),
+    ///     checkout, behind: None, warnings: vec![] };
+    /// assert!(at(TrunkStanding::Lagging).lagging() && at(TrunkStanding::Stale).lagging());
+    /// assert!(!at(TrunkStanding::Unmeasured).lagging(), "unknown is not lagging");
+    /// ```
     pub fn lagging(&self) -> bool {
         matches!(self.checkout, TrunkStanding::Lagging | TrunkStanding::Stale)
     }
@@ -355,6 +387,16 @@ pub fn standing_of(runtime: RuntimeCurrency, trunk: &TrunkDistance) -> ReleaseSt
 
 /// The standing of the checkout at `root`, whose runtime runs `running` (`running_is` says
 /// what runs it), read from this process's `PATH`, [`PUBLISHED_ENV`] and git. Reads only.
+///
+/// ```
+/// use majordomus_cli::release::standing::assess;
+/// use majordomus_cli::worktree::trunk::TrunkStanding;
+/// // a directory no repository holds: the trunk is unmeasured, never current or lagging
+/// let dir = tempfile::tempdir().unwrap();
+/// let s = assess(dir.path(), "0.0.1", "this executable");
+/// assert_eq!((s.runtime.running.as_str(), s.checkout), ("0.0.1", TrunkStanding::Unmeasured));
+/// assert!(!s.lagging());
+/// ```
 pub fn assess(root: &Path, running: &str, running_is: &str) -> ReleaseStanding {
     let installed = installed_on(std::env::var_os("PATH").as_deref());
     let published = published(
@@ -556,7 +598,7 @@ pub fn interval_from(value: Option<&str>) -> Duration {
 /// each change at `notices`, until `stopping` is set or `still_ours` says the server no
 /// longer holds the checkout: a successor records for itself. Runs on a thread of its own,
 /// so a slow `git` never delays the server's reader. The interval is [`INTERVAL_ENV`]'s.
-pub fn watch(
+pub(crate) fn watch(
     root: PathBuf,
     notices: PathBuf,
     stopping: Arc<AtomicBool>,
@@ -569,7 +611,7 @@ pub fn watch(
 }
 
 /// [`watch`], with what a look finds and how often it looks given: the seam a test drives.
-pub fn watch_with(
+pub(crate) fn watch_with(
     notices: PathBuf,
     stopping: Arc<AtomicBool>,
     still_ours: impl Fn() -> bool + Send + 'static,
