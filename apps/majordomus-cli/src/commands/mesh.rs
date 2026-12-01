@@ -103,6 +103,10 @@ pub fn run(args: MeshArgs) -> Result<u8> {
             let target = viewed("/api/v1/mesh/peers", &v);
             ask(&v.query, "GET", &target, None, render_peers, never)
         }
+        MeshCommand::Graph(a) => {
+            let target = graph_target(&a, crate::environment::render::Presentation::detect());
+            ask(&a.query, "GET", &target, None, render_graph, never)
+        }
         MeshCommand::Peer(a) => {
             let target = format!("/api/v1/mesh/peer?runtime={}", encode(&a.runtime));
             ask(&a.query, "GET", &target, None, render_peer, |v| {
@@ -1192,6 +1196,34 @@ fn render_session(sess: &Value, indent: &str, out: &mut String) {
                 .unwrap_or_default(),
         ));
     }
+}
+
+/// The route `mesh graph` asks: the flags given, and where one is not given, what the
+/// terminal can take — its width, and whether its locale draws box characters.
+fn graph_target(
+    a: &crate::cli::MeshGraphArgs,
+    terminal: crate::environment::render::Presentation,
+) -> String {
+    let width = a.width.unwrap_or(if terminal.interactive {
+        terminal.columns
+    } else {
+        crate::mesh::graph::DEFAULT_WIDTH
+    });
+    let mut target = format!("/api/v1/mesh/graph?width={width}");
+    if a.compact {
+        target.push_str("&form=compact");
+    }
+    if a.ascii || !terminal.unicode {
+        target.push_str("&ascii=true");
+    }
+    target
+}
+
+fn render_graph(v: &Value) -> String {
+    if let Some(text) = v["text"].as_str() {
+        return text.trim_end().to_string();
+    }
+    inactive(v).unwrap_or_else(|| "mesh: no drawing in the answer".into())
 }
 
 fn render_peers(v: &Value) -> String {

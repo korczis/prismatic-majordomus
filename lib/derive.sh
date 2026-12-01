@@ -538,6 +538,21 @@ mj_derive_briefing() {
   return 0
 }
 
+# The mesh as `mesh.graph` draws it compactly (I4938), indented under the Mesh line. Best
+# effort, like the server and mesh lines: an executable that is missing, a server that runs
+# no mesh or one that does not answer says nothing here, and the briefing goes on.
+mj_derive_mesh_graph() {
+  local bin share out
+  # shellcheck source=rust_bin.sh
+  . "$MJ_LIB_DIR/rust_bin.sh"
+  bin="$(mj_rust_bin "$MJ_HOME")"; [ -x "$bin" ] || return 0
+  share="$(mj_rust_share "$MJ_ROOT")"
+  [ -n "$share" ] && export MAJORDOMUS_SHARE="$share"
+  out="$("$bin" mesh graph --compact --width 100 --repo "$MJ_ROOT" 2>/dev/null)" || return 0
+  case "$out" in MESH\ *) printf '%s\n' "$out" | sed 's/^/  /' ;; esac
+  return 0
+}
+
 mj_derive_briefing_body() {
   local server="${1:-}" mesh="${2:-}" sid task_id outcome n
   sid="$(mj_open_session_id)"
@@ -560,6 +575,9 @@ mj_derive_briefing_body() {
   # --- the mesh, directly under the server it lives in, whenever a declaration exists: a
   # declaration enabled and a mesh not active is said here, not discovered later (ADR 0059)
   if [ -n "$mesh" ]; then printf 'Mesh: %s\n' "$mesh"; fi
+  # --- the mesh drawn (I4938): who works where, one line per machine, from the server just
+  # ensured; the whole picture is `majordomus mesh graph` away
+  case "$server" in ready\ http://*) mj_derive_mesh_graph ;; esac
   # --- what happened around the repository in the last hour, what names this worker first
   if [ -n "$monitor" ]; then printf 'Monitor: %s\n' "$monitor"; fi
 

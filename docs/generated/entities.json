@@ -26,7 +26,7 @@
       "title": "Rules",
       "description": "Every rule in force here — the vendored doctrine package and this repository's own — with the class it declares, the artefacts it names as its enforcement, whether the tree holds them, and the rules either side of it in the dependency graph.",
       "weight": 46,
-      "count": 193,
+      "count": 194,
       "dir": "rules",
       "statuses": [
         "active"
@@ -176,7 +176,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1380
+      "count": 1381
     },
     {
       "kind": "knowledge",
@@ -248,7 +248,7 @@
       "route": "/rules/",
       "title": "Rules",
       "reason": null,
-      "count": 193
+      "count": 194
     },
     {
       "kind": "scope",
@@ -20337,6 +20337,13 @@
         },
         {
           "edge": "depends_on",
+          "label": "project.the-mesh-is-drawn-once@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-is-drawn-once-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
           "label": "project.ui-derived-state@1",
           "kind": "rule",
           "route": "/rules/project-ui-derived-state-1/",
@@ -20401,6 +20408,13 @@
           "label": "project.entry-reports-only-evidence@1",
           "kind": "rule",
           "route": "/rules/project-entry-reports-only-evidence-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-mesh-is-drawn-once@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-is-drawn-once-1/",
           "external": false
         }
       ]
@@ -21810,6 +21824,13 @@
           "label": "project.mesh-cooperation-is-authenticated@2",
           "kind": "rule",
           "route": "/rules/project-mesh-cooperation-is-authenticated-2/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-mesh-is-drawn-once@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-is-drawn-once-1/",
           "external": false
         }
       ]
@@ -24073,6 +24094,47 @@
           "external": false
         }
       ]
+    },
+    {
+      "kind": "rule",
+      "id": "majordomus://rule/project.the-mesh-is-drawn-once@1",
+      "identity": "project.the-mesh-is-drawn-once@1",
+      "slug": "project-the-mesh-is-drawn-once-1",
+      "cockpit": "/cockpit/objects/rule/project-the-mesh-is-drawn-once-1",
+      "title": "The mesh is drawn once, and shown where a session starts",
+      "status": "active",
+      "tags": [
+        "mesh",
+        "entry",
+        "environment",
+        "ui",
+        "projection"
+      ],
+      "source": ".ai/repo/rules/project/the-mesh-is-drawn-once.v1.md",
+      "references": [
+        {
+          "edge": "depends_on",
+          "label": "project.entry-reports-only-evidence@1",
+          "kind": "rule",
+          "route": "/rules/project-entry-reports-only-evidence-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.envrc-is-an-adapter@2",
+          "kind": "rule",
+          "route": "/rules/project-envrc-is-an-adapter-2/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.mesh-is-observation-not-authority@1",
+          "kind": "rule",
+          "route": "/rules/project-mesh-is-observation-not-authority-1/",
+          "external": false
+        }
+      ],
+      "referenced_by": []
     },
     {
       "kind": "rule",

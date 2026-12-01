@@ -51,6 +51,7 @@ pub mod cooperation;
 pub mod doctor;
 pub mod enrol;
 pub mod firewall;
+pub mod graph;
 pub mod handover;
 pub mod identity;
 pub mod journal;

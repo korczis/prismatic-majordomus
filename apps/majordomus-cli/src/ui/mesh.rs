@@ -26,6 +26,9 @@ use super::view::{
 pub const ROUTE: &str = "/ui/mesh";
 
 const PEERS: Source = Source::of("mesh.peers");
+/// The mesh drawn as text (I4938): the same picture `majordomus mesh graph`, entry and the
+/// session briefing show, so a reader sees one mesh whichever surface they look at.
+const GRAPH: Source = Source::with("mesh.graph", r#"{"width":120}"#);
 /// The journal as it stands now: its newest events, not the first page from its beginning.
 const EVENTS: Source = Source::with("mesh.events", r#"{"newest":true}"#);
 /// Every claim that still holds, with its scope, mode, session and intent: what the seats
@@ -151,21 +154,63 @@ pub(crate) fn unobserved(peers: &Answer) -> Option<String> {
 
 /// The Mesh screen; `query` may select one machine (`node`).
 pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
-    let answers = ask_all(ctx, &[PEERS, EVENTS, CLAIMS]);
+    let answers = ask_all(ctx, &[PEERS, EVENTS, CLAIMS, GRAPH]);
     let selected = query
         .iter()
         .find(|(k, _)| k == "node")
         .map(|(_, v)| v.as_str());
-    render(
+    render_with(
         &answers[&PEERS],
         &answers[&EVENTS],
         &answers[&CLAIMS],
+        Some(&answers[&GRAPH]),
         selected,
     )
 }
 
+/// The drawing of `mesh.graph`, as a block of text that keeps its shape, or what stands in
+/// for it when the mesh could not be drawn.
+fn drawing(drawn: &Answer) -> El {
+    unanswered(drawn).unwrap_or_else(|| {
+        match drawn
+            .ok()
+            .and_then(|v| v.get("text"))
+            .and_then(Value::as_str)
+        {
+            Some(t) if !t.is_empty() => el("pre")
+                .class("mj-ui-ascii")
+                .attr("aria-label", "The mesh drawn as text")
+                .child(el("code").text(t)),
+            _ => nothing("The mesh runtime drew nothing."),
+        }
+    })
+}
+
+/// The panel that holds the drawing.
+fn drawing_panel(drawn: &Answer) -> El {
+    wide(panel(
+        "At a glance",
+        "The mesh drawn as text, as `majordomus mesh graph` prints it: the link from here to each machine, who works where, and the whole journal folded.",
+        drawing(drawn),
+        &[drawn],
+    ))
+}
+
 /// The screen drawn from the three answers it reads, with `selected` the machine to inspect.
+#[cfg(test)]
 fn render(peers: &Answer, events: &Answer, claims: &Answer, selected: Option<&str>) -> View {
+    render_with(peers, events, claims, None, selected)
+}
+
+/// The screen drawn from its answers: the drawing first when `drawn` was asked, then the
+/// topology, the seats, the journal and the refused links.
+fn render_with(
+    peers: &Answer,
+    events: &Answer,
+    claims: &Answer,
+    drawn: Option<&Answer>,
+    selected: Option<&str>,
+) -> View {
     let machines = list(peers, "/machines");
     let absent = unobserved(peers);
 
@@ -262,6 +307,9 @@ fn render(peers: &Answer, events: &Answer, claims: &Answer, selected: Option<&st
         });
 
     let mut grid = el("div").class("mj-ui-grid");
+    if let Some(drawn) = drawn {
+        grid = grid.child(drawing_panel(drawn));
+    }
     if let Some(name) = selected {
         grid = grid.child(wide(inspector(name, &machines, peers, events)));
     }
@@ -1100,6 +1148,33 @@ mod tests {
             !html.contains("data-graph"),
             "a failed source draws no graph: {html}"
         );
+    }
+
+    /// I4938: the screen opens with the mesh drawn as text, its shape kept and a peer's
+    /// markup escaped; a drawing that could not be asked for is said, never left blank.
+    #[test]
+    fn the_screen_opens_with_the_mesh_drawn_as_text() {
+        let graph = answer(
+            GRAPH,
+            Ok(serde_json::json!({
+                "active": true, "form": "full", "width": 120,
+                "text": "MESH  1 machine\n└─ ★ aaaa <script>x</script>"
+            })),
+        );
+        let html = render_with(&peers(), &events(), &claims(), Some(&graph), None)
+            .main
+            .render();
+        let at = html.find("At a glance").expect("the drawing's panel");
+        assert!(at < html.find("Topology").expect("the topology"), "drawing first");
+        assert!(html.contains("class=\"mj-ui-ascii\""), "{html}");
+        assert!(html.contains("MESH  1 machine\n└─ ★ aaaa"), "shape kept: {html}");
+        assert!(!html.contains("<script>x"), "a peer's markup escaped: {html}");
+
+        let failed = answer(GRAPH, Err("the mesh is off".into()));
+        let html = render_with(&peers(), &events(), &claims(), Some(&failed), None)
+            .main
+            .render();
+        assert!(html.contains("mesh.graph could not answer: the mesh is off"), "{html}");
     }
 
     /// An empty mesh says so in words rather than drawing an empty picture.

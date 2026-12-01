@@ -91,14 +91,14 @@ What `.envrc` calls, and the only call it makes. The file carries a `PATH_add`, 
 idle life, when to stay silent, when to refuse — belongs to the executable, where it is
 typed, benchmarked and tested.
 
-Three things about it are contract rather than implementation:
+Four things about it are contract rather than implementation:
 
 - **It never waits.** A cold entry finds that nothing answers, starts a server as a process
   of its own, and returns. Measured on a machine under a load average of 136, a cold entry
   cost 185–217 ms and a warm one 134–218 ms: the same, because starting the runtime is a
   fork and an exec and nothing else. The budgets are `benchmark.budget.enter_ms` and
-  `benchmark.budget.enter_cold_ms` in the policy, and `test/cases/190` measures both on
-  every run.
+  `benchmark.budget.enter_cold_ms` in the policy, and
+  `test/cases/190_entry_is_automatic.sh` measures both on every run.
 - **It never fails.** Every runtime outcome is at most one line on standard error and an
   exit of 0. A non-zero exit here makes direnv report that the whole environment failed and
   leaves a person with a broken shell in a repository that is fine.
@@ -111,6 +111,10 @@ Three things about it are contract rather than implementation:
   never marked answering because a connection was accepted. It is marked only when the server
   behind it answers as this checkout's leaseholder, at this executable's version
   (`project.entry-reports-only-evidence`).
+  When the server answers, the mesh is drawn under the box as well — one line per machine and
+  one for the fold, the header alone in the short form — asked of the server only after the
+  probe found it answering and only for 250 ms (`environment::MESH_BUDGET`), so a slow server
+  costs entry at most that and draws nothing (I4938, `project.the-mesh-is-drawn-once`).
 
 **The switches.** `session.ensure_server_on_start` in the policy governs both doors — one
 question, one answer, so the two cannot drift. `MAJORDOMUS_RUNTIME=off` is the same refusal

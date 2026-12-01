@@ -434,6 +434,17 @@
     background: var(--mj-sunken);
     border: 1px solid var(--mj-line);
   }
+  /* A drawing in text (I4938, the mesh drawn): never wrapped, since a wrapped line breaks
+     the picture; scrolled sideways instead when the screen is narrower than the drawing. */
+  .mj-ui-ascii {
+    @apply m-0 rounded-lg px-3 py-2 font-mono text-xs;
+    white-space: pre;
+    overflow-x: auto;
+    line-height: 1.35;
+    color: var(--mj-fg);
+    background: var(--mj-sunken);
+    border: 1px solid var(--mj-line);
+  }
   .mj-ui-code {
     @apply rounded px-1 py-0.5 font-mono text-small;
     background: var(--mj-sunken);

@@ -152,7 +152,7 @@ fn terminal_columns() -> Option<usize> {
 }
 
 /// Does the locale say this terminal can render characters outside ASCII?
-fn unicode_locale() -> bool {
+pub(crate) fn unicode_locale() -> bool {
     ["LC_ALL", "LC_CTYPE", "LANG"]
         .iter()
         .filter_map(|k| std::env::var(k).ok())
@@ -426,7 +426,26 @@ fn full(environment: &RepositoryEnvironment, presentation: &Presentation) -> Str
         ));
     }
 
-    draw(&rows, inner, g, presentation)
+    let mut out = draw(&rows, inner, g, presentation);
+    if let Some(mesh) = &environment.mesh {
+        for line in mesh.lines() {
+            out.push_str(&mesh_line(line, inner + 2, g, presentation));
+        }
+    }
+    out
+}
+
+/// One line of the server's mesh drawing (I4938), made safe for this terminal: a peer's
+/// text sanitised, cut to the width, and in an ASCII terminal nothing outside ASCII,
+/// whatever alphabet the server drew in.
+fn mesh_line(line: &str, budget: usize, g: &Glyphs, presentation: &Presentation) -> String {
+    let line = sanitise(line);
+    let line: String = if presentation.unicode {
+        line
+    } else {
+        line.chars().map(|c| if c.is_ascii() { c } else { '?' }).collect()
+    };
+    format!("{}\n", truncate_with(&line, budget, g.ellipsis))
 }
 
 /// A label column and a value column, both padded, for a row that carries two pairs.
@@ -680,6 +699,10 @@ fn compact(environment: &RepositoryEnvironment, presentation: &Presentation) -> 
         );
     }
     out.push('\n');
+    // the mesh's one-line header, the rest is `majordomus mesh graph` away
+    if let Some(head) = environment.mesh.as_deref().and_then(|m| m.lines().next()) {
+        out.push_str(&mesh_line(&format!("  {head}"), budget, g, presentation));
+    }
     out
 }
 
@@ -792,6 +815,7 @@ pub(crate) mod tests_support {
             reasoning: None,
             diagnostics: vec![],
             provenance: vec![],
+            mesh: None,
         }
     }
 }
@@ -884,6 +908,58 @@ mod tests {
         )
         .expect("a banner");
         assert!(drawn.is_ascii(), "{drawn}");
+    }
+
+    fn with_mesh() -> RepositoryEnvironment {
+        let mut env = environment();
+        env.mesh = Some(
+            "MESH  2 machines · 3 runtimes (2 live) · 1 active session · digest 2128cd1a\n  \
+             ★ aaaa  1/1 live · 1 session · 0 claims · this machine \u{1b}]0;pwned\u{7}\n  \
+             ● bbbb  1/2 live · 0 sessions · 0 claims · link ● connected 34 ms and a very long \
+             tail that no terminal of seventy-eight columns can hold in one line at all"
+                .into(),
+        );
+        env
+    }
+
+    /// I4938: entry draws the mesh under the box, every line within the box's width and no
+    /// peer's escape sequence reaching the terminal.
+    #[test]
+    fn the_mesh_is_drawn_under_the_box_within_its_width() {
+        let drawn = banner(&with_mesh(), BannerMode::Full, &plain(78), None).expect("a banner");
+        let after_box: Vec<&str> = drawn.lines().skip_while(|l| !l.starts_with('╰')).collect();
+        assert!(after_box.len() >= 4, "{drawn}");
+        assert!(after_box[1].starts_with("MESH  2 machines"), "{drawn}");
+        for line in drawn.lines() {
+            assert!(width(line) <= 78, "{line:?} overflows");
+        }
+        assert!(!drawn.contains('\u{1b}') && !drawn.contains('\u{7}'), "{drawn:?}");
+    }
+
+    #[test]
+    fn the_short_form_carries_the_mesh_header_alone() {
+        let drawn =
+            banner(&with_mesh(), BannerMode::Compact, &plain(78), None).expect("a banner");
+        assert!(drawn.contains("MESH  2 machines"), "{drawn}");
+        assert!(!drawn.contains("bbbb"), "{drawn}");
+    }
+
+    #[test]
+    fn an_ascii_terminal_gets_the_mesh_in_ascii() {
+        let ascii = Presentation {
+            unicode: false,
+            ..plain(78)
+        };
+        for mode in [BannerMode::Full, BannerMode::Compact] {
+            let drawn = banner(&with_mesh(), mode, &ascii, None).expect("a banner");
+            assert!(drawn.is_ascii(), "{drawn}");
+        }
+    }
+
+    #[test]
+    fn no_mesh_answer_draws_nothing_about_the_mesh() {
+        let drawn = banner(&environment(), BannerMode::Full, &plain(78), None).expect("a banner");
+        assert!(!drawn.contains("MESH"));
     }
 
     /// The banner prints repository metadata, and repository metadata is not trusted.

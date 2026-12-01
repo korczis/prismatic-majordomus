@@ -5,7 +5,7 @@
 
 The mesh of this process: discovery — authenticated observations of other running Majordomus instances in one registry — and cooperation — authenticated links to trusted runtimes of the same repository, replicating sessions, claims, handovers and reviews through one journal every runtime folds into the same state. Discovery grants nothing; a link is admitted per peer, and nothing a peer sends executes anything here.
 
-Stability: experimental. Capabilities: 33.
+Stability: experimental. Capabilities: 34.
 
 ## `mesh.beat` — Say a session is making progress
 
@@ -302,6 +302,30 @@ dials it there on the link protocol, so it needs admitting too. Omitted, the pla
 holds the discovery ports and the hub ports the declaration gives this machine. |
 
 Output: `FirewallApplyReport`.
+
+## `mesh.graph` — The mesh, drawn
+
+The mesh as a picture a person reads at a glance (I4938): a header (machines, runtimes, live runtimes, active sessions, digest), the topology with the healthiest link from here to each machine and its round trip, who works where (machine → live runtime → active session with its worker, issue, open review and claims held; expired runtimes counted, not drawn) and the whole fold as bars (sessions and claims by standing, overlaps, open reviews, untaken handovers, runtimes per machine). `form=compact` is one line per machine and one for the fold, the form the entry banner and the session briefing show. `ascii=true` uses ASCII alone; `width` bounds every line. A peer's text never reaches the terminal as a control character. Drawn from the same fold `mesh.peers` and `mesh.state` answer, so equal digests draw equal pictures.
+
+| | |
+|---|---|
+| kind | query |
+| stability | experimental |
+| MCP tool | `majordomus_mesh_graph` |
+| HTTP | `GET /api/v1/mesh/graph` |
+| cache | — |
+| benchmark | required |
+| provenance | builtin majordomus_cli::capability::builtin::mesh |
+| tags | mesh, coordination, cooperation |
+
+| input | type | required | description |
+|---|---|---|---|
+| `form` | object | no | `full` (the default): topology, who works where and the fold; `compact`: one line
+per machine and one for the fold. |
+| `ascii` | boolean or null | no | ASCII alone instead of box-drawing characters. |
+| `width` | integer or null | no | No line wider than this many characters (40-400, default 100). |
+
+Output: `MeshGraph`.
 
 ## `mesh.handover.consume` — Consume a handover from the mesh
 

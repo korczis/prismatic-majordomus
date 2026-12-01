@@ -1213,6 +1213,15 @@
         "status": "command"
       },
       {
+        "id": "capability:mesh.graph",
+        "kind": "capability",
+        "label": "mesh.graph",
+        "summary": "The mesh, drawn",
+        "route": "/cockpit/capabilities/mesh.graph",
+        "source": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+        "status": "query"
+      },
+      {
         "id": "capability:mesh.handover.consume",
         "kind": "capability",
         "label": "mesh.handover.consume",
@@ -88094,6 +88103,58 @@
         }
       },
       {
+        "id": "majordomus://issue/I4938",
+        "kind": "issue",
+        "label": "I4938",
+        "summary": "The mesh is drawn once and shown on entry: `mesh.graph` draws machines, links, who works where and the fold as text, and the direnv banner, the session briefing, `/ui/mesh` and `majordomus mesh graph` all show that one drawing",
+        "route": "/cockpit/objects/issue/i4938",
+        "source": ".ai/repo/project/issues/I4938.yaml",
+        "facts": {
+          "created_at": "2026-12-01",
+          "depends_on": [],
+          "evidence_required": [
+            "the_full_drawing_names_every_machine_link_and_active_session",
+            "the_mesh_is_drawn_under_the_box_within_its_width",
+            "the_screen_opens_with_the_mesh_drawn_as_text"
+          ],
+          "milestone": "every-session-joins-the-mesh",
+          "non_scope": [
+            "apps/majordomus-cli/src/commands/env.rs, bin/majordomus-env, lib/capture.sh, lib/common.sh: claimed by I4930 (PR #3341); entry reaches the drawing through the snapshot, not through env.rs",
+            "A colour drawing, or a drawing of one session's history over time",
+            "Changing what `mesh.peers` or `mesh.state` answer"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4938.yaml",
+            ".ai/repo/rules/project/the-mesh-is-drawn-once.v1.md",
+            "apps/majordomus-cli/src/mesh/graph.rs",
+            "apps/majordomus-cli/src/mesh/mod.rs",
+            "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+            "apps/majordomus-cli/src/commands/mesh.rs",
+            "apps/majordomus-cli/src/cli.rs",
+            "apps/majordomus-cli/src/environment/mod.rs",
+            "apps/majordomus-cli/src/environment/resolve.rs",
+            "apps/majordomus-cli/src/environment/render.rs",
+            "apps/majordomus-cli/src/ui/mesh.rs",
+            "share/ui/src/ui.css",
+            "lib/derive.sh",
+            "docs/MESH.md",
+            "docs/ENTRY.md",
+            "docs/MONITOR.md"
+          ],
+          "slug": "the-mesh-is-drawn-on-entry",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml mesh::graph",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml environment::render",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml ui::mesh",
+            "bin/majordomus plan validate",
+            "bin/majordomus shell check"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -106117,6 +106178,30 @@
         }
       },
       {
+        "id": "majordomus://rule/project.the-mesh-is-drawn-once@1",
+        "kind": "rule",
+        "label": "project.the-mesh-is-drawn-once@1",
+        "summary": "The mesh is drawn once, and shown where a session starts",
+        "route": "/cockpit/objects/rule/project-the-mesh-is-drawn-once-1",
+        "source": ".ai/repo/rules/project/the-mesh-is-drawn-once.v1.md",
+        "status": "active",
+        "facts": {
+          "class": "blocking",
+          "depends_on": [
+            "project.envrc-is-an-adapter@2",
+            "project.entry-reports-only-evidence@1",
+            "project.mesh-is-observation-not-authority@1"
+          ],
+          "tags": [
+            "mesh",
+            "entry",
+            "environment",
+            "ui",
+            "projection"
+          ]
+        }
+      },
+      {
         "id": "majordomus://rule/project.the-projection-is-applied-at-landing@2",
         "kind": "rule",
         "label": "project.the-projection-is-applied-at-landing@2",
@@ -122962,6 +123047,21 @@
       {
         "source": "capability:mesh.firewall.apply",
         "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.graph",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.graph",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.graph",
+        "target": "projection:mcp",
         "kind": "projects"
       },
       {
@@ -160480,6 +160580,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4938",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4938",
+        "target": "majordomus://milestone/every-session-joins-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -164942,6 +165052,26 @@
       {
         "source": "majordomus://rule/project.the-lease-is-read-once@1",
         "target": "majordomus://rule/project.no-machine-paths@1",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.the-mesh-is-drawn-once@1",
+        "target": "kind:rule",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://rule/project.the-mesh-is-drawn-once@1",
+        "target": "majordomus://rule/project.entry-reports-only-evidence@1",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.the-mesh-is-drawn-once@1",
+        "target": "majordomus://rule/project.envrc-is-an-adapter@2",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.the-mesh-is-drawn-once@1",
+        "target": "majordomus://rule/project.mesh-is-observation-not-authority@1",
         "kind": "depends_on"
       },
       {
@@ -173056,6 +173186,11 @@
       },
       {
         "source": "module:mesh",
+        "target": "capability:mesh.graph",
+        "kind": "composes"
+      },
+      {
+        "source": "module:mesh",
         "target": "capability:mesh.handover.consume",
         "kind": "composes"
       },
@@ -173596,8 +173731,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4690,
-      "edges": 10564,
+      "nodes": 4693,
+      "edges": 10574,
       "acyclic": false,
       "truncated": false
     }

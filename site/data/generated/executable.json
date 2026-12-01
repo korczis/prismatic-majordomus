@@ -2290,6 +2290,23 @@
       "tool": null
     },
     {
+      "api_anchor": "/docs/api/mesh/#op-mesh-graph",
+      "claims": [],
+      "cli": null,
+      "id": "mesh.graph",
+      "kind": "query",
+      "module": "mesh",
+      "module_route": "/registry/modules/mesh/",
+      "resource": null,
+      "route": "/registry/capabilities/mesh-graph/",
+      "slug": "mesh-graph",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/mesh.rs",
+      "tests": [],
+      "title": "The mesh, drawn",
+      "tool": "majordomus_mesh_graph"
+    },
+    {
       "api_anchor": "/docs/api/mesh/#op-mesh-handover-consume",
       "claims": [],
       "cli": null,
@@ -4802,7 +4819,7 @@
     ]
   },
   "counts": {
-    "capabilities": 235,
+    "capabilities": 236,
     "claims": 93,
     "modules": 62
   },
@@ -5853,6 +5870,11 @@
           "id": "mesh.firewall.apply",
           "route": "/registry/capabilities/mesh-firewall-apply/",
           "slug": "mesh-firewall-apply"
+        },
+        {
+          "id": "mesh.graph",
+          "route": "/registry/capabilities/mesh-graph/",
+          "slug": "mesh-graph"
         },
         {
           "id": "mesh.handover.consume",

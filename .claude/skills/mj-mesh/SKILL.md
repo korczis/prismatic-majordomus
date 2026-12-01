@@ -24,6 +24,7 @@ $ARGUMENTS
 | `mesh.enrol` | Enrol this machine in the mesh | `majordomus_mesh_enrol` | `majordomus mesh enrol` | changes |
 | `mesh.events` | The cooperation journal | `majordomus_mesh_events` | — | reads |
 | `mesh.firewall` | The host firewall, as the mesh needs it | `majordomus_mesh_firewall` | `majordomus mesh firewall` | reads |
+| `mesh.graph` | The mesh, drawn | `majordomus_mesh_graph` | — | reads |
 | `mesh.handover.consume` | Consume a handover from the mesh | `majordomus_mesh_handover_consume` | — | changes |
 | `mesh.handover.publish` | Publish a handover to the mesh | `majordomus_mesh_handover_publish` | — | changes |
 | `mesh.identity` | This machine's node identity | `majordomus_mesh_identity` | `majordomus mesh identity` | reads |

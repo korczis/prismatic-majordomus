@@ -679,6 +679,11 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:mesh.graph",
+      "path": "/evidence/capabilities/mesh-graph/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:mesh.handover.consume",
       "path": "/evidence/capabilities/mesh-handover-consume/"
     },
@@ -3106,6 +3111,11 @@
       "kind": "command",
       "subject": "command:mesh firewall",
       "path": "/evidence/commands/mesh-firewall/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:mesh graph",
+      "path": "/evidence/commands/mesh-graph/"
     },
     {
       "kind": "command",
@@ -5709,6 +5719,16 @@
       "members": [
         "command:mesh firewall apply"
       ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:mesh.graph": {
+      "kind": "capability",
+      "id": "mesh.graph",
+      "page": "/evidence/capabilities/mesh-graph/",
+      "programs": [],
+      "members": [],
       "routes": [],
       "mechanisms": [],
       "findings": []
@@ -16917,6 +16937,25 @@
       "mechanisms": [],
       "findings": []
     },
+    "command:mesh graph": {
+      "kind": "command",
+      "id": "mesh graph",
+      "page": "/evidence/commands/mesh-graph/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "command:mesh handover consume": {
       "kind": "command",
       "id": "mesh handover consume",
@@ -22506,6 +22545,18 @@
       "programs": [],
       "members": [
         "capability:mesh.firewall"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_mesh_graph": {
+      "kind": "mcp",
+      "id": "majordomus_mesh_graph",
+      "alias_of": "capability:mesh.graph",
+      "programs": [],
+      "members": [
+        "capability:mesh.graph"
       ],
       "routes": [],
       "mechanisms": [],
@@ -28575,6 +28626,20 @@
         }
       ],
       "mechanisms": [],
+      "findings": []
+    },
+    "rule:project.the-mesh-is-drawn-once": {
+      "kind": "rule",
+      "id": "project.the-mesh-is-drawn-once",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [
+        "apps/majordomus-cli/src/environment/render.rs",
+        "apps/majordomus-cli/src/mesh/graph.rs",
+        "apps/majordomus-cli/src/ui/mesh.rs"
+      ],
       "findings": []
     },
     "rule:project.the-projection-is-applied-at-landing": {

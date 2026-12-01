@@ -33,7 +33,7 @@ use super::cache::{fingerprint_of, Cache, TOOLCHAIN_LIFETIME};
 use super::{
     services, toolchain, vcs, workflows, FieldSource, KindCount, LayerSummary, ProjectIdentity,
     ProjectionState, ProviderState, ReasoningSummary, RepositoryEnvironment, RepositoryIdentity,
-    Resolution, TierState, ToolchainAvailability, VcsState,
+    Resolution, ServiceAvailability, TierState, ToolchainAvailability, VcsState,
 };
 
 /// How many refused files the `layer_degraded` warning names before it counts the rest. A
@@ -443,6 +443,15 @@ pub fn resolve(inputs: &Inputs<'_>, query: &EnvironmentQuery) -> RepositoryEnvir
         ),
     });
 
+    // ---------------------------------------------------------------- mesh (I4938)
+    // Only when the probe found the server answering: one more request to the same socket,
+    // bounded, and nothing at all when the probe was not allowed to spend the time.
+    let mesh = services
+        .iter()
+        .find(|s| s.availability == ServiceAvailability::Available)
+        .and(services::published_url(root, &local_half))
+        .and_then(|base| super::mesh_drawing(&base, super::render::unicode_locale()));
+
     // ---------------------------------------------------------------- reasoning
     // Presence only: a PATH lookup and a variable test per declared advisor, and the
     // reasoning records' directory listing. No network and no model, at any tier.
@@ -482,6 +491,7 @@ pub fn resolve(inputs: &Inputs<'_>, query: &EnvironmentQuery) -> RepositoryEnvir
         reasoning,
         diagnostics,
         provenance,
+        mesh,
     };
 
     if query.write_cache {
