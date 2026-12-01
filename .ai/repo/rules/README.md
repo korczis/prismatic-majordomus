@@ -27,6 +27,7 @@ side: rationale, required behaviour, failure behaviour, verification.
 ```text
 project/                  rules this repository wrote
 vendor/majordomus/        the pinned Majordomus baseline; do not edit, upgrade explicitly
+vendor/shipped/MANIFEST   the stamp of the profiles and skills the tool ships that init and update wrote
 ```
 
 The vendored package carries `manifest.yaml` naming every rule file with its identity and

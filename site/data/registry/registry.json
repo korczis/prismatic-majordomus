@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "5a4c3664b6a62c6ba91fb98689d206c5e5ad9ad415d7bf6a5c1e15c66d739f87",
+    "fingerprint": "a6273a4dd85be31c3930e2a7dfc819f4a86ea5d64e150630415884302d002189",
     "summary": {
-      "total": 4152,
+      "total": 4171,
       "builtin": 235,
-      "declarative": 3917,
+      "declarative": 3936,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3917
+        "resource": 3936
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3927
+        "implemented": 3946
       },
       "mcp_tools": 219,
-      "mcp_resources": 3975,
+      "mcp_resources": 3994,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -90896,6 +90896,17 @@
                 ],
                 "description": "Where it came from, when it declares that."
               },
+              "shipped": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SkillShipped"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The stamp row that makes it a copy the tool ships, when one does."
+              },
               "valid": {
                 "type": "boolean",
                 "description": "Whether the file satisfies the skill contract, as the index judged it."
@@ -90944,7 +90955,7 @@
               "standing",
               "findings"
             ],
-            "description": "One skill with everything derived about it.\n\n```\nuse majordomus_cli::skill::SkillStatus;\n// every fact is always present in the answer, so a client never has to tell \"absent\"\n// from \"false\"; only the provenance is optional\nlet schema = serde_json::to_value(schemars::schema_for!(SkillStatus)).unwrap();\nlet required = schema[\"required\"].as_array().unwrap();\nfor field in [\"id\", \"valid\", \"tested\", \"documented\", \"enforced\", \"used\", \"standing\"] {\n    assert!(required.iter().any(|f| f == field), \"{field}\");\n}\nassert!(!required.iter().any(|f| f == \"provenance\"));\n```",
+            "description": "One skill with everything derived about it.\n\n```\nuse majordomus_cli::skill::SkillStatus;\n// every fact is always present in the answer, so a client never has to tell \"absent\"\n// from \"false\"; only the provenance and the shipped stamp are optional\nlet schema = serde_json::to_value(schemars::schema_for!(SkillStatus)).unwrap();\nlet required = schema[\"required\"].as_array().unwrap();\nfor field in [\"id\", \"valid\", \"tested\", \"documented\", \"enforced\", \"used\", \"standing\"] {\n    assert!(required.iter().any(|f| f == field), \"{field}\");\n}\nassert!(!required.iter().any(|f| f == \"provenance\"));\n```",
             "title": "SkillStatus",
             "$defs": {
               "SkillProvenance": {
@@ -90969,6 +90980,28 @@
                   "decision"
                 ],
                 "description": "Where a skill came from, when it was not written here first: an opaque marker into a\nledger kept outside the repository. The committed half names no source; the ledger entry\nit points at does, locally.\n\n```\nuse majordomus_cli::skill::SkillProvenance;\nlet p = SkillProvenance {\n    origin: \"prior-art\".into(),\n    ledger: \"import-2026-09-09#1\".into(),\n    decision: \"adapted\".into(),\n};\nassert!(p.ledger.starts_with(\"import-\"));\n```"
+              },
+              "SkillShipped": {
+                "type": "object",
+                "properties": {
+                  "stamp": {
+                    "type": "string",
+                    "description": "The stamp that lists it, repository-relative."
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "description": "The sha256 the stamp names, which is the sha256 of the file in the tree."
+                  },
+                  "stale": {
+                    "type": "boolean",
+                    "description": "The distribution still ships the skill, with newer bytes than this copy: it stays\nshipped, with a warning that `majordomus update` takes the newer copy. An upgrade of the\ntool alone never turns a shipped skill into an orphan."
+                  }
+                },
+                "required": [
+                  "stamp",
+                  "sha256"
+                ],
+                "description": "The stamp row that makes a skill a copy the tool ships.\n\n```\nuse majordomus_cli::skill::SkillShipped;\nlet s = SkillShipped {\n    stamp: \".ai/repo/rules/vendor/shipped/MANIFEST\".into(),\n    sha256: \"0\".repeat(64),\n    stale: false,\n};\nassert!(s.stamp.ends_with(\"MANIFEST\") && !s.stale);\n```"
               },
               "SkillTested": {
                 "type": "object",
@@ -91208,6 +91241,11 @@
                     "type": "string",
                     "const": "proven",
                     "description": "Active, and tested with current evidence, documented, enforced and used."
+                  },
+                  {
+                    "type": "string",
+                    "const": "shipped",
+                    "description": "Active, and a copy the tool ships, stamped with the bytes in the tree: proved by the\ntool, which holds its test, its gate and its invocation."
                   },
                   {
                     "type": "string",
@@ -91334,7 +91372,7 @@
         "module": "skills",
         "kind": "query",
         "title": "Every skill, with its derived standing",
-        "description": "Every skill the index holds, each with the tests that name it and the evidence state of their latest runs, its page projection, the doctrine and gates that hold it, every invocation that references it, and the standing those derive: proven, partial, orphan, invalid, or not_required for a draft or deprecated skill.",
+        "description": "Every skill the index holds, each with the tests that name it and the evidence state of their latest runs, its page projection, the doctrine and gates that hold it, every invocation that references it, and the standing those derive: proven, shipped for a stamped, unedited copy the tool ships, partial, orphan, invalid, or not_required for a draft or deprecated skill.",
         "input": {
           "name": "Empty",
           "schema": {
@@ -91424,6 +91462,17 @@
                     ],
                     "description": "Where it came from, when it declares that."
                   },
+                  "shipped": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/SkillShipped"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The stamp row that makes it a copy the tool ships, when one does."
+                  },
                   "valid": {
                     "type": "boolean",
                     "description": "Whether the file satisfies the skill contract, as the index judged it."
@@ -91472,7 +91521,7 @@
                   "standing",
                   "findings"
                 ],
-                "description": "One skill with everything derived about it.\n\n```\nuse majordomus_cli::skill::SkillStatus;\n// every fact is always present in the answer, so a client never has to tell \"absent\"\n// from \"false\"; only the provenance is optional\nlet schema = serde_json::to_value(schemars::schema_for!(SkillStatus)).unwrap();\nlet required = schema[\"required\"].as_array().unwrap();\nfor field in [\"id\", \"valid\", \"tested\", \"documented\", \"enforced\", \"used\", \"standing\"] {\n    assert!(required.iter().any(|f| f == field), \"{field}\");\n}\nassert!(!required.iter().any(|f| f == \"provenance\"));\n```"
+                "description": "One skill with everything derived about it.\n\n```\nuse majordomus_cli::skill::SkillStatus;\n// every fact is always present in the answer, so a client never has to tell \"absent\"\n// from \"false\"; only the provenance and the shipped stamp are optional\nlet schema = serde_json::to_value(schemars::schema_for!(SkillStatus)).unwrap();\nlet required = schema[\"required\"].as_array().unwrap();\nfor field in [\"id\", \"valid\", \"tested\", \"documented\", \"enforced\", \"used\", \"standing\"] {\n    assert!(required.iter().any(|f| f == field), \"{field}\");\n}\nassert!(!required.iter().any(|f| f == \"provenance\"));\n```"
               },
               "SkillProvenance": {
                 "type": "object",
@@ -91496,6 +91545,28 @@
                   "decision"
                 ],
                 "description": "Where a skill came from, when it was not written here first: an opaque marker into a\nledger kept outside the repository. The committed half names no source; the ledger entry\nit points at does, locally.\n\n```\nuse majordomus_cli::skill::SkillProvenance;\nlet p = SkillProvenance {\n    origin: \"prior-art\".into(),\n    ledger: \"import-2026-09-09#1\".into(),\n    decision: \"adapted\".into(),\n};\nassert!(p.ledger.starts_with(\"import-\"));\n```"
+              },
+              "SkillShipped": {
+                "type": "object",
+                "properties": {
+                  "stamp": {
+                    "type": "string",
+                    "description": "The stamp that lists it, repository-relative."
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "description": "The sha256 the stamp names, which is the sha256 of the file in the tree."
+                  },
+                  "stale": {
+                    "type": "boolean",
+                    "description": "The distribution still ships the skill, with newer bytes than this copy: it stays\nshipped, with a warning that `majordomus update` takes the newer copy. An upgrade of the\ntool alone never turns a shipped skill into an orphan."
+                  }
+                },
+                "required": [
+                  "stamp",
+                  "sha256"
+                ],
+                "description": "The stamp row that makes a skill a copy the tool ships.\n\n```\nuse majordomus_cli::skill::SkillShipped;\nlet s = SkillShipped {\n    stamp: \".ai/repo/rules/vendor/shipped/MANIFEST\".into(),\n    sha256: \"0\".repeat(64),\n    stale: false,\n};\nassert!(s.stamp.ends_with(\"MANIFEST\") && !s.stale);\n```"
               },
               "SkillTested": {
                 "type": "object",
@@ -91735,6 +91806,11 @@
                     "type": "string",
                     "const": "proven",
                     "description": "Active, and tested with current evidence, documented, enforced and used."
+                  },
+                  {
+                    "type": "string",
+                    "const": "shipped",
+                    "description": "Active, and a copy the tool ships, stamped with the bytes in the tree: proved by the\ntool, which holds its test, its gate and its invocation."
                   },
                   {
                     "type": "string",
@@ -91865,7 +91941,7 @@
         "module": "skills",
         "kind": "query",
         "title": "What the skills owe and do not have",
-        "description": "Every finding over the skills: a file that breaks the skill contract, an active skill no test names or nothing invokes, a test whose latest run failed, a test or an invocation naming a skill that does not exist — each a failure — and evidence that is not current, a missing page or a missing gate, each a warning.",
+        "description": "Every finding over the skills: a file that breaks the skill contract, an active skill no test names or nothing invokes, a test whose latest run failed, a test or an invocation naming a skill that does not exist — each a failure — and evidence that is not current, a missing page or a missing gate, each a warning. A stamped, unedited copy the tool ships owes no test, gate or invocation here and is listed as shipped; one older than the copy the tool now ships is a warning (stale) until `majordomus update` refreshes it.",
         "input": {
           "name": "Empty",
           "schema": {
@@ -91908,6 +91984,13 @@
                   "$ref": "#/$defs/SkillFinding"
                 },
                 "description": "Every finding."
+              },
+              "shipped": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The skills proved by the tool: copies it ships, stamped with the bytes in the tree, that\nowe no test, gate or invocation here."
               }
             },
             "required": [
@@ -91917,7 +92000,7 @@
               "warnings",
               "findings"
             ],
-            "description": "The verdict over every skill: valid when no finding refuses.\n\n```\nuse majordomus_cli::capability::builtin::skills::SkillVerification;\nlet v = SkillVerification { valid: true, skills: 3, failures: 0, warnings: 2, findings: vec![] };\n// warnings are debts, reported; they do not make the verdict false\nassert!(v.valid);\n```",
+            "description": "The verdict over every skill: valid when no finding refuses.\n\n```\nuse majordomus_cli::capability::builtin::skills::SkillVerification;\nlet v = SkillVerification {\n    valid: true,\n    skills: 3,\n    failures: 0,\n    warnings: 2,\n    findings: vec![],\n    shipped: vec![],\n};\n// warnings are debts, reported; they do not make the verdict false\nassert!(v.valid);\n```",
             "title": "SkillVerification",
             "$defs": {
               "SkillFinding": {
@@ -99677,7 +99760,7 @@
         "title": "critique",
         "description": "Declarative objects of kind 'critique' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 41,
+        "capabilities": 42,
         "capability_ids": []
       },
       {
@@ -100087,7 +100170,7 @@
         "title": "intent",
         "description": "Declarative objects of kind 'intent' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 46,
+        "capabilities": 47,
         "capability_ids": []
       },
       {
@@ -100136,7 +100219,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1335,
+        "capabilities": 1344,
         "capability_ids": []
       },
       {
@@ -100278,7 +100361,7 @@
         "title": "milestone",
         "description": "Declarative objects of kind 'milestone' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 120,
+        "capabilities": 121,
         "capability_ids": []
       },
       {
@@ -100486,7 +100569,7 @@
         "title": "profile",
         "description": "Declarative objects of kind 'profile' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 4,
+        "capabilities": 5,
         "capability_ids": []
       },
       {
@@ -100717,7 +100800,7 @@
         "title": "skill",
         "description": "Declarative objects of kind 'skill' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 11,
+        "capabilities": 12,
         "capability_ids": []
       },
       {
@@ -100752,7 +100835,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 716,
+        "capabilities": 721,
         "capability_ids": []
       },
       {
@@ -100846,7 +100929,7 @@
     ]
   },
   "index": {
-    "fingerprint": "4e4fc4e7b112e3a666face2bc9fd82f02205d60a82c10201c3dd8bdcb1f5347c",
+    "fingerprint": "b9a650b4e149bbca1c76a3ab3cd43e96e8a865c1e87dbcee7e634adc1a3585a7",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100876,7 +100959,7 @@
       "claim": 250,
       "command": 31,
       "context": 39,
-      "critique": 41,
+      "critique": 42,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
@@ -100885,22 +100968,22 @@
       "feature": 29,
       "gap": 6,
       "implementation": 54,
-      "intent": 46,
-      "issue": 1335,
+      "intent": 47,
+      "issue": 1344,
       "knowledge": 233,
       "mesh-declaration": 1,
-      "milestone": 120,
+      "milestone": 121,
       "moment": 38,
       "policy": 1,
-      "profile": 4,
+      "profile": 5,
       "prompt": 5,
       "release-record": 46,
       "rule": 192,
       "scope": 1,
       "session": 95,
-      "skill": 11,
+      "skill": 12,
       "taxonomy": 10,
-      "test": 716,
+      "test": 721,
       "use-case": 49,
       "workspace": 1
     },
@@ -106481,7 +106564,7 @@
         "description": "The repository's architecture decisions as objects: list, show, ask for the next free identity, propose one with provenance, and validate the whole set against this tree and every other ref.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/archive",
@@ -106491,7 +106574,7 @@
         "description": "Take a snapshot of the tracked tree that can be read, or checked, somewhere else.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/bench",
@@ -106501,7 +106584,7 @@
         "description": "Time every public command of the registry, cold and warm, and compare with the baseline.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/capture",
@@ -106511,7 +106594,7 @@
         "description": "Record the person's raw prompts from a provider hook as a record with its renderings, draw the episode boundary from the provider's own lifecycle hooks, install those hooks, reconcile and prune the archive, and report what each provider actually does here.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/check",
@@ -106521,7 +106604,7 @@
         "description": "Is the current task still consistent with its policy, its scope and this checkout?",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/checkpoint",
@@ -106531,7 +106614,7 @@
         "description": "Record compact progress inside the active task, so the next worker does not start over.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/context",
@@ -106541,7 +106624,7 @@
         "description": "What the next worker needs to know now, in authority order and within a budget.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/decision",
@@ -106551,7 +106634,7 @@
         "description": "Record a decision that was made between real alternatives, with its reason, and read them back.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/doctor",
@@ -106561,7 +106644,7 @@
         "description": "It checks governance only: is Majordomus itself healthy, and is every enforcement it declares actually wired here?",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/doctrine",
@@ -106571,7 +106654,7 @@
         "description": "What rules are enforced, by what, and whether each one is actually wired.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/evidence",
@@ -106581,7 +106664,7 @@
         "description": "Record evidence against the active task: one obligation it declared, discharged, or one validation gate of the CI model that has reported — each as a ledger line carrying the hash of the files it was taken over.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/finish",
@@ -106591,7 +106674,7 @@
         "description": "Evaluate the finish contract and refuse the outcome if any line of it is unmet.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/handover",
@@ -106601,7 +106684,7 @@
         "description": "Write an append-only continuation record, and resolve the most relevant prior one.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/help",
@@ -106611,7 +106694,7 @@
         "description": "Print the usage text, which is the list of every public command.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/history",
@@ -106621,7 +106704,7 @@
         "description": "Read the append-only ledger back, filtered by task, event or time.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/init",
@@ -106631,7 +106714,7 @@
         "description": "Create the .ai/ layer in this repository, and refuse to overwrite an existing one.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/knowledge",
@@ -106641,7 +106724,7 @@
         "description": "The compiled index over what this repository states, and the candidate records it derives from what an episode did.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/migrate",
@@ -106651,7 +106734,7 @@
         "description": "Move pre-.ai project data from .majordomus/ into .ai/, explicitly and backed up.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/plan",
@@ -106661,7 +106744,7 @@
         "description": "The milestone and issue model — validate it, read it, and move one issue through it.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/prompt",
@@ -106671,7 +106754,7 @@
         "description": "List, show and render the repository's own prompt assets, substituting known tokens only.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/question",
@@ -106681,7 +106764,7 @@
         "description": "Open a question that blocks acceptance, resolve it, and list what is still open.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/recover",
@@ -106691,7 +106774,7 @@
         "description": "Close episodes nobody ended, fold duplicate records, classify the stores' stray files.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/rules",
@@ -106701,7 +106784,7 @@
         "description": "The effective rule set, vendored baseline plus project rules.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/search",
@@ -106711,7 +106794,7 @@
         "description": "Find a durable record without reading all of them, in authority order.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/session",
@@ -106721,7 +106804,7 @@
         "description": "Open, inspect and close one execution episode.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/skills",
@@ -106731,7 +106814,7 @@
         "description": "The repository's skills — provider-neutral procedures under the skills section — listed, shown and checked from the one catalogue every surface reads.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/start",
@@ -106741,7 +106824,7 @@
         "description": "Begin one scoped task under a profile, and refuse while another is active.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/update",
@@ -106751,7 +106834,7 @@
         "description": "Regenerate every provider instruction file from the one policy, deterministically.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/usecase",
@@ -106761,7 +106844,7 @@
         "description": "The executable use cases: list, show, validate, run against the real tool, coverage, impact, scaffold.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/version",
@@ -106771,7 +106854,7 @@
         "description": "Print the version, without needing a repository or an installation.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/watch",
@@ -106781,7 +106864,7 @@
         "description": "What has drifted since the last update — policy, projections, state, retention.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 36045
+        "bytes": 36049
       },
       {
         "uri": "majordomus://context/ai.layer",
@@ -107119,7 +107202,7 @@
         "path": ".ai/repo/rules/README.md",
         "section": "rules",
         "source_class": "context",
-        "bytes": 3095
+        "bytes": 3200
       },
       {
         "uri": "majordomus://context/ai.repo.rules.project",
@@ -107460,6 +107543,17 @@
         "section": "project",
         "source_class": "critique",
         "bytes": 22195
+      },
+      {
+        "uri": "majordomus://critique/exploration-closes-into-records",
+        "kind": "critique",
+        "identity": "exploration-closes-into-records",
+        "title": "exploration-closes-into-records",
+        "description": "649e41282d4",
+        "path": ".ai/repo/project/critiques/exploration-closes-into-records.yaml",
+        "section": "project",
+        "source_class": "critique",
+        "bytes": 10650
       },
       {
         "uri": "majordomus://critique/finished-work-reaches-a-verified-release",
@@ -107979,7 +108073,7 @@
         "title": "Prismatic Majordomus",
         "path": "README.md",
         "source_class": "readme",
-        "bytes": 49207
+        "bytes": 49357
       },
       {
         "uri": "majordomus://document/SECURITY.md",
@@ -108087,7 +108181,7 @@
         "title": "CLI specification — `majordomus`",
         "path": "docs/CLI.md",
         "source_class": "document",
-        "bytes": 148149
+        "bytes": 150028
       },
       {
         "uri": "majordomus://document/docs/COCKPIT.md",
@@ -108510,7 +108604,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 147709
+        "bytes": 148735
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -108546,7 +108640,7 @@
         "title": "Profiles: the trace from the file to finish",
         "path": "docs/PROFILES.md",
         "source_class": "document",
-        "bytes": 20993
+        "bytes": 28151
       },
       {
         "uri": "majordomus://document/docs/QUALITY.md",
@@ -108609,7 +108703,7 @@
         "title": "File schemas — every file Majordomus reads or writes",
         "path": "docs/SCHEMAS.md",
         "source_class": "document",
-        "bytes": 90751
+        "bytes": 90913
       },
       {
         "uri": "majordomus://document/docs/SCOPE.md",
@@ -111656,7 +111750,7 @@
         "identity": "lib/check.sh",
         "path": "lib/check.sh",
         "source_class": "library",
-        "bytes": 22101
+        "bytes": 23919
       },
       {
         "uri": "majordomus://implementation/lib/checkpoint.sh",
@@ -111680,7 +111774,7 @@
         "identity": "lib/common.sh",
         "path": "lib/common.sh",
         "source_class": "library",
-        "bytes": 124325
+        "bytes": 127896
       },
       {
         "uri": "majordomus://implementation/lib/context.sh",
@@ -111688,7 +111782,7 @@
         "identity": "lib/context.sh",
         "path": "lib/context.sh",
         "source_class": "library",
-        "bytes": 58437
+        "bytes": 58625
       },
       {
         "uri": "majordomus://implementation/lib/context_docs.sh",
@@ -111752,7 +111846,7 @@
         "identity": "lib/finish.sh",
         "path": "lib/finish.sh",
         "source_class": "library",
-        "bytes": 25244
+        "bytes": 30029
       },
       {
         "uri": "majordomus://implementation/lib/fleet.sh",
@@ -111792,7 +111886,7 @@
         "identity": "lib/init.sh",
         "path": "lib/init.sh",
         "source_class": "library",
-        "bytes": 25854
+        "bytes": 26343
       },
       {
         "uri": "majordomus://implementation/lib/intent_binding.sh",
@@ -111976,7 +112070,7 @@
         "identity": "lib/skills.sh",
         "path": "lib/skills.sh",
         "source_class": "library",
-        "bytes": 28124
+        "bytes": 28541
       },
       {
         "uri": "majordomus://implementation/lib/start.sh",
@@ -111984,7 +112078,7 @@
         "identity": "lib/start.sh",
         "path": "lib/start.sh",
         "source_class": "library",
-        "bytes": 15997
+        "bytes": 17490
       },
       {
         "uri": "majordomus://implementation/lib/update.sh",
@@ -111992,7 +112086,7 @@
         "identity": "lib/update.sh",
         "path": "lib/update.sh",
         "source_class": "library",
-        "bytes": 14547
+        "bytes": 32565
       },
       {
         "uri": "majordomus://implementation/lib/usecase.sh",
@@ -112284,6 +112378,17 @@
         "section": "project",
         "source_class": "intent",
         "bytes": 4367
+      },
+      {
+        "uri": "majordomus://intent/exploration-closes-into-records",
+        "kind": "intent",
+        "identity": "exploration-closes-into-records",
+        "title": "Every layer can brainstorm, and a brainstorm closes into records instead of ending in a conversation",
+        "description": "The owner, 2026-11-28, in a Claude Code session (4873c434-768a-41e5-b893-858b3beef7a0) of an adopting repository, asking for a brainstorm mode: 'prepni se do brainstorm mode (btw jaktoze majordomus + claude code integrace neobsahuje podobne jako prismatic platform skill/command/mode brainstorm?, primo v infered majordomus, takze kazdy projekt, ktery jej vyuziva ma tuto funkcionalitu, jaktoze to neni enforcovane? vzdyt to musi byt popsane i castecne implementovane)' (switch to brainstorm mode; why does the Majordomus and Claude Code integration have no brainstorm skill, command or mode like prismatic-platform's, inferred in Majordomus itself so that every project using it has it, and why is it not enforced). Measured at origin/master 649e41282d4 the same day: nothing in .ai/repo, docs, handbook, lib, share or the executable describes or implements it; the shipped profiles (debugging, deep-work, implementation, routine) are all execution modes whose finish contract asks for changes and a verify command; share/standard ships rules and no skill; init copies only the top-level files of share/skeleton/ai/repo/skills, so no skill reaches a new layer; the editor projection that would put /<skill> into .claude/skills runs only as the generate target editors; prismatic-platform's /brainstorm lives in its pre-Majordomus .aiad/commands and was never carried over. The owner's answer to the proposed design (an explore profile, a shipped brainstorm skill, records as the output, a guard against building, peer positions later): 'ano, rozpracujeme a dotahujeme, zacneme close back loops + nezapomen, ze nakonec bude evolve' (yes, develop it and finish it, start with closing the loops back, and remember that evolve comes at the end). The owner, 2026-11-28 at 13:31Z, answering in session 4873c434-768a-41e5-b893-858b3beef7a0 the question 'How should repos that are already supervised get the new explore profile and brainstorm skill? Your earlier order I4505 says that `majordomus update` must not add profiles to a layer that already has some. Adding a profile also changes the policy hash and restamps every projection in that repo once.' with the option 'update adds if missing (Recommended)': 'update adds a shipped profile or skill only when the layer has no file of that name, says so, and stamps it. I4505 gets amended to this rule (the review profile behaves the same). Every project gets brainstorm without doing anything.' What must become true: every layer Majordomus supervises has a working mode for exploring a question before anything is built, and a procedure for it that any provider reaches by name; the exploration starts from the records the repository already holds and ends in records of the kinds that already exist (a proposed intent per chosen option, a question per undecided one, a decision naming every rejected option and why), so that a brainstorm is never lost with its conversation and never silently becomes an implementation.",
+        "path": ".ai/repo/project/intents/exploration-closes-into-records.yaml",
+        "section": "project",
+        "source_class": "intent",
+        "bytes": 8348
       },
       {
         "uri": "majordomus://intent/finished-work-reaches-a-verified-release",
@@ -125791,7 +125896,7 @@
         "path": ".ai/repo/project/issues/I4505.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4284
+        "bytes": 5118
       },
       {
         "uri": "majordomus://issue/I4506",
@@ -127200,6 +127305,105 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 5843
+      },
+      {
+        "uri": "majordomus://issue/I4819",
+        "kind": "issue",
+        "identity": "I4819",
+        "title": "An explore profile ships with the tool, and the brainstorm skill opens its task under it and closes every option into a record",
+        "description": "Ship share/skeleton/profiles/explore.yaml (strongest capability, high effort, architecture and history in context, a decision record required, a verify command only when a file outside the layer changed) naming no skill until one ships, and this repository's .ai/repo/profiles/explore.yaml beside it, which invokes .ai/repo/skills/brainstorm/SKILL.md: the procedure that opens a task under explore, reads the repository's records first, frames criteria before options, ranks three or more options, and closes each into an intent, a question or the decision. Commit every derived output and correct the prose that counted four profiles.",
+        "path": ".ai/repo/project/issues/I4819.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3764
+      },
+      {
+        "uri": "majordomus://issue/I4820",
+        "kind": "issue",
+        "identity": "I4820",
+        "title": "A profile or skill the tool ships reaches every layer: init seeds both, and update adds one only where the layer has no file of that name, says so and stamps it",
+        "description": "Seed share/skeleton/ai/repo/skills/<id>/ directories on init (mj_init_tree copies only top-level files today); on majordomus update, add a shipped profile or skill only when the layer has no file of that name, report it and stamp it with its sha256 in rules/vendor/shipped/MANIFEST (ai-shipped-stamp/v1, the fleet stamp's shape with a provenance of its own; not under rules/vendor/majordomus/, which rules vendor update replaces whole and doctor and rules vendor status diff against the distribution); refresh a stamped copy whose bytes still match its row when the tool ships newer ones; keep and name a same-named or edited local file, and never stamp a file update did not add, even one whose bytes are the tool's (it is the layer's own, and a later version must not overwrite it); never add again a stamped file the layer removed until its row is deleted; treat a symlink at a destination as the layer's own; deliver nothing over a stamp that is not wholly the delivery's (named, with the reason; a trailing CR dropped alike in the shell and the executable); hash the policy over staged profiles and land the shipped files and their stamp together only after every projection passed, a failed copy or stamp write leaving nothing written and failing visibly; extend the proof waiver of lib/skills.sh (today fleet- only) and the executable's skills verify to a stamped, unedited shipped skill at a source the executable's distribution still ships (a row a repository writes for its own skill certifies nothing; a copy older than the one now shipped stays shipped with a stale warning until update refreshes it, so an upgrade alone never fails the adopter's verdict); move the brainstorm skill's canonical copy to share/skeleton/ai/repo/skills/brainstorm/ and let share/skeleton/profiles/explore.yaml name majordomus://skill/brainstorm in the same change; ship the exploration exemption class in share/skeleton/policy.yaml; amend I4505 to the same delivery rule.",
+        "path": ".ai/repo/project/issues/I4820.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 6157
+      },
+      {
+        "uri": "majordomus://issue/I4821",
+        "kind": "issue",
+        "identity": "I4821",
+        "title": "An explore task changes no source: start refuses a scope outside the record sections, and every other touched path refuses completed",
+        "description": "Under the explore profile, start refuses a --scope entry outside the record sections (.ai/repo/project, .ai/repo/adrs, and .ai/repo/sessions when the manifest declares it), and check and finish --outcome completed count every touched path outside them, the rest of .ai/ included (mj_is_ai_path admits all of .ai/ today), as a change that refuses, naming the path and the way out: finish partial, then implement under its own profile. Declare it through the profile file the way I4505's grants.effects will be read, without a second effect mechanism; the executor-level refusal stays I4506's.",
+        "path": ".ai/repo/project/issues/I4821.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3531
+      },
+      {
+        "uri": "majordomus://issue/I4822",
+        "kind": "issue",
+        "identity": "I4822",
+        "title": "A brainstorm gathers each declared advisor's position before converging, and carries the disagreements into the record it closes into",
+        "description": "When share/advisors.yaml or the layer declares reasoning advisors, the brainstorm skill asks each one for its position on the framed question before the worker's own is shown, through the reasoning capabilities that exist, and carries the disagreements into the intent or ADR it closes into (the positions themselves stay under .ai/local/state/reasoning); without advisors it says so.",
+        "path": ".ai/repo/project/issues/I4822.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2002
+      },
+      {
+        "uri": "majordomus://issue/I4823",
+        "kind": "issue",
+        "identity": "I4823",
+        "title": "majordomus update writes one pointer per workflow skill for each provider the policy names, so /brainstorm is reached by name in Claude Code and the others",
+        "description": "Give editors::plan the policy, narrow what update writes to workflow-skill pointers (claude::workflow_skills and the .agents equivalent), filtered by the policy's projections[].provider, run it from update through lib/rust_bin.sh with a stated fallback when the executable is absent, and keep and name a hand-written file of the same name without a banner.",
+        "path": ".ai/repo/project/issues/I4823.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2414
+      },
+      {
+        "uri": "majordomus://issue/I4824",
+        "kind": "issue",
+        "identity": "I4824",
+        "title": "An explore finish, completed or not, requires a tracked record the task wrote, and lists every record it wrote",
+        "description": "Add one optional verification key (with the code that reads it, ADR 0232; share/allow/profile.txt regenerated by majordomus generate) that makes a completed, partial or blocked finish require at least one tracked record the task wrote, an intent under .ai/repo/project/intents or an ADR under .ai/repo/adrs, attributed by the files touched since the task's head; count an open question toward partial only; keep the decision record required; print every record the task wrote (intents, ADRs, decisions by their Task line, questions by question.opened); and change the brainstorm skill to write rejected options into the intent's non_goals or the ADR's alternatives and to publish the checkout-local remainder through majordomus continuity publish.",
+        "path": ".ai/repo/project/issues/I4824.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4055
+      },
+      {
+        "uri": "majordomus://issue/I4834",
+        "kind": "issue",
+        "identity": "I4834",
+        "title": "The shell floor is held where the code runs: case 3480 refuses bash-4-only variables and expansions, and the shell suite runs under bash 3.2",
+        "description": "Extend case 3480 to refuse the bash-4-only constructs it does not yet read: an unguarded $BASHPID (bash 4.0; ${BASHPID:-...} stays allowed), the case-changing expansions ${x,,} ${x^^} ${x,} ${x^}, [[ -v ]], ;;& and ;& in case arms, and a negative index ${a[-1]}. Hold its scanner to a fixture carrying each. Add a test lane that runs a declared set of lifecycle cases (init, update, start, check, finish, context, watch) with bash resolved to /bin/bash 3.2 on macOS, through a PATH shim so that #!/usr/bin/env bash takes it, and make CI's macOS leg run that lane.",
+        "path": ".ai/repo/project/issues/I4834.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3344
+      },
+      {
+        "uri": "majordomus://issue/I4835",
+        "kind": "issue",
+        "identity": "I4835",
+        "title": "A migrated layer receives the shipped profiles and skills stamped, as init and update deliver them",
+        "description": "Make majordomus migrate deliver the profiles and skills the tool ships through the same shipped delivery init and update use (I4820, lib/update.sh mj_shipped_deliver), so each file it writes gets its row in .ai/repo/rules/vendor/shipped/MANIFEST, a same-named file the legacy layer moves in is kept as the layer's own, and the migrated layer receives the brainstorm skill.",
+        "path": ".ai/repo/project/issues/I4835.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2262
+      },
+      {
+        "uri": "majordomus://issue/I4836",
+        "kind": "issue",
+        "identity": "I4836",
+        "title": "The brainstorm skill's advisor transport reaches adopters: what it names exists in the installed distribution",
+        "description": "Make the command that asks each declared advisor for its position, and records one consultation per answer, part of what an adopter installs: either ship it in the distribution as a command of the executable or the installed lib (for example majordomus reasoning consult), or have the brainstorm skill name only commands an installed layer has. Add a check that refuses a shipped skill naming a repository-relative script the distribution does not carry.",
+        "path": ".ai/repo/project/issues/I4836.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2549
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -131396,6 +131600,17 @@
         "bytes": 1857
       },
       {
+        "uri": "majordomus://milestone/exploration-closes-into-records",
+        "kind": "milestone",
+        "identity": "exploration-closes-into-records",
+        "title": "Every layer can brainstorm, and a brainstorm closes into records",
+        "description": "The explore profile and the brainstorm skill ship with the tool and reach every layer, new and existing; a brainstorm reads the repository's records first, ends in proposed intents, questions and a decision, cannot change source, gathers peer positions when advisors exist, and is reached as /brainstorm in every provider the policy names.",
+        "path": ".ai/repo/project/milestones/exploration-closes-into-records.yaml",
+        "section": "project",
+        "source_class": "milestone",
+        "bytes": 1619
+      },
+      {
         "uri": "majordomus://milestone/external-workspaces",
         "kind": "milestone",
         "identity": "external-workspaces",
@@ -132721,6 +132936,17 @@
         "bytes": 694
       },
       {
+        "uri": "majordomus://profile/explore",
+        "kind": "profile",
+        "identity": "explore",
+        "title": "explore",
+        "description": "brainstorm, explore options or shape a problem before anything is built, by majordomus://skill/brainstorm; it ends in records, not in code",
+        "path": ".ai/repo/profiles/explore.yaml",
+        "section": "profiles",
+        "source_class": "profile",
+        "bytes": 762
+      },
+      {
         "uri": "majordomus://profile/implementation",
         "kind": "profile",
         "identity": "implementation",
@@ -133819,7 +134045,7 @@
         "path": ".ai/repo/rules/vendor/majordomus/rules/profile-requirements.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 1299,
+        "bytes": 2236,
         "tags": [
           "profiles",
           "finish"
@@ -137397,6 +137623,23 @@
         ]
       },
       {
+        "uri": "majordomus://skill/brainstorm",
+        "kind": "skill",
+        "identity": "brainstorm",
+        "title": "Brainstorm into records",
+        "description": "Explore a question before anything is built, from the repository's own records out through ranked options to one recommendation, and close every option into an intent, a question or a decision instead of leaving it in a conversation.",
+        "path": ".ai/repo/skills/brainstorm/SKILL.md",
+        "section": "skills",
+        "source_class": "skill",
+        "bytes": 10307,
+        "tags": [
+          "exploration",
+          "planning",
+          "decisions",
+          "intents"
+        ]
+      },
+      {
         "uri": "majordomus://skill/deploy-site",
         "kind": "skill",
         "identity": "deploy-site",
@@ -137691,7 +137934,7 @@
         "identity": "test/cases/01_init.sh",
         "path": "test/cases/01_init.sh",
         "source_class": "case",
-        "bytes": 5223
+        "bytes": 5309
       },
       {
         "uri": "majordomus://test/test/cases/02_doctor_basic.sh",
@@ -138635,7 +138878,7 @@
         "identity": "test/cases/16_profiles.sh",
         "path": "test/cases/16_profiles.sh",
         "source_class": "case",
-        "bytes": 2975
+        "bytes": 5133
       },
       {
         "uri": "majordomus://test/test/cases/170_provider_lifecycle_declared.sh",
@@ -140835,7 +141078,7 @@
         "identity": "test/cases/391_skills_are_proven_capabilities.sh",
         "path": "test/cases/391_skills_are_proven_capabilities.sh",
         "source_class": "case",
-        "bytes": 11021
+        "bytes": 11333
       },
       {
         "uri": "majordomus://test/test/cases/3932_the_coverage_export_is_its_one_measurement.sh",
@@ -141259,7 +141502,7 @@
         "identity": "test/cases/4227_a_fleet_skill_is_proved_by_its_pack.sh",
         "path": "test/cases/4227_a_fleet_skill_is_proved_by_its_pack.sh",
         "source_class": "case",
-        "bytes": 10341
+        "bytes": 10420
       },
       {
         "uri": "majordomus://test/test/cases/4232_a_core_build_keeps_its_own_rlib.sh",
@@ -141620,6 +141863,46 @@
         "path": "test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh",
         "source_class": "case",
         "bytes": 15426
+      },
+      {
+        "uri": "majordomus://test/test/cases/4788_an_explore_task_closes_into_a_record.sh",
+        "kind": "test",
+        "identity": "test/cases/4788_an_explore_task_closes_into_a_record.sh",
+        "path": "test/cases/4788_an_explore_task_closes_into_a_record.sh",
+        "source_class": "case",
+        "bytes": 11573
+      },
+      {
+        "uri": "majordomus://test/test/cases/4789_an_explore_task_changes_no_source.sh",
+        "kind": "test",
+        "identity": "test/cases/4789_an_explore_task_changes_no_source.sh",
+        "path": "test/cases/4789_an_explore_task_changes_no_source.sh",
+        "source_class": "case",
+        "bytes": 11305
+      },
+      {
+        "uri": "majordomus://test/test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
+        "kind": "test",
+        "identity": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
+        "path": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
+        "source_class": "case",
+        "bytes": 27566
+      },
+      {
+        "uri": "majordomus://test/test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh",
+        "kind": "test",
+        "identity": "test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh",
+        "path": "test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh",
+        "source_class": "case",
+        "bytes": 9020
+      },
+      {
+        "uri": "majordomus://test/test/cases/4799_a_brainstorm_gathers_positions_before_converging.sh",
+        "kind": "test",
+        "identity": "test/cases/4799_a_brainstorm_gathers_positions_before_converging.sh",
+        "path": "test/cases/4799_a_brainstorm_gathers_positions_before_converging.sh",
+        "source_class": "case",
+        "bytes": 11358
       },
       {
         "uri": "majordomus://test/test/cases/47_mutation.sh",
@@ -143163,7 +143446,7 @@
         "identity": "test/cases/95_skills.sh",
         "path": "test/cases/95_skills.sh",
         "source_class": "case",
-        "bytes": 19437
+        "bytes": 19714
       },
       {
         "uri": "majordomus://test/test/cases/960_a_task_starts_bound_to_what_it_serves.sh",
@@ -143579,7 +143862,7 @@
         "path": ".ai/repo/use-cases/follow-a-skill-the-repository-defines.md",
         "section": "use-cases",
         "source_class": "use_case",
-        "bytes": 3126
+        "bytes": 3203
       },
       {
         "uri": "majordomus://use-case/gate-ci-on-the-tool-itself",
@@ -144035,7 +144318,7 @@
       "identity": [
         "intent"
       ],
-      "objects": 41
+      "objects": 42
     },
     {
       "name": "deployment",
@@ -144118,7 +144401,7 @@
       "identity": [
         "id"
       ],
-      "objects": 46
+      "objects": 47
     },
     {
       "name": "issue",
@@ -144128,7 +144411,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1335
+      "objects": 1344
     },
     {
       "name": "knowledge",
@@ -144158,7 +144441,7 @@
       "identity": [
         "id"
       ],
-      "objects": 120
+      "objects": 121
     },
     {
       "name": "moment",
@@ -144186,7 +144469,7 @@
       "identity": [
         "name"
       ],
-      "objects": 4
+      "objects": 5
     },
     {
       "name": "project",
@@ -144263,7 +144546,7 @@
       "identity": [
         "id"
       ],
-      "objects": 11
+      "objects": 12
     },
     {
       "name": "taxonomy",
@@ -144290,7 +144573,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 716
+      "objects": 721
     },
     {
       "name": "use-case",
@@ -146135,6 +146418,10 @@
               {
                 "name": "editors",
                 "help": "The files Zed and Google Antigravity read: `.agents/skills/<id>/SKILL.md` for every active skill, and `.zed/tasks.json` from the tracked justfile"
+              },
+              {
+                "name": "skills",
+                "help": "The workflow-skill pointers of the providers the policy's projections name, as `majordomus update` writes them: `.claude/skills/<id>/SKILL.md` for Claude Code, `.agents/skills/<id>/SKILL.md` for the others; a hand-written file is kept and named"
               },
               {
                 "name": "site",
@@ -184069,7 +184356,7 @@
         "name": "majordomus_skills",
         "id": "skills.status",
         "title": "Every skill, with its derived standing",
-        "description": "Every skill the index holds, each with the tests that name it and the evidence state of their latest runs, its page projection, the doctrine and gates that hold it, every invocation that references it, and the standing those derive: proven, partial, orphan, invalid, or not_required for a draft or deprecated skill.",
+        "description": "Every skill the index holds, each with the tests that name it and the evidence state of their latest runs, its page projection, the doctrine and gates that hold it, every invocation that references it, and the standing those derive: proven, shipped for a stamped, unedited copy the tool ships, partial, orphan, invalid, or not_required for a draft or deprecated skill.",
         "kind": "query",
         "read_only": true,
         "effect": "read",
@@ -184086,7 +184373,7 @@
         "name": "majordomus_skills_verify",
         "id": "skills.verify",
         "title": "What the skills owe and do not have",
-        "description": "Every finding over the skills: a file that breaks the skill contract, an active skill no test names or nothing invokes, a test whose latest run failed, a test or an invocation naming a skill that does not exist — each a failure — and evidence that is not current, a missing page or a missing gate, each a warning.",
+        "description": "Every finding over the skills: a file that breaks the skill contract, an active skill no test names or nothing invokes, a test whose latest run failed, a test or an invocation naming a skill that does not exist — each a failure — and evidence that is not current, a missing page or a missing gate, each a warning. A stamped, unedited copy the tool ships owes no test, gate or invocation here and is listed as shipped; one older than the copy the tool now ships is a warning (stale) until `majordomus update` refreshes it.",
         "kind": "query",
         "read_only": true,
         "effect": "read",

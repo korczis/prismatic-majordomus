@@ -41,6 +41,14 @@
       },
       "description": "The obligations this task owes before the outcome completed is available. Token names come from share/obligations.yaml. Absent or empty means the task owes nothing beyond the rest of the contract, which is how every task behaved before obligations existed."
     },
+    "writes": {
+      "type": "string",
+      "description": "What the profile let the task write when it started (verification.writes), written by start only when it restricts. check and finish judge by it as well as by the profile now, so a profile edited mid-task loosens nothing (I4821)."
+    },
+    "tracked_record_required": {
+      "type": "boolean",
+      "description": "Whether the profile asked, when the task started, for a tracked record at finish (verification.tracked_record_required), written by start only when it did. finish judges by it as well as by the profile now, so a profile edited mid-task asks no less (I4824)."
+    },
     "issue": {
       "type": "string",
       "description": "The issue the worker said this task executes (start --issue). A name, not state: what it serves is derived by intents.binding on every read (ADR 0111)."

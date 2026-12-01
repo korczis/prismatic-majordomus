@@ -5421,6 +5421,10 @@ pub enum GenerateTarget {
     /// The files Zed and Google Antigravity read: `.agents/skills/<id>/SKILL.md` for every
     /// active skill, and `.zed/tasks.json` from the tracked justfile
     Editors,
+    /// The workflow-skill pointers of the providers the policy's projections name, as
+    /// `majordomus update` writes them: `.claude/skills/<id>/SKILL.md` for Claude Code,
+    /// `.agents/skills/<id>/SKILL.md` for the others; a hand-written file is kept and named
+    Skills,
     /// site/data/registry/registry.json, the registry dataset the site renders
     Site,
     /// docs/generated/artifacts.{json,yaml,md}: the index of every generated artifact

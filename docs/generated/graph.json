@@ -15501,6 +15501,7 @@
             "2",
             "10",
             "12",
+            "13",
             "15"
           ],
           "json": false,
@@ -16829,6 +16830,18 @@
         "facts": {
           "intent": "every-surface-follows-what-changed",
           "reviewed_at": "707a04c7ce8"
+        }
+      },
+      {
+        "id": "majordomus://critique/exploration-closes-into-records",
+        "kind": "critique",
+        "label": "exploration-closes-into-records",
+        "summary": "exploration-closes-into-records",
+        "route": "/cockpit/objects/critique/exploration-closes-into-records",
+        "source": ".ai/repo/project/critiques/exploration-closes-into-records.yaml",
+        "facts": {
+          "intent": "exploration-closes-into-records",
+          "reviewed_at": "649e41282d4"
         }
       },
       {
@@ -23106,6 +23119,33 @@
             "Push notifications outside the browser before the channel is proven"
           ],
           "updated_at": "2026-10-19"
+        }
+      },
+      {
+        "id": "majordomus://intent/exploration-closes-into-records",
+        "kind": "intent",
+        "label": "exploration-closes-into-records",
+        "summary": "Every layer can brainstorm, and a brainstorm closes into records instead of ending in a conversation",
+        "route": "/cockpit/objects/intent/exploration-closes-into-records",
+        "source": ".ai/repo/project/intents/exploration-closes-into-records.yaml",
+        "facts": {
+          "created_at": "2026-11-28",
+          "invariants": [
+            "A brainstorm writes records of kinds that already exist (intents, questions, decisions); no new store and no new record kind",
+            "Proposing an intent is not planning or accepting it: milestones and issues remain later work, and acceptance remains the owner's act",
+            "A profile key is added only together with the code that reads it (ADR 0232)",
+            "A shipped profile or skill never overwrites a file of the same name an adopter already has",
+            "Decisions, questions and reasoning positions stay checkout-local under .ai/local; what proves a brainstorm closed is a tracked record, and the skill carries the substance of the local ones into it"
+          ],
+          "milestones": [
+            "exploration-closes-into-records"
+          ],
+          "non_goals": [
+            "An autonomous ideation agent, scoring engine or multi-agent fan-out shipped as part of the tool",
+            "Porting prismatic-platform's /brainstorm command text, its agent registry or its orchestration contract",
+            "Changing the finish contracts of the four existing profiles"
+          ],
+          "updated_at": "2026-11-28"
         }
       },
       {
@@ -80128,7 +80168,7 @@
             ".ai/repo/project/issues/I4505.yaml"
           ],
           "slug": "a-profile-says-which-effects-it-grants",
-          "updated_at": "2026-10-30",
+          "updated_at": "2026-11-28",
           "validation": [
             "bin/majordomus plan validate",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib profile::",
@@ -85773,6 +85813,459 @@
           "validation": [
             "bash test/run.sh 4779_homepage_check_compares_the_delivery_the_page_renders",
             "bash test/run.sh 333_homepage_narrative 3742_a_published_page_reads_delivery_at_its_build_commit"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4819",
+        "kind": "issue",
+        "label": "I4819",
+        "summary": "An explore profile ships with the tool, and the brainstorm skill opens its task under it and closes every option into a record",
+        "route": "/cockpit/objects/issue/i4819",
+        "source": ".ai/repo/project/issues/I4819.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "test/cases/4788 passes, and fails when the explore profile's decision_record_required is false",
+            "test/cases/16_profiles.sh, 10_site_data, 95_skills and 391_skills_are_proven_capabilities pass with the fifth profile",
+            "majordomus doctor parses five profiles and derives explore's limits",
+            "majordomus skills check accepts the brainstorm skill",
+            "scripts/derive-check passes"
+          ],
+          "created_at": "2026-11-28",
+          "depends_on": [],
+          "evidence_required": [
+            "an_explore_task_closes_into_a_record"
+          ],
+          "milestone": "exploration-closes-into-records",
+          "non_scope": [
+            "Delivering the profile and the skill to layers initialised before them (I4820)",
+            "Refusing source changes under explore (I4821)",
+            "Closure through a tracked record (I4824)"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "share/skeleton/profiles/explore.yaml",
+            ".ai/repo/profiles/explore.yaml",
+            ".ai/repo/skills/brainstorm/SKILL.md",
+            "test/cases/4788_an_explore_task_closes_into_a_record.sh",
+            "README.md",
+            "docs/PROFILES.md",
+            "docs/SCHEMAS.md",
+            ".ai/repo/project/intents/exploration-closes-into-records.yaml",
+            ".ai/repo/project/milestones/exploration-closes-into-records.yaml",
+            ".ai/repo/project/critiques/exploration-closes-into-records.yaml",
+            ".ai/repo/project/issues/I4819.yaml"
+          ],
+          "serves": [
+            "exploration-closes-into-records#a-brainstorm-has-a-mode",
+            "exploration-closes-into-records#a-brainstorm-has-a-procedure"
+          ],
+          "slug": "an-explore-profile-and-a-brainstorm-skill-ship",
+          "validation": [
+            "bash test/run.sh 4788_an_explore_task_closes_into_a_record 16_profiles 4400_a_profile_axis_names_the_limit_it_derives 10_site_data 95_skills 391_skills_are_proven_capabilities",
+            "majordomus skills check",
+            "scripts/derive-check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4820",
+        "kind": "issue",
+        "label": "I4820",
+        "summary": "A profile or skill the tool ships reaches every layer: init seeds both, and update adds one only where the layer has no file of that name, says so and stamps it",
+        "route": "/cockpit/objects/issue/i4820",
+        "source": ".ai/repo/project/issues/I4820.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A layer initialised without explore and brainstorm has both after majordomus update, and the stamp names them with their sha256",
+            "A same-named or edited local file is kept and named, never overwritten",
+            "A second update writes nothing",
+            "skills verify and doctor in a fresh committed install and in an updated layer report brainstorm proved by the tool, with zero failures",
+            "I4505's desired_state states the same delivery rule"
+          ],
+          "created_at": "2026-11-28",
+          "depends_on": [
+            "I4819"
+          ],
+          "evidence_required": [
+            "shipped_skills_reach_every_layer"
+          ],
+          "milestone": "exploration-closes-into-records",
+          "non_scope": [
+            "The fleet pack's own delivery, which stays the owner's channel",
+            "Overwriting or deleting any file an adopter already has"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "deep-work",
+          "scope": [
+            "lib/init.sh",
+            "lib/update.sh",
+            "lib/skills.sh",
+            "lib/fleet.sh",
+            "lib/common.sh",
+            ".ai/repo/rules/README.md",
+            ".ai/repo/rules/vendor/shipped",
+            "apps/majordomus-cli/src/commands/skills.rs",
+            "apps/majordomus-cli/src/capability/builtin/skills.rs",
+            "apps/majordomus-cli/tests/skills.rs",
+            "share/skeleton/ai/repo/skills",
+            "share/skeleton/profiles/explore.yaml",
+            "share/skeleton/policy.yaml",
+            ".ai/repo/skills/brainstorm",
+            "apps/majordomus-cli/src/skill",
+            "test/cases/4788_an_explore_task_closes_into_a_record.sh",
+            "test/cases/01_init.sh",
+            "test/cases/95_skills.sh",
+            "test/cases/391_skills_are_proven_capabilities.sh",
+            "test/cases",
+            ".ai/repo/project/issues/I4505.yaml",
+            "docs/PROFILES.md",
+            ".ai/repo/project/issues/I4820.yaml"
+          ],
+          "serves": [
+            "exploration-closes-into-records#every-layer-receives-it"
+          ],
+          "slug": "shipped-profiles-and-skills-reach-every-layer"
+        }
+      },
+      {
+        "id": "majordomus://issue/I4821",
+        "kind": "issue",
+        "label": "I4821",
+        "summary": "An explore task changes no source: start refuses a scope outside the record sections, and every other touched path refuses completed",
+        "route": "/cockpit/objects/issue/i4821",
+        "source": ".ai/repo/project/issues/I4821.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "An explore start whose scope names a path outside the record sections is refused, naming it",
+            "An explore task with a touched path outside the record sections is refused completed, with the path and the way out",
+            "An explore task that wrote only records finishes as before",
+            "context tells an explore task's worker that it writes records only",
+            "A profile edited mid-task to drop the key loosens nothing: start records what the task may write",
+            "Under records only a derived path is admitted only beside a record change",
+            "All of it runs under bash 3.2, the floor",
+            "docs/PROFILES.md traces the new reader to its line"
+          ],
+          "created_at": "2026-11-28",
+          "depends_on": [
+            "I4819"
+          ],
+          "evidence_required": [
+            "an_explore_task_changes_no_source"
+          ],
+          "milestone": "exploration-closes-into-records",
+          "non_scope": [
+            "Other profiles",
+            "The executor's effect refusal (I4506)"
+          ],
+          "parallel_safe": false,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "lib/start.sh",
+            "lib/check.sh",
+            "lib/finish.sh",
+            "lib/common.sh",
+            "lib/context.sh",
+            "share/schemas/majordomus/profile/profile.v1.schema.json",
+            "share/allow/profile.txt",
+            "share/schemas/majordomus/current/current.v1.schema.json",
+            "share/allow/current.txt",
+            "share/skeleton/profiles/explore.yaml",
+            ".ai/repo/profiles/explore.yaml",
+            "test/cases/16_profiles.sh",
+            "test/cases/4788_an_explore_task_closes_into_a_record.sh",
+            "test/cases/4789_an_explore_task_changes_no_source.sh",
+            "docs/PROFILES.md",
+            ".ai/repo/project/issues/I4821.yaml"
+          ],
+          "serves": [
+            "exploration-closes-into-records#a-brainstorm-builds-nothing"
+          ],
+          "slug": "an-explore-task-changes-no-source",
+          "validation": [
+            "bash test/run.sh 4788_an_explore_task_closes_into_a_record 4789_an_explore_task_changes_no_source 16_profiles 04_start_check 23_context"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4822",
+        "kind": "issue",
+        "label": "I4822",
+        "summary": "A brainstorm gathers each declared advisor's position before converging, and carries the disagreements into the record it closes into",
+        "route": "/cockpit/objects/issue/i4822",
+        "source": ".ai/repo/project/issues/I4822.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The skill names the reasoning command that gathers positions",
+            "A test runs it with a fixture advisor"
+          ],
+          "created_at": "2026-11-28",
+          "depends_on": [
+            "I4820"
+          ],
+          "desired_state": "A brainstorm with two declared advisors carries both positions' divergent assumptions into its record; one with none says that no advisor was declared.",
+          "evidence_required": [
+            "positions_gathered_before_converging"
+          ],
+          "milestone": "exploration-closes-into-records",
+          "non_scope": [
+            "New advisor transports"
+          ],
+          "parallel_safe": true,
+          "priority": "p3",
+          "profile": "deep-work",
+          "scope": [
+            "share/skeleton/ai/repo/skills/brainstorm/SKILL.md",
+            "test/cases",
+            ".ai/repo/project/issues/I4822.yaml"
+          ],
+          "serves": [
+            "exploration-closes-into-records#positions-are-gathered-before-converging"
+          ],
+          "slug": "a-brainstorm-gathers-positions-before-converging",
+          "validation": [
+            "majordomus skills check",
+            "bash test/run.sh 4799_a_brainstorm_gathers_positions_before_converging 4788_an_explore_task_closes_into_a_record 4790_a_shipped_profile_or_skill_reaches_every_layer"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4823",
+        "kind": "issue",
+        "label": "I4823",
+        "summary": "majordomus update writes one pointer per workflow skill for each provider the policy names, so /brainstorm is reached by name in Claude Code and the others",
+        "route": "/cockpit/objects/issue/i4823",
+        "source": ".ai/repo/project/issues/I4823.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "update writes workflow-skill pointers once and idempotently",
+            "A provider the policy does not name gets nothing",
+            "A hand-written file of the same name is kept and named",
+            "Without the executable, update says what it skipped"
+          ],
+          "created_at": "2026-11-28",
+          "current_state": "The projection exists and is tested in apps/majordomus-cli/src/editors; update does not run it; the adopter's .claude/skills holds only its own two hand-written skills.",
+          "depends_on": [
+            "I4820"
+          ],
+          "evidence_required": [
+            "skills_reached_by_name"
+          ],
+          "milestone": "exploration-closes-into-records",
+          "non_scope": [
+            "Command and module pointers in adopters",
+            "Provider-specific skill content beyond a pointer"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "lib/update.sh",
+            "lib/rust_bin.sh",
+            "apps/majordomus-cli/src/editors",
+            "apps/majordomus-cli/src/generate.rs",
+            "test/cases",
+            ".ai/repo/project/issues/I4823.yaml"
+          ],
+          "serves": [
+            "exploration-closes-into-records#the-procedure-is-reached-by-name"
+          ],
+          "slug": "a-skill-is-reached-by-name-in-every-provider",
+          "validation": [
+            "bash test/run.sh 391_skills_are_proven_capabilities",
+            "bash test/run.sh 4794_update_reaches_a_skill_by_name_in_every_provider"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4824",
+        "kind": "issue",
+        "label": "I4824",
+        "summary": "An explore finish, completed or not, requires a tracked record the task wrote, and lists every record it wrote",
+        "route": "/cockpit/objects/issue/i4824",
+        "source": ".ai/repo/project/issues/I4824.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "An intent or an ADR written by the task satisfies the requirement on every outcome",
+            "No tracked record refuses completed, partial and blocked alike",
+            "An open question with no tracked record does not satisfy it",
+            "finish names every record the task wrote",
+            "docs/PROFILES.md traces the new key to its reader"
+          ],
+          "created_at": "2026-11-28",
+          "depends_on": [
+            "I4821",
+            "I4820"
+          ],
+          "evidence_required": [
+            "every_option_is_closed"
+          ],
+          "milestone": "exploration-closes-into-records",
+          "non_scope": [
+            "The decision record requirement of deep-work",
+            "Requiring the decision record on partial and blocked: decision_record_required stays completed-only (decided 2026-11-28)",
+            "A new record kind or an intent event"
+          ],
+          "parallel_safe": false,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "lib/finish.sh",
+            "lib/check.sh",
+            "lib/start.sh",
+            "lib/common.sh",
+            "lib/context.sh",
+            "lib/update.sh",
+            "share/schemas/majordomus/current",
+            "share/schemas/majordomus/profile",
+            "share/skeleton/profiles/explore.yaml",
+            ".ai/repo/profiles/explore.yaml",
+            "share/skeleton/ai/repo/skills/brainstorm/SKILL.md",
+            "test/cases/4788_an_explore_task_closes_into_a_record.sh",
+            "test/cases/16_profiles.sh",
+            "test/cases/4789_an_explore_task_changes_no_source.sh",
+            "docs/PROFILES.md",
+            ".ai/repo/project/issues/I4824.yaml",
+            "share/standard/majordomus/rules/profile-requirements.v1.md",
+            ".ai/repo/rules/vendor/majordomus/rules/profile-requirements.v1.md"
+          ],
+          "serves": [
+            "exploration-closes-into-records#every-option-is-closed"
+          ],
+          "slug": "an-explore-finish-requires-a-tracked-record",
+          "validation": [
+            "bash test/run.sh 16_profiles 4788_an_explore_task_closes_into_a_record 4789_an_explore_task_changes_no_source"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4834",
+        "kind": "issue",
+        "label": "I4834",
+        "summary": "The shell floor is held where the code runs: case 3480 refuses bash-4-only variables and expansions, and the shell suite runs under bash 3.2",
+        "route": "/cockpit/objects/issue/i4834",
+        "source": ".ai/repo/project/issues/I4834.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Case 3480 fails on a fixture carrying an unguarded $BASHPID, each case-changing expansion, [[ -v ]], ;;& and a negative array index, and passes on the tree",
+            "A guarded ${BASHPID:-...} is not refused",
+            "A lane runs the declared lifecycle cases with bash resolved to /bin/bash 3.2, and the macOS CI leg runs it",
+            "Rule project.portable-shell names the lane and case 3480 and says what each holds"
+          ],
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "evidence_required": [
+            "case_the_shell_floor_is_bash_3_2_and_bsd_userland"
+          ],
+          "milestone": "a-claim-stands-only-on-its-evidence",
+          "non_scope": [
+            "Raising the shell floor to bash 4 or 5",
+            "Running the whole suite twice on every leg: the bash 3.2 lane is a declared subset on macOS"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4834.yaml",
+            "test/cases/3480_the_shell_floor_is_bash_3_2_and_bsd_userland.sh",
+            "test/run.sh",
+            ".github/workflows",
+            ".ai/repo/rules/project/portable-shell.v1.md"
+          ],
+          "slug": "the-shell-floor-is-held-where-the-code-runs",
+          "validation": [
+            "bash test/run.sh 3480_the_shell_floor_is_bash_3_2_and_bsd_userland",
+            "scripts/ci/rule-proof-check",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4835",
+        "kind": "issue",
+        "label": "I4835",
+        "summary": "A migrated layer receives the shipped profiles and skills stamped, as init and update deliver them",
+        "route": "/cockpit/objects/issue/i4835",
+        "source": ".ai/repo/project/issues/I4835.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A migrated legacy layer holds the shipped profiles and the brainstorm skill, each with its stamp row",
+            "A same-named profile the legacy layer brought is kept, unstamped and named",
+            "An update right after the migrate writes nothing"
+          ],
+          "created_at": "2026-11-29",
+          "depends_on": [
+            "I4820"
+          ],
+          "evidence_required": [
+            "shipped_skills_reach_every_layer"
+          ],
+          "milestone": "exploration-closes-into-records",
+          "non_scope": [
+            "Changing what init or update deliver"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4835.yaml",
+            "lib/migrate.sh",
+            "test/cases"
+          ],
+          "serves": [
+            "exploration-closes-into-records#every-layer-receives-it"
+          ],
+          "slug": "a-migrated-layer-receives-the-shipped-files-stamped",
+          "validation": [
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4836",
+        "kind": "issue",
+        "label": "I4836",
+        "summary": "The brainstorm skill's advisor transport reaches adopters: what it names exists in the installed distribution",
+        "route": "/cockpit/objects/issue/i4836",
+        "source": ".ai/repo/project/issues/I4836.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "In a fresh install outside this repository the command step 5 names exists and records a consultation per declared fixture advisor",
+            "A check refuses a shipped skill that names a repository-relative script the distribution does not install"
+          ],
+          "created_at": "2026-11-29",
+          "current_state": "scripts/advisor-consult exists only in the tool's own checkout; the brainstorm skill names it conditionally; no check compares what a shipped skill names with what the distribution installs.",
+          "depends_on": [
+            "I4822"
+          ],
+          "evidence_required": [
+            "positions_gathered_before_converging"
+          ],
+          "milestone": "exploration-closes-into-records",
+          "non_scope": [
+            "New advisor transports or models"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4836.yaml",
+            "share/skeleton/ai/repo/skills/brainstorm/SKILL.md",
+            "scripts/advisor-consult",
+            "lib",
+            "apps/majordomus-cli",
+            "test/cases"
+          ],
+          "serves": [
+            "exploration-closes-into-records#positions-are-gathered-before-converging"
+          ],
+          "slug": "the-advisor-transport-reaches-adopters",
+          "validation": [
+            "majordomus plan validate"
           ]
         }
       },
@@ -93324,6 +93817,45 @@
         }
       },
       {
+        "id": "majordomus://milestone/exploration-closes-into-records",
+        "kind": "milestone",
+        "label": "exploration-closes-into-records",
+        "summary": "Every layer can brainstorm, and a brainstorm closes into records",
+        "route": "/cockpit/objects/milestone/exploration-closes-into-records",
+        "source": ".ai/repo/project/milestones/exploration-closes-into-records.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Every issue of this milestone is DONE or CANCELLED with its reason",
+            "Each criterion of intent exploration-closes-into-records is proved by the case its issue names"
+          ],
+          "created_at": "2026-11-28",
+          "evidence_required": [
+            "criteria_proved"
+          ],
+          "non_scope": [
+            "Planning or accepting the intents a brainstorm proposes",
+            "The finish contracts of the four existing profiles"
+          ],
+          "order": 570,
+          "priority": "p2",
+          "scope": [
+            "share/skeleton",
+            "lib",
+            "apps/majordomus-cli/src",
+            ".ai/repo/profiles",
+            ".ai/repo/skills",
+            "docs",
+            "test/cases"
+          ],
+          "slug": "exploration-closes-into-records",
+          "updated_at": "2026-11-28",
+          "validation": [
+            "bin/majordomus plan validate",
+            "majordomus intent explain exploration-closes-into-records"
+          ]
+        }
+      },
+      {
         "id": "majordomus://milestone/external-workspaces",
         "kind": "milestone",
         "label": "external-workspaces",
@@ -98972,6 +99504,32 @@
             "blockers",
             "next_action",
             "decisions"
+          ],
+          "presentation": "engineering",
+          "reasoning": "strict",
+          "verbosity": "detailed"
+        }
+      },
+      {
+        "id": "majordomus://profile/explore",
+        "kind": "profile",
+        "label": "explore",
+        "summary": "explore",
+        "route": "/cockpit/objects/profile/explore",
+        "source": ".ai/repo/profiles/explore.yaml",
+        "facts": {
+          "capability": "strongest",
+          "checkpoint_interval": "30m",
+          "effort": "high",
+          "name": "explore",
+          "output_contract": [
+            "outcome",
+            "options",
+            "ranking",
+            "risks",
+            "open_questions",
+            "records",
+            "next_action"
           ],
           "presentation": "engineering",
           "reasoning": "strict",
@@ -110348,6 +110906,27 @@
         }
       },
       {
+        "id": "majordomus://skill/brainstorm",
+        "kind": "skill",
+        "label": "brainstorm",
+        "summary": "Brainstorm into records",
+        "route": "/cockpit/objects/skill/brainstorm",
+        "source": ".ai/repo/skills/brainstorm/SKILL.md",
+        "status": "active",
+        "facts": {
+          "inputs": [
+            "a question, a problem or an idea, in the person's words",
+            "a checkout whose layer can be read (context, search, intents, decisions, the plan)"
+          ],
+          "tags": [
+            "exploration",
+            "planning",
+            "decisions",
+            "intents"
+          ]
+        }
+      },
+      {
         "id": "majordomus://skill/deploy-site",
         "kind": "skill",
         "label": "deploy-site",
@@ -114227,6 +114806,41 @@
         "label": "test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh",
         "route": "/cockpit/objects/test/test-cases-4779-homepage-check-compares-the-delivery-the-page-renders-sh",
         "source": "test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4788_an_explore_task_closes_into_a_record.sh",
+        "kind": "test",
+        "label": "test/cases/4788_an_explore_task_closes_into_a_record.sh",
+        "route": "/cockpit/objects/test/test-cases-4788-an-explore-task-closes-into-a-record-sh",
+        "source": "test/cases/4788_an_explore_task_closes_into_a_record.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4789_an_explore_task_changes_no_source.sh",
+        "kind": "test",
+        "label": "test/cases/4789_an_explore_task_changes_no_source.sh",
+        "route": "/cockpit/objects/test/test-cases-4789-an-explore-task-changes-no-source-sh",
+        "source": "test/cases/4789_an_explore_task_changes_no_source.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
+        "kind": "test",
+        "label": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
+        "route": "/cockpit/objects/test/test-cases-4790-a-shipped-profile-or-skill-reaches-every-layer-sh",
+        "source": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh",
+        "kind": "test",
+        "label": "test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh",
+        "route": "/cockpit/objects/test/test-cases-4794-update-reaches-a-skill-by-name-in-every-provider-sh",
+        "source": "test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4799_a_brainstorm_gathers_positions_before_converging.sh",
+        "kind": "test",
+        "label": "test/cases/4799_a_brainstorm_gathers_positions_before_converging.sh",
+        "route": "/cockpit/objects/test/test-cases-4799-a-brainstorm-gathers-positions-before-converging-sh",
+        "source": "test/cases/4799_a_brainstorm_gathers_positions_before_converging.sh"
       },
       {
         "id": "majordomus://test/test/cases/47_mutation.sh",
@@ -135980,6 +136594,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://critique/exploration-closes-into-records",
+        "target": "kind:critique",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://critique/finished-work-reaches-a-verified-release",
         "target": "kind:critique",
         "kind": "is_a"
@@ -138486,6 +139105,11 @@
       },
       {
         "source": "majordomus://intent/every-surface-follows-what-changed",
+        "target": "kind:intent",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://intent/exploration-closes-into-records",
         "target": "kind:intent",
         "kind": "is_a"
       },
@@ -157255,6 +157879,136 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4819",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4819",
+        "target": "majordomus://milestone/exploration-closes-into-records",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4820",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4820",
+        "target": "majordomus://issue/I4819",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4820",
+        "target": "majordomus://milestone/exploration-closes-into-records",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4821",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4821",
+        "target": "majordomus://issue/I4819",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4821",
+        "target": "majordomus://milestone/exploration-closes-into-records",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4822",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4822",
+        "target": "majordomus://issue/I4820",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4822",
+        "target": "majordomus://milestone/exploration-closes-into-records",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4823",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4823",
+        "target": "majordomus://issue/I4820",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4823",
+        "target": "majordomus://milestone/exploration-closes-into-records",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4824",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4824",
+        "target": "majordomus://issue/I4820",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4824",
+        "target": "majordomus://issue/I4821",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4824",
+        "target": "majordomus://milestone/exploration-closes-into-records",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4834",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4834",
+        "target": "majordomus://milestone/a-claim-stands-only-on-its-evidence",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4835",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4835",
+        "target": "majordomus://issue/I4820",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4835",
+        "target": "majordomus://milestone/exploration-closes-into-records",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4836",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4836",
+        "target": "majordomus://issue/I4822",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4836",
+        "target": "majordomus://milestone/exploration-closes-into-records",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -158820,6 +159574,11 @@
         "kind": "evidences"
       },
       {
+        "source": "majordomus://milestone/exploration-closes-into-records",
+        "target": "kind:milestone",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://milestone/external-workspaces",
         "target": "kind:milestone",
         "kind": "is_a"
@@ -159441,6 +160200,11 @@
       },
       {
         "source": "majordomus://profile/deep-work",
+        "target": "kind:profile",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://profile/explore",
         "target": "kind:profile",
         "kind": "is_a"
       },
@@ -162510,6 +163274,11 @@
         "kind": "related_to"
       },
       {
+        "source": "majordomus://skill/brainstorm",
+        "target": "kind:skill",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://skill/deploy-site",
         "target": "kind:skill",
         "kind": "is_a"
@@ -165186,6 +165955,31 @@
       },
       {
         "source": "majordomus://test/test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4788_an_explore_task_closes_into_a_record.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4789_an_explore_task_changes_no_source.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4799_a_brainstorm_gathers_positions_before_converging.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -170326,8 +171120,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4630,
-      "edges": 10412,
+      "nodes": 4649,
+      "edges": 10448,
       "acyclic": false,
       "truncated": false
     }

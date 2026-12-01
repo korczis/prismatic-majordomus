@@ -10,9 +10,13 @@
 # tool stays wherever it was run from, no shell file is touched, and .majordomus/ is never
 # created, because that path is only ever an optional installation of the tool itself.
 # Everything it writes under .ai/repo/ belongs to the repository from that moment; a newer
-# tool does not rewrite it.
+# tool does not rewrite it, with one exception: a profile or skill the tool ships is stamped
+# (rules/vendor/shipped/MANIFEST), and update refreshes a stamped copy nobody has edited.
 # shellcheck source=rules.sh
 . "$MJ_LIB_DIR/rules.sh"
+# the shipped profiles and skills are delivered by the code update delivers them with
+# shellcheck source=update.sh
+. "$MJ_LIB_DIR/update.sh"
 
 mj_cmd_init() {
   local extend=0 personal=0 shared=0 a
@@ -91,7 +95,10 @@ H
     mj_init_scope "$skel/ai/repo/scope.yaml" "$MJ_AI_REPO_DIR/scope.yaml"
     printf 'note: %s names no scope section; add `scope: repo/scope.yaml` under sections: so that the file applies\n' "$(mj_rel "$MJ_AI_MANIFEST")" >&2
   fi
-  mj_init_tree "$skel/profiles" "$MJ_PROFILES_DIR" '*.yaml'
+  # the profiles and skills the tool ships, each added only where the layer has no file of
+  # that name and stamped, so that update can tell the tool's copy from the layer's own
+  mkdir -p "$MJ_PROFILES_DIR" "$MJ_SKILLS_DIR"
+  mj_shipped_deliver init
   mj_init_tree "$skel/prompts" "$MJ_PROMPTS_DIR" '*.md'
   # every directory the layer seeds carries its own contract: coverage is a validation
   # class, and a directory this command creates without one would fail the first doctor

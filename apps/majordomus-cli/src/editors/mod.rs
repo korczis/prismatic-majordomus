@@ -654,6 +654,40 @@ pub fn derivation_key(document: &str, sources: &[&EditorInput]) -> String {
     sha256_hex(&text)
 }
 
+/// What a plan projects: everything `generate editors` commits, or only the pointer of each
+/// workflow skill in the directory of each provider a policy's projections name, which is
+/// what `majordomus update` writes into an adopting layer (I4823).
+#[derive(Debug, Clone, Copy)]
+pub enum Reach<'a> {
+    /// Every skill, command, domain and task list of every adapter.
+    Everything,
+    /// The workflow skills alone, under [`skill_dirs`] of this policy.
+    WorkflowSkills(&'a crate::policy::Policy),
+}
+
+/// The directories a policy's providers discover skills in, in path order: Claude Code's
+/// own when a projection names it, the shared `.agents/skills/` when one names any other
+/// provider, and none when the policy declares no projection.
+pub fn skill_dirs(policy: &crate::policy::Policy) -> Vec<&'static str> {
+    let named = |claude_code: bool| {
+        policy
+            .projections
+            .iter()
+            .any(|p| (p.provider == claude::ID) == claude_code)
+    };
+    let mut dirs = Vec::new();
+    if named(false) {
+        dirs.push(SKILLS_DIR);
+    }
+    if named(true) {
+        dirs.push(claude::SKILLS_DIR);
+    }
+    dirs
+}
+
+/// One planned file with the adapters that read it and the inputs it is derived from.
+type Planned = (Artifact, Vec<String>, Vec<String>);
+
 /// Every artifact both adapters read, every finding, every capability — as data.
 pub fn plan(
     index: &Index,
@@ -661,9 +695,25 @@ pub fn plan(
     root: &Path,
     version: &str,
 ) -> Plan {
+    plan_for(index, registry, root, version, Reach::Everything)
+}
+
+/// [`plan`], narrowed to what `reach` projects. A workflow skill's pointer is the same bytes
+/// at the same path under either reach; only which paths are planned differs.
+pub fn plan_for(
+    index: &Index,
+    registry: &crate::capability::CapabilityRegistry,
+    root: &Path,
+    version: &str,
+    reach: Reach,
+) -> Plan {
     let mut env = environment(index, root);
+    // computed under either reach: a workflow skill yields its name to a command alias
     let commands = commands(registry);
-    let domains = claude::reachable_domains(domains(registry), &commands, &env.skills);
+    let domains = match reach {
+        Reach::Everything => claude::reachable_domains(domains(registry), &commands, &env.skills),
+        Reach::WorkflowSkills(_) => Vec::new(),
+    };
     // a command's input is its capability's descriptor, named by the capability
     for c in &commands {
         env.inputs.push(EditorInput {
@@ -682,85 +732,12 @@ pub fn plan(
     }
     crate::order::canonical(&mut env.inputs);
     let mut diagnostics = env.diagnostics.clone();
-    let mut artifacts: Vec<(Artifact, Vec<String>, Vec<String>)> = Vec::new();
-
-    // .agents/ sorts before .claude/, and what is written under each is keyed by path
-
-    // Antigravity and Zed read .agents/skills/: every workflow skill, and every command, so
-    // that /<alias> reaches a capability from them as it does from Claude Code. A command
-    // keeps its name there too (and is a finding below).
-    let mut for_agents: std::collections::BTreeMap<String, (Artifact, Vec<String>, Vec<String>)> =
-        std::collections::BTreeMap::new();
-    let shared = || vec![antigravity::ID.to_string(), zed::ID.to_string()];
-    for skill in &env.skills {
-        if commands.iter().any(|c| c.alias == skill.id) {
-            continue;
+    let artifacts = match reach {
+        Reach::Everything => everything(&env, &commands, &domains, version, &mut diagnostics),
+        Reach::WorkflowSkills(policy) => {
+            workflow_skill_pointers(&skill_dirs(policy), &commands, &env.skills, version)
         }
-        match skill_artifact(skill, version) {
-            Ok(a) => {
-                for_agents.insert(a.path.clone(), (a, shared(), vec![skill.path.clone()]));
-            }
-            Err(d) => diagnostics.push(*d),
-        }
-    }
-    for c in commands.iter().filter(|c| is_skill_name(&c.alias)) {
-        let a = claude::command_artifact_in(SKILLS_DIR, c, version);
-        for_agents.insert(
-            a.path.clone(),
-            (a, shared(), vec![format!("capability:{}", c.capability)]),
-        );
-    }
-    artifacts.extend(for_agents.into_values());
-    // Claude Code discovers skills under .claude/skills/ alone: every workflow skill is
-    // written there too, beside the commands, so that /<id> reaches the layer's own
-    // definition. A command that has the same name keeps it (and is a finding below).
-    // keyed by path, so that what is written under .claude/ comes out in path order
-    let mut for_claude: std::collections::BTreeMap<String, (Artifact, Vec<String>, Vec<String>)> =
-        std::collections::BTreeMap::new();
-    for c in &commands {
-        let a = claude::command_artifact(c, version);
-        for_claude.insert(
-            a.path.clone(),
-            (
-                a,
-                vec![claude::ID.to_string()],
-                vec![format!("capability:{}", c.capability)],
-            ),
-        );
-    }
-    for d in &domains {
-        let a = claude::domain_artifact(d, version);
-        for_claude.insert(
-            a.path.clone(),
-            (
-                a,
-                vec![claude::ID.to_string()],
-                vec![format!("module:{}", d.module)],
-            ),
-        );
-    }
-    for skill in claude::workflow_skills(&commands, &env.skills) {
-        // a name both products refuse was already reported by the loop above
-        if let Ok(a) = skill_artifact_in(claude::SKILLS_DIR, skill, version) {
-            for_claude.insert(
-                a.path.clone(),
-                (a, vec![claude::ID.to_string()], vec![skill.path.clone()]),
-            );
-        }
-    }
-    artifacts.extend(for_claude.into_values());
-    if let Some(a) = zed::tasks_artifact(&env, version) {
-        let sources = env
-            .inputs
-            .iter()
-            .filter(|i| i.path == "justfile" || i.path.starts_with(".just/"))
-            .map(|i| i.path.clone())
-            .collect();
-        artifacts.push((a, vec!["zed".into()], sources));
-    }
-    // in path order by construction: every skill (canonical by identity) under
-    // .agents/, every command and workflow skill (by path) under .claude/, then the task
-    // list under .zed/
+    };
 
     diagnostics.extend(description_findings(&env.skills));
     diagnostics.extend(claude::name_findings(&commands, &env.skills));
@@ -804,6 +781,126 @@ pub fn plan(
         inputs: env.inputs,
         diagnostics,
     }
+}
+
+/// What `generate editors` commits: under `.agents/` every workflow skill and every command,
+/// under `.claude/` every command, domain and workflow skill, then the task list under
+/// `.zed/`. A skill name both products refuse is a finding in `diagnostics`.
+fn everything(
+    env: &EditorEnvironment,
+    commands: &[CommandRef],
+    domains: &[DomainRef],
+    version: &str,
+    diagnostics: &mut Vec<EditorDiagnostic>,
+) -> Vec<Planned> {
+    let mut artifacts: Vec<Planned> = Vec::new();
+
+    // .agents/ sorts before .claude/, and what is written under each is keyed by path
+
+    // Antigravity and Zed read .agents/skills/: every workflow skill, and every command, so
+    // that /<alias> reaches a capability from them as it does from Claude Code. A command
+    // keeps its name there too (and is a finding below).
+    let mut for_agents: std::collections::BTreeMap<String, Planned> =
+        std::collections::BTreeMap::new();
+    let shared = || vec![antigravity::ID.to_string(), zed::ID.to_string()];
+    for skill in &env.skills {
+        if commands.iter().any(|c| c.alias == skill.id) {
+            continue;
+        }
+        match skill_artifact(skill, version) {
+            Ok(a) => {
+                for_agents.insert(a.path.clone(), (a, shared(), vec![skill.path.clone()]));
+            }
+            Err(d) => diagnostics.push(*d),
+        }
+    }
+    for c in commands.iter().filter(|c| is_skill_name(&c.alias)) {
+        let a = claude::command_artifact_in(SKILLS_DIR, c, version);
+        for_agents.insert(
+            a.path.clone(),
+            (a, shared(), vec![format!("capability:{}", c.capability)]),
+        );
+    }
+    artifacts.extend(for_agents.into_values());
+    // Claude Code discovers skills under .claude/skills/ alone: every workflow skill is
+    // written there too, beside the commands, so that /<id> reaches the layer's own
+    // definition. A command that has the same name keeps it (and is a finding below).
+    // keyed by path, so that what is written under .claude/ comes out in path order
+    let mut for_claude: std::collections::BTreeMap<String, Planned> =
+        std::collections::BTreeMap::new();
+    for c in commands {
+        let a = claude::command_artifact(c, version);
+        for_claude.insert(
+            a.path.clone(),
+            (
+                a,
+                vec![claude::ID.to_string()],
+                vec![format!("capability:{}", c.capability)],
+            ),
+        );
+    }
+    for d in domains {
+        let a = claude::domain_artifact(d, version);
+        for_claude.insert(
+            a.path.clone(),
+            (
+                a,
+                vec![claude::ID.to_string()],
+                vec![format!("module:{}", d.module)],
+            ),
+        );
+    }
+    for skill in claude::workflow_skills(commands, &env.skills) {
+        // a name both products refuse was already reported by the loop above
+        if let Ok(a) = skill_artifact_in(claude::SKILLS_DIR, skill, version) {
+            for_claude.insert(
+                a.path.clone(),
+                (a, vec![claude::ID.to_string()], vec![skill.path.clone()]),
+            );
+        }
+    }
+    artifacts.extend(for_claude.into_values());
+    if let Some(a) = zed::tasks_artifact(env, version) {
+        let sources = env
+            .inputs
+            .iter()
+            .filter(|i| i.path == "justfile" || i.path.starts_with(".just/"))
+            .map(|i| i.path.clone())
+            .collect();
+        artifacts.push((a, vec!["zed".into()], sources));
+    }
+    // in path order by construction: every skill (canonical by identity) under
+    // .agents/, every command and workflow skill (by path) under .claude/, then the task
+    // list under .zed/
+    artifacts
+}
+
+/// The pointer of every workflow skill under each of `dirs`, in path order: the file a
+/// product reads to reach `/<id>`, and no command's or domain's.
+fn workflow_skill_pointers(
+    dirs: &[&str],
+    commands: &[CommandRef],
+    skills: &[SkillRef],
+    version: &str,
+) -> Vec<Planned> {
+    let mut keyed: std::collections::BTreeMap<String, Planned> = std::collections::BTreeMap::new();
+    for dir in dirs {
+        let adapters: Vec<String> = if *dir == claude::SKILLS_DIR {
+            vec![claude::ID.to_string()]
+        } else {
+            vec![antigravity::ID.to_string(), zed::ID.to_string()]
+        };
+        // a name both products refuse is not a workflow skill, so every one projects
+        for skill in claude::workflow_skills(commands, skills) {
+            if let Ok(a) = skill_artifact_in(dir, skill, version) {
+                keyed.insert(
+                    a.path.clone(),
+                    (a, adapters.clone(), vec![skill.path.clone()]),
+                );
+            }
+        }
+    }
+    keyed.into_values().collect()
 }
 
 /// The report `editors.status` answers with.
@@ -1053,6 +1150,52 @@ pub fn conflicts(root: &Path, artifacts: &[Artifact]) -> Vec<String> {
         }
     }
     out
+}
+
+/// What `majordomus update` does with one planned pointer. Never an overwrite of a file this
+/// generator did not write, and never a refusal of the whole update for one: such a file is
+/// kept, and named with the reason.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PointerAct {
+    /// Nothing is at the path: the pointer is written.
+    Create,
+    /// Our pointer, of an older text: it is rewritten.
+    Update,
+    /// Byte for byte the pointer: nothing is written.
+    Unchanged,
+    /// Somebody else's file, or no file at all: kept as it is, for this reason.
+    Keep(&'static str),
+}
+
+/// The reason a file without the generated banner is kept.
+pub const KEPT_HAND_WRITTEN: &str = "written by hand (no generated banner)";
+
+/// The reason a symbolic link, a directory or a path that leaves the repository is kept.
+pub const KEPT_NOT_A_FILE: &str = "not a regular file inside the repository";
+
+/// [`PointerAct`] of each artifact, in the same order: [`EditorFileState`] read as what to do.
+pub fn pointer_acts(root: &Path, artifacts: &[Artifact]) -> Vec<PointerAct> {
+    artifacts
+        .iter()
+        .map(|a| {
+            if escapes(root, &a.path) {
+                return PointerAct::Keep(KEPT_NOT_A_FILE);
+            }
+            match state_of(root, a) {
+                EditorFileState::Absent => PointerAct::Create,
+                EditorFileState::Stale => PointerAct::Update,
+                EditorFileState::Current => PointerAct::Unchanged,
+                EditorFileState::Conflict => {
+                    let path = root.join(&a.path);
+                    if std::fs::symlink_metadata(path).is_ok_and(|m| m.file_type().is_file()) {
+                        PointerAct::Keep(KEPT_HAND_WRITTEN)
+                    } else {
+                        PointerAct::Keep(KEPT_NOT_A_FILE)
+                    }
+                }
+            }
+        })
+        .collect()
 }
 
 /// Whether any existing ancestor of `rel` under `root` is a symbolic link, which would carry
@@ -1706,6 +1849,163 @@ mod tests {
                 .content
                 .contains("A workflow named like a command."),
             "the command's projection, not the workflow skill's"
+        );
+    }
+
+    fn policy_of(providers: &[&str]) -> crate::policy::Policy {
+        crate::policy::Policy {
+            projections: providers
+                .iter()
+                .map(|p| crate::policy::Projection {
+                    provider: (*p).into(),
+                    target: format!("{p}.md"),
+                    always_loaded: false,
+                    mode: Default::default(),
+                })
+                .collect(),
+            ..Default::default()
+        }
+    }
+
+    /// Claude Code reads `.claude/skills/`, every other provider `.agents/skills/`, and a
+    /// policy that names no provider is given no directory.
+    #[test]
+    fn the_skill_directories_are_those_of_the_providers_the_policy_names() {
+        assert!(skill_dirs(&policy_of(&[])).is_empty());
+        assert_eq!(
+            skill_dirs(&policy_of(&["claude-code"])),
+            [claude::SKILLS_DIR]
+        );
+        assert_eq!(skill_dirs(&policy_of(&["agents", "gemini"])), [SKILLS_DIR]);
+        assert_eq!(
+            skill_dirs(&policy_of(&["claude-code", "agents"])),
+            [SKILLS_DIR, claude::SKILLS_DIR],
+            "in path order, whatever order the policy names them in"
+        );
+    }
+
+    /// Under [`Reach::WorkflowSkills`] the plan is the pointer of each workflow skill in each
+    /// named directory and nothing else, byte for byte what `generate editors` writes there.
+    #[test]
+    fn a_workflow_skill_plan_is_the_pointers_and_nothing_else() {
+        let repo = repository(true);
+        let index = repo.index().unwrap();
+        let registry = &repo.context().unwrap().registry;
+        let policy = policy_of(&["agents", "claude-code", "gemini"]);
+        let narrow = plan_for(
+            &index,
+            registry,
+            repo.root(),
+            "0.0.0",
+            Reach::WorkflowSkills(&policy),
+        );
+        let paths: Vec<&str> = narrow.artifacts.iter().map(|a| a.path.as_str()).collect();
+        assert_eq!(
+            paths,
+            [
+                ".agents/skills/long/SKILL.md",
+                ".agents/skills/triage/SKILL.md",
+                ".claude/skills/long/SKILL.md",
+                ".claude/skills/triage/SKILL.md",
+            ],
+            "no command, no domain, no task list"
+        );
+        assert_eq!(narrow.derivations.len(), paths.len());
+        assert_eq!(narrow.derivations[2].adapters, [claude::ID]);
+        assert_eq!(narrow.derivations[0].adapters, [antigravity::ID, zed::ID]);
+        let all = plan(&index, registry, repo.root(), "0.0.0");
+        assert!(all.artifacts.len() > paths.len());
+        for a in &narrow.artifacts {
+            let same = all.artifacts.iter().find(|b| b.path == a.path).unwrap();
+            assert_eq!(a.content, same.content, "{}", a.path);
+        }
+        // one provider, one directory
+        let claude_only = policy_of(&["claude-code"]);
+        let only = plan_for(
+            &index,
+            registry,
+            repo.root(),
+            "0.0.0",
+            Reach::WorkflowSkills(&claude_only),
+        );
+        assert!(only
+            .artifacts
+            .iter()
+            .all(|a| a.path.starts_with(".claude/skills/")));
+        assert_eq!(only.artifacts.len(), 2);
+    }
+
+    /// A workflow skill named like a command is not given a pointer of its own under the
+    /// narrow reach either: the name is the command's.
+    #[test]
+    fn a_workflow_skill_plan_leaves_a_commands_name_to_the_command() {
+        let repo = repository(false);
+        let root = repo.root().to_path_buf();
+        write(
+            &root,
+            ".ai/repo/skills/proceed/SKILL.md",
+            &skill_md("proceed", "A workflow named like a command.", "active"),
+        );
+        let policy = policy_of(&["claude-code"]);
+        let narrow = plan_for(
+            &repo.index().unwrap(),
+            &repo.context().unwrap().registry,
+            &root,
+            "0.0.0",
+            Reach::WorkflowSkills(&policy),
+        );
+        assert!(!narrow
+            .artifacts
+            .iter()
+            .any(|a| a.path.contains("/proceed/")));
+    }
+
+    /// Absent is created, ours and older is updated, ours and current is left, and a file
+    /// somebody wrote, a symbolic link or a path that leaves the repository is kept.
+    #[test]
+    fn each_pointer_is_created_updated_left_or_kept_with_its_reason() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let at =
+            |id: &str| skill_artifact_in(claude::SKILLS_DIR, &skill(id, "d"), "0.0.0").unwrap();
+        let (absent, stale, current, mine) = (at("absent"), at("stale"), at("current"), at("mine"));
+        let older =
+            skill_artifact_in(claude::SKILLS_DIR, &skill("stale", "older"), "0.0.0").unwrap();
+        write(root, &stale.path, &older.content);
+        write(root, &current.path, &current.content);
+        write(
+            root,
+            &mine.path,
+            "---\nname: mine\ndescription: mine\n---\nmy own words\n",
+        );
+        let mut escaping = at("out");
+        escaping.path = "../out/SKILL.md".into();
+        let acts = pointer_acts(root, &[absent, stale, current, mine, escaping]);
+        assert_eq!(
+            acts,
+            [
+                PointerAct::Create,
+                PointerAct::Update,
+                PointerAct::Unchanged,
+                PointerAct::Keep(KEPT_HAND_WRITTEN),
+                PointerAct::Keep(KEPT_NOT_A_FILE),
+            ]
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_pointer_that_is_a_symbolic_link_is_kept() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let linked = skill_artifact_in(claude::SKILLS_DIR, &skill("linked", "d"), "0.0.0").unwrap();
+        write(root, "elsewhere.md", "theirs\n");
+        let path = root.join(&linked.path);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::os::unix::fs::symlink(root.join("elsewhere.md"), &path).unwrap();
+        assert_eq!(
+            pointer_acts(root, std::slice::from_ref(&linked)),
+            [PointerAct::Keep(KEPT_NOT_A_FILE)]
         );
     }
 }

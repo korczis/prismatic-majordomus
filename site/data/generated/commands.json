@@ -72,7 +72,9 @@
           "4226_ci_judges_from_the_kit_evidence_secret",
           "4257_init_keeps_a_hand_written_provider_file",
           "4258_documents_below_docs_are_discovered",
-          "4265_the_adopter_hook_runs_doctor_in_commit_context"
+          "4265_the_adopter_hook_runs_doctor_in_commit_context",
+          "4790_a_shipped_profile_or_skill_reaches_every_layer",
+          "4799_a_brainstorm_gathers_positions_before_converging"
         ],
         "negative": [
           "01_init",
@@ -184,6 +186,7 @@
         2,
         10,
         12,
+        13,
         15
       ],
       "tests": {
@@ -198,11 +201,15 @@
           "33_event_registry",
           "3405_a_misplaced_artifact_is_refused",
           "4225_the_fleet_pack_installs_only_what_it_lists",
-          "4257_init_keeps_a_hand_written_provider_file"
+          "4257_init_keeps_a_hand_written_provider_file",
+          "4790_a_shipped_profile_or_skill_reaches_every_layer",
+          "4794_update_reaches_a_skill_by_name_in_every_provider"
         ],
         "negative": [
           "03_update",
-          "13_region_projection"
+          "13_region_projection",
+          "4790_a_shipped_profile_or_skill_reaches_every_layer",
+          "4794_update_reaches_a_skill_by_name_in_every_provider"
         ]
       },
       "demo_data": {
@@ -254,7 +261,7 @@
           }
         ]
       },
-      "doc_md": "\nRegenerate provider projections from policy. Deterministic: same policy, same output,\nbyte for byte.\n\n**Reads:** policy, profiles, `providers/*.tmpl`.\n**Writes:** every `projections[].target`, one `projections.updated` ledger line. Nothing\nelse: each target carries its own provenance.\n\n**Behaviour:**\n- `--dry-run` prints what would change; `--diff <target>` shows the diff for one. For a\n  region projection the diff is of the region, not of the host document.\n- Refuses (`15`) to overwrite content whose current hash matches neither the stamp it\n  carries nor the new output, unless `--force`. A target with no stamp at all was not\n  written by `update` and is refused the same way. A hand edit is never silently lost; the refusal\n  names the file and the `--diff` command that shows it.\n- `mode: region` (see `SCHEMAS.md`) generates only the text between the\n  `majordomus:begin` and `majordomus:end` markers. The rest of the target is copied\n  through byte for byte, an absent region is appended once, and malformed markers are\n  refused (`15`). This is how a repository that already has a hand-written `CLAUDE.md`\n  adopts Majordomus without losing it.\n- Appends `projections.updated` to the ledger.\n- Every file-mode target begins with a stamp naming this command, the policy hash it\n  came from and the hash of the content below it; a region-mode target carries the same\n  two hashes in its begin marker. That stamp is the provenance `doctor` and `watch`\n  compare against, on a fresh clone as much as here.\n- The always-loaded projection is checked against the budget after generation; over\n  budget is `10` and nothing is written. For a region projection the budget measures the\n  generated region, and `doctor` reports the host document's own length as `INFO`.\n- The Rust executable renders the same targets from the same inputs, byte for byte:\n  `majordomus generate providers` writes them and `majordomus generate --check` (which CI\n  runs) exits `10` naming every target that differs from the policy or is missing. `update`\n  is the interactive writer with its refusals; `generate --check` is the gate. Test case 93\n  proves the two agree in both directions."
+      "doc_md": "\nRegenerate provider projections from policy. Deterministic: same policy, same output,\nbyte for byte.\n\n**Reads:** policy, profiles, `providers/*.tmpl`.\n**Writes:** every `projections[].target`, one `projections.updated` ledger line, and the\nworkflow-skill pointers below. Nothing else: each target carries its own provenance.\n\n**Behaviour:**\n- `--dry-run` prints what would change; `--diff <target>` shows the diff for one. For a\n  region projection the diff is of the region, not of the host document.\n- Refuses (`15`) to overwrite content whose current hash matches neither the stamp it\n  carries nor the new output, unless `--force`. A target with no stamp at all was not\n  written by `update` and is refused the same way. A hand edit is never silently lost; the refusal\n  names the file and the `--diff` command that shows it.\n- `mode: region` (see `SCHEMAS.md`) generates only the text between the\n  `majordomus:begin` and `majordomus:end` markers. The rest of the target is copied\n  through byte for byte, an absent region is appended once, and malformed markers are\n  refused (`15`). This is how a repository that already has a hand-written `CLAUDE.md`\n  adopts Majordomus without losing it.\n- Appends `projections.updated` to the ledger.\n- Every file-mode target begins with a stamp naming this command, the policy hash it\n  came from and the hash of the content below it; a region-mode target carries the same\n  two hashes in its begin marker. That stamp is the provenance `doctor` and `watch`\n  compare against, on a fresh clone as much as here.\n- The always-loaded projection is checked against the budget after generation; over\n  budget is `10` and nothing is written. For a region projection the budget measures the\n  generated region, and `doctor` reports the host document's own length as `INFO`.\n- The Rust executable renders the same targets from the same inputs, byte for byte:\n  `majordomus generate providers` writes them and `majordomus generate --check` (which CI\n  runs) exits `10` naming every target that differs from the policy or is missing. `update`\n  is the interactive writer with its refusals; `generate --check` is the gate. Test case 93\n  proves the two agree in both directions.\n- Last, a workflow skill is made reachable by its name (I4823): one pointer per active\n  skill of the layer for each provider the projections name, `.claude/skills/<id>/SKILL.md`\n  for `claude-code` and `.agents/skills/<id>/SKILL.md` for any other, and none for a\n  command or a module. The executable writes them (`majordomus-cli generate skills`, the\n  same bytes `generate editors` commits, read from the work tree so that a skill just seeded\n  counts); each is printed as `create`, `update` or `unchanged`, and a second run writes\n  nothing. A file of the same name without the generated banner is never overwritten: it is\n  printed as `keep <path> — written by hand (no generated banner)` with the skill it hides,\n  and `update` still succeeds. `--dry-run` lists the pointers of the skills already in the\n  layer and writes none; a skill the shipped step would add gets its pointers on the real\n  run. Without the executable, or under a personal layer (whose skill directories are the\n  project's, ADR 0145), `update` prints a `skip workflow-skill pointers:` line saying why and\n  writes none. Any other exit of the executable (an invalid policy, a refused generation, a\n  write that failed half way) prints a `failed workflow-skill pointers:` line with the exit\n  code and the executable's own reason; `update` still exits `0`. Test case 4794 proves each."
     },
     {
       "name": "doctor",
@@ -344,6 +351,7 @@
           "4226_ci_judges_from_the_kit_evidence_secret",
           "4227_a_fleet_skill_is_proved_by_its_pack",
           "4400_a_profile_axis_names_the_limit_it_derives",
+          "4790_a_shipped_profile_or_skill_reaches_every_layer",
           "54_session_lifecycle_hooks",
           "55_session_context",
           "56_derived_current_gate",
@@ -552,6 +560,9 @@
           "33_event_registry",
           "3995_a_task_started_before_the_first_commit_finishes",
           "4652_start_refusal_names_the_active_task_owner",
+          "4788_an_explore_task_closes_into_a_record",
+          "4789_an_explore_task_changes_no_source",
+          "4799_a_brainstorm_gathers_positions_before_converging",
           "821_a_session_moves_between_machines",
           "824_separate_work_on_two_machines_is_not_a_conflict"
         ],
@@ -561,7 +572,9 @@
           "16_profiles",
           "3160_a_scope_entry_is_one_path",
           "32_refusal_lifecycle",
-          "4652_start_refusal_names_the_active_task_owner"
+          "4652_start_refusal_names_the_active_task_owner",
+          "4788_an_explore_task_closes_into_a_record",
+          "4789_an_explore_task_changes_no_source"
         ]
       },
       "demo_data": {
@@ -665,6 +678,7 @@
           "25_continuity_lifecycle",
           "3073_context_knowledge_slice",
           "3160_a_scope_entry_is_one_path",
+          "4789_an_explore_task_changes_no_source",
           "710_briefing_names_the_candidates",
           "886_the_timing_report_is_json"
         ],
@@ -984,6 +998,7 @@
           "32_refusal_lifecycle",
           "3995_a_task_started_before_the_first_commit_finishes",
           "4598_the_scope_refusal_names_its_remedies",
+          "4789_an_explore_task_changes_no_source",
           "578_an_unknown_gate_refuses_completed",
           "707_knowledge_check_refuses_malformed_records"
         ],
@@ -1001,6 +1016,7 @@
           "3049_a_second_workers_record_lands_on_the_first_workers_task",
           "3190_a_scope_of_dot_is_the_repository",
           "32_refusal_lifecycle",
+          "4789_an_explore_task_changes_no_source",
           "707_knowledge_check_refuses_malformed_records"
         ]
       },
@@ -1115,6 +1131,8 @@
           "3995_a_task_started_before_the_first_commit_finishes",
           "4598_the_scope_refusal_names_its_remedies",
           "4610_a_push_names_a_tree_its_branch_did_not_verify",
+          "4788_an_explore_task_closes_into_a_record",
+          "4789_an_explore_task_changes_no_source",
           "572_verification_records_the_tree_it_proved",
           "578_an_unknown_gate_refuses_completed"
         ],
@@ -1132,6 +1150,8 @@
           "3123_a_verification_keeps_its_output",
           "32_refusal_lifecycle",
           "4610_a_push_names_a_tree_its_branch_did_not_verify",
+          "4788_an_explore_task_closes_into_a_record",
+          "4789_an_explore_task_changes_no_source",
           "572_verification_records_the_tree_it_proved",
           "578_an_unknown_gate_refuses_completed"
         ]
@@ -1305,7 +1325,7 @@
           }
         ]
       },
-      "doc_md": "\nEvaluate the finish contract. Refuse if unmet.\n\n**Reads:** policy, profile, `current.yaml`, git, ledger.\n**Writes:** on success, `current.yaml` outcome set to the given value, one\n`task.finished` ledger line carrying the evaluated checklist and the verification\nresult, and a copy of `--note` under `state/completed/<id>.md` when given. Every run of\n`--verify-command` also writes its output to `state/verify/<stamp>--<id>--<attempt>.log`;\nthe newest 20 logs are kept. A refusal writes one `task.refused` line, which carries the same\nverification object when the command ran.\n\n**Arguments:** `--outcome completed|partial|blocked|no_match|failed` required.\n`--verify-command \"<cmd>\"` runs the project's own verification in the repository root\nand records its exit code, duration, command, and the git tree id of the working tree it\nran over. The tree is read before and after the run: if it changed while the command was\nrunning — a second worker in the same checkout, a person saving a file, a command that\nrewrites tracked files — the run describes neither state and the line fails; run it again\nonce the tree is settled. The command's stdout and stderr go to its log. After the contract,\na run that failed prints the log's last 20 lines under `verify output, last <n> of <m>\nline(s) of <log>:`, and any other run prints `verify output: <log>, <m> line(s)`. The\ncontract lines stay as they were. The ledger records the log's path, size and line count\n(`log`, `log_bytes`, `log_lines`) and never the output itself. `--note <file>` supplies the\ncompletion note; otherwise the newest handover naming this task is used. `--check`\nevaluates scope and state without writing and exits `0` when no task is active or the\ntask is already finished, so a pre-push hook never blocks a repository with nothing to\nenforce.\n\nWith no task active, or the task finished, `--check` also compares what the push\npublishes with what was verified: the tree of the pushed commit against the `verify.tree`\nof the last `task.finished` of the current branch in this checkout's ledger. The pushed\ncommits are `--pushed \"<commits>\"` (space-separated, `\"\"` for none), else\n`MAJORDOMUS_PUSHED` when it is set — a hook's way to say it without changing the line\n`doctor` verifies — else `HEAD`. A tree that differs is the finding `pushed-tree`, naming\nthe commit, both tree ids, the task and its verify command, with the remedy: re-run the\nverification over this tree under a new task, or say why not where the push is reviewed\n(a merge of the trunk after the verification changes the tree legitimately). The level is\nthe policy's `verification.pushed_tree_unverified`: `off`, `info`, `warning` (absent) or\n`error`, which refuses the push with `10`. A task finished on another branch, or one that\nrecorded no tree, is not compared; nothing is verified again at push time.\n\n```text\n$ majordomus finish --check          # case 4610's run: a commit after the verification\nINFO finish      t-20261115205820-6a06 — already completed\nWARN pushed-tree t-20261115205820-6a06 — commit f7312a964c3e publishes tree 79829db9689457cbc40efc54c6dfe84af1d4947d, but main's last finished task verified tree 76fc358b92a9658b67248a3ade769f8e23269687 (\"test -d .ai\"): what is pushed is not what was verified. Re-run the verification over this tree (majordomus start, then finish --verify-command \"test -d .ai\"), or say why not where the push is reviewed (a merge of the trunk that CI judges, say)  [reproduce: git diff --stat 76fc358b92a9658b67248a3ade769f8e23269687 79829db9689457cbc40efc54c6dfe84af1d4947d]\n```\n\nProfile requirements are also evaluated for `completed`: `regression_test_required`\npasses when a touched path looks like a test (`test/`, `spec/`, `_test.`, `.spec.`);\n`decision_record_required` passes when `decisions.md` contains `Task: <id>`. The\nregression check is deliberately crude and says so in its message.\n\n**Contract for `completed`:**\n\n```\nscope respected        touched files within claimed paths\nverification ran       --verify-command exited 0, recorded\nstate updated          current.yaml is at HEAD or advanced, not diverged\nno open blockers       open-questions.md has no unresolved entry for this task\nnote present           newest handover or completion note has required sections\n```\n\nEvery line of the contract is evaluated and printed, pass or fail, so that a refusal\nsays exactly what is missing. `partial` and `blocked` require a note with `# Next\nAction`; `no_match` and `failed` require `# Reason`; all four skip the verification\nline, and `blocked` skips the blockers line. Nothing is written when any line fails.\nFinishing an already finished task is refused (`15`).\n\n```\n$ majordomus finish --outcome completed --verify-command \"make test\"\nOK   scope         12 files, all within lib/auth\nOK   verification  make test — exit 0, 41s\nOK   state         exact (head 9b1e2d4)\nFAIL blockers      open-questions.md: \"token refresh window — needs product decision\" unresolved  [reproduce: grep -n 'unresolved' .ai/local/state/open-questions.md]\nOK   note          handover 20260903T201455Z--main--9b1e2d4--c0ffee.md\nfinish: refused, 1 unmet\nblocking doctrines:\n- majordomus.blocker-resolution\n$ echo $?\n10\n```\n\nThe contract is not a list inside `finish`. It is the set of doctrines whose\n`enforced_by` names `finish`, selected by this repository's\n`verification.finish_requires`. A requirement in the policy that no doctrine defines is\nreported and refuses, rather than being ignored. See\n[`DOCTRINE.md`](https://majordomus.dev/docs/doctrine/).\n\n---"
+      "doc_md": "\nEvaluate the finish contract. Refuse if unmet.\n\n**Reads:** policy, profile, `current.yaml`, git, ledger.\n**Writes:** on success, `current.yaml` outcome set to the given value, one\n`task.finished` ledger line carrying the evaluated checklist and the verification\nresult, and a copy of `--note` under `state/completed/<id>.md` when given. Every run of\n`--verify-command` also writes its output to `state/verify/<stamp>--<id>--<attempt>.log`;\nthe newest 20 logs are kept. A refusal writes one `task.refused` line, which carries the same\nverification object when the command ran.\n\n**Arguments:** `--outcome completed|partial|blocked|no_match|failed` required.\n`--verify-command \"<cmd>\"` runs the project's own verification in the repository root\nand records its exit code, duration, command, and the git tree id of the working tree it\nran over. The tree is read before and after the run: if it changed while the command was\nrunning — a second worker in the same checkout, a person saving a file, a command that\nrewrites tracked files — the run describes neither state and the line fails; run it again\nonce the tree is settled. The command's stdout and stderr go to its log. After the contract,\na run that failed prints the log's last 20 lines under `verify output, last <n> of <m>\nline(s) of <log>:`, and any other run prints `verify output: <log>, <m> line(s)`. The\ncontract lines stay as they were. The ledger records the log's path, size and line count\n(`log`, `log_bytes`, `log_lines`) and never the output itself. `--note <file>` supplies the\ncompletion note; otherwise the newest handover naming this task is used. `--check`\nevaluates scope and state without writing and exits `0` when no task is active or the\ntask is already finished, so a pre-push hook never blocks a repository with nothing to\nenforce.\n\nWith no task active, or the task finished, `--check` also compares what the push\npublishes with what was verified: the tree of the pushed commit against the `verify.tree`\nof the last `task.finished` of the current branch in this checkout's ledger. The pushed\ncommits are `--pushed \"<commits>\"` (space-separated, `\"\"` for none), else\n`MAJORDOMUS_PUSHED` when it is set — a hook's way to say it without changing the line\n`doctor` verifies — else `HEAD`. A tree that differs is the finding `pushed-tree`, naming\nthe commit, both tree ids, the task and its verify command, with the remedy: re-run the\nverification over this tree under a new task, or say why not where the push is reviewed\n(a merge of the trunk after the verification changes the tree legitimately). The level is\nthe policy's `verification.pushed_tree_unverified`: `off`, `info`, `warning` (absent) or\n`error`, which refuses the push with `10`. A task finished on another branch, or one that\nrecorded no tree, is not compared; nothing is verified again at push time.\n\n```text\n$ majordomus finish --check          # case 4610's run: a commit after the verification\nINFO finish      t-20261115205820-6a06 — already completed\nWARN pushed-tree t-20261115205820-6a06 — commit f7312a964c3e publishes tree 79829db9689457cbc40efc54c6dfe84af1d4947d, but main's last finished task verified tree 76fc358b92a9658b67248a3ade769f8e23269687 (\"test -d .ai\"): what is pushed is not what was verified. Re-run the verification over this tree (majordomus start, then finish --verify-command \"test -d .ai\"), or say why not where the push is reviewed (a merge of the trunk that CI judges, say)  [reproduce: git diff --stat 76fc358b92a9658b67248a3ade769f8e23269687 79829db9689457cbc40efc54c6dfe84af1d4947d]\n```\n\nProfile requirements are also evaluated for `completed`: `regression_test_required`\npasses when a touched path looks like a test (`test/`, `spec/`, `_test.`, `.spec.`);\n`decision_record_required` passes when `decisions.md` contains `Task: <id>`. The\nregression check is deliberately crude and says so in its message.\n`tracked_record_required` (the `explore` profile) is evaluated for `completed`, `partial`\nand `blocked` alike: it passes when the files touched since the task's head include an\nintent directly under `.ai/repo/project/intents/` or an ADR directly under `.ai/repo/adrs/`;\na decision or a question, which stay checkout-local, never pass it. After such a finish,\n`finish` prints one `record <kind> <path or text>` line for every intent, ADR, decision and\nquestion the task wrote.\n\n**Contract for `completed`:**\n\n```\nscope respected        touched files within claimed paths\nverification ran       --verify-command exited 0, recorded\nstate updated          current.yaml is at HEAD or advanced, not diverged\nno open blockers       open-questions.md has no unresolved entry for this task\nnote present           newest handover or completion note has required sections\n```\n\nEvery line of the contract is evaluated and printed, pass or fail, so that a refusal\nsays exactly what is missing. `partial` and `blocked` require a note with `# Next\nAction`; `no_match` and `failed` require `# Reason`; all four skip the verification\nline, and `blocked` skips the blockers line. Nothing is written when any line fails.\nFinishing an already finished task is refused (`15`).\n\n```\n$ majordomus finish --outcome completed --verify-command \"make test\"\nOK   scope         12 files, all within lib/auth\nOK   verification  make test — exit 0, 41s\nOK   state         exact (head 9b1e2d4)\nFAIL blockers      open-questions.md: \"token refresh window — needs product decision\" unresolved  [reproduce: grep -n 'unresolved' .ai/local/state/open-questions.md]\nOK   note          handover 20260903T201455Z--main--9b1e2d4--c0ffee.md\nfinish: refused, 1 unmet\nblocking doctrines:\n- majordomus.blocker-resolution\n$ echo $?\n10\n```\n\nThe contract is not a list inside `finish`. It is the set of doctrines whose\n`enforced_by` names `finish`, selected by this repository's\n`verification.finish_requires`. A requirement in the policy that no doctrine defines is\nreported and refuses, rather than being ignored. See\n[`DOCTRINE.md`](https://majordomus.dev/docs/doctrine/).\n\n---"
     },
     {
       "name": "history",
@@ -1439,6 +1459,7 @@
           "3049_a_second_workers_record_lands_on_the_first_workers_task",
           "3210_a_candidate_cites_its_own_commit",
           "33_event_registry",
+          "4788_an_explore_task_closes_into_a_record",
           "821_a_session_moves_between_machines"
         ],
         "negative": [
@@ -1537,7 +1558,8 @@
           "25_continuity_lifecycle",
           "3049_a_second_workers_record_lands_on_the_first_workers_task",
           "32_refusal_lifecycle",
-          "33_event_registry"
+          "33_event_registry",
+          "4788_an_explore_task_closes_into_a_record"
         ],
         "negative": [
           "21_decision_question",
@@ -1878,11 +1900,13 @@
           "4227_a_fleet_skill_is_proved_by_its_pack",
           "4253_every_skill_remedy_runs",
           "4337_a_changed_skill_raises_its_version",
+          "4790_a_shipped_profile_or_skill_reaches_every_layer",
           "95_skills"
         ],
         "negative": [
           "391_skills_are_proven_capabilities",
           "4227_a_fleet_skill_is_proved_by_its_pack",
+          "4790_a_shipped_profile_or_skill_reaches_every_layer",
           "95_skills"
         ]
       },
@@ -1930,7 +1954,7 @@
               "exit": 0,
               "stdout_contains": [
                 "OK   skill",
-                "skills: 1 discovered, 1 valid",
+                "skills: 2 discovered, 2 valid",
                 "references: 1 checked"
               ]
             },

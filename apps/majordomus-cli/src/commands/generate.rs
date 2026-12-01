@@ -19,6 +19,9 @@ pub fn run(args: GenerateArgs) -> Result<u8> {
     refuse_foreign_generation(&app)?;
     let targets: &[Target] = match args.target {
         GenerateTarget::All => Target::ALL,
+        // not a committed projection of this tree: what `update` writes into a layer, keyed
+        // by its policy, and so no target of the manifest (I4823)
+        GenerateTarget::Skills => return skills(&app, &args),
         GenerateTarget::Openapi => &[Target::OpenApi],
         GenerateTarget::Docs => &[Target::Docs],
         GenerateTarget::Benchmarks => &[Target::Benchmarks],
@@ -106,6 +109,70 @@ pub fn run(args: GenerateArgs) -> Result<u8> {
             .map_err(Error::Transport)?;
         }
     }
+    Ok(0)
+}
+
+/// `majordomus generate skills`: the pointer of every workflow skill in the directory of each
+/// provider the policy's projections name, one line per pointer — `create`, `update`,
+/// `unchanged`, or `keep` with the reason. A file this generator did not write is kept and
+/// named, never overwritten, and does not fail the run; `--check` exits 10 while anything
+/// would be created or updated. Nothing is removed: a pointer the plan no longer holds is
+/// `generate editors`' to judge, not `update`'s (I4823).
+fn skills(app: &App, args: &GenerateArgs) -> Result<u8> {
+    use crate::editors::{plan_for, pointer_acts, PointerAct, Reach};
+    let loaded = crate::policy::LoadedPolicy::load(&app.repository)?;
+    let root = args
+        .out
+        .clone()
+        .unwrap_or_else(|| app.repository.root().to_path_buf());
+    let plan = plan_for(
+        &app.context.index,
+        &app.context.registry,
+        app.repository.root(),
+        crate::VERSION,
+        Reach::WorkflowSkills(&loaded.policy),
+    );
+    let schemas = generate::GeneratedSchemas::load(&app.share.generated_schemas_dir())?;
+    generate::verify(&plan.artifacts, &schemas)?;
+    let stdout = std::io::stdout();
+    let mut out = stdout.lock();
+    let mut due = Vec::new();
+    for (a, act) in plan
+        .artifacts
+        .iter()
+        .zip(pointer_acts(&root, &plan.artifacts))
+    {
+        let line = match act {
+            PointerAct::Create => format!("create {}", a.path),
+            PointerAct::Update => format!("update {}", a.path),
+            PointerAct::Unchanged => format!("unchanged {}", a.path),
+            PointerAct::Keep(why) => {
+                let name = std::path::Path::new(&a.path)
+                    .parent()
+                    .and_then(|d| d.file_name())
+                    .map(|n| n.to_string_lossy().into_owned())
+                    .unwrap_or_default();
+                format!(
+                    "keep {} — {why}: /{name} reaches it, not {}; fold it into that skill or \
+                     move it aside, then run majordomus update",
+                    a.path, a.source
+                )
+            }
+        };
+        writeln!(out, "{line}").map_err(Error::Transport)?;
+        if matches!(act, PointerAct::Create | PointerAct::Update) {
+            due.push(a.clone());
+        }
+    }
+    if args.check {
+        if due.is_empty() {
+            return Ok(0);
+        }
+        return Err(Error::Stale {
+            files: due.iter().map(|a| a.path.clone()).collect(),
+        });
+    }
+    generate::write(&root, &due)?;
     Ok(0)
 }
 
@@ -558,6 +625,99 @@ mod tests {
         assert_eq!(editors(&root, false).unwrap(), 0);
         assert!(!projected.exists());
         assert_eq!(editors(&root, true).unwrap(), 0);
+    }
+
+    // ---- `generate skills`, what `majordomus update` runs, over the same repository
+
+    fn skills(root: &std::path::Path, check: bool) -> crate::error::Result<u8> {
+        super::run(crate::cli::GenerateArgs {
+            repo: crate::cli::RepoArgs {
+                repo: Some(root.to_path_buf()),
+                discovery: crate::cli::DiscoveryMode::Filesystem,
+                strict: false,
+                share: Some(crate::synthetic::crate_share()),
+            },
+            target: crate::cli::GenerateTarget::Skills,
+            check,
+            out: None,
+        })
+    }
+
+    /// The policy of the repository at `root`, naming these providers' projections.
+    fn name_providers(root: &std::path::Path, providers: &[&str]) {
+        let mut policy = "version: 1\ncontext:\n  always_loaded_budget_lines: 150\n".to_string();
+        if !providers.is_empty() {
+            policy.push_str("projections:\n");
+            for p in providers {
+                policy.push_str(&format!("  - provider: {p}\n    target: {p}.md\n"));
+            }
+        }
+        std::fs::write(root.join(".ai/repo/policy.yaml"), policy).unwrap();
+    }
+
+    #[test]
+    fn generate_skills_writes_each_pointer_once_and_keeps_a_hand_written_one() {
+        let repo = skill_repository();
+        let root = repo.root().to_path_buf();
+        name_providers(&root, &["agents", "claude-code"]);
+        let shared = root.join(".agents/skills/triage/SKILL.md");
+        let claude = root.join(".claude/skills/triage/SKILL.md");
+
+        assert_eq!(
+            skills(&root, true).unwrap_err().exit_code(),
+            10,
+            "both are due"
+        );
+        assert!(!claude.exists(), "a check writes nothing");
+        assert_eq!(skills(&root, false).unwrap(), 0);
+        let written = std::fs::read_to_string(&claude).unwrap();
+        assert!(
+            written.contains(".ai/repo/skills/triage/SKILL.md"),
+            "{written}"
+        );
+        assert!(shared.is_file());
+        assert!(
+            !root.join(".claude/skills/proceed").exists() && !root.join(".zed").exists(),
+            "no command's pointer, no task list"
+        );
+        assert_eq!(skills(&root, true).unwrap(), 0, "in sync");
+        assert_eq!(skills(&root, false).unwrap(), 0);
+        assert_eq!(
+            std::fs::read_to_string(&claude).unwrap(),
+            written,
+            "the same bytes"
+        );
+
+        // a file somebody wrote at the path is kept, and the run still succeeds
+        let mine = "---\nname: triage\ndescription: mine\n---\nmine\n";
+        std::fs::write(&claude, mine).unwrap();
+        assert_eq!(skills(&root, false).unwrap(), 0);
+        assert_eq!(skills(&root, true).unwrap(), 0, "a kept file is not due");
+        assert_eq!(std::fs::read_to_string(&claude).unwrap(), mine);
+
+        // a pointer that went missing is due again
+        std::fs::remove_file(&shared).unwrap();
+        let stale = skills(&root, true).unwrap_err();
+        assert!(
+            matches!(&stale, crate::error::Error::Stale { files } if files == &[".agents/skills/triage/SKILL.md"]),
+            "{stale}"
+        );
+        assert_eq!(skills(&root, false).unwrap(), 0);
+        assert!(shared.is_file());
+    }
+
+    #[test]
+    fn generate_skills_writes_only_for_the_providers_the_policy_names() {
+        let repo = skill_repository();
+        let root = repo.root().to_path_buf();
+        name_providers(&root, &[]);
+        assert_eq!(skills(&root, false).unwrap(), 0);
+        assert!(!root.join(".agents").exists() && !root.join(".claude").exists());
+
+        name_providers(&root, &["agents"]);
+        assert_eq!(skills(&root, false).unwrap(), 0);
+        assert!(root.join(".agents/skills/triage/SKILL.md").is_file());
+        assert!(!root.join(".claude").exists(), "Claude Code is not named");
     }
 
     /// A justfile `just` cannot describe refuses the whole target: a task list that exists

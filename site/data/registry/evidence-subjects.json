@@ -13355,6 +13355,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4789_an_explore_task_changes_no_source",
+          "path": "test/cases/4789_an_explore_task_changes_no_source.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:578_an_unknown_gate_refuses_completed",
           "path": "test/cases/578_an_unknown_gate_refuses_completed.sh",
           "category": "e2e"
@@ -13441,6 +13447,12 @@
           "via": "negative",
           "test": "suite:32_refusal_lifecycle",
           "path": "test/cases/32_refusal_lifecycle.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4789_an_explore_task_changes_no_source",
+          "path": "test/cases/4789_an_explore_task_changes_no_source.sh",
           "category": "e2e"
         },
         {
@@ -13870,6 +13882,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4789_an_explore_task_changes_no_source",
+          "path": "test/cases/4789_an_explore_task_changes_no_source.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:710_briefing_names_the_candidates",
           "path": "test/cases/710_briefing_names_the_candidates.sh",
           "category": "e2e"
@@ -14116,6 +14134,12 @@
           "via": "behaviour",
           "test": "suite:33_event_registry",
           "path": "test/cases/33_event_registry.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4788_an_explore_task_closes_into_a_record",
+          "path": "test/cases/4788_an_explore_task_closes_into_a_record.sh",
           "category": "e2e"
         },
         {
@@ -14882,6 +14906,12 @@
           "via": "negative",
           "test": "suite:4400_a_profile_axis_names_the_limit_it_derives",
           "path": "test/cases/4400_a_profile_axis_names_the_limit_it_derives.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4790_a_shipped_profile_or_skill_reaches_every_layer",
+          "path": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
           "category": "e2e"
         },
         {
@@ -15721,6 +15751,18 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4788_an_explore_task_closes_into_a_record",
+          "path": "test/cases/4788_an_explore_task_closes_into_a_record.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4789_an_explore_task_changes_no_source",
+          "path": "test/cases/4789_an_explore_task_changes_no_source.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:572_verification_records_the_tree_it_proved",
           "path": "test/cases/572_verification_records_the_tree_it_proved.sh",
           "category": "e2e"
@@ -15807,6 +15849,18 @@
           "via": "negative",
           "test": "suite:4610_a_push_names_a_tree_its_branch_did_not_verify",
           "path": "test/cases/4610_a_push_names_a_tree_its_branch_did_not_verify.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4788_an_explore_task_closes_into_a_record",
+          "path": "test/cases/4788_an_explore_task_closes_into_a_record.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4789_an_explore_task_changes_no_source",
+          "path": "test/cases/4789_an_explore_task_changes_no_source.sh",
           "category": "e2e"
         },
         {
@@ -16142,6 +16196,18 @@
           "via": "behaviour",
           "test": "suite:4265_the_adopter_hook_runs_doctor_in_commit_context",
           "path": "test/cases/4265_the_adopter_hook_runs_doctor_in_commit_context.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4790_a_shipped_profile_or_skill_reaches_every_layer",
+          "path": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4799_a_brainstorm_gathers_positions_before_converging",
+          "path": "test/cases/4799_a_brainstorm_gathers_positions_before_converging.sh",
           "category": "e2e"
         },
         {
@@ -18147,6 +18213,12 @@
           "category": "e2e"
         },
         {
+          "via": "behaviour",
+          "test": "suite:4788_an_explore_task_closes_into_a_record",
+          "path": "test/cases/4788_an_explore_task_closes_into_a_record.sh",
+          "category": "e2e"
+        },
+        {
           "via": "negative",
           "test": "suite:21_decision_question",
           "path": "test/cases/21_decision_question.sh",
@@ -19145,6 +19217,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4790_a_shipped_profile_or_skill_reaches_every_layer",
+          "path": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:95_skills",
           "path": "test/cases/95_skills.sh",
           "category": "e2e"
@@ -19159,6 +19237,12 @@
           "via": "negative",
           "test": "suite:4227_a_fleet_skill_is_proved_by_its_pack",
           "path": "test/cases/4227_a_fleet_skill_is_proved_by_its_pack.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4790_a_shipped_profile_or_skill_reaches_every_layer",
+          "path": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
           "category": "e2e"
         },
         {
@@ -19317,6 +19401,24 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4788_an_explore_task_closes_into_a_record",
+          "path": "test/cases/4788_an_explore_task_closes_into_a_record.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4789_an_explore_task_changes_no_source",
+          "path": "test/cases/4789_an_explore_task_changes_no_source.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4799_a_brainstorm_gathers_positions_before_converging",
+          "path": "test/cases/4799_a_brainstorm_gathers_positions_before_converging.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:821_a_session_moves_between_machines",
           "path": "test/cases/821_a_session_moves_between_machines.sh",
           "category": "e2e"
@@ -19361,6 +19463,18 @@
           "via": "negative",
           "test": "suite:4652_start_refusal_names_the_active_task_owner",
           "path": "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4788_an_explore_task_closes_into_a_record",
+          "path": "test/cases/4788_an_explore_task_closes_into_a_record.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4789_an_explore_task_changes_no_source",
+          "path": "test/cases/4789_an_explore_task_changes_no_source.sh",
           "category": "e2e"
         }
       ],
@@ -19462,6 +19576,18 @@
           "category": "e2e"
         },
         {
+          "via": "behaviour",
+          "test": "suite:4790_a_shipped_profile_or_skill_reaches_every_layer",
+          "path": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4794_update_reaches_a_skill_by_name_in_every_provider",
+          "path": "test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh",
+          "category": "e2e"
+        },
+        {
           "via": "negative",
           "test": "suite:03_update",
           "path": "test/cases/03_update.sh",
@@ -19471,6 +19597,18 @@
           "via": "negative",
           "test": "suite:13_region_projection",
           "path": "test/cases/13_region_projection.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4790_a_shipped_profile_or_skill_reaches_every_layer",
+          "path": "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4794_update_reaches_a_skill_by_name_in_every_provider",
+          "path": "test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh",
           "category": "e2e"
         }
       ],
@@ -24548,6 +24686,16 @@
           "category": "e2e",
           "inputs": [
             "test/cases/16_profiles.sh",
+            ".ai/repo/rules/vendor/majordomus/rules/profile-requirements.v1.md"
+          ]
+        },
+        {
+          "via": "rule",
+          "test": "suite:4788_an_explore_task_closes_into_a_record",
+          "path": "test/cases/4788_an_explore_task_closes_into_a_record.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/4788_an_explore_task_closes_into_a_record.sh",
             ".ai/repo/rules/vendor/majordomus/rules/profile-requirements.v1.md"
           ]
         }

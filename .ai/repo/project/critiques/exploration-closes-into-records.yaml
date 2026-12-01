@@ -1,0 +1,94 @@
+intent: exploration-closes-into-records
+reviewed_at: 649e41282d4
+reviewed_by: "A claude-code Plan subagent (read-only, fresh context, same model family as the author) dispatched by session 4873c434-768a-41e5-b893-858b3beef7a0 over the staged records and the I4819 implementation of branch feature/exploration-closes-into-records, and an independent review by Codex (codex-cli 0.172.0, read-only sandbox, another model family) over the same diff; resolved by the author with the owner's answer on delivery, 2026-11-28."
+findings:
+  - id: the-shipped-profile-invokes-a-skill-no-install-has
+    class: regression_risk
+    subject: "I4819"
+    finding: "share/skeleton/profiles/explore.yaml:2 referenced majordomus://skill/brainstorm, which ships only in this repository (.ai/repo/skills/brainstorm/SKILL.md). Profiles are an invocation surface (apps/majordomus-cli/src/skill/mod.rs:972), an invoked skill that does not exist fails as unknown_skill_invoked (skill/mod.rs:785-797), and the doctor waives only untested/unused/unevidenced/unenforced for stamped fleet- skills (lib/skills.sh:441-452): every fresh install that commits its .ai/ would fail skills verify and doctor, as test/cases/391:18-43 would show; I4819's validation ran neither 391 nor 95_skills."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I4819
+      because: "The shipped profile names no skill; only .ai/repo/profiles/explore.yaml invokes it. I4820 moves the skill under share/skeleton and restores the reference in the same change. I4819's validation now runs 391_skills_are_proven_capabilities, 95_skills and 10_site_data, and case 4788 asserts the shipped profile invokes nothing an install lacks."
+  - id: decisions-and-questions-never-leave-the-checkout
+    class: missed_requirement
+    subject: "exploration-closes-into-records#every-option-is-closed"
+    finding: "Of the three record kinds the skill writes, only a proposed intent is tracked. Decisions go to .ai/local/state/decisions.md (lib/decision.sh:5, :50), questions to .ai/local/state/open-questions.md (lib/question.sh:6), I4822's positions to .ai/local/state/reasoning/<task>/ (docs/REASONING.md:125-126), all ignored by git (.gitignore:82). The ledger carries only a decision's title (lib/decision.sh:74); continuity carries decisions only on an explicit publish (apps/majordomus-cli/src/continuity/local.rs:323). The rejected options and their reasons are lost with the worktree. An independent review by another model (Codex, read-only, same day) reached the same finding."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I4824
+      because: "The criterion now requires a tracked record the task wrote (an intent or an ADR, attributed by touched files) beside the decision, on every outcome; the skill writes rejected options into the intent's non_goals or the ADR's alternatives, carries open questions into the record and publishes the local remainder through continuity; a new invariant says which records are checkout-local."
+  - id: a-question-cannot-close-a-completed-finish
+    class: unproven_assumption
+    subject: "I4824"
+    finding: "An unresolved question refuses completed (lib/check.sh:314-332) and profile requirements are skipped for every outcome but completed (lib/finish.sh:248-249), so a partial explore finish that wrote no record is accepted, on exactly the path the skill prescribes for an open question. intent propose emits no event (share/events.yaml declares decision.recorded and question.opened only), so 'proposed during the task' had no attribution."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I4824
+      because: "The requirement applies to completed, partial and blocked; a question counts toward partial only; intents and ADRs are attributed by the files touched since the task's head (mj_git_touched), questions by question.opened, decisions by the Task line; no intent event is added."
+  - id: update-adding-profiles-contradicts-the-planned-review-profile
+    class: unproven_assumption
+    subject: "I4820"
+    finding: "I4505's desired_state said update and init --extend do not add review to a layer that has profiles, the opposite of I4820. Adding a profile changes the policy hash (lib/common.sh:765-770, lib/update.sh:47-49), restamping every projection. The fleet precedent is a shell-doctor waiver keyed on the fleet- prefix (lib/skills.sh:154-170, 441-452) that the executable's skills verify does not share. I4820's scope omitted lib/skills.sh, lib/fleet.sh, test/cases/4788 and test/cases/01_init.sh."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I4820
+      because: "Asked of the owner on 2026-11-28 (session 4873c434-768a-41e5-b893-858b3beef7a0, 13:31Z): 'How should repos that are already supervised get the new explore profile and brainstorm skill? Your earlier order I4505 says that `majordomus update` must not add profiles to a layer that already has some. Adding a profile also changes the policy hash and restamps every projection in that repo once.' Answer: 'update adds if missing (Recommended)': update adds a shipped profile or skill only when the layer has no file of that name, says so and stamps it, and I4505 is amended to this rule. I4505 now says so; I4820 names its own stamp, extends the waiver to the shell doctor and the executable, and carries the omitted paths."
+  - id: builds-nothing-is-mostly-scope-and-too-wide-on-the-layer
+    class: insufficient_work
+    subject: "I4821"
+    finding: "The scope doctrine already refuses a touched path outside the claimed scope (lib/check.sh:224-236), so the gap is a scope that names source; and mj_is_ai_path (lib/common.sh:188) admits all of .ai/ as the layer, so an explore task may edit policy, rules, profiles or skills and count as having built nothing. I4505/I4506 already plan grants.effects and an executor refusal; test/cases/16_profiles.sh (l.19-50) starts every profile with --scope lib,test and writes lib/touched.txt. An independent review (Codex) added that the refusal must hold whatever the scope."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I4821
+      because: "I4821 refuses at start a scope entry outside the record sections, counts every other touched path (the rest of .ai/ included) as a change that refuses completed, declares it the way grants.effects will be read without a second effect mechanism, leaves the executor refusal to I4506, and carries 16_profiles, 04_start_check and docs/PROFILES.md."
+  - id: derived-surfaces-and-stale-docs-not-in-the-change
+    class: surface_missing
+    subject: "I4819"
+    finding: "The staged change carried no derived outputs (site/data/generated/profiles.json, site/content/profiles/explore.md, site/content/skills/brainstorm.md, .claude/skills and .agents/skills pointers, plan data, AGENTS.md and CLAUDE.md stamped with a policy hash that covers profiles), which generate-site-data --check in CI (.github/workflows/validate.yml:1325) refuses, and README.md:185, docs/SCHEMAS.md:240 and docs/DESIGN.md:666 still said four profiles."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I4819
+      because: "I4819 runs scripts/derive and commits its outputs, corrects README.md and docs/SCHEMAS.md, and validates with scripts/derive-check and 10_site_data; docs/DESIGN.md:666 describes what v0.1 shipped, which stays true, and is left as history."
+  - id: the-skill-start-line-ignores-intent-binding
+    class: missed_requirement
+    subject: "exploration-closes-into-records#a-brainstorm-has-a-procedure"
+    finding: "The skill opened its task with a bare start (SKILL.md:45); under intent.binding required that is refused (lib/start.sh:118-130), under advisory it warns. This repository declares an exploration exemption class (.ai/repo/policy.yaml:52-53); the skeleton policy declares only maintenance (share/skeleton/policy.yaml:36-38)."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I4820
+      because: "The skill's start line binds with --intent <id>, or --exempt exploration --because '<the question>' where the policy declares the class (I4819); I4820 ships the exploration class in share/skeleton/policy.yaml."
+  - id: i4823-projection-is-not-keyed-by-the-policy
+    class: insufficient_work
+    subject: "I4823"
+    finding: "editors::plan (apps/majordomus-cli/src/editors/mod.rs:658) reads no policy and emits pointers for every capability command and module (mod.rs:695-752): run from update it would write over a hundred pointers into every adopter; update is shell and needs the executable through lib/rust_bin.sh with a fallback; hand-written .claude/skills files need the keep-and-name rule."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I4823
+      because: "I4823 is narrowed to workflow-skill pointers filtered by the policy's projections[].provider, takes the policy as a parameter, runs through lib/rust_bin.sh with a stated fallback, keeps and names a hand-written file, and is proved idempotent by a second update."
+  - id: parallel-safe-issues-share-files-and-order
+    class: regression_risk
+    subject: "exploration-closes-into-records"
+    finding: "I4821 and I4824 were both parallel_safe and both edit lib/finish.sh, the profile schema, explore.yaml and case 4788; I4822 edits the skill I4820 moves without depending on it; I4824 listed the generated share/allow/profile.txt as an edited file; no issue listed docs/PROFILES.md for the new trace rows."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I4824
+      because: "I4821 and I4824 are parallel_safe: false and I4824 depends on I4821 (and on I4820, which moves the skill it edits); I4822 depends on I4820 and names the skill's canonical path after the move; share/allow/profile.txt is regenerated, not edited; docs/PROFILES.md is in I4821's and I4824's scope."
+  - id: the-test-proved-the-tool-repo-not-the-install
+    class: insufficient_work
+    subject: "I4819"
+    finding: "The independent review (Codex) found that case 4788 checked the skill in the tool's own tree before init (4788:15) and so never proved that a fresh install receives it, and that it tested decision closure and the verify-command rule only."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I4820
+      because: "Case 4788 keeps proving what I4819 ships (the profile in a fresh install, decision closure, if_files_changed) and now asserts that the shipped profile invokes no skill an install lacks; the skill's arrival in a fresh and an updated layer is I4820's proof, intent and ADR closure I4824's, the source refusal I4821's."

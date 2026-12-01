@@ -184,7 +184,7 @@ curl -fsSL https://majordomus.dev/install.sh | sh
 Then, in the repository you want supervised:
 
 ```bash
-majordomus init            # .ai/: policy, four profiles, prompts, the vendored rule baseline, workflows
+majordomus init            # .ai/: policy, five profiles, prompts, the vendored rule baseline, workflows
 majordomus update          # CLAUDE.md, AGENTS.md, GEMINI.md generated from the policy
 majordomus doctor          # names the two hook lines you still need to add
 ```
@@ -330,6 +330,7 @@ Full model, and what was deliberately left out: [`docs/DOCTRINE.md`](docs/DOCTRI
 | `implementation` | standard | medium | concise | + decisions, files | verify command | 15m |
 | `debugging` | strong | high → xhigh | concise | + failing output, history | verify command, regression test | 15m |
 | `deep-work` | strongest | high → xhigh | detailed | + architecture | verify command, decision record | 30m |
+| `explore` | strongest | high | detailed | + architecture, history | decision record; verify command if files outside the layer changed | 30m |
 
 Capability classes are not vendor model names; the projection tells the worker to pick
 the closest its environment offers. Each axis is a separate field. Add a profile by
@@ -400,7 +401,7 @@ table, rule bullets, a rules or lifecycle or finish-contract heading — and a
 | `check` | is the task consistent with policy, scope, state? | no (`--checkpoint` updates one timestamp) | 0 / 2 / 10 / 12 / 13 |
 | `watch` | what has drifted? | no | 0 / 2 / 10 / 11 |
 | `doctrine` | what rules are enforced, by what, and are they wired? | no | 0 / 2 / 10 / 12 / 13 |
-| `update` | regenerate projections from policy | projections | 0 / 2 / 10 / 12 / 15 |
+| `update` | regenerate projections from policy | projections | 0 / 2 / 10 / 12 / 13 / 15 |
 | `handover` | write a continuation record; `--resolve` finds one | one new file | 0 / 2 / 10 / 12 / 13 |
 | `finish` | evaluate the finish contract | task record, ledger | 0 / 2 / 10 / 12 / 13 / 15 |
 | `skills` | the repository's skills: list, show one, check every one against its contract | no | 0 / 2 / 10 / 12 / 13 |

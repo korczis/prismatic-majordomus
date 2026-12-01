@@ -1,0 +1,44 @@
+id: I4819
+title: "An explore profile ships with the tool, and the brainstorm skill opens its task under it and closes every option into a record"
+milestone: exploration-closes-into-records
+slug: an-explore-profile-and-a-brainstorm-skill-ship
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Ship share/skeleton/profiles/explore.yaml (strongest capability, high effort, architecture and history in context, a decision record required, a verify command only when a file outside the layer changed) naming no skill until one ships, and this repository's .ai/repo/profiles/explore.yaml beside it, which invokes .ai/repo/skills/brainstorm/SKILL.md: the procedure that opens a task under explore, reads the repository's records first, frames criteria before options, ranks three or more options, and closes each into an intent, a question or the decision. Commit every derived output and correct the prose that counted four profiles."
+why: "Intent exploration-closes-into-records (the owner, 2026-11-28, session 4873c434-768a-41e5-b893-858b3beef7a0). The first slice: the mode and the procedure, proved; delivery to existing layers is I4820, closure through a tracked record I4824."
+current_state: "Measured at origin/master 649e41282d4 on 2026-11-28: four shipped profiles (debugging, deep-work, implementation, routine), none for exploration; no brainstorm skill anywhere in the layer; verify_command_required: if_files_changed had no test (docs/PROFILES.md). The critique of 2026-11-28 found that a shipped profile invoking a skill an install lacks fails skills verify in every fresh layer (apps/majordomus-cli/src/skill/mod.rs:785-797)."
+desired_state: "A fresh install has the explore profile and passes skills verify; case 4788 proves that an explore task is refused completed without a decision record, asks for no verify command while it wrote only under .ai/, and is refused without one when a file outside the layer changed; the skill is named by that case and invoked by this repository's profile; README.md, docs/SCHEMAS.md and docs/PROFILES.md count five profiles (docs/DESIGN.md's v0.1 list stays history); every derived output is committed."
+scope:
+  - "share/skeleton/profiles/explore.yaml"
+  - ".ai/repo/profiles/explore.yaml"
+  - ".ai/repo/skills/brainstorm/SKILL.md"
+  - "test/cases/4788_an_explore_task_closes_into_a_record.sh"
+  - "README.md"
+  - "docs/PROFILES.md"
+  - "docs/SCHEMAS.md"
+  - ".ai/repo/project/intents/exploration-closes-into-records.yaml"
+  - ".ai/repo/project/milestones/exploration-closes-into-records.yaml"
+  - ".ai/repo/project/critiques/exploration-closes-into-records.yaml"
+  - ".ai/repo/project/issues/I4819.yaml"
+non_scope:
+  - "Delivering the profile and the skill to layers initialised before them (I4820)"
+  - "Refusing source changes under explore (I4821)"
+  - "Closure through a tracked record (I4824)"
+acceptance_criteria:
+  - "test/cases/4788 passes, and fails when the explore profile's decision_record_required is false"
+  - "test/cases/16_profiles.sh, 10_site_data, 95_skills and 391_skills_are_proven_capabilities pass with the fifth profile"
+  - "majordomus doctor parses five profiles and derives explore's limits"
+  - "majordomus skills check accepts the brainstorm skill"
+  - "scripts/derive-check passes"
+validation:
+  - "bash test/run.sh 4788_an_explore_task_closes_into_a_record 16_profiles 4400_a_profile_axis_names_the_limit_it_derives 10_site_data 95_skills 391_skills_are_proven_capabilities"
+  - "majordomus skills check"
+  - "scripts/derive-check"
+evidence_required:
+  - "an_explore_task_closes_into_a_record"
+depends_on: []
+serves:
+  - exploration-closes-into-records#a-brainstorm-has-a-mode
+  - exploration-closes-into-records#a-brainstorm-has-a-procedure
+created_at: 2026-11-28

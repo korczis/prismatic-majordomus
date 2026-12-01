@@ -12,7 +12,8 @@ expect_grep 'next: majordomus update'
 for f in .ai/README.md .ai/manifest.yaml .ai/repo/README.md .ai/repo/policy.yaml \
          .ai/repo/profiles/debugging.yaml .ai/repo/rules/README.md \
          .ai/repo/rules/vendor/majordomus/manifest.yaml .ai/repo/knowledge/sources.yaml \
-         .ai/repo/workflows/task-lifecycle.md .ai/local/state/decisions.md; do
+         .ai/repo/workflows/task-lifecycle.md .ai/local/state/decisions.md \
+         .ai/repo/skills/brainstorm/SKILL.md .ai/repo/rules/vendor/shipped/MANIFEST; do
   [ -f "$f" ] || { echo "    init did not create $f"; exit 1; }
 done
 [ -d .ai/local/state/handovers ] && [ -d .ai/repo/rules/project ] && [ -d .ai/repo/project ]

@@ -1,0 +1,36 @@
+id: I4823
+title: "majordomus update writes one pointer per workflow skill for each provider the policy names, so /brainstorm is reached by name in Claude Code and the others"
+milestone: exploration-closes-into-records
+slug: a-skill-is-reached-by-name-in-every-provider
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Give editors::plan the policy, narrow what update writes to workflow-skill pointers (claude::workflow_skills and the .agents equivalent), filtered by the policy's projections[].provider, run it from update through lib/rust_bin.sh with a stated fallback when the executable is absent, and keep and name a hand-written file of the same name without a banner."
+why: "Intent exploration-closes-into-records (the owner, 2026-11-28, session 4873c434-768a-41e5-b893-858b3beef7a0). Measured 2026-11-28: apps/majordomus-cli/src/editors/claude.rs writes one pointer per workflow skill, but only on generate editors, and editors::plan (editors/mod.rs:658) reads no policy and would write over a hundred command and module pointers into an adopter."
+current_state: "The projection exists and is tested in apps/majordomus-cli/src/editors; update does not run it; the adopter's .claude/skills holds only its own two hand-written skills."
+desired_state: "After update, .claude/skills/brainstorm/SKILL.md points at the layer's skill in an adopter whose policy names Claude Code, and nothing is written for a provider the policy does not name; a hand-written file is kept and named; a second update writes nothing."
+scope:
+  - "lib/update.sh"
+  - "lib/rust_bin.sh"
+  - "apps/majordomus-cli/src/editors"
+  - "apps/majordomus-cli/src/generate.rs"
+  - "test/cases"
+  - ".ai/repo/project/issues/I4823.yaml"
+non_scope:
+  - "Command and module pointers in adopters"
+  - "Provider-specific skill content beyond a pointer"
+acceptance_criteria:
+  - "update writes workflow-skill pointers once and idempotently"
+  - "A provider the policy does not name gets nothing"
+  - "A hand-written file of the same name is kept and named"
+  - "Without the executable, update says what it skipped"
+validation:
+  - "bash test/run.sh 391_skills_are_proven_capabilities"
+  - "bash test/run.sh 4794_update_reaches_a_skill_by_name_in_every_provider"
+evidence_required:
+  - "skills_reached_by_name"
+depends_on:
+  - I4820
+serves:
+  - exploration-closes-into-records#the-procedure-is-reached-by-name
+created_at: 2026-11-28

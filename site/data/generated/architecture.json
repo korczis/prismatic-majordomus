@@ -1667,6 +1667,11 @@
       "kind": "sources"
     },
     {
+      "source": "lib/init.sh",
+      "target": "lib/update.sh",
+      "kind": "sources"
+    },
+    {
       "source": "lib/intent_binding.sh",
       "target": "lib/rust_bin.sh",
       "kind": "sources"
@@ -1814,6 +1819,11 @@
     {
       "source": "lib/update.sh",
       "target": "lib/fleet.sh",
+      "kind": "sources"
+    },
+    {
+      "source": "lib/update.sh",
+      "target": "lib/rust_bin.sh",
       "kind": "sources"
     },
     {
@@ -1984,11 +1994,6 @@
     {
       "source": "lib/evidence.sh",
       "target": ".ai/local/state/sessions-open",
-      "kind": "uses"
-    },
-    {
-      "source": "lib/finish.sh",
-      "target": ".ai/local/state/decisions.md",
       "kind": "uses"
     },
     {
@@ -2347,6 +2352,11 @@
       "kind": "uses"
     },
     {
+      "source": "lib/update.sh",
+      "target": ".ai/repo/skills",
+      "kind": "uses"
+    },
+    {
       "source": "lib/watch.sh",
       "target": ".ai/local/state/checkpoints",
       "kind": "uses"
@@ -2409,6 +2419,11 @@
     {
       "source": "lib/finish.sh",
       "target": ".ai/local/state/current.yaml",
+      "kind": "writes"
+    },
+    {
+      "source": "lib/finish.sh",
+      "target": ".ai/local/state/decisions.md",
       "kind": "writes"
     },
     {

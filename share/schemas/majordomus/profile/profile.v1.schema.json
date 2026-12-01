@@ -147,6 +147,17 @@
         "decision_record_required": {
           "type": "boolean"
         },
+        "tracked_record_required": {
+          "type": "boolean",
+          "description": "true: finish --outcome completed, partial or blocked requires a record the task wrote that travels with the repository, an intent directly under the project section's intents/ or an ADR directly under the adrs section, attributed by the files touched since the task's head; a decision or a question, which stay checkout-local, never satisfies it, and finish lists every record the task wrote. Absent means false (I4824)."
+        },
+        "writes": {
+          "enum": [
+            "any",
+            "records"
+          ],
+          "description": "Where a task under this profile may change files: any (the meaning when absent) or records, the layer's record sections (the manifest's project, adrs and sessions). Under records, start refuses a scope entry outside them, and check and finish --outcome completed refuse every touched path outside them, the rest of .ai/ included (I4821); a value other than any restricts. It constrains the diff, judged from git; the capability effects a profile grants are grants.effects (I4505), refused by the executor (I4506)."
+        },
         "commands": {
           "description": "The repository's own checks, each under a name: `majordomus evidence record --verify <name>` runs the command at the repository root and records its exit, duration and tree digest, and an intent criterion cites it as `verify:<name>`. Read from the profile the policy's profiles.default names.",
           "type": "array",

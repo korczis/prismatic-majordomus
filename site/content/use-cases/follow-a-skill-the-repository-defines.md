@@ -18,7 +18,7 @@ A repository has procedures that its workers, human and machine, are supposed to
 ```yaml
 setup: installed-skill
 given:
-  - 'a repository whose skills section holds one skill directory with SKILL.md and one example, tracked in git'
+  - 'a repository whose skills section holds one skill directory of its own with SKILL.md and one example, tracked in git, beside the brainstorm skill every install receives from the tool'
 steps:
   - id: list
     run: ['skills', 'list']
@@ -43,7 +43,7 @@ steps:
     note: 'a clean result states what it examined; a repository with no skills is reported, never passed'
     expect:
       exit: 0
-      stdout_contains: ['^OK   skill', 'skills: 1 discovered']
+      stdout_contains: ['^OK   skill', 'skills: 2 discovered']
   - id: refuse-unknown
     run: ['skills', 'show', 'nosuch']
     note: 'a skill that does not exist is named, with the command that lists what does'

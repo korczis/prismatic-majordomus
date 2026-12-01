@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.4.0",
-  "source_hash": "053ea86d17eb60ba4fa0a710171a52aaabd85c8e0a14894352637d1c96e0360c",
+  "source_hash": "fb01ceffad1aeafd92f995a25e7c552015f8109d2606f89b3bd65a90776fdf27",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -34,6 +34,7 @@
     "LICENSE",
     "share/skeleton/profiles/debugging.yaml",
     "share/skeleton/profiles/deep-work.yaml",
+    "share/skeleton/profiles/explore.yaml",
     "share/skeleton/profiles/implementation.yaml",
     "share/skeleton/profiles/routine.yaml",
     "share/standard/majordomus/rules/adr-integrity.v1.md",
@@ -425,6 +426,7 @@
     "docs/claims/worktree-ownership.md",
     "docs/claims/worktree-topology-derived.md",
     ".ai/repo/skills/assess-before-deleting/SKILL.md",
+    ".ai/repo/skills/brainstorm/SKILL.md",
     ".ai/repo/skills/deploy-site/SKILL.md",
     ".ai/repo/skills/evolve/SKILL.md",
     ".ai/repo/skills/implement/SKILL.md",
@@ -951,6 +953,11 @@
     "test/cases/4665_a_host_lists_its_runtimes.sh",
     "test/cases/46_cross_surface.sh",
     "test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh",
+    "test/cases/4788_an_explore_task_closes_into_a_record.sh",
+    "test/cases/4789_an_explore_task_changes_no_source.sh",
+    "test/cases/4790_a_shipped_profile_or_skill_reaches_every_layer.sh",
+    "test/cases/4794_update_reaches_a_skill_by_name_in_every_provider.sh",
+    "test/cases/4799_a_brainstorm_gathers_positions_before_converging.sh",
     "test/cases/47_mutation.sh",
     "test/cases/484_the_version_is_authored_once.sh",
     "test/cases/486_rustdoc_composition.sh",
@@ -1547,6 +1554,7 @@
     ".ai/repo/project/milestones/every-task-states-its-delivery-economics.yaml",
     ".ai/repo/project/milestones/everything-is-followed-in-one-stream.yaml",
     ".ai/repo/project/milestones/execution-telemetry.yaml",
+    ".ai/repo/project/milestones/exploration-closes-into-records.yaml",
     ".ai/repo/project/milestones/external-workspaces.yaml",
     ".ai/repo/project/milestones/fabric-is-decided-and-the-legacy-is-measured.yaml",
     ".ai/repo/project/milestones/fabric-local-pilot.yaml",
@@ -2940,6 +2948,15 @@
     ".ai/repo/project/issues/I4806.yaml",
     ".ai/repo/project/issues/I4807.yaml",
     ".ai/repo/project/issues/I4808.yaml",
-    ".ai/repo/project/issues/I4810.yaml"
+    ".ai/repo/project/issues/I4810.yaml",
+    ".ai/repo/project/issues/I4819.yaml",
+    ".ai/repo/project/issues/I4820.yaml",
+    ".ai/repo/project/issues/I4821.yaml",
+    ".ai/repo/project/issues/I4822.yaml",
+    ".ai/repo/project/issues/I4823.yaml",
+    ".ai/repo/project/issues/I4824.yaml",
+    ".ai/repo/project/issues/I4834.yaml",
+    ".ai/repo/project/issues/I4835.yaml",
+    ".ai/repo/project/issues/I4836.yaml"
   ]
 }

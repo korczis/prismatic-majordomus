@@ -31,7 +31,7 @@ Output: `SkillStatus`.
 
 ## `skills.status` — Every skill, with its derived standing
 
-Every skill the index holds, each with the tests that name it and the evidence state of their latest runs, its page projection, the doctrine and gates that hold it, every invocation that references it, and the standing those derive: proven, partial, orphan, invalid, or not_required for a draft or deprecated skill.
+Every skill the index holds, each with the tests that name it and the evidence state of their latest runs, its page projection, the doctrine and gates that hold it, every invocation that references it, and the standing those derive: proven, shipped for a stamped, unedited copy the tool ships, partial, orphan, invalid, or not_required for a draft or deprecated skill.
 
 | | |
 |---|---|
@@ -52,7 +52,7 @@ Output: `SkillStatusList`.
 
 ## `skills.verify` — What the skills owe and do not have
 
-Every finding over the skills: a file that breaks the skill contract, an active skill no test names or nothing invokes, a test whose latest run failed, a test or an invocation naming a skill that does not exist — each a failure — and evidence that is not current, a missing page or a missing gate, each a warning.
+Every finding over the skills: a file that breaks the skill contract, an active skill no test names or nothing invokes, a test whose latest run failed, a test or an invocation naming a skill that does not exist — each a failure — and evidence that is not current, a missing page or a missing gate, each a warning. A stamped, unedited copy the tool ships owes no test, gate or invocation here and is listed as shipped; one older than the copy the tool now ships is a warning (stale) until `majordomus update` refreshes it.
 
 | | |
 |---|---|

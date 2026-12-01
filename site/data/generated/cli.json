@@ -2349,6 +2349,10 @@
               "name": "editors"
             },
             {
+              "help": "The workflow-skill pointers of the providers the policy's projections name, as `majordomus update` writes them: `.claude/skills/<id>/SKILL.md` for Claude Code, `.agents/skills/<id>/SKILL.md` for the others; a hand-written file is kept and named",
+              "name": "skills"
+            },
+            {
               "help": "site/data/registry/registry.json, the registry dataset the site renders",
               "name": "site"
             },

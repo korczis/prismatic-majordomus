@@ -2175,7 +2175,7 @@
           "share/allow/rule.txt"
         ],
         "paths": [],
-        "sha256": "9f5599b5845fd8e3528f2cf150e49283bd9ef19e51bfe1ef62e55b27024a1228"
+        "sha256": "f510ce0cca7e66360941ff80f49647eb8709a420a97dea0eaf74e52fc628ca98"
       }
     },
     {
@@ -2296,6 +2296,15 @@
       "governed_by": ".ai/repo/skills/README.md",
       "depth": 4,
       "name": "examples",
+      "contract": null
+    },
+    {
+      "dir": ".ai/repo/skills/brainstorm",
+      "document": null,
+      "requires_contract": false,
+      "governed_by": ".ai/repo/skills/README.md",
+      "depth": 3,
+      "name": "brainstorm",
       "contract": null
     },
     {
@@ -2642,8 +2651,8 @@
     }
   ],
   "counts": {
-    "directories": 76,
+    "directories": 77,
     "documented": 39,
-    "exempt": 37
+    "exempt": 38
   }
 }

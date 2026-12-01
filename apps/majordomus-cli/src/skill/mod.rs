@@ -20,6 +20,13 @@
 //!   `majordomus://skill/<id>` or by the path of its `SKILL.md`.
 //!
 //! An active skill that no test names, or that nothing invokes, is an **orphan**: a failure.
+//! A skill the tool ships is the exception: init and update deliver
+//! `share/skeleton/ai/repo/skills/<id>/SKILL.md` into every layer and stamp it in
+//! `rules/vendor/shipped/MANIFEST` (`lib/update.sh`), and a copy that stamp lists with the
+//! bytes in the tree, when those are the bytes the executable's own distribution ships, is
+//! **shipped**: its test, its gate and its invocation are the tool's, so none of the four is
+//! owed by the adopter. A copy edited since, or a row a repository wrote for a skill the
+//! distribution does not ship, owes its proof like any other.
 //! A test that names a skill that does not exist, and an invocation that references one, are
 //! failures too — a binding to nothing reads as proof. Evidence that is not current, a missing
 //! page and a missing gate are warnings: each is a debt with a command that settles it, and
@@ -72,6 +79,14 @@ pub const SKILL_PAGES_DIR: &str = "site/content/skills";
 /// The words a gate's command carries when it runs the skills verification. A gate is read
 /// by what it runs, never by its id, so a gate renamed in the CI model is renamed here.
 pub const SKILLS_VERIFY_COMMAND: &str = "skills verify";
+
+/// The stamp of the profiles and skills the tool ships, under the layer's rules section: an
+/// `ai-shipped-stamp/v1` header over `<sha256> TAB <path> TAB <kind> TAB <source>` rows, as
+/// `lib/update.sh` writes it.
+pub const SHIPPED_STAMP: &str = "vendor/shipped/MANIFEST";
+
+/// The first line of a stamp this executable reads.
+pub const SHIPPED_STAMP_FORMAT: &str = "# ai-shipped-stamp/v1";
 
 /// The validator a dispatched rule names when it is the doctrine that validates skills.
 pub const SKILLS_VALIDATOR: &str = "skills";
@@ -210,6 +225,9 @@ impl SkillEvidence {
 pub enum SkillStanding {
     /// Active, and tested with current evidence, documented, enforced and used.
     Proven,
+    /// Active, and a copy the tool ships, stamped with the bytes in the tree: proved by the
+    /// tool, which holds its test, its gate and its invocation.
+    Shipped,
     /// Active, named by a test and invoked, with at least one debt a warning names.
     Partial,
     /// Active, and no test names it or nothing invokes it.
@@ -232,6 +250,7 @@ impl SkillStanding {
     pub fn label(self) -> &'static str {
         match self {
             SkillStanding::Proven => "proven",
+            SkillStanding::Shipped => "shipped",
             SkillStanding::Partial => "partial",
             SkillStanding::Orphan => "orphan",
             SkillStanding::Invalid => "invalid",
@@ -403,12 +422,36 @@ pub struct SkillUsed {
     pub invocations: Vec<SkillInvocation>,
 }
 
+/// The stamp row that makes a skill a copy the tool ships.
+///
+/// ```
+/// use majordomus_cli::skill::SkillShipped;
+/// let s = SkillShipped {
+///     stamp: ".ai/repo/rules/vendor/shipped/MANIFEST".into(),
+///     sha256: "0".repeat(64),
+///     stale: false,
+/// };
+/// assert!(s.stamp.ends_with("MANIFEST") && !s.stale);
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct SkillShipped {
+    /// The stamp that lists it, repository-relative.
+    pub stamp: String,
+    /// The sha256 the stamp names, which is the sha256 of the file in the tree.
+    pub sha256: String,
+    /// The distribution still ships the skill, with newer bytes than this copy: it stays
+    /// shipped, with a warning that `majordomus update` takes the newer copy. An upgrade of the
+    /// tool alone never turns a shipped skill into an orphan.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub stale: bool,
+}
+
 /// One skill with everything derived about it.
 ///
 /// ```
 /// use majordomus_cli::skill::SkillStatus;
 /// // every fact is always present in the answer, so a client never has to tell "absent"
-/// // from "false"; only the provenance is optional
+/// // from "false"; only the provenance and the shipped stamp are optional
 /// let schema = serde_json::to_value(schemars::schema_for!(SkillStatus)).unwrap();
 /// let required = schema["required"].as_array().unwrap();
 /// for field in ["id", "valid", "tested", "documented", "enforced", "used", "standing"] {
@@ -436,6 +479,9 @@ pub struct SkillStatus {
     /// Where it came from, when it declares that.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub provenance: Option<SkillProvenance>,
+    /// The stamp row that makes it a copy the tool ships, when one does.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shipped: Option<SkillShipped>,
     /// Whether the file satisfies the skill contract, as the index judged it.
     pub valid: bool,
     /// The tested fact.
@@ -506,6 +552,26 @@ impl Skills {
             .find(|d| d.enforcement.validator.as_deref() == Some(SKILLS_VALIDATOR))
             .map(|d| d.id);
         let model = GateModel::load(&root).ok();
+        let rules_dir = index
+            .repository
+            .sections
+            .get("rules")
+            .cloned()
+            .unwrap_or_else(|| ".ai/repo/rules".to_string());
+        let stamp = format!("{}/{SHIPPED_STAMP}", rules_dir.trim_end_matches('/'));
+        let profiles_dir = index
+            .repository
+            .sections
+            .get("profiles")
+            .cloned()
+            .unwrap_or_else(|| ".ai/repo/profiles".to_string());
+        let rows = shipped_rows(&root, &stamp, &skills_dir, &profiles_dir);
+        // the distribution this process runs with: only the bytes it ships are the tool's
+        let share = index.share.clone().or_else(|| {
+            crate::share::Share::locate(None, &root)
+                .ok()
+                .map(|s| s.dir().to_path_buf())
+        });
 
         let mut findings = Vec::new();
         let mut skills = Vec::new();
@@ -522,6 +588,19 @@ impl Skills {
                 .collect();
             let mut own = Vec::new();
             let explain = format!("majordomus skills explain {id}");
+            let shipped = shipped_copy(&root, share.as_deref(), &rows, &stamp, &path);
+            // what a shipped copy does not owe here: the tool's test, gate and invocation
+            let owed = shipped.is_none();
+            if active && shipped.as_ref().is_some_and(|s| s.stale) {
+                own.push(SkillFinding {
+                    level: SkillFindingLevel::Warn,
+                    code: "stale".into(),
+                    skill: Some(id.clone()),
+                    subject: path.clone(),
+                    message: "the tool ships newer bytes; run majordomus update".into(),
+                    reproduce: "majordomus update".into(),
+                });
+            }
             for d in &contract {
                 own.push(SkillFinding {
                     level: SkillFindingLevel::Fail,
@@ -558,6 +637,7 @@ impl Skills {
                 .unwrap_or(SkillEvidence::Untested);
             if active {
                 match evidence {
+                    SkillEvidence::Untested if !owed => {}
                     SkillEvidence::Untested => own.push(SkillFinding {
                         level: SkillFindingLevel::Fail,
                         code: "untested".into(),
@@ -579,7 +659,7 @@ impl Skills {
                         ),
                         reproduce: weakest_reproduce(&tests, &explain),
                     }),
-                    e if !e.current() => own.push(SkillFinding {
+                    e if !e.current() && owed => own.push(SkillFinding {
                         level: SkillFindingLevel::Warn,
                         code: "unevidenced".into(),
                         skill: Some(id.clone()),
@@ -615,7 +695,7 @@ impl Skills {
             // enforced
             let gates = verifying_gates(model.as_ref(), &path);
             let enforced = doctrine.is_some() && !gates.is_empty();
-            if active && !enforced {
+            if active && !enforced && owed {
                 own.push(SkillFinding {
                     level: SkillFindingLevel::Warn,
                     code: "unenforced".into(),
@@ -641,7 +721,7 @@ impl Skills {
                 .filter(|(target, _)| target == &id)
                 .map(|(_, inv)| inv.clone())
                 .collect();
-            if active && used.is_empty() {
+            if active && used.is_empty() && owed {
                 own.push(SkillFinding {
                     level: SkillFindingLevel::Fail,
                     code: "unused".into(),
@@ -660,6 +740,8 @@ impl Skills {
                 SkillStanding::Invalid
             } else if !active {
                 SkillStanding::NotRequired
+            } else if !owed && evidence != SkillEvidence::Failing {
+                SkillStanding::Shipped
             } else if evidence == SkillEvidence::Untested || used.is_empty() {
                 SkillStanding::Orphan
             } else if evidence.current() && documented && enforced {
@@ -676,6 +758,7 @@ impl Skills {
                 status,
                 version: meta.get("version").and_then(Value::as_u64).unwrap_or(0),
                 provenance: provenance_of(meta),
+                shipped,
                 valid: contract.is_empty(),
                 tested: SkillTested {
                     state: evidence,
@@ -741,6 +824,7 @@ impl Skills {
                 status: "unknown".into(),
                 version: 0,
                 provenance: None,
+                shipped: None,
                 valid: false,
                 tested: SkillTested {
                     state: SkillEvidence::Untested,
@@ -867,6 +951,103 @@ fn provenance_of(meta: &Value) -> Option<SkillProvenance> {
         origin: str_field(p, "origin"),
         ledger: str_field(p, "ledger"),
         decision: str_field(p, "decision"),
+    })
+}
+
+/// The skill rows of the shipped stamp at `stamp` (repository-relative), path to its sha256 and
+/// its source under the distribution's skeleton. The stamp counts only when it is wholly one
+/// `lib/update.sh` writes: a regular file, not a symlink, whose first line is the format line
+/// and every other line a comment, blank, or a row of the form the delivery writes (a profile
+/// delivered as `<profiles>/<name>.yaml` from `profiles/<name>.yaml`, a skill as
+/// `<skills>/<id>/SKILL.md` from `ai/repo/skills/<id>/SKILL.md`, never a `fleet-` id), no path
+/// twice, and nothing but printable ASCII and tabs. Anything else proves nothing, exactly as
+/// the shell reader delivers nothing over it; both drop one trailing CR from every line, the
+/// last one included. A row is data, never a path to trust.
+fn shipped_rows(
+    root: &Path,
+    stamp: &str,
+    skills_dir: &str,
+    profiles_dir: &str,
+) -> BTreeMap<String, (String, String)> {
+    let mut out = BTreeMap::new();
+    let file = root.join(stamp);
+    match std::fs::symlink_metadata(&file) {
+        Ok(m) if m.file_type().is_file() => {}
+        _ => return out,
+    }
+    let Ok(bytes) = std::fs::read(&file) else {
+        return out;
+    };
+    let printable = |l: &[u8]| l.iter().all(|&b| b == b'\t' || (b' '..=b'~').contains(&b));
+    let mut lines = bytes
+        .split(|&b| b == b'\n')
+        .map(|l| l.strip_suffix(b"\r").unwrap_or(l));
+    if lines.next() != Some(SHIPPED_STAMP_FORMAT.as_bytes()) {
+        return out;
+    }
+    let skills = format!("{}/", skills_dir.trim_end_matches('/'));
+    let profiles = format!("{}/", profiles_dir.trim_end_matches('/'));
+    let mut seen = BTreeSet::new();
+    for raw in lines {
+        // printable ASCII is UTF-8, so the conversion below cannot fail once this holds
+        let Some(line) = printable(raw).then(|| String::from_utf8_lossy(raw)) else {
+            return BTreeMap::new();
+        };
+        if line.starts_with('#') || line.is_empty() {
+            continue;
+        }
+        let f: Vec<&str> = line.split('\t').collect();
+        let [sha, path, kind, source] = f[..] else {
+            return BTreeMap::new();
+        };
+        let hex = sha.len() == 64 && sha.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'));
+        let skill = source
+            .strip_prefix("ai/repo/skills/")
+            .and_then(|r| r.strip_suffix("/SKILL.md"))
+            .filter(|id| is_skill_id(id) && !id.starts_with("fleet-"))
+            .filter(|id| kind == SKILL && path == format!("{skills}{id}/SKILL.md"));
+        let profile = source
+            .strip_prefix("profiles/")
+            .and_then(|r| r.strip_suffix(".yaml"))
+            .filter(|n| is_profile_name(n))
+            .filter(|n| kind == "profile" && path == format!("{profiles}{n}.yaml"));
+        if !hex || (skill.is_none() && profile.is_none()) || !seen.insert(path.to_string()) {
+            return BTreeMap::new();
+        }
+        if skill.is_some() {
+            out.insert(path.to_string(), (sha.to_string(), source.to_string()));
+        }
+    }
+    out
+}
+
+/// A profile's file name as the delivery writes it: `[a-z0-9][a-z0-9_-]*`.
+fn is_profile_name(name: &str) -> bool {
+    let mut chars = name.chars();
+    matches!(chars.next(), Some(c) if c.is_ascii_lowercase() || c.is_ascii_digit())
+        && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_')
+}
+
+/// The row that makes the skill at `path` a copy the tool ships: listed, with the sha256 of the
+/// bytes in the tree, at a source the distribution itself still ships. A repository cannot
+/// certify its own skill: a row whose source the share does not hold is none, and so is an
+/// edited copy or one the stamp does not list. A copy whose bytes are older than the ones the
+/// share now ships is still the tool's, `stale` until `majordomus update` refreshes it: an
+/// upgrade of the tool alone must not make the adopter's verdict fail.
+fn shipped_copy(
+    root: &Path,
+    share: Option<&Path>,
+    rows: &BTreeMap<String, (String, String)>,
+    stamp: &str,
+    path: &str,
+) -> Option<SkillShipped> {
+    let (sha, source) = rows.get(path)?;
+    let tool = std::fs::read(share?.join("skeleton").join(source)).ok()?;
+    let bytes = std::fs::read(root.join(path)).ok()?;
+    (crate::policy::sha256_bytes_hex(&bytes) == *sha).then(|| SkillShipped {
+        stamp: stamp.to_string(),
+        sha256: sha.clone(),
+        stale: crate::policy::sha256_bytes_hex(&tool) != *sha,
     })
 }
 
@@ -1360,6 +1541,196 @@ mod tests {
             skills.skill("refused").unwrap().standing,
             SkillStanding::Invalid
         );
+    }
+
+    /// A skill the shipped stamp lists with the bytes in the tree, which are the bytes the
+    /// distribution ships at the row's source, owes no test, gate or invocation here and stands
+    /// `shipped`. A row the repository wrote for a skill the share does not ship, or ships with
+    /// other bytes, certifies nothing; the same file edited owes its proof again; and a stamp
+    /// that is not wholly the delivery's, by its header, a row of another form or a path named
+    /// twice, proves nothing at all. A CRLF stamp reads as the LF one does.
+    #[test]
+    fn a_stamped_unedited_shipped_skill_is_proved_by_the_tool() {
+        let repo = crate::synthetic::SyntheticRepository::small().unwrap();
+        let root = repo.root();
+        let mut index = repo.index().unwrap();
+        index.repository.sections.remove("rules");
+        index.repository.sections.remove("profiles");
+        let share = tempfile::tempdir().unwrap();
+        index.share = Some(share.path().to_path_buf());
+        let path = ".ai/repo/skills/sample/SKILL.md";
+        let bytes = "the shipped bytes\n";
+        std::fs::create_dir_all(root.join(".ai/repo/skills/sample")).unwrap();
+        std::fs::write(root.join(path), bytes).unwrap();
+        index.objects.push(skill_object(
+            path,
+            "sample",
+            serde_json::json!({ "id": "sample", "status": "active" }),
+        ));
+        let stamp = format!(".ai/repo/rules/{SHIPPED_STAMP}");
+        let sha = crate::policy::sha256_bytes_hex(bytes.as_bytes());
+        let write_stamp = |text: &str| {
+            std::fs::create_dir_all(root.join(&stamp).parent().unwrap()).unwrap();
+            std::fs::write(root.join(&stamp), text).unwrap();
+        };
+        let shipped_at = share.path().join("skeleton/ai/repo/skills/sample/SKILL.md");
+        let ship = |text: &str| {
+            std::fs::create_dir_all(shipped_at.parent().unwrap()).unwrap();
+            std::fs::write(&shipped_at, text).unwrap();
+        };
+        let standing = |index: &Index| {
+            Skills::build(index, &Ledger::empty())
+                .skill("sample")
+                .unwrap()
+                .standing
+        };
+        let codes = |skills: &Skills| -> Vec<String> {
+            let s = skills.skill("sample").unwrap();
+            s.findings.iter().map(|f| f.code.clone()).collect()
+        };
+        let row = format!("{sha}\t{path}\tskill\tai/repo/skills/sample/SKILL.md\n");
+        let profile =
+            format!("{sha}\t.ai/repo/profiles/explore.yaml\tprofile\tprofiles/explore.yaml\n");
+
+        // not stamped: an orphan, as before
+        let skills = Skills::build(&index, &Ledger::empty());
+        assert_eq!(
+            skills.skill("sample").unwrap().standing,
+            SkillStanding::Orphan
+        );
+        assert!(codes(&skills).contains(&"untested".to_string()));
+
+        // a row the repository wrote for a skill the distribution does not ship certifies
+        // nothing, and neither does one for a skill it ships with other bytes
+        write_stamp(&format!("{SHIPPED_STAMP_FORMAT}\n{row}"));
+        assert_eq!(standing(&index), SkillStanding::Orphan, "self-certified");
+        // the distribution ships the skill with other (newer) bytes: still the tool's copy,
+        // stale, with a warning and no failure
+        ship("other bytes\n");
+        let skills = Skills::build(&index, &Ledger::empty());
+        let s = skills.skill("sample").unwrap();
+        assert_eq!(s.standing, SkillStanding::Shipped, "newer bytes shipped");
+        assert!(s.shipped.as_ref().is_some_and(|x| x.stale));
+        let stale: Vec<&SkillFinding> = s.findings.iter().filter(|f| f.code == "stale").collect();
+        assert_eq!(stale.len(), 1, "{:?}", s.findings);
+        assert_eq!(stale[0].level, SkillFindingLevel::Warn);
+        assert_eq!(
+            stale[0].message,
+            "the tool ships newer bytes; run majordomus update"
+        );
+        assert_eq!(skills.failures(), 0, "{:?}", skills.findings);
+        assert!(!codes(&skills).contains(&"untested".to_string()));
+        ship(bytes);
+        index.share = None;
+        assert_eq!(standing(&index), SkillStanding::Orphan, "no share located");
+        index.share = Some(share.path().to_path_buf());
+
+        // stamped, with the bytes the distribution ships: proved by the tool
+        write_stamp(&format!(
+            "{SHIPPED_STAMP_FORMAT}\n# a comment\n\n{profile}{row}"
+        ));
+        let skills = Skills::build(&index, &Ledger::empty());
+        let s = skills.skill("sample").unwrap();
+        assert_eq!(s.standing, SkillStanding::Shipped);
+        assert_eq!(s.standing.label(), "shipped");
+        assert_eq!(
+            s.shipped.as_ref().map(|x| x.sha256.as_str()),
+            Some(sha.as_str())
+        );
+        assert_eq!(
+            s.shipped.as_ref().map(|x| x.stamp.as_str()),
+            Some(stamp.as_str())
+        );
+        for code in ["untested", "unused", "unenforced", "unevidenced"] {
+            assert!(!codes(&skills).contains(&code.to_string()), "{code}");
+        }
+        assert!(
+            !Skills::build(&index, &Ledger::empty())
+                .skill("sample")
+                .unwrap()
+                .shipped
+                .as_ref()
+                .unwrap()
+                .stale
+        );
+        // a CRLF stamp reads alike, and so does one whose last line is unterminated with a CR
+        write_stamp(&format!("{SHIPPED_STAMP_FORMAT}\n{row}").replace('\n', "\r\n"));
+        assert_eq!(standing(&index), SkillStanding::Shipped, "crlf");
+        write_stamp(&format!(
+            "{SHIPPED_STAMP_FORMAT}\r\n{}\r",
+            row.trim_end_matches('\n')
+        ));
+        assert_eq!(
+            standing(&index),
+            SkillStanding::Shipped,
+            "an unterminated CR line"
+        );
+        // a byte that is not printable ASCII, even in a comment or one that is not UTF-8, is
+        // foreign to both readers
+        std::fs::write(
+            root.join(&stamp),
+            [
+                format!("{SHIPPED_STAMP_FORMAT}\n").as_bytes(),
+                b"# \xff\n",
+                row.as_bytes(),
+            ]
+            .concat(),
+        )
+        .unwrap();
+        assert_eq!(standing(&index), SkillStanding::Orphan, "not UTF-8");
+        write_stamp(&format!("{SHIPPED_STAMP_FORMAT}\n# caf\u{e9}\n{row}"));
+        assert_eq!(standing(&index), SkillStanding::Orphan, "not ASCII");
+        write_stamp(&format!("{SHIPPED_STAMP_FORMAT}\n# a\u{1}b\n{row}"));
+        assert_eq!(standing(&index), SkillStanding::Orphan, "a control byte");
+        // a stamp that is a symlink, to a stamp of the right form, or a directory, is foreign
+        #[cfg(unix)]
+        {
+            let elsewhere = share.path().join("elsewhere");
+            std::fs::write(&elsewhere, format!("{SHIPPED_STAMP_FORMAT}\n{row}")).unwrap();
+            std::fs::remove_file(root.join(&stamp)).unwrap();
+            std::os::unix::fs::symlink(&elsewhere, root.join(&stamp)).unwrap();
+            assert_eq!(standing(&index), SkillStanding::Orphan, "a symlinked stamp");
+            std::fs::remove_file(root.join(&stamp)).unwrap();
+        }
+        let _ = std::fs::remove_file(root.join(&stamp));
+        std::fs::create_dir(root.join(&stamp)).unwrap();
+        assert_eq!(standing(&index), SkillStanding::Orphan, "a directory stamp");
+        std::fs::remove_dir(root.join(&stamp)).unwrap();
+
+        // a stamp that is not wholly the delivery's proves nothing, even beside a good row
+        for text in [
+            format!("# ai-fleet-stamp/v1\n{row}"),
+            format!("\u{feff}{SHIPPED_STAMP_FORMAT}\n{row}"),
+            format!("{SHIPPED_STAMP_FORMAT}\n{row}{sha}\t{path}\tprofile\tai/repo/skills/sample/SKILL.md\n"),
+            format!("{SHIPPED_STAMP_FORMAT}\n{row}{sha}\t{path}\tskill\tai/repo/skills/other/SKILL.md\n"),
+            format!("{SHIPPED_STAMP_FORMAT}\n{row}{sha}\t{path}\tskill\n"),
+            format!("{SHIPPED_STAMP_FORMAT}\n{row}{row}"),
+            format!("{SHIPPED_STAMP_FORMAT}\n{row}{sha}\t.ai/repo/profiles/x.yaml\tprofile\tprofiles/y.yaml\n"),
+            format!(
+                "{SHIPPED_STAMP_FORMAT}\n{}\t{path}\tskill\tai/repo/skills/sample/SKILL.md\n",
+                sha.to_ascii_uppercase()
+            ),
+        ] {
+            write_stamp(&text);
+            assert_eq!(standing(&index), SkillStanding::Orphan, "{text}");
+        }
+        let fleet = ".ai/repo/skills/fleet-x/SKILL.md";
+        write_stamp(&format!(
+            "{SHIPPED_STAMP_FORMAT}\n{sha}\t{fleet}\tskill\tai/repo/skills/fleet-x/SKILL.md\n"
+        ));
+        assert!(shipped_rows(root, &stamp, ".ai/repo/skills", ".ai/repo/profiles").is_empty());
+        assert!(is_profile_name("deep-work") && is_profile_name("a_1") && !is_profile_name("-x"));
+
+        // edited since it was written: owed again
+        write_stamp(&format!("{SHIPPED_STAMP_FORMAT}\n{row}"));
+        std::fs::write(root.join(path), "the shipped bytes\na local edit\n").unwrap();
+        let skills = Skills::build(&index, &Ledger::empty());
+        assert_eq!(
+            skills.skill("sample").unwrap().standing,
+            SkillStanding::Orphan
+        );
+        assert!(skills.skill("sample").unwrap().shipped.is_none());
+        assert!(codes(&skills).contains(&"untested".to_string()));
     }
 
     #[test]

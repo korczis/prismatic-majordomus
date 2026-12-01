@@ -11,7 +11,12 @@
 # when their toolchain is absent, as the other cases do.
 . "$ROOT/test/lib.sh"
 S="$(mktemp -d "${TMPDIR:-/tmp}/mj95.XXXXXX")"; trap 'rm -rf "$S"' EXIT
-"$MJ" init >/dev/null; "$MJ" update >/dev/null
+"$MJ" init >/dev/null
+# the catalogue starts empty: the skill and the profile that invokes it, which every install
+# receives from the tool, go (their stamp rows stay, so update does not add them again); their
+# arrival is case 4790's
+rm -rf .ai/repo/skills/brainstorm .ai/repo/profiles/explore.yaml
+"$MJ" update >/dev/null
 mkdir -p lib && echo a > lib/a && git add -A >/dev/null && git commit -qm base
 # the two enforcements the policy declares, wired, so that doctor's verdict is about skills
 mkdir -p .githooks

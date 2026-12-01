@@ -1,0 +1,33 @@
+id: I4834
+title: "The shell floor is held where the code runs: case 3480 refuses bash-4-only variables and expansions, and the shell suite runs under bash 3.2"
+milestone: a-claim-stands-only-on-its-evidence
+slug: the-shell-floor-is-held-where-the-code-runs
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Extend case 3480 to refuse the bash-4-only constructs it does not yet read: an unguarded $BASHPID (bash 4.0; ${BASHPID:-...} stays allowed), the case-changing expansions ${x,,} ${x^^} ${x,} ${x^}, [[ -v ]], ;;& and ;& in case arms, and a negative index ${a[-1]}. Hold its scanner to a fixture carrying each. Add a test lane that runs a declared set of lifecycle cases (init, update, start, check, finish, context, watch) with bash resolved to /bin/bash 3.2 on macOS, through a PATH shim so that #!/usr/bin/env bash takes it, and make CI's macOS leg run that lane."
+why: "On 2026-11-28, in the exploration-closes-into-records delivery (I4821), a bare $BASHPID under set -u was added to mj_load_profile. Under the stock /bin/bash 3.2.57 it aborted start, check, finish and context with 'BASHPID: unbound variable' (rc 127), and doctor and watch with no message at all. Every local case passed, because test/run.sh and #!/usr/bin/env bash took Homebrew's bash 5, and case 3480 scans only for associative arrays, mapfile, readarray and GNU-only flags. Two independent reviewers found it by reading the code. The fix (mj_shell_pid_into) was proven by running the cases under a PATH shim to /bin/bash: 12 of 12, then 16 of 16 on the integrated branch."
+current_state: "Case 3480 (I3862) refuses declare -A, mapfile, readarray and listed GNU-only flags; no case refuses an unguarded $BASHPID or a case-changing expansion; the shell suite runs under whatever bash PATH yields first, which is bash 5 on every developer Mac with Homebrew and on ubuntu runners; case 4789 part 8 is the only case that runs lib code under /bin/bash, and on ubuntu /bin/bash is bash 5."
+desired_state: "Case 3480 fails on a fixture carrying each bash-4-only construct listed in the objective and passes on the tree; a named lane runs the lifecycle cases under /bin/bash 3.2 and is part of the macOS CI leg; rule project.portable-shell names the lane and the case and says what each holds."
+scope:
+  - ".ai/repo/project/issues/I4834.yaml"
+  - "test/cases/3480_the_shell_floor_is_bash_3_2_and_bsd_userland.sh"
+  - "test/run.sh"
+  - ".github/workflows"
+  - ".ai/repo/rules/project/portable-shell.v1.md"
+non_scope:
+  - "Raising the shell floor to bash 4 or 5"
+  - "Running the whole suite twice on every leg: the bash 3.2 lane is a declared subset on macOS"
+depends_on: []
+acceptance_criteria:
+  - "Case 3480 fails on a fixture carrying an unguarded $BASHPID, each case-changing expansion, [[ -v ]], ;;& and a negative array index, and passes on the tree"
+  - "A guarded ${BASHPID:-...} is not refused"
+  - "A lane runs the declared lifecycle cases with bash resolved to /bin/bash 3.2, and the macOS CI leg runs it"
+  - "Rule project.portable-shell names the lane and case 3480 and says what each holds"
+validation:
+  - "bash test/run.sh 3480_the_shell_floor_is_bash_3_2_and_bsd_userland"
+  - "scripts/ci/rule-proof-check"
+  - "majordomus plan validate"
+evidence_required:
+  - "case_the_shell_floor_is_bash_3_2_and_bsd_userland"
+created_at: 2026-11-29

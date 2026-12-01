@@ -40,6 +40,8 @@ intent:
   exemptions:
     - id: maintenance
       description: Upkeep no issue covers
+    - id: exploration
+      description: Reading, measuring or prototyping whose result is a finding and not a change to the product
 
 handover:
   required_sections: [Objective, Current State, Next Action]

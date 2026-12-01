@@ -1,0 +1,30 @@
+id: I4822
+title: "A brainstorm gathers each declared advisor's position before converging, and carries the disagreements into the record it closes into"
+milestone: exploration-closes-into-records
+slug: a-brainstorm-gathers-positions-before-converging
+priority: p3
+profile: deep-work
+parallel_safe: true
+objective: "When share/advisors.yaml or the layer declares reasoning advisors, the brainstorm skill asks each one for its position on the framed question before the worker's own is shown, through the reasoning capabilities that exist, and carries the disagreements into the intent or ADR it closes into (the positions themselves stay under .ai/local/state/reasoning); without advisors it says so."
+why: "Intent exploration-closes-into-records (the owner, 2026-11-28, session 4873c434-768a-41e5-b893-858b3beef7a0). The owner's proposal E, and the owner's standing preference to consult other models and peers."
+current_state: "The reasoning capabilities (docs/REASONING.md) already derive disagreement from positions, written under .ai/local/state/reasoning/<task>/; the brainstorm skill (I4819) says only to ask available workers."
+desired_state: "A brainstorm with two declared advisors carries both positions' divergent assumptions into its record; one with none says that no advisor was declared."
+scope:
+  - "share/skeleton/ai/repo/skills/brainstorm/SKILL.md"
+  - "test/cases"
+  - ".ai/repo/project/issues/I4822.yaml"
+non_scope:
+  - "New advisor transports"
+acceptance_criteria:
+  - "The skill names the reasoning command that gathers positions"
+  - "A test runs it with a fixture advisor"
+validation:
+  - "majordomus skills check"
+  - "bash test/run.sh 4799_a_brainstorm_gathers_positions_before_converging 4788_an_explore_task_closes_into_a_record 4790_a_shipped_profile_or_skill_reaches_every_layer"
+evidence_required:
+  - "positions_gathered_before_converging"
+depends_on:
+  - I4820
+serves:
+  - exploration-closes-into-records#positions-are-gathered-before-converging
+created_at: 2026-11-28

@@ -1,0 +1,28 @@
+id: exploration-closes-into-records
+title: "Every layer can brainstorm, and a brainstorm closes into records"
+slug: exploration-closes-into-records
+order: 570
+priority: p2
+problem: "On 2026-11-28 no layer Majordomus supervises had a mode or a procedure for exploring a question before building: the four shipped profiles are execution modes, no skill ships with the tool, and the editor projection that would make a skill reachable by name runs only on request. A brainstorm therefore happened in a conversation and was lost with it, or became an implementation without anyone deciding that it should."
+outcome: "The explore profile and the brainstorm skill ship with the tool and reach every layer, new and existing; a brainstorm reads the repository's records first, ends in proposed intents, questions and a decision, cannot change source, gathers peer positions when advisors exist, and is reached as /brainstorm in every provider the policy names."
+scope:
+  - "share/skeleton"
+  - "lib"
+  - "apps/majordomus-cli/src"
+  - ".ai/repo/profiles"
+  - ".ai/repo/skills"
+  - "docs"
+  - "test/cases"
+non_scope:
+  - "Planning or accepting the intents a brainstorm proposes"
+  - "The finish contracts of the four existing profiles"
+acceptance_criteria:
+  - "Every issue of this milestone is DONE or CANCELLED with its reason"
+  - "Each criterion of intent exploration-closes-into-records is proved by the case its issue names"
+validation:
+  - "bin/majordomus plan validate"
+  - "majordomus intent explain exploration-closes-into-records"
+evidence_required:
+  - "criteria_proved"
+created_at: 2026-11-28
+updated_at: 2026-11-28

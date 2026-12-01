@@ -1,0 +1,46 @@
+id: exploration-closes-into-records
+title: "Every layer can brainstorm, and a brainstorm closes into records instead of ending in a conversation"
+statement: "The owner, 2026-11-28, in a Claude Code session (4873c434-768a-41e5-b893-858b3beef7a0) of an adopting repository, asking for a brainstorm mode: 'prepni se do brainstorm mode (btw jaktoze majordomus + claude code integrace neobsahuje podobne jako prismatic platform skill/command/mode brainstorm?, primo v infered majordomus, takze kazdy projekt, ktery jej vyuziva ma tuto funkcionalitu, jaktoze to neni enforcovane? vzdyt to musi byt popsane i castecne implementovane)' (switch to brainstorm mode; why does the Majordomus and Claude Code integration have no brainstorm skill, command or mode like prismatic-platform's, inferred in Majordomus itself so that every project using it has it, and why is it not enforced). Measured at origin/master 649e41282d4 the same day: nothing in .ai/repo, docs, handbook, lib, share or the executable describes or implements it; the shipped profiles (debugging, deep-work, implementation, routine) are all execution modes whose finish contract asks for changes and a verify command; share/standard ships rules and no skill; init copies only the top-level files of share/skeleton/ai/repo/skills, so no skill reaches a new layer; the editor projection that would put /<skill> into .claude/skills runs only as the generate target editors; prismatic-platform's /brainstorm lives in its pre-Majordomus .aiad/commands and was never carried over. The owner's answer to the proposed design (an explore profile, a shipped brainstorm skill, records as the output, a guard against building, peer positions later): 'ano, rozpracujeme a dotahujeme, zacneme close back loops + nezapomen, ze nakonec bude evolve' (yes, develop it and finish it, start with closing the loops back, and remember that evolve comes at the end). The owner, 2026-11-28 at 13:31Z, answering in session 4873c434-768a-41e5-b893-858b3beef7a0 the question 'How should repos that are already supervised get the new explore profile and brainstorm skill? Your earlier order I4505 says that `majordomus update` must not add profiles to a layer that already has some. Adding a profile also changes the policy hash and restamps every projection in that repo once.' with the option 'update adds if missing (Recommended)': 'update adds a shipped profile or skill only when the layer has no file of that name, says so, and stamps it. I4505 gets amended to this rule (the review profile behaves the same). Every project gets brainstorm without doing anything.' What must become true: every layer Majordomus supervises has a working mode for exploring a question before anything is built, and a procedure for it that any provider reaches by name; the exploration starts from the records the repository already holds and ends in records of the kinds that already exist (a proposed intent per chosen option, a question per undecided one, a decision naming every rejected option and why), so that a brainstorm is never lost with its conversation and never silently becomes an implementation."
+invariants:
+  - "A brainstorm writes records of kinds that already exist (intents, questions, decisions); no new store and no new record kind"
+  - "Proposing an intent is not planning or accepting it: milestones and issues remain later work, and acceptance remains the owner's act"
+  - "A profile key is added only together with the code that reads it (ADR 0232)"
+  - "A shipped profile or skill never overwrites a file of the same name an adopter already has"
+  - "Decisions, questions and reasoning positions stay checkout-local under .ai/local; what proves a brainstorm closed is a tracked record, and the skill carries the substance of the local ones into it"
+non_goals:
+  - "An autonomous ideation agent, scoring engine or multi-agent fan-out shipped as part of the tool"
+  - "Porting prismatic-platform's /brainstorm command text, its agent registry or its orchestration contract"
+  - "Changing the finish contracts of the four existing profiles"
+milestones:
+  - "exploration-closes-into-records"
+satisfaction:
+  - id: a-brainstorm-has-a-mode
+    criterion: "A fresh install ships the explore profile; a task under it finishes completed only with a decision record of the task, is asked for no verify command while it changed nothing outside the layer, and is refused without one when it did; a fresh committed install still passes skills verify, because the shipped profile names no skill the install lacks (proof: test/cases/4788_an_explore_task_closes_into_a_record.sh, I4819)"
+    evidence: command
+    ref: "bash test/run.sh 4788_an_explore_task_closes_into_a_record"
+  - id: a-brainstorm-has-a-procedure
+    criterion: "The skill brainstorm opens its task under the explore profile (bound with --intent, or with the exploration exemption where the policy declares it), reads the repository's records before the first option, states the criteria before the options, produces three or more options, and closes each one into an intent, a question or the decision; a test names it, and the explore profile invokes it (proof: test/cases/4788, majordomus skills show brainstorm, I4819)"
+    evidence: command
+    ref: "majordomus skills show brainstorm"
+  - id: every-layer-receives-it
+    criterion: "A fresh init seeds the explore profile and the brainstorm skill, and majordomus update adds either to an existing layer only when the layer has no file of that name, says so and stamps it (the owner's answer of 2026-11-28; I4505 amended to the same rule); a same-named local file is kept and named; a second update writes nothing; a stamped, unedited shipped skill is proved by the tool in both the shell doctor and the executable's skills verify, so it is no orphan in the adopter; the shipped explore profile names the skill from the change that ships it (planned proof: I4820)"
+    evidence: command
+    ref: "majordomus intent explain exploration-closes-into-records"
+  - id: a-brainstorm-builds-nothing
+    criterion: "Under the explore profile, start refuses a scope entry outside the record sections (.ai/repo/project, .ai/repo/adrs), and check and finish count every other touched path, including the rest of .ai/, as a change that refuses completed with the path and the way out (finish partial, then implement under its own profile); the refusal of effects beyond reading and records is I4505's grants.effects and I4506's executor, not a second mechanism (planned proof: I4821)"
+    evidence: command
+    ref: "majordomus intent explain exploration-closes-into-records"
+  - id: positions-are-gathered-before-converging
+    criterion: "When the repository declares reasoning advisors, a brainstorm gathers each one's position on the framed question before the worker's own is shown, and the disagreements are kept in the decision; without advisors this is said, never skipped silently (planned proof: I4822)"
+    evidence: command
+    ref: "majordomus intent explain exploration-closes-into-records"
+  - id: the-procedure-is-reached-by-name
+    criterion: "In every adopting layer, majordomus update writes one pointer per workflow skill (and none per command or module) for each provider the policy's projections name - .claude/skills for Claude Code, .agents/skills for the others - keeps and names a hand-written file of the same name, says so when the executable is absent, and writes nothing on a second run (planned proof: I4823)"
+    evidence: command
+    ref: "majordomus intent explain exploration-closes-into-records"
+  - id: every-option-is-closed
+    criterion: "A completed, partial or blocked explore finish requires at least one tracked record the task wrote - an intent under .ai/repo/project/intents or an ADR under .ai/repo/adrs, attributed by the files the task touched since its head - beside the task's decision; an open question counts toward partial only; the brainstorm skill writes each rejected option and its reason into the intent's non_goals or the ADR's alternatives, carries open questions into the record, and publishes the checkout-local remainder through continuity; finish lists every record the task wrote (planned proof: I4824)"
+    evidence: command
+    ref: "majordomus intent explain exploration-closes-into-records"
+created_at: 2026-11-28
+updated_at: 2026-11-28
