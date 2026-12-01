@@ -62,6 +62,9 @@ SRV=""
 trap 'serve_down' EXIT
 # walk N: one server and one walk, its browser reading in cov-N
 walk() {
+  # each walk starts from a server that has accepted nothing, as the first did: the journal an
+  # earlier walk's server wrote (I4480) would answer its executions, and their keys, again
+  rm -rf .ai/local/state/executions
   serve_up "serve-$1.out" "serve-$1.err" || exit 1
   mkdir -p "shots-$1"
   rc=0

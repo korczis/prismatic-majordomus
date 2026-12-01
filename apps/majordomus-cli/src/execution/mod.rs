@@ -39,13 +39,18 @@
 //! another session holds the scope, given back at the final state. With no mesh it runs
 //! unclaimed and says so.
 //!
-//! What it is not: a job system. There is no durable queue, no retry, no schedule and no
-//! execution that outlives the process that accepted it. The store says so — its limits
-//! are typed and its behaviour at each limit is defined — and [`store::Limits`] is where a
-//! durable store would be substituted, because nothing above it names a `Mutex`.
+//! A server journals what it accepted (`durable`, I4480): every execution and every event
+//! is appended under `.ai/local/state/executions/`, bounded by [`store::Limits`], and the
+//! next server reads it back, answering an execution that had not finished as
+//! `unknown_outcome` rather than as absent.
+//!
+//! What it is not: a job system. There is no durable queue, no retry and no schedule: an
+//! execution read back from the journal is a record, and nothing runs it again. The store
+//! says so — its limits are typed and its behaviour at each limit is defined.
 
 pub mod claim;
 pub mod confirmation;
+pub(crate) mod durable;
 pub mod engine;
 pub mod event;
 pub mod model;
@@ -54,6 +59,7 @@ pub mod redact;
 pub mod sink;
 pub mod store;
 
+pub use durable::JournalStatus;
 pub use engine::{ExecutionEngine, StartOptions, SubmitError, Submitted};
 pub use event::{EventPayload, ExecutionEvent, PROTOCOL_VERSION};
 pub use model::{

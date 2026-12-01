@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "69c01abed4dfe02456e092aaad9381190b03931543ae1e04b361c30f1f5b71ea",
+    "fingerprint": "f1903f94133d9d529bfb55e8c4296dbee1d144a413ca3088fba85ecc2fa45cbf",
     "summary": {
-      "total": 4170,
+      "total": 4171,
       "builtin": 237,
-      "declarative": 3933,
+      "declarative": 3934,
       "by_kind": {
         "command": 44,
         "query": 193,
-        "resource": 3933
+        "resource": 3934
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 72,
-        "implemented": 3943
+        "implemented": 3944
       },
       "mcp_tools": 220,
-      "mcp_resources": 3991,
+      "mcp_resources": 3992,
       "http_routes": 224,
       "cli_commands": 130,
       "modules": 96,
@@ -35325,6 +35325,17 @@
                   "$ref": "#/$defs/ExecutionView"
                 },
                 "description": "The executions, newest first."
+              },
+              "journal": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/JournalStatus"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "What the execution journal said when this server started (I4480): how many\nexecutions an earlier server accepted were read back, how many of them now read\n`unknown_outcome`, and how many lines could not be read. Absent when this process\nkeeps no journal (a command run alone, not a server)."
               }
             },
             "required": [
@@ -35935,6 +35946,54 @@
                   "cockpit"
                 ],
                 "description": "Where to read more about one execution, in this server's own terms.\n\nEvery value is derived from the registry's declared routes and from the live channel's\nown constant, so a route that moves moves here too and no client holds a path this\nserver does not serve."
+              },
+              "JournalStatus": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "The directory, relative to the checkout's root."
+                  },
+                  "recovered": {
+                    "type": "integer",
+                    "format": "uint",
+                    "minimum": 0,
+                    "description": "How many executions were read back when this server started."
+                  },
+                  "unknown_outcome": {
+                    "type": "integer",
+                    "format": "uint",
+                    "minimum": 0,
+                    "description": "How many of those had not finished and now read `unknown_outcome`: the process that\naccepted them ended, and whether their work happened is not known."
+                  },
+                  "damaged_lines": {
+                    "type": "integer",
+                    "format": "uint",
+                    "minimum": 0,
+                    "description": "How many lines could not be read (a torn last line, a line of another version) and\nwere passed over."
+                  },
+                  "unreadable_files": {
+                    "type": "integer",
+                    "format": "uint",
+                    "minimum": 0,
+                    "description": "How many files held nothing an execution could be rebuilt from, and were removed."
+                  },
+                  "write_failures": {
+                    "type": "integer",
+                    "format": "uint",
+                    "minimum": 0,
+                    "description": "How many writes to the journal failed since this server started. A failed write never\nfails an execution; it is counted here and logged."
+                  }
+                },
+                "required": [
+                  "path",
+                  "recovered",
+                  "unknown_outcome",
+                  "damaged_lines",
+                  "unreadable_files",
+                  "write_failures"
+                ],
+                "description": "What the journal said when the store opened it, for `executions.list` and the log.\n\n```\nuse majordomus_cli::execution::JournalStatus;\nlet status = JournalStatus::default();\nassert_eq!((status.recovered, status.damaged_lines), (0, 0));\n```"
               }
             }
           }
@@ -101877,7 +101936,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1346,
+        "capabilities": 1347,
         "capability_ids": []
       },
       {
@@ -102587,7 +102646,7 @@
     ]
   },
   "index": {
-    "fingerprint": "d2846338d5013f43d19670803d17f26b812708bf541a1dda08757c4427ab3ae5",
+    "fingerprint": "00c0096392c8e66af3f0d970dd9c26d8f39c9e8f9ab40c7a71336434e24e03da",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102627,7 +102686,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 47,
-      "issue": 1346,
+      "issue": 1347,
       "knowledge": 233,
       "mesh-declaration": 1,
       "milestone": 121,
@@ -110055,7 +110114,7 @@
         "title": "Executions — watching a capability call happen",
         "path": "docs/EXECUTIONS.md",
         "source_class": "document",
-        "bytes": 48401
+        "bytes": 53162
       },
       {
         "uri": "majordomus://document/docs/EXTRACTION_REPORT.md",
@@ -110262,7 +110321,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 148919
+        "bytes": 148927
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127279,7 +127338,7 @@
         "path": ".ai/repo/project/issues/I4480.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5132
+        "bytes": 5432
       },
       {
         "uri": "majordomus://issue/I4481",
@@ -129084,6 +129143,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 4039
+      },
+      {
+        "uri": "majordomus://issue/I4924",
+        "kind": "issue",
+        "identity": "I4924",
+        "title": "A forge that answers 201 with a chunked body opens a pull request devtask.deliver reads, not one it calls \\\"not a pull request\\\"",
+        "description": "Make mcp::bridge::request_json_within read a reply body sent with Transfer-Encoding: chunked as well as one sent with Content-Length, so that devtask.deliver (I4881) reads the pull request a forge opened whatever framing the forge chose.",
+        "path": ".ai/repo/project/issues/I4924.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2761
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -143546,7 +143616,7 @@
         "identity": "test/cases/4873_the_ui_implement_walk_reads_an_issue.sh",
         "path": "test/cases/4873_the_ui_implement_walk_reads_an_issue.sh",
         "source_class": "case",
-        "bytes": 8728
+        "bytes": 8950
       },
       {
         "uri": "majordomus://test/test/cases/4874_the_browser_coverage_gate_refuses_an_unrun_line.sh",
@@ -146039,7 +146109,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1346
+      "objects": 1347
     },
     {
       "name": "knowledge",

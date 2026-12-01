@@ -282,6 +282,12 @@ pub struct ExecutionList {
     pub live_channels: usize,
     /// The executions, newest first.
     pub executions: Vec<ExecutionView>,
+    /// What the execution journal said when this server started (I4480): how many
+    /// executions an earlier server accepted were read back, how many of them now read
+    /// `unknown_outcome`, and how many lines could not be read. Absent when this process
+    /// keeps no journal (a command run alone, not a server).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub journal: Option<crate::execution::JournalStatus>,
 }
 
 fn executions_list(ctx: &Context, input: ListInput) -> Result<ExecutionList, CapabilityError> {
@@ -299,6 +305,7 @@ fn executions_list(ctx: &Context, input: ListInput) -> Result<ExecutionList, Cap
             .into_iter()
             .map(|e| ExecutionView::of(ctx, e))
             .collect(),
+        journal: store.journal_status(),
     })
 }
 
@@ -327,7 +334,7 @@ fn executions_get(ctx: &Context, input: GetInput) -> Result<ExecutionView, Capab
         .map(|e| ExecutionView::of(ctx, e))
         .ok_or_else(|| {
             CapabilityError::NotFound(format!(
-                "no execution {id} in this process; executions live as long as the server that ran them"
+                "no execution {id} here; a server keeps what it and the servers of this checkout before it accepted, as long as the bound holds them"
             ))
         })
 }

@@ -1,0 +1,34 @@
+id: I4924
+milestone: the-ui-implements-through-the-mesh
+title: "A forge that answers 201 with a chunked body opens a pull request devtask.deliver reads, not one it calls \"not a pull request\""
+slug: a-chunked-forge-reply-is-read-whole
+priority: p2
+profile: implementation
+parallel_safe: true
+serves:
+  - "any-work-is-implemented-from-the-ui-through-the-mesh#the-output-streams-to-the-browser"
+objective: "Make mcp::bridge::request_json_within read a reply body sent with Transfer-Encoding: chunked as well as one sent with Content-Length, so that devtask.deliver (I4881) reads the pull request a forge opened whatever framing the forge chose."
+why: "request_json_within (apps/majordomus-cli/src/mcp/bridge.rs, the loop after parse_head) bounds the body only by the Content-Length header: with none, it feeds the raw bytes, chunk-size lines included, to the JSON reader. A forge or a proxy in front of it that answers 201 Created with a chunked body therefore reads as a body that does not parse, and devtask.deliver (apps/majordomus-cli/src/capability/builtin/devtask.rs, the opened match after the forge POST) answers \"forge: <path> answered 201, not a pull request\" for a pull request that was opened: the run reports a failed delivery, and a retry asks the forge to open a second one. Found by I4882's builder."
+current_state: "Read on ba764cd0c09 (I4882's head): ParsedHead carries due only from content-length; there is no transfer-encoding branch, and the devtask fixture forge (test/fixtures/forge) answers with Content-Length, so no test meets a chunked reply."
+desired_state: "A 201 with a chunked body is read whole, bounded by ReplyBound as a Content-Length body is, and devtask.deliver reports the pull request it opened; a malformed chunk is refused by name rather than read as JSON."
+scope:
+  - "apps/majordomus-cli/src/mcp/bridge.rs"
+  - "apps/majordomus-cli/tests/mcp_bridge_resend.rs"
+  - "test/fixtures/forge"
+  - ".ai/repo/project/issues/I4924.yaml"
+non_scope:
+  - "Any other change to devtask.deliver"
+  - "HTTP/2 or a client library in place of the bridge's own HTTP/1.1"
+depends_on:
+  - "I4881"
+acceptance_criteria:
+  - "A forge answering 201 with Transfer-Encoding: chunked and the pull request's JSON split over several chunks is read as that pull request, and devtask.deliver reports its number and URL"
+  - "A chunked body past ReplyBound.bytes is refused as oversized, as a Content-Length body is"
+  - "A malformed chunk size is refused with a message that names it, never fed to the JSON reader"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mcp::bridge"
+  - "majordomus plan validate"
+evidence_required:
+  - "apps/majordomus-cli/src/mcp/bridge.rs"
+created_at: 2026-12-01
+updated_at: 2026-12-01

@@ -288,6 +288,14 @@ impl SharedServer {
         // threads, and a declaration that is absent, disabled or malformed leaves the
         // runtime inactive with the reason `mesh.status` reports.
         activate_mesh(&ctx_for_mesh, version, &url, hosting);
+        // The executions an earlier server of this checkout accepted (I4480), read back
+        // before the first request, so that a client that asks after a restart is answered
+        // `unknown_outcome` for one that had not finished rather than told it never existed.
+        // A journal that cannot be opened leaves the store in memory, said once.
+        let root = std::path::Path::new(&ctx_for_mesh.index.repository.root);
+        if let Err(e) = ctx_for_mesh.executions.store().open_journal(root) {
+            tracing::warn!(error = %e, "the execution journal could not be opened; executions are kept in memory only");
+        }
         // what it serves is read off the resolution, so this line cannot name a route the
         // process does not have or miss one it does
         let surfaces = router.served()?.summary(&url);
@@ -412,7 +420,7 @@ impl SharedServer {
         let ctx = self.live.current();
         crate::idle::Activity {
             peers: self.peers_attached().max(ctx.peers.len()),
-            executions: ctx.executions.store().active(),
+            executions: ctx.executions.store().working(),
             channels: server::open_channels(),
             client_request: server::used_within(window),
         }
