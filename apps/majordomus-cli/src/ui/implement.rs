@@ -339,7 +339,7 @@ mod tests {
         };
         assert_eq!(
             ids("issue", "I0001"),
-            [first.clone()],
+            std::slice::from_ref(&first),
             "its own run, and no other capability's"
         );
         assert_eq!(
@@ -348,7 +348,7 @@ mod tests {
             "oldest first"
         );
         assert_eq!(ids("milestone", "m-loop"), [looping]);
-        assert_eq!(ids("intent", "the-goal"), [served.clone()]);
+        assert_eq!(ids("intent", "the-goal"), std::slice::from_ref(&served));
         assert!(ids("intent", "another").is_empty());
         let known = &known_runs(&ctx, "issue", "I0001")[0];
         assert_eq!(known["issue"], "I0001");

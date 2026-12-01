@@ -78,7 +78,16 @@ pub const MAX_CONNECTIONS: usize = 64;
 /// store, not the replay.
 pub const MAX_REPLAY: usize = 1_000;
 
-/// One execution's events the bound dropped before a replay, by sequence (I4883).
+/// One execution's events the bound dropped before a replay, by sequence (I4883): what a
+/// client that asked from before them will never be written, said in `stream.ready` so a page can
+/// name the range rather than show a history that silently starts in the middle.
+///
+/// ```
+/// use majordomus_cli::http::events::DroppedEvents;
+/// let gone = DroppedEvents { execution_id: "x-20261201T000000Z-0a1b2c3d".into(), from: 1, to: 40 };
+/// let wire = serde_json::to_value(&gone).unwrap();
+/// assert_eq!((wire["from"].as_u64(), wire["to"].as_u64()), (Some(1), Some(40)));
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct DroppedEvents {
     /// The execution.
@@ -842,6 +851,28 @@ mod tests {
             store.get(&id).map(|e| e.state),
             Some(ExecutionState::Succeeded)
         );
+    }
+
+    /// A connection to an execution this store does not hold — one forgotten by the bound, or
+    /// not started yet — replays nothing, and says nothing was dropped (I4883): there is no
+    /// history to name a range of.
+    #[test]
+    fn a_connection_to_an_execution_the_store_does_not_hold_replays_nothing() {
+        let store = Arc::new(ExecutionStore::new(Limits::default()));
+        let id = crate::execution::ExecutionId::fresh();
+        let accepted = accept(
+            &store,
+            &upgrade_request(&format!("{PATH}?execution={id}&after=0")),
+        )
+        .expect("accepted");
+        let sink = SharedSink::new(10);
+        accepted.serve_until(Box::new(sink.clone()), || true);
+        let frames = sink.frames();
+        let ready: serde_json::Value = serde_json::from_str(&frames[0]).unwrap();
+        assert_eq!(ready["type"], "stream.ready");
+        assert_eq!(ready["data"]["replayed"], 0);
+        assert_eq!(ready["data"]["truncated"], false);
+        assert!(ready["data"].get("dropped").is_none(), "{ready}");
     }
 
     /// A connection that follows every execution replays nothing: there is no single
