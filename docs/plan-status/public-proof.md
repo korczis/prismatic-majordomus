@@ -160,3 +160,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3766` | shares site/templates/components.html with I3793; they may not run concurrently |
 | WARN | `scope_conflict` | `I3766` | shares scripts/ci/homepage-check with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I3766` | shares scripts/ci/homepage-check with I4812; they may not run concurrently |
+| WARN | `scope_conflict` | `I4858` | shares README.md with I4943; they may not run concurrently |

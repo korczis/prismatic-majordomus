@@ -4,7 +4,7 @@
 # (ADR 0050, ADR 0067). Which machines it lists is this repository's reviewed decision.
 # A machine whose key is not listed below opens no socket at all (I2261); `majordomus mesh
 # enrol` adds a machine's key, and the skeleton `majordomus init` seeds is this shape with
-# an empty list (ADR 0137).
+# an empty list (ADR 0221).
 # docs/MESH.md, "This repository's mesh", says what is on, what travels, and how to add
 # a machine.
 #
@@ -26,8 +26,8 @@
 # address does not. Multicast cannot cross the tailnet, and the macOS firewall drops it
 # inbound, which is why the hubs exist. Every server registers with every hub it can
 # reach, one thread per hub and a 5-second bound per request; a hub that does not answer
-# is asked less and less often (the interval doubles per failure, up to eight times) and
-# stops nothing else.
+# is asked less and less often (the interval doubles per failure, at most three times, to
+# eight times the interval) and stops nothing else.
 #
 # What the declaration says who may link, the host firewall says what reaches the socket
 # at all, and the two drifted: on 2026-10-08 lundra, a declared hub, ran ufw with default

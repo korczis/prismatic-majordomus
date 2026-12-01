@@ -37,6 +37,6 @@ not.
 
 ## Verification
 
-`majordomus generate --check`, `majordomus editors status`, `cargo test --lib editors::`, and
+`majordomus generate --check`, `majordomus run editors.status`, `cargo test --lib editors::`, and
 `scripts/site-check`.
 {% endraw %}

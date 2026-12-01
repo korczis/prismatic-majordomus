@@ -88094,6 +88094,63 @@
         }
       },
       {
+        "id": "majordomus://issue/I4943",
+        "kind": "issue",
+        "label": "I4943",
+        "summary": "The mesh docs say what the code does: self-update is a design, the replicated kinds, routes, tools and commands are complete, and backoff, version refusals, ADR cites and the init default are stated as built",
+        "route": "/cockpit/objects/issue/i4943",
+        "source": ".ai/repo/project/issues/I4943.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "docs/MESH.md describes hubs following the release as the design of ADR 0161, not implemented, citing I2720, I2721 and I2722",
+            "The Guarantees section lists every event kind mesh/journal.rs replicates as replicated",
+            "The HTTP and MCP lists name every route and tool capability/builtin/mesh.rs declares except mesh.graph",
+            "\\\"Operating it\\\" names `mesh allocate`, `mesh who` and `mesh build-cache` in prose, adding no unproven command line",
+            "The backoff is described as at most three doublings to eight times the interval, in docs/MESH.md and .ai/repo/mesh/majordomus.yaml",
+            "A `version` refusal is explained as the peer advertising a protocol outside 1..2, this executable being the older one",
+            "No document this issue touches cites ADR 0137; the init-seeded declaration cites ADR 0221",
+            "docs/ENTRY.md says peers.list gathers every checkout's board",
+            "The essays say https hubs and seeds use TLS and that init seeds an enabled, empty-allowlist declaration",
+            "README.md and the mesh-off-by-default note say an unlisted machine opens no socket under the seeded declaration",
+            "The rule and the claim page name `majordomus run editors.status` and `deploy.get` instead of commands that do not exist"
+          ],
+          "created_at": "2026-12-01",
+          "depends_on": [],
+          "desired_state": "Every mesh statement this issue touches is one the code at that commit makes true, and every command, route and tool it names exists.",
+          "evidence_required": [],
+          "milestone": "the-mesh-works-out-of-the-box",
+          "non_scope": [
+            "Any change to apps/majordomus-cli/src",
+            "Regenerating docs/generated, site/content or docs/SITE_CLAIMS.md: the next derivation does",
+            "Listing mesh.graph on the HTTP and MCP surfaces: I4938 adds it",
+            "docs/ENTRY.md lines 94-120: I4938 edits that block and names the case file there"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4943.yaml",
+            "docs/MESH.md",
+            "docs/ENTRY.md",
+            "README.md",
+            "docs/claims/mesh-off-by-default.md",
+            "docs/CLAIMS.yaml",
+            "site/content-src/many-machines-one-journal.md",
+            "site/content-src/mnoho-stroju-jeden-denik.md",
+            ".ai/repo/rules/project/every-domain-is-a-skill.v1.md",
+            "docs/claims/obligation-establishment.md",
+            ".ai/repo/mesh/majordomus.yaml"
+          ],
+          "serves": [],
+          "slug": "the-mesh-docs-say-what-the-code-does",
+          "validation": [
+            "scripts/ci/reference-check",
+            "scripts/ci/doc-command-check",
+            "scripts/ci/english-only-check"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -160480,6 +160537,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4943",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4943",
+        "target": "majordomus://milestone/the-mesh-works-out-of-the-box",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -173596,8 +173663,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4690,
-      "edges": 10564,
+      "nodes": 4691,
+      "edges": 10566,
       "acyclic": false,
       "truncated": false
     }

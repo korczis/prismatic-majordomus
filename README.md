@@ -429,9 +429,10 @@ other, a handover published on one is consumed on another, and the claims of a r
 that stops beating expire everywhere. Exclusivity is admission on the runtime that takes the
 claim plus a deterministic naming of the winner when two claims meet, not a lock across
 machines: there is no fencing yet, and an expired claim can return when its runtime beats
-again (milestone `mesh-journal-converges`). The whole subsystem is **off until the
-repository commits an enabled `mesh` declaration** with the keys to trust, so the default
-posture — nothing leaves the machine — holds until a person decides otherwise.
+again (milestone `mesh-journal-converges`). `majordomus init` seeds an enabled `mesh`
+declaration with an empty trust list, and a machine whose own key is not listed in it **opens
+no mesh socket at all** (I2261, ADR 0221), so nothing leaves a machine until `majordomus mesh
+enrol` lists its key and a person commits that change.
 
 ```mermaid
 flowchart LR

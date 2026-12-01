@@ -859,7 +859,7 @@ This repository runs its own mesh: `.ai/repo/mesh/majordomus.yaml` is committed 
 this repository's reviewed decision about who is listed. The tool's default is the same shape
 with an empty trust list: `majordomus init` seeds `mesh.yaml` in `.ai/repo/mesh/`, enabled and
 `deny_unknown`, so nothing opens until a machine runs `majordomus mesh enrol` and the change
-is committed (ADR 0137; the guarantee `mesh-off-by-default`).
+is committed (ADR 0221; the guarantee `mesh-off-by-default`).
 
 | | declared |
 |---|---|
@@ -883,7 +883,8 @@ router has since handed it `.91`, so for a while no Mac reached it. Multicast ca
 the tailnet, and the macOS firewall drops it inbound, so the hubs are how machines on different
 segments find each other. Every server registers with every hub it can reach, one thread per
 hub with a 5-second bound per request. A hub that does not answer is asked less and less often
-— the 30-second interval doubles per failure, up to eight times — and delays nothing else: a
+— the 30-second interval doubles per failure, at most three times, to eight times the
+interval — and delays nothing else: a
 server whose six hub addresses are all unreachable starts, discovers and links over multicast, and
 answers requests, exactly as one with none (`mesh status` shows the `rendezvous` provider
 `running` with `sent 0`).
@@ -978,13 +979,16 @@ step as `ExecStartPre=+…`, which gives that one command
 full privileges while MinIO keeps its user. A firewall is checked by its rules (`sudo iptables
 -S INPUT | grep 9000`), never by the state of the unit that should have written them.
 
-**Hubs follow the release (ADR 0161).** A hub is a node like any other: with `follow: stable`
-it keeps its installed Majordomus at the version `releases/latest.json` names, restarts onto it
-under its service manager when no session is attached or after a bounded grace, checks its
-readiness and a live `mesh verify` round, and rolls back to the previous version by itself when
-either fails, naming node, version and failed check on the board. A typed capability writes
-the systemd unit and the launchd agent (I2722). Until that lands, the release seat upgrades the
-hubs by hand after each release and reads each version back.
+**Hubs follow the release (ADR 0161, proposed).** This is the design, and none of it is
+implemented yet: no executable reads `follow: stable`, and `self update` does not exist
+(docs/DISTRIBUTION.md). A hub is to be a node like any other: with `follow: stable` it would
+keep its installed Majordomus at the version `releases/latest.json` names (I2720, I2721),
+restart onto it under its service manager when no session is attached or after a bounded
+grace, check its readiness and a live `mesh verify` round, and roll back to the previous
+version by itself when either fails, naming node, version and failed check on the board; a
+typed capability would write the systemd unit and the launchd agent (I2722; milestone
+`safe-self-update`). Until that lands, the release seat upgrades the hubs by hand after each
+release and reads each version back.
 
 **Turning it off.** Commit `enabled: false`; a server started after that opens nothing,
 `mesh status` says why, and the briefing says `Mesh: off, as declared`. That reverses ADR 0059,
@@ -1207,6 +1211,16 @@ majordomus mesh review answer <request-key> --session s2 --verdict approved
 majordomus mesh review withdraw <request-key> --session s1 --note 'superseded by the rebuilt head'
 ```
 
+Three more belong to the same group. `majordomus mesh allocate` reserves the next issue, case
+or ADR number for a session with one exclusive claim on its id key, after surveying the tree,
+the worktrees, every ref and the journal, and exits 10 when no server runs the mesh. `majordomus
+mesh who <subject>` names the session, board peer, issue and address behind a pid, `host:pid`,
+run tag, issue or path, and exits 10 when no evidence names one. `majordomus mesh build-cache`
+answers what each dependency install and build directory is cached under (`key`), this
+machine's sccache client configuration (`env`), restores and saves an install around its
+command (`ensure`), and plans a provider's host layer (`provision`; [Build-cache
+offers](#build-cache-offers)).
+
 Every command has `--format json`, which prints the capability's answer unchanged.
 
 **Paging the raw journal.** `mesh events` walks the journal by arrival. Each answer carries a
@@ -1228,15 +1242,16 @@ event stamped at or below it that arrives later; `newest` answers the journal's 
 and the cursor of everything held, from which a reader follows what comes next.
 
 **HTTP and OpenAPI.** `GET /api/v1/mesh`, `/nodes`, `/identity`, `/doctor`, `/firewall?port=`, `/cooperation`,
-`/peers`, `/peer?runtime=`, `/state`, `/events?cursor=&after=&limit=&newest=`; `POST /api/v1/mesh/register`,
-`/verify`, `/sessions`, `/sessions/close`, `/claims`, `/claims/release`, `/handovers`,
+`/peers`, `/peer?runtime=`, `/state`, `/events?cursor=&after=&limit=&newest=`, `/records`, `/who`,
+`/build-cache/env`, `/build-cache/key`; `POST /api/v1/mesh/register`, `/enrol`,
+`/verify`, `/sessions`, `/sessions/close`, `/claims`, `/claims/release`, `/beats`, `/records`, `/handovers`,
 `/handovers/consume`, `/reviews`, `/reviews/answer`, `/reviews/withdraw`, `/link/hello`, `/link/sync`. The schemas
 are in `/openapi.json`, generated from the capability declarations.
 
-**MCP.** `majordomus_mesh`, `_nodes`, `_identity`, `_doctor`, `_firewall`, `_register`, `_cooperation`, `_peers`,
-`_peer`, `_state`, `_events`, `_verify`, `_session_open`, `_session_close`, `_claim`,
-`_release`, `_handover_publish`, `_handover_consume`, `_review_request`, `_review_answer`,
-`_review_withdraw`. An
+**MCP.** `majordomus_mesh`, `_nodes`, `_identity`, `_enrol`, `_doctor`, `_firewall`, `_register`, `_cooperation`, `_peers`,
+`_peer`, `_state`, `_events`, `_verify`, `_who`, `_session_open`, `_session_close`, `_claim`,
+`_release`, `_beat`, `_records`, `_record_write`, `_handover_publish`, `_handover_consume`,
+`_review_request`, `_review_answer`, `_review_withdraw`, `_build_cache_env`, `_build_cache_key`. An
 agent claims work with `majordomus_mesh_claim` instead of inventing a coordination channel;
 without a `session` the call acts for the agent's own board session.
 
@@ -1257,8 +1272,9 @@ the same capabilities from their Capabilities pages.
    until `mesh firewall` says otherwise.
 2. **`mesh status`** — discovery. No nodes: multicast is not routed between the machines;
    declare `cooperation.seeds` or a rendezvous. Rising `signature` refusals: a broken or
-   hostile sender. `version` refusals: a peer runs an executable older than discovery
-   protocol 2.
+   hostile sender. `version` refusals: a peer advertises a discovery protocol outside the
+   range this executable reads (1 to 2), so this executable is the older one — upgrade it. An
+   executable that reads only version 1 counts every version-2 advertisement this way.
 3. **`mesh peers`** / **`mesh.cooperation`** — links and refusals. `repository_mismatch`: the
    runtimes serve different repositories, or one is a shallow clone or fork with a different
    identity — compare `mesh doctor`'s repository line on both. `untrusted`: add the key to
@@ -1338,7 +1354,10 @@ state across every surface.
 Not guaranteed: exactly-once delivery; strong consistency or linearisable claims; availability of
 a claim during a partition beyond each side's view; confidentiality on the wire; WAN operation,
 NAT traversal or routed multicast; compatibility with executables older than discovery protocol 2
-and link protocol 1; replication of anything but session metadata, claims, handovers and reviews.
+and link protocol 1; replication of anything but the journal's event kinds
+([Events, ordering and deduplication](#events-ordering-and-deduplication)): session metadata
+and beats, claims, handovers, reviews, build-cache offers, build-host observations and typed
+records.
 
 ## Extending it
 
