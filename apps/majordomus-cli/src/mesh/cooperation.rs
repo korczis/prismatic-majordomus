@@ -361,6 +361,54 @@ struct Table {
     workers: BTreeMap<String, Arc<AtomicBool>>,
 }
 
+/// What a link worker leaves behind, however its thread ends (I4942). Its entry in the
+/// table's `workers` is what keeps the next reconcile from starting a second worker for the
+/// same target; an entry left by a worker that panicked, or by a spawn that failed, kept
+/// that target from ever being dialed again while the thread count still counted it. The
+/// guard removes the entry it was made for — not a newer one for the same target — gives
+/// the thread back to the count, and counts and says a panic.
+struct WorkerGuard {
+    me: Arc<Cooperation>,
+    id: String,
+    flag: Arc<AtomicBool>,
+}
+
+impl Drop for WorkerGuard {
+    fn drop(&mut self) {
+        if std::thread::panicking() {
+            self.me.counters.panics.fetch_add(1, Ordering::SeqCst);
+            tracing::error!(
+                runtime_id = %self.me.own_key,
+                target = %self.id,
+                "mesh link worker panicked; its target is dialed again at the next heartbeat"
+            );
+        }
+        let mut table = self
+            .me
+            .table
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if table
+            .workers
+            .get(&self.id)
+            .is_some_and(|flag| Arc::ptr_eq(flag, &self.flag))
+        {
+            table.workers.remove(&self.id);
+        }
+        drop(table);
+        self.me.counters.threads.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
+/// A panic's payload as text: the `&str` or `String` a `panic!` carries, else a placeholder.
+fn panic_text(panic: &(dyn std::any::Any + Send)) -> String {
+    panic
+        .downcast_ref::<&str>()
+        .map(|s| (*s).to_string())
+        .or_else(|| panic.downcast_ref::<String>().cloned())
+        .unwrap_or_else(|| "a panic with no message".into())
+}
+
 #[derive(Default)]
 struct Counters {
     handshakes_out: AtomicU64,
@@ -376,6 +424,7 @@ struct Counters {
     peers_expired: AtomicU64,
     claims_refused: AtomicU64,
     threads: AtomicU64,
+    panics: AtomicU64,
     refused_in: Mutex<BTreeMap<RefusalCode, u64>>,
     refused_out: Mutex<BTreeMap<RefusalCode, u64>>,
 }
@@ -604,6 +653,11 @@ pub struct CooperationCounters {
     pub claims_refused: u64,
     /// Cooperation threads alive now.
     pub threads: u64,
+    /// Cooperation threads that panicked: a link worker whose target is dialed again by the
+    /// next reconcile, or a supervisor tick that is run again at the next heartbeat (I4942).
+    /// Anything but zero is a defect to report; the runtime keeps working.
+    #[serde(default)]
+    pub panics: u64,
     /// Hellos and syncs this runtime refused, by code.
     pub refused_in: BTreeMap<RefusalCode, u64>,
     /// Refusals this runtime received or applied to a welcome, by code.
@@ -2128,32 +2182,56 @@ impl Cooperation {
         }
         let me = Arc::clone(self);
         me.counters.threads.fetch_add(1, Ordering::SeqCst);
-        let _ = std::thread::Builder::new()
+        let spawned = std::thread::Builder::new()
             .name("majordomus-mesh-cooperation".into())
             .spawn(move || {
                 tracing::info!(runtime_id = %me.own_key, repository_id = %me.repository.id, "mesh cooperation started");
                 let mut tick: u64 = 0;
                 while !me.stop.load(Ordering::SeqCst) {
-                    // probed before the beat: a beat is then also the word that the store
-                    // this runtime offers answered (I2671)
-                    me.refresh_build_cache_offer();
-                    me.journal.beat_own();
-                    me.project_board();
-                    me.beat_sessions();
-                    me.reconcile_workers();
-                    me.expire_links();
-                    if tick % 12 == 11 {
-                        me.close_ended_clients();
-                    }
-                    if tick % 60 == 59 {
-                        me.journal
-                            .compact(me.expiry(), PEER_RETENTION, HANDOVER_RETENTION, false);
+                    // A panic in one tick is counted, said and survived: the next heartbeat
+                    // runs the tick again, so a defect in one step never ends the beats,
+                    // the relinking, the expiry and the compaction for good (I4942).
+                    let ticked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                        me.tick(tick)
+                    }));
+                    if let Err(panic) = ticked {
+                        me.counters.panics.fetch_add(1, Ordering::SeqCst);
+                        tracing::error!(
+                            runtime_id = %me.own_key,
+                            tick,
+                            panic = %panic_text(&*panic),
+                            "mesh cooperation tick panicked; running it again at the next heartbeat"
+                        );
                     }
                     tick += 1;
                     me.sleep(me.heartbeat());
                 }
                 me.counters.threads.fetch_sub(1, Ordering::SeqCst);
             });
+        if let Err(e) = spawned {
+            self.counters.threads.fetch_sub(1, Ordering::SeqCst);
+            tracing::error!(runtime_id = %self.own_key, error = %e, "mesh cooperation could not start its thread");
+        }
+    }
+
+    /// One heartbeat of the supervisor: the beat, the board, the sessions, the workers, the
+    /// links' expiry, and every so often the ended clients and the compaction.
+    fn tick(self: &Arc<Self>, tick: u64) {
+        // probed before the beat: a beat is then also the word that the store this runtime
+        // offers answered (I2671)
+        self.refresh_build_cache_offer();
+        self.journal.beat_own();
+        self.project_board();
+        self.beat_sessions();
+        self.reconcile_workers();
+        self.expire_links();
+        if tick % 12 == 11 {
+            self.close_ended_clients();
+        }
+        if tick % 60 == 59 {
+            self.journal
+                .compact(self.expiry(), PEER_RETENTION, HANDOVER_RETENTION, false);
+        }
     }
 
     /// Stop every cooperation thread at its next bounded wait and drop every link. The
@@ -2193,7 +2271,7 @@ impl Cooperation {
     /// that must not be delayed.
     pub fn stop(&self) {
         self.begin_stop();
-        let mut table = self.table.lock().expect("cooperation table");
+        let mut table = self.table.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         for flag in table.workers.values() {
             flag.store(true, Ordering::SeqCst);
         }
@@ -2364,7 +2442,7 @@ impl Cooperation {
             .trust
             .write()
             .unwrap_or_else(std::sync::PoisonError::into_inner) = trust;
-        let mut table = self.table.lock().expect("cooperation table");
+        let mut table = self.table.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let mut ended = Vec::new();
         let mut links = Vec::new();
         for (key, peer) in table.peers.iter_mut() {
@@ -2407,7 +2485,7 @@ impl Cooperation {
         tracing::warn!(runtime_id = %self.own_key, peer = runtime.as_deref().unwrap_or("?"), code = code.as_str(), detail = %detail, "mesh link refused");
         let reply = LinkReply::refused(code, detail);
         if let (Some(refusal), Some(runtime)) = (reply.refusal.clone(), runtime) {
-            let mut table = self.table.lock().expect("cooperation table");
+            let mut table = self.table.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             remember_refusal(
                 &mut table,
                 format!("inbound:{runtime}"),
@@ -2569,7 +2647,7 @@ impl Cooperation {
         // The replay cache holds only nonces of trusted keys of this repository: a stranger's
         // hellos, however many, can neither fill it nor evict a real peer's nonce.
         {
-            let mut table = self.table.lock().expect("cooperation table");
+            let mut table = self.table.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             let now = super::protocol::now();
             table
                 .nonces
@@ -2614,7 +2692,7 @@ impl Cooperation {
         }
         let link = fresh_token();
         {
-            let mut table = self.table.lock().expect("cooperation table");
+            let mut table = self.table.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             if !table.peers.contains_key(&runtime_key) && table.peers.len() >= MAX_PEERS {
                 drop(table);
                 return self.refuse_in(
@@ -2769,7 +2847,7 @@ impl Cooperation {
             }
         };
         let runtime_key = {
-            let mut table = self.table.lock().expect("cooperation table");
+            let mut table = self.table.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             let Some(key) = table.inbound_links.get(&request.link).cloned() else {
                 drop(table);
                 Self::count_refusal(&self.counters.refused_in, RefusalCode::UnknownLink);
@@ -2915,7 +2993,7 @@ impl Cooperation {
         Self::count_refusal(&self.counters.refused_out, refusal.code);
         tracing::warn!(runtime_id = %self.own_key, endpoint = %endpoint, code = refusal.code.as_str(), detail = %refusal.detail, "mesh link not established");
         remember_refusal(
-            &mut self.table.lock().expect("cooperation table"),
+            &mut self.table.lock().unwrap_or_else(std::sync::PoisonError::into_inner),
             endpoint.to_string(),
             Refused {
                 refusal: refusal.clone(),
@@ -3076,7 +3154,7 @@ impl Cooperation {
             }
             let key = runtime.expect("a checked card has a runtime key");
             let verdict = self.trust_of_key(&welcome.card.pk);
-            let mut table = self.table.lock().expect("cooperation table");
+            let mut table = self.table.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             if !table.peers.contains_key(&key) && table.peers.len() >= MAX_PEERS {
                 drop(table);
                 return Err(self.refuse_out(
@@ -3202,7 +3280,7 @@ impl Cooperation {
         };
         let _round = round.lock().expect("sync round");
         let (out, pk) = {
-            let mut table = self.table.lock().expect("cooperation table");
+            let mut table = self.table.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             let Some(peer) = table.peers.get_mut(runtime_key) else {
                 return Err(RoundError::NoLink);
             };
@@ -3236,7 +3314,7 @@ impl Cooperation {
         let started = Instant::now();
         let failed = |why: String| {
             self.counters.syncs_failed.fetch_add(1, Ordering::Relaxed);
-            let mut table = self.table.lock().expect("cooperation table");
+            let mut table = self.table.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             if let Some(peer) = table.peers.get_mut(runtime_key) {
                 peer.failures += 1;
                 peer.last_error = Some(why.clone());
@@ -3250,7 +3328,7 @@ impl Cooperation {
         if let Some(refusal) = reply.refusal {
             failed(refusal.to_string());
             if refusal.code == RefusalCode::UnknownLink {
-                let mut table = self.table.lock().expect("cooperation table");
+                let mut table = self.table.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
                 if let Some(peer) = table.peers.get_mut(runtime_key) {
                     peer.outbound = None;
                 }
@@ -3289,7 +3367,7 @@ impl Cooperation {
             self.expiry(),
         );
         {
-            let mut table = self.table.lock().expect("cooperation table");
+            let mut table = self.table.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             if let Some(peer) = table.peers.get_mut(runtime_key) {
                 if let Some(o) = peer.outbound.as_mut() {
                     o.remote_marks = answer.marks;
@@ -3330,29 +3408,51 @@ impl Cooperation {
 
     fn reconcile_workers(self: &Arc<Self>) {
         let targets = self.targets();
-        let mut table = self.table.lock().expect("cooperation table");
-        let wanted: Vec<String> = targets.iter().map(|t| t.id.clone()).collect();
-        table.workers.retain(|id, flag| {
-            let keep = wanted.contains(id);
-            if !keep {
-                flag.store(true, Ordering::SeqCst);
+        let mut starting: Vec<(Target, WorkerGuard)> = Vec::new();
+        {
+            let mut table = self
+                .table
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            let wanted: Vec<String> = targets.iter().map(|t| t.id.clone()).collect();
+            table.workers.retain(|id, flag| {
+                let keep = wanted.contains(id);
+                if !keep {
+                    flag.store(true, Ordering::SeqCst);
+                }
+                keep
+            });
+            for target in targets {
+                if table.workers.contains_key(&target.id) {
+                    continue;
+                }
+                let flag = Arc::new(AtomicBool::new(false));
+                table.workers.insert(target.id.clone(), Arc::clone(&flag));
+                self.counters.threads.fetch_add(1, Ordering::SeqCst);
+                let guard = WorkerGuard {
+                    me: Arc::clone(self),
+                    id: target.id.clone(),
+                    flag,
+                };
+                starting.push((target, guard));
             }
-            keep
-        });
-        for target in targets {
-            if table.workers.contains_key(&target.id) {
-                continue;
-            }
-            let flag = Arc::new(AtomicBool::new(false));
-            table.workers.insert(target.id.clone(), Arc::clone(&flag));
-            let me = Arc::clone(self);
-            me.counters.threads.fetch_add(1, Ordering::SeqCst);
-            let _ = std::thread::Builder::new()
+        }
+        // Spawned with the table released: a guard dropped by a spawn that failed, or by a
+        // worker that ended at once, takes the table to remove its own entry (I4942).
+        for (target, guard) in starting {
+            let spawned = std::thread::Builder::new()
                 .name("majordomus-mesh-link".into())
                 .spawn(move || {
-                    me.work(target, flag);
-                    me.counters.threads.fetch_sub(1, Ordering::SeqCst);
+                    // the guard leaves with the thread, however it leaves
+                    let guard = guard;
+                    let flag = Arc::clone(&guard.flag);
+                    guard.me.work(target, flag);
                 });
+            if let Err(e) = spawned {
+                // the closure and its guard were dropped unrun: the entry is gone, and the
+                // next reconcile tries again
+                tracing::error!(runtime_id = %self.own_key, error = %e, "mesh link worker could not start; trying again at the next heartbeat");
+            }
         }
     }
 
@@ -3363,7 +3463,7 @@ impl Cooperation {
         if self.own_key.as_str() < key {
             return true;
         }
-        let table = self.table.lock().expect("cooperation table");
+        let table = self.table.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let quiet = 3 * self.heartbeat();
         !table.peers.get(key).is_some_and(|p| {
             p.inbound.is_some() && p.last_exchange.is_some_and(|t| t.elapsed() <= quiet)
@@ -3371,7 +3471,7 @@ impl Cooperation {
     }
 
     fn outbound_key(&self, key: &str) -> bool {
-        let table = self.table.lock().expect("cooperation table");
+        let table = self.table.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         table.peers.get(key).is_some_and(|p| p.outbound.is_some())
     }
 
@@ -3456,7 +3556,7 @@ impl Cooperation {
 
     fn expire_links(&self) {
         let expiry = self.expiry();
-        let mut table = self.table.lock().expect("cooperation table");
+        let mut table = self.table.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let mut dropped_links = Vec::new();
         let mut gone = Vec::new();
         for (key, peer) in table.peers.iter_mut() {
@@ -3542,7 +3642,7 @@ impl Cooperation {
     /// assert_eq!(b.peers().len(), 1, "B was dialed once and holds one peer");
     /// ```
     pub fn peers(&self) -> Vec<PeerView> {
-        let table = self.table.lock().expect("cooperation table");
+        let table = self.table.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let own_node = self.identity.public.node_id.as_str();
         table
             .peers
@@ -3605,7 +3705,7 @@ impl Cooperation {
     /// ```
     pub fn status(&self) -> CooperationStatus {
         let refused = {
-            let table = self.table.lock().expect("cooperation table");
+            let table = self.table.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             table
                 .refused
                 .iter()
@@ -3654,6 +3754,7 @@ impl Cooperation {
                 peers_expired: load(&c.peers_expired),
                 claims_refused: load(&c.claims_refused),
                 threads: c.threads.load(Ordering::SeqCst),
+                panics: load(&c.panics),
                 refused_in: c.refused_in.lock().expect("counters").clone(),
                 refused_out: c.refused_out.lock().expect("counters").clone(),
             },
@@ -4102,7 +4203,7 @@ impl Cooperation {
                 let outcome = self.sync_with(&peer.runtime);
                 let after = self.peers().into_iter().find(|p| p.runtime == peer.runtime);
                 let (remote, round) = {
-                    let table = self.table.lock().expect("cooperation table");
+                    let table = self.table.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
                     let out = table
                         .peers
                         .get(&peer.runtime)
@@ -4698,7 +4799,7 @@ impl Cooperation {
     ) -> Result<Written, CooperationError> {
         if let Some(target) = &reviewer {
             if *target != self.own_key {
-                let table = self.table.lock().expect("cooperation table");
+                let table = self.table.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
                 match table.peers.get(target) {
                     None => {
                         return Err(CooperationError::NotFound(format!(
@@ -5430,6 +5531,98 @@ mod tests {
 
     fn session(name: &str) -> SessionInfo {
         SessionInfo::named(name, "test")
+    }
+
+    /// A transport whose first post panics, as a defect in the link path would.
+    struct PanicsOnce(AtomicBool);
+
+    impl LinkTransport for PanicsOnce {
+        fn post(&self, endpoint: &str, _: &str, _: &Signed) -> Result<LinkReply, String> {
+            if !self.0.swap(true, Ordering::SeqCst) {
+                panic!("a defect in the link path");
+            }
+            Err(format!("{endpoint}: nobody there"))
+        }
+    }
+
+    fn seeded(transport: Arc<dyn LinkTransport>) -> Arc<Cooperation> {
+        Cooperation::new(CooperationSetup {
+            identity: Arc::new(NodeIdentity::ephemeral().unwrap()),
+            runtime: crate::mesh::repository::runtime_id("a:1"),
+            repository: of_root_commits(&["root".into()]),
+            endpoints: vec!["a:1".into()],
+            version: "test".into(),
+            config: CooperationConfig {
+                heartbeat_seconds: 1,
+                expiry_seconds: 3,
+                seeds: vec!["http://127.0.0.1:9".into()],
+                ..CooperationConfig::default()
+            },
+            trust: TrustConfig {
+                policy: TrustPolicy::Tofu,
+                allow: vec![],
+            },
+            journal_path: None,
+            registry: Arc::new(MeshRegistry::new()),
+            transport,
+            board: None,
+            checkout: CheckoutFacts::default(),
+        })
+        .unwrap()
+    }
+
+    fn wait_until(what: &str, done: impl Fn() -> bool) {
+        let until = Instant::now() + Duration::from_secs(10);
+        while !done() {
+            assert!(Instant::now() < until, "timed out waiting for {what}");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    }
+
+    /// I4942: a link worker that panics leaves no entry behind, gives its thread back to the
+    /// count, is counted as a panic, and its target is worked again at the next reconcile.
+    /// Before, the entry stayed and the target was never dialed again.
+    #[test]
+    fn a_link_worker_that_panics_is_counted_and_its_target_worked_again() {
+        let c = seeded(Arc::new(PanicsOnce(AtomicBool::new(false))));
+        c.reconcile_workers();
+        wait_until("the panicked worker's guard", || {
+            c.counters.panics.load(Ordering::SeqCst) == 1
+                && c.counters.threads.load(Ordering::SeqCst) == 0
+        });
+        assert!(c.table.lock().unwrap().workers.is_empty(), "no entry left behind");
+        assert_eq!(c.status().counters.panics, 1, "said where every surface reads it");
+
+        c.reconcile_workers();
+        assert_eq!(c.table.lock().unwrap().workers.len(), 1, "the target is worked again");
+        assert_eq!(c.counters.threads.load(Ordering::SeqCst), 1);
+        c.stop();
+        wait_until("the worker to stop", || {
+            c.counters.threads.load(Ordering::SeqCst) == 0
+        });
+        assert_eq!(c.counters.panics.load(Ordering::SeqCst), 1, "a stop is no panic");
+    }
+
+    /// I4942: a panic while the table is held poisons it; every later reader recovers the
+    /// table instead of panicking in turn, so one defect does not take down every link
+    /// worker and every link handler with it.
+    #[test]
+    fn a_poisoned_table_is_recovered_and_the_runtime_keeps_answering() {
+        let net = Arc::new(InProcess::default());
+        let a = runtime(&net, "a:1", "root", TrustPolicy::Tofu);
+        let _b = runtime(&net, "b:1", "root", TrustPolicy::Tofu);
+        let held = Arc::clone(&a);
+        let poisoned = std::thread::spawn(move || {
+            let _table = held.table.lock().unwrap();
+            panic!("a defect while the table is held");
+        })
+        .join();
+        assert!(poisoned.is_err());
+        assert!(a.table.is_poisoned());
+
+        let key = a.dial(&["b:1".into()]).expect("dials through a poisoned table");
+        a.sync_with(&key).expect("syncs through it");
+        assert_eq!(a.status().peers.len(), 1, "and says so");
     }
 
     #[test]

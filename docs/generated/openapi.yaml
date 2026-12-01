@@ -20963,6 +20963,12 @@ components:
           format: uint64
           minimum: 0
           description: Cooperation threads alive now.
+        panics:
+          type: integer
+          format: uint64
+          minimum: 0
+          description: "Cooperation threads that panicked: a link worker whose target is dialed again by the\nnext reconcile, or a supervisor tick that is run again at the next heartbeat (I4942).\nAnything but zero is a defect to report; the runtime keeps working."
+          default: 0
         refused_in:
           type: object
           additionalProperties:

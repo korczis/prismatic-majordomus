@@ -1,0 +1,29 @@
+id: I4942
+milestone: mesh-connectivity
+title: "A mesh thread that dies is restarted and said: a link worker that panics leaves no entry behind and its target is worked again, a supervisor tick that panics runs again, a poisoned peer table is recovered, and every panic is counted"
+slug: a-mesh-thread-that-dies-is-restarted-and-said
+priority: p0
+profile: implementation
+parallel_safe: true
+objective: "Make the cooperation runtime survive a defect in any of its threads. (1) A link worker carries a `WorkerGuard` that, however its thread ends, removes its own entry from the table's `workers` (not a newer one for the same target), gives the thread back to `counters.threads` and, on a panic, counts it in `counters.panics` and logs it; workers are spawned with the table released, so a spawn that fails drops the guard and the next reconcile tries again. (2) The supervisor runs each heartbeat's work in `tick`, under `catch_unwind`: a panic is counted, logged and survived, and the next heartbeat runs the tick again; a supervisor that cannot be spawned is logged and not counted. (3) Every lock of the peer table recovers a poisoned mutex (`PoisonError::into_inner`) instead of `expect`, as four sites already did. (4) `CooperationCounters.panics` is served by `mesh.cooperation`."
+why: "A read-only audit of the mesh runtime on 2026-12-01 (session s-20261201171621-9aff) found that nothing in the server catches a panic of a daemon thread. `reconcile_workers` inserted a worker's entry before spawning and discarded the spawn's result, so a worker that panicked, or a spawn that failed, left an entry that `contains_key` then skipped forever: that peer was never dialed again while `counters.threads` still counted the dead thread. The supervisor's own panic ended the beats, the relinking, the link expiry and the compaction for good while `stopped()` answered false. Twenty sites locked the table with `.expect(\"cooperation table\")`, so one panic while it was held poisoned it and every later lock — every worker, every link handler — panicked in turn."
+current_state: "Measured at origin/master cbbca8e33af: apps/majordomus-cli/src/mesh/cooperation.rs `start` spawns the supervisor with `let _ =` and no catch_unwind; `reconcile_workers` inserts into `table.workers`, increments `threads` and spawns with `let _ =`; 20 sites call `.lock().expect(\"cooperation table\")`; CooperationCounters has no panic count."
+desired_state: "No single panic in the cooperation runtime silences a peer, the supervisor or the link handlers; each is counted, logged at error and visible in `mesh.cooperation`."
+scope:
+  - ".ai/repo/project/issues/I4942.yaml"
+  - "apps/majordomus-cli/src/mesh/cooperation.rs"
+  - "docs/MESH.md"
+non_scope:
+  - "The discovery manager's verification thread, the multicast and broadcast listeners, the server tick and the lease keep-alive: the same class, the next issue"
+  - "Restarting the server when its executable was replaced: the safe-self-update milestone"
+depends_on: []
+acceptance_criteria:
+  - "A link worker whose transport panics leaves `workers` empty and `threads` at zero, counts one panic, shows it in `mesh.cooperation`'s counters, and the next reconcile starts its target again; stopping the runtime afterwards counts no further panic"
+  - "With the peer table poisoned by a panic while held, the runtime dials, syncs and reports its peers"
+  - "Negative control: before the change the worker test leaves the entry in `workers` and `threads` at one, and the poisoned-table test panics at the dial"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml mesh::cooperation"
+evidence_required:
+  - "a_link_worker_that_panics_is_counted_and_its_target_worked_again"
+  - "a_poisoned_table_is_recovered_and_the_runtime_keeps_answering"
+created_at: 2026-12-01

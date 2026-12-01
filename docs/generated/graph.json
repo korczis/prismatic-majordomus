@@ -88094,6 +88094,40 @@
         }
       },
       {
+        "id": "majordomus://issue/I4942",
+        "kind": "issue",
+        "label": "I4942",
+        "summary": "A mesh thread that dies is restarted and said: a link worker that panics leaves no entry behind and its target is worked again, a supervisor tick that panics runs again, a poisoned peer table is recovered, and every panic is counted",
+        "route": "/cockpit/objects/issue/i4942",
+        "source": ".ai/repo/project/issues/I4942.yaml",
+        "facts": {
+          "created_at": "2026-12-01",
+          "depends_on": [],
+          "desired_state": "No single panic in the cooperation runtime silences a peer, the supervisor or the link handlers; each is counted, logged at error and visible in `mesh.cooperation`.",
+          "evidence_required": [
+            "a_link_worker_that_panics_is_counted_and_its_target_worked_again",
+            "a_poisoned_table_is_recovered_and_the_runtime_keeps_answering"
+          ],
+          "milestone": "mesh-connectivity",
+          "non_scope": [
+            "The discovery manager's verification thread, the multicast and broadcast listeners, the server tick and the lease keep-alive: the same class, the next issue",
+            "Restarting the server when its executable was replaced: the safe-self-update milestone"
+          ],
+          "parallel_safe": true,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4942.yaml",
+            "apps/majordomus-cli/src/mesh/cooperation.rs",
+            "docs/MESH.md"
+          ],
+          "slug": "a-mesh-thread-that-dies-is-restarted-and-said",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml mesh::cooperation"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -160480,6 +160514,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4942",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4942",
+        "target": "majordomus://milestone/mesh-connectivity",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -173596,8 +173640,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4690,
-      "edges": 10564,
+      "nodes": 4691,
+      "edges": 10566,
       "acyclic": false,
       "truncated": false
     }

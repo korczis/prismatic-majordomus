@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "e20dc2266cbc4a6d7c8bb134f72560eeeaa82e22ae9281bec4e9a7f46cc8ddfa",
+    "fingerprint": "f76f1736726982173b36abb95501d3fdb892f603ac530e60f806d14e481b251f",
     "summary": {
-      "total": 4212,
+      "total": 4213,
       "builtin": 235,
-      "declarative": 3977,
+      "declarative": 3978,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3977
+        "resource": 3978
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3987
+        "implemented": 3988
       },
       "mcp_tools": 219,
-      "mcp_resources": 4035,
+      "mcp_resources": 4036,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -54145,6 +54145,13 @@
                     "minimum": 0,
                     "description": "Cooperation threads alive now."
                   },
+                  "panics": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Cooperation threads that panicked: a link worker whose target is dialed again by the\nnext reconcile, or a supervisor tick that is run again at the next heartbeat (I4942).\nAnything but zero is a defect to report; the runtime keeps working.",
+                    "default": 0
+                  },
                   "refused_in": {
                     "type": "object",
                     "additionalProperties": {
@@ -100136,7 +100143,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1380,
+        "capabilities": 1381,
         "capability_ids": []
       },
       {
@@ -100846,7 +100853,7 @@
     ]
   },
   "index": {
-    "fingerprint": "bb17a4aa6bc95c0118e8461065da0b76778f883ff529d00107abfd12eea01b40",
+    "fingerprint": "73da238c0b1dd5bf2c762e10e409a03f43972093b75bf7f8fb4af4047d71eed9",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100893,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 47,
-      "issue": 1380,
+      "issue": 1381,
       "knowledge": 238,
       "mesh-declaration": 1,
       "milestone": 121,
@@ -108461,7 +108468,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 104929
+        "bytes": 105547
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -108542,7 +108549,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 152814
+        "bytes": 152821
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127749,6 +127756,17 @@
         "bytes": 4090
       },
       {
+        "uri": "majordomus://issue/I4942",
+        "kind": "issue",
+        "identity": "I4942",
+        "title": "A mesh thread that dies is restarted and said: a link worker that panics leaves no entry behind and its target is worked again, a supervisor tick that panics runs again, a poisoned peer table is recovered, and every panic is counted",
+        "description": "Make the cooperation runtime survive a defect in any of its threads. (1) A link worker carries a `WorkerGuard` that, however its thread ends, removes its own entry from the table's `workers` (not a newer one for the same target), gives the thread back to `counters.threads` and, on a panic, counts it in `counters.panics` and logs it; workers are spawned with the table released, so a spawn that fails drops the guard and the next reconcile tries again. (2) The supervisor runs each heartbeat's work in `tick`, under `catch_unwind`: a panic is counted, logged and survived, and the next heartbeat runs the tick again; a supervisor that cannot be spawned is logged and not counted. (3) Every lock of the peer table recovers a poisoned mutex (`PoisonError::into_inner`) instead of `expect`, as four sites already did. (4) `CooperationCounters.panics` is served by `mesh.cooperation`.",
+        "path": ".ai/repo/project/issues/I4942.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3818
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -144803,7 +144821,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1380
+      "objects": 1381
     },
     {
       "name": "knowledge",
