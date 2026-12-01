@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [derived-data-integrity](https://majordomus.dev/plan/derived-data-integrity/) | ACTIVE | 2/7 | 5 | 0 | 0 | 0 | 1 | A committed derived artifact is a projection of inputs the commit owns. Landing an unrelated change on the trunk does not invalidate it, a fixture whose object database has no history can still evaluate it, and the staleness refusal exists on the path merges actually take - so the first thing that says no is a check rather than the published site. |
+| [derived-data-integrity](https://majordomus.dev/plan/derived-data-integrity/) | ACTIVE | 2/8 | 6 | 0 | 0 | 0 | 1 | A committed derived artifact is a projection of inputs the commit owns. Landing an unrelated change on the trunk does not invalidate it, a fixture whose object database has no history can still evaluate it, and the staleness refusal exists on the path merges actually take - so the first thing that says no is a check rather than the published site. |
 
 ## Issues
 
@@ -20,6 +20,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I2864](https://majordomus.dev/plan/i2864/) | CANCELLED | 0 | — | The site generator reads no output of a later derive stage |
 | [I3775](https://majordomus.dev/plan/i3775/) | READY | 0 | — | A page written by hand is never resolved as derived: the merge=derived globs name only what a generator writes |
 | [I4512](https://majordomus.dev/plan/i4512/) | DONE | 0 | — | No derived page grows past the scope's size limit, so one derive is a fixpoint |
+| [I4521](https://majordomus.dev/plan/i4521/) | READY | 0 | — | A use-case scenario is recorded with the fleet pack off, so its evidence is the same on every machine |
 | [I4586](https://majordomus.dev/plan/i4586/) | READY | 0 | — | A deriver that meets a reference to an object that does not exist names the object and the record that cites it, and fails; it never crashes |
 | [I4588](https://majordomus.dev/plan/i4588/) | READY | 0 | — | A gate snapshots the index when it starts and refuses its own verdict when the index changed while it ran |
 | [I4630](https://majordomus.dev/plan/i4630/) | READY | 0 | — | A directory in an issue's scope never makes a derived page name a file that does not exist, and the before-push plan finds it when it does |
@@ -57,6 +58,13 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3775` | shares test/cases/3725_a_hand_written_page_is_never_resolved_as_derived.sh with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I3775` | shares test/cases/3725_a_hand_written_page_is_never_resolved_as_derived.sh with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I3775` | shares test/cases/3725_a_hand_written_page_is_never_resolved_as_derived.sh with I4865; they may not run concurrently |
+| WARN | `scope_conflict` | `I4521` | shares lib/fleet.sh with I4606; they may not run concurrently |
+| WARN | `scope_conflict` | `I4521` | shares test/cases/4521_a_scenario_is_recorded_without_the_fleet_pack.sh with I4849; they may not run concurrently |
+| WARN | `scope_conflict` | `I4521` | shares test/cases/4521_a_scenario_is_recorded_without_the_fleet_pack.sh with I4850; they may not run concurrently |
+| WARN | `scope_conflict` | `I4521` | shares test/cases/4521_a_scenario_is_recorded_without_the_fleet_pack.sh with I4852; they may not run concurrently |
+| WARN | `scope_conflict` | `I4521` | shares test/cases/4521_a_scenario_is_recorded_without_the_fleet_pack.sh with I4853; they may not run concurrently |
+| WARN | `scope_conflict` | `I4521` | shares test/cases/4521_a_scenario_is_recorded_without_the_fleet_pack.sh with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I4521` | shares test/cases/4521_a_scenario_is_recorded_without_the_fleet_pack.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4586` | shares scripts/derive with I4588; they may not run concurrently |
 | WARN | `scope_conflict` | `I4586` | shares apps/majordomus-cli/src/graph.rs with I4791; they may not run concurrently |
 | WARN | `scope_conflict` | `I4586` | shares apps/majordomus-cli/src/graph.rs with I4849; they may not run concurrently |

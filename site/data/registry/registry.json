@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "7b89c5ffa4ef38a58a3c28d1727e21c066d423029d29ca2a7c2bc649e4ee70d3",
+    "fingerprint": "b58645e98a61c6555b97c81aa678b6bb1a83aa59a0c62cf598823147a758e1aa",
     "summary": {
-      "total": 4186,
+      "total": 4189,
       "builtin": 235,
-      "declarative": 3951,
+      "declarative": 3954,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3951
+        "resource": 3954
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3961
+        "implemented": 3964
       },
       "mcp_tools": 219,
-      "mcp_resources": 4009,
+      "mcp_resources": 4012,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1360,
+        "capabilities": 1362,
         "capability_ids": []
       },
       {
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 717,
+        "capabilities": 718,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "310ee6ebf68245979e8afddceba63a3e6ef265b81b047244b865a71c5a2256a6",
+    "fingerprint": "6040f8e790bf5ba71769907618211dd4112f81459b784a9241289c4aab4e1b27",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1360,
+      "issue": 1362,
       "knowledge": 238,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -100900,7 +100900,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 717,
+      "test": 718,
       "use-case": 49,
       "workspace": 1
     },
@@ -108520,7 +108520,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 149993
+        "bytes": 150299
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -111603,7 +111603,7 @@
         "identity": "bin/majordomus",
         "path": "bin/majordomus",
         "source_class": "entrypoint",
-        "bytes": 15588
+        "bytes": 16062
       },
       {
         "uri": "majordomus://implementation/bin/majordomus-cli",
@@ -111771,7 +111771,7 @@
         "identity": "lib/finish.sh",
         "path": "lib/finish.sh",
         "source_class": "library",
-        "bytes": 25244
+        "bytes": 26817
       },
       {
         "uri": "majordomus://implementation/lib/fleet.sh",
@@ -125899,6 +125899,28 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 3296
+      },
+      {
+        "uri": "majordomus://issue/I4520",
+        "kind": "issue",
+        "identity": "I4520",
+        "title": "finish runs its verify command in the caller's environment, not with the launcher's own MJ_* exported",
+        "description": "`majordomus finish --verify-command <cmd>` runs <cmd> with the MJ_* environment of the process that called majordomus, not the one majordomus built for itself: bin/majordomus records the MJ_* variables it inherited before it exports any, and lib/finish.sh unsets every MJ_* variable and MAJORDOMUS_LAUNCHER inside the verify subshell, then re-exports the inherited ones (MJ_FINISH_OUTCOME stays unset, as before). A verify command then judges the tree as a worker running it by hand, the pre-push hook and CI do.",
+        "path": ".ai/repo/project/issues/I4520.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3596
+      },
+      {
+        "uri": "majordomus://issue/I4521",
+        "kind": "issue",
+        "identity": "I4521",
+        "title": "A use-case scenario is recorded with the fleet pack off, so its evidence is the same on every machine",
+        "description": "lib/usecase.sh mj_uc_run_one pins the fleet pack off for the scenario it records (MAJORDOMUS_FLEET=off, exported beside MAJORDOMUS_REASONING_MODE=ci), and lib/fleet.sh reads it: mj_fleet_present and mj_fleet_install see no pack while it is set, and the doctor still prints the default path it would look under, so a scenario's output does not depend on whether the recording machine keeps a pack. A case records a scenario with a fake pack present under XDG_CONFIG_HOME and MAJORDOMUS_FLEET_PACK and gets byte-identical evidence to the same recording with none.",
+        "path": ".ai/repo/project/issues/I4521.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3081
       },
       {
         "uri": "majordomus://issue/I4522",
@@ -141849,6 +141871,14 @@
         "bytes": 6738
       },
       {
+        "uri": "majordomus://test/test/cases/4520_a_verify_command_runs_in_the_callers_environment.sh",
+        "kind": "test",
+        "identity": "test/cases/4520_a_verify_command_runs_in_the_callers_environment.sh",
+        "path": "test/cases/4520_a_verify_command_runs_in_the_callers_environment.sh",
+        "source_class": "case",
+        "bytes": 3501
+      },
+      {
         "uri": "majordomus://test/test/cases/4561_an_empty_cargo_dir_variable_is_read_as_unset.sh",
         "kind": "test",
         "identity": "test/cases/4561_an_empty_cargo_dir_variable_is_read_as_unset.sh",
@@ -144523,7 +144553,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1360
+      "objects": 1362
     },
     {
       "name": "knowledge",
@@ -144685,7 +144715,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 717
+      "objects": 718
     },
     {
       "name": "use-case",
