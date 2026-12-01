@@ -34,8 +34,9 @@
 //! replaced is followed by an `fsync` of the directory, so its name survives too. Between two
 //! such lines a run's output lines are not synced one by one: the measured cost of a sync per
 //! line (docs/EXECUTIONS.md) is paid under the store's lock, by every execution, and a power
-//! loss then takes at most the output of the last second, never a transition. On macOS
-//! `fdatasync` reaches the drive's cache, not its platter (`F_FULLFSYNC` is not asked).
+//! loss then takes at most the output of the last second, never a transition. On macOS the
+//! standard library's sync asks `F_FULLFSYNC`, which is what makes a sync cost milliseconds
+//! there.
 //!
 //! The digest of a keyed start's input (I4885) is kept on the snapshot lines, as `digest`, when
 //! the input the journal holds is the whole input the digest was taken over — nothing of it was

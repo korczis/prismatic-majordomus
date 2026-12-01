@@ -197,8 +197,10 @@ none.
   measured, not assumed: `execution::durable`'s test `the_cost_of_a_sync_per_line_is_measured`
   appends the same 2 000 event lines with no sync, with a sync each and under this policy, and
   prints the microseconds per line of each and the number of syncs the policy made, on whatever
-  machine runs the suite (the CI job's log carries the figures of its runner). On macOS
-  `fdatasync` reaches the drive's cache and not its platter; `F_FULLFSYNC` is not asked.
+  machine runs the suite (the CI job's log carries the figures of its runner). Measured on an
+  Apple-silicon MacBook (APFS, its internal SSD, other builds running): no sync 76 µs a line, a
+  sync per line 3 624 µs a line (48 times as much), this policy 65 µs a line with one sync in
+  2 000 lines. On macOS the standard library's sync asks `F_FULLFSYNC`, which is the cost.
 - **Workers left behind (I4885).** A run that spawns a worker (a worker adapter's run of
   `devtask.run`) names it beside its journal file, in `<id>.worker.pid`: the pid of the
   process group's leader, the boot it ran in and its start time as `ps -o lstart= -p <pid>`
