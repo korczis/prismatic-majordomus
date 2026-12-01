@@ -274,6 +274,11 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:devtask.start",
+      "path": "/evidence/capabilities/devtask-start/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:directories.list",
       "path": "/evidence/capabilities/directories-list/"
     },
@@ -4687,6 +4692,16 @@
       "kind": "capability",
       "id": "devtask.run",
       "page": "/evidence/capabilities/devtask-run/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:devtask.start": {
+      "kind": "capability",
+      "id": "devtask.start",
+      "page": "/evidence/capabilities/devtask-start/",
       "programs": [],
       "members": [],
       "routes": [],
@@ -21715,6 +21730,18 @@
       "mechanisms": [],
       "findings": []
     },
+    "mcp:majordomus_devtask_start": {
+      "kind": "mcp",
+      "id": "majordomus_devtask_start",
+      "alias_of": "capability:devtask.start",
+      "programs": [],
+      "members": [
+        "capability:devtask.start"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "mcp:majordomus_directories": {
       "kind": "mcp",
       "id": "majordomus_directories",
@@ -30558,6 +30585,7 @@
     "crate:ui_idd_evidence",
     "crate:ui_idd_live",
     "crate:ui_idd_moves",
+    "crate:ui_implement_action",
     "crate:ui_links",
     "crate:ui_roadmap",
     "crate:ui_shared_scope",

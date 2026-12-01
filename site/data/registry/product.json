@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.4.0"
   },
-  "fingerprint": "e0acbc855b57a90becc3513a2d090ac255a08bae475aeb969e086eafe7e0e5ba",
+  "fingerprint": "34e6aeedc186638b86d1cabe68ec03f7620707bc3083bdc43542f115945565d2",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -1162,7 +1162,7 @@
         "use_cases": 6,
         "rules": 13,
         "enforced_rules": 11,
-        "capabilities": 93,
+        "capabilities": 94,
         "moments": 17
       },
       "evidence": {
@@ -13549,6 +13549,14 @@
               "title": "A worker's run on an issue's worktree",
               "kind": "command",
               "stability": "experimental"
+            },
+            {
+              "id": "devtask.start",
+              "title": "Implement an issue, a milestone or an intent: a preview, the server's confirmation, then one execution each",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_devtask_start",
+              "route": "POST /api/v1/devtask/start"
             }
           ]
         },
@@ -13894,10 +13902,10 @@
       ],
       "backlinks": [],
       "counts": {
-        "capabilities": 30,
-        "mcp_tools": 29,
+        "capabilities": 31,
+        "mcp_tools": 30,
         "mcp_resources": 1565,
-        "http_routes": 29,
+        "http_routes": 30,
         "cli_paths": 14,
         "commands": 1,
         "objects": 1562,
@@ -18906,13 +18914,13 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4168,
-    "builtin": 235,
+    "capabilities": 4169,
+    "builtin": 236,
     "declarative": 3933,
     "modules": 62,
-    "mcp_tools": 219,
+    "mcp_tools": 220,
     "mcp_resources": 3991,
-    "http_routes": 223,
+    "http_routes": 224,
     "cli_commands": 231,
     "shell_commands": 30,
     "kinds": 34,

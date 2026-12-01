@@ -9,13 +9,13 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [the-ui-implements-through-the-mesh](https://majordomus.dev/plan/the-ui-implements-through-the-mesh/) | PLANNED | 0/11 | 2 | 9 | 0 | 0 | 0 | I4880 to I4889 and I4891 make the intent any-work-is-implemented-from-the-ui-through-the-mesh true, in the owner's order: the coverage gate and the walk harness first (I4888, no dependency), then a thin end-to-end slice (the button I4880, the run on this node or an asking peer I4881, the stream and Cancel I4882), then persistence (I4883, on I4480's journal) and viewers on other computers through their nodes (I4884), then resilience (I4885), then the derived pages and API (I4886, with I3225), the rule and gate (I4887), and the documentation, landing page and deployment (I4889); placement on a consenting remote node (I4891) follows the owner's decision and I3198 and I3174. |
+| [the-ui-implements-through-the-mesh](https://majordomus.dev/plan/the-ui-implements-through-the-mesh/) | ACTIVE | 0/11 | 1 | 9 | 1 | 0 | 0 | I4880 to I4889 and I4891 make the intent any-work-is-implemented-from-the-ui-through-the-mesh true, in the owner's order: the coverage gate and the walk harness first (I4888, no dependency), then a thin end-to-end slice (the button I4880, the run on this node or an asking peer I4881, the stream and Cancel I4882), then persistence (I4883, on I4480's journal) and viewers on other computers through their nodes (I4884), then resilience (I4885), then the derived pages and API (I4886, with I3225), the rule and gate (I4887), and the documentation, landing page and deployment (I4889); placement on a consenting remote node (I4891) follows the owner's decision and I3198 and I3174. |
 
 ## Issues
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
-| [I4880](https://majordomus.dev/plan/i4880/) | READY | 1 | I4000 | The /ui issue, milestone and intent pages show their details and one Implement action, confirmed by the server on the owner's machine and started once |
+| [I4880](https://majordomus.dev/plan/i4880/) | ACTIVE | 1 | I4000 | The /ui issue, milestone and intent pages show their details and one Implement action, confirmed by the server on the owner's machine and started once |
 | [I4881](https://majordomus.dev/plan/i4881/) | BLOCKED | 3 | I4880, I4003, I4006, I3825 | A confirmed Implement is placed on this node or on a peer that asked, with room under the floors and claims, and a worker adapter runs it within its bounds until its evidence and pushed branch |
 | [I4882](https://majordomus.dev/plan/i4882/) | BLOCKED | 4 | I4881 | A run's output and steps stream to the browser as typed execution events over /events, and Cancel on the live panel stops it |
 | [I4883](https://majordomus.dev/plan/i4883/) | BLOCKED | 3 | I4480 | A reload or a late viewer replays a run's events from I4480's journal past the memory bound, then follows live, and a dropped range is named |

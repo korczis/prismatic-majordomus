@@ -45,6 +45,7 @@
 //! durable store would be substituted, because nothing above it names a `Mutex`.
 
 pub mod claim;
+pub mod confirmation;
 pub mod engine;
 pub mod event;
 pub mod model;

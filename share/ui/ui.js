@@ -1014,12 +1014,13 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-// The moves of an issue — start, verify, done — wherever a screen renders the form: the one
-// module the Cockpit's issue page loads too, named by the page (`data-moves-lib`). Never in a
+// The moves of an issue — start, verify, done — wherever a screen renders the form, and the
+// Implement action of an issue, milestone or intent inspector (I4880): the one module the
+// Cockpit's issue page loads too, named by the page (`data-moves-lib`). Never in a
 // snapshot, which no server stands behind: there the buttons stay disabled, as rendered.
 async function wireMoves() {
   const lib = document.body && document.body.dataset.movesLib;
-  if (!lib || !document.querySelector('[data-mj-transition]')) return;
+  if (!lib || !document.querySelector('[data-mj-transition], [data-mj-implement]')) return;
   try {
     (await import(lib)).installAll();
   } catch (e) {

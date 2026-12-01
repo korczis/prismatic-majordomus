@@ -783,6 +783,23 @@
       "tool": null
     },
     {
+      "api_anchor": "/docs/api/devtask/#op-devtask-start",
+      "claims": [],
+      "cli": null,
+      "id": "devtask.start",
+      "kind": "command",
+      "module": "devtask",
+      "module_route": "/registry/modules/devtask/",
+      "resource": null,
+      "route": "/registry/capabilities/devtask-start/",
+      "slug": "devtask-start",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/devtask.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/devtask.rs",
+      "tests": [],
+      "title": "Implement an issue, a milestone or an intent: a preview, the server's confirmation, then one execution each",
+      "tool": "majordomus_devtask_start"
+    },
+    {
       "api_anchor": "/docs/api/directories/#op-directories-list",
       "claims": [],
       "cli": null,
@@ -4802,7 +4819,7 @@
     ]
   },
   "counts": {
-    "capabilities": 235,
+    "capabilities": 236,
     "claims": 93,
     "modules": 62
   },
@@ -5193,6 +5210,11 @@
           "id": "devtask.run",
           "route": "/registry/capabilities/devtask-run/",
           "slug": "devtask-run"
+        },
+        {
+          "id": "devtask.start",
+          "route": "/registry/capabilities/devtask-start/",
+          "slug": "devtask-start"
         }
       ],
       "claims": [],
