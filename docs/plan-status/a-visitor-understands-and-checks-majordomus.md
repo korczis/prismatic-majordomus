@@ -28,6 +28,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | level | code | subject | message |
 |---|---|---|---|
+| WARN | `scope_conflict` | `I3843` | shares test/cases/333_homepage_narrative.sh with I4952; they may not run concurrently |
 | WARN | `scope_conflict` | `I4530` | shares .github/workflows/pages.yml with I4532; they may not run concurrently |
 | WARN | `scope_conflict` | `I4530` | shares .github/workflows/pages.yml with I4533; they may not run concurrently |
 | WARN | `scope_conflict` | `I4530` | shares .github/workflows/pages.yml with I4569; they may not run concurrently |

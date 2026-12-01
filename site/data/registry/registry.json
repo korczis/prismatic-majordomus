@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "e20dc2266cbc4a6d7c8bb134f72560eeeaa82e22ae9281bec4e9a7f46cc8ddfa",
+    "fingerprint": "38127fb2f2e6766bbdf722d22dd4ca21176ebe90b9b8c08928762bd0e10cd310",
     "summary": {
-      "total": 4212,
+      "total": 4214,
       "builtin": 235,
-      "declarative": 3977,
+      "declarative": 3979,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3977
+        "resource": 3979
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3987
+        "implemented": 3989
       },
       "mcp_tools": 219,
-      "mcp_resources": 4035,
+      "mcp_resources": 4037,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1380,
+        "capabilities": 1382,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "bb17a4aa6bc95c0118e8461065da0b76778f883ff529d00107abfd12eea01b40",
+    "fingerprint": "139fff14434fd43de59fe2814d7d45473f96538e7f315c49ee476926dd332218",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 47,
-      "issue": 1380,
+      "issue": 1382,
       "knowledge": 238,
       "mesh-declaration": 1,
       "milestone": 121,
@@ -108542,7 +108542,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 152814
+        "bytes": 152996
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -115587,11 +115587,11 @@
         "kind": "issue",
         "identity": "I2059",
         "title": "A rebuild never replaces the executable a live lease names",
-        "description": "Stop an entry point from rebuilding the executable in place under a running shared server, and make the server that follows a superseded one bind the address the old one was serving, or say that it did not.",
+        "description": "Stop an entry point from rebuilding the executable in place under a running shared server. What a successor does after a supersession is I4952 (split 2026-12-01).",
         "path": ".ai/repo/project/issues/I2059.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3332
+        "bytes": 3841
       },
       {
         "uri": "majordomus://issue/I2068",
@@ -127747,6 +127747,28 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 4090
+      },
+      {
+        "uri": "majordomus://issue/I4951",
+        "kind": "issue",
+        "identity": "I4951",
+        "title": "A pull request landed in a combined top is judged planning by its own changes, not by the train's merge",
+        "description": "plan.delivery decides whether a pull request that names an issue only planned it from the paths that pull request changed, also when it landed through a combined top whose merge commit carries many members, so that plan.drift's merged_not_recorded stops naming issues whose only matching pull request was a planning one.",
+        "path": ".ai/repo/project/issues/I4951.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3381
+      },
+      {
+        "uri": "majordomus://issue/I4952",
+        "kind": "issue",
+        "identity": "I4952",
+        "title": "A server that follows a superseded one serves its address, or says why not",
+        "description": "Make the server that follows a superseded one bind the host and port the old lease published, or report both addresses on every surface that reports a server's standing, and never replace a server bound through MAJORDOMUS_HTTP_HOST or --host with a loopback one silently.",
+        "path": ".ai/repo/project/issues/I4952.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2274
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -144803,7 +144825,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1380
+      "objects": 1382
     },
     {
       "name": "knowledge",
