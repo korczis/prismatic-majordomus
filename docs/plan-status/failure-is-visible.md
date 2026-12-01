@@ -76,7 +76,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4323` | shares lib/common.sh with I4461; they may not run concurrently |
 | WARN | `scope_conflict` | `I4323` | shares lib/common.sh with I4467; they may not run concurrently |
 | WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4468; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares test/cases/4323_a_full_disk_is_one_finding.sh with I4534; they may not run concurrently |
 | WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4584; they may not run concurrently |
 | WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4669; they may not run concurrently |
@@ -91,11 +90,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4323` | shares lib/common.sh with I4789; they may not run concurrently |
 | WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4793; they may not run concurrently |
 | WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4805; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares test/cases/4323_a_full_disk_is_one_finding.sh with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4850; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares test/cases/4323_a_full_disk_is_one_finding.sh with I4852; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares test/cases/4323_a_full_disk_is_one_finding.sh with I4853; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares test/cases/4323_a_full_disk_is_one_finding.sh with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I4323` | shares lib/common.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I4669; they may not run concurrently |
@@ -107,9 +102,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I4783; they may not run concurrently |
 | WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I4793; they may not run concurrently |
 | WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I4805; they may not run concurrently |
-| WARN | `scope_conflict` | `I4584` | shares test/cases/4584_a_shell_wait_loop_is_a_finding.sh with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I4850; they may not run concurrently |
-| WARN | `scope_conflict` | `I4584` | shares test/cases/4584_a_shell_wait_loop_is_a_finding.sh with I4852; they may not run concurrently |
-| WARN | `scope_conflict` | `I4584` | shares test/cases/4584_a_shell_wait_loop_is_a_finding.sh with I4853; they may not run concurrently |
-| WARN | `scope_conflict` | `I4584` | shares test/cases/4584_a_shell_wait_loop_is_a_finding.sh with I4859; they may not run concurrently |
-| WARN | `scope_conflict` | `I4584` | shares test/cases/4584_a_shell_wait_loop_is_a_finding.sh with I4865; they may not run concurrently |

@@ -12,7 +12,7 @@ desired_state: "Nothing this handover owes lives only on a branch or a session's
 scope:
   - ".ai/repo/project/issues/I4201.yaml"
   - ".ai/repo/project/issues/I4856.yaml"
-  - "apps/majordomus-cli"
+  - "apps/majordomus-cli/src/http/follow.rs"
 non_scope:
   - "Deleting any branch, worktree or rescue ref"
   - "Force-pushing any head"

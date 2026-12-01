@@ -40,14 +40,5 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3400` | shares docs/generated/artifacts.json with I4466; they may not run concurrently |
 | WARN | `scope_conflict` | `I3400` | shares apps/majordomus-cli/tests/skills.rs with I4481; they may not run concurrently |
 | WARN | `scope_conflict` | `I3400` | shares .ai/repo/skills with I4530; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares test/cases/391_skills_are_proven_capabilities.sh with I4534; they may not run concurrently |
 | WARN | `scope_conflict` | `I3400` | shares apps/majordomus-cli/tests/skills.rs with I4612; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares apps/majordomus-cli/tests/skills.rs with I4849; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares test/cases/391_skills_are_proven_capabilities.sh with I4850; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares test/cases/391_skills_are_proven_capabilities.sh with I4852; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares apps/majordomus-cli/tests/skills.rs with I4853; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares apps/majordomus-cli/tests/skills.rs with I4854; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares apps/majordomus-cli/tests/skills.rs with I4856; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares apps/majordomus-cli/tests/skills.rs with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I3400` | shares apps/majordomus-cli/tests/skills.rs with I4863; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares test/cases/391_skills_are_proven_capabilities.sh with I4865; they may not run concurrently |

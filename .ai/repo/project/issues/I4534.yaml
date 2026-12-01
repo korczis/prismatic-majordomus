@@ -27,8 +27,9 @@ scope:
   - ".ai/repo/rules/project/ui-uses-flowbite-pro.v1.md"
   - ".github/workflows/validate.yml"
   - ".ai/repo/ci/gates.yaml"
-  - "test/cases"
   - "test/fixtures"
+  - "scripts/ci/run-plan"
+  - ".githooks/pre-push"
 non_scope:
   - "Any code change of the open branches beyond what the landing seat's repair lane makes to land one"
   - "Merging, cancelling or rerunning anything outside the landing seat's queue"
