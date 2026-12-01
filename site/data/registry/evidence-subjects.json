@@ -2144,6 +2144,11 @@
     },
     {
       "kind": "claim",
+      "subject": "claim:record-attribution",
+      "path": "/evidence/claims/record-attribution/"
+    },
+    {
+      "kind": "claim",
       "subject": "claim:record-resolution",
       "path": "/evidence/claims/record-resolution/"
     },
@@ -11206,6 +11211,29 @@
       "mechanisms": [],
       "findings": []
     },
+    "claim:record-attribution": {
+      "kind": "claim",
+      "id": "record-attribution",
+      "status": "guaranteed",
+      "page": "/evidence/claims/record-attribution/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "test": "suite:3049_a_second_workers_record_lands_on_the_first_workers_task",
+          "path": "test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh",
+          "category": "e2e",
+          "inputs": [
+            "docs/CLI.md",
+            "lib/common.sh",
+            "test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "claim:record-resolution": {
       "kind": "claim",
       "id": "record-resolution",
@@ -15726,6 +15754,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4520_a_verify_command_runs_in_the_callers_environment",
+          "path": "test/cases/4520_a_verify_command_runs_in_the_callers_environment.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:4598_the_scope_refusal_names_its_remedies",
           "path": "test/cases/4598_the_scope_refusal_names_its_remedies.sh",
           "category": "e2e"
@@ -15818,6 +15852,12 @@
           "via": "negative",
           "test": "suite:32_refusal_lifecycle",
           "path": "test/cases/32_refusal_lifecycle.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4520_a_verify_command_runs_in_the_callers_environment",
+          "path": "test/cases/4520_a_verify_command_runs_in_the_callers_environment.sh",
           "category": "e2e"
         },
         {
@@ -26784,6 +26824,39 @@
       "mechanisms": [],
       "findings": []
     },
+    "rule:project.hand-written-links-resolve": {
+      "kind": "rule",
+      "id": "project.hand-written-links-resolve",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:4832_hand_written_links_resolve",
+          "path": "test/cases/4832_hand_written_links_resolve.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/4832_hand_written_links_resolve.sh",
+            ".ai/repo/rules/project/hand-written-links-resolve.v1.md"
+          ]
+        },
+        {
+          "via": "rule",
+          "test": "suite:59_reference_integrity",
+          "path": "test/cases/59_reference_integrity.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/59_reference_integrity.sh",
+            ".ai/repo/rules/project/hand-written-links-resolve.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [
+        "scripts/ci/reference-check"
+      ],
+      "findings": []
+    },
     "rule:project.homepage-tells-a-declared-story": {
       "kind": "rule",
       "id": "project.homepage-tells-a-declared-story",
@@ -30661,6 +30734,7 @@
     "crate:ui_shared_scope",
     "crate:worktree",
     "suite:09_site_mobile_first",
+    "suite:1017_the_installer_installs_what_the_libc_can_load",
     "suite:1023_a_branch_cannot_widen_the_mesh_trust",
     "suite:1024_an_installed_release_serves_a_foreign_repository",
     "suite:102_completion_shell",
@@ -30916,7 +30990,6 @@
     "suite:575_nothing_runs_perl",
     "suite:593_generation_states_its_subject",
     "suite:599_a_silent_check_is_not_a_pass",
-    "suite:59_reference_integrity",
     "suite:617_a_case_can_name_what_it_covers",
     "suite:620_mcp_tools_are_invoked_and_answer",
     "suite:623_a_ref_verdict_needs_the_refs",
