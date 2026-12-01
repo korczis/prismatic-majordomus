@@ -1,7 +1,7 @@
 {
   "schema": "majordomus/capability-graph/v1",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and every object of the index; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.4.0",
+  "generator": "majordomus-cli 1.5.0",
   "graph": {
     "id": "composed",
     "title": "Everything, composed",
@@ -88094,6 +88094,137 @@
         }
       },
       {
+        "id": "majordomus://issue/I4928",
+        "kind": "issue",
+        "label": "I4928",
+        "summary": "A mesh runtime filter that matches nothing is refused naming the machines, and one that names a machine narrows the machines listed too",
+        "route": "/cockpit/objects/issue/i4928",
+        "source": ".ai/repo/project/issues/I4928.yaml",
+        "facts": {
+          "created_at": "2026-12-01",
+          "depends_on": [],
+          "evidence_required": [
+            "a_runtime_filter_that_names_nothing_is_refused_and_one_that_names_a_machine_narrows",
+            "a_runtime_filter_names_a_machine_or_is_refused",
+            "a_narrowed_answer_says_what_its_filters_kept"
+          ],
+          "milestone": "the-mesh-works-out-of-the-box",
+          "non_scope": [
+            "mesh.peer (one runtime), whose not-found answer already names the value: unchanged",
+            "A server that lost its checkout lease answering an empty mesh: I3770",
+            "The session-start capture and server ensure: I4930",
+            "The rendezvous endpoints of the declaration: I4932"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4928.yaml",
+            "apps/majordomus-cli/src/mesh/page.rs",
+            "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+            "docs/MESH.md",
+            "docs/generated/registry.json",
+            "docs/generated/registry.yaml",
+            "docs/generated/openapi.json",
+            "docs/generated/openapi.yaml",
+            "docs/generated/modules/mesh.md",
+            "site/data/generated/openapi.json",
+            "site/data/registry/registry.json"
+          ],
+          "serves": [],
+          "slug": "a-mesh-filter-that-matches-nothing-says-so",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::page",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib a_runtime_filter_that_names_nothing_is_refused",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4930",
+        "kind": "issue",
+        "label": "I4930",
+        "summary": "Entering a checkout whose own executable is stale or missing brings its runtime up from the best executable this machine has, and says which",
+        "route": "/cockpit/objects/issue/i4930",
+        "source": ".ai/repo/project/issues/I4930.yaml",
+        "facts": {
+          "depends_on": [],
+          "evidence_required": [
+            "test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh"
+          ],
+          "milestone": "the-mesh-works-out-of-the-box",
+          "non_scope": [
+            "Building the executable on entry (ADR 0224 stands)",
+            "Letting commands of this tree (bin/majordomus-cli, bin/majordomus-mcp) answer through a release of another crate: they keep mj_rust_resolve's same-generation rule",
+            "Automatic takeover of a release's server by the checkout's own build at an equal version string: the election (I2163) is unchanged; entry says so instead"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "lib/rust_bin.sh",
+            "bin/majordomus-env",
+            "lib/capture.sh",
+            "lib/common.sh",
+            "apps/majordomus-cli/src/commands/env.rs",
+            "scripts/ci/entry-converges",
+            "test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh",
+            "test/cases/107_runtime_staleness_is_loud.sh",
+            "test/cases/118_entry_converges_by_rule.sh",
+            "test/cases/190_entry_is_automatic.sh",
+            ".ai/repo/adrs/0043-entering-the-repository-brings-its-runtime-up.md",
+            ".ai/repo/rules/project/entry-converges.v2.md",
+            "docs/ENTRY.md",
+            ".ai/repo/project/issues/I4930.yaml"
+          ],
+          "slug": "entry-brings-a-runtime-up-from-a-stale-checkout",
+          "updated_at": "2026-12-01"
+        }
+      },
+      {
+        "id": "majordomus://issue/I4932",
+        "kind": "issue",
+        "label": "I4932",
+        "summary": "The owner's iMac, which runs a hub and is trusted, is a declared rendezvous endpoint, and a trusted hub left undeclared is refused",
+        "route": "/cockpit/objects/issue/i4932",
+        "source": ".ai/repo/project/issues/I4932.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The committed declaration lists http://100.122.86.48:8791 under rendezvous.endpoints, the index reads it, and case 491 still holds it to a tailnet address",
+            "Case 494 passes over the committed declaration: every node id that opens a trust.allow comment is named over an endpoint",
+            "Negative: case 494 derives the declaration without the iMac's endpoint and its check names aaba18ea",
+            "Negative: the same declaration with the iMac's key marked (no hub) owes no endpoint",
+            "majordomus mesh doctor and majordomus plan validate hold"
+          ],
+          "depends_on": [],
+          "evidence_required": [
+            "test_the_imac_hub_is_a_declared_rendezvous"
+          ],
+          "milestone": "the-mesh-works-out-of-the-box",
+          "non_scope": [
+            "The hosted hub's https endpoint and key (I3827)",
+            "Declaring the iMac's LAN address, which DHCP moves",
+            "A typed installer for the hub's launchd agent or systemd unit (ADR 0059)",
+            "Deriving the hub set from the live mesh or the tailnet instead of the reviewed declaration"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/mesh/majordomus.yaml",
+            ".ai/repo/project/issues/I4932.yaml",
+            "docs/MESH.md",
+            "test/cases/494_the_mesh_is_declared_and_held.sh"
+          ],
+          "slug": "the-imac-hub-is-a-declared-rendezvous",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "MJ_TEST_JOBS=2 bash test/run.sh 491_the_mesh_is_on_here 494_the_mesh_is_declared_and_held",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -116800,6 +116931,13 @@
         "label": "test/cases/491_the_mesh_is_on_here.sh",
         "route": "/cockpit/objects/test/test-cases-491-the-mesh-is-on-here-sh",
         "source": "test/cases/491_the_mesh_is_on_here.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh",
+        "kind": "test",
+        "label": "test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh",
+        "route": "/cockpit/objects/test/test-cases-4927-entry-brings-a-runtime-up-from-a-stale-checkout-sh",
+        "source": "test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh"
       },
       {
         "id": "majordomus://test/test/cases/492_rustdoc_module_links.sh",
@@ -160480,6 +160618,36 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4928",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4928",
+        "target": "majordomus://milestone/the-mesh-works-out-of-the-box",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4930",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4930",
+        "target": "majordomus://milestone/the-mesh-works-out-of-the-box",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4932",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4932",
+        "target": "majordomus://milestone/the-mesh-works-out-of-the-box",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -168505,6 +168673,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/492_rustdoc_module_links.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -173596,8 +173769,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4690,
-      "edges": 10564,
+      "nodes": 4694,
+      "edges": 10571,
       "acyclic": false,
       "truncated": false
     }

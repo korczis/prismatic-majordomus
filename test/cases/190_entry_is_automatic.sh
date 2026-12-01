@@ -22,8 +22,10 @@
 #      no episode, no ledger line, no rewritten state
 #   3. both stay inside the budget the policy declares, which is a key like any other
 #   4. the switch and MAJORDOMUS_RUNTIME=off each stop it, and say nothing when they do
-#   5. a stale executable is named and ensures nothing: a server started from stale code
-#      answers with a tree that is no longer there
+#   5. a stale executable is named and ensures nothing itself: a server started from stale
+#      code answers with a tree that is no longer there. With no other executable to stand in
+#      for it nothing comes up at all; the stand-ins (ADR 0043 amended 2026-12-01) are
+#      test/cases/4927
 #   6. a server this entry starts inherits none of the caller's file descriptors, so a
 #      caller that waits on a pipe of its own is not held for the server's whole life
 . "$ROOT/test/lib.sh"
@@ -160,16 +162,17 @@ rm -f "$lease"
 
 # --- 6. a stale executable is named and ensures nothing
 #
-# Through the adapter, because that is where the staleness is decided, for both entry paths
-# at once (lib/rust_bin.sh's mj_rust_stale). A copy of the checkout's own adapter, a copy of
-# a real executable, and a source file newer than it.
+# Through the adapter, because that is where the staleness is decided, for every entry path
+# at once (lib/rust_bin.sh's mj_rust_stale and mj_rust_runtime). A copy of the checkout's own
+# adapter, a copy of a real executable, a source file newer than it, and no installed release
+# to stand in for it: what a stand-in does is test/cases/4927's.
 STALE="$T/stale"; mkdir -p "$STALE/bin" "$STALE/lib" "$STALE/apps/majordomus-cli/src" "$STALE/target/debug"
 cp "$ROOT/bin/majordomus-env" "$STALE/bin/"; cp "$ROOT/lib/rust_bin.sh" "$STALE/lib/"
 cp "$RB" "$STALE/target/debug/majordomus"
 printf 'fn main() {}\n' > "$STALE/apps/majordomus-cli/src/main.rs"
 printf '[package]\nname = "x"\n' > "$STALE/apps/majordomus-cli/Cargo.toml"
 touch "$STALE/apps/majordomus-cli/src/main.rs"    # newer than the executable copied above
-( cd "$STALE" && MAJORDOMUS_BIN="" CARGO_TARGET_DIR="$STALE/target" \
+( cd "$STALE" && MAJORDOMUS_BIN="" CARGO_TARGET_DIR="$STALE/target" MAJORDOMUS_INSTALLED_BIN="$T/no-release" \
     bin/majordomus-env enter --repo "$T" --shell direnv --no-banner --no-bridge \
     >"$T/stale.out" 2>"$T/stale.err" )
 code=$?

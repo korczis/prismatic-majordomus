@@ -1,11 +1,11 @@
 # GENERATED FILE — DO NOT EDIT DIRECTLY
 # Source: the canonical Majordomus capability registry; regenerate with `majordomus generate`
-# Generator: majordomus-cli 1.4.0
+# Generator: majordomus-cli 1.5.0
 openapi: "3.1.0"
 jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: Majordomus
-  version: "1.4.0"
+  version: "1.5.0"
   summary: "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry."
   description: "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry.\n\n**One registry, every interface a projection.** Every operation here is a capability of the registry and nothing is declared for HTTP alone. `operationId` is the capability's canonical id; the same capability answers as the MCP tool `x-majordomus-mcp` names and as the command `x-majordomus-cli` names, where its exposure says so, through one executor with one cache. A change to a capability's description or input type reaches this document, the MCP schema, the command line and the generated reference on the next start; nothing is edited by hand.\n\n**Loopback, unauthenticated, and explicit about what writes.** The first `majordomus mcp` in a repository binds this server beside its stdio session and logs the URL; `majordomus serve` binds it alone. It listens on 127.0.0.1 and asks for no credentials: whoever can reach the socket can read the layer and can run every command it exposes. An operation that changes a tracked file declares the effect `repository_mutation` in `x-majordomus-effect`; it is always a `POST` and never a read-only MCP tool, and every other operation reads. `GET /` is the home page and lists every surface; `/swagger` is Swagger UI over this document; `/docs/` is this repository's own documentation; `/mcp` is MCP over HTTP for a second client.\n\n**Binding.** `GET` binds every top-level property of the capability's input as a query parameter, coerced by the schema's type (integers, numbers and booleans are parsed, everything else is text); `POST` binds the input as the JSON body. An unknown parameter is an invalid input, not ignored. Every failure is one JSON body, `{ \"error\": { \"code\", \"message\" } }`: 400 `invalid_input`, 403 `forbidden` (a caller beyond loopback asking for anything but a read or a signed mesh message), 404 `not_found`, 409 `conflict` and 422 `refused` (a command's alone), 500 `internal`; 405 `method_not_allowed` names a path that exists under another method.\n\n**Examples are benchmark cases.** Every example in this document is one of the capability's own benchmark cases, the inputs the benchmarks time and the tests replay against a real socket: an operation without an example is an operation without a case, and the executable does not compile in that state. `x-majordomus-benchmark` and `x-majordomus-cache` carry the policies; `x-majordomus-stability` and `x-majordomus-provenance` say how far a capability is proved and where it was declared.\n\n**Generated, committed, checked.** This document is rendered from the registry at every request and committed as `docs/generated/openapi.json`; `majordomus generate --check` derives it again and refuses a stale copy, and CI runs that check on every push, so the committed document, the served one and the reference on the site are the same document."
   license:
@@ -8044,7 +8044,7 @@ paths:
     get:
       operationId: mesh.peers
       summary: "Who cooperates, machine by machine"
-      description: "Machine → runtime → session → claim: every runtime this one is linked to or has heard through the journal, grouped by machine, local first; each runtime with its liveness, the milliseconds since its beat rose, its link and its newest live claim. The default `summary` view lists only the active sessions, each with its live claims counted and its intent cut; `view=full` lists every session with every claim. `session` and `runtime` narrow either. Remote and local runtimes share one shape, and the whole fold's digest closes the answer: equal digests, equal state."
+      description: "Machine → runtime → session → claim: every runtime this one is linked to or has heard through the journal, grouped by machine, local first; each runtime with its liveness, the milliseconds since its beat rose, its link and its newest live claim. The default `summary` view lists only the active sessions, each with its live claims counted and its intent cut; `view=full` lists every session with every claim. `session` and `runtime` narrow either, the machines listed with the sessions; a `runtime` naming no runtime or machine is refused with the machines known here, and a narrowed answer says in `filter` what it kept. Remote and local runtimes share one shape, and the whole fold's digest closes the answer: equal digests, equal state."
       tags:
         - mesh
       parameters:
@@ -8086,7 +8086,7 @@ paths:
           required: false
           schema:
             type: string
-          description: "Only what belongs to this runtime: `<node>-<runtime>`, or a node id for every runtime\nof that machine."
+          description: "Only what belongs to this runtime: `<node>-<runtime>`, or, for every runtime of one\nmachine, its node id, the first eight or more characters of it, or the machine's name\nas an answer shows it. A value that names no runtime or machine of the mesh is refused\nwith the machines it knows, never answered as an empty mesh (I4928)."
         - name: kind
           in: query
           required: false
@@ -8795,7 +8795,7 @@ paths:
     get:
       operationId: mesh.state
       summary: The state every linked runtime converges on
-      description: "The journal folded. The default `summary` view is bounded whatever the history: sessions and claims counted by standing, each runtime with its liveness, its counts and its newest live claim, the open review requests and the handovers nobody has taken, and the digest two runtimes compare. `view=full` is every session, every claim with its standing (held, released, expired, conflicted with its winner), the advisory overlaps, every handover with who consumed it, every review request with its answers, and every stream's liveness on this runtime's clock. `claims=live`, `after` (a Lamport stamp), `session` and `runtime` narrow either view; the digest is always the whole fold's."
+      description: "The journal folded. The default `summary` view is bounded whatever the history: sessions and claims counted by standing, each runtime with its liveness, its counts and its newest live claim, the open review requests and the handovers nobody has taken, and the digest two runtimes compare. `view=full` is every session, every claim with its standing (held, released, expired, conflicted with its winner), the advisory overlaps, every handover with who consumed it, every review request with its answers, and every stream's liveness on this runtime's clock. `claims=live`, `after` (a Lamport stamp), `session` and `runtime` narrow either view, and a narrowed answer says in `filter` what it kept; a `runtime` naming no runtime or machine is refused with the machines known here. The digest is always the whole fold's."
       tags:
         - mesh
       parameters:
@@ -8837,7 +8837,7 @@ paths:
           required: false
           schema:
             type: string
-          description: "Only what belongs to this runtime: `<node>-<runtime>`, or a node id for every runtime\nof that machine."
+          description: "Only what belongs to this runtime: `<node>-<runtime>`, or, for every runtime of one\nmachine, its node id, the first eight or more characters of it, or the machine's name\nas an answer shows it. A value that names no runtime or machine of the mesh is refused\nwith the machines it knows, never answered as an empty mesh (I4928)."
         - name: kind
           in: query
           required: false
@@ -33889,6 +33889,34 @@ components:
           const: evidenced
           description: "At least one retrievable source: a file at a commit, or a tool's observed result."
       description: "Whether a record rests on something another worker can retrieve. Derived from the\nsources by `RecordBody::evidence`; a record carries no field that says it.\n\n```\nuse majordomus_cli::mesh::records::EvidenceState;\nassert_eq!(serde_json::to_value(EvidenceState::Asserted).unwrap(), \"asserted\");\n```"
+    MeshFilterMatch:
+      type: object
+      properties:
+        runtime:
+          type:
+            - string
+            - "null"
+          description: "What `runtime` was resolved to: the runtime key, or the node id of the machine it\nnamed."
+        runtimes:
+          type: integer
+          format: uint
+          minimum: 0
+          description: How many runtimes the filters admit.
+        sessions:
+          type: integer
+          format: uint
+          minimum: 0
+          description: "How many sessions the filters kept, whatever their standing."
+        claims:
+          type: integer
+          format: uint
+          minimum: 0
+          description: "How many claims the filters kept, whatever their standing."
+      required:
+        - runtimes
+        - sessions
+        - claims
+      description: "What the filters of a query kept, told beside a narrowed answer so that an empty one\nsays it is the filter's doing and not an empty mesh (I4928). Absent when nothing\nnarrowed the answer.\n\n```\nuse majordomus_cli::mesh::page::FilterMatch;\n\nlet m = FilterMatch { runtime: Some(\"641bdb94dae9f62268abf5ca73c11e15\".into()),\n    runtimes: 1, sessions: 0, claims: 0 };\nassert_eq!(serde_json::to_value(&m).unwrap()[\"sessions\"], 0);\n```"
     MeshHandoff:
       type: object
       properties:
@@ -34631,6 +34659,11 @@ components:
             - "$ref": "#/components/schemas/BuildCacheOfferReading"
             - type: "null"
           description: "The build-cache offers this runtime reads from the journal, and every record it does\nnot read as one with why (I2671); absent when the journal holds none."
+        filter:
+          anyOf:
+            - "$ref": "#/components/schemas/MeshFilterMatch"
+            - type: "null"
+          description: "What the filters kept, when any narrowed the answer: an empty answer that says so is\nthe filter's doing, not an empty mesh (I4928)."
       required:
         - active
         - view
@@ -37340,6 +37373,11 @@ components:
             - string
             - "null"
           description: "The digest of the cooperation state: equal digests, equal state."
+        filter:
+          anyOf:
+            - "$ref": "#/components/schemas/MeshFilterMatch"
+            - type: "null"
+          description: "What the filters kept, when any narrowed the answer: an empty tree that says so is\nthe filter's doing, not an empty mesh (I4928)."
       required:
         - active
         - view
@@ -50962,7 +51000,7 @@ components:
         - lamport
       description: "What an operation wrote, as its answer to the caller. Every mesh operation is an event\nappended to this runtime's journal, and the caller is handed the three facts it cannot\nwork out for itself: the mesh-wide key of the thing it created, the event that says so,\nand the Lamport stamp that places it against everyone else's events.\n\nThe key is what a later operation is addressed by — a claim is released by the key its\nacquisition returned, never by the local name it was given — and the stamp is what a\ncaller waiting for a peer to catch up compares against.\n\n```\n# use std::sync::Arc;\n# use majordomus_cli::mesh::config::{CooperationConfig, TrustConfig};\n# use majordomus_cli::mesh::cooperation::{CheckoutFacts, Cooperation, CooperationSetup};\n# use majordomus_cli::mesh::identity::NodeIdentity;\n# use majordomus_cli::mesh::link::HttpTransport;\n# use majordomus_cli::mesh::registry::MeshRegistry;\n# use majordomus_cli::mesh::repository::of_root_commits;\n# let cooperation = Cooperation::new(CooperationSetup {\n#     identity: Arc::new(NodeIdentity::ephemeral().unwrap()), runtime: \"0000000000000001\".into(),\n#     repository: of_root_commits(&[\"root\".into()]), endpoints: vec![\"127.0.0.1:9\".into()],\n#     version: \"doc\".into(), config: CooperationConfig::default(), trust: TrustConfig::default(),\n#     journal_path: None, registry: Arc::new(MeshRegistry::new()),\n#     transport: Arc::new(HttpTransport), board: None, checkout: CheckoutFacts::default(),\n# }).unwrap();\nuse majordomus_cli::mesh::cooperation::Written;\nuse majordomus_cli::mesh::journal::{ClaimMode, Durability, SessionInfo};\n\nlet session = SessionInfo::named(\"s1\", \"cli\");\nlet written: Written = cooperation\n    .claim(&session, vec![\"docs\".into()], None, ClaimMode::Advisory, None)\n    .unwrap();\nassert!(written.lamport > 0, \"placed against every other runtime's events\");\nassert_eq!(written.durability, Durability::Memory, \"this journal has no file\");\n\n// and the key it returned is how the claim is addressed from here on\ncooperation.release(&written.key).unwrap();\n```"
 x-majordomus:
-  generator: majordomus-cli 1.4.0
+  generator: majordomus-cli 1.5.0
   infrastructure:
     - id: home
       path: /
@@ -51014,4 +51052,4 @@ x-majordomus:
       code: internal
       reason: The capability failed for a reason of its own; the message names it.
 x-majordomus-generated: "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the canonical Majordomus capability registry; regenerate with `majordomus generate`"
-x-majordomus-generator: majordomus-cli 1.4.0
+x-majordomus-generator: majordomus-cli 1.5.0

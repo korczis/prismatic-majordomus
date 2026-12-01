@@ -3,26 +3,26 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and the index of this repository's layer; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.4.0"
+    "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "e20dc2266cbc4a6d7c8bb134f72560eeeaa82e22ae9281bec4e9a7f46cc8ddfa",
+    "fingerprint": "91c9b929a9fb3501c30634ba6689997e0bf7f1aed4a1062877422f1a0983967b",
     "summary": {
-      "total": 4212,
+      "total": 4216,
       "builtin": 235,
-      "declarative": 3977,
+      "declarative": 3981,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3977
+        "resource": 3981
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3987
+        "implemented": 3991
       },
       "mcp_tools": 219,
-      "mcp_resources": 4035,
+      "mcp_resources": 4039,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -57861,7 +57861,7 @@
         "module": "mesh",
         "kind": "query",
         "title": "Who cooperates, machine by machine",
-        "description": "Machine → runtime → session → claim: every runtime this one is linked to or has heard through the journal, grouped by machine, local first; each runtime with its liveness, the milliseconds since its beat rose, its link and its newest live claim. The default `summary` view lists only the active sessions, each with its live claims counted and its intent cut; `view=full` lists every session with every claim. `session` and `runtime` narrow either. Remote and local runtimes share one shape, and the whole fold's digest closes the answer: equal digests, equal state.",
+        "description": "Machine → runtime → session → claim: every runtime this one is linked to or has heard through the journal, grouped by machine, local first; each runtime with its liveness, the milliseconds since its beat rose, its link and its newest live claim. The default `summary` view lists only the active sessions, each with its live claims counted and its intent cut; `view=full` lists every session with every claim. `session` and `runtime` narrow either, the machines listed with the sessions; a `runtime` naming no runtime or machine is refused with the machines known here, and a narrowed answer says in `filter` what it kept. Remote and local runtimes share one shape, and the whole fold's digest closes the answer: equal digests, equal state.",
         "input": {
           "name": "MeshQuery",
           "schema": {
@@ -57911,7 +57911,7 @@
                   "string",
                   "null"
                 ],
-                "description": "Only what belongs to this runtime: `<node>-<runtime>`, or a node id for every runtime\nof that machine."
+                "description": "Only what belongs to this runtime: `<node>-<runtime>`, or, for every runtime of one\nmachine, its node id, the first eight or more characters of it, or the machine's name\nas an answer shows it. A value that names no runtime or machine of the mesh is refused\nwith the machines it knows, never answered as an empty mesh (I4928)."
               },
               "kind": {
                 "anyOf": [
@@ -58073,6 +58073,17 @@
                   "null"
                 ],
                 "description": "The digest of the cooperation state: equal digests, equal state."
+              },
+              "filter": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/MeshFilterMatch"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "What the filters kept, when any narrowed the answer: an empty tree that says so is\nthe filter's doing, not an empty mesh (I4928)."
               }
             },
             "required": [
@@ -59017,6 +59028,42 @@
                   }
                 ],
                 "description": "Why a link message was turned down. Every refusal is typed, counted and shown: a mesh\nthat refuses a peer says which rule did, instead of dropping a socket.\n\nThe codes are the diagnosis a person needs when two runtimes will not link, and they\nare deliberately distinct where the remedies differ: `Untrusted` is a key to add,\n`RepositoryMismatch` is two different repositories, `SelfLink` is a configuration that\ndials its own endpoint, and `UnknownLink` is not a failure at all but an instruction to\nsay hello again.\n\n```\nuse majordomus_cli::mesh::link::RefusalCode;\n\n// the wire word is the code's identity across surfaces, and it is stable\nassert_eq!(RefusalCode::RepositoryMismatch.as_str(), \"repository_mismatch\");\nassert_eq!(\n    serde_json::to_value(RefusalCode::Untrusted).unwrap(),\n    serde_json::json!(\"untrusted\"),\n);\nassert_ne!(RefusalCode::Untrusted, RefusalCode::RepositoryMismatch);\n```"
+              },
+              "MeshFilterMatch": {
+                "type": "object",
+                "properties": {
+                  "runtime": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "What `runtime` was resolved to: the runtime key, or the node id of the machine it\nnamed."
+                  },
+                  "runtimes": {
+                    "type": "integer",
+                    "format": "uint",
+                    "minimum": 0,
+                    "description": "How many runtimes the filters admit."
+                  },
+                  "sessions": {
+                    "type": "integer",
+                    "format": "uint",
+                    "minimum": 0,
+                    "description": "How many sessions the filters kept, whatever their standing."
+                  },
+                  "claims": {
+                    "type": "integer",
+                    "format": "uint",
+                    "minimum": 0,
+                    "description": "How many claims the filters kept, whatever their standing."
+                  }
+                },
+                "required": [
+                  "runtimes",
+                  "sessions",
+                  "claims"
+                ],
+                "description": "What the filters of a query kept, told beside a narrowed answer so that an empty one\nsays it is the filter's doing and not an empty mesh (I4928). Absent when nothing\nnarrowed the answer.\n\n```\nuse majordomus_cli::mesh::page::FilterMatch;\n\nlet m = FilterMatch { runtime: Some(\"641bdb94dae9f62268abf5ca73c11e15\".into()),\n    runtimes: 1, sessions: 0, claims: 0 };\nassert_eq!(serde_json::to_value(&m).unwrap()[\"sessions\"], 0);\n```"
               }
             }
           }
@@ -61376,7 +61423,7 @@
         "module": "mesh",
         "kind": "query",
         "title": "The state every linked runtime converges on",
-        "description": "The journal folded. The default `summary` view is bounded whatever the history: sessions and claims counted by standing, each runtime with its liveness, its counts and its newest live claim, the open review requests and the handovers nobody has taken, and the digest two runtimes compare. `view=full` is every session, every claim with its standing (held, released, expired, conflicted with its winner), the advisory overlaps, every handover with who consumed it, every review request with its answers, and every stream's liveness on this runtime's clock. `claims=live`, `after` (a Lamport stamp), `session` and `runtime` narrow either view; the digest is always the whole fold's.",
+        "description": "The journal folded. The default `summary` view is bounded whatever the history: sessions and claims counted by standing, each runtime with its liveness, its counts and its newest live claim, the open review requests and the handovers nobody has taken, and the digest two runtimes compare. `view=full` is every session, every claim with its standing (held, released, expired, conflicted with its winner), the advisory overlaps, every handover with who consumed it, every review request with its answers, and every stream's liveness on this runtime's clock. `claims=live`, `after` (a Lamport stamp), `session` and `runtime` narrow either view, and a narrowed answer says in `filter` what it kept; a `runtime` naming no runtime or machine is refused with the machines known here. The digest is always the whole fold's.",
         "input": {
           "name": "MeshQuery",
           "schema": {
@@ -61426,7 +61473,7 @@
                   "string",
                   "null"
                 ],
-                "description": "Only what belongs to this runtime: `<node>-<runtime>`, or a node id for every runtime\nof that machine."
+                "description": "Only what belongs to this runtime: `<node>-<runtime>`, or, for every runtime of one\nmachine, its node id, the first eight or more characters of it, or the machine's name\nas an answer shows it. A value that names no runtime or machine of the mesh is refused\nwith the machines it knows, never answered as an empty mesh (I4928)."
               },
               "kind": {
                 "anyOf": [
@@ -61593,6 +61640,17 @@
                   }
                 ],
                 "description": "The build-cache offers this runtime reads from the journal, and every record it does\nnot read as one with why (I2671); absent when the journal holds none."
+              },
+              "filter": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/MeshFilterMatch"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "What the filters kept, when any narrowed the answer: an empty answer that says so is\nthe filter's doing, not an empty mesh (I4928)."
               }
             },
             "required": [
@@ -63369,6 +63427,42 @@
                   "why"
                 ],
                 "description": "An offer that was not chosen, and the rule that said no.\n\n# Example\n\n```\nuse majordomus_cli::mesh::build_cache::{select, PassedOver, Policy};\nlet answer = select(&[], &Policy::default());\nlet passed: Vec<PassedOver> = answer.passed_over;\nassert!(passed.is_empty());\n```"
+              },
+              "MeshFilterMatch": {
+                "type": "object",
+                "properties": {
+                  "runtime": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "What `runtime` was resolved to: the runtime key, or the node id of the machine it\nnamed."
+                  },
+                  "runtimes": {
+                    "type": "integer",
+                    "format": "uint",
+                    "minimum": 0,
+                    "description": "How many runtimes the filters admit."
+                  },
+                  "sessions": {
+                    "type": "integer",
+                    "format": "uint",
+                    "minimum": 0,
+                    "description": "How many sessions the filters kept, whatever their standing."
+                  },
+                  "claims": {
+                    "type": "integer",
+                    "format": "uint",
+                    "minimum": 0,
+                    "description": "How many claims the filters kept, whatever their standing."
+                  }
+                },
+                "required": [
+                  "runtimes",
+                  "sessions",
+                  "claims"
+                ],
+                "description": "What the filters of a query kept, told beside a narrowed answer so that an empty one\nsays it is the filter's doing and not an empty mesh (I4928). Absent when nothing\nnarrowed the answer.\n\n```\nuse majordomus_cli::mesh::page::FilterMatch;\n\nlet m = FilterMatch { runtime: Some(\"641bdb94dae9f62268abf5ca73c11e15\".into()),\n    runtimes: 1, sessions: 0, claims: 0 };\nassert_eq!(serde_json::to_value(&m).unwrap()[\"sessions\"], 0);\n```"
               }
             }
           }
@@ -100136,7 +100230,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1380,
+        "capabilities": 1383,
         "capability_ids": []
       },
       {
@@ -100752,7 +100846,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 719,
+        "capabilities": 720,
         "capability_ids": []
       },
       {
@@ -100846,7 +100940,7 @@
     ]
   },
   "index": {
-    "fingerprint": "bb17a4aa6bc95c0118e8461065da0b76778f883ff529d00107abfd12eea01b40",
+    "fingerprint": "2d2126a6a3cfdad6f8d6d842a655e5ecf3d8d647e76579e0420f1464904c3308",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100980,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 47,
-      "issue": 1380,
+      "issue": 1383,
       "knowledge": 238,
       "mesh-declaration": 1,
       "milestone": 121,
@@ -100900,7 +100994,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 719,
+      "test": 720,
       "use-case": 49,
       "workspace": 1
     },
@@ -101563,7 +101657,7 @@
         "path": ".ai/repo/adrs/0043-entering-the-repository-brings-its-runtime-up.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 10485,
+        "bytes": 17932,
         "tags": [
           "entry",
           "mcp",
@@ -108299,7 +108393,7 @@
         "title": "Entering the repository",
         "path": "docs/ENTRY.md",
         "source_class": "document",
-        "bytes": 15075
+        "bytes": 17798
       },
       {
         "uri": "majordomus://document/docs/ENTRY_AUDIT.md",
@@ -108461,7 +108555,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 104929
+        "bytes": 107000
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -108542,7 +108636,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 152814
+        "bytes": 153469
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -111641,7 +111735,7 @@
         "identity": "bin/majordomus-env",
         "path": "bin/majordomus-env",
         "source_class": "entrypoint",
-        "bytes": 4193
+        "bytes": 7346
       },
       {
         "uri": "majordomus://implementation/bin/majordomus-mcp",
@@ -111681,7 +111775,7 @@
         "identity": "lib/capture.sh",
         "path": "lib/capture.sh",
         "source_class": "library",
-        "bytes": 170507
+        "bytes": 170930
       },
       {
         "uri": "majordomus://implementation/lib/changed.sh",
@@ -111721,7 +111815,7 @@
         "identity": "lib/common.sh",
         "path": "lib/common.sh",
         "source_class": "library",
-        "bytes": 124325
+        "bytes": 125091
       },
       {
         "uri": "majordomus://implementation/lib/context.sh",
@@ -111977,7 +112071,7 @@
         "identity": "lib/rust_bin.sh",
         "path": "lib/rust_bin.sh",
         "source_class": "library",
-        "bytes": 119989
+        "bytes": 132611
       },
       {
         "uri": "majordomus://implementation/lib/search.sh",
@@ -127749,6 +127843,39 @@
         "bytes": 4090
       },
       {
+        "uri": "majordomus://issue/I4928",
+        "kind": "issue",
+        "identity": "I4928",
+        "title": "A mesh runtime filter that matches nothing is refused naming the machines, and one that names a machine narrows the machines listed too",
+        "description": "mesh.peers and mesh.state never answer an empty mesh for a runtime filter that names nothing. The `runtime` filter takes a runtime key (`<node>-<runtime>`), a node id, a node id prefix of eight or more characters (the display name of a machine without a card) or a machine's name as the answers show it; a value that names no runtime or machine is refused as unknown_runtime naming every machine known here, and one that names several machines as ambiguous_runtime. The machines and runtimes mesh.peers lists meet the same predicate as its sessions and claims, and an answer any filter narrowed says what the filters kept (a `filter` object: the resolved runtime and the runtimes, sessions and claims kept), so an empty narrowed answer explains itself.",
+        "path": ".ai/repo/project/issues/I4928.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5481
+      },
+      {
+        "uri": "majordomus://issue/I4930",
+        "kind": "issue",
+        "identity": "I4930",
+        "title": "Entering a checkout whose own executable is stale or missing brings its runtime up from the best executable this machine has, and says which",
+        "description": "Make the three entry paths of a checkout (direnv's `bin/majordomus-env enter`, the provider's start event in lib/capture.sh, and `start`'s mesh claim in lib/common.sh) bring the shared server up when the checkout's own executable is stale or missing, without building: from one decision, lib/rust_bin.sh's mj_rust_runtime, which takes MAJORDOMUS_BIN (never a launcher), the tree's own current build, the installed release of the same semver major run on its own share, then a sibling worktree's build of this crate, and refuses only when none qualifies; a stand-in never ensures where a server already answers for the checkout. Every path says which executable serves and whether it is older than this checkout's sources.",
+        "path": ".ai/repo/project/issues/I4930.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 7355
+      },
+      {
+        "uri": "majordomus://issue/I4932",
+        "kind": "issue",
+        "identity": "I4932",
+        "title": "The owner's iMac, which runs a hub and is trusted, is a declared rendezvous endpoint, and a trusted hub left undeclared is refused",
+        "description": "Declare the hub the owner's iMac (aaba18ea) already runs as a rendezvous endpoint of this repository's mesh, by its tailnet address, so that every server of the fleet registers with it, and hold the declaration to the rule its drift broke: every machine under trust.allow runs a hub, so every trusted node id is named over an endpoint, unless its key says it runs none.",
+        "path": ".ai/repo/project/issues/I4932.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4546
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -131344,7 +131471,7 @@
         "identity": "majordomus",
         "path": ".ai/repo/mesh/majordomus.yaml",
         "source_class": "mesh-declaration",
-        "bytes": 4150
+        "bytes": 4496
       },
       {
         "uri": "majordomus://milestone/M000",
@@ -135537,7 +135664,7 @@
         "path": ".ai/repo/rules/project/entry-converges.v2.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 17464,
+        "bytes": 18578,
         "tags": [
           "entry",
           "mcp",
@@ -138758,7 +138885,7 @@
         "identity": "test/cases/107_runtime_staleness_is_loud.sh",
         "path": "test/cases/107_runtime_staleness_is_loud.sh",
         "source_class": "case",
-        "bytes": 6523
+        "bytes": 6763
       },
       {
         "uri": "majordomus://test/test/cases/1080_the_issues_are_browsed.sh",
@@ -138990,7 +139117,7 @@
         "identity": "test/cases/118_entry_converges_by_rule.sh",
         "path": "test/cases/118_entry_converges_by_rule.sh",
         "source_class": "case",
-        "bytes": 12998
+        "bytes": 14159
       },
       {
         "uri": "majordomus://test/test/cases/11_site_derivation.sh",
@@ -139358,7 +139485,7 @@
         "identity": "test/cases/190_entry_is_automatic.sh",
         "path": "test/cases/190_entry_is_automatic.sh",
         "source_class": "case",
-        "bytes": 15453
+        "bytes": 15755
       },
       {
         "uri": "majordomus://test/test/cases/190_graph_drawing.sh",
@@ -142369,6 +142496,14 @@
         "bytes": 17550
       },
       {
+        "uri": "majordomus://test/test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh",
+        "kind": "test",
+        "identity": "test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh",
+        "path": "test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh",
+        "source_class": "case",
+        "bytes": 22981
+      },
+      {
         "uri": "majordomus://test/test/cases/492_rustdoc_module_links.sh",
         "kind": "test",
         "identity": "test/cases/492_rustdoc_module_links.sh",
@@ -142390,7 +142525,7 @@
         "identity": "test/cases/494_the_mesh_is_declared_and_held.sh",
         "path": "test/cases/494_the_mesh_is_declared_and_held.sh",
         "source_class": "case",
-        "bytes": 12054
+        "bytes": 14247
       },
       {
         "uri": "majordomus://test/test/cases/495_the_firewall_admits_the_mesh.sh",
@@ -144803,7 +144938,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1380
+      "objects": 1383
     },
     {
       "name": "knowledge",
@@ -144965,7 +145100,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 719
+      "objects": 720
     },
     {
       "name": "use-case",
@@ -183401,7 +183536,7 @@
         "name": "majordomus_mesh_peers",
         "id": "mesh.peers",
         "title": "Who cooperates, machine by machine",
-        "description": "Machine → runtime → session → claim: every runtime this one is linked to or has heard through the journal, grouped by machine, local first; each runtime with its liveness, the milliseconds since its beat rose, its link and its newest live claim. The default `summary` view lists only the active sessions, each with its live claims counted and its intent cut; `view=full` lists every session with every claim. `session` and `runtime` narrow either. Remote and local runtimes share one shape, and the whole fold's digest closes the answer: equal digests, equal state.",
+        "description": "Machine → runtime → session → claim: every runtime this one is linked to or has heard through the journal, grouped by machine, local first; each runtime with its liveness, the milliseconds since its beat rose, its link and its newest live claim. The default `summary` view lists only the active sessions, each with its live claims counted and its intent cut; `view=full` lists every session with every claim. `session` and `runtime` narrow either, the machines listed with the sessions; a `runtime` naming no runtime or machine is refused with the machines known here, and a narrowed answer says in `filter` what it kept. Remote and local runtimes share one shape, and the whole fold's digest closes the answer: equal digests, equal state.",
         "kind": "query",
         "read_only": true,
         "effect": "read",
@@ -183571,7 +183706,7 @@
         "name": "majordomus_mesh_state",
         "id": "mesh.state",
         "title": "The state every linked runtime converges on",
-        "description": "The journal folded. The default `summary` view is bounded whatever the history: sessions and claims counted by standing, each runtime with its liveness, its counts and its newest live claim, the open review requests and the handovers nobody has taken, and the digest two runtimes compare. `view=full` is every session, every claim with its standing (held, released, expired, conflicted with its winner), the advisory overlaps, every handover with who consumed it, every review request with its answers, and every stream's liveness on this runtime's clock. `claims=live`, `after` (a Lamport stamp), `session` and `runtime` narrow either view; the digest is always the whole fold's.",
+        "description": "The journal folded. The default `summary` view is bounded whatever the history: sessions and claims counted by standing, each runtime with its liveness, its counts and its newest live claim, the open review requests and the handovers nobody has taken, and the digest two runtimes compare. `view=full` is every session, every claim with its standing (held, released, expired, conflicted with its winner), the advisory overlaps, every handover with who consumed it, every review request with its answers, and every stream's liveness on this runtime's clock. `claims=live`, `after` (a Lamport stamp), `session` and `runtime` narrow either view, and a narrowed answer says in `filter` what it kept; a `runtime` naming no runtime or machine is refused with the machines known here. The digest is always the whole fold's.",
         "kind": "query",
         "read_only": true,
         "effect": "read",

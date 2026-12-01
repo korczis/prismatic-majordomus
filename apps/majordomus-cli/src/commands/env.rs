@@ -24,6 +24,7 @@
 //! parsed as variable assignments and would break every shell that entered the directory.
 
 use std::io::Write;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use crate::app::App;
@@ -479,11 +480,17 @@ fn export_command(
 /// runtime. `auto` (the default) ensures one; `off` does not and says nothing.
 ///
 /// Named here because it is part of the command's contract, and read by the adapter as
-/// well: a checkout whose executable is older than its sources sets it to `off`, because a
-/// server started from stale code answers with a tree that is no longer there. That is the
-/// same refusal `lib/capture.sh` makes on the agent's entry path, for the same reason, and
-/// the staleness itself is decided in one place (`lib/rust_bin.sh`'s `mj_rust_stale`) for
-/// both paths rather than twice.
+/// well: a checkout whose executable is older than its sources sets it to `off` for that
+/// executable, because a server started from stale code answers with a tree that is no
+/// longer there. Since ADR 0043's amendment of 2026-12-01 (I4930) that is not the end of the
+/// runtime: the adapter brings it up from the executable `lib/rust_bin.sh`'s
+/// `mj_rust_runtime` names — an executable of this tree's generation, or an installed
+/// release of a compatible version on its own share — by running *that* executable's
+/// `env enter --no-banner --no-bridge`, and says which one serves. The provider's start
+/// event (`lib/capture.sh`) and `start` (`lib/common.sh`) ask the same function, so the
+/// decision is taken in one place for every entry path rather than once per path. It is
+/// shell because it must be taken before any executable of this tree runs: the case it
+/// exists for is the one where that executable is missing or stale.
 pub const RUNTIME_ENV: &str = "MAJORDOMUS_RUNTIME";
 
 /// `majordomus env enter`: the whole of entering this repository, as one call.
@@ -517,7 +524,10 @@ pub const RUNTIME_ENV: &str = "MAJORDOMUS_RUNTIME";
 ///
 /// It never builds: a shell prompt is not the place to start a compiler, and the adapter
 /// that resolves the executable says so on standard error and exits 0
-/// (`project.entry-converges`). It never reaches a remote network: the only socket it opens
+/// (`project.entry-converges`). When this tree's executable is missing or stale, the adapter
+/// runs this command from another one only for its runtime half (ADR 0043's amendment of
+/// 2026-12-01); once the tree is built again and enters, [`served_by_another_build`] says
+/// when the server it finds is still that other executable. It never reaches a remote network: the only socket it opens
 /// is to a loopback address a server of this checkout already published. It never waits for
 /// a server it started to answer, unless a caller asks with `--wait`. And it never fails:
 /// every runtime outcome is at most one line on standard error, because a non-zero exit
@@ -728,6 +738,18 @@ fn ensure_runtime(repository: &Repository, policy: Option<&LoadedPolicy>, wait: 
         }
     };
     if c.ready() {
+        if let (Some(doc), Ok(me)) = (c.document.as_ref(), std::env::current_exe()) {
+            if let Some(served) = doc.executable.as_ref().map(|e| canonical(&e.path)) {
+                if let Some(line) = served_by_another_build(
+                    &served,
+                    doc.version.as_deref(),
+                    &canonical(&me),
+                    &canonical(repository.root()),
+                ) {
+                    eprintln!("majordomus: {line}");
+                }
+            }
+        }
         return false;
     }
     if c.started {
@@ -756,6 +778,39 @@ fn ensure_runtime(repository: &Repository, policy: Option<&LoadedPolicy>, wait: 
         c.reason.as_deref().unwrap_or("no reason was given")
     );
     false
+}
+
+/// The path with its symlinks resolved, or as given when it cannot be.
+fn canonical(path: &Path) -> PathBuf {
+    path.canonicalize().unwrap_or_else(|_| path.to_path_buf())
+}
+
+/// The line entry says when this checkout's ready server runs an executable outside the
+/// checkout while the checkout's own build is the one entering (I4930); `None` otherwise.
+///
+/// A stale or unbuilt checkout's runtime is brought up from another executable — an
+/// installed release, or a build of another worktree (ADR 0043, amended 2026-12-01). Once
+/// the checkout is built, that server stays: the election hands a lease to a newer version
+/// or to the same file rebuilt (I2163), and an equal version string from another file is
+/// neither. Silence would read as this tree's code serving, so the line names which code
+/// does and the one act that changes it. An executable outside the checkout entering (a
+/// shared target directory, `MAJORDOMUS_BIN`) is not this checkout's own build and says
+/// nothing.
+fn served_by_another_build(
+    served: &Path,
+    version: Option<&str>,
+    me: &Path,
+    root: &Path,
+) -> Option<String> {
+    if !me.starts_with(root) || served == me || served.starts_with(root) {
+        return None;
+    }
+    Some(format!(
+        "this checkout is served by {} {}, not by its own build {}; `majordomus serve stop`, then enter again, serves this tree's code",
+        served.display(),
+        version.unwrap_or("(version unknown)"),
+        me.display()
+    ))
 }
 
 /// Forget the addresses a snapshot read from a lease that entry has since replaced, and
@@ -908,6 +963,37 @@ mod tests {
         assert_eq!(
             banner_command(&args, Some("off"), None).expect("no work"),
             0
+        );
+    }
+
+    /// Entry names a server of this checkout that runs another executable only when the
+    /// checkout's own build is the one entering (I4930): a release or a sibling worktree's
+    /// build serving a built checkout is said; the checkout's own server, a server of
+    /// another file inside the checkout, and an entering executable outside it say nothing.
+    #[test]
+    fn a_built_checkout_served_by_another_executable_is_told_so() {
+        let root = Path::new("/w/checkout");
+        let own = Path::new("/w/checkout/apps/majordomus-cli/target/debug/majordomus");
+        let release = Path::new("/h/.local/share/majordomus/versions/1.4.0/libexec/majordomus-cli");
+        let line = served_by_another_build(release, Some("1.4.0"), own, root)
+            .expect("a release serving a built checkout is said");
+        assert!(line.contains(&release.display().to_string()), "{line}");
+        assert!(line.contains("1.4.0"), "{line}");
+        assert!(line.contains(&own.display().to_string()), "{line}");
+        assert!(line.contains("serve stop"), "{line}");
+        assert!(served_by_another_build(release, None, own, root)
+            .expect("an unversioned lease is said too")
+            .contains("(version unknown)"));
+        assert_eq!(served_by_another_build(own, Some("1.4.0"), own, root), None);
+        let release_build = Path::new("/w/checkout/apps/majordomus-cli/target/release/majordomus");
+        assert_eq!(
+            served_by_another_build(release_build, Some("1.4.0"), own, root),
+            None
+        );
+        assert_eq!(
+            served_by_another_build(own, Some("1.4.0"), release, root),
+            None,
+            "an executable outside the checkout entering is not its own build"
         );
     }
 
