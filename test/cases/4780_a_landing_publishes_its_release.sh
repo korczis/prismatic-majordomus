@@ -54,7 +54,7 @@ land() {
     || { echo "    the fixture could not land $1:"; "$MJ" plan validate; exit 1; }
 }
 crate 1.3.0; switch automatic
-A="$(commit "the tree v1.3.0 was cut from")"
+commit "the tree v1.3.0 was cut from" >/dev/null
 git tag v1.3.0
 git push -q origin master v1.3.0
 
