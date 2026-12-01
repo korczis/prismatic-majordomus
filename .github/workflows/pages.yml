@@ -297,7 +297,7 @@ jobs:
     runs-on: ubuntu-latest
     # Every inspector the screens link to, read at one commit, takes minutes rather than
     # seconds; the bound is behind the reading's own budget below, not instead of it.
-    timeout-minutes: 45
+    timeout-minutes: 60
     # This job reads and publishes nothing: the forge is asked what it holds (the open pull
     # requests, every deployment, every release, and the evidence artifact the validation of
     # this commit or its nearest ancestor recorded) so that the snapshot shows them, and no
@@ -427,11 +427,18 @@ jobs:
       # pull requests) asks through gh, and gh in a workflow answers only with a token. Without
       # one, the monitor was published as "Nothing happened in the last six hours" beside its
       # own "set the GH_TOKEN environment variable" (I2964): every read step carries it.
+      # Bounded by the page count the publication model declares, not by the clock (I4921):
+      # `scripts/pages snapshot-bounds` reads deploy.snapshots, and a reading the clock ended
+      # anyway is named, because its page set is then the runner's speed and not the commit's.
       - name: the UI, read once at this commit
-        timeout-minutes: 22
+        timeout-minutes: 35
         env:
           GH_TOKEN: ${{ github.token }}
-        run: apps/majordomus-cli/target/debug/majordomus web report ui-snapshot --limit 4000 --budget-seconds 1200
+        run: |
+          bounds="$(scripts/pages snapshot-bounds ui)"
+          read -r limit seconds <<< "$bounds"
+          apps/majordomus-cli/target/debug/majordomus web report ui-snapshot --limit "$limit" --budget-seconds "$seconds"
+          scripts/pages snapshot-stopped ui
       # The Cockpit by the same exporter (ADR 0147), after the UI: it reads first the pages the
       # UI's snapshot links to, and then leads the UI's links to the pages it wrote, so the
       # UI's files are final only once this step is over and are uploaded after it. Its bound
@@ -441,7 +448,11 @@ jobs:
         timeout-minutes: 9
         env:
           GH_TOKEN: ${{ github.token }}
-        run: apps/majordomus-cli/target/debug/majordomus web report cockpit-snapshot --limit 1500 --budget-seconds 360
+        run: |
+          bounds="$(scripts/pages snapshot-bounds cockpit)"
+          read -r limit seconds <<< "$bounds"
+          apps/majordomus-cli/target/debug/majordomus web report cockpit-snapshot --limit "$limit" --budget-seconds "$seconds"
+          scripts/pages snapshot-stopped cockpit
       - uses: actions/upload-artifact@v4
         with:
           name: ui-snapshot

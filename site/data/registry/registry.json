@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "5a4c3664b6a62c6ba91fb98689d206c5e5ad9ad415d7bf6a5c1e15c66d739f87",
+    "fingerprint": "7a09e76359caea602f51a73a114edcbe53d25e77ebe491d002d8a92b32a8eb9f",
     "summary": {
-      "total": 4152,
+      "total": 4154,
       "builtin": 235,
-      "declarative": 3917,
+      "declarative": 3919,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3917
+        "resource": 3919
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3927
+        "implemented": 3929
       },
       "mcp_tools": 219,
-      "mcp_resources": 3975,
+      "mcp_resources": 3977,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1335,
+        "capabilities": 1336,
         "capability_ids": []
       },
       {
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 716,
+        "capabilities": 717,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "4e4fc4e7b112e3a666face2bc9fd82f02205d60a82c10201c3dd8bdcb1f5347c",
+    "fingerprint": "7b154f5203f8d3997c7f1daa81a136761741b1a015caf68223fa516a6d929a06",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1335,
+      "issue": 1336,
       "knowledge": 233,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -100900,7 +100900,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 716,
+      "test": 717,
       "use-case": 49,
       "workspace": 1
     },
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 147709
+        "bytes": 147848
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127202,6 +127202,17 @@
         "bytes": 5843
       },
       {
+        "uri": "majordomus://issue/I4921",
+        "kind": "issue",
+        "identity": "I4921",
+        "title": "A snapshot is bounded by its declared page count, not by the clock",
+        "description": "The pages workflow runs the UI and Cockpit snapshot producers with a page count and a clock net declared once per snapshot in .ai/repo/ci/pages.yaml (deploy.snapshots: limit, budget_seconds), read through scripts/pages snapshot-bounds, so the count ends a reading and the clock only catches a runner too slow for it; a reading the clock still ends is warned about by scripts/pages snapshot-stopped. The UI is bounded at 600 pages, under the 729 the slower runner of ce920ad21fc read.",
+        "path": ".ai/repo/project/issues/I4921.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4452
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -139067,7 +139078,7 @@
         "identity": "test/cases/2983_the_published_ui_is_the_trunks.sh",
         "path": "test/cases/2983_the_published_ui_is_the_trunks.sh",
         "source_class": "case",
-        "bytes": 21606
+        "bytes": 21689
       },
       {
         "uri": "majordomus://test/test/cases/2984_a_handbook_edition_is_built_from_the_tree.sh",
@@ -141686,6 +141697,14 @@
         "bytes": 6250
       },
       {
+        "uri": "majordomus://test/test/cases/4917_a_snapshot_is_bounded_by_its_declared_page_count.sh",
+        "kind": "test",
+        "identity": "test/cases/4917_a_snapshot_is_bounded_by_its_declared_page_count.sh",
+        "path": "test/cases/4917_a_snapshot_is_bounded_by_its_declared_page_count.sh",
+        "source_class": "case",
+        "bytes": 8957
+      },
+      {
         "uri": "majordomus://test/test/cases/491_the_mesh_is_on_here.sh",
         "kind": "test",
         "identity": "test/cases/491_the_mesh_is_on_here.sh",
@@ -144128,7 +144147,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1335
+      "objects": 1336
     },
     {
       "name": "knowledge",
@@ -144290,7 +144309,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 716
+      "objects": 717
     },
     {
       "name": "use-case",

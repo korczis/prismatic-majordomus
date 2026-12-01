@@ -86,6 +86,17 @@
 #                                         each: surface, mount, artifact, producer, marker.
 #                                         The mount is the topology's. 12 when a declared
 #                                         surface has no mount there or the entry is not whole
+#   scripts/pages snapshot-bounds SURFACE how the producer of that snapshot is bounded
+#                                         (deploy.snapshots: limit, budget_seconds): one
+#                                         tab-separated row, pages then seconds. 12 when the
+#                                         model declares no such snapshot or either bound is
+#                                         absent or not a whole number; 2 without SURFACE
+#   scripts/pages snapshot-stopped SURFACE
+#                                         what ended the producer's reading, from the
+#                                         snapshot.json at the entry's artifact: one line, and
+#                                         a ::warning when the clock ended it rather than the
+#                                         count (its pages are then the runner's speed). 0
+#                                         either way, 12 when the record cannot be read
 #   scripts/pages verify-ui [--surface ID] [--url URL] [--commit SHA] [--timeout N] [--max-pages N]
 #                                         poll the public site until the UI's snapshot it holds
 #                                         at the UI's mount is that commit's and whole: its
@@ -1288,6 +1299,53 @@ cmd_snapshots() {
   done
 }
 
+# How a snapshot's producer is bounded is the model's too (deploy.snapshots: limit and
+# budget_seconds), and this is their one reading: the pages workflow passes them to the producer,
+# so no page count or second is written in the workflow. The count is the bound meant to end a
+# reading; the seconds are a net under it (I4921). A bound absent or malformed is 12, never a
+# default, for the reason size-budget gives none: a producer the model does not bound is not one
+# a deploy can be held to.
+cmd_snapshot_bounds() {
+  local want="${1:-}" i=0 id limit seconds
+  [ -n "$want" ] || { echo "pages snapshot-bounds: name the surface (scripts/pages snapshots lists them)" >&2; return 2; }
+  while id="$(m "deploy.snapshots.$i.surface")"; [ -n "$id" ]; do
+    if [ "$id" = "$want" ]; then
+      limit="$(m "deploy.snapshots.$i.limit")"; seconds="$(m "deploy.snapshots.$i.budget_seconds")"
+      case "$limit$seconds" in *[!0-9]*) limit="" ;; esac
+      [ -n "$limit" ] && [ -n "$seconds" ] || {
+        echo "pages snapshot-bounds: deploy.snapshots.$i ($id) in ${MODEL#"$ROOT"/} must declare limit and budget_seconds, each a whole number" >&2
+        return 12; }
+      printf '%s\t%s\n' "$limit" "$seconds"
+      return 0
+    fi
+    i=$((i + 1))
+  done
+  echo "pages snapshot-bounds: ${MODEL#"$ROOT"/} declares no snapshot of the $want surface (deploy.snapshots)" >&2
+  return 12
+}
+
+# What ended a reading is the producer's own record (snapshot.json: stopped_by), and a reading
+# the clock ended holds as many pages as its runner could read in the time, so two deploys of one
+# commit publish two page sets. It is a warning and not a refusal: the snapshot is still one
+# commit's, and a deploy that waited for a faster runner would leave the site older.
+cmd_snapshot_stopped() {
+  local want="${1:-}" i=0 id artifact record stopped pages limit
+  [ -n "$want" ] || { echo "pages snapshot-stopped: name the surface (scripts/pages snapshots lists them)" >&2; return 2; }
+  while id="$(m "deploy.snapshots.$i.surface")"; [ -n "$id" ]; do
+    [ "$id" = "$want" ] && artifact="$(m "deploy.snapshots.$i.artifact")" && break
+    i=$((i + 1))
+  done
+  [ -n "${artifact:-}" ] || { echo "pages snapshot-stopped: ${MODEL#"$ROOT"/} declares no snapshot of the $want surface (deploy.snapshots)" >&2; return 12; }
+  record="$ROOT/$artifact/snapshot.json"
+  stopped="$(jq -r '.stopped_by // empty' "$record" 2>/dev/null || true)"
+  [ -n "$stopped" ] || { echo "pages snapshot-stopped: $artifact/snapshot.json names nothing that ended the reading" >&2; return 12; }
+  pages="$(jq -r '.pages | length' "$record")"; limit="$(jq -r '.limit // empty' "$record")"
+  echo "pages snapshot-stopped: the $want snapshot wrote $pages page(s) of its bound ${limit:-?}, ended by $stopped"
+  [ "$stopped" != budget ] \
+    || echo "::warning title=The $want snapshot ran out of time::its reading was ended by budget_seconds after $pages of $limit page(s), so this deploy publishes as many pages as its runner could read and a redeploy of the same commit will publish others (I4921); raise deploy.snapshots budget_seconds or lower limit in .ai/repo/ci/pages.yaml"
+  return 0
+}
+
 # ---------------------------------------------------------------- the UI's snapshot, public
 # The UI is published as a snapshot read at one commit (ADR 0141), by a job of its own, placed
 # at the UI's mount by the deploy. Until this existed nothing asked the public site for it:
@@ -2141,6 +2199,8 @@ case "${1:-}" in
   verify-docs) shift; cmd_verify_docs "$@" ;;
   verify-rustdoc) shift; cmd_verify_rustdoc "$@" ;;
   snapshots)   shift; cmd_snapshots "$@" ;;
+  snapshot-bounds) shift; cmd_snapshot_bounds "$@" ;;
+  snapshot-stopped) shift; cmd_snapshot_stopped "$@" ;;
   verify-ui)   shift; cmd_verify_ui "$@" ;;
   release-live) shift; cmd_release_live "$@" ;;
   trends)      shift; cmd_trends "$@" ;;
