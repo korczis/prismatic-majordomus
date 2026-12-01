@@ -1115,6 +1115,42 @@ mod tests {
         p.scenes.iter().find(|s| s.id == id).expect("the scene")
     }
 
+    /// Source status in the projection preserves whether a read is stale or still pending.
+    #[test]
+    fn source_freshness_preserves_stale_and_pending_readings() {
+        let mut answers = all(&[]);
+        answers.get_mut(&PEERS).unwrap().standing = Standing {
+            age: Some(Duration::from_millis(12_345)),
+            freshness: Freshness::Stale,
+            refreshing: true,
+        };
+        answers.get_mut(&EVENTS).unwrap().standing = Standing {
+            age: None,
+            freshness: Freshness::Pending,
+            refreshing: true,
+        };
+
+        let p = project_from(&answers, "2026-10-14T00:00:00Z".into());
+        let source = |capability| {
+            p.sources
+                .iter()
+                .find(|source| source.capability == capability)
+                .expect("the source")
+        };
+
+        assert_eq!(
+            (source("mesh.peers").freshness, source("mesh.peers").age_ms),
+            ("stale", Some(12_345))
+        );
+        assert_eq!(
+            (
+                source("mesh.events").freshness,
+                source("mesh.events").age_ms
+            ),
+            ("pending", None)
+        );
+    }
+
     /// The inventory is one list: ids are unique, every scene but the ambient one requires a
     /// source, and every required source is one the screen asks.
     #[test]
