@@ -90154,6 +90154,106 @@
         }
       },
       {
+        "id": "majordomus://knowledge/s-20261201091800-7927-0977d7b929c6",
+        "kind": "knowledge",
+        "label": "s-20261201091800-7927-0977d7b929c6",
+        "summary": "gh api repos/<repo>/actions/jobs/<id>/logs prints nothing on stdout when the log holds terminal escape codes ('the response contains terminal escape sequences; pass --allow-escape-sequences'), so a grep for FAILED over it finds nothing and reads as a job with no failing test; pass --allow-escape-sequences and strip the codes, and treat an empty read as unread",
+        "route": "/cockpit/objects/knowledge/s-20261201091800-7927-0977d7b929c6",
+        "source": ".ai/repo/knowledge/curated/s-20261201091800-7927-0977d7b929c6.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/integrator/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-01",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261201091800-7927-20cbd5cb4c25",
+        "kind": "knowledge",
+        "label": "s-20261201091800-7927-20cbd5cb4c25",
+        "summary": "an exclusion proved only by what it keeps out over-excludes unseen: the first cut of pull request 3288 made every view of /ui/prs volatile, its tests asserted only that no /ui/prs view was a page, and they passed while the drain's inspector of an issue (/ui/prs?issue=, read from plan.issues and linked from seven screens) left every snapshot and left_out hid it; an independent read-only review found it. A test of an exclusion asserts in the same run that a page of the commit's on the excluded route is still held",
+        "route": "/cockpit/objects/knowledge/s-20261201091800-7927-20cbd5cb4c25",
+        "source": ".ai/repo/knowledge/curated/s-20261201091800-7927-20cbd5cb4c25.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/web/report/snapshot.rs",
+          "class": "lesson",
+          "date": "2026-12-01",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261201091800-7927-226f94796f60",
+        "kind": "knowledge",
+        "label": "s-20261201091800-7927-226f94796f60",
+        "summary": "the Cockpit snapshot's seeds were read from the UI snapshot's links into the Cockpit, and a UI read after an earlier Cockpit snapshot had led those links to that snapshot's pages, so a second reading of one commit took fewer seeds: case 4923 against the 1.4.0 release lost every /cockpit/capabilities/* seed on its second round. A reading that reads files an earlier run wrote must read them as either history would have left them, and two readings of one input are the test (fix in pull request 3288, I4925)",
+        "route": "/cockpit/objects/knowledge/s-20261201091800-7927-226f94796f60",
+        "source": ".ai/repo/knowledge/curated/s-20261201091800-7927-226f94796f60.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/web/report/snapshot.rs",
+          "class": "lesson",
+          "date": "2026-12-01",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261201091800-7927-2e1c10cd12a2",
+        "kind": "knowledge",
+        "label": "s-20261201091800-7927-2e1c10cd12a2",
+        "summary": "ssh joins its arguments into one command line that the remote login shell parses again: a multi-line script passed as arguments after 'ssh <host> bash -s --' reached the Linux build host's zsh split at its newlines, so its cd and cp ran in zsh, failed, and the run still exited 0. Ship a command to another host as a file (scp, then bash <file>) or on stdin, never as ssh arguments",
+        "route": "/cockpit/objects/knowledge/s-20261201091800-7927-2e1c10cd12a2",
+        "source": ".ai/repo/knowledge/curated/s-20261201091800-7927-2e1c10cd12a2.md",
+        "status": "verified",
+        "facts": {
+          "about": "docs/OFFLOAD.md",
+          "class": "lesson",
+          "date": "2026-12-01",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261201091800-7927-5daef2c10775",
+        "kind": "knowledge",
+        "label": "s-20261201091800-7927-5daef2c10775",
+        "summary": "a train job that reads failure may be a stopped runner, not a test: on 2026-12-01 train 28f2 (pull request 3286, run 46603176635) showed rust (2) and coverage failed, and the rust job's log ended with 'The runner has received a shutdown signal' and exit code 143 two minutes in, before any test ran; read the job's last lines before calling a top red or blaming a member",
+        "route": "/cockpit/objects/knowledge/s-20261201091800-7927-5daef2c10775",
+        "source": ".ai/repo/knowledge/curated/s-20261201091800-7927-5daef2c10775.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/integrator/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-01",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/start-here",
         "kind": "knowledge",
         "label": "start-here",
@@ -158375,6 +158475,31 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/s-20261201091800-7927-0977d7b929c6",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261201091800-7927-20cbd5cb4c25",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261201091800-7927-226f94796f60",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261201091800-7927-2e1c10cd12a2",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261201091800-7927-5daef2c10775",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/start-here",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -170326,8 +170451,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4630,
-      "edges": 10412,
+      "nodes": 4635,
+      "edges": 10417,
       "acyclic": false,
       "truncated": false
     }

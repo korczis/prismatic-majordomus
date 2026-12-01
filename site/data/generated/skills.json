@@ -118,7 +118,7 @@
       "title": "Implement a change",
       "description": "Carry a requested change through the repository evidence-first, from the invariant it must keep to a verified, reconciled, documented and committed tree, without widening its scope.",
       "status": "active",
-      "version": 2,
+      "version": 3,
       "tags": [
         "implementation",
         "evidence",
@@ -140,7 +140,7 @@
         "an implementation record naming the invariant, the evidence, what was reconciled and what remains unsupported"
       ],
       "path": ".ai/repo/skills/implement/SKILL.md",
-      "sha256": "b784bae9f56b38f01878ef2c5c0341a7093a080d607afda1559d4c7351effa63",
+      "sha256": "e1cc04e6c6d820d81b68c4f2ab5a176a4251fbc93515bd792a7ab05bba5a66eb",
       "examples": [
         {
           "path": ".ai/repo/skills/implement/examples/add-a-catalogue-item.md",
@@ -177,7 +177,7 @@
       "title": "Take finished work to a verified master",
       "description": "Carry a finished change from an open pull request to master and beyond through the one integration engine and the one landing seat, answering at each stage why it is not there yet and stopping only at a landing verified on master, a release, or a named blocker with its next act.",
       "status": "active",
-      "version": 8,
+      "version": 9,
       "tags": [
         "integration",
         "landing",
@@ -203,7 +203,7 @@
         "the measurements of the attempt (wait, check time, retries), read from the engine, never estimated"
       ],
       "path": ".ai/repo/skills/integrator/SKILL.md",
-      "sha256": "821e2a6c78af03e565061b428ee7e0509670f524dde09838d9fab36b02187e51",
+      "sha256": "a851b2eac3814e365869280f76a4b14c8281993ad18105689178da5f2346aa93",
       "examples": [
         {
           "path": ".ai/repo/skills/integrator/examples/finished-but-not-on-master.md",
