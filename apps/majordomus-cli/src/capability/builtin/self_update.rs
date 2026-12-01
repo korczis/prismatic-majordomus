@@ -1624,4 +1624,80 @@ mod tests {
         let staged = stage(&dir.path().join("fresh"), "install.sh", b"echo").unwrap();
         assert_eq!(std::fs::read(staged).unwrap(), b"echo");
     }
+
+    /// The follower's card for an enabled declaration that follows: on, with its mode and
+    /// what it last recorded on this installation.
+    #[test]
+    fn the_follower_card_of_an_enabled_declaration_is_on_with_its_last_record() {
+        let (_r, on) = mesh_context(Some(serde_json::json!({"enabled": true})));
+        let dir = tempfile::tempdir().unwrap();
+        let laid = lay_out(dir.path(), "1.2.0");
+        let at = Installation::locate(&laid.exe, Some(&laid.launcher)).unwrap();
+        let record = FollowState {
+            stable: Some("1.4.0".into()),
+            ..FollowState::default()
+        };
+        follow::write_state(&at.prefix, &record).unwrap();
+        let view = follower_view(&on, Some(&at));
+        assert!(view.enabled && view.why_not.is_none(), "{view:?}");
+        assert_eq!(view.mode.unwrap().follow, Follow::Stable);
+        assert_eq!(view.last.unwrap().stable.as_deref(), Some("1.4.0"));
+    }
+
+    /// A check that answers without an installation leaves the round nothing to record.
+    #[test]
+    fn a_round_whose_check_names_no_installation_records_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut nowhere = report(Verdict::Upgrade, dir.path());
+        nowhere.installation = None;
+        let mode = Mode::resolve(&follow::FollowConfig::default(), None);
+        let state = Round {
+            mode: &mode,
+            root: dir.path(),
+            client_owned: false,
+            dirty: Some(false),
+            trigger: None,
+            now: 1,
+        }
+        .run(&|_| Some(nowhere.clone()));
+        assert!(state.is_none());
+        assert!(follow::read_state(dir.path()).is_none());
+    }
+
+    /// A check given no base reads the release metadata under the base the distribution
+    /// declares, unless the environment overrides it.
+    #[test]
+    fn a_check_given_no_base_asks_the_base_the_distribution_declares() {
+        let base = serve(vec![
+            ("/releases/latest.json", release("1.0.0")),
+            ("/install.sh", INSTALLER.to_string()),
+        ]);
+        let repo = crate::synthetic::SyntheticRepository::small().unwrap();
+        let mut index = repo.index().unwrap();
+        let text = std::fs::read_to_string(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../share/distribution.yaml"),
+        )
+        .unwrap();
+        let mut model = crate::distribution::Model::parse(&text).unwrap();
+        model.installer.base_url = base.clone();
+        index.distribution = Some(model);
+        let registry = capability::CapabilityRegistry::builder()
+            .with_modules(vec![module()])
+            .with_index(&index)
+            .build()
+            .unwrap();
+        let ctx = Context::new(std::sync::Arc::new(index), std::sync::Arc::new(registry));
+        let dir = tempfile::tempdir().unwrap();
+        let laid = lay_out(dir.path(), "0.9.0");
+        let staging = dir.path().join("staging");
+        // an override in this environment would send the check elsewhere
+        if release_base(&base) == base.trim_end_matches('/') {
+            let unnamed = UpdateInput {
+                timeout_seconds: Some(5),
+                ..UpdateInput::default()
+            };
+            let checked = update_at(&ctx, unnamed, &here(&laid, &staging)).unwrap();
+            assert_eq!(checked.decision.verdict, Verdict::Upgrade);
+        }
+    }
 }
