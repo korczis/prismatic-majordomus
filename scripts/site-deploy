@@ -335,7 +335,7 @@ size_rows="$(git -C "$W" ls-tree -r -l "$size_tree" | awk -F '\t' '{
 size_total="$(printf '%s\n' "$size_rows" | awk -F '\t' '$3 == "(total)" { print $1 }')"
 mb() { awk -v b="$1" 'BEGIN { printf "%.1f", b / 1000000 }'; }
 echo "site-deploy: the tree to publish holds $(mb "$size_total") MB in $(printf '%s\n' "$size_rows" | awk -F '\t' '$3 == "(total)" { print $2 }') files${size_refuse:+ (deploy.size: warn at $(mb "$size_warn") MB, refuse at $(mb "$size_refuse") MB)}; by top-level directory:"
-printf '%s\n' "$size_rows" | awk -F '\t' '$3 != "(total)"' | sort -t "$(printf '\t')" -k1,1nr -k3,3 \
+printf '%s\n' "$size_rows" | awk -F '\t' '$3 != "(total)"' | LC_ALL=C sort -t "$(printf '\t')" -k1,1nr -k3,3 \
   | awk -F '\t' '{ printf "  %9.1f MB %7d files  %s\n", $1 / 1000000, $2, $3 }'
 if [ -n "$size_refuse" ] && [ "$size_total" -ge "$size_refuse" ]; then
   refuse "the tree to publish holds $(mb "$size_total") MB ($size_total bytes), at or past the $(mb "$size_refuse") MB deploy.size.refuse of .ai/repo/ci/pages.yaml; GitHub Pages does not publish a site over 1 GB, so pushing it would leave the public site where it is without a word. Shrink the largest directories above, or re-derive the bound from a measurement"
