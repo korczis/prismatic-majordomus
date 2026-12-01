@@ -1,0 +1,40 @@
+id: I4921
+milestone: finished-work-reaches-a-verified-release
+title: "A snapshot is bounded by its declared page count, not by the clock"
+slug: a-snapshot-is-bounded-by-its-declared-page-count
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "The pages workflow runs the UI and Cockpit snapshot producers with a page count and a clock net declared once per snapshot in .ai/repo/ci/pages.yaml (deploy.snapshots: limit, budget_seconds), read through scripts/pages snapshot-bounds, so the count ends a reading and the clock only catches a runner too slow for it; a reading the clock still ends is warned about by scripts/pages snapshot-stopped. The UI is bounded at 600 pages, under the 729 the slower runner of ce920ad21fc read."
+why: "The workflow ran the UI with --limit 4000 --budget-seconds 1200, so the clock ended every reading and the page count was the runner's speed: two deploys of ce920ad21fc published 729 and then 971 UI pages, 124.1 and 173.4 MB, and took the gh-pages tree from 919.0 to 966.8 MB against GitHub Pages' 1 GB limit (I4919, I4920). The next deploy with og tags on every page would cross the deploy's 980 MB refusal."
+current_state: "Measured 2026-12-01 on gh-pages 49d22de0be6 and 7e87aca410a (both deploys of ce920ad21fc): ui/snapshot.json 729 pages stopped_by budget against 971 stopped_by budget, both limit 4000 and budget_seconds 1200; ui/ 124.1 MB in 742 files against 173.4 MB in 984; the average UI page of 7e87aca is 176 kB. cockpit/snapshot.json 1500 pages stopped_by limit both times (90.4 and 88.8 MB) with 228 pages swapped. The page sets also differ by inputs read at deploy time: /ui/prs held 213 and then 309 pages (the open pull requests, read from the forge), /ui/evidence 54 and then 20 (the evidence of the nearest validated run), and every page carries its read-at time."
+desired_state: "deploy.snapshots declares limit and budget_seconds for each snapshot; scripts/pages snapshot-bounds prints them and is 12 for an absent snapshot or a malformed bound; pages.yml writes no page count or second for a producer and runs each read step's run block with the model's bounds; each read step's timeout outlives its producer's clock and the job outlives its steps; scripts/pages snapshot-stopped warns when the clock ended a reading. The UI snapshot of a deploy is at most 600 pages, about 106 MB at the 7e87aca page size, 67 MB under 7e87aca's ui/."
+scope:
+  - ".ai/repo/ci/pages.yaml"
+  - "scripts/pages"
+  - ".github/workflows/pages.yml"
+  - "test/cases/2983_the_published_ui_is_the_trunks.sh"
+  - "test/cases/4917_a_snapshot_is_bounded_by_its_declared_page_count.sh"
+  - ".ai/repo/project/issues/I4921.yaml"
+non_scope:
+  - "A page set the commit alone decides: the forge-read and evidence-read pages and the read-at times are rendered by the crate (apps/majordomus-cli/src/web/report/snapshot.rs and the screens), a crate change routed to a crate train as the rest of I4920"
+  - "The byte budget the deploy enforces (I4919)"
+serves:
+  - "finished-work-reaches-a-verified-release#the-site-never-goes-back"
+acceptance_criteria:
+  - "scripts/pages snapshot-bounds ui prints 600 and 1800, cockpit 1500 and 360, tab-separated, from deploy.snapshots; it exits 2 without a surface and 12 for an undeclared surface or a bound that is not a whole number"
+  - "pages.yml carries no --limit or --budget-seconds number for a snapshot producer; the run blocks of the two read steps, executed as written against a stand-in producer, ask it with the model's bounds, and a model saying 37 pages reaches it as 37 (negative control)"
+  - "Each read step's timeout-minutes exceeds its budget_seconds and the ui-snapshot job's exceeds each step's"
+  - "scripts/pages snapshot-stopped prints what ended a reading and warns, naming the bound to change, when budget_seconds ended it; it is 12 when the record names nothing"
+  - "Every line the change adds to scripts/pages runs in case 4917"
+  - "After the next deploy, ui/snapshot.json names 600 pages stopped_by limit and the gh-pages ui/ tree is at most 600 pages"
+validation:
+  - "bash test/run.sh 4917_a_snapshot_is_bounded_by_its_declared_page_count"
+  - "bash test/run.sh 2983_the_published_ui_is_the_trunks 3362_every_snapshot_read_can_ask_the_forge"
+  - "scripts/ci/step-bound-check"
+  - "scripts/ci/shell-lint"
+evidence_required:
+  - "case_a_snapshot_is_bounded_by_its_declared_page_count"
+depends_on: []
+created_at: 2026-12-01
+updated_at: 2026-12-01

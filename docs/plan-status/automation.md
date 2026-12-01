@@ -116,3 +116,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4488` | shares .ai/repo/ci with I4674; they may not run concurrently |
 | WARN | `scope_conflict` | `I4488` | shares .ai/repo/automation/inventory.jsonl with I4899; they may not run concurrently |
 | WARN | `scope_conflict` | `I4488` | shares .ai/repo/ci with I4919; they may not run concurrently |
+| WARN | `scope_conflict` | `I4488` | shares .ai/repo/ci with I4921; they may not run concurrently |

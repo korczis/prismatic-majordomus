@@ -86265,6 +86265,44 @@
         }
       },
       {
+        "id": "majordomus://issue/I4921",
+        "kind": "issue",
+        "label": "I4921",
+        "summary": "A snapshot is bounded by its declared page count, not by the clock",
+        "route": "/cockpit/objects/issue/i4921",
+        "source": ".ai/repo/project/issues/I4921.yaml",
+        "facts": {
+          "created_at": "2026-12-01",
+          "depends_on": [],
+          "evidence_required": [
+            "case_a_snapshot_is_bounded_by_its_declared_page_count"
+          ],
+          "milestone": "finished-work-reaches-a-verified-release",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/ci/pages.yaml",
+            "scripts/pages",
+            ".github/workflows/pages.yml",
+            "test/cases/2983_the_published_ui_is_the_trunks.sh",
+            "test/cases/4917_a_snapshot_is_bounded_by_its_declared_page_count.sh",
+            ".ai/repo/project/issues/I4921.yaml"
+          ],
+          "serves": [
+            "finished-work-reaches-a-verified-release#the-site-never-goes-back"
+          ],
+          "slug": "a-snapshot-is-bounded-by-its-declared-page-count",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "bash test/run.sh 4917_a_snapshot_is_bounded_by_its_declared_page_count",
+            "bash test/run.sh 2983_the_published_ui_is_the_trunks 3362_every_snapshot_read_can_ask_the_forge",
+            "scripts/ci/step-bound-check",
+            "scripts/ci/shell-lint"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-background-watcher-is-a-bounded-bash-script",
         "kind": "knowledge",
         "label": "a-background-watcher-is-a-bounded-bash-script",
@@ -115224,6 +115262,13 @@
         "label": "test/cases/4916_a_deploy_refuses_a_tree_over_the_pages_byte_budget.sh",
         "route": "/cockpit/objects/test/test-cases-4916-a-deploy-refuses-a-tree-over-the-pages-byte-budget-sh",
         "source": "test/cases/4916_a_deploy_refuses_a_tree_over_the_pages_byte_budget.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4917_a_snapshot_is_bounded_by_its_declared_page_count.sh",
+        "kind": "test",
+        "label": "test/cases/4917_a_snapshot_is_bounded_by_its_declared_page_count.sh",
+        "route": "/cockpit/objects/test/test-cases-4917-a-snapshot-is-bounded-by-its-declared-page-count-sh",
+        "source": "test/cases/4917_a_snapshot_is_bounded_by_its_declared_page_count.sh"
       },
       {
         "id": "majordomus://test/test/cases/491_the_mesh_is_on_here.sh",
@@ -158316,6 +158361,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4921",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4921",
+        "target": "majordomus://milestone/finished-work-reaches-a-verified-release",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-background-watcher-is-a-bounded-bash-script",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -166411,6 +166466,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4917_a_snapshot_is_bounded_by_its_declared_page_count.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/491_the_mesh_is_on_here.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -171507,8 +171567,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4666,
-      "edges": 10460,
+      "nodes": 4668,
+      "edges": 10463,
       "acyclic": false,
       "truncated": false
     }
