@@ -17,7 +17,8 @@
 #   collision  a branch neither built on this pull request nor under it added the same new
 #              path with different content — exit 11, refused, naming the branch;
 #   related    a branch sharing the commit that added the path (the pushed branch a
-#              follow-up is built on, or one built on this) — listed, passes;
+#              follow-up is built on, one built on this, or a superseded attempt merged
+#              under this one with -s ours) — listed, passes;
 #   same       a branch carrying the same bytes (a rescue copy, a cherry-pick) — listed,
 #              passes;
 #   diverged   a branch byte-identical on some added paths and different on others: a copy
@@ -95,6 +96,12 @@ cat >&2 <<WHY
 collision-gate: REFUSED  a path this pull request adds is being built, differently, on
 another unmerged branch named above. Read it, then one of:
   - build on it instead: rebase onto that branch, and the claim becomes related work;
+  - if it is your own earlier attempt that this branch supersedes, merge it under this one
+    with \`git merge -s ours <that branch>\`: the tree is unchanged, its commits become this
+    branch's history and its bytes are kept, and the path counts as related work. Merge
+    origin/master into this branch first when that branch carries master commits this one
+    lacks, or landing would undo them; and never do it to another worker's live branch,
+    whose open pull request would then read as merged without its content;
   - rename your path, if the two are different things that happen to share a name;
   - have its owner land it or delete it, if it is abandoned;
   - label this pull request $ACCEPT, as a person, having read both.
