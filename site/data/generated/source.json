@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.4.0",
-  "source_hash": "01eb37203c7a437287bacf43885357f644cb823a9d400d39f9b21c33e9e6f268",
+  "source_hash": "b20d6b66b92a34ca59735c6e6c4303e3d86881bc768225bc9743f7afab60c614",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -963,6 +963,7 @@
     "test/cases/4916_a_deploy_refuses_a_tree_over_the_pages_byte_budget.sh",
     "test/cases/4917_a_snapshot_is_bounded_by_its_declared_page_count.sh",
     "test/cases/491_the_mesh_is_on_here.sh",
+    "test/cases/4922_a_records_pr_is_judged_by_every_check_that_reads_records.sh",
     "test/cases/492_rustdoc_module_links.sh",
     "test/cases/493_mesh_compaction_keeps_what_is_live.sh",
     "test/cases/494_the_mesh_is_declared_and_held.sh",
@@ -2956,6 +2957,8 @@
     ".ai/repo/project/issues/I4918.yaml",
     ".ai/repo/project/issues/I4919.yaml",
     ".ai/repo/project/issues/I4920.yaml",
-    ".ai/repo/project/issues/I4921.yaml"
+    ".ai/repo/project/issues/I4921.yaml",
+    ".ai/repo/project/issues/I4922.yaml",
+    ".ai/repo/project/issues/I4923.yaml"
   ]
 }

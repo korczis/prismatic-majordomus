@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "d96feee5a1865a60561dc45d198acf17c35665a1680f5a01afad99266f1ba286",
+    "fingerprint": "acc0ee0c568124173f473357e7a23a6cc8156b6337f78dc80d5a6a45b6759574",
     "summary": {
-      "total": 4190,
+      "total": 4193,
       "builtin": 235,
-      "declarative": 3955,
+      "declarative": 3958,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3955
+        "resource": 3958
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3965
+        "implemented": 3968
       },
       "mcp_tools": 219,
-      "mcp_resources": 4013,
+      "mcp_resources": 4016,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1348,
+        "capabilities": 1350,
         "capability_ids": []
       },
       {
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 719,
+        "capabilities": 720,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "6c9808988215cc5a0c6ae0472266954d910d836a74a32b0a616acd69cc5f648b",
+    "fingerprint": "963499f6c11ba4a9de1874712ddd9cb8b7804e3b49cd5e5ad2e1ac37f06503fe",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1348,
+      "issue": 1350,
       "knowledge": 255,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -100900,7 +100900,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 719,
+      "test": 720,
       "use-case": 49,
       "workspace": 1
     },
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 149669
+        "bytes": 149961
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127345,6 +127345,28 @@
         "bytes": 4452
       },
       {
+        "uri": "majordomus://issue/I4922",
+        "kind": "issue",
+        "identity": "I4922",
+        "title": "A records pull request is judged by every check that reads records",
+        "description": "A pull request that changes plan records (an issue, a milestone, an intent, anything under .ai/repo/project/) or the board's lanes (share/board.yaml) is planned with every cheap check that reads what it changed, so a defect in its records is refused on its own run and never first on a combined top: the board-lanes gate asks majordomus board snapshot, whose refusal is the one definition of an open milestone in no lane (src/board.rs unlaned), and commit-policy judges every branch's own commits on every plan, so a message naming an id a later commit renumbered is refused where it was written.",
+        "path": ".ai/repo/project/issues/I4922.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5160
+      },
+      {
+        "uri": "majordomus://issue/I4923",
+        "kind": "issue",
+        "identity": "I4923",
+        "title": "A member joins a combined top only with a green verdict at the exact head it joins with",
+        "description": "Composing a combined top admits a member only when the head that joins is the head a green verdict judged: the forge's ci check of that pull request concluded success on exactly that commit, or the member carries a recorded own-sha receipt of that commit (the structure gates, the library tests and the cases its change touches, as the landing seat's receipt states them). A member whose newest validate on that head was cancelled, is still queued or running, failed, or judged an older head is left out of the top and reported with the reason and the run that decided it, so the top never inherits a red its member could have shown alone.",
+        "path": ".ai/repo/project/issues/I4923.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3798
+      },
+      {
         "uri": "majordomus://knowledge/a-background-watcher-is-a-bounded-bash-script",
         "kind": "knowledge",
         "identity": "a-background-watcher-is-a-bounded-bash-script",
@@ -142194,6 +142216,14 @@
         "bytes": 17550
       },
       {
+        "uri": "majordomus://test/test/cases/4922_a_records_pr_is_judged_by_every_check_that_reads_records.sh",
+        "kind": "test",
+        "identity": "test/cases/4922_a_records_pr_is_judged_by_every_check_that_reads_records.sh",
+        "path": "test/cases/4922_a_records_pr_is_judged_by_every_check_that_reads_records.sh",
+        "source_class": "case",
+        "bytes": 7352
+      },
+      {
         "uri": "majordomus://test/test/cases/492_rustdoc_module_links.sh",
         "kind": "test",
         "identity": "test/cases/492_rustdoc_module_links.sh",
@@ -144628,7 +144658,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1348
+      "objects": 1350
     },
     {
       "name": "knowledge",
@@ -144790,7 +144820,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 719
+      "objects": 720
     },
     {
       "name": "use-case",

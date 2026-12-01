@@ -1,0 +1,33 @@
+id: I4923
+milestone: merging-and-referencing-are-enforced
+title: "A member joins a combined top only with a green verdict at the exact head it joins with"
+slug: a-member-joins-a-top-only-green-at-its-head
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Composing a combined top admits a member only when the head that joins is the head a green verdict judged: the forge's ci check of that pull request concluded success on exactly that commit, or the member carries a recorded own-sha receipt of that commit (the structure gates, the library tests and the cases its change touches, as the landing seat's receipt states them). A member whose newest validate on that head was cancelled, is still queued or running, failed, or judged an older head is left out of the top and reported with the reason and the run that decided it, so the top never inherits a red its member could have shown alone."
+why: "On 2026-12-01 three combined tops each cost about three hours of validate for a red a member carried in from its own branch (I4922). The last validate of every one of those member heads was cancelled before its structure and site jobs ran: runs 46165320489 (#2962 at ca0de034110), 46505220251 (#3261 at 5aec3fd3f3c) and 46508101933 (#3262 at 1e7138af8de) each conclude cancelled with ci failure, and #2962's last green run (44185874810, 2026-11-17) judged 479feb0c68, before the commit the top refused. Nothing in composition asked for the member's verdict at its head: the doctrine of 2026-10-19 (a top judges its members) asks for an own-sha local receipt instead of the member's own CI, but no record and no check holds the seat to having one, and a cancelled run reads like a run that was never needed. I3978 runs the merged-tree checks at composition once a typed composer exists (I3915); I4582 re-judges open pull requests when a gate lands. Neither refuses a member whose own head has no green verdict."
+current_state: "At origin/master ce920ad21fc: tops are composed by hand (I3915 plans the typed composer); prs status records each pull request's required checks and relation to master but no admission check reads them for a member; a member's cancelled validate is not distinguished from a passed one when a top is built."
+desired_state: "Asked to compose a top from a list of members, the composer (or, until I3915 lands, a read-only admission check the seat runs first) answers per member admitted or left out, naming for each the head, the verdict that judged it (forge run id and conclusion, or the receipt and its commit), and refusing cancelled, pending, failed and other-head verdicts."
+scope:
+  - ".ai/repo/project/issues/I4923.yaml"
+  - "apps/majordomus-cli/src/integration/train.rs"
+  - "apps/majordomus-cli/src/commands/prs.rs"
+  - "apps/majordomus-cli/tests/integration_executor.rs"
+  - "docs/INTEGRATION.md"
+non_scope:
+  - "Running the member's checks at composition (I3978)"
+  - "Re-judging open pull requests after a gate lands (I4582)"
+  - "Cancelling or re-running any validate"
+acceptance_criteria:
+  - "A fixture member whose newest validate on its head concluded cancelled is left out with the run id and the word cancelled; the same member with a success on that head is admitted"
+  - "A member whose only green verdict judged an older head is left out, naming both commits"
+  - "A member carrying a recorded own-sha receipt of its exact head is admitted without a forge run, and a receipt of another commit is refused"
+  - "Every answer names the head and the verdict it was decided from, and the check writes nothing"
+validation:
+  - "cargo test --test integration_executor a_member_joins_a_top_only_green_at_its_head"
+evidence_required:
+  - test
+serves:
+  - merging-and-referencing-are-enforced#merged-result-is-judged
+created_at: 2026-12-01
