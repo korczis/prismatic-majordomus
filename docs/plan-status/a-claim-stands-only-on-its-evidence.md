@@ -296,6 +296,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3123` | shares lib/finish.sh with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I3123` | shares share/events.yaml with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I3123` | shares share/events.yaml with I4865; they may not run concurrently |
+| WARN | `scope_conflict` | `I3123` | shares docs/SCHEMAS.md with I4950; they may not run concurrently |
 | WARN | `scope_conflict` | `I3126` | shares apps/majordomus-cli/src/economics with I3298; they may not run concurrently |
 | WARN | `scope_conflict` | `I3126` | shares apps/majordomus-cli/src/economics with I3366; they may not run concurrently |
 | WARN | `scope_conflict` | `I3126` | shares apps/majordomus-cli/src/ledger.rs with I4291; they may not run concurrently |

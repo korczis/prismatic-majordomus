@@ -771,11 +771,11 @@
         ]
       },
       "related_ids": [
+        "show-an-auditor-what-the-agents-did",
         "run-several-workers-at-once",
         "carry-a-blocker-across-a-handover",
         "accept-or-refuse-finished-work",
-        "block-acceptance-on-an-open-question",
-        "deliver-issues-in-waves"
+        "block-acceptance-on-an-open-question"
       ],
       "applications": []
     },
@@ -1903,10 +1903,10 @@
       },
       "related_ids": [
         "catch-an-agent-that-says-it-is-done",
+        "show-an-auditor-what-the-agents-did",
         "deliver-issues-in-waves",
         "resume-in-the-right-worktree",
-        "checkpoint-long-work",
-        "carry-a-blocker-across-a-handover"
+        "checkpoint-long-work"
       ]
     },
     {
@@ -2165,10 +2165,10 @@
       },
       "related_ids": [
         "block-acceptance-on-an-open-question",
+        "show-an-auditor-what-the-agents-did",
         "carry-a-blocker-across-a-handover",
         "catch-an-agent-that-says-it-is-done",
-        "checkpoint-long-work",
-        "complete-an-issue-only-with-its-evidence"
+        "checkpoint-long-work"
       ]
     },
     {
@@ -2865,6 +2865,781 @@
         "serve-the-layer-to-ai-clients",
         "classify-what-belongs-in-the-context",
         "find-an-object-without-reading-everything"
+      ]
+    },
+    {
+      "id": "show-an-auditor-what-the-agents-did",
+      "kind": "use-case",
+      "title": "Show an auditor what the agents did, and under which rules",
+      "summary": "In the checkout the work was done in: the scope a task claimed, the rules it ran under, the stray change check refused, the claim of done refused for want of a verification and then accepted with one, and the decision with its reason; the task, the refusal, the acceptance and the decision read back from the ledger.",
+      "category": "policy",
+      "status": "active",
+      "target": "guaranteed",
+      "weight": 6,
+      "actors": [
+        "reviewer",
+        "agent"
+      ],
+      "difficulty": "intermediate",
+      "commands": [
+        "start",
+        "check",
+        "decision",
+        "handover",
+        "finish",
+        "history"
+      ],
+      "doctrines": [
+        "majordomus.scope-integrity",
+        "majordomus.verification-integrity",
+        "majordomus.decision-records",
+        "majordomus.ledger-integrity"
+      ],
+      "claims": [
+        "scoped-task",
+        "scope-enforcement",
+        "finish-contract",
+        "finish-refusal-is-recorded",
+        "typed-outcome",
+        "decision-record",
+        "handover-record",
+        "history-ledger-read",
+        "event-vocabulary",
+        "ledger-integrity"
+      ],
+      "responsibilities": [
+        "scope",
+        "finish",
+        "state"
+      ],
+      "applications": [
+        "ci-gated-project",
+        "repository-with-authored-governance"
+      ],
+      "scenario": {
+        "setup": "installed",
+        "given": [
+          "a repository with Majordomus installed and one commit holding lib/a and docs/d",
+          "no task and no decision yet"
+        ],
+        "steps": [
+          {
+            "id": "claim-the-work",
+            "run": [
+              "start",
+              "narrow the parser",
+              "--scope",
+              "lib"
+            ],
+            "note": "The task names what it may touch before anything is touched, and the ledger records it.",
+            "expect": {
+              "exit": 0,
+              "stdout_contains": [
+                "^started t-[0-9]+-[0-9a-f]+ +profile=implementation +scope=lib"
+              ]
+            }
+          },
+          {
+            "id": "the-rules-in-force",
+            "run": [
+              "check",
+              "--explain"
+            ],
+            "note": "The task, its profile and the policy the work runs under, merged into one answer, without running a check.",
+            "expect": {
+              "exit": 0,
+              "stdout_contains": [
+                "^# task",
+                "scope\\.0=lib",
+                "^# profile implementation",
+                "verification\\.verify_command_required=true"
+              ]
+            }
+          },
+          {
+            "id": "the-worker-strays",
+            "worker": "echo \"tabs are refused\" >> lib/a && echo \"parser notes\" >> docs/d",
+            "note": "The agent makes the change it was asked for, and an edit nobody asked for.",
+            "expect": {
+              "exit": 0
+            }
+          },
+          {
+            "id": "check-refuses-the-stray-file",
+            "run": [
+              "check"
+            ],
+            "note": "A file outside the claimed scope is a named failure, not a warning.",
+            "expect": {
+              "exit": 10,
+              "stdout_contains": [
+                "^FAIL scope +docs/d",
+                "outside claimed scope",
+                " 1 failing$"
+              ],
+              "stdout_not_contains": [
+                "FAIL scope +lib/a"
+              ]
+            }
+          },
+          {
+            "id": "the-worker-reverts-the-stray-file",
+            "worker": "git checkout -- docs/d",
+            "note": "The stray edit is taken back.",
+            "expect": {
+              "exit": 0
+            }
+          },
+          {
+            "id": "decide",
+            "run": [
+              "decision",
+              "add",
+              "refuse tabs in the parser",
+              "--why",
+              "two encodings for one token"
+            ],
+            "note": "The decision and its reason become state, attributed to the task.",
+            "expect": {
+              "exit": 0,
+              "stdout_contains": [
+                "^recorded: refuse tabs in the parser"
+              ]
+            }
+          },
+          {
+            "id": "hand-over",
+            "run": [
+              "handover"
+            ],
+            "stdin": "handover-body.md",
+            "note": "The note the contract requires is written into the checkout's state, not left in a conversation.",
+            "expect": {
+              "exit": 0,
+              "stdout_contains": [
+                "\\.ai/local/state/handovers/.+\\.md$"
+              ]
+            }
+          },
+          {
+            "id": "done-without-a-verification",
+            "run": [
+              "finish",
+              "--outcome",
+              "completed"
+            ],
+            "note": "The agent says it is done and names nothing that verified it. finish refuses, names the rule, and records the refusal.",
+            "expect": {
+              "exit": 10,
+              "stdout_contains": [
+                "^FAIL verification .*requires --verify-command",
+                "^finish: refused.+ 1 unmet$",
+                "^- majordomus\\.verification-integrity$"
+              ],
+              "stdout_not_contains": [
+                "FAIL scope",
+                "FAIL note"
+              ]
+            }
+          },
+          {
+            "id": "done-with-a-verification",
+            "run": [
+              "finish",
+              "--outcome",
+              "completed",
+              "--verify-command",
+              "grep -q tabs lib/a"
+            ],
+            "note": "The verification is run, not believed; every line of the contract passes and the outcome is recorded with the command and its exit code.",
+            "expect": {
+              "exit": 0,
+              "stdout_contains": [
+                "^OK +scope",
+                "^OK +verification .*grep -q tabs lib/a .*exit 0",
+                "^finish: t-[0-9]+-[0-9a-f]+ completed$"
+              ],
+              "stdout_not_contains": [
+                "FAIL"
+              ]
+            }
+          },
+          {
+            "id": "the-ledger-read-back",
+            "run": [
+              "history"
+            ],
+            "note": "The task, the decision, the handover, the refusal and the acceptance, each with its task and commit.",
+            "expect": {
+              "exit": 0,
+              "stdout_contains": [
+                "task\\.started .*scope=lib",
+                "decision\\.recorded .*refuse tabs in the parser",
+                "task\\.handed_over",
+                "task\\.refused .*outcome=completed unmet=1",
+                "task\\.finished .*outcome=completed verify_exit=0"
+              ]
+            }
+          },
+          {
+            "id": "only-the-refusals",
+            "run": [
+              "history",
+              "--event",
+              "task.refused"
+            ],
+            "note": "Every time done was claimed and the contract refused it, on the record, and nothing else.",
+            "expect": {
+              "exit": 0,
+              "stdout_contains": [
+                "task\\.refused .*outcome=completed unmet="
+              ],
+              "stdout_not_contains": [
+                "task\\.finished",
+                "task\\.started",
+                "decision\\.recorded"
+              ]
+            }
+          },
+          {
+            "id": "the-ledger-is-whole",
+            "run": [
+              "history",
+              "--validate"
+            ],
+            "note": "Every line of the ledger is well formed and every event is a registered one.",
+            "expect": {
+              "exit": 0,
+              "stdout_contains": [
+                "every event is registered",
+                "history --validate: ok"
+              ]
+            }
+          },
+          {
+            "id": "the-decision-read-back",
+            "run": [
+              "decision",
+              "list"
+            ],
+            "note": "What was decided, by which task, at which commit, and why.",
+            "expect": {
+              "exit": 0,
+              "stdout_contains": [
+                "^## [0-9-]+ .* refuse tabs in the parser$",
+                "^Task: t-[0-9]+-[0-9a-f]+$",
+                "^Head: [0-9a-f]+$",
+                "^Why: two encodings for one token$"
+              ]
+            }
+          }
+        ],
+        "then": [
+          "the scope was declared before the work, and the stray file was refused by name",
+          "a claim of done with nothing to verify it is a recorded refusal that names its rule",
+          "the accepted outcome carries the verification command and its exit code",
+          "the trail is read back from the checkout's ledger, with its task and commit, without a transcript"
+        ]
+      },
+      "path": ".ai/repo/use-cases/show-an-auditor-what-the-agents-did.md",
+      "maturity": "guaranteed",
+      "evidence": {
+        "schema": "majordomus/use-case-evidence/v1",
+        "use_case": "show-an-auditor-what-the-agents-did",
+        "setup": "installed",
+        "result": "pass",
+        "steps": [
+          {
+            "id": "claim-the-work",
+            "actor": "tool",
+            "command": "majordomus start 'narrow the parser' --scope lib",
+            "argv": [
+              "start",
+              "narrow the parser",
+              "--scope",
+              "lib"
+            ],
+            "stdin": null,
+            "exit": 0,
+            "expected_exit": 0,
+            "output": "started t-<id>  profile=implementation  scope=lib\nnext: majordomus context; checkpoint every 15m; majordomus check before claiming anything",
+            "assertions": [
+              {
+                "kind": "exit",
+                "expected": 0,
+                "observed": 0,
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "^started t-[0-9]+-[0-9a-f]+ +profile=implementation +scope=lib",
+                "result": "pass"
+              }
+            ],
+            "result": "pass",
+            "reason": null
+          },
+          {
+            "id": "the-rules-in-force",
+            "actor": "tool",
+            "command": "majordomus check --explain",
+            "argv": [
+              "check",
+              "--explain"
+            ],
+            "stdin": null,
+            "exit": 0,
+            "expected_exit": 0,
+            "output": "# task\n  id=t-<id>\n  task=narrow the parser\n  profile=implementation\n  owner=<owner>\n  scope.0=lib\n  started_at=<time>\n  checkpoint_at=<time>\n  outcome=active\n  repository_id=<repo>/.git\n  worktree=<repo>\n  branch=main\n  head=<sha>\n  working_tree=clean\n# profile implementation\n  name=implementation\n  description=build a described feature or change within a known design\n  capability=standard\n  effort=medium\n  verbosity=concise\n  presentation=engineering\n  context.task=true\n  context.current_state=true\n  context.decisions=true\n  context.relevant_files=true\n  context.failing_output=false\n  context.recent_history_depth=0\n  context.architecture_notes=false\n  context.knowledge=true\n  context.knowledge_max_items=8\n  verification.verify_command_required=true\n  verification.regression_test_required=false\n  verification.decision_record_required=false\n  checkpoint_interval=15m\n  output_contract.0=outcome\n  output_contract.1=changes\n  output_contract.2=verification\n  output_contract.3=blockers\n  output_contract.4=next_action\n# policy\n  version=1\n  context.always_loaded_budget_lines=150\n  context.builder_budget_lines=300\n  context.recent_decisions=5\n  context.max_list_items=20\n  context.strategy=minimum-sufficient\n  context.transcript_is_state=false\n  profiles.default=implementation\n  profiles.checkpoint_interval_default=15m\n  verification.required_for_changes=true\n  verification.finish_requires.0=scope_respected\n  verification.finish_requires.1=verification_ran\n  verification.finish_requires.2=state_updated\n  verification.finish_requires.3=no_open_blockers\n  verification.finish_requires.4=note_present\n  verification.pushed_tree_unverified=warning\n  handover.required_sections.0=Objective\n  handover.required_sections.1=Current State\n  handover.required_sections.2=Next Action\n  handover.retention_max_files=200\n# doctrines enforced by check\n  majordomus.knowledge-integrity (blocking)\n  majordomus.checkpoint-freshness (advisory)\n  majordomus.ledger-integrity (blocking)\n  majordomus.blocker-resolution (blocking)\n  majordomus.decision-records (advisory)\n  majordomus.scope-integrity (blocking)\n  majordomus.state-consistency (blocking)\n  majordomus.task-on-the-mesh (blocking)\n  majordomus.use-case-coverage (blocking)\n  majordomus.obligation-closure (blocking)\n  majordomus.completion-gates (blocking)",
+            "assertions": [
+              {
+                "kind": "exit",
+                "expected": 0,
+                "observed": 0,
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "^# task",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "scope\\.0=lib",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "^# profile implementation",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "verification\\.verify_command_required=true",
+                "result": "pass"
+              }
+            ],
+            "result": "pass",
+            "reason": null
+          },
+          {
+            "id": "the-worker-strays",
+            "actor": "worker",
+            "command": "echo \"tabs are refused\" >> lib/a && echo \"parser notes\" >> docs/d",
+            "argv": [
+              "sh",
+              "-c",
+              "echo \"tabs are refused\" >> lib/a && echo \"parser notes\" >> docs/d"
+            ],
+            "stdin": null,
+            "exit": 0,
+            "expected_exit": 0,
+            "output": "",
+            "assertions": [
+              {
+                "kind": "exit",
+                "expected": 0,
+                "observed": 0,
+                "result": "pass"
+              }
+            ],
+            "result": "pass",
+            "reason": null
+          },
+          {
+            "id": "check-refuses-the-stray-file",
+            "actor": "tool",
+            "command": "majordomus check",
+            "argv": [
+              "check"
+            ],
+            "stdin": null,
+            "exit": 10,
+            "expected_exit": 10,
+            "output": "OK   knowledge   records — 0 record(s) valid against knowledge/v1; every reference resolves  [reproduce: majordomus knowledge check]\n·    checkpoint  t-<id> — <timed against the checkpoint interval>\nOK   records     ledger.jsonl — every line is a well-formed event\nOK   blockers    t-<id> — none open\nOK   records     decisions.md — every entry is attributable\nFAIL scope       docs/d — outside claimed scope (lib)  [reproduce: git status --porcelain; git log --first-parent --no-merges --name-only --format= <sha>..HEAD]\nINFO scope       t-<id> — a path outside the scope: if a generator writes it from a file in scope, mark it merge=derived in .gitattributes and it is admitted beside that change; if the work grew, finish --outcome partial and start again with the wider scope; in-place widening is planned (I4260)  [reproduce: git check-attr merge -- <path>; majordomus finish --outcome partial]\nOK   state       t-<id> — exact (head <head>)\nINFO mesh        t-<id> — the repository declares no enabled mesh\nINFO use-case    30 advisory gap(s) — not covered by an active use case, and the policy does not require it: command:init command:update command:doctor command:watch command:start command:context command:checkpoint command:handover command:check command:finish command:history command:decision command:question command:prompt command:evidence command:skills command:capture command:search command:doctrine command:plan command:version command:session command:knowledge command:adr command:usecase command:rules command:migrate command:recover command:bench command:archive  [reproduce: majordomus usecase coverage]\nOK   use-case    0 of 30 target(s) covered — every public command the policy requires is named and run by an active use case (policy use_cases.coverage)\nINFO obligation  t-<id> — the task declares no obligations\nINFO gate        t-<id> — this repository declares no CI model at .ai/repo/ci/gates.yaml; nothing can be planned\ncheck: 13 finding(s), 1 failing",
+            "assertions": [
+              {
+                "kind": "exit",
+                "expected": 10,
+                "observed": 10,
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "^FAIL scope +docs/d",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "outside claimed scope",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": " 1 failing$",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_not_contains",
+                "pattern": "FAIL scope +lib/a",
+                "result": "pass"
+              }
+            ],
+            "result": "pass",
+            "reason": null
+          },
+          {
+            "id": "the-worker-reverts-the-stray-file",
+            "actor": "worker",
+            "command": "git checkout -- docs/d",
+            "argv": [
+              "sh",
+              "-c",
+              "git checkout -- docs/d"
+            ],
+            "stdin": null,
+            "exit": 0,
+            "expected_exit": 0,
+            "output": "",
+            "assertions": [
+              {
+                "kind": "exit",
+                "expected": 0,
+                "observed": 0,
+                "result": "pass"
+              }
+            ],
+            "result": "pass",
+            "reason": null
+          },
+          {
+            "id": "decide",
+            "actor": "tool",
+            "command": "majordomus decision add 'refuse tabs in the parser' --why 'two encodings for one token'",
+            "argv": [
+              "decision",
+              "add",
+              "refuse tabs in the parser",
+              "--why",
+              "two encodings for one token"
+            ],
+            "stdin": null,
+            "exit": 0,
+            "expected_exit": 0,
+            "output": "recorded: refuse tabs in the parser",
+            "assertions": [
+              {
+                "kind": "exit",
+                "expected": 0,
+                "observed": 0,
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "^recorded: refuse tabs in the parser",
+                "result": "pass"
+              }
+            ],
+            "result": "pass",
+            "reason": null
+          },
+          {
+            "id": "hand-over",
+            "actor": "tool",
+            "command": "majordomus handover",
+            "argv": [
+              "handover"
+            ],
+            "stdin": "handover-body.md",
+            "exit": 0,
+            "expected_exit": 0,
+            "output": ".ai/local/state/handovers/<time>--main--<head>--<hash>.md",
+            "assertions": [
+              {
+                "kind": "exit",
+                "expected": 0,
+                "observed": 0,
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "\\.ai/local/state/handovers/.+\\.md$",
+                "result": "pass"
+              }
+            ],
+            "result": "pass",
+            "reason": null
+          },
+          {
+            "id": "done-without-a-verification",
+            "actor": "tool",
+            "command": "majordomus finish --outcome completed",
+            "argv": [
+              "finish",
+              "--outcome",
+              "completed"
+            ],
+            "stdin": null,
+            "exit": 10,
+            "expected_exit": 10,
+            "output": "OK   blockers    t-<id> — none open\nOK   note        t-<id> — <time>--main--<head>--<hash>.md\nINFO regression  t-<id> — profile implementation adds no requirement beyond the shared contract\nOK   scope       t-<id> — 1 touched file(s), all within scope\nOK   state       t-<id> — exact (head <head>)\nINFO continuity  t-<id> — applies to partial and blocked\nINFO mesh        t-<id> — the repository declares no enabled mesh\nINFO use-case    30 advisory gap(s) — not covered by an active use case, and the policy does not require it: command:init command:update command:doctor command:watch command:start command:context command:checkpoint command:handover command:check command:finish command:history command:decision command:question command:prompt command:evidence command:skills command:capture command:search command:doctrine command:plan command:version command:session command:knowledge command:adr command:usecase command:rules command:migrate command:recover command:bench command:archive  [reproduce: majordomus usecase coverage]\nOK   use-case    0 of 30 target(s) covered — every public command the policy requires is named and run by an active use case (policy use_cases.coverage)\nFAIL verification t-<id> — profile implementation requires --verify-command  [reproduce: majordomus finish --outcome completed --verify-command \"<cmd>\"]\nINFO obligation  t-<id> — the task declares no obligations\nINFO gate        t-<id> — this repository declares no CI model at .ai/repo/ci/gates.yaml; nothing can be planned\nINFO gate        t-<id> — not in verification.finish_requires\nfinish: refused, 1 unmet\nblocking doctrines:\n- majordomus.verification-integrity",
+            "assertions": [
+              {
+                "kind": "exit",
+                "expected": 10,
+                "observed": 10,
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "^FAIL verification .*requires --verify-command",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "^finish: refused.+ 1 unmet$",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "^- majordomus\\.verification-integrity$",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_not_contains",
+                "pattern": "FAIL scope",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_not_contains",
+                "pattern": "FAIL note",
+                "result": "pass"
+              }
+            ],
+            "result": "pass",
+            "reason": null
+          },
+          {
+            "id": "done-with-a-verification",
+            "actor": "tool",
+            "command": "majordomus finish --outcome completed --verify-command 'grep -q tabs lib/a'",
+            "argv": [
+              "finish",
+              "--outcome",
+              "completed",
+              "--verify-command",
+              "grep -q tabs lib/a"
+            ],
+            "stdin": null,
+            "exit": 0,
+            "expected_exit": 0,
+            "output": "OK   blockers    t-<id> — none open\nOK   note        t-<id> — <time>--main--<head>--<hash>.md\nINFO regression  t-<id> — profile implementation adds no requirement beyond the shared contract\nOK   scope       t-<id> — 1 touched file(s), all within scope\nOK   state       t-<id> — exact (head <head>)\nINFO continuity  t-<id> — applies to partial and blocked\nINFO mesh        t-<id> — the repository declares no enabled mesh\nINFO use-case    30 advisory gap(s) — not covered by an active use case, and the policy does not require it: command:init command:update command:doctor command:watch command:start command:context command:checkpoint command:handover command:check command:finish command:history command:decision command:question command:prompt command:evidence command:skills command:capture command:search command:doctrine command:plan command:version command:session command:knowledge command:adr command:usecase command:rules command:migrate command:recover command:bench command:archive  [reproduce: majordomus usecase coverage]\nOK   use-case    0 of 30 target(s) covered — every public command the policy requires is named and run by an active use case (policy use_cases.coverage)\nOK   verification t-<id> — grep -q tabs lib/a — exit 0, <s>s, tree <tree>\nINFO obligation  t-<id> — the task declares no obligations\nINFO gate        t-<id> — this repository declares no CI model at .ai/repo/ci/gates.yaml; nothing can be planned\nINFO gate        t-<id> — not in verification.finish_requires\nverify output: .ai/local/state/verify/<time>--t-<id>--1.log, 0 line(s)\nfinish: t-<id> completed",
+            "assertions": [
+              {
+                "kind": "exit",
+                "expected": 0,
+                "observed": 0,
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "^OK +scope",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "^OK +verification .*grep -q tabs lib/a .*exit 0",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "^finish: t-[0-9]+-[0-9a-f]+ completed$",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_not_contains",
+                "pattern": "FAIL",
+                "result": "pass"
+              }
+            ],
+            "result": "pass",
+            "reason": null
+          },
+          {
+            "id": "the-ledger-read-back",
+            "actor": "tool",
+            "command": "majordomus history",
+            "argv": [
+              "history"
+            ],
+            "stdin": null,
+            "exit": 0,
+            "expected_exit": 0,
+            "output": "<time>  projections.updated -                      <head>  targets=3\n<time>  task.started        t-<id>  <head>  profile=implementation scope=lib\n<time>  decision.recorded   t-<id>  <head>  refuse tabs in the parser\n<time>  task.handed_over    t-<id>  <head>  <time>--main--<head>--<hash>.md closed=0\n<time>  task.refused        t-<id>  <head>  outcome=completed unmet=1\n<time>  task.finished       t-<id>  <head>  outcome=completed verify_exit=0",
+            "assertions": [
+              {
+                "kind": "exit",
+                "expected": 0,
+                "observed": 0,
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "task\\.started .*scope=lib",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "decision\\.recorded .*refuse tabs in the parser",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "task\\.handed_over",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "task\\.refused .*outcome=completed unmet=1",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "task\\.finished .*outcome=completed verify_exit=0",
+                "result": "pass"
+              }
+            ],
+            "result": "pass",
+            "reason": null
+          },
+          {
+            "id": "only-the-refusals",
+            "actor": "tool",
+            "command": "majordomus history --event task.refused",
+            "argv": [
+              "history",
+              "--event",
+              "task.refused"
+            ],
+            "stdin": null,
+            "exit": 0,
+            "expected_exit": 0,
+            "output": "<time>  task.refused        t-<id>  <head>  outcome=completed unmet=1",
+            "assertions": [
+              {
+                "kind": "exit",
+                "expected": 0,
+                "observed": 0,
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "task\\.refused .*outcome=completed unmet=",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_not_contains",
+                "pattern": "task\\.finished",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_not_contains",
+                "pattern": "task\\.started",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_not_contains",
+                "pattern": "decision\\.recorded",
+                "result": "pass"
+              }
+            ],
+            "result": "pass",
+            "reason": null
+          },
+          {
+            "id": "the-ledger-is-whole",
+            "actor": "tool",
+            "command": "majordomus history --validate",
+            "argv": [
+              "history",
+              "--validate"
+            ],
+            "stdin": null,
+            "exit": 0,
+            "expected_exit": 0,
+            "output": "OK   ledger      6 lines — every line carries ts and event, and every event is registered\nhistory --validate: ok",
+            "assertions": [
+              {
+                "kind": "exit",
+                "expected": 0,
+                "observed": 0,
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "every event is registered",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "history --validate: ok",
+                "result": "pass"
+              }
+            ],
+            "result": "pass",
+            "reason": null
+          },
+          {
+            "id": "the-decision-read-back",
+            "actor": "tool",
+            "command": "majordomus decision list",
+            "argv": [
+              "decision",
+              "list"
+            ],
+            "stdin": null,
+            "exit": 0,
+            "expected_exit": 0,
+            "output": "## <date> — refuse tabs in the parser\nTask: t-<id>\nHead: <sha>\nWhy: two encodings for one token\nRejected: -\nEvidence: -\nSupersedes: -",
+            "assertions": [
+              {
+                "kind": "exit",
+                "expected": 0,
+                "observed": 0,
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "^## [0-9-]+ .* refuse tabs in the parser$",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "^Task: t-[0-9]+-[0-9a-f]+$",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "^Head: [0-9a-f]+$",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "^Why: two encodings for one token$",
+                "result": "pass"
+              }
+            ],
+            "result": "pass",
+            "reason": null
+          }
+        ]
+      },
+      "related_ids": [
+        "catch-an-agent-that-says-it-is-done",
+        "keep-decisions-out-of-the-transcript",
+        "run-several-workers-at-once",
+        "accept-or-refuse-finished-work",
+        "block-acceptance-on-an-open-question"
       ]
     },
     {
@@ -4719,9 +5494,9 @@
       "related_ids": [
         "block-acceptance-on-an-open-question",
         "catch-an-agent-that-says-it-is-done",
+        "show-an-auditor-what-the-agents-did",
         "hand-work-between-sessions",
-        "accept-or-refuse-finished-work",
-        "resume-in-the-right-worktree"
+        "accept-or-refuse-finished-work"
       ]
     },
     {
@@ -6356,9 +7131,9 @@
       "related_ids": [
         "accept-or-refuse-finished-work",
         "carry-a-blocker-across-a-handover",
+        "show-an-auditor-what-the-agents-did",
         "catch-an-agent-that-says-it-is-done",
-        "checkpoint-long-work",
-        "complete-an-issue-only-with-its-evidence"
+        "checkpoint-long-work"
       ]
     },
     {
@@ -7683,9 +8458,9 @@
       "related_ids": [
         "keep-decisions-out-of-the-transcript",
         "open-and-close-a-session",
+        "show-an-auditor-what-the-agents-did",
         "find-out-what-drifted",
-        "find-an-object-without-reading-everything",
-        "keep-what-an-episode-learned"
+        "find-an-object-without-reading-everything"
       ]
     },
     {
@@ -8048,7 +8823,7 @@
         "run-several-workers-at-once",
         "catch-an-agent-that-says-it-is-done",
         "complete-an-issue-only-with-its-evidence",
-        "work-on-a-branch-in-its-canonical-worktree"
+        "show-an-auditor-what-the-agents-did"
       ]
     },
     {
@@ -9651,10 +10426,10 @@
       },
       "related_ids": [
         "read-back-what-happened",
+        "show-an-auditor-what-the-agents-did",
         "open-and-close-a-session",
         "find-out-what-drifted",
-        "read-only-the-context-that-fits",
-        "find-an-object-without-reading-everything"
+        "read-only-the-context-that-fits"
       ]
     },
     {
@@ -9932,11 +10707,11 @@
         ]
       },
       "related_ids": [
+        "show-an-auditor-what-the-agents-did",
         "classify-what-belongs-in-the-context",
         "keep-decisions-out-of-the-transcript",
         "open-and-close-a-session",
-        "extend-what-the-executable-serves",
-        "find-out-what-drifted"
+        "extend-what-the-executable-serves"
       ]
     },
     {
@@ -11164,9 +11939,9 @@
       "related_ids": [
         "read-back-what-happened",
         "keep-decisions-out-of-the-transcript",
+        "show-an-auditor-what-the-agents-did",
         "let-the-provider-draw-the-episode-boundary",
-        "find-out-what-drifted",
-        "carry-a-blocker-across-a-handover"
+        "find-out-what-drifted"
       ]
     },
     {
@@ -11614,9 +12389,9 @@
       "related_ids": [
         "prove-a-rule-is-enforced",
         "gate-ci-on-the-tool-itself",
+        "show-an-auditor-what-the-agents-did",
         "trust-the-policy-before-reading-it",
-        "plan-a-commit-and-judge-its-message",
-        "add-a-use-case-and-prove-it"
+        "plan-a-commit-and-judge-its-message"
       ]
     },
     {
@@ -12325,7 +13100,8 @@
         "follow-a-skill-the-repository-defines",
         "see-what-the-repository-holds-without-reading-it",
         "say-what-the-tool-is-for",
-        "keep-what-an-episode-learned"
+        "keep-what-an-episode-learned",
+        "show-an-auditor-what-the-agents-did"
       ],
       "doctrines": [
         "majordomus.projection-integrity",
@@ -12397,6 +13173,7 @@
       ],
       "use_cases": [
         "accept-or-refuse-finished-work",
+        "show-an-auditor-what-the-agents-did",
         "prove-a-rule-is-enforced",
         "prove-performance-with-benchmarks",
         "add-a-use-case-and-prove-it",
@@ -12589,17 +13366,18 @@
       "title": "Policy and enforcement",
       "summary": "Declaring rules, proving they are wired, and reproducing a finding.",
       "order": 40,
-      "count": 5,
+      "count": 6,
       "use_cases": [
         "gate-ci-on-the-tool-itself",
         "plan-a-commit-and-judge-its-message",
         "prove-a-rule-is-enforced",
         "read-the-rules-the-tool-applies",
+        "show-an-auditor-what-the-agents-did",
         "trust-the-policy-before-reading-it"
       ],
       "maturity": {
         "executable": 1,
-        "guaranteed": 4
+        "guaranteed": 5
       },
       "applications": [
         "ci-gated-project",
@@ -12800,9 +13578,9 @@
       {
         "class": "command",
         "id": "start",
-        "use_cases": 7,
-        "executable": 6,
-        "evidence": 6,
+        "use_cases": 8,
+        "executable": 7,
+        "evidence": 7,
         "status": "covered",
         "policy": "required"
       },
@@ -12827,45 +13605,45 @@
       {
         "class": "command",
         "id": "handover",
-        "use_cases": 5,
-        "executable": 5,
-        "evidence": 5,
+        "use_cases": 6,
+        "executable": 6,
+        "evidence": 6,
         "status": "covered",
         "policy": "required"
       },
       {
         "class": "command",
         "id": "check",
-        "use_cases": 15,
-        "executable": 11,
-        "evidence": 11,
+        "use_cases": 16,
+        "executable": 12,
+        "evidence": 12,
         "status": "covered",
         "policy": "required"
       },
       {
         "class": "command",
         "id": "finish",
-        "use_cases": 7,
-        "executable": 7,
-        "evidence": 7,
+        "use_cases": 8,
+        "executable": 8,
+        "evidence": 8,
         "status": "covered",
         "policy": "required"
       },
       {
         "class": "command",
         "id": "history",
-        "use_cases": 5,
-        "executable": 5,
-        "evidence": 5,
+        "use_cases": 6,
+        "executable": 6,
+        "evidence": 6,
         "status": "covered",
         "policy": "required"
       },
       {
         "class": "command",
         "id": "decision",
-        "use_cases": 2,
-        "executable": 2,
-        "evidence": 2,
+        "use_cases": 3,
+        "executable": 3,
+        "evidence": 3,
         "status": "covered",
         "policy": "required"
       },
@@ -13169,9 +13947,9 @@
       {
         "class": "claim",
         "id": "ledger-integrity",
-        "use_cases": 2,
-        "executable": 2,
-        "evidence": 2,
+        "use_cases": 3,
+        "executable": 3,
+        "evidence": 3,
         "status": "covered",
         "policy": "advisory"
       },
@@ -13286,9 +14064,9 @@
       {
         "class": "claim",
         "id": "scoped-task",
-        "use_cases": 3,
-        "executable": 3,
-        "evidence": 3,
+        "use_cases": 4,
+        "executable": 4,
+        "evidence": 4,
         "status": "covered",
         "policy": "advisory"
       },
@@ -13313,9 +14091,9 @@
       {
         "class": "claim",
         "id": "scope-enforcement",
-        "use_cases": 2,
-        "executable": 2,
-        "evidence": 2,
+        "use_cases": 3,
+        "executable": 3,
+        "evidence": 3,
         "status": "covered",
         "policy": "advisory"
       },
@@ -13349,9 +14127,9 @@
       {
         "class": "claim",
         "id": "handover-record",
-        "use_cases": 3,
-        "executable": 3,
-        "evidence": 3,
+        "use_cases": 4,
+        "executable": 4,
+        "evidence": 4,
         "status": "covered",
         "policy": "advisory"
       },
@@ -13367,27 +14145,27 @@
       {
         "class": "claim",
         "id": "finish-contract",
-        "use_cases": 4,
-        "executable": 4,
-        "evidence": 4,
+        "use_cases": 5,
+        "executable": 5,
+        "evidence": 5,
         "status": "covered",
         "policy": "advisory"
       },
       {
         "class": "claim",
         "id": "finish-refusal-is-recorded",
-        "use_cases": 0,
-        "executable": 0,
-        "evidence": 0,
-        "status": "gap",
+        "use_cases": 1,
+        "executable": 1,
+        "evidence": 1,
+        "status": "covered",
         "policy": "advisory"
       },
       {
         "class": "claim",
         "id": "typed-outcome",
-        "use_cases": 3,
-        "executable": 3,
-        "evidence": 3,
+        "use_cases": 4,
+        "executable": 4,
+        "evidence": 4,
         "status": "covered",
         "policy": "advisory"
       },
@@ -13430,9 +14208,9 @@
       {
         "class": "claim",
         "id": "history-ledger-read",
-        "use_cases": 3,
-        "executable": 3,
-        "evidence": 3,
+        "use_cases": 4,
+        "executable": 4,
+        "evidence": 4,
         "status": "covered",
         "policy": "advisory"
       },
@@ -13448,9 +14226,9 @@
       {
         "class": "claim",
         "id": "decision-record",
-        "use_cases": 2,
-        "executable": 2,
-        "evidence": 2,
+        "use_cases": 3,
+        "executable": 3,
+        "evidence": 3,
         "status": "covered",
         "policy": "advisory"
       },
@@ -13619,9 +14397,9 @@
       {
         "class": "claim",
         "id": "event-vocabulary",
-        "use_cases": 3,
-        "executable": 3,
-        "evidence": 3,
+        "use_cases": 4,
+        "executable": 4,
+        "evidence": 4,
         "status": "covered",
         "policy": "advisory"
       },
@@ -16138,18 +16916,18 @@
       }
     ],
     "total": 375,
-    "covered": 148,
+    "covered": 149,
     "partial": 3,
     "gaps_required": 0
   },
   "counts": {
-    "use_cases": 49,
+    "use_cases": 50,
     "drafts": 0,
     "applications": 5,
     "categories": 10,
     "maturity": {
       "executable": 2,
-      "guaranteed": 45,
+      "guaranteed": 46,
       "verified": 2
     }
   },
@@ -16165,44 +16943,45 @@
     "recover-an-episode-nobody-closed": 8,
     "find-out-what-drifted": 9,
     "see-what-the-repository-holds-without-reading-it": 10,
-    "know-whether-this-work-is-finished": 11,
-    "serve-the-layer-to-ai-clients": 12,
-    "work-on-a-branch-in-its-canonical-worktree": 13,
-    "prove-performance-with-benchmarks": 14,
-    "extend-what-the-executable-serves": 15,
-    "say-what-the-tool-is-for": 16,
-    "checkpoint-long-work": 17,
-    "read-only-the-context-that-fits": 18,
-    "carry-a-blocker-across-a-handover": 19,
-    "resume-in-the-right-worktree": 20,
-    "prove-what-a-task-owed-before-calling-it-done": 21,
-    "say-what-reached-the-remote-and-what-did-not": 22,
-    "trust-the-policy-before-reading-it": 23,
-    "keep-the-bootstrap-thin-and-within-budget": 24,
-    "gate-ci-on-the-tool-itself": 25,
-    "plan-a-commit-and-judge-its-message": 26,
-    "block-acceptance-on-an-open-question": 27,
-    "complete-an-issue-only-with-its-evidence": 28,
-    "hand-the-repository-to-a-reader": 29,
-    "document-every-directory-of-the-layer": 30,
-    "trace-a-change-to-the-context-it-affects": 31,
-    "read-back-what-happened": 32,
-    "deliver-issues-in-waves": 33,
-    "classify-what-belongs-in-the-context": 34,
-    "find-an-object-without-reading-everything": 35,
-    "add-a-use-case-and-prove-it": 36,
-    "capture-the-prompts-that-started-the-work": 37,
-    "follow-a-skill-the-repository-defines": 38,
-    "keep-decisions-out-of-the-transcript": 39,
-    "keep-what-an-episode-learned": 40,
-    "know-which-tool-is-running": 41,
-    "let-the-provider-draw-the-episode-boundary": 42,
-    "migrate-from-the-old-layout": 43,
-    "open-and-close-a-session": 44,
-    "plan-the-work-as-data": 45,
-    "read-the-rules-the-tool-applies": 46,
-    "record-a-decision-before-it-is-forgotten": 47,
-    "resume-from-a-prompt-asset": 48
+    "show-an-auditor-what-the-agents-did": 11,
+    "know-whether-this-work-is-finished": 12,
+    "serve-the-layer-to-ai-clients": 13,
+    "work-on-a-branch-in-its-canonical-worktree": 14,
+    "prove-performance-with-benchmarks": 15,
+    "extend-what-the-executable-serves": 16,
+    "say-what-the-tool-is-for": 17,
+    "checkpoint-long-work": 18,
+    "read-only-the-context-that-fits": 19,
+    "carry-a-blocker-across-a-handover": 20,
+    "resume-in-the-right-worktree": 21,
+    "prove-what-a-task-owed-before-calling-it-done": 22,
+    "say-what-reached-the-remote-and-what-did-not": 23,
+    "trust-the-policy-before-reading-it": 24,
+    "keep-the-bootstrap-thin-and-within-budget": 25,
+    "gate-ci-on-the-tool-itself": 26,
+    "plan-a-commit-and-judge-its-message": 27,
+    "block-acceptance-on-an-open-question": 28,
+    "complete-an-issue-only-with-its-evidence": 29,
+    "hand-the-repository-to-a-reader": 30,
+    "document-every-directory-of-the-layer": 31,
+    "trace-a-change-to-the-context-it-affects": 32,
+    "read-back-what-happened": 33,
+    "deliver-issues-in-waves": 34,
+    "classify-what-belongs-in-the-context": 35,
+    "find-an-object-without-reading-everything": 36,
+    "add-a-use-case-and-prove-it": 37,
+    "capture-the-prompts-that-started-the-work": 38,
+    "follow-a-skill-the-repository-defines": 39,
+    "keep-decisions-out-of-the-transcript": 40,
+    "keep-what-an-episode-learned": 41,
+    "know-which-tool-is-running": 42,
+    "let-the-provider-draw-the-episode-boundary": 43,
+    "migrate-from-the-old-layout": 44,
+    "open-and-close-a-session": 45,
+    "plan-the-work-as-data": 46,
+    "read-the-rules-the-tool-applies": 47,
+    "record-a-decision-before-it-is-forgotten": 48,
+    "resume-from-a-prompt-asset": 49
   },
   "ap_index": {
     "repository-with-authored-governance": 0,

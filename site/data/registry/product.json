@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.4.0"
   },
-  "fingerprint": "d4bdbdecb8a86fa1390ce69defaafacff68c8c6ca708f0c1cbed5323661d4c46",
+  "fingerprint": "00a024e84731ae60e09fa4496c9070afecf493de57743869bf5f029aaf6e233f",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -1735,7 +1735,7 @@
           },
           "claims": 9,
           "tested": 6,
-          "use_cases": 2
+          "use_cases": 3
         },
         {
           "id": "use-cases",
@@ -2137,13 +2137,18 @@
           "id": "read-back-what-happened",
           "title": "Read back what happened, and keep the ledger within its cap",
           "category": "knowledge"
+        },
+        {
+          "id": "show-an-auditor-what-the-agents-did",
+          "title": "Show an auditor what the agents did, and under which rules",
+          "category": "policy"
         }
       ],
       "counts": {
         "features": 5,
         "claims": 34,
         "tested": 30,
-        "use_cases": 4,
+        "use_cases": 5,
         "rules": 13,
         "enforced_rules": 10,
         "capabilities": 11,
@@ -12545,7 +12550,8 @@
       ],
       "use_cases": [
         "read-back-what-happened",
-        "open-and-close-a-session"
+        "open-and-close-a-session",
+        "show-an-auditor-what-the-agents-did"
       ],
       "cockpit": [
         "continuity"
@@ -12723,6 +12729,11 @@
           "id": "open-and-close-a-session",
           "title": "Record what one worker did in one sitting",
           "category": "continuity"
+        },
+        {
+          "id": "show-an-auditor-what-the-agents-did",
+          "title": "Show an auditor what the agents did, and under which rules",
+          "category": "policy"
         }
       ],
       "cockpit_refs": [
@@ -12842,7 +12853,7 @@
         "docs": 2,
         "adrs": 2,
         "claims": 9,
-        "use_cases": 2,
+        "use_cases": 3,
         "moments": 15
       },
       "evidence": {
@@ -13686,7 +13697,7 @@
         },
         {
           "name": "issue",
-          "objects": 1380
+          "objects": 1382
         },
         {
           "name": "intent",
@@ -13896,11 +13907,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1600,
+        "mcp_resources": 1602,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1597,
+        "objects": 1599,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -14534,7 +14545,7 @@
       "kind_refs": [
         {
           "name": "use-case",
-          "objects": 49
+          "objects": 50
         },
         {
           "name": "application",
@@ -14650,11 +14661,11 @@
       "counts": {
         "capabilities": 0,
         "mcp_tools": 0,
-        "mcp_resources": 64,
+        "mcp_resources": 65,
         "http_routes": 0,
         "cli_paths": 0,
         "commands": 1,
-        "objects": 64,
+        "objects": 65,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -17846,7 +17857,7 @@
       },
       {
         "id": "issue",
-        "title": "issue (1380)",
+        "title": "issue (1382)",
         "features": [
           "planning"
         ]
@@ -17945,7 +17956,7 @@
       },
       {
         "id": "use-case",
-        "title": "use-case (49)",
+        "title": "use-case (50)",
         "features": [
           "use-cases"
         ]
@@ -18906,17 +18917,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4212,
+    "capabilities": 4216,
     "builtin": 235,
-    "declarative": 3977,
+    "declarative": 3981,
     "modules": 62,
     "mcp_tools": 219,
-    "mcp_resources": 4035,
+    "mcp_resources": 4039,
     "http_routes": 223,
     "cli_commands": 231,
     "shell_commands": 30,
     "kinds": 34,
-    "objects": 3977,
+    "objects": 3981,
     "by_kind": {
       "adr": 170,
       "application": 5,
@@ -18935,7 +18946,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 47,
-      "issue": 1380,
+      "issue": 1382,
       "knowledge": 238,
       "mesh-declaration": 1,
       "milestone": 121,
@@ -18949,8 +18960,8 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 719,
-      "use-case": 49,
+      "test": 720,
+      "use-case": 50,
       "workspace": 1
     },
     "providers": 6,

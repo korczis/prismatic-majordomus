@@ -9970,6 +9970,7 @@
           "summary": "Integration is gated, and a claim about the code is expected to have a test and a pipeline behind it.",
           "use_cases": [
             "accept-or-refuse-finished-work",
+            "show-an-auditor-what-the-agents-did",
             "prove-a-rule-is-enforced",
             "prove-performance-with-benchmarks",
             "add-a-use-case-and-prove-it",
@@ -10129,7 +10130,8 @@
             "follow-a-skill-the-repository-defines",
             "see-what-the-repository-holds-without-reading-it",
             "say-what-the-tool-is-for",
-            "keep-what-an-episode-learned"
+            "keep-what-an-episode-learned",
+            "show-an-auditor-what-the-agents-did"
           ],
           "weight": 1
         }
@@ -21660,7 +21662,8 @@
           ],
           "use_cases": [
             "read-back-what-happened",
-            "open-and-close-a-session"
+            "open-and-close-a-session",
+            "show-an-auditor-what-the-agents-did"
           ],
           "weight": 110
         }
@@ -88094,6 +88097,95 @@
         }
       },
       {
+        "id": "majordomus://issue/I4949",
+        "kind": "issue",
+        "label": "I4949",
+        "summary": "An auditor sees what the agents did: one executable use case and one page say what Majordomus proves about AI-assisted work, which EU AI Act and ISO/IEC 42001 duties it supplies evidence for, and what it does not do",
+        "route": "/cockpit/objects/issue/i4949",
+        "source": ".ai/repo/project/issues/I4949.yaml",
+        "facts": {
+          "created_at": "2026-12-01",
+          "depends_on": [],
+          "evidence_required": [
+            "an_auditor_sees_what_the_agents_did"
+          ],
+          "milestone": "public-proof",
+          "non_scope": [
+            "A claim of legal conformity with the AI Act or any certification; the page says it is evidence for an auditor, not an audit",
+            "Risk classification of AI systems, inventory or discovery of AI use outside the repository, oversight of AI systems in operation",
+            "Dates of the AI Act's application schedule; they are under revision and the page cites articles, not deadlines",
+            "A new command; every step uses commands that exist"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4949.yaml",
+            ".ai/repo/project/issues/I4950.yaml",
+            ".ai/repo/use-cases/show-an-auditor-what-the-agents-did.md",
+            ".ai/repo/applications/ci-gated-project.md",
+            ".ai/repo/applications/repository-with-authored-governance.md",
+            ".ai/repo/features/provenance.md",
+            "site/content-src/an-auditor-reads-what-the-agents-did.md",
+            "site/content-src/auditor-cte-co-agenti-udelali.md",
+            "site/content-src/proof-carrying-documentation.md",
+            "site/content-src/silence-is-not-a-verdict.md",
+            "site/content-src/dokumentace-kterou-lze-odmitnout.md",
+            "site/content-src/mlceni-neni-verdikt.md",
+            "site/data/nav.toml",
+            "scripts/ci/english-only-allow.txt",
+            "test/cases/4931_an_auditor_sees_what_the_agents_did.sh"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
+          ],
+          "slug": "an-auditor-sees-what-the-agents-did",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bin/majordomus usecase validate",
+            "bash test/run.sh 4931_an_auditor_sees_what_the_agents_did"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4950",
+        "kind": "issue",
+        "label": "I4950",
+        "summary": "The shared session record carries the audit trail: decisions, refused and accepted finishes with their verification, and every closed episode reaches the tracked tree",
+        "route": "/cockpit/objects/issue/i4950",
+        "source": ".ai/repo/project/issues/I4950.yaml",
+        "facts": {
+          "created_at": "2026-12-01",
+          "depends_on": [],
+          "evidence_required": [
+            "the_shared_session_record_carries_the_audit_trail"
+          ],
+          "milestone": "the-session-domain-is-written-once",
+          "non_scope": [
+            "Moving the ledger itself into git; it stays checkout-local (ADR on local state)",
+            "Signing or hash-chaining the ledger",
+            "Retention policy of an organisation's checkouts"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4950.yaml",
+            "lib/session.sh",
+            "share/schemas/majordomus/session-record",
+            "docs/SCHEMAS.md"
+          ],
+          "serves": [
+            "a-session-record-says-what-it-served#record-states-completeness"
+          ],
+          "slug": "the-shared-session-record-carries-the-audit-trail",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bin/majordomus shell check"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -116809,6 +116901,13 @@
         "source": "test/cases/492_rustdoc_module_links.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4931_an_auditor_sees_what_the_agents_did.sh",
+        "kind": "test",
+        "label": "test/cases/4931_an_auditor_sees_what_the_agents_did.sh",
+        "route": "/cockpit/objects/test/test-cases-4931-an-auditor-sees-what-the-agents-did-sh",
+        "source": "test/cases/4931_an_auditor_sees_what_the_agents_did.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/493_mesh_compaction_keeps_what_is_live.sh",
         "kind": "test",
         "label": "test/cases/493_mesh_compaction_keeps_what_is_live.sh",
@@ -120183,6 +120282,60 @@
           ],
           "target": "guaranteed",
           "weight": 7
+        }
+      },
+      {
+        "id": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "kind": "use-case",
+        "label": "show-an-auditor-what-the-agents-did",
+        "summary": "Show an auditor what the agents did, and under which rules",
+        "route": "/cockpit/objects/use-case/show-an-auditor-what-the-agents-did",
+        "source": ".ai/repo/use-cases/show-an-auditor-what-the-agents-did.md",
+        "status": "active",
+        "facts": {
+          "actors": [
+            "reviewer",
+            "agent"
+          ],
+          "applications": [
+            "ci-gated-project",
+            "repository-with-authored-governance"
+          ],
+          "category": "policy",
+          "claims": [
+            "scoped-task",
+            "scope-enforcement",
+            "finish-contract",
+            "finish-refusal-is-recorded",
+            "typed-outcome",
+            "decision-record",
+            "handover-record",
+            "history-ledger-read",
+            "event-vocabulary",
+            "ledger-integrity"
+          ],
+          "commands": [
+            "start",
+            "check",
+            "decision",
+            "handover",
+            "finish",
+            "history"
+          ],
+          "difficulty": "intermediate",
+          "doctrines": [
+            "majordomus.scope-integrity",
+            "majordomus.verification-integrity",
+            "majordomus.decision-records",
+            "majordomus.ledger-integrity"
+          ],
+          "responsibilities": [
+            "scope",
+            "finish",
+            "state"
+          ],
+          "target": "guaranteed",
+          "weight": 6
         }
       },
       {
@@ -160480,6 +160633,26 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4949",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4949",
+        "target": "majordomus://milestone/public-proof",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4950",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4950",
+        "target": "majordomus://milestone/the-session-domain-is-written-once",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -168510,6 +168683,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4931_an_auditor_sees_what_the_agents_did.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/493_mesh_compaction_keeps_what_is_live.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -172190,6 +172368,121 @@
         "kind": "exercises"
       },
       {
+        "source": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "target": "command:check",
+        "kind": "runs"
+      },
+      {
+        "source": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "target": "command:decision",
+        "kind": "runs"
+      },
+      {
+        "source": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "target": "command:finish",
+        "kind": "runs"
+      },
+      {
+        "source": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "target": "command:handover",
+        "kind": "runs"
+      },
+      {
+        "source": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "target": "command:history",
+        "kind": "runs"
+      },
+      {
+        "source": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "target": "command:start",
+        "kind": "runs"
+      },
+      {
+        "source": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "target": "kind:use-case",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "target": "majordomus://application/ci-gated-project",
+        "kind": "serves"
+      },
+      {
+        "source": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "target": "majordomus://application/repository-with-authored-governance",
+        "kind": "serves"
+      },
+      {
+        "source": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "target": "majordomus://claim/decision-record",
+        "kind": "evidences"
+      },
+      {
+        "source": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "target": "majordomus://claim/event-vocabulary",
+        "kind": "evidences"
+      },
+      {
+        "source": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "target": "majordomus://claim/finish-contract",
+        "kind": "evidences"
+      },
+      {
+        "source": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "target": "majordomus://claim/finish-refusal-is-recorded",
+        "kind": "evidences"
+      },
+      {
+        "source": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "target": "majordomus://claim/handover-record",
+        "kind": "evidences"
+      },
+      {
+        "source": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "target": "majordomus://claim/history-ledger-read",
+        "kind": "evidences"
+      },
+      {
+        "source": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "target": "majordomus://claim/ledger-integrity",
+        "kind": "evidences"
+      },
+      {
+        "source": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "target": "majordomus://claim/scope-enforcement",
+        "kind": "evidences"
+      },
+      {
+        "source": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "target": "majordomus://claim/scoped-task",
+        "kind": "evidences"
+      },
+      {
+        "source": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "target": "majordomus://claim/typed-outcome",
+        "kind": "evidences"
+      },
+      {
+        "source": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "target": "majordomus://rule/majordomus.decision-records@1",
+        "kind": "exercises"
+      },
+      {
+        "source": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "target": "majordomus://rule/majordomus.ledger-integrity@1",
+        "kind": "exercises"
+      },
+      {
+        "source": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "target": "majordomus://rule/majordomus.scope-integrity@1",
+        "kind": "exercises"
+      },
+      {
+        "source": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "target": "majordomus://rule/majordomus.verification-integrity@1",
+        "kind": "exercises"
+      },
+      {
         "source": "majordomus://use-case/trace-a-change-to-the-context-it-affects",
         "target": "command:context",
         "kind": "runs"
@@ -173596,8 +173889,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4690,
-      "edges": 10564,
+      "nodes": 4694,
+      "edges": 10592,
       "acyclic": false,
       "truncated": false
     }
