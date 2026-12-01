@@ -85777,6 +85777,43 @@
         }
       },
       {
+        "id": "majordomus://issue/I4876",
+        "kind": "issue",
+        "label": "I4876",
+        "summary": "A capacity refusal names the node at its limit and the limit that refused, not only the relay",
+        "route": "/cockpit/objects/issue/i4876",
+        "source": ".ai/repo/project/issues/I4876.yaml",
+        "facts": {
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "evidence_required": [
+            "a_capacity_refusal_names_its_node_and_limit",
+            "the_capacity_remediation_names_the_right_count_and_window"
+          ],
+          "milestone": "mesh-journal-converges",
+          "non_scope": [
+            "Changing any capacity limit or the compaction thresholds",
+            "Compacting a restart-replaced stream sooner: PR #2620 (I2825)",
+            "Compacting superseded session beats: I3994"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/mesh/journal.rs",
+            "apps/majordomus-cli/src/mesh/cooperation.rs",
+            "docs/MESH.md",
+            ".ai/repo/project/issues/I4876.yaml"
+          ],
+          "serves": [],
+          "slug": "a-capacity-refusal-names-the-node-at-its-limit",
+          "validation": [
+            "bin/majordomus plan validate",
+            "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib -- mesh::journal mesh::cooperation"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I4899",
         "kind": "issue",
         "label": "I4899",
@@ -158023,6 +158060,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4876",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4876",
+        "target": "majordomus://milestone/mesh-journal-converges",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I4899",
         "target": "kind:issue",
         "kind": "is_a"
@@ -171289,8 +171336,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4661,
-      "edges": 10451,
+      "nodes": 4662,
+      "edges": 10453,
       "acyclic": false,
       "truncated": false
     }

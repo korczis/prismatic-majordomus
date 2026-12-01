@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "75f9350b892b184426519f206bf43827dba5a6e06553b22e96ecce3fe9039f51",
+    "fingerprint": "585c65a3002bf0ecedffc91797c6955166dbe818a094c064e3a74208693dc982",
     "summary": {
-      "total": 4183,
+      "total": 4184,
       "builtin": 235,
-      "declarative": 3948,
+      "declarative": 3949,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3948
+        "resource": 3949
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3958
+        "implemented": 3959
       },
       "mcp_tools": 219,
-      "mcp_resources": 4006,
+      "mcp_resources": 4007,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1343,
+        "capabilities": 1344,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "c45a21a038d81c038adcde80457c779729fe88e2bab7cba8a85d5a1b93056cff",
+    "fingerprint": "c9121f641919187f6c4f9d4e5a93644415b250cc011a3d222f4df843486565a5",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1343,
+      "issue": 1344,
       "knowledge": 255,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 148755
+        "bytes": 148903
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127202,6 +127202,17 @@
         "bytes": 5843
       },
       {
+        "uri": "majordomus://issue/I4876",
+        "kind": "issue",
+        "identity": "I4876",
+        "title": "A capacity refusal names the node at its limit and the limit that refused, not only the relay",
+        "description": "When `Journal::ingest` refuses an event for capacity, record which node's quota refused it and which limit did (streams of the journal, streams of the node, events of the node, or pending), and carry that through the round's report into `mesh verify`'s `rejections` check. The check's detail then names the refusing node and limit beside the relay peer whose round was refused. Its remediation names the count that matches that limit and says that a runtime restarted less than its expiry plus PEER_RETENTION (15 min) ago has compacted nothing for expiry yet.",
+        "path": ".ai/repo/project/issues/I4876.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 6675
+      },
+      {
         "uri": "majordomus://issue/I4899",
         "kind": "issue",
         "identity": "I4899",
@@ -144557,7 +144568,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1343
+      "objects": 1344
     },
     {
       "name": "knowledge",
