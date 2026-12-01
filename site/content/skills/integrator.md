@@ -5,7 +5,7 @@ weight = 5
 [extra]
 id = "integrator"
 status = "active"
-version = 8
+version = 9
 source = ".ai/repo/skills/integrator/SKILL.md"
 +++
 {% raw %}
@@ -150,6 +150,15 @@ when its own pre-push judgement passed, not when it is committed:
   `integration/*` branch cancels itself at its first red ("a failed branch run ends here"),
   so every other shard then reads `cancelled`. The job to read is the one with a failed step:
   `gh api repos/<owner>/<repo>/actions/runs/<id>/jobs --jq '.jobs[] | select([.steps[] | select(.conclusion == "failure")] | length > 0) | .name'`.
+  Then read that job's log to its last lines, and read it whole: `gh api
+  .../actions/jobs/<id>/logs` writes nothing to standard output for a log that holds
+  terminal escape codes, only a refusal to standard error, so a `grep FAILED` over it finds
+  nothing and reads as a job with no failing test. Pass `--allow-escape-sequences` and strip
+  the codes (`sed 's/\x1b\[[0-9;]*m//g'`); an empty read is a log not read. A job whose log
+  ends "The runner has received a shutdown signal" with exit code 143 lost its runner and
+  ran no test: train 28f2's `rust (2)` did so on 2026-12-01, two minutes in, and its
+  coverage job failed with no failed step. That is a run to be run again, not a member to
+  drop.
 - **Run what the budget leaves out when a record is renamed.** `run-plan --before-push`
   runs a structure gate only when CI recorded it at 15 s or less and the sum stays within
   120 s (`.ai/repo/ci/structure-durations.tsv`), so core-check and knowledge-nodes are

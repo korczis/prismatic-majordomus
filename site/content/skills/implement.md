@@ -5,7 +5,7 @@ weight = 4
 [extra]
 id = "implement"
 status = "active"
-version = 2
+version = 3
 source = ".ai/repo/skills/implement/SKILL.md"
 +++
 {% raw %}
@@ -152,6 +152,13 @@ written that would have failed before the fix. Property-based tests belong where
 invariant ranges over many inputs (parsers, normalisation, deterministic generation,
 idempotency, path safety, reconciliation), not as decoration. Where the change is a
 performance claim, record the baseline, the workload and the metric first.
+
+A change that leaves something out (a filter, an exclusion, a withheld route) is proved by
+what it keeps as much as by what it drops: the same test asserts that a thing of the kind
+that must stay is still there. The first cut of pull request 3288 excluded every view of the
+PR Drain from the published UI, and its tests, which asserted only that no such view was a
+page, passed while the drain's inspector of an issue, a page of the plan seven screens link
+to, left every snapshot. A read-only review found it; a test of what stays would have.
 
 ### 10. Implement the smallest correct change
 

@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "acc0ee0c568124173f473357e7a23a6cc8156b6337f78dc80d5a6a45b6759574",
+    "fingerprint": "d95b969e786427d9f40db2dcd3d5c8c6ac1f43ef3eb30ed95e2e5b3ba54cda74",
     "summary": {
-      "total": 4193,
+      "total": 4198,
       "builtin": 235,
-      "declarative": 3958,
+      "declarative": 3963,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3958
+        "resource": 3963
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3968
+        "implemented": 3973
       },
       "mcp_tools": 219,
-      "mcp_resources": 4016,
+      "mcp_resources": 4021,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100144,7 +100144,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 255,
+        "capabilities": 260,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "963499f6c11ba4a9de1874712ddd9cb8b7804e3b49cd5e5ad2e1ac37f06503fe",
+    "fingerprint": "c488630ce7bda560cf9d101af8b88cd83b27d45c172d60ff1d3ab7132229173c",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100887,7 +100887,7 @@
       "implementation": 54,
       "intent": 46,
       "issue": 1350,
-      "knowledge": 255,
+      "knowledge": 260,
       "mesh-declaration": 1,
       "milestone": 120,
       "moment": 38,
@@ -108456,7 +108456,7 @@
         "title": "The derive offload",
         "path": "docs/OFFLOAD.md",
         "source_class": "document",
-        "bytes": 20486
+        "bytes": 21158
       },
       {
         "uri": "majordomus://document/docs/OWNER_PACKS.md",
@@ -131077,6 +131077,81 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/s-20261201091800-7927-0977d7b929c6",
+        "kind": "knowledge",
+        "identity": "s-20261201091800-7927-0977d7b929c6",
+        "title": "gh api repos/<repo>/actions/jobs/<id>/logs prints nothing on stdout when the log holds terminal escape codes ('the response contains terminal escape sequences; pass --allow-escape-sequences'), so a grep for FAILED over it finds nothing and reads as a job with no failing test; pass --allow-escape-sequences and strip the codes, and treat an empty read as unread",
+        "description": "Observed as friction about .ai/repo/skills/integrator/SKILL.md in episode s-20261201091800-7927.",
+        "path": ".ai/repo/knowledge/curated/s-20261201091800-7927-0977d7b929c6.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1971,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261201091800-7927-20cbd5cb4c25",
+        "kind": "knowledge",
+        "identity": "s-20261201091800-7927-20cbd5cb4c25",
+        "title": "an exclusion proved only by what it keeps out over-excludes unseen: the first cut of pull request 3288 made every view of /ui/prs volatile, its tests asserted only that no /ui/prs view was a page, and they passed while the drain's inspector of an issue (/ui/prs?issue=, read from plan.issues and linked from seven screens) left every snapshot and left_out hid it; an independent read-only review found it. A test of an exclusion asserts in the same run that a page of the commit's on the excluded route is still held",
+        "description": "Observed as defect about apps/majordomus-cli/src/web/report/snapshot.rs in episode s-20261201091800-7927.",
+        "path": ".ai/repo/knowledge/curated/s-20261201091800-7927-20cbd5cb4c25.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2621,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261201091800-7927-226f94796f60",
+        "kind": "knowledge",
+        "identity": "s-20261201091800-7927-226f94796f60",
+        "title": "the Cockpit snapshot's seeds were read from the UI snapshot's links into the Cockpit, and a UI read after an earlier Cockpit snapshot had led those links to that snapshot's pages, so a second reading of one commit took fewer seeds: case 4923 against the 1.4.0 release lost every /cockpit/capabilities/* seed on its second round. A reading that reads files an earlier run wrote must read them as either history would have left them, and two readings of one input are the test (fix in pull request 3288, I4925)",
+        "description": "Observed as defect about apps/majordomus-cli/src/web/report/snapshot.rs in episode s-20261201091800-7927.",
+        "path": ".ai/repo/knowledge/curated/s-20261201091800-7927-226f94796f60.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2586,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261201091800-7927-2e1c10cd12a2",
+        "kind": "knowledge",
+        "identity": "s-20261201091800-7927-2e1c10cd12a2",
+        "title": "ssh joins its arguments into one command line that the remote login shell parses again: a multi-line script passed as arguments after 'ssh <host> bash -s --' reached the Linux build host's zsh split at its newlines, so its cd and cp ran in zsh, failed, and the run still exited 0. Ship a command to another host as a file (scp, then bash <file>) or on stdin, never as ssh arguments",
+        "description": "Observed as friction about .ai/repo/knowledge/curated/long-running-shell-on-this-machine.md in episode s-20261201091800-7927.",
+        "path": ".ai/repo/knowledge/curated/s-20261201091800-7927-2e1c10cd12a2.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2555,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261201091800-7927-5daef2c10775",
+        "kind": "knowledge",
+        "identity": "s-20261201091800-7927-5daef2c10775",
+        "title": "a train job that reads failure may be a stopped runner, not a test: on 2026-12-01 train 28f2 (pull request 3286, run 46603176635) showed rust (2) and coverage failed, and the rust job's log ended with 'The runner has received a shutdown signal' and exit code 143 two minutes in, before any test ran; read the job's last lines before calling a top red or blaming a member",
+        "description": "Observed as friction about .ai/repo/skills/integrator/SKILL.md in episode s-20261201091800-7927.",
+        "path": ".ai/repo/knowledge/curated/s-20261201091800-7927-5daef2c10775.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2075,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/start-here",
         "kind": "knowledge",
         "identity": "start-here",
@@ -137936,7 +138011,7 @@
         "path": ".ai/repo/skills/implement/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 15420,
+        "bytes": 15965,
         "tags": [
           "implementation",
           "evidence",
@@ -137953,7 +138028,7 @@
         "path": ".ai/repo/skills/integrator/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 16993,
+        "bytes": 17701,
         "tags": [
           "integration",
           "landing",
@@ -144668,7 +144743,7 @@
       "identity": [
         "id"
       ],
-      "objects": 255
+      "objects": 260
     },
     {
       "name": "mesh-declaration",
