@@ -26,7 +26,7 @@
       "title": "Rules",
       "description": "Every rule in force here — the vendored doctrine package and this repository's own — with the class it declares, the artefacts it names as its enforcement, whether the tree holds them, and the rules either side of it in the dependency graph.",
       "weight": 46,
-      "count": 192,
+      "count": 193,
       "dir": "rules",
       "statuses": [
         "active"
@@ -72,7 +72,7 @@
       "route": "/guarantees/",
       "title": null,
       "reason": null,
-      "count": 250
+      "count": 251
     },
     {
       "kind": "command",
@@ -96,7 +96,7 @@
       "route": null,
       "title": null,
       "reason": "A critique is the adversarial pass over one intent's plan, written by a worker, and work started under the intent without it or with a blocking finding open fails intent validation (ADR 0073). It is planning state of this repository; what the plan became is published on /plan/.",
-      "count": 41
+      "count": 43
     },
     {
       "kind": "deployment",
@@ -128,7 +128,7 @@
       "route": null,
       "title": null,
       "reason": "A document of the layer is prose already published where it belongs — /docs/, /method/, /context/ — and a second address for the same words is the duplication this file exists to prevent.",
-      "count": 362
+      "count": 363
     },
     {
       "kind": "domain",
@@ -168,7 +168,7 @@
       "route": null,
       "title": null,
       "reason": "An intent's stage and criteria are derived on every read from the plan and the evidence ledger (ADR 0070); a static page would freeze a derivation at the commit the site was built from. The milestones that realise an intent are published on /plan/, and `majordomus intent show` and the Cockpit's /cockpit/intents answer for the intent itself.",
-      "count": 46
+      "count": 47
     },
     {
       "kind": "issue",
@@ -176,7 +176,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1335
+      "count": 1380
     },
     {
       "kind": "knowledge",
@@ -184,7 +184,7 @@
       "route": null,
       "title": null,
       "reason": "Curated knowledge is written for the worker reading the layer, not for a visitor: it is the orientation a session starts from, and it changes with the work rather than with the product.",
-      "count": 233
+      "count": 238
     },
     {
       "kind": "mesh-declaration",
@@ -200,7 +200,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 120
+      "count": 121
     },
     {
       "kind": "moment",
@@ -248,7 +248,7 @@
       "route": "/rules/",
       "title": "Rules",
       "reason": null,
-      "count": 192
+      "count": 193
     },
     {
       "kind": "scope",
@@ -288,7 +288,7 @@
       "route": null,
       "title": null,
       "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-      "count": 718
+      "count": 721
     },
     {
       "kind": "use-case",
@@ -20535,6 +20535,13 @@
         },
         {
           "edge": "depends_on",
+          "label": "project.hand-written-links-resolve@1",
+          "kind": "rule",
+          "route": "/rules/project-hand-written-links-resolve-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
           "label": "project.the-crate-reference-is-published@1",
           "kind": "rule",
           "route": "/rules/project-the-crate-reference-is-published-1/",
@@ -20932,6 +20939,33 @@
           "external": false
         }
       ]
+    },
+    {
+      "kind": "rule",
+      "id": "majordomus://rule/project.hand-written-links-resolve@1",
+      "identity": "project.hand-written-links-resolve@1",
+      "slug": "project-hand-written-links-resolve-1",
+      "cockpit": "/cockpit/objects/rule/project-hand-written-links-resolve-1",
+      "title": "Every link a hand-written document carries resolves, and nothing hides a broken one",
+      "status": "active",
+      "tags": [
+        "documentation",
+        "links",
+        "references",
+        "site",
+        "testing"
+      ],
+      "source": ".ai/repo/rules/project/hand-written-links-resolve.v1.md",
+      "references": [
+        {
+          "edge": "depends_on",
+          "label": "project.every-link-and-control-is-tested@1",
+          "kind": "rule",
+          "route": "/rules/project-every-link-and-control-is-tested-1/",
+          "external": false
+        }
+      ],
+      "referenced_by": []
     },
     {
       "kind": "rule",
