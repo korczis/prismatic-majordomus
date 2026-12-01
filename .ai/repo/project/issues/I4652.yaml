@@ -28,3 +28,18 @@ evidence_required:
 depends_on: []
 serves: []
 created_at: 2026-11-17
+started_at: 2026-12-01T14:20:30Z
+started_event: sha256:d3ddb20904b6b0a834ae310a013859f41118fa5699bf7d018af4fd65c94bdd94
+updated_at: 2026-12-01T14:27:55Z
+verified_at: 2026-12-01T14:23:06Z
+verified_event: sha256:ecfbff0cccc8853bc47bfa2335483724c6aa4d19bb6f6c1bdd4ff95b7e12da1f
+completed_at: 2026-12-01T14:27:55Z
+completed_event: sha256:2aa1d467012b3da8e00ca1c8c2d345aa428ba6f1b10c97b309620cee336eb88f
+evidence:
+  - covers: "start_refusal_names_the_active_task_owner"
+    type: ci
+    command: "test/run.sh 4652"
+    result: "case 4652 passed in train 29d's validate (run 46362540926, head b1bde5eddda); 3c0f1b6d663 (#3087) on master through #3244"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/46362540926"
+    commit: cbbca8e33aff6702cb01f9d84d414c5d3f6f128f
+    recorded_at: 2026-12-01T14:26:39Z

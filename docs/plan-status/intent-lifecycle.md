@@ -42,4 +42,3 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4812` | shares scripts/ci with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I4812` | shares scripts/ci with I4848; they may not run concurrently |
 | WARN | `scope_conflict` | `I4812` | shares scripts/ci with I4850; they may not run concurrently |
-| WARN | `scope_conflict` | `I4812` | shares scripts/ci with I4862; they may not run concurrently |
