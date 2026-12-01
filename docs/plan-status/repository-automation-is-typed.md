@@ -61,7 +61,5 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3156` | shares bin/majordomus with I4260; they may not run concurrently |
 | WARN | `scope_conflict` | `I3156` | shares bin/majordomus with I4322; they may not run concurrently |
 | WARN | `scope_conflict` | `I3156` | shares bin/majordomus with I4329; they may not run concurrently |
-| WARN | `scope_conflict` | `I3156` | shares bin/majordomus with I4520; they may not run concurrently |
-| WARN | `scope_conflict` | `I3156` | shares share/commands.yaml with I4610; they may not run concurrently |
 | WARN | `scope_conflict` | `I3156` | shares share/commands.yaml with I4632; they may not run concurrently |
 | WARN | `scope_conflict` | `I3156` | shares bin/majordomus with I4741; they may not run concurrently |
