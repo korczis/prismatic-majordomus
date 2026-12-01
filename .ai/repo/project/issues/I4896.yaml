@@ -5,10 +5,10 @@ slug: the-published-mesh-snapshot-leads-to-the-live-view
 priority: p2
 profile: implementation
 parallel_safe: true
-objective: "On majordomus.dev, the banner of a snapshot page leads to what shows that page live: for /ui/mesh/ the page explains that the mesh view is served on the owner's own machine at http://127.0.0.1:<port>/ui/mesh (ADR 0220: local-only) and how to open it, instead of the generic /ui/live/ page; and every route the published snapshot links, /ui/peers/ among them, either exists in the publication or is not linked."
+objective: "On majordomus.dev, the banner of a snapshot page leads to what shows that page live: for /ui/mesh/ the page explains that the mesh view is served only on the owner's own machine, at /ui/mesh on its loopback address (ADR 0220: local-only) and how to open it, instead of the generic /ui/live/ page; and every route the published snapshot links, /ui/peers/ among them, either exists in the publication or is not linked."
 why: "On 2026-11-30 https://majordomus.dev/ui/mesh/ answered 200 and its 'See it live' link led to ../live/index.html, a generic page about the live surface that says nothing of the mesh view, and https://majordomus.dev/ui/peers/ answered 404. A visitor who follows the published mesh page reaches neither the live mesh nor a page that explains where it is."
 current_state: "Measured at origin/master ce920ad21fc and on https://majordomus.dev on 2026-11-30. apps/majordomus-cli/src/web/report/snapshot.rs:878-894 banner() renders 'See it live' with the one `live` href every snapshot page receives; on the published /ui/mesh/ it is ../live/index.html. curl https://majordomus.dev/ui/peers/ answers 404 and https://majordomus.dev/ui/mesh/ 200."
-desired_state: "The published mesh page's live link explains and leads to the local-only live mesh view, and no published snapshot page links a route the publication does not carry."
+desired_state: "The published mesh page's live link explains and leads to the local-only live mesh view (http://127.0.0.1:<port>/ui/mesh on the owner's machine), and no published snapshot page links a route the publication does not carry."
 scope:
   - ".ai/repo/project/issues/I4896.yaml"
   - "apps/majordomus-cli/src/web/report/snapshot.rs"
