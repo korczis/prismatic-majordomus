@@ -11,7 +11,7 @@ depends_on: [project.envrc-is-an-adapter@2, project.shared-server-resilience@1, 
 tags: [entry, mcp, environment, enforcement, performance]
 
 x-majordomus:
-  tests: [test/cases/118_entry_converges_by_rule.sh, test/cases/108_entry_converges_on_a_server.sh, test/cases/190_entry_is_automatic.sh, test/cases/191_entry_races.sh, test/cases/192_entry_across_checkouts_and_clients.sh]
+  tests: [test/cases/118_entry_converges_by_rule.sh, test/cases/108_entry_converges_on_a_server.sh, test/cases/190_entry_is_automatic.sh, test/cases/191_entry_races.sh, test/cases/192_entry_across_checkouts_and_clients.sh, test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh]
 ---
 
 # What changed in version 2, and why
@@ -141,6 +141,16 @@ attached to it, none of whom can see that the process is older than the checkout
 to serve. Both paths decide staleness with the same `mj_rust_stale` in `lib/rust_bin.sh`,
 so a checkout where they disagree cannot exist.
 
+**A stale or missing executable still brings the runtime up — from another one, said so.**
+ADR 0043's amendment of 2026-12-01 (I4930): the stale build ensures nothing itself, but the
+runtime comes from the executable `mj_rust_runtime` in `lib/rust_bin.sh` names — an
+installed release of the same semver major running on its own share, or another worktree's
+build of this crate — and the entry line, the briefing and `start` say which, and that it is
+not this tree's code. A stand-in never ensures where a server already answers: it would take
+that server's lease. Only when none qualifies is no runtime ensured. The adapter, the start event and
+`start` ask that one function, so no entry path can decide alone whether this checkout
+cooperates. Nothing is built for it (ADR 0224).
+
 **What a worker is told on entry has one author.** The briefing is handed where the server
 stands as an argument by the event that ensured it, and forms no opinion of its own —
 neither by opening the lease nor by asking the server for its standing. Two readings of one
@@ -169,6 +179,9 @@ per check and exits 10 on any finding. It decides, mechanically:
 - that the shell entry path reads `session.ensure_server_on_start` and honours
   `MAJORDOMUS_RUNTIME`, and that the adapter turns the runtime off when the executable is
   stale rather than ensuring from it;
+- that the adapter, `lib/capture.sh` and `lib/common.sh` each ask `mj_rust_runtime` which
+  executable brings the runtime up, and that neither the start path's helpers nor the monitor
+  brief pick an executable of their own beside it;
 - that the bootstrap command converges through the same function `serve ensure` does, rather
   than through a second implementation;
 - that `session.ensure_server_on_start`, `benchmark.budget.enter_ms` and
@@ -176,8 +189,8 @@ per check and exits 10 on any finding. It decides, mechanically:
   list and the schema;
 - that the start shim dispatches `capture session --event start`, that the policy's
   enforcement list declares a `provider-hook:<provider>:session` entry so `doctor`
-  reconciles it, and that the start path runs `serve ensure`, reads the switch, consults
-  the staleness check and runs no builder;
+  reconciles it, and that the start path runs `serve ensure`, reads the switch, ensures
+  from the executable `mj_rust_runtime` names and runs no builder;
 - that the briefing composer does not ask the server for its own standing (the lease half is
   `scripts/ci/lease-reader-check`'s, for the whole repository, and is not read twice here);
 - that the idle life is one constant greater than zero and that the spawned server is given

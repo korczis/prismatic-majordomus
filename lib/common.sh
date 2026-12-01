@@ -2116,13 +2116,19 @@ mj_web_composed() {
 # exclusive claim before building stays the worker's own act. Silent, and never a failure, when
 # no server serves this checkout or its mesh does not run: the task is the repository's, the
 # mesh only tells others about it.
+#
+# The executable that asks is the one entry brings the runtime up from (mj_rust_runtime,
+# I4930): this tree's own current build, or, when it is stale or missing, the best one this
+# machine already has — the same answer the shell entry and the provider's start event get, so
+# a task in a fresh worktree is claimed on the mesh without anybody building first. Its share
+# travels per call (mj_rust_runtime_run) and is never exported: a release of another crate reads
+# its own, and nothing else this process runs may inherit it. MJ_MESH_WHY says why there is none.
 mj_mesh_task_bin() {
-  mj_has jq || return 1
+  MJ_MESH_WHY=""
+  mj_has jq || { MJ_MESH_WHY="jq is missing"; return 1; }
   # shellcheck source=rust_bin.sh
   . "$MJ_LIB_DIR/rust_bin.sh"
-  MJ_MESH_BIN="$(mj_rust_bin "$MJ_HOME")"; [ -x "$MJ_MESH_BIN" ] || return 1
-  local share; share="$(mj_rust_share "$MJ_ROOT")"
-  [ -n "$share" ] && export MAJORDOMUS_SHARE="$share"
+  mj_rust_runtime_once "$MJ_HOME" || { MJ_MESH_WHY="$MJ_RUST_RUNTIME_WHY (run: just build)"; return 1; }
   return 0
 }
 
@@ -2131,12 +2137,12 @@ mj_mesh_task_bin() {
 mj_mesh_task_claim() { # <task id> <scope, one path per word> <intent> <issue>
   local id="$1" scope="$2" intent="$3" issue="$4" out key
   MJ_MESH_CLAIMED=0; MJ_MESH_WHY=""
-  mj_mesh_task_bin || { MJ_MESH_WHY="there is no executable to ask a server with (jq or the majordomus executable is missing)"; return 0; }
+  mj_mesh_task_bin || { MJ_MESH_WHY="there is no executable to ask a server with: $MJ_MESH_WHY"; return 0; }
   set -- --session "task-$id" --advisory --task "$id" --repo "$MJ_ROOT" --format json
   [ -n "$intent" ] && set -- "$@" --intent "$intent"
   [ -n "$issue" ] && set -- "$@" --issue "$issue"
   # shellcheck disable=SC2086 # the scope is one path per word
-  out="$("$MJ_MESH_BIN" mesh claim $scope "$@" 2>/dev/null)" || true
+  out="$(mj_rust_runtime_run mesh claim $scope "$@" 2>/dev/null)" || true
   key="$(printf '%s' "$out" | jq -r '.key // empty' 2>/dev/null || true)"
   [ -n "$key" ] || { MJ_MESH_WHY="no shared server of this checkout answered with a running mesh"; return 0; }
   printf 'mesh_claim: %s
@@ -2164,15 +2170,17 @@ mj_mesh_task_ensure_server() {
   if [ "$(mj_pol session.ensure_server_on_start)" = false ]; then
     MJ_MESH_WHY="session.ensure_server_on_start is false, so start brought no server up"; return 1
   fi
-  mj_mesh_task_bin || { MJ_MESH_WHY="there is no executable to bring a server up with (jq or the majordomus executable is missing)"; return 1; }
-  if mj_rust_stale "$MJ_HOME" "$MJ_MESH_BIN"; then
-    MJ_MESH_WHY="the executable is older than its sources, and no server is started from stale code (run: just build)"; return 1
-  fi
+  # A stale or missing executable of this tree is not a refusal when another one this machine
+  # has can serve it (mj_rust_runtime, I4930); that it is not this tree's code is said here.
+  mj_mesh_task_bin || { MJ_MESH_WHY="there is no executable to bring a server up with: $MJ_MESH_WHY"; return 1; }
+  # and a stand-in never replaces a server that answers for this checkout: that one serves
+  if ! mj_rust_runtime_may_ensure "$MJ_ROOT"; then mj_err "start: $MJ_RUST_RUNTIME_NOTE"; return 0; fi
+  [ -z "$MJ_RUST_RUNTIME_NOTE" ] || mj_err "start: $MJ_RUST_RUNTIME_NOTE"
   local line
   # whether a server already serves the checkout is serve ensure's to answer: it starts
   # one only when none does, and says so below ("started by this call")
   mkdir -p "$MJ_STATE_DIR/mcp" 2>/dev/null || true
-  line="$("$MJ_MESH_BIN" serve ensure --repo "$MJ_ROOT" 2>>"$MJ_STATE_DIR/mcp/ensure.log")" || true
+  line="$(mj_rust_runtime_run serve ensure --repo "$MJ_ROOT" 2>>"$MJ_STATE_DIR/mcp/ensure.log")" || true
   case "$line" in
     ready\ *"(started by this call)"*) mj_err "start: $line" ;;
     ready\ *) ;;
@@ -2204,7 +2212,7 @@ mj_mesh_task_release() { # <task id>
   local id="$1"
   grep -q '^mesh_claim: ' "$MJ_CUR" 2>/dev/null || return 0
   mj_mesh_task_bin || return 0
-  "$MJ_MESH_BIN" mesh session close --session "task-$id" --repo "$MJ_ROOT" --format json >/dev/null 2>&1 || true
+  mj_rust_runtime_run mesh session close --session "task-$id" --repo "$MJ_ROOT" --format json >/dev/null 2>&1 || true
   return 0
 }
 

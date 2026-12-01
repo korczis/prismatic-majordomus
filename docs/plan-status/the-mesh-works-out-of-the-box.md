@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [the-mesh-works-out-of-the-box](https://majordomus.dev/plan/the-mesh-works-out-of-the-box/) | ACTIVE | 6/17 | 11 | 0 | 0 | 0 | 0 | A trusted machine that starts any Majordomus surface in a repository with the mesh declared is linked to every other trusted machine on the LAN or tailnet without a hand-written address, every worktree takes part, and what the mesh holds can be read in one tool answer. |
+| [the-mesh-works-out-of-the-box](https://majordomus.dev/plan/the-mesh-works-out-of-the-box/) | ACTIVE | 6/18 | 12 | 0 | 0 | 0 | 0 | A trusted machine that starts any Majordomus surface in a repository with the mesh declared is linked to every other trusted machine on the LAN or tailnet without a hand-written address, every worktree takes part, and what the mesh holds can be read in one tool answer. |
 
 ## Issues
 
@@ -32,6 +32,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4673](https://majordomus.dev/plan/i4673/) | READY | 0 | — | Every repository of a fleet trusts the fleet's machines from one list: init and update seed trust.allow and the hubs, and doctor names a repository that drifts from it |
 | [I4677](https://majordomus.dev/plan/i4677/) | READY | 0 | — | A mesh declaration that exists but fails its schema fails mesh doctor and names the diagnostic, instead of reading as absent |
 | [I4678](https://majordomus.dev/plan/i4678/) | READY | 0 | — | The tailscale provider finds the macOS app's bundled CLI and probes again on every interval, not only at server start |
+| [I4930](https://majordomus.dev/plan/i4930/) | READY | 0 | — | Entering a checkout whose own executable is stale or missing brings its runtime up from the best executable this machine has, and says which |
 
 ## Findings
 
@@ -249,6 +250,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2411` | shares test/cases with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I2411` | shares test/cases with I4862; they may not run concurrently |
 | WARN | `scope_conflict` | `I2411` | shares test/cases with I4863; they may not run concurrently |
+| WARN | `scope_conflict` | `I2411` | shares test/cases with I4930; they may not run concurrently |
 | WARN | `scope_conflict` | `I3770` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I3771; they may not run concurrently |
 | WARN | `scope_conflict` | `I3770` | shares docs/MESH.md with I3772; they may not run concurrently |
 | WARN | `scope_conflict` | `I3770` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I3774; they may not run concurrently |

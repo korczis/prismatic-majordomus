@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "e20dc2266cbc4a6d7c8bb134f72560eeeaa82e22ae9281bec4e9a7f46cc8ddfa",
+    "fingerprint": "f25c2ef56af5b96b4685aedc6da364043c99b566bcdcdd558a5bc8f3307a1d4d",
     "summary": {
-      "total": 4212,
+      "total": 4214,
       "builtin": 235,
-      "declarative": 3977,
+      "declarative": 3979,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3977
+        "resource": 3979
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3987
+        "implemented": 3989
       },
       "mcp_tools": 219,
-      "mcp_resources": 4035,
+      "mcp_resources": 4037,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1380,
+        "capabilities": 1381,
         "capability_ids": []
       },
       {
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 719,
+        "capabilities": 720,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "bb17a4aa6bc95c0118e8461065da0b76778f883ff529d00107abfd12eea01b40",
+    "fingerprint": "981cb1f827e71aae23c9ed8065c035133803a2cd04a9eb4a51cde2b2fe01e1a0",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 47,
-      "issue": 1380,
+      "issue": 1381,
       "knowledge": 238,
       "mesh-declaration": 1,
       "milestone": 121,
@@ -100900,7 +100900,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 719,
+      "test": 720,
       "use-case": 49,
       "workspace": 1
     },
@@ -101563,7 +101563,7 @@
         "path": ".ai/repo/adrs/0043-entering-the-repository-brings-its-runtime-up.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 10485,
+        "bytes": 17932,
         "tags": [
           "entry",
           "mcp",
@@ -108299,7 +108299,7 @@
         "title": "Entering the repository",
         "path": "docs/ENTRY.md",
         "source_class": "document",
-        "bytes": 15075
+        "bytes": 17798
       },
       {
         "uri": "majordomus://document/docs/ENTRY_AUDIT.md",
@@ -108542,7 +108542,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 152814
+        "bytes": 153080
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -111641,7 +111641,7 @@
         "identity": "bin/majordomus-env",
         "path": "bin/majordomus-env",
         "source_class": "entrypoint",
-        "bytes": 4193
+        "bytes": 7346
       },
       {
         "uri": "majordomus://implementation/bin/majordomus-mcp",
@@ -111681,7 +111681,7 @@
         "identity": "lib/capture.sh",
         "path": "lib/capture.sh",
         "source_class": "library",
-        "bytes": 170507
+        "bytes": 170930
       },
       {
         "uri": "majordomus://implementation/lib/changed.sh",
@@ -111721,7 +111721,7 @@
         "identity": "lib/common.sh",
         "path": "lib/common.sh",
         "source_class": "library",
-        "bytes": 124325
+        "bytes": 125091
       },
       {
         "uri": "majordomus://implementation/lib/context.sh",
@@ -111977,7 +111977,7 @@
         "identity": "lib/rust_bin.sh",
         "path": "lib/rust_bin.sh",
         "source_class": "library",
-        "bytes": 119989
+        "bytes": 132611
       },
       {
         "uri": "majordomus://implementation/lib/search.sh",
@@ -127749,6 +127749,17 @@
         "bytes": 4090
       },
       {
+        "uri": "majordomus://issue/I4930",
+        "kind": "issue",
+        "identity": "I4930",
+        "title": "Entering a checkout whose own executable is stale or missing brings its runtime up from the best executable this machine has, and says which",
+        "description": "Make the three entry paths of a checkout (direnv's `bin/majordomus-env enter`, the provider's start event in lib/capture.sh, and `start`'s mesh claim in lib/common.sh) bring the shared server up when the checkout's own executable is stale or missing, without building: from one decision, lib/rust_bin.sh's mj_rust_runtime, which takes MAJORDOMUS_BIN (never a launcher), the tree's own current build, the installed release of the same semver major run on its own share, then a sibling worktree's build of this crate, and refuses only when none qualifies; a stand-in never ensures where a server already answers for the checkout. Every path says which executable serves and whether it is older than this checkout's sources.",
+        "path": ".ai/repo/project/issues/I4930.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 7355
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -135537,7 +135548,7 @@
         "path": ".ai/repo/rules/project/entry-converges.v2.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 17464,
+        "bytes": 18578,
         "tags": [
           "entry",
           "mcp",
@@ -138758,7 +138769,7 @@
         "identity": "test/cases/107_runtime_staleness_is_loud.sh",
         "path": "test/cases/107_runtime_staleness_is_loud.sh",
         "source_class": "case",
-        "bytes": 6523
+        "bytes": 6763
       },
       {
         "uri": "majordomus://test/test/cases/1080_the_issues_are_browsed.sh",
@@ -138990,7 +139001,7 @@
         "identity": "test/cases/118_entry_converges_by_rule.sh",
         "path": "test/cases/118_entry_converges_by_rule.sh",
         "source_class": "case",
-        "bytes": 12998
+        "bytes": 14159
       },
       {
         "uri": "majordomus://test/test/cases/11_site_derivation.sh",
@@ -139358,7 +139369,7 @@
         "identity": "test/cases/190_entry_is_automatic.sh",
         "path": "test/cases/190_entry_is_automatic.sh",
         "source_class": "case",
-        "bytes": 15453
+        "bytes": 15755
       },
       {
         "uri": "majordomus://test/test/cases/190_graph_drawing.sh",
@@ -142369,6 +142380,14 @@
         "bytes": 17550
       },
       {
+        "uri": "majordomus://test/test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh",
+        "kind": "test",
+        "identity": "test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh",
+        "path": "test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh",
+        "source_class": "case",
+        "bytes": 22981
+      },
+      {
         "uri": "majordomus://test/test/cases/492_rustdoc_module_links.sh",
         "kind": "test",
         "identity": "test/cases/492_rustdoc_module_links.sh",
@@ -144803,7 +144822,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1380
+      "objects": 1381
     },
     {
       "name": "knowledge",
@@ -144965,7 +144984,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 719
+      "objects": 720
     },
     {
       "name": "use-case",

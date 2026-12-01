@@ -88094,6 +88094,47 @@
         }
       },
       {
+        "id": "majordomus://issue/I4930",
+        "kind": "issue",
+        "label": "I4930",
+        "summary": "Entering a checkout whose own executable is stale or missing brings its runtime up from the best executable this machine has, and says which",
+        "route": "/cockpit/objects/issue/i4930",
+        "source": ".ai/repo/project/issues/I4930.yaml",
+        "facts": {
+          "depends_on": [],
+          "evidence_required": [
+            "test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh"
+          ],
+          "milestone": "the-mesh-works-out-of-the-box",
+          "non_scope": [
+            "Building the executable on entry (ADR 0224 stands)",
+            "Letting commands of this tree (bin/majordomus-cli, bin/majordomus-mcp) answer through a release of another crate: they keep mj_rust_resolve's same-generation rule",
+            "Automatic takeover of a release's server by the checkout's own build at an equal version string: the election (I2163) is unchanged; entry says so instead"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "lib/rust_bin.sh",
+            "bin/majordomus-env",
+            "lib/capture.sh",
+            "lib/common.sh",
+            "apps/majordomus-cli/src/commands/env.rs",
+            "scripts/ci/entry-converges",
+            "test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh",
+            "test/cases/107_runtime_staleness_is_loud.sh",
+            "test/cases/118_entry_converges_by_rule.sh",
+            "test/cases/190_entry_is_automatic.sh",
+            ".ai/repo/adrs/0043-entering-the-repository-brings-its-runtime-up.md",
+            ".ai/repo/rules/project/entry-converges.v2.md",
+            "docs/ENTRY.md",
+            ".ai/repo/project/issues/I4930.yaml"
+          ],
+          "slug": "entry-brings-a-runtime-up-from-a-stale-checkout",
+          "updated_at": "2026-12-01"
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -116800,6 +116841,13 @@
         "label": "test/cases/491_the_mesh_is_on_here.sh",
         "route": "/cockpit/objects/test/test-cases-491-the-mesh-is-on-here-sh",
         "source": "test/cases/491_the_mesh_is_on_here.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh",
+        "kind": "test",
+        "label": "test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh",
+        "route": "/cockpit/objects/test/test-cases-4927-entry-brings-a-runtime-up-from-a-stale-checkout-sh",
+        "source": "test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh"
       },
       {
         "id": "majordomus://test/test/cases/492_rustdoc_module_links.sh",
@@ -160480,6 +160528,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4930",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4930",
+        "target": "majordomus://milestone/the-mesh-works-out-of-the-box",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -168505,6 +168563,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/492_rustdoc_module_links.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -173596,8 +173659,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4690,
-      "edges": 10564,
+      "nodes": 4692,
+      "edges": 10567,
       "acyclic": false,
       "truncated": false
     }
