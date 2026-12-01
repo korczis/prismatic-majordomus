@@ -86045,13 +86045,22 @@
             "apps/majordomus-cli/src/execution/store.rs",
             "share/ui/socket.js",
             "apps/majordomus-cli/tests/execution_event_journal.rs",
-            ".ai/repo/project/issues/I4883.yaml"
+            ".ai/repo/project/issues/I4883.yaml",
+            "apps/majordomus-cli/src/execution/engine.rs",
+            "apps/majordomus-cli/src/execution/mod.rs",
+            "apps/majordomus-cli/src/capability/builtin/executions.rs",
+            "apps/majordomus-cli/src/ui/implement.rs",
+            "share/cockpit/moves.js",
+            "test/fixtures/ui-implement/steps",
+            "docs/EXECUTIONS.md",
+            "apps/majordomus-cli/src/cockpit/pages.rs",
+            "apps/majordomus-cli/src/http/follow.rs"
           ],
           "serves": [
             "any-work-is-implemented-from-the-ui-through-the-mesh#the-output-is-persisted-and-replayed"
           ],
           "slug": "the-output-is-persisted-and-replayed",
-          "updated_at": "2026-11-30",
+          "updated_at": "2026-12-01",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test execution_event_journal",
             "majordomus plan validate"

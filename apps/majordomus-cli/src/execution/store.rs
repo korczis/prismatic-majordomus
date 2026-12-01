@@ -54,19 +54,60 @@ pub struct Limits {
     pub max_subscriber_queue: usize,
     /// How many executions may be running at once. Beyond it, an execution waits queued.
     pub max_running: usize,
+    /// How many events one execution's journal file keeps (I4883): more than memory holds, so
+    /// that a reload or a late viewer replays a long run from its first kept event, and per
+    /// execution, so that one long run cannot push the others out. Never below
+    /// [`Limits::max_events`].
+    pub max_journal_events: usize,
 }
 
 impl Limits {
-    /// How many event lines one execution's journal file holds at most (I4480): the store's
-    /// own [`Limits::max_events`], never below one.
+    /// How many event lines one execution's journal file holds at most (I4480, I4883):
+    /// [`Limits::max_journal_events`], never below the memory bound, never below one.
     ///
     /// ```
     /// use majordomus_cli::execution::Limits;
-    /// assert_eq!(Limits::default().journal_events(), 2_000);
-    /// assert_eq!(Limits { max_events: 0, ..Limits::default() }.journal_events(), 1);
+    /// assert_eq!(Limits::default().journal_events(), 10_000);
+    /// let small = Limits { max_events: 30, max_journal_events: 8, ..Limits::default() };
+    /// assert_eq!(small.journal_events(), 30, "never below what memory holds");
+    /// let none = Limits { max_events: 0, max_journal_events: 0, ..Limits::default() };
+    /// assert_eq!(none.journal_events(), 1);
     /// ```
     pub fn journal_events(self) -> usize {
-        self.max_events.max(1)
+        self.max_journal_events.max(self.max_events).max(1)
+    }
+
+    /// The defaults, with the event bounds an operator set in the environment
+    /// (`MAJORDOMUS_EXECUTION_MAX_EVENTS`, `MAJORDOMUS_EXECUTION_JOURNAL_EVENTS`); a value that
+    /// is not a whole number is ignored, and the default stands.
+    ///
+    /// ```
+    /// use majordomus_cli::execution::Limits;
+    /// let set = |k: &str| match k {
+    ///     "MAJORDOMUS_EXECUTION_MAX_EVENTS" => Some("4".to_string()),
+    ///     "MAJORDOMUS_EXECUTION_JOURNAL_EVENTS" => Some("many".to_string()),
+    ///     _ => None,
+    /// };
+    /// let limits = Limits::from_environment(set);
+    /// assert_eq!(limits.max_events, 4);
+    /// assert_eq!(limits.max_journal_events, Limits::default().max_journal_events);
+    /// assert_eq!(Limits::from_environment(|_| None), Limits::default());
+    /// ```
+    pub fn from_environment(lookup: impl Fn(&str) -> Option<String>) -> Limits {
+        let read = |name: &str, default: usize| {
+            lookup(name)
+                .and_then(|v| v.trim().parse().ok())
+                .unwrap_or(default)
+        };
+        let defaults = Limits::default();
+        Limits {
+            max_events: read("MAJORDOMUS_EXECUTION_MAX_EVENTS", defaults.max_events),
+            max_journal_events: read(
+                "MAJORDOMUS_EXECUTION_JOURNAL_EVENTS",
+                defaults.max_journal_events,
+            ),
+            ..defaults
+        }
     }
 
     /// How many events a compaction keeps: the newest three quarters of the bound, so that a
@@ -74,8 +115,8 @@ impl Limits {
     ///
     /// ```
     /// use majordomus_cli::execution::Limits;
-    /// assert_eq!(Limits { max_events: 4, ..Limits::default() }.journal_keep(), 3);
-    /// assert_eq!(Limits { max_events: 1, ..Limits::default() }.journal_keep(), 1);
+    /// assert_eq!(Limits { max_events: 4, max_journal_events: 4, ..Limits::default() }.journal_keep(), 3);
+    /// assert_eq!(Limits { max_events: 1, max_journal_events: 1, ..Limits::default() }.journal_keep(), 1);
     /// ```
     pub fn journal_keep(self) -> usize {
         let bound = self.journal_events();
@@ -91,6 +132,7 @@ impl Default for Limits {
             max_log_chars: 2_000,
             max_subscriber_queue: 512,
             max_running: 4,
+            max_journal_events: 10_000,
         }
     }
 }
@@ -119,6 +161,26 @@ pub struct EventPage {
     pub more: bool,
     /// Whether events before this page were dropped by the bound.
     pub truncated: bool,
+    /// The events between the cursor and this page that the bound dropped, by sequence
+    /// (I4883): what a reader is told it will never see.
+    pub dropped: Option<DroppedRange>,
+}
+
+/// A run of an execution's events the bound dropped, `from` to `to`, both included (I4883).
+///
+/// ```
+/// use majordomus_cli::execution::DroppedRange;
+/// let gone = DroppedRange { from: 1, to: 40 };
+/// assert_eq!(serde_json::to_value(gone).unwrap(), serde_json::json!({ "from": 1, "to": 40 }));
+/// ```
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize, schemars::JsonSchema,
+)]
+pub struct DroppedRange {
+    /// The first sequence dropped.
+    pub from: u64,
+    /// The last sequence dropped.
+    pub to: u64,
 }
 
 /// Which executions a subscriber wants.
@@ -1384,26 +1446,39 @@ impl ExecutionStore {
     }
 
     /// A page of one execution's retained history, after a sequence.
+    ///
+    /// A cursor older than what memory holds is answered from the journal, when the journal
+    /// keeps more of the execution than memory does (I4883): the page is the file's events
+    /// after the cursor, densely, and the next page asked from its last sequence is answered
+    /// by whichever holds it, so a replay reads one run with no gap and no event twice. What
+    /// neither holds is the page's `dropped` range.
     pub fn events(&self, id: &ExecutionId, after: u64, limit: usize) -> Option<EventPage> {
-        let inner = self.lock();
-        let record = inner.records.get(id)?;
-        let all: Vec<Arc<ExecutionEvent>> = record
-            .events
-            .iter()
-            .filter(|e| e.sequence > after)
-            .cloned()
-            .collect();
-        let more = all.len() > limit;
-        let events: Vec<Arc<ExecutionEvent>> = all.into_iter().take(limit).collect();
-        Some(EventPage {
-            last_sequence: events
-                .last()
-                .map(|e| e.sequence)
-                .unwrap_or_else(|| after.max(record.snapshot.last_sequence)),
-            more,
-            // the client asked from a point the store no longer holds
-            truncated: after + 1 < record.first_retained,
-            events,
+        let (memory, first_retained, last) = {
+            let inner = self.lock();
+            let record = inner.records.get(id)?;
+            let held: Vec<Arc<ExecutionEvent>> = record.events.iter().cloned().collect();
+            let last = record.snapshot.last_sequence;
+            (
+                page_of(held, after, limit, record.first_retained, last),
+                record.first_retained,
+                last,
+            )
+        };
+        // read outside the lock: a file of a long run is not read while every publish waits
+        let journaled = self
+            .journal
+            .get()
+            .filter(|_| after + 1 < first_retained)
+            .and_then(|j| j.read(id).ok().flatten())
+            .map(|r| r.events)
+            .filter(|held| held.first().is_some_and(|e| e.sequence < first_retained));
+        Some(match journaled {
+            Some(held) => {
+                let first = held[0].sequence;
+                let held = held.into_iter().map(Arc::new).collect();
+                page_of(held, after, limit, first, last)
+            }
+            None => memory,
         })
     }
 
@@ -1553,6 +1628,35 @@ fn traced(event: &ExecutionEvent, deliveries: usize) {
         subscribers = deliveries,
         "execution event"
     );
+}
+
+/// One page of `held` after `after`: at most `limit` events, whether more follow, and the
+/// range the bound dropped between the cursor and `first_kept`, the oldest sequence held.
+fn page_of(
+    held: Vec<Arc<ExecutionEvent>>,
+    after: u64,
+    limit: usize,
+    first_kept: u64,
+    last_sequence: u64,
+) -> EventPage {
+    let all: Vec<Arc<ExecutionEvent>> = held.into_iter().filter(|e| e.sequence > after).collect();
+    let more = all.len() > limit;
+    let events: Vec<Arc<ExecutionEvent>> = all.into_iter().take(limit).collect();
+    // the client asked from a point that is no longer held
+    let truncated = after + 1 < first_kept;
+    EventPage {
+        last_sequence: events
+            .last()
+            .map(|e| e.sequence)
+            .unwrap_or_else(|| after.max(last_sequence)),
+        more,
+        truncated,
+        dropped: truncated.then(|| DroppedRange {
+            from: after + 1,
+            to: first_kept - 1,
+        }),
+        events,
+    }
 }
 
 /// Append one event to an execution's journal file, compact the file when it reaches the
@@ -2905,6 +3009,7 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let limits = Limits {
             max_events: 4,
+            max_journal_events: 4,
             max_executions: 2,
             ..Limits::default()
         };
@@ -2947,7 +3052,8 @@ mod tests {
             "the newest are kept"
         );
         drop(after);
-        // read back by a server that keeps fewer in memory: the newest it keeps, the rest said
+        // read back by a server that keeps fewer in memory: memory holds its newest, and a
+        // replay reads past it from the journal (I4883), the rest said
         let fewer = journaled(
             root.path(),
             Limits {
@@ -2955,12 +3061,13 @@ mod tests {
                 ..limits
             },
         );
+        assert_eq!(fewer.get(&ids[2]).unwrap().last_sequence, 13);
         let page = fewer.events(&ids[2], 0, 100).unwrap();
         assert_eq!(
             page.events.iter().map(|e| e.sequence).collect::<Vec<_>>(),
-            [12, 13]
+            [11, 12, 13]
         );
-        assert!(page.truncated);
+        assert_eq!(page.dropped, Some(DroppedRange { from: 1, to: 10 }));
     }
 
     #[test]
@@ -3029,6 +3136,7 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let limits = Limits {
             max_events: 4,
+            max_journal_events: 4,
             ..Limits::default()
         };
         let store = journaled(root.path(), limits);
@@ -3082,5 +3190,127 @@ mod tests {
         drop(before);
         let after = journaled(root.path(), Limits::default());
         assert_eq!(after.get(&id).unwrap().input["worktree"], "w");
+    }
+
+    // ------------------------------------------------- replay past the memory bound (I4883)
+
+    fn small(max_events: usize, max_journal_events: usize) -> Limits {
+        Limits {
+            max_events,
+            max_journal_events,
+            ..Limits::default()
+        }
+    }
+
+    fn replay(store: &ExecutionStore, id: &ExecutionId, after: u64, limit: usize) -> Vec<u64> {
+        let mut seen = Vec::new();
+        let mut cursor = after;
+        loop {
+            let page = store.events(id, cursor, limit).unwrap();
+            seen.extend(page.events.iter().map(|e| e.sequence));
+            cursor = page.last_sequence;
+            if !page.more {
+                return seen;
+            }
+        }
+    }
+
+    #[test]
+    fn a_cursor_older_than_memory_is_replayed_from_the_journal_with_no_gap_at_the_seam() {
+        let root = tempfile::tempdir().unwrap();
+        let store = journaled(root.path(), small(4, 40));
+        let id = start(&store);
+        store.publish(&id, EventPayload::Started);
+        for n in 0..10 {
+            store.publish(&id, log(n));
+        }
+        let memory_only = ExecutionStore::new(small(4, 40));
+        assert!(memory_only.events(&ExecutionId::fresh(), 0, 5).is_none());
+        // the first page is the journal's, the last the memory's, and they meet exactly
+        let first = store.events(&id, 0, 5).unwrap();
+        assert_eq!(first.events.first().unwrap().sequence, 1);
+        assert!(!first.truncated && first.dropped.is_none() && first.more);
+        assert_eq!(replay(&store, &id, 0, 5), (1..=12).collect::<Vec<_>>());
+        assert_eq!(replay(&store, &id, 3, 2), (4..=12).collect::<Vec<_>>());
+        // a cursor memory still holds is memory's
+        let recent = store.events(&id, 10, 5).unwrap();
+        assert_eq!(
+            recent.events.iter().map(|e| e.sequence).collect::<Vec<_>>(),
+            [11, 12]
+        );
+        assert_eq!(recent.dropped, None);
+        // and a restart replays the journal's run before the unknown outcome
+        drop(store);
+        let after = journaled(root.path(), small(4, 40));
+        let seen = replay(&after, &id, 0, 500);
+        assert_eq!(seen, (1..=13).collect::<Vec<_>>());
+        let last = after.events(&id, 12, 5).unwrap();
+        assert_eq!(last.events[0].type_name(), "execution.unknown_outcome");
+    }
+
+    #[test]
+    fn what_the_journal_dropped_is_named_by_its_sequences() {
+        let root = tempfile::tempdir().unwrap();
+        let store = journaled(root.path(), small(2, 8));
+        let id = start(&store);
+        store.publish(&id, EventPayload::Started);
+        for n in 0..20 {
+            store.publish(&id, log(n));
+        }
+        let page = store.events(&id, 0, 500).unwrap();
+        let first = page.events.first().unwrap().sequence;
+        assert!(first > 3, "the journal holds the newest only: {first}");
+        assert!(page.truncated);
+        assert_eq!(
+            page.dropped,
+            Some(DroppedRange {
+                from: 1,
+                to: first - 1
+            })
+        );
+        assert_eq!(page.events.last().unwrap().sequence, 22);
+        // from a cursor inside the dropped range, the rest of it
+        let later = store.events(&id, 2, 500).unwrap();
+        assert_eq!(
+            later.dropped,
+            Some(DroppedRange {
+                from: 3,
+                to: first - 1
+            })
+        );
+        // memory alone names its own
+        let alone = ExecutionStore::new(small(2, 8));
+        let other = start(&alone);
+        alone.publish(&other, EventPayload::Started);
+        alone.publish(&other, log(1));
+        assert_eq!(
+            alone.events(&other, 0, 10).unwrap().dropped,
+            Some(DroppedRange { from: 1, to: 1 })
+        );
+        // a file that cannot be read leaves memory's answer
+        std::fs::remove_file(file_of(root.path(), &id)).unwrap();
+        let fallback = store.events(&id, 0, 500).unwrap();
+        assert_eq!(fallback.events.len(), 2);
+    }
+
+    #[test]
+    fn one_long_run_keeps_its_own_bound_and_never_pushes_another_out() {
+        let root = tempfile::tempdir().unwrap();
+        let store = journaled(root.path(), small(2, 6));
+        let short = start(&store);
+        store.publish(&short, EventPayload::Started);
+        store.publish(&short, log(0));
+        let long = start(&store);
+        store.publish(&long, EventPayload::Started);
+        for n in 0..50 {
+            store.publish(&long, log(n));
+            assert!(event_lines(root.path(), &long) <= 6);
+        }
+        assert_eq!(
+            replay(&store, &short, 0, 10),
+            [1, 2, 3],
+            "the short run is whole"
+        );
+        assert_eq!(event_lines(root.path(), &short), 3);
     }
 }

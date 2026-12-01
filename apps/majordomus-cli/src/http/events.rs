@@ -78,6 +78,17 @@ pub const MAX_CONNECTIONS: usize = 64;
 /// store, not the replay.
 pub const MAX_REPLAY: usize = 1_000;
 
+/// One execution's events the bound dropped before a replay, by sequence (I4883).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct DroppedEvents {
+    /// The execution.
+    pub execution_id: String,
+    /// The first sequence dropped.
+    pub from: u64,
+    /// The last sequence dropped.
+    pub to: u64,
+}
+
 /// A message about the stream itself, rather than about an execution.
 ///
 /// Same envelope as an event — a `type` and a `data` — so a client has one reader.
@@ -102,6 +113,10 @@ pub enum StreamMessage {
         /// bound, for any execution followed, so a client knows its picture starts in the
         /// middle.
         truncated: bool,
+        /// Which events, by sequence, the bound dropped before the replay, one range per
+        /// execution followed that lost any (I4883): what the client will never be written.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        dropped: Vec<DroppedEvents>,
         /// How many seconds of quiet before the server pings.
         heartbeat_seconds: u64,
         /// What this server process's cursors are good for, on a connection that follows the
@@ -430,14 +445,20 @@ impl LiveStream {
         let mut written: HashMap<ExecutionId, u64> = HashMap::new();
         let mut replayed = Vec::new();
         let mut truncated = false;
+        let mut dropped = Vec::new();
         match &self.filter {
             Filter::Only(ids) => {
                 // each cursor is set as its replay is collected rather than as it is written:
                 // a socket that fails mid-replay ends the connection before the live stream
                 // reads a cursor, so the two only differ on a connection that is already gone
                 for id in ids {
-                    let (events, cut) = self.replay(id);
+                    let (events, cut, gone) = self.replay(id);
                     truncated |= cut;
+                    dropped.extend(gone.map(|range| DroppedEvents {
+                        execution_id: id.to_string(),
+                        from: range.from,
+                        to: range.to,
+                    }));
                     let cursor = events.iter().map(|e| e.sequence).fold(self.after, u64::max);
                     replayed.extend(events);
                     written.insert(id.clone(), cursor);
@@ -459,6 +480,7 @@ impl LiveStream {
             },
             replayed: replayed.len(),
             truncated,
+            dropped,
             heartbeat_seconds: HEARTBEAT.as_secs(),
             epoch: None,
         };
@@ -525,18 +547,27 @@ impl LiveStream {
         tracing::debug!(connections = open, "a live channel closed");
     }
 
-    /// Every retained event of one execution after the cursor, page by page until caught
-    /// up, and whether the history before the first had already been dropped.
+    /// Every kept event of one execution after the cursor, page by page until caught up —
+    /// from the journal past the memory bound, then from memory (I4883) — whether the history
+    /// before the first had already been dropped, and which sequences were.
     ///
     /// One page is [`MAX_REPLAY`]; the whole replay is bounded by the store's own
     /// retention, so the loop ends. Taking only the first page would leave the events
     /// between it and the moment of subscription unwritten, with `stream.ready` claiming
     /// nothing was missing.
-    fn replay(&self, id: &ExecutionId) -> (Vec<Arc<ExecutionEvent>>, bool) {
+    fn replay(
+        &self,
+        id: &ExecutionId,
+    ) -> (
+        Vec<Arc<ExecutionEvent>>,
+        bool,
+        Option<crate::execution::DroppedRange>,
+    ) {
         let Some(first) = self.store.events(id, self.after, MAX_REPLAY) else {
-            return (Vec::new(), false);
+            return (Vec::new(), false, None);
         };
         let truncated = first.truncated;
+        let dropped = first.dropped;
         let mut more = first.more;
         let mut cursor = first.last_sequence;
         let mut events = first.events;
@@ -551,7 +582,7 @@ impl LiveStream {
             cursor = page.last_sequence;
             events.extend(page.events);
         }
-        (events, truncated)
+        (events, truncated, dropped)
     }
 
     /// Write one execution event; one too large for a frame is written with its unbounded

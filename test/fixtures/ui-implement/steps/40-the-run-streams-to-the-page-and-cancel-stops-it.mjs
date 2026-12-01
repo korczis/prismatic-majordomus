@@ -46,9 +46,12 @@ function forge(port) {
 const block = (page, label) => page.locator(
   `#implement [data-mj-implement-runs] section[data-mj-run-role="run"][aria-label$=" of ${label}"]`);
 
-// confirm the preview and return the block of the run of `label`
+// confirm the preview and return the block of the run of `label`, once the server answered the
+// start: a run it already held is shown from the page's load (I4883), so the block alone does not
+// say the confirmed start was answered
 async function confirm(page, label) {
   await page.click('#implement [data-mj-implement-confirm]');
+  await page.waitForSelector('#implement [data-mj-implement-executions]');
   const run = block(page, label);
   await run.waitFor();
   return run;

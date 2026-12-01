@@ -29,6 +29,12 @@
 //! and capability come from `capabilities.describe` too, rendered here as
 //! `data-mj-implement-run` and `data-mj-implement-deliver`; an executable without either
 //! renders neither, and the panel offers no Deliver.
+//!
+//! The runs this server already holds for the panel's issues are rendered into it as
+//! `data-mj-implement-known` (I4883): one started in another tab, on an earlier visit or
+//! before the server restarted is shown and followed as one this tab started, and its
+//! channel replays it from its first kept event — past the memory bound, from the journal —
+//! before it goes live. What the bound dropped is named by its sequences.
 
 use serde_json::{json, Value};
 
@@ -45,6 +51,71 @@ pub const RUN: &str = "executions.start";
 
 /// The capability the live panel's Deliver starts, through [`RUN`].
 pub const DELIVER: &str = "devtask.deliver";
+
+/// The capability whose executions are the runs the panel follows.
+pub const WORK: &str = "devtask.run";
+
+/// The issues a panel of `kind` and `id` starts: the issue itself, the issues of a milestone,
+/// or the issues that serve an intent, as `plan.issues` answers them.
+fn issues_of(ctx: &Context, kind: &str, id: &str) -> Vec<String> {
+    if kind == "issue" {
+        return vec![id.to_string()];
+    }
+    let plan = ctx.execute("plan.issues", json!({})).unwrap_or(Value::Null);
+    let served = format!("{id}#");
+    plan.get("issues")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter(|issue| match kind {
+            "milestone" => issue.get("milestone").and_then(Value::as_str) == Some(id),
+            _ => issue
+                .get("serves")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .any(|s| s == id || s.starts_with(&served)),
+        })
+        .filter_map(|issue| issue.get("id").and_then(Value::as_str).map(str::to_string))
+        .collect()
+}
+
+/// The runs this server holds for the panel's issues, oldest first, each as the panel follows
+/// it: the issue, and the execution's id, capability, state and links (I4883).
+fn known_runs(ctx: &Context, kind: &str, id: &str) -> Vec<Value> {
+    let issues = issues_of(ctx, kind, id);
+    let mut runs: Vec<Value> = ctx
+        .executions
+        .store()
+        .list(
+            None,
+            Some(WORK),
+            crate::capability::builtin::executions::MAX_LIST,
+        )
+        .into_iter()
+        .filter_map(|e| {
+            let issue = e
+                .input
+                .get("issue")
+                .and_then(Value::as_str)
+                .filter(|i| issues.iter().any(|known| known == i))?
+                .to_string();
+            let links = crate::capability::builtin::executions::ExecutionLinks::of(ctx, &e.id);
+            Some(json!({
+                "issue": issue,
+                "execution": {
+                    "id": e.id,
+                    "capability": e.capability,
+                    "state": e.state,
+                    "links": links,
+                },
+            }))
+        })
+        .collect();
+    runs.reverse();
+    runs
+}
 
 /// The member at `pointer` of `capability`'s description, when this executable has it.
 fn member_of(ctx: &Context, capability: &str, pointer: &str) -> Option<String> {
@@ -88,6 +159,10 @@ pub fn action(ctx: &Context, kind: &str, id: &str) -> El {
     };
     let request = format!(r#"{{"kind":"{kind}","id":"{id}"}}"#);
     let mut body = el("div");
+    let known = known_runs(ctx, kind, id);
+    if !known.is_empty() {
+        body = body.attr("data-mj-implement-known", Value::Array(known).to_string());
+    }
     for (attr, capability, pointer) in [
         ("data-mj-implement-run", RUN, "/exposure/http/path"),
         ("data-mj-implement-deliver", DELIVER, "/id"),
@@ -223,5 +298,70 @@ mod tests {
         assert!(html.contains(r#"data-mj-implement="issue""#), "{html}");
         assert!(!html.contains("data-mj-implement-deliver"), "{html}");
         assert!(!html.contains("data-mj-implement-run"), "{html}");
+    }
+
+    #[test]
+    fn the_runs_held_for_the_panels_issues_are_rendered_for_it_to_follow() {
+        use crate::execution::{Actor, ActorKind, ExecutionId, RepositoryRef};
+        let repo = crate::synthetic::SyntheticRepository::planned();
+        let third = repo.root().join(".ai/repo/project/issues/I0003.yaml");
+        let mut text = std::fs::read_to_string(&third).unwrap();
+        text.push_str("serves:\n  - the-goal#it-holds\n");
+        std::fs::write(&third, text).unwrap();
+        let ctx = repo.context().unwrap();
+        let store = ctx.executions.store();
+        let run = |capability: &str, issue: &str| {
+            let id = ExecutionId::fresh();
+            store.create(
+                id.clone(),
+                capability,
+                "A run",
+                json!({ "issue": issue }),
+                true,
+                Actor::of(ActorKind::Internal),
+                RepositoryRef {
+                    name: "r".into(),
+                    id: "r".into(),
+                    branch: None,
+                },
+            );
+            id.to_string()
+        };
+        let first = run(WORK, "I0001");
+        let served = run(WORK, "I0003");
+        let looping = run(WORK, "I0010");
+        run("executions.demonstrate", "I0001");
+        let ids = |kind: &str, id: &str| -> Vec<String> {
+            known_runs(&ctx, kind, id)
+                .iter()
+                .map(|r| r["execution"]["id"].as_str().unwrap().to_string())
+                .collect()
+        };
+        assert_eq!(
+            ids("issue", "I0001"),
+            [first.clone()],
+            "its own run, and no other capability's"
+        );
+        assert_eq!(
+            ids("milestone", "m-first"),
+            [first.clone(), served.clone()],
+            "oldest first"
+        );
+        assert_eq!(ids("milestone", "m-loop"), [looping]);
+        assert_eq!(ids("intent", "the-goal"), [served.clone()]);
+        assert!(ids("intent", "another").is_empty());
+        let known = &known_runs(&ctx, "issue", "I0001")[0];
+        assert_eq!(known["issue"], "I0001");
+        assert_eq!(known["execution"]["capability"], WORK);
+        assert_eq!(known["execution"]["state"], "queued");
+        assert_eq!(
+            known["execution"]["links"]["websocket"],
+            format!("/events?execution={first}")
+        );
+        let html = action(&ctx, "issue", "I0001").render();
+        assert!(html.contains("data-mj-implement-known="), "{html}");
+        assert!(html.contains(&first), "{html}");
+        let none = action(&ctx, "issue", "I0002").render();
+        assert!(!none.contains("data-mj-implement-known"), "{none}");
     }
 }
