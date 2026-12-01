@@ -833,6 +833,12 @@ A session's scratch directory is that session's: it is emptied by the session or
 session has ended, never under a live one. Swap shrinks only as memory is given back. Teaching
 the floor's refusal to name these is a tool change of its own.
 
+The biggest swap consumer so far has been an agent's background watcher, not a build. A zsh
+loop with `trap 'kill 0' EXIT TERM INT` re-signals its own group once it finishes and grows
+about 9.5 MB/s until SIGKILL; on 2026-11-30 two of them took the disk from 41 to 18 GiB. Wait
+with `scripts/wait-until` instead, and read
+[A background watcher is a bounded bash script](../.ai/repo/knowledge/curated/a-background-watcher-is-a-bounded-bash-script.md).
+
 ## A path crate another worktree built
 
 Sharing the build directory shares every unit cargo names by its path relative to the

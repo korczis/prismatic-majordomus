@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "302851192a93e7ff1f2b01a53f83ef9000e28236389b3531d4c9bd679f197af1",
+    "fingerprint": "75f9350b892b184426519f206bf43827dba5a6e06553b22e96ecce3fe9039f51",
     "summary": {
-      "total": 4180,
+      "total": 4183,
       "builtin": 235,
-      "declarative": 3945,
+      "declarative": 3948,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3945
+        "resource": 3948
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3955
+        "implemented": 3958
       },
       "mcp_tools": 219,
-      "mcp_resources": 4003,
+      "mcp_resources": 4006,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1342,
+        "capabilities": 1343,
         "capability_ids": []
       },
       {
@@ -100144,7 +100144,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 254,
+        "capabilities": 255,
         "capability_ids": []
       },
       {
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 716,
+        "capabilities": 717,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "273149c97e9b8d31925946f375f6241d55ea0b6ac47dc41cbee1dfbe290b9af4",
+    "fingerprint": "c45a21a038d81c038adcde80457c779729fe88e2bab7cba8a85d5a1b93056cff",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,8 +100886,8 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1342,
-      "knowledge": 254,
+      "issue": 1343,
+      "knowledge": 255,
       "mesh-declaration": 1,
       "milestone": 120,
       "moment": 38,
@@ -100900,7 +100900,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 716,
+      "test": 717,
       "use-case": 49,
       "workspace": 1
     },
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 148553
+        "bytes": 148755
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -108708,7 +108708,7 @@
         "title": "Worktrees",
         "path": "docs/WORKTREES.md",
         "source_class": "document",
-        "bytes": 62662
+        "bytes": 63114
       },
       {
         "uri": "majordomus://document/docs/claims/a-candidate-is-routed-by-what-it-is-about.md",
@@ -127202,6 +127202,17 @@
         "bytes": 5843
       },
       {
+        "uri": "majordomus://issue/I4899",
+        "kind": "issue",
+        "identity": "I4899",
+        "title": "A background watcher is a bounded bash script: scripts/wait-until replaces zsh wait loops whose trap 'kill 0' re-signals its own group and grows without bound",
+        "description": "Agents wait through scripts/wait-until --every <sec> --for <sec> [--max-rss-mb <n>] -- <command...>: a bash script that runs the command once per period, prints its stdout on success, exits 11 at the deadline (bounding a hung command too), 13 past its own RSS bound, and 129/130/143 at once on HUP/INT/TERM with every child it started stopped by its own process group; it never uses kill 0 and keeps no output in shell variables.",
+        "path": ".ai/repo/project/issues/I4899.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3960
+      },
+      {
         "uri": "majordomus://issue/I4902",
         "kind": "issue",
         "identity": "I4902",
@@ -127277,6 +127288,23 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 3427
+      },
+      {
+        "uri": "majordomus://knowledge/a-background-watcher-is-a-bounded-bash-script",
+        "kind": "knowledge",
+        "identity": "a-background-watcher-is-a-bounded-bash-script",
+        "title": "A background watcher is a bounded bash script",
+        "description": "When a session or a subagent waits for something in the background (a remote log, a pull request, a run): why a zsh loop with trap 'kill 0' grows without bound, and what to run instead",
+        "path": ".ai/repo/knowledge/curated/a-background-watcher-is-a-bounded-bash-script.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 4725,
+        "tags": [
+          "post-mortem",
+          "disk",
+          "memory",
+          "agents"
+        ]
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -142031,6 +142059,14 @@
         "bytes": 8507
       },
       {
+        "uri": "majordomus://test/test/cases/4869_a_background_watcher_is_a_bounded_bash_script.sh",
+        "kind": "test",
+        "identity": "test/cases/4869_a_background_watcher_is_a_bounded_bash_script.sh",
+        "path": "test/cases/4869_a_background_watcher_is_a_bounded_bash_script.sh",
+        "source_class": "case",
+        "bytes": 6311
+      },
+      {
         "uri": "majordomus://test/test/cases/486_rustdoc_composition.sh",
         "kind": "test",
         "identity": "test/cases/486_rustdoc_composition.sh",
@@ -144521,7 +144557,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1342
+      "objects": 1343
     },
     {
       "name": "knowledge",
@@ -144531,7 +144567,7 @@
       "identity": [
         "id"
       ],
-      "objects": 254
+      "objects": 255
     },
     {
       "name": "mesh-declaration",
@@ -144683,7 +144719,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 716
+      "objects": 717
     },
     {
       "name": "use-case",
