@@ -226,15 +226,17 @@ exits 2 when the command starts a build on a declared host, with the rule
   of its `address`, or a name whose first label is its id (`lundra.<tailnet>.ts.net`); the
   login (`user@`) and the `ssh://…:port` form are read through. A host no declaration names
   is not judged.
-- **The command is read as a shell reads it**: quotes, `;`, `&&`, `|`, newlines, redirections,
-  assignments and the wrappers that run another program (`env A=B`, `nice -n 10`, `nohup`,
-  `timeout`, `sudo`). A script given to `bash -c`, `sh -lc` or `eval` is read again, and so
+- **The command is read as a shell reads it**: quotes (`$'…'` among them), `;`, `&&`, `|`,
+  newlines, redirections and the descriptor number before one (`2>&1`), groups (`{ …; }`,
+  `( … )`), reserved words (`if`, `then`, `do`, `!`), arithmetic (`$((1<<2))` is a shift, not
+  a here-document), assignments and the wrappers that run another program (`env A=B`,
+  `nice -n 10`, `nohup`, `timeout`, `sudo`). A script given to `bash -c`, `sh -lc` or `eval` is read again, and so
   is ssh's remote command, after its options (`-o X`, `-p22`, `-tt`, options after the
   destination, `--`); a hop through an undeclared host to a declared one is judged too. When
   the remote command is a shell that reads its script from standard input (`bash -s`, `sh`,
-  `zsh -s`, or no remote command at all), what the command line feeds ssh is read as that
-  shell's script: a here-document (`<<'EOF'`, `<<-EOF`), a here-string (`<<<`), or a pipe from
-  `echo`, `printf` or `cat <<EOF` (I4926). A script redirected from a local file (`< x.sh`)
+  `zsh -s`, `bash -euo pipefail`, or no remote command at all), what the command line feeds
+  ssh is read as that shell's script: a here-document (`<<'EOF'`, `<<-EOF`), a here-string
+  (`<<<`), or a pipe from `echo`, `printf`, `cat <<EOF` or a group of them (I4926). A script redirected from a local file (`< x.sh`)
   is not on the command line and is let through.
 - **A build** is `cargo` (but not `cargo --version` or `--list`), `rustc`, `scripts/derive`
   or a `scripts/rust-*` script, wherever it is spelt from. A read (`ps`, `df`, `uptime`,

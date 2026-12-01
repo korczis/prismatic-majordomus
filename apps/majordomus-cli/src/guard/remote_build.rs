@@ -312,20 +312,28 @@ enum Script<'a> {
 /// The script a shell's `args` hand it: the first word after its options when one of them
 /// carries `c` (`-c`, `-lc`, `-ec`), none when one carries `s` (`bash -s a b` reads its
 /// script from standard input and takes `a b` as its arguments), otherwise the first word, a
-/// file.
+/// file. An option that takes a value takes the word after it: `-o`/`-O` and their `+`
+/// forms (`bash -euo pipefail`, `+O extglob`), `--rcfile` and `--init-file`.
 fn shell_script(args: &[String]) -> Script<'_> {
     let mut inline = false;
     let mut stdin = false;
-    for a in args {
+    let mut words = args.iter();
+    while let Some(a) = words.next() {
         if a == "--" {
             continue;
         }
-        if let Some(flags) = a.strip_prefix('-').filter(|f| !f.starts_with('-')) {
+        if let Some(flags) = a.strip_prefix(['-', '+']).filter(|f| !f.starts_with('-')) {
             inline |= flags.contains('c');
             stdin |= flags.contains('s');
+            if flags.contains(['o', 'O']) {
+                words.next();
+            }
             continue;
         }
         if a.starts_with("--") {
+            if a == "--rcfile" || a == "--init-file" {
+                words.next();
+            }
             continue;
         }
         return if inline {
@@ -407,9 +415,12 @@ fn declared(hosts: &[OffloadHost], host: String) -> Option<&OffloadHost> {
 enum Token {
     /// A word, its quotes removed.
     Word(String),
-    /// What ends a simple command: `;`, `&`, `&&`, `||`, a newline, a parenthesis or a
-    /// backtick.
+    /// What ends a simple command: `;`, `&`, `&&`, `||`, a newline or a backtick.
     End,
+    /// `(`, which opens a subshell or a command substitution and ends the command before it.
+    Open,
+    /// `)`, which closes what the last `(` opened and ends the command before it.
+    Close,
     /// A pipe, `|` or `|&`: it ends a simple command and hands what it writes to the next.
     Pipe,
     /// A redirection: the word after it is its target, not an argument.
@@ -452,12 +463,23 @@ impl SimpleCommand {
     }
 }
 
-/// The simple commands of `script`, each its words and its standard input.
+/// The reserved words a shell reads before a command (`if cargo b`, `then cargo b`,
+/// `{ cargo b; }`) or alone (`fi`), which are not the command's program.
+const RESERVED: [&str; 11] = [
+    "!", "{", "}", "if", "then", "elif", "else", "fi", "do", "done", "while",
+];
+
+/// The simple commands of `script`, each its words and its standard input. What a group
+/// (`{ …; }` or `( … )`) writes into a pipe is what its commands write, in their order.
 fn commands(script: &str) -> Vec<SimpleCommand> {
     let mut out = Vec::new();
     let mut current = SimpleCommand::default();
     let mut target = false;
     let mut here_string = false;
+    // where each open group's commands begin in `out`, and those of the group that closed
+    // last, while nothing has followed it
+    let mut groups = Vec::new();
+    let mut closed = None;
     for t in tokens(script) {
         match t {
             Token::Word(w) if here_string => {
@@ -465,23 +487,47 @@ fn commands(script: &str) -> Vec<SimpleCommand> {
                 current.stdin = Some(w);
             }
             Token::Word(_) if target => target = false,
-            Token::Word(w) => current.words.push(w),
+            Token::Word(w) if current.words.is_empty() && RESERVED.contains(&w.as_str()) => {
+                closed = match w.as_str() {
+                    "{" => {
+                        groups.push(out.len());
+                        None
+                    }
+                    "}" => Some(groups.pop().unwrap_or(0)),
+                    _ => None,
+                };
+            }
+            Token::Word(w) => {
+                closed = None;
+                current.words.push(w);
+            }
             Token::Redirect | Token::HereDoc(_) => target = true,
             Token::HereString => here_string = true,
             Token::Body(b) => {
                 target = false;
                 current.stdin = Some(b);
             }
-            Token::End => {
+            Token::End | Token::Open | Token::Close => {
                 target = false;
                 here_string = false;
                 out.push(std::mem::take(&mut current));
+                closed = match t {
+                    Token::Open => {
+                        groups.push(out.len());
+                        None
+                    }
+                    Token::Close => Some(groups.pop().unwrap_or(0)),
+                    _ => None,
+                };
             }
             Token::Pipe => {
                 target = false;
                 here_string = false;
                 let left = std::mem::take(&mut current);
-                current.stdin = left.output();
+                current.stdin = match closed.take() {
+                    Some(start) if left.words.is_empty() => written(&out[start..]),
+                    _ => left.output(),
+                };
                 out.push(left);
             }
         }
@@ -491,11 +537,19 @@ fn commands(script: &str) -> Vec<SimpleCommand> {
     out
 }
 
+/// What `commands` write into a pipe, one after the other, when any of them writes what the
+/// command line shows.
+fn written(commands: &[SimpleCommand]) -> Option<String> {
+    let text: Vec<String> = commands.iter().filter_map(SimpleCommand::output).collect();
+    (!text.is_empty()).then(|| text.join("\n"))
+}
+
 /// The tokens of `script`, quoted as a POSIX shell quotes: `'…'` literally, `"…"` with `\`
 /// escaping `"`, `\`, `$` and a backtick, `\` outside quotes escaping one character, `#` at
-/// the start of a word opening a comment to the end of the line. The body of a here-document
-/// is read from the lines after the one that opened it, as a shell reads it, and takes its
-/// delimiter's place.
+/// the start of a word opening a comment to the end of the line, `$'…'` with its `\n` and
+/// `\t`, `((…))` one word, and a file descriptor's number before a redirection no word. The
+/// body of a here-document is read from the lines after the one that opened it, as a shell
+/// reads it, and takes its delimiter's place.
 fn tokens(script: &str) -> Vec<Token> {
     let mut out = Vec::new();
     let mut word = String::new();
@@ -512,7 +566,26 @@ fn tokens(script: &str) -> Vec<Token> {
                 here_documents(&mut out[line..], &mut chars);
                 line = out.len();
             }
-            ';' | '(' | ')' | '`' => {
+            // `$((…))` and `((…))` are arithmetic, one word whose `<<` is a shift
+            '(' if chars.peek() == Some(&'(') => {
+                open = true;
+                word.push(c);
+                let mut depth = 1;
+                while depth > 0 {
+                    let Some(n) = chars.next() else { break };
+                    depth += match n {
+                        '(' => 1,
+                        ')' => -1,
+                        _ => 0,
+                    };
+                    word.push(n);
+                }
+            }
+            '(' | ')' => {
+                flush(&mut word, &mut open, &mut out);
+                out.push(if c == '(' { Token::Open } else { Token::Close });
+            }
+            ';' | '`' => {
                 flush(&mut word, &mut open, &mut out);
                 out.push(Token::End);
             }
@@ -536,6 +609,7 @@ fn tokens(script: &str) -> Vec<Token> {
                 out.push(Token::End);
             }
             '<' => {
+                io_number(&mut word, &mut open);
                 flush(&mut word, &mut open, &mut out);
                 let mut run = 1;
                 while chars.next_if_eq(&'<').is_some() {
@@ -551,11 +625,35 @@ fn tokens(script: &str) -> Vec<Token> {
                 });
             }
             '>' => {
+                io_number(&mut word, &mut open);
                 flush(&mut word, &mut open, &mut out);
                 while chars.next_if(|n| matches!(n, '>' | '<' | '&')).is_some() {}
                 out.push(Token::Redirect);
             }
             '#' if !open => while chars.next_if(|n| *n != '\n').is_some() {},
+            // `$'…'`, ANSI-C quoting: `\n` and `\t` are a newline and a tab
+            '\'' if word.ends_with('$') => {
+                word.pop();
+                open = true;
+                while let Some(n) = chars.next() {
+                    match (n, chars.peek().copied()) {
+                        ('\'', _) => break,
+                        ('\\', Some(e)) => {
+                            chars.next();
+                            match e {
+                                'n' => word.push('\n'),
+                                't' => word.push('\t'),
+                                '\\' | '\'' | '"' => word.push(e),
+                                _ => {
+                                    word.push('\\');
+                                    word.push(e);
+                                }
+                            }
+                        }
+                        _ => word.push(n),
+                    }
+                }
+            }
             '\'' => {
                 open = true;
                 word.extend(chars.by_ref().take_while(|n| *n != '\''));
@@ -631,6 +729,15 @@ fn here_document(
         body.push('\n');
     }
     body
+}
+
+/// The word being read dropped when it is a file descriptor's number, all digits right
+/// before a redirection (`2>&1`, `0<<EOF`): it belongs to the redirection, not the command.
+fn io_number(word: &mut String, open: &mut bool) {
+    if *open && !word.is_empty() && word.bytes().all(|b| b.is_ascii_digit()) {
+        word.clear();
+        *open = false;
+    }
 }
 
 /// The word being read, as a token, when one is open.
@@ -778,6 +885,21 @@ mod tests {
             "cat <<'EOF' | ssh lundra bash\ncargo test\nEOF",
             "ssh lundra bash <<< 'cargo test'",
             "ssh lundra bash <<<\"cd x; cargo test\"",
+            "ssh lundra <<'EOF' 2>&1\ncargo test\nEOF",
+            "ssh lundra bash <<'EOF' 2>&1\ncargo test\nEOF",
+            "ssh lundra 0<<'EOF'\ncargo test\nEOF",
+            "ssh lundra bash 0<<<'cargo test'",
+            "ssh lundra bash -euo pipefail <<'EOF'\ncargo test\nEOF",
+            "ssh lundra bash -o pipefail -s <<'EOF'\ncargo test\nEOF",
+            "ssh lundra bash +O extglob <<'EOF'\ncargo test\nEOF",
+            "{ echo cd x; echo cargo test; } | ssh lundra bash",
+            "(echo cd x; echo cargo test) | ssh lundra bash",
+            "x=$((1<<2))\nssh lundra cargo build",
+            "ssh lundra bash <<< $'cd x\\ncargo test'",
+            "ssh lundra 'if test -d x; then cargo build; fi'",
+            "ssh lundra 'for i in 1; do cargo test; done'",
+            "ssh lundra '{ cargo build; }'",
+            "ssh lundra '! cargo test'",
         ] {
             let r = refused(command);
             assert_eq!(
@@ -798,6 +920,12 @@ mod tests {
         allowed("cat build.sh | ssh lundra bash");
         allowed("echo cargo test || ssh lundra bash");
         allowed("echo cargo test | ssh lundra 'cat > notes'");
+        allowed("x=$((1<<2)); ssh lundra uptime");
+        allowed("{ echo uptime; echo df; } | ssh lundra bash");
+        allowed("(ps aux) | ssh lundra bash");
+        allowed("echo $(echo cargo b) x | ssh lundra 'cat > notes'");
+        allowed("ssh lundra 'if test -d x; then ls; fi'");
+        allowed("ssh lundra bash -o pipefail <<'EOF'\nuptime\nEOF");
 
         let w = |s: &str| Word(s.to_string());
         assert_eq!(tokens("a | b"), vec![w("a"), Pipe, w("b")]);
@@ -823,6 +951,35 @@ mod tests {
         );
         assert_eq!(shell_script(&words(&["-s", "a"])), Script::None);
         assert_eq!(shell_script(&words(&["-ls", "x"])), Script::None);
+        assert_eq!(shell_script(&words(&["-euo", "pipefail"])), Script::None);
+        assert_eq!(
+            shell_script(&words(&["-o", "pipefail", "-c", "x"])),
+            Script::Inline("x")
+        );
+        assert_eq!(
+            shell_script(&words(&["--rcfile", "r", "f"])),
+            Script::File("f")
+        );
+        assert_eq!(
+            tokens("a $((1<<2)) b"),
+            vec![w("a"), w("$((1<<2))"), w("b")]
+        );
+        assert_eq!(tokens("((i<<1))"), vec![w("((i<<1))")]);
+        assert_eq!(tokens("a $'b\\nc\\'d\\q'"), vec![w("a"), w("b\nc'd\\q")]);
+        assert_eq!(tokens("a 0<<<x"), vec![w("a"), HereString, w("x")]);
+        assert_eq!(
+            command_words("{ a; } | b; if c; then d; fi"),
+            vec![words(&["a"]), words(&["b"]), words(&["c"]), words(&["d"])]
+        );
+        assert_eq!(
+            commands("(echo a; printf b) | c")[2].stdin.as_deref(),
+            Some("a\nb")
+        );
+        assert_eq!(
+            commands("x) | c")[1].stdin,
+            None,
+            "a close with nothing open"
+        );
     }
 
     #[test]
@@ -933,7 +1090,8 @@ h"#
         );
         assert_eq!(tokens("a&&b"), vec![w("a"), End, End, w("b")]);
         assert_eq!(tokens("a &> f"), vec![w("a"), Redirect, w("f")]);
-        assert_eq!(tokens("a 2>&1"), vec![w("a"), w("2"), Redirect, w("1")]);
+        assert_eq!(tokens("a 2>&1"), vec![w("a"), Redirect, w("1")]);
+        assert_eq!(tokens("a x2>f"), vec![w("a"), w("x2"), Redirect, w("f")]);
         assert_eq!(
             tokens("a '' b"),
             vec![w("a"), w(""), w("b")],
@@ -942,7 +1100,7 @@ h"#
         assert_eq!(tokens("a \\"), vec![w("a")], "a trailing backslash");
         assert_eq!(tokens("a#b"), vec![w("a#b")], "a hash inside a word");
         assert_eq!(tokens("a # b c\nd"), vec![w("a"), End, w("d")], "a comment");
-        assert_eq!(tokens("$(x)"), vec![w("$"), End, w("x"), End]);
+        assert_eq!(tokens("$(x)"), vec![w("$"), Open, w("x"), Close]);
         assert_eq!(
             command_words("a > f b; c"),
             vec![words(&["a", "b"]), words(&["c"])]
