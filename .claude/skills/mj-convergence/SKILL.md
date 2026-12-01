@@ -5,7 +5,7 @@ argument-hint: "[request]"
 ---
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: module:convergence; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.4.0 -->
+     Generator: majordomus-cli 1.4.1 -->
 
 # Majordomus `convergence`
 
