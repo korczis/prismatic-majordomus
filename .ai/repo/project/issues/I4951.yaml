@@ -1,0 +1,32 @@
+id: I4951
+milestone: truthful-plan-surfaces
+title: "A pull request landed in a combined top is judged planning by its own changes, not by the train's merge"
+slug: a-train-member-is-judged-planning-by-its-own-changes
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "plan.delivery decides whether a pull request that names an issue only planned it from the paths that pull request changed, also when it landed through a combined top whose merge commit carries many members, so that plan.drift's merged_not_recorded stops naming issues whose only matching pull request was a planning one."
+why: "On 2026-12-01 (origin/master cbbca8e33af) plan drift reported I2148 and I3915 as merged_not_recorded through forge_title matches on #1233 and #1858. Both pull requests change only plan records and their projections (#1233: .ai/repo/project/issues/I2148.yaml, docs/PLAN_STATUS.md, docs/generated; #1858: critiques, intents and issues I3910-I3915), so I2749's rule should pass them over. It does not, because both landed in combined tops: GitHub reports each one's merge commit as the train's octopus merge (7cfc66626ff with 37 parents, b0e33db797d with 10), and delivery.rs reads that merge's diff against its first parent, which is every member's change together, code included. A third observation from the same day: I2671, I3952 and I4012 share merge commits 8837bf40dd4 and 7cfc66626ff with unrelated members, so their proof names a train rather than the pull request that delivered them."
+current_state: "apps/majordomus-cli/src/plan/delivery.rs (forge_title, around line 1160) sets a pull request's `parent` from its merge commit's first parent whenever the forge's merge_commit is in the trunk's history, and planning_only() judges the pair (merge, first parent). For a train member that pair is the whole train."
+desired_state: "A pull request whose merge commit has more than two parents, or whose merge commit is shared with another pull request, is judged by its own head against the merge base it was opened on (or by the forge's list of its changed files), and is planning when those paths lie only in the planning set I2749 defines. plan delivery's proof names the pull request and, for a train member, the train merge it landed in."
+scope:
+  - "apps/majordomus-cli/src/plan/delivery.rs"
+  - "apps/majordomus-cli/tests/plan_delivery.rs"
+  - "test/cases/3100_an_issue_delivery_is_inferred.sh"
+  - "docs/PLANNING.md"
+non_scope:
+  - "Reading prose in titles or bodies to decide what a pull request meant (I2749 non_scope)."
+  - "Changing how combined tops are built or merged."
+depends_on: [I2749]
+acceptance_criteria:
+  - "A records-only pull request that landed through an octopus merge with a code-changing member leaves the issue it names at the stage it had without that pull request"
+  - "A code-changing pull request that landed through the same octopus merge still makes the issue it names merged"
+  - "plan drift on the trunk no longer reports I2148 or I3915 as merged_not_recorded through #1233 or #1858"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test plan_delivery"
+  - "bash test/run.sh 3100_an_issue_delivery_is_inferred 3101_merged_work_unrecorded_is_drift"
+  - "majordomus plan drift --format json"
+evidence_required:
+  - "train_member_planning_is_not_delivery"
+created_at: 2026-12-01
+updated_at: 2026-12-01
