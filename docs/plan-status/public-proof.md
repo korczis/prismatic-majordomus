@@ -130,6 +130,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2374` | shares .github/workflows/pages.yml with I4530; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares .github/workflows/pages.yml with I4532; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares scripts/site-check with I4533; they may not run concurrently |
+| WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I4534; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares .github/workflows/pages.yml with I4569; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares docs/generated with I4597; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares docs/generated with I4599; they may not run concurrently |
@@ -147,6 +148,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2374` | shares test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I3753` | shares site/i18n/cs/memory with I3757; they may not run concurrently |
 | WARN | `scope_conflict` | `I3753` | shares site/i18n/cs/memory with I3810; they may not run concurrently |
+| WARN | `scope_conflict` | `I3753` | shares test/cases/3726_the_czech_copy_says_it_right.sh with I4534; they may not run concurrently |
 | WARN | `scope_conflict` | `I3753` | shares test/cases/3726_the_czech_copy_says_it_right.sh with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I3753` | shares test/cases/3726_the_czech_copy_says_it_right.sh with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I3753` | shares test/cases/3726_the_czech_copy_says_it_right.sh with I4852; they may not run concurrently |
@@ -158,6 +160,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3759` | shares scripts/ci/homepage-check with I3765; they may not run concurrently |
 | WARN | `scope_conflict` | `I3759` | shares scripts/ci/homepage-check with I3766; they may not run concurrently |
 | WARN | `scope_conflict` | `I3759` | shares scripts/ci/homepage-check with I4468; they may not run concurrently |
+| WARN | `scope_conflict` | `I3759` | shares test/cases/3732_every_languages_homepage_is_held_to_its_budget.sh with I4534; they may not run concurrently |
 | WARN | `scope_conflict` | `I3759` | shares test/cases/3732_every_languages_homepage_is_held_to_its_budget.sh with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I3759` | shares scripts/ci/homepage-check with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I3759` | shares test/cases/3732_every_languages_homepage_is_held_to_its_budget.sh with I4852; they may not run concurrently |
@@ -168,6 +171,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3760` | shares site/templates/index.html with I3765; they may not run concurrently |
 | WARN | `scope_conflict` | `I3760` | shares site/templates/index.html with I3766; they may not run concurrently |
 | WARN | `scope_conflict` | `I3760` | shares scripts/ci/homepage-check with I4468; they may not run concurrently |
+| WARN | `scope_conflict` | `I3760` | shares test/cases/3733_each_figure_links_to_the_page_that_counts_it.sh with I4534; they may not run concurrently |
 | WARN | `scope_conflict` | `I3760` | shares test/cases/3733_each_figure_links_to_the_page_that_counts_it.sh with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I3760` | shares scripts/ci/homepage-check with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I3760` | shares test/cases/3733_each_figure_links_to_the_page_that_counts_it.sh with I4852; they may not run concurrently |
@@ -176,6 +180,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3760` | shares test/cases/3733_each_figure_links_to_the_page_that_counts_it.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I3765` | shares site/templates/index.html with I3766; they may not run concurrently |
 | WARN | `scope_conflict` | `I3765` | shares scripts/ci/homepage-check with I4468; they may not run concurrently |
+| WARN | `scope_conflict` | `I3765` | shares test/cases/3738_the_provider_figure_says_what_it_counts.sh with I4534; they may not run concurrently |
 | WARN | `scope_conflict` | `I3765` | shares test/cases/3738_the_provider_figure_says_what_it_counts.sh with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I3765` | shares scripts/ci/homepage-check with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I3765` | shares test/cases/3738_the_provider_figure_says_what_it_counts.sh with I4852; they may not run concurrently |
@@ -184,6 +189,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3765` | shares test/cases/3738_the_provider_figure_says_what_it_counts.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I3766` | shares site/templates/components.html with I3793; they may not run concurrently |
 | WARN | `scope_conflict` | `I3766` | shares scripts/ci/homepage-check with I4468; they may not run concurrently |
+| WARN | `scope_conflict` | `I3766` | shares test/cases/3739_the_install_section_links_each_page_once.sh with I4534; they may not run concurrently |
 | WARN | `scope_conflict` | `I3766` | shares test/cases/3739_the_install_section_links_each_page_once.sh with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I3766` | shares scripts/ci/homepage-check with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I3766` | shares test/cases/3739_the_install_section_links_each_page_once.sh with I4852; they may not run concurrently |

@@ -52,12 +52,14 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2863` | shares scripts/derive with I4588; they may not run concurrently |
 | WARN | `scope_conflict` | `I3775` | shares site/content/roadmap.md with I3841; they may not run concurrently |
 | WARN | `scope_conflict` | `I3775` | shares scripts/ci/derived-attributes-check with I4468; they may not run concurrently |
+| WARN | `scope_conflict` | `I3775` | shares test/cases/3725_a_hand_written_page_is_never_resolved_as_derived.sh with I4534; they may not run concurrently |
 | WARN | `scope_conflict` | `I3775` | shares test/cases/3725_a_hand_written_page_is_never_resolved_as_derived.sh with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I3775` | shares scripts/ci/derived-attributes-check with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I3775` | shares test/cases/3725_a_hand_written_page_is_never_resolved_as_derived.sh with I4852; they may not run concurrently |
 | WARN | `scope_conflict` | `I3775` | shares test/cases/3725_a_hand_written_page_is_never_resolved_as_derived.sh with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I3775` | shares test/cases/3725_a_hand_written_page_is_never_resolved_as_derived.sh with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I3775` | shares test/cases/3725_a_hand_written_page_is_never_resolved_as_derived.sh with I4865; they may not run concurrently |
+| WARN | `scope_conflict` | `I4521` | shares test/cases/4521_a_scenario_is_recorded_without_the_fleet_pack.sh with I4534; they may not run concurrently |
 | WARN | `scope_conflict` | `I4521` | shares lib/fleet.sh with I4606; they may not run concurrently |
 | WARN | `scope_conflict` | `I4521` | shares test/cases/4521_a_scenario_is_recorded_without_the_fleet_pack.sh with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I4521` | shares test/cases/4521_a_scenario_is_recorded_without_the_fleet_pack.sh with I4850; they may not run concurrently |

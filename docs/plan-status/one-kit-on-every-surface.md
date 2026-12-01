@@ -18,7 +18,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3790](https://majordomus.dev/plan/i3790/) | BLOCKED | 1 | I2747 | The design book declares one mechanism, its tokens and its gate for code, charts, controls, embeds and shell blocks |
 | [I3791](https://majordomus.dev/plan/i3791/) | BLOCKED | 1 | I2747 | A code block on /ui and the Cockpit carries the one highlighter's classes, and the audit refuses one that does not |
 | [I3792](https://majordomus.dev/plan/i3792/) | BLOCKED | 2 | I2654 | Every chart on every surface is drawn from a table on its page |
-| [I3793](https://majordomus.dev/plan/i3793/) | READY | 0 | — | One copy control and one tab control ship to every surface |
+| [I3793](https://majordomus.dev/plan/i3793/) | READY | 0 | — | One copy control ships to every surface |
 | [I3794](https://majordomus.dev/plan/i3794/) | BLOCKED | 1 | I3793 | The interaction probe drives the controls of /ui and the Cockpit as it drives the site's |
 | [I3795](https://majordomus.dev/plan/i3795/) | READY | 0 | — | A surface links to another surface and never embeds it |
 | [I3796](https://majordomus.dev/plan/i3796/) | BLOCKED | 1 | I3793 | Every command and its output is one shell block, on every surface |
