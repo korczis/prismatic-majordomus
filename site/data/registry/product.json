@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.5.0"
   },
-  "fingerprint": "39acf621513d6e41e3614f59aae0e14dac3735ba0be49bd2ca38b548ee5709da",
+  "fingerprint": "3dd7b94ebbac75443d396e1cbd647480cf35c2654921413b441e3009c73db3ec",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -3509,7 +3509,7 @@
         },
         {
           "name": "claim",
-          "objects": 250
+          "objects": 251
         }
       ],
       "rule_refs": [
@@ -3782,11 +3782,11 @@
       "counts": {
         "capabilities": 12,
         "mcp_tools": 12,
-        "mcp_resources": 323,
+        "mcp_resources": 324,
         "http_routes": 12,
         "cli_paths": 11,
         "commands": 2,
-        "objects": 316,
+        "objects": 317,
         "rules": 5,
         "enforced_rules": 4,
         "docs": 3,
@@ -7623,11 +7623,11 @@
         },
         {
           "name": "knowledge",
-          "objects": 233
+          "objects": 238
         },
         {
           "name": "document",
-          "objects": 362
+          "objects": 363
         }
       ],
       "rule_refs": [
@@ -7900,11 +7900,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 770,
+        "mcp_resources": 776,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 767,
+        "objects": 773,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -8139,7 +8139,7 @@
       "kind_refs": [
         {
           "name": "rule",
-          "objects": 192
+          "objects": 193
         }
       ],
       "rule_refs": [
@@ -8515,11 +8515,11 @@
       "counts": {
         "capabilities": 7,
         "mcp_tools": 5,
-        "mcp_resources": 194,
+        "mcp_resources": 195,
         "http_routes": 7,
         "cli_paths": 4,
         "commands": 5,
-        "objects": 192,
+        "objects": 193,
         "rules": 7,
         "enforced_rules": 7,
         "docs": 2,
@@ -13772,15 +13772,15 @@
       "kind_refs": [
         {
           "name": "milestone",
-          "objects": 120
+          "objects": 121
         },
         {
           "name": "issue",
-          "objects": 1337
+          "objects": 1382
         },
         {
           "name": "intent",
-          "objects": 46
+          "objects": 47
         },
         {
           "name": "gap",
@@ -13788,7 +13788,7 @@
         },
         {
           "name": "critique",
-          "objects": 41
+          "objects": 43
         }
       ],
       "rule_refs": [
@@ -13986,11 +13986,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1553,
+        "mcp_resources": 1602,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1550,
+        "objects": 1599,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -17864,7 +17864,7 @@
       },
       {
         "id": "claim",
-        "title": "claim (250)",
+        "title": "claim (251)",
         "features": [
           "declare-once"
         ]
@@ -17885,7 +17885,7 @@
       },
       {
         "id": "critique",
-        "title": "critique (41)",
+        "title": "critique (43)",
         "features": [
           "planning"
         ]
@@ -17934,21 +17934,21 @@
       },
       {
         "id": "intent",
-        "title": "intent (46)",
+        "title": "intent (47)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "issue",
-        "title": "issue (1337)",
+        "title": "issue (1382)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "knowledge",
-        "title": "knowledge (233)",
+        "title": "knowledge (238)",
         "features": [
           "knowledge"
         ]
@@ -17962,7 +17962,7 @@
       },
       {
         "id": "milestone",
-        "title": "milestone (120)",
+        "title": "milestone (121)",
         "features": [
           "planning"
         ]
@@ -18004,7 +18004,7 @@
       },
       {
         "id": "rule",
-        "title": "rule (192)",
+        "title": "rule (193)",
         "features": [
           "doctrine"
         ]
@@ -19001,50 +19001,50 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4167,
+    "capabilities": 4227,
     "builtin": 240,
-    "declarative": 3927,
+    "declarative": 3987,
     "modules": 63,
     "mcp_tools": 220,
-    "mcp_resources": 3985,
+    "mcp_resources": 4045,
     "http_routes": 224,
     "cli_commands": 236,
     "shell_commands": 30,
     "kinds": 34,
-    "objects": 3927,
+    "objects": 3987,
     "by_kind": {
       "adr": 172,
       "application": 5,
       "area": 9,
       "audience": 8,
-      "claim": 250,
+      "claim": 251,
       "command": 31,
       "context": 39,
-      "critique": 41,
+      "critique": 43,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 362,
+      "document": 363,
       "domain": 6,
       "feature": 29,
       "gap": 6,
       "implementation": 54,
-      "intent": 46,
-      "issue": 1337,
-      "knowledge": 233,
+      "intent": 47,
+      "issue": 1382,
+      "knowledge": 238,
       "mesh-declaration": 1,
-      "milestone": 120,
+      "milestone": 121,
       "moment": 38,
       "policy": 1,
       "profile": 4,
       "prompt": 5,
       "release-record": 46,
-      "rule": 192,
+      "rule": 193,
       "scope": 1,
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 722,
+      "test": 725,
       "use-case": 49,
       "workspace": 1
     },
@@ -19062,7 +19062,7 @@
       "executions": 14,
       "newest": "2026-09-17T01:14:59Z"
     },
-    "declared": 232,
+    "declared": 233,
     "supported": 0,
     "claims": {
       "a-candidate-is-routed-by-what-it-is-about": {
@@ -20170,6 +20170,12 @@
         "supported": false
       },
       "reasoning-works-with-no-advisor": {
+        "status": "guaranteed",
+        "state": "not-run",
+        "label": "not run",
+        "supported": false
+      },
+      "record-attribution": {
         "status": "guaranteed",
         "state": "not-run",
         "label": "not run",

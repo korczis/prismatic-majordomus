@@ -1,0 +1,46 @@
+id: I4862
+title: "Every relative link in a hand-written Markdown document resolves, fragments included, and the site projection refuses a link it would turn into plain text"
+milestone: truthful-plan-surfaces
+slug: hand-written-links-resolve
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "scripts/ci/reference-check decides every link of every tracked hand-written Markdown document offline (scripts/lib/markdown-links.awk): an inline link or image, a reference definition and an <a href> name a tracked file or directory against the document's own directory, and a fragment names an anchor its target document has under the site's slug rule. scripts/generate-site-data refuses (exit 10) a projected document that links to a path git does not track instead of projecting the link as plain text."
+why: "Owner order 2026-11-29: improve the tooling, document it, interconnect every updated Markdown and derived file. A broken link reached master twice over and stayed: reference-check read only root-written path tokens, so ../x.md, x.md and #anchor were decided by nothing, and the site projection unlinked a missing target, so scripts/ci/link-check, which reads the built site, never saw it."
+current_state: "Measured at origin/master 54fcf798031 on 2026-11-29. reference-check's token regex refuses a match preceded by '/', so no relative link and no fragment was checked. docs/QUALITY.md:8 linked 'ADR 0023' to .ai/repo/adrs/0023-the-crates-public-surface-is-measured-by-the-crate-and-absence.md, which never existed (the decision is ADR 0028), and site/content/docs/quality.md showed it as plain text. .bb/AGENTS.md:5 and :9 linked .ai/ and .ai/README.md, resolving under .bb/, because share/providers/bb.tmpl was written for the repository root. scripts/lib/project-links.awk turned every link to an untracked path into its text."
+desired_state: "The links check of reference-check passes this repository and refuses, as '<file>:<line> <target> — <reason>', a broken relative link, a broken fragment, a broken href, a link out of the repository and a link only an untracked file satisfies; the record trees, the site projection, site/content-src (routes, decided by link-check), the documents generate-site-data writes into docs/ and the suite's fixtures are exempt. generate-site-data over a whole tree refuses a projected document's link to an untracked path, keeps a record's as text, and ignores one inside a code span; a partial fixture says MJ_SITE_DATA_PARTIAL_TREE=1."
+scope:
+  - "scripts/ci/reference-check"
+  - "scripts/lib/markdown-links.awk"
+  - "scripts/lib/project-links.awk"
+  - "scripts/generate-site-data"
+  - "share/providers/bb.tmpl"
+  - ".bb/AGENTS.md"
+  - "docs/QUALITY.md"
+  - "docs/CI.md"
+  - "docs/UI.md"
+  - ".ai/repo/rules/project/hand-written-links-resolve.v1.md"
+  - ".ai/repo/rules/project/every-link-and-control-is-tested.v1.md"
+  - ".ai/repo/ci/gates.yaml"
+  - "test/lib.sh"
+  - "test/cases/4832_hand_written_links_resolve.sh"
+  - "test/cases/47_mutation.sh"
+  - "test/cases/53_status_vocabulary.sh"
+  - ".ai/repo/project/issues/I4862.yaml"
+non_scope:
+  - "External URLs and root-relative site routes: scripts/ci/link-check decides those in the built site"
+  - "Rewriting a record (session, ADR, issue, milestone, curated knowledge note, campaign brief) so that its links resolve"
+  - "README.md, which another worker is changing; its links already resolve"
+acceptance_criteria:
+  - "reference-check passes origin/master with the links check, after the broken links it found are fixed"
+  - "reference-check refuses a broken relative link, a broken fragment (a GitHub-style slug included), a broken <a href>, a link out of the repository and a link only an untracked file satisfies, naming file, line, target and reason"
+  - "generate-site-data refuses with exit 10 a projected document's link to an untracked path and publishes nothing; a record's broken link keeps its text, and a link inside a code span is not refused"
+  - "Every case that runs generate-site-data over a partial fixture passes unchanged"
+validation:
+  - "MJ_TEST_JOBS=1 bash test/run.sh 4832_hand_written_links_resolve 59_reference_integrity 335_every_link_resolves"
+  - "scripts/ci/reference-check"
+evidence_required:
+  - "hand_written_links_resolve"
+depends_on: []
+serves: []
+created_at: 2026-11-29

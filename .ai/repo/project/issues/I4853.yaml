@@ -1,0 +1,49 @@
+id: I4853
+milestone: surfaces-never-disagree
+title: "The UI branches of 2026-10-19/20 (I3600, I3601, I3604) land or are retired"
+slug: the-ui-language-and-trains-branches-land-or-retire
+priority: p3
+profile: implementation
+parallel_safe: true
+objective: "Each stranded branch below and the ids it carries (I3600, I3601, I3604) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason."
+why: "Found by the .ai-unfinished lane of the landing seat on 2026-11-29 (owner order \"dotahuj .ai/ nedokoncene\"): the handover record(s) 20261019T060734Z and 20261020T092336Z name this work as their next action. The commits reach no merged pull request, no open pull request carries them, and I3600, I3601 and I3604 have records only on their branches; I2463 (a train drawn as a graph) is DONE on master and may already deliver I3601. The sessions that wrote them are gone, so nothing in the plan says the work exists. The next action they wrote was: Merge each branch up the stack, rerun the named cases, push after the alpha tag and hand the heads to the landing seat in the order I2841, I3602, I3604."
+current_state: "Measured at origin/master 54fcf798031 on 2026-11-29. Stranded work: feature/every-control-works-in-every-language (head b7176c53036, 1425 commits behind origin/master 54fcf798031); feature/the-ui-draws-the-trains (head 7c392fb7e68, 1383 commits behind origin/master 54fcf798031); feature/the-ui-audit-is-split (head 3344ab6747a, 1373 commits behind origin/master 54fcf798031). No open pull request names these branches or ids (gh pr list), and none of their commits is on master."
+desired_state: "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept."
+scope:
+  - ".ai/repo/project/issues/I3600.yaml"
+  - ".ai/repo/project/issues/I3601.yaml"
+  - ".ai/repo/project/issues/I3604.yaml"
+  - ".ai/repo/project/issues/I4853.yaml"
+  - "docs/MAJORDOMUS_UI.md"
+  - "docs/UI.md"
+  - "apps/majordomus-cli/src/ui/mod.rs"
+  - "apps/majordomus-cli/src/ui/prs.rs"
+  - "apps/majordomus-cli/src/ui/trains.rs"
+  - "scripts/lib/ui-audit.mjs"
+  - "scripts/lib/ui-discover.mjs"
+  - "scripts/lib/ui-navbar-locale.mjs"
+  - "scripts/lib/ui-run.mjs"
+  - "scripts/lib/ui.test.mjs"
+  - "test/cases/26_ci_wiring.sh"
+  - "test/cases/94_ci_plan.sh"
+  - "test/cases/3600_a_translated_bar_is_the_source_bar.sh"
+  - "test/cases/3604_every_page_is_audited_by_exactly_one_shard.sh"
+  - "test/cases/3605_a_split_audit_reports_what_one_runner_reports.sh"
+non_scope:
+  - "Deleting any branch, worktree or rescue ref"
+  - "Force-pushing any head"
+  - "Work an open pull request, a train or a board claim already carries"
+depends_on: []
+acceptance_criteria:
+  - "feature/every-control-works-in-every-language: either an open or merged pull request carries its work from current master, or a refs/rescue/ ref on origin holds its head and the reason it is retired is written in this issue's evidence"
+  - "feature/the-ui-draws-the-trains: either an open or merged pull request carries its work from current master, or a refs/rescue/ ref on origin holds its head and the reason it is retired is written in this issue's evidence"
+  - "feature/the-ui-audit-is-split: either an open or merged pull request carries its work from current master, or a refs/rescue/ ref on origin holds its head and the reason it is retired is written in this issue's evidence"
+  - "Each of I3600, I3601, I3604 has a record on master whose status is DONE (with the landing commit) or CANCELLED (with the reason), so no id lives only on a branch"
+  - "No branch is deleted and no head is force-pushed"
+validation:
+  - "bin/majordomus plan validate"
+  - "gh pr list --state all --search \"I4853\""
+evidence_required:
+  - "the_ui_language_and_trains_branches_land_or_retire"
+serves: []
+created_at: 2026-11-29

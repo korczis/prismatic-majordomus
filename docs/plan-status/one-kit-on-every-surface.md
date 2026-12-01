@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [one-kit-on-every-surface](https://majordomus.dev/plan/one-kit-on-every-surface/) | ACTIVE | 1/11 | 4 | 6 | 0 | 0 | 0 | A reader meets one code block, one chart, one copy control, one tab control and one shell block, whichever surface they are on: the site, /ui, the Cockpit or the docs. Each is declared once in the design book with its tokens, and a gate fails the change that renders one another way, so the kit stays one as the surfaces grow. |
+| [one-kit-on-every-surface](https://majordomus.dev/plan/one-kit-on-every-surface/) | ACTIVE | 2/11 | 3 | 6 | 0 | 0 | 0 | A reader meets one code block, one chart, one copy control, one tab control and one shell block, whichever surface they are on: the site, /ui, the Cockpit or the docs. Each is declared once in the design book with its tokens, and a gate fails the change that renders one another way, so the kit stays one as the surfaces grow. |
 
 ## Issues
 
@@ -18,13 +18,13 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3790](https://majordomus.dev/plan/i3790/) | BLOCKED | 1 | I2747 | The design book declares one mechanism, its tokens and its gate for code, charts, controls, embeds and shell blocks |
 | [I3791](https://majordomus.dev/plan/i3791/) | BLOCKED | 1 | I2747 | A code block on /ui and the Cockpit carries the one highlighter's classes, and the audit refuses one that does not |
 | [I3792](https://majordomus.dev/plan/i3792/) | BLOCKED | 2 | I2654 | Every chart on every surface is drawn from a table on its page |
-| [I3793](https://majordomus.dev/plan/i3793/) | READY | 0 | — | One copy control and one tab control ship to every surface |
+| [I3793](https://majordomus.dev/plan/i3793/) | READY | 0 | — | One copy control ships to every surface |
 | [I3794](https://majordomus.dev/plan/i3794/) | BLOCKED | 1 | I3793 | The interaction probe drives the controls of /ui and the Cockpit as it drives the site's |
 | [I3795](https://majordomus.dev/plan/i3795/) | READY | 0 | — | A surface links to another surface and never embeds it |
 | [I3796](https://majordomus.dev/plan/i3796/) | BLOCKED | 1 | I3793 | Every command and its output is one shell block, on every surface |
 | [I3797](https://majordomus.dev/plan/i3797/) | BLOCKED | 2 | I3796 | A command shown outside the shell block is refused by the audit |
 | [I4334](https://majordomus.dev/plan/i4334/) | DONE | 0 | — | The UI kit is checked by one capability: design kit judges a repository's interface against the Flowbite Pro profile, and design kit adopt declares it |
-| [I4377](https://majordomus.dev/plan/i4377/) | READY | 0 | — | Every graph and chart reads at a glance and answers the hand, in one visual and interaction language |
+| [I4377](https://majordomus.dev/plan/i4377/) | DONE | 0 | — | Every graph and chart reads at a glance and answers the hand, in one visual and interaction language |
 | [I4594](https://majordomus.dev/plan/i4594/) | READY | 0 | — | design.kit S5 accepts a localised landmark when the Flowbite Pro structure is present |
 
 ## Findings
@@ -33,10 +33,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|
 | WARN | `scope_conflict` | `I3793` | shares scripts/ci/design-check with I4306; they may not run concurrently |
 | WARN | `scope_conflict` | `I3793` | shares scripts/ci/design-check with I4316; they may not run concurrently |
-| WARN | `scope_conflict` | `I3793` | shares share/ui with I4377; they may not run concurrently |
 | WARN | `scope_conflict` | `I3793` | shares scripts/ci/design-check with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I3793` | shares share/ui with I4483; they may not run concurrently |
 | WARN | `scope_conflict` | `I3793` | shares share/ui with I4494; they may not run concurrently |
+| WARN | `scope_conflict` | `I3793` | shares share/cockpit with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I3795` | shares docs/DESIGN_SYSTEM.md with I4594; they may not run concurrently |
-| WARN | `scope_conflict` | `I4377` | shares share/ui/src/ui.css with I4483; they may not run concurrently |
-| WARN | `scope_conflict` | `I4377` | shares share/ui/ui.js with I4494; they may not run concurrently |
+| WARN | `scope_conflict` | `I3795` | shares scripts/lib/ui-audit.mjs with I4853; they may not run concurrently |
