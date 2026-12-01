@@ -518,12 +518,18 @@ The command builds the same UI the server routes to, in-process, and asks it for
 and panel, then for the pages those link to: one page per family in turn (every rule's
 inspector, every claim's, every issue's) until `--limit` pages are written or
 `--budget-seconds` have passed, whichever is first. The screens and panels are written whatever
-they cost. It renders nothing itself. What it changes is only what a file cannot do that a route can:
+they cost. The families take their turn by name and each gives its least page first, so the
+order a reading met the links in decides nothing. The PR Drain, the Dashboard's pull-request
+panel and Evidence draw what the forge or the nearest validated run said at that minute: each
+of those pages is written, but none of their inspectors is a page of the snapshot and nothing
+they link to enters it through them. So the page set is the commit's and the bound's, and a
+second snapshot of one commit holds the same pages (I4925). It renders nothing itself. What it
+changes is only what a file cannot do that a route can:
 
 | In the UI | In the snapshot |
 |---|---|
 | a link to another screen or inspector | a relative link to that page's file; an inspector's query is a directory (`governance/_rule/<id>/`) |
-| a link to a page past the bound, a filter of several fields, a form, the API | the snapshot's page about the live UI, carrying the path the link meant |
+| a link to a page past the bound, an inspector of the PR Drain or of Evidence, a filter of several fields, a form, the API | the snapshot's page about the live UI, carrying the path the link meant |
 | a link to a page of the Cockpit: the "technical view" of a source or of an object | that page of the Cockpit's own snapshot at `/cockpit/` when it holds it (ADR 0147), and the page about the live UI when it does not |
 | a link to a surface a publication holds (`/rustdoc`, `/openapi.json`) | unchanged |
 | a link into the served documentation (`/docs/…`) | the same page of the published site |

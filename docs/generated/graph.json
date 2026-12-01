@@ -85777,6 +85777,47 @@
         }
       },
       {
+        "id": "majordomus://issue/I4925",
+        "kind": "issue",
+        "label": "I4925",
+        "summary": "A snapshot's page set is the commit's: what the forge says at the minute of the read joins no snapshot",
+        "route": "/cockpit/objects/issue/i4925",
+        "source": ".ai/repo/project/issues/I4925.yaml",
+        "facts": {
+          "created_at": "2026-12-01",
+          "depends_on": [],
+          "evidence_required": [
+            "two_snapshots_of_one_commit_hold_one_page_set",
+            "a_volatile_route_is_a_page_and_its_views_are_not",
+            "case_4923_two_snapshots_of_one_commit_hold_one_page_set"
+          ],
+          "milestone": "finished-work-reaches-a-verified-release",
+          "non_scope": [
+            "The bound by a declared page count rather than the clock, declared in the pages model (.ai/repo/ci/pages.yaml): with a clock bound the set still depends on the runner's speed",
+            "The read-at time every page carries: a redeploy still rewrites each page's stamp, though no page is added or removed"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/web/report/snapshot.rs",
+            "docs/MAJORDOMUS_UI.md",
+            "docs/COCKPIT.md",
+            ".ai/repo/project/issues/I4925.yaml",
+            "test/cases/4923_two_snapshots_of_one_commit_hold_one_page_set.sh"
+          ],
+          "serves": [
+            "finished-work-reaches-a-verified-release#the-site-never-goes-back"
+          ],
+          "slug": "a-snapshots-page-set-is-the-commits",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --lib -- web::report::snapshot",
+            "test/run.sh 4923"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -114290,6 +114331,13 @@
         "label": "test/cases/491_the_mesh_is_on_here.sh",
         "route": "/cockpit/objects/test/test-cases-491-the-mesh-is-on-here-sh",
         "source": "test/cases/491_the_mesh_is_on_here.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4923_two_snapshots_of_one_commit_hold_one_page_set.sh",
+        "kind": "test",
+        "label": "test/cases/4923_two_snapshots_of_one_commit_hold_one_page_set.sh",
+        "route": "/cockpit/objects/test/test-cases-4923-two-snapshots-of-one-commit-hold-one-page-set-sh",
+        "source": "test/cases/4923_two_snapshots_of_one_commit_hold_one_page_set.sh"
       },
       {
         "id": "majordomus://test/test/cases/492_rustdoc_module_links.sh",
@@ -157255,6 +157303,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4925",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4925",
+        "target": "majordomus://milestone/finished-work-reaches-a-verified-release",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -165235,6 +165293,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4923_two_snapshots_of_one_commit_hold_one_page_set.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/492_rustdoc_module_links.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -170326,8 +170389,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4630,
-      "edges": 10412,
+      "nodes": 4632,
+      "edges": 10415,
       "acyclic": false,
       "truncated": false
     }
