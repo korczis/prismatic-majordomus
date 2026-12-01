@@ -39,7 +39,7 @@ When either source cannot be read, the answer says so in its own field rather th
 
 ## A read and nothing else
 
-The capability starts nothing, stops nothing and takes over nothing. It has no process of its own and keeps no registry of servers: the index is a cache of roots, never of runtimes, and peers stay the mesh registry's. [ADR 0199](@/adrs/adr-0199.md) records the boundary, in its amendment of 24 November 2026. Case 4665 proves the read with two servers of two repositories, one of which never writes to the reader's index.
+The capability starts nothing, stops nothing and takes over nothing. It has no process of its own and keeps no registry of servers: the index is a cache of roots, never of runtimes, and peers stay the mesh registry's. Case 4665 proves the read with two servers of two repositories, one of which never writes to the reader's index. [ADR 0199](@/adrs/adr-0199.md) records the boundary, in its amendment of 24 November 2026.
 
 ## What is not done
 

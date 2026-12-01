@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "every-runtime-on-the-host/"
-source_digest = "b03972d9df154296079f7fb46701cd819096734ccffb3d2f2db73c8570726ee1"
+source_digest = "6f81a4d23a0da0fcf2081acf9301beeca722c0044003e53fc33b921c039bb461"
 related = ["jedna-vetev-jedno-misto/", "session-skonci-prace-ne/"]
 [extra.translations]
 en = "every-runtime-on-the-host/"
@@ -41,7 +41,7 @@ Když některý ze zdrojů nejde přečíst, odpověď to řekne ve vlastním po
 
 ## Čtení a nic jiného
 
-Schopnost nic nespouští, nic nezastavuje a nic nepřebírá. Nemá vlastní proces a nevede žádný registr serverů: index je cache kořenů, nikdy runtimů, a peeři zůstávají registru meshe. Hranici zaznamenává [ADR 0199](@/adrs/adr-0199.md) ve svém dodatku z 24. listopadu 2026. Case 4665 čtení dokazuje se dvěma servery dvou repozitářů, z nichž jeden do čtenářova indexu nikdy nepíše.
+Schopnost nic nespouští, nic nezastavuje a nic nepřebírá. Nemá vlastní proces a nevede žádný registr serverů: index je cache kořenů, nikdy runtimů, a peeři zůstávají registru meshe. Case 4665 čtení dokazuje se dvěma servery dvou repozitářů, z nichž jeden do čtenářova indexu nikdy nepíše. Hranici zaznamenává [ADR 0199](@/adrs/adr-0199.md) ve svém dodatku z 24. listopadu 2026.
 
 ## Co hotové není
 
