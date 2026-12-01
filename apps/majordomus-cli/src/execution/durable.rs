@@ -179,7 +179,9 @@ impl ExecutionJournal {
         })
     }
 
-    /// How many syncs this journal asked for since it was opened (I4885).
+    /// How many syncs this journal asked for since it was opened (I4885): what the tests count
+    /// the cost of durability in.
+    #[cfg(test)]
     pub fn syncs(&self) -> u64 {
         self.syncs.load(Ordering::Relaxed)
     }
@@ -415,7 +417,8 @@ fn snapshot_line(head: Head<'_>) -> String {
 pub struct WorkerRecord {
     /// The leader's pid, which is the group's id.
     pub pid: u32,
-    /// The boot it ran in ([`crate::process::boot_id`]), when the system names one.
+    /// The boot it ran in, as the system names it (Linux's `boot_id`, macOS's boot session),
+    /// when it names one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub boot: Option<String>,
     /// Its start time, as `ps -o lstart= -p <pid>` printed it when it was spawned.
