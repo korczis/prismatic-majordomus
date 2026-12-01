@@ -1094,8 +1094,8 @@ artifacts:
     document: editors/domain
     format: markdown
     source: module:executions
-    bytes: 2276
-    sha256: e3850a7c7d2b4e603f119452f4f7e9752b3e1956c1175a325669c3e517dbfb5b
+    bytes: 2435
+    sha256: 0db68ae156ced1d40c2f6a5c7fbdf617baf53289e5ee99c5b4336ac14ed917a4
   - path: .claude/skills/mj-gates/SKILL.md
     document: editors/domain
     format: markdown
@@ -1472,27 +1472,27 @@ artifacts:
     format: json
     schema: majordomus/benchmark-matrix/v1
     source: the benchmark projection of the canonical capability registry
-    bytes: 66394
-    sha256: 9309f68abc7207edd6260dab691164e90b2b17e1faf274f4ebb83f1db69e98e8
+    bytes: 66611
+    sha256: 1d6d3e2607c1b1c38a01921862417a9ab2dbbbdb5365dc8cee4d074fe079d462
   - path: docs/generated/benchmarks.md
     document: benchmarks
     format: markdown
     source: the benchmark projection of the canonical capability registry
-    bytes: 28818
-    sha256: 05ac57ad9dd6df3f28e3bae21d76225be502104e1a8480308389666daf59cec4
+    bytes: 28907
+    sha256: f6c132de5e98d6d2d2b95dd920dc05d3f8286081aac52fe3d7ee62dede092e36
   - path: docs/generated/benchmarks.yaml
     document: benchmarks
     format: yaml
     schema: majordomus/benchmark-matrix/v1
     source: the benchmark projection of the canonical capability registry
-    bytes: 46531
-    sha256: ac12020781731cacb247087be06bc57339c3eff0ac17730a05a558b41241e0e4
+    bytes: 46684
+    sha256: 8a4380f209439e01d37a4cdab4246816ef4e60ea14ef20b607739dfbe5fbd792
   - path: docs/generated/capabilities.md
     document: capabilities
     format: markdown
     source: the canonical Majordomus capability registry
-    bytes: 50160
-    sha256: 7b421f9a8d1b2eb2bf1d16f661221d9216042e044ed16e79aa8f83097378198e
+    bytes: 50354
+    sha256: d17d7bf540b267fd2a11553cf8a2196e19ec6b752bedae54b1a545f328f8a7ac
   - path: docs/generated/changelog.json
     document: changelog
     format: json
@@ -1590,8 +1590,8 @@ artifacts:
     format: json
     schema: majordomus/capability-graph/v1
     source: the composed graph of the registry and the index
-    bytes: 6923379
-    sha256: 12b1da91a5eeceef362d0d6a42a8bce4e46f9082cc73a148171edbb708d45cd4
+    bytes: 6924938
+    sha256: 297ca7d1289a03eac02e30729f0436941a5da1698eee5abef2e1630470380348
   - path: docs/generated/graph.schema.json
     document: graph-schema
     format: json
@@ -1686,8 +1686,8 @@ artifacts:
     document: modules/devtask
     format: markdown
     source: "the `devtask` module of the canonical Majordomus capability registry"
-    bytes: 12661
-    sha256: 837b4dc868121d0e80c7347a5dcd2142780c71ccc92561d960b39c5f2b17ce3c
+    bytes: 13348
+    sha256: cd4b3b141be92a10a8d46d2ab3d78e7e0f65be80682d3c25c2a70821bbd50ec2
   - path: docs/generated/modules/directories.md
     document: modules/directories
     format: markdown
@@ -1740,8 +1740,8 @@ artifacts:
     document: modules/executions
     format: markdown
     source: "the `executions` module of the canonical Majordomus capability registry"
-    bytes: 11980
-    sha256: 1e9e117ddd4d8cf10954011fc145ad7c944dd8ccde97b41130a4a763898689eb
+    bytes: 13470
+    sha256: 770e6b87de447998adb0846ab33b7b0e33578a41876051da4804ce71ffd4f998
   - path: docs/generated/modules/gates.md
     document: modules/gates
     format: markdown
@@ -1974,14 +1974,14 @@ artifacts:
     document: openapi
     format: json
     source: the canonical Majordomus capability registry
-    bytes: 2996318
-    sha256: f1ea93e2a155d49b5f64112289df5ee0f9e8b9619886f5046c2b1fc17f7c7295
+    bytes: 3003581
+    sha256: 7e7112cba1a7cd343b5bd2ba638b085b47c41f006a772e3eeaac9e626d74eaf8
   - path: docs/generated/openapi.yaml
     document: openapi
     format: yaml
     source: the canonical Majordomus capability registry
-    bytes: 2426417
-    sha256: 9cabe95a48de51ad4606435dc8210bfd6e05e51ddf56bb88795be88ba1227aae
+    bytes: 2432378
+    sha256: 0c21573c15d45d07eada1fc5b6e387b28f51361473cb4edfc5dc80504786bff1
   - path: docs/generated/providers.json
     document: providers
     format: json
@@ -2007,15 +2007,15 @@ artifacts:
     format: json
     schema: majordomus/capability-registry/v1
     source: the canonical capability registry
-    bytes: 4625265
-    sha256: 1a0ae32ecf8a15c113b6fbdb9379e2084951c4b8b0d4bdfe3c6b70ecd56dec95
+    bytes: 4657330
+    sha256: c13f1ab04f96093134d6bb5b72597882c84f2d47828efc8d1d77d7d65c0ff223
   - path: docs/generated/registry.yaml
     document: registry
     format: yaml
     schema: majordomus/capability-registry/v1
     source: the canonical capability registry
-    bytes: 3735616
-    sha256: cf8fba0335a44a63f51bcc629ef90b847473b3a928d181f8d4906a7ad13ae995
+    bytes: 3761334
+    sha256: 5d8d702ef29a057906503705cd90916dd8d64f2f2b65f3605b7e0e016f4b5d40
   - path: docs/generated/web.json
     document: web
     format: json
@@ -2372,8 +2372,8 @@ artifacts:
     format: json
     schema: majordomus-site-evidence-subjects/v1
     source: "the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases"
-    bytes: 888901
-    sha256: 4395ea7ee5600aabb4fa08779716d10f991a7cf3622e505ad80dec8c692cab80
+    bytes: 889699
+    sha256: b77931b33f016292067d98f0f3a83d20be481f418d410fb0e8229aeaad306839
   - path: site/data/registry/product-graph.json
     document: site-product-graph
     format: json
@@ -2385,15 +2385,15 @@ artifacts:
     format: json
     schema: majordomus-site-product/v1
     source: "the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology"
-    bytes: 789889
-    sha256: 53e06863e929b9645ad758137c89f4b2b435b2381420a9f00b09808d62251f13
+    bytes: 790565
+    sha256: a43b3f622b3c0a27f4edc6f8be56d7156436c8c50cfa62b727881adf596fb9cd
   - path: site/data/registry/registry.json
     document: site-registry
     format: json
     schema: majordomus-site-registry/v2
     source: "the capability registry and the index of this repository's layer"
-    bytes: 9453936
-    sha256: 2fc368f2ed5a307b60fd016c25ab33135d87292fef00b3bbebb3b58bc66eff13
+    bytes: 9489677
+    sha256: 1111a45da59996e4f04f30fc1e7c9205be630970a444d959a1d56df85275010e
   - path: site/data/registry/why-graph.json
     document: site-why-graph
     format: json

@@ -439,6 +439,11 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:executions.reconcile",
+      "path": "/evidence/capabilities/executions-reconcile/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:executions.report",
       "path": "/evidence/capabilities/executions-report/"
     },
@@ -5114,6 +5119,16 @@
           "category": "e2e"
         }
       ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:executions.reconcile": {
+      "kind": "capability",
+      "id": "executions.reconcile",
+      "page": "/evidence/capabilities/executions-reconcile/",
+      "programs": [],
+      "members": [],
+      "routes": [],
       "mechanisms": [],
       "findings": []
     },
@@ -21985,6 +22000,18 @@
       "mechanisms": [],
       "findings": []
     },
+    "mcp:majordomus_execution_reconcile": {
+      "kind": "mcp",
+      "id": "majordomus_execution_reconcile",
+      "alias_of": "capability:executions.reconcile",
+      "programs": [],
+      "members": [
+        "capability:executions.reconcile"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "mcp:majordomus_execution_start": {
       "kind": "mcp",
       "id": "majordomus_execution_start",
@@ -30535,6 +30562,7 @@
     "crate:environment",
     "crate:execution_event_journal",
     "crate:execution_output_stream",
+    "crate:execution_resilience",
     "crate:external_extension",
     "crate:generate_check",
     "crate:generated_documents",

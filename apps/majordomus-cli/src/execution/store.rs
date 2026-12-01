@@ -18,6 +18,15 @@
 //! server reads it back at start. What it finds unfinished there it answers as
 //! `unknown_outcome` — the process that accepted it ended, and whether its work happened is
 //! not known — and runs nothing again by itself.
+//!
+//! Nothing of it is lost silently (I4885). A journal write that fails is said on the execution
+//! it was for (`execution.diagnostic` `journal_write_failed`); a server that lost its
+//! checkout's lease stops writing the journal and says so on every run it still holds
+//! ([`ExecutionStore::close_journal`]); a worker an earlier server left running is stopped at
+//! the restart by its exact pid and said on its run; the digest of a keyed start is kept when
+//! it reveals nothing, so a key repeated after a restart is answered its execution; and an
+//! outcome that is not known leaves that state only by [`ExecutionStore::reconcile`], with what
+//! was found said first.
 
 use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::path::Path;
@@ -27,11 +36,13 @@ use std::time::{Duration, Instant};
 
 use serde_json::Value;
 
-use super::durable::{ExecutionJournal, JournalStatus, Recovered, JOURNAL_DIR};
+use super::durable::{
+    ExecutionJournal, Head, JournalStatus, Recovered, JOURNAL_DIR, SYNC_INTERVAL,
+};
 use super::event::{EventPayload, ExecutionEvent};
 use super::model::{
-    Actor, Execution, ExecutionError, ExecutionId, ExecutionState, IdempotencyKey, ProgressView,
-    RepositoryRef, StepState, StepView,
+    Actor, Execution, ExecutionDiagnostic, ExecutionError, ExecutionId, ExecutionState,
+    IdempotencyKey, ProgressView, RepositoryRef, StepState, StepView,
 };
 
 /// What the store keeps, and how much of it.
@@ -366,6 +377,24 @@ struct Record {
     journaled: usize,
     /// When it was accepted, in nanoseconds since the epoch: what its journal orders it by.
     accepted: u64,
+    /// Whether its journal keeps the digest (I4885): set when nothing of the input the digest
+    /// was taken over was redacted, so the digest says nothing the file does not.
+    keeps_digest: bool,
+    /// When its journal file was last synced (I4885).
+    synced: Option<Instant>,
+    /// Whether a journal write for it failed already: the first failure is said on it, once.
+    journal_failed: bool,
+}
+
+impl Record {
+    /// What its snapshot lines are written with.
+    fn head(&self) -> Head<'_> {
+        Head {
+            snapshot: &self.snapshot,
+            accepted: self.accepted,
+            digest: self.digest.as_deref().filter(|_| self.keeps_digest),
+        }
+    }
 }
 
 /// What an idempotency key is unique within: one repository's one capability. The same key
@@ -474,6 +503,26 @@ pub struct KeyConflict {
     pub existing: ExecutionId,
 }
 
+/// Why an outcome was not reconciled (I4885).
+///
+/// ```
+/// use majordomus_cli::execution::{ExecutionState, ReconcileError};
+/// let said = ReconcileError::NotUnknown(ExecutionState::Succeeded).to_string();
+/// assert!(said.contains("succeeded"), "{said}");
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum ReconcileError {
+    /// No such execution here.
+    #[error("no such execution in this process")]
+    Unknown,
+    /// Its outcome is known already: only `unknown_outcome` is reconciled.
+    #[error("its outcome is known: it is {}, and only an outcome that is not known is reconciled", .0.as_str())]
+    NotUnknown(ExecutionState),
+    /// What was offered as its outcome is not one: `completed` or `failed`.
+    #[error("a reconciliation ends an execution completed or failed, from what was found")]
+    NotAnOutcome,
+}
+
 /// The executions of one process.
 pub struct ExecutionStore {
     limits: Limits,
@@ -483,6 +532,8 @@ pub struct ExecutionStore {
     journal: OnceLock<ExecutionJournal>,
     /// How many journal writes failed.
     journal_failures: AtomicUsize,
+    /// Why the journal is no longer written, once it is not (I4885).
+    journal_closed: OnceLock<String>,
 }
 
 impl ExecutionStore {
@@ -500,6 +551,7 @@ impl ExecutionStore {
             next_subscriber: AtomicU64::new(1),
             journal: OnceLock::new(),
             journal_failures: AtomicUsize::new(0),
+            journal_closed: OnceLock::new(),
         }
     }
 
@@ -549,6 +601,27 @@ impl ExecutionStore {
             unreadable_files,
             ..JournalStatus::default()
         };
+        // a worker an earlier server left running is settled before anything is held (I4885):
+        // stopped by its exact pid when it is still the process spawned, and said on its run;
+        // an execution this store already holds is its own and is never asked about
+        let held: Vec<ExecutionId> = self.lock().records.keys().cloned().collect();
+        let mut left_behind: HashMap<ExecutionId, EventPayload> = HashMap::new();
+        for recovered in found.values() {
+            let (id, state) = (&recovered.snapshot.id, recovered.snapshot.state);
+            if held.contains(id) {
+                continue;
+            }
+            let unfinished = state.is_active() && state != ExecutionState::UnknownOutcome;
+            if let Some(worker) = journal.worker_of(id).filter(|_| unfinished) {
+                let fate = super::durable::settle(&worker);
+                tracing::warn!(execution_id = %id, pid = worker.pid, fate = ?fate, "a worker an earlier server left behind was settled");
+                left_behind.insert(
+                    id.clone(),
+                    EventPayload::Diagnostic(fate.diagnostic(&worker)),
+                );
+            }
+            journal.forget_worker(id);
+        }
         let mut published = Vec::new();
         {
             let mut inner = self.lock();
@@ -562,9 +635,7 @@ impl ExecutionStore {
                 if damaged {
                     // written again whole, so the next line does not glue onto torn bytes
                     let keep = record.journaled;
-                    self.journal_write(|j| {
-                        j.compact(&record.snapshot, record.accepted, keep).map(drop)
-                    });
+                    self.journal_write(|j| j.compact(record.head(), keep).map(drop));
                 }
                 if let Some(scope) = scope_of(&record) {
                     inner.keys.insert(scope, id.clone());
@@ -572,7 +643,8 @@ impl ExecutionStore {
                 inner.records.insert(id.clone(), record);
                 inner.order.push_back(id.clone());
                 if state.is_active() && state != ExecutionState::UnknownOutcome {
-                    for payload in recovery(state, &id) {
+                    let settled = left_behind.remove(&id);
+                    for payload in settled.into_iter().chain(recovery(state, &id)) {
                         published.extend(self.publish_locked(&mut inner, &id, payload));
                     }
                 }
@@ -609,6 +681,7 @@ impl ExecutionStore {
             snapshot,
             accepted,
             events,
+            digest,
             ..
         } = recovered;
         let key = snapshot
@@ -624,14 +697,18 @@ impl ExecutionStore {
             cancel_requested: false,
             started: None,
             reported: None,
-            // the digest is never written to disk: a key read back answers no repeated start
-            // with its execution, and refuses one as a conflict naming it instead, so nothing
-            // a key started runs twice across a restart
-            digest: None,
+            // the digest is on disk only when it says nothing the file does not (I4885): read
+            // back, a repeated start with the same input is answered this execution; without
+            // it one is refused as a conflict naming it. Either way nothing a key started runs
+            // twice across a restart
+            keeps_digest: digest.is_some(),
+            digest,
             key,
             recovered: false,
             journaled: events.len(),
             accepted,
+            synced: None,
+            journal_failed: false,
         };
         for event in events {
             if event.sequence > folded {
@@ -671,23 +748,231 @@ impl ExecutionStore {
     pub fn journal_status(&self) -> Option<JournalStatus> {
         let mut status = self.lock().journal_status.clone()?;
         status.write_failures = self.journal_failures.load(Ordering::Relaxed);
+        status.closed = self.journal_closed.get().cloned();
         Some(status)
     }
 
-    /// One write to the journal, when there is one. A failure is counted and logged and never
-    /// fails the execution: the work is the point, and its record is a convenience a restart
-    /// reads.
-    fn journal_write(&self, write: impl FnOnce(&ExecutionJournal) -> std::io::Result<()>) {
-        if let Some(journal) = self.journal.get() {
-            if let Err(e) = write(journal) {
-                self.journal_failures.fetch_add(1, Ordering::Relaxed);
-                let why = format!(
-                    "an execution journal write to {} failed ({e}); the execution goes on, and a restart answers only for what was written",
-                    journal.dir().display()
-                );
-                tracing::warn!("{why}");
+    /// One write to the journal, when there is one and this server still writes it. A failure
+    /// is counted and logged and never fails the execution: the work is the point, and its
+    /// record is a convenience a restart reads. The answer is the failure, which the caller
+    /// says on the execution it was for (I4885).
+    fn journal_write(
+        &self,
+        write: impl FnOnce(&ExecutionJournal) -> std::io::Result<()>,
+    ) -> Option<String> {
+        if self.journal_closed.get().is_some() {
+            return None;
+        }
+        let journal = self.journal.get()?;
+        let e = write(journal).err()?;
+        self.journal_failures.fetch_add(1, Ordering::Relaxed);
+        let why = format!(
+            "an execution journal write to {} failed ({e}); the execution goes on, and a restart answers only for what was written",
+            journal.dir().display()
+        );
+        tracing::warn!("{why}");
+        Some(e.to_string())
+    }
+
+    /// Stop writing the journal (I4885): this server no longer holds its checkout's lease, so
+    /// the journal is the successor's, which read it when it started and answers for it. Every
+    /// run this server still holds is told, with an `execution.diagnostic` `journal_closed`,
+    /// that what it says from now on is kept in this process's memory only; the journal
+    /// status says why. Asked again, it changes nothing.
+    ///
+    /// ```
+    /// use majordomus_cli::execution::{Actor, ActorKind, ExecutionId, ExecutionStore, Limits, RepositoryRef};
+    /// let root = tempfile::tempdir().unwrap();
+    /// let store = ExecutionStore::new(Limits::default());
+    /// store.open_journal(root.path()).unwrap();
+    /// let id = ExecutionId::fresh();
+    /// store.create(id.clone(), "demo.x", "Demo", serde_json::json!({}), true,
+    ///     Actor::of(ActorKind::Internal), RepositoryRef { name: "r".into(), id: "r".into(), branch: None });
+    /// store.close_journal("another server took the lease");
+    /// store.close_journal("asked twice");
+    /// assert_eq!(store.journal_status().unwrap().closed.as_deref(), Some("another server took the lease"));
+    /// assert_eq!(store.get(&id).unwrap().diagnostics[0].code, "journal_closed");
+    /// assert!(store.worker_file(&id).is_none(), "a worker is named in a journal this server writes");
+    /// ```
+    pub fn close_journal(&self, why: &str) {
+        if self.journal_closed.set(why.to_string()).is_err() {
+            return;
+        }
+        let mut published = Vec::new();
+        {
+            let mut inner = self.lock();
+            let open: Vec<ExecutionId> = inner
+                .records
+                .iter()
+                .filter(|(_, r)| r.snapshot.state.is_active() && !r.recovered)
+                .map(|(id, _)| id.clone())
+                .collect();
+            for id in open {
+                let said = EventPayload::Diagnostic(ExecutionDiagnostic {
+                    severity: crate::model::Severity::Warning,
+                    code: "journal_closed".into(),
+                    summary: format!(
+                        "this server stopped writing its execution journal ({why}): what this run says from now on is kept in this server's memory only, and a restart will not answer for it"
+                    ),
+                    detail: None,
+                    suggestion: Some(
+                        "the server that holds the checkout's lease now answers for the journal; this one serves its open channels and ends with them".into(),
+                    ),
+                });
+                published.extend(self.publish_locked(&mut inner, &id, said));
             }
         }
+        for (event, deliveries) in published {
+            traced(&event, deliveries);
+        }
+        tracing::warn!(
+            why,
+            "the execution journal is no longer written by this server"
+        );
+    }
+
+    /// Where the worker a run of `id` spawns is named (I4885), while this server writes a
+    /// journal: `<id>.worker.pid` beside its file, read by the next server to stop a worker
+    /// this one leaves behind.
+    ///
+    /// ```
+    /// use majordomus_cli::execution::{ExecutionId, ExecutionStore, Limits};
+    /// let store = ExecutionStore::new(Limits::default());
+    /// let id = ExecutionId::fresh();
+    /// assert!(store.worker_file(&id).is_none(), "no journal, no name");
+    /// let root = tempfile::tempdir().unwrap();
+    /// store.open_journal(root.path()).unwrap();
+    /// let file = store.worker_file(&id).unwrap();
+    /// assert!(file.ends_with(format!(".ai/local/state/executions/{id}.worker.pid")));
+    /// ```
+    pub fn worker_file(&self, id: &ExecutionId) -> Option<std::path::PathBuf> {
+        if self.journal_closed.get().is_some() {
+            return None;
+        }
+        self.journal.get().map(|j| j.worker_file(id))
+    }
+
+    /// Keep the digest of a keyed execution's input in its journal (I4885): what the engine
+    /// asks when nothing of the input was redacted, so the digest reveals nothing the file
+    /// does not, and a key repeated with the same input after a restart is answered this
+    /// execution rather than refused. `false` when there is no such execution or it has no key.
+    ///
+    /// ```
+    /// use majordomus_cli::execution::{Actor, ActorKind, Admission, ExecutionId, ExecutionStore};
+    /// use majordomus_cli::execution::{Idempotency, IdempotencyKey, Limits, RepositoryRef, Seed};
+    /// let root = tempfile::tempdir().unwrap();
+    /// let seed = || Seed {
+    ///     capability: "c", title: "t", input: serde_json::json!({ "a": 1 }), cancellable: true,
+    ///     actor: Actor::of(ActorKind::Internal),
+    ///     repository: RepositoryRef { name: "r".into(), id: "r".into(), branch: None },
+    /// };
+    /// let keyed = || Some(Idempotency { key: IdempotencyKey::parse("k").unwrap(), digest: "d".into() });
+    /// let before = ExecutionStore::new(Limits::default());
+    /// before.open_journal(root.path()).unwrap();
+    /// let id = ExecutionId::fresh();
+    /// before.create_once(id.clone(), seed(), keyed()).unwrap();
+    /// assert!(before.keep_digest(&id));
+    /// assert!(before.keep_digest(&id), "kept already");
+    /// assert!(!before.keep_digest(&ExecutionId::fresh()));
+    /// drop(before);
+    /// let after = ExecutionStore::new(Limits::default());
+    /// after.open_journal(root.path()).unwrap();
+    /// match after.create_once(ExecutionId::fresh(), seed(), keyed()).unwrap() {
+    ///     Admission::Existing(e) => assert_eq!(e.id, id, "answered, not refused"),
+    ///     Admission::Created(_) => panic!("a key read back started a second execution"),
+    /// }
+    /// ```
+    pub fn keep_digest(&self, id: &ExecutionId) -> bool {
+        let mut inner = self.lock();
+        let Some(record) = inner.records.get_mut(id) else {
+            return false;
+        };
+        if record.digest.is_none() {
+            return false;
+        }
+        if !std::mem::replace(&mut record.keeps_digest, true) {
+            let record = &*record;
+            self.journal_write(|j| j.append_snapshot(record.head()));
+        }
+        true
+    }
+
+    /// Settle an execution whose outcome is not known from what was found (I4885): each
+    /// finding is said on it first, as an `execution.diagnostic`, and then `outcome` — an
+    /// `execution.completed` or an `execution.failed` — ends it, or, with none, it stays of
+    /// unknown outcome with the findings said. This is the one way out of `unknown_outcome`
+    /// for an execution read back from the journal, which nothing else may move; what reads
+    /// the evidence is the caller's (`executions.reconcile`), and nothing is run again.
+    ///
+    /// ```
+    /// use majordomus_cli::execution::{Actor, ActorKind, EventPayload, ExecutionDiagnostic, ExecutionId};
+    /// use majordomus_cli::execution::{ExecutionState, ExecutionStore, Limits, ReconcileError, RepositoryRef};
+    /// let root = tempfile::tempdir().unwrap();
+    /// let before = ExecutionStore::new(Limits::default());
+    /// before.open_journal(root.path()).unwrap();
+    /// let id = ExecutionId::fresh();
+    /// before.create(id.clone(), "demo.x", "Demo", serde_json::json!({}), true,
+    ///     Actor::of(ActorKind::Internal), RepositoryRef { name: "r".into(), id: "r".into(), branch: None });
+    /// before.publish(&id, EventPayload::Started);
+    /// drop(before);
+    /// let after = ExecutionStore::new(Limits::default());
+    /// after.open_journal(root.path()).unwrap();
+    /// let found = ExecutionDiagnostic { severity: majordomus_cli::Severity::Info, code: "reconciled".into(),
+    ///     summary: "the branch is on origin".into(), detail: None, suggestion: None };
+    /// let done = EventPayload::Completed { output: serde_json::json!({ "found": true }) };
+    /// let refused = after.reconcile(&id, vec![found.clone()], Some(EventPayload::Started));
+    /// assert_eq!(refused.unwrap_err(), ReconcileError::NotAnOutcome);
+    /// let settled = after.reconcile(&id, vec![found.clone()], Some(done)).unwrap();
+    /// assert_eq!(settled.state, ExecutionState::Succeeded);
+    /// assert_eq!(settled.diagnostics.last().unwrap().code, "reconciled");
+    /// assert!(after.publish(&id, EventPayload::Started).is_none(), "still settled");
+    /// let known = after.reconcile(&id, vec![], None).unwrap_err();
+    /// assert_eq!(known, ReconcileError::NotUnknown(ExecutionState::Succeeded));
+    /// let none = after.reconcile(&ExecutionId::fresh(), vec![found], None).unwrap_err();
+    /// assert_eq!(none, ReconcileError::Unknown);
+    /// ```
+    pub fn reconcile(
+        &self,
+        id: &ExecutionId,
+        findings: Vec<ExecutionDiagnostic>,
+        outcome: Option<EventPayload>,
+    ) -> Result<Execution, ReconcileError> {
+        if outcome.as_ref().is_some_and(|o| {
+            !matches!(
+                o,
+                EventPayload::Completed { .. } | EventPayload::Failed { .. }
+            )
+        }) {
+            return Err(ReconcileError::NotAnOutcome);
+        }
+        let mut published = Vec::new();
+        let settled = {
+            let mut inner = self.lock();
+            let record = inner.records.get_mut(id).ok_or(ReconcileError::Unknown)?;
+            let state = record.snapshot.state;
+            if state != ExecutionState::UnknownOutcome {
+                return Err(ReconcileError::NotUnknown(state));
+            }
+            // read back from the journal it is settled, and nothing moves it; this is the one
+            // move it is let make, under the same hold of the lock
+            let recovered = std::mem::replace(&mut record.recovered, false);
+            let payloads = findings
+                .into_iter()
+                .map(EventPayload::Diagnostic)
+                .chain(outcome);
+            for payload in payloads {
+                published.extend(self.publish_locked(&mut inner, id, payload));
+            }
+            // the record was found above, under this same lock: it is still there
+            inner.records.get_mut(id).map(|record| {
+                record.recovered = recovered;
+                record.snapshot.clone()
+            })
+        };
+        for (event, deliveries) in published {
+            traced(&event, deliveries);
+        }
+        settled.ok_or(ReconcileError::Unknown)
     }
 
     /// The limits this store was built with.
@@ -1180,14 +1465,19 @@ impl ExecutionStore {
             accepted: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .map_or(0, |d| u64::try_from(d.as_nanos()).unwrap_or(u64::MAX)),
+            keeps_digest: false,
+            synced: None,
+            journal_failed: false,
         };
         (record, created)
     }
 
     /// Hold a record and evict what the bound asks. Its `created` event is not published
     /// here: the caller does that once the lock is let go.
-    fn hold(&self, inner: &mut Inner, id: ExecutionId, record: Record) {
-        self.journal_write(|j| j.accept(&record.snapshot, record.accepted));
+    fn hold(&self, inner: &mut Inner, id: ExecutionId, mut record: Record) {
+        if self.journal_write(|j| j.accept(record.head())).is_none() {
+            record.synced = Some(Instant::now());
+        }
         inner.records.insert(id.clone(), record);
         inner.order.push_back(id);
         self.evict(inner);
@@ -1212,8 +1502,9 @@ impl ExecutionStore {
                 .order
                 .remove(position)
                 .and_then(|id| inner.records.remove(&id));
-            gone.iter()
-                .for_each(|record| self.journal_write(|j| j.forget(&record.snapshot.id)));
+            gone.iter().for_each(|record| {
+                self.journal_write(|j| j.forget(&record.snapshot.id));
+            });
             // the key goes with the execution it started: the store answers a repeated start
             // for as long as it holds the execution, and no longer. A held key always names
             // the execution holding it, because a start under a held key starts nothing.
@@ -1276,8 +1567,32 @@ impl ExecutionStore {
             record.first_retained += 1;
             record.snapshot.events_truncated = true;
         }
-        self.journal_write(|j| journal_event(j, record, &event, limits));
+        let failed = self.journal_write(|j| journal_event(j, record, &event, limits));
         let deliveries = inner.fan_out(id, &event);
+        // the first write that failed for this execution is said on it (I4885), once: the
+        // saying is an event too, whose own write is not said again
+        let first = failed.is_some()
+            && inner
+                .records
+                .get_mut(id)
+                .is_some_and(|r| !std::mem::replace(&mut r.journal_failed, true));
+        if let (true, Some(why)) = (first, failed) {
+            let said = EventPayload::Diagnostic(ExecutionDiagnostic {
+                severity: crate::model::Severity::Warning,
+                code: "journal_write_failed".into(),
+                summary: format!(
+                    "the journal could not keep event {} of this run ({why}); the run goes on, and a restart answers only for what was written",
+                    event.sequence
+                ),
+                detail: None,
+                suggestion: Some(
+                    "see the server's log and the journal's write_failures in executions.list".into(),
+                ),
+            });
+            if let Some((e, d)) = self.publish_locked(inner, id, said) {
+                traced(&e, d);
+            }
+        }
         Some((event, deliveries))
     }
 
@@ -1305,7 +1620,8 @@ impl ExecutionStore {
         match inner.records.get_mut(id) {
             Some(r) if r.snapshot.state == ExecutionState::Queued => {
                 r.snapshot.input = input;
-                self.journal_write(|j| j.append_snapshot(&r.snapshot, r.accepted));
+                let r = &*r;
+                self.journal_write(|j| j.append_snapshot(r.head()));
                 true
             }
             _ => false,
@@ -1668,15 +1984,22 @@ fn journal_event(
     event: &ExecutionEvent,
     limits: Limits,
 ) -> std::io::Result<()> {
-    journal.append_event(event)?;
+    // durable at a transition, and at least every SYNC_INTERVAL in between (I4885): a log
+    // line alone waits for the next sync, which takes it with it
+    let sync = event.payload.implies_state().is_some()
+        || record.synced.is_none_or(|t| t.elapsed() >= SYNC_INTERVAL);
+    journal.append_event(event, sync)?;
+    if sync {
+        record.synced = Some(Instant::now());
+    }
     record.journaled += 1;
     if record.journaled >= limits.journal_events() {
-        record.journaled =
-            journal.compact(&record.snapshot, record.accepted, limits.journal_keep())?;
+        let kept = journal.compact(record.head(), limits.journal_keep())?;
+        record.journaled = kept;
     }
     let state = record.snapshot.state;
     if state.is_final() || state == ExecutionState::UnknownOutcome {
-        journal.append_snapshot(&record.snapshot, record.accepted)
+        journal.append_snapshot(record.head())
     } else {
         Ok(())
     }
@@ -3149,11 +3472,20 @@ mod tests {
         )
         .unwrap();
         store.publish(&id, EventPayload::Started);
-        // created, started and two lines: the fourth reaches the bound, and its compaction fails
+        // created, started and two lines: the fourth reaches the bound, and its compaction fails;
+        // the failure is said on the run (I4885), and that event's own compaction fails too
         for n in 0..2 {
             store.publish(&id, log(n));
         }
-        assert_eq!(store.journal_status().unwrap().write_failures, 1);
+        assert_eq!(store.journal_status().unwrap().write_failures, 2);
+        let said: Vec<String> = store
+            .get(&id)
+            .unwrap()
+            .diagnostics
+            .iter()
+            .map(|d| d.code.clone())
+            .collect();
+        assert_eq!(said, ["journal_write_failed"], "said once");
         // the directory gone from under it: every write fails, the work goes on
         std::fs::remove_dir_all(root.path().join(JOURNAL_DIR)).unwrap();
         let other = start(&store);
@@ -3312,5 +3644,310 @@ mod tests {
             "the short run is whole"
         );
         assert_eq!(event_lines(root.path(), &short), 3);
+    }
+
+    /// A write the journal could not make is said on the run it was for, once, with the
+    /// sequence it could not keep (I4885); the run goes on.
+    #[test]
+    fn a_failed_journal_write_is_said_on_its_run_once() {
+        let root = tempfile::tempdir().unwrap();
+        let store = journaled(root.path(), Limits::default());
+        let id = start(&store);
+        std::fs::remove_file(file_of(root.path(), &id)).unwrap();
+        store.publish(&id, EventPayload::Started);
+        store.publish(&id, log(1));
+        let run = store.get(&id).unwrap();
+        assert_eq!(run.state, ExecutionState::Running, "the run goes on");
+        let said: Vec<&ExecutionDiagnostic> = run
+            .diagnostics
+            .iter()
+            .filter(|d| d.code == "journal_write_failed")
+            .collect();
+        assert_eq!(said.len(), 1, "{said:?}");
+        assert!(
+            said[0].summary.contains("event 2 of this run"),
+            "{}",
+            said[0].summary
+        );
+        assert!(store.journal_status().unwrap().write_failures >= 3);
+    }
+
+    /// A transition is on the disk when it is written; a burst of output lines between two
+    /// syncs is not synced line by line, and the first line after SYNC_INTERVAL is (I4885).
+    #[test]
+    fn a_transition_is_synced_and_output_lines_wait_for_the_next_sync() {
+        let root = tempfile::tempdir().unwrap();
+        let store = journaled(root.path(), Limits::default());
+        let syncs = || store.journal.get().unwrap().syncs();
+        let id = start(&store);
+        let accepted = syncs();
+        assert!(accepted >= 2, "the file and the directory that names it");
+        store.publish(&id, EventPayload::Started);
+        assert_eq!(syncs(), accepted + 1, "a transition");
+        for n in 0..100 {
+            store.publish(&id, log(n));
+        }
+        assert!(
+            syncs() <= accepted + 2,
+            "a hundred lines are not a hundred syncs: {}",
+            syncs() - accepted
+        );
+        let burst = syncs();
+        std::thread::sleep(SYNC_INTERVAL);
+        store.publish(&id, log(100));
+        assert_eq!(syncs(), burst + 1, "the first line after the interval");
+        store.publish(
+            &id,
+            EventPayload::Completed {
+                output: Value::Null,
+            },
+        );
+        assert_eq!(
+            syncs(),
+            burst + 3,
+            "the outcome, and the snapshot that keeps it"
+        );
+    }
+
+    /// A worker an earlier server left running is stopped at the restart by the exact pid its
+    /// file names, and that is said on its run before its unknown outcome; a finished run's
+    /// leftover name is removed and nothing is asked of it (I4885).
+    #[test]
+    fn a_restart_stops_the_worker_its_predecessor_left_behind_and_says_so() {
+        use std::os::unix::process::CommandExt;
+        let root = tempfile::tempdir().unwrap();
+        let before = journaled(root.path(), Limits::default());
+        let id = start(&before);
+        before.publish(&id, EventPayload::Started);
+        let mut child = std::process::Command::new("sh")
+            .args(["-c", "sleep 600 & wait"])
+            .process_group(0)
+            .spawn()
+            .unwrap();
+        let pid = child.id();
+        // this test is its parent, and reaps it as init reaps a killed server's
+        let reaper = std::thread::spawn(move || child.wait());
+        crate::execution::WorkerRecord::of(pid, root.path())
+            .write(&before.worker_file(&id).unwrap())
+            .unwrap();
+        let done = start(&before);
+        before.publish(&done, EventPayload::Started);
+        before.publish(
+            &done,
+            EventPayload::Completed {
+                output: Value::Null,
+            },
+        );
+        let stale = crate::execution::WorkerRecord {
+            pid: u32::MAX,
+            boot: None,
+            started: None,
+            worktree: "/gone".into(),
+        };
+        stale.write(&before.worker_file(&done).unwrap()).unwrap();
+        drop(before);
+
+        let after = journaled(root.path(), Limits::default());
+        let status = reaper.join().unwrap().unwrap();
+        assert!(!status.success(), "stopped: {status:?}");
+        let run = after.get(&id).unwrap();
+        assert_eq!(run.state, ExecutionState::UnknownOutcome);
+        let said = run
+            .diagnostics
+            .iter()
+            .find(|d| d.code == "worker_stopped")
+            .unwrap_or_else(|| panic!("not said: {:?}", run.diagnostics));
+        assert!(said.summary.contains(&pid.to_string()), "{}", said.summary);
+        assert!(
+            !after.worker_file(&id).unwrap().exists(),
+            "settled, and forgotten"
+        );
+        assert!(!after.worker_file(&done).unwrap().exists());
+        assert!(
+            after.get(&done).unwrap().diagnostics.is_empty(),
+            "nothing asked of it"
+        );
+        // the journal opened again by the same store asks nothing of what it holds
+        after.open_journal(root.path()).unwrap();
+        assert_eq!(
+            after.get(&id).unwrap().state,
+            ExecutionState::UnknownOutcome
+        );
+    }
+
+    /// A key whose digest the journal kept is answered its execution after a restart rather
+    /// than refused, and a different input under it is still refused (I4885).
+    #[test]
+    fn a_key_repeated_after_a_restart_is_answered_its_execution_when_its_digest_was_kept() {
+        let root = tempfile::tempdir().unwrap();
+        let before = journaled(root.path(), Limits::default());
+        let first = ExecutionId::fresh();
+        before
+            .create_once(first.clone(), seed_in("id", "demo.x"), keyed("k", "a"))
+            .unwrap();
+        assert!(before.keep_digest(&first));
+        let lines = std::fs::read_to_string(file_of(root.path(), &first)).unwrap();
+        assert!(before.keep_digest(&first), "kept already");
+        assert_eq!(
+            std::fs::read_to_string(file_of(root.path(), &first)).unwrap(),
+            lines,
+            "nothing more is written"
+        );
+        assert!(!before.keep_digest(&ExecutionId::fresh()));
+        let unkeyed = start(&before);
+        assert!(!before.keep_digest(&unkeyed), "no key, no digest");
+        drop(before);
+        let after = journaled(root.path(), Limits::default());
+        match after
+            .create_once(
+                ExecutionId::fresh(),
+                seed_in("id", "demo.x"),
+                keyed("k", "a"),
+            )
+            .unwrap()
+        {
+            Admission::Existing(e) => assert_eq!(e.id, first),
+            Admission::Created(_) => panic!("a key read back started a second execution"),
+        }
+        let refused = after
+            .create_once(
+                ExecutionId::fresh(),
+                seed_in("id", "demo.x"),
+                keyed("k", "b"),
+            )
+            .unwrap_err();
+        assert_eq!(refused.existing, first);
+        assert!(std::fs::read_to_string(file_of(root.path(), &first))
+            .unwrap()
+            .contains("\"digest\":\"a\""));
+    }
+
+    /// A server that lost its lease writes its journal no more, tells every run it holds,
+    /// names no worker in it, and counts nothing it did not write as a failure (I4885).
+    #[test]
+    fn a_journal_closed_by_a_lost_lease_is_written_no_more_and_says_so() {
+        let root = tempfile::tempdir().unwrap();
+        let store = journaled(root.path(), Limits::default());
+        let open = start(&store);
+        store.publish(&open, EventPayload::Started);
+        let done = start(&store);
+        store.publish(&done, EventPayload::Started);
+        store.publish(
+            &done,
+            EventPayload::Completed {
+                output: Value::Null,
+            },
+        );
+        let lines = event_lines(root.path(), &open);
+        store.close_journal("another server took the lease");
+        store.close_journal("asked again");
+        let status = store.journal_status().unwrap();
+        assert_eq!(
+            status.closed.as_deref(),
+            Some("another server took the lease")
+        );
+        assert_eq!(
+            store.get(&open).unwrap().diagnostics[0].code,
+            "journal_closed"
+        );
+        assert!(
+            store.get(&done).unwrap().diagnostics.is_empty(),
+            "a finished run is not told"
+        );
+        store.publish(&open, log(1));
+        assert_eq!(
+            event_lines(root.path(), &open),
+            lines,
+            "nothing more is written"
+        );
+        assert!(store.worker_file(&open).is_none());
+        let other = start(&store);
+        assert!(!file_of(root.path(), &other).exists());
+        assert_eq!(store.journal_status().unwrap().write_failures, 0);
+        // a store with no journal names no worker either
+        assert!(ExecutionStore::new(Limits::default())
+            .worker_file(&open)
+            .is_none());
+    }
+
+    /// An outcome that is not known leaves that state only by a reconciliation, which says
+    /// what was found first; one read back from the journal stays settled afterwards (I4885).
+    #[test]
+    fn an_outcome_that_is_not_known_leaves_that_state_only_by_reconciliation() {
+        let root = tempfile::tempdir().unwrap();
+        let before = journaled(root.path(), Limits::default());
+        let (lost, found_nothing) = (start(&before), start(&before));
+        for id in [&lost, &found_nothing] {
+            before.publish(id, EventPayload::Started);
+        }
+        drop(before);
+        let after = journaled(root.path(), Limits::default());
+        let finding = |summary: &str| ExecutionDiagnostic {
+            severity: crate::model::Severity::Info,
+            code: "reconciled".into(),
+            summary: summary.into(),
+            detail: None,
+            suggestion: None,
+        };
+        let failed = EventPayload::Failed {
+            error: ExecutionError {
+                code: "not_delivered".into(),
+                message: "nothing was pushed".into(),
+                suggestion: None,
+                correlation_id: lost.to_string(),
+            },
+        };
+        assert_eq!(
+            after
+                .reconcile(&lost, vec![], Some(EventPayload::Cancelled))
+                .unwrap_err(),
+            ReconcileError::NotAnOutcome
+        );
+        let settled = after
+            .reconcile(
+                &lost,
+                vec![finding("no branch"), finding("no push")],
+                Some(failed),
+            )
+            .unwrap();
+        assert_eq!(settled.state, ExecutionState::Failed);
+        let said: Vec<&str> = settled
+            .diagnostics
+            .iter()
+            .map(|d| d.summary.as_str())
+            .collect();
+        assert_eq!(said, ["no branch", "no push"]);
+        assert_eq!(settled.error.unwrap().code, "not_delivered");
+        assert!(after.publish(&lost, log(1)).is_none(), "settled still");
+        assert_eq!(
+            after.reconcile(&lost, vec![], None).unwrap_err(),
+            ReconcileError::NotUnknown(ExecutionState::Failed)
+        );
+        // evidence that decides nothing is said, and the outcome stays unknown
+        let unknown = after
+            .reconcile(
+                &found_nothing,
+                vec![finding("origin could not be asked")],
+                None,
+            )
+            .unwrap();
+        assert_eq!(unknown.state, ExecutionState::UnknownOutcome);
+        assert_eq!(unknown.diagnostics.len(), 1);
+        assert_eq!(
+            after
+                .reconcile(&ExecutionId::fresh(), vec![], None)
+                .unwrap_err(),
+            ReconcileError::Unknown
+        );
+        assert!(ReconcileError::NotAnOutcome
+            .to_string()
+            .contains("completed or failed"));
+        assert!(ReconcileError::Unknown
+            .to_string()
+            .contains("no such execution"));
+        // and a restart reads the reconciled outcome back
+        drop(after);
+        let again = journaled(root.path(), Limits::default());
+        assert_eq!(again.get(&lost).unwrap().state, ExecutionState::Failed);
     }
 }

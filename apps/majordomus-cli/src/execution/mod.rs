@@ -59,7 +59,7 @@ pub mod redact;
 pub mod sink;
 pub mod store;
 
-pub use durable::JournalStatus;
+pub use durable::{JournalStatus, WorkerRecord, SYNC_INTERVAL};
 pub use engine::{ExecutionEngine, StartOptions, SubmitError, Submitted};
 pub use event::{EventPayload, ExecutionEvent, PROTOCOL_VERSION};
 pub use model::{
@@ -71,6 +71,6 @@ pub use redact::redact;
 pub use sink::Progress;
 pub use store::{
     Admission, AdoptError, CancelOutcome, Delivery, DroppedRange, EventPage, ExecutionStore,
-    Filter, Idempotency, KeyConflict, Limits, ReportOutcome, Seed, REPORT_HEARTBEAT,
-    REPORT_SILENCE,
+    Filter, Idempotency, KeyConflict, Limits, ReconcileError, ReportOutcome, Seed,
+    REPORT_HEARTBEAT, REPORT_SILENCE,
 };

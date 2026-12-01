@@ -26,8 +26,9 @@ export const says = 'a run started before the page loaded was replayed on a relo
 const block = (page, label) => page.locator(
   `#implement [data-mj-implement-runs] section[data-mj-run-role="run"][aria-label$=" of ${label}"]`);
 
-// a server of this step's own over `root`, and its address once it listens
-function serve(w, root, env) {
+// a server of this step's own over `root`, and its address once it listens (step 60 serves its
+// own the same way)
+export function serve(w, root, env) {
   const child = spawn(w.mj, ['serve', '--repo', root, '--port', '0'], {
     cwd: root,
     env: { ...process.env, ...env },
@@ -56,7 +57,7 @@ async function implement(base, issue) {
   return started.started[0].execution.id;
 }
 
-async function until(w, base, id, states) {
+export async function until(w, base, id, states) {
   for (let i = 0; i < 600; i++) {
     const now = await (await fetch(`${base}/api/v1/executions/get?id=${id}`)).json();
     if (states.includes(now.state)) return now;

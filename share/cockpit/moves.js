@@ -138,6 +138,13 @@ export function install(form) {
 // while it is held queued (the same confirmed start again), Deliver once it succeeded
 // (`executions.start` of the delivery capability the panel names, followed the same way), and
 // Close. Every route and capability id is the execution's links' or the panel's.
+//
+// Nothing of a run is lost silently (I4885). Each event carries its sequence onto the page
+// (`data-mj-run-seq`), so what was rendered is what a reconnection resumes from; a run whose
+// outcome is not known offers Reconcile (the panel's `executions.reconcile` route: what the run
+// left behind is read, and the findings and the outcome arrive on its channel), and a run that
+// ended or whose outcome is not known offers Implement again: the same server-confirmed preview,
+// for the run's issue, under its next attempt's key, which never answers the run before it.
 
 /** Wire one Implement panel: ask for the preview, show it, and start what it names once confirmed. */
 export function installImplement(panel) {
@@ -151,11 +158,15 @@ export function installImplement(panel) {
   panel.dataset.mjWired = '';
   const run = panel.dataset.mjImplementRun;
   const delivery = panel.dataset.mjImplementDeliver;
+  const reconciler = panel.dataset.mjImplementReconcile;
+  // the work the panel names; Implement again names one run's issue, as a new attempt
+  const own = { kind, id };
+  let confirmedFor = own;
   // the runs this panel follows, by execution id, and the confirmation they were started under
   const followed = new Map();
   let confirmation = null;
   ask.disabled = false;
-  ask.addEventListener('click', preview);
+  ask.addEventListener('click', () => preview(own));
   // the runs this server already holds for the panel's issues, started before this page
   // loaded — in another tab, on an earlier visit, before a restart — followed and replayed as
   // one this tab started (I4883)
@@ -163,29 +174,29 @@ export function installImplement(panel) {
     watch(known.issue, known.execution, 'run');
   }
 
-  async function preview() {
+  async function preview(subject) {
     ask.disabled = true;
     // an open preview is the reader's: the screen's minute refresh leaves a busy panel alone
     panel.setAttribute('aria-busy', 'true');
-    say('info', 'asking ' + capability + ' what implementing ' + kind + ' ' + id + ' would start');
-    const answer = await api(start, post({ kind, id }));
+    const what = (subject.again ? 'implementing again ' : 'implementing ') + subject.kind + ' ' + subject.id;
+    say('info', 'asking ' + capability + ' what ' + what + ' would start');
+    const answer = await api(start, post(subject));
     if (!answer.ok || !answer.body) return failed(answer);
-    showPreview(answer.body);
+    showPreview(answer.body, subject);
   }
 
   // Flowbite Pro's confirmation popup, adapted inline on the kit's classes: what would start,
   // what is left and why, what it does, and the two answers
-  function showPreview(p) {
+  function showPreview(p, subject) {
     holder.textContent = '';
     const box = node('div', 'mj-alert mj-alert--info');
     box.setAttribute('role', 'group');
-    box.setAttribute('aria-label', 'Confirm Implement ' + id);
+    box.setAttribute('aria-label', 'Confirm Implement ' + subject.id);
     const n = p.admitted.length;
-    box.appendChild(
-      node('p', 'mj-ui-detail-title', n
-        ? 'Implement ' + n + (n === 1 ? ' issue' : ' issues') + ' of ' + kind + ' ' + id + '?'
-        : 'Nothing of ' + kind + ' ' + id + ' can start now.'),
-    );
+    const work = subject.kind + ' ' + subject.id + (subject.again ? ' again' : '');
+    const issues = n + (n === 1 ? ' issue' : ' issues');
+    const title = n ? 'Implement ' + issues + ' of ' + work + '?' : 'Nothing of ' + work + ' can start now.';
+    box.appendChild(node('p', 'mj-ui-detail-title', title));
     box.appendChild(list(p.admitted.map((a) => a.issue + ' ' + a.title + ' (key ' + a.idempotency_key + ', branch ' + a.branch + ')'), 'data-mj-implement-admitted'));
     if (p.left.length) {
       box.appendChild(node('p', 'mj-ui-dim', 'Left now:'));
@@ -197,7 +208,7 @@ export function installImplement(panel) {
       const yes = node('button', 'mj-btn mj-btn--accent', 'Yes, implement');
       yes.type = 'button';
       yes.dataset.mjImplementConfirm = '';
-      yes.addEventListener('click', () => confirmed(p.confirmation.token, actions));
+      yes.addEventListener('click', () => confirmed(p.confirmation.token, actions, subject));
       actions.appendChild(yes);
     }
     const no = node('button', 'mj-btn', p.confirmation ? 'No, cancel' : 'Close');
@@ -209,11 +220,11 @@ export function installImplement(panel) {
     holder.appendChild(box);
   }
 
-  async function confirmed(token, actions) {
+  async function confirmed(token, actions, subject) {
     // a double click sends one request; a second tab sends its own, answered the same runs
     for (const b of actions.querySelectorAll('button')) b.disabled = true;
     say('info', 'starting what the server confirmed');
-    const answer = await api(start, post({ kind, id, confirmation: token }));
+    const answer = await api(start, post({ ...subject, confirmation: token }));
     if (!answer.ok || !answer.body) return failed(answer);
     holder.textContent = '';
     const runs = answer.body.started || [];
@@ -240,6 +251,7 @@ export function installImplement(panel) {
     holder.appendChild(box);
     settle(false);
     confirmation = token;
+    confirmedFor = subject;
     for (const r of runs) watch(r.issue, r.execution || {}, 'run');
   }
 
@@ -260,7 +272,9 @@ export function installImplement(panel) {
     block.dataset.mjRunRole = role;
     block.setAttribute('aria-label', 'Run ' + execution.id + ' of ' + label);
     const head = node('div', 'mj-ui-badges');
-    const named = label + ' · ' + execution.capability + ' · ' + execution.id;
+    // the key says which attempt it is: implementing again never answers the run before it
+    const key = execution.idempotency_key ? ' · ' + execution.idempotency_key : '';
+    const named = label + ' · ' + execution.capability + ' · ' + execution.id + key;
     head.appendChild(node('span', 'mj-ui-mono mj-ui-dim', named));
     const badge = node('span', 'mj-badge');
     badge.dataset.mjRunState = '';
@@ -318,6 +332,7 @@ export function installImplement(panel) {
       const marked = d.stream === 'stderr' ? 'mj-status--stderr' : '';
       const line = node('span', marked, d.message + '\n');
       line.dataset.mjRunLine = d.stream;
+      line.dataset.mjRunSeq = frame.sequence;
       live.output.appendChild(line);
       return;
     }
@@ -339,6 +354,8 @@ export function installImplement(panel) {
   function entry(live, frame, step) {
     const li = node('li', 'mj-ui-timeline-item');
     li.dataset.mjRunEvent = frame.type;
+    // a control frame of the channel (`stream.resynced`) has no sequence, and says none
+    if (typeof frame.sequence === 'number') li.dataset.mjRunSeq = frame.sequence;
     if (step) li.dataset.mjRunStep = step;
     const dot = node('span', 'mj-ui-timeline-dot');
     dot.setAttribute('aria-hidden', 'true');
@@ -368,6 +385,10 @@ export function installImplement(panel) {
         () => retry(live)],
       ['Deliver', 'deliver', live.role === 'run' && state === 'succeeded' && run && delivery,
         () => deliver(live)],
+      ['Reconcile', 'reconcile', live.role === 'run' && state === 'unknown' && reconciler,
+        () => reconcile(live)],
+      ['Implement again', 'again', live.role === 'run' && (ENDED.includes(state) || state === 'unknown'),
+        () => preview({ kind: 'issue', id: live.label, again: true })],
       ['Close', 'close', true, () => close(live)],
     ];
     for (const [text, name, , act] of offers.filter((o) => o[2])) {
@@ -393,11 +414,19 @@ export function installImplement(panel) {
 
   // the same confirmed start again: a run still held is placed if a worker has room now
   async function retry(live) {
-    const answer = await api(start, post({ kind, id, confirmation }));
+    const answer = await api(start, post({ ...confirmedFor, confirmation }));
     const runs = (answer.body && answer.body.started) || [];
     const again = runs.find((r) => (r.execution || {}).id === live.block.dataset.mjRun);
     const why = again && again.pending ? ' (' + again.pending + ')' : '';
     tell(live, again ? 'placement asked again: ' + again.standing + why : refusal(answer));
+  }
+
+  // read what the run left behind and settle an outcome that is not known: what was found is
+  // said here, and the findings and the outcome arrive on the run's channel as its events
+  async function reconcile(live) {
+    const answer = await api(reconciler, post({ id: live.block.dataset.mjRun }));
+    const found = answer.ok && answer.body ? 'reconciled: ' + answer.body.outcome + ': ' + answer.body.found.join('; ') : refusal(answer);
+    tell(live, found);
   }
 
   async function deliver(live) {

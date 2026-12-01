@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 237 | 189 | 0 | 48 |
-| http | 224 | 187 | 0 | 37 |
-| mcp | 220 | 184 | 0 | 36 |
+| direct | 238 | 189 | 0 | 49 |
+| http | 225 | 187 | 0 | 38 |
+| mcp | 221 | 184 | 0 | 37 |
 | system | 14 | 14 | 0 | 0 |
-| total | 695 | 574 | 0 | 121 |
+| total | 698 | 574 | 0 | 124 |
 
 ## Capabilities
 
@@ -98,6 +98,7 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `executions.get` | executions | query | — | waived | waived | waived | — |
 | `executions.list` | executions | query | — | covered | covered | covered | `recent` |
 | `executions.protocol` | executions | query | — | covered | covered | covered | `default` |
+| `executions.reconcile` | executions | command | — | waived | waived | waived | — |
 | `executions.report` | executions | command | — | waived | — | waived | — |
 | `executions.start` | executions | command | — | covered | covered | covered | `demonstrate` |
 | `gates.completion` | gates | query | — | covered | covered | covered | `this-task`, `one-source-file`, `a-document`, `everything-on-demand` |

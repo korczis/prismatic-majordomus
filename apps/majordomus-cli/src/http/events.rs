@@ -144,11 +144,30 @@ pub enum StreamMessage {
         at: String,
     },
     /// The client fell behind and events were dropped rather than buffered. It must read
-    /// the snapshot and the history again, from the last sequence it saw.
+    /// the snapshot and the history again, from the last sequence it saw. A connection that
+    /// follows named executions is resynchronised by the server instead (`stream.resynced`);
+    /// this is what one that follows every execution, which has no cursor, is told.
     #[serde(rename = "stream.lagged")]
     Lagged {
         /// How many events were dropped.
         dropped: u64,
+    },
+    /// The client fell behind, and what it missed was read again from the store — from the
+    /// journal past what memory holds — and written in order before this frame (I4885): a lag
+    /// is a pause, not a hole. Nothing is to be read again, except what `missing` names, which
+    /// the bound had dropped before it could be read again and the client will never be
+    /// written.
+    #[serde(rename = "stream.resynced")]
+    Resynced {
+        /// How many events were dropped for this client while it was behind.
+        dropped: u64,
+        /// How many were read again and written before this frame.
+        rewritten: usize,
+        /// Which, by sequence, could not be read again: the bound had dropped them.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        missing: Vec<DroppedEvents>,
+        /// One line for a reader: what happened, in the words a page shows.
+        message: String,
     },
     /// The cursor or epoch the client resumed from cannot be served: the snapshot that
     /// follows is its new starting point, and what it held before is not continued.
@@ -517,8 +536,14 @@ impl LiveStream {
                     alive = self.write_event(&mut socket, &event);
                     quiet = std::time::Instant::now();
                 }
-                Ok(Delivery::Lagged { dropped }) => {
+                // a connection with cursors reads what it missed again from the store and goes
+                // on (I4885); one with none is told to read it itself
+                Ok(Delivery::Lagged { dropped }) if written.is_empty() => {
                     alive = write(&mut socket, &StreamMessage::Lagged { dropped });
+                    quiet = std::time::Instant::now();
+                }
+                Ok(Delivery::Lagged { dropped }) => {
+                    alive = self.resync(&mut socket, &mut written, dropped);
                     quiet = std::time::Instant::now();
                 }
                 Err(std::sync::mpsc::RecvTimeoutError::Timeout) if hung_up() => {
@@ -572,7 +597,20 @@ impl LiveStream {
         bool,
         Option<crate::execution::DroppedRange>,
     ) {
-        let Some(first) = self.store.events(id, self.after, MAX_REPLAY) else {
+        self.replay_from(id, self.after)
+    }
+
+    /// [`Self::replay`] from any cursor: what a resync after a lag reads.
+    fn replay_from(
+        &self,
+        id: &ExecutionId,
+        after: u64,
+    ) -> (
+        Vec<Arc<ExecutionEvent>>,
+        bool,
+        Option<crate::execution::DroppedRange>,
+    ) {
+        let Some(first) = self.store.events(id, after, MAX_REPLAY) else {
             return (Vec::new(), false, None);
         };
         let truncated = first.truncated;
@@ -592,6 +630,59 @@ impl LiveStream {
             events.extend(page.events);
         }
         (events, truncated, dropped)
+    }
+
+    /// Read again, from each execution's cursor, every event this connection fell behind on —
+    /// from memory, or from the journal past it — write them in order, move each cursor, and
+    /// say so with `stream.resynced`, naming by sequence what the bound had dropped before it
+    /// could be read again (I4885). `false` when the client went away.
+    fn resync(
+        &self,
+        socket: &mut Box<dyn std::io::Write + Send>,
+        written: &mut HashMap<ExecutionId, u64>,
+        dropped: u64,
+    ) -> bool {
+        let mut rewritten = 0usize;
+        let mut missing = Vec::new();
+        // in the order of their ids, so a resync of several executions reads the same each time
+        let ids: std::collections::BTreeSet<ExecutionId> = written.keys().cloned().collect();
+        for id in ids {
+            let cursor = written.get(&id).copied().unwrap_or(self.after);
+            let (events, _, gone) = self.replay_from(&id, cursor);
+            missing.extend(gone.map(|range| DroppedEvents {
+                execution_id: id.to_string(),
+                from: range.from,
+                to: range.to,
+            }));
+            for event in events.iter().filter(|e| e.sequence > cursor) {
+                if !self.write_event(socket, event) {
+                    return false;
+                }
+                written.insert(id.clone(), event.sequence);
+                rewritten += 1;
+            }
+        }
+        let lost = missing
+            .iter()
+            .map(|m| format!("{} to {}", m.from, m.to))
+            .collect::<Vec<_>>();
+        let message = if lost.is_empty() {
+            format!("this viewer fell behind by {dropped} event(s); the server read them again and wrote them in order, so nothing is missing")
+        } else {
+            format!(
+                "this viewer fell behind by {dropped} event(s); the server wrote again what it still held, and events {} were dropped by the bound before they could be",
+                lost.join(", ")
+            )
+        };
+        write(
+            socket,
+            &StreamMessage::Resynced {
+                dropped,
+                rewritten,
+                missing,
+                message,
+            },
+        )
     }
 
     /// Write one execution event; one too large for a frame is written with its unbounded
@@ -1255,6 +1346,195 @@ mod tests {
                 .map(str::len),
             Some(ws::MAX_FRAME_BYTES + 1024)
         );
+    }
+
+    /// A `Write` that holds every write while `hold` is set, as a client that stops reading
+    /// does, and then hands it to the sink: what makes a connection fall behind on purpose.
+    struct HeldSink {
+        sink: SharedSink,
+        hold: Arc<std::sync::atomic::AtomicBool>,
+    }
+
+    impl std::io::Write for HeldSink {
+        fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+            while self.hold.load(Ordering::SeqCst) {
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            self.sink.write(buf)
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            self.sink.flush()
+        }
+    }
+
+    fn log(store: &ExecutionStore, id: &ExecutionId, n: usize) {
+        store.publish(
+            id,
+            EventPayload::Log {
+                stream: crate::execution::LogStream::Handler,
+                message: format!("line {n}"),
+            },
+        );
+    }
+
+    /// Follow `target` with a client that stops reading after its first two frames while
+    /// twelve lines are published, then reads again; one more line and the end follow. The
+    /// frames it was written, once the end was among them.
+    fn fall_behind(
+        store: &Arc<ExecutionStore>,
+        id: &ExecutionId,
+        target: &str,
+    ) -> Vec<serde_json::Value> {
+        let accepted = accept(store, &upgrade_request(target)).expect("accepted");
+        let sink = SharedSink::new(10_000);
+        let hold = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let held = HeldSink {
+            sink: sink.clone(),
+            hold: Arc::clone(&hold),
+        };
+        let handle = std::thread::spawn(move || accepted.serve(Box::new(held)));
+        wait_subscribed(store);
+        let wait_for = |n: usize| {
+            for _ in 0..500 {
+                if sink.frames().len() >= n {
+                    return;
+                }
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            panic!("never {n} frames: {:?}", sink.frames());
+        };
+        create(store, id);
+        wait_for(2);
+        hold.store(true, Ordering::SeqCst);
+        for n in 1..=12 {
+            log(store, id, n);
+        }
+        hold.store(false, Ordering::SeqCst);
+        std::thread::sleep(Duration::from_millis(50));
+        log(store, id, 13);
+        store.publish(id, EventPayload::Started);
+        store.publish(
+            id,
+            EventPayload::Completed {
+                output: serde_json::json!({}),
+            },
+        );
+        for _ in 0..500 {
+            if sink
+                .frames()
+                .iter()
+                .any(|f| f.contains("execution.completed"))
+            {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        sink.accepts.store(0, Ordering::SeqCst);
+        log(store, id, 14);
+        handle.join().expect("ended when the client went away");
+        sink.frames()
+            .iter()
+            .filter_map(|f| serde_json::from_str(f).ok())
+            .collect()
+    }
+
+    /// A viewer that falls behind is not told to read its history again: the server reads
+    /// what it missed again from the store and writes it in order, and says so (I4885). Every
+    /// sequence arrives once, in order, with nothing missing.
+    #[test]
+    fn a_lagging_viewer_is_resynchronised_by_the_server_and_misses_nothing() {
+        let store = Arc::new(ExecutionStore::new(Limits {
+            max_subscriber_queue: 2,
+            ..Limits::default()
+        }));
+        let id = ExecutionId::fresh();
+        let frames = fall_behind(&store, &id, &format!("{PATH}?execution={id}"));
+        let sequences: Vec<u64> = frames
+            .iter()
+            .filter_map(|f| f["sequence"].as_u64())
+            .collect();
+        let last = store.get(&id).unwrap().last_sequence;
+        assert_eq!(
+            sequences,
+            (1..=last - 1).collect::<Vec<_>>(),
+            "every one, once, in order"
+        );
+        let resynced = frames
+            .iter()
+            .find(|f| f["type"] == "stream.resynced")
+            .expect("it says it resynchronised");
+        assert!(
+            resynced["data"]["dropped"].as_u64().unwrap() >= 1,
+            "{resynced}"
+        );
+        assert!(
+            resynced["data"]["rewritten"].as_u64().unwrap() >= 1,
+            "{resynced}"
+        );
+        assert!(resynced["data"].get("missing").is_none(), "{resynced}");
+        assert!(resynced["data"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("nothing is missing"));
+        assert!(
+            !frames.iter().any(|f| f["type"] == "stream.lagged"),
+            "not told to read again"
+        );
+    }
+
+    /// What the bound dropped before the server could read it again is named, by sequence,
+    /// on the resync, rather than left as a hole (I4885).
+    #[test]
+    fn a_lag_past_what_the_store_keeps_names_the_range_it_lost() {
+        let store = Arc::new(ExecutionStore::new(Limits {
+            max_subscriber_queue: 1,
+            max_events: 2,
+            max_journal_events: 2,
+            ..Limits::default()
+        }));
+        let id = ExecutionId::fresh();
+        let frames = fall_behind(&store, &id, &format!("{PATH}?execution={id}"));
+        let resynced = frames
+            .iter()
+            .find(|f| f["type"] == "stream.resynced")
+            .expect("it says it resynchronised");
+        let missing = &resynced["data"]["missing"][0];
+        assert_eq!(missing["execution_id"], id.to_string(), "{resynced}");
+        let (from, to) = (
+            missing["from"].as_u64().unwrap(),
+            missing["to"].as_u64().unwrap(),
+        );
+        assert!(from <= to, "{resynced}");
+        assert!(resynced["data"]["message"]
+            .as_str()
+            .unwrap()
+            .contains(&format!("{from} to {to}")));
+        let after: Vec<u64> = frames
+            .iter()
+            .skip_while(|f| f["type"] != "stream.resynced")
+            .filter_map(|f| f["sequence"].as_u64())
+            .collect();
+        assert!(
+            after.iter().all(|s| *s > to),
+            "nothing goes back: {after:?}"
+        );
+    }
+
+    /// A connection that follows every execution has no cursor to read again from: it is told
+    /// to read the history itself, as before.
+    #[test]
+    fn an_unscoped_viewer_that_lags_is_told_to_read_again() {
+        let store = Arc::new(ExecutionStore::new(Limits {
+            max_subscriber_queue: 1,
+            ..Limits::default()
+        }));
+        let id = ExecutionId::fresh();
+        let frames = fall_behind(&store, &id, PATH);
+        assert!(
+            frames.iter().any(|f| f["type"] == "stream.lagged"),
+            "{frames:?}"
+        );
+        assert!(!frames.iter().any(|f| f["type"] == "stream.resynced"));
     }
 
     /// One more event on an execution, so a connection whose client has gone finds out at

@@ -196,6 +196,9 @@ pub struct Assignment {
     pub deadline: Duration,
     /// How much it may spend.
     pub bounds: Bounds,
+    /// Where the worker's process group is named while it runs (I4885): a server that is
+    /// killed leaves the group running, and the next one reads this file to stop it.
+    pub named_in: Option<PathBuf>,
 }
 
 impl Assignment {
@@ -219,7 +222,21 @@ impl Assignment {
             prompt: prompt.into(),
             deadline: Duration::from_secs(3600),
             bounds: Bounds::default(),
+            named_in: None,
         }
+    }
+
+    /// The same assignment, its worker named in `file` while it runs (I4885): its pid, the
+    /// boot and its start time, removed once the run is over.
+    ///
+    /// ```
+    /// use majordomus_cli::worker::Assignment;
+    /// let a = Assignment::new("x", "/wt", "p").named_in("/state/x.worker.pid");
+    /// assert_eq!(a.named_in.unwrap().to_str(), Some("/state/x.worker.pid"));
+    /// ```
+    pub fn named_in(mut self, file: impl Into<PathBuf>) -> Self {
+        self.named_in = Some(file.into());
+        self
     }
 
     /// The same assignment with another deadline, after which [`run`] stops the worker's
@@ -498,12 +515,14 @@ impl std::fmt::Display for Outcome {
 /// when the program exits, at `deadline`, on cancellation or when `on_line` answers an
 /// outcome; in the last three cases the whole group is stopped first. The lines are returned
 /// too, scrubbed, for a digest. An error is a program that could not start.
+#[allow(clippy::too_many_arguments)]
 fn drive(
     cmd: &mut Command,
     dir: &Path,
     deadline: Duration,
     progress: &Progress,
     secrets: &[String],
+    named_in: Option<&Path>,
     mut on_line: impl FnMut(&str) -> Option<Outcome>,
 ) -> Result<(Outcome, Vec<String>), String> {
     cmd.current_dir(dir)
@@ -511,6 +530,16 @@ fn drive(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     let (mut child, _group) = crate::process::spawn_group(cmd).map_err(|e| e.to_string())?;
+    // named while it runs, so that the server after this one can stop it if this one is
+    // killed (I4885); a file that cannot be written is said, and the run goes on
+    let named = named_in.filter(|file| {
+        crate::execution::WorkerRecord::of(child.id(), dir)
+            .write(file)
+            .inspect_err(|e| {
+                tracing::warn!(file = %file.display(), "the worker could not be named: {e}");
+            })
+            .is_ok()
+    });
     let (tx, rx) = std::sync::mpsc::channel::<(LogStream, String)>();
     let mut readers: Vec<_> = [
         child
@@ -590,6 +619,9 @@ fn drive(
     readers.into_iter().for_each(|reader| {
         let _ = reader.join();
     });
+    if let Some(file) = named {
+        let _ = std::fs::remove_file(file);
+    }
     Ok((ended, lines))
 }
 
@@ -628,6 +660,7 @@ pub fn run(
         assignment.deadline,
         progress,
         secrets,
+        assignment.named_in.as_deref(),
         |line| {
             usage.read(line);
             usage
@@ -708,12 +741,13 @@ pub fn validate(
             let left = until.saturating_duration_since(started);
             let mut cmd = Command::new("sh");
             cmd.args(["-c", command]);
-            let (exit, lines) = match drive(&mut cmd, worktree, left, progress, secrets, |_| None) {
-                Ok((Outcome::Failed { exit }, lines)) => (exit, lines),
-                Ok((Outcome::Succeeded, lines)) => (Some(0), lines),
-                Ok((_, lines)) => (None, lines),
-                Err(e) => (None, vec![e]),
-            };
+            let (exit, lines) =
+                match drive(&mut cmd, worktree, left, progress, secrets, None, |_| None) {
+                    Ok((Outcome::Failed { exit }, lines)) => (exit, lines),
+                    Ok((Outcome::Succeeded, lines)) => (Some(0), lines),
+                    Ok((_, lines)) => (None, lines),
+                    Err(e) => (None, vec![e]),
+                };
             Check {
                 command: command.clone(),
                 commit,
@@ -765,7 +799,15 @@ pub fn push(
 ) -> Result<Pushed, String> {
     let mut cmd = Command::new("git");
     cmd.args(["push", remote, &format!("HEAD:refs/heads/{branch}")]);
-    let (outcome, lines) = drive(&mut cmd, worktree, deadline, progress, secrets, |_| None)?;
+    let (outcome, lines) = drive(
+        &mut cmd,
+        worktree,
+        deadline,
+        progress,
+        secrets,
+        None,
+        |_| None,
+    )?;
     if !outcome.ok() {
         return Err(format!(
             "the push of {branch} to {remote} did not succeed ({outcome}): {}",
@@ -955,6 +997,52 @@ mod tests {
         )
         .unwrap();
         assert_eq!(outcome, Outcome::Cancelled);
+    }
+
+    /// The worker is named while it runs, by the exact pid of its group's leader, and the
+    /// name goes when the run is over (I4885); a name that cannot be written stops nothing.
+    #[test]
+    fn a_worker_is_named_while_it_runs_and_not_after() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("x.worker.pid");
+        let script = format!("sleep 0.3; cat '{}'; echo; echo $$", file.display());
+        let store = std::sync::Arc::new(crate::execution::ExecutionStore::new(Default::default()));
+        let id = crate::execution::ExecutionId::fresh();
+        let progress = Progress::reporting(
+            store,
+            id,
+            std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
+        );
+        let mut cmd = sh(&script).command(&Assignment::new("x", dir.path(), ""));
+        let (outcome, lines) = drive(
+            &mut cmd,
+            dir.path(),
+            Duration::from_secs(30),
+            &progress,
+            &[],
+            Some(&file),
+            |_| None,
+        )
+        .unwrap();
+        assert!(outcome.ok(), "{lines:?}");
+        let named: crate::execution::WorkerRecord = serde_json::from_str(&lines[0]).unwrap();
+        assert_eq!(
+            named.pid.to_string(),
+            lines[1],
+            "the leader, by its exact pid"
+        );
+        assert!(!file.exists(), "removed once the run is over");
+        // a file that cannot be written: said, and the run goes on
+        let nowhere = dir.path().join("missing").join("x.worker.pid");
+        let (outcome, _) = run(
+            &sh("true"),
+            &Assignment::new("x", dir.path(), "").named_in(&nowhere),
+            &Progress::silent(),
+            &[],
+        )
+        .unwrap();
+        assert!(outcome.ok());
+        assert!(!nowhere.exists());
     }
 
     #[test]

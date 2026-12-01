@@ -464,6 +464,80 @@ fn executions_cancel(ctx: &Context, input: CancelInput) -> Result<CancelReport, 
     })
 }
 
+// ---------------------------------------------------------------- executions.reconcile
+
+#[derive(Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+/// The input of `executions.reconcile`.
+pub struct ReconcileInput {
+    /// The execution's id: one whose outcome is not known.
+    pub id: String,
+}
+
+impl BenchmarkCases for ReconcileInput {
+    fn benchmark_cases(_: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
+        Vec::new()
+    }
+}
+
+#[derive(Debug, Serialize, Deserialize, JsonSchema)]
+/// The answer of `executions.reconcile`: what the evidence said, and where it left the
+/// execution.
+pub struct ReconcileReport {
+    /// `succeeded` or `failed` when the evidence decided it, `unknown_outcome` when it did not.
+    pub outcome: String,
+    /// What was found, one line each, as the execution's own diagnostics now say it too.
+    pub found: Vec<String>,
+    /// The execution as it stands after.
+    pub execution: ExecutionView,
+}
+
+/// The evidence an outcome that is not known can be read from, by the capability that ran:
+/// what the run leaves behind, read and never made. A capability with none named here stays
+/// of unknown outcome until a person reads it.
+fn evidence_of(
+    ctx: &Context,
+    execution: &Execution,
+) -> Option<(
+    Vec<crate::execution::ExecutionDiagnostic>,
+    Option<crate::execution::EventPayload>,
+)> {
+    (execution.capability == super::devtask::RUN)
+        .then(|| super::devtask::reconcile_run(ctx, execution))
+}
+
+fn executions_reconcile(
+    ctx: &Context,
+    input: ReconcileInput,
+) -> Result<ReconcileReport, CapabilityError> {
+    let id = parse_id(&input.id)?;
+    let store = ctx.executions.store();
+    let execution = store
+        .get(&id)
+        .ok_or_else(|| CapabilityError::NotFound(format!("no execution {id} in this process")))?;
+    if execution.state != ExecutionState::UnknownOutcome {
+        return Err(CapabilityError::Refused(format!(
+            "not_unknown: {id} is {}; only an outcome that is not known is reconciled",
+            execution.state.as_str()
+        )));
+    }
+    let Some((found, outcome)) = evidence_of(ctx, &execution) else {
+        return Err(CapabilityError::Refused(format!(
+            "no_evidence: {} names no evidence its outcome can be read from; {id} stays of unknown outcome",
+            execution.capability
+        )));
+    };
+    let said = found.iter().map(|d| d.summary.clone()).collect();
+    let settled = store
+        .reconcile(&id, found, outcome)
+        .map_err(|e| CapabilityError::Refused(format!("{id}: {e}")))?;
+    Ok(ReconcileReport {
+        outcome: settled.state.as_str().to_string(),
+        found: said,
+        execution: ExecutionView::of(ctx, settled),
+    })
+}
+
 // ---------------------------------------------------------------- executions.report
 
 #[derive(Debug, Serialize, Deserialize, JsonSchema)]
@@ -883,6 +957,19 @@ pub fn module() -> ModuleDescriptor {
                 handler: executions_cancel,
             },
             capability! {
+                id: "executions.reconcile",
+                kind: CapabilityKind::Command,
+                title: "Reconcile an outcome that is not known",
+                description: "The one way out of `unknown_outcome` (I4885): read what the run left behind and say what was found, never run it again. For a `devtask.run` the evidence is its kept events (its validation and push steps), the commit `origin` holds on its branch (`git ls-remote`) and any delivery of it held here; each finding is said on the execution as an `execution.diagnostic` `reconciled`, and when they decide it the execution ends `succeeded` (origin holds its branch and its push or validation was kept passing; a delivery then opens it like any other run's) or `failed` (`validation_failed`, or `not_delivered` when origin holds no such branch and no push was kept). Evidence that decides nothing leaves it of unknown outcome with the findings said. Refused `not_unknown` for an execution whose outcome is known, and `no_evidence` for a capability that names no evidence. Changes this process's memory and its journal only.",
+                input: ReconcileInput,
+                output: ReconcileReport,
+                stability: Stability::BehaviorallyVerified,
+                exposure: Exposure { mcp: mcp("majordomus_execution_reconcile"), http: post("/api/v1/executions/reconcile"), cli: None },
+                tags: ["executions", "control-plane"],
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::TransientState },
+                handler: executions_reconcile,
+            },
+            capability! {
                 id: "executions.report",
                 kind: CapabilityKind::Command,
                 title: "Report an execution another process runs",
@@ -1006,6 +1093,12 @@ mod tests {
                 "executions.cancel",
                 Some("majordomus_execution_cancel"),
                 "/api/v1/executions/cancel",
+                CapabilityKind::Command,
+            ),
+            (
+                "executions.reconcile",
+                Some("majordomus_execution_reconcile"),
+                "/api/v1/executions/reconcile",
                 CapabilityKind::Command,
             ),
             (
@@ -1134,6 +1227,7 @@ mod tests {
                 "stream.ready",
                 "stream.heartbeat",
                 "stream.lagged",
+                "stream.resynced",
                 "stream.resync",
                 "stream.closing"
             ],

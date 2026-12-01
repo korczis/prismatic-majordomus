@@ -376,6 +376,13 @@ pub struct ImplementInput {
     /// absent, a day at most.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub deadline_minutes: Option<u64>,
+    /// Implement it again (I4885): with no key, the request starts under the next attempt's,
+    /// `implement-<issue>-attempt-<n>`, once the issue's latest run has ended or its outcome
+    /// is not known, so that it is a new execution and never the lost one; a latest run that
+    /// is still going is the answer, as it is without `again`. Without `again` and without a
+    /// key, a request is answered the latest attempt's run.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub again: bool,
 }
 
 impl BenchmarkCases for ImplementInput {
@@ -387,6 +394,7 @@ impl BenchmarkCases for ImplementInput {
                 issue,
                 idempotency_key: None,
                 deadline_minutes: None,
+                again: false,
             },
         )]
     }
@@ -550,6 +558,11 @@ pub struct WorkStartInput {
     /// subject, these issues and these keys, or nothing starts and the reason is given.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub confirmation: Option<String>,
+    /// Implement it again (I4885): each admitted issue whose latest run has ended, or whose
+    /// outcome is not known, is previewed and started under its next attempt's key
+    /// (`implement-<issue>-attempt-<n>`), never the key of the run before it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub again: bool,
 }
 
 impl BenchmarkCases for WorkStartInput {
@@ -862,6 +875,69 @@ pub fn default_key(issue: &str) -> String {
     format!("implement-{safe}")
 }
 
+/// The key of attempt `n` at implementing `issue` (I4885): the first is the default key,
+/// `implement-<issue>`, and each one after it `implement-<issue>-attempt-<n>`, so that
+/// implementing again is a new execution under a key nothing has used.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::devtask::attempt_key;
+/// assert_eq!(attempt_key("I4885", 1), "implement-I4885");
+/// assert_eq!(attempt_key("I4885", 2), "implement-I4885-attempt-2");
+/// ```
+pub fn attempt_key(issue: &str, n: u32) -> String {
+    if n <= 1 {
+        default_key(issue)
+    } else {
+        format!("{}-attempt-{n}", default_key(issue))
+    }
+}
+
+/// Which attempt at `issue` a key is: 1 for the default key, `n` for its `-attempt-<n>`; `None`
+/// for a key a client chose.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::devtask::attempt_of;
+/// assert_eq!(attempt_of("I1", "implement-I1"), Some(1));
+/// assert_eq!(attempt_of("I1", "implement-I1-attempt-3"), Some(3));
+/// assert_eq!(attempt_of("I1", "implement-I1-attempt-1"), None, "the first has no suffix");
+/// assert_eq!(attempt_of("I1", "click-7"), None);
+/// ```
+pub fn attempt_of(issue: &str, key: &str) -> Option<u32> {
+    let base = default_key(issue);
+    if key == base {
+        return Some(1);
+    }
+    key.strip_prefix(base.as_str())?
+        .strip_prefix("-attempt-")?
+        .parse()
+        .ok()
+        .filter(|n| *n >= 2)
+}
+
+/// Whether a run is still going: active, and not waiting for its outcome to be read.
+fn going(e: &crate::execution::Execution) -> bool {
+    e.state.is_active() && e.state != crate::execution::ExecutionState::UnknownOutcome
+}
+
+/// The key a request for `issue` that names none starts under (I4885): the latest attempt's,
+/// so that a reload, a double click or a second tab is answered the run that attempt started;
+/// with `again`, the next attempt's once the latest has ended or its outcome is not known.
+fn key_for(ctx: &Context, issue: &str, again: bool) -> String {
+    let latest = ctx
+        .executions
+        .store()
+        .list(None, Some(RUN), usize::MAX)
+        .into_iter()
+        .filter(|e| e.input.get("issue").and_then(Value::as_str) == Some(issue))
+        .filter_map(|e| Some((attempt_of(issue, e.idempotency_key.as_deref()?)?, e)))
+        .max_by_key(|(n, _)| *n);
+    match latest {
+        None => default_key(issue),
+        Some((n, e)) if !again || going(&e) => attempt_key(issue, n),
+        Some((n, _)) => attempt_key(issue, n + 1),
+    }
+}
+
 /// The branch an issue's work happens on: `feature/<id>-<slug>`, the form `worktree create
 /// --issue` names and the topology reads the issue back from; the id lowercased when the
 /// record has no slug.
@@ -1108,7 +1184,7 @@ fn implement(
     let key_text = input
         .idempotency_key
         .clone()
-        .unwrap_or_else(|| default_key(id));
+        .unwrap_or_else(|| key_for(ctx, id, input.again));
     let key = IdempotencyKey::parse(&key_text).map_err(CapabilityError::InvalidInput)?;
     let deadline = input
         .deadline_minutes
@@ -1149,7 +1225,9 @@ fn implement(
             )));
         }
     }
-    let existing = keyed.or_else(|| active_run_of(ctx, id));
+    // implementing again passes over a run whose outcome is not known: it is the lost run,
+    // and the next attempt is a new execution beside it (I4885)
+    let existing = keyed.or_else(|| active_run_of(ctx, id, input.again));
     let held = existing.clone().filter(|e| {
         e.state == crate::execution::ExecutionState::Queued && ctx.executions.is_held(&e.id)
     });
@@ -1289,14 +1367,16 @@ type Placed = (
     crate::execution::placement::Placement,
 );
 
-/// The active run of `issue` in this process, under whatever key.
-fn active_run_of(ctx: &Context, issue: &str) -> Option<crate::execution::Execution> {
+/// The active run of `issue` in this process, under whatever key; with `again`, only one that
+/// is still going, since one whose outcome is not known is what implementing again replaces.
+fn active_run_of(ctx: &Context, issue: &str, again: bool) -> Option<crate::execution::Execution> {
     ctx.executions
         .store()
         .list(None, Some(RUN), usize::MAX)
         .into_iter()
         .find(|e| {
-            e.state.is_active() && e.input.get("issue").and_then(Value::as_str) == Some(issue)
+            (if again { going(e) } else { e.state.is_active() })
+                && e.input.get("issue").and_then(Value::as_str) == Some(issue)
         })
 }
 
@@ -1660,6 +1740,7 @@ fn devtask_start(ctx: &Context, input: WorkStartInput) -> Result<WorkStartAnswer
             issue: a.issue.clone(),
             idempotency_key: Some(a.idempotency_key.clone()),
             deadline_minutes: None,
+            again: input.again,
         };
         match implement(ctx, &request, worker_of(ctx), &here, each) {
             Ok(done) => answer.started.push(done),
@@ -1690,7 +1771,7 @@ fn admission(
         AdmittedIssue {
             issue: issue.to_string(),
             title: planned.map(|p| p.title.clone()).unwrap_or_default(),
-            idempotency_key: key.map_or_else(|| default_key(issue), str::to_string),
+            idempotency_key: key.map_or_else(|| key_for(ctx, issue, input.again), str::to_string),
             branch: branch_of(issue, planned.map_or("", |p| p.slug.as_str())),
         }
     };
@@ -1988,10 +2069,18 @@ fn run_adapter(
         .execution_id()
         .map(|id| id.to_string())
         .unwrap_or_default();
-    let assignment =
+    // named beside the journal while it runs, so that a server after this one can stop it if
+    // this one is killed (I4885)
+    let named = p
+        .execution_id()
+        .and_then(|id| ctx.executions.store().worker_file(id));
+    let mut assignment =
         crate::worker::Assignment::new(execution, &input.worktree, prompt_of(ctx, input))
             .within(deadline)
             .bounded(bounds);
+    if let Some(file) = named {
+        assignment = assignment.named_in(file);
+    }
     let (outcome, usage) = crate::worker::run(&adapter, &assignment, p, secrets)
         .map_err(|e| CapabilityError::Internal(format!("the worker could not start: {e}")))?;
     let spent = format!("{} tokens, {} cents", usage.tokens, usage.cost_cents);
@@ -2002,6 +2091,13 @@ fn run_adapter(
         crate::worker::Outcome::BoundReached { .. } => {
             return Err(CapabilityError::Refused(format!(
                 "bound: {outcome}; nothing was validated or pushed"
+            )))
+        }
+        // a signal this run did not send: whatever stopped the worker is outside this server,
+        // and the run ends interrupted with every event it kept (I4885)
+        crate::worker::Outcome::Failed { exit: None } => {
+            return Err(CapabilityError::Internal(format!(
+                "interrupted: {outcome}, which this run did not send; every line it wrote is kept, and nothing was validated or pushed"
             )))
         }
         other => {
@@ -2074,6 +2170,171 @@ fn run_adapter(
         evidence: checks,
         pushed: Some(pushed),
     })
+}
+
+// ---------------------------------------------------------------- reconciling a run (I4885)
+
+/// The branch `branch` holds on `origin`, as `git ls-remote` answers it from `root`: the
+/// commit, `None` when origin has no such branch, or why origin could not be asked.
+fn remote_branch(root: &Path, branch: &str) -> Result<Option<String>, String> {
+    let mut cmd = std::process::Command::new("git");
+    cmd.arg("-C")
+        .arg(root)
+        .args(["ls-remote", "--heads", "origin"])
+        .arg(format!("refs/heads/{branch}"));
+    let ran = crate::process::run_bounded(
+        &mut cmd,
+        std::time::Duration::from_secs(30),
+        std::time::Duration::from_millis(50),
+    )
+    .map_err(|e| e.to_string())?;
+    if !ran.status.is_some_and(|s| s.success()) {
+        let said = String::from_utf8_lossy(&ran.stderr).trim().to_string();
+        return Err(if said.is_empty() {
+            "git ls-remote did not answer within 30 s".into()
+        } else {
+            said
+        });
+    }
+    Ok(String::from_utf8_lossy(&ran.stdout)
+        .split_whitespace()
+        .next()
+        .map(str::to_string))
+}
+
+/// What the evidence says of a run of [`RUN`] whose outcome is not known (I4885): what its
+/// kept events record of its `validation` and `push` steps, which commit `origin` holds on its
+/// branch, and whether a delivery of it is held here — each said as a finding — and the
+/// outcome they decide, if they decide one:
+///
+/// - its validation recorded failing: `failed` (`validation_failed`), nothing of it pushed;
+/// - origin holds its branch and its push or its validation was recorded passing: `succeeded`,
+///   with the branch at the commit origin holds, which a delivery opens like any other run's;
+/// - origin holds no such branch and no push was recorded: `failed` (`not_delivered`), its
+///   worktree keeping whatever it did;
+/// - anything else (origin cannot be asked, or holds a branch nothing of the run vouches for):
+///   no outcome; it stays of unknown outcome with what was found said.
+///
+/// Nothing is run again: the evidence is read, never made.
+pub(crate) fn reconcile_run(
+    ctx: &Context,
+    run: &crate::execution::Execution,
+) -> (
+    Vec<crate::execution::ExecutionDiagnostic>,
+    Option<crate::execution::EventPayload>,
+) {
+    use crate::execution::{EventPayload, ExecutionDiagnostic, ExecutionError};
+    let store = ctx.executions.store();
+    let mut kept = Vec::new();
+    let mut cursor = 0;
+    while let Some(page) = store.events(&run.id, cursor, 1_000) {
+        if page.events.is_empty() {
+            break;
+        }
+        cursor = page.last_sequence;
+        kept.extend(page.events);
+        if !page.more {
+            break;
+        }
+    }
+    let step = |name: &str| {
+        kept.iter().rev().find_map(|e| match &e.payload {
+            EventPayload::StepCompleted {
+                name: n,
+                ok,
+                detail,
+            } if n == name => Some((*ok, detail.clone().unwrap_or_default())),
+            _ => None,
+        })
+    };
+    let say = |summary: String| ExecutionDiagnostic {
+        severity: crate::model::Severity::Info,
+        code: "reconciled".into(),
+        summary,
+        detail: None,
+        suggestion: None,
+    };
+    let field = |k: &str| {
+        run.input
+            .get(k)
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_string()
+    };
+    let branch = field("branch");
+    let (pushed, validated) = (step("push"), step("validation"));
+    let root = Path::new(&ctx.index.repository.root);
+    let origin = remote_branch(root, &branch);
+    let delivery = store
+        .list(None, Some("devtask.deliver"), usize::MAX)
+        .into_iter()
+        .find(|d| d.input.get("execution").and_then(Value::as_str) == Some(run.id.as_str()));
+    let recorded = |what: &str, step: &Option<(bool, String)>| match step {
+        Some((ok, detail)) => format!(
+            "the kept events record its {what} {}: {detail}",
+            if *ok { "passing" } else { "failing" }
+        ),
+        None => format!("the kept events record no {what}"),
+    };
+    let mut found = vec![
+        say(recorded("validation", &validated)),
+        say(recorded("push", &pushed)),
+        say(match &origin {
+            Ok(Some(commit)) => format!("origin holds {branch} at {commit}"),
+            Ok(None) => format!("origin holds no branch {branch}"),
+            Err(why) => format!("origin could not be asked about {branch}: {why}"),
+        }),
+    ];
+    found.push(say(match &delivery {
+        Some(d) => format!(
+            "a delivery of this run is held here: {} ({})",
+            d.id,
+            d.state.as_str()
+        ),
+        None => "no delivery of this run is held here".into(),
+    }));
+    let failed = |code: &str, message: String| EventPayload::Failed {
+        error: ExecutionError {
+            code: code.into(),
+            message,
+            suggestion: Some("implement it again: a new attempt starts under its own key".into()),
+            correlation_id: run.id.to_string(),
+        },
+    };
+    let vouched = |step: &Option<(bool, String)>| step.as_ref().is_some_and(|(ok, _)| *ok);
+    let outcome = match (&validated, &origin) {
+        (Some((false, detail)), _) => Some(failed(
+            "validation_failed",
+            format!("reconciled from its kept events: its validation failed ({detail}), so it pushed nothing"),
+        )),
+        (_, Ok(Some(commit))) if vouched(&validated) || vouched(&pushed) => {
+            let report = RunReport {
+                issue: field("issue"),
+                worker: field("worker"),
+                worktree: field("worktree"),
+                ended: format!(
+                    "reconciled from evidence: origin holds {branch} at {commit}, which its kept events vouch for"
+                ),
+                elapsed_ms: 0,
+                usage: None,
+                evidence: Vec::new(),
+                pushed: Some(crate::worker::Pushed {
+                    remote: "origin".into(),
+                    branch: branch.clone(),
+                    commit: commit.clone(),
+                }),
+            };
+            Some(EventPayload::Completed {
+                output: serde_json::to_value(report).unwrap_or(Value::Null),
+            })
+        }
+        (_, Ok(None)) if !vouched(&pushed) => Some(failed(
+            "not_delivered",
+            format!("reconciled from evidence: origin holds no branch {branch} and no push was kept, so the run did not deliver its work; its worktree keeps whatever it did"),
+        )),
+        _ => None,
+    };
+    (found, outcome)
 }
 
 // ---------------------------------------------------------------- devtask.deliver (I4881)
@@ -2660,6 +2921,7 @@ mod tests {
             issue: issue.into(),
             idempotency_key: key.map(str::to_string),
             deadline_minutes: None,
+            again: false,
         }
     }
 
@@ -3019,6 +3281,7 @@ mod tests {
             id: id.into(),
             idempotency_key: None,
             confirmation: None,
+            again: false,
         }
     }
 
@@ -4653,5 +4916,420 @@ mod tests {
             "{said:?}"
         );
         assert_eq!(answer.worktree.as_deref(), Some("/w"));
+    }
+
+    // ------------------------------------------------------------ nothing is lost silently (I4885)
+
+    /// The key of each attempt, and the attempt of each key.
+    #[test]
+    fn each_attempt_has_its_own_key_and_a_key_names_its_attempt() {
+        assert_eq!(attempt_key("I0001", 0), "implement-I0001");
+        assert_eq!(attempt_key("I0001", 1), "implement-I0001");
+        assert_eq!(attempt_key("#7", 4), "implement--7-attempt-4");
+        assert_eq!(attempt_of("I0001", "implement-I0001-attempt-4"), Some(4));
+        assert_eq!(attempt_of("I0001", "implement-I0001-attempt-x"), None);
+        assert_eq!(attempt_of("I0001", "implement-I0001x"), None);
+        assert_eq!(attempt_of("I0001", "implement-I0002"), None);
+    }
+
+    /// Implementing again after a run ended, or after its outcome became unknown, starts a new
+    /// execution under the next attempt's key and leaves the run before it as it was; while a
+    /// run is still going, again and not, the answer is that run (I4885).
+    #[test]
+    fn implementing_again_starts_the_next_attempt_and_never_answers_the_run_before_it() {
+        let repo = planned_with(&[]);
+        let ctx = repo.context().unwrap();
+        let ask = |again: bool| {
+            let request = ImplementInput {
+                again,
+                ..request("I0001", None)
+            };
+            implement(
+                &ctx,
+                &request,
+                worker_of(&ctx),
+                &roomy(),
+                Default::default(),
+            )
+            .unwrap()
+        };
+        let id_of = |a: &ImplementAnswer| a.execution.as_ref().unwrap().view.execution.id.clone();
+        let snapshot = |id: &crate::execution::ExecutionId| {
+            serde_json::to_value(ctx.executions.store().get(id).unwrap()).unwrap()
+        };
+        let first = ask(false);
+        assert_eq!(first.idempotency_key, "implement-I0001");
+        let first_id = id_of(&first);
+        // still going: again is the same run
+        let same = ask(true);
+        assert_eq!(
+            (same.standing, id_of(&same)),
+            (ImplementStanding::Deduplicated, first_id.clone())
+        );
+        // ended: again is the next attempt, a new execution
+        let _ = ctx.executions.cancel(&first_id, "test");
+        let ended = snapshot(&first_id);
+        let second = ask(true);
+        assert_eq!(second.idempotency_key, "implement-I0001-attempt-2");
+        assert_eq!(second.standing, ImplementStanding::Queued);
+        let second_id = id_of(&second);
+        assert_ne!(second_id, first_id);
+        assert_eq!(
+            snapshot(&first_id),
+            ended,
+            "the first attempt's record is unchanged"
+        );
+        // without again, a request is answered the latest attempt's run
+        let plain = ask(false);
+        assert_eq!(
+            (plain.idempotency_key.as_str(), id_of(&plain)),
+            ("implement-I0001-attempt-2", second_id.clone())
+        );
+        // its outcome becomes unknown: a plain request is still answered it, nothing runs it
+        let store = ctx.executions.store();
+        store.publish(
+            &second_id,
+            crate::execution::EventPayload::Claimed {
+                holder: "a server that ended".into(),
+            },
+        );
+        store.publish(
+            &second_id,
+            crate::execution::EventPayload::UnknownOutcome {
+                error: crate::execution::ExecutionError {
+                    code: "unavailable".into(),
+                    message: "the server ended".into(),
+                    suggestion: None,
+                    correlation_id: second_id.to_string(),
+                },
+            },
+        );
+        let lost = snapshot(&second_id);
+        let answered = ask(false);
+        assert_eq!(
+            (answered.standing, id_of(&answered)),
+            (ImplementStanding::Deduplicated, second_id.clone())
+        );
+        // and implementing again is the third attempt, beside it
+        let third = ask(true);
+        assert_eq!(third.idempotency_key, "implement-I0001-attempt-3");
+        assert_ne!(id_of(&third), second_id);
+        assert_eq!(
+            snapshot(&second_id),
+            lost,
+            "the lost run's record is unchanged"
+        );
+        // a page's preview of implementing again names the attempt it would start under
+        let preview = devtask_start(
+            &ctx,
+            WorkStartInput {
+                again: true,
+                ..work(WorkKind::Issue, "I0001")
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            preview.admitted[0].idempotency_key, "implement-I0001-attempt-3",
+            "still going"
+        );
+        let token = preview.confirmation.unwrap().token;
+        let started = devtask_start(
+            &ctx,
+            WorkStartInput {
+                again: true,
+                ..confirmed(work(WorkKind::Issue, "I0001"), &token)
+            },
+        )
+        .unwrap();
+        assert_eq!(id_of(&started.started[0]), id_of(&third));
+    }
+
+    /// A worker ended by a signal this run did not send ends the run interrupted, and it was
+    /// named beside the journal while it ran (I4885).
+    #[test]
+    fn a_worker_stopped_by_a_signal_nobody_here_sent_ends_its_run_interrupted() {
+        let repo = planned_with(&[]);
+        let ctx = repo.context().unwrap();
+        let store = Arc::clone(ctx.executions.store());
+        store.open_journal(repo.root()).unwrap();
+        let id = crate::execution::ExecutionId::fresh();
+        store.create(
+            id.clone(),
+            RUN,
+            "A run",
+            serde_json::json!({}),
+            true,
+            crate::execution::Actor::of(crate::execution::ActorKind::Internal),
+            crate::execution::engine::repository_of(&ctx),
+        );
+        let inside = ctx.reporting(crate::execution::Progress::reporting(
+            Arc::clone(&store),
+            id.clone(),
+            Arc::new(std::sync::atomic::AtomicBool::new(false)),
+        ));
+        let dir = tempfile::tempdir().unwrap();
+        let file = store.worker_file(&id).unwrap();
+        let body = format!("sleep 0.3; cat '{}'; echo; kill -9 $$", file.display());
+        let killed = script(dir.path(), "killed.sh", &body);
+        let minute = std::time::Duration::from_secs(60);
+        match run_adapter(&inside, &bare_run(dir.path(), &killed), minute, &[]) {
+            Err(CapabilityError::Internal(m)) => assert!(
+                m.starts_with(
+                    "interrupted: the worker was ended by a signal, which this run did not send"
+                ),
+                "{m}"
+            ),
+            other => panic!("{other:?}"),
+        }
+        let named = events_of(&ctx, &id).into_iter().find_map(|e| match e {
+            crate::execution::EventPayload::Log { message, .. } if message.starts_with('{') => {
+                serde_json::from_str::<crate::execution::WorkerRecord>(&message).ok()
+            }
+            _ => None,
+        });
+        assert!(
+            named.is_some_and(|w| w.pid > 0),
+            "the worker was named while it ran"
+        );
+        assert!(!file.exists(), "and no longer once it ended");
+    }
+
+    /// A lost run of `devtask.run` on `branch`, its kept steps `steps`, as a restart leaves it.
+    fn lost_run(
+        ctx: &Context,
+        branch: &str,
+        steps: &[(&str, bool, &str)],
+    ) -> crate::execution::ExecutionId {
+        use crate::execution::EventPayload;
+        let store = ctx.executions.store();
+        let id = crate::execution::ExecutionId::fresh();
+        store.create(
+            id.clone(),
+            RUN,
+            "A run",
+            serde_json::json!({
+                "issue": "I0001", "branch": branch, "worktree": "/wt", "worker": "adapter:x",
+            }),
+            true,
+            crate::execution::Actor::of(crate::execution::ActorKind::Internal),
+            crate::execution::engine::repository_of(ctx),
+        );
+        store.publish(&id, EventPayload::Started);
+        for (name, ok, detail) in steps {
+            store.publish(
+                &id,
+                EventPayload::StepStarted {
+                    name: name.to_string(),
+                    title: name.to_string(),
+                },
+            );
+            store.publish(
+                &id,
+                EventPayload::StepCompleted {
+                    name: name.to_string(),
+                    ok: *ok,
+                    detail: Some(detail.to_string()),
+                },
+            );
+        }
+        store.publish(
+            &id,
+            EventPayload::UnknownOutcome {
+                error: crate::execution::ExecutionError {
+                    code: "unavailable".into(),
+                    message: "the server ended".into(),
+                    suggestion: None,
+                    correlation_id: id.to_string(),
+                },
+            },
+        );
+        id
+    }
+
+    fn reconcile(
+        ctx: &Context,
+        id: &crate::execution::ExecutionId,
+    ) -> Result<Value, CapabilityError> {
+        ctx.execute(
+            "executions.reconcile",
+            serde_json::json!({ "id": id.to_string() }),
+        )
+    }
+
+    /// What a lost run left behind decides its outcome, and what does not decide it is said
+    /// and leaves it unknown; nothing is run again (I4885).
+    #[test]
+    fn an_outcome_that_is_not_known_is_reconciled_from_what_the_run_left_behind() {
+        let repo = planned_with(&[]);
+        let forge = with_forge(&repo);
+        let ctx = repo.context().unwrap();
+        let git = |args: &[&str]| {
+            let out = std::process::Command::new("git")
+                .arg("-C")
+                .arg(repo.root())
+                .args(args)
+                .output()
+                .unwrap();
+            assert!(
+                out.status.success(),
+                "{}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+            String::from_utf8_lossy(&out.stdout).trim().to_string()
+        };
+        let head = git(&["rev-parse", "HEAD"]);
+        git(&[
+            "push",
+            "-q",
+            "origin",
+            "HEAD:refs/heads/feature/I0001-pushed",
+        ]);
+        git(&[
+            "push",
+            "-q",
+            "origin",
+            "HEAD:refs/heads/feature/I0001-unvouched",
+        ]);
+
+        // its push was kept, and origin holds the branch: succeeded, and deliverable
+        let pushed = lost_run(
+            &ctx,
+            "feature/I0001-pushed",
+            &[
+                ("validation", true, "1 command(s) passed"),
+                ("push", true, "feature/I0001-pushed at x"),
+            ],
+        );
+        let delivery = ctx.executions.store();
+        delivery.create(
+            crate::execution::ExecutionId::fresh(),
+            "devtask.deliver",
+            "Deliver",
+            serde_json::json!({ "execution": pushed.to_string() }),
+            true,
+            crate::execution::Actor::of(crate::execution::ActorKind::Internal),
+            crate::execution::engine::repository_of(&ctx),
+        );
+        let answer = reconcile(&ctx, &pushed).unwrap();
+        assert_eq!(answer["outcome"], "succeeded", "{answer}");
+        let found = answer["found"].to_string();
+        assert!(
+            found.contains(&format!("origin holds feature/I0001-pushed at {head}")),
+            "{found}"
+        );
+        assert!(found.contains("record its push passing"), "{found}");
+        assert!(
+            found.contains("a delivery of this run is held here"),
+            "{found}"
+        );
+        let run = ctx.executions.store().get(&pushed).unwrap();
+        let report: RunReport = serde_json::from_value(run.output.unwrap()).unwrap();
+        assert_eq!(report.pushed.unwrap().commit, head);
+        assert!(run.diagnostics.iter().all(|d| d.code == "reconciled"));
+
+        // its validation was kept failing: failed, nothing pushed by it
+        let invalid = lost_run(
+            &ctx,
+            "feature/I0001-invalid",
+            &[("validation", false, "`sh x` exited 1")],
+        );
+        let answer = reconcile(&ctx, &invalid).unwrap();
+        assert_eq!(answer["outcome"], "failed");
+        let error = ctx.executions.store().get(&invalid).unwrap().error.unwrap();
+        assert_eq!(error.code, "validation_failed");
+
+        // nothing kept, and origin holds no such branch: it did not deliver
+        let nothing = lost_run(&ctx, "feature/I0001-nothing", &[]);
+        let answer = reconcile(&ctx, &nothing).unwrap();
+        assert_eq!(answer["outcome"], "failed");
+        assert!(answer["found"]
+            .to_string()
+            .contains("origin holds no branch feature/I0001-nothing"));
+        assert!(answer["found"]
+            .to_string()
+            .contains("no delivery of this run is held here"));
+        assert_eq!(
+            ctx.executions
+                .store()
+                .get(&nothing)
+                .unwrap()
+                .error
+                .unwrap()
+                .code,
+            "not_delivered"
+        );
+
+        // origin holds a branch nothing of the run vouches for: said, and still unknown
+        let unvouched = lost_run(&ctx, "feature/I0001-unvouched", &[]);
+        let answer = reconcile(&ctx, &unvouched).unwrap();
+        assert_eq!(answer["outcome"], "unknown_outcome", "{answer}");
+        assert_eq!(
+            ctx.executions
+                .store()
+                .get(&unvouched)
+                .unwrap()
+                .diagnostics
+                .len(),
+            4
+        );
+
+        // an outcome that is known, a capability with no evidence, and no such run are refused
+        match reconcile(&ctx, &pushed) {
+            Err(CapabilityError::Refused(m)) => assert!(m.starts_with("not_unknown: "), "{m}"),
+            other => panic!("{other:?}"),
+        }
+        let demo = crate::execution::ExecutionId::fresh();
+        let store = ctx.executions.store();
+        store.create(
+            demo.clone(),
+            "executions.demonstrate",
+            "Demo",
+            serde_json::json!({}),
+            true,
+            crate::execution::Actor::of(crate::execution::ActorKind::Internal),
+            crate::execution::engine::repository_of(&ctx),
+        );
+        store.publish(&demo, crate::execution::EventPayload::Started);
+        store.publish(
+            &demo,
+            crate::execution::EventPayload::UnknownOutcome {
+                error: crate::execution::ExecutionError {
+                    code: "unavailable".into(),
+                    message: "m".into(),
+                    suggestion: None,
+                    correlation_id: demo.to_string(),
+                },
+            },
+        );
+        match reconcile(&ctx, &demo) {
+            Err(CapabilityError::Refused(m)) => assert!(m.starts_with("no_evidence: "), "{m}"),
+            other => panic!("{other:?}"),
+        }
+        assert!(matches!(
+            reconcile(&ctx, &crate::execution::ExecutionId::fresh()),
+            Err(CapabilityError::NotFound(_))
+        ));
+        assert!(matches!(
+            ctx.execute("executions.reconcile", serde_json::json!({ "id": "nope" })),
+            Err(CapabilityError::InvalidInput(_))
+        ));
+        drop(forge);
+
+        // a repository whose origin cannot be asked: said, and the outcome stays unknown
+        let alone = planned_with(&[]);
+        let ctx = alone.context().unwrap();
+        let lost = lost_run(
+            &ctx,
+            "feature/I0001-x",
+            &[("push", true, "feature/I0001-x at y")],
+        );
+        let answer = reconcile(&ctx, &lost).unwrap();
+        assert_eq!(answer["outcome"], "unknown_outcome");
+        assert!(
+            answer["found"]
+                .to_string()
+                .contains("origin could not be asked"),
+            "{answer}"
+        );
     }
 }

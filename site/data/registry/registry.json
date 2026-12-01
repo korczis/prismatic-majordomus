@@ -6,28 +6,28 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "f137150624c66f221baff5cac7cb7cabb674923303260cc492f13270d8e8c33b",
+    "fingerprint": "ec7c55e4b95945f1f92160c2a884170a0acbaba7034473d6cf31a16560040386",
     "summary": {
-      "total": 4171,
-      "builtin": 237,
+      "total": 4172,
+      "builtin": 238,
       "declarative": 3934,
       "by_kind": {
-        "command": 44,
+        "command": 45,
         "query": 193,
         "resource": 3934
       },
       "by_stability": {
-        "behaviorally_verified": 155,
+        "behaviorally_verified": 156,
         "experimental": 72,
         "implemented": 3944
       },
-      "mcp_tools": 220,
+      "mcp_tools": 221,
       "mcp_resources": 3992,
-      "http_routes": 224,
+      "http_routes": 225,
       "cli_commands": 130,
       "modules": 96,
       "benchmark_required": 189,
-      "benchmark_waived": 48,
+      "benchmark_waived": 49,
       "cached": 55
     },
     "builtin": [
@@ -18573,6 +18573,10 @@
                 "format": "uint64",
                 "minimum": 0,
                 "description": "How many minutes the worker's run may last before it fails on its deadline; 60 when\nabsent, a day at most."
+              },
+              "again": {
+                "type": "boolean",
+                "description": "Implement it again (I4885): with no key, the request starts under the next attempt's,\n`implement-<issue>-attempt-<n>`, once the issue's latest run has ended or its outcome\nis not known, so that it is a new execution and never the lost one; a latest run that\nis still going is the answer, as it is without `again`. Without `again` and without a\nkey, a request is answered the latest attempt's run."
               }
             },
             "required": [
@@ -21303,6 +21307,10 @@
                   "null"
                 ],
                 "description": "The confirmation a preview of exactly this work handed out. Absent, the answer is the\npreview and nothing starts; present, it must be one this server issued for this\nsubject, these issues and these keys, or nothing starts and the reason is given."
+              },
+              "again": {
+                "type": "boolean",
+                "description": "Implement it again (I4885): each admitted issue whose latest run has ended, or whose\noutcome is not known, is previewed and started under its next attempt's key\n(`implement-<issue>-attempt-<n>`), never the key of the run before it."
               }
             },
             "required": [
@@ -36015,7 +36023,14 @@
                     "type": "integer",
                     "format": "uint",
                     "minimum": 0,
-                    "description": "How many writes to the journal failed since this server started. A failed write never\nfails an execution; it is counted here and logged."
+                    "description": "How many writes to the journal failed since this server started. A failed write never\nfails an execution; it is counted here and logged, and the first one of each execution\nis said on it as an `execution.diagnostic` `journal_write_failed` (I4885)."
+                  },
+                  "closed": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Why this server stopped writing its journal, once it did (I4885): it no longer holds\nits checkout's lease, so the journal is its successor's to write. Absent while it\nwrites."
                   }
                 },
                 "required": [
@@ -36373,6 +36388,694 @@
           "effect": "read",
           "cancellable": false,
           "concurrency": "unrestricted"
+        },
+        "source_path": "apps/majordomus-cli/src/capability/builtin/executions.rs"
+      },
+      {
+        "id": "executions.reconcile",
+        "module": "executions",
+        "kind": "command",
+        "title": "Reconcile an outcome that is not known",
+        "description": "The one way out of `unknown_outcome` (I4885): read what the run left behind and say what was found, never run it again. For a `devtask.run` the evidence is its kept events (its validation and push steps), the commit `origin` holds on its branch (`git ls-remote`) and any delivery of it held here; each finding is said on the execution as an `execution.diagnostic` `reconciled`, and when they decide it the execution ends `succeeded` (origin holds its branch and its push or validation was kept passing; a delivery then opens it like any other run's) or `failed` (`validation_failed`, or `not_delivered` when origin holds no such branch and no push was kept). Evidence that decides nothing leaves it of unknown outcome with the findings said. Refused `not_unknown` for an execution whose outcome is known, and `no_evidence` for a capability that names no evidence. Changes this process's memory and its journal only.",
+        "input": {
+          "name": "ReconcileInput",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The execution's id: one whose outcome is not known."
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "description": "The input of `executions.reconcile`.",
+            "title": "ReconcileInput"
+          }
+        },
+        "output": {
+          "name": "ReconcileReport",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "outcome": {
+                "type": "string",
+                "description": "`succeeded` or `failed` when the evidence decided it, `unknown_outcome` when it did not."
+              },
+              "found": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "What was found, one line each, as the execution's own diagnostics now say it too."
+              },
+              "execution": {
+                "$ref": "#/$defs/ExecutionView",
+                "description": "The execution as it stands after."
+              }
+            },
+            "required": [
+              "outcome",
+              "found",
+              "execution"
+            ],
+            "description": "The answer of `executions.reconcile`: what the evidence said, and where it left the\nexecution.",
+            "title": "ReconcileReport",
+            "$defs": {
+              "ExecutionView": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/ExecutionId",
+                    "description": "The identity."
+                  },
+                  "capability": {
+                    "type": "string",
+                    "description": "The capability that ran, by its canonical id."
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "That capability's title, so a list needs no second lookup."
+                  },
+                  "state": {
+                    "$ref": "#/$defs/ExecutionState",
+                    "description": "Where it is."
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "description": "When it was accepted, RFC 3339 in UTC."
+                  },
+                  "started_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "When the handler was entered."
+                  },
+                  "finished_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "When it reached a final state."
+                  },
+                  "duration_ms": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "How long it ran, in milliseconds, once it has finished."
+                  },
+                  "input": {
+                    "description": "The input it was given, with every value the input schema marks sensitive replaced."
+                  },
+                  "output": {
+                    "description": "What the handler returned, for a succeeded execution and never before."
+                  },
+                  "error": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/ExecutionError"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Why it failed, for a failed execution and never before; why it was refused, for a\nrefused one; and why its outcome is not known, for one whose outcome is not."
+                  },
+                  "progress": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/ProgressView"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The last progress the handler reported."
+                  },
+                  "steps": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/StepView"
+                    },
+                    "description": "The steps it entered, in order."
+                  },
+                  "diagnostics": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ExecutionDiagnostic"
+                    },
+                    "description": "The findings it reported."
+                  },
+                  "last_sequence": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "The sequence number of the last event: the cursor a client subscribes from."
+                  },
+                  "event_count": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "How many events it has produced, including the ones no longer retained."
+                  },
+                  "events_truncated": {
+                    "type": "boolean",
+                    "description": "Whether the retained event history has lost its oldest entries to the bound."
+                  },
+                  "cancellable": {
+                    "type": "boolean",
+                    "description": "Whether asking to cancel this execution will do anything: the capability's policy."
+                  },
+                  "actor": {
+                    "$ref": "#/$defs/Actor",
+                    "description": "Who asked for it."
+                  },
+                  "repository": {
+                    "$ref": "#/$defs/RepositoryRef",
+                    "description": "Which repository it ran against."
+                  },
+                  "correlation_id": {
+                    "type": "string",
+                    "description": "The id used in this process's logs and tracing spans for this execution; the\nexecution id itself, carried under the name a reader of a log expects."
+                  },
+                  "idempotency_key": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The idempotency key the start was sent with, when it was sent with one: a repeated\nstart with this key answers this execution instead of starting another (I4000)."
+                  },
+                  "issue_claim": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/IssueClaim"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The issue it was started for, and the mesh claim it takes for it, when it was\nstarted for one (I4004)."
+                  },
+                  "links": {
+                    "$ref": "#/$defs/ExecutionLinks",
+                    "description": "Where to read more."
+                  }
+                },
+                "required": [
+                  "id",
+                  "capability",
+                  "title",
+                  "state",
+                  "created_at",
+                  "input",
+                  "last_sequence",
+                  "event_count",
+                  "events_truncated",
+                  "cancellable",
+                  "actor",
+                  "repository",
+                  "correlation_id",
+                  "links"
+                ],
+                "description": "One execution with the links to everything else about it."
+              },
+              "ExecutionId": {
+                "type": "string",
+                "description": "The identity of one execution: `x-<UTC timestamp>-<8 hex>`.\n\nThe shape is the layer's own — a task is `t-20260905034523-a9f1` — so that an id read\nin a log, a URL or a browser tab is recognisable as this repository's without a\ndependency on a UUID crate. The timestamp orders ids by creation for a reader; the\nsuffix, not the timestamp, is what makes two ids created in the same second differ."
+              },
+              "ExecutionState": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "authorizing",
+                    "description": "Accepted, and a policy decision on whether it may run has not been taken yet."
+                  },
+                  {
+                    "type": "string",
+                    "const": "queued",
+                    "description": "Accepted, and no worker has picked it up."
+                  },
+                  {
+                    "type": "string",
+                    "const": "claimed",
+                    "description": "A worker holds it and has not entered the handler yet."
+                  },
+                  {
+                    "type": "string",
+                    "const": "running",
+                    "description": "The handler is running."
+                  },
+                  {
+                    "type": "string",
+                    "const": "verifying",
+                    "description": "The handler returned, and what it produced is being checked."
+                  },
+                  {
+                    "type": "string",
+                    "const": "cancelling",
+                    "description": "Cancellation was asked for and the handler has not stopped yet."
+                  },
+                  {
+                    "type": "string",
+                    "const": "unknown_outcome",
+                    "description": "Whether the work happened is not known: the worker that ran it went silent or its\nanswer could not be read. Only a reconciliation moves it on, never a rerun."
+                  },
+                  {
+                    "type": "string",
+                    "const": "succeeded",
+                    "description": "The handler returned an output."
+                  },
+                  {
+                    "type": "string",
+                    "const": "failed",
+                    "description": "The handler returned an error, or the worker could not run it."
+                  },
+                  {
+                    "type": "string",
+                    "const": "cancelled",
+                    "description": "It stopped because it was asked to."
+                  },
+                  {
+                    "type": "string",
+                    "const": "refused",
+                    "description": "A policy refused it before it ran, at the request or when a worker claimed it."
+                  }
+                ],
+                "description": "Where an execution is in its life.\n\nThe transitions are the whole contract, and `ExecutionState::EDGES` is the one place\nthey are written down: `ExecutionState::may_move_to` reads it, the engine asks before\nevery change, the store refuses a move it does not allow, and a client that reads a\nfinal state never sees it move again.\n\n```text\n  authorizing     ──► queued | refused | failed | cancelled\n  queued          ──► running | claimed | refused | failed | cancelled\n  claimed         ──► running | queued | refused | failed | cancelling | unknown_outcome\n  running         ──► verifying | succeeded | failed | cancelling | unknown_outcome\n  verifying       ──► succeeded | failed | cancelling | unknown_outcome\n  cancelling      ──► cancelled | succeeded | failed | unknown_outcome\n  unknown_outcome ──► verifying | succeeded | failed | cancelled        (never running)\n  succeeded, failed, cancelled, refused: final\n```\n\nThe in-process engine moves `queued ──► running` directly: it claims an execution and\nenters its handler in the same instant, so `claimed` would be a state no client could\nobserve. `authorizing`, `claimed`, `verifying`, `refused` and `unknown_outcome` are\nentered by a worker that decides, holds, checks or loses an execution in its own time\n(Mission Control B3): a policy decision before the queue, a lease on a queued ticket, a\ncheck of what the handler produced, a refusal, and a run whose outcome cannot be read.\n\n`unknown_outcome` is the one state a retry may not leave by running again. Whether the\nwork happened is not known, so the next move is a reconciliation that reads evidence\n— to `verifying`, or straight to the outcome it found — and never `running`."
+              },
+              "ExecutionError": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "description": "`invalid_input`, `not_found`, `refused`, `forbidden`, `conflict`, `internal`, `cancelled`,\n`unavailable`."
+                  },
+                  "message": {
+                    "type": "string",
+                    "description": "What went wrong, for a person."
+                  },
+                  "suggestion": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "What to do about it, when there is something."
+                  },
+                  "correlation_id": {
+                    "type": "string",
+                    "description": "The execution this failure belongs to, so a log line and a UI agree."
+                  }
+                },
+                "required": [
+                  "code",
+                  "message",
+                  "correlation_id"
+                ],
+                "description": "Why an execution ended badly, in the repository's diagnostic vocabulary rather than in\nRust's: a code a program branches on, a sentence a person reads, and where to look.\n\nA panic message and a backtrace are never in here. The engine catches a panicking\nhandler and reports `internal` with the execution's correlation id; the panic itself is\non the process's own error stream, where the operator running the server can read it."
+              },
+              "ProgressView": {
+                "type": "object",
+                "properties": {
+                  "current": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Units done."
+                  },
+                  "total": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Units in total, when the handler knows how many."
+                  },
+                  "message": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "What is being done, for a reader."
+                  }
+                },
+                "required": [
+                  "current"
+                ],
+                "description": "How far along an execution is."
+              },
+              "StepView": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "A stable name, unique within the execution."
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "One line for a reader."
+                  },
+                  "state": {
+                    "$ref": "#/$defs/StepState",
+                    "description": "Where it stands."
+                  },
+                  "started_at": {
+                    "type": "string",
+                    "description": "When it was entered, RFC 3339 in UTC."
+                  },
+                  "finished_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "When it finished, when it has."
+                  },
+                  "detail": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "What it said when it finished, when it said anything."
+                  }
+                },
+                "required": [
+                  "name",
+                  "title",
+                  "state",
+                  "started_at"
+                ],
+                "description": "One named phase of an execution, as the handler reported it."
+              },
+              "StepState": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "running",
+                    "description": "Entered and not finished."
+                  },
+                  {
+                    "type": "string",
+                    "const": "completed",
+                    "description": "Finished, and what it was asked to do happened."
+                  },
+                  {
+                    "type": "string",
+                    "const": "failed",
+                    "description": "Finished, and it did not."
+                  }
+                ],
+                "description": "Where a step of an execution stands."
+              },
+              "ExecutionDiagnostic": {
+                "type": "object",
+                "properties": {
+                  "severity": {
+                    "$ref": "#/$defs/Severity",
+                    "description": "How bad."
+                  },
+                  "code": {
+                    "type": "string",
+                    "description": "A stable machine-readable code."
+                  },
+                  "summary": {
+                    "type": "string",
+                    "description": "One line, for a person."
+                  },
+                  "detail": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The rest, when there is more."
+                  },
+                  "suggestion": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "What to do about it, when there is something."
+                  }
+                },
+                "required": [
+                  "severity",
+                  "code",
+                  "summary"
+                ],
+                "description": "A structured finding an execution reported on its way, distinct from its outcome."
+              },
+              "Severity": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "info",
+                    "description": "Worth knowing; changes nothing."
+                  },
+                  {
+                    "type": "string",
+                    "const": "warning",
+                    "description": "Something to look at; the object is still served."
+                  },
+                  {
+                    "type": "string",
+                    "const": "error",
+                    "description": "The file is excluded and the index is degraded."
+                  }
+                ],
+                "description": "How bad a diagnostic is. `Error` excludes the file it concerns from the index and puts\nthe index into the degraded state; `Warning` and `Info` do neither."
+              },
+              "Actor": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "$ref": "#/$defs/ActorKind",
+                    "description": "Where the request came from."
+                  },
+                  "peer": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The peer id, for a call that arrived through an MCP session."
+                  },
+                  "pid": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint32",
+                    "minimum": 0,
+                    "description": "The process that ran it, for an execution another process ran and reported to this\none: the work happened there, and this process holds what it was told about it."
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "description": "Who asked, and which peer they are when this process knows."
+              },
+              "ActorKind": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "http",
+                    "description": "An HTTP client, which includes the Cockpit."
+                  },
+                  {
+                    "type": "string",
+                    "const": "mcp",
+                    "description": "An MCP client attached to this process."
+                  },
+                  {
+                    "type": "string",
+                    "const": "cli",
+                    "description": "A command line: this process's own, or `majordomus run` in another process of the\nsame checkout that reported its execution to this server, with its pid."
+                  },
+                  {
+                    "type": "string",
+                    "const": "internal",
+                    "description": "This executable's own tests and benchmarks."
+                  }
+                ],
+                "description": "Who asked for the execution. Not an authorisation decision — this server authenticates\nnobody — but a fact worth carrying into the audit line and the UI."
+              },
+              "RepositoryRef": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The repository's name: the last component of its root."
+                  },
+                  "id": {
+                    "type": "string",
+                    "description": "The stable identity two processes over one checkout both compute."
+                  },
+                  "branch": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The branch checked out, when git can say."
+                  }
+                },
+                "required": [
+                  "name",
+                  "id"
+                ],
+                "description": "Which repository, and which checkout of it, an execution ran against.\n\nAn execution is never run against \"wherever this process happens to be\": the engine\nstamps the repository the index was read from, and a request that names a different one\nis refused. The path itself is not here — this value is served to whoever can reach the\nsocket, and where the checkout sits on the host is of no use to them."
+              },
+              "IssueClaim": {
+                "type": "object",
+                "properties": {
+                  "issue": {
+                    "type": "string",
+                    "description": "The issue, as the start named it."
+                  },
+                  "standing": {
+                    "$ref": "#/$defs/ClaimStanding",
+                    "description": "Where the claim stands."
+                  },
+                  "scope": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The repository paths claimed: the issue record's `scope`, or `issue/<id>` when the\nrecord declares none or is not in this checkout."
+                  },
+                  "key": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The mesh claim's key, `<stream>/<claim>`, once one was taken."
+                  },
+                  "session": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The mesh session the claim belongs to, once one was opened: `execution-<id>`."
+                  },
+                  "detail": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "What there is to say: why it ran unclaimed, who holds the scope it was refused, why\nthe claim is kept, or that a release did not go through."
+                  }
+                },
+                "required": [
+                  "issue",
+                  "standing"
+                ],
+                "description": "The issue an execution works for and the mesh claim it holds for it (I4004): the issue,\nthe scope claimed, the claim's key while there is one, and where it stands.\n\n```\nuse majordomus_cli::execution::{ClaimStanding, IssueClaim};\nlet wanted = IssueClaim::wanted(\"I4004\");\nassert_eq!(wanted.standing, ClaimStanding::Wanted);\nassert!(wanted.scope.is_empty() && wanted.key.is_none());\nlet json = serde_json::to_value(&wanted).unwrap();\nassert_eq!(json, serde_json::json!({ \"issue\": \"I4004\", \"standing\": \"wanted\" }));\n```"
+              },
+              "ClaimStanding": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "wanted",
+                    "description": "Started for an issue; the claim is taken when a worker picks it up."
+                  },
+                  {
+                    "type": "string",
+                    "const": "held",
+                    "description": "The exclusive claim is held, and the handler runs under it."
+                  },
+                  {
+                    "type": "string",
+                    "const": "released",
+                    "description": "The claim was given back when the execution reached its final state."
+                  },
+                  {
+                    "type": "string",
+                    "const": "kept",
+                    "description": "The outcome is not known, so the claim is kept: whether the work happened is still\nto be read, and the scope is not free until it has been."
+                  },
+                  {
+                    "type": "string",
+                    "const": "unclaimed",
+                    "description": "No mesh cooperation runs in this process, so it ran without a claim. Said, never a\nfailure."
+                  },
+                  {
+                    "type": "string",
+                    "const": "refused",
+                    "description": "Another session holds an exclusive claim on the scope; the execution was refused and\nnothing ran."
+                  }
+                ],
+                "description": "Where the mesh claim of an execution started for an issue stands (I4004).\n\n```text\n  wanted ──► held ──► released            the run reached a final state\n                 └──► kept                its outcome is not known: the claim stays\n         ──► unclaimed                    no mesh runs here: it ran without a claim\n         ──► refused                      another session holds the scope: nothing ran\n```\n\n```\nuse majordomus_cli::execution::ClaimStanding;\nlet word = serde_json::to_value(ClaimStanding::Kept).unwrap();\nassert_eq!(word, \"kept\");\nlet back: ClaimStanding = serde_json::from_value(\"unclaimed\".into()).unwrap();\nassert_eq!(back, ClaimStanding::Unclaimed);\n```"
+              },
+              "ExecutionLinks": {
+                "type": "object",
+                "properties": {
+                  "self": {
+                    "type": "string",
+                    "description": "The snapshot: `GET /api/v1/executions/get?id=…`."
+                  },
+                  "events": {
+                    "type": "string",
+                    "description": "The retained history: `GET /api/v1/executions/events?id=…`."
+                  },
+                  "cancel": {
+                    "type": "string",
+                    "description": "Where to ask it to stop: `POST /api/v1/executions/cancel`."
+                  },
+                  "websocket": {
+                    "type": "string",
+                    "description": "The live channel, from the beginning: `GET /events?execution=…`."
+                  },
+                  "cockpit": {
+                    "type": "string",
+                    "description": "The page a person opens."
+                  }
+                },
+                "required": [
+                  "self",
+                  "events",
+                  "cancel",
+                  "websocket",
+                  "cockpit"
+                ],
+                "description": "Where to read more about one execution, in this server's own terms.\n\nEvery value is derived from the registry's declared routes and from the live channel's\nown constant, so a route that moves moves here too and no client holds a path this\nserver does not serve."
+              }
+            }
+          }
+        },
+        "provenance": {
+          "source": "builtin",
+          "module": "majordomus_cli::capability::builtin::executions"
+        },
+        "exposure": {
+          "mcp": {
+            "tool": "majordomus_execution_reconcile"
+          },
+          "http": {
+            "method": "POST",
+            "path": "/api/v1/executions/reconcile"
+          }
+        },
+        "availability": "runtime",
+        "visibility": "public",
+        "stability": "behaviorally_verified",
+        "tags": [
+          "executions",
+          "control-plane"
+        ],
+        "benchmark": {
+          "policy": "waived",
+          "reason": "transient_state"
+        },
+        "cache": {
+          "policy": "disabled"
+        },
+        "execution": {
+          "effect": "process_state",
+          "cancellable": false,
+          "concurrency": "serial"
         },
         "source_path": "apps/majordomus-cli/src/capability/builtin/executions.rs"
       },
@@ -101796,7 +102499,7 @@
         "description": "Running a capability of this registry as work that can be watched: started, followed event by event over the live channel, read back afterwards, and asked to stop. One plane per checkout: `majordomus run` executes in its own process and reports the execution to the server already serving the checkout, so that server lists it beside its own; with no server it says that nothing else can see the run. In memory; an execution does not outlive the server that holds it.",
         "stability": "behaviorally_verified",
         "source": "builtin",
-        "capabilities": 8,
+        "capabilities": 9,
         "capability_ids": [
           "executions.cancel",
           "executions.demonstrate",
@@ -101804,6 +102507,7 @@
           "executions.get",
           "executions.list",
           "executions.protocol",
+          "executions.reconcile",
           "executions.report",
           "executions.start"
         ],
@@ -102679,7 +103383,7 @@
     ]
   },
   "index": {
-    "fingerprint": "b1bc7b431628740e6957ca2b4cb4876d20e2d3d2d573e8b1a09b1aeaef00a3b9",
+    "fingerprint": "ce8c4b40c16e66514cbd9bff3b0f44c273c7dae65780a26b9d1e4f9f4a280745",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -110147,7 +110851,7 @@
         "title": "Executions — watching a capability call happen",
         "path": "docs/EXECUTIONS.md",
         "source_class": "document",
-        "bytes": 55117
+        "bytes": 63934
       },
       {
         "uri": "majordomus://document/docs/EXTRACTION_REPORT.md",
@@ -129120,7 +129824,7 @@
         "path": ".ai/repo/project/issues/I4885.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3583
+        "bytes": 4127
       },
       {
         "uri": "majordomus://issue/I4886",
@@ -144161,7 +144865,7 @@
         "identity": "test/cases/620_mcp_tools_are_invoked_and_answer.sh",
         "path": "test/cases/620_mcp_tools_are_invoked_and_answer.sh",
         "source_class": "case",
-        "bytes": 26508
+        "bytes": 27308
       },
       {
         "uri": "majordomus://test/test/cases/623_a_ref_verdict_needs_the_refs.sh",
@@ -183921,6 +184625,23 @@
         "output": "ProtocolReport"
       },
       {
+        "name": "majordomus_execution_reconcile",
+        "id": "executions.reconcile",
+        "title": "Reconcile an outcome that is not known",
+        "description": "The one way out of `unknown_outcome` (I4885): read what the run left behind and say what was found, never run it again. For a `devtask.run` the evidence is its kept events (its validation and push steps), the commit `origin` holds on its branch (`git ls-remote`) and any delivery of it held here; each finding is said on the execution as an `execution.diagnostic` `reconciled`, and when they decide it the execution ends `succeeded` (origin holds its branch and its push or validation was kept passing; a delivery then opens it like any other run's) or `failed` (`validation_failed`, or `not_delivered` when origin holds no such branch and no push was kept). Evidence that decides nothing leaves it of unknown outcome with the findings said. Refused `not_unknown` for an execution whose outcome is known, and `no_evidence` for a capability that names no evidence. Changes this process's memory and its journal only.",
+        "kind": "command",
+        "read_only": false,
+        "effect": "process_state",
+        "hints": {
+          "read_only": false,
+          "destructive": false,
+          "idempotent": false,
+          "open_world": false
+        },
+        "input": "ReconcileInput",
+        "output": "ReconcileReport"
+      },
+      {
         "name": "majordomus_execution_start",
         "id": "executions.start",
         "title": "Start a capability as an execution",
@@ -187274,6 +187995,12 @@
         "path": "/api/v1/executions/protocol",
         "id": "executions.protocol",
         "kind": "query"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/executions/reconcile",
+        "id": "executions.reconcile",
+        "kind": "command"
       },
       {
         "method": "POST",
@@ -198070,6 +198797,30 @@
           "cases": 1
         },
         {
+          "subject": "executions.reconcile",
+          "module": "executions",
+          "transport": "direct",
+          "state": "waived",
+          "cases": 0,
+          "reason": "transient_state"
+        },
+        {
+          "subject": "executions.reconcile",
+          "module": "executions",
+          "transport": "mcp",
+          "state": "waived",
+          "cases": 0,
+          "reason": "transient_state"
+        },
+        {
+          "subject": "executions.reconcile",
+          "module": "executions",
+          "transport": "http",
+          "state": "waived",
+          "cases": 0,
+          "reason": "transient_state"
+        },
+        {
           "subject": "executions.report",
           "module": "executions",
           "transport": "direct",
@@ -201462,24 +202213,24 @@
       ],
       "tallies": {
         "direct": {
-          "required": 237,
+          "required": 238,
           "covered": 189,
           "missing": 0,
-          "waived": 48,
+          "waived": 49,
           "inapplicable": 0
         },
         "http": {
-          "required": 224,
+          "required": 225,
           "covered": 187,
           "missing": 0,
-          "waived": 37,
+          "waived": 38,
           "inapplicable": 0
         },
         "mcp": {
-          "required": 220,
+          "required": 221,
           "covered": 184,
           "missing": 0,
-          "waived": 36,
+          "waived": 37,
           "inapplicable": 0
         },
         "system": {
@@ -201490,10 +202241,10 @@
           "inapplicable": 0
         },
         "total": {
-          "required": 695,
+          "required": 698,
           "covered": 574,
           "missing": 0,
-          "waived": 121,
+          "waived": 124,
           "inapplicable": 0
         }
       }
