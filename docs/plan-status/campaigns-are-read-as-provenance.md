@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [campaigns-are-read-as-provenance](https://majordomus.dev/plan/campaigns-are-read-as-provenance/) | PLANNED | 0/4 | 1 | 3 | 0 | 0 | 0 | campaign is a kind; records cite campaigns through provenance and campaigns list what cites them; one command adds a pack safely; an execution of a record that cites a campaign pins the revision it ran. |
+| [campaigns-are-read-as-provenance](https://majordomus.dev/plan/campaigns-are-read-as-provenance/) | PLANNED | 0/5 | 2 | 3 | 0 | 0 | 0 | campaign is a kind; records cite campaigns through provenance and campaigns list what cites them; one command adds a pack safely; an execution of a record that cites a campaign pins the revision it ran. |
 
 ## Issues
 
@@ -19,6 +19,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3168](https://majordomus.dev/plan/i3168/) | BLOCKED | 1 | I3167 | An intent, milestone or issue cites the campaign that drove it, and a campaign answers which records cite it |
 | [I3169](https://majordomus.dev/plan/i3169/) | BLOCKED | 1 | I3167 | A new pack enters campaigns/ through one command that checks the archive before writing a byte |
 | [I3170](https://majordomus.dev/plan/i3170/) | BLOCKED | 2 | I3168 | An execution of a record that cites a campaign pins the revision it ran, and a later revision changes nothing about it |
+| [I4860](https://majordomus.dev/plan/i4860/) | READY | 0 | — | The owner-packs planning branch (I2130-I2231) lands or is retired, and an unknown command lists the executable's commands under an issue of its own |
 
 ## Findings
 
@@ -27,7 +28,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3167` | shares share/allow with I3280; they may not run concurrently |
 | WARN | `scope_conflict` | `I3167` | shares apps/majordomus-cli/src/metadata/mod.rs with I3312; they may not run concurrently |
 | WARN | `scope_conflict` | `I3167` | shares test/cases/340_a_brief_is_kept_as_received.sh with I3318; they may not run concurrently |
-| WARN | `scope_conflict` | `I3167` | shares share/allow with I3395; they may not run concurrently |
 | WARN | `scope_conflict` | `I3167` | shares test/cases/340_a_brief_is_kept_as_received.sh with I3448; they may not run concurrently |
 | WARN | `scope_conflict` | `I3167` | shares test/cases/340_a_brief_is_kept_as_received.sh with I3607; they may not run concurrently |
 | WARN | `scope_conflict` | `I3167` | shares share/allow with I3763; they may not run concurrently |
