@@ -1,0 +1,38 @@
+id: I4918
+milestone: landing-survives-any-session
+title: "A train member that GitHub reports DIRTY only on merge=derived paths is train-ready: the integration assessment says so and names the paths, instead of asking for master to be merged in"
+slug: a-derived-only-dirty-member-is-train-ready
+priority: p1
+profile: implementation
+parallel_safe: true
+serves: []
+objective: "The integration assessment tells apart a pull request that lands alone from a train member (a pull request labelled hold, landed by its train's combined top). When a train member's only conflicts with master are on paths master's .gitattributes marks merge=derived, the assessment calls it train-ready rather than needs_refresh, and it names those derived-only paths, so the landing seat and the rebaser skill can see why no master merge is owed. A pull request that lands alone, in the same state, still needs master merged in, because GitHub's own merge does not run the derived driver. A member with a conflict on an authored path is still conflicting."
+why: "The landing seat (session prismatic-majordomus-84) approved this on 2026-12-01: a member that is DIRTY only on merge=derived paths is train-ready, because the combined top merges each member pinned to its head and then re-derives on the merged tree (the derived merge driver plus scripts/derive). Conflicts in derived files (site/, generated share files, derived .ai indexes, delivery.json, artifacts.json, CHANGELOG) cost the top nothing. The seat's own lesson, derived-only-dirty-needs-no-master-merge, records 2026-11-28: the repair lanes merged origin/master into every pull request after every master move (after a6ec546, then after 54fcf798031, which carried only the v1.4.0 release record). Each re-merge cost 25-35 minutes: the wait for the derive lock, a 13-35 minute derive, the commit hook (doctor about 5 minutes) and a 6-11 minute pre-push. The pull requests read DIRTY again within an hour. The seat's practice since then has been to run git merge-tree --write-tree --name-only origin/master against the head, and merge master only when an authored file conflicts. That practice lives in a session's notes, while the engine and the rebaser skill still ask for the merge."
+current_state: "Measured at origin/master ce920ad21fc on 2026-12-01. apps/majordomus-cli/src/integration/relation.rs:217 drops conflicts on derived paths before it decides the relation, so a head whose authored change is not on master and whose only conflicts are derived is RelationToMaster::Behind (relation.rs:275). Behind carries behind and authored only (model.rs:286); which derived paths conflicted is not recorded. The Freshness gate in classify.rs (around :1596) turns every same-repository Behind into PullRequestDisposition::NeedsRefresh with the next step 'bring master in with the derived merge driver, derive, push; CI runs again', whether or not the pull request is a train member. A hold label (LABEL_POLICY, classify.rs:116) makes the disposition blocked, but the gate answers still say the freshness gate fails. The rebaser skill (.ai/repo/skills/rebaser/SKILL.md, the strategy table in step 2) maps needs_refresh with relation behind, conflicts only on merge=derived paths, to 'merge master in' for every pull request."
+desired_state: "RelationToMaster::Behind records the derived paths that conflicted (an additive field, absent when empty). For a pull request labelled hold whose relation is Behind and whose conflicts are all on derived paths, the Freshness gate passes. Its answer and the assessment's reasons name the pull request train-ready, with the derived-only paths, and the next step says the combined top re-derives them. prs status, prs repair and prs trains show it. A pull request without the hold label in the same state is still needs_refresh. A conflict on any authored path is still conflicting. The rebaser skill's row states the same rule and names this issue as its enforcement."
+scope:
+  - ".ai/repo/project/issues/I4918.yaml"
+  - ".ai/repo/skills/rebaser/SKILL.md"
+  - "apps/majordomus-cli/src/integration/model.rs"
+  - "apps/majordomus-cli/src/integration/relation.rs"
+  - "apps/majordomus-cli/src/integration/classify.rs"
+  - "apps/majordomus-cli/src/integration/train.rs"
+  - "docs/INTEGRATION.md"
+  - "test/cases/4915_a_derived_only_dirty_member_is_train_ready.sh"
+non_scope:
+  - "A pull request that lands alone: GitHub's own merge does not run the derived driver, so it still owes master merged in"
+  - "A member whose own tests need code that master has and the head lacks: its owner still merges master in, and the assessment cannot see that need"
+  - "Lines a repository's tooling recomputes in hand-written files (I4597)"
+  - "Version-line conflicts under allocation at landing (ADR 0134), which relation.rs already clears"
+acceptance_criteria:
+  - "The integration assessment reports a train member (labelled hold) that conflicts with master only on merge=derived paths as train-ready, not needs_refresh, and names those derived-only paths in its reasons and in prs status --json"
+  - "A case under test/cases builds a fixture repository: a member branch whose only conflict with master is on a merge=derived path is assessed train-ready with that path named; a member with a conflict on an authored path is still conflicting; the same derived-only branch without the hold label is still needs_refresh"
+  - "Negative control: the case fails against origin/master ce920ad21fc, where the derived-only member is needs_refresh"
+  - "The rebaser skill's strategy row says a train member DIRTY only on merge=derived paths needs nothing, that a pull request landing alone still needs master merged in, and names I4918 as the enforcement"
+validation:
+  - "bin/majordomus plan validate"
+  - "MJ_TEST_JOBS=2 bash test/run.sh 4915_a_derived_only_dirty_member_is_train_ready 911_repair_decides_and_moves_nothing 912_repair_acts_under_the_lease_and_the_trail"
+evidence_required:
+  - "a_derived_only_dirty_member_is_train_ready"
+depends_on: []
+created_at: 2026-12-01

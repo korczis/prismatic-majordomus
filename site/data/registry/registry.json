@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "5a4c3664b6a62c6ba91fb98689d206c5e5ad9ad415d7bf6a5c1e15c66d739f87",
+    "fingerprint": "395d8af342f856b8deac26b9c6bcf8c85a4efb32ba34d5cdfdb1b58faf1ad690",
     "summary": {
-      "total": 4152,
+      "total": 4153,
       "builtin": 235,
-      "declarative": 3917,
+      "declarative": 3918,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3917
+        "resource": 3918
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3927
+        "implemented": 3928
       },
       "mcp_tools": 219,
-      "mcp_resources": 3975,
+      "mcp_resources": 3976,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1335,
+        "capabilities": 1336,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "4e4fc4e7b112e3a666face2bc9fd82f02205d60a82c10201c3dd8bdcb1f5347c",
+    "fingerprint": "250f0be21eb89ebd5ad2dfbd2f4a15676a61800cefd44c493634fd7fadfd2f47",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1335,
+      "issue": 1336,
       "knowledge": 233,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 147709
+        "bytes": 147955
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127202,6 +127202,17 @@
         "bytes": 5843
       },
       {
+        "uri": "majordomus://issue/I4918",
+        "kind": "issue",
+        "identity": "I4918",
+        "title": "A train member that GitHub reports DIRTY only on merge=derived paths is train-ready: the integration assessment says so and names the paths, instead of asking for master to be merged in",
+        "description": "The integration assessment tells apart a pull request that lands alone from a train member (a pull request labelled hold, landed by its train's combined top). When a train member's only conflicts with master are on paths master's .gitattributes marks merge=derived, the assessment calls it train-ready rather than needs_refresh, and it names those derived-only paths, so the landing seat and the rebaser skill can see why no master merge is owed. A pull request that lands alone, in the same state, still needs master merged in, because GitHub's own merge does not run the derived driver. A member with a conflict on an authored path is still conflicting.",
+        "path": ".ai/repo/project/issues/I4918.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 6031
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -137525,7 +137536,7 @@
         "path": ".ai/repo/skills/rebaser/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 7271,
+        "bytes": 8044,
         "tags": [
           "integration",
           "merge",
@@ -144128,7 +144139,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1335
+      "objects": 1336
     },
     {
       "name": "knowledge",
