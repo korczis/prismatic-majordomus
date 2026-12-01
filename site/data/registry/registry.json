@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "023b5234d1ec3be978795edace8f6b01aa1acf1afd7c8e790945913e02d6729f",
+    "fingerprint": "c00db7cd0d8b88ff7ccf3b9552eff2003f770596ac1d9b0f5d9750e1470d37e9",
     "summary": {
-      "total": 4152,
+      "total": 4165,
       "builtin": 235,
-      "declarative": 3917,
+      "declarative": 3930,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3917
+        "resource": 3930
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3927
+        "implemented": 3940
       },
       "mcp_tools": 219,
-      "mcp_resources": 3975,
+      "mcp_resources": 3988,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1335,
+        "capabilities": 1348,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "99dcc824676ca938d989e5dcd916996b9b02a2d2447312175b775012753dad2f",
+    "fingerprint": "3ab3eb0b74243425fc473656a4fd0a530a32c7266ca543630bfe198f75f009c5",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1335,
+      "issue": 1348,
       "knowledge": 233,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 147588
+        "bytes": 149300
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127202,6 +127202,149 @@
         "bytes": 5843
       },
       {
+        "uri": "majordomus://issue/I4848",
+        "kind": "issue",
+        "identity": "I4848",
+        "title": "The four finished branches without a pull request of 2026-10-10 land or are retired with their bytes kept",
+        "description": "Each stranded branch below and the ids it carries (I1993, I1994, I2109) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+        "path": ".ai/repo/project/issues/I4848.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4202
+      },
+      {
+        "uri": "majordomus://issue/I4849",
+        "kind": "issue",
+        "identity": "I4849",
+        "title": "The every-session-joins-the-mesh slices I2285-I2287 and I2290-I2292 land or are retired against what master already does",
+        "description": "Each stranded branch below and the ids it carries (I2285, I2286, I2287, I2290, I2291, I2292) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+        "path": ".ai/repo/project/issues/I4849.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4318
+      },
+      {
+        "uri": "majordomus://issue/I4850",
+        "kind": "issue",
+        "identity": "I4850",
+        "title": "The prevention branches of 2026-10-10 (I2293, I2294, I2295, I2302) land or are retired",
+        "description": "Each stranded branch below and the ids it carries (I2293, I2294, I2295, I2302) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+        "path": ".ai/repo/project/issues/I4850.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3984
+      },
+      {
+        "uri": "majordomus://issue/I4851",
+        "kind": "issue",
+        "identity": "I4851",
+        "title": "The release follow-up records of 2026-10-13 (I2639-I2643) land or are retired",
+        "description": "Each stranded branch below and the ids it carries (I2639, I2640, I2641, I2642, I2643) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+        "path": ".ai/repo/project/issues/I4851.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2879
+      },
+      {
+        "uri": "majordomus://issue/I4852",
+        "kind": "issue",
+        "identity": "I4852",
+        "title": "The second adoption run's fixes (I2586, I2589, I2599, I2600, I2603, I2606) land or are retired",
+        "description": "Each stranded branch below and the ids it carries (I2586, I2589, I2599, I2600, I2603, I2606) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+        "path": ".ai/repo/project/issues/I4852.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4671
+      },
+      {
+        "uri": "majordomus://issue/I4853",
+        "kind": "issue",
+        "identity": "I4853",
+        "title": "The UI branches of 2026-10-19/20 (I3600, I3601, I3604) land or are retired",
+        "description": "Each stranded branch below and the ids it carries (I3600, I3601, I3604) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+        "path": ".ai/repo/project/issues/I4853.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3761
+      },
+      {
+        "uri": "majordomus://issue/I4854",
+        "kind": "issue",
+        "identity": "I4854",
+        "title": "The branches where a command and the brief ask their server without building the index (I2856, I2857) land or are retired",
+        "description": "Each stranded branch below and the ids it carries (I2856, I2857) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+        "path": ".ai/repo/project/issues/I4854.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3286
+      },
+      {
+        "uri": "majordomus://issue/I4855",
+        "kind": "issue",
+        "identity": "I4855",
+        "title": "The campaign records branch of 2026-10-20 (I3439-I3447) lands or is retired",
+        "description": "Each stranded branch below and the ids it carries (I3439, I3440, I3441, I3442, I3443, I3444, I3447) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+        "path": ".ai/repo/project/issues/I4855.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3077
+      },
+      {
+        "uri": "majordomus://issue/I4856",
+        "kind": "issue",
+        "identity": "I4856",
+        "title": "The branch where a blackboard follower ends at its failed heartbeat (I4201) lands or is retired",
+        "description": "Each stranded branch below and the ids it carries (I4201) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+        "path": ".ai/repo/project/issues/I4856.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2746
+      },
+      {
+        "uri": "majordomus://issue/I4857",
+        "kind": "issue",
+        "identity": "I4857",
+        "title": "The mesh-cache branches of 2026-10-24/25 (I3997, I3998, I4224) land or are retired",
+        "description": "Each stranded branch below and the ids it carries (I3997, I3998, I4224) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+        "path": ".ai/repo/project/issues/I4857.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3595
+      },
+      {
+        "uri": "majordomus://issue/I4858",
+        "kind": "issue",
+        "identity": "I4858",
+        "title": "The README v2 branch (the README opens on the contract it enforces) lands or is retired",
+        "description": "Each stranded branch below reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+        "path": ".ai/repo/project/issues/I4858.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2501
+      },
+      {
+        "uri": "majordomus://issue/I4859",
+        "kind": "issue",
+        "identity": "I4859",
+        "title": "The branches of 2026-11-08 (I4250, I4559, I4561, I4562: brief facts, ledger writer, proceed in flight) land or are retired",
+        "description": "Each stranded branch below and the ids it carries (I4250, I4559, I4561, I4562) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+        "path": ".ai/repo/project/issues/I4859.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4393
+      },
+      {
+        "uri": "majordomus://issue/I4860",
+        "kind": "issue",
+        "identity": "I4860",
+        "title": "The owner-packs planning branch (I2130-I2231) lands or is retired, and an unknown command lists the executable's commands under an issue of its own",
+        "description": "Each stranded branch below and the ids it carries (I2130, I2136, I2138, I2141, I2142, I2143, I2144, I2146, I2231) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason.",
+        "path": ".ai/repo/project/issues/I4860.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3736
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -144128,7 +144271,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1335
+      "objects": 1348
     },
     {
       "name": "knowledge",

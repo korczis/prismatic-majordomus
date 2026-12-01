@@ -85783,6 +85783,548 @@
         }
       },
       {
+        "id": "majordomus://issue/I4848",
+        "kind": "issue",
+        "label": "I4848",
+        "summary": "The four finished branches without a pull request of 2026-10-10 land or are retired with their bytes kept",
+        "route": "/cockpit/objects/issue/i4848",
+        "source": ".ai/repo/project/issues/I4848.yaml",
+        "facts": {
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "desired_state": "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept.",
+          "evidence_required": [
+            "four_finished_branches_of_10_10_land_or_retire"
+          ],
+          "milestone": "intent-bound-work",
+          "non_scope": [
+            "Deleting any branch, worktree or rescue ref",
+            "Force-pushing any head",
+            "Work an open pull request, a train or a board claim already carries"
+          ],
+          "parallel_safe": true,
+          "priority": "p3",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I1993.yaml",
+            ".ai/repo/project/issues/I1994.yaml",
+            ".ai/repo/project/issues/I2109.yaml",
+            ".ai/repo/project/issues/I4848.yaml",
+            "apps/majordomus-cli",
+            "docs/ENTRY.md",
+            "docs/PREFLIGHT.md",
+            "lib/rust_bin.sh",
+            "scripts/reap-orphans",
+            "share/install",
+            "share/schemas",
+            "test/cases"
+          ],
+          "serves": [],
+          "slug": "four-finished-branches-of-10-10-land-or-retire",
+          "validation": [
+            "bin/majordomus plan validate",
+            "gh pr list --state all --search \\\"I4848\\\""
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4849",
+        "kind": "issue",
+        "label": "I4849",
+        "summary": "The every-session-joins-the-mesh slices I2285-I2287 and I2290-I2292 land or are retired against what master already does",
+        "route": "/cockpit/objects/issue/i4849",
+        "source": ".ai/repo/project/issues/I4849.yaml",
+        "facts": {
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "desired_state": "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept.",
+          "evidence_required": [
+            "the_mesh_briefing_slices_land_or_retire"
+          ],
+          "milestone": "every-session-joins-the-mesh",
+          "non_scope": [
+            "Deleting any branch, worktree or rescue ref",
+            "Force-pushing any head",
+            "Work an open pull request, a train or a board claim already carries"
+          ],
+          "parallel_safe": true,
+          "priority": "p3",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I2285.yaml",
+            ".ai/repo/project/issues/I2286.yaml",
+            ".ai/repo/project/issues/I2287.yaml",
+            ".ai/repo/project/issues/I2290.yaml",
+            ".ai/repo/project/issues/I2291.yaml",
+            ".ai/repo/project/issues/I2292.yaml",
+            ".ai/repo/project/issues/I4849.yaml",
+            "apps/majordomus-cli",
+            "docs/MESH.md",
+            "lib/capture.sh",
+            "lib/finish.sh",
+            "lib/start.sh",
+            "test/cases"
+          ],
+          "serves": [],
+          "slug": "the-mesh-briefing-slices-land-or-retire",
+          "validation": [
+            "bin/majordomus plan validate",
+            "gh pr list --state all --search \\\"I4849\\\""
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4850",
+        "kind": "issue",
+        "label": "I4850",
+        "summary": "The prevention branches of 2026-10-10 (I2293, I2294, I2295, I2302) land or are retired",
+        "route": "/cockpit/objects/issue/i4850",
+        "source": ".ai/repo/project/issues/I4850.yaml",
+        "facts": {
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "desired_state": "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept.",
+          "evidence_required": [
+            "the_10_10_prevention_branches_land_or_retire"
+          ],
+          "milestone": "test-evidence",
+          "non_scope": [
+            "Deleting any branch, worktree or rescue ref",
+            "Force-pushing any head",
+            "Work an open pull request, a train or a board claim already carries"
+          ],
+          "parallel_safe": true,
+          "priority": "p3",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I2293.yaml",
+            ".ai/repo/project/issues/I2294.yaml",
+            ".ai/repo/project/issues/I2295.yaml",
+            ".ai/repo/project/issues/I2302.yaml",
+            ".ai/repo/project/issues/I4850.yaml",
+            "docs/README.md",
+            "docs/SITE_CLAIMS.md",
+            "docs/WORKING_BESIDE_OTHER_SESSIONS.md",
+            "lib/doctor.sh",
+            "scripts/ci",
+            "scripts/shell-coverage",
+            "test/cases",
+            "test/run.sh"
+          ],
+          "serves": [],
+          "slug": "the-10-10-prevention-branches-land-or-retire",
+          "validation": [
+            "bin/majordomus plan validate",
+            "gh pr list --state all --search \\\"I4850\\\""
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4851",
+        "kind": "issue",
+        "label": "I4851",
+        "summary": "The release follow-up records of 2026-10-13 (I2639-I2643) land or are retired",
+        "route": "/cockpit/objects/issue/i4851",
+        "source": ".ai/repo/project/issues/I4851.yaml",
+        "facts": {
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "desired_state": "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept.",
+          "evidence_required": [
+            "the_release_follow_up_records_land_or_retire"
+          ],
+          "milestone": "architecture-is-enforced",
+          "non_scope": [
+            "Deleting any branch, worktree or rescue ref",
+            "Force-pushing any head",
+            "Work an open pull request, a train or a board claim already carries"
+          ],
+          "parallel_safe": true,
+          "priority": "p3",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I2639.yaml",
+            ".ai/repo/project/issues/I2640.yaml",
+            ".ai/repo/project/issues/I2641.yaml",
+            ".ai/repo/project/issues/I2642.yaml",
+            ".ai/repo/project/issues/I2643.yaml",
+            ".ai/repo/project/issues/I4851.yaml"
+          ],
+          "serves": [],
+          "slug": "the-release-follow-up-records-land-or-retire",
+          "validation": [
+            "bin/majordomus plan validate",
+            "gh pr list --state all --search \\\"I4851\\\""
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4852",
+        "kind": "issue",
+        "label": "I4852",
+        "summary": "The second adoption run's fixes (I2586, I2589, I2599, I2600, I2603, I2606) land or are retired",
+        "route": "/cockpit/objects/issue/i4852",
+        "source": ".ai/repo/project/issues/I4852.yaml",
+        "facts": {
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "desired_state": "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept.",
+          "evidence_required": [
+            "the_second_adoption_run_fixes_land_or_retire"
+          ],
+          "milestone": "a-second-adopter-is-served",
+          "non_scope": [
+            "Deleting any branch, worktree or rescue ref",
+            "Force-pushing any head",
+            "Work an open pull request, a train or a board claim already carries"
+          ],
+          "parallel_safe": true,
+          "priority": "p3",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I2586.yaml",
+            ".ai/repo/project/issues/I2589.yaml",
+            ".ai/repo/project/issues/I2599.yaml",
+            ".ai/repo/project/issues/I2600.yaml",
+            ".ai/repo/project/issues/I2603.yaml",
+            ".ai/repo/project/issues/I2606.yaml",
+            ".ai/repo/project/issues/I4852.yaml",
+            "docs/CLI.md",
+            "lib/init.sh",
+            "lib/update.sh",
+            "test/cases"
+          ],
+          "serves": [],
+          "slug": "the-second-adoption-run-fixes-land-or-retire",
+          "validation": [
+            "bin/majordomus plan validate",
+            "gh pr list --state all --search \\\"I4852\\\""
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4853",
+        "kind": "issue",
+        "label": "I4853",
+        "summary": "The UI branches of 2026-10-19/20 (I3600, I3601, I3604) land or are retired",
+        "route": "/cockpit/objects/issue/i4853",
+        "source": ".ai/repo/project/issues/I4853.yaml",
+        "facts": {
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "desired_state": "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept.",
+          "evidence_required": [
+            "the_ui_language_and_trains_branches_land_or_retire"
+          ],
+          "milestone": "surfaces-never-disagree",
+          "non_scope": [
+            "Deleting any branch, worktree or rescue ref",
+            "Force-pushing any head",
+            "Work an open pull request, a train or a board claim already carries"
+          ],
+          "parallel_safe": true,
+          "priority": "p3",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I3600.yaml",
+            ".ai/repo/project/issues/I3601.yaml",
+            ".ai/repo/project/issues/I3604.yaml",
+            ".ai/repo/project/issues/I4853.yaml",
+            "apps/majordomus-cli",
+            "docs/MAJORDOMUS_UI.md",
+            "docs/UI.md",
+            "scripts/lib",
+            "scripts/ui",
+            "test/cases"
+          ],
+          "serves": [],
+          "slug": "the-ui-language-and-trains-branches-land-or-retire",
+          "validation": [
+            "bin/majordomus plan validate",
+            "gh pr list --state all --search \\\"I4853\\\""
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4854",
+        "kind": "issue",
+        "label": "I4854",
+        "summary": "The branches where a command and the brief ask their server without building the index (I2856, I2857) land or are retired",
+        "route": "/cockpit/objects/issue/i4854",
+        "source": ".ai/repo/project/issues/I4854.yaml",
+        "facts": {
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "desired_state": "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept.",
+          "evidence_required": [
+            "a_command_asks_its_server_branches_land_or_retire"
+          ],
+          "milestone": "development-runtime",
+          "non_scope": [
+            "Deleting any branch, worktree or rescue ref",
+            "Force-pushing any head",
+            "Work an open pull request, a train or a board claim already carries"
+          ],
+          "parallel_safe": true,
+          "priority": "p3",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I2856.yaml",
+            ".ai/repo/project/issues/I2857.yaml",
+            ".ai/repo/project/issues/I4854.yaml",
+            "apps/majordomus-cli"
+          ],
+          "serves": [],
+          "slug": "a-command-asks-its-server-branches-land-or-retire",
+          "validation": [
+            "bin/majordomus plan validate",
+            "gh pr list --state all --search \\\"I4854\\\""
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4855",
+        "kind": "issue",
+        "label": "I4855",
+        "summary": "The campaign records branch of 2026-10-20 (I3439-I3447) lands or is retired",
+        "route": "/cockpit/objects/issue/i4855",
+        "source": ".ai/repo/project/issues/I4855.yaml",
+        "facts": {
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "desired_state": "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept.",
+          "evidence_required": [
+            "the_campaign_records_branch_lands_or_retires"
+          ],
+          "milestone": "truthful-plan-surfaces",
+          "non_scope": [
+            "Deleting any branch, worktree or rescue ref",
+            "Force-pushing any head",
+            "Work an open pull request, a train or a board claim already carries"
+          ],
+          "parallel_safe": true,
+          "priority": "p3",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I3439.yaml",
+            ".ai/repo/project/issues/I3440.yaml",
+            ".ai/repo/project/issues/I3441.yaml",
+            ".ai/repo/project/issues/I3442.yaml",
+            ".ai/repo/project/issues/I3443.yaml",
+            ".ai/repo/project/issues/I3444.yaml",
+            ".ai/repo/project/issues/I3447.yaml",
+            ".ai/repo/project/issues/I4855.yaml"
+          ],
+          "serves": [],
+          "slug": "the-campaign-records-branch-lands-or-retires",
+          "validation": [
+            "bin/majordomus plan validate",
+            "gh pr list --state all --search \\\"I4855\\\""
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4856",
+        "kind": "issue",
+        "label": "I4856",
+        "summary": "The branch where a blackboard follower ends at its failed heartbeat (I4201) lands or is retired",
+        "route": "/cockpit/objects/issue/i4856",
+        "source": ".ai/repo/project/issues/I4856.yaml",
+        "facts": {
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "desired_state": "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept.",
+          "evidence_required": [
+            "the_follower_heartbeat_branch_lands_or_retires"
+          ],
+          "milestone": "test-evidence",
+          "non_scope": [
+            "Deleting any branch, worktree or rescue ref",
+            "Force-pushing any head",
+            "Work an open pull request, a train or a board claim already carries"
+          ],
+          "parallel_safe": true,
+          "priority": "p3",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4201.yaml",
+            ".ai/repo/project/issues/I4856.yaml",
+            "apps/majordomus-cli"
+          ],
+          "serves": [],
+          "slug": "the-follower-heartbeat-branch-lands-or-retires",
+          "validation": [
+            "bin/majordomus plan validate",
+            "gh pr list --state all --search \\\"I4856\\\""
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4857",
+        "kind": "issue",
+        "label": "I4857",
+        "summary": "The mesh-cache branches of 2026-10-24/25 (I3997, I3998, I4224) land or are retired",
+        "route": "/cockpit/objects/issue/i4857",
+        "source": ".ai/repo/project/issues/I4857.yaml",
+        "facts": {
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "desired_state": "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept.",
+          "evidence_required": [
+            "the_mesh_cache_trio_lands_or_retires"
+          ],
+          "milestone": "builds-reuse-the-mesh-cache",
+          "non_scope": [
+            "Deleting any branch, worktree or rescue ref",
+            "Force-pushing any head",
+            "Work an open pull request, a train or a board claim already carries"
+          ],
+          "parallel_safe": true,
+          "priority": "p3",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I3997.yaml",
+            ".ai/repo/project/issues/I3998.yaml",
+            ".ai/repo/project/issues/I4224.yaml",
+            ".ai/repo/project/issues/I4857.yaml",
+            ".claude/skills",
+            "apps/majordomus-cli",
+            "docs/MESH.md",
+            "share/mesh-cache-provider",
+            "test/cases"
+          ],
+          "serves": [],
+          "slug": "the-mesh-cache-trio-lands-or-retires",
+          "validation": [
+            "bin/majordomus plan validate",
+            "gh pr list --state all --search \\\"I4857\\\""
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4858",
+        "kind": "issue",
+        "label": "I4858",
+        "summary": "The README v2 branch (the README opens on the contract it enforces) lands or is retired",
+        "route": "/cockpit/objects/issue/i4858",
+        "source": ".ai/repo/project/issues/I4858.yaml",
+        "facts": {
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "desired_state": "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept.",
+          "evidence_required": [
+            "the_readme_v2_branch_lands_or_retires"
+          ],
+          "milestone": "public-proof",
+          "non_scope": [
+            "Deleting any branch, worktree or rescue ref",
+            "Force-pushing any head",
+            "Work an open pull request, a train or a board claim already carries"
+          ],
+          "parallel_safe": true,
+          "priority": "p3",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4858.yaml",
+            "README.md"
+          ],
+          "serves": [],
+          "slug": "the-readme-v2-branch-lands-or-retires",
+          "validation": [
+            "bin/majordomus plan validate",
+            "gh pr list --state all --search \\\"I4858\\\""
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4859",
+        "kind": "issue",
+        "label": "I4859",
+        "summary": "The branches of 2026-11-08 (I4250, I4559, I4561, I4562: brief facts, ledger writer, proceed in flight) land or are retired",
+        "route": "/cockpit/objects/issue/i4859",
+        "source": ".ai/repo/project/issues/I4859.yaml",
+        "facts": {
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "desired_state": "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept.",
+          "evidence_required": [
+            "the_11_08_brief_ledger_and_proceed_branches_land_or_retire"
+          ],
+          "milestone": "development-runtime",
+          "non_scope": [
+            "Deleting any branch, worktree or rescue ref",
+            "Force-pushing any head",
+            "Work an open pull request, a train or a board claim already carries"
+          ],
+          "parallel_safe": true,
+          "priority": "p3",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4250.yaml",
+            ".ai/repo/project/issues/I4559.yaml",
+            ".ai/repo/project/issues/I4561.yaml",
+            ".ai/repo/project/issues/I4562.yaml",
+            ".ai/repo/project/issues/I4859.yaml",
+            "apps/majordomus-cli",
+            "docs/BRIEF.md",
+            "lib/history.sh",
+            "share/events.yaml",
+            "share/mods",
+            "test/cases",
+            "test/run.sh"
+          ],
+          "serves": [],
+          "slug": "the-11-08-brief-ledger-and-proceed-branches-land-or-retire",
+          "validation": [
+            "bin/majordomus plan validate",
+            "gh pr list --state all --search \\\"I4859\\\""
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4860",
+        "kind": "issue",
+        "label": "I4860",
+        "summary": "The owner-packs planning branch (I2130-I2231) lands or is retired, and an unknown command lists the executable's commands under an issue of its own",
+        "route": "/cockpit/objects/issue/i4860",
+        "source": ".ai/repo/project/issues/I4860.yaml",
+        "facts": {
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "desired_state": "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept.",
+          "evidence_required": [
+            "the_owner_packs_records_and_the_unknown_command_usage"
+          ],
+          "milestone": "campaigns-are-read-as-provenance",
+          "non_scope": [
+            "Deleting any branch, worktree or rescue ref",
+            "Force-pushing any head",
+            "Work an open pull request, a train or a board claim already carries"
+          ],
+          "parallel_safe": true,
+          "priority": "p3",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I2130.yaml",
+            ".ai/repo/project/issues/I2136.yaml",
+            ".ai/repo/project/issues/I2138.yaml",
+            ".ai/repo/project/issues/I2141.yaml",
+            ".ai/repo/project/issues/I2142.yaml",
+            ".ai/repo/project/issues/I2143.yaml",
+            ".ai/repo/project/issues/I2144.yaml",
+            ".ai/repo/project/issues/I2146.yaml",
+            ".ai/repo/project/issues/I2231.yaml",
+            ".ai/repo/project/issues/I4860.yaml"
+          ],
+          "serves": [],
+          "slug": "the-owner-packs-records-and-the-unknown-command-usage",
+          "validation": [
+            "bin/majordomus plan validate",
+            "gh pr list --state all --search \\\"I4860\\\""
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -157261,6 +157803,136 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4848",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4848",
+        "target": "majordomus://milestone/intent-bound-work",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4849",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4849",
+        "target": "majordomus://milestone/every-session-joins-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4850",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4850",
+        "target": "majordomus://milestone/test-evidence",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4851",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4851",
+        "target": "majordomus://milestone/architecture-is-enforced",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4852",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4852",
+        "target": "majordomus://milestone/a-second-adopter-is-served",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4853",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4853",
+        "target": "majordomus://milestone/surfaces-never-disagree",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4854",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4854",
+        "target": "majordomus://milestone/development-runtime",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4855",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4855",
+        "target": "majordomus://milestone/truthful-plan-surfaces",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4856",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4856",
+        "target": "majordomus://milestone/test-evidence",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4857",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4857",
+        "target": "majordomus://milestone/builds-reuse-the-mesh-cache",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4858",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4858",
+        "target": "majordomus://milestone/public-proof",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4859",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4859",
+        "target": "majordomus://milestone/development-runtime",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4860",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4860",
+        "target": "majordomus://milestone/campaigns-are-read-as-provenance",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -170332,8 +171004,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4630,
-      "edges": 10412,
+      "nodes": 4643,
+      "edges": 10438,
       "acyclic": false,
       "truncated": false
     }

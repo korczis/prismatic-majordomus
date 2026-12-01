@@ -1,0 +1,43 @@
+id: I4850
+milestone: test-evidence
+title: "The prevention branches of 2026-10-10 (I2293, I2294, I2295, I2302) land or are retired"
+slug: the-10-10-prevention-branches-land-or-retire
+priority: p3
+profile: implementation
+parallel_safe: true
+objective: "Each stranded branch below and the ids it carries (I2293, I2294, I2295, I2302) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason."
+why: "Found by the .ai-unfinished lane of the landing seat on 2026-11-29 (owner order \"dotahuj .ai/ nedokoncene\"): the handover record(s) 20261010T172451Z and 20261010T172452Z item 3 (and 20261010T170243Z / 20261010T171439Z for I2302) name this work as their next action. The commits reach no merged pull request, no open pull request carries them, and I2293, I2294 and I2295 have records only on their branches, and I2302 (the release publish job stages with a command git accepts) has no record on any ref. The sessions that wrote them are gone, so nothing in the plan says the work exists. The next action they wrote was: Open pull requests for the prevention branches once #901 was on master, each with master merged in and one derive at its turn."
+current_state: "Measured at origin/master 54fcf798031 on 2026-11-29. Stranded work: fix/a-fixture-never-writes-the-repository-it-runs-in (head 056394bfaa4, 2551 commits behind origin/master 54fcf798031); fix/a-release-tag-leaves-only-from-a-judged-commit (head 4cc2f436d48, 2551 commits behind origin/master 54fcf798031); docs/working-beside-other-sessions (head a6562ee661f, 2551 commits behind origin/master 54fcf798031). No open pull request names these branches or ids (gh pr list), and none of their commits is on master."
+desired_state: "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept."
+scope:
+  - ".ai/repo/project/issues/I2293.yaml"
+  - ".ai/repo/project/issues/I2294.yaml"
+  - ".ai/repo/project/issues/I2295.yaml"
+  - ".ai/repo/project/issues/I2302.yaml"
+  - ".ai/repo/project/issues/I4850.yaml"
+  - "docs/README.md"
+  - "docs/SITE_CLAIMS.md"
+  - "docs/WORKING_BESIDE_OTHER_SESSIONS.md"
+  - "lib/doctor.sh"
+  - "scripts/ci"
+  - "scripts/shell-coverage"
+  - "test/cases"
+  - "test/run.sh"
+non_scope:
+  - "Deleting any branch, worktree or rescue ref"
+  - "Force-pushing any head"
+  - "Work an open pull request, a train or a board claim already carries"
+depends_on: []
+acceptance_criteria:
+  - "fix/a-fixture-never-writes-the-repository-it-runs-in: either an open or merged pull request carries its work from current master, or a refs/rescue/ ref on origin holds its head and the reason it is retired is written in this issue's evidence"
+  - "fix/a-release-tag-leaves-only-from-a-judged-commit: either an open or merged pull request carries its work from current master, or a refs/rescue/ ref on origin holds its head and the reason it is retired is written in this issue's evidence"
+  - "docs/working-beside-other-sessions: either an open or merged pull request carries its work from current master, or a refs/rescue/ ref on origin holds its head and the reason it is retired is written in this issue's evidence"
+  - "Each of I2293, I2294, I2295, I2302 has a record on master whose status is DONE (with the landing commit) or CANCELLED (with the reason), so no id lives only on a branch"
+  - "No branch is deleted and no head is force-pushed"
+validation:
+  - "bin/majordomus plan validate"
+  - "gh pr list --state all --search \"I4850\""
+evidence_required:
+  - "the_10_10_prevention_branches_land_or_retire"
+serves: []
+created_at: 2026-11-29

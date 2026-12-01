@@ -50,6 +50,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4532; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I4533; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I4569; they may not run concurrently |
+| WARN | `scope_conflict` | `I3120` | shares scripts/ci/evidence-collect with I4850; they may not run concurrently |
+| WARN | `scope_conflict` | `I3121` | shares apps/majordomus-cli/src/release/compat.rs with I4849; they may not run concurrently |
+| WARN | `scope_conflict` | `I3121` | shares apps/majordomus-cli/src/release/compat.rs with I4853; they may not run concurrently |
+| WARN | `scope_conflict` | `I3121` | shares apps/majordomus-cli/src/release/compat.rs with I4854; they may not run concurrently |
+| WARN | `scope_conflict` | `I3121` | shares apps/majordomus-cli/src/release/compat.rs with I4856; they may not run concurrently |
+| WARN | `scope_conflict` | `I3121` | shares apps/majordomus-cli/src/release/compat.rs with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares test/cases/16_profiles.sh with I3318; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares test/cases/16_profiles.sh with I3448; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares test/cases/16_profiles.sh with I3607; they may not run concurrently |
@@ -72,3 +78,10 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3309` | shares lib/finish.sh with I4706; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares lib/finish.sh with I4789; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares lib/finish.sh with I4805; they may not run concurrently |
+| WARN | `scope_conflict` | `I3309` | shares apps/majordomus-cli/src/gates with I4849; they may not run concurrently |
+| WARN | `scope_conflict` | `I3309` | shares test/cases/16_profiles.sh with I4850; they may not run concurrently |
+| WARN | `scope_conflict` | `I3309` | shares test/cases/16_profiles.sh with I4852; they may not run concurrently |
+| WARN | `scope_conflict` | `I3309` | shares apps/majordomus-cli/src/gates with I4853; they may not run concurrently |
+| WARN | `scope_conflict` | `I3309` | shares apps/majordomus-cli/src/gates with I4854; they may not run concurrently |
+| WARN | `scope_conflict` | `I3309` | shares apps/majordomus-cli/src/gates with I4856; they may not run concurrently |
+| WARN | `scope_conflict` | `I3309` | shares apps/majordomus-cli/src/gates with I4859; they may not run concurrently |
