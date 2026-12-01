@@ -1,0 +1,33 @@
+id: I4922
+milestone: merging-and-referencing-are-enforced
+title: "A records pull request is judged by every check that reads records"
+slug: a-records-pr-is-judged-by-every-check-that-reads-records
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "A pull request that changes plan records (an issue, a milestone, an intent, anything under .ai/repo/project/) or the board's lanes (share/board.yaml) is planned with every cheap check that reads what it changed, so a defect in its records is refused on its own run and never first on a combined top: the board-lanes gate asks majordomus board snapshot, whose refusal is the one definition of an open milestone in no lane (src/board.rs unlaned), and commit-policy judges every branch's own commits on every plan, so a message naming an id a later commit renumbered is refused where it was written."
+why: "On 2026-12-01 three combined tops each cost about three hours of validate for a defect a records-only member carried and its own run never judged. (1) #2962 and #3261 each added a milestone no lane of share/board.yaml held; the crate's tests board::tests::every_open_milestone_has_a_lane and this_repositorys_documents_are_under_the_bound failed on the tops 28f and 30h. Those tests run only in rust-check, and the plan of a records change (the plan-record shape, or the union of the layer, intent and docs classes when an intent or critique is in it) does not select rust-check: the ci-plan artifacts of runs 46165320489 (#2962) and 46505220251 (#3261) select rust-integration and not rust-check. (2) #3262's records I4893 and I4896 carry a 127.0.0.1 URL in their objectives, which the share check (scripts/lib/share-check.mjs, 'a loopback address') refused on top 30h. That check is not on master: it arrives with #3246 (I4869) and #3268 (I4879), members of the same top, so no run of #3262 against master could meet it; site-build, which will run it once it lands, is already selected by every records plan (run 46508101933's plan selects it). A gate that lands and then judges other open pull requests is I4582's subject, not this issue's. (3) #2962's commit db557594b names an issue id that its later commit ca0de034110 renumbered; commit-policy (commit.unresolved_reference) refused it on top 28f. commit-policy is selected only by its own class (the commit subsystem's files) and by a full plan, so no plan of #2962 ever ran it, and the commit-msg hook judged the message while that id still existed. scripts/ci/commit-policy run on #2962's head (ca0de034110) exits 10 naming that id. Also: the last validate of each member's head was cancelled before its structure and site jobs ran (runs 46165320489, 46505220251, 46508101933 conclude cancelled with ci failure), so none of the three had a green verdict at the head that joined its top."
+current_state: "At origin/master ce920ad21fc: no gate asks the board's refusal outside rust-check; commit-policy carries no always and no records class selects it; the plan-record shape plans rust-integration, intent-check, intent-realization, github-projection, entity-check, merge-policy, diagram-check, site-build and plan-record-cases."
+desired_state: "A change to a milestone record and its projections (the plan-record shape), to an intent (the union), or to share/board.yaml alone plans board-lanes; every plan plans commit-policy; board-lanes, run as .ai/repo/ci/gates.yaml writes it, refuses a tree whose open milestone is in no lane, naming it, and passes once a lane holds it; commit-policy refuses a branch whose earlier commit names an id a later commit renumbered."
+scope:
+  - ".ai/repo/project/issues/I4922.yaml"
+  - ".ai/repo/ci/gates.yaml"
+  - "test/cases/4922_a_records_pr_is_judged_by_every_check_that_reads_records.sh"
+non_scope:
+  - "A second definition of the board's lane rule or of the share check's patterns (ADR 0004): the gate asks the capability that owns each"
+  - "Running a gate a sibling member of the same top introduces against this member's records (I4582)"
+  - "Lanes that name a milestone the plan no longer declares: board.snapshot reports them as diagnostics, not a refusal, and the crate's test still judges them in rust-check"
+  - "The landing seat admitting a member whose last validate was cancelled before its structure job ran"
+acceptance_criteria:
+  - "The plan of a milestone record with its projections is of the plan-record shape and selects board-lanes and commit-policy; an intent change and a share/board.yaml change each select board-lanes; a template change does not select board-lanes"
+  - "board-lanes, run with the command the model declares, exits 10 naming an open milestone no lane holds, and 0 once a lane of share/board.yaml holds it"
+  - "commit-policy exits 10 naming an issue id a later commit of the branch renumbered, and 0 for the same records when the message names the id the tree holds"
+validation:
+  - "bash test/run.sh 4922_a_records_pr_is_judged_by_every_check_that_reads_records"
+  - "bash test/run.sh 94_ci_plan"
+  - "scripts/ci-plan --check"
+evidence_required:
+  - test
+serves:
+  - merging-and-referencing-are-enforced#merged-result-is-judged
+created_at: 2026-12-01

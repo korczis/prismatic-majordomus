@@ -85777,6 +85777,87 @@
         }
       },
       {
+        "id": "majordomus://issue/I4922",
+        "kind": "issue",
+        "label": "I4922",
+        "summary": "A records pull request is judged by every check that reads records",
+        "route": "/cockpit/objects/issue/i4922",
+        "source": ".ai/repo/project/issues/I4922.yaml",
+        "facts": {
+          "created_at": "2026-12-01",
+          "evidence_required": [
+            "test"
+          ],
+          "milestone": "merging-and-referencing-are-enforced",
+          "non_scope": [
+            "A second definition of the board's lane rule or of the share check's patterns (ADR 0004): the gate asks the capability that owns each",
+            "Running a gate a sibling member of the same top introduces against this member's records (I4582)",
+            "Lanes that name a milestone the plan no longer declares: board.snapshot reports them as diagnostics, not a refusal, and the crate's test still judges them in rust-check",
+            "The landing seat admitting a member whose last validate was cancelled before its structure job ran"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4922.yaml",
+            ".ai/repo/ci/gates.yaml",
+            "test/cases/4922_a_records_pr_is_judged_by_every_check_that_reads_records.sh"
+          ],
+          "serves": [
+            "merging-and-referencing-are-enforced#merged-result-is-judged"
+          ],
+          "slug": "a-records-pr-is-judged-by-every-check-that-reads-records",
+          "validation": [
+            "bash test/run.sh 4922_a_records_pr_is_judged_by_every_check_that_reads_records",
+            "bash test/run.sh 94_ci_plan",
+            "scripts/ci-plan --check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4923",
+        "kind": "issue",
+        "label": "I4923",
+        "summary": "A member joins a combined top only with a green verdict at the exact head it joins with",
+        "route": "/cockpit/objects/issue/i4923",
+        "source": ".ai/repo/project/issues/I4923.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A fixture member whose newest validate on its head concluded cancelled is left out with the run id and the word cancelled; the same member with a success on that head is admitted",
+            "A member whose only green verdict judged an older head is left out, naming both commits",
+            "A member carrying a recorded own-sha receipt of its exact head is admitted without a forge run, and a receipt of another commit is refused",
+            "Every answer names the head and the verdict it was decided from, and the check writes nothing"
+          ],
+          "created_at": "2026-12-01",
+          "evidence_required": [
+            "test"
+          ],
+          "milestone": "merging-and-referencing-are-enforced",
+          "non_scope": [
+            "Running the member's checks at composition (I3978)",
+            "Re-judging open pull requests after a gate lands (I4582)",
+            "Cancelling or re-running any validate"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4923.yaml",
+            "apps/majordomus-cli/src/integration/train.rs",
+            "apps/majordomus-cli/src/commands/prs.rs",
+            "apps/majordomus-cli/tests/integration_executor.rs",
+            "docs/INTEGRATION.md"
+          ],
+          "serves": [
+            "merging-and-referencing-are-enforced#merged-result-is-judged"
+          ],
+          "slug": "a-member-joins-a-top-only-green-at-its-head",
+          "validation": [
+            "cargo test --test integration_executor a_member_joins_a_top_only_green_at_its_head"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -114290,6 +114371,13 @@
         "label": "test/cases/491_the_mesh_is_on_here.sh",
         "route": "/cockpit/objects/test/test-cases-491-the-mesh-is-on-here-sh",
         "source": "test/cases/491_the_mesh_is_on_here.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4922_a_records_pr_is_judged_by_every_check_that_reads_records.sh",
+        "kind": "test",
+        "label": "test/cases/4922_a_records_pr_is_judged_by_every_check_that_reads_records.sh",
+        "route": "/cockpit/objects/test/test-cases-4922-a-records-pr-is-judged-by-every-check-that-reads-records-sh",
+        "source": "test/cases/4922_a_records_pr_is_judged_by_every_check_that_reads_records.sh"
       },
       {
         "id": "majordomus://test/test/cases/492_rustdoc_module_links.sh",
@@ -157255,6 +157343,26 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4922",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4922",
+        "target": "majordomus://milestone/merging-and-referencing-are-enforced",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4923",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4923",
+        "target": "majordomus://milestone/merging-and-referencing-are-enforced",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -165235,6 +165343,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4922_a_records_pr_is_judged_by_every_check_that_reads_records.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/492_rustdoc_module_links.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -170326,8 +170439,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4630,
-      "edges": 10412,
+      "nodes": 4633,
+      "edges": 10417,
       "acyclic": false,
       "truncated": false
     }

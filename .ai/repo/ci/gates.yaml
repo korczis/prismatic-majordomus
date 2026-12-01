@@ -380,11 +380,35 @@ gates:
   # compares a count, and carries no grammar of its own. The branch's own commits must pass
   # outright; the history's existing debt is ratcheted in
   # .ai/repo/commit-policy-baseline.txt.
+  #
+  # `always` since I4922. Its subject is the branch's commit messages, which every pull request
+  # has, and only its own class (the commit subsystem's files) selected it, so a branch that
+  # changed anything else was never judged before its combined top. #2962's commit db557594b
+  # names an issue id that a later commit of the branch renumbered; the commit-msg hook
+  # judged the message while that id still existed, no plan of #2962 ran this gate, and the top
+  # 28f refused it (commit.unresolved_reference). About twenty seconds on the executable the
+  # structure job already holds.
   - id: commit-policy
     job: structure
     lane: feedback
+    always: true
     runs: scripts/ci/commit-policy
     summary: every commit this branch adds satisfies the repository's commit policy, and the history's recorded debt does not grow
+
+  # Every open milestone of the plan is in a lane of share/board.yaml (I4922). The rule has one
+  # owner, src/board.rs's `unlaned`, and `board snapshot` refuses through it (exit 10, naming
+  # each milestone), so the gate asks the executable rather than restating the rule. The
+  # crate's tests that say the same (board::tests::every_open_milestone_has_a_lane and
+  # this_repositorys_documents_are_under_the_bound) run only in rust-check, which a records
+  # change does not plan: #2962 and #3261 each added a milestone with no lane, passed their
+  # own plans, and failed the tops 28f and 30h. The composed documents' size bound is judged
+  # by the same refusal. A lane naming a milestone the plan no longer declares is a diagnostic
+  # of the snapshot, not a refusal, and stays rust-check's. File reads, about ten seconds.
+  - id: board-lanes
+    job: structure
+    lane: feedback
+    runs: bin/majordomus-cli board snapshot --by board-lanes > /dev/null
+    summary: every open milestone is in a lane of share/board.yaml and every board document fits its bound — the board.snapshot capability's own refusal, asked of this tree
 
   # A grep over the tree, so it costs nothing and runs in every plan: a second parser of
   # the lease can be introduced from a shell script, a recipe, a hook or the crate, and no
@@ -986,7 +1010,7 @@ gates:
     lane: proof
     subsumed-by: shell-suite
     requires: [rust-integration]
-    runs: MJ_TEST_JOBS=4 bash test/run.sh --no-skips 26_ci_wiring 40_project_model 41_project_status 42_dag_waves 43_plan_command 44_model_doctrine 45_github_projection 46_cross_surface 47_mutation 48_roadmap_graph 49_roadmap_doctrine 51_derived_artifacts_committed 53_status_vocabulary 57_derived_merge_driver 58_home_path_gate 74_knowledge_edges 75_knowledge_mutation 97_github_gate 98_traceability 99_plan_capabilities 99_work_graph_chain 103_release_projection 129_executable_issues 131_completion_gates 133_plan_transition 194_audit_rows_are_planned 274_commit_policy 367_an_intent_is_satisfied_only_by_evidence 386_a_plan_is_held_to_its_intent 388_an_intent_is_realised_across_providers_and_held_to_reality 400_derivation_is_one_graph 581_no_plan_stamp_without_its_event 582_the_done_guard_holds_in_both_engines 602_a_spliced_body_is_recognised_as_its_own 620_mcp_tools_are_invoked_and_answer 890_an_intent_criterion_is_met_only_by_current_evidence 892_what_is_said_of_intents_is_what_the_claims_matrix_says 893_preflight_follows_what_an_issue_serves 894_github_sync_applies_only_the_trunk 895_a_finished_task_does_not_satisfy_an_intent 960_a_task_starts_bound_to_what_it_serves 961_a_resumed_task_is_told_its_intent_moved 962_plan_start_asks_the_binding_in_both_engines 1038_a_head_is_judged_against_what_it_changes 1076_the_roadmap_opens_a_milestone 1081_an_intent_opens_what_serves_it 3048_a_derivation_survives_an_unrelated_merge 3053_a_repository_of_n_records_costs_n 3073_context_knowledge_slice 3075_knowledge_validate_judges_the_graph 3100_an_issue_delivery_is_inferred 3101_merged_work_unrecorded_is_drift 3102_a_milestone_version_is_inferred 3103_the_roadmap_draws_every_milestone 3104_the_ui_roadmap_reads_delivery 3220_the_idd_loop_is_walked_in_a_browser 3246_every_file_the_site_generator_reads_is_an_input 3385_doctor_fits_its_budget_in_the_commit_hook 3400_a_recorded_commit_link_names_the_history 3244_a_milestone_title_fits_on_github 3440_an_id_is_taken_by_one_atomic_claim 3441_the_choice_ranks_by_what_it_unblocks 3726_a_record_holds_no_template_delimiter 3970_a_pull_request_carries_its_metadata 3958_no_entry_path_or_gate_builds 3057_unlinked_work_is_classed_end_to_end 3004_evolve_is_a_procedure_of_existing_commands 4003_devtask_implement_claims_creates_and_starts_once 4005_proceed_step_is_one_idempotent_work_order 4512_no_derived_page_outgrows_the_index 4235_an_evidence_token_is_matched_whole 4261_issues_trace_outward 340_a_brief_is_kept_as_received 4634_a_merge_does_not_move_the_committed_delivery 4266_a_milestone_block_is_named
+    runs: MJ_TEST_JOBS=4 bash test/run.sh --no-skips 26_ci_wiring 40_project_model 41_project_status 42_dag_waves 43_plan_command 44_model_doctrine 45_github_projection 46_cross_surface 47_mutation 48_roadmap_graph 49_roadmap_doctrine 51_derived_artifacts_committed 53_status_vocabulary 57_derived_merge_driver 58_home_path_gate 74_knowledge_edges 75_knowledge_mutation 97_github_gate 98_traceability 99_plan_capabilities 99_work_graph_chain 103_release_projection 129_executable_issues 131_completion_gates 133_plan_transition 194_audit_rows_are_planned 274_commit_policy 367_an_intent_is_satisfied_only_by_evidence 386_a_plan_is_held_to_its_intent 388_an_intent_is_realised_across_providers_and_held_to_reality 400_derivation_is_one_graph 581_no_plan_stamp_without_its_event 582_the_done_guard_holds_in_both_engines 602_a_spliced_body_is_recognised_as_its_own 620_mcp_tools_are_invoked_and_answer 890_an_intent_criterion_is_met_only_by_current_evidence 892_what_is_said_of_intents_is_what_the_claims_matrix_says 893_preflight_follows_what_an_issue_serves 894_github_sync_applies_only_the_trunk 895_a_finished_task_does_not_satisfy_an_intent 960_a_task_starts_bound_to_what_it_serves 961_a_resumed_task_is_told_its_intent_moved 962_plan_start_asks_the_binding_in_both_engines 1038_a_head_is_judged_against_what_it_changes 1076_the_roadmap_opens_a_milestone 1081_an_intent_opens_what_serves_it 3048_a_derivation_survives_an_unrelated_merge 3053_a_repository_of_n_records_costs_n 3073_context_knowledge_slice 3075_knowledge_validate_judges_the_graph 3100_an_issue_delivery_is_inferred 3101_merged_work_unrecorded_is_drift 3102_a_milestone_version_is_inferred 3103_the_roadmap_draws_every_milestone 3104_the_ui_roadmap_reads_delivery 3220_the_idd_loop_is_walked_in_a_browser 3246_every_file_the_site_generator_reads_is_an_input 3385_doctor_fits_its_budget_in_the_commit_hook 3400_a_recorded_commit_link_names_the_history 3244_a_milestone_title_fits_on_github 3440_an_id_is_taken_by_one_atomic_claim 3441_the_choice_ranks_by_what_it_unblocks 3726_a_record_holds_no_template_delimiter 3970_a_pull_request_carries_its_metadata 3958_no_entry_path_or_gate_builds 3057_unlinked_work_is_classed_end_to_end 3004_evolve_is_a_procedure_of_existing_commands 4003_devtask_implement_claims_creates_and_starts_once 4005_proceed_step_is_one_idempotent_work_order 4512_no_derived_page_outgrows_the_index 4235_an_evidence_token_is_matched_whole 4261_issues_trace_outward 340_a_brief_is_kept_as_received 4634_a_merge_does_not_move_the_committed_delivery 4266_a_milestone_block_is_named 4922_a_records_pr_is_judged_by_every_check_that_reads_records
     summary: the cases about the plan's records and what reads them — the project model, the plan command and its transitions, the DAG and roadmap, the GitHub projection, the intents bound to issues, the completion gates — pass against this tree
 
 # Shapes: changes whose plan is narrower than the union of their classes (the header's last
@@ -1067,7 +1091,11 @@ shapes:
   #   diagram-check       a plan page renders the record's body, which must not type a
   #                       relationship in box art;
   #   site-build          the plan pages build from the new data and every link resolves;
-  #   plan-record-cases   the behavioural cases about the plan and what reads it.
+  #   plan-record-cases   the behavioural cases about the plan and what reads it;
+  #   board-lanes         a milestone the record opens is in a lane of share/board.yaml, which
+  #                       the board refuses otherwise (I4922: #2962 and #3261 added one with
+  #                       none and failed only on their tops, in the crate's board tests).
+  # commit-policy is not listed because it runs on every plan.
   # Left out, deliberately: the shell suite (its plan cases are the gate above), the crate's
   # own tests and coverage (no code changed), and the browser gates, which measure templates,
   # styles and controls a record does not change. The master push after the merge is a full
@@ -1075,7 +1103,7 @@ shapes:
   - id: plan-record
     records: [.ai/repo/project/issues/I*.yaml, .ai/repo/project/milestones/*.yaml]
     others: derived
-    gates: [rust-integration, intent-check, intent-realization, github-projection, entity-check, merge-policy, diagram-check, site-build, plan-record-cases]
+    gates: [rust-integration, intent-check, intent-realization, github-projection, entity-check, merge-policy, diagram-check, site-build, plan-record-cases, board-lanes]
 
 classes:
   # the pipeline itself: a change here can only be validated by running everything.
@@ -1223,6 +1251,15 @@ classes:
   - id: intent
     paths: [.ai/repo/project/**, share/schemas/majordomus/intent/**, share/schemas/majordomus/gap/**, share/schemas/majordomus/critique/**, apps/majordomus-cli/src/intent.rs, apps/majordomus-cli/src/intent_plan.rs, apps/majordomus-cli/src/intent_review.rs, apps/majordomus-cli/src/capability/builtin/intents.rs, apps/majordomus-cli/src/intent_realization.rs, apps/majordomus-cli/src/capability/builtin/intent_realization.rs, apps/majordomus-cli/src/commands/intent.rs, apps/majordomus-cli/src/cockpit/intents.rs, apps/majordomus-cli/src/evidence/**, apps/majordomus-cli/src/plan.rs, .ai/repo/evidence/**, test/cases/367_an_intent_is_satisfied_only_by_evidence.sh, test/cases/386_a_plan_is_held_to_its_intent.sh, test/cases/388_an_intent_is_realised_across_providers_and_held_to_reality.sh]
     gates: [intent-check, intent-realization, rust-integration, shell-suite]
+
+  # the delivery board's lanes and what the board composes from (I4922): the plan records, the
+  # declaration of lanes, the module that refuses an open milestone no lane holds, and the
+  # capability that asks it. `intent`, `layer` and `share` already select the suites and, for
+  # share/board.yaml, rust-check; this class adds the one gate a records change can afford
+  # that reads the records as the board does. Planned by the union, an overlap only widens.
+  - id: board
+    paths: [.ai/repo/project/**, share/board.yaml, apps/majordomus-cli/src/board.rs, apps/majordomus-cli/src/capability/builtin/board.rs]
+    gates: [board-lanes]
 
   # the decisions and the allocator that hands out their identities. `layer` already selects
   # the suite for anything under .ai/; this class is narrower and adds the one gate that reads
