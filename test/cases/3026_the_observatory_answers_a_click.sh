@@ -16,7 +16,7 @@
 RB="$(rust_bin)" || rust_bin_exit $?
 [ -x "$RB" ] || { echo "    the build produced no executable at $RB"; exit 1; }
 command -v jq >/dev/null 2>&1 || skip "jq absent"
-command -v node >/dev/null 2>&1 || skip_case "node is absent, so no mark was drawn and read back"
+mj_runs node || skip_case "node is absent, so no mark was drawn and read back"
 MAJORDOMUS_SHARE="$ROOT/share"; export MAJORDOMUS_SHARE
 unset MAJORDOMUS_HTTP_HOST
 

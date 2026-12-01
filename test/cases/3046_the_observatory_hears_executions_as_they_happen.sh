@@ -18,7 +18,7 @@
 #
 # Skips itself when there is neither cargo nor MAJORDOMUS_BIN, as the other Rust cases do.
 . "$ROOT/test/lib.sh"
-command -v node >/dev/null 2>&1 || skip "no node"
+mj_runs node || skip "no node"
 command -v jq >/dev/null 2>&1 || skip "no jq"
 STREAM="$ROOT/share/ui/observatory-stream.js"
 
