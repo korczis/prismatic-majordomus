@@ -16,7 +16,6 @@ scope:
   - "scripts/ci"
   - ".ai/repo/ci/gates.yaml"
   - ".github/workflows/validate.yml"
-  - "test/cases"
   - "docs/COCKPIT.md"
 non_scope:
   - "Coverage of the Rust crate, which the coverage job already measures"

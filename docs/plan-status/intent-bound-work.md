@@ -24,16 +24,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 ## Findings
 
-| level | code | subject | message |
-|---|---|---|---|
-| WARN | `scope_conflict` | `I4848` | shares apps/majordomus-cli with I4849; they may not run concurrently |
-| WARN | `scope_conflict` | `I4848` | shares test/cases with I4850; they may not run concurrently |
-| WARN | `scope_conflict` | `I4848` | shares test/cases with I4852; they may not run concurrently |
-| WARN | `scope_conflict` | `I4848` | shares apps/majordomus-cli with I4853; they may not run concurrently |
-| WARN | `scope_conflict` | `I4848` | shares apps/majordomus-cli with I4854; they may not run concurrently |
-| WARN | `scope_conflict` | `I4848` | shares apps/majordomus-cli with I4856; they may not run concurrently |
-| WARN | `scope_conflict` | `I4848` | shares apps/majordomus-cli with I4859; they may not run concurrently |
-| WARN | `scope_conflict` | `I4848` | shares test/cases with I4862; they may not run concurrently |
-| WARN | `scope_conflict` | `I4848` | shares apps/majordomus-cli with I4863; they may not run concurrently |
-| WARN | `scope_conflict` | `I4848` | shares apps/majordomus-cli with I4864; they may not run concurrently |
-| WARN | `scope_conflict` | `I4848` | shares apps/majordomus-cli with I4865; they may not run concurrently |
+None about this milestone or its issues.
