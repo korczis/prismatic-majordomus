@@ -3,7 +3,7 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.4.0"
+    "version": "1.5.0"
   },
   "route": "/evidence/",
   "kinds": [
@@ -26421,6 +26421,16 @@
           "category": "e2e",
           "inputs": [
             "test/cases/192_entry_across_checkouts_and_clients.sh",
+            ".ai/repo/rules/project/entry-converges.v2.md"
+          ]
+        },
+        {
+          "via": "rule",
+          "test": "suite:4927_entry_brings_a_runtime_up_from_a_stale_checkout",
+          "path": "test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/4927_entry_brings_a_runtime_up_from_a_stale_checkout.sh",
             ".ai/repo/rules/project/entry-converges.v2.md"
           ]
         }

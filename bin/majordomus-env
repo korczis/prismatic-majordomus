@@ -15,6 +15,11 @@
 #
 # Exit codes are the executable's, except that a missing executable is 0: this runs on
 # every `cd`, and a non-zero exit there makes direnv report the whole environment failed.
+#
+# A missing or stale executable no longer leaves the checkout without a runtime (I4930, ADR
+# 0043 amended 2026-12-01): `entry_runtime` below brings the shared server up from the best
+# executable this machine already has, decided by lib/rust_bin.sh's mj_rust_runtime — the same
+# decision the provider's start event and `start` take — and says which one serves.
 set -eu
 
 here="$(unset CDPATH; cd -- "$(dirname -- "$0")" && pwd)"
@@ -27,6 +32,50 @@ bin="$(mj_rust_bin "$root")"
 share="$(mj_rust_share "$root")"
 if [ -n "$share" ]; then
   export MAJORDOMUS_SHARE="$share"
+fi
+
+# entry_runtime: this checkout's executable cannot bring its runtime up — it is not there, or
+# it is older than its sources — so bring it up from the executable mj_rust_runtime names,
+# when there is one, and say which; otherwise say that none comes up. Nothing is built (ADR
+# 0224), nothing is waited on, and nothing here fails the entry.
+#
+# The runtime half of that executable's own `env enter` does the work, so the switches are
+# the ones every entry honours — MAJORDOMUS_RUNTIME, session.ensure_server_on_start — and
+# the convergence is the one `serve ensure` runs; its assignments are discarded, because the
+# environment a shell is handed is this tree's to write, never another build's. A release of
+# another crate runs on its own share (MJ_RUST_RUNTIME_SHARE), which the server it starts
+# inherits, and never on this checkout's. A stand-in starts nothing where a server already
+# answers (mj_rust_runtime_may_ensure): it would take that server's lease and retire it.
+entry_runtime() {
+  [ "${1:-}" = enter ] || return 0
+  [ "${MAJORDOMUS_RUNTIME:-}" != off ] || return 0
+  er_repo=""; er_prev=""
+  for er_arg in "$@"; do
+    [ "$er_prev" != --repo ] || er_repo="$er_arg"
+    case "$er_arg" in --no-runtime) return 0 ;; --repo=*) er_repo="${er_arg#--repo=}" ;; esac
+    er_prev="$er_arg"
+  done
+  if ! mj_rust_runtime "$root"; then
+    printf 'majordomus: no runtime comes up either: %s\n' "$MJ_RUST_RUNTIME_WHY" >&2
+    return 0
+  fi
+  # a stand-in never replaces a server that answers for this checkout: it says so instead
+  if ! mj_rust_runtime_may_ensure "${er_repo:-$root}"; then
+    printf 'majordomus: %s\n' "$MJ_RUST_RUNTIME_NOTE" >&2
+    return 0
+  fi
+  [ -z "$MJ_RUST_RUNTIME_NOTE" ] || printf 'majordomus: %s\n' "$MJ_RUST_RUNTIME_NOTE" >&2
+  set -- env enter --shell sh --no-banner --no-bridge --wait 0
+  [ -z "$er_repo" ] || set -- "$@" --repo "$er_repo"
+  MAJORDOMUS_LOG="${MAJORDOMUS_LOG:-error}" mj_rust_runtime_run "$@" >/dev/null || true
+}
+
+# A launcher named as the executable would exec itself without end, silently, on every `cd`:
+# each launcher resolves the executable through MAJORDOMUS_BIN (mj_rust_is_launcher). One
+# line, and the entry ends there, still exit 0.
+if [ -n "${MAJORDOMUS_BIN:-}" ] && mj_rust_is_launcher "$MAJORDOMUS_BIN"; then
+  printf 'majordomus: MAJORDOMUS_BIN names %s, a Majordomus launcher, not the executable: it would run itself without end; unset it or name the built executable\n' "$MAJORDOMUS_BIN" >&2
+  exit 0
 fi
 
 if [ ! -x "$bin" ]; then
@@ -46,6 +95,7 @@ if [ ! -x "$bin" ]; then
   if mj_rust_outside "$root" "$bin"; then
     printf 'majordomus: (it is %s, outside this checkout: a build directory another checkout owns can be removed by its owner at any time)\n' "$bin" >&2
   fi
+  entry_runtime "$@"
   exit 0
 fi
 
@@ -58,13 +108,16 @@ if mj_rust_stale "$root" "$bin"; then
   # And no runtime from it. Since ADR 0043 entering this repository brings its shared server
   # up, and a server started from stale code answers with a tree that is no longer there —
   # to the Cockpit, to the API, and to every other worker attached to it, none of whom can
-  # see that the process is older than the checkout it claims to serve. That is the same
-  # refusal `lib/capture.sh` makes on the agent's entry path, decided by the same function,
-  # so a checkout where the two paths disagree cannot exist.
-  #
+  # see that the process is older than the checkout it claims to serve. The runtime comes
+  # from the executable mj_rust_runtime names instead (I4930), which says what it is: an
+  # executable of this tree's generation, or an installed release of a compatible version,
+  # older than these sources and running on its own share. That is the decision
+  # `lib/capture.sh` takes on the agent's entry path and `start` takes before it claims, by
+  # the same function, so a checkout where the paths disagree cannot exist.
+  entry_runtime "$@"
   # Exported into this process only: direnv applies the assignments on stdout and nothing
   # else, so it does not follow the person into their shell. When they build, the next `cd`
-  # ensures a runtime from the executable they just built.
+  # runs the executable they just built.
   export MAJORDOMUS_RUNTIME=off
 fi
 

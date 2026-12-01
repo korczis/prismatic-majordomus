@@ -428,7 +428,7 @@ capabilities take one input (`apps/majordomus-cli/src/mesh/page.rs`, I2414):
 | `claims` | `all` (default), `live` | Only the claims still held; their overlaps follow them. |
 | `after` | a Lamport stamp | Only sessions, claims and handovers that moved after it. |
 | `session` | a key or a bare id | Only what that session holds, opened or took. |
-| `runtime` | `<node>-<runtime>` or a node id | Only that runtime, or every runtime of that machine. |
+| `runtime` | `<node>-<runtime>`, a node id, its first 8+ characters, or a machine's name | Only that runtime, or every runtime of that machine; a value naming nothing is refused (below). |
 | `kind` | `sessions`, `claims`, `overlaps`, `handovers`, `reviews` | Only that collection; the others answer empty. |
 | `limit` | a count | At most that many of each collection, the newest by Lamport stamp, in the fold's order. |
 | `open` | `true` | Only what is still open: active sessions, live claims, review requests nobody has answered, handovers nobody has taken. |
@@ -443,6 +443,19 @@ compare. `majordomus mesh state` and `mesh peers` take the same input as `--full
 `--matching`. A server older than this input
 refuses it as invalid; the readers in this repository that need the fold (the integration
 lease's claims, the mesh-review advisor) ask again without it, and the answer is the same.
+
+A filter that matches nothing must not read as an empty mesh (I4928). On 2026-12-01
+`runtime=641bdb94` — the `name` every answer shows for a machine without a card — answered no
+sessions while still listing all five machines, exactly as `runtime=bogus` did, and a worker
+reading that concludes it is not in the mesh. So `runtime` is resolved before anything is
+narrowed (`Query::resolve_runtime`): a runtime key stays, a node id, a prefix of eight or more
+characters or a machine's name (ignoring case) becomes that machine's node id, and anything
+else is refused — `unknown_runtime` (not found) naming every machine known here as
+`<name> (<node id>)`, or `ambiguous_runtime` when a name or prefix fits several. The machines
+`mesh.peers` lists meet the same predicate as its sessions and claims. Every answer a filter
+narrowed carries `filter`: what `runtime` resolved to and how many runtimes, sessions and
+claims were kept; `session` and `matching` are never refused (a lease asks for its session
+before it exists), so their empty answers say `"sessions": 0` there instead of nothing.
 
 ## Claims and leases
 
@@ -906,7 +919,7 @@ is committed (ADR 0137; the guarantee `mesh-off-by-default`).
 |---|---|
 | multicast | `239.255.77.77:7741`, TTL 1 — the local segment only; the sockets are bound with `SO_REUSEADDR` and `SO_REUSEPORT`, so every server on a machine hears the group |
 | broadcast | disabled |
-| rendezvous hubs | jetson (`192.168.100.30`, tailnet `100.92.246.32`), lundra (`192.168.100.10`, tailnet `100.65.22.118`) and the owner's two MacBook Pros (tailnet `100.120.245.51` and `100.108.237.68`), port 8791, every 30 s |
+| rendezvous hubs | jetson (`192.168.100.30`, tailnet `100.92.246.32`), lundra (`192.168.100.10`, tailnet `100.65.22.118`), the owner's two MacBook Pros (tailnet `100.120.245.51` and `100.108.237.68`) and the owner's iMac (tailnet `100.122.86.48`), port 8791, every 30 s |
 | seeds | none |
 | cooperation | the defaults: heartbeat 5 s, expiry 30 s |
 | trust | `deny_unknown` with five keys: `641bdb94` (the owner's MacBook Pro), `5d81b5c9` (the owner's second MacBook Pro), `aaba18ea` (the owner's iMac), `9d652b2c` (jetson), `25c9758f` (lundra) |
@@ -919,16 +932,22 @@ share that machine's key and link as itself; two machines link only when both ke
 which is why the MacBook's own key is on the list. Any other key on the segment is observed,
 trusted for nothing, and refused `untrusted` if it dials.
 
-**Where the hubs are.** A hub is a server of this repository on jetson, lundra or one of the
-owner's two MacBook Pros, listening beyond loopback on port 8791. jetson and lundra are listed
-by their LAN and their tailnet address; a MacBook by its tailnet address alone, because its LAN
-address is a DHCP lease that moves — the first MacBook was declared at `192.168.100.93` and the
-router has since handed it `.91`, so for a while no Mac reached it. Multicast cannot cross
-the tailnet, and the macOS firewall drops it inbound, so the hubs are how machines on different
+**Where the hubs are.** A hub is a server of this repository on jetson, lundra, one of the
+owner's two MacBook Pros or the owner's iMac, listening beyond loopback on port 8791. jetson and
+lundra are listed by their LAN and their tailnet address; a Mac by its tailnet address alone,
+because its LAN address is a DHCP lease that moves — the first MacBook was declared at
+`192.168.100.93` and the router has since handed it `.91`, so for a while no Mac reached it.
+The iMac (`aaba18ea`) ran its hub — the launchd agent `dev.majordomus.hub`, with the MacBooks'
+arguments — and its key was trusted long before its endpoint was declared: until 2026-12-01 it
+reached the fleet only through multicast and the tailscale provider, and no machine off its
+segment dialed it (I4932). Every machine under `trust.allow` runs a hub, so
+`test/cases/494_the_mesh_is_declared_and_held.sh` refuses a declaration whose key comment names
+a node id that no endpoint comment names; a key whose machine runs no hub says `(no hub)` in its
+comment. Multicast cannot cross the tailnet, and the macOS firewall drops it inbound, so the hubs are how machines on different
 segments find each other. Every server registers with every hub it can reach, one thread per
 hub with a 5-second bound per request. A hub that does not answer is asked less and less often
 — the 30-second interval doubles per failure, up to eight times — and delays nothing else: a
-server whose six hub addresses are all unreachable starts, discovers and links over multicast, and
+server whose seven hub addresses are all unreachable starts, discovers and links over multicast, and
 answers requests, exactly as one with none (`mesh status` shows the `rendezvous` provider
 `running` with `sent 0`).
 
@@ -959,7 +978,10 @@ worktree (`~/dev/prismatic-majordomus-hub`, detached at the trunk): `majordomus 
 the checkout a person works in already runs its own shared server and a second one is refused.
 The launchd agent of the same shape — `~/Library/LaunchAgents/dev.majordomus.hub.plist` with
 `RunAtLoad`, `KeepAlive` and those arguments — is the operator's to install, and an installer
-that writes either unit is still owed as a typed capability (ADR 0059).
+that writes either unit is still owed as a typed capability (ADR 0059). Observed on 2026-12-01:
+all five tailnet machines run their hub as a service — lundra and jetson as systemd user units
+with lingering on, both MacBook Pros and the iMac as that launchd agent (`serve --host 0.0.0.0
+--port 8791 --idle 0`, `RunAtLoad`, `KeepAlive`).
 
 **The jetson hub.** jetson (`9d652b2c`: aarch64, Ubuntu 18.04, glibc 2.27) runs its hub as the
 systemd user unit `majordomus-hub.service`: `~/.local/bin/majordomus serve --repo

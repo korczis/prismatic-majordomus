@@ -17,6 +17,8 @@ provenance:
     - decision:adr-0035
     - file:docs/ENTRY.md
     - file:.ai/repo/rules/project/entry-converges.v2.md
+    - decision:adr-0224
+    - file:lib/rust_bin.sh
 ---
 
 # 43. Entering the repository brings its runtime up, through one bootstrap command the entry file calls
@@ -166,3 +168,107 @@ shell rather than the second, and it would make the first `cd` into a repository
 seconds. `watch_file` already closes that gap without anybody waiting.
 
 **A second policy key for the shell path.** Rejected: one question, one switch. See above.
+
+## Amendment, 2026-12-01: a stale checkout's entry brings its runtime up from another executable
+
+The owner decided this on 2026-12-01 (I4930; the question and answer are under *Sources*
+below, verbatim). It replaces one clause of the decision above — "never ensures from a stale
+executable" read as "no runtime at all" — and keeps the rest.
+
+**What was observed.** Every new or updated worktree entered with no server. direnv printed
+that the executable is older than the sources, the provider's start event answered "Shared
+server: not ensured: the executable is older than its sources", `start` warned that no
+executable could bring a server up, and the pre-push refused the task as never claimed on the
+mesh. Since ADR 0224 no ordinary command builds, so the state did not cure itself: every
+worker joined the mesh by hand with `serve ensure`. Meanwhile the installed release, built
+from a crate the worktree carried unchanged, answered that worktree's commands
+(`mj_rust_resolve`). The refusal was protecting against a server answering with a tree that
+is no longer there; what it produced was a checkout that cooperates with nobody, which is the
+larger loss.
+
+**The decision.** When this checkout's own executable is missing or older than its sources,
+entry brings the runtime up from the best executable this machine already has, and says
+which. One function decides it for every entry path — `bin/majordomus-env` on a `cd`, the
+provider's start event in `lib/capture.sh`, and `start`'s mesh claim in `lib/common.sh` —
+`mj_rust_runtime` in `lib/rust_bin.sh`. In order:
+
+1. `MAJORDOMUS_BIN` as named. A Majordomus launcher named there is refused at once: each
+   launcher resolves the executable through that variable and would exec itself without end.
+2. The tree's own executable, when it is current.
+3. The installed release whose semver major equals this tree's (`share/version.txt`; below
+   1.0 the minor too), run as its own Rust executable on **its own share**, handed per call
+   and never exported. `Share::locate` prefers a repository's `share/` to the executable's,
+   so without an explicit share a release of another crate would read this checkout's kinds
+   and schemas with code that does not know them.
+4. Another worktree's build whose crate this tree carries byte for byte (`mj_rust_sibling`),
+   on this tree's share — asked only when no release qualifies, because walking every
+   worktree costs about a second and this runs on every `cd` into a stale checkout
+   (`benchmark.budget.enter_cold_ms`; measured 2026-12-01: 1.2 s with the walk first, 0.4 s
+   for the whole stale entry with the release judged from its files first).
+5. Nothing: the refusal stands, worded as before, with the reason the stand-ins were not
+   taken.
+
+**A stand-in never deposes a server.** A stand-in of a newer version would converge by taking
+the lease of an older server that serves this checkout, retiring it with its clients
+attached — the empty mesh of I3770. So before any ensure a stand-in asks its own `env export`
+(the fast snapshot every entry takes: one lease read, one probe) whether a server answers,
+and where one does it starts nothing and the line names that server instead.
+
+Semver major is the compatibility this repository declares: `release version` derives the
+next version from what the public contract did, and a broken contract takes a new major. The
+mesh's wire protocol is not probed on entry, because the mesh negotiates it with every peer
+itself (`mesh/protocol.rs`); probing would cost a process on every `cd`.
+
+**What it says.** The entry line, the briefing's `Shared server:` line and `start` name the
+executable, its version and the commit it was built from, and whether it is older than (or
+newer than, or not built from) this checkout's sources at `HEAD`, ending with "run `just
+build` for this tree's code". The stale build itself still writes the environment and the
+banner, with `MAJORDOMUS_RUNTIME=off` for its own process: the environment a shell is handed
+is this tree's to write, and another build's `env enter` would export its own share and
+rewrite the bridge from older code. The stand-in runs only the runtime half of its own `env
+enter` (`--no-banner --no-bridge --wait 0`, its output discarded), so the switches stay the
+ones every entry honours: `MAJORDOMUS_RUNTIME=off`, `--no-runtime` and
+`session.ensure_server_on_start`.
+
+**What it does not change.** Entry never builds (ADR 0224). Entry never waits and never
+fails. Commands of this tree — `bin/majordomus-cli`, the MCP launcher — keep
+`mj_rust_resolve`'s same-generation rule: a command answers for this tree, a runtime only has
+to cooperate. ADR 0003's line holds in time as before: the stand-in's server is given the
+declared idle life like any other.
+
+**Known residue.** Once the checkout is built, a stand-in's server of the same version
+string keeps serving: the election hands a lease to a newer version or to the same file
+rebuilt (I2163), and an equal version from another file is neither. `env enter` from the
+checkout's own build now says so on every entry — "this checkout is served by <path>
+<version>, not by its own build …; `majordomus serve stop`, then enter again" — rather than
+let a reader assume the tree's code serves. An automatic takeover would have to change the
+election and is left to its own issue.
+
+**Proof.** `test/cases/4927` drives a copy of the adapter and the resolver with stand-in
+executables laid out as the installer lays them out: a same-generation release, an older
+compatible one on its own share, a missing build, an incompatible major, no release, the
+three switches, launchers named as `MAJORDOMUS_BIN`, and the start event's and `start`'s
+paths through the same function. It fails on the tree before this amendment and passes after.
+`scripts/ci/entry-converges` refuses an entry path that does not ask `mj_rust_runtime`, and a
+start-path helper or the monitor brief that picks an executable of its own beside it
+(`test/cases/118` plants both). The reasoning is the task's reasoning record
+(assessment `assessment-20261201T150518186Z-4838d0`, conclusion
+`conclusion-20261201T150642689Z-a39ac1`; both optional advisors were unavailable and it
+proceeded on local evidence, ADR 0098).
+
+### Sources
+
+- Owner's complaint, session `751367b0-7665-46d9-8e7b-468f228d00c6`, 2026-12-01: "jaktoze
+  automaticky nespolupracuji pres direnv autoload mesh a/nebo pres claude code start hook a
+  musi se neustale rucne pripojovat do mesh? vzdyt je to v .ai reseno jiz mnohokrat"
+  (why do sessions not cooperate through direnv autoload or the Claude Code start hook, and
+  have to be joined to the mesh by hand again and again, when `.ai` has solved this many
+  times already?).
+- The question, same session, ~14:55Z: "Bod 2: aby `env enter` a SessionStart při zastaralé
+  debug binárce spustily server z nainstalovaného releasu (`~/.local/bin/majordomus` 1.4.0)
+  místo odmítnutí. To mění chování ADR 0043/0224, takže potřebuji tvoje rozhodnutí."
+- The owner's answer: "ano, vse z toho using our best agents / peers / mesh in parallel,
+  deploy, integrate asap, document it, reflect in markdkowns, gh pages, landing page, verify,
+  validate, /evolve".
+- Issue I4930 (`.ai/repo/project/issues/I4930.yaml`); ADR 0224 (no ordinary command builds,
+  unchanged); ADR 0003 (no process without a client, held by the idle life).

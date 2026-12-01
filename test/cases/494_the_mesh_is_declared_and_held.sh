@@ -44,6 +44,40 @@ keys="$(jq -r '.output.metadata.trust.allow // [] | length' "$T/object.json")"
 hubs="$(jq -r '.output.metadata.rendezvous.endpoints // [] | length' "$T/object.json")"
 [ "$hubs" -ge 1 ] \
   || { echo "    no rendezvous hub: multicast crosses neither the tailnet nor the macOS firewall, so the fleet cannot meet"; exit 1; }
+# Every trusted machine runs a hub, and a hub nobody dials is no rendezvous (I4932): the
+# iMac ran one for weeks, trusted, while no endpoint named it, so it reached the fleet only
+# over multicast and the tailscale provider. The comments carry the join the index strips:
+# a key's comment opens with its node id, and the comment over a hub's endpoints names that
+# id in parentheses. A key whose machine runs no hub says `(no hub)` in its comment.
+# (No regex interval: mawk and the BSD awk of older macOS do not read `{8}`.)
+unhubbed() { # declaration -> the trusted node ids no endpoint comment names, one per line
+  awk '
+    BEGIN { h = "[0-9a-f]"; id = h h h h h h h h }
+    /^[a-z]/ { s = $1 }
+    s == "rendezvous:" && /^ *#/ {
+      line = $0
+      while (match(line, "\\(" id "\\)")) {
+        hub[substr(line, RSTART + 1, 8)] = 1; line = substr(line, RSTART + RLENGTH)
+      }
+    }
+    s == "trust:" && $0 ~ ("^ *# " id " ") && !/\(no hub\)/ { trusted[$2] = 1 }
+    END { for (k in trusted) if (!(k in hub)) print k }' "$1"
+}
+missing="$(unhubbed "$ROOT/$decl")"
+[ -z "$missing" ] \
+  || { echo "    trusted machine(s) $(echo $missing) run a hub no rendezvous endpoint names: add its address"
+       echo "    under rendezvous.endpoints with the node id in the comment, or say (no hub) on its key"; exit 1; }
+# Negative: the declaration without the iMac's endpoint is refused, naming the iMac.
+awk '/^    # the owner.s iMac \(aaba18ea\): tailnet$/ { skip = 2 } skip > 0 { skip--; next } { print }' \
+  "$ROOT/$decl" > "$T/no-imac-hub.yaml"
+[ "$(grep -c 'http://' "$T/no-imac-hub.yaml")" -lt "$(grep -c 'http://' "$ROOT/$decl")" ] \
+  || { echo "    the negative did not remove the iMac's endpoint: the declaration's shape changed"; exit 1; }
+[ "$(unhubbed "$T/no-imac-hub.yaml")" = aaba18ea ] \
+  || { echo "    a trusted machine whose hub is not declared passed: '$(unhubbed "$T/no-imac-hub.yaml")'"; exit 1; }
+# and a key marked (no hub) is not owed an endpoint
+sed 's/^\(    # aaba18ea .*\)$/\1 (no hub)/' "$T/no-imac-hub.yaml" > "$T/no-hub-marked.yaml"
+[ -z "$(unhubbed "$T/no-hub-marked.yaml")" ] \
+  || { echo "    a key marked (no hub) was still owed an endpoint"; exit 1; }
 # The self-check in this process, over the real declaration: the runtime check is there,
 # and a process no server runs in reports an absence, never a verdict it did not make.
 ( cd "$ROOT" && MAJORDOMUS_SHARE="$ROOT/share" XDG_STATE_HOME="$T/no-identity" "$RB" run mesh.doctor --format json ) \

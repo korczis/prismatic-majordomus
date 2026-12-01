@@ -20,8 +20,11 @@
 #
 # The rendezvous endpoints are the hubs: servers of this repository on the owner's jetson
 # and lundra, listening beyond loopback on port 8791, each listed by its LAN and its
-# tailnet address, and on the owner's two MacBook Pros, each listed by its tailnet address
-# alone — the hubs the Macs reach when jetson and lundra are off. A Mac's LAN address is
+# tailnet address, and on the owner's two MacBook Pros and the owner's iMac, each listed by
+# its tailnet address alone — the hubs the Macs reach when jetson and lundra are off. Every
+# machine under `trust.allow` runs a hub, so its node id, named in its key's comment, is
+# named in the comment of its endpoints too (case 494 holds that; a key whose machine runs
+# no hub says `(no hub)` in its comment). A Mac's LAN address is
 # leased by DHCP and moves (641bdb94 was declared at .93 and is now at .91); its tailnet
 # address does not. Multicast cannot cross the tailnet, and the macOS firewall drops it
 # inbound, which is why the hubs exist. Every server registers with every hub it can
@@ -51,16 +54,18 @@ broadcast:
   mode: disabled
 rendezvous:
   endpoints:
-    # jetson: LAN, tailnet
+    # jetson (9d652b2c): LAN, tailnet
     - http://192.168.100.30:8791
     - http://100.92.246.32:8791
-    # lundra: LAN, tailnet
+    # lundra (25c9758f): LAN, tailnet
     - http://192.168.100.10:8791
     - http://100.65.22.118:8791
     # the owner's MacBook Pro (641bdb94): tailnet
     - http://100.120.245.51:8791
     # the owner's second MacBook Pro (5d81b5c9): tailnet
     - http://100.108.237.68:8791
+    # the owner's iMac (aaba18ea): tailnet
+    - http://100.122.86.48:8791
   interval_seconds: 30
 trust:
   policy: deny_unknown

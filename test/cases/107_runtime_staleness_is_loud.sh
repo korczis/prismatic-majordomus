@@ -23,6 +23,9 @@
 # into for the same reason. Step 5 sets MAJORDOMUS_BIN itself, per invocation, which is the
 # only place it belongs here.
 unset MAJORDOMUS_BIN MAJORDOMUS_BUILD_PROFILE CARGO_TARGET_DIR CARGO_BUILD_TARGET_DIR
+# and no installed release of this machine may stand in for the stale one (I4930): what a
+# stand-in does is test/cases/4927's, and here it would make the case depend on the machine
+export MAJORDOMUS_INSTALLED_BIN="$T/no-installed-release"
 fixture_repo "$T"
 
 crate="$T/apps/majordomus-cli"

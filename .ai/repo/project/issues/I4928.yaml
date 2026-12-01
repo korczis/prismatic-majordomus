@@ -1,0 +1,45 @@
+id: I4928
+milestone: the-mesh-works-out-of-the-box
+title: "A mesh runtime filter that matches nothing is refused naming the machines, and one that names a machine narrows the machines listed too"
+slug: a-mesh-filter-that-matches-nothing-says-so
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "mesh.peers and mesh.state never answer an empty mesh for a runtime filter that names nothing. The `runtime` filter takes a runtime key (`<node>-<runtime>`), a node id, a node id prefix of eight or more characters (the display name of a machine without a card) or a machine's name as the answers show it; a value that names no runtime or machine is refused as unknown_runtime naming every machine known here, and one that names several machines as ambiguous_runtime. The machines and runtimes mesh.peers lists meet the same predicate as its sessions and claims, and an answer any filter narrowed says what the filters kept (a `filter` object: the resolved runtime and the runtimes, sessions and claims kept), so an empty narrowed answer explains itself."
+why: "Observed and reproduced on 2026-12-01 against this machine's live server, after the owner asked 'jaktoze automaticky nespolupracuji ... musi se neustale rucne pripojovat do mesh?' (why do they not cooperate automatically ... do they have to keep connecting to the mesh by hand?). GET /api/v1/mesh/peers with runtime=641bdb94dae9f62268abf5ca73c11e15 (the full node id) answered 29 sessions on 5 machines; runtime=641bdb94 (the node's display `name`, which every answer shows) answered 0 sessions while still listing all 5 machines with every runtime; runtime=bogus answered the same. A filter that matches nothing was indistinguishable from an empty mesh: the machine listing was not narrowed, the sessions were, and nothing said the filter matched nothing. A worker reading that concludes it is not in the mesh and reconnects by hand."
+current_state: "Verified on origin/master cbbca8e33af. apps/majordomus-cli/src/mesh/page.rs:157-160 documents `runtime` as `<node>-<runtime>` or a node id, and Query::admits_runtime (:219-222) compares the value to the runtime key or the part before its first `-`, so the 8-character display name and any typo admit nothing. apps/majordomus-cli/src/capability/builtin/mesh.rs peer_tree (:824) touches every stream and link as a runtime before narrowing, so the machines list ignores the filter while the sessions and claims (narrowed by page::narrow) honour it; mesh_state (:1110) filters its streams by the same predicate but refuses nothing. Neither answer says what a filter matched."
+desired_state: "Query::resolve_runtime resolves the filter against every runtime the unfiltered peer tree lists, with the machine name that tree shows: a runtime key stays, a node id, a prefix of at least eight characters or a machine name (ignoring case) becomes the node id, and anything else is a typed FilterRefusal (unknown_runtime, naming every machine as `<name> (<node id>)`, answered as not found; ambiguous_runtime, answered as invalid input). mesh.peers and mesh.state resolve before narrowing; peer_tree keeps only the runtimes admits_runtime admits. Both answers carry an optional `filter` (page::FilterMatch) when a filter narrowed them. The session and matching filters are not refused (the integration lease asks for its session before it exists, and text that nobody mentions is a real answer); the `filter` echo tells their empty answers apart from an empty mesh. docs/MESH.md says so."
+scope:
+  - ".ai/repo/project/issues/I4928.yaml"
+  - "apps/majordomus-cli/src/mesh/page.rs"
+  - "apps/majordomus-cli/src/capability/builtin/mesh.rs"
+  - "docs/MESH.md"
+  - "docs/generated/registry.json"
+  - "docs/generated/registry.yaml"
+  - "docs/generated/openapi.json"
+  - "docs/generated/openapi.yaml"
+  - "docs/generated/modules/mesh.md"
+  - "site/data/generated/openapi.json"
+  - "site/data/registry/registry.json"
+non_scope:
+  - "mesh.peer (one runtime), whose not-found answer already names the value: unchanged"
+  - "A server that lost its checkout lease answering an empty mesh: I3770"
+  - "The session-start capture and server ensure: I4930"
+  - "The rendezvous endpoints of the declaration: I4932"
+depends_on: []
+acceptance_criteria:
+  - "mesh.peers and mesh.state with runtime set to the runtime key, the node id, its first eight characters or the machine's name answer this machine's sessions, and the answer's filter says what it was resolved to and what it kept"
+  - "Negative: runtime=bogus is refused on both as unknown_runtime naming the node ids of the machines known here; a prefix shorter than eight characters is refused too"
+  - "Negative: a name two machines carry is refused as ambiguous_runtime naming both"
+  - "peer_tree with a runtime filter naming a machine nobody runs lists no machine, and its filter says 0 runtimes, 0 sessions, 0 claims"
+  - "An answer no filter narrowed carries no filter object; view, kind and limit alone do not count as narrowing"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::page"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib a_runtime_filter_that_names_nothing_is_refused"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "a_runtime_filter_that_names_nothing_is_refused_and_one_that_names_a_machine_narrows"
+  - "a_runtime_filter_names_a_machine_or_is_refused"
+  - "a_narrowed_answer_says_what_its_filters_kept"
+serves: []
+created_at: 2026-12-01
