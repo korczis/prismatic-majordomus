@@ -5,7 +5,7 @@ weight = 5
 [extra]
 id = "integrator"
 status = "active"
-version = 9
+version = 10
 source = ".ai/repo/skills/integrator/SKILL.md"
 +++
 {% raw %}
@@ -106,13 +106,22 @@ when its own pre-push judgement passed, not when it is committed:
   holds for `majordomus offload derive .` as for `scripts/derive`, and on 2026-11-10 it cost
   two pull requests (#2994, #2998) a full validate each. Rebuild between members only when a
   member changes the crate.
-- **A build host is not a judging host.** The host that builds, derives and commits a top may
-  not carry CI's tools: on 2026-11-05 lundra refused train 25b's top at pre-push with
+- **A top is judged on the composer's own machine or by CI, never by a build started by
+  hand on a declared host.** A declared offload host (`.ai/repo/offload/*.yaml`: lundra,
+  macbook-2, imac) runs a build only through `majordomus offload derive`; `cargo`, `rustc`,
+  `scripts/derive` or `scripts/rust-*` started there by hand, over ssh, through a script
+  copied there or a heredoc on ssh's standard input, is what
+  `project.a-derive-offload-waits-its-turn` forbids and `docs/OFFLOAD.md` ("A build over ssh
+  is refused before it runs") describes. The composer judges on its own machine within its
+  floors: 35 GiB free to build, 45 to test, 54 for coverage, an exception to them only as the
+  owner's recorded decision. What does not fit is judged by CI's jobs, and the ready report
+  names which judge ran what. `git bundle` may still carry commits between machines; it does
+  not make the receiving host a judging host. The host that once judged by hand also lacked
+  CI's tools: on 2026-11-05 lundra refused train 25b's top at pre-push with
   `190_graph_drawing` ("node is not available"), `3196_stale_crate_artifacts_are_pruned_under_cargos_lock`
   and `3590_the_site_is_derived_in_every_language` red, 45 gates and 193 cases in 314 s against
-  the 180 s bound, while the same head passed run-plan on a host with node and zola 0.23
-  (166 s) and was pushed. Move the commits with `git bundle`, judge and push from the host
-  whose tools match CI's, and say which host judged in the ready report.
+  the 180 s bound. The home-directory scripts that carried such runs (`.bundles/gates.sh`,
+  `.remote-test.sh`) are the route the rule closes.
 - **A seat's ledgers live where a session's death cannot take them.** The flake ledger and the
   strategy protocol of the seat that vanished at 11:40Z on 2026-11-05 were board claims
   (`majordomus_announce`), which belong to an MCP connection; its mesh claims and handovers
@@ -136,9 +145,11 @@ when its own pre-push judgement passed, not when it is committed:
 - **Judge where CI's tools are.** A host whose pinned tools differ from CI's fails cases on
   plain master too: zola 0.22 against the 0.23 that `.github/actions/setup-site` installs
   failed seven cases on master and on the top alike. Before a member is blamed or dropped,
-  run the failing cases on the base on the same host (`bash test/run.sh <cases>` in a
-  detached worktree of master); identical failures are the host's, and the top is judged
-  on a host whose pinned tools match (the macOS differences of `docs/INTEGRATION.md` aside).
+  run the failing cases on the base on the same machine (`bash test/run.sh <cases>` in a
+  detached worktree of master), the composer's own and within its floors, never a declared
+  offload host by hand. Identical failures are the machine's. A case the machine cannot
+  judge (the macOS differences of `docs/INTEGRATION.md`, a tool it lacks) is left to CI and
+  named in the ready report.
 - **A case red on every top is a finding until its cause is named.** Calling a failure the
   host's names what the host lacks that CI's job has, and then asks whether every place the
   changed code runs has it. Case 10 failed on the judging host of trains 29 to 32 the same

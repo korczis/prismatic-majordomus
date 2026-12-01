@@ -208,8 +208,15 @@ The offload is a shared resource, and the peer board and the mesh are how sessio
   queue is the cross-machine coordination. No mesh claim is needed for an ordinary derive.
   When work on a host must not overlap across machines, such as maintenance that empties its
   shared build directory, claim it exclusively with `majordomus_mesh_claim` first.
-- Never run `scripts/derive` on a host by hand while offloads run there. It takes neither the
-  queue nor the offload lock.
+- Never run `scripts/derive`, `cargo` or a `scripts/rust-*` script on a declared host by
+  hand, whether offloads run there or not. Such a build takes neither the queue nor the
+  offload lock, carries no owner and is stopped as no group, and the rule's statement forbids
+  it in every form ([A build over ssh is refused before it runs](#a-build-over-ssh-is-refused-before-it-runs)).
+  Judging a train top is no exception: a top is judged on the composer's own machine or by
+  CI (`docs/INTEGRATION.md`, the composer's step 2). Moving commits to a host with `git
+  bundle` does not make it a judging host. The one build on a declared host this layer still
+  describes is the lundra hub's release build (`docs/MESH.md`), a service update that is
+  named as an exception pending the owner's decision.
 
 ## A build over ssh is refused before it runs
 

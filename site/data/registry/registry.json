@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "2f330d6f432f51f712585adb9e42679bfa32981bbde29207f023b7b3283909d6",
+    "fingerprint": "d90b3fed5563cd328f763e0ef55eda5dc6b24bbd6ed94afc140f29ce646bfa5a",
     "summary": {
-      "total": 4157,
+      "total": 4158,
       "builtin": 235,
-      "declarative": 3922,
+      "declarative": 3923,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3922
+        "resource": 3923
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3932
+        "implemented": 3933
       },
       "mcp_tools": 219,
-      "mcp_resources": 3980,
+      "mcp_resources": 3981,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1335,
+        "capabilities": 1336,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "fb07d50de10f8d201c8d9db2f50187e418f99048383210cc025b2a48065415c7",
+    "fingerprint": "387b5bd3fdf90f567edadb2bb374999dbbfee07617b7994ed662fd60356509a7",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1335,
+      "issue": 1336,
       "knowledge": 238,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -108375,7 +108375,7 @@
         "title": "Pull-request integration",
         "path": "docs/INTEGRATION.md",
         "source_class": "document",
-        "bytes": 88499
+        "bytes": 89068
       },
       {
         "uri": "majordomus://document/docs/INTEGRATION_ROLLOUT.md",
@@ -108429,7 +108429,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 102482
+        "bytes": 102835
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -108456,7 +108456,7 @@
         "title": "The derive offload",
         "path": "docs/OFFLOAD.md",
         "source_class": "document",
-        "bytes": 21158
+        "bytes": 21832
       },
       {
         "uri": "majordomus://document/docs/OWNER_PACKS.md",
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 147709
+        "bytes": 147716
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127202,6 +127202,17 @@
         "bytes": 5843
       },
       {
+        "uri": "majordomus://issue/I4926",
+        "kind": "issue",
+        "identity": "I4926",
+        "title": "A build carried to a declared host on ssh's standard input is refused like one in its arguments",
+        "description": "The pre-tool guard refuses `ssh <declared host> bash -s <<'EOF' … cargo … EOF` (and `sh -s`, `zsh -s`, a here-string or a pipe into `ssh <host> bash`) as it refuses `ssh <host> 'cargo test'`, naming project.a-derive-offload-waits-its-turn and `majordomus offload derive`.",
+        "path": ".ai/repo/project/issues/I4926.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2898
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -137530,7 +137541,7 @@
         "path": ".ai/repo/skills/integrator/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 17701,
+        "bytes": 18583,
         "tags": [
           "integration",
           "landing",
@@ -144203,7 +144214,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1335
+      "objects": 1336
     },
     {
       "name": "knowledge",
