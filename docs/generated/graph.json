@@ -86136,6 +86136,47 @@
         }
       },
       {
+        "id": "majordomus://issue/I4918",
+        "kind": "issue",
+        "label": "I4918",
+        "summary": "A train member that GitHub reports DIRTY only on merge=derived paths is train-ready: the integration assessment says so and names the paths, instead of asking for master to be merged in",
+        "route": "/cockpit/objects/issue/i4918",
+        "source": ".ai/repo/project/issues/I4918.yaml",
+        "facts": {
+          "created_at": "2026-12-01",
+          "depends_on": [],
+          "evidence_required": [
+            "a_derived_only_dirty_member_is_train_ready"
+          ],
+          "milestone": "landing-survives-any-session",
+          "non_scope": [
+            "A pull request that lands alone: GitHub's own merge does not run the derived driver, so it still owes master merged in",
+            "A member whose own tests need code that master has and the head lacks: its owner still merges master in, and the assessment cannot see that need",
+            "Lines a repository's tooling recomputes in hand-written files (I4597)",
+            "Version-line conflicts under allocation at landing (ADR 0134), which relation.rs already clears"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4918.yaml",
+            ".ai/repo/skills/rebaser/SKILL.md",
+            "apps/majordomus-cli/src/integration/model.rs",
+            "apps/majordomus-cli/src/integration/relation.rs",
+            "apps/majordomus-cli/src/integration/classify.rs",
+            "apps/majordomus-cli/src/integration/train.rs",
+            "docs/INTEGRATION.md",
+            "test/cases/4915_a_derived_only_dirty_member_is_train_ready.sh"
+          ],
+          "serves": [],
+          "slug": "a-derived-only-dirty-member-is-train-ready",
+          "validation": [
+            "bin/majordomus plan validate",
+            "MJ_TEST_JOBS=2 bash test/run.sh 4915_a_derived_only_dirty_member_is_train_ready 911_repair_decides_and_moves_nothing 912_repair_acts_under_the_lease_and_the_trail"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-background-watcher-is-a-bounded-bash-script",
         "kind": "knowledge",
         "label": "a-background-watcher-is-a-bounded-bash-script",
@@ -158150,6 +158191,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4918",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4918",
+        "target": "majordomus://milestone/landing-survives-any-session",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-background-watcher-is-a-bounded-bash-script",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -171336,8 +171387,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4662,
-      "edges": 10453,
+      "nodes": 4663,
+      "edges": 10455,
       "acyclic": false,
       "truncated": false
     }
