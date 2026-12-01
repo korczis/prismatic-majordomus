@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "c0ee07af2c91bb31c42f2e016e63cf0923c478edcd737347d26f555ccd12fe69",
+    "fingerprint": "b916fe55a76136e54818ccc9c67a30eeb20c0b697fa92e4c2200b66f06abbd5d",
     "summary": {
-      "total": 4206,
+      "total": 4208,
       "builtin": 235,
-      "declarative": 3971,
+      "declarative": 3973,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3971
+        "resource": 3973
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3981
+        "implemented": 3983
       },
       "mcp_tools": 219,
-      "mcp_resources": 4029,
+      "mcp_resources": 4031,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1376,
+        "capabilities": 1377,
         "capability_ids": []
       },
       {
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 718,
+        "capabilities": 719,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "00d3b1ec8ea901e2993895c8b2e3e1eddc26be69b99cf398848582b17c7f981c",
+    "fingerprint": "6bf4aa172677829f68e0d1a28e7a8877150baea76e95b3af7868a4d75b11052c",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 47,
-      "issue": 1376,
+      "issue": 1377,
       "knowledge": 238,
       "mesh-declaration": 1,
       "milestone": 121,
@@ -100900,7 +100900,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 718,
+      "test": 719,
       "use-case": 49,
       "workspace": 1
     },
@@ -108531,7 +108531,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 151972
+        "bytes": 152091
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -115625,6 +115625,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2460
+      },
+      {
+        "uri": "majordomus://issue/I2106",
+        "kind": "issue",
+        "identity": "I2106",
+        "title": "The installer installs a Linux build this machine's C library can load",
+        "description": "Decide the Linux build by what the host can load rather than by which C library it has: after the archive is verified and unpacked, run its native executable; when the glibc build cannot start and the release offers a musl build for the architecture, install that instead and say why, naming the loader's error; when neither starts, install nothing.",
+        "path": ".ai/repo/project/issues/I2106.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3431
       },
       {
         "uri": "majordomus://issue/I2114",
@@ -138386,6 +138397,14 @@
         "bytes": 5801
       },
       {
+        "uri": "majordomus://test/test/cases/1017_the_installer_installs_what_the_libc_can_load.sh",
+        "kind": "test",
+        "identity": "test/cases/1017_the_installer_installs_what_the_libc_can_load.sh",
+        "path": "test/cases/1017_the_installer_installs_what_the_libc_can_load.sh",
+        "source_class": "case",
+        "bytes": 10079
+      },
+      {
         "uri": "majordomus://test/test/cases/1018_one_derive_at_a_time_and_no_orphans.sh",
         "kind": "test",
         "identity": "test/cases/1018_one_derive_at_a_time_and_no_orphans.sh",
@@ -144740,7 +144759,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1376
+      "objects": 1377
     },
     {
       "name": "knowledge",
@@ -144902,7 +144921,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 718
+      "objects": 719
     },
     {
       "name": "use-case",
