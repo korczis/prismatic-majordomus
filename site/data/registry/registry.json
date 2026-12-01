@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "c00db7cd0d8b88ff7ccf3b9552eff2003f770596ac1d9b0f5d9750e1470d37e9",
+    "fingerprint": "7fc2e20df5bb23b80750cdce3d515a96975dafe71083ae043f3df57db348e4f9",
     "summary": {
-      "total": 4165,
+      "total": 4168,
       "builtin": 235,
-      "declarative": 3930,
+      "declarative": 3933,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3930
+        "resource": 3933
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3940
+        "implemented": 3943
       },
       "mcp_tools": 219,
-      "mcp_resources": 3988,
+      "mcp_resources": 3991,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1348,
+        "capabilities": 1351,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "3ab3eb0b74243425fc473656a4fd0a530a32c7266ca543630bfe198f75f009c5",
+    "fingerprint": "b04a1de53d91991d4df47a693168d0d4d217eecbb390a24cbdd8792fa97cb06c",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1348,
+      "issue": 1351,
       "knowledge": 233,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 149300
+        "bytes": 149979
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -115418,7 +115418,7 @@
         "path": ".ai/repo/project/issues/I1995.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4281
+        "bytes": 5055
       },
       {
         "uri": "majordomus://issue/I1996",
@@ -115649,7 +115649,7 @@
         "path": ".ai/repo/project/issues/I2127.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4694
+        "bytes": 5483
       },
       {
         "uri": "majordomus://issue/I2128",
@@ -122645,7 +122645,7 @@
         "path": ".ai/repo/project/issues/I3770.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4572
+        "bytes": 5391
       },
       {
         "uri": "majordomus://issue/I3771",
@@ -125362,7 +125362,7 @@
         "path": ".ai/repo/project/issues/I4416.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 10107
+        "bytes": 10749
       },
       {
         "uri": "majordomus://issue/I4417",
@@ -126704,7 +126704,7 @@
         "path": ".ai/repo/project/issues/I4684.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4039
+        "bytes": 4769
       },
       {
         "uri": "majordomus://issue/I4685",
@@ -127343,6 +127343,39 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 3736
+      },
+      {
+        "uri": "majordomus://issue/I4863",
+        "kind": "issue",
+        "identity": "I4863",
+        "title": "An unevidenced skill's hint gives the whole recording recipe, with its case filled in",
+        "description": "When `skills check` (and doctor through it) warns that a skill's evidence is stale or not run, the finding prints the three commands that record it, with the test filled in: for a suite case `MJ_TEST_REPORT=<report> bash test/run.sh <case>`, then `majordomus evidence stamp --producer suite --report <report> --out <stamp>`, then `majordomus evidence record --suite <report> --provenance <stamp>`; for a crate test the crate pair docs/EVIDENCE.md states. Or, instead of printing them, `majordomus skills verify --record <skill-id>` runs the tests naming the skill and records their evidence in one step.",
+        "path": ".ai/repo/project/issues/I4863.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5401
+      },
+      {
+        "uri": "majordomus://issue/I4864",
+        "kind": "issue",
+        "identity": "I4864",
+        "title": "A build host's Rust slots have one owner: every cargo job on a declared offload host holds an exclusive mesh claim on one of the host's slots, a waiter is queued, and offload probe shows the holders",
+        "description": "Each declared offload host states how many Rust jobs it runs at once (`rust_slots`, 2 for lundra). Every cargo job a majordomus command starts on such a host (offload derive, a remote test or coverage run, a remote build) first takes an exclusive mesh claim `host/<id>/rust-slot/<n>`, n from 1 up to the host's rust_slots, and releases it when the job exits, on success, on failure and on a signal. A job that finds every slot held is queued in arrival order and named in the queue, not left to retry a gate of its own. `offload probe` and `offload hosts` list each host's slots with the holder of each (session, purpose, pid on the host, taken_at) and the waiters.",
+        "path": ".ai/repo/project/issues/I4864.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4927
+      },
+      {
+        "uri": "majordomus://issue/I4865",
+        "kind": "issue",
+        "identity": "I4865",
+        "title": "A handover can be closed or superseded: `handover close <record> --because <commit|pr|issue>` marks it superseded without deleting it, and context, the brief and `handover --resolve` stop surfacing it",
+        "description": "Add `majordomus handover close <record> --because <ref>`, where ref is a commit, a pull request (#n) or an issue id that resolves. It marks the handover record superseded, with the ref, the time and the closing session, through the typed domain, and deletes nothing: the record stays readable and `handover --list` still lists it, marked superseded. `majordomus context`, the session brief and `handover --resolve` skip superseded records when they choose the handover to surface. The mark is written by the typed domain, not by lib/handover.sh, and the skip lives in the one resolver the milestone keeps, so the shell gains no record write and no second resolver.",
+        "path": ".ai/repo/project/issues/I4865.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4107
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -144271,7 +144304,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1348
+      "objects": 1351
     },
     {
       "name": "knowledge",

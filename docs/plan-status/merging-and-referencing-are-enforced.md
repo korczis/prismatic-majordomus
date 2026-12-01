@@ -53,6 +53,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3973` | shares apps/majordomus-cli/src/commit/verdict.rs with I4854; they may not run concurrently |
 | WARN | `scope_conflict` | `I3973` | shares apps/majordomus-cli/src/commit/verdict.rs with I4856; they may not run concurrently |
 | WARN | `scope_conflict` | `I3973` | shares apps/majordomus-cli/src/commit/verdict.rs with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I3973` | shares test/cases/274_commit_policy.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I3974` | shares .ai/repo/project/issues/I3974.yaml with I4337; they may not run concurrently |
 | WARN | `scope_conflict` | `I3974` | shares lib/adr.sh with I4357; they may not run concurrently |
 | WARN | `scope_conflict` | `I3974` | shares lib/adr.sh with I4362; they may not run concurrently |
@@ -62,6 +63,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3974` | shares test/cases/99_adr.sh with I4852; they may not run concurrently |
 | WARN | `scope_conflict` | `I3974` | shares test/cases/99_adr.sh with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I3974` | shares test/cases/99_adr.sh with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I3974` | shares test/cases/99_adr.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I3975` | shares test/cases/894_github_sync_applies_only_the_trunk.sh with I4493; they may not run concurrently |
 | WARN | `scope_conflict` | `I4350` | shares apps/majordomus-cli/src/plan.rs with I4463; they may not run concurrently |
 | WARN | `scope_conflict` | `I4350` | shares apps/majordomus-cli/src/plan.rs with I4464; they may not run concurrently |
@@ -113,12 +115,14 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4357` | shares test/cases/560_a_case_number_names_one_case.sh with I4852; they may not run concurrently |
 | WARN | `scope_conflict` | `I4357` | shares test/cases/560_a_case_number_names_one_case.sh with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I4357` | shares test/cases/560_a_case_number_names_one_case.sh with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I4357` | shares test/cases/560_a_case_number_names_one_case.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4362` | shares lib/adr.sh with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I4362` | shares test/cases/271_adr_allocation.sh with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I4362` | shares test/cases/271_adr_allocation.sh with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I4362` | shares test/cases/271_adr_allocation.sh with I4852; they may not run concurrently |
 | WARN | `scope_conflict` | `I4362` | shares test/cases/271_adr_allocation.sh with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I4362` | shares test/cases/271_adr_allocation.sh with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I4362` | shares test/cases/271_adr_allocation.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4568` | shares scripts/ci/commit-policy with I4605; they may not run concurrently |
 | WARN | `scope_conflict` | `I4568` | shares apps/majordomus-cli/src/capability/builtin/trace.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I4568` | shares .githooks/commit-msg with I4789; they may not run concurrently |
@@ -137,3 +141,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4582` | shares apps/majordomus-cli/src/integration/rejudge.rs with I4854; they may not run concurrently |
 | WARN | `scope_conflict` | `I4582` | shares apps/majordomus-cli/src/integration/rejudge.rs with I4856; they may not run concurrently |
 | WARN | `scope_conflict` | `I4582` | shares apps/majordomus-cli/src/integration/rejudge.rs with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I4582` | shares test/cases/4582_a_landed_gate_rejudges_open_pull_requests.sh with I4865; they may not run concurrently |

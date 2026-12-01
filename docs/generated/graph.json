@@ -66674,6 +66674,7 @@
             ".ai/repo/project/issues/I3770.yaml"
           ],
           "slug": "a-server-without-the-lease-points-to-the-holder",
+          "updated_at": "2026-11-29",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test mesh_lease_retirement",
             "MJ_TEST_JOBS=2 bash test/run.sh 3743_a_retired_server_names_the_lease_holder 130_mesh",
@@ -78059,7 +78060,7 @@
           ],
           "serves": [],
           "slug": "a-stale-task-reads-as-stale-and-is-recovered-on-purpose",
-          "updated_at": "2026-10-29",
+          "updated_at": "2026-11-29",
           "validation": [
             "MJ_TEST_JOBS=4 bash test/run.sh 4416_a_stale_task_reads_as_stale_and_is_recovered_on_purpose 130_lifecycle_survives_a_stale_task 60_session_lifecycle 135_session_store_recovery",
             "bin/majordomus shell check",
@@ -83712,6 +83713,7 @@
           ],
           "serves": [],
           "slug": "worktree-create-follows-the-tracked-trunk-remote",
+          "updated_at": "2026-11-29",
           "validation": [
             "bin/majordomus plan validate",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test worktree",
@@ -86321,6 +86323,141 @@
           "validation": [
             "bin/majordomus plan validate",
             "gh pr list --state all --search \\\"I4860\\\""
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4863",
+        "kind": "issue",
+        "label": "I4863",
+        "summary": "An unevidenced skill's hint gives the whole recording recipe, with its case filled in",
+        "route": "/cockpit/objects/issue/i4863",
+        "source": ".ai/repo/project/issues/I4863.yaml",
+        "facts": {
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "evidence_required": [
+            "an_unevidenced_hint_gives_the_whole_recording_recipe"
+          ],
+          "milestone": "a-second-adopter-is-served",
+          "non_scope": [
+            "What evidence record prints about a partial report: I4600",
+            "The run record, the stamp and the provenance themselves: I1951",
+            "The skills-unenforced remedy and the other skill remedies: I4612, I4253",
+            "An adopter's own runner or README"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4863.yaml",
+            "apps/majordomus-cli/src/skill/mod.rs",
+            "apps/majordomus-cli/src/capability/builtin/skills.rs",
+            "apps/majordomus-cli/src/commands/skills.rs",
+            "apps/majordomus-cli/tests/skills.rs",
+            "docs/EVIDENCE.md",
+            "test/cases/4863_an_unevidenced_hint_gives_the_whole_recording_recipe.sh"
+          ],
+          "serves": [],
+          "slug": "an-unevidenced-hint-gives-the-whole-recording-recipe",
+          "validation": [
+            "bin/majordomus plan validate",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test skills",
+            "MJ_TEST_JOBS=2 bash test/run.sh 4863_an_unevidenced_hint_gives_the_whole_recording_recipe 391_skills_are_proven_capabilities 4253_every_skill_remedy_runs"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4864",
+        "kind": "issue",
+        "label": "I4864",
+        "summary": "A build host's Rust slots have one owner: every cargo job on a declared offload host holds an exclusive mesh claim on one of the host's slots, a waiter is queued, and offload probe shows the holders",
+        "route": "/cockpit/objects/issue/i4864",
+        "source": ".ai/repo/project/issues/I4864.yaml",
+        "facts": {
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "evidence_required": [
+            "a_build_hosts_rust_slots_have_one_owner"
+          ],
+          "milestone": "a-session-proceeds-through-the-mesh",
+          "non_scope": [
+            "Judging a host by its memory: I4829",
+            "A host's headless and login readiness: I4830",
+            "The local machine's counting slot: I4006, I4670",
+            "Cargo run by hand over ssh outside any majordomus command; the guard hook already names `majordomus offload` for those"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4864.yaml",
+            ".ai/repo/offload/derive.yaml",
+            "share/schemas/majordomus/derive-offload/derive-offload.v1.schema.json",
+            "apps/majordomus-cli/src/offload/host.rs",
+            "apps/majordomus-cli/src/offload/queue.rs",
+            "apps/majordomus-cli/src/offload/run.rs",
+            "apps/majordomus-cli/src/capability/builtin/offload.rs",
+            "apps/majordomus-cli/src/offload/declaration.rs",
+            "apps/majordomus-cli/src/commands/offload.rs",
+            "docs/OFFLOAD.md"
+          ],
+          "serves": [
+            "a-session-proceeds-through-the-mesh#heavy-work-shares-the-machine"
+          ],
+          "slug": "a-build-hosts-rust-slots-have-one-owner",
+          "validation": [
+            "bin/majordomus plan validate",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4865",
+        "kind": "issue",
+        "label": "I4865",
+        "summary": "A handover can be closed or superseded: `handover close <record> --because <commit|pr|issue>` marks it superseded without deleting it, and context, the brief and `handover --resolve` stop surfacing it",
+        "route": "/cockpit/objects/issue/i4865",
+        "source": ".ai/repo/project/issues/I4865.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "In a fixture with two handovers, `handover close <older> --because <commit>` exits 0, leaves the file on disk with its body unchanged, and `handover --list` shows it marked superseded with the commit",
+            "After closing the newer one, `handover --resolve` answers the older open one, and with both closed it answers that none is open; `majordomus context` and the brief surface neither closed record",
+            "`--because` with a commit, a PR number or an issue id that does not resolve is refused, naming the ref, and writes nothing",
+            "Closing an already superseded record says so and changes nothing",
+            "Negative control: before the change `handover close` is an unknown verb"
+          ],
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "evidence_required": [
+            "a_handover_can_be_closed_or_superseded"
+          ],
+          "milestone": "the-session-domain-is-written-once",
+          "non_scope": [
+            "Deleting or rewriting a handover's body",
+            "Moving the resolver into the typed domain: I3145",
+            "Deciding which of the 185 handovers are delivered: PR #3233's inventory decided that; closing them is a use of this verb, not this issue"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4865.yaml",
+            "lib/handover.sh",
+            "lib/common.sh",
+            "lib/context.sh",
+            "apps/majordomus-cli/src/capability/builtin/brief.rs",
+            "share/events.yaml",
+            "docs/CLI.md",
+            "test/cases"
+          ],
+          "serves": [
+            "a-session-record-says-what-it-served#no-shell-session-semantics"
+          ],
+          "slug": "a-handover-can-be-closed-or-superseded",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bin/majordomus shell check"
           ]
         }
       },
@@ -157933,6 +158070,36 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4863",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4863",
+        "target": "majordomus://milestone/a-second-adopter-is-served",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4864",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4864",
+        "target": "majordomus://milestone/a-session-proceeds-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4865",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4865",
+        "target": "majordomus://milestone/the-session-domain-is-written-once",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -171004,8 +171171,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4643,
-      "edges": 10438,
+      "nodes": 4646,
+      "edges": 10444,
       "acyclic": false,
       "truncated": false
     }

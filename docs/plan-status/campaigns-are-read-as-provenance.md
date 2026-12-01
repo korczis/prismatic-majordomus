@@ -66,3 +66,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3167` | shares apps/majordomus-cli/src/metadata/mod.rs with I4854; they may not run concurrently |
 | WARN | `scope_conflict` | `I3167` | shares apps/majordomus-cli/src/metadata/mod.rs with I4856; they may not run concurrently |
 | WARN | `scope_conflict` | `I3167` | shares apps/majordomus-cli/src/metadata/mod.rs with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I3167` | shares test/cases/340_a_brief_is_kept_as_received.sh with I4865; they may not run concurrently |

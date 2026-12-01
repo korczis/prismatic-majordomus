@@ -56,6 +56,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3775` | shares test/cases/3725_a_hand_written_page_is_never_resolved_as_derived.sh with I4852; they may not run concurrently |
 | WARN | `scope_conflict` | `I3775` | shares test/cases/3725_a_hand_written_page_is_never_resolved_as_derived.sh with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I3775` | shares test/cases/3725_a_hand_written_page_is_never_resolved_as_derived.sh with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I3775` | shares test/cases/3725_a_hand_written_page_is_never_resolved_as_derived.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4586` | shares scripts/derive with I4588; they may not run concurrently |
 | WARN | `scope_conflict` | `I4586` | shares apps/majordomus-cli/src/graph.rs with I4791; they may not run concurrently |
 | WARN | `scope_conflict` | `I4586` | shares apps/majordomus-cli/src/graph.rs with I4849; they may not run concurrently |
@@ -65,6 +66,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4586` | shares apps/majordomus-cli/src/graph.rs with I4854; they may not run concurrently |
 | WARN | `scope_conflict` | `I4586` | shares apps/majordomus-cli/src/graph.rs with I4856; they may not run concurrently |
 | WARN | `scope_conflict` | `I4586` | shares apps/majordomus-cli/src/graph.rs with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I4586` | shares test/cases/4586_a_deriver_names_a_missing_object.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares scripts/ci/run-plan with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares .githooks/pre-commit with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares test/cases/4588_a_gate_refuses_an_index_that_moved_under_it.sh with I4849; they may not run concurrently |
@@ -72,6 +74,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4588` | shares test/cases/4588_a_gate_refuses_an_index_that_moved_under_it.sh with I4852; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares test/cases/4588_a_gate_refuses_an_index_that_moved_under_it.sh with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares test/cases/4588_a_gate_refuses_an_index_that_moved_under_it.sh with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I4588` | shares test/cases/4588_a_gate_refuses_an_index_that_moved_under_it.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares lib/project.awk with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares lib/plan.sh with I4682; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares lib/plan.sh with I4702; they may not run concurrently |
@@ -83,3 +86,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4630` | shares test/cases/4630_a_directory_scope_names_no_missing_file.sh with I4852; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares test/cases/4630_a_directory_scope_names_no_missing_file.sh with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares test/cases/4630_a_directory_scope_names_no_missing_file.sh with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I4630` | shares test/cases/4630_a_directory_scope_names_no_missing_file.sh with I4865; they may not run concurrently |

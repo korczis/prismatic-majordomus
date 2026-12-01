@@ -85,3 +85,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3309` | shares apps/majordomus-cli/src/gates with I4854; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares apps/majordomus-cli/src/gates with I4856; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares apps/majordomus-cli/src/gates with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I3309` | shares test/cases/16_profiles.sh with I4865; they may not run concurrently |

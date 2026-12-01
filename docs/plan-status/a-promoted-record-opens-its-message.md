@@ -56,3 +56,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3280` | shares apps/majordomus-cli/src/plan.rs with I4854; they may not run concurrently |
 | WARN | `scope_conflict` | `I3280` | shares apps/majordomus-cli/src/plan.rs with I4856; they may not run concurrently |
 | WARN | `scope_conflict` | `I3280` | shares apps/majordomus-cli/src/plan.rs with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I3280` | shares test/cases/388_an_intent_is_realised_across_providers_and_held_to_reality.sh with I4865; they may not run concurrently |

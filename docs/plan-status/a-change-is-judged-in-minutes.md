@@ -97,6 +97,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3241` | shares test/cases/3749_a_full_history_checkout_is_bounded.sh with I4852; they may not run concurrently |
 | WARN | `scope_conflict` | `I3241` | shares test/cases/3749_a_full_history_checkout_is_bounded.sh with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I3241` | shares test/cases/3749_a_full_history_checkout_is_bounded.sh with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I3241` | shares test/cases/3749_a_full_history_checkout_is_bounded.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares scripts/generate-site-data with I3945; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares site/content with I4411; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares docs/generated with I4418; they may not run concurrently |
@@ -126,6 +127,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3841` | shares test/cases/3860_the_plan_graph_is_drawn_by_milestone.sh with I4852; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares test/cases/3860_the_plan_graph_is_drawn_by_milestone.sh with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares test/cases/3860_the_plan_graph_is_drawn_by_milestone.sh with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I3841` | shares test/cases/3860_the_plan_graph_is_drawn_by_milestone.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares .ai/repo/ci/gates.yaml with I4357; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares .ai/repo/policy.yaml with I4418; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares docs/CI.md with I4460; they may not run concurrently |
@@ -149,12 +151,14 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4349` | shares apps/majordomus-cli/src/integration/checkout_budget.rs with I4854; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares apps/majordomus-cli/src/integration/checkout_budget.rs with I4856; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares apps/majordomus-cli/src/integration/checkout_budget.rs with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I4349` | shares test/cases/4349_checkout_time_and_repository_size_have_a_budget.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4524` | shares docs/CI.md with I4569; they may not run concurrently |
 | WARN | `scope_conflict` | `I4524` | shares test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I4524` | shares test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I4524` | shares test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh with I4852; they may not run concurrently |
 | WARN | `scope_conflict` | `I4524` | shares test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I4524` | shares test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I4524` | shares test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares lib/doctor.sh with I4673; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares lib/doctor.sh with I4674; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares lib/finish.sh with I4681; they may not run concurrently |
@@ -176,3 +180,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4671` | shares lib/init.sh with I4852; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares test/cases/4671_a_push_refuses_early_and_reviews_a_commit_once.sh with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares test/cases/4671_a_push_refuses_early_and_reviews_a_commit_once.sh with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I4671` | shares docs/CLI.md with I4865; they may not run concurrently |

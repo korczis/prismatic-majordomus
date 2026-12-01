@@ -1,0 +1,39 @@
+id: I4865
+milestone: the-session-domain-is-written-once
+title: "A handover can be closed or superseded: `handover close <record> --because <commit|pr|issue>` marks it superseded without deleting it, and context, the brief and `handover --resolve` stop surfacing it"
+slug: a-handover-can-be-closed-or-superseded
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Add `majordomus handover close <record> --because <ref>`, where ref is a commit, a pull request (#n) or an issue id that resolves. It marks the handover record superseded, with the ref, the time and the closing session, through the typed domain, and deletes nothing: the record stays readable and `handover --list` still lists it, marked superseded. `majordomus context`, the session brief and `handover --resolve` skip superseded records when they choose the handover to surface. The mark is written by the typed domain, not by lib/handover.sh, and the skip lives in the one resolver the milestone keeps, so the shell gains no record write and no second resolver."
+why: "`majordomus handover` has no verb to close or supersede a record (lib/handover.sh knows --resolve, --path, --close, --no-task, --list, --derive and --task; its --close closes the active task, not a handover). Every handover a checkout ever wrote therefore stays a candidate for surfacing forever. The .ai-unfinished lane of the landing seat read all 185 handovers of the primary checkout on 2026-11-29 and resolved each next action against origin/master 54fcf798031: 129 were delivered or superseded, 12 carried by an open PR, 14 owed by an issue already on master and 30 owed with no carrier (the inventory in PR #3233, plan/ai-unfinished-20261129 c467252c77b). Nothing lets that lane, or anyone, record the 129 as done, so the next reader has to redo the same resolution."
+current_state: "Measured at origin/master 54fcf798031. lib/handover.sh:12-27 parses the flags above; usage names no close or supersede of a record. lib/context.sh:348-352 surfaces the most relevant handover through mj_resolve_latest (lib/common.sh:1850), which ranks by task, worktree and branch and has no notion of a superseded record. The brief counts handovers waiting (apps/majordomus-cli/src/capability/builtin/brief.rs:731-732) the same way. I3145 plans one resolver in the typed domain and does not plan supersession."
+desired_state: "A handover whose work was delivered or superseded is closed once, with the ref that proves it, and is never surfaced again by context, the brief or `handover --resolve`; it is still on disk and in `handover --list`, marked superseded with its ref. A ref that does not resolve is refused."
+scope:
+  - ".ai/repo/project/issues/I4865.yaml"
+  - "lib/handover.sh"
+  - "lib/common.sh"
+  - "lib/context.sh"
+  - "apps/majordomus-cli/src/capability/builtin/brief.rs"
+  - "share/events.yaml"
+  - "docs/CLI.md"
+  - "test/cases"
+non_scope:
+  - "Deleting or rewriting a handover's body"
+  - "Moving the resolver into the typed domain: I3145"
+  - "Deciding which of the 185 handovers are delivered: PR #3233's inventory decided that; closing them is a use of this verb, not this issue"
+depends_on: []
+serves:
+  - "a-session-record-says-what-it-served#no-shell-session-semantics"
+acceptance_criteria:
+  - "In a fixture with two handovers, `handover close <older> --because <commit>` exits 0, leaves the file on disk with its body unchanged, and `handover --list` shows it marked superseded with the commit"
+  - "After closing the newer one, `handover --resolve` answers the older open one, and with both closed it answers that none is open; `majordomus context` and the brief surface neither closed record"
+  - "`--because` with a commit, a PR number or an issue id that does not resolve is refused, naming the ref, and writes nothing"
+  - "Closing an already superseded record says so and changes nothing"
+  - "Negative control: before the change `handover close` is an unknown verb"
+validation:
+  - "bin/majordomus plan validate"
+  - "bin/majordomus shell check"
+evidence_required:
+  - "a_handover_can_be_closed_or_superseded"
+created_at: 2026-11-29
