@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.4.0",
-  "source_hash": "053ea86d17eb60ba4fa0a710171a52aaabd85c8e0a14894352637d1c96e0360c",
+  "source_hash": "755c58e0ba610c5abb8ee1237d518f4e17b2e7fabe4bc8cc86c7b3fb489e7e30",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -951,6 +951,8 @@
     "test/cases/4665_a_host_lists_its_runtimes.sh",
     "test/cases/46_cross_surface.sh",
     "test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh",
+    "test/cases/4780_a_landing_publishes_its_release.sh",
+    "test/cases/4781_a_dev_tag_is_stamped_into_its_build.sh",
     "test/cases/47_mutation.sh",
     "test/cases/484_the_version_is_authored_once.sh",
     "test/cases/486_rustdoc_composition.sh",
@@ -2940,6 +2942,7 @@
     ".ai/repo/project/issues/I4806.yaml",
     ".ai/repo/project/issues/I4807.yaml",
     ".ai/repo/project/issues/I4808.yaml",
-    ".ai/repo/project/issues/I4810.yaml"
+    ".ai/repo/project/issues/I4810.yaml",
+    ".ai/repo/project/issues/I4811.yaml"
   ]
 }

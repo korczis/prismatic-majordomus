@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "5a4c3664b6a62c6ba91fb98689d206c5e5ad9ad415d7bf6a5c1e15c66d739f87",
+    "fingerprint": "e245e88d8f342d31e133d88b873172d99e3b9fc0cfff5ebefdfa784208fe8deb",
     "summary": {
-      "total": 4152,
+      "total": 4156,
       "builtin": 235,
-      "declarative": 3917,
+      "declarative": 3921,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3917
+        "resource": 3921
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3927
+        "implemented": 3931
       },
       "mcp_tools": 219,
-      "mcp_resources": 3975,
+      "mcp_resources": 3979,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -99479,7 +99479,7 @@
         "title": "adr",
         "description": "Declarative objects of kind 'adr' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 170,
+        "capabilities": 171,
         "capability_ids": []
       },
       {
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1335,
+        "capabilities": 1336,
         "capability_ids": []
       },
       {
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 716,
+        "capabilities": 718,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "4e4fc4e7b112e3a666face2bc9fd82f02205d60a82c10201c3dd8bdcb1f5347c",
+    "fingerprint": "ce26862db591d44507326e86d95003d31bf631a01671a78019a4e8187f278632",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100869,7 +100869,7 @@
       "workflows": ".ai/repo/workflows"
     },
     "by_kind": {
-      "adr": 170,
+      "adr": 171,
       "application": 5,
       "area": 9,
       "audience": 8,
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1335,
+      "issue": 1336,
       "knowledge": 233,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -100900,7 +100900,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 716,
+      "test": 718,
       "use-case": 49,
       "workspace": 1
     },
@@ -102435,7 +102435,7 @@
         "path": ".ai/repo/adrs/0134-the-version-is-allocated-at-landing.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 8076,
+        "bytes": 8363,
         "tags": [
           "release",
           "versioning",
@@ -103663,6 +103663,22 @@
           "profiles",
           "policy",
           "enforcement"
+        ]
+      },
+      {
+        "uri": "majordomus://adr/adr-0240",
+        "kind": "adr",
+        "identity": "adr-0240",
+        "title": "A green master commit that landed an issue publishes a dev pre-release, and one that completed a milestone publishes the minor, with no person tagging",
+        "description": "A green master commit that landed an issue publishes a dev pre-release, and one that completed a milestone publishes the minor, with no person tagging",
+        "path": ".ai/repo/adrs/0240-a-landing-publishes-its-release.md",
+        "section": "adrs",
+        "source_class": "adr",
+        "bytes": 9701,
+        "tags": [
+          "release",
+          "versioning",
+          "automation"
         ]
       },
       {
@@ -106893,7 +106909,7 @@
         "description": "The gates this repository runs, which changed paths select them, and what publication may spend.",
         "path": ".ai/repo/ci/README.md",
         "source_class": "context",
-        "bytes": 2716
+        "bytes": 2882
       },
       {
         "uri": "majordomus://context/ai.repo.deployments",
@@ -108213,7 +108229,7 @@
         "title": "Distribution",
         "path": "docs/DISTRIBUTION.md",
         "source_class": "document",
-        "bytes": 42696
+        "bytes": 43834
       },
       {
         "uri": "majordomus://document/docs/DOCTRINE.md",
@@ -108510,7 +108526,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 147709
+        "bytes": 147903
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -108582,7 +108598,7 @@
         "title": "The release — a changelog nobody writes, and one writer for the version",
         "path": "docs/RELEASE.md",
         "source_class": "document",
-        "bytes": 48260
+        "bytes": 51723
       },
       {
         "uri": "majordomus://document/docs/ROADMAP.md",
@@ -112294,7 +112310,7 @@
         "path": ".ai/repo/project/intents/finished-work-reaches-a-verified-release.yaml",
         "section": "project",
         "source_class": "intent",
-        "bytes": 4086
+        "bytes": 4431
       },
       {
         "uri": "majordomus://intent/intent-bound-work",
@@ -127202,6 +127218,17 @@
         "bytes": 5843
       },
       {
+        "uri": "majordomus://issue/I4811",
+        "kind": "issue",
+        "identity": "I4811",
+        "title": "A green landing that carries an issue publishes vX.Y.Z-dev.N, and a completed milestone the minor, with no person tagging",
+        "description": "After master's validate concludes success on a push, scripts/ci/release-autotag (from .github/workflows/release-auto.yml, modelled by .ai/repo/ci/release-auto.yaml) reads the commit's records with the plan engine: an issue DONE there and not at the newest release tag the commit contains is tagged v<declared>-dev.<N>, N one past the highest such tag; a milestone DONE there and not at the last stable tag is tagged v<declared> when the tree declares at least the next minor; a tree that declares a released version gets a version.yml proposal for the next minor instead. It pushes the tag and dispatches release.yml for it exactly once. release.yml accepts a dev tag of the declared version through scripts/release-stamp, which stamps the tag's version into the build checkout and never into the tree.",
+        "path": ".ai/repo/project/issues/I4811.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4996
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -141622,6 +141649,22 @@
         "bytes": 15426
       },
       {
+        "uri": "majordomus://test/test/cases/4780_a_landing_publishes_its_release.sh",
+        "kind": "test",
+        "identity": "test/cases/4780_a_landing_publishes_its_release.sh",
+        "path": "test/cases/4780_a_landing_publishes_its_release.sh",
+        "source_class": "case",
+        "bytes": 12556
+      },
+      {
+        "uri": "majordomus://test/test/cases/4781_a_dev_tag_is_stamped_into_its_build.sh",
+        "kind": "test",
+        "identity": "test/cases/4781_a_dev_tag_is_stamped_into_its_build.sh",
+        "path": "test/cases/4781_a_dev_tag_is_stamped_into_its_build.sh",
+        "source_class": "case",
+        "bytes": 10135
+      },
+      {
         "uri": "majordomus://test/test/cases/47_mutation.sh",
         "kind": "test",
         "identity": "test/cases/47_mutation.sh",
@@ -143965,7 +144008,7 @@
       "identity": [
         "id"
       ],
-      "objects": 170
+      "objects": 171
     },
     {
       "name": "application",
@@ -144128,7 +144171,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1335
+      "objects": 1336
     },
     {
       "name": "knowledge",
@@ -144290,7 +144333,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 716
+      "objects": 718
     },
     {
       "name": "use-case",
