@@ -5,7 +5,7 @@
 
 Running a capability of this registry as work that can be watched: started, followed event by event over the live channel, read back afterwards, and asked to stop. One plane per checkout: `majordomus run` executes in its own process and reports the execution to the server already serving the checkout, so that server lists it beside its own; with no server it says that nothing else can see the run. In memory; an execution does not outlive the server that holds it.
 
-Stability: behaviorally_verified. Capabilities: 8.
+Stability: behaviorally_verified. Capabilities: 9.
 
 ## `executions.cancel` — Ask an execution to stop
 
@@ -144,6 +144,27 @@ Where the WebSocket is, how a subscription and a reconnect are expressed, what t
 Input: none.
 
 Output: `ProtocolReport`.
+
+## `executions.reconcile` — Reconcile an outcome that is not known
+
+The one way out of `unknown_outcome` (I4885): read what the run left behind and say what was found, never run it again. For a `devtask.run` the evidence is its kept events (its validation and push steps), the commit `origin` holds on its branch (`git ls-remote`) and any delivery of it held here; each finding is said on the execution as an `execution.diagnostic` `reconciled`, and when they decide it the execution ends `succeeded` (origin holds its branch and its push or validation was kept passing; a delivery then opens it like any other run's) or `failed` (`validation_failed`, or `not_delivered` when origin holds no such branch and no push was kept). Evidence that decides nothing leaves it of unknown outcome with the findings said. Refused `not_unknown` for an execution whose outcome is known, and `no_evidence` for a capability that names no evidence. Changes this process's memory and its journal only.
+
+| | |
+|---|---|
+| kind | command |
+| stability | behaviorally_verified |
+| MCP tool | `majordomus_execution_reconcile` |
+| HTTP | `POST /api/v1/executions/reconcile` |
+| cache | — |
+| benchmark | waived (transient_state) |
+| provenance | builtin majordomus_cli::capability::builtin::executions |
+| tags | executions, control-plane |
+
+| input | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | The execution's id: one whose outcome is not known. |
+
+Output: `ReconcileReport`.
 
 ## `executions.report` — Report an execution another process runs
 

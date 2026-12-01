@@ -7769,6 +7769,117 @@
         "x-majordomus-cli": "executions protocol"
       }
     },
+    "/api/v1/executions/reconcile": {
+      "post": {
+        "operationId": "executions.reconcile",
+        "summary": "Reconcile an outcome that is not known",
+        "description": "The one way out of `unknown_outcome` (I4885): read what the run left behind and say what was found, never run it again. For a `devtask.run` the evidence is its kept events (its validation and push steps), the commit `origin` holds on its branch (`git ls-remote`) and any delivery of it held here; each finding is said on the execution as an `execution.diagnostic` `reconciled`, and when they decide it the execution ends `succeeded` (origin holds its branch and its push or validation was kept passing; a delivery then opens it like any other run's) or `failed` (`validation_failed`, or `not_delivered` when origin holds no such branch and no push was kept). Evidence that decides nothing leaves it of unknown outcome with the findings said. Refused `not_unknown` for an execution whose outcome is known, and `no_evidence` for a capability that names no evidence. Changes this process's memory and its journal only.",
+        "tags": [
+          "executions"
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The input of `executions.reconcile`.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReconcileInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reconcile an outcome that is not known: the result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconcileReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: The input names something the repository does not hold.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict`: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`refused`: The command was understood and turned down for the reason the message gives.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "x-majordomus-id": "executions.reconcile",
+        "x-majordomus-kind": "command",
+        "x-majordomus-stability": "behaviorally_verified",
+        "x-majordomus-provenance": {
+          "source": "builtin",
+          "module": "majordomus_cli::capability::builtin::executions"
+        },
+        "x-majordomus-benchmark": {
+          "policy": "waived",
+          "reason": "transient_state"
+        },
+        "x-majordomus-cache": {
+          "policy": "disabled"
+        },
+        "x-majordomus-effect": "process_state",
+        "x-majordomus-mcp": {
+          "tool": "majordomus_execution_reconcile"
+        }
+      }
+    },
     "/api/v1/executions/report": {
       "post": {
         "operationId": "executions.report",
@@ -44029,6 +44140,10 @@
             "format": "uint64",
             "minimum": 0,
             "description": "How many minutes the worker's run may last before it fails on its deadline; 60 when\nabsent, a day at most."
+          },
+          "again": {
+            "type": "boolean",
+            "description": "Implement it again (I4885): with no key, the request starts under the next attempt's,\n`implement-<issue>-attempt-<n>`, once the issue's latest run has ended or its outcome\nis not known, so that it is a new execution and never the lost one; a latest run that\nis still going is the answer, as it is without `again`. Without `again` and without a\nkey, a request is answered the latest attempt's run."
           }
         },
         "required": [
@@ -47172,7 +47287,14 @@
             "type": "integer",
             "format": "uint",
             "minimum": 0,
-            "description": "How many writes to the journal failed since this server started. A failed write never\nfails an execution; it is counted here and logged."
+            "description": "How many writes to the journal failed since this server started. A failed write never\nfails an execution; it is counted here and logged, and the first one of each execution\nis said on it as an `execution.diagnostic` `journal_write_failed` (I4885)."
+          },
+          "closed": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why this server stopped writing its journal, once it did (I4885): it no longer holds\nits checkout's lease, so the journal is its successor's to write. Absent while it\nwrites."
           }
         },
         "required": [
@@ -60434,6 +60556,46 @@
           "matched_because"
         ],
         "description": "One recommendation, with the moments that produced it. A recommendation with no\n`matched_because` is a recommendation nobody can check."
+      },
+      "ReconcileInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The execution's id: one whose outcome is not known."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "description": "The input of `executions.reconcile`."
+      },
+      "ReconcileReport": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "description": "`succeeded` or `failed` when the evidence decided it, `unknown_outcome` when it did not."
+          },
+          "found": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What was found, one line each, as the execution's own diagnostics now say it too."
+          },
+          "execution": {
+            "$ref": "#/components/schemas/ExecutionView",
+            "description": "The execution as it stands after."
+          }
+        },
+        "required": [
+          "outcome",
+          "found",
+          "execution"
+        ],
+        "description": "The answer of `executions.reconcile`: what the evidence said, and where it left the\nexecution."
       },
       "Record": {
         "type": "object",
@@ -73755,6 +73917,10 @@
               "null"
             ],
             "description": "The confirmation a preview of exactly this work handed out. Absent, the answer is the\npreview and nothing starts; present, it must be one this server issued for this\nsubject, these issues and these keys, or nothing starts and the reason is given."
+          },
+          "again": {
+            "type": "boolean",
+            "description": "Implement it again (I4885): each admitted issue whose latest run has ended, or whose\noutcome is not known, is previewed and started under its next attempt's key\n(`implement-<issue>-attempt-<n>`), never the key of the run before it."
           }
         },
         "required": [

@@ -141,22 +141,82 @@ none.
   reporter's is, since the process that held it may have entered the handler. One found
   `authorizing` was never let run and fails saying so. No separate interrupted state exists.
 - **Settled.** What a restart read back is final here: the store refuses every event about
-  it (a reconciliation is a caller's act, not this server's), a stop is answered
-  `outcome_unknown`, it holds no running slot and keeps no server from going idle, and the
-  bound forgets it as it forgets a finished one. Nothing runs it again by itself.
+  it except a reconciliation's (below), a stop is answered `outcome_unknown`, it holds no
+  running slot and keeps no server from going idle, and the bound forgets it as it forgets a
+  finished one. Nothing runs it again by itself.
 - **Cursors.** Sequences are kept: `executions.events?after=<n>` with a cursor read before
   the restart answers what follows it — the restart's own `unknown_outcome` — and nothing it
   had seen.
-- **Keys.** An idempotency key is read back with its execution, but the digest of the input
-  is never written to disk, so a start repeated with the key after a restart is refused
-  `409 conflict` naming the execution it started, never run a second time.
+- **Keys.** An idempotency key is read back with its execution. The digest of the input is
+  kept on the snapshot lines (`digest`) when nothing of the input was redacted (I4885), so it
+  says nothing the file does not: a start repeated with the key and the same input after a
+  restart is answered `200` with the execution it started, `deduplicated`, as before the
+  restart, and one with another input is refused `409 conflict` naming it. A key whose input
+  had a redacted value keeps no digest on disk, and a start repeated with it after a restart
+  is refused `409 conflict` naming the execution it started. Either way nothing a key started
+  runs a second time.
 - **Damage.** A line that does not parse — the torn last line of a killed process — is
   counted and passed over, never fatal: every complete line before it counts, and the file
   is written again whole. A file with no snapshot is removed and counted.
 - **Secrets.** An input reaches the store already redacted by its schema, the worker scrubs
   what it prints before a line is an event, and every string of every journal line passes
   `redaction::redact_secrets` on its way to disk.
-- **Failures.** A write that fails is counted and logged, never fatal to the execution.
+- **Failures.** A write that fails is counted and logged, never fatal to the execution, and
+  never silent (I4885): the first write that fails for an execution is said on it, an
+  `execution.diagnostic` `journal_write_failed` naming the sequence the journal could not keep
+  and why, in its snapshot's `diagnostics`, on its stream and so on the page that follows it.
+  Later failures for the same execution are counted (`write_failures`), not said again.
+- **Durability (I4885).** A line written is in the operating system's cache until it is
+  synced. The journal syncs (`fdatasync`) every snapshot line, every event that moves the
+  execution's state (created, queued, claimed, started, verifying, cancelling, and each
+  outcome) and the first line written `SYNC_INTERVAL` (one second) or more after the last
+  sync; a file created or replaced (acceptance, compaction) is followed by an `fsync` of the
+  directory, so its name survives too. Output lines between two syncs are not synced one by
+  one: a sync per line is paid under the store's lock, by every execution of the server, so a
+  power loss takes at most the output of the last second and never a transition. The cost is
+  measured, not assumed: `execution::durable`'s test `the_cost_of_a_sync_per_line_is_measured`
+  appends the same 2 000 event lines with no sync, with a sync each and under this policy, and
+  prints the microseconds per line of each and the number of syncs the policy made, on whatever
+  machine runs the suite (the CI job's log carries the figures of its runner). On macOS
+  `fdatasync` reaches the drive's cache and not its platter; `F_FULLFSYNC` is not asked.
+- **Workers left behind (I4885).** A run that spawns a worker (a worker adapter's run of
+  `devtask.run`) names it beside its journal file, in `<id>.worker.pid`: the pid of the
+  process group's leader, the boot it ran in and its start time as `ps -o lstart= -p <pid>`
+  prints it, removed once the run is over. A server that is killed leaves that group running
+  with nobody reading its output, so nothing it does afterwards can be seen. The next server
+  reads the file of every execution it finds unfinished and stops the group (`SIGTERM`, then
+  `SIGKILL` after two seconds) only when that exact pid still runs in the same boot, still
+  leads its own process group and started when the file says; otherwise it leaves the pid
+  alone, since it may have been handed to another process. It never looks a process up by a
+  pattern. What it found is said on the run before its `unknown_outcome`: an
+  `execution.diagnostic` `worker_stopped`, `worker_gone` (nothing runs under the pid, or the
+  machine restarted) or `worker_unconfirmed` (the pid names another process, with why). It
+  stops the worker rather than adopting it: the pipes its output came through ended with the
+  server that read them.
+- **Losing the lease (I4885).** A server whose checkout lease another process took over is no
+  longer the checkout's server: the successor read the journal when it started and answers
+  for it. The old one stops writing the journal at once (`ExecutionStore::close_journal`,
+  from the server's own reader, the tick that notices the lease is gone), names no worker in
+  it, and says on every run it still holds, with an `execution.diagnostic` `journal_closed`,
+  that what that run says from then on is kept in its memory only. `journal.closed` says why.
+- **Out of `unknown_outcome` (I4885).** `executions.reconcile` (`POST
+  /api/v1/executions/reconcile`, the MCP tool `majordomus_execution_reconcile`) is the one way
+  out: it reads what the run left behind, says each finding on it as an
+  `execution.diagnostic` `reconciled`, and then ends it from that evidence, or leaves it
+  unknown with the findings said. Nothing is run again. For a `devtask.run` the evidence is its
+  kept events (its `validation` and `push` steps), the commit `origin` holds on its branch
+  (`git ls-remote`) and any `devtask.deliver` of it held here:
+
+  | found | outcome |
+  |---|---|
+  | its validation kept failing | `failed`, `validation_failed` |
+  | origin holds its branch, and its push or its validation was kept passing | `succeeded`, its output a run report with `pushed` at the commit origin holds, which `devtask.deliver` opens like any other run's |
+  | origin holds no such branch, and no push was kept | `failed`, `not_delivered`: its worktree keeps whatever it did |
+  | anything else (origin cannot be asked, or holds a branch nothing of the run vouches for) | no outcome: it stays `unknown_outcome`, with the findings said |
+
+  An execution whose outcome is known is refused `not_unknown`, and one of a capability that
+  names no evidence `no_evidence`. Which capability's evidence is read is one function
+  (`evidence_of` in `capability/builtin/executions.rs`), until a capability can declare it.
 
 - **Replay past memory (I4883).** A cursor older than what memory holds is answered from the
   journal: `executions.events?after=<n>` and the live channel's replay read the file's events
@@ -168,7 +228,8 @@ none.
   `dropped: [{"execution_id", "from", "to"}]` on `stream.ready`.
 
 `executions.list` answers what the journal said at start under `journal`: `path`,
-`recovered`, `unknown_outcome`, `damaged_lines`, `unreadable_files`, `write_failures`.
+`recovered`, `unknown_outcome`, `damaged_lines`, `unreadable_files`, `write_failures`, and,
+once this server stopped writing it, `closed` with why.
 
 ### What is not here
 
@@ -202,6 +263,7 @@ GET  /api/v1/executions              ?state=running&capability=objects.verify&li
 GET  /api/v1/executions/get          ?id=x-…
 GET  /api/v1/executions/events       ?id=x-…&after=42&limit=500
 POST /api/v1/executions/cancel       { "id": "x-…" }
+POST /api/v1/executions/reconcile    { "id": "x-…" }   an outcome that is not known, from evidence
 GET  /api/v1/executions/protocol
 GET  /api/v1/executions/demonstrate  ?steps=3&delay_ms=200
 GET  /api/v1/objects/verify          ?kind=rule&limit=50
@@ -210,7 +272,8 @@ POST /api/v1/executions/report       { "id": "x-…", "pid": 4242, "events": [ �
 
 Over MCP the same capabilities are the tools `majordomus_execution_start`,
 `majordomus_executions`, `majordomus_execution`, `majordomus_execution_events`,
-`majordomus_execution_cancel` and `majordomus_execution_protocol`, with
+`majordomus_execution_cancel`, `majordomus_execution_reconcile` and
+`majordomus_execution_protocol`, with
 `majordomus://executions` and `majordomus://executions/protocol` as resources. An agent
 therefore discovers, starts, follows and reads an execution without parsing anything a
 person was meant to look at. `executions.report` has no MCP tool and no command of its own:
@@ -233,8 +296,9 @@ long as the store holds the execution it started — the bound below forgets the
 finished one, and the server's memory ends with the server — and since `majordomus run`
 executes in its own process, a key given to it is held there. The guarantee is therefore
 one server's retention and no longer: a key sent again after its execution was forgotten
-starts a new execution. Across a restart the journal reads the key back without its digest,
-so a key sent again then is refused `409 conflict` naming the execution it started; what
+starts a new execution. Across a restart the journal reads the key back, with its digest when
+nothing of the input was redacted, so a key sent again then with the same input is answered
+the execution it started, and otherwise refused `409 conflict` naming it (above); what
 refuses a second run of one issue is also that issue's exclusive mesh claim (I4004, below),
 for as long as the first run's claim stands. The input is matched by the digest of its canonical
 JSON, so the order a client wrote the keys in does not matter; the digest never leaves the
@@ -277,7 +341,7 @@ step before it passed:
 
 | step | what it asks | when it does not pass |
 |---|---|---|
-| key and issue | did this `idempotency_key` (default `implement-<issue>`) already start a run of this issue, or is a run of this issue active under another key (an issue has one run at a time)? | answered that execution, `deduplicated`, with the key it runs under, and nothing else runs; a key that started one for another issue is refused `409 conflict`. A run still held queued is not an answer: the request goes on through every step and places that run |
+| key and issue | did this `idempotency_key` (default: the key of the issue's latest attempt, `implement-<issue>` for the first; with `again`, the next attempt's) already start a run of this issue, or is a run of this issue active under another key (an issue has one run at a time; with `again`, a run whose outcome is not known is passed over)? | answered that execution, `deduplicated`, with the key it runs under, and nothing else runs; a key that started one for another issue is refused `409 conflict`. A run still held queued is not an answer: the request goes on through every step and places that run |
 | readiness | `devtask.issue`'s verdict | refused `not_ready: <issue>: <reason>; blocked by …` |
 | preflight | `intents.preflight` for the issue | refused `invalid_intent: <issue>: <the preflight's refusal>` |
 | claim | would the issue's exclusive mesh claim be admitted now? asked through the same admission `Cooperation::claim` applies, and not taken | refused `claim_conflict: <issue> is claimed on the mesh: session … holds …` |
@@ -371,6 +435,18 @@ one draft pull request of a run that succeeded with its branch pushed, on this n
 It is refused `not_delivered` for a run that did not push and `no_credential` without a
 credential, and merges nothing.
 
+#### Implementing again: attempt keys
+
+A run that ended, or whose outcome is not known, is not answered again by asking to implement
+the same issue under a new name: the default key would answer it for as long as the server
+holds it (I4885). Each attempt at an issue has a key of its own, derived and never chosen:
+`implement-<issue>` for the first, `implement-<issue>-attempt-<n>` for the n-th. A request that
+names no key is answered the latest attempt's run (a reload, a double click and a second tab
+are one run, as before). One with `again: true` (`devtask.implement`, `devtask.start`) starts
+under the next attempt's key once the latest attempt's run has ended or its outcome is not
+known; while it is still going, it is the answer. The run before it is left exactly as it was:
+nothing re-runs it, and its record, its events and its key stay its own.
+
 ### Implementing from a page: `devtask.start`
 
 The issue, milestone and intent inspectors of `/ui` (`/ui/prs?issue=`, `/ui/roadmap?milestone=`,
@@ -423,6 +499,14 @@ The live panel offers what the run's state allows, each answer the server's:
   `{"execution": <run>}`, followed in the same panel. Its route and capability are rendered
   into the panel from `capabilities.describe` (`data-mj-implement-run`,
   `data-mj-implement-deliver`); an executable without them offers no Deliver.
+- **Reconcile** while the run's outcome is not known (I4885): `POST` of `{"id": <run>}` to the
+  route of `executions.reconcile`, rendered into the panel from `capabilities.describe`
+  (`data-mj-implement-reconcile`). What was found is said on the run's block, and the findings
+  and the outcome arrive on its channel as its events.
+- **Implement again** once the run ended or its outcome is not known (I4885): the same
+  server-confirmed preview, for the run's issue with `again: true`, naming the next attempt's
+  key; confirmed, the new attempt is followed in a block of its own, and the run before it is
+  left as it was. Each block's head names the key its run is under.
 - **Close**, which stops following one run (the run goes on; its Cockpit page follows it) and,
   with the last one closed, hands the panel back to the screen's refresh.
 
@@ -433,6 +517,16 @@ started in another tab, on an earlier visit or before a restart is followed as o
 started, and its channel replays it from its first kept event — past the memory bound, from
 the journal — before it goes live; a range the bound dropped is said on the run's block by its
 sequences (`data-mj-run-dropped`) (I4883). A second viewer on another machine is I4884's.
+
+Nothing of a run is lost silently on the page either (I4885). Every event rendered carries its
+sequence (`data-mj-run-seq`); when the channel drops, the run's channel badge says
+`reconnecting` and the client asks `after=<the last sequence it rendered>`, so the page holds
+each event of the run once, with no gap. A worker killed by a signal the run did not send ends
+the run `failed` with an error that starts `interrupted:` and every line it wrote kept, and the
+issue's claim is released before the last event; a server killed mid-run is answered by the
+next as `unknown_outcome`, with every kept event and what it did with the worker it was left.
+A viewer that falls behind is resynchronised by the server (`stream.resynced`, below), and a
+range the bound dropped is named by its sequences.
 
 ## One plane per checkout: `majordomus run` and the server
 
@@ -536,11 +630,12 @@ on: one process, one port, one startup path, no second daemon and no Socket.IO. 
 subscription is the request target, so there is nothing to send and nothing to acknowledge.
 
 The server writes one JSON document per text frame: either an execution event, or one of
-four control messages — `stream.ready` (the first frame: what was subscribed to, how much
+the control messages — `stream.ready` (the first frame: what was subscribed to, how much
 was replayed, whether the history before it had already been dropped, the heartbeat
-interval), `stream.heartbeat` (the channel is quiet and alive), `stream.lagged` (this client
-fell behind and events were dropped rather than buffered; read the snapshot and the history
-again from the last sequence seen) and `stream.closing`.
+interval), `stream.heartbeat` (the channel is quiet and alive), `stream.lagged` (this client,
+following every execution, fell behind and events were dropped rather than buffered; read the
+snapshot and the history again from the last sequence seen), `stream.resynced` (this client
+fell behind and the server wrote what it missed again, I4885) and `stream.closing`.
 
 **Order and gaps.** A connection subscribes first and replays second, and skips in the live
 stream anything the replay already wrote. The replay is read in pages of 1000 until it is
@@ -579,8 +674,15 @@ value replaced by a reference, `{"withheld": "too_large", "bytes": n, "limit": 2
 carries the whole value.
 
 **Backpressure.** A subscriber that falls behind its queue is never waited for: events are
-dropped for that client alone, it is told `stream.lagged`, and the execution is not slowed
-by anyone watching it. A subscriber whose reader has gone is forgotten at the next event.
+dropped for that client alone, and the execution is not slowed by anyone watching it. A
+connection that follows named executions is then resynchronised by the server (I4885): it
+reads again, from each execution's cursor, every event the client missed — from memory, or
+from the journal past it — writes them in order, and says so with `stream.resynced`
+(`dropped`, `rewritten`, a `message` a page shows, and `missing`: the ranges, by sequence, the
+bound had dropped before they could be read again). A lag is then a pause, not a hole, and
+nothing is to be read again over HTTP. A connection that follows every execution has no cursor
+to read again from, and is told `stream.lagged`, as before. A subscriber whose reader has gone
+is forgotten at the next event.
 
 **Refusals.** A plain `GET /events` answers `426` and says where the same events are
 readable over HTTP. A request from another origin is refused `403` before the handshake — a

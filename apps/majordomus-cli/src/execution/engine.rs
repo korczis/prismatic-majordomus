@@ -391,6 +391,8 @@ impl ExecutionEngine {
 
         let id = ExecutionId::fresh();
         let stored = redact(&c.input.schema, &input);
+        // the journal keeps a key's digest only when nothing of the input was redacted (I4885)
+        let whole = stored == input;
         let idempotency = idempotency_of(idempotency_key, &input, issue.as_deref());
         let seed = Seed {
             capability: c.id.as_str(),
@@ -409,6 +411,9 @@ impl ExecutionEngine {
                 })
             }
             Err(conflict) => return Err(SubmitError::Conflict(conflict)),
+        }
+        if whole {
+            self.store.keep_digest(&id);
         }
         if let Some(issue) = &issue {
             self.store
@@ -503,10 +508,12 @@ impl ExecutionEngine {
             .ok_or_else(|| SubmitError::UnknownCapability(capability.to_string()))?;
         let id = ExecutionId::fresh();
         let idempotency = idempotency_of(idempotency_key, &input, issue.as_deref());
+        let stored = redact(&c.input.schema, &input);
+        let whole = stored == input;
         let seed = Seed {
             capability: c.id.as_str(),
             title: &c.title,
-            input: redact(&c.input.schema, &input),
+            input: stored,
             cancellable: c.execution.cancellable,
             actor,
             repository: repository_of(ctx),
@@ -520,6 +527,9 @@ impl ExecutionEngine {
                 })
             }
             Err(conflict) => return Err(SubmitError::Conflict(conflict)),
+        }
+        if whole {
+            self.store.keep_digest(&id);
         }
         self.lock().held.insert(id.clone(), issue);
         self.store.publish(&id, EventPayload::Queued { ahead: 0 });

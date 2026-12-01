@@ -52,6 +52,11 @@ Default: `implement-<issue>`, so that a double click is one implementation; send
 new key to start the issue again after its execution ended. |
 | `deadline_minutes` | integer or null | no | How many minutes the worker's run may last before it fails on its deadline; 60 when
 absent, a day at most. |
+| `again` | boolean | no | Implement it again (I4885): with no key, the request starts under the next attempt's,
+`implement-<issue>-attempt-<n>`, once the issue's latest run has ended or its outcome
+is not known, so that it is a new execution and never the lost one; a latest run that
+is still going is the answer, as it is without `again`. Without `again` and without a
+key, a request is answered the latest attempt's run. |
 
 Output: `ImplementAnswer`.
 
@@ -159,6 +164,9 @@ takes one: a milestone's and an intent's issues each start under their own defau
 | `confirmation` | string or null | no | The confirmation a preview of exactly this work handed out. Absent, the answer is the
 preview and nothing starts; present, it must be one this server issued for this
 subject, these issues and these keys, or nothing starts and the reason is given. |
+| `again` | boolean | no | Implement it again (I4885): each admitted issue whose latest run has ended, or whose
+outcome is not known, is previewed and started under its next attempt's key
+(`implement-<issue>-attempt-<n>`), never the key of the run before it. |
 
 Output: `WorkStartAnswer`.
 

@@ -35,6 +35,12 @@
 //! before the server restarted is shown and followed as one this tab started, and its
 //! channel replays it from its first kept event — past the memory bound, from the journal —
 //! before it goes live. What the bound dropped is named by its sequences.
+//!
+//! Each known run carries the key it runs under, so a reader tells one attempt from the next
+//! (I4885). A run whose outcome is not known offers Reconcile, asked of `executions.reconcile`
+//! at the route its descriptor declares, rendered here as `data-mj-implement-reconcile`; a run
+//! that ended, or whose outcome is not known, offers Implement again, a preview of its issue
+//! under the next attempt's key.
 
 use serde_json::{json, Value};
 
@@ -54,6 +60,9 @@ pub const DELIVER: &str = "devtask.deliver";
 
 /// The capability whose executions are the runs the panel follows.
 pub const WORK: &str = "devtask.run";
+
+/// The capability the live panel's Reconcile asks of a run whose outcome is not known (I4885).
+pub const RECONCILE: &str = "executions.reconcile";
 
 /// The issues a panel of `kind` and `id` starts: the issue itself, the issues of a milestone,
 /// or the issues that serve an intent, as `plan.issues` answers them.
@@ -108,6 +117,7 @@ fn known_runs(ctx: &Context, kind: &str, id: &str) -> Vec<Value> {
                     "id": e.id,
                     "capability": e.capability,
                     "state": e.state,
+                    "idempotency_key": e.idempotency_key,
                     "links": links,
                 },
             }))
@@ -166,6 +176,11 @@ pub fn action(ctx: &Context, kind: &str, id: &str) -> El {
     for (attr, capability, pointer) in [
         ("data-mj-implement-run", RUN, "/exposure/http/path"),
         ("data-mj-implement-deliver", DELIVER, "/id"),
+        (
+            "data-mj-implement-reconcile",
+            RECONCILE,
+            "/exposure/http/path",
+        ),
     ] {
         if let Some(value) = member_of(ctx, capability, pointer) {
             body = body.attr(attr, value);
@@ -252,6 +267,10 @@ mod tests {
         assert!(
             html.contains(r#"data-mj-implement-deliver="devtask.deliver""#),
             "{html}"
+        );
+        assert!(
+            html.contains(r#"data-mj-implement-reconcile="/api/v1/executions/reconcile""#),
+            "the live panel's Reconcile route is the descriptor's own (I4885): {html}"
         );
         assert!(html.contains("disabled"), "the script enables it: {html}");
         assert!(!html.contains("confirm("), "no browser dialog: {html}");
@@ -354,6 +373,10 @@ mod tests {
         assert_eq!(known["issue"], "I0001");
         assert_eq!(known["execution"]["capability"], WORK);
         assert_eq!(known["execution"]["state"], "queued");
+        assert!(
+            known["execution"]["idempotency_key"].is_null(),
+            "started with no key"
+        );
         assert_eq!(
             known["execution"]["links"]["websocket"],
             format!("/events?execution={first}")

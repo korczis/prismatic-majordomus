@@ -32,7 +32,7 @@ Every capability this executable ships, as the registry holds it. MCP tools and 
 | `environment` | Repository environment | behaviorally_verified | 3 | [`modules/environment.md`](modules/environment.md) |
 | `episodes` | Episodes | behaviorally_verified | 3 | [`modules/episodes.md`](modules/episodes.md) |
 | `evidence` | Evidence | behaviorally_verified | 5 | [`modules/evidence.md`](modules/evidence.md) |
-| `executions` | Executions | behaviorally_verified | 8 | [`modules/executions.md`](modules/executions.md) |
+| `executions` | Executions | behaviorally_verified | 9 | [`modules/executions.md`](modules/executions.md) |
 | `gates` | Completion gates | behaviorally_verified | 4 | [`modules/gates.md`](modules/gates.md) |
 | `graph` | Graphs | behaviorally_verified | 2 | [`modules/graph.md`](modules/graph.md) |
 | `guard` | Edit guard | experimental | 1 | [`modules/guard.md`](modules/guard.md) |
@@ -155,6 +155,7 @@ Every capability this executable ships, as the registry holds it. MCP tools and 
 | `executions.get` | `executions` | query | behaviorally_verified | `majordomus_execution` | — | `GET /api/v1/executions/get` | `majordomus executions show` | — | waived (transient_state) |
 | `executions.list` | `executions` | query | behaviorally_verified | `majordomus_executions` | `majordomus://executions` | `GET /api/v1/executions` | `majordomus executions list` | — | required |
 | `executions.protocol` | `executions` | query | behaviorally_verified | `majordomus_execution_protocol` | `majordomus://executions/protocol` | `GET /api/v1/executions/protocol` | `majordomus executions protocol` | — | required |
+| `executions.reconcile` | `executions` | command | behaviorally_verified | `majordomus_execution_reconcile` | — | `POST /api/v1/executions/reconcile` | — | — | waived (transient_state) |
 | `executions.report` | `executions` | command | behaviorally_verified | — | — | `POST /api/v1/executions/report` | — | — | waived (transient_state) |
 | `executions.start` | `executions` | command | behaviorally_verified | `majordomus_execution_start` | — | `POST /api/v1/executions/start` | `majordomus run` | — | required |
 | `gates.completion` | `gates` | query | behaviorally_verified | `majordomus_completion` | `majordomus://gates/completion` | `GET /api/v1/gates/completion` | — | — | required |

@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.4.0"
   },
-  "fingerprint": "1a3bea2f55a5b0080d04cf338c3f55936a2292d8a16aef22990c06d05f2a1754",
+  "fingerprint": "108029622a2125a05d11639b6be169870d3995d2c735ff4950d9ef90a76e0d40",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -3229,7 +3229,7 @@
         "use_cases": 10,
         "rules": 15,
         "enforced_rules": 14,
-        "capabilities": 156,
+        "capabilities": 157,
         "moments": 38
       },
       "evidence": {
@@ -4096,6 +4096,14 @@
               "cli": "majordomus executions protocol"
             },
             {
+              "id": "executions.reconcile",
+              "title": "Reconcile an outcome that is not known",
+              "kind": "command",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_execution_reconcile",
+              "route": "POST /api/v1/executions/reconcile"
+            },
+            {
               "id": "executions.report",
               "title": "Report an execution another process runs",
               "kind": "command",
@@ -4605,10 +4613,10 @@
         "ui"
       ],
       "counts": {
-        "capabilities": 26,
-        "mcp_tools": 25,
+        "capabilities": 27,
+        "mcp_tools": 26,
         "mcp_resources": 10,
-        "http_routes": 26,
+        "http_routes": 27,
         "cli_paths": 9,
         "commands": 0,
         "objects": 0,
@@ -11712,6 +11720,14 @@
               "cli": "majordomus executions protocol"
             },
             {
+              "id": "executions.reconcile",
+              "title": "Reconcile an outcome that is not known",
+              "kind": "command",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_execution_reconcile",
+              "route": "POST /api/v1/executions/reconcile"
+            },
+            {
               "id": "executions.report",
               "title": "Report an execution another process runs",
               "kind": "command",
@@ -12065,10 +12081,10 @@
         "observatory"
       ],
       "counts": {
-        "capabilities": 115,
-        "mcp_tools": 103,
+        "capabilities": 116,
+        "mcp_tools": 104,
         "mcp_resources": 18,
-        "http_routes": 109,
+        "http_routes": 110,
         "cli_paths": 50,
         "commands": 0,
         "objects": 0,
@@ -18920,13 +18936,13 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4171,
-    "builtin": 237,
+    "capabilities": 4172,
+    "builtin": 238,
     "declarative": 3934,
     "modules": 62,
-    "mcp_tools": 220,
+    "mcp_tools": 221,
     "mcp_resources": 3992,
-    "http_routes": 224,
+    "http_routes": 225,
     "cli_commands": 231,
     "shell_commands": 30,
     "kinds": 34,

@@ -71,6 +71,7 @@
     "op-executions-get": "docs/api/executions/",
     "op-executions-list": "docs/api/executions/",
     "op-executions-protocol": "docs/api/executions/",
+    "op-executions-reconcile": "docs/api/executions/",
     "op-executions-report": "docs/api/executions/",
     "op-executions-start": "docs/api/executions/",
     "op-gates-completion": "docs/api/gates/",
@@ -1068,6 +1069,8 @@
     "schema-ReasoningSummary": "docs/api/environment/",
     "schema-ReasoningTotals": "docs/api/reasoning/",
     "schema-Recommendation": "docs/api/why/",
+    "schema-ReconcileInput": "docs/api/executions/",
+    "schema-ReconcileReport": "docs/api/executions/",
     "schema-Record": "docs/api/continuity/",
     "schema-RecordInput": "docs/api/continuity/",
     "schema-RecordView": "docs/api/continuity/",
@@ -1457,8 +1460,8 @@
   },
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
-    "operations": 224,
-    "schemas": 1168,
+    "operations": 225,
+    "schemas": 1170,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -1626,6 +1629,7 @@
     "executions.get": "executions",
     "executions.list": "executions",
     "executions.protocol": "executions",
+    "executions.reconcile": "executions",
     "executions.report": "executions",
     "executions.start": "executions",
     "gates.completion": "gates",
@@ -2627,6 +2631,8 @@
     "ReasoningSummary": "environment",
     "ReasoningTotals": "reasoning",
     "Recommendation": "why",
+    "ReconcileInput": "executions",
+    "ReconcileReport": "executions",
     "Record": "continuity",
     "RecordInput": "continuity",
     "RecordView": "continuity",
@@ -22606,6 +22612,7 @@
         "executions.events",
         "executions.get",
         "executions.protocol",
+        "executions.reconcile",
         "executions.report",
         "executions.start",
         "gates.model",
@@ -25178,6 +25185,7 @@
       "used_by_schemas": [
         "CancelReport",
         "ExecutionList",
+        "ReconcileReport",
         "ReportAnswer"
       ],
       "values": [],
@@ -29773,6 +29781,13 @@
           "refs": [],
           "required": false,
           "type": "integer | null"
+        },
+        {
+          "description": "Implement it again (I4885): with no key, the request starts under the next attempt's,\n`implement-<issue>-attempt-<n>`, once the issue's latest run has ended or its outcome\nis not known, so that it is a new execution and never the lost one; a latest run that\nis still going is the answer, as it is without `again`. Without `again` and without a\nkey, a request is answered the latest attempt's run.",
+          "name": "again",
+          "refs": [],
+          "required": false,
+          "type": "boolean"
         }
       ],
       "type": "object",
@@ -33686,11 +33701,18 @@
           "type": "integer (uint)"
         },
         {
-          "description": "How many writes to the journal failed since this server started. A failed write never\nfails an execution; it is counted here and logged.",
+          "description": "How many writes to the journal failed since this server started. A failed write never\nfails an execution; it is counted here and logged, and the first one of each execution\nis said on it as an `execution.diagnostic` `journal_write_failed` (I4885).",
           "name": "write_failures",
           "refs": [],
           "required": true,
           "type": "integer (uint)"
+        },
+        {
+          "description": "Why this server stopped writing its journal, once it did (I4885): it no longer holds\nits checkout's lease, so the journal is its successor's to write. Absent while it\nwrites.",
+          "name": "closed",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
         }
       ],
       "type": "object",
@@ -50767,6 +50789,66 @@
       "used_by_schemas": [
         "Diagnosis"
       ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The input of `executions.reconcile`.",
+      "home": "executions",
+      "is_enum": false,
+      "name": "ReconcileInput",
+      "properties": [
+        {
+          "description": "The execution's id: one whose outcome is not known.",
+          "name": "id",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "executions.reconcile"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The answer of `executions.reconcile`: what the evidence said, and where it left the\nexecution.",
+      "home": "executions",
+      "is_enum": false,
+      "name": "ReconcileReport",
+      "properties": [
+        {
+          "description": "`succeeded` or `failed` when the evidence decided it, `unknown_outcome` when it did not.",
+          "name": "outcome",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What was found, one line each, as the execution's own diagnostics now say it too.",
+          "name": "found",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "The execution as it stands after.",
+          "name": "execution",
+          "refs": [
+            "ExecutionView"
+          ],
+          "required": true,
+          "type": "ExecutionView"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "executions.reconcile"
+      ],
+      "used_by_schemas": [],
       "values": [],
       "variants": []
     },
@@ -67974,6 +68056,13 @@
           "refs": [],
           "required": false,
           "type": "string | null"
+        },
+        {
+          "description": "Implement it again (I4885): each admitted issue whose latest run has ended, or whose\noutcome is not known, is previewed and started under its next attempt's key\n(`implement-<issue>-attempt-<n>`), never the key of the run before it.",
+          "name": "again",
+          "refs": [],
+          "required": false,
+          "type": "boolean"
         }
       ],
       "type": "object",
@@ -73782,6 +73871,70 @@
           "result_schema": "ProtocolReport",
           "stability": "behaviorally_verified",
           "summary": "The live channel's contract"
+        },
+        {
+          "benchmark": "waived",
+          "benchmark_reason": "transient_state",
+          "body_examples": [],
+          "body_schema": "ReconcileInput",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "",
+          "curl": "curl -s -X POST \"http://127.0.0.1:8741/api/v1/executions/reconcile\" -H \"content-type: application/json\" -d '{}'",
+          "description": "The one way out of `unknown_outcome` (I4885): read what the run left behind and say what was found, never run it again. For a `devtask.run` the evidence is its kept events (its validation and push steps), the commit `origin` holds on its branch (`git ls-remote`) and any delivery of it held here; each finding is said on the execution as an `execution.diagnostic` `reconciled`, and when they decide it the execution ends `succeeded` (origin holds its branch and its push or validation was kept passing; a delivery then opens it like any other run's) or `failed` (`validation_failed`, or `not_delivered` when origin holds no such branch and no push was kept). Evidence that decides nothing leaves it of unknown outcome with the findings said. Refused `not_unknown` for an execution whose outcome is known, and `no_evidence` for a capability that names no evidence. Changes this process's memory and its journal only.",
+          "home": "executions",
+          "id": "executions.reconcile",
+          "kind": "command",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_execution_reconcile",
+          "method": "POST",
+          "parameters": [],
+          "path": "/api/v1/executions/reconcile",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::executions",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Reconcile an outcome that is not known: the result.",
+              "schema": "ReconcileReport",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`conflict`: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started.",
+              "schema": "ErrorBody",
+              "status": "409"
+            },
+            {
+              "description": "`refused`: The command was understood and turned down for the reason the message gives.",
+              "schema": "ErrorBody",
+              "status": "422"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "ReconcileReport",
+          "stability": "behaviorally_verified",
+          "summary": "Reconcile an outcome that is not known"
         },
         {
           "benchmark": "waived",

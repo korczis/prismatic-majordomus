@@ -1394,6 +1394,23 @@
       "tool": "majordomus_execution_protocol"
     },
     {
+      "api_anchor": "/docs/api/executions/#op-executions-reconcile",
+      "claims": [],
+      "cli": null,
+      "id": "executions.reconcile",
+      "kind": "command",
+      "module": "executions",
+      "module_route": "/registry/modules/executions/",
+      "resource": null,
+      "route": "/registry/capabilities/executions-reconcile/",
+      "slug": "executions-reconcile",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/executions.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/executions.rs",
+      "tests": [],
+      "title": "Reconcile an outcome that is not known",
+      "tool": "majordomus_execution_reconcile"
+    },
+    {
       "api_anchor": "/docs/api/executions/#op-executions-report",
       "claims": [],
       "cli": null,
@@ -4836,7 +4853,7 @@
     ]
   },
   "counts": {
-    "capabilities": 237,
+    "capabilities": 238,
     "claims": 93,
     "modules": 62
   },
@@ -5499,6 +5516,11 @@
           "id": "executions.protocol",
           "route": "/registry/capabilities/executions-protocol/",
           "slug": "executions-protocol"
+        },
+        {
+          "id": "executions.reconcile",
+          "route": "/registry/capabilities/executions-reconcile/",
+          "slug": "executions-reconcile"
         },
         {
           "id": "executions.report",

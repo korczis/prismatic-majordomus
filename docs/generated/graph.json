@@ -781,6 +781,15 @@
         "status": "query"
       },
       {
+        "id": "capability:executions.reconcile",
+        "kind": "capability",
+        "label": "executions.reconcile",
+        "summary": "Reconcile an outcome that is not known",
+        "route": "/cockpit/capabilities/executions.reconcile",
+        "source": "apps/majordomus-cli/src/capability/builtin/executions.rs",
+        "status": "command"
+      },
+      {
         "id": "capability:executions.report",
         "kind": "capability",
         "label": "executions.report",
@@ -86158,13 +86167,25 @@
             "share/ui/socket.js",
             "share/ui/live.js",
             "apps/majordomus-cli/tests/execution_resilience.rs",
-            ".ai/repo/project/issues/I4885.yaml"
+            ".ai/repo/project/issues/I4885.yaml",
+            "apps/majordomus-cli/src/execution/durable.rs",
+            "apps/majordomus-cli/src/execution/engine.rs",
+            "apps/majordomus-cli/src/execution/mod.rs",
+            "apps/majordomus-cli/src/worker/mod.rs",
+            "apps/majordomus-cli/src/shared.rs",
+            "apps/majordomus-cli/src/http/events.rs",
+            "apps/majordomus-cli/src/capability/builtin/executions.rs",
+            "apps/majordomus-cli/src/capability/builtin/proceed/step.rs",
+            "apps/majordomus-cli/src/ui/implement.rs",
+            "share/cockpit/moves.js",
+            "test/fixtures/ui-implement/steps",
+            "docs/EXECUTIONS.md"
           ],
           "serves": [
             "any-work-is-implemented-from-the-ui-through-the-mesh#nothing-is-lost-silently"
           ],
           "slug": "nothing-is-lost-silently",
-          "updated_at": "2026-11-30",
+          "updated_at": "2026-12-01",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test execution_resilience",
             "majordomus plan validate"
@@ -120391,6 +120412,21 @@
       },
       {
         "source": "capability:executions.protocol",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:executions.reconcile",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:executions.reconcile",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:executions.reconcile",
         "target": "projection:mcp",
         "kind": "projects"
       },
@@ -170586,6 +170622,11 @@
       },
       {
         "source": "module:executions",
+        "target": "capability:executions.reconcile",
+        "kind": "composes"
+      },
+      {
+        "source": "module:executions",
         "target": "capability:executions.report",
         "kind": "composes"
       },
@@ -171376,8 +171417,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4649,
-      "edges": 10470,
+      "nodes": 4650,
+      "edges": 10474,
       "acyclic": false,
       "truncated": false
     }

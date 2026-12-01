@@ -86217,7 +86217,19 @@
         "share/ui/socket.js",
         "share/ui/live.js",
         "apps/majordomus-cli/tests/execution_resilience.rs",
-        ".ai/repo/project/issues/I4885.yaml"
+        ".ai/repo/project/issues/I4885.yaml",
+        "apps/majordomus-cli/src/execution/durable.rs",
+        "apps/majordomus-cli/src/execution/engine.rs",
+        "apps/majordomus-cli/src/execution/mod.rs",
+        "apps/majordomus-cli/src/worker/mod.rs",
+        "apps/majordomus-cli/src/shared.rs",
+        "apps/majordomus-cli/src/http/events.rs",
+        "apps/majordomus-cli/src/capability/builtin/executions.rs",
+        "apps/majordomus-cli/src/capability/builtin/proceed/step.rs",
+        "apps/majordomus-cli/src/ui/implement.rs",
+        "share/cockpit/moves.js",
+        "test/fixtures/ui-implement/steps",
+        "docs/EXECUTIONS.md"
       ],
       "non_scope": [
         "Re-running anything automatically",

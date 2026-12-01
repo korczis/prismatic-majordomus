@@ -1,6 +1,6 @@
 ---
 name: mj-executions
-description: "Majordomus executions: Ask an execution to stop; Demonstrate an execution; An execution's event history; One execution; List executions; The live channel's contract; Start a capability as an execution."
+description: "Majordomus executions: Ask an execution to stop; Demonstrate an execution; An execution's event history; One execution; List executions; The live channel's contract; Reconcile an outcome that is not known; Start a capability as an execution."
 argument-hint: "[request]"
 ---
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
@@ -21,6 +21,7 @@ $ARGUMENTS
 | `executions.get` | One execution | `majordomus_execution` | `majordomus executions show` | reads |
 | `executions.list` | List executions | `majordomus_executions` | `majordomus executions list` | reads |
 | `executions.protocol` | The live channel's contract | `majordomus_execution_protocol` | `majordomus executions protocol` | reads |
+| `executions.reconcile` | Reconcile an outcome that is not known | `majordomus_execution_reconcile` | — | changes |
 | `executions.start` | Start a capability as an execution | `majordomus_execution_start` | `majordomus run` | changes |
 
 A capability that *changes* something runs only when the person asked for that change: call it once, and if it is refused or its outcome is not known, report that as it is and do not try again by another way. One that *reads* may be called whenever the request needs it.
