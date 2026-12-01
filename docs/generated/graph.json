@@ -86474,6 +86474,137 @@
         }
       },
       {
+        "id": "majordomus://issue/I4946",
+        "kind": "issue",
+        "label": "I4946",
+        "summary": "The execution journal is written outside the store's lock, so a slow disk stalls no reader of the store",
+        "route": "/cockpit/objects/issue/i4946",
+        "source": ".ai/repo/project/issues/I4946.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A journal whose write blocks (a test seam that holds it) does not block a read of another execution's events",
+            "Events reach the journal in the order they were published, per execution"
+          ],
+          "created_at": "2026-12-01",
+          "current_state": "Read on 5452d88f71a (I4883's head): ExecutionStore::publish_locked calls journal_write under the inner lock; compaction of a damaged file reads and rewrites it under the same lock.",
+          "depends_on": [
+            "I4883"
+          ],
+          "desired_state": "Journal writes are queued in order per execution and done without the store's lock held; a reader of the store never waits for the disk, and a failed write is still reported on the execution.",
+          "evidence_required": [
+            "apps/majordomus-cli/src/execution/store.rs"
+          ],
+          "milestone": "the-ui-implements-through-the-mesh",
+          "non_scope": [
+            "The journal's format and its sync policy (I4885)"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/execution/store.rs",
+            "apps/majordomus-cli/src/execution/durable.rs",
+            ".ai/repo/project/issues/I4946.yaml"
+          ],
+          "serves": [
+            "any-work-is-implemented-from-the-ui-through-the-mesh#the-output-is-persisted-and-replayed"
+          ],
+          "slug": "the-journal-is-written-outside-the-stores-lock",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib execution::",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4947",
+        "kind": "issue",
+        "label": "I4947",
+        "summary": "Two servers on one checkout never share one execution journal",
+        "route": "/cockpit/objects/issue/i4947",
+        "source": ".ai/repo/project/issues/I4947.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A second store opened on a journal a live store owns does not mark that store's running executions unknown_outcome and does not rewrite its files",
+            "The second store says which owner holds the journal"
+          ],
+          "created_at": "2026-12-01",
+          "current_state": "Read on 5452d88f71a (I4883's head): execution::durable opens the checkout's journal directory with no ownership; nothing records which server run wrote a file.",
+          "depends_on": [
+            "I4883"
+          ],
+          "desired_state": "One server run owns a checkout's journal at a time; a second one either reads it as a reader that writes nothing, or refuses to journal and says which server owns it.",
+          "evidence_required": [
+            "apps/majordomus-cli/src/execution/durable.rs"
+          ],
+          "milestone": "the-ui-implements-through-the-mesh",
+          "non_scope": [
+            "Several servers on several checkouts (each has its own journal)"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/execution/durable.rs",
+            "apps/majordomus-cli/src/execution/store.rs",
+            ".ai/repo/project/issues/I4947.yaml"
+          ],
+          "serves": [
+            "any-work-is-implemented-from-the-ui-through-the-mesh#the-output-is-persisted-and-replayed"
+          ],
+          "slug": "two-servers-never-share-one-journal",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib execution::",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4948",
+        "kind": "issue",
+        "label": "I4948",
+        "summary": "Hour-long issue runs hold a bounded share of the execution engine, so a delivery is never starved",
+        "route": "/cockpit/objects/issue/i4948",
+        "source": ".ai/repo/project/issues/I4948.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "With max_running issue runs in flight, a devtask.deliver started after them runs before any of them ends"
+          ],
+          "created_at": "2026-12-01",
+          "current_state": "Read on 5452d88f71a: ExecutionEngine::dispatch bounds only the total running handlers and the serial policy; an issue's run is not told apart from any other execution.",
+          "depends_on": [
+            "I4881"
+          ],
+          "desired_state": "Executions carrying an issue may hold at most max_running - 1 workers (or a declared share), and a queued delivery starts while they run.",
+          "evidence_required": [
+            "apps/majordomus-cli/src/execution/engine.rs"
+          ],
+          "milestone": "the-ui-implements-through-the-mesh",
+          "non_scope": [
+            "Placement across the mesh (I4891)"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/execution/engine.rs",
+            "apps/majordomus-cli/src/execution/store.rs",
+            ".ai/repo/project/issues/I4948.yaml"
+          ],
+          "serves": [
+            "any-work-is-implemented-from-the-ui-through-the-mesh#the-click-is-placed-on-the-mesh"
+          ],
+          "slug": "issue-runs-hold-a-bounded-share-of-the-engine",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib execution::engine",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -158280,6 +158411,51 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4946",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4946",
+        "target": "majordomus://issue/I4883",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4946",
+        "target": "majordomus://milestone/the-ui-implements-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4947",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4947",
+        "target": "majordomus://issue/I4883",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4947",
+        "target": "majordomus://milestone/the-ui-implements-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4948",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4948",
+        "target": "majordomus://issue/I4881",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4948",
+        "target": "majordomus://milestone/the-ui-implements-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -171376,8 +171552,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4649,
-      "edges": 10470,
+      "nodes": 4652,
+      "edges": 10479,
       "acyclic": false,
       "truncated": false
     }

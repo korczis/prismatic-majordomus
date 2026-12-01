@@ -742,7 +742,12 @@ impl WorkBounds {
             .each
             .max_cost_cents
             .map_or("unbounded cost".to_string(), |c| {
-                format!("${}.{:02}", c / 100, c % 100)
+                // the adapter reports its cost only in its final line: the bound is judged then
+                format!(
+                    "${}.{:02}, judged once the run reports its cost",
+                    c / 100,
+                    c % 100
+                )
             });
         format!("each run is held to {tokens} and {cost} ({})", self.source)
     }
@@ -948,6 +953,22 @@ pub(crate) struct Here {
     pub(crate) remote: Vec<crate::execution::placement::Candidate>,
 }
 
+/// The disk one run placed on a node is expected to take, in MiB: a test build of a crate
+/// adds about 10 GiB to a build directory, which is what the build floor of this repository
+/// adds for one (`MAJORDOMUS_MIN_FREE_MB=46080` against a 35 GiB floor).
+pub(crate) const RUN_EXPECTED_MB: u64 = 10 * 1024;
+
+/// How many runs of a worker adapter this server has placed and not yet ended: each one is
+/// on its way to a build this node's report may not show yet ([`Here::charge`]).
+fn active_adapter_runs(ctx: &Context) -> u64 {
+    ctx.executions
+        .store()
+        .list(None, Some(RUN), usize::MAX)
+        .into_iter()
+        .filter(|e| e.state.is_active() && e.input.get("adapter").and_then(Value::as_str).is_some())
+        .count() as u64
+}
+
 /// This node's name as a refusal says it: `this node`, with its mesh node id when it has one.
 fn node_name(id: Option<String>) -> String {
     match id {
@@ -976,14 +997,29 @@ impl Here {
                 .and_then(|p| crate::mesh::identity::node_id_at(&p))
                 .map(|id| id.to_string()),
         );
-        Here {
+        let mut here = Here {
             node,
             version: crate::VERSION.to_string(),
             observation: crate::execution::placement::observe_here(root),
             limits: crate::execution::placement::Limits::read(root),
             adapter,
             remote: Here::remote_of(&ctx.mesh.nodes()),
-        }
+        };
+        here.charge(active_adapter_runs(ctx));
+        here
+    }
+
+    /// This node with `runs` more runs counted against it: each one builder more and
+    /// [`RUN_EXPECTED_MB`] less free disk than the node reports. A run placed a moment ago
+    /// has not started its build yet, so the node's own report does not show it; counting it
+    /// here is what keeps a fan-out, or a run already on its way, from being placed against
+    /// room the runs before it will take.
+    pub(crate) fn charge(&mut self, runs: u64) {
+        let o = &mut self.observation;
+        o.builders = o.builders.map(|b| b.saturating_add(runs));
+        o.free_mb = o
+            .free_mb
+            .map(|f| f.saturating_sub(runs.saturating_mul(RUN_EXPECTED_MB)));
     }
 
     /// The adapter `spec` names, available here, or why not.
@@ -1135,9 +1171,12 @@ fn implement(
     // issue, wait here for this one's answer. A run still held queued is not an answer yet:
     // the request goes on, and places that run if a candidate has room (I4881).
     let repository = crate::execution::engine::repository_of(ctx).id;
-    let gate = one_at_a_time(&repository, &key_text);
+    // the key's gate, then the issue's: two namespaces that never meet (a key may read
+    // `issue:I1`), always taken in this order, so no request waits on itself or on a request
+    // that waits on it
+    let gate = one_at_a_time(&repository, Gate::Key, &key_text);
     let _held = gate.lock().unwrap_or_else(|e| e.into_inner());
-    let issue_gate = one_at_a_time(&repository, &format!("issue:{id}"));
+    let issue_gate = one_at_a_time(&repository, Gate::Issue, id);
     // held, poisoned or not: a poisoned gate still holds its guard
     let _issue_held = issue_gate.lock();
     let keyed = ctx.executions.store().keyed(&repository, RUN, &key);
@@ -1577,11 +1616,20 @@ fn hold_queued(
     })
 }
 
-/// The lock every request under one key of one repository takes, from its lookup of the key
-/// to the execution it records, so that two requests sent at once are answered one after
-/// the other: the second finds what the first recorded. A gate no request holds is forgotten
-/// the next time one is asked for.
-fn one_at_a_time(repository: &str, key: &str) -> std::sync::Arc<std::sync::Mutex<()>> {
+/// What a gate of [`one_at_a_time`] is for: an idempotency key, or an issue. The two are
+/// separate namespaces, so a key that reads like an issue's gate (`issue:I1`) is still only a
+/// key, and a request takes its key's gate before its issue's, always.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Gate {
+    Key,
+    Issue,
+}
+
+/// The lock every request under one key (or for one issue) of one repository takes, from its
+/// lookup of the key to the execution it records, so that two requests sent at once are
+/// answered one after the other: the second finds what the first recorded. A gate no request
+/// holds is forgotten the next time one is asked for.
+fn one_at_a_time(repository: &str, gate: Gate, name: &str) -> std::sync::Arc<std::sync::Mutex<()>> {
     use std::collections::HashMap;
     use std::sync::{Arc, Mutex, OnceLock};
     static GATES: OnceLock<Mutex<HashMap<String, Arc<Mutex<()>>>>> = OnceLock::new();
@@ -1590,13 +1638,33 @@ fn one_at_a_time(repository: &str, key: &str) -> std::sync::Arc<std::sync::Mutex
         .lock()
         .unwrap_or_else(|e| e.into_inner());
     gates.retain(|_, gate| Arc::strong_count(gate) > 1);
-    Arc::clone(gates.entry(format!("{repository}\u{1f}{key}")).or_default())
+    let namespace = match gate {
+        Gate::Key => "key",
+        Gate::Issue => "issue",
+    };
+    Arc::clone(
+        gates
+            .entry(format!("{repository}\u{1f}{namespace}\u{1f}{name}"))
+            .or_default(),
+    )
 }
 
 /// What a confirmed start does, said once for the preview and the answer.
 const START_DOES: &str = "Each admitted issue is implemented by devtask.implement under its key: readiness, intents.preflight and the issue's claim are judged again; the run is placed on the attached peer that asked or on this node's worker adapter, when either has room under the disk floor, the builder limit and the memory gate; there the issue's worktree is made and one run of devtask.run starts, holding the claim, within the bounds shown here, and ends with the issue's validation as evidence and the branch pushed. With no candidate the run is held queued and says why. Opening the pull request is a separate delivery execution. A key that already started its run is answered that run, so nothing starts twice.";
 
 fn devtask_start(ctx: &Context, input: WorkStartInput) -> Result<WorkStartAnswer, CapabilityError> {
+    start_with(ctx, input, || Here::read(ctx))
+}
+
+/// The start, with this node read by `read` once it is confirmed: the handler reads it, a
+/// test gives its own. Every run the loop places is counted against that reading before the
+/// next issue is placed ([`Here::charge`]), so a fan-out never places more runs than the
+/// node has room for at the instant it was read.
+fn start_with(
+    ctx: &Context,
+    input: WorkStartInput,
+    read: impl FnOnce() -> Here,
+) -> Result<WorkStartAnswer, CapabilityError> {
     let id = input.id.trim().to_string();
     if input.idempotency_key.is_some() && input.kind != WorkKind::Issue {
         return Err(CapabilityError::InvalidInput(format!(
@@ -1653,7 +1721,7 @@ fn devtask_start(ctx: &Context, input: WorkStartInput) -> Result<WorkStartAnswer
         .map_err(|why| {
             CapabilityError::Refused(format!("unconfirmed: {why}; nothing was started"))
         })?;
-    let here = Here::read(ctx);
+    let mut here = read();
     let each = answer.bounds.as_ref().map(|b| b.each).unwrap_or_default();
     for a in &admitted {
         let request = ImplementInput {
@@ -1662,7 +1730,12 @@ fn devtask_start(ctx: &Context, input: WorkStartInput) -> Result<WorkStartAnswer
             deadline_minutes: None,
         };
         match implement(ctx, &request, worker_of(ctx), &here, each) {
-            Ok(done) => answer.started.push(done),
+            Ok(done) => {
+                if done.standing == ImplementStanding::Started {
+                    here.charge(1);
+                }
+                answer.started.push(done)
+            }
             Err(e) => left.push(LeftIssue {
                 issue: a.issue.clone(),
                 why: e.to_string(),
@@ -2257,6 +2330,11 @@ fn deliver(
     let auth = format!("Bearer {}", forge.token);
     let path = format!("/repos/{}/pulls", forge.repository);
     let secrets = [forge.token.clone()];
+    let bound = crate::mcp::bridge::ReplyBound {
+        bytes: 1 << 20,
+        idle: std::time::Duration::from_secs(30),
+        within: std::time::Duration::from_secs(60),
+    };
     ctx.progress.step(
         "deliver",
         &format!("open a pull request of {} into {base}", pushed.branch),
@@ -2272,11 +2350,7 @@ fn deliver(
             ("User-Agent", "majordomus"),
         ],
         Some(&body),
-        crate::mcp::bridge::ReplyBound {
-            bytes: 1 << 20,
-            idle: std::time::Duration::from_secs(30),
-            within: std::time::Duration::from_secs(60),
-        },
+        bound,
     )
     .map_err(|e| {
         CapabilityError::Refused(crate::worker::scrub(
@@ -2294,6 +2368,13 @@ fn deliver(
                     .map(str::to_string),
             )
         });
+    // 422: the forge holds a pull request of this head already, as when a delivery is asked
+    // twice; that pull request is the delivery
+    let opened = opened.or_else(|| {
+        (reply.status == 422)
+            .then(|| open_pull_of(forge, &pushed.branch, bound))
+            .flatten()
+    });
     let Some((number, url)) = opened else {
         let why = crate::worker::scrub(
             &format!(
@@ -2315,6 +2396,45 @@ fn deliver(
         url,
         merged: false,
     })
+}
+
+/// The open pull request of `branch` on `forge`, as its number and page, when the forge
+/// lists one: what a delivery the forge refused with 422 answers, so that delivering a run
+/// twice opens one pull request and reports it both times.
+fn open_pull_of(
+    forge: &Forge,
+    branch: &str,
+    bound: crate::mcp::bridge::ReplyBound,
+) -> Option<(u64, String)> {
+    let owner = forge.repository.split('/').next().unwrap_or_default();
+    let path = format!(
+        "/repos/{}/pulls?state=open&head={}",
+        forge.repository,
+        crate::http::router::percent_encode(&format!("{owner}:{branch}"))
+    );
+    let auth = format!("Bearer {}", forge.token);
+    let reply = crate::mcp::bridge::request_json_within(
+        &forge.api,
+        "GET",
+        &path,
+        &[
+            ("Authorization", auth.as_str()),
+            ("Accept", "application/vnd.github+json"),
+            ("User-Agent", "majordomus"),
+        ],
+        None,
+        bound,
+    )
+    .ok()
+    .filter(|r| r.status == 200)?;
+    let listed: Value = serde_json::from_str(&reply.body).ok()?;
+    let first = listed.as_array()?.first()?;
+    first.get("number").and_then(Value::as_u64).zip(
+        first
+            .get("html_url")
+            .and_then(Value::as_str)
+            .map(str::to_string),
+    )
 }
 
 // ---------------------------------------------------------------- the module
@@ -3011,6 +3131,47 @@ mod tests {
         assert_eq!(ctx.executions.store().len(), 8, "one execution per key");
     }
 
+    /// A key that reads like an issue's gate is only a key: under it the issue's own request
+    /// is answered rather than waiting on itself, and two requests whose keys name each
+    /// other's issue both finish rather than each waiting on the other.
+    #[test]
+    fn a_key_that_names_an_issue_never_waits_on_an_issues_gate() {
+        let repo = planned_with(&[]);
+        let ctx = repo.context().unwrap();
+        let ask = |issue: &'static str, key: &'static str| {
+            let ctx = Arc::clone(&ctx);
+            let (tx, rx) = std::sync::mpsc::channel();
+            std::thread::spawn(move || {
+                let answer = implement(
+                    &ctx,
+                    &request(issue, Some(key)),
+                    worker_of(&ctx),
+                    &roomy(),
+                    Default::default(),
+                );
+                let _ = tx.send(answer.map(|a| a.standing));
+            });
+            rx
+        };
+        let within = std::time::Duration::from_secs(60);
+        let own = ask("I0001", "issue:I0001")
+            .recv_timeout(within)
+            .expect("the request waited on its own gate");
+        assert_eq!(own.unwrap(), ImplementStanding::Queued);
+        for round in 0..8 {
+            let a = ask("I0002", "issue:I0003");
+            let b = ask("I0003", "issue:I0002");
+            assert!(
+                a.recv_timeout(within).is_ok(),
+                "round {round}: the first request never finished"
+            );
+            assert!(
+                b.recv_timeout(within).is_ok(),
+                "round {round}: the second request never finished"
+            );
+        }
+    }
+
     // ------------------------------------------------------------ devtask.start (I4880)
 
     fn work(kind: WorkKind, id: &str) -> WorkStartInput {
@@ -3494,8 +3655,9 @@ mod tests {
     }
 
     /// The fixture forge's pull-request API: answers 201 with pull request 7 for a POST of a
-    /// pull request, 422 for the repository `owner/refused`, 404 for anything else, and keeps
-    /// every request it was sent (method, path, authorization, body).
+    /// pull request, 422 for the repositories `owner/refused` and `owner/existing`, the open
+    /// pull request 9 when `owner/existing` is asked for the fixture's head, 404 for anything
+    /// else, and keeps every request it was sent (method, path, authorization, body).
     /// What the stub API was sent: method, path, authorization, body.
     type Sent = Arc<Mutex<Vec<(String, String, String, String)>>>;
 
@@ -3521,6 +3683,16 @@ mod tests {
                     .push((method.clone(), path.clone(), auth, body));
                 let (status, answer) = if path == "/repos/owner/refused/pulls" {
                     (422, r#"{"message":"Validation Failed"}"#.to_string())
+                } else if path == "/repos/owner/existing/pulls" {
+                    (422, r#"{"message":"A pull request already exists"}"#.to_string())
+                } else if method == "GET"
+                    && path == "/repos/owner/existing/pulls?state=open&head=owner%3Afeature%2FI0001-work-I0001"
+                {
+                    (
+                        200,
+                        r#"[{"number":9,"html_url":"https://forge.invalid/owner/existing/pull/9"}]"#
+                            .to_string(),
+                    )
                 } else if path == "/repos/owner/empty/pulls" {
                     (201, "{}".to_string())
                 } else if method == "POST" && path.ends_with("/pulls") {
@@ -3685,6 +3857,21 @@ mod tests {
             }
             other => panic!("{other:?}"),
         }
+        // a forge that already holds a pull request of the head answers 422: that pull
+        // request is the delivery, so asking twice opens one
+        let again = deliver(
+            &ctx,
+            &DeliverInput {
+                execution: id.to_string(),
+                base: None,
+            },
+            &on("owner/existing"),
+        )
+        .unwrap();
+        assert_eq!(
+            (again.number, again.url.as_str(), again.merged),
+            (9, "https://forge.invalid/owner/existing/pull/9", false)
+        );
         // a forge that answers 201 with no pull request in it is not believed
         match deliver(
             &ctx,
@@ -4313,12 +4500,149 @@ mod tests {
         );
         assert_eq!(
             b.summary(),
-            "each run is held to 750 tokens and $2.50 (.ai/repo/policy.yaml worker)"
+            "each run is held to 750 tokens and $2.50, judged once the run reports its cost (.ai/repo/policy.yaml worker)"
         );
         assert_eq!(
             WorkBounds::of(&Default::default(), 1).summary(),
             "each run is held to unbounded tokens and unbounded cost (.ai/repo/policy.yaml worker)"
         );
+    }
+
+    /// A fan-out is placed against what the node has room for, counting each run it places
+    /// before it places the next (the node's own report shows a run only once its build
+    /// starts): a milestone admitting six on a node one builder short of its limit places
+    /// one and holds the other five, naming the limit.
+    #[test]
+    fn a_fan_out_counts_each_run_it_places_before_it_places_the_next() {
+        let mut records: Vec<(String, String)> = (1..=6)
+            .map(|n| {
+                (
+                    format!(".ai/repo/project/issues/I005{n}.yaml"),
+                    format!(
+                        "id: I005{n}\nmilestone: m-wide\ntitle: Wide {n}\nslug: wide-{n}\n\
+                         priority: p1\nprofile: implementation\nobjective: \"Wide {n}.\"\n\
+                         scope:\n  - wide/{n}\nacceptance_criteria:\n  - done\n\
+                         validation:\n  - \"true\"\nevidence_required:\n  - proof\n"
+                    ),
+                )
+            })
+            .collect();
+        records.push((
+            ".ai/repo/project/milestones/m-wide.yaml".to_string(),
+            "id: m-wide\ntitle: The milestone m-wide\nslug: m-wide\norder: 3\npriority: p1\n\
+             problem: \"A problem.\"\noutcome: \"The outcome of m-wide.\"\ndepends_on: []\n\
+             acceptance_criteria:\n  - It is reached\nvalidation:\n  - \"true\"\n\
+             evidence_required:\n  - proof\n"
+                .to_string(),
+        ));
+        let extra: Vec<(&str, &str)> = records
+            .iter()
+            .map(|(path, body)| (path.as_str(), body.as_str()))
+            .collect();
+        let repo = planned_with(&extra);
+        let _forge = with_forge(&repo);
+        let ctx = repo.context().unwrap();
+        let preview = devtask_start(&ctx, work(WorkKind::Milestone, "m-wide")).unwrap();
+        assert_eq!(preview.admitted.len(), 6, "{:?}", preview.left);
+        let token = preview.confirmation.unwrap().token;
+        let limit = crate::execution::placement::Limits::defaults().max_builders;
+        let nearly_full = || Here {
+            observation: crate::execution::placement::Observation {
+                free_mb: Some(1 << 20),
+                builders: Some(limit - 1),
+                available_mem_mb: Some(1 << 16),
+            },
+            ..adapting()
+        };
+        let answer = start_with(
+            &ctx,
+            confirmed(work(WorkKind::Milestone, "m-wide"), &token),
+            nearly_full,
+        )
+        .unwrap();
+        let standings: Vec<ImplementStanding> = answer.started.iter().map(|s| s.standing).collect();
+        let count = |want: ImplementStanding| standings.iter().filter(|s| **s == want).count();
+        assert_eq!(
+            (
+                count(ImplementStanding::Started),
+                count(ImplementStanding::Queued)
+            ),
+            (1, 5),
+            "{standings:?} {:?}",
+            answer.left
+        );
+        for held in answer
+            .started
+            .iter()
+            .filter(|s| s.standing == ImplementStanding::Queued)
+        {
+            let why = held.pending.clone().unwrap_or_default();
+            assert!(
+                why.contains(&format!(
+                    "this node is at its builder limit: {limit} builds running"
+                )),
+                "{why}"
+            );
+        }
+        let run = answer
+            .started
+            .iter()
+            .find(|s| s.standing == ImplementStanding::Started)
+            .and_then(|s| s.execution.clone())
+            .unwrap()
+            .view
+            .execution
+            .id;
+        ctx.executions.cancel(&run, "the test");
+        for _ in 0..500 {
+            if !ctx.executions.store().get(&run).unwrap().state.is_active() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        let _ = std::fs::remove_dir_all(worktrees_beside(&repo));
+    }
+
+    /// A run of a worker adapter this server placed and that has not ended counts against
+    /// this node as it is read; a run held for want of a worker, and one that ended, do not.
+    #[test]
+    fn a_placed_adapter_run_counts_against_this_node_until_it_ends() {
+        let repo = planned_with(&[]);
+        let ctx = repo.context().unwrap();
+        let store = ctx.executions.store();
+        let make = |input: Value| {
+            let id = crate::execution::ExecutionId::fresh();
+            store.create(
+                id.clone(),
+                RUN,
+                "Run",
+                input,
+                true,
+                crate::execution::Actor::of(crate::execution::ActorKind::Internal),
+                crate::execution::engine::repository_of(&ctx),
+            );
+            id
+        };
+        assert_eq!(active_adapter_runs(&ctx), 0);
+        let placed = make(serde_json::json!({ "issue": "I0001", "adapter": "fixture" }));
+        make(serde_json::json!({ "issue": "I0003" }));
+        assert_eq!(active_adapter_runs(&ctx), 1);
+        let mut here = roomy();
+        here.charge(2);
+        assert_eq!(
+            (here.observation.builders, here.observation.free_mb),
+            (Some(2), Some((1 << 20) - 2 * RUN_EXPECTED_MB))
+        );
+        let mut blind = roomy();
+        blind.observation.builders = None;
+        blind.observation.free_mb = Some(1);
+        blind.charge(1);
+        assert_eq!(
+            (blind.observation.builders, blind.observation.free_mb),
+            (None, Some(0))
+        );
+        let _ = store.request_cancel(&placed, "the test");
+        assert_eq!(active_adapter_runs(&ctx), 0);
     }
 
     /// This node as placement sees it in a test: roomy, asking for no work of its own.

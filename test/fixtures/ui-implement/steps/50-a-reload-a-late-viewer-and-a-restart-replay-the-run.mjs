@@ -11,8 +11,8 @@
 // more events than either bound holds, and its page replays the newest the journal kept and names
 // the range it dropped, by sequence. Then I0001 runs, the server is killed (SIGKILL) while it
 // waits, the worker's process group is stopped by the exact id it wrote, and the server is
-// started again: I0001's page shows its kept lines, then `unknown_outcome`, and nothing ran it
-// again.
+// started again: I0001's page shows its kept lines, then `unknown_outcome`, its channel closed,
+// and nothing ran it again.
 import { spawn } from 'node:child_process';
 import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -148,10 +148,12 @@ export async function walk(w) {
     await page.goto(`${own.base}/ui/prs?issue=I0001`, { waitUntil: 'networkidle' });
     const recovered = block(page, 'I0001');
     await recovered.locator('[data-mj-run-event="execution.unknown_outcome"]').waitFor();
-    // the badge says it as the panel says an outcome that is not known
-    if (await recovered.getAttribute('data-mj-run-state') !== 'unknown') {
+    // the badge says it in the server's own word for an outcome that is not known, and the
+    // channel lets go of it: nothing more is followed live of a run only a reconciliation moves on
+    if (await recovered.getAttribute('data-mj-run-state') !== 'unknown_outcome') {
       fail(`the recovered run reads ${await recovered.getAttribute('data-mj-run-state')}`);
     }
+    await recovered.locator('[data-mj-run-channel]', { hasText: 'offline' }).waitFor();
     const lines = await recovered.locator('[data-mj-run-output]').innerText();
     if (!lines.includes('waiting to be cancelled')) fail(`the restart replayed ${lines}`);
     const events = await recovered.locator('[data-mj-run-event]').evaluateAll(

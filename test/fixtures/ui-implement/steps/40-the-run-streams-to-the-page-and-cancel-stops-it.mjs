@@ -92,8 +92,8 @@ export async function walk(w) {
     await lines.filter({ hasText: 'waiting to be cancelled' }).waitFor();
     if (early >= await lines.count()) fail('the lines arrived together, not as the worker wrote them');
     const out = await held.locator('[data-mj-run-output]').innerText();
-    if (!out.includes('the worker sees GH_TOKEN=«credential»') || out.includes(PLANTED)) {
-      fail(`the planted credential was not replaced: ${out}`);
+    if (!out.includes('the worker sees GH_TOKEN=unset') || out.includes(PLANTED)) {
+      fail(`the worker was handed the forge's credential: ${out}`);
     }
     const long = out.split('\n').find((l) => l.startsWith('long:'));
     if (!long || long.length > 2000 || !long.endsWith('…')) fail(`a long line reads ${long && long.length} characters`);

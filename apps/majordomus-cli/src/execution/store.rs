@@ -110,17 +110,20 @@ impl Limits {
         }
     }
 
-    /// How many events a compaction keeps: the newest three quarters of the bound, so that a
-    /// file is written again once every quarter of the bound rather than at every event.
+    /// How many events a compaction keeps: the newest three quarters of the bound, and at
+    /// least one fewer than the bound, so that a file is written again once every quarter of
+    /// the bound — once every line or two for a bound under four — rather than at every event.
+    /// A bound of one keeps its one event.
     ///
     /// ```
     /// use majordomus_cli::execution::Limits;
     /// assert_eq!(Limits { max_events: 4, max_journal_events: 4, ..Limits::default() }.journal_keep(), 3);
+    /// assert_eq!(Limits { max_events: 2, max_journal_events: 2, ..Limits::default() }.journal_keep(), 1);
     /// assert_eq!(Limits { max_events: 1, max_journal_events: 1, ..Limits::default() }.journal_keep(), 1);
     /// ```
     pub fn journal_keep(self) -> usize {
         let bound = self.journal_events();
-        bound - bound / 4
+        bound.saturating_sub((bound / 4).max(1)).max(1)
     }
 }
 
@@ -362,6 +365,10 @@ struct Record {
     /// Read back from the journal at start (I4480): the process that ran it is gone, so
     /// nothing moves it again, and the bound may forget it as it forgets a finished one.
     recovered: bool,
+    /// Read back from the journal at start, whatever has happened to it since: an outcome
+    /// said unknown by the restart, not by its own reporter, which a reporter heard from
+    /// again may still settle, and so may still be asked to stop.
+    restored: bool,
     /// How many event lines its journal file holds.
     journaled: usize,
     /// When it was accepted, in nanoseconds since the epoch: what its journal orders it by.
@@ -514,7 +521,9 @@ impl ExecutionStore {
     /// slot, keeps no server from going idle, and the bound may forget it. A damaged line is
     /// counted in the answer, never fatal.
     ///
-    /// A store opens one journal; a second call reads the first one's directory again.
+    /// A store opens one journal; a second call reads the first one's directory again. The
+    /// journal is kept only once it has been read: a store that could not read it writes
+    /// nothing to it either, rather than journaling executions it would not report.
     ///
     /// ```
     /// use majordomus_cli::execution::{Actor, ActorKind, EventPayload, ExecutionId};
@@ -537,8 +546,12 @@ impl ExecutionStore {
     /// ```
     pub fn open_journal(&self, root: &Path) -> std::io::Result<JournalStatus> {
         let opened = ExecutionJournal::in_dir(&root.join(JOURNAL_DIR))?;
-        let journal = self.journal.get_or_init(|| opened);
-        let (read, unreadable_files) = journal.read_all()?;
+        let (read, unreadable_files) = match self.journal.get() {
+            Some(journal) => journal.read_all()?,
+            None => opened.read_all()?,
+        };
+        // already set by an earlier call, whose directory was the one read: kept
+        let _ = self.journal.set(opened);
         // oldest accepted first, as the store held them: what the bound forgets first
         let found: BTreeMap<(u64, ExecutionId), Recovered> = read
             .into_iter()
@@ -609,8 +622,16 @@ impl ExecutionStore {
             snapshot,
             accepted,
             events,
+            reported,
             ..
         } = recovered;
+        // an execution another process ran and reported here is that process's still: if it
+        // runs on, its next report resumes where the journal says this store had got to
+        let reported = snapshot.actor.pid.map(|pid| Reported {
+            through: reported.unwrap_or(1),
+            heard: Instant::now(),
+            pid,
+        });
         let key = snapshot
             .idempotency_key
             .as_deref()
@@ -623,13 +644,14 @@ impl ExecutionStore {
             cancel: Arc::new(AtomicBool::new(false)),
             cancel_requested: false,
             started: None,
-            reported: None,
+            reported,
             // the digest is never written to disk: a key read back answers no repeated start
             // with its execution, and refuses one as a conflict naming it instead, so nothing
             // a key started runs twice across a restart
             digest: None,
             key,
             recovered: false,
+            restored: true,
             journaled: events.len(),
             accepted,
         };
@@ -951,9 +973,19 @@ impl ExecutionStore {
         events: impl IntoIterator<Item = (u64, EventPayload)>,
     ) -> Option<ReportOutcome> {
         let mut published = Vec::new();
+        let limits = self.limits;
         let outcome = {
             let mut inner = self.lock();
-            let mut through = inner.records.get(id)?.reported.as_ref()?.through;
+            let mut through = {
+                let record = inner.records.get_mut(id)?;
+                let through = record.reported.as_ref()?.through;
+                // the process that runs it is heard from again — after a restart read its
+                // record back, or after it went silent — so what it reports is applied again,
+                // and its outcome reconciles the unknown one
+                record.recovered = false;
+                through
+            };
+            let from = through;
             let mut applied = 0usize;
             for (sequence, payload) in events {
                 if sequence <= through {
@@ -985,6 +1017,12 @@ impl ExecutionStore {
                     reported.through = through;
                     reported.heard = Instant::now();
                 });
+                if through > from {
+                    self.journal_write(|j| {
+                        j.append_reported(id, through)?;
+                        journal_counted(j, &mut *record, limits)
+                    });
+                }
                 ReportOutcome {
                     applied,
                     through,
@@ -1082,6 +1120,18 @@ impl ExecutionStore {
                 abandoned.extend(event.is_some().then_some(id));
                 published.extend(event);
             }
+            // one said unknown whose reporter is silent — abandoned just now or before, or
+            // read back by a restart and heard from once since — is settled as a restart
+            // settles it: it holds no running slot, and the bound may forget it
+            for record in inner.records.values_mut() {
+                let quiet = record
+                    .reported
+                    .as_ref()
+                    .is_some_and(|r| r.heard.elapsed() > silence);
+                if quiet && record.snapshot.state == ExecutionState::UnknownOutcome {
+                    record.recovered = true;
+                }
+            }
             abandoned
         };
         for (event, deliveries) in published {
@@ -1176,6 +1226,7 @@ impl ExecutionStore {
             digest: idempotency.map(|i| i.digest.clone()),
             key: idempotency.map(|i| i.key.clone()),
             recovered: false,
+            restored: false,
             journaled: 0,
             accepted: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -1305,7 +1356,11 @@ impl ExecutionStore {
         match inner.records.get_mut(id) {
             Some(r) if r.snapshot.state == ExecutionState::Queued => {
                 r.snapshot.input = input;
-                self.journal_write(|j| j.append_snapshot(&r.snapshot, r.accepted));
+                let limits = self.limits;
+                self.journal_write(|j| {
+                    j.append_snapshot(&r.snapshot, r.accepted)?;
+                    journal_counted(j, &mut *r, limits)
+                });
                 true
             }
             _ => false,
@@ -1511,7 +1566,17 @@ impl ExecutionStore {
                 return CancelOutcome::AlreadyFinished(state);
             }
             if state == ExecutionState::UnknownOutcome {
-                return CancelOutcome::OutcomeUnknown;
+                // a reporter heard from since a restart said its outcome unknown still runs
+                // it, and is told at its next report, as a queued one there is; for any other
+                // (an outcome its own reporter said unknown included), a stop changes nothing
+                if !record.restored || record.reported.is_none() || record.recovered {
+                    return CancelOutcome::OutcomeUnknown;
+                }
+                if record.cancel_requested {
+                    return CancelOutcome::AlreadyRequested;
+                }
+                record.cancel_requested = true;
+                return CancelOutcome::Requested;
             }
             if record.cancel_requested {
                 return CancelOutcome::AlreadyRequested;
@@ -1640,10 +1705,21 @@ fn page_of(
     last_sequence: u64,
 ) -> EventPage {
     let all: Vec<Arc<ExecutionEvent>> = held.into_iter().filter(|e| e.sequence > after).collect();
-    let more = all.len() > limit;
-    let events: Vec<Arc<ExecutionEvent>> = all.into_iter().take(limit).collect();
+    // a page ends at a gap in what is held (lines a journal lost between two it kept): the
+    // next page, asked from its last sequence, names the gap as dropped rather than running
+    // over it
+    let dense = all
+        .windows(2)
+        .position(|w| w[1].sequence != w[0].sequence + 1)
+        .map_or(all.len(), |i| i + 1);
+    let take = limit.min(dense);
+    let more = all.len() > take;
+    // the first sequence held after the cursor: the start of what is held, or the event after
+    // a gap
+    let next = all.first().map_or(first_kept, |e| e.sequence);
+    let events: Vec<Arc<ExecutionEvent>> = all.into_iter().take(take).collect();
     // the client asked from a point that is no longer held
-    let truncated = after + 1 < first_kept;
+    let truncated = after + 1 < next;
     EventPage {
         last_sequence: events
             .last()
@@ -1653,7 +1729,7 @@ fn page_of(
         truncated,
         dropped: truncated.then(|| DroppedRange {
             from: after + 1,
-            to: first_kept - 1,
+            to: next - 1,
         }),
         events,
     }
@@ -1669,17 +1745,33 @@ fn journal_event(
     limits: Limits,
 ) -> std::io::Result<()> {
     journal.append_event(event)?;
-    record.journaled += 1;
-    if record.journaled >= limits.journal_events() {
-        record.journaled =
-            journal.compact(&record.snapshot, record.accepted, limits.journal_keep())?;
-    }
+    journal_counted(journal, record, limits)?;
     let state = record.snapshot.state;
     if state.is_final() || state == ExecutionState::UnknownOutcome {
-        journal.append_snapshot(&record.snapshot, record.accepted)
+        journal.append_snapshot(&record.snapshot, record.accepted)?;
+        journal_counted(journal, record, limits)
     } else {
         Ok(())
     }
+}
+
+/// Count one more line appended to an execution's journal file — an event, a snapshot or the
+/// reporter's sequence, every one of them a line the bound holds — and compact the file when
+/// the count reaches the bound. A compaction that fails is counted as done: it is tried again
+/// only once the bound has been written again, so a file that cannot be compacted costs one
+/// read of it per bound rather than one per line.
+fn journal_counted(
+    journal: &ExecutionJournal,
+    record: &mut Record,
+    limits: Limits,
+) -> std::io::Result<()> {
+    record.journaled += 1;
+    if record.journaled >= limits.journal_events() {
+        record.journaled = 0;
+        record.journaled =
+            journal.compact(&record.snapshot, record.accepted, limits.journal_keep())?;
+    }
+    Ok(())
 }
 
 /// What a restart says about an execution it found unfinished in the journal (I4480).
@@ -3172,13 +3264,19 @@ mod tests {
         let blocked = root.path().join("a-file");
         std::fs::write(&blocked, "x").unwrap();
         assert!(ExecutionStore::new(limits).open_journal(&blocked).is_err());
-        // a journal whose directory opens and whose file of an execution cannot be read
+        // a journal whose directory opens and whose file of an execution cannot be read: the
+        // file is set aside and counted, and every other one is still read back
         let unreadable = root.path().join("unreadable");
         let id = ExecutionId::fresh();
         std::fs::create_dir_all(unreadable.join(JOURNAL_DIR).join(format!("{id}.jsonl"))).unwrap();
-        assert!(ExecutionStore::new(limits)
+        let status = ExecutionStore::new(limits)
             .open_journal(&unreadable)
-            .is_err());
+            .unwrap();
+        assert_eq!((status.recovered, status.unreadable_files), (0, 1));
+        assert!(unreadable
+            .join(JOURNAL_DIR)
+            .join(format!("{id}.jsonl.damaged"))
+            .is_dir());
     }
 
     #[test]
@@ -3312,5 +3410,222 @@ mod tests {
             "the short run is whole"
         );
         assert_eq!(event_lines(root.path(), &short), 3);
+    }
+
+    // ------------------------------------------------- the review of the journal (I4883)
+
+    /// A `majordomus run` reporter still running when its server is killed resumes its report
+    /// on the server started next, from where the journal says that one had got to, and its
+    /// outcome lands: refused as `own` and settled for ever, it never did, and a stop asked
+    /// of it answered `outcome unknown`.
+    #[test]
+    fn a_reporter_that_runs_on_across_a_restart_lands_its_outcome() {
+        let root = tempfile::tempdir().unwrap();
+        let before = journaled(root.path(), Limits::default());
+        let id = ExecutionId::fresh();
+        before.adopt(id.clone(), seed(), 4242).unwrap();
+        let ran = before
+            .report(&id, vec![(2, EventPayload::Started), (3, log(1))])
+            .unwrap();
+        assert_eq!(ran.through, 3);
+        let quiet = ExecutionId::fresh();
+        before.adopt(quiet.clone(), seed(), 4242).unwrap();
+        before
+            .report(&quiet, vec![(2, EventPayload::Started)])
+            .unwrap();
+        drop(before); // the server is killed; both reporters run on
+
+        let after = journaled(root.path(), Limits::default());
+        assert_eq!(after.journal_status().unwrap().unknown_outcome, 2);
+        assert_eq!(
+            after.get(&id).unwrap().state,
+            ExecutionState::UnknownOutcome
+        );
+        assert_eq!(
+            after.request_cancel(&id, "a person"),
+            CancelOutcome::OutcomeUnknown,
+            "nobody has been heard from yet"
+        );
+        // the reporter's next report: its description, then what it has not had acknowledged
+        after.adopt(id.clone(), seed(), 4242).unwrap();
+        let back = after.report(&id, vec![(3, log(1)), (4, log(2))]).unwrap();
+        assert_eq!(
+            (back.applied, back.through),
+            (1, 4),
+            "resumed where the journal says"
+        );
+        assert!(!back.cancel_requested);
+        // a stop asked now reaches it at its next report, as it would have before the restart
+        assert_eq!(
+            after.request_cancel(&id, "a person"),
+            CancelOutcome::Requested
+        );
+        assert_eq!(
+            after.request_cancel(&id, "a person"),
+            CancelOutcome::AlreadyRequested
+        );
+        let told = after
+            .report(&id, vec![(5, EventPayload::Cancelled)])
+            .unwrap();
+        assert!(told.cancel_requested);
+        assert_eq!(told.applied, 1);
+        assert_eq!(after.get(&id).unwrap().state, ExecutionState::Cancelled);
+        // one heard from once and silent again is settled as the restart settled it
+        after.adopt(quiet.clone(), seed(), 4242).unwrap();
+        after.report(&quiet, Vec::new()).unwrap();
+        assert_eq!(after.working(), 1, "heard from: running elsewhere");
+        std::thread::sleep(Duration::from_millis(20));
+        assert!(after.abandon_silent(Duration::from_millis(5)).is_empty());
+        assert_eq!(after.working(), 0, "silent again: settled");
+        assert_eq!(
+            after.request_cancel(&quiet, "a person"),
+            CancelOutcome::OutcomeUnknown
+        );
+        drop(after);
+        // and the outcome is the journal's: the next server reads it as it ended
+        let third = journaled(root.path(), Limits::default());
+        assert_eq!(third.get(&id).unwrap().state, ExecutionState::Cancelled);
+        assert_eq!(third.journal_status().unwrap().unknown_outcome, 0);
+    }
+
+    /// One line with bytes that are not UTF-8 failed the whole read, and every restart of the
+    /// server with it; a gap dropped every event before it. Both are read back now, and the
+    /// gap is named as the dropped range of the page after it.
+    #[test]
+    fn a_file_with_bytes_that_are_not_utf8_or_a_gap_is_read_back_and_the_gap_named() {
+        let root = tempfile::tempdir().unwrap();
+        let before = journaled(root.path(), Limits::default());
+        let id = start(&before);
+        before.publish(&id, EventPayload::Started);
+        for n in 0..4 {
+            before.publish(&id, log(n));
+        }
+        before.publish(
+            &id,
+            EventPayload::Completed {
+                output: Value::Null,
+            },
+        );
+        let whole = start(&before);
+        drop(before);
+        // events 3 and 4 lost, and a line torn in the middle of a character
+        let path = file_of(root.path(), &id);
+        let text = std::fs::read_to_string(&path).unwrap();
+        let mut bytes: Vec<u8> = text
+            .lines()
+            .filter(|l| {
+                let line: Value = serde_json::from_str(l).unwrap();
+                !matches!(line["event"]["sequence"].as_u64(), Some(3 | 4))
+            })
+            .flat_map(|l| format!("{l}\n").into_bytes())
+            .collect();
+        bytes.extend_from_slice(b"{\"journal\":1,\"event\":\"\xe2\x82\n");
+        std::fs::write(&path, bytes).unwrap();
+
+        let after = journaled(root.path(), Limits::default());
+        let status = after.journal_status().unwrap();
+        assert_eq!(
+            (
+                status.recovered,
+                status.damaged_lines,
+                status.unreadable_files
+            ),
+            (2, 1, 0)
+        );
+        assert_eq!(after.get(&id).unwrap().state, ExecutionState::Succeeded);
+        assert!(after.get(&whole).is_some());
+        let sequences =
+            |page: &EventPage| page.events.iter().map(|e| e.sequence).collect::<Vec<_>>();
+        let first = after.events(&id, 0, 100).unwrap();
+        assert_eq!(sequences(&first), [1, 2], "the events before the gap");
+        assert!(first.more && !first.truncated && first.dropped.is_none());
+        let second = after.events(&id, 2, 100).unwrap();
+        assert_eq!(sequences(&second), [5, 6, 7]);
+        assert_eq!(second.dropped, Some(DroppedRange { from: 3, to: 4 }));
+        assert!(second.truncated && !second.more);
+    }
+
+    /// A compaction that cannot be done was tried again at every line after the bound: a
+    /// full read of a growing file per append. It is tried once per bound now.
+    #[test]
+    fn a_compaction_that_fails_is_tried_again_once_per_bound_not_once_per_line() {
+        let root = tempfile::tempdir().unwrap();
+        let store = journaled(root.path(), small(4, 4));
+        let id = start(&store);
+        std::fs::create_dir(
+            root.path()
+                .join(JOURNAL_DIR)
+                .join(format!("{id}.jsonl.partial")),
+        )
+        .unwrap();
+        // created, then eleven lines: the fourth, eighth and twelfth reach the bound
+        for n in 0..11 {
+            store.publish(&id, log(n));
+        }
+        assert_eq!(store.journal_status().unwrap().write_failures, 3);
+        assert_eq!(
+            event_lines(root.path(), &id),
+            12,
+            "every line appended still"
+        );
+    }
+
+    /// A store whose journal could not be read kept it all the same, and journaled every
+    /// execution it would never report. It keeps it only once it has read it now.
+    #[cfg(unix)]
+    #[test]
+    fn a_journal_that_cannot_be_read_is_not_kept_and_nothing_is_written_to_it() {
+        use std::os::unix::fs::PermissionsExt;
+        // SAFETY: geteuid(2) has no preconditions and cannot fail. A superuser reads any
+        // directory, so for one the refusal below is not there to prove.
+        let superuser = unsafe { libc::geteuid() } == 0;
+        let root = tempfile::tempdir().unwrap();
+        let dir = root.path().join(JOURNAL_DIR);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o000)).unwrap();
+        let store = store();
+        let opened = store.open_journal(root.path());
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(superuser || opened.is_err());
+        assert!(superuser || store.journal_status().is_none());
+        let id = start(&store);
+        assert!(
+            superuser || !file_of(root.path(), &id).exists(),
+            "nothing is journaled that would not be reported"
+        );
+        // a later open that reads it keeps it
+        store.open_journal(root.path()).unwrap();
+        let other = start(&store);
+        assert!(file_of(root.path(), &other).exists());
+    }
+
+    /// A snapshot line counts against the bound as an event line does: a held run placed
+    /// again and again grew its file without one.
+    #[test]
+    fn a_snapshot_line_counts_against_the_bound() {
+        let root = tempfile::tempdir().unwrap();
+        let store = journaled(root.path(), small(4, 4));
+        let id = start(&store);
+        for n in 0..20 {
+            assert!(store.place_input(&id, serde_json::json!({ "n": n })));
+            let lines = std::fs::read_to_string(file_of(root.path(), &id))
+                .unwrap()
+                .lines()
+                .count();
+            assert!(lines <= 5, "{lines} lines: the head and at most the bound");
+        }
+        drop(store);
+        let after = journaled(root.path(), small(4, 4));
+        assert_eq!(after.get(&id).unwrap().input["n"], 19);
+    }
+
+    /// A bound under four kept the whole bound at each compaction, so every line compacted
+    /// the file again.
+    #[test]
+    fn a_small_journal_bound_still_leaves_room_after_a_compaction() {
+        assert_eq!(small(2, 2).journal_keep(), 1);
+        assert_eq!(small(3, 3).journal_keep(), 2);
+        assert_eq!(small(1, 1).journal_keep(), 1, "one event is kept");
+        assert_eq!(small(4, 8).journal_keep(), 6);
     }
 }

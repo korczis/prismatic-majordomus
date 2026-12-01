@@ -35,6 +35,17 @@
 //! before the server restarted is shown and followed as one this tab started, and its
 //! channel replays it from its first kept event — past the memory bound, from the journal —
 //! before it goes live. What the bound dropped is named by its sequences.
+//!
+//! The panel is rendered only for an id the repository holds: an issue, a milestone or an
+//! intent record, as `objects.get` answers it. Any other `?issue=`, `?milestone=` or `?intent=`
+//! is answered that nothing can be implemented, and the request printed for a terminal is
+//! built as JSON and shell-quoted, so no id reaches it as shell text. The panel names what
+//! bounds it in the browser: the most events the server replays for one run
+//! (`data-mj-implement-bound`, [`Limits::journal_events`]), beyond which the oldest lines and
+//! timeline entries leave the page with a note, and how many runs it follows live at once
+//! (`data-mj-implement-follow-max`, [`FOLLOW_MAX`]).
+//!
+//! [`Limits::journal_events`]: crate::execution::Limits::journal_events
 
 use serde_json::{json, Value};
 
@@ -54,6 +65,27 @@ pub const DELIVER: &str = "devtask.deliver";
 
 /// The capability whose executions are the runs the panel follows.
 pub const WORK: &str = "devtask.run";
+
+/// How many runs one panel follows live at once: each is a channel on the server's
+/// `/events`, which serves [`crate::http::events::MAX_CONNECTIONS`] for every tab together. A
+/// run beyond it is shown in the state the server rendered, and its own page follows it.
+pub const FOLLOW_MAX: usize = 8;
+
+/// Whether the repository holds `id` as a `kind`: an issue, a milestone or an intent record,
+/// as `objects.get` answers it (ADR 0012: a page reads what a capability answered, never the
+/// index). The panel is rendered for nothing else.
+fn held(ctx: &Context, kind: &str, id: &str) -> bool {
+    let kind = match kind {
+        "issue" => crate::plan::ISSUE,
+        "milestone" => crate::plan::MILESTONE,
+        _ => crate::intent::INTENT,
+    };
+    ctx.execute(
+        "objects.get",
+        json!({ "uri": format!("majordomus://{kind}/{id}") }),
+    )
+    .is_ok()
+}
 
 /// The issues a panel of `kind` and `id` starts: the issue itself, the issues of a milestone,
 /// or the issues that serve an intent, as `plan.issues` answers them.
@@ -151,13 +183,25 @@ pub fn action(ctx: &Context, kind: &str, id: &str) -> El {
             &[],
         );
     };
+    if !held(ctx, kind, id) {
+        return panel(
+            "Implement",
+            sub,
+            nothing(&format!(
+                "This repository's plan holds no {kind} {id}, so nothing can be implemented from this page."
+            )),
+            &[],
+        );
+    }
     let effect = at("/execution/effect").unwrap_or_else(|| "repository_mutation".into());
     let what = match kind {
         "issue" => format!("issue {id}"),
         "milestone" => format!("the issues milestone {id} admits now"),
         _ => format!("the issues intent {id} admits now"),
     };
-    let request = format!(r#"{{"kind":"{kind}","id":"{id}"}}"#);
+    // JSON, then one shell word: no id reaches the terminal's command as shell text
+    let request =
+        crate::worktree::uncommitted::shell_quote(&json!({ "kind": kind, "id": id }).to_string());
     let mut body = el("div");
     let known = known_runs(ctx, kind, id);
     if !known.is_empty() {
@@ -179,6 +223,15 @@ pub fn action(ctx: &Context, kind: &str, id: &str) -> El {
         .attr("data-mj-implement-start", start.clone())
         .attr("data-mj-implement-capability", capability.clone())
         .attr("aria-busy", "false")
+        .attr(
+            "data-mj-implement-bound",
+            ctx.executions
+                .store()
+                .limits()
+                .journal_events()
+                .to_string(),
+        )
+        .attr("data-mj-implement-follow-max", FOLLOW_MAX.to_string())
         .child(
             el("div")
                 .class("mj-ui-detail-head")
@@ -218,7 +271,7 @@ pub fn action(ctx: &Context, kind: &str, id: &str) -> El {
                 .class("mj-details")
                 .child(el("summary").class("mj-summary").text("The same from a terminal"))
                 .child(el("pre").class("mj-pre").text(format!(
-                    "curl -sS -X POST -H 'Content-Type: application/json' -d '{request}' http://127.0.0.1:<port>{start}\n# then the same body with \"confirmation\": the preview's confirmation.token"
+                    "curl -sS -X POST -H 'Content-Type: application/json' -d {request} http://127.0.0.1:<port>{start}\n# then the same body with \"confirmation\": the preview's confirmation.token"
                 ))),
         );
     panel("Implement", sub, body, &[])
@@ -228,9 +281,31 @@ pub fn action(ctx: &Context, kind: &str, id: &str) -> El {
 mod tests {
     use super::*;
 
+    /// The planned synthetic repository with one intent, `i-first`, serving `m-first`.
+    fn planned_with_an_intent() -> crate::synthetic::SyntheticRepository {
+        let repo = crate::synthetic::SyntheticRepository::planned();
+        let sources = repo.root().join(".ai/repo/knowledge/sources.yaml");
+        let mut text = std::fs::read_to_string(&sources).unwrap();
+        text.push_str(
+            "  - id: intent\n    kind: intent\n    discovery: vcs\n    \
+             pathspec: ':(glob).ai/repo/project/intents/*.yaml'\n    required: false\n",
+        );
+        std::fs::write(&sources, text).unwrap();
+        let intent = repo.root().join(".ai/repo/project/intents/i-first.yaml");
+        std::fs::create_dir_all(intent.parent().unwrap()).unwrap();
+        std::fs::write(
+            &intent,
+            "id: i-first\ntitle: The first intent\nstatement: \"The first milestone is real.\"\n\
+             invariants:\n  - It stays real\nmilestones:\n  - m-first\nsatisfaction:\n  - id: it-holds\n    \
+             criterion: It holds\n    evidence: test\n    ref: tests/first.rs\n",
+        )
+        .unwrap();
+        repo
+    }
+
     #[test]
     fn the_action_names_its_capability_route_and_work_and_starts_disabled() {
-        let repo = crate::synthetic::SyntheticRepository::small().unwrap();
+        let repo = planned_with_an_intent();
         let ctx = repo.context().unwrap();
         let html = action(&ctx, "issue", "I0001").render();
         assert!(html.contains(r#"data-mj-implement="issue""#), "{html}");
@@ -260,13 +335,59 @@ mod tests {
             milestone.contains("milestone m-first admits now"),
             "{milestone}"
         );
-        let intent = action(&ctx, "intent", "x").render();
-        assert!(intent.contains("intent x admits now"), "{intent}");
+        let intent = action(&ctx, "intent", "i-first").render();
+        assert!(intent.contains("intent i-first admits now"), "{intent}");
+        // what bounds it in the browser: the most the server replays of a run, and how many
+        // runs it follows live at once
+        let bound = ctx.executions.store().limits().journal_events();
+        assert!(
+            html.contains(&format!(r#"data-mj-implement-bound="{bound}""#)),
+            "{html}"
+        );
+        assert!(
+            html.contains(&format!(r#"data-mj-implement-follow-max="{FOLLOW_MAX}""#)),
+            "{html}"
+        );
+    }
+
+    /// An id the plan does not hold is offered nothing, and the request printed for a terminal
+    /// is JSON in one shell word: a quote in an id cannot end it.
+    #[test]
+    fn only_an_id_the_plan_holds_is_offered_and_its_request_is_one_shell_word() {
+        let repo = planned_with_an_intent();
+        let ctx = repo.context().unwrap();
+        for (kind, id) in [
+            ("issue", "I0001'; touch /tmp/owned; echo '"),
+            ("issue", "I9999"),
+            ("milestone", "m-nowhere"),
+            ("intent", "i-nowhere"),
+        ] {
+            let html = action(&ctx, kind, id).render();
+            assert!(
+                html.contains(&crate::cockpit::html::escape(&format!(
+                    "plan holds no {kind} {id}"
+                ))),
+                "{html}"
+            );
+            assert!(!html.contains("data-mj-implement="), "{html}");
+            assert!(
+                !html.contains("curl"),
+                "no command is printed for it: {html}"
+            );
+        }
+        let html = action(&ctx, "issue", "I0001").render();
+        let quoted = crate::worktree::uncommitted::shell_quote(r#"{"kind":"issue","id":"I0001"}"#);
+        assert!(
+            html.contains(&crate::cockpit::html::escape(&format!(
+                "-d {quoted} http://"
+            ))),
+            "{html}"
+        );
     }
 
     /// The panel of a server whose registry lacks `without`.
     fn rendered_without(without: &[&str]) -> String {
-        let repo = crate::synthetic::SyntheticRepository::small().unwrap();
+        let repo = crate::synthetic::SyntheticRepository::planned();
         let index = repo.index().unwrap();
         let modules = crate::capability::builtin::modules()
             .into_iter()

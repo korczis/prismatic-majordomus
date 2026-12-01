@@ -44,6 +44,16 @@ use std::time::{Duration, Instant};
 /// ```
 pub const LIFETIME: Duration = Duration::from_secs(300);
 
+/// The most confirmations the book holds at once. A preview issues one each time it is
+/// asked, so a page asked in a loop would otherwise grow the book for five minutes without
+/// bound; past this, the confirmation nearest its end is forgotten to make room, and a start
+/// that sends it back is asked for a preview again.
+///
+/// ```
+/// assert_eq!(majordomus_cli::execution::confirmation::MAX_STANDING, 1024);
+/// ```
+pub const MAX_STANDING: usize = 1024;
+
 /// One issue a confirmation admits, under the key it would start with: the pair a confirmed
 /// start must name again for the confirmation to admit it.
 ///
@@ -112,10 +122,19 @@ impl Confirmations {
         self.grants.lock().unwrap_or_else(|e| e.into_inner())
     }
 
+    /// The book with every confirmation that ran out forgotten: what each access holds.
+    fn pruned(&self) -> std::sync::MutexGuard<'_, HashMap<String, Grant>> {
+        let now = Instant::now();
+        let mut grants = self.lock();
+        grants.retain(|_, g| g.expires > now);
+        grants
+    }
+
     /// Issue a confirmation for `subject` and exactly these issues under these keys, standing
     /// for [`LIFETIME`]. Expired ones are forgotten on the way, so the book holds at most what
-    /// was previewed in the last five minutes. Every call issues a new token, so two tabs that
-    /// preview the same work hold two confirmations of it.
+    /// was previewed in the last five minutes, and never more than [`MAX_STANDING`]. Every
+    /// call issues a new token, so two tabs that preview the same work hold two
+    /// confirmations of it.
     ///
     /// ```
     /// use majordomus_cli::execution::confirmation::{Bound, Confirmations, LIFETIME};
@@ -143,8 +162,17 @@ impl Confirmations {
         let bound: BTreeSet<Bound> = bound.into_iter().collect();
         let token = token();
         let now = Instant::now();
-        let mut grants = self.lock();
-        grants.retain(|_, g| g.expires > now);
+        let mut grants = self.pruned();
+        while grants.len() >= MAX_STANDING {
+            // the book is not empty here, so it has a confirmation nearest its end
+            if let Some(soonest) = grants
+                .iter()
+                .min_by_key(|(_, g)| g.expires)
+                .map(|(t, _)| t.clone())
+            {
+                grants.remove(&soonest);
+            }
+        }
         grants.insert(
             token.clone(),
             Grant {
@@ -174,47 +202,16 @@ impl Confirmations {
     /// assert!(fewer.contains("this start is I1 under implement-I1"), "{fewer}");
     /// ```
     pub fn check(&self, token: &str, subject: &str, bound: &[Bound]) -> Result<(), String> {
-        let grants = self.lock();
-        let Some(grant) = grants.get(token) else {
-            return Err(
-                "this server did not issue that confirmation, or has restarted since; ask for a preview again"
-                    .into(),
-            );
-        };
-        if grant.expires <= Instant::now() {
-            return Err(format!(
-                "the confirmation expired: it stands {} s after its preview; ask for a preview again",
-                LIFETIME.as_secs()
-            ));
-        }
-        if grant.subject != subject {
-            return Err(format!(
-                "the confirmation was issued for {}, not for {subject}",
-                grant.subject
-            ));
-        }
-        let asked: BTreeSet<Bound> = bound.iter().cloned().collect();
-        if grant.bound != asked {
-            let say = |b: &BTreeSet<Bound>| {
-                if b.is_empty() {
-                    return "nothing".to_string();
-                }
-                b.iter()
-                    .map(|b| format!("{} under {}", b.issue, b.key))
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            };
-            return Err(format!(
-                "the confirmation admits {}, and this start is {}; the work changed since the preview, or another key was sent: ask for a preview again",
-                say(&grant.bound),
-                say(&asked)
-            ));
-        }
-        Ok(())
+        let mut grants = self.lock();
+        let verdict = judge(grants.get(token), subject, bound);
+        // what ran out is forgotten once it has been named as expired
+        let now = Instant::now();
+        grants.retain(|_, g| g.expires > now);
+        verdict
     }
 
     /// How many confirmations stand now: issued, and not yet past their lifetime. One that
-    /// expired is not counted even before the next issue forgets it.
+    /// expired is not counted, and is forgotten.
     ///
     /// ```
     /// use majordomus_cli::execution::confirmation::Confirmations;
@@ -224,8 +221,7 @@ impl Confirmations {
     /// assert_eq!(book.len(), 1);
     /// ```
     pub fn len(&self) -> usize {
-        let now = Instant::now();
-        self.lock().values().filter(|g| g.expires > now).count()
+        self.pruned().len()
     }
 
     /// Whether no confirmation stands now, so that no confirmed start could be admitted.
@@ -237,6 +233,47 @@ impl Confirmations {
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
+}
+
+/// Whether `grant`, the confirmation a token names, admits a start of `subject` with exactly
+/// these issues under these keys; the reason when it does not ([`Confirmations::check`]).
+fn judge(grant: Option<&Grant>, subject: &str, bound: &[Bound]) -> Result<(), String> {
+    let Some(grant) = grant else {
+        return Err(
+            "this server did not issue that confirmation, or has restarted since; ask for a preview again"
+                .into(),
+        );
+    };
+    if grant.expires <= Instant::now() {
+        return Err(format!(
+            "the confirmation expired: it stands {} s after its preview; ask for a preview again",
+            LIFETIME.as_secs()
+        ));
+    }
+    if grant.subject != subject {
+        return Err(format!(
+            "the confirmation was issued for {}, not for {subject}",
+            grant.subject
+        ));
+    }
+    let asked: BTreeSet<Bound> = bound.iter().cloned().collect();
+    if grant.bound != asked {
+        let say = |b: &BTreeSet<Bound>| {
+            if b.is_empty() {
+                return "nothing".to_string();
+            }
+            b.iter()
+                .map(|b| format!("{} under {}", b.issue, b.key))
+                .collect::<Vec<_>>()
+                .join(", ")
+        };
+        return Err(format!(
+            "the confirmation admits {}, and this start is {}; the work changed since the preview, or another key was sent: ask for a preview again",
+            say(&grant.bound),
+            say(&asked)
+        ));
+    }
+    Ok(())
 }
 
 /// 128 random bits in hex; [`clock_bytes`] when the system has no randomness to give.
@@ -323,6 +360,37 @@ mod tests {
         let _ = book.issue("issue:I2", Vec::new());
         let forgotten = book.check(&old.token, "issue:I1", &one).unwrap_err();
         assert!(forgotten.contains("did not issue"), "{forgotten}");
+    }
+
+    /// The book holds what stands and no more: what ran out is forgotten on any access, and
+    /// a preview asked in a loop makes room by forgetting the confirmation nearest its end.
+    #[test]
+    fn the_book_forgets_what_ran_out_on_every_access_and_holds_at_most_its_bound() {
+        let book = Confirmations::default();
+        let old = book.issue_for("issue:I1", Vec::new(), Duration::ZERO);
+        assert_eq!(book.lock().len(), 1, "issued");
+        assert_eq!(book.len(), 0);
+        assert!(book.lock().is_empty(), "a reading forgets what ran out");
+        let again = book.issue_for("issue:I1", Vec::new(), Duration::ZERO);
+        let expired = book.check(&again.token, "issue:I1", &[]).unwrap_err();
+        assert!(expired.starts_with("the confirmation expired"), "{expired}");
+        assert!(book.lock().is_empty(), "a check forgets what ran out");
+        assert!(book
+            .check(&old.token, "issue:I1", &[])
+            .unwrap_err()
+            .contains("did not issue"));
+
+        let first = book.issue("issue:I1", Vec::new());
+        let mut last = first.clone();
+        for _ in 0..MAX_STANDING + 10 {
+            last = book.issue("issue:I1", Vec::new());
+        }
+        assert_eq!(book.len(), MAX_STANDING);
+        assert!(book
+            .check(&first.token, "issue:I1", &[])
+            .unwrap_err()
+            .contains("did not issue"));
+        assert!(book.check(&last.token, "issue:I1", &[]).is_ok());
     }
 
     #[test]
