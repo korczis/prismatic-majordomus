@@ -969,7 +969,7 @@ pub struct Pushed {
 /// credential the node's environment and git configuration hold. The output is streamed
 /// scrubbed; the reason when the push is refused. Nothing is sent when a commit the remote
 /// does not have yet carries the value of one of the node's credentials (`secrets`), in its
-/// changes or its message ([`carries_a_credential`]).
+/// changes or its message.
 ///
 /// ```
 /// use majordomus_cli::execution::Progress;
