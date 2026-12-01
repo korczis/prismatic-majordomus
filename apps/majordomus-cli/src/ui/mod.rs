@@ -491,6 +491,7 @@ impl Ui {
             observatory::ROUTE => {
                 let libs = observatory::Libs {
                     director: self.assets.url(observatory::LIB),
+                    stream: self.assets.url(observatory::STREAM_LIB),
                     scenes: self.assets.url(observatory::SCENES_LIB),
                     p5: self.assets.url(observatory::P5_LIB),
                 };

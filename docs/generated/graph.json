@@ -21402,7 +21402,6 @@
           ],
           "domain": "surfaces",
           "featured": true,
-          "headline": "One screen of the UI rotates eight scenes on a display nobody is sitting at, and every mark on it is a value a capability answered; a scene with nothing true to draw says why and is never drawn empty.",
           "kinds": [
             "deployment"
           ],
@@ -114667,6 +114666,13 @@
         "source": "test/cases/3025_abandoned_work_in_a_worktree_is_named.sh"
       },
       {
+        "id": "majordomus://test/test/cases/3026_the_observatory_answers_a_click.sh",
+        "kind": "test",
+        "label": "test/cases/3026_the_observatory_answers_a_click.sh",
+        "route": "/cockpit/objects/test/test-cases-3026-the-observatory-answers-a-click-sh",
+        "source": "test/cases/3026_the_observatory_answers_a_click.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/3027_the_release_path_goes_first.sh",
         "kind": "test",
         "label": "test/cases/3027_the_release_path_goes_first.sh",
@@ -114763,6 +114769,13 @@
         "label": "test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh",
         "route": "/cockpit/objects/test/test-cases-3045-the-site-shows-what-changed-since-it-was-deployed-sh",
         "source": "test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/3046_the_observatory_hears_executions_as_they_happen.sh",
+        "kind": "test",
+        "label": "test/cases/3046_the_observatory_hears_executions_as_they_happen.sh",
+        "route": "/cockpit/objects/test/test-cases-3046-the-observatory-hears-executions-as-they-happen-sh",
+        "source": "test/cases/3046_the_observatory_hears_executions_as_they_happen.sh"
       },
       {
         "id": "majordomus://test/test/cases/3047_a_leak_finding_names_where_it_is.sh",
@@ -166980,6 +166993,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/3026_the_observatory_answers_a_click.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/3027_the_release_path_goes_first.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -167046,6 +167064,11 @@
       },
       {
         "source": "majordomus://test/test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/3046_the_observatory_hears_executions_as_they_happen.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -173596,8 +173619,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4690,
-      "edges": 10564,
+      "nodes": 4692,
+      "edges": 10566,
       "acyclic": false,
       "truncated": false
     }

@@ -622,7 +622,14 @@ mj_uc_run_one() { # index, evidence-file, keep(0|1)
   # `wired`; and that difference reached the committed evidence, which is the one thing
   # derivation may not do. The tool being exercised is the one the hook should find.
   case ":$PATH:" in *":$MJ_BIN_DIR:"*) ;; *) PATH="$MJ_BIN_DIR:$PATH"; export PATH ;; esac
-  ( cd "$W" && MJ="$MJ_BIN_DIR/majordomus" FIXTURE_SETUP="$fix/setup" ROOT="$MJ_ROOT" T="$W" && export MJ FIXTURE_SETUP ROOT T \
+  # `ROOT` is the tool checkout that owns test/lib.sh and its shared shell libraries; it is
+  # not necessarily the repository this invocation is testing. A use case may itself run
+  # `usecase run` inside a fixture (the scaffolded doctor use case does), where MJ_ROOT is
+  # that disposable repository and has no lib/sha256.sh. Keep the helper root tied to the
+  # launcher while T remains the fixture under test.
+  local helper_root
+  helper_root="$(cd "$MJ_BIN_DIR/.." && pwd -P)"
+  ( cd "$W" && MJ="$MJ_BIN_DIR/majordomus" FIXTURE_SETUP="$fix/setup" ROOT="$helper_root" T="$W" && export MJ FIXTURE_SETUP ROOT T \
       && if [ -f "$helpers" ]; then # shellcheck disable=SC1090
         . "$helpers"; fi \
       && { # shellcheck disable=SC1090

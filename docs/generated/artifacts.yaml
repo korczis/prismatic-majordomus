@@ -1400,8 +1400,8 @@ artifacts:
     document: design-declaration
     format: yaml
     source: "share/design/tokens.yaml, the one declaration of the design"
-    bytes: 21257
-    sha256: 0a38cd3253195fc53b500e27f077df9efec9e46aaeda8c5d47edf83c2f3955c9
+    bytes: 22944
+    sha256: 00a86bd358cb5fe42111a3b462ac7f01369ddcdd1cb957cdd7871b41362dc5e2
   - path: apps/majordomus-cli/src/ui/icons.toml
     document: ui-icons
     format: text
@@ -1412,8 +1412,8 @@ artifacts:
     document: design-tokens
     format: text
     source: "share/design/tokens.yaml, the one declaration of the design"
-    bytes: 9319
-    sha256: 7ea0776d01cb123edfc245345e4c0dd3717fa32b5ac34642da56ac8e352e90cb
+    bytes: 10438
+    sha256: af5975e6f573a41d5ba7e13d8b7feb8ad7996749f4f11d82b2c393fa37c06644
   - path: deploy/Dockerfile
     document: deployment
     format: text
@@ -1538,21 +1538,21 @@ artifacts:
     format: json
     schema: majordomus/design-system/v1
     source: "share/design/tokens.yaml, the one declaration of the design"
-    bytes: 155549
-    sha256: 6f22caff7031b637b960361671e5c3aae170cbca8061987fdf91a9f9c1899220
+    bytes: 165411
+    sha256: 581caee817e92dcf0cb01dc1439c8fa6c59c6fc2aa324d2fd525a6dc506c4759
   - path: docs/generated/design.md
     document: design
     format: markdown
     source: "share/design/tokens.yaml, the one declaration of the design"
-    bytes: 11790
-    sha256: 42682d660c5e2fdc2af5ed7c7a3c637daed08c9c02cbb364c391eb50603c5f2a
+    bytes: 12867
+    sha256: 2bdbe12560b4d847ecbc9d3b001ceccb4045c921581871a042a763099270761b
   - path: docs/generated/design.yaml
     document: design
     format: yaml
     schema: majordomus/design-system/v1
     source: "share/design/tokens.yaml, the one declaration of the design"
-    bytes: 126199
-    sha256: 9658d5a09f89c06692b1cdf8308dd78f04505097c5f61a21a3f5fda1c9241e91
+    bytes: 134173
+    sha256: 8354e57ab8e7b49ce246ed679aceaa607ac66e446308e93ccef3dbe52a2f8187
   - path: docs/generated/distribution-matrix.json
     document: distribution-matrix
     format: json
@@ -1584,14 +1584,14 @@ artifacts:
     format: json
     source: the composed graph under site/data/publication.toml
     bytes: 738107
-    sha256: 57e9ab91073c88f5abe0db096a274a283c49c18bbecd8affe27c8e7172881131
+    sha256: 019a850d4537bd8ff0573c8efcd6ba11f830a3a7a8ff9e691d261ef3565ade5d
   - path: docs/generated/graph.json
     document: graph
     format: json
     schema: majordomus/capability-graph/v1
     source: the composed graph of the registry and the index
-    bytes: 7014459
-    sha256: b39d906ac798a4a2e1269567e5fa0dbff74afff7464233d107879158065a071e
+    bytes: 7015359
+    sha256: 30f4685cdc6d1102f660e47789c8705467c656fcfc72b163c96f20488448f4dc
   - path: docs/generated/graph.schema.json
     document: graph-schema
     format: json
@@ -2226,14 +2226,14 @@ artifacts:
     document: design-status
     format: text
     source: "share/design/tokens.yaml, the one declaration of the design"
-    bytes: 13326
-    sha256: 88313485c7f90961f1616db623834cbb845004b384df9039d66c8b107c48febc
+    bytes: 13828
+    sha256: 0f6525e5149c47a897baf10ae4e4563eb81856febb44aa6a52e63c1a134c3955
   - path: share/design/surface.css
     document: design-surface
     format: text
     source: "share/design/tokens.yaml, the one declaration of the design"
-    bytes: 6061
-    sha256: 8ea81c14daa24ea4d5f8ca54bd4e5ae1c8689115e588c25f61e4767064e57c77
+    bytes: 6830
+    sha256: 213cfcb4315459c0b30911d9e1edff305ecda1826a12d3463eeb321a254198be
   - path: share/design/theme.css
     document: design-theme
     format: text
@@ -2359,8 +2359,8 @@ artifacts:
     format: json
     schema: majordomus-site-design/v1
     source: "share/design/tokens.yaml, the one declaration of the design"
-    bytes: 11586
-    sha256: bad5b3fa1745542f9103b10280cb6d0b9be3c59d8c8054e2dda561130f464e40
+    bytes: 13613
+    sha256: 82307e1bae1b10796358b2fd25dfd5c712f08c5ebfab5c7a0053b1c7e9df33ca
   - path: site/data/registry/distribution.json
     document: site-distribution
     format: json
@@ -2372,28 +2372,28 @@ artifacts:
     format: json
     schema: majordomus-site-evidence-subjects/v1
     source: "the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases"
-    bytes: 889942
-    sha256: 861cc194def435e06f0fc1e595f14da30f0311dd94e178a60685fc876cd56171
+    bytes: 890058
+    sha256: 0997b63e78019f32b907956a6e95281eea091152755ea99405cb181ba106bed1
   - path: site/data/registry/product-graph.json
     document: site-product-graph
     format: json
     source: "the features, what they are made of, and the interfaces that follow, as the derived `product` graph"
-    bytes: 112747
-    sha256: 141ade00f7f31697f0e5cdf6fe577d7ca727d210c0aa255d4333d445634541b2
+    bytes: 112644
+    sha256: 9aef1196c6967e6d7d0e1f557f71ba618711a0d87aebe0d5b5084994aa777f13
   - path: site/data/registry/product.json
     document: site-product
     format: json
     schema: majordomus-site-product/v1
     source: "the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology"
-    bytes: 789449
-    sha256: 3e4d53c4bc68c54c89b507d844d01cb4677143affa550ed83cf5c2c5a50d6d27
+    bytes: 789350
+    sha256: 3dc0cecd91b4106f398e8b7457bc5a9d62c39e5c9a4a4bb11e9bf2d3512548fe
   - path: site/data/registry/registry.json
     document: site-registry
     format: json
     schema: majordomus-site-registry/v2
     source: "the capability registry and the index of this repository's layer"
-    bytes: 9409605
-    sha256: d16ebcf706e9ffcaa3cdc063efb45ff5ca86b2ea6e93ad9157ef26e87d6c88ce
+    bytes: 9410205
+    sha256: 2277f0d4d0b832d3a30459b7b13ac38b1d396e41bc7ef46b18e459235df41f6e
   - path: site/data/registry/why-graph.json
     document: site-why-graph
     format: json

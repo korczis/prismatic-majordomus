@@ -1,6 +1,6 @@
 +++
 title = "The Observatory: the repository and its mesh, drawn for a wall"
-description = "At /ui/observatory, and at /ui/kiosk filling the window unattended, the shared server draws the machines of the mesh and their runtimes, the newest events of its journal, the milestones of the plan, the dimensions of health, the published releases and the sessions cooperating, from the same capabilities the other screens read. The published site carries it as a snapshot that says which commit it was read at."
+description = "At /ui/observatory, and at /ui/kiosk filling the window unattended, the shared server draws the mesh, its journal, the plan, health, releases, sessions and this process's executions. Execution Flow follows the read-only /events channel; the published site carries a snapshot naming the commit it was read at."
 weight = 94
 [extra]
 id = "observatory"
@@ -12,15 +12,18 @@ source = ".ai/repo/features/observatory.md"
 ## What it does
 
 The other screens of `majordomus ui` are rows for a person who came to decide something.
-The Observatory is the same facts as a picture, for a hallway display. It rotates eight
-scenes: Mesh Cosmos, Event River, Intent Nebula, Token Spectrum, System Pulse, Delivery
-Tree, Cooperation Choreography and Ambient Intelligence. Each scene names the capabilities
-it requires, what its marks mean, and the screen where the same facts are rows.
+The Observatory is the same facts as a picture, for a hallway display. It rotates sixteen
+scenes: Mesh Cosmos, Event River, Execution Flow, Intent Nebula, Token Spectrum, System Pulse,
+Delivery Tree, Cooperation Choreography, Proof Lattice, Claim Ledger, Surface Atlas, Wave
+Front, Release Matrix, Registry Treemap, Milestone Ladder and Ambient Intelligence. Each
+scene names the capabilities it requires, what its marks mean, and the screen where the same
+facts are rows.
 
-A mark is a fact or it is decoration. A machine, a runtime, an event, a milestone, a health
-dimension, a release and a session are drawn from what `mesh.peers`, `mesh.events`,
-`plan.roadmap`, `health.report`, `distribution.releases` and `mesh.state` answered. The
-drifting background and the slow motion are decoration, and the display says so.
+A mark is a fact or it is decoration. A machine, a runtime, an event, an execution, a
+milestone, a health dimension, a release and a session are drawn from what `mesh.peers`,
+`mesh.events`, `executions.list`, `plan.roadmap`, `health.report`, `distribution.releases`
+and `mesh.state` answered. The drifting background and the slow motion are decoration, and
+the display says so.
 
 A scene whose source did not answer, or answers that no mesh runs in this process, is
 unavailable with the source's own reason. The rotation skips it. An event is drawn by its
@@ -32,9 +35,10 @@ read at. `/ui/kiosk` is the same screen, projection and script filling the windo
 
 ## What it does not do
 
-It adds no capability, no store and no transport: the page carries one bounded projection,
-and the script asks the server for nothing but that page. It starts no work and writes no
-record.
+It adds no capability, persistent store or write path. The page carries one bounded
+projection; Execution Flow reads the bounded `executions.list` snapshot and follows the
+server's existing read-only `/events` channel, refreshing the snapshot after a sequence gap
+or a lagged stream. It starts no work and writes no record.
 
 On the published site the process that takes the snapshot runs no mesh, so the three scenes
 of the mesh replay the recording the repository carries, labelled `REPLAY` with the time it
