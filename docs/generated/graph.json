@@ -448,6 +448,15 @@
         "status": "query"
       },
       {
+        "id": "capability:devtask.deliver",
+        "kind": "capability",
+        "label": "devtask.deliver",
+        "summary": "Open the pull request of a run's pushed branch",
+        "route": "/cockpit/capabilities/devtask.deliver",
+        "source": "apps/majordomus-cli/src/capability/builtin/devtask.rs",
+        "status": "command"
+      },
+      {
         "id": "capability:devtask.implement",
         "kind": "capability",
         "label": "devtask.implement",
@@ -85915,13 +85924,22 @@
             ".ai/repo/policy.yaml",
             "test/fixtures/forge",
             "apps/majordomus-cli/tests/dispatch_place.rs",
-            ".ai/repo/project/issues/I4881.yaml"
+            ".ai/repo/project/issues/I4881.yaml",
+            "apps/majordomus-cli/src/execution/engine.rs",
+            "apps/majordomus-cli/src/execution/store.rs",
+            "apps/majordomus-cli/src/execution/mod.rs",
+            "apps/majordomus-cli/src/lib.rs",
+            "apps/majordomus-cli/src/share.rs",
+            "apps/majordomus-cli/src/policy.rs",
+            "share/schemas/majordomus/policy/policy.v1.schema.json",
+            "docs/EXECUTIONS.md",
+            "docs/MESH.md"
           ],
           "serves": [
             "any-work-is-implemented-from-the-ui-through-the-mesh#the-click-is-placed-on-the-mesh"
           ],
           "slug": "the-click-is-placed-on-the-mesh",
-          "updated_at": "2026-11-30",
+          "updated_at": "2026-12-01",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test dispatch_place",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib worker",
@@ -119674,6 +119692,11 @@
       {
         "source": "capability:devcontext.policy",
         "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:devtask.deliver",
+        "target": "projection:cockpit",
         "kind": "projects"
       },
       {
@@ -170298,6 +170321,11 @@
       },
       {
         "source": "module:devtask",
+        "target": "capability:devtask.deliver",
+        "kind": "composes"
+      },
+      {
+        "source": "module:devtask",
         "target": "capability:devtask.implement",
         "kind": "composes"
       },
@@ -171268,8 +171296,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4647,
-      "edges": 10465,
+      "nodes": 4648,
+      "edges": 10467,
       "acyclic": false,
       "truncated": false
     }

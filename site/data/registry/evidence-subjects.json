@@ -254,6 +254,11 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:devtask.deliver",
+      "path": "/evidence/capabilities/devtask-deliver/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:devtask.implement",
       "path": "/evidence/capabilities/devtask-implement/"
     },
@@ -4643,6 +4648,16 @@
       "members": [
         "command:devcontext policy"
       ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:devtask.deliver": {
+      "kind": "capability",
+      "id": "devtask.deliver",
+      "page": "/evidence/capabilities/devtask-deliver/",
+      "programs": [],
+      "members": [],
       "routes": [],
       "mechanisms": [],
       "findings": []
@@ -30513,6 +30528,7 @@
     "crate:dashboard",
     "crate:directories",
     "crate:discovery_has_its_owners",
+    "crate:dispatch_place",
     "crate:economics",
     "crate:editors",
     "crate:engine",

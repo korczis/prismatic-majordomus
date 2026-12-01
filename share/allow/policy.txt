@@ -78,6 +78,10 @@
 ^checkout\.trunk_distance\.warn_behind$
 ^checkout\.trunk_distance\.fail_behind$
 ^build_cache\.local_max_gib$
+^worker\.max_tokens_per_run$
+^worker\.max_cost_cents_per_run$
+^worker\.max_tokens_per_fan_out$
+^worker\.max_cost_cents_per_fan_out$
 ^server\.probe_timeout_seconds$
 ^server\.bind_grace_seconds$
 ^server\.join_timeout_seconds$

@@ -216,13 +216,14 @@ step before it passed:
 
 | step | what it asks | when it does not pass |
 |---|---|---|
-| key | did this `idempotency_key` (default `implement-<issue>`) already start a run of this issue? | answered that execution, `deduplicated`, and nothing else runs; a key that started one for another issue is refused `409 conflict` |
+| key and issue | did this `idempotency_key` (default `implement-<issue>`) already start a run of this issue, or is a run of this issue active under another key (an issue has one run at a time)? | answered that execution, `deduplicated`, with the key it runs under, and nothing else runs; a key that started one for another issue is refused `409 conflict`. A run still held queued is not an answer: the request goes on through every step and places that run |
 | readiness | `devtask.issue`'s verdict | refused `not_ready: <issue>: <reason>; blocked by …` |
 | preflight | `intents.preflight` for the issue | refused `invalid_intent: <issue>: <the preflight's refusal>` |
 | claim | would the issue's exclusive mesh claim be admitted now? asked through the same admission `Cooperation::claim` applies, and not taken | refused `claim_conflict: <issue> is claimed on the mesh: session … holds …` |
-| worker | the attached MCP peer whose call this is | **`queued`**, with the reason in `pending` (the field this answer has always carried; the standing `pending`, which created nothing, is no longer answered): one execution of `devtask.run` is held `queued` under the key, with an `execution.diagnostic` (`not_placed`) saying why; no worktree is made and no claim taken until something places it (I4880; placement is I4881's) |
+| placement | [where the run goes](#placement-this-node-or-a-peer-that-asked): the attached MCP peer whose call this is, then this node's worker adapter, then the mesh's nodes, each under the disk floor, the builder limit, the memory gate and the issue's claim | **`queued`**, with the reason in `pending` (the field this answer has always carried; the standing `pending`, which created nothing, is no longer answered): one execution of `devtask.run` is held `queued` under the key, with an `execution.diagnostic` (`not_placed`) saying why — no worker attached, this node has not asked for work, or each candidate's refusal naming the node and the limit it is at; no worktree is made and no claim taken until it is placed. The same request asked again places that execution when a candidate has room |
+| worker | the chosen candidate: the peer, or `adapter:<id>` on this node | — |
 | worktree | `worktree.create` on `feature/<id>-<slug>` | its own refusal |
-| execution | `executions.start` of `devtask.run` for the issue, under the key | its own refusal |
+| execution | for the peer, `executions.start` of `devtask.run` for the issue under the key; for an adapter, the held execution moved forward by `ExecutionEngine::place` (`execution.diagnostic` `placed`) | its own refusal |
 
 A refusal at any of the first four steps creates nothing: no worktree, no execution, no
 claim. Requests under one key are answered one at a time, from the key's lookup to the
@@ -244,6 +245,70 @@ session), `cancelled` when asked to stop, and `failed` on its deadline (`deadlin
 60 by default, a day at most); started for a worker that is no longer attached it is refused
 `no_worker`. What the worker did is in the worktree, and is verified by what verifies a
 branch, never by the run.
+
+#### Placement: this node or a peer that asked
+
+A run is placed (I4881) by one pure function, `execution::placement::place`, over the
+candidates and the limits; the answer's `placement` says which candidate was chosen, or every
+candidate's refusal in the form `<node> is at its <limit>: <observed> against <bound>
+(<source>)`. The candidates, in the order they are asked:
+
+1. the attached MCP peer whose call this is, on this node;
+2. this node, when it asked for work by naming a worker adapter in
+   `MAJORDOMUS_WORKER_ADAPTER`: an adapter id `share/providers.yaml` declares beside its
+   provider (`worker:`, today `claude-code`), or a path to a program that speaks the same
+   `stream-json` output (what a test's fixture worker is). An adapter that cannot run here
+   (`claude` not on `PATH`) leaves this node no candidate, and says so;
+3. the mesh's nodes, from `mesh.nodes` (liveness and version), which never asked for work
+   and report no room yet, so none is chosen (placement on a node that did not ask is I4891;
+   a node's room arrives with I4817's outcome records).
+
+A candidate is passed over when it did not ask, is absent, runs another version, meets a live
+exclusive claim on the issue's scope, cannot report its room, or is under a bound: free disk
+under the floor, builds running at the limit, available memory under the gate. A figure it
+cannot report while its bound asks for it refuses it. The bounds are read through one accessor,
+`Limits::read`, never compiled into the decision: `MAJORDOMUS_MIN_FREE_MB`,
+`MAJORDOMUS_MAX_BUILDERS` and `MAJORDOMUS_MIN_AVAILABLE_MEM_GIB` from the node's environment,
+else `MJ_MIN_FREE_MB_DEFAULT` and `MJ_MAX_BUILDERS_DEFAULT` of `lib/rust_bin.sh` (the source the
+local build obeys until I3825 and I4006 move them into policy data) and I4829's
+`min_available_mem_gib` of `.ai/repo/offload/derive.yaml`, else the same numbers compiled in.
+This node's room is measured when the request is answered: `statvfs` of the repository's
+volume, the cargo builds in the process table as `mj_rust_builders` counts them, and
+`vm_stat` or `/proc/meminfo`.
+
+#### An adapter's run: bounds, evidence, push
+
+Placed on an adapter, `devtask.run` starts it headless in the issue's worktree, with the
+issue's objective, criteria and validation as its prompt, as the leader of a process group of
+its own, and streams every line it writes into the execution's events. It reads the usage the
+adapter reports on its declared seam (`stream-json`: each assistant message's `usage`, the
+final result's `usage` and `total_cost_usd`) and stops the whole group when the tokens or the
+cost reach the run's bounds, failing `bound: the worker reached its tokens bound (<used> of
+<bound>)`. The bounds are policy data (`worker:` of `.ai/repo/policy.yaml`: per run and per
+fan-out, each run of a fan-out of `n` held to the smaller of its own and the fan-out's divided
+by `n`), carried in the run's input and shown by `devtask.start`'s preview (`bounds`) before
+anything starts. When the adapter exits 0 the run executes the issue's `validation` commands in
+the worktree, records each as evidence (an `execution.diagnostic` `evidence` naming the command,
+its exit and the commit, and the run's `evidence` with the SHA-256 of its output), and only when
+every one passed pushes the branch to `origin`, fast-forward; its answer carries the usage, the
+evidence and `pushed`. A failing check fails the run, naming the command, and pushes nothing.
+
+The provider's and the forge's credentials stay in the environment of the node that runs the
+work: the adapter inherits it, and nothing copies a value of it into an input, an event or an
+answer; every line the adapter, a check or `git push` writes is scrubbed of the values of the
+node's credential variables (names holding `TOKEN`, `SECRET`, `PASSWORD`, `CREDENTIAL`,
+`API_KEY`, `AUTH`, or ending `_KEY`) before it becomes an event.
+
+#### Delivering: `devtask.deliver`
+
+Done is not delivered (ADR 0225 decision 6): opening the pull request is a separate execution,
+`devtask.deliver`, reachable through `executions.start` with `{"execution": "<run>"}`. It opens
+one draft pull request of a run that succeeded with its branch pushed, on this node's forge
+(`MAJORDOMUS_FORGE_API`, GitHub's API when unset; `MAJORDOMUS_FORGE_REPOSITORY`, else
+`origin`'s owner/name; the credential from `MAJORDOMUS_FORGE_TOKEN`, `GH_TOKEN` or
+`GITHUB_TOKEN`), into `base` or the forge's default branch, naming the issue and the evidence.
+It is refused `not_delivered` for a run that did not push and `no_credential` without a
+credential, and merges nothing.
 
 ### Implementing from a page: `devtask.start`
 
@@ -549,6 +614,7 @@ answers the ones this process is running with.
 | a worker that authorises, claims or verifies an execution | not implemented here; the states and events exist for it |
 | `devtask.implement`: one run held queued, saying why, with nobody attached, `invalid_intent` and `claim_conflict` creating nothing, one run holding the issue's claim in a new worktree, the same request answered the same run, two sent at once answered one run, the run ending with its worker | behaviourally verified (`devtask`, `execution::claim`, `test/cases/4003_devtask_implement_claims_creates_and_starts_once.sh`) |
 | `devtask.start`: a preview starts nothing, only the server's own confirmation starts, another machine or origin is refused, a double click and two tabs answer one execution, a milestone starts what its waves admit | experimental (`devtask`, `execution::confirmation`, `apps/majordomus-cli/tests/ui_implement_action.rs`, `test/cases/4873_the_ui_implement_walk_reads_an_issue.sh` (steps 20 and 30 of `test/fixtures/ui-implement`)) |
+| placement and an adapter's run: never a candidate below the floor, under the memory gate, at the builder limit or meeting a claim; the bounds read from their one source; a confirmed Implement run by the fixture adapter in the issue's worktree under its claim, stopped at its token bound, ending with its validation as evidence and its branch pushed; the delivery opening the pull request and merging nothing; a planted credential in no input, event or answer | experimental (`execution::placement`, `worker`, `devtask`, `apps/majordomus-cli/tests/dispatch_place.rs`, `test/fixtures/forge`) |
 | the store's bounds and the behaviour at each: eviction, truncation, lag, a gone subscriber | behaviourally verified (`execution::store`) |
 | redaction from the schema, through references, arrays and maps | behaviourally verified (`execution::redact`) |
 | the handshake, the framing and SHA-1 against the published vectors | behaviourally verified (`http::ws`) |

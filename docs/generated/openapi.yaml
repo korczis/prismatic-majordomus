@@ -29817,13 +29817,18 @@ components:
             - "$ref": "#/components/schemas/StartedExecution"
             - type: "null"
           description: "The execution: the worker's run, holding the issue's mesh claim."
+        placement:
+          anyOf:
+            - "$ref": "#/components/schemas/Placement"
+            - type: "null"
+          description: "Where the run was placed, or why nowhere (I4881): every candidate asked, the one\nchosen, and each refusal naming the node and the limit it is at."
       required:
         - issue
         - standing
         - idempotency_key
         - branch
         - steps
-      description: "The answer of `devtask.implement`: where the request stands, every step it took, and —\nwhen it started or found one — the execution with the links to follow it.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{ImplementAnswer, ImplementStanding};\nlet queued = ImplementAnswer {\n    issue: \"I4003\".into(), standing: ImplementStanding::Queued,\n    idempotency_key: \"implement-I4003\".into(), branch: \"feature/I4003-x\".into(),\n    steps: vec![], pending: Some(\"no worker is attached\".into()),\n    worker: None, worktree: None, execution: None,\n};\nlet json = serde_json::to_value(&queued).unwrap();\nassert_eq!(json[\"standing\"], \"queued\");\nassert!(json.get(\"worktree\").is_none(), \"nothing was made, and nothing says so\");\n```"
+      description: "The answer of `devtask.implement`: where the request stands, every step it took, and —\nwhen it started or found one — the execution with the links to follow it.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{ImplementAnswer, ImplementStanding};\nlet queued = ImplementAnswer {\n    issue: \"I4003\".into(), standing: ImplementStanding::Queued,\n    idempotency_key: \"implement-I4003\".into(), branch: \"feature/I4003-x\".into(),\n    steps: vec![], pending: Some(\"no worker is attached\".into()),\n    worker: None, worktree: None, execution: None, placement: None,\n};\nlet json = serde_json::to_value(&queued).unwrap();\nassert_eq!(json[\"standing\"], \"queued\");\nassert!(json.get(\"worktree\").is_none(), \"nothing was made, and nothing says so\");\n```"
     ImplementInput:
       type: object
       additionalProperties: false
@@ -36023,6 +36028,31 @@ components:
         - count
         - nodes
       description: "The answer of `mesh.nodes`: every node this process has observed."
+    NodeObservation:
+      type: object
+      properties:
+        free_mb:
+          type:
+            - integer
+            - "null"
+          format: uint64
+          minimum: 0
+          description: Free MiB on the volume the run would build on.
+        builders:
+          type:
+            - integer
+            - "null"
+          format: uint64
+          minimum: 0
+          description: Builds running on the node.
+        available_mem_mb:
+          type:
+            - integer
+            - "null"
+          format: uint64
+          minimum: 0
+          description: Available MiB of memory.
+      description: "What a node can say about itself now; `None` for a figure it cannot report.\n\n```\nuse majordomus_cli::execution::placement::Observation;\nlet o = Observation { free_mb: Some(1), builders: None, available_mem_mb: None };\nassert_eq!(serde_json::to_value(&o).unwrap()[\"free_mb\"], 1);\n```"
     NodeRecord:
       type: object
       properties:
@@ -37624,6 +37654,110 @@ components:
         - count
         - total_nanos
       description: "A phase's totals."
+    Placement:
+      oneOf:
+        - type: object
+          properties:
+            candidate:
+              "$ref": "#/components/schemas/PlacementCandidate"
+              description: The chosen candidate.
+            refused:
+              type: array
+              items:
+                "$ref": "#/components/schemas/PlacementRefusal"
+              description: "The candidates before it, and why each was passed over."
+            standing:
+              type: string
+              const: chosen
+          required:
+            - standing
+            - candidate
+            - refused
+          description: "The run goes to this candidate; `refused` names every one passed over before it."
+        - type: object
+          properties:
+            refused:
+              type: array
+              items:
+                "$ref": "#/components/schemas/PlacementRefusal"
+              description: "Every candidate's refusal, in the order they were asked."
+            standing:
+              type: string
+              const: refused
+          required:
+            - standing
+            - refused
+          description: "No candidate passes; each one's refusal."
+      description: "The answer of `place`: the candidate the run goes to with every one passed over before\nit, or, when none has room, every candidate's refusal naming its node and limit.\n\n```\nuse majordomus_cli::execution::placement::{place, Limits, Placement};\nmatch place(&[], &Limits::defaults(), \"1.0.0\") {\n    Placement::Refused { refused } => assert!(refused.is_empty()),\n    other => panic!(\"{other:?}\"),\n}\n```"
+    PlacementCandidate:
+      type: object
+      properties:
+        node:
+          type: string
+          description: "The node, as the mesh names it (`this node` when it has no mesh identity)."
+        worker:
+          type: string
+          description: "Who would work there: a peer of the board (`p3`) or an adapter (`adapter:claude-code`)."
+        here:
+          type: boolean
+          description: Whether the node is this one.
+        asked:
+          type: boolean
+          description: "Whether it asked for work. A node that did not is never chosen (I4891 is placement\non a node that did not ask)."
+        live:
+          type: boolean
+          description: "Whether the node is live, as `mesh.nodes` sees it."
+        version:
+          type:
+            - string
+            - "null"
+          description: "The executable version it runs, when known."
+        conflict:
+          type:
+            - string
+            - "null"
+          description: "A live claim it holds that conflicts with the issue's, naming its holder."
+        observation:
+          anyOf:
+            - "$ref": "#/components/schemas/NodeObservation"
+            - type: "null"
+          description: "What it reports about itself; `None` when nothing does (no outcome record)."
+      required:
+        - node
+        - worker
+        - here
+        - asked
+        - live
+      description: "One place a run could go.\n\n```\nuse majordomus_cli::execution::placement::{Candidate, Observation};\nlet o = Observation { free_mb: None, builders: None, available_mem_mb: None };\nlet c = Candidate::here(\"n1\", \"p2\", \"1.0.0\", o);\nassert!(c.here && c.asked && c.live && c.conflict.is_none());\n```"
+    PlacementRefusal:
+      type: object
+      properties:
+        node:
+          type: string
+          description: The node.
+        worker:
+          type: string
+          description: The worker that would have worked there.
+        limit:
+          type: string
+          description: "The limit: `asked`, `liveness`, `version`, `claim`, `report`, `disk floor`,\n`builder limit` or `memory gate`."
+        observed:
+          type: string
+          description: What the node has.
+        bound:
+          type: string
+          description: "The bound, with its source."
+        reason:
+          type: string
+          description: "The refusal in one sentence, naming the node and the limit."
+      required:
+        - node
+        - worker
+        - limit
+        - observed
+        - bound
+        - reason
+      description: "Why one candidate was not chosen: the node, the limit it is at, what it has, the bound\nand where the bound was read, and all of that in one sentence.\n\n```\nuse majordomus_cli::execution::placement::Refusal;\nlet r = Refusal { node: \"n\".into(), worker: \"p1\".into(), limit: \"disk floor\".into(),\n    observed: \"1 MB free\".into(), bound: \"5120 MB (x)\".into(), reason: \"n is at its disk floor\".into() };\nassert_eq!(serde_json::to_value(&r).unwrap()[\"limit\"], \"disk floor\");\n```"
     Plan:
       type: object
       properties:
@@ -50655,6 +50789,33 @@ components:
         - evidence
         - missing
       description: "The answer of `mesh.who`."
+    WorkBounds:
+      type: object
+      properties:
+        per_run:
+          "$ref": "#/components/schemas/WorkerBounds"
+          description: "One run's own bounds."
+        per_fan_out:
+          "$ref": "#/components/schemas/WorkerBounds"
+          description: Every run of the fan-out together.
+        runs:
+          type: integer
+          format: uint
+          minimum: 0
+          description: How many runs the start admits.
+        each:
+          "$ref": "#/components/schemas/WorkerBounds"
+          description: What each run is held to.
+        source:
+          type: string
+          description: Where the bounds were read.
+      required:
+        - per_run
+        - per_fan_out
+        - runs
+        - each
+        - source
+      description: "The bounds of a start, as policy data declares them (`worker:` of `.ai/repo/policy.yaml`):\neach run's own, the fan-out's together, and what each of the admitted runs is held to,\nwhich is the smaller of its own and its share of the fan-out's.\n\n```\nuse majordomus_cli::capability::builtin::devtask::WorkBounds;\nuse majordomus_cli::policy::WorkerPolicy;\nlet p = WorkerPolicy { max_tokens_per_run: Some(100), max_tokens_per_fan_out: Some(150), ..Default::default() };\nlet b = WorkBounds::of(&p, 3);\nassert_eq!((b.each.max_tokens, b.runs), (Some(50), 3));\nassert!(b.summary().contains(\"50 tokens\"));\n```"
     WorkConfirmation:
       type: object
       properties:
@@ -50831,6 +50992,11 @@ components:
           items:
             "$ref": "#/components/schemas/ImplementAnswer"
           description: "On a confirmed start: `devtask.implement`'s answer for each admitted issue, one\nexecution each."
+        bounds:
+          anyOf:
+            - "$ref": "#/components/schemas/WorkBounds"
+            - type: "null"
+          description: "The token and cost bounds each run is held to, shown on the preview before anything\nstarts (I4881)."
       required:
         - kind
         - id
@@ -50840,7 +51006,7 @@ components:
         - does
         - admitted
         - left
-      description: "The answer of `devtask.start`: on a preview, what would start and the confirmation that\nstarts exactly it; on a confirmed start, `devtask.implement`'s answer for each issue. The\neffect and what a start does travel on both, so a page shows them in the server's words.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{StartStanding, WorkKind, WorkStartAnswer};\nlet preview = WorkStartAnswer { kind: WorkKind::Issue, id: \"I1\".into(), title: \"T\".into(),\n    standing: StartStanding::Preview, effect: \"repository_mutation\".into(), does: \"…\".into(),\n    admitted: vec![], left: vec![], confirmation: None, started: vec![] };\nlet json = serde_json::to_value(&preview).unwrap();\nassert_eq!(json[\"standing\"], \"preview\");\nassert!(json.get(\"started\").is_none(), \"a preview started nothing, and says nothing of it\");\n```"
+      description: "The answer of `devtask.start`: on a preview, what would start and the confirmation that\nstarts exactly it; on a confirmed start, `devtask.implement`'s answer for each issue. The\neffect and what a start does travel on both, so a page shows them in the server's words.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{StartStanding, WorkKind, WorkStartAnswer};\nlet preview = WorkStartAnswer { kind: WorkKind::Issue, id: \"I1\".into(), title: \"T\".into(),\n    standing: StartStanding::Preview, effect: \"repository_mutation\".into(), does: \"…\".into(),\n    admitted: vec![], left: vec![], confirmation: None, started: vec![], bounds: None };\nlet json = serde_json::to_value(&preview).unwrap();\nassert_eq!(json[\"standing\"], \"preview\");\nassert!(json.get(\"started\").is_none(), \"a preview started nothing, and says nothing of it\");\n```"
     WorkStartInput:
       type: object
       additionalProperties: false
@@ -50868,6 +51034,24 @@ components:
         - kind
         - id
       description: "The input of `devtask.start`: what to implement and, once the server confirmed it, the\nconfirmation.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{WorkKind, WorkStartInput};\nlet input: WorkStartInput = serde_json::from_str(r#\"{\"kind\":\"issue\",\"id\":\"I4880\"}\"#).unwrap();\nassert_eq!((input.kind, input.confirmation), (WorkKind::Issue, None));\n```"
+    WorkerBounds:
+      type: object
+      properties:
+        max_tokens:
+          type:
+            - integer
+            - "null"
+          format: uint64
+          minimum: 0
+          description: The tokens the run may use.
+        max_cost_cents:
+          type:
+            - integer
+            - "null"
+          format: uint64
+          minimum: 0
+          description: "The estimated cost the run may reach, in US cents."
+      description: "How much one run may spend, as its adapter reports it; `None` bounds nothing.\n\n```\nuse majordomus_cli::worker::Bounds;\nlet b = Bounds { max_tokens: Some(10), max_cost_cents: None };\nassert_eq!(serde_json::to_value(&b).unwrap()[\"max_tokens\"], 10);\nassert!(Bounds::default().max_tokens.is_none());\n```"
     WorkflowCatalogue:
       type: object
       properties:

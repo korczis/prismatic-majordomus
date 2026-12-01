@@ -454,6 +454,24 @@ holder stops beating. Which seats there are and which scope each one claims is
 (ADR 0167), the one record of it; this document does not copy the table. The Mesh screen of
 the UI (`/ui/mesh`) asks `mesh.state` for the live claims and draws who holds each seat now.
 
+### Where a confirmed Implement runs
+
+A confirmed Implement from `/ui` (`devtask.start`, then `devtask.implement`) is placed on a
+candidate that asked for work and has room (I4881): the attached MCP peer whose call it is, or
+this node when it names a worker adapter in `MAJORDOMUS_WORKER_ADAPTER`. Placement reads the
+mesh and adds no channel of its own: liveness and version come from `mesh.nodes`, a conflicting
+claim from the same admission `Cooperation::claim` applies, and the run then holds the issue's
+exclusive claim from before its handler starts until its final state, so a second Implement of
+the issue anywhere on the mesh is refused naming the holder. A node's free disk, builder count
+and available memory are judged against the disk floor, the builder limit and the memory gate,
+read from their one source (`lib/rust_bin.sh` and the offload declaration, overridable from the
+node's environment); a refusal names the node and the limit it is at. The mesh's other nodes
+are listed as candidates that did not ask and are never chosen: running work on a remote node is
+I4891's, and a remote node's room arrives with I4817's outcome records. Nothing a peer sends runs
+anything; a run is started only on the node that asked. The whole sequence, the adapter's
+bounds, the evidence and the separate delivery are
+[docs/EXECUTIONS.md](EXECUTIONS.md#placement-this-node-or-a-peer-that-asked).
+
 ## Handovers
 
 `majordomus handover` writes a record under the checkout's `.ai/local/state/handovers/`.

@@ -139,6 +139,9 @@ struct Inner {
     /// Which capabilities have an execution in flight, for the serial policy.
     busy: BTreeMap<String, usize>,
     workers: Vec<std::thread::JoinHandle<()>>,
+    /// The executions [`ExecutionEngine::hold`] recorded and nothing has placed yet, each with
+    /// the issue it works for: what [`ExecutionEngine::place`] may move forward, once.
+    held: BTreeMap<ExecutionId, Option<String>>,
 }
 
 /// The execution engine of one process.
@@ -175,6 +178,7 @@ impl ExecutionEngine {
                 running: 0,
                 busy: BTreeMap::new(),
                 workers: Vec::new(),
+                held: BTreeMap::new(),
             }),
             stopping: AtomicBool::new(false),
             validators: Mutex::new(BTreeMap::new()),
@@ -515,6 +519,7 @@ impl ExecutionEngine {
             }
             Err(conflict) => return Err(SubmitError::Conflict(conflict)),
         }
+        self.lock().held.insert(id.clone(), issue);
         self.store.publish(&id, EventPayload::Queued { ahead: 0 });
         self.store.publish(
             &id,
@@ -538,6 +543,105 @@ impl ExecutionEngine {
             .ok_or_else(|| {
                 SubmitError::Unavailable("the execution was forgotten as it was created".into())
             })
+    }
+
+    /// Move an execution [`Self::hold`] recorded forward with the input placement composed
+    /// (I4881): the input replaces the held one, the issue's claim is wanted, and the
+    /// execution is queued for this engine's workers, which take the claim before its handler
+    /// runs, exactly as for a start. Nothing new is created: the id, the key and every event
+    /// so far stay the execution's, and a repeated request under its key is still answered it.
+    ///
+    /// Refused, with nothing changed, when the execution was not held by this engine or was
+    /// placed already, when it is no longer queued (cancelled while it waited), or when the
+    /// input does not satisfy the capability's schema.
+    ///
+    /// ```
+    /// use majordomus_cli::execution::{Actor, ActorKind, ExecutionState, IdempotencyKey, StartOptions};
+    /// use majordomus_cli::synthetic::SyntheticRepository;
+    /// let repo = SyntheticRepository::small().unwrap();
+    /// let ctx = repo.context().unwrap();
+    /// let held = ctx.executions.hold(
+    ///     &ctx, "executions.demonstrate", serde_json::json!({}), Actor::of(ActorKind::Http),
+    ///     StartOptions { idempotency_key: Some(IdempotencyKey::parse("k").unwrap()), issue: None },
+    ///     "no worker is attached",
+    /// ).unwrap().execution;
+    /// let input = serde_json::json!({ "steps": 1, "delay_ms": 0 });
+    /// let placed = ctx.executions.place(&ctx, &held.id, input.clone(), "placed on this node").unwrap();
+    /// assert_eq!(placed.id, held.id);
+    /// assert!(ctx.executions.place(&ctx, &held.id, input, "again").is_err(), "once");
+    /// ```
+    pub fn place(
+        &self,
+        ctx: &Context,
+        id: &ExecutionId,
+        input: Value,
+        why: &str,
+    ) -> Result<Execution, SubmitError> {
+        let c = self
+            .store
+            .get(id)
+            .and_then(|execution| ctx.registry.get(&execution.capability))
+            .ok_or(SubmitError::InvalidInput(format!(
+                "{id} is not an execution this server can place"
+            )))?;
+        self.validate(c, &input)?;
+        let issue = {
+            let mut inner = self.lock();
+            let Some(issue) = inner.held.remove(id) else {
+                return Err(SubmitError::InvalidInput(format!(
+                    "{id} is not held for placement: it was placed already, or started rather than held"
+                )));
+            };
+            if !self.store.place_input(id, redact(&c.input.schema, &input)) {
+                return Err(SubmitError::Unavailable(format!(
+                    "{id} is no longer queued; nothing was placed"
+                )));
+            }
+            issue
+        };
+        if let Some(issue) = &issue {
+            self.store
+                .publish(id, EventPayload::IssueClaim(IssueClaim::wanted(issue)));
+        }
+        self.store.publish(
+            id,
+            EventPayload::Diagnostic(super::model::ExecutionDiagnostic {
+                severity: crate::model::Severity::Info,
+                code: "placed".into(),
+                summary: why.to_string(),
+                detail: None,
+                suggestion: None,
+            }),
+        );
+        let pending = Pending {
+            id: id.clone(),
+            capability: c.id.to_string(),
+            title: c.title.to_string(),
+            input,
+            ctx: ctx.clone(),
+            issue,
+        };
+        let accepted = {
+            let mut inner = self.lock();
+            inner.queue.push_back(pending);
+            let ahead = inner.queue.len() - 1;
+            self.store.publish(id, EventPayload::Queued { ahead });
+            self.store.get(id)
+        };
+        self.dispatch();
+        accepted.ok_or(SubmitError::Unavailable(
+            "the execution was forgotten as it was placed".into(),
+        ))
+    }
+
+    /// Whether `id` is held for placement and not yet placed.
+    ///
+    /// ```
+    /// use majordomus_cli::execution::{ExecutionEngine, ExecutionId};
+    /// assert!(!ExecutionEngine::default().is_held(&ExecutionId::fresh()));
+    /// ```
+    pub fn is_held(&self, id: &ExecutionId) -> bool {
+        self.lock().held.contains_key(id)
     }
 
     /// Start whatever may start now: the bound on concurrent handlers, and the serial
@@ -1142,6 +1246,91 @@ mod tests {
         let plain = until(&ctx, &plain.id, |e| e.state.is_final());
         assert!(plain.issue_claim.is_none());
         assert!(!types(&ctx, &plain.id).contains(&"execution.claimed"));
+    }
+
+    /// A held execution moves forward once (I4881): never one this server does not have,
+    /// never with an input its capability refuses, never twice, and never once it was
+    /// cancelled while it waited.
+    #[test]
+    fn a_held_execution_is_placed_once_and_only_while_it_waits() {
+        let (_repo, ctx) = context(false);
+        let hold = |key: &str| {
+            ctx.executions
+                .hold(
+                    &ctx,
+                    "executions.demonstrate",
+                    serde_json::json!({}),
+                    Actor::of(ActorKind::Http),
+                    StartOptions {
+                        idempotency_key: Some(IdempotencyKey::parse(key).unwrap()),
+                        issue: None,
+                    },
+                    "nobody has room",
+                )
+                .unwrap()
+                .execution
+        };
+        let good = serde_json::json!({ "steps": 1, "delay_ms": 0 });
+        let unknown = ctx
+            .executions
+            .place(&ctx, &ExecutionId::fresh(), good.clone(), "x")
+            .unwrap_err();
+        assert!(unknown
+            .to_string()
+            .contains("not an execution this server can place"));
+
+        let held = hold("k1");
+        assert!(ctx.executions.is_held(&held.id));
+        let bad = ctx
+            .executions
+            .place(&ctx, &held.id, serde_json::json!({ "steps": "many" }), "x")
+            .unwrap_err();
+        assert_eq!(bad.code(), "validation_error");
+        assert!(
+            ctx.executions.is_held(&held.id),
+            "a refused input leaves it held"
+        );
+        let placed = ctx
+            .executions
+            .place(&ctx, &held.id, good.clone(), "placed on this node")
+            .unwrap();
+        assert_eq!(placed.id, held.id);
+        assert!(placed.issue_claim.is_none(), "no issue, no claim wanted");
+        let twice = ctx
+            .executions
+            .place(&ctx, &held.id, good.clone(), "again")
+            .unwrap_err();
+        assert!(
+            twice.to_string().contains("is not held for placement"),
+            "{twice}"
+        );
+        until(&ctx, &held.id, |e| e.state == ExecutionState::Succeeded);
+        let said: Vec<String> = ctx
+            .executions
+            .store()
+            .get(&held.id)
+            .unwrap()
+            .diagnostics
+            .iter()
+            .map(|d| d.code.clone())
+            .collect();
+        assert!(
+            said.starts_with(&["not_placed".to_string(), "placed".to_string()]),
+            "{said:?}"
+        );
+
+        let gone = hold("k2");
+        ctx.executions.cancel(&gone.id, "the test");
+        until(&ctx, &gone.id, |e| e.state == ExecutionState::Cancelled);
+        let late = ctx
+            .executions
+            .place(&ctx, &gone.id, good, "too late")
+            .unwrap_err();
+        assert_eq!(late.code(), "unavailable");
+        assert!(!ctx
+            .executions
+            .store()
+            .place_input(&gone.id, serde_json::json!({})));
     }
 
     #[test]

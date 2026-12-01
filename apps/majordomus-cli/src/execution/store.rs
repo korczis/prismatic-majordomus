@@ -965,6 +965,36 @@ impl ExecutionStore {
         Some((event, deliveries))
     }
 
+    /// Replace the input of an execution that is still `queued`: what placement does to an
+    /// execution held before it was placed (I4881), whose input then gains the worktree and
+    /// the worker. `false`, with nothing changed, when there is no such execution or it has
+    /// moved on. The key's digest stays the one it was created with, so a repeated request
+    /// is still answered this execution.
+    ///
+    /// ```
+    /// use majordomus_cli::execution::{Actor, ActorKind, ExecutionId, ExecutionStore, Limits, RepositoryRef, Seed};
+    /// let store = ExecutionStore::new(Limits::default());
+    /// let id = ExecutionId::fresh();
+    /// store.create_once(id.clone(), Seed {
+    ///     capability: "c", title: "t", input: serde_json::json!({ "a": 1 }), cancellable: true,
+    ///     actor: Actor::of(ActorKind::Internal),
+    ///     repository: RepositoryRef { name: "r".into(), id: "r".into(), branch: None },
+    /// }, None).unwrap();
+    /// assert!(store.place_input(&id, serde_json::json!({ "a": 2 })));
+    /// assert_eq!(store.get(&id).unwrap().input["a"], 2);
+    /// assert!(!store.place_input(&ExecutionId::fresh(), serde_json::json!({})));
+    /// ```
+    pub fn place_input(&self, id: &ExecutionId, input: Value) -> bool {
+        let mut inner = self.lock();
+        match inner.records.get_mut(id) {
+            Some(r) if r.snapshot.state == ExecutionState::Queued => {
+                r.snapshot.input = input;
+                true
+            }
+            _ => false,
+        }
+    }
+
     /// The snapshot of one execution.
     pub fn get(&self, id: &ExecutionId) -> Option<Execution> {
         self.lock().records.get(id).map(|r| r.snapshot.clone())

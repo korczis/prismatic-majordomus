@@ -900,6 +900,7 @@
     "schema-Node": "docs/api/graph/",
     "schema-NodeId": "docs/api/mesh/",
     "schema-NodeList": "docs/api/mesh/",
+    "schema-NodeObservation": "docs/api/devtask/",
     "schema-NodeRecord": "docs/api/mesh/",
     "schema-ObjectList": "docs/api/objects/",
     "schema-ObjectProvenance": "docs/api/shared/",
@@ -949,6 +950,9 @@
     "schema-PeerVerdict": "docs/api/mesh/",
     "schema-PeerView": "docs/api/mesh/",
     "schema-PhaseTotals": "docs/api/perf/",
+    "schema-Placement": "docs/api/devtask/",
+    "schema-PlacementCandidate": "docs/api/devtask/",
+    "schema-PlacementRefusal": "docs/api/devtask/",
     "schema-Plan": "docs/api/plan/",
     "schema-PlanCounts": "docs/api/plan/",
     "schema-PlanEdge": "docs/api/plan/",
@@ -1367,6 +1371,7 @@
     "schema-WhoEvidence": "docs/api/mesh/",
     "schema-WhoOwner": "docs/api/mesh/",
     "schema-WhoReport": "docs/api/mesh/",
+    "schema-WorkBounds": "docs/api/devtask/",
     "schema-WorkConfirmation": "docs/api/devtask/",
     "schema-WorkItem": "docs/api/proceed/",
     "schema-WorkKind": "docs/api/devtask/",
@@ -1374,6 +1379,7 @@
     "schema-WorkStanding": "docs/api/worktree/",
     "schema-WorkStartAnswer": "docs/api/devtask/",
     "schema-WorkStartInput": "docs/api/devtask/",
+    "schema-WorkerBounds": "docs/api/devtask/",
     "schema-WorkflowCatalogue": "docs/api/environment/",
     "schema-WorkflowDescriptor": "docs/api/environment/",
     "schema-WorkflowEntrypoint": "docs/api/environment/",
@@ -1450,7 +1456,7 @@
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
     "operations": 224,
-    "schemas": 1160,
+    "schemas": 1166,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -2451,6 +2457,7 @@
     "Node": "graph",
     "NodeId": "mesh",
     "NodeList": "mesh",
+    "NodeObservation": "devtask",
     "NodeRecord": "mesh",
     "ObjectList": "objects",
     "ObjectProvenance": "shared",
@@ -2500,6 +2507,9 @@
     "PeerVerdict": "mesh",
     "PeerView": "mesh",
     "PhaseTotals": "perf",
+    "Placement": "devtask",
+    "PlacementCandidate": "devtask",
+    "PlacementRefusal": "devtask",
     "Plan": "plan",
     "PlanCounts": "plan",
     "PlanEdge": "plan",
@@ -2918,6 +2928,7 @@
     "WhoEvidence": "mesh",
     "WhoOwner": "mesh",
     "WhoReport": "mesh",
+    "WorkBounds": "devtask",
     "WorkConfirmation": "devtask",
     "WorkItem": "proceed",
     "WorkKind": "devtask",
@@ -2925,6 +2936,7 @@
     "WorkStanding": "worktree",
     "WorkStartAnswer": "devtask",
     "WorkStartInput": "devtask",
+    "WorkerBounds": "devtask",
     "WorkflowCatalogue": "environment",
     "WorkflowDescriptor": "environment",
     "WorkflowEntrypoint": "environment",
@@ -29590,7 +29602,7 @@
       "variants": []
     },
     {
-      "description": "The answer of `devtask.implement`: where the request stands, every step it took, and —\nwhen it started or found one — the execution with the links to follow it.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{ImplementAnswer, ImplementStanding};\nlet queued = ImplementAnswer {\n    issue: \"I4003\".into(), standing: ImplementStanding::Queued,\n    idempotency_key: \"implement-I4003\".into(), branch: \"feature/I4003-x\".into(),\n    steps: vec![], pending: Some(\"no worker is attached\".into()),\n    worker: None, worktree: None, execution: None,\n};\nlet json = serde_json::to_value(&queued).unwrap();\nassert_eq!(json[\"standing\"], \"queued\");\nassert!(json.get(\"worktree\").is_none(), \"nothing was made, and nothing says so\");\n```",
+      "description": "The answer of `devtask.implement`: where the request stands, every step it took, and —\nwhen it started or found one — the execution with the links to follow it.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{ImplementAnswer, ImplementStanding};\nlet queued = ImplementAnswer {\n    issue: \"I4003\".into(), standing: ImplementStanding::Queued,\n    idempotency_key: \"implement-I4003\".into(), branch: \"feature/I4003-x\".into(),\n    steps: vec![], pending: Some(\"no worker is attached\".into()),\n    worker: None, worktree: None, execution: None, placement: None,\n};\nlet json = serde_json::to_value(&queued).unwrap();\nassert_eq!(json[\"standing\"], \"queued\");\nassert!(json.get(\"worktree\").is_none(), \"nothing was made, and nothing says so\");\n```",
       "home": "devtask",
       "is_enum": false,
       "name": "ImplementAnswer",
@@ -29663,6 +29675,15 @@
           ],
           "required": false,
           "type": "StartedExecution | null"
+        },
+        {
+          "description": "Where the run was placed, or why nowhere (I4881): every candidate asked, the one\nchosen, and each refusal naming the node and the limit it is at.",
+          "name": "placement",
+          "refs": [
+            "Placement"
+          ],
+          "required": false,
+          "type": "Placement | null"
         }
       ],
       "type": "object",
@@ -40838,6 +40859,42 @@
       "variants": []
     },
     {
+      "description": "What a node can say about itself now; `None` for a figure it cannot report.\n\n```\nuse majordomus_cli::execution::placement::Observation;\nlet o = Observation { free_mb: Some(1), builders: None, available_mem_mb: None };\nassert_eq!(serde_json::to_value(&o).unwrap()[\"free_mb\"], 1);\n```",
+      "home": "devtask",
+      "is_enum": false,
+      "name": "NodeObservation",
+      "properties": [
+        {
+          "description": "Free MiB on the volume the run would build on.",
+          "name": "free_mb",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "Builds running on the node.",
+          "name": "builders",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "Available MiB of memory.",
+          "name": "available_mem_mb",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "PlacementCandidate"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "One discovered node: the canonical record every surface projects.",
       "home": "mesh",
       "is_enum": false,
@@ -43711,6 +43768,204 @@
       "used_by": [],
       "used_by_schemas": [
         "CounterSnapshot"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The answer of `place`: the candidate the run goes to with every one passed over before\nit, or, when none has room, every candidate's refusal naming its node and limit.\n\n```\nuse majordomus_cli::execution::placement::{place, Limits, Placement};\nmatch place(&[], &Limits::defaults(), \"1.0.0\") {\n    Placement::Refused { refused } => assert!(refused.is_empty()),\n    other => panic!(\"{other:?}\"),\n}\n```",
+      "home": "devtask",
+      "is_enum": false,
+      "name": "Placement",
+      "properties": [],
+      "type": "one of 2 variants",
+      "used_by": [],
+      "used_by_schemas": [
+        "ImplementAnswer"
+      ],
+      "values": [],
+      "variants": [
+        {
+          "description": "The run goes to this candidate; `refused` names every one passed over before it.",
+          "properties": [
+            {
+              "description": "The chosen candidate.",
+              "name": "candidate",
+              "refs": [
+                "PlacementCandidate"
+              ],
+              "required": true,
+              "type": "PlacementCandidate"
+            },
+            {
+              "description": "The candidates before it, and why each was passed over.",
+              "name": "refused",
+              "refs": [
+                "PlacementRefusal"
+              ],
+              "required": true,
+              "type": "array of PlacementRefusal"
+            },
+            {
+              "description": "",
+              "name": "standing",
+              "refs": [],
+              "required": true,
+              "type": "\"chosen\""
+            }
+          ],
+          "type": "object"
+        },
+        {
+          "description": "No candidate passes; each one's refusal.",
+          "properties": [
+            {
+              "description": "Every candidate's refusal, in the order they were asked.",
+              "name": "refused",
+              "refs": [
+                "PlacementRefusal"
+              ],
+              "required": true,
+              "type": "array of PlacementRefusal"
+            },
+            {
+              "description": "",
+              "name": "standing",
+              "refs": [],
+              "required": true,
+              "type": "\"refused\""
+            }
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    {
+      "description": "One place a run could go.\n\n```\nuse majordomus_cli::execution::placement::{Candidate, Observation};\nlet o = Observation { free_mb: None, builders: None, available_mem_mb: None };\nlet c = Candidate::here(\"n1\", \"p2\", \"1.0.0\", o);\nassert!(c.here && c.asked && c.live && c.conflict.is_none());\n```",
+      "home": "devtask",
+      "is_enum": false,
+      "name": "PlacementCandidate",
+      "properties": [
+        {
+          "description": "The node, as the mesh names it (`this node` when it has no mesh identity).",
+          "name": "node",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Who would work there: a peer of the board (`p3`) or an adapter (`adapter:claude-code`).",
+          "name": "worker",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Whether the node is this one.",
+          "name": "here",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "Whether it asked for work. A node that did not is never chosen (I4891 is placement\non a node that did not ask).",
+          "name": "asked",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "Whether the node is live, as `mesh.nodes` sees it.",
+          "name": "live",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "The executable version it runs, when known.",
+          "name": "version",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "A live claim it holds that conflicts with the issue's, naming its holder.",
+          "name": "conflict",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "What it reports about itself; `None` when nothing does (no outcome record).",
+          "name": "observation",
+          "refs": [
+            "NodeObservation"
+          ],
+          "required": false,
+          "type": "NodeObservation | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "Placement"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "Why one candidate was not chosen: the node, the limit it is at, what it has, the bound\nand where the bound was read, and all of that in one sentence.\n\n```\nuse majordomus_cli::execution::placement::Refusal;\nlet r = Refusal { node: \"n\".into(), worker: \"p1\".into(), limit: \"disk floor\".into(),\n    observed: \"1 MB free\".into(), bound: \"5120 MB (x)\".into(), reason: \"n is at its disk floor\".into() };\nassert_eq!(serde_json::to_value(&r).unwrap()[\"limit\"], \"disk floor\");\n```",
+      "home": "devtask",
+      "is_enum": false,
+      "name": "PlacementRefusal",
+      "properties": [
+        {
+          "description": "The node.",
+          "name": "node",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The worker that would have worked there.",
+          "name": "worker",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The limit: `asked`, `liveness`, `version`, `claim`, `report`, `disk floor`,\n`builder limit` or `memory gate`.",
+          "name": "limit",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What the node has.",
+          "name": "observed",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The bound, with its source.",
+          "name": "bound",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The refusal in one sentence, naming the node and the limit.",
+          "name": "reason",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "Placement"
       ],
       "values": [],
       "variants": []
@@ -67156,6 +67411,62 @@
       "variants": []
     },
     {
+      "description": "The bounds of a start, as policy data declares them (`worker:` of `.ai/repo/policy.yaml`):\neach run's own, the fan-out's together, and what each of the admitted runs is held to,\nwhich is the smaller of its own and its share of the fan-out's.\n\n```\nuse majordomus_cli::capability::builtin::devtask::WorkBounds;\nuse majordomus_cli::policy::WorkerPolicy;\nlet p = WorkerPolicy { max_tokens_per_run: Some(100), max_tokens_per_fan_out: Some(150), ..Default::default() };\nlet b = WorkBounds::of(&p, 3);\nassert_eq!((b.each.max_tokens, b.runs), (Some(50), 3));\nassert!(b.summary().contains(\"50 tokens\"));\n```",
+      "home": "devtask",
+      "is_enum": false,
+      "name": "WorkBounds",
+      "properties": [
+        {
+          "description": "One run's own bounds.",
+          "name": "per_run",
+          "refs": [
+            "WorkerBounds"
+          ],
+          "required": true,
+          "type": "WorkerBounds"
+        },
+        {
+          "description": "Every run of the fan-out together.",
+          "name": "per_fan_out",
+          "refs": [
+            "WorkerBounds"
+          ],
+          "required": true,
+          "type": "WorkerBounds"
+        },
+        {
+          "description": "How many runs the start admits.",
+          "name": "runs",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "What each run is held to.",
+          "name": "each",
+          "refs": [
+            "WorkerBounds"
+          ],
+          "required": true,
+          "type": "WorkerBounds"
+        },
+        {
+          "description": "Where the bounds were read.",
+          "name": "source",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WorkStartAnswer"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "The confirmation a preview hands out, which only this server can admit and only for the\nwork the preview named.\n\n```\nuse majordomus_cli::capability::builtin::devtask::WorkConfirmation;\nlet c = WorkConfirmation { token: \"ab\".into(), expires_in_seconds: 300 };\nassert_eq!(serde_json::to_value(&c).unwrap()[\"expires_in_seconds\"], 300);\n```",
       "home": "devtask",
       "is_enum": false,
@@ -67415,7 +67726,7 @@
       "variants": []
     },
     {
-      "description": "The answer of `devtask.start`: on a preview, what would start and the confirmation that\nstarts exactly it; on a confirmed start, `devtask.implement`'s answer for each issue. The\neffect and what a start does travel on both, so a page shows them in the server's words.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{StartStanding, WorkKind, WorkStartAnswer};\nlet preview = WorkStartAnswer { kind: WorkKind::Issue, id: \"I1\".into(), title: \"T\".into(),\n    standing: StartStanding::Preview, effect: \"repository_mutation\".into(), does: \"…\".into(),\n    admitted: vec![], left: vec![], confirmation: None, started: vec![] };\nlet json = serde_json::to_value(&preview).unwrap();\nassert_eq!(json[\"standing\"], \"preview\");\nassert!(json.get(\"started\").is_none(), \"a preview started nothing, and says nothing of it\");\n```",
+      "description": "The answer of `devtask.start`: on a preview, what would start and the confirmation that\nstarts exactly it; on a confirmed start, `devtask.implement`'s answer for each issue. The\neffect and what a start does travel on both, so a page shows them in the server's words.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{StartStanding, WorkKind, WorkStartAnswer};\nlet preview = WorkStartAnswer { kind: WorkKind::Issue, id: \"I1\".into(), title: \"T\".into(),\n    standing: StartStanding::Preview, effect: \"repository_mutation\".into(), does: \"…\".into(),\n    admitted: vec![], left: vec![], confirmation: None, started: vec![], bounds: None };\nlet json = serde_json::to_value(&preview).unwrap();\nassert_eq!(json[\"standing\"], \"preview\");\nassert!(json.get(\"started\").is_none(), \"a preview started nothing, and says nothing of it\");\n```",
       "home": "devtask",
       "is_enum": false,
       "name": "WorkStartAnswer",
@@ -67501,6 +67812,15 @@
           ],
           "required": false,
           "type": "array of ImplementAnswer"
+        },
+        {
+          "description": "The token and cost bounds each run is held to, shown on the preview before anything\nstarts (I4881).",
+          "name": "bounds",
+          "refs": [
+            "WorkBounds"
+          ],
+          "required": false,
+          "type": "WorkBounds | null"
         }
       ],
       "type": "object",
@@ -67553,6 +67873,35 @@
         "devtask.start"
       ],
       "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "How much one run may spend, as its adapter reports it; `None` bounds nothing.\n\n```\nuse majordomus_cli::worker::Bounds;\nlet b = Bounds { max_tokens: Some(10), max_cost_cents: None };\nassert_eq!(serde_json::to_value(&b).unwrap()[\"max_tokens\"], 10);\nassert!(Bounds::default().max_tokens.is_none());\n```",
+      "home": "devtask",
+      "is_enum": false,
+      "name": "WorkerBounds",
+      "properties": [
+        {
+          "description": "The tokens the run may use.",
+          "name": "max_tokens",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "The estimated cost the run may reach, in US cents.",
+          "name": "max_cost_cents",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WorkBounds"
+      ],
       "values": [],
       "variants": []
     },

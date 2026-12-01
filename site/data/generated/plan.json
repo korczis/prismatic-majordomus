@@ -85951,7 +85951,16 @@
         ".ai/repo/policy.yaml",
         "test/fixtures/forge",
         "apps/majordomus-cli/tests/dispatch_place.rs",
-        ".ai/repo/project/issues/I4881.yaml"
+        ".ai/repo/project/issues/I4881.yaml",
+        "apps/majordomus-cli/src/execution/engine.rs",
+        "apps/majordomus-cli/src/execution/store.rs",
+        "apps/majordomus-cli/src/execution/mod.rs",
+        "apps/majordomus-cli/src/lib.rs",
+        "apps/majordomus-cli/src/share.rs",
+        "apps/majordomus-cli/src/policy.rs",
+        "share/schemas/majordomus/policy/policy.v1.schema.json",
+        "docs/EXECUTIONS.md",
+        "docs/MESH.md"
       ],
       "non_scope": [
         "Placement on a remote node that did not ask for work (I4891)",
