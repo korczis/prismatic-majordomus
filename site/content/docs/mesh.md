@@ -444,6 +444,46 @@ compare. `majordomus mesh state` and `mesh peers` take the same input as `--full
 refuses it as invalid; the readers in this repository that need the fold (the integration
 lease's claims, the mesh-review advisor) ask again without it, and the answer is the same.
 
+### The mesh, drawn
+
+`mesh.graph` (I4938, rule `project.the-mesh-is-drawn-once`) draws the same fold as text a
+person reads at a glance: a header (machines, runtimes, live runtimes, active sessions,
+digest), the topology with the healthiest link from here to each machine and its round trip,
+who works where (machine → live runtime → active session with its worker, issue, open review
+and claims held; expired runtimes counted, not drawn), and the fold as bars. One renderer,
+`apps/majordomus-cli/src/mesh/graph.rs`, draws it, and every surface that shows the mesh as a
+picture shows that text:
+
+<div class="overflow-x-auto" tabindex="0">
+
+| Surface | What it shows |
+|---|---|
+| `majordomus mesh graph` | the full drawing; `--compact`, `--ascii`, `--width N` (default: the terminal's width) |
+| MCP `majordomus_mesh_graph`, `GET /api/v1/mesh/graph` | `{active, form, width, text, digest}`; input `form`, `ascii`, `width` |
+| `env enter` (direnv) | the compact drawing under the banner's box, its header alone in the short form |
+| the provider start briefing | the compact drawing under its `Mesh:` line |
+| `/ui/mesh` | the full drawing as its first panel, "At a glance" |
+
+</div>
+
+
+<!-- majordomus:unrun the drawing is the live mesh of whichever server answers; its shape is held by the unit tests in apps/majordomus-cli/src/mesh/graph.rs -->
+```text
+MESH  5 machines · 96 runtimes (13 live) · 35 active sessions · digest 2128cd1a
+  ★ 5d81b5c9     2/27  live · 1 session · 0 claims · this machine · link ● connected 24 ms
+  ● 641bdb94     6/40  live · 32 sessions · 76 claims · link ● connected 1073 ms
+  ● 25c9758f     2/20  live · 1 session · 1 claim · link ● connected 342 ms
+  fold · claims 84 held, 0 conflicted · 204 overlaps · 0 open reviews · 3 untaken handovers
+```
+
+Entry asks for the drawing only when its services probe found the shared server answering,
+and waits at most 250 ms (`environment::MESH_BUDGET`); a server that does not answer in time
+leaves the mesh out of the banner rather than slowing every `cd`. The drawing is the server's
+working state, so it is no part of the snapshot document, its digest or its cache, and `.envrc`
+gains no line for it. A peer's text is data: control characters become spaces, every line is
+cut to the width, and the ASCII form, chosen when the locale is not UTF-8, carries nothing
+outside ASCII.
+
 ## Claims and leases
 
 A claim is a scope — repository-relative paths — held by a session, `exclusive` (the default)
@@ -1070,7 +1110,11 @@ Mesh: DECLARED ENABLED BUT NOT ACTIVE — identity: …/majordomus/node.json: Is
 (one of the three). A tracked declaration the index cannot read is
 `Mesh: DECLARATION NOT READ — …`. The line is the executable's `mesh doctor` rendered by the
 hook library, which sends no request of its own (SECURITY.md); with no ready server there is no
-line, and the server line above says why.
+line, and the server line above says why. Under it, indented, the briefing carries the mesh
+drawn compactly — one line per machine and one for the fold, as `majordomus mesh graph
+--compact` prints it (I4938, [The mesh, drawn](#the-mesh-drawn)); the request is bounded by
+the command's five-second wait, and an executable, a server or a mesh that does not answer
+adds nothing.
 
 **What holds it.** `test/cases/491_the_mesh_is_on_here.sh`: the committed declaration is the
 reviewed one as the executable reads it, the self-check holds over this repository, a machine
@@ -1245,6 +1289,7 @@ majordomus mesh enrol             # list this machine's key in trust.allow, once
 majordomus mesh status            # discovery: providers, tallies, refusals
 majordomus mesh nodes             # discovery: one row per node × runtime
 majordomus mesh peers             # machines → runtimes → active sessions, each link's state; --full for all
+majordomus mesh graph             # the mesh drawn: topology, who works where, the fold; --compact, --ascii, --width
 majordomus mesh peer <runtime>    # one runtime; exits 10 when unknown
 majordomus mesh state             # counts, each runtime's newest claim, open reviews, untaken handovers, digest
 majordomus mesh state --full --live-claims   # every held claim; --after, --session, --runtime narrow

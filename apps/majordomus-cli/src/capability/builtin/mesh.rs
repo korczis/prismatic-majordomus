@@ -983,6 +983,87 @@ fn mesh_peers(ctx: &Context, query: Query) -> Result<PeerTree, CapabilityError> 
     })
 }
 
+// ---------------------------------------------------------------- mesh.graph
+
+#[derive(Debug, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+/// The input of `mesh.graph`: how the mesh is drawn.
+pub struct GraphInput {
+    /// `full` (the default): topology, who works where and the fold; `compact`: one line
+    /// per machine and one for the fold.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub form: Option<crate::mesh::graph::Form>,
+    /// ASCII alone instead of box-drawing characters.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ascii: Option<bool>,
+    /// No line wider than this many characters (40-400, default 100).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub width: Option<usize>,
+}
+
+impl BenchmarkCases for GraphInput {
+    fn benchmark_cases(_: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
+        vec![
+            NamedCase::new("full", GraphInput::default()),
+            NamedCase::new(
+                "compact-ascii",
+                GraphInput {
+                    form: Some(crate::mesh::graph::Form::Compact),
+                    ascii: Some(true),
+                    width: Some(80),
+                },
+            ),
+        ]
+    }
+}
+
+/// The answer of `mesh.graph`: the mesh drawn as text, and what it was drawn from.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+pub struct MeshGraph {
+    /// Whether cooperation runs; the text says why not when it does not.
+    pub active: bool,
+    /// The form drawn.
+    pub form: crate::mesh::graph::Form,
+    /// The width no line exceeds.
+    pub width: usize,
+    /// The drawing, one line per `\n`, no control character but the newline.
+    pub text: String,
+    /// The digest of the fold drawn: equal digests, equal picture.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub digest: Option<String>,
+}
+
+fn mesh_graph(ctx: &Context, input: GraphInput) -> Result<MeshGraph, CapabilityError> {
+    let style = crate::mesh::graph::Style {
+        form: input.form.unwrap_or_default(),
+        unicode: !input.ascii.unwrap_or(false),
+        width: input
+            .width
+            .unwrap_or(crate::mesh::graph::DEFAULT_WIDTH)
+            .clamp(crate::mesh::graph::MIN_WIDTH, crate::mesh::graph::MAX_WIDTH),
+    };
+    let query = Query::default();
+    let (tree, summary) = match ctx.mesh.cooperation() {
+        Some(c) => {
+            let tree = peer_tree(&c, &query);
+            let beats: Vec<_> = c
+                .streams()
+                .into_iter()
+                .map(|(stream, liveness, age)| (stream.runtime_key(), liveness, age))
+                .collect();
+            (tree, Some(page::summarize(&c.state(), &beats)))
+        }
+        None => (mesh_peers(ctx, query)?, None),
+    };
+    Ok(MeshGraph {
+        active: tree.active,
+        form: style.form,
+        width: style.width,
+        text: crate::mesh::graph::draw(&tree, summary.as_ref(), &style),
+        digest: tree.digest.clone(),
+    })
+}
+
 // ---------------------------------------------------------------- mesh.peer
 
 #[derive(Debug, Serialize, Deserialize, JsonSchema)]
@@ -2268,6 +2349,19 @@ pub fn module() -> ModuleDescriptor {
                 exposure: Exposure { mcp: mcp("majordomus_mesh_peers"), http: get("/api/v1/mesh/peers"), cli: None },
                 tags: ["mesh", "coordination", "cooperation"],
                 handler: mesh_peers,
+            }
+            // the mesh's working state, not the repository's: a loopback caller only (ADR 0220)
+            .reads_only_locally(),
+            capability! {
+                id: "mesh.graph",
+                title: "The mesh, drawn",
+                description: "The mesh as a picture a person reads at a glance (I4938): a header (machines, runtimes, live runtimes, active sessions, digest), the topology with the healthiest link from here to each machine and its round trip, who works where (machine → live runtime → active session with its worker, issue, open review and claims held; expired runtimes counted, not drawn) and the whole fold as bars (sessions and claims by standing, overlaps, open reviews, untaken handovers, runtimes per machine). `form=compact` is one line per machine and one for the fold, the form the entry banner and the session briefing show. `ascii=true` uses ASCII alone; `width` bounds every line. A peer's text never reaches the terminal as a control character. Drawn from the same fold `mesh.peers` and `mesh.state` answer, so equal digests draw equal pictures.",
+                input: GraphInput,
+                output: MeshGraph,
+                stability: Stability::Experimental,
+                exposure: Exposure { mcp: mcp("majordomus_mesh_graph"), http: get("/api/v1/mesh/graph"), cli: None },
+                tags: ["mesh", "coordination", "cooperation"],
+                handler: mesh_graph,
             }
             // the mesh's working state, not the repository's: a loopback caller only (ADR 0220)
             .reads_only_locally(),

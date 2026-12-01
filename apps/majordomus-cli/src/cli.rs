@@ -1132,6 +1132,8 @@ pub enum MeshCommand {
     Firewall(MeshFirewallArgs),
     /// Every machine and runtime this checkout's server cooperates with, each link's state, and the active sessions; --full for every session and claim
     Peers(MeshViewArgs),
+    /// The mesh drawn: topology with each link, who works where, and the fold as bars; --compact for one line per machine (I4938)
+    Graph(MeshGraphArgs),
     /// One runtime: its machine, liveness, link, sessions and claims; exits 10 when it is not known here
     Peer(MeshPeerArgs),
     /// The state every linked runtime converges on, summarised with its digest; --full for every session, claim, handover and review
@@ -2428,6 +2430,34 @@ pub struct MeshQueryArgs {
     #[arg(long, value_enum, default_value_t = OutputFormat::Text)]
     /// `text` for a person, `json` for a machine; both render the same answer.
     pub format: OutputFormat,
+}
+
+#[derive(Debug, Args)]
+/// `mesh graph`: the mesh drawn (I4938). Without `--width` a terminal's own width is used,
+/// and without `--ascii` the locale decides whether box-drawing characters are drawn.
+///
+/// ```
+/// use clap::Parser;
+/// use majordomus_cli::cli::{Cli, Command, MeshCommand};
+///
+/// let cli = Cli::try_parse_from(["majordomus", "mesh", "graph", "--compact", "--ascii"]).unwrap();
+/// let Command::Mesh(mesh) = cli.command else { panic!("expected `mesh`") };
+/// let MeshCommand::Graph(graph) = mesh.command else { panic!("expected `graph`") };
+/// assert!(graph.compact && graph.ascii && graph.width.is_none());
+/// ```
+pub struct MeshGraphArgs {
+    /// One line per machine and one for the fold
+    #[arg(long)]
+    pub compact: bool,
+    /// ASCII alone, no box-drawing characters
+    #[arg(long)]
+    pub ascii: bool,
+    /// No line wider than this (40-400; default: the terminal's width, else 100)
+    #[arg(long)]
+    pub width: Option<usize>,
+    #[command(flatten)]
+    /// Where the repository is and how to answer.
+    pub query: MeshQueryArgs,
 }
 
 #[derive(Debug, Args)]
@@ -8545,6 +8575,17 @@ pub const EXAMPLES: &[CommandExamples] = &[
             title: "Who cooperates, machine by machine",
             description: "Machines, runtimes, sessions and claims, from this checkout's running server. With no server, or with cooperation off, the answer says so and why — the mesh lives in the server's memory.",
             argv: &["mesh", "peers"],
+            setup: &[],
+            expect: Expect::StdoutContains(&["cooperation inactive"]),
+        }],
+    },
+    CommandExamples {
+        command: "mesh graph",
+        examples: &[ExampleDoc {
+            id: "mesh-graph",
+            title: "The mesh, drawn as text",
+            description: "The topology with the link from here to each machine, who works where and the journal folded as bars, as the entry banner, the session briefing and `/ui/mesh` show it; `--compact` is one line per machine. With no server, or with cooperation off, the answer says so and why instead of drawing an empty mesh.",
+            argv: &["mesh", "graph", "--compact", "--ascii"],
             setup: &[],
             expect: Expect::StdoutContains(&["cooperation inactive"]),
         }],

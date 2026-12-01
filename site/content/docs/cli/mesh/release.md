@@ -1,7 +1,7 @@
 +++
 title = "majordomus mesh release"
 description = "Release a claim this server's current run holds"
-weight = 156
+weight = 157
 [extra]
 route = "/docs/cli/mesh/release/"
 command = "majordomus mesh release"

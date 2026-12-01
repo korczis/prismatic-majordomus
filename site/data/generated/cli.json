@@ -23328,6 +23328,12 @@
           "route": "/docs/cli/mesh/peers/"
         },
         {
+          "about": "The mesh drawn: topology with each link, who works where, and the fold as bars; --compact for one line per machine (I4938)",
+          "command": "majordomus mesh graph",
+          "name": "graph",
+          "route": "/docs/cli/mesh/graph/"
+        },
+        {
           "about": "One runtime: its machine, liveness, link, sessions and claims; exits 10 when it is not known here",
           "command": "majordomus mesh peer",
           "name": "peer",
@@ -24617,6 +24623,177 @@
       ],
       "route": "/docs/cli/mesh/peers/",
       "usage": "majordomus mesh peers [OPTIONS]"
+    },
+    {
+      "about": "The mesh drawn: topology with each link, who works where, and the fold as bars; --compact for one line per machine (I4938)",
+      "ancestors": [
+        {
+          "command": "majordomus",
+          "name": "majordomus",
+          "route": "/docs/cli/"
+        },
+        {
+          "command": "majordomus mesh",
+          "name": "mesh",
+          "route": "/docs/cli/mesh/"
+        }
+      ],
+      "args": [
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": false,
+          "help": "One line per machine and one for the fold",
+          "long": "compact",
+          "name": "compact",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "COMPACT"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": false,
+          "help": "ASCII alone, no box-drawing characters",
+          "long": "ascii",
+          "name": "ascii",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "ASCII"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "No line wider than this (40-400; default: the terminal's width, else 100)",
+          "long": "width",
+          "name": "width",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "WIDTH"
+        },
+        {
+          "defaults": [],
+          "global": true,
+          "help": "Start the search for the repository root here (default: the current directory)",
+          "long": "repo",
+          "name": "repo",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "PATH"
+        },
+        {
+          "defaults": [
+            "vcs"
+          ],
+          "global": true,
+          "help": "How declarative files are enumerated",
+          "long": "discovery",
+          "name": "discovery",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree",
+              "name": "vcs"
+            },
+            {
+              "help": "A walk of the work tree with the same glob semantics; untracked files included",
+              "name": "filesystem"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DISCOVERY"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": true,
+          "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+          "long": "strict",
+          "name": "strict",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "STRICT"
+        },
+        {
+          "defaults": [],
+          "global": true,
+          "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+          "long": "share",
+          "name": "share",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DIR"
+        },
+        {
+          "defaults": [
+            "text"
+          ],
+          "global": false,
+          "help": "`text` for a person, `json` for a machine; both render the same answer",
+          "long": "format",
+          "name": "format",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Lines for a person",
+              "name": "text"
+            },
+            {
+              "help": "One JSON document, deterministic",
+              "name": "json"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "FORMAT"
+        }
+      ],
+      "children": [],
+      "command": "majordomus mesh graph",
+      "depth": 2,
+      "examples": [
+        {
+          "argv": [
+            "mesh",
+            "graph",
+            "--compact",
+            "--ascii"
+          ],
+          "command": "majordomus mesh graph --compact --ascii",
+          "description": "The topology with the link from here to each machine, who works where and the journal folded as bars, as the entry banner, the session briefing and `/ui/mesh` show it; `--compact` is one line per machine. With no server, or with cooperation off, the answer says so and why instead of drawing an empty mesh.",
+          "expectation": "exits 0; prints cooperation inactive",
+          "id": "mesh-graph",
+          "setup": [],
+          "title": "The mesh, drawn as text"
+        }
+      ],
+      "executable": true,
+      "long_about": null,
+      "name": "graph",
+      "parent_route": "/docs/cli/mesh/",
+      "path": [
+        "majordomus",
+        "mesh",
+        "graph"
+      ],
+      "route": "/docs/cli/mesh/graph/",
+      "usage": "majordomus mesh graph [OPTIONS]"
     },
     {
       "about": "One runtime: its machine, liveness, link, sessions and claims; exits 10 when it is not known here",
@@ -42266,10 +42443,10 @@
     }
   ],
   "counts": {
-    "arguments": 1833,
-    "commands": 266,
-    "examples": 265,
-    "runnable": 231
+    "arguments": 1841,
+    "commands": 267,
+    "examples": 266,
+    "runnable": 232
   },
   "declaration": "apps/majordomus-cli/src/cli.rs",
   "generator_version": "1.4.0",

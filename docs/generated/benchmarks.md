@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 235 | 189 | 0 | 46 |
-| http | 223 | 187 | 0 | 36 |
-| mcp | 219 | 184 | 0 | 35 |
+| direct | 236 | 190 | 0 | 46 |
+| http | 224 | 188 | 0 | 36 |
+| mcp | 220 | 185 | 0 | 35 |
 | system | 14 | 14 | 0 | 0 |
-| total | 691 | 574 | 0 | 117 |
+| total | 694 | 577 | 0 | 117 |
 
 ## Capabilities
 
@@ -146,6 +146,7 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `mesh.events` | mesh | query | — | covered | covered | covered | `default` |
 | `mesh.firewall` | mesh | query | — | waived | waived | waived | — |
 | `mesh.firewall.apply` | mesh | command | — | waived | — | — | — |
+| `mesh.graph` | mesh | query | — | covered | covered | covered | `full`, `compact-ascii` |
 | `mesh.handover.consume` | mesh | command | — | waived | waived | waived | — |
 | `mesh.handover.publish` | mesh | command | — | waived | waived | waived | — |
 | `mesh.identity` | mesh | query | — | covered | covered | covered | `default` |

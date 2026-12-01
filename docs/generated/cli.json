@@ -21092,6 +21092,160 @@
             "path": [
               "majordomus",
               "mesh",
+              "graph"
+            ],
+            "route": "/docs/cli/mesh/graph/",
+            "executable": true,
+            "usage": "majordomus mesh graph [OPTIONS]",
+            "about": "The mesh drawn: topology with each link, who works where, and the fold as bars; --compact for one line per machine (I4938)",
+            "args": [
+              {
+                "name": "compact",
+                "long": "compact",
+                "positional": false,
+                "help": "One line per machine and one for the fold",
+                "value_name": "COMPACT",
+                "takes_value": false,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "ascii",
+                "long": "ascii",
+                "positional": false,
+                "help": "ASCII alone, no box-drawing characters",
+                "value_name": "ASCII",
+                "takes_value": false,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "width",
+                "long": "width",
+                "positional": false,
+                "help": "No line wider than this (40-400; default: the terminal's width, else 100)",
+                "value_name": "WIDTH",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "repo",
+                "long": "repo",
+                "positional": false,
+                "help": "Start the search for the repository root here (default: the current directory)",
+                "value_name": "PATH",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "discovery",
+                "long": "discovery",
+                "positional": false,
+                "help": "How declarative files are enumerated",
+                "value_name": "DISCOVERY",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "vcs",
+                    "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                  },
+                  {
+                    "name": "filesystem",
+                    "help": "A walk of the work tree with the same glob semantics; untracked files included"
+                  }
+                ],
+                "defaults": [
+                  "vcs"
+                ]
+              },
+              {
+                "name": "strict",
+                "long": "strict",
+                "positional": false,
+                "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+                "value_name": "STRICT",
+                "takes_value": false,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "share",
+                "long": "share",
+                "positional": false,
+                "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+                "value_name": "DIR",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "format",
+                "long": "format",
+                "positional": false,
+                "help": "`text` for a person, `json` for a machine; both render the same answer",
+                "value_name": "FORMAT",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [
+                  {
+                    "name": "text",
+                    "help": "Lines for a person"
+                  },
+                  {
+                    "name": "json",
+                    "help": "One JSON document, deterministic"
+                  }
+                ],
+                "defaults": [
+                  "text"
+                ]
+              }
+            ],
+            "examples": [
+              {
+                "id": "mesh-graph",
+                "title": "The mesh, drawn as text",
+                "description": "The topology with the link from here to each machine, who works where and the journal folded as bars, as the entry banner, the session briefing and `/ui/mesh` show it; `--compact` is one line per machine. With no server, or with cooperation off, the answer says so and why instead of drawing an empty mesh.",
+                "argv": [
+                  "mesh",
+                  "graph",
+                  "--compact",
+                  "--ascii"
+                ],
+                "command": "majordomus mesh graph --compact --ascii",
+                "setup": [],
+                "expectation": "exits 0; prints cooperation inactive"
+              }
+            ],
+            "subcommands": []
+          },
+          {
+            "path": [
+              "majordomus",
+              "mesh",
               "peer"
             ],
             "route": "/docs/cli/mesh/peer/",

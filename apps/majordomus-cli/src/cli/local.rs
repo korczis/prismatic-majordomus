@@ -366,6 +366,11 @@ pub const LOCAL: &[LocalCommand] = &[
         note: "asks this checkout's running server for mesh.peers and renders the machine, runtime and session tree: links and the journal are the server's memory.",
     },
     LocalCommand {
+        command: "mesh graph",
+        reason: LocalReason::RendersCapability("mesh.graph"),
+        note: "asks this checkout's running server for mesh.graph and prints its drawing: the peer tree and the fold it draws are the server's memory.",
+    },
+    LocalCommand {
         command: "mesh peer",
         reason: LocalReason::RendersCapability("mesh.peer"),
         note: "asks this checkout's running server for mesh.peer and renders one runtime; exits 10 when the runtime is not known there.",

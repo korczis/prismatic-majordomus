@@ -7577,6 +7577,89 @@ paths:
       x-majordomus-mcp:
         tool: majordomus_mesh_firewall
       x-majordomus-cli: mesh firewall
+  "/api/v1/mesh/graph":
+    get:
+      operationId: mesh.graph
+      summary: "The mesh, drawn"
+      description: "The mesh as a picture a person reads at a glance (I4938): a header (machines, runtimes, live runtimes, active sessions, digest), the topology with the healthiest link from here to each machine and its round trip, who works where (machine → live runtime → active session with its worker, issue, open review and claims held; expired runtimes counted, not drawn) and the whole fold as bars (sessions and claims by standing, overlaps, open reviews, untaken handovers, runtimes per machine). `form=compact` is one line per machine and one for the fold, the form the entry banner and the session briefing show. `ascii=true` uses ASCII alone; `width` bounds every line. A peer's text never reaches the terminal as a control character. Drawn from the same fold `mesh.peers` and `mesh.state` answer, so equal digests draw equal pictures."
+      tags:
+        - mesh
+      parameters:
+        - name: form
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - "$ref": "#/components/schemas/Form"
+              - type: "null"
+          description: "`full` (the default): topology, who works where and the fold; `compact`: one line\nper machine and one for the fold."
+          examples:
+            compact-ascii:
+              value: compact
+        - name: ascii
+          in: query
+          required: false
+          schema:
+            type: boolean
+          description: ASCII alone instead of box-drawing characters.
+          examples:
+            compact-ascii:
+              value: true
+        - name: width
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: uint
+            minimum: 0
+          description: "No line wider than this many characters (40-400, default 100)."
+          examples:
+            compact-ascii:
+              value: 80
+      responses:
+        "200":
+          description: "The mesh, drawn: the result."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/MeshGraph"
+        "400":
+          description: "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "404":
+          description: "`not_found`: The input names something the repository does not hold."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "500":
+          description: "`internal`: The capability failed for a reason of its own; the message names it."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        default:
+          description: "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+      x-majordomus-id: mesh.graph
+      x-majordomus-kind: query
+      x-majordomus-stability: experimental
+      x-majordomus-provenance:
+        source: builtin
+        module: majordomus_cli::capability::builtin::mesh
+      x-majordomus-benchmark:
+        policy: required
+      x-majordomus-cache:
+        policy: disabled
+      x-majordomus-effect: read
+      x-majordomus-mcp:
+        tool: majordomus_mesh_graph
   "/api/v1/mesh/handovers":
     post:
       operationId: mesh.handover.publish
@@ -28032,6 +28115,15 @@ components:
         - sans
         - mono
       description: The two type stacks.
+    Form:
+      oneOf:
+        - type: string
+          const: full
+          description: "Topology, who works where, and the fold: the whole picture."
+        - type: string
+          const: compact
+          description: "One line per machine and one for the fold: what an entry banner or a briefing can\nafford on every start."
+      description: "How much of the mesh a drawing carries.\n\n```\nuse majordomus_cli::mesh::graph::Form;\n\nassert_eq!(Form::default(), Form::Full);\nassert_eq!(serde_json::to_value(Form::Compact).unwrap(), \"compact\");\n```"
     FoundBy:
       oneOf:
         - type: string
@@ -33889,6 +33981,34 @@ components:
           const: evidenced
           description: "At least one retrievable source: a file at a commit, or a tool's observed result."
       description: "Whether a record rests on something another worker can retrieve. Derived from the\nsources by `RecordBody::evidence`; a record carries no field that says it.\n\n```\nuse majordomus_cli::mesh::records::EvidenceState;\nassert_eq!(serde_json::to_value(EvidenceState::Asserted).unwrap(), \"asserted\");\n```"
+    MeshGraph:
+      type: object
+      properties:
+        active:
+          type: boolean
+          description: Whether cooperation runs; the text says why not when it does not.
+        form:
+          "$ref": "#/components/schemas/Form"
+          description: The form drawn.
+        width:
+          type: integer
+          format: uint
+          minimum: 0
+          description: The width no line exceeds.
+        text:
+          type: string
+          description: "The drawing, one line per `\\n`, no control character but the newline."
+        digest:
+          type:
+            - string
+            - "null"
+          description: "The digest of the fold drawn: equal digests, equal picture."
+      required:
+        - active
+        - form
+        - width
+        - text
+      description: "The answer of `mesh.graph`: the mesh drawn as text, and what it was drawn from."
     MeshHandoff:
       type: object
       properties:

@@ -289,7 +289,7 @@
       "description": "The mesh of this process: discovery — authenticated observations of other running Majordomus instances in one registry — and cooperation — authenticated links to trusted runtimes of the same repository, replicating sessions, claims, handovers and reviews through one journal every runtime folds into the same state. Discovery grants nothing; a link is admitted per peer, and nothing a peer sends executes anything here.",
       "stability": "experimental",
       "source": "builtin",
-      "capabilities": 33
+      "capabilities": 34
     },
     {
       "id": "models",
@@ -56021,6 +56021,160 @@
         "effect": "process_state",
         "cancellable": false,
         "concurrency": "serial"
+      },
+      "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs"
+    },
+    {
+      "id": "mesh.graph",
+      "module": "mesh",
+      "kind": "query",
+      "title": "The mesh, drawn",
+      "description": "The mesh as a picture a person reads at a glance (I4938): a header (machines, runtimes, live runtimes, active sessions, digest), the topology with the healthiest link from here to each machine and its round trip, who works where (machine → live runtime → active session with its worker, issue, open review and claims held; expired runtimes counted, not drawn) and the whole fold as bars (sessions and claims by standing, overlaps, open reviews, untaken handovers, runtimes per machine). `form=compact` is one line per machine and one for the fold, the form the entry banner and the session briefing show. `ascii=true` uses ASCII alone; `width` bounds every line. A peer's text never reaches the terminal as a control character. Drawn from the same fold `mesh.peers` and `mesh.state` answer, so equal digests draw equal pictures.",
+      "input": {
+        "name": "GraphInput",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "form": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Form"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`full` (the default): topology, who works where and the fold; `compact`: one line\nper machine and one for the fold."
+            },
+            "ascii": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "ASCII alone instead of box-drawing characters."
+            },
+            "width": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint",
+              "minimum": 0,
+              "description": "No line wider than this many characters (40-400, default 100)."
+            }
+          },
+          "description": "The input of `mesh.graph`: how the mesh is drawn.",
+          "title": "GraphInput",
+          "$defs": {
+            "Form": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "full",
+                  "description": "Topology, who works where, and the fold: the whole picture."
+                },
+                {
+                  "type": "string",
+                  "const": "compact",
+                  "description": "One line per machine and one for the fold: what an entry banner or a briefing can\nafford on every start."
+                }
+              ],
+              "description": "How much of the mesh a drawing carries.\n\n```\nuse majordomus_cli::mesh::graph::Form;\n\nassert_eq!(Form::default(), Form::Full);\nassert_eq!(serde_json::to_value(Form::Compact).unwrap(), \"compact\");\n```"
+            }
+          }
+        }
+      },
+      "output": {
+        "name": "MeshGraph",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "active": {
+              "type": "boolean",
+              "description": "Whether cooperation runs; the text says why not when it does not."
+            },
+            "form": {
+              "$ref": "#/$defs/Form",
+              "description": "The form drawn."
+            },
+            "width": {
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0,
+              "description": "The width no line exceeds."
+            },
+            "text": {
+              "type": "string",
+              "description": "The drawing, one line per `\\n`, no control character but the newline."
+            },
+            "digest": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The digest of the fold drawn: equal digests, equal picture."
+            }
+          },
+          "required": [
+            "active",
+            "form",
+            "width",
+            "text"
+          ],
+          "description": "The answer of `mesh.graph`: the mesh drawn as text, and what it was drawn from.",
+          "title": "MeshGraph",
+          "$defs": {
+            "Form": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "full",
+                  "description": "Topology, who works where, and the fold: the whole picture."
+                },
+                {
+                  "type": "string",
+                  "const": "compact",
+                  "description": "One line per machine and one for the fold: what an entry banner or a briefing can\nafford on every start."
+                }
+              ],
+              "description": "How much of the mesh a drawing carries.\n\n```\nuse majordomus_cli::mesh::graph::Form;\n\nassert_eq!(Form::default(), Form::Full);\nassert_eq!(serde_json::to_value(Form::Compact).unwrap(), \"compact\");\n```"
+            }
+          }
+        }
+      },
+      "provenance": {
+        "source": "builtin",
+        "module": "majordomus_cli::capability::builtin::mesh"
+      },
+      "exposure": {
+        "mcp": {
+          "tool": "majordomus_mesh_graph"
+        },
+        "http": {
+          "method": "GET",
+          "path": "/api/v1/mesh/graph"
+        }
+      },
+      "availability": "runtime",
+      "visibility": "public",
+      "stability": "experimental",
+      "tags": [
+        "mesh",
+        "coordination",
+        "cooperation"
+      ],
+      "benchmark": {
+        "policy": "required"
+      },
+      "cache": {
+        "policy": "disabled"
+      },
+      "execution": {
+        "effect": "read",
+        "cancellable": false,
+        "concurrency": "unrestricted",
+        "local_only": true
       },
       "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs"
     },

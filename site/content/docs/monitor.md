@@ -186,8 +186,9 @@ majordomus monitor [--follow] [--for NAMES] [--sources mesh,executor,github] [--
   describes `MonitorPage` and `MonitorSignal`.
 - Cockpit: `/cockpit/monitor[?for=NAMES]` shows the newest signals and, while visible, adds
   what is new on top every five seconds. The overview and the mesh page link it.
-- Session start: the briefing prints a `Monitor:` line under `Mesh:`, giving the count of the
-  last hour, the signals for you, and those that ask for attention.
+- Session start: the briefing prints a `Monitor:` line under `Mesh:` and the mesh drawn
+  beneath it (I4938), giving the count of the last hour, the signals for you, and those that
+  ask for attention.
 - `majordomus context`: the `WHAT HAPPENED` section carries the same lines.
 
 ## What it is not

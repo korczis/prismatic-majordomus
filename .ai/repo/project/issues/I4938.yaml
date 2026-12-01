@@ -1,0 +1,51 @@
+id: I4938
+milestone: every-session-joins-the-mesh
+title: "The mesh is drawn once and shown on entry: `mesh.graph` draws machines, links, who works where and the fold as text, and the direnv banner, the session briefing, `/ui/mesh` and `majordomus mesh graph` all show that one drawing"
+slug: the-mesh-is-drawn-on-entry
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Add the capability `mesh.graph` (MCP `majordomus_mesh_graph`, HTTP GET /api/v1/mesh/graph, loopback only) whose answer is the mesh drawn as text by one pure renderer, `mesh::graph::draw`, over the peer tree and the fold's summary: a header (machines, runtimes, live runtimes, active sessions, digest), the topology with the healthiest link from here to each machine and its round trip, who works where (machine, live runtime, active session with worker, issue, open review and claims held; expired runtimes counted, not drawn) and the fold as bars. `form=compact` is one line per machine and one for the fold; `ascii=true` uses ASCII alone; `width` bounds every line. Show that drawing, unchanged, on every surface a person or a session meets the mesh by: `majordomus mesh graph` prints it; `env enter` (direnv) draws the compact form under the banner's box and its header in the short form, asked of the server only when the probe found it answering and within 250 ms; the provider start briefing carries the compact form under its Mesh line; `/ui/mesh` opens with it."
+why: "On 2026-12-01 the owner asked a session to join the mesh and draw the session as an ASCII graph, read the drawing and asked for it to be shown automatically on entry and on every surface. Until now the mesh was told as JSON (`mesh.peers`, `mesh.state`: 50-170 kB for five machines and 96 runtimes) or as a list (`majordomus mesh peers`), and no entry surface said who works where: a worker learned it only by asking, and a person by reading a force-directed graph in a browser."
+current_state: "Measured at origin/master cbbca8e33af. `mesh.peers` and `mesh.state` answer the tree and the summary (apps/majordomus-cli/src/capability/builtin/mesh.rs); `majordomus mesh peers` renders a list (apps/majordomus-cli/src/commands/mesh.rs render_peers). The entry banner (apps/majordomus-cli/src/environment/render.rs) and the briefing (lib/derive.sh mj_derive_briefing_body) say whether the mesh is active and nothing about who is on it. `/ui/mesh` (apps/majordomus-cli/src/ui/mesh.rs) draws a force graph and tables."
+desired_state: "Every surface that shows the mesh as a picture shows the text `mesh.graph` draws, and no surface draws the mesh of its own; entry and the briefing carry it without a request from the person, and say nothing rather than wait when the server does not answer in time."
+scope:
+  - ".ai/repo/project/issues/I4938.yaml"
+  - ".ai/repo/rules/project/the-mesh-is-drawn-once.v1.md"
+  - "apps/majordomus-cli/src/mesh/graph.rs"
+  - "apps/majordomus-cli/src/mesh/mod.rs"
+  - "apps/majordomus-cli/src/capability/builtin/mesh.rs"
+  - "apps/majordomus-cli/src/commands/mesh.rs"
+  - "apps/majordomus-cli/src/cli.rs"
+  - "apps/majordomus-cli/src/environment/mod.rs"
+  - "apps/majordomus-cli/src/environment/resolve.rs"
+  - "apps/majordomus-cli/src/environment/render.rs"
+  - "apps/majordomus-cli/src/ui/mesh.rs"
+  - "share/ui/src/ui.css"
+  - "lib/derive.sh"
+  - "docs/MESH.md"
+  - "docs/ENTRY.md"
+  - "docs/MONITOR.md"
+non_scope:
+  - "apps/majordomus-cli/src/commands/env.rs, bin/majordomus-env, lib/capture.sh, lib/common.sh: claimed by I4930 (PR #3341); entry reaches the drawing through the snapshot, not through env.rs"
+  - "A colour drawing, or a drawing of one session's history over time"
+  - "Changing what `mesh.peers` or `mesh.state` answer"
+depends_on: []
+acceptance_criteria:
+  - "`mesh.graph` over a three-machine fixture names every machine, the link from here to each with its round trip, every active session with its claims held and its open review, counts expired runtimes without drawing them, and draws the fold's sessions, claims, overlaps, reviews and untaken handovers"
+  - "No line of any form, alphabet and width from 40 to 400 is wider than the width asked; the ASCII form holds no character outside ASCII; a peer's escape sequence never reaches the output"
+  - "Without a summary the drawing says nothing about the fold; with the mesh inactive it says so and why, in one line"
+  - "The full entry banner carries the compact drawing under its box within the box's width, the short form carries its header alone, an ASCII terminal gets ASCII, and a snapshot with no drawing draws nothing about the mesh"
+  - "`/ui/mesh` opens with the drawing in a block that keeps its shape, escapes a peer's markup, and says so when `mesh.graph` could not answer"
+  - "Negative control: before the change `majordomus mesh graph` is an unknown subcommand and `majordomus_mesh_graph` no tool"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml mesh::graph"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml environment::render"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml ui::mesh"
+  - "bin/majordomus plan validate"
+  - "bin/majordomus shell check"
+evidence_required:
+  - "the_full_drawing_names_every_machine_link_and_active_session"
+  - "the_mesh_is_drawn_under_the_box_within_its_width"
+  - "the_screen_opens_with_the_mesh_drawn_as_text"
+created_at: 2026-12-01

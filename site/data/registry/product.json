@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.4.0"
   },
-  "fingerprint": "d4bdbdecb8a86fa1390ce69defaafacff68c8c6ca708f0c1cbed5323661d4c46",
+  "fingerprint": "d348c1ce4b9ba25c9f9e6aad30301251fea1599dbeb2c33382fa3addbf73e278",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -1162,7 +1162,7 @@
         "use_cases": 6,
         "rules": 13,
         "enforced_rules": 11,
-        "capabilities": 93,
+        "capabilities": 94,
         "moments": 17
       },
       "evidence": {
@@ -3229,7 +3229,7 @@
         "use_cases": 10,
         "rules": 15,
         "enforced_rules": 14,
-        "capabilities": 156,
+        "capabilities": 157,
         "moments": 38
       },
       "evidence": {
@@ -5718,6 +5718,14 @@
               "cli": "majordomus mesh firewall apply"
             },
             {
+              "id": "mesh.graph",
+              "title": "The mesh, drawn",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_graph",
+              "route": "GET /api/v1/mesh/graph"
+            },
+            {
               "id": "mesh.handover.consume",
               "title": "Consume a handover from the mesh",
               "kind": "command",
@@ -6005,10 +6013,10 @@
         "reasoning"
       ],
       "counts": {
-        "capabilities": 33,
-        "mcp_tools": 28,
+        "capabilities": 34,
+        "mcp_tools": 29,
         "mcp_resources": 2,
-        "http_routes": 30,
+        "http_routes": 31,
         "cli_paths": 10,
         "commands": 0,
         "objects": 1,
@@ -8109,7 +8117,7 @@
       "kind_refs": [
         {
           "name": "rule",
-          "objects": 193
+          "objects": 194
         }
       ],
       "rule_refs": [
@@ -8485,11 +8493,11 @@
       "counts": {
         "capabilities": 7,
         "mcp_tools": 5,
-        "mcp_resources": 195,
+        "mcp_resources": 196,
         "http_routes": 7,
         "cli_paths": 4,
         "commands": 5,
-        "objects": 193,
+        "objects": 194,
         "rules": 7,
         "enforced_rules": 7,
         "docs": 2,
@@ -9824,6 +9832,14 @@
               "cli": "majordomus mesh firewall apply"
             },
             {
+              "id": "mesh.graph",
+              "title": "The mesh, drawn",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_graph",
+              "route": "GET /api/v1/mesh/graph"
+            },
+            {
               "id": "mesh.handover.consume",
               "title": "Consume a handover from the mesh",
               "kind": "command",
@@ -10552,10 +10568,10 @@
       ],
       "backlinks": [],
       "counts": {
-        "capabilities": 73,
-        "mcp_tools": 64,
+        "capabilities": 74,
+        "mcp_tools": 65,
         "mcp_resources": 9,
-        "http_routes": 68,
+        "http_routes": 69,
         "cli_paths": 26,
         "commands": 0,
         "objects": 1,
@@ -11121,6 +11137,14 @@
               "kind": "command",
               "stability": "experimental",
               "cli": "majordomus mesh firewall apply"
+            },
+            {
+              "id": "mesh.graph",
+              "title": "The mesh, drawn",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_graph",
+              "route": "GET /api/v1/mesh/graph"
             },
             {
               "id": "mesh.handover.consume",
@@ -12065,10 +12089,10 @@
         "observatory"
       ],
       "counts": {
-        "capabilities": 115,
-        "mcp_tools": 103,
+        "capabilities": 116,
+        "mcp_tools": 104,
         "mcp_resources": 18,
-        "http_routes": 109,
+        "http_routes": 110,
         "cli_paths": 50,
         "commands": 0,
         "objects": 0,
@@ -13686,7 +13710,7 @@
         },
         {
           "name": "issue",
-          "objects": 1380
+          "objects": 1381
         },
         {
           "name": "intent",
@@ -13896,11 +13920,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1600,
+        "mcp_resources": 1601,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1597,
+        "objects": 1598,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -17846,7 +17870,7 @@
       },
       {
         "id": "issue",
-        "title": "issue (1380)",
+        "title": "issue (1381)",
         "features": [
           "planning"
         ]
@@ -17909,7 +17933,7 @@
       },
       {
         "id": "rule",
-        "title": "rule (193)",
+        "title": "rule (194)",
         "features": [
           "doctrine"
         ]
@@ -18906,17 +18930,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4212,
-    "builtin": 235,
-    "declarative": 3977,
+    "capabilities": 4215,
+    "builtin": 236,
+    "declarative": 3979,
     "modules": 62,
-    "mcp_tools": 219,
-    "mcp_resources": 4035,
-    "http_routes": 223,
-    "cli_commands": 231,
+    "mcp_tools": 220,
+    "mcp_resources": 4037,
+    "http_routes": 224,
+    "cli_commands": 232,
     "shell_commands": 30,
     "kinds": 34,
-    "objects": 3977,
+    "objects": 3979,
     "by_kind": {
       "adr": 170,
       "application": 5,
@@ -18935,7 +18959,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 47,
-      "issue": 1380,
+      "issue": 1381,
       "knowledge": 238,
       "mesh-declaration": 1,
       "milestone": 121,
@@ -18944,7 +18968,7 @@
       "profile": 4,
       "prompt": 5,
       "release-record": 46,
-      "rule": 193,
+      "rule": 194,
       "scope": 1,
       "session": 95,
       "skill": 11,

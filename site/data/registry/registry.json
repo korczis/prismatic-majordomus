@@ -6,27 +6,27 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "e20dc2266cbc4a6d7c8bb134f72560eeeaa82e22ae9281bec4e9a7f46cc8ddfa",
+    "fingerprint": "d328bdde27a93baadda1c1ad3556ce95f3bc16e62af65ea8f1f3973419415f26",
     "summary": {
-      "total": 4212,
-      "builtin": 235,
-      "declarative": 3977,
+      "total": 4215,
+      "builtin": 236,
+      "declarative": 3979,
       "by_kind": {
         "command": 42,
-        "query": 193,
-        "resource": 3977
+        "query": 194,
+        "resource": 3979
       },
       "by_stability": {
         "behaviorally_verified": 155,
-        "experimental": 70,
-        "implemented": 3987
+        "experimental": 71,
+        "implemented": 3989
       },
-      "mcp_tools": 219,
-      "mcp_resources": 4035,
-      "http_routes": 223,
+      "mcp_tools": 220,
+      "mcp_resources": 4037,
+      "http_routes": 224,
       "cli_commands": 130,
       "modules": 96,
-      "benchmark_required": 189,
+      "benchmark_required": 190,
       "benchmark_waived": 46,
       "cached": 55
     },
@@ -55555,6 +55555,160 @@
         "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs"
       },
       {
+        "id": "mesh.graph",
+        "module": "mesh",
+        "kind": "query",
+        "title": "The mesh, drawn",
+        "description": "The mesh as a picture a person reads at a glance (I4938): a header (machines, runtimes, live runtimes, active sessions, digest), the topology with the healthiest link from here to each machine and its round trip, who works where (machine → live runtime → active session with its worker, issue, open review and claims held; expired runtimes counted, not drawn) and the whole fold as bars (sessions and claims by standing, overlaps, open reviews, untaken handovers, runtimes per machine). `form=compact` is one line per machine and one for the fold, the form the entry banner and the session briefing show. `ascii=true` uses ASCII alone; `width` bounds every line. A peer's text never reaches the terminal as a control character. Drawn from the same fold `mesh.peers` and `mesh.state` answer, so equal digests draw equal pictures.",
+        "input": {
+          "name": "GraphInput",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "form": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Form"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "`full` (the default): topology, who works where and the fold; `compact`: one line\nper machine and one for the fold."
+              },
+              "ascii": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "ASCII alone instead of box-drawing characters."
+              },
+              "width": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "uint",
+                "minimum": 0,
+                "description": "No line wider than this many characters (40-400, default 100)."
+              }
+            },
+            "description": "The input of `mesh.graph`: how the mesh is drawn.",
+            "title": "GraphInput",
+            "$defs": {
+              "Form": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "full",
+                    "description": "Topology, who works where, and the fold: the whole picture."
+                  },
+                  {
+                    "type": "string",
+                    "const": "compact",
+                    "description": "One line per machine and one for the fold: what an entry banner or a briefing can\nafford on every start."
+                  }
+                ],
+                "description": "How much of the mesh a drawing carries.\n\n```\nuse majordomus_cli::mesh::graph::Form;\n\nassert_eq!(Form::default(), Form::Full);\nassert_eq!(serde_json::to_value(Form::Compact).unwrap(), \"compact\");\n```"
+              }
+            }
+          }
+        },
+        "output": {
+          "name": "MeshGraph",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "active": {
+                "type": "boolean",
+                "description": "Whether cooperation runs; the text says why not when it does not."
+              },
+              "form": {
+                "$ref": "#/$defs/Form",
+                "description": "The form drawn."
+              },
+              "width": {
+                "type": "integer",
+                "format": "uint",
+                "minimum": 0,
+                "description": "The width no line exceeds."
+              },
+              "text": {
+                "type": "string",
+                "description": "The drawing, one line per `\\n`, no control character but the newline."
+              },
+              "digest": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The digest of the fold drawn: equal digests, equal picture."
+              }
+            },
+            "required": [
+              "active",
+              "form",
+              "width",
+              "text"
+            ],
+            "description": "The answer of `mesh.graph`: the mesh drawn as text, and what it was drawn from.",
+            "title": "MeshGraph",
+            "$defs": {
+              "Form": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "full",
+                    "description": "Topology, who works where, and the fold: the whole picture."
+                  },
+                  {
+                    "type": "string",
+                    "const": "compact",
+                    "description": "One line per machine and one for the fold: what an entry banner or a briefing can\nafford on every start."
+                  }
+                ],
+                "description": "How much of the mesh a drawing carries.\n\n```\nuse majordomus_cli::mesh::graph::Form;\n\nassert_eq!(Form::default(), Form::Full);\nassert_eq!(serde_json::to_value(Form::Compact).unwrap(), \"compact\");\n```"
+              }
+            }
+          }
+        },
+        "provenance": {
+          "source": "builtin",
+          "module": "majordomus_cli::capability::builtin::mesh"
+        },
+        "exposure": {
+          "mcp": {
+            "tool": "majordomus_mesh_graph"
+          },
+          "http": {
+            "method": "GET",
+            "path": "/api/v1/mesh/graph"
+          }
+        },
+        "availability": "runtime",
+        "visibility": "public",
+        "stability": "experimental",
+        "tags": [
+          "mesh",
+          "coordination",
+          "cooperation"
+        ],
+        "benchmark": {
+          "policy": "required"
+        },
+        "cache": {
+          "policy": "disabled"
+        },
+        "execution": {
+          "effect": "read",
+          "cancellable": false,
+          "concurrency": "unrestricted",
+          "local_only": true
+        },
+        "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs"
+      },
+      {
         "id": "mesh.handover.consume",
         "module": "mesh",
         "kind": "command",
@@ -100136,7 +100290,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1380,
+        "capabilities": 1381,
         "capability_ids": []
       },
       {
@@ -100227,7 +100381,7 @@
         "description": "The mesh of this process: discovery — authenticated observations of other running Majordomus instances in one registry — and cooperation — authenticated links to trusted runtimes of the same repository, replicating sessions, claims, handovers and reviews through one journal every runtime folds into the same state. Discovery grants nothing; a link is admitted per peer, and nothing a peer sends executes anything here.",
         "stability": "experimental",
         "source": "builtin",
-        "capabilities": 33,
+        "capabilities": 34,
         "capability_ids": [
           "mesh.beat",
           "mesh.build_cache.ensure",
@@ -100241,6 +100395,7 @@
           "mesh.events",
           "mesh.firewall",
           "mesh.firewall.apply",
+          "mesh.graph",
           "mesh.handover.consume",
           "mesh.handover.publish",
           "mesh.identity",
@@ -100607,7 +100762,7 @@
         "title": "rule",
         "description": "Declarative objects of kind 'rule' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 193,
+        "capabilities": 194,
         "capability_ids": []
       },
       {
@@ -100846,7 +101001,7 @@
     ]
   },
   "index": {
-    "fingerprint": "bb17a4aa6bc95c0118e8461065da0b76778f883ff529d00107abfd12eea01b40",
+    "fingerprint": "4cb31deebbad300e7be94e3b1ac6aacef2cc6cf3e471db941655bb1345278ea7",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +101041,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 47,
-      "issue": 1380,
+      "issue": 1381,
       "knowledge": 238,
       "mesh-declaration": 1,
       "milestone": 121,
@@ -100895,7 +101050,7 @@
       "profile": 4,
       "prompt": 5,
       "release-record": 46,
-      "rule": 193,
+      "rule": 194,
       "scope": 1,
       "session": 95,
       "skill": 11,
@@ -108299,7 +108454,7 @@
         "title": "Entering the repository",
         "path": "docs/ENTRY.md",
         "source_class": "document",
-        "bytes": 15075
+        "bytes": 15468
       },
       {
         "uri": "majordomus://document/docs/ENTRY_AUDIT.md",
@@ -108461,7 +108616,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 104929
+        "bytes": 107715
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -108479,7 +108634,7 @@
         "title": "The monitor",
         "path": "docs/MONITOR.md",
         "source_class": "document",
-        "bytes": 10082
+        "bytes": 10122
       },
       {
         "uri": "majordomus://document/docs/OFFLOAD.md",
@@ -108542,7 +108697,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 152814
+        "bytes": 153165
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -111761,7 +111916,7 @@
         "identity": "lib/derive.sh",
         "path": "lib/derive.sh",
         "source_class": "library",
-        "bytes": 34007
+        "bytes": 34935
       },
       {
         "uri": "majordomus://implementation/lib/doctor.sh",
@@ -127749,6 +127904,17 @@
         "bytes": 4090
       },
       {
+        "uri": "majordomus://issue/I4938",
+        "kind": "issue",
+        "identity": "I4938",
+        "title": "The mesh is drawn once and shown on entry: `mesh.graph` draws machines, links, who works where and the fold as text, and the direnv banner, the session briefing, `/ui/mesh` and `majordomus mesh graph` all show that one drawing",
+        "description": "Add the capability `mesh.graph` (MCP `majordomus_mesh_graph`, HTTP GET /api/v1/mesh/graph, loopback only) whose answer is the mesh drawn as text by one pure renderer, `mesh::graph::draw`, over the peer tree and the fold's summary: a header (machines, runtimes, live runtimes, active sessions, digest), the topology with the healthiest link from here to each machine and its round trip, who works where (machine, live runtime, active session with worker, issue, open review and claims held; expired runtimes counted, not drawn) and the fold as bars. `form=compact` is one line per machine and one for the fold; `ascii=true` uses ASCII alone; `width` bounds every line. Show that drawing, unchanged, on every surface a person or a session meets the mesh by: `majordomus mesh graph` prints it; `env enter` (direnv) draws the compact form under the banner's box and its header in the short form, asked of the server only when the probe found it answering and within 250 ms; the provider start briefing carries the compact form under its Mesh line; `/ui/mesh` opens with it.",
+        "path": ".ai/repo/project/issues/I4938.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5404
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -136638,6 +136804,24 @@
         ]
       },
       {
+        "uri": "majordomus://rule/project.the-mesh-is-drawn-once@1",
+        "kind": "rule",
+        "identity": "project.the-mesh-is-drawn-once@1",
+        "title": "The mesh is drawn once, and shown where a session starts",
+        "description": "Every surface that shows the mesh as a picture shows the text one renderer, mesh::graph::draw behind the capability mesh.graph, drew from the peer tree and the fold; entry and the session briefing carry its compact form without being asked, bounded in time and width, and never pass a peer's control characters to a terminal.",
+        "path": ".ai/repo/rules/project/the-mesh-is-drawn-once.v1.md",
+        "section": "rules",
+        "source_class": "rule",
+        "bytes": 3752,
+        "tags": [
+          "mesh",
+          "entry",
+          "environment",
+          "ui",
+          "projection"
+        ]
+      },
+      {
         "uri": "majordomus://rule/project.the-projection-is-applied-at-landing@2",
         "kind": "rule",
         "identity": "project.the-projection-is-applied-at-landing@2",
@@ -144803,7 +144987,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1380
+      "objects": 1381
     },
     {
       "name": "knowledge",
@@ -144900,7 +145084,7 @@
         "id",
         "version"
       ],
-      "objects": 193
+      "objects": 194
     },
     {
       "name": "scope",
@@ -166101,6 +166285,160 @@
             "path": [
               "majordomus",
               "mesh",
+              "graph"
+            ],
+            "route": "/docs/cli/mesh/graph/",
+            "executable": true,
+            "usage": "majordomus mesh graph [OPTIONS]",
+            "about": "The mesh drawn: topology with each link, who works where, and the fold as bars; --compact for one line per machine (I4938)",
+            "args": [
+              {
+                "name": "compact",
+                "long": "compact",
+                "positional": false,
+                "help": "One line per machine and one for the fold",
+                "value_name": "COMPACT",
+                "takes_value": false,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "ascii",
+                "long": "ascii",
+                "positional": false,
+                "help": "ASCII alone, no box-drawing characters",
+                "value_name": "ASCII",
+                "takes_value": false,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "width",
+                "long": "width",
+                "positional": false,
+                "help": "No line wider than this (40-400; default: the terminal's width, else 100)",
+                "value_name": "WIDTH",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "repo",
+                "long": "repo",
+                "positional": false,
+                "help": "Start the search for the repository root here (default: the current directory)",
+                "value_name": "PATH",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "discovery",
+                "long": "discovery",
+                "positional": false,
+                "help": "How declarative files are enumerated",
+                "value_name": "DISCOVERY",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "vcs",
+                    "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                  },
+                  {
+                    "name": "filesystem",
+                    "help": "A walk of the work tree with the same glob semantics; untracked files included"
+                  }
+                ],
+                "defaults": [
+                  "vcs"
+                ]
+              },
+              {
+                "name": "strict",
+                "long": "strict",
+                "positional": false,
+                "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+                "value_name": "STRICT",
+                "takes_value": false,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "share",
+                "long": "share",
+                "positional": false,
+                "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+                "value_name": "DIR",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "format",
+                "long": "format",
+                "positional": false,
+                "help": "`text` for a person, `json` for a machine; both render the same answer",
+                "value_name": "FORMAT",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [
+                  {
+                    "name": "text",
+                    "help": "Lines for a person"
+                  },
+                  {
+                    "name": "json",
+                    "help": "One JSON document, deterministic"
+                  }
+                ],
+                "defaults": [
+                  "text"
+                ]
+              }
+            ],
+            "examples": [
+              {
+                "id": "mesh-graph",
+                "title": "The mesh, drawn as text",
+                "description": "The topology with the link from here to each machine, who works where and the journal folded as bars, as the entry banner, the session briefing and `/ui/mesh` show it; `--compact` is one line per machine. With no server, or with cooperation off, the answer says so and why instead of drawing an empty mesh.",
+                "argv": [
+                  "mesh",
+                  "graph",
+                  "--compact",
+                  "--ascii"
+                ],
+                "command": "majordomus mesh graph --compact --ascii",
+                "setup": [],
+                "expectation": "exits 0; prints cooperation inactive"
+              }
+            ],
+            "subcommands": []
+          },
+          {
+            "path": [
+              "majordomus",
+              "mesh",
               "peer"
             ],
             "route": "/docs/cli/mesh/peer/",
@@ -183313,6 +183651,23 @@
         "output": "FirewallReport"
       },
       {
+        "name": "majordomus_mesh_graph",
+        "id": "mesh.graph",
+        "title": "The mesh, drawn",
+        "description": "The mesh as a picture a person reads at a glance (I4938): a header (machines, runtimes, live runtimes, active sessions, digest), the topology with the healthiest link from here to each machine and its round trip, who works where (machine → live runtime → active session with its worker, issue, open review and claims held; expired runtimes counted, not drawn) and the whole fold as bars (sessions and claims by standing, overlaps, open reviews, untaken handovers, runtimes per machine). `form=compact` is one line per machine and one for the fold, the form the entry banner and the session briefing show. `ascii=true` uses ASCII alone; `width` bounds every line. A peer's text never reaches the terminal as a control character. Drawn from the same fold `mesh.peers` and `mesh.state` answer, so equal digests draw equal pictures.",
+        "kind": "query",
+        "read_only": true,
+        "effect": "read",
+        "hints": {
+          "read_only": true,
+          "destructive": false,
+          "idempotent": true,
+          "open_world": false
+        },
+        "input": "GraphInput",
+        "output": "MeshGraph"
+      },
+      {
         "name": "majordomus_mesh_handover_consume",
         "id": "mesh.handover.consume",
         "title": "Consume a handover from the mesh",
@@ -186193,6 +186548,12 @@
         "method": "GET",
         "path": "/api/v1/mesh/firewall",
         "id": "mesh.firewall",
+        "kind": "query"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/mesh/graph",
+        "id": "mesh.graph",
         "kind": "query"
       },
       {
@@ -190827,6 +191188,64 @@
         "case": "default",
         "cached": false,
         "route": "GET /api/v1/mesh/events"
+      },
+      {
+        "key": "mesh.graph|direct|full",
+        "kind": "capability",
+        "transport": "direct",
+        "id": "mesh.graph",
+        "module": "mesh",
+        "case": "full",
+        "cached": false
+      },
+      {
+        "key": "mesh.graph|direct|compact-ascii",
+        "kind": "capability",
+        "transport": "direct",
+        "id": "mesh.graph",
+        "module": "mesh",
+        "case": "compact-ascii",
+        "cached": false
+      },
+      {
+        "key": "mesh.graph|mcp|full",
+        "kind": "capability",
+        "transport": "mcp",
+        "id": "mesh.graph",
+        "module": "mesh",
+        "case": "full",
+        "cached": false,
+        "tool": "majordomus_mesh_graph"
+      },
+      {
+        "key": "mesh.graph|mcp|compact-ascii",
+        "kind": "capability",
+        "transport": "mcp",
+        "id": "mesh.graph",
+        "module": "mesh",
+        "case": "compact-ascii",
+        "cached": false,
+        "tool": "majordomus_mesh_graph"
+      },
+      {
+        "key": "mesh.graph|http|full",
+        "kind": "capability",
+        "transport": "http",
+        "id": "mesh.graph",
+        "module": "mesh",
+        "case": "full",
+        "cached": false,
+        "route": "GET /api/v1/mesh/graph"
+      },
+      {
+        "key": "mesh.graph|http|compact-ascii",
+        "kind": "capability",
+        "transport": "http",
+        "id": "mesh.graph",
+        "module": "mesh",
+        "case": "compact-ascii",
+        "cached": false,
+        "route": "GET /api/v1/mesh/graph"
       },
       {
         "key": "mesh.identity|direct|default",
@@ -197692,6 +198111,27 @@
           "reason": "destructive"
         },
         {
+          "subject": "mesh.graph",
+          "module": "mesh",
+          "transport": "direct",
+          "state": "covered",
+          "cases": 2
+        },
+        {
+          "subject": "mesh.graph",
+          "module": "mesh",
+          "transport": "mcp",
+          "state": "covered",
+          "cases": 2
+        },
+        {
+          "subject": "mesh.graph",
+          "module": "mesh",
+          "transport": "http",
+          "state": "covered",
+          "cases": 2
+        },
+        {
           "subject": "mesh.handover.consume",
           "module": "mesh",
           "transport": "direct",
@@ -200068,22 +200508,22 @@
       ],
       "tallies": {
         "direct": {
-          "required": 235,
-          "covered": 189,
+          "required": 236,
+          "covered": 190,
           "missing": 0,
           "waived": 46,
           "inapplicable": 0
         },
         "http": {
-          "required": 223,
-          "covered": 187,
+          "required": 224,
+          "covered": 188,
           "missing": 0,
           "waived": 36,
           "inapplicable": 0
         },
         "mcp": {
-          "required": 219,
-          "covered": 184,
+          "required": 220,
+          "covered": 185,
           "missing": 0,
           "waived": 35,
           "inapplicable": 0
@@ -200096,8 +200536,8 @@
           "inapplicable": 0
         },
         "total": {
-          "required": 691,
-          "covered": 574,
+          "required": 694,
+          "covered": 577,
           "missing": 0,
           "waived": 117,
           "inapplicable": 0

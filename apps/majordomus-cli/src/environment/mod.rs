@@ -597,6 +597,43 @@ pub struct RepositoryEnvironment {
     pub diagnostics: Vec<Diagnostic>,
     /// Where every field came from.
     pub provenance: Vec<FieldSource>,
+    /// The mesh drawn compactly (`mesh.graph`, I4938), as the shared server answered it
+    /// within [`MESH_BUDGET`] when a probe found the server answering. It is the server's
+    /// working state, not the repository's, so it is no part of the snapshot document, its
+    /// digest or its cache: the banner draws it under the box and nothing else reads it.
+    #[serde(skip)]
+    #[schemars(skip)]
+    pub mesh: Option<String>,
+}
+
+/// How long entry waits for the shared server to draw the mesh. A server that answered
+/// the probe and cannot draw the mesh in this long is left out of the banner rather than
+/// making every `cd` slower.
+pub const MESH_BUDGET: std::time::Duration = std::time::Duration::from_millis(250);
+
+/// The width the entry banner's mesh drawing is asked for: the box's own width.
+pub const MESH_WIDTH: usize = render::MAX_WIDTH;
+
+/// The mesh drawn compactly by the server at `base`, or `None` when it did not answer
+/// within [`MESH_BUDGET`], answered with anything but a drawing, or runs no mesh.
+pub fn mesh_drawing(base: &str, unicode: bool) -> Option<String> {
+    let target = format!(
+        "/api/v1/mesh/graph?form=compact&width={MESH_WIDTH}{}",
+        if unicode { "" } else { "&ascii=true" }
+    );
+    let reply =
+        crate::mcp::bridge::request(base, "GET", &target, &[], None, MESH_BUDGET).ok()?;
+    if reply.status != 200 {
+        return None;
+    }
+    let value: serde_json::Value = serde_json::from_str(&reply.body).ok()?;
+    if value["active"] != serde_json::Value::Bool(true) {
+        return None;
+    }
+    value["text"]
+        .as_str()
+        .map(|t| t.trim_end().to_string())
+        .filter(|t| !t.is_empty())
 }
 
 impl RepositoryEnvironment {

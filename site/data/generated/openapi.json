@@ -117,6 +117,7 @@
     "op-mesh-enrol": "docs/api/mesh/",
     "op-mesh-events": "docs/api/mesh/",
     "op-mesh-firewall": "docs/api/mesh/",
+    "op-mesh-graph": "docs/api/mesh/",
     "op-mesh-handover-consume": "docs/api/mesh/",
     "op-mesh-handover-publish": "docs/api/mesh/",
     "op-mesh-identity": "docs/api/mesh/",
@@ -638,6 +639,7 @@
     "schema-FlightMilestone": "docs/api/plan/",
     "schema-FlightRelease": "docs/api/plan/",
     "schema-Fonts": "docs/api/design/",
+    "schema-Form": "docs/api/mesh/",
     "schema-FoundBy": "docs/api/server/",
     "schema-Freshness": "docs/api/shared/",
     "schema-FundingEvidence": "docs/api/models/",
@@ -840,6 +842,7 @@
     "schema-MeshEnrolment": "docs/api/mesh/",
     "schema-MeshEvent": "docs/api/mesh/",
     "schema-MeshEvidenceState": "docs/api/shared/",
+    "schema-MeshGraph": "docs/api/mesh/",
     "schema-MeshHandoff": "docs/api/mesh/",
     "schema-MeshHandoverBrief": "docs/api/mesh/",
     "schema-MeshIdentityReport": "docs/api/mesh/",
@@ -1441,8 +1444,8 @@
   },
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
-    "operations": 223,
-    "schemas": 1153,
+    "operations": 224,
+    "schemas": 1155,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -1656,6 +1659,7 @@
     "mesh.enrol": "mesh",
     "mesh.events": "mesh",
     "mesh.firewall": "mesh",
+    "mesh.graph": "mesh",
     "mesh.handover.consume": "mesh",
     "mesh.handover.publish": "mesh",
     "mesh.identity": "mesh",
@@ -2181,6 +2185,7 @@
     "FlightMilestone": "plan",
     "FlightRelease": "plan",
     "Fonts": "design",
+    "Form": "mesh",
     "FoundBy": "server",
     "Freshness": "shared",
     "FundingEvidence": "models",
@@ -2383,6 +2388,7 @@
     "MeshEnrolment": "mesh",
     "MeshEvent": "mesh",
     "MeshEvidenceState": "shared",
+    "MeshGraph": "mesh",
     "MeshHandoff": "mesh",
     "MeshHandoverBrief": "mesh",
     "MeshIdentityReport": "mesh",
@@ -22542,6 +22548,7 @@
         "mesh.enrol",
         "mesh.events",
         "mesh.firewall",
+        "mesh.graph",
         "mesh.handover.publish",
         "mesh.handover.consume",
         "mesh.identity",
@@ -26529,6 +26536,31 @@
         "DesignReport"
       ],
       "values": [],
+      "variants": []
+    },
+    {
+      "description": "How much of the mesh a drawing carries.\n\n```\nuse majordomus_cli::mesh::graph::Form;\n\nassert_eq!(Form::default(), Form::Full);\nassert_eq!(serde_json::to_value(Form::Compact).unwrap(), \"compact\");\n```",
+      "home": "mesh",
+      "is_enum": true,
+      "name": "Form",
+      "properties": [],
+      "type": "\"full\" | \"compact\"",
+      "used_by": [
+        "mesh.graph"
+      ],
+      "used_by_schemas": [
+        "MeshGraph"
+      ],
+      "values": [
+        {
+          "description": "Topology, who works where, and the fold: the whole picture.",
+          "value": "full"
+        },
+        {
+          "description": "One line per machine and one for the fold: what an entry banner or a briefing can\nafford on every start.",
+          "value": "compact"
+        }
+      ],
       "variants": []
     },
     {
@@ -37172,6 +37204,58 @@
           "value": "evidenced"
         }
       ],
+      "variants": []
+    },
+    {
+      "description": "The answer of `mesh.graph`: the mesh drawn as text, and what it was drawn from.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "MeshGraph",
+      "properties": [
+        {
+          "description": "Whether cooperation runs; the text says why not when it does not.",
+          "name": "active",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "The form drawn.",
+          "name": "form",
+          "refs": [
+            "Form"
+          ],
+          "required": true,
+          "type": "Form"
+        },
+        {
+          "description": "The width no line exceeds.",
+          "name": "width",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "The drawing, one line per `\\n`, no control character but the newline.",
+          "name": "text",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The digest of the fold drawn: equal digests, equal picture.",
+          "name": "digest",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "mesh.graph"
+      ],
+      "used_by_schemas": [],
+      "values": [],
       "variants": []
     },
     {
@@ -76181,6 +76265,97 @@
           "result_schema": "FirewallReport",
           "stability": "experimental",
           "summary": "The host firewall, as the mesh needs it"
+        },
+        {
+          "benchmark": "required",
+          "benchmark_reason": "",
+          "body_examples": [],
+          "body_schema": "",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "",
+          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/mesh/graph?form=compact&ascii=true&width=80\"",
+          "description": "The mesh as a picture a person reads at a glance (I4938): a header (machines, runtimes, live runtimes, active sessions, digest), the topology with the healthiest link from here to each machine and its round trip, who works where (machine → live runtime → active session with its worker, issue, open review and claims held; expired runtimes counted, not drawn) and the whole fold as bars (sessions and claims by standing, overlaps, open reviews, untaken handovers, runtimes per machine). `form=compact` is one line per machine and one for the fold, the form the entry banner and the session briefing show. `ascii=true` uses ASCII alone; `width` bounds every line. A peer's text never reaches the terminal as a control character. Drawn from the same fold `mesh.peers` and `mesh.state` answer, so equal digests draw equal pictures.",
+          "home": "mesh",
+          "id": "mesh.graph",
+          "kind": "query",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_mesh_graph",
+          "method": "GET",
+          "parameters": [
+            {
+              "description": "`full` (the default): topology, who works where and the fold; `compact`: one line\nper machine and one for the fold.",
+              "examples": [
+                {
+                  "case": "compact-ascii",
+                  "value": "\"compact\""
+                }
+              ],
+              "name": "form",
+              "required": false,
+              "type": "Form | null"
+            },
+            {
+              "description": "ASCII alone instead of box-drawing characters.",
+              "examples": [
+                {
+                  "case": "compact-ascii",
+                  "value": "true"
+                }
+              ],
+              "name": "ascii",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "description": "No line wider than this many characters (40-400, default 100).",
+              "examples": [
+                {
+                  "case": "compact-ascii",
+                  "value": "80"
+                }
+              ],
+              "name": "width",
+              "required": false,
+              "type": "integer (uint)"
+            }
+          ],
+          "path": "/api/v1/mesh/graph",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::mesh",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "The mesh, drawn: the result.",
+              "schema": "MeshGraph",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "MeshGraph",
+          "stability": "experimental",
+          "summary": "The mesh, drawn"
         },
         {
           "benchmark": "waived",
