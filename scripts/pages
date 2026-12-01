@@ -86,6 +86,10 @@
 #                                         each: surface, mount, artifact, producer, marker.
 #                                         The mount is the topology's. 12 when a declared
 #                                         surface has no mount there or the entry is not whole
+#   scripts/pages size-budget             how many bytes a published tree may hold (deploy.size):
+#                                         one tab-separated row, warn then refuse. 12 when
+#                                         either is absent or not a whole number, or warn is
+#                                         not below refuse
 #   scripts/pages verify-ui [--surface ID] [--url URL] [--commit SHA] [--timeout N] [--max-pages N]
 #                                         poll the public site until the UI's snapshot it holds
 #                                         at the UI's mount is that commit's and whole: its
@@ -1288,6 +1292,25 @@ cmd_snapshots() {
   done
 }
 
+# ---------------------------------------------------------------- the bytes a publication holds
+# GitHub Pages refuses to publish a site over 1 GB, and until I4919 nothing measured the tree a
+# deploy pushed: it stood at 966.8 MB on 2026-12-01 with nobody told. The model declares the two
+# bounds (deploy.size) and this is their one reading; scripts/site-deploy measures the tree it is
+# about to commit against them. A bound that is absent or malformed is 12, never a default: a
+# deploy that cannot say what it may hold is not one that holds less.
+cmd_size_budget() {
+  local warn refuse
+  warn="$(m deploy.size.warn)"; refuse="$(m deploy.size.refuse)"
+  case "$warn$refuse" in *[!0-9]*) warn="" ;; esac
+  [ -n "$warn" ] && [ -n "$refuse" ] || {
+    echo "pages size-budget: ${MODEL#"$ROOT"/} must declare deploy.size.warn and deploy.size.refuse, each a whole number of bytes" >&2
+    return 12; }
+  [ "$warn" -lt "$refuse" ] || {
+    echo "pages size-budget: deploy.size.warn ($warn) must be below deploy.size.refuse ($refuse) in ${MODEL#"$ROOT"/}" >&2
+    return 12; }
+  printf '%s\t%s\n' "$warn" "$refuse"
+}
+
 # ---------------------------------------------------------------- the UI's snapshot, public
 # The UI is published as a snapshot read at one commit (ADR 0141), by a job of its own, placed
 # at the UI's mount by the deploy. Until this existed nothing asked the public site for it:
@@ -2141,6 +2164,7 @@ case "${1:-}" in
   verify-docs) shift; cmd_verify_docs "$@" ;;
   verify-rustdoc) shift; cmd_verify_rustdoc "$@" ;;
   snapshots)   shift; cmd_snapshots "$@" ;;
+  size-budget) shift; cmd_size_budget "$@" ;;
   verify-ui)   shift; cmd_verify_ui "$@" ;;
   release-live) shift; cmd_release_live "$@" ;;
   trends)      shift; cmd_trends "$@" ;;

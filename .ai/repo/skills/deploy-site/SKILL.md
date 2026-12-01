@@ -68,6 +68,12 @@ mkdir -p site/public/ui && cp -R target/web/ui-snapshot/. site/public/ui/
 scripts/site-deploy --skip-build
 ```
 
+Every deploy prints the bytes of the tree it would push, per top-level directory, largest
+first. GitHub Pages publishes nothing over 1 GB, so the script warns at the publication model's
+`deploy.size.warn` and refuses at `deploy.size.refuse` (`scripts/pages size-budget` prints
+both; I4919). A refusal there is not fixed by raising the bound: shrink the directory the
+breakdown names first.
+
 ## 3. Without cargo: the artifacts of the commit's Pages run
 
 The parts of a deploy that need cargo are the crate's reference and the two snapshots, and
