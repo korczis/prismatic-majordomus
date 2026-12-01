@@ -88094,6 +88094,45 @@
         }
       },
       {
+        "id": "majordomus://issue/I4941",
+        "kind": "issue",
+        "label": "I4941",
+        "summary": "A slow first sync is a timeout and not a lost link: a socket wait that runs out is reported as a timeout, a sync waits for an answerer that is ingesting its delta, and a link failing on one endpoint is dialed again through another",
+        "route": "/cockpit/objects/issue/i4941",
+        "source": ".ai/repo/project/issues/I4941.yaml",
+        "facts": {
+          "created_at": "2026-12-01",
+          "depends_on": [],
+          "evidence_required": [
+            "a_peer_that_takes_no_byte_of_the_request_is_a_send_timeout",
+            "a_silent_peer_past_its_idle_wait_is_a_timeout_and_no_refusal",
+            "a_link_failing_on_one_endpoint_is_dialed_again_through_another"
+          ],
+          "milestone": "mesh-connectivity",
+          "non_scope": [
+            "Naming the endpoint candidates a link tried and why: I3187",
+            "Advertising only the addresses a server has now: I4013",
+            "Pacing the first sync with a smaller event budget: a later issue if 15 s proves short"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4941.yaml",
+            "apps/majordomus-cli/src/mcp/bridge.rs",
+            "apps/majordomus-cli/src/mesh/link.rs",
+            "apps/majordomus-cli/src/mesh/cooperation.rs",
+            "docs/MESH.md"
+          ],
+          "slug": "a-slow-first-sync-is-a-timeout-not-a-lost-link",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml mcp::bridge",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml mesh::cooperation",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --doc mesh::link"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -160480,6 +160519,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4941",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4941",
+        "target": "majordomus://milestone/mesh-connectivity",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -173596,8 +173645,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4690,
-      "edges": 10564,
+      "nodes": 4691,
+      "edges": 10566,
       "acyclic": false,
       "truncated": false
     }
