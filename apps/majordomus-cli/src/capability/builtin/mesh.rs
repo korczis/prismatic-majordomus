@@ -34,7 +34,7 @@ use crate::mesh::journal::{
     StreamLiveness,
 };
 use crate::mesh::link::{LinkReply, RefusalCode, Signed, HELLO_PATH, SYNC_PATH};
-use crate::mesh::page::{self, ClaimBrief, Query, Summary, View};
+use crate::mesh::page::{self, ClaimBrief, FilterMatch, Query, Summary, View};
 use crate::mesh::records::{
     select as select_records, RecordKind, RecordList, RecordQuery, RecordWrite, RecordWriteAnswer,
 };
@@ -807,6 +807,10 @@ pub struct PeerTree {
     /// The digest of the cooperation state: equal digests, equal state.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub digest: Option<String>,
+    /// What the filters kept, when any narrowed the answer: an empty tree that says so is
+    /// the filter's doing, not an empty mesh (I4928).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter: Option<FilterMatch>,
 }
 
 fn rank(l: StreamLiveness) -> u8 {
@@ -820,7 +824,9 @@ fn rank(l: StreamLiveness) -> u8 {
 /// Build the peer tree from a running cooperation, narrowed and viewed as `query` asks. The
 /// summary view keeps every runtime and only the active sessions, each with its claims
 /// counted rather than listed and its intent cut; the full view is every session with every
-/// claim. Either way the digest is the whole fold's.
+/// claim. Either way the digest is the whole fold's. The runtimes listed are the ones the
+/// query's `runtime` admits, by the predicate that narrows the sessions and claims (I4928):
+/// a caller resolves the filter first ([`Query::resolve_runtime`]), as `mesh.peers` does.
 pub fn peer_tree(c: &Cooperation, query: &Query) -> PeerTree {
     let status = c.status();
     let whole = c.state();
@@ -861,6 +867,8 @@ pub fn peer_tree(c: &Cooperation, query: &Query) -> PeerTree {
     for key in links.keys() {
         touch(key, StreamLiveness::Expired, None);
     }
+    // the runtimes the filter admits, by the one predicate the sessions and claims meet
+    runtimes.retain(|key, _| query.admits_runtime(key));
     for (key, node) in runtimes.iter_mut() {
         node.link = links.get(key).cloned();
     }
@@ -955,6 +963,7 @@ pub fn peer_tree(c: &Cooperation, query: &Query) -> PeerTree {
     }
     let mut machines: Vec<MachineNode> = machines.into_values().collect();
     crate::order::canonical(&mut machines);
+    let listed = machines.iter().map(|m| m.runtimes.len()).sum();
     PeerTree {
         active: status.active,
         view: query.view(),
@@ -964,12 +973,47 @@ pub fn peer_tree(c: &Cooperation, query: &Query) -> PeerTree {
         machines,
         refused: status.refused,
         digest: Some(whole.digest),
+        filter: page::matched(query, &state, listed),
+    }
+}
+
+/// `query` with its `runtime` resolved against every runtime the unfiltered peer tree lists,
+/// by the machine name that tree shows; a value naming no runtime or machine, or several
+/// machines, is refused with the machines known here (I4928). A query without `runtime`
+/// costs nothing.
+fn resolved(c: &Cooperation, query: Query) -> Result<Query, CapabilityError> {
+    if query.runtime.is_none() {
+        return Ok(query);
+    }
+    let known: Vec<(String, String)> = peer_tree(c, &Query::default())
+        .machines
+        .into_iter()
+        .flat_map(|m| {
+            let name = m.name;
+            m.runtimes
+                .into_iter()
+                .map(move |r| (r.runtime, name.clone()))
+        })
+        .collect();
+    query.resolve_runtime(&known).map_err(refused)
+}
+
+/// A refused filter as a capability error: a value that names nothing is not found, one that
+/// names several machines is an input to make precise.
+fn refused(refusal: page::FilterRefusal) -> CapabilityError {
+    match refusal {
+        page::FilterRefusal::UnknownRuntime { .. } => {
+            CapabilityError::NotFound(refusal.to_string())
+        }
+        page::FilterRefusal::AmbiguousRuntime { .. } => {
+            CapabilityError::InvalidInput(refusal.to_string())
+        }
     }
 }
 
 fn mesh_peers(ctx: &Context, query: Query) -> Result<PeerTree, CapabilityError> {
     Ok(match ctx.mesh.cooperation() {
-        Some(c) => peer_tree(&c, &query),
+        Some(c) => peer_tree(&c, &resolved(&c, query)?),
         None => PeerTree {
             active: false,
             view: query.view(),
@@ -979,6 +1023,7 @@ fn mesh_peers(ctx: &Context, query: Query) -> Result<PeerTree, CapabilityError> 
             machines: Vec::new(),
             refused: Vec::new(),
             digest: None,
+            filter: None,
         },
     })
 }
@@ -1105,6 +1150,10 @@ pub struct MeshStateAnswer {
     /// not read as one with why (I2671); absent when the journal holds none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub build_cache: Option<crate::mesh::build_cache::offer::OfferReading>,
+    /// What the filters kept, when any narrowed the answer: an empty answer that says so is
+    /// the filter's doing, not an empty mesh (I4928).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter: Option<FilterMatch>,
 }
 
 fn mesh_state(ctx: &Context, query: Query) -> Result<MeshStateAnswer, CapabilityError> {
@@ -1118,8 +1167,10 @@ fn mesh_state(ctx: &Context, query: Query) -> Result<MeshStateAnswer, Capability
             state: None,
             streams: Vec::new(),
             build_cache: None,
+            filter: None,
         });
     };
+    let query = resolved(&c, query)?;
     let state = page::narrow(&c.state(), &query);
     let build_cache =
         Some(c.build_cache_offers()).filter(|r| !(r.offers.is_empty() && r.ignored.is_empty()));
@@ -1133,6 +1184,7 @@ fn mesh_state(ctx: &Context, query: Query) -> Result<MeshStateAnswer, Capability
             last_beat_ms,
         })
         .collect();
+    let filter = page::matched(&query, &state, streams.len());
     Ok(match view {
         View::Summary => {
             let beats: Vec<_> = streams
@@ -1148,6 +1200,7 @@ fn mesh_state(ctx: &Context, query: Query) -> Result<MeshStateAnswer, Capability
                 // the streams are the summary's runtimes, told once
                 streams: Vec::new(),
                 build_cache,
+                filter,
             }
         }
         View::Full => MeshStateAnswer {
@@ -1158,6 +1211,7 @@ fn mesh_state(ctx: &Context, query: Query) -> Result<MeshStateAnswer, Capability
             state: Some(state),
             streams,
             build_cache,
+            filter,
         },
     })
 }
@@ -2261,7 +2315,7 @@ pub fn module() -> ModuleDescriptor {
             capability! {
                 id: "mesh.peers",
                 title: "Who cooperates, machine by machine",
-                description: "Machine → runtime → session → claim: every runtime this one is linked to or has heard through the journal, grouped by machine, local first; each runtime with its liveness, the milliseconds since its beat rose, its link and its newest live claim. The default `summary` view lists only the active sessions, each with its live claims counted and its intent cut; `view=full` lists every session with every claim. `session` and `runtime` narrow either. Remote and local runtimes share one shape, and the whole fold's digest closes the answer: equal digests, equal state.",
+                description: "Machine → runtime → session → claim: every runtime this one is linked to or has heard through the journal, grouped by machine, local first; each runtime with its liveness, the milliseconds since its beat rose, its link and its newest live claim. The default `summary` view lists only the active sessions, each with its live claims counted and its intent cut; `view=full` lists every session with every claim. `session` and `runtime` narrow either, the machines listed with the sessions; a `runtime` naming no runtime or machine is refused with the machines known here, and a narrowed answer says in `filter` what it kept. Remote and local runtimes share one shape, and the whole fold's digest closes the answer: equal digests, equal state.",
                 input: Query,
                 output: PeerTree,
                 stability: Stability::Experimental,
@@ -2287,7 +2341,7 @@ pub fn module() -> ModuleDescriptor {
             capability! {
                 id: "mesh.state",
                 title: "The state every linked runtime converges on",
-                description: "The journal folded. The default `summary` view is bounded whatever the history: sessions and claims counted by standing, each runtime with its liveness, its counts and its newest live claim, the open review requests and the handovers nobody has taken, and the digest two runtimes compare. `view=full` is every session, every claim with its standing (held, released, expired, conflicted with its winner), the advisory overlaps, every handover with who consumed it, every review request with its answers, and every stream's liveness on this runtime's clock. `claims=live`, `after` (a Lamport stamp), `session` and `runtime` narrow either view; the digest is always the whole fold's.",
+                description: "The journal folded. The default `summary` view is bounded whatever the history: sessions and claims counted by standing, each runtime with its liveness, its counts and its newest live claim, the open review requests and the handovers nobody has taken, and the digest two runtimes compare. `view=full` is every session, every claim with its standing (held, released, expired, conflicted with its winner), the advisory overlaps, every handover with who consumed it, every review request with its answers, and every stream's liveness on this runtime's clock. `claims=live`, `after` (a Lamport stamp), `session` and `runtime` narrow either view, and a narrowed answer says in `filter` what it kept; a `runtime` naming no runtime or machine is refused with the machines known here. The digest is always the whole fold's.",
                 input: Query,
                 output: MeshStateAnswer,
                 stability: Stability::Experimental,
@@ -3032,6 +3086,83 @@ mod tests {
             missing.reason.as_deref(),
             Some("no runtime nobody is linked or heard here")
         );
+    }
+
+    /// I4928: a runtime filter names this machine by its runtime key, its node id, its
+    /// display prefix or its name, and narrows the machines listed with the sessions; one
+    /// that names nothing is refused naming the machines known here, on `mesh.peers` and on
+    /// `mesh.state` alike, never answered as an empty mesh.
+    #[test]
+    fn a_runtime_filter_that_names_nothing_is_refused_and_one_that_names_a_machine_narrows() {
+        let (_repo, ctx) = context(false);
+        let ask = |runtime: &str| Query {
+            runtime: Some(runtime.into()),
+            ..Query::default()
+        };
+        // without cooperation there is nothing to resolve against, and nothing is refused
+        let off = mesh_peers(&ctx, ask("bogus")).unwrap();
+        assert!(!off.active && off.machines.is_empty() && off.filter.is_none());
+        let off = mesh_state(&ctx, ask("bogus")).unwrap();
+        assert!(!off.active && off.summary.is_none() && off.filter.is_none());
+        let c = cooperation();
+        ctx.mesh.attach_cooperation(std::sync::Arc::clone(&c));
+        c.open_session(SessionInfo::named("s1", "test")).unwrap();
+        let key = c.runtime_key().to_string();
+        let node = key[..32].to_string();
+        let whole = mesh_peers(&ctx, Query::default()).unwrap();
+        assert_eq!(whole.filter, None, "nothing narrowed, nothing told");
+        let name = whole
+            .machines
+            .iter()
+            .find(|m| m.local)
+            .unwrap()
+            .name
+            .clone();
+        for runtime in [key.as_str(), node.as_str(), &node[..8], name.as_str()] {
+            let tree = mesh_peers(&ctx, ask(runtime)).unwrap();
+            let sessions = tree
+                .machines
+                .iter()
+                .flat_map(|m| &m.runtimes)
+                .flat_map(|r| &r.sessions)
+                .count();
+            assert_eq!(sessions, 1, "{runtime}: {tree:?}");
+            let filter = tree.filter.expect("a narrowed answer says what it kept");
+            assert_eq!((filter.runtimes, filter.sessions), (1, 1), "{runtime}");
+            let resolved = filter.runtime.unwrap();
+            assert!(
+                resolved == key || resolved == node,
+                "{runtime} resolved to {resolved}"
+            );
+            let state = mesh_state(&ctx, ask(runtime)).unwrap();
+            assert_eq!(state.summary.unwrap().sessions.active, 1, "{runtime}");
+            assert_eq!(state.filter.map(|f| f.sessions), Some(1), "{runtime}");
+        }
+        let answers = [
+            mesh_peers(&ctx, ask("bogus")).map(|_| ()),
+            mesh_state(&ctx, ask("bogus")).map(|_| ()),
+        ];
+        for answer in answers {
+            match answer {
+                Err(CapabilityError::NotFound(why)) => {
+                    assert!(why.starts_with("unknown_runtime: `bogus`"), "{why}");
+                    assert!(why.contains(&node), "names the machines known here: {why}");
+                }
+                other => panic!("a filter that names nothing is refused: {other:?}"),
+            }
+        }
+        // the listing meets the predicate the sessions meet: a machine nobody runs is not listed
+        let elsewhere = peer_tree(&c, &ask(&"0".repeat(32)));
+        assert!(elsewhere.machines.is_empty(), "{elsewhere:?}");
+        let told = elsewhere.filter.map(|f| (f.runtimes, f.sessions, f.claims));
+        assert_eq!(told, Some((0, 0, 0)));
+        // a value naming two machines asks to be made precise rather than not found
+        let twins = page::FilterRefusal::AmbiguousRuntime {
+            asked: "twin".into(),
+            machines: vec!["twin (a)".into(), "twin (b)".into()],
+        };
+        assert!(matches!(refused(twins), CapabilityError::InvalidInput(m)
+            if m.starts_with("ambiguous_runtime: `twin` names 2 machines")));
     }
 
     #[test]

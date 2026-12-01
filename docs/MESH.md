@@ -407,7 +407,7 @@ capabilities take one input (`apps/majordomus-cli/src/mesh/page.rs`, I2414):
 | `claims` | `all` (default), `live` | Only the claims still held; their overlaps follow them. |
 | `after` | a Lamport stamp | Only sessions, claims and handovers that moved after it. |
 | `session` | a key or a bare id | Only what that session holds, opened or took. |
-| `runtime` | `<node>-<runtime>` or a node id | Only that runtime, or every runtime of that machine. |
+| `runtime` | `<node>-<runtime>`, a node id, its first 8+ characters, or a machine's name | Only that runtime, or every runtime of that machine; a value naming nothing is refused (below). |
 | `kind` | `sessions`, `claims`, `overlaps`, `handovers`, `reviews` | Only that collection; the others answer empty. |
 | `limit` | a count | At most that many of each collection, the newest by Lamport stamp, in the fold's order. |
 | `open` | `true` | Only what is still open: active sessions, live claims, review requests nobody has answered, handovers nobody has taken. |
@@ -419,6 +419,19 @@ compare. `majordomus mesh state` and `mesh peers` take the same input as `--full
 `--matching`. A server older than this input
 refuses it as invalid; the readers in this repository that need the fold (the integration
 lease's claims, the mesh-review advisor) ask again without it, and the answer is the same.
+
+A filter that matches nothing must not read as an empty mesh (I4928). On 2026-12-01
+`runtime=641bdb94` — the `name` every answer shows for a machine without a card — answered no
+sessions while still listing all five machines, exactly as `runtime=bogus` did, and a worker
+reading that concludes it is not in the mesh. So `runtime` is resolved before anything is
+narrowed (`Query::resolve_runtime`): a runtime key stays, a node id, a prefix of eight or more
+characters or a machine's name (ignoring case) becomes that machine's node id, and anything
+else is refused — `unknown_runtime` (not found) naming every machine known here as
+`<name> (<node id>)`, or `ambiguous_runtime` when a name or prefix fits several. The machines
+`mesh.peers` lists meet the same predicate as its sessions and claims. Every answer a filter
+narrowed carries `filter`: what `runtime` resolved to and how many runtimes, sessions and
+claims were kept; `session` and `matching` are never refused (a lease asks for its session
+before it exists), so their empty answers say `"sessions": 0` there instead of nothing.
 
 ## Claims and leases
 
