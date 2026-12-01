@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `2d9b33a2536d`.
+Generated from canonical inputs `febf665ba441`.
 
 ## Milestones
 
@@ -552,7 +552,7 @@ Generated from canonical inputs `2d9b33a2536d`.
 - `I4808` (a-second-adopter-is-served, wave 0) — The allocator reserves line-prefixed plan ids as well as I<nnnn>, from the prefixes an adopter's plan declares
 - `I4876` (mesh-journal-converges, wave 0) — A capacity refusal names the node at its limit and the limit that refused, not only the relay
 - `I4899` (automation, wave 0) — A background watcher is a bounded bash script: scripts/wait-until replaces zsh wait loops whose trap 'kill 0' re-signals its own group and grows without bound
-- `I4902` (a-session-proceeds-through-the-mesh, wave 0) — The cooperation rule says that a checkout another session works in, and the server its sessions attach to, are moved only after the board is told, so 'brought current without asking' no longer reads as licence to move the primary checkout under its workers
+- `I4902` (a-session-proceeds-through-the-mesh, wave 0) — The cooperation rule says a checkout another session works in, and the server its sessions attach to, move only after the board is told, so 'brought current without asking' is no licence to move the primary checkout under its workers
 - `I4903` (a-change-is-judged-in-minutes, wave 0) — The pre-push's ui check is bounded by what the push changed: a local site build under site/public or target/web is not re-read page by page on every push, and the check says which trees it read and how many pages
 - `I4905` (a-visitor-understands-and-checks-majordomus, wave 0) — Which built page is indexable is decided once, and the sitemap writer, homepage-check and the share-contract check all read that one decision
 - `I4918` (landing-survives-any-session, wave 0) — A train member that GitHub reports DIRTY only on merge=derived paths is train-ready: the integration assessment says so and names the paths, instead of asking for master to be merged in

@@ -187,7 +187,7 @@ expect_grep 'ACCEPTED  the collision above is accepted by the label collision:ac
 # question passes, naming the claimant as related work rather than as a collision.
 g checkout -q -b feature/pr-supersedes origin/feature/pr
 g merge -q -s ours --no-edit origin/feature/claimant
-[ "$(g rev-parse HEAD^{tree})" = "$(g rev-parse origin/feature/pr^{tree})" ] \
+[ "$(g rev-parse 'HEAD^{tree}')" = "$(g rev-parse 'origin/feature/pr^{tree}')" ] \
   || { echo "    merge -s ours changed the tree"; exit 1; }
 g push -q origin feature/pr-supersedes
 g checkout -q master
