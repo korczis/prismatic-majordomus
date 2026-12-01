@@ -255,7 +255,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4331` | shares apps/majordomus-cli/src/pack/mod.rs with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I4331` | shares test/cases/4331_pack_build_output_is_ignored_or_refused.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4333` | shares share/schemas/majordomus/policy/policy.v1.schema.json with I4336; they may not run concurrently |
-| WARN | `scope_conflict` | `I4333` | shares apps/majordomus-cli/src/worktree with I4346; they may not run concurrently |
 | WARN | `scope_conflict` | `I4333` | shares apps/majordomus-cli/src/plan.rs with I4350; they may not run concurrently |
 | WARN | `scope_conflict` | `I4333` | shares lib/common.sh with I4410; they may not run concurrently |
 | WARN | `scope_conflict` | `I4333` | shares lib/common.sh with I4411; they may not run concurrently |

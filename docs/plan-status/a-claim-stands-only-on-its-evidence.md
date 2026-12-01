@@ -59,7 +59,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3083` | shares docs/WORKTREES.md with I4002; they may not run concurrently |
 | WARN | `scope_conflict` | `I3083` | shares .ai/repo/adrs/0021-the-branch-to-worktree-topology-is-derived-from-git-identity-and-enfor.md with I4307; they may not run concurrently |
 | WARN | `scope_conflict` | `I3083` | shares docs/WORKTREES.md with I4333; they may not run concurrently |
-| WARN | `scope_conflict` | `I3083` | shares docs/WORKTREES.md with I4346; they may not run concurrently |
 | WARN | `scope_conflict` | `I3083` | shares docs/WORKTREES.md with I4418; they may not run concurrently |
 | WARN | `scope_conflict` | `I3083` | shares lib/capture.sh with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I3083` | shares .ai/repo/adrs/0021-the-branch-to-worktree-topology-is-derived-from-git-identity-and-enfor.md with I4481; they may not run concurrently |
@@ -292,7 +291,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3123` | shares share/allow/profile.txt with I3167; they may not run concurrently |
 | WARN | `scope_conflict` | `I3123` | shares lib/finish.sh with I3309; they may not run concurrently |
 | WARN | `scope_conflict` | `I3123` | shares test/cases/06_finish.sh with I3318; they may not run concurrently |
-| WARN | `scope_conflict` | `I3123` | shares share/allow/profile.txt with I3395; they may not run concurrently |
 | WARN | `scope_conflict` | `I3123` | shares test/cases/06_finish.sh with I3448; they may not run concurrently |
 | WARN | `scope_conflict` | `I3123` | shares test/cases/06_finish.sh with I3607; they may not run concurrently |
 | WARN | `scope_conflict` | `I3123` | shares docs/SCHEMAS.md with I4263; they may not run concurrently |

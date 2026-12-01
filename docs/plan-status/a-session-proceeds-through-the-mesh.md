@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-session-proceeds-through-the-mesh](https://majordomus.dev/plan/a-session-proceeds-through-the-mesh/) | ACTIVE | 1/19 | 13 | 5 | 0 | 0 | 0 | A session asks /proceed what to do, receives one idempotent work order derived from intent_realization and the claim-aware plan, takes it under a mesh claim held by the run, starts it once, reports it and schedules its own next step until the intent is met; /watchdog wakes, hands over and reaps a stalled loop from deadlines; heavy work shares the machine through one slot. |
+| [a-session-proceeds-through-the-mesh](https://majordomus.dev/plan/a-session-proceeds-through-the-mesh/) | ACTIVE | 2/19 | 12 | 5 | 0 | 0 | 0 | A session asks /proceed what to do, receives one idempotent work order derived from intent_realization and the claim-aware plan, takes it under a mesh claim held by the run, starts it once, reports it and schedules its own next step until the intent is met; /watchdog wakes, hands over and reaps a stalled loop from deadlines; heavy work shares the machine through one slot. |
 
 ## Issues
 
@@ -23,7 +23,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4005](https://majordomus.dev/plan/i4005/) | BLOCKED | 3 | I4003 | Proceed.step answers one idempotent work order |
 | [I4006](https://majordomus.dev/plan/i4006/) | READY | 0 | — | Machine.slot is a counting machine-wide slot for heavy work |
 | [I4007](https://majordomus.dev/plan/i4007/) | READY | 0 | — | An idle serve exits by itself after a bound |
-| [I4008](https://majordomus.dev/plan/i4008/) | READY | 0 | — | A push that only deletes refs runs no plan in the pre-push hook |
+| [I4008](https://majordomus.dev/plan/i4008/) | DONE | 0 | — | A push that only deletes refs runs no plan in the pre-push hook |
 | [I4009](https://majordomus.dev/plan/i4009/) | BLOCKED | 4 | I4005, I3182 | /watchdog reads liveness and runs wake, handover, reap |
 | [I4668](https://majordomus.dev/plan/i4668/) | READY | 0 | — | doctor names every heavy process group that no session, claim, run record or declared service accounts for, with the inbound SSH peer that started it, and the owner pauses one through a governed command |
 | [I4670](https://majordomus.dev/plan/i4670/) | BLOCKED | 1 | I4006 | A machine slot's holder is a typed record: one command hands it to another session, it is given back when no build of its holder is alive, and doctor names a slot held idle |
@@ -50,7 +50,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/capability/builtin with I4330; they may not run concurrently |
 | WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/worktree with I4333; they may not run concurrently |
 | WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/capability/builtin with I4343; they may not run concurrently |
-| WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/capability/builtin with I4346; they may not run concurrently |
 | WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/capability/builtin with I4349; they may not run concurrently |
 | WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/capability/builtin with I4417; they may not run concurrently |
 | WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/worktree with I4418; they may not run concurrently |
@@ -100,7 +99,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/capability/builtin with I4329; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/capability/builtin with I4330; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/capability/builtin with I4343; they may not run concurrently |
-| WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/capability/builtin with I4346; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/capability/builtin with I4349; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/capability/builtin with I4417; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/commands with I4418; they may not run concurrently |
@@ -156,18 +154,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4007` | shares apps/majordomus-cli/src/commands/serve.rs with I4856; they may not run concurrently |
 | WARN | `scope_conflict` | `I4007` | shares apps/majordomus-cli/src/commands/serve.rs with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I4007` | shares test/cases/4007_an_idle_serve_exits_by_itself.sh with I4865; they may not run concurrently |
-| WARN | `scope_conflict` | `I4008` | shares .githooks/pre-push with I4357; they may not run concurrently |
-| WARN | `scope_conflict` | `I4008` | shares scripts/ci/run-plan with I4468; they may not run concurrently |
-| WARN | `scope_conflict` | `I4008` | shares .githooks/pre-push with I4573; they may not run concurrently |
-| WARN | `scope_conflict` | `I4008` | shares scripts/ci/run-plan with I4588; they may not run concurrently |
-| WARN | `scope_conflict` | `I4008` | shares .githooks/pre-push with I4610; they may not run concurrently |
-| WARN | `scope_conflict` | `I4008` | shares scripts/ci/run-plan with I4630; they may not run concurrently |
-| WARN | `scope_conflict` | `I4008` | shares test/cases/4008_a_push_that_only_deletes_runs_no_plan.sh with I4849; they may not run concurrently |
-| WARN | `scope_conflict` | `I4008` | shares scripts/ci/run-plan with I4850; they may not run concurrently |
-| WARN | `scope_conflict` | `I4008` | shares test/cases/4008_a_push_that_only_deletes_runs_no_plan.sh with I4852; they may not run concurrently |
-| WARN | `scope_conflict` | `I4008` | shares test/cases/4008_a_push_that_only_deletes_runs_no_plan.sh with I4853; they may not run concurrently |
-| WARN | `scope_conflict` | `I4008` | shares test/cases/4008_a_push_that_only_deletes_runs_no_plan.sh with I4859; they may not run concurrently |
-| WARN | `scope_conflict` | `I4008` | shares test/cases/4008_a_push_that_only_deletes_runs_no_plan.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4668` | shares lib/doctor.sh with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I4668` | shares lib/doctor.sh with I4671; they may not run concurrently |
 | WARN | `scope_conflict` | `I4668` | shares lib/doctor.sh with I4673; they may not run concurrently |
