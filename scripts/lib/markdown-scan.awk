@@ -10,6 +10,9 @@
 # must agree on what a link is, where a fence ends, what text a reader is shown rather than
 # follows, how a target is read and which documents the site gives a page, or one would accept
 # what the other refuses (project.hand-written-links-resolve). Every name here starts with md_.
+#
+# Up to three leading spaces are written ` ? ? ?`, never ` {0,3}`: mawk 1.3.4, the awk of the
+# Linux runners, panics compiling an interval followed by a group with an alternation.
 
 function md_dirname(p) { return match(p, /\/[^\/]*$/) ? substr(p, 1, RSTART - 1) : "" }
 
@@ -101,7 +104,7 @@ function md_begin() { MD_COMMENT = 0; MD_SPAN = ""; MD_INDENT = 0; MD_PREV_BLANK
 function md_mask(line,   out, i, n, c, run, blank) {
   blank = (line ~ /^[ \t]*$/)
   if (blank) { MD_SPAN = ""; MD_PREV_BLANK = 1; return line }
-  if (line ~ /^ {0,3}([-*+]|[0-9]+[.)])[ \t]/) MD_INLIST = 1
+  if (line ~ /^ ? ? ?([-*+]|[0-9]+[.)])[ \t]/) MD_INLIST = 1
   else if (line !~ /^[ \t]/) MD_INLIST = 0
   if (!MD_COMMENT && MD_SPAN == "" && (MD_INDENT || (MD_PREV_BLANK && !MD_INLIST)) && line ~ /^(    |\t)/) {
     MD_INDENT = 1; MD_PREV_BLANK = 0

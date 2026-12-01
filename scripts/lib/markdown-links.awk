@@ -76,7 +76,7 @@ function load_anchors(path,   line, fence, prev, n, front, t, routed, title, fir
     t = md_fence_open(line)
     if (t != "") { fence = t; prev = ""; continue }
     html_ids(path, line)
-    if (line ~ /^ {0,3}#+([ \t]|$)/) {
+    if (line ~ /^ ? ? ?#+([ \t]|$)/) {
       # the projection drops a title on the first line (after a leading comment line, for
       # AGENTS.md), and the page template renders its own
       title = routed && line ~ /^# / && (n == 1 || (n == 2 && first ~ /^<!--/))
@@ -87,8 +87,8 @@ function load_anchors(path,   line, fence, prev, n, front, t, routed, title, fir
       continue
     }
     if (n == 1) first = line
-    if (prev != "" && line ~ /^ {0,3}(=+|-+)[ \t]*$/) { heading_anchor(path, prev, 0); prev = ""; continue }
-    if (line ~ /^[ \t]*$/ || line ~ /^ {0,3}([-*+>|]|[0-9]+[.)])/) prev = ""
+    if (prev != "" && line ~ /^ ? ? ?(=+|-+)[ \t]*$/) { heading_anchor(path, prev, 0); prev = ""; continue }
+    if (line ~ /^[ \t]*$/ || line ~ /^ ? ? ?([-*+>|]|[0-9]+[.)])/) prev = ""
     else prev = line
   }
   close(path)
@@ -145,7 +145,7 @@ fence != "" { if (md_fence_close($0, fence)) fence = ""; next }
   if (t != "") { fence = t; next }
   line = md_mask($0)
   # a reference definition, [label]: target; a footnote, [^label]: text, is not one
-  if (match(line, /^ {0,3}\[[^]]+\]:[ \t]+[^ \t]+/) && line !~ /^ {0,3}\[\^/) {
+  if (match(line, /^ ? ? ?\[[^]]+\]:[ \t]+[^ \t]+/) && line !~ /^ ? ? ?\[\^/) {
     t = substr(line, RSTART, RLENGTH); sub(/^[^]]*\]:[ \t]+/, "", t)
     check(t)
     next
