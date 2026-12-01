@@ -31,8 +31,9 @@ loading is an optimisation; the Majordomus resolution is what applies.
 
 This repository serves its `.ai/` layer over MCP. The client configurations at the root
 (`.mcp.json` for Claude Code, `.gemini/settings.json` for Gemini CLI, `.codex/config.toml`
-for Codex) start `bin/majordomus-mcp`, which builds the Rust executable when it must and
-runs `majordomus mcp`: one shared server per repository, Swagger UI at the URL it logs on
+for Codex) start `bin/majordomus-mcp`, which never builds (ADR 0224) — it runs this
+checkout's executable, or the installed release when that one is missing or stale and of the
+same generation — and runs `majordomus mcp`: one shared server per repository, Swagger UI at the URL it logs on
 stderr, and every attached client visible to the others. Prefer its `majordomus_*` tools
 to reading `.ai/` by hand, and call `majordomus_announce` with your intent and the paths
 you expect to touch, so that the other clients (Claude, Codex, Gemini, ...) can avoid

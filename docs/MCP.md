@@ -497,7 +497,7 @@ installed release, nor one that does not answer `--version`. The case is
 `test/cases/3958_no_entry_path_or_gate_builds.sh`.
 
 `just mcp`, `just serve`
-and `just inspect` at the root do the same for a person; `just docs-ui` opens the running
+and `just inspect` at the root do the same for a person; `just swagger-ui` opens the running
 server's Swagger UI. The same document, with its tags, examples and statuses, is the API
 reference on the site at `/docs/api/` and is served raw at the site's `/openapi.json`; the
 `initialize` instructions, the OpenAPI `info` and `GET /` open with the one summary from
@@ -928,7 +928,7 @@ test or case this tree does not hold, is refused by
 | every request handler is held | a further request is refused at once as busy; the liveness probe is still answered | `apps/majordomus-cli/tests/http_slow_client.rs::past_the_handler_bound_a_request_is_refused_and_the_probe_is_answered` |
 | a request handler never returns (a frozen worker) | its worker is held for as long as it runs: the read deadline bounds a request's arrival, not its handling | limitation: not tested — no test freezes a handler, and nothing bounds one; the busy refusal above is what a client meets once every handler is held |
 | the disk is full | unmeasured: the lease, the mesh journal and generated output each write through their own error path | limitation: not tested — no test or case fills a filesystem, so what a write refused for space does to each writer is not shown |
-| the mesh journal directory refuses writes (read-only) | on master an own event whose append fails is not reported to its caller as not durable | limitation: not tested on master — PRs #1179 and #1196 (I2706, case 3052) report a refused append as not durable and drive it end to end; until they land, no test on this tree does |
+| the mesh journal directory refuses writes (read-only) | an own event whose append fails is held and replicated, and reported to its caller as not durable | verified: `apps/majordomus-cli/src/mesh/journal.rs::a_failed_append_is_not_acknowledged_as_durable`, and end to end `test/cases/3052_a_lost_append_is_said_end_to_end.sh` (I2706) |
 | the process is killed between creating the lease and its first write | the empty lease left behind is taken over once it is older than the bind grace, as the row for an empty lease says | limitation: not tested as a kill — no test kills a process at that instant; the state it leaves is the one `apps/majordomus-cli/tests/mcp_shared.rs::a_lease_of_another_schema_and_an_old_empty_file_are_taken_over` builds by hand |
 | a lease keep-alive write fails | the failure is dropped and the next tick tries again; nothing is logged or reported | limitation: not tested — `Lease::keep_alive` discards the error by design and no test drives a failing touch |
 

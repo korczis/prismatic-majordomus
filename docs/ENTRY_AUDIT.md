@@ -108,7 +108,8 @@ run first died on a silent peer.
    anything" — is discarded (`src/mcp/bridge.rs:205-221`), so the exact incident
    `src/mcp/protocol.rs:331-343` cites is unfixed on the path it happened on. The journal
    under way on `feature/peer-board-survives-restart` (ADR 0034, allocated on the board,
-   unpushed at the time of writing) answers the restart half and none of the rest.
+   unpushed at the time of writing; the number was never committed, and no ADR 0034 exists)
+   answers the restart half and none of the rest.
    Since: the server's own reader reaps expired sessions on every path, and the bridge
    replays its client's last accepted announcement after a re-attach and carries it onto
    its own board after a takeover (stage 03, on this branch); expiry on announcements and

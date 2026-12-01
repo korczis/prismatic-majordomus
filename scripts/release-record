@@ -10,7 +10,7 @@
 # record that is missing a supported target, because a partial release is not a release.
 #
 # The default output is .ai/repo/releases/<tag>.yaml, which is what the release workflow
-# commits; `majordomus generate --target distribution` turns it into the public metadata the
+# commits; `majordomus generate distribution` turns it into the public metadata the
 # installer reads.
 #
 # Exit codes: 0 ok · 2 usage · 10 an artifact is missing or unreadable · 12 prerequisite.

@@ -36,7 +36,7 @@ installed copy so that an installed executable can answer the same questions a c
 ```text
 share/distribution.yaml
   |
-  |-- majordomus generate --target distribution
+  |-- majordomus generate distribution
   |     |-- docs/generated/distribution-matrix.json   the release build matrix
   |     |-- site/static/install.sh                    the installer, with its platform table
   |     |-- docs/INSTALL.md                           the guide, with its platform table

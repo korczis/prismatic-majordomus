@@ -23,7 +23,7 @@ Three programs answer to a person in this repository:
 
 | Program | What it is | Where its commands are declared |
 |---|---|---|
-| the Rust executable | `apps/majordomus-cli` — the read-only interfaces, generation, introspection, the servers | the clap tree in `apps/majordomus-cli/src/cli.rs` |
+| the Rust executable | `apps/majordomus-cli` — the interfaces (MCP, HTTP, Cockpit — queries, and commands that declare their effect), generation, introspection, the servers | the clap tree in `apps/majordomus-cli/src/cli.rs` |
 | the shell tool | `bin/majordomus` — the task lifecycle | `share/commands.yaml`, reconciled against the tool's dispatch table |
 | the workflow runner | `just` — what the repository declares for a person to run | the `justfile` and `.just/*.just` |
 

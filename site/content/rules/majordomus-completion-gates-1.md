@@ -28,7 +28,8 @@ Majordomus repository, where this rule was written, four runs on its trunk had e
 finished — five of them red — while three macOS jobs had been queued for between three and
 seven hours, so the verdict those failures were supposed to reach had not run. The trunk
 carried the defects overnight with nothing showing red anywhere.
-`majordomus.never-reported-is-not-green` states the principle; this rule is where it becomes a
+The principle never-reported-is-not-green (stated as `project.never-reported-is-not-green` in
+the repository this package is developed in) is the argument; this rule is where it becomes a
 status a machine holds, distinct from both `pass` and `unknown`.
 
 **A gate's own output can be flattered.** A coverage gate that counts its test code in its

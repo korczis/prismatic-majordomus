@@ -25,7 +25,7 @@ hand.
 
 ## How it works
 
-`majordomus generate --target distribution` writes all of them from the model and the
+`majordomus generate distribution` writes all of them from the model and the
 release records under `.ai/repo/releases/`. `--check` compares each with what is committed
 and exits 10 naming any that differs, which is reached by `just derive-check`, by the CI
 gate the `site` job runs, and by the release pipeline before a single artifact is built.

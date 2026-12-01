@@ -1,7 +1,7 @@
 #!/bin/sh
 # GENERATED FILE — DO NOT EDIT DIRECTLY
 #   Source:    share/install/install.sh.in (behaviour) and share/distribution.yaml (facts)
-#   Generator: majordomus generate --target distribution
+#   Generator: majordomus generate distribution
 #
 # Majordomus installer.
 #

@@ -52,8 +52,7 @@ class `memory` when it assembles what the next worker needs.
 ```text
 before   finding -> session -> nothing
 
-after    majordomus knowledge add "the integration clock is injected, not read" \
-           --class fact --epistemics observed --evidence test/cases/42_clock.sh
+after    majordomus knowledge derive && majordomus knowledge promote <id> --class fact < evidence.md
          # class memory records are offered to the next context, within budget
 ```
 

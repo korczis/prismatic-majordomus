@@ -536,9 +536,8 @@ None of them caches. The ledger is a file that changes outside the process, and 
 cached answer would be exactly the stale evidence this subsystem exists to name.
 
 **`evidence.record` is the only one that writes, and it is not reachable over the network.**
-It declares a command line and nothing else. This executable's MCP and HTTP surfaces are
-read-only — a property of the server, not an accident of what has been built — so the
-recorder is a developer capability: offered to whoever runs the executable and to nobody
+`evidence.record` is kept off MCP and HTTP: it declares a command line and nothing else, so
+the recorder is a developer capability: offered to whoever runs the executable and to nobody
 over a socket. It is declared as a capability rather than hand-written as a command so that
 it stays inside the registry, the command graph and the generated reference. It is also
 waived from the benchmark, with the reason recorded: timing it in a loop would rewrite the

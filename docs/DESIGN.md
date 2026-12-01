@@ -524,7 +524,7 @@ semantically distinct subcommands:
 | `init` | create the `.ai/` layer in this repository | yes, refuses to overwrite; `--extend` adds what is missing |
 | `migrate` | move pre-`.ai` project data from `.majordomus/` into `.ai/`, previewed, with a verified backup | git moves, the backup, the index |
 | `rules` | the effective rule set, resolved: the vendored baseline plus the repository's own | only `vendor update` |
-| `doctor` | is Majordomus itself healthy and actually wired here? | no |
+| `doctor` | governance only: is every declared enforcement actually wired here? | no |
 | `start <task>` | begin a scoped task with a profile | `state/current.yaml`, claim |
 | `check` | is the current task consistent with policy, scope, and state? `--explain` prints the effective merged policy and profile | no |
 | `watch` | what has drifted: state, policy, projections, retention? | no |

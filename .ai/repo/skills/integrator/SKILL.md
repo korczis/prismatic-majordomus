@@ -215,8 +215,8 @@ gh run list --workflow validate --branch master --limit 1               # master
 ```
 
 Then delivery: `majordomus run release.currency` says whether landed work waits past the
-last tag (the release seat's act), and `majordomus served` / `majordomus deploy` say what
-the site serves. A merge the forge accepted is not a green master, and a green master is not
+last tag (the release seat's act), and `majordomus served` and `deploy.observed`
+(`majordomus_deployments_observed`) say what the site serves. A merge the forge accepted is not a green master, and a green master is not
 a release.
 
 A release is not reported released until the live homepage shows it in a real browser:

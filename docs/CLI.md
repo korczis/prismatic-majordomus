@@ -3,8 +3,11 @@
 Behaviour as implemented and tested in `test/cases/`. Where implementation and this
 document disagree, the document is wrong and changes in the same commit as the fix.
 
-One executable, `bin/majordomus`, portable shell (bash 3.2 and BSD userland are the floor). Subcommands are dispatched to
-sourced modules in `lib/`. Every subcommand accepts `--help` and `--repo <path>`
+Two programs answer to `majordomus`: the shell tool `bin/majordomus` (this document;
+portable shell, bash 3.2 and BSD userland are the floor), and the Rust executable under
+`apps/majordomus-cli`, to which the shell tool hands every command it does not own — its
+reference is [`generated/cli.md`](generated/cli.md). The shell tool's subcommands are
+dispatched to sourced modules in `lib/`. Every subcommand accepts `--help` and `--repo <path>`
 (default: the git toplevel of the current directory).
 
 ## Exit-code contract
@@ -2381,7 +2384,7 @@ without an installation: it never reads `.ai/`.
 
 ```sh
 # .git/hooks/pre-commit  (or the file named by core.hooksPath)
-majordomus doctor || exit $?
+MAJORDOMUS_DOCTOR_CONTEXT=commit majordomus doctor || exit $?
 
 # .git/hooks/pre-push
 majordomus finish --check || exit $?

@@ -63,7 +63,7 @@ just published from the URL the documentation prints.
 
 `majordomus distribution validate` exits 10 naming every violation of the model's own
 invariants and every disagreement between a release record and the model.
-`majordomus generate --target distribution --check` exits 10 naming every projection that
+`majordomus generate distribution --check` exits 10 naming every projection that
 has fallen behind, and is reached by `just derive-check`, by the CI gate the `site` job
 runs and by the release pipeline before anything is built. `scripts/release-record` refuses
 to write a record that is missing a supported target. `scripts/release-version --check`

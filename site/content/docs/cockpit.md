@@ -386,8 +386,8 @@ Everything else the drawing shows is derived the same way. A node's diameter is 
 square-rooted. A node kind's colour is `--mj-series-<n>` from `share/design/tokens.yaml` —
 eight roles that carry no meaning, chosen for separation — and *which* of them a kind gets is
 an FNV-1a hash of the kind's own name, so a kind is the same colour in every graph and stays
-that colour when a thirty-fifth kind is declared. Eight colours and 34 kinds means kinds do
-share a colour, and that is the price of the stability: the alternative — rank the kinds and
+that colour when another kind is declared. Eight colours and several times as many kinds
+means kinds do share a colour, and that is the price of the stability: the alternative — rank the kinds and
 hand out colours in order — moves every kind's colour the day one is added. The legend names
 which kinds share, and the filter separates them.
 

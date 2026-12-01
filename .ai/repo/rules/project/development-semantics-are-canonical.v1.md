@@ -109,8 +109,8 @@ the way `exit_codes` already is — and that is an open item rather than a check
 # Verification
 
 `scripts/development-semantics-check` decides the three mechanical checks and prints its
-counts; `just gate development-semantics` runs it locally, and the `structure` job runs it
-in CI from `.ai/repo/ci/gates.yaml`. The measurements it rests on are reproducible on
+counts; run it locally (`just ci-structure` runs it with the other structure gates), and
+the `structure` job runs it in CI from `.ai/repo/ci/gates.yaml`. The measurements it rests on are reproducible on
 their own: `majordomus-cli capabilities list --format json` for what the registry offers,
 and `majordomus-cli commands graph --format json` for which commands reach which surface
 and why each withheld one is withheld.

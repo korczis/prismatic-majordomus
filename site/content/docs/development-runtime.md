@@ -383,9 +383,9 @@ neither.
 | skill | `.ai/repo/skills/<id>/SKILL.md` | tracked | one resource each, `lib/skills.sh` | `lib/skills.sh` | `.ai/repo/skills/README.md` | no Rust module; only skill→skill edges in `graph.rs` |
 | knowledge | `.ai/repo/knowledge/` | tracked | `objects.*` | `lib/knowledge.sh` | — | **compiler is shell-only, no capability** |
 | use case | `.ai/repo/use-cases/*.md` | tracked | one resource each, the coverage gate, the site | `lib/usecase.sh` | [`USE_CASES.md`](@/docs/use-cases.md) | `lib/usecase.sh` is a **second writer of `docs/generated/`** |
-| artifact | `generate::Target` (15 targets) | `docs/generated/**`, `site/data/**` | site, docs, `artifacts.list` | `majordomus generate` | [`DYNAMICITY.md`](@/docs/dynamicity.md) | **two writers**: `src/generate.rs` and a shell set including `lib/usecase.sh`, `bin/majordomus`, `scripts/derive`, `scripts/generate-site-data` |
+| artifact | `generate::Target` (`majordomus generate --help` lists them) | `docs/generated/**`, `site/data/**` | site, docs, `artifacts.list` | `majordomus generate` | [`DYNAMICITY.md`](@/docs/dynamicity.md) | **two writers**: `src/generate.rs` and a shell set including `lib/usecase.sh`, `bin/majordomus`, `scripts/derive`, `scripts/generate-site-data` |
 | Cockpit | `src/cockpit/` | none | a person | — | [`COCKPIT.md`](@/docs/cockpit.md) | **clean** — no layer reference at all; the one display label ADR 0040 recorded is now prose |
-| quality / gates | `.ai/repo/ci/gates.yaml` | tracked | `validate.yml`, `just gate` | hand-edited + `ci-plan --check` | [`CI.md`](@/docs/ci.md) | `ci-plan --check` prints the gate and class tallies; the cases live in `test/cases/` and `apps/majordomus-cli/tests/` |
+| quality / gates | `.ai/repo/ci/gates.yaml` | tracked | `validate.yml`, `just ci-fast` | hand-edited + `ci-plan --check` | [`CI.md`](@/docs/ci.md) | `ci-plan --check` prints the gate and class tallies; the cases live in `test/cases/` and `apps/majordomus-cli/tests/` |
 
 </div>
 

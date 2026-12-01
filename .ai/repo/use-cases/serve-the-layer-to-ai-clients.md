@@ -23,7 +23,7 @@ Three AI clients are open in one checkout. Each reads .ai/ by hand, none knows t
 
 # What you run
 
-- `init`: writes the .ai/ layer the executable serves; the client configurations at the root (.mcp.json, .gemini/settings.json, .codex/config.toml) start bin/majordomus-mcp, which builds the Rust executable when it must
+- `init`: writes the .ai/ layer the executable serves; the client configurations at the root (.mcp.json, .gemini/settings.json, .codex/config.toml) start bin/majordomus-mcp, which never builds (ADR 0224) and serves the checkout's executable or the installed release of the same generation
 - `doctor`: proves the layer and its projections are consistent before a client reads them, and that the MCP client autostart is wired
 
 # Scenario

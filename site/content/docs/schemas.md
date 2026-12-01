@@ -1405,7 +1405,7 @@ routes and the build inputs.
 the repository and is never written into the object, into a generated file, into an image
 layer or into a log.
 
-The schema decides shape; `majordomus deploy doctor` decides sense — a health route no
+The schema decides shape; `deploy.check` (MCP `majordomus_deploy_check`, `GET /api/v1/deployments/check`) decides sense — a health route no
 capability registers, a package or binary the workspace does not contain, a build input
 that does not resolve, a `min_running` above `count`, a provider URL that is not https, a
 provider beside a loopback interface — and each refusal names the file, the

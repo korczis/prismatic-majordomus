@@ -542,4 +542,4 @@ Cockpit's Artifacts page and the site's `/registry/artifacts/` all show.
 | generated reference per module, benchmark matrix, registry manifest, deterministic and reconciled | behaviourally verified (`tests/projections.rs`) |
 | the whole path through the shell tool's own `init` | behaviourally verified (`test/cases/76_capabilities_projections.sh`) |
 | the id grammar, URIs, tool names, route paths, diagnostic codes, `kinds.yaml`, the schema files | implemented; pre-1.0 compatibility surfaces, changes documented, never silent |
-| Swagger UI assets offline or on the site, response examples, `/openapi.yaml`, path parameters, hot reload, mutation of the repository over any interface, a server-initiated stream on `/mcp` | not implemented; restart-based rediscovery is the contract, and a shared server keeps the index it built at start until its last client leaves |
+| Swagger UI assets offline (the server's UI fetches them from a CDN), `/openapi.yaml`, path parameters, hot reload, a server-initiated stream on `/mcp` | not implemented; restart-based rediscovery is the contract, and a shared server keeps the index it built at start until its last client leaves |

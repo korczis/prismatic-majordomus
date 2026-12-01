@@ -88094,6 +88094,83 @@
         }
       },
       {
+        "id": "majordomus://issue/I4944",
+        "kind": "issue",
+        "label": "I4944",
+        "summary": "The hand-written documents and the provider bootstraps name only commands, recipes, tests and behaviour this tree has",
+        "route": "/cockpit/objects/issue/i4944",
+        "source": ".ai/repo/project/issues/I4944.yaml",
+        "facts": {
+          "created_at": "2026-12-01",
+          "depends_on": [],
+          "evidence_required": [
+            "reference_check"
+          ],
+          "milestone": "a-claim-stands-only-on-its-evidence",
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4944.yaml",
+            ".ai/repo/providers/claude-code.tmpl",
+            ".ai/repo/providers/agents.tmpl",
+            ".ai/repo/providers/gemini.tmpl",
+            "CLAUDE.md",
+            "AGENTS.md",
+            "GEMINI.md",
+            ".ai/repo/use-cases/serve-the-layer-to-ai-clients.md",
+            ".ai/repo/automation/inventory.jsonl",
+            ".ai/repo/deployments/README.md",
+            ".ai/repo/rules/project/development-semantics-are-canonical.v1.md",
+            ".ai/repo/rules/project/distribution-canonical.v1.md",
+            ".ai/repo/rules/vendor/majordomus/manifest.yaml",
+            ".ai/repo/rules/vendor/majordomus/rules/completion-gates.v1.md",
+            "share/standard/majordomus/manifest.yaml",
+            "share/standard/majordomus/rules/completion-gates.v1.md",
+            ".ai/repo/skills/integrator/SKILL.md",
+            ".claude/skills/integrator/SKILL.md",
+            ".agents/skills/integrator/SKILL.md",
+            ".ai/repo/why/moments/discovery-never-becomes-knowledge.md",
+            ".github/workflows/release.yml",
+            "bin/majordomus",
+            "justfile",
+            "scripts/release-record",
+            "share/install/install.sh.in",
+            "docs/CAPABILITIES.md",
+            "docs/CLI.md",
+            "docs/COCKPIT.md",
+            "docs/COMMANDS.md",
+            "docs/DESIGN.md",
+            "docs/DEVELOPMENT_RUNTIME.md",
+            "docs/DISTRIBUTION.md",
+            "docs/ENTRY_AUDIT.md",
+            "docs/EVIDENCE.md",
+            "docs/MCP.md",
+            "docs/PROFILES.md",
+            "docs/README.md",
+            "docs/SCHEMAS.md",
+            "docs/claims/distribution-canonical-model.md",
+            "site/static/install.sh",
+            "site/content",
+            "site/data/generated",
+            "site/data/registry",
+            "docs/generated",
+            "docs/plan-status",
+            "docs/PLAN_STATUS.md",
+            "docs/PAGES_STATUS.md"
+          ],
+          "serves": [
+            "a-claim-stands-only-on-its-evidence#public-text-true"
+          ],
+          "slug": "the-documents-name-what-the-tree-has",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "scripts/ci/reference-check",
+            "bin/majordomus plan validate",
+            "bash test/run.sh 10_site_data 95_executable_reference"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -160480,6 +160557,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4944",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4944",
+        "target": "majordomus://milestone/a-claim-stands-only-on-its-evidence",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -173596,8 +173683,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4690,
-      "edges": 10564,
+      "nodes": 4691,
+      "edges": 10566,
       "acyclic": false,
       "truncated": false
     }

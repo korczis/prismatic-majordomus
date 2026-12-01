@@ -14,8 +14,9 @@ loading is an optimisation; the Majordomus resolution is what applies.
 
 This repository serves its `.ai/` layer over MCP. The client configurations at the root
 (`.mcp.json` for Claude Code, `.gemini/settings.json` for Gemini CLI, `.codex/config.toml`
-for Codex) start `bin/majordomus-mcp`, which builds the Rust executable when it must and
-runs `majordomus mcp`: one shared server per repository, Swagger UI at the URL it logs on
+for Codex) start `bin/majordomus-mcp`, which never builds (ADR 0224) — it runs this
+checkout's executable, or the installed release when that one is missing or stale and of the
+same generation — and runs `majordomus mcp`: one shared server per repository, Swagger UI at the URL it logs on
 stderr, and every attached client visible to the others. Prefer its `majordomus_*` tools
 to reading `.ai/` by hand, and call `majordomus_announce` with your intent and the paths
 you expect to touch, so that the other clients (Claude, Codex, Gemini, ...) can avoid
@@ -37,10 +38,16 @@ disagreement with an experiment rather than a count, record the conclusion, and 
 No advisor is needed; an absent one is reported state, never a reason to stop or to ask a
 person what to do.
 
-This repository is supervised by Majordomus. Run `majordomus context` before working;
-the task lifecycle is `.ai/repo/workflows/task-lifecycle.md`; the default profile is
-`{{DEFAULT_PROFILE}}`. `AGENTS.md` carries the same bootstrap for every
-other worker, and a rule that exists in one of these files and not in `.ai/` is a bug.
+This repository is supervised by Majordomus. Run `majordomus context` before working,
+take the task lifecycle from `.ai/repo/workflows/task-lifecycle.md`, and expect `check`
+and `finish` to refuse work outside the task's scope. The default profile is
+`{{DEFAULT_PROFILE}}`; the checkpoint interval it sets is `{{CHECKPOINT_DEFAULT}}`.
+`AGENTS.md` carries this bootstrap for every other worker, and a rule that exists in one
+of these files and not in `.ai/` is a bug.
+
+A capability you add or change has use cases: run `majordomus usecase impact` and the
+scenarios it names, and close a coverage gap (`majordomus usecase coverage`) with a use
+case that executes (`.ai/repo/workflows/use-cases.md`); `finish` refuses a required gap.
 
 You are probably not alone. A server serves the checkout it was started in, and a linked
 worktree is a checkout with a server of its own, so this repository has as many servers as

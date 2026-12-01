@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "e20dc2266cbc4a6d7c8bb134f72560eeeaa82e22ae9281bec4e9a7f46cc8ddfa",
+    "fingerprint": "f1780a22b4b118607da326bbac21133a7ba1e15f18d354296ad63c6f4106511a",
     "summary": {
-      "total": 4212,
+      "total": 4213,
       "builtin": 235,
-      "declarative": 3977,
+      "declarative": 3978,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3977
+        "resource": 3978
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3987
+        "implemented": 3988
       },
       "mcp_tools": 219,
-      "mcp_resources": 4035,
+      "mcp_resources": 4036,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1380,
+        "capabilities": 1381,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "bb17a4aa6bc95c0118e8461065da0b76778f883ff529d00107abfd12eea01b40",
+    "fingerprint": "09a149adaf5b5ac7bd51bf98f02975e233490ce3d2fd49411de9c7597af29a55",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 47,
-      "issue": 1380,
+      "issue": 1381,
       "knowledge": 238,
       "mesh-declaration": 1,
       "milestone": 121,
@@ -106914,7 +106914,7 @@
         "path": ".ai/repo/deployments/README.md",
         "section": "deployments",
         "source_class": "context",
-        "bytes": 3313
+        "bytes": 3366
       },
       {
         "uri": "majordomus://context/ai.repo.evidence",
@@ -107975,7 +107975,7 @@
         "title": "AGENTS.md",
         "path": "AGENTS.md",
         "source_class": "readme",
-        "bytes": 8709
+        "bytes": 8823
       },
       {
         "uri": "majordomus://document/CLAUDE.md",
@@ -107984,7 +107984,7 @@
         "title": "CLAUDE.md",
         "path": "CLAUDE.md",
         "source_class": "readme",
-        "bytes": 7998
+        "bytes": 8494
       },
       {
         "uri": "majordomus://document/CONTRIBUTING.md",
@@ -108002,7 +108002,7 @@
         "title": "GEMINI.md",
         "path": "GEMINI.md",
         "source_class": "readme",
-        "bytes": 8216
+        "bytes": 8779
       },
       {
         "uri": "majordomus://document/README.md",
@@ -108092,7 +108092,7 @@
         "title": "Capabilities — one definition, every interface derived",
         "path": "docs/CAPABILITIES.md",
         "source_class": "document",
-        "bytes": 44935
+        "bytes": 44896
       },
       {
         "uri": "majordomus://document/docs/CATALOGUE.md",
@@ -108119,7 +108119,7 @@
         "title": "CLI specification — `majordomus`",
         "path": "docs/CLI.md",
         "source_class": "document",
-        "bytes": 149649
+        "bytes": 149924
       },
       {
         "uri": "majordomus://document/docs/COCKPIT.md",
@@ -108128,7 +108128,7 @@
         "title": "The Cockpit — the registry, rendered for a person",
         "path": "docs/COCKPIT.md",
         "source_class": "document",
-        "bytes": 52182
+        "bytes": 52194
       },
       {
         "uri": "majordomus://document/docs/COCKPIT_IDE_AUDIT.md",
@@ -108146,7 +108146,7 @@
         "title": "The command graph",
         "path": "docs/COMMANDS.md",
         "source_class": "document",
-        "bytes": 19251
+        "bytes": 19314
       },
       {
         "uri": "majordomus://document/docs/COMMIT.md",
@@ -108209,7 +108209,7 @@
         "title": "Prismatic Majordomus",
         "path": "docs/DESIGN.md",
         "source_class": "document",
-        "bytes": 36890
+        "bytes": 36904
       },
       {
         "uri": "majordomus://document/docs/DESIGN_SYSTEM.md",
@@ -108227,7 +108227,7 @@
         "title": "The development runtime",
         "path": "docs/DEVELOPMENT_RUNTIME.md",
         "source_class": "document",
-        "bytes": 37337
+        "bytes": 37369
       },
       {
         "uri": "majordomus://document/docs/DIAGRAMS.md",
@@ -108245,7 +108245,7 @@
         "title": "Distribution",
         "path": "docs/DISTRIBUTION.md",
         "source_class": "document",
-        "bytes": 42696
+        "bytes": 42687
       },
       {
         "uri": "majordomus://document/docs/DOCTRINE.md",
@@ -108308,7 +108308,7 @@
         "title": "Repository entry: what is automatic, what is decorative, and where it breaks",
         "path": "docs/ENTRY_AUDIT.md",
         "source_class": "document",
-        "bytes": 28419
+        "bytes": 28478
       },
       {
         "uri": "majordomus://document/docs/ENVIRONMENT.md",
@@ -108326,7 +108326,7 @@
         "title": "Evidence — what ran, against which commit, and whether it still proves anything",
         "path": "docs/EVIDENCE.md",
         "source_class": "document",
-        "bytes": 62133
+        "bytes": 62050
       },
       {
         "uri": "majordomus://document/docs/EXECUTIONS.md",
@@ -108452,7 +108452,7 @@
         "title": "MCP surface — `majordomus mcp`",
         "path": "docs/MCP.md",
         "source_class": "document",
-        "bytes": 86566
+        "bytes": 86575
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -108542,7 +108542,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 152814
+        "bytes": 152999
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -108578,7 +108578,7 @@
         "title": "Profiles: the trace from the file to finish",
         "path": "docs/PROFILES.md",
         "source_class": "document",
-        "bytes": 20993
+        "bytes": 21008
       },
       {
         "uri": "majordomus://document/docs/QUALITY.md",
@@ -108596,7 +108596,7 @@
         "title": "Documentation index",
         "path": "docs/README.md",
         "source_class": "document",
-        "bytes": 27613
+        "bytes": 27603
       },
       {
         "uri": "majordomus://document/docs/REASONING.md",
@@ -108641,7 +108641,7 @@
         "title": "File schemas — every file Majordomus reads or writes",
         "path": "docs/SCHEMAS.md",
         "source_class": "document",
-        "bytes": 90751
+        "bytes": 90804
       },
       {
         "uri": "majordomus://document/docs/SCOPE.md",
@@ -109271,7 +109271,7 @@
         "title": "Every platform, artifact name and installation URL is derived from one model, and a projection that disagrees with it is refused",
         "path": "docs/claims/distribution-canonical-model.md",
         "source_class": "claim_page",
-        "bytes": 2672
+        "bytes": 2663
       },
       {
         "uri": "majordomus://document/docs/claims/divergence-label.md",
@@ -111625,7 +111625,7 @@
         "identity": "bin/majordomus",
         "path": "bin/majordomus",
         "source_class": "entrypoint",
-        "bytes": 16062
+        "bytes": 16235
       },
       {
         "uri": "majordomus://implementation/bin/majordomus-cli",
@@ -127749,6 +127749,17 @@
         "bytes": 4090
       },
       {
+        "uri": "majordomus://issue/I4944",
+        "kind": "issue",
+        "identity": "I4944",
+        "title": "The hand-written documents and the provider bootstraps name only commands, recipes, tests and behaviour this tree has",
+        "description": "Correct every verified defect of the 2026-12-01 hand-written documentation audit at master cbbca8e33af that a prose edit settles: commands, flags, recipes and capabilities the CLI and registry do not have, statements contradicted by the code (bin/majordomus-mcp building, read-only interfaces, doctor's scope), stale counts and tests, and the gaps between the three provider templates.",
+        "path": ".ai/repo/project/issues/I4944.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5737
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -132789,7 +132800,7 @@
         "path": ".ai/repo/why/moments/discovery-never-becomes-knowledge.md",
         "section": "why",
         "source_class": "moment",
-        "bytes": 5243,
+        "bytes": 5182,
         "tags": [
           "knowledge",
           "context",
@@ -134034,7 +134045,7 @@
         "path": ".ai/repo/rules/vendor/majordomus/rules/completion-gates.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 6050,
+        "bytes": 6143,
         "tags": [
           "tasks",
           "evidence",
@@ -135442,7 +135453,7 @@
         "path": ".ai/repo/rules/project/development-semantics-are-canonical.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 8035,
+        "bytes": 8061,
         "tags": [
           "architecture",
           "capabilities",
@@ -135474,7 +135485,7 @@
         "path": ".ai/repo/rules/project/distribution-canonical.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 5312,
+        "bytes": 5303,
         "tags": [
           "distribution",
           "release",
@@ -138106,7 +138117,7 @@
         "path": ".ai/repo/skills/integrator/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 16993,
+        "bytes": 17029,
         "tags": [
           "integration",
           "landing",
@@ -144573,7 +144584,7 @@
         "path": ".ai/repo/use-cases/serve-the-layer-to-ai-clients.md",
         "section": "use-cases",
         "source_class": "use_case",
-        "bytes": 2887
+        "bytes": 2956
       },
       {
         "uri": "majordomus://use-case/trace-a-change-to-the-context-it-affects",
@@ -144803,7 +144814,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1380
+      "objects": 1381
     },
     {
       "name": "knowledge",

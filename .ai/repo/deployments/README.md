@@ -57,7 +57,7 @@ into it, into a generated file, into an image layer or into a log.
 
 ## Validation beyond the schema
 
-The schema decides shape. `majordomus deploy doctor` decides sense: a health route that no
+The schema decides shape. `deploy.check` (MCP `majordomus_deploy_check`, `GET /api/v1/deployments/check`) decides sense: a health route that no
 capability registers, a package or binary the workspace does not contain, a build input
 that does not resolve, a minimum running count above the machine count, a provider URL
 that is not `https://`, a provider beside a loopback interface. Each refusal names
