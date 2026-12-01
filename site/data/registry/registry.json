@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "cad8296091eb95d0a07d93e54fce804072da6590fa2de3336a5ac12da1eaf213",
+    "fingerprint": "380f6c4e1d99b2352bf125b9b5c39b6f4f4247776b257ff0328aef59ccc522c4",
     "summary": {
-      "total": 4179,
+      "total": 4184,
       "builtin": 235,
-      "declarative": 3944,
+      "declarative": 3949,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3944
+        "resource": 3949
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3954
+        "implemented": 3959
       },
       "mcp_tools": 219,
-      "mcp_resources": 4002,
+      "mcp_resources": 4007,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100144,7 +100144,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 233,
+        "capabilities": 238,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "584deafa3740426f5167178653a0eeb49938af68130f182dbe749344e66bdb63",
+    "fingerprint": "22606bda3988a4eb873a9cd4bfe7057f12d1ac5ddc87121d11f1a77ad7e17531",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100887,7 +100887,7 @@
       "implementation": 54,
       "intent": 46,
       "issue": 1360,
-      "knowledge": 233,
+      "knowledge": 238,
       "mesh-declaration": 1,
       "milestone": 120,
       "moment": 38,
@@ -108429,7 +108429,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 102482
+        "bytes": 104929
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -130854,6 +130854,81 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/s-20261129095652-996e-064c70c55dff",
+        "kind": "knowledge",
+        "identity": "s-20261129095652-996e-064c70c55dff",
+        "title": "on 2026-11-29 jetson (aarch64, glibc 2.27) still could not be installed by the published installer: detect_libc answers gnu for any glibc and the gnu archive needs GLIBC_2.32, and no option names the libc; jetson moved to 1.4.0 only by hand from the musl archive. A hub that follows the release by running the installer (I4816, pull request 3213) would install the gnu build there, fail its health check and roll back every hour, so jetson cannot follow until the installer falls back to the musl build of the same release (I2106, branch fix/the-installer-asks-what-the-libc-can-load, 2586 commits behind the trunk)",
+        "description": "Observed as defect about share/install/install.sh.in in episode s-20261129095652-996e.",
+        "path": ".ai/repo/knowledge/curated/s-20261129095652-996e-064c70c55dff.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2940,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261129095652-996e-63532f2292a4",
+        "kind": "knowledge",
+        "identity": "s-20261129095652-996e-63532f2292a4",
+        "title": "on 2026-11-29 jetson's freshly restarted 1.4.0 hub answered mesh verify ok:false on rejections: 209 refused for capacity from 9d652b2c-1baf3f33, an older runtime of the same node (a 0.24.0 debug build serving the host's stale primary checkout on 8741, started by an interactive ssh login). The remediation said to count the journal's events per node, but the journal held 6 events of that node, so the remediation did not lead to the cause",
+        "description": "Observed as friction about command:mesh.verify in episode s-20261129095652-996e.",
+        "path": ".ai/repo/knowledge/candidates/s-20261129095652-996e-63532f2292a4.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1464,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261129095652-996e-7d88089ee31a",
+        "kind": "knowledge",
+        "identity": "s-20261129095652-996e-7d88089ee31a",
+        "title": "jetson's build-cache unit runs as User=minio-cache with ExecStartPre=-<firewall helper>: a plain ExecStartPre runs as the unit's user, so iptables answered Permission denied, and the leading '-' turned that into a started service; from 2026-10-25 to 2026-11-29 MinIO's port 9000 was open to every network the host sat on while systemctl is-active read active. Fixed with a drop-in ExecStartPre=+<helper>; a firewall is checked by its rules (iptables -S), never by the unit that should have written them",
+        "description": "Observed as defect about docs/MESH.md in episode s-20261129095652-996e.",
+        "path": ".ai/repo/knowledge/candidates/s-20261129095652-996e-7d88089ee31a.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1816,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261129095652-996e-a7c937bdbf9a",
+        "kind": "knowledge",
+        "identity": "s-20261129095652-996e-a7c937bdbf9a",
+        "title": "jetson's build-cache unit runs as User=minio-cache with ExecStartPre=-<firewall helper>, and iptables rules do not outlive a reboot, so the helper must insert them at every start; a plain ExecStartPre runs as the unit's user, so at the boot of 2026-11-29 iptables answered Permission denied, the leading '-' turned that into a started service, and MinIO's port 9000 stood open to every network the host sat on while systemctl is-active read active. Fixed with a drop-in ExecStartPre=+<helper>, after which iptables -S INPUT lists the four rules; a firewall is checked by its rules, never by the unit that should have written them",
+        "description": "Observed as defect about docs/MESH.md in episode s-20261129095652-996e.",
+        "path": ".ai/repo/knowledge/curated/s-20261129095652-996e-a7c937bdbf9a.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2715,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261129095652-996e-b7cd2dfb1fc1",
+        "kind": "knowledge",
+        "identity": "s-20261129095652-996e-b7cd2dfb1fc1",
+        "title": "a Jetson TX2 that was off for a month boots on the clock it saved at shutdown until systemd-timesyncd corrects it: on 2026-11-29 the journal stamped that boot 2026-10-27 and user@1000's ActiveEnterTimestamp read 2026-10-27, which first read as no boot at all; whether a user unit started before login (lingering) is read from the order of the boot's journal lines (user manager opened by uid 0, the hub started, the ssh login three minutes later by real time), not from their dates",
+        "description": "Observed as friction about docs/MESH.md in episode s-20261129095652-996e.",
+        "path": ".ai/repo/knowledge/curated/s-20261129095652-996e-b7cd2dfb1fc1.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2155,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/start-here",
         "kind": "knowledge",
         "identity": "start-here",
@@ -144439,7 +144514,7 @@
       "identity": [
         "id"
       ],
-      "objects": 233
+      "objects": 238
     },
     {
       "name": "mesh-declaration",

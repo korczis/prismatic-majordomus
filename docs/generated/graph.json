@@ -91297,6 +91297,106 @@
         }
       },
       {
+        "id": "majordomus://knowledge/s-20261129095652-996e-064c70c55dff",
+        "kind": "knowledge",
+        "label": "s-20261129095652-996e-064c70c55dff",
+        "summary": "on 2026-11-29 jetson (aarch64, glibc 2.27) still could not be installed by the published installer: detect_libc answers gnu for any glibc and the gnu archive needs GLIBC_2.32, and no option names the libc; jetson moved to 1.4.0 only by hand from the musl archive. A hub that follows the release by running the installer (I4816, pull request 3213) would install the gnu build there, fail its health check and roll back every hour, so jetson cannot follow until the installer falls back to the musl build of the same release (I2106, branch fix/the-installer-asks-what-the-libc-can-load, 2586 commits behind the trunk)",
+        "route": "/cockpit/objects/knowledge/s-20261129095652-996e-064c70c55dff",
+        "source": ".ai/repo/knowledge/curated/s-20261129095652-996e-064c70c55dff.md",
+        "status": "verified",
+        "facts": {
+          "about": "share/install/install.sh.in",
+          "class": "lesson",
+          "date": "2026-11-29",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261129095652-996e-63532f2292a4",
+        "kind": "knowledge",
+        "label": "s-20261129095652-996e-63532f2292a4",
+        "summary": "on 2026-11-29 jetson's freshly restarted 1.4.0 hub answered mesh verify ok:false on rejections: 209 refused for capacity from 9d652b2c-1baf3f33, an older runtime of the same node (a 0.24.0 debug build serving the host's stale primary checkout on 8741, started by an interactive ssh login). The remediation said to count the journal's events per node, but the journal held 6 events of that node, so the remediation did not lead to the cause",
+        "route": "/cockpit/objects/knowledge/s-20261129095652-996e-63532f2292a4",
+        "source": ".ai/repo/knowledge/candidates/s-20261129095652-996e-63532f2292a4.md",
+        "status": "candidate",
+        "facts": {
+          "about": "command:mesh.verify",
+          "class": "lesson",
+          "date": "2026-11-29",
+          "epistemics": "observed",
+          "route": "platform",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261129095652-996e-7d88089ee31a",
+        "kind": "knowledge",
+        "label": "s-20261129095652-996e-7d88089ee31a",
+        "summary": "jetson's build-cache unit runs as User=minio-cache with ExecStartPre=-<firewall helper>: a plain ExecStartPre runs as the unit's user, so iptables answered Permission denied, and the leading '-' turned that into a started service; from 2026-10-25 to 2026-11-29 MinIO's port 9000 was open to every network the host sat on while systemctl is-active read active. Fixed with a drop-in ExecStartPre=+<helper>; a firewall is checked by its rules (iptables -S), never by the unit that should have written them",
+        "route": "/cockpit/objects/knowledge/s-20261129095652-996e-7d88089ee31a",
+        "source": ".ai/repo/knowledge/candidates/s-20261129095652-996e-7d88089ee31a.md",
+        "status": "superseded",
+        "facts": {
+          "about": "docs/MESH.md",
+          "class": "lesson",
+          "date": "2026-11-29",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261129095652-996e-a7c937bdbf9a",
+        "kind": "knowledge",
+        "label": "s-20261129095652-996e-a7c937bdbf9a",
+        "summary": "jetson's build-cache unit runs as User=minio-cache with ExecStartPre=-<firewall helper>, and iptables rules do not outlive a reboot, so the helper must insert them at every start; a plain ExecStartPre runs as the unit's user, so at the boot of 2026-11-29 iptables answered Permission denied, the leading '-' turned that into a started service, and MinIO's port 9000 stood open to every network the host sat on while systemctl is-active read active. Fixed with a drop-in ExecStartPre=+<helper>, after which iptables -S INPUT lists the four rules; a firewall is checked by its rules, never by the unit that should have written them",
+        "route": "/cockpit/objects/knowledge/s-20261129095652-996e-a7c937bdbf9a",
+        "source": ".ai/repo/knowledge/curated/s-20261129095652-996e-a7c937bdbf9a.md",
+        "status": "verified",
+        "facts": {
+          "about": "docs/MESH.md",
+          "class": "lesson",
+          "date": "2026-11-29",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261129095652-996e-b7cd2dfb1fc1",
+        "kind": "knowledge",
+        "label": "s-20261129095652-996e-b7cd2dfb1fc1",
+        "summary": "a Jetson TX2 that was off for a month boots on the clock it saved at shutdown until systemd-timesyncd corrects it: on 2026-11-29 the journal stamped that boot 2026-10-27 and user@1000's ActiveEnterTimestamp read 2026-10-27, which first read as no boot at all; whether a user unit started before login (lingering) is read from the order of the boot's journal lines (user manager opened by uid 0, the hub started, the ssh login three minutes later by real time), not from their dates",
+        "route": "/cockpit/objects/knowledge/s-20261129095652-996e-b7cd2dfb1fc1",
+        "source": ".ai/repo/knowledge/curated/s-20261129095652-996e-b7cd2dfb1fc1.md",
+        "status": "verified",
+        "facts": {
+          "about": "docs/MESH.md",
+          "class": "lesson",
+          "date": "2026-11-29",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/start-here",
         "kind": "knowledge",
         "label": "start-here",
@@ -159822,6 +159922,31 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/s-20261129095652-996e-064c70c55dff",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261129095652-996e-63532f2292a4",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261129095652-996e-7d88089ee31a",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261129095652-996e-a7c937bdbf9a",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261129095652-996e-b7cd2dfb1fc1",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/start-here",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -171788,8 +171913,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4657,
-      "edges": 10470,
+      "nodes": 4662,
+      "edges": 10475,
       "acyclic": false,
       "truncated": false
     }

@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.4.0"
   },
-  "fingerprint": "dba82f5d518924047a10a8773fd89778fc285a3828addf300c7e266df9fc558c",
+  "fingerprint": "6b20463163d44319ee4cb4f48e69539089157807d8add3ef38ad57903a373fb3",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -7593,7 +7593,7 @@
         },
         {
           "name": "knowledge",
-          "objects": 233
+          "objects": 238
         },
         {
           "name": "document",
@@ -7870,11 +7870,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 768,
+        "mcp_resources": 773,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 765,
+        "objects": 770,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -17853,7 +17853,7 @@
       },
       {
         "id": "knowledge",
-        "title": "knowledge (233)",
+        "title": "knowledge (238)",
         "features": [
           "knowledge"
         ]
@@ -18906,17 +18906,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4179,
+    "capabilities": 4184,
     "builtin": 235,
-    "declarative": 3944,
+    "declarative": 3949,
     "modules": 62,
     "mcp_tools": 219,
-    "mcp_resources": 4002,
+    "mcp_resources": 4007,
     "http_routes": 223,
     "cli_commands": 231,
     "shell_commands": 30,
     "kinds": 34,
-    "objects": 3944,
+    "objects": 3949,
     "by_kind": {
       "adr": 170,
       "application": 5,
@@ -18936,7 +18936,7 @@
       "implementation": 54,
       "intent": 46,
       "issue": 1360,
-      "knowledge": 233,
+      "knowledge": 238,
       "mesh-declaration": 1,
       "milestone": 120,
       "moment": 38,
