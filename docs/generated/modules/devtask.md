@@ -5,7 +5,28 @@
 
 An issue and a milestone read as work to be done rather than as metadata: what a person authored, where the plan graph puts it, what happened to it locally, where its external projection stands, and whether a worker may start it — with the origin of every value on the value. Nothing here is a second project model: the records are the canonical ones, the status and the graph are `plan`'s, the branches and commits are `trace`'s, the readiness vocabulary refines three canonical statuses without replacing any, and the projection onto GitHub stays `scripts/github-sync`'s. The two readers write nothing, which is what makes a user-authored GitHub value safe from them; `devtask.implement` writes only through the capabilities it composes (`worktree.create`, `executions.start`), and `devtask.run` is the run it starts.
 
-Stability: behaviorally_verified. Capabilities: 5.
+Stability: behaviorally_verified. Capabilities: 6.
+
+## `devtask.deliver` — Open the pull request of a run's pushed branch
+
+The delivery a page offers once a `devtask.run` succeeded with its branch pushed (I4881; ADR 0225 decision 6, done is not delivered): one draft pull request of that branch on the repository's forge, into `base` (the forge's default branch when absent), naming the issue and the validation the run recorded as evidence. The forge is this node's: `MAJORDOMUS_FORGE_API` (GitHub's API when unset), `MAJORDOMUS_FORGE_REPOSITORY` or `origin`'s owner/name, and the credential from `MAJORDOMUS_FORGE_TOKEN`, `GH_TOKEN` or `GITHUB_TOKEN`, which appears in no input, event or answer. Refused `not_delivered` for a run that did not push, `no_credential` without a credential, and with the forge's status when it does not answer 201. Nothing is merged. Reachable only through `executions.start`.
+
+| | |
+|---|---|
+| kind | command |
+| stability | experimental |
+| cache | — |
+| benchmark | waived (transient_state) |
+| provenance | builtin majordomus_cli::capability::builtin::devtask |
+| tags | devtask, issue, executions, forge, delivery |
+
+| input | type | required | description |
+|---|---|---|---|
+| `execution` | string | yes | The `devtask.run` execution that succeeded with its branch pushed. |
+| `base` | string or null | no | The branch the pull request asks to merge into; the forge's default branch as the
+repository's `origin/HEAD` names it when absent, else `master`. |
+
+Output: `PullRequestDelivery`.
 
 ## `devtask.implement` — Implement an issue: readiness, preflight, claim, worktree and one run
 
@@ -106,6 +127,10 @@ The execution `devtask.implement` starts, and nothing else: the run handed to th
 | `worker_attached_at` | string | yes | When that peer attached, RFC 3339: with the id, which peer it is, since a position id
 is reused by the next client to connect after it. |
 | `deadline_minutes` | integer | yes | The run's deadline, in minutes. |
+| `adapter` | string or null | no | The worker adapter that runs headless on this node (I4881): an id `share/providers.yaml`
+declares, or a path to a program. Absent, the run is the attached peer's. |
+| `node` | string or null | no | The node it was placed on. |
+| `bounds` | object | no | The token and cost bounds the adapter's run is held to. |
 
 Output: `RunReport`.
 

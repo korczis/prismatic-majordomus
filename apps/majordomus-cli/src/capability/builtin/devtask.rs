@@ -49,20 +49,23 @@
 //! let ids: Vec<String> = devtask::module().capabilities.iter()
 //!     .map(|e| e.capability.id.as_str().to_string()).collect();
 //! assert_eq!(ids, ["devtask.issue", "devtask.milestone", "devtask.implement", devtask::RUN,
-//!                  "devtask.start"]);
+//!                  "devtask.start", "devtask.deliver"]);
 //! // a double click is one implementation: the default key is the issue's
 //! assert_eq!(devtask::default_key("I4003"), "implement-I4003");
 //! ```
 //!
 //! ```text
-//!   key ── a repeated request ──────────────────────────────► deduplicated (that execution)
+//!   key, issue ── a repeated request, or the issue's active run ───► deduplicated (that run)
 //!    │
 //!   readiness ── not startable ────────────────────────────► refused not_ready
 //!   preflight ── refused ──────────────────────────────────► refused invalid_intent
 //!   claim ────── a live exclusive claim meets the scope ───► refused claim_conflict
-//!   worker ───── no attached peer asked ───────────────────► queued (one execution, why)
+//!   placement ── no candidate asked, or none has room ─────► queued (one execution, why)
+//!   worker ───── the peer that asked, or this node's adapter
 //!   worktree.create ── feature/<id>-<slug>
-//!   executions.start ── devtask.run, for the issue, under the key ──► started
+//!   executions.start (peer) or ExecutionEngine::place (the held run) ──► started
+//!   devtask.run ── adapter: within its bounds ─► validation as evidence ─► push
+//!   devtask.deliver (a separate execution) ── one draft pull request, nothing merged
 //! ```
 //!
 //! The run, `devtask.run`, is handed to the worker that asked — the attached MCP peer whose
@@ -70,8 +73,11 @@
 //! never pushed to a peer that did not ask for it. A request over plain HTTP or the command
 //! line, which no worker asked, is held: one execution of the run is recorded `queued` under
 //! the key, with a diagnostic saying why, and no worktree is made and no claim taken until
-//! something places it (I4880; placement is I4881's). So every request that passes the
-//! judgements has one execution id to be answered, and the same key keeps answering it.
+//! something places it (I4880). Placement (I4881) chooses the attached peer that asked or this
+//! node's worker adapter (`MAJORDOMUS_WORKER_ADAPTER`) when either has room under the disk
+//! floor, the builder limit and the memory gate (`execution::placement`); the same request
+//! asked again places the held run when one has. So every request that passes the judgements
+//! has one execution id to be answered, and the same key, or the issue, keeps answering it.
 //!
 //! # `devtask.start` is what a page asks: a preview, the server's confirmation, then the starts
 //!
@@ -440,7 +446,7 @@ pub struct ImplementStep {
 ///     issue: "I4003".into(), standing: ImplementStanding::Queued,
 ///     idempotency_key: "implement-I4003".into(), branch: "feature/I4003-x".into(),
 ///     steps: vec![], pending: Some("no worker is attached".into()),
-///     worker: None, worktree: None, execution: None,
+///     worker: None, worktree: None, execution: None, placement: None,
 /// };
 /// let json = serde_json::to_value(&queued).unwrap();
 /// assert_eq!(json["standing"], "queued");
@@ -474,6 +480,10 @@ pub struct ImplementAnswer {
     /// The execution: the worker's run, holding the issue's mesh claim.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub execution: Option<StartedExecution>,
+    /// Where the run was placed, or why nowhere (I4881): every candidate asked, the one
+    /// chosen, and each refusal naming the node and the limit it is at.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub placement: Option<crate::execution::placement::Placement>,
 }
 
 // ---------------------------------------------------------------- devtask.start (I4880)
@@ -625,7 +635,7 @@ pub struct WorkConfirmation {
 /// use majordomus_cli::capability::builtin::devtask::{StartStanding, WorkKind, WorkStartAnswer};
 /// let preview = WorkStartAnswer { kind: WorkKind::Issue, id: "I1".into(), title: "T".into(),
 ///     standing: StartStanding::Preview, effect: "repository_mutation".into(), does: "…".into(),
-///     admitted: vec![], left: vec![], confirmation: None, started: vec![] };
+///     admitted: vec![], left: vec![], confirmation: None, started: vec![], bounds: None };
 /// let json = serde_json::to_value(&preview).unwrap();
 /// assert_eq!(json["standing"], "preview");
 /// assert!(json.get("started").is_none(), "a preview started nothing, and says nothing of it");
@@ -655,6 +665,98 @@ pub struct WorkStartAnswer {
     /// execution each.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub started: Vec<ImplementAnswer>,
+    /// The token and cost bounds each run is held to, shown on the preview before anything
+    /// starts (I4881).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bounds: Option<WorkBounds>,
+}
+
+/// The bounds of a start, as policy data declares them (`worker:` of `.ai/repo/policy.yaml`):
+/// each run's own, the fan-out's together, and what each of the admitted runs is held to,
+/// which is the smaller of its own and its share of the fan-out's.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::devtask::WorkBounds;
+/// use majordomus_cli::policy::WorkerPolicy;
+/// let p = WorkerPolicy { max_tokens_per_run: Some(100), max_tokens_per_fan_out: Some(150), ..Default::default() };
+/// let b = WorkBounds::of(&p, 3);
+/// assert_eq!((b.each.max_tokens, b.runs), (Some(50), 3));
+/// assert!(b.summary().contains("50 tokens"));
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct WorkBounds {
+    /// One run's own bounds.
+    pub per_run: crate::worker::Bounds,
+    /// Every run of the fan-out together.
+    pub per_fan_out: crate::worker::Bounds,
+    /// How many runs the start admits.
+    pub runs: usize,
+    /// What each run is held to.
+    pub each: crate::worker::Bounds,
+    /// Where the bounds were read.
+    pub source: String,
+}
+
+impl WorkBounds {
+    /// The bounds `policy` declares for a start of `runs` runs: each run's own, the
+    /// fan-out's, and each run's share.
+    ///
+    /// ```
+    /// use majordomus_cli::capability::builtin::devtask::WorkBounds;
+    /// use majordomus_cli::policy::WorkerPolicy;
+    /// let b = WorkBounds::of(&WorkerPolicy { max_cost_cents_per_fan_out: Some(90), ..Default::default() }, 3);
+    /// assert_eq!((b.each.max_cost_cents, b.per_run.max_cost_cents), (Some(30), None));
+    /// ```
+    pub fn of(policy: &crate::policy::WorkerPolicy, runs: usize) -> Self {
+        let per_run = crate::worker::Bounds {
+            max_tokens: policy.max_tokens_per_run,
+            max_cost_cents: policy.max_cost_cents_per_run,
+        };
+        let per_fan_out = crate::worker::Bounds {
+            max_tokens: policy.max_tokens_per_fan_out,
+            max_cost_cents: policy.max_cost_cents_per_fan_out,
+        };
+        WorkBounds {
+            each: per_run.within(&per_fan_out, runs),
+            per_run,
+            per_fan_out,
+            runs,
+            source: ".ai/repo/policy.yaml worker".into(),
+        }
+    }
+
+    /// What each run is held to, in words, with where the bounds were read: what a preview
+    /// says before anything starts.
+    ///
+    /// ```
+    /// use majordomus_cli::capability::builtin::devtask::WorkBounds;
+    /// let b = WorkBounds::of(&Default::default(), 1);
+    /// assert!(b.summary().starts_with("each run is held to unbounded tokens"));
+    /// ```
+    pub fn summary(&self) -> String {
+        let tokens = self
+            .each
+            .max_tokens
+            .map_or("unbounded tokens".to_string(), |t| format!("{t} tokens"));
+        let cost = self
+            .each
+            .max_cost_cents
+            .map_or("unbounded cost".to_string(), |c| {
+                format!("${}.{:02}", c / 100, c % 100)
+            });
+        format!("each run is held to {tokens} and {cost} ({})", self.source)
+    }
+}
+
+/// The bounds this repository's policy declares for a start of `runs` runs.
+fn bounds_of(ctx: &Context, runs: usize) -> WorkBounds {
+    let policy = ctx
+        .repository()
+        .ok()
+        .and_then(|r| crate::policy::LoadedPolicy::load(&r).ok())
+        .map(|p| p.policy.worker)
+        .unwrap_or_default();
+    WorkBounds::of(&policy, runs)
 }
 
 /// The input of `devtask.run`, which only `devtask.implement` composes: everything about the
@@ -684,6 +786,16 @@ pub struct RunInput {
     pub worker_attached_at: String,
     /// The run's deadline, in minutes.
     pub deadline_minutes: u64,
+    /// The worker adapter that runs headless on this node (I4881): an id `share/providers.yaml`
+    /// declares, or a path to a program. Absent, the run is the attached peer's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub adapter: Option<String>,
+    /// The node it was placed on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub node: Option<String>,
+    /// The token and cost bounds the adapter's run is held to.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bounds: Option<crate::worker::Bounds>,
 }
 
 impl BenchmarkCases for RunInput {
@@ -699,7 +811,7 @@ impl BenchmarkCases for RunInput {
 /// ```
 /// use majordomus_cli::capability::builtin::devtask::RunReport;
 /// let r = RunReport { issue: "I1".into(), worker: "p1".into(), worktree: "/wt".into(),
-///     ended: "p1 detached".into(), elapsed_ms: 5 };
+///     ended: "p1 detached".into(), elapsed_ms: 5, usage: None, evidence: vec![], pushed: None };
 /// assert_eq!(serde_json::to_value(&r).unwrap()["ended"], "p1 detached");
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -715,6 +827,17 @@ pub struct RunReport {
     pub ended: String,
     /// How long it lasted, in milliseconds.
     pub elapsed_ms: u64,
+    /// What an adapter's run spent, as it reported it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub usage: Option<crate::worker::Usage>,
+    /// The issue's validation, run in the worktree when the adapter succeeded: the run's
+    /// evidence, one check per command.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub evidence: Vec<crate::worker::Check>,
+    /// The branch, pushed to the forge once every check passed. Opening the pull request is
+    /// a separate delivery execution (`devtask.deliver`); done is not delivered.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pushed: Option<crate::worker::Pushed>,
 }
 
 /// The default key of a request for `issue`: `implement-<issue>`, with every character a key
@@ -802,7 +925,148 @@ fn devtask_implement(
     ctx: &Context,
     input: ImplementInput,
 ) -> Result<ImplementAnswer, CapabilityError> {
-    implement(ctx, &input, worker_of(ctx))
+    let bounds = bounds_of(ctx, 1).each;
+    implement(ctx, &input, worker_of(ctx), &Here::read(ctx), bounds)
+}
+
+/// What placement knows of this node and the mesh when a request is answered (I4881): this
+/// node's name, version, observation and limits, the adapter it asked for work with, and the
+/// nodes of `mesh.nodes`. The handler reads it; a test gives its own.
+pub(crate) struct Here {
+    /// This node, as a refusal names it.
+    pub(crate) node: String,
+    /// The executable's version every candidate must run.
+    pub(crate) version: String,
+    /// What this node reports about itself.
+    pub(crate) observation: crate::execution::placement::Observation,
+    /// The bounds.
+    pub(crate) limits: crate::execution::placement::Limits,
+    /// The adapter this node asked for work with (`MAJORDOMUS_WORKER_ADAPTER`), or why it is
+    /// not available; `None` when the node did not ask.
+    pub(crate) adapter: Option<Result<crate::worker::Program, String>>,
+    /// The mesh's other nodes, each a candidate that has not asked (I4891).
+    pub(crate) remote: Vec<crate::execution::placement::Candidate>,
+}
+
+/// This node's name as a refusal says it: `this node`, with its mesh node id when it has one.
+fn node_name(id: Option<String>) -> String {
+    match id {
+        Some(id) => format!("this node ({id})"),
+        None => "this node".to_string(),
+    }
+}
+
+impl Here {
+    /// This node as it is now, read from its environment, its volume, its process table and
+    /// the mesh.
+    pub(crate) fn read(ctx: &Context) -> Self {
+        let root = Path::new(&ctx.index.repository.root);
+        let declared = ctx
+            .index
+            .share
+            .as_deref()
+            .map(crate::share::worker_declarations)
+            .unwrap_or_else(|| Ok(Default::default()));
+        let adapter = std::env::var("MAJORDOMUS_WORKER_ADAPTER")
+            .ok()
+            .filter(|v| !v.trim().is_empty())
+            .map(|spec| Here::adapter_of(&spec, declared));
+        let node = node_name(
+            crate::mesh::identity::default_identity_path()
+                .and_then(|p| crate::mesh::identity::node_id_at(&p))
+                .map(|id| id.to_string()),
+        );
+        Here {
+            node,
+            version: crate::VERSION.to_string(),
+            observation: crate::execution::placement::observe_here(root),
+            limits: crate::execution::placement::Limits::read(root),
+            adapter,
+            remote: Here::remote_of(&ctx.mesh.nodes()),
+        }
+    }
+
+    /// The adapter `spec` names, available here, or why not.
+    pub(crate) fn adapter_of(
+        spec: &str,
+        declared: Result<
+            std::collections::BTreeMap<String, crate::share::WorkerDeclaration>,
+            String,
+        >,
+    ) -> Result<crate::worker::Program, String> {
+        use crate::worker::Adapter;
+        let adapter = crate::worker::select(spec, &declared?)?;
+        adapter
+            .available()
+            .map_err(|why| format!("the adapter {} cannot run here: {why}", adapter.id()))?;
+        Ok(adapter)
+    }
+
+    /// The mesh's nodes as candidates: live or not, with their version, none of them having
+    /// asked for work and none reporting its room (no outcome record on this branch, I4817).
+    pub(crate) fn remote_of(
+        nodes: &[crate::mesh::registry::NodeRecord],
+    ) -> Vec<crate::execution::placement::Candidate> {
+        nodes
+            .iter()
+            .map(|n| crate::execution::placement::Candidate {
+                node: if n.display_name.is_empty() {
+                    n.node_id.to_string()
+                } else {
+                    n.display_name.clone()
+                },
+                worker: "none".into(),
+                here: false,
+                asked: false,
+                live: n.presence == crate::mesh::registry::Presence::Present,
+                version: Some(n.version.clone()),
+                conflict: None,
+                observation: None,
+            })
+            .collect()
+    }
+
+    /// The candidates for one request, in the order they are asked: the attached peer that
+    /// asked, then this node's adapter, then the mesh's nodes. `conflict` names a holder of
+    /// the issue's scope, which every candidate then meets.
+    fn candidates(
+        &self,
+        peer: Option<&crate::peers::Peer>,
+        conflict: Option<&str>,
+    ) -> Vec<crate::execution::placement::Candidate> {
+        use crate::worker::Adapter;
+        let here = |worker: String| {
+            let mut c = crate::execution::placement::Candidate::here(
+                &self.node,
+                &worker,
+                &self.version,
+                self.observation.clone(),
+            );
+            c.conflict = conflict.map(str::to_string);
+            c
+        };
+        let mut out: Vec<_> = peer
+            .map(|p| here(p.id.as_str().to_string()))
+            .into_iter()
+            .collect();
+        if let Some(Ok(adapter)) = &self.adapter {
+            out.push(here(format!("adapter:{}", adapter.id())));
+        }
+        out.extend(self.remote.iter().cloned());
+        out
+    }
+
+    /// Why this node is no candidate of its own, when it is not.
+    fn absent(&self) -> Option<String> {
+        match &self.adapter {
+            None => Some(format!(
+                "{} has not asked for work: MAJORDOMUS_WORKER_ADAPTER is unset",
+                self.node
+            )),
+            Some(Err(why)) => Some(format!("{}: {why}", self.node)),
+            Some(Ok(_)) => None,
+        }
+    }
 }
 
 /// The sequence, with the worker given: the handler passes the attached peer that asked, a
@@ -831,6 +1095,8 @@ fn implement(
     ctx: &Context,
     input: &ImplementInput,
     worker: Result<crate::peers::Peer, String>,
+    here: &Here,
+    bounds: crate::worker::Bounds,
 ) -> Result<ImplementAnswer, CapabilityError> {
     let id = input.issue.trim();
     let plan = Plan::build(&ctx.index);
@@ -860,21 +1126,34 @@ fn implement(
         worker,
         worktree,
         execution,
+        placement: None,
     };
 
-    // 1. the key: a repeated request is the execution it already started; a request sent at
-    // the same time under the same key waits here for this one's answer
+    // 1. the key, and the issue: a repeated request is the execution it already started, and
+    // so is a request for an issue whose run is active under another key, since an issue has
+    // one run at a time. Requests sent at the same time under the same key, or for the same
+    // issue, wait here for this one's answer. A run still held queued is not an answer yet:
+    // the request goes on, and places that run if a candidate has room (I4881).
     let repository = crate::execution::engine::repository_of(ctx).id;
     let gate = one_at_a_time(&repository, &key_text);
     let _held = gate.lock().unwrap_or_else(|e| e.into_inner());
-    if let Some(existing) = ctx.executions.store().keyed(&repository, RUN, &key) {
-        let same = existing.input.get("issue").and_then(Value::as_str) == Some(id);
-        if !same {
+    let issue_gate = one_at_a_time(&repository, &format!("issue:{id}"));
+    // held, poisoned or not: a poisoned gate still holds its guard
+    let _issue_held = issue_gate.lock();
+    let keyed = ctx.executions.store().keyed(&repository, RUN, &key);
+    if let Some(existing) = &keyed {
+        if existing.input.get("issue").and_then(Value::as_str) != Some(id) {
             return Err(CapabilityError::Conflict(format!(
                 "the idempotency key {key_text} started {} for another issue; send another key to implement {id}",
                 existing.id
             )));
         }
+    }
+    let existing = keyed.or_else(|| active_run_of(ctx, id));
+    let held = existing.clone().filter(|e| {
+        e.state == crate::execution::ExecutionState::Queued && ctx.executions.is_held(&e.id)
+    });
+    if let Some(existing) = existing.filter(|_| held.is_none()) {
         let worktree = existing
             .input
             .get("worktree")
@@ -885,23 +1164,27 @@ fn implement(
             .get("worker")
             .and_then(Value::as_str)
             .map(str::to_string);
+        // every run devtask.implement records carries its key
+        let under = existing.idempotency_key.clone().unwrap_or_default();
         passed(
             &mut steps,
             "execution",
             format!(
-                "the key {key_text} already started {} ({}); nothing was created",
+                "{id}'s run {} ({}) was started under {under}; nothing was created",
                 existing.id,
                 existing.state.as_str()
             ),
         );
-        return Ok(answer(
+        let mut a = answer(
             ImplementStanding::Deduplicated,
             steps,
             None,
             worker,
             worktree,
             Some(view_of(ctx, existing)),
-        ));
+        );
+        a.idempotency_key = under;
+        return Ok(a);
     }
 
     // 2. readiness: exactly what devtask.issue reports
@@ -964,45 +1247,158 @@ fn implement(
         ),
     }
 
-    // 5. the worker: the attached peer that asked; with none, the run is held queued
-    let worker = match worker {
-        Ok(peer) => peer,
-        Err(why) => {
+    // 5. placement, then the worker, the worktree and the execution: the run held queued
+    // under the key (or for the issue) moves forward, or a new one is made
+    let under = held
+        .as_ref()
+        .and_then(|h| h.idempotency_key.clone())
+        .unwrap_or_else(|| key_text.clone());
+    let run = Run {
+        id,
+        branch: &branch,
+        deadline,
+        key,
+        bounds,
+    };
+    let (standing, steps, pending, worker, worktree, execution, placement) =
+        placed(ctx, &run, worker, here, held, steps)?;
+    let mut a = answer(standing, steps, pending, worker, worktree, execution);
+    a.placement = Some(placement);
+    a.idempotency_key = under;
+    Ok(a)
+}
+
+/// What one request decided about its run before placement.
+struct Run<'a> {
+    id: &'a str,
+    branch: &'a str,
+    deadline: u64,
+    key: IdempotencyKey,
+    bounds: crate::worker::Bounds,
+}
+
+/// What [`placed`] answers: the standing, the steps, why it waits, the worker, the worktree,
+/// the execution and the placement.
+type Placed = (
+    ImplementStanding,
+    Vec<ImplementStep>,
+    Option<String>,
+    Option<String>,
+    Option<String>,
+    Option<StartedExecution>,
+    crate::execution::placement::Placement,
+);
+
+/// The active run of `issue` in this process, under whatever key.
+fn active_run_of(ctx: &Context, issue: &str) -> Option<crate::execution::Execution> {
+    ctx.executions
+        .store()
+        .list(None, Some(RUN), usize::MAX)
+        .into_iter()
+        .find(|e| {
+            e.state.is_active() && e.input.get("issue").and_then(Value::as_str) == Some(issue)
+        })
+}
+
+/// Place the run (I4881) and carry it to where it stands: on the attached peer that asked
+/// or this node's adapter, in the issue's worktree, as one execution — moved forward from
+/// `held` when the request found one queued under its key — or held queued, saying why no
+/// candidate took it.
+fn placed(
+    ctx: &Context,
+    run: &Run<'_>,
+    worker: Result<crate::peers::Peer, String>,
+    here: &Here,
+    held: Option<crate::execution::Execution>,
+    mut steps: Vec<ImplementStep>,
+) -> Result<Placed, CapabilityError> {
+    use crate::execution::placement::{place, Placement};
+    let peer = worker.as_ref().ok();
+    // a live claim on the issue's scope was refused at step 4: no candidate meets one here
+    let candidates = here.candidates(peer, None);
+    let placement = place(&candidates, &here.limits, &here.version);
+    let chosen = match &placement {
+        Placement::Chosen { candidate, .. } => {
+            passed(&mut steps, "placement", placement.summary());
+            candidate.clone()
+        }
+        Placement::Refused { .. } => {
+            steps.push(ImplementStep {
+                step: "placement".into(),
+                ok: false,
+                detail: placement.summary(),
+            });
+            let mut why: Vec<String> = Vec::new();
+            if let Err(w) = &worker {
+                why.push(w.clone());
+            }
+            why.extend(here.absent());
+            why.push(placement.summary());
+            let why = why.join("; ");
             steps.push(ImplementStep {
                 step: "worker".into(),
                 ok: false,
                 detail: why.clone(),
             });
-            // the key was looked up under the gate this request holds, so this records
-            let held = hold_queued(ctx, id, &branch, deadline, key, &why)?;
-            passed(
-                &mut steps,
-                "execution",
-                format!(
-                    "{} (queued: nothing runs it until it is placed)",
-                    held.view.execution.id
-                ),
-            );
-            return Ok(answer(
-                ImplementStanding::Queued,
+            let execution = match held {
+                Some(existing) => {
+                    passed(
+                        &mut steps,
+                        "execution",
+                        format!("{} stays queued: {why}", existing.id),
+                    );
+                    view_of(ctx, existing)
+                }
+                None => {
+                    let held =
+                        hold_queued(ctx, run.id, run.branch, run.deadline, run.key.clone(), &why)?;
+                    passed(
+                        &mut steps,
+                        "execution",
+                        format!(
+                            "{} (queued: nothing runs it until it is placed)",
+                            held.view.execution.id
+                        ),
+                    );
+                    held
+                }
+            };
+            let standing = if execution.deduplicated {
+                ImplementStanding::Deduplicated
+            } else {
+                ImplementStanding::Queued
+            };
+            return Ok((
+                standing,
                 steps,
                 Some(why),
                 None,
                 None,
-                Some(held),
+                Some(execution),
+                placement,
             ));
         }
     };
+    let adapter = chosen.worker.strip_prefix("adapter:").map(str::to_string);
     passed(
         &mut steps,
         "worker",
-        format!("{} ({})", worker.id.as_str(), worker.client.name),
+        match &adapter {
+            Some(a) => format!("the adapter {a} on {}", chosen.node),
+            // only a peer that asked is chosen without an adapter
+            None => format!(
+                "{} ({})",
+                chosen.worker,
+                peer.map_or("", |p| p.client.name.as_str())
+            ),
+        },
     );
 
-    // 6. worktree.create
-    let made: crate::worktree::CreateReport = serde_json::from_value(
-        ctx.execute("worktree.create", serde_json::json!({ "branch": branch }))?,
-    )
+    // the worktree, then the run: started for the peer that asked, placed otherwise
+    let made: crate::worktree::CreateReport = serde_json::from_value(ctx.execute(
+        "worktree.create",
+        serde_json::json!({ "branch": run.branch }),
+    )?)
     .map_err(|e| CapabilityError::Internal(format!("worktree.create answered: {e}")))?;
     passed(
         &mut steps,
@@ -1017,26 +1413,56 @@ fn implement(
             }
         ),
     );
-
-    // 7. executions.start, under the key and for the issue
-    let run = RunInput {
-        issue: id.to_string(),
-        branch: branch.clone(),
+    let input = RunInput {
+        issue: run.id.to_string(),
+        branch: run.branch.to_string(),
         worktree: made.path.clone(),
-        worker: worker.id.as_str().to_string(),
-        worker_attached_at: worker.connected_at.clone(),
-        deadline_minutes: deadline,
+        worker: chosen.worker.clone(),
+        worker_attached_at: peer.map_or_else(crate::ledger::now, |p| p.connected_at.clone()),
+        deadline_minutes: run.deadline,
+        adapter: adapter.clone(),
+        node: Some(chosen.node.clone()),
+        bounds: adapter.as_ref().map(|_| run.bounds),
     };
-    let started: StartedExecution = serde_json::from_value(ctx.execute(
-        "executions.start",
-        serde_json::json!({
-            "capability": RUN,
-            "input": run,
-            "idempotency_key": key_text,
-            "issue": id,
-        }),
-    )?)
-    .map_err(|e| CapabilityError::Internal(format!("executions.start answered: {e}")))?;
+    let summary = placement.summary();
+    let started = match (held, adapter.is_some()) {
+        (None, false) => {
+            let started: StartedExecution = serde_json::from_value(ctx.execute(
+                "executions.start",
+                serde_json::json!({
+                    "capability": RUN,
+                    "input": input,
+                    "idempotency_key": run.key.as_str(),
+                    "issue": run.id,
+                }),
+            )?)
+            .map_err(|e| CapabilityError::Internal(format!("executions.start answered: {e}")))?;
+            started
+        }
+        (held, _) => {
+            let id = match held {
+                Some(existing) => existing.id,
+                None => {
+                    let why = format!("held while it is placed: {summary}");
+                    hold_queued(ctx, run.id, run.branch, run.deadline, run.key.clone(), &why)?
+                        .view
+                        .execution
+                        .id
+                }
+            };
+            let execution = ctx
+                .executions
+                .place(ctx, &id, serde_json::json!(input), &summary)
+                .map_err(|e| CapabilityError::Refused(format!("placement: {e}")))?;
+            StartedExecution {
+                view: ExecutionView {
+                    links: ExecutionLinks::of(ctx, &execution.id),
+                    execution,
+                },
+                deduplicated: false,
+            }
+        }
+    };
     passed(
         &mut steps,
         "execution",
@@ -1050,7 +1476,7 @@ fn implement(
             }
         ),
     );
-    Ok(answer(
+    Ok((
         if started.deduplicated {
             ImplementStanding::Deduplicated
         } else {
@@ -1058,9 +1484,10 @@ fn implement(
         },
         steps,
         None,
-        Some(run.worker),
+        Some(input.worker),
         Some(made.path),
         Some(started),
+        placement,
     ))
 }
 
@@ -1167,7 +1594,7 @@ fn one_at_a_time(repository: &str, key: &str) -> std::sync::Arc<std::sync::Mutex
 }
 
 /// What a confirmed start does, said once for the preview and the answer.
-const START_DOES: &str = "Each admitted issue is implemented by devtask.implement under its key: readiness, intents.preflight and the issue's claim are judged again; with a worker attached the issue's worktree is made and one run of devtask.run starts, holding the claim; with none, the run is held queued and says why. A key that already started its run is answered that run, so nothing starts twice.";
+const START_DOES: &str = "Each admitted issue is implemented by devtask.implement under its key: readiness, intents.preflight and the issue's claim are judged again; the run is placed on the attached peer that asked or on this node's worker adapter, when either has room under the disk floor, the builder limit and the memory gate; there the issue's worktree is made and one run of devtask.run starts, holding the claim, within the bounds shown here, and ends with the issue's validation as evidence and the branch pushed. With no candidate the run is held queued and says why. Opening the pull request is a separate delivery execution. A key that already started its run is answered that run, so nothing starts twice.";
 
 fn devtask_start(ctx: &Context, input: WorkStartInput) -> Result<WorkStartAnswer, CapabilityError> {
     let id = input.id.trim().to_string();
@@ -1206,6 +1633,7 @@ fn devtask_start(ctx: &Context, input: WorkStartInput) -> Result<WorkStartAnswer
         left: Vec::new(),
         confirmation: None,
         started: Vec::new(),
+        bounds: Some(bounds_of(ctx, admitted.len())),
     };
     let confirmations = ctx.executions.confirmations();
     let Some(token) = input.confirmation.as_deref() else {
@@ -1225,13 +1653,15 @@ fn devtask_start(ctx: &Context, input: WorkStartInput) -> Result<WorkStartAnswer
         .map_err(|why| {
             CapabilityError::Refused(format!("unconfirmed: {why}; nothing was started"))
         })?;
+    let here = Here::read(ctx);
+    let each = answer.bounds.as_ref().map(|b| b.each).unwrap_or_default();
     for a in &admitted {
         let request = ImplementInput {
             issue: a.issue.clone(),
             idempotency_key: Some(a.idempotency_key.clone()),
             deadline_minutes: None,
         };
-        match implement(ctx, &request, worker_of(ctx)) {
+        match implement(ctx, &request, worker_of(ctx), &here, each) {
             Ok(done) => answer.started.push(done),
             Err(e) => left.push(LeftIssue {
                 issue: a.issue.clone(),
@@ -1430,6 +1860,10 @@ fn run_within(
             "{RUN} runs only as the execution devtask.implement starts"
         )));
     }
+    if input.adapter.is_some() {
+        let secrets = crate::worker::secrets_of(std::env::vars());
+        return run_adapter(ctx, &input, deadline, &secrets);
+    }
     let started = std::time::Instant::now();
     let report = |ended: String| RunReport {
         issue: input.issue.clone(),
@@ -1437,6 +1871,9 @@ fn run_within(
         worktree: input.worktree.clone(),
         ended,
         elapsed_ms: started.elapsed().as_millis() as u64,
+        usage: None,
+        evidence: Vec::new(),
+        pushed: None,
     };
     p.step(
         "work",
@@ -1476,6 +1913,408 @@ fn run_within(
         }
         std::thread::sleep(RUN_POLL);
     }
+}
+
+/// The strings of `key` in an issue's record: its `validation`, its `acceptance_criteria`.
+fn strings_of(ctx: &Context, issue: &str, key: &str) -> Vec<String> {
+    record(&ctx.index, ISSUE, issue)
+        .and_then(|(_, m)| m.get(key).and_then(Value::as_array).cloned())
+        .unwrap_or_default()
+        .iter()
+        .filter_map(Value::as_str)
+        .map(str::to_string)
+        .collect()
+}
+
+/// What a headless worker is asked: the issue, its objective and criteria, where it works
+/// and how its work is judged. Read from the issue's record; never a credential.
+fn prompt_of(ctx: &Context, input: &RunInput) -> String {
+    let field = |k: &str| {
+        record(&ctx.index, ISSUE, &input.issue)
+            .and_then(|(_, m)| m.get(k).and_then(Value::as_str).map(str::to_string))
+            .unwrap_or_default()
+    };
+    let list = |k: &str| {
+        strings_of(ctx, &input.issue, k)
+            .iter()
+            .map(|c| format!("- {c}"))
+            .collect::<Vec<_>>()
+            .join("\n")
+    };
+    format!(
+        "Implement {} ({}) in this worktree, on branch {}.\n\nObjective: {}\n\nAcceptance criteria:\n{}\n\nCommit what you change; do not push. When you exit, the run validates the work with:\n{}\nand pushes the branch if every command passes.",
+        input.issue,
+        field("title"),
+        input.branch,
+        field("objective"),
+        list("acceptance_criteria"),
+        list("validation"),
+    )
+}
+
+/// The run of a worker adapter on this node (I4881): the adapter headless in the worktree
+/// within the run's bounds and deadline, then the issue's validation as evidence, then the
+/// branch pushed to the repository's forge (`origin`). `secrets` are the values of the node's
+/// credential variables, scrubbed from every line before it is an event.
+fn run_adapter(
+    ctx: &Context,
+    input: &RunInput,
+    deadline: std::time::Duration,
+    secrets: &[String],
+) -> Result<RunReport, CapabilityError> {
+    use crate::worker::Adapter;
+    let p = &ctx.progress;
+    let started = std::time::Instant::now();
+    let spec = input.adapter.as_deref().unwrap_or_default();
+    let declared = ctx
+        .index
+        .share
+        .as_deref()
+        .map(crate::share::worker_declarations)
+        .unwrap_or_else(|| Ok(Default::default()));
+    let adapter = Here::adapter_of(spec, declared)
+        .map_err(|why| CapabilityError::Refused(format!("no_adapter: {why}; nothing ran")))?;
+    let bounds = input.bounds.unwrap_or_default();
+    p.step(
+        "work",
+        &format!(
+            "the adapter {} works on {} in {}",
+            adapter.id(),
+            input.issue,
+            input.worktree
+        ),
+    );
+    let execution = p
+        .execution_id()
+        .map(|id| id.to_string())
+        .unwrap_or_default();
+    let assignment =
+        crate::worker::Assignment::new(execution, &input.worktree, prompt_of(ctx, input))
+            .within(deadline)
+            .bounded(bounds);
+    let (outcome, usage) = crate::worker::run(&adapter, &assignment, p, secrets)
+        .map_err(|e| CapabilityError::Internal(format!("the worker could not start: {e}")))?;
+    let spent = format!("{} tokens, {} cents", usage.tokens, usage.cost_cents);
+    p.step_done("work", outcome.ok(), Some(format!("{outcome}; {spent}")));
+    match outcome {
+        crate::worker::Outcome::Succeeded => {}
+        crate::worker::Outcome::Cancelled => return Err(p.cancellation()),
+        crate::worker::Outcome::BoundReached { .. } => {
+            return Err(CapabilityError::Refused(format!(
+                "bound: {outcome}; nothing was validated or pushed"
+            )))
+        }
+        other => {
+            return Err(CapabilityError::Internal(format!(
+                "{other}; nothing was validated or pushed"
+            )))
+        }
+    }
+    let left = || deadline.saturating_sub(started.elapsed());
+    p.step(
+        "validation",
+        "the issue's validation, run in the worktree as evidence",
+    );
+    let commands = strings_of(ctx, &input.issue, "validation");
+    let worktree = Path::new(&input.worktree);
+    let checks = crate::worker::validate(worktree, &commands, left(), p, secrets);
+    for c in &checks {
+        p.diagnostic(crate::execution::ExecutionDiagnostic {
+            severity: if c.ok {
+                crate::model::Severity::Info
+            } else {
+                crate::model::Severity::Error
+            },
+            code: "evidence".into(),
+            summary: format!(
+                "`{}` {} at {}",
+                c.command,
+                c.exit
+                    .map_or("was stopped".to_string(), |e| format!("exited {e}")),
+                c.commit.as_deref().unwrap_or("an unknown commit")
+            ),
+            detail: Some(format!("output sha256 {}", c.output_sha256)),
+            suggestion: None,
+        });
+    }
+    if let Some(failed) = checks.iter().find(|c| !c.ok) {
+        let why = format!(
+            "validation: `{}` {}; the branch was not pushed",
+            failed.command,
+            failed
+                .exit
+                .map_or("was stopped".to_string(), |e| format!("exited {e}"))
+        );
+        p.step_done("validation", false, Some(why.clone()));
+        return Err(CapabilityError::Refused(why));
+    }
+    p.step_done(
+        "validation",
+        true,
+        Some(format!("{} command(s) passed", checks.len())),
+    );
+    p.step("push", &format!("{} to the forge", input.branch));
+    let pushed = crate::worker::push(worktree, "origin", &input.branch, left(), p, secrets)
+        .map_err(|why| {
+            p.step_done("push", false, Some(why.clone()));
+            CapabilityError::Refused(format!("push: {why}"))
+        })?;
+    p.step_done(
+        "push",
+        true,
+        Some(format!("{} at {}", pushed.branch, pushed.commit)),
+    );
+    Ok(RunReport {
+        issue: input.issue.clone(),
+        worker: input.worker.clone(),
+        worktree: input.worktree.clone(),
+        ended: format!("{outcome}; validated and pushed; {spent}"),
+        elapsed_ms: started.elapsed().as_millis() as u64,
+        usage: Some(usage),
+        evidence: checks,
+        pushed: Some(pushed),
+    })
+}
+
+// ---------------------------------------------------------------- devtask.deliver (I4881)
+
+/// The input of `devtask.deliver`: the run whose pushed branch becomes a pull request.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::devtask::DeliverInput;
+/// let i: DeliverInput = serde_json::from_str(r#"{"execution":"e1"}"#).unwrap();
+/// assert_eq!((i.execution.as_str(), i.base), ("e1", None));
+/// ```
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[schemars(rename = "DeliverInput")]
+#[serde(deny_unknown_fields)]
+pub struct DeliverInput {
+    /// The `devtask.run` execution that succeeded with its branch pushed.
+    pub execution: String,
+    /// The branch the pull request asks to merge into; the forge's default branch as the
+    /// repository's `origin/HEAD` names it when absent, else `master`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base: Option<String>,
+}
+
+impl BenchmarkCases for DeliverInput {
+    fn benchmark_cases(_: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
+        // waived: a delivery opens a pull request on a forge
+        Vec::new()
+    }
+}
+
+/// What a delivery did: the pull request it opened, and that nothing was merged.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::devtask::DeliveryReport;
+/// let r = DeliveryReport { issue: "I1".into(), branch: "feature/I1-x".into(), base: "master".into(),
+///     number: 7, url: "https://forge/pull/7".into(), merged: false };
+/// assert_eq!(serde_json::to_value(&r).unwrap()["merged"], false);
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[schemars(rename = "PullRequestDelivery")]
+pub struct DeliveryReport {
+    /// The issue.
+    pub issue: String,
+    /// The pushed branch.
+    pub branch: String,
+    /// The branch it asks to merge into.
+    pub base: String,
+    /// The pull request's number on the forge.
+    pub number: u64,
+    /// Its page.
+    pub url: String,
+    /// Always `false`: a delivery opens a pull request and merges nothing.
+    pub merged: bool,
+}
+
+/// Where a delivery opens its pull request, and with which credential: the node's own.
+pub(crate) struct Forge {
+    /// The API's base URL.
+    pub(crate) api: String,
+    /// `owner/name`.
+    pub(crate) repository: String,
+    /// The credential, from the node's environment; never written anywhere.
+    pub(crate) token: String,
+}
+
+impl Forge {
+    /// The forge of the repository at `root`, from this node's environment: the API at
+    /// `MAJORDOMUS_FORGE_API` (GitHub's when unset), the repository at
+    /// `MAJORDOMUS_FORGE_REPOSITORY` or as `origin`'s URL names it, and the first credential of
+    /// `MAJORDOMUS_FORGE_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN`.
+    pub(crate) fn of(root: &Path, env: &dyn Fn(&str) -> Option<String>) -> Result<Forge, String> {
+        let set = |k: &str| env(k).filter(|v| !v.trim().is_empty());
+        let token = ["MAJORDOMUS_FORGE_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"]
+            .iter()
+            .find_map(|k| set(k))
+            .ok_or("no_credential: this node's environment holds no forge credential (MAJORDOMUS_FORGE_TOKEN, GH_TOKEN or GITHUB_TOKEN); nothing was opened")?;
+        let repository = match set("MAJORDOMUS_FORGE_REPOSITORY") {
+            Some(r) => r,
+            None => {
+                let url = git_line(root, &["remote", "get-url", "origin"]).unwrap_or_default();
+                repository_of_url(&url).ok_or_else(|| {
+                    format!("no_forge: origin's URL names no owner/name repository ({}); set MAJORDOMUS_FORGE_REPOSITORY", if url.is_empty() { "no origin" } else { "unrecognised" })
+                })?
+            }
+        };
+        Ok(Forge {
+            api: set("MAJORDOMUS_FORGE_API").unwrap_or_else(|| "https://api.github.com".into()),
+            repository,
+            token,
+        })
+    }
+}
+
+/// The first line git prints for `args` in `root`, when it succeeds.
+fn git_line(root: &Path, args: &[&str]) -> Option<String> {
+    std::process::Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(args)
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .filter(|l| !l.is_empty())
+}
+
+/// `owner/name` of a forge URL: `git@host:owner/name.git`, `https://host/owner/name(.git)`.
+fn repository_of_url(url: &str) -> Option<String> {
+    let path = url
+        .trim()
+        .trim_end_matches('/')
+        .trim_end_matches(".git")
+        .rsplit_once(':')
+        .map(|(_, p)| p)?;
+    let parts: Vec<&str> = path.trim_start_matches('/').rsplit('/').take(2).collect();
+    (parts.len() == 2 && parts.iter().all(|p| !p.is_empty() && !p.contains('@')))
+        .then(|| format!("{}/{}", parts[1], parts[0]))
+}
+
+fn devtask_deliver(ctx: &Context, input: DeliverInput) -> Result<DeliveryReport, CapabilityError> {
+    let root = Path::new(&ctx.index.repository.root);
+    let forge = Forge::of(root, &|k| std::env::var(k).ok()).map_err(CapabilityError::Refused)?;
+    deliver(ctx, &input, &forge)
+}
+
+/// Open the pull request of a succeeded run's pushed branch on `forge`, as a draft. Refused
+/// when the run is not one that pushed its branch, and when the forge does not answer 201;
+/// the credential appears in no answer.
+fn deliver(
+    ctx: &Context,
+    input: &DeliverInput,
+    forge: &Forge,
+) -> Result<DeliveryReport, CapabilityError> {
+    let id = crate::execution::ExecutionId::parse(&input.execution).ok_or_else(|| {
+        CapabilityError::InvalidInput(format!("{} is not an execution id", input.execution))
+    })?;
+    let run = ctx.executions.store().get(&id).ok_or_else(|| {
+        CapabilityError::NotFound(format!("{id} is not an execution of this server"))
+    })?;
+    let report: Option<RunReport> = (run.capability == RUN
+        && run.state == crate::execution::ExecutionState::Succeeded)
+        .then(|| run.output.clone())
+        .flatten()
+        .and_then(|o| serde_json::from_value(o).ok());
+    let Some((report, pushed)) = report.and_then(|r| r.pushed.clone().map(|p| (r, p))) else {
+        return Err(CapabilityError::Refused(format!(
+            "not_delivered: {id} is not a {RUN} that succeeded with its branch pushed ({}); nothing was opened",
+            run.state.as_str()
+        )));
+    };
+    let root = Path::new(&ctx.index.repository.root);
+    let base = input.base.clone().unwrap_or_else(|| {
+        git_line(
+            root,
+            &["symbolic-ref", "--short", "refs/remotes/origin/HEAD"],
+        )
+        .and_then(|r| r.strip_prefix("origin/").map(str::to_string))
+        .unwrap_or_else(|| "master".into())
+    });
+    let title = record(&ctx.index, ISSUE, &report.issue)
+        .and_then(|(_, m)| m.get("title").and_then(Value::as_str).map(str::to_string))
+        .unwrap_or_default();
+    let body = serde_json::json!({
+        "title": format!("{}: {title}", report.issue),
+        "head": pushed.branch,
+        "base": base,
+        "draft": true,
+        "body": format!(
+            "Implements {} (execution {id}).\n\nValidated in its worktree at {}:\n{}\n\nOpened by devtask.deliver; nothing is merged by it.",
+            report.issue,
+            pushed.commit,
+            report
+                .evidence
+                .iter()
+                .map(|c| format!("- `{}` exited {}", c.command, c.exit.map_or("-".to_string(), |e| e.to_string())))
+                .collect::<Vec<_>>()
+                .join("\n")
+        ),
+    })
+    .to_string();
+    let auth = format!("Bearer {}", forge.token);
+    let path = format!("/repos/{}/pulls", forge.repository);
+    let secrets = [forge.token.clone()];
+    ctx.progress.step(
+        "deliver",
+        &format!("open a pull request of {} into {base}", pushed.branch),
+    );
+    let reply = crate::mcp::bridge::request_json_within(
+        &forge.api,
+        "POST",
+        &path,
+        &[
+            ("Authorization", auth.as_str()),
+            ("Accept", "application/vnd.github+json"),
+            ("Content-Type", "application/json"),
+            ("User-Agent", "majordomus"),
+        ],
+        Some(&body),
+        crate::mcp::bridge::ReplyBound {
+            bytes: 1 << 20,
+            idle: std::time::Duration::from_secs(30),
+            within: std::time::Duration::from_secs(60),
+        },
+    )
+    .map_err(|e| {
+        CapabilityError::Refused(crate::worker::scrub(
+            &format!("forge: {}{path}: {e}; nothing was opened", forge.api),
+            &secrets,
+        ))
+    })?;
+    let opened: Option<(u64, String)> = (reply.status == 201)
+        .then(|| serde_json::from_str::<Value>(&reply.body).ok())
+        .flatten()
+        .and_then(|v| {
+            v.get("number").and_then(Value::as_u64).zip(
+                v.get("html_url")
+                    .and_then(Value::as_str)
+                    .map(str::to_string),
+            )
+        });
+    let Some((number, url)) = opened else {
+        let why = crate::worker::scrub(
+            &format!(
+                "forge: {path} answered {}, not a pull request",
+                reply.status
+            ),
+            &secrets,
+        );
+        ctx.progress.step_done("deliver", false, Some(why.clone()));
+        return Err(CapabilityError::Refused(why));
+    };
+    ctx.progress
+        .step_done("deliver", true, Some(format!("#{number} {url}")));
+    Ok(DeliveryReport {
+        issue: report.issue,
+        branch: pushed.branch,
+        base,
+        number,
+        url,
+        merged: false,
+    })
 }
 
 // ---------------------------------------------------------------- the module
@@ -1576,6 +2415,20 @@ pub fn module() -> ModuleDescriptor {
             }
             // it starts devtask.implement, which writes: asked before it runs, local only
             .writes_repository(),
+            capability! {
+                id: "devtask.deliver",
+                kind: CapabilityKind::Command,
+                title: "Open the pull request of a run's pushed branch",
+                description: "The delivery a page offers once a `devtask.run` succeeded with its branch pushed (I4881; ADR 0225 decision 6, done is not delivered): one draft pull request of that branch on the repository's forge, into `base` (the forge's default branch when absent), naming the issue and the validation the run recorded as evidence. The forge is this node's: `MAJORDOMUS_FORGE_API` (GitHub's API when unset), `MAJORDOMUS_FORGE_REPOSITORY` or `origin`'s owner/name, and the credential from `MAJORDOMUS_FORGE_TOKEN`, `GH_TOKEN` or `GITHUB_TOKEN`, which appears in no input, event or answer. Refused `not_delivered` for a run that did not push, `no_credential` without a credential, and with the forge's status when it does not answer 201. Nothing is merged. Reachable only through `executions.start`.",
+                input: DeliverInput,
+                output: DeliveryReport,
+                stability: Stability::Experimental,
+                exposure: Exposure { mcp: None, http: None, cli: None },
+                tags: ["devtask", "issue", "executions", "forge", "delivery"],
+                cache: CachePolicy::Disabled,
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::TransientState },
+                handler: devtask_deliver,
+            },
         ],
     }
 }
@@ -1624,6 +2477,8 @@ mod tests {
                 Some("/api/v1/devtask/start"),
                 None,
             ),
+            // reachable only through executions.start
+            ("devtask.deliver", None, None, None),
         ];
         let ids: Vec<&str> = m
             .capabilities
@@ -1675,6 +2530,10 @@ mod tests {
                 "devtask.run" => {
                     assert!(!c.kind.is_read_only());
                     assert!(c.execution.cancellable, "a run stops when asked");
+                }
+                "devtask.deliver" => {
+                    assert!(!c.kind.is_read_only());
+                    assert!(!c.execution.cancellable, "a pull request is opened or not");
                 }
                 other => panic!("an undeclared capability {other}"),
             }
@@ -1763,7 +2622,7 @@ mod tests {
     use crate::execution::{ClaimStanding, ExecutionState};
     use crate::mesh::journal::{ClaimMode, SessionInfo};
     use crate::peers::Transport;
-    use std::sync::Arc;
+    use std::sync::{Arc, Mutex};
 
     /// The planned synthetic repository with one commit, so that a worktree can be made of
     /// it, and `extra` records written before its index is read.
@@ -1871,11 +2730,23 @@ mod tests {
         let repo = planned_with(&[]);
         let ctx = repo.context().unwrap();
         assert!(matches!(
-            implement(&ctx, &request("I9999", None), Err("x".into())),
+            implement(
+                &ctx,
+                &request("I9999", None),
+                Err("x".into()),
+                &roomy(),
+                Default::default()
+            ),
             Err(CapabilityError::NotFound(_))
         ));
         assert!(matches!(
-            implement(&ctx, &request("I0001", Some("a/b")), Err("x".into())),
+            implement(
+                &ctx,
+                &request("I0001", Some("a/b")),
+                Err("x".into()),
+                &roomy(),
+                Default::default()
+            ),
             Err(CapabilityError::InvalidInput(_))
         ));
         assert!(ctx.executions.store().is_empty());
@@ -1887,7 +2758,13 @@ mod tests {
         let ctx = repo.context().unwrap();
         let (c, _) = as_worker(&ctx);
         // I0002 waits on I0001
-        match implement(&c, &request("I0002", None), worker_of(&c)) {
+        match implement(
+            &c,
+            &request("I0002", None),
+            worker_of(&c),
+            &roomy(),
+            Default::default(),
+        ) {
             Err(CapabilityError::Refused(m)) => {
                 assert!(m.starts_with("not_ready: I0002"), "{m}");
                 assert!(m.contains("I0001"), "the blocker is named: {m}");
@@ -1909,7 +2786,13 @@ mod tests {
         )]);
         let ctx = repo.context().unwrap();
         let (c, _) = as_worker(&ctx);
-        match implement(&c, &request("I0020", None), worker_of(&c)) {
+        match implement(
+            &c,
+            &request("I0020", None),
+            worker_of(&c),
+            &roomy(),
+            Default::default(),
+        ) {
             Err(CapabilityError::Refused(m)) => {
                 assert!(m.starts_with("invalid_intent: I0020"), "{m}");
                 assert!(
@@ -1940,7 +2823,13 @@ mod tests {
             )
             .unwrap();
         let (c, _) = as_worker(&ctx);
-        match implement(&c, &request("I0001", None), worker_of(&c)) {
+        match implement(
+            &c,
+            &request("I0001", None),
+            worker_of(&c),
+            &roomy(),
+            Default::default(),
+        ) {
             Err(CapabilityError::Refused(m)) => {
                 assert!(m.starts_with("claim_conflict: I0001"), "{m}");
                 assert!(m.contains("somebody") && m.contains(&held.key), "{m}");
@@ -1955,7 +2844,14 @@ mod tests {
     fn with_no_worker_attached_one_run_is_held_queued_saying_why_and_nothing_else_is_made() {
         let repo = planned_with(&[]);
         let ctx = repo.context().unwrap();
-        let answer = implement(&ctx, &request("I0001", None), worker_of(&ctx)).unwrap();
+        let answer = implement(
+            &ctx,
+            &request("I0001", None),
+            worker_of(&ctx),
+            &roomy(),
+            Default::default(),
+        )
+        .unwrap();
         assert_eq!(answer.standing, ImplementStanding::Queued);
         assert!(answer
             .pending
@@ -1974,10 +2870,24 @@ mod tests {
                 ("readiness", true),
                 ("preflight", true),
                 ("claim", true),
+                ("placement", false),
                 ("worker", false),
                 ("execution", true)
             ]
         );
+        assert!(
+            answer
+                .pending
+                .as_deref()
+                .unwrap()
+                .contains("has not asked for work"),
+            "{:?}",
+            answer.pending
+        );
+        assert!(matches!(
+            answer.placement,
+            Some(crate::execution::placement::Placement::Refused { .. })
+        ));
         let held = answer.execution.unwrap();
         assert!(!held.deduplicated);
         let execution = held.view.execution;
@@ -2009,14 +2919,44 @@ mod tests {
         assert!(!worktrees_beside(&repo).exists(), "no worktree was made");
 
         // the same request again is that execution, as it stands
-        let again = implement(&ctx, &request("I0001", None), worker_of(&ctx)).unwrap();
+        let again = implement(
+            &ctx,
+            &request("I0001", None),
+            worker_of(&ctx),
+            &roomy(),
+            Default::default(),
+        )
+        .unwrap();
         assert_eq!(again.standing, ImplementStanding::Deduplicated);
         assert_eq!(again.execution.unwrap().view.execution.id, execution.id);
+        assert_eq!(ctx.executions.store().len(), 1);
+        // another key for the same issue is answered its queued run: one run per issue
+        let other = implement(
+            &ctx,
+            &request("I0001", Some("click-8")),
+            worker_of(&ctx),
+            &roomy(),
+            Default::default(),
+        )
+        .unwrap();
+        assert_eq!(other.standing, ImplementStanding::Deduplicated);
+        assert_eq!(
+            other.idempotency_key, "implement-I0001",
+            "the key it is held under"
+        );
+        assert_eq!(other.execution.unwrap().view.execution.id, execution.id);
         assert_eq!(ctx.executions.store().len(), 1);
         // a peer that asked and left is no worker either: its request is held the same way
         let (c, peer) = as_worker(&ctx);
         ctx.peers.detach(&peer.id);
-        let left = implement(&c, &request("I0001", Some("click-9")), worker_of(&c)).unwrap();
+        let left = implement(
+            &c,
+            &request("I0003", Some("click-9")),
+            worker_of(&c),
+            &roomy(),
+            Default::default(),
+        )
+        .unwrap();
         assert_eq!(left.standing, ImplementStanding::Queued);
         let actor = left.execution.unwrap().view.execution.actor;
         assert_eq!(actor.peer.as_deref(), Some(peer.id.as_str()));
@@ -2035,7 +2975,14 @@ mod tests {
             let answers: Vec<ImplementAnswer> = std::thread::scope(|scope| {
                 let go = || {
                     barrier.wait();
-                    implement(&ctx, &request("I0001", Some(key.as_str())), worker_of(&ctx)).unwrap()
+                    implement(
+                        &ctx,
+                        &request("I0001", Some(key.as_str())),
+                        worker_of(&ctx),
+                        &roomy(),
+                        Default::default(),
+                    )
+                    .unwrap()
                 };
                 let a = scope.spawn(go);
                 let b = scope.spawn(go);
@@ -2056,6 +3003,10 @@ mod tests {
                 (1, 1),
                 "round {round}: one recorded it, the other was answered it"
             );
+            // an issue has one run at a time: this round's run ends before the next key asks
+            let id = answers[0].execution.clone().unwrap().view.execution.id;
+            ctx.executions.cancel(&id, "the test");
+            until(&ctx, &id, ExecutionState::Cancelled);
         }
         assert_eq!(ctx.executions.store().len(), 8, "one execution per key");
     }
@@ -2378,7 +3329,14 @@ mod tests {
         let mesh = crate::mesh::testing::cooperation();
         crate::mesh::testing::attach(&ctx, Arc::clone(&mesh));
         let (c, peer) = as_worker(&ctx);
-        let first = implement(&c, &request("I0001", Some("click-1")), worker_of(&c)).unwrap();
+        let first = implement(
+            &c,
+            &request("I0001", Some("click-1")),
+            worker_of(&c),
+            &roomy(),
+            Default::default(),
+        )
+        .unwrap();
         assert_eq!(first.standing, ImplementStanding::Started);
         assert_eq!(first.branch, "feature/I0001-work-I0001");
         let steps: Vec<&str> = first.steps.iter().map(|s| s.step.as_str()).collect();
@@ -2388,6 +3346,7 @@ mod tests {
                 "readiness",
                 "preflight",
                 "claim",
+                "placement",
                 "worker",
                 "worktree",
                 "execution"
@@ -2411,28 +3370,44 @@ mod tests {
         assert_eq!(claim.scope, ["lib"]);
 
         // the same request again: the same execution, nothing new
-        let again = implement(&c, &request("I0001", Some("click-1")), worker_of(&c)).unwrap();
+        let again = implement(
+            &c,
+            &request("I0001", Some("click-1")),
+            worker_of(&c),
+            &roomy(),
+            Default::default(),
+        )
+        .unwrap();
         assert_eq!(again.standing, ImplementStanding::Deduplicated);
         assert_eq!(again.execution.unwrap().view.execution.id, execution.id);
         assert_eq!(again.worktree.as_deref(), Some(worktree.as_str()));
         assert_eq!(ctx.executions.store().len(), 1);
         // the key, sent for another issue, is refused naming what it started
-        match implement(&c, &request("I0003", Some("click-1")), worker_of(&c)) {
+        match implement(
+            &c,
+            &request("I0003", Some("click-1")),
+            worker_of(&c),
+            &roomy(),
+            Default::default(),
+        ) {
             Err(CapabilityError::Conflict(m)) => assert!(m.contains(execution.id.as_str()), "{m}"),
             other => panic!("{other:?}"),
         }
-        // a second worker asking for the issue while the first holds it is refused
+        // a second worker asking for the issue while the first runs it is answered that run:
+        // an issue has one run at a time, and nothing new is made
         let (other, _) = as_worker(&ctx);
-        match implement(
+        let second = implement(
             &other,
             &request("I0001", Some("click-2")),
             worker_of(&other),
-        ) {
-            Err(CapabilityError::Refused(m)) => {
-                assert!(m.starts_with("claim_conflict: I0001"), "{m}")
-            }
-            r => panic!("{r:?}"),
-        }
+            &roomy(),
+            Default::default(),
+        )
+        .unwrap();
+        assert_eq!(second.standing, ImplementStanding::Deduplicated);
+        assert_eq!(second.idempotency_key, "click-1");
+        assert_eq!(second.execution.unwrap().view.execution.id, execution.id);
+        assert_eq!(ctx.executions.store().len(), 1);
 
         // the worker leaves: the run ends and gives its claim back
         ctx.peers.detach(&peer.id);
@@ -2449,6 +3424,916 @@ mod tests {
             worker: peer.id.as_str().to_string(),
             worker_attached_at: peer.connected_at.clone(),
             deadline_minutes: 1,
+            adapter: None,
+            node: None,
+            bounds: None,
+        }
+    }
+
+    /// The fixture worker adapter of test/fixtures/forge: never a provider.
+    fn fixture_worker() -> String {
+        std::fs::canonicalize(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/fixtures/forge/worker.sh"),
+        )
+        .unwrap()
+        .to_string_lossy()
+        .into_owned()
+    }
+
+    /// This node, roomy and asking for work with the fixture adapter.
+    fn adapting() -> Here {
+        Here {
+            adapter: Some(Ok(crate::worker::select(
+                &fixture_worker(),
+                &Default::default(),
+            )
+            .unwrap())),
+            ..roomy()
+        }
+    }
+
+    /// A local bare remote as the repository's `origin`, holding its trunk: the fixture forge.
+    fn with_forge(repo: &crate::synthetic::SyntheticRepository) -> tempfile::TempDir {
+        let dir = tempfile::tempdir().unwrap();
+        let bare = dir.path().join("forge.git");
+        let git = |cwd: &Path, args: &[&str]| {
+            let out = std::process::Command::new("git")
+                .current_dir(cwd)
+                .args(args)
+                .output()
+                .unwrap();
+            assert!(
+                out.status.success(),
+                "git {args:?}: {}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+        };
+        git(dir.path(), &["init", "-q", "--bare", "forge.git"]);
+        git(
+            repo.root(),
+            &["remote", "add", "origin", bare.to_str().unwrap()],
+        );
+        git(
+            repo.root(),
+            &["push", "-q", "origin", "HEAD:refs/heads/master"],
+        );
+        dir
+    }
+
+    /// What the fixture forge holds at `rev`, or `None`.
+    fn forge_has(forge: &tempfile::TempDir, rev: &str) -> Option<String> {
+        let out = std::process::Command::new("git")
+            .arg("--git-dir")
+            .arg(forge.path().join("forge.git"))
+            .args(["show", rev])
+            .output()
+            .unwrap();
+        out.status
+            .success()
+            .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
+    }
+
+    /// The fixture forge's pull-request API: answers 201 with pull request 7 for a POST of a
+    /// pull request, 422 for the repository `owner/refused`, 404 for anything else, and keeps
+    /// every request it was sent (method, path, authorization, body).
+    /// What the stub API was sent: method, path, authorization, body.
+    type Sent = Arc<Mutex<Vec<(String, String, String, String)>>>;
+
+    fn stub_api() -> (String, Sent) {
+        let server = tiny_http::Server::http("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", server.server_addr().to_ip().unwrap());
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let kept = Arc::clone(&seen);
+        std::thread::spawn(move || {
+            for mut request in server.incoming_requests() {
+                let mut body = String::new();
+                let _ = std::io::Read::read_to_string(request.as_reader(), &mut body);
+                let auth = request
+                    .headers()
+                    .iter()
+                    .find(|h| h.field.equiv("Authorization"))
+                    .map(|h| h.value.as_str().to_string())
+                    .unwrap_or_default();
+                let path = request.url().to_string();
+                let method = request.method().as_str().to_string();
+                kept.lock()
+                    .unwrap()
+                    .push((method.clone(), path.clone(), auth, body));
+                let (status, answer) = if path == "/repos/owner/refused/pulls" {
+                    (422, r#"{"message":"Validation Failed"}"#.to_string())
+                } else if path == "/repos/owner/empty/pulls" {
+                    (201, "{}".to_string())
+                } else if method == "POST" && path.ends_with("/pulls") {
+                    (
+                        201,
+                        r#"{"number":7,"html_url":"https://forge.invalid/owner/repo/pull/7"}"#
+                            .to_string(),
+                    )
+                } else {
+                    (404, "{}".to_string())
+                };
+                let _ = request
+                    .respond(tiny_http::Response::from_string(answer).with_status_code(status));
+            }
+        });
+        (url, seen)
+    }
+
+    fn events_of(
+        ctx: &Context,
+        id: &crate::execution::ExecutionId,
+    ) -> Vec<crate::execution::EventPayload> {
+        ctx.executions
+            .store()
+            .events(id, 0, 10_000)
+            .unwrap()
+            .events
+            .iter()
+            .map(|e| e.payload.clone())
+            .collect()
+    }
+
+    #[test]
+    fn a_confirmed_implement_is_placed_on_this_nodes_adapter_and_ends_validated_pushed_and_delivered(
+    ) {
+        let repo = planned_with(&[]);
+        let forge = with_forge(&repo);
+        let ctx = repo.context().unwrap();
+        let mesh = crate::mesh::testing::cooperation();
+        crate::mesh::testing::attach(&ctx, Arc::clone(&mesh));
+        let bounds = crate::worker::Bounds {
+            max_tokens: Some(10_000),
+            max_cost_cents: Some(500),
+        };
+        let answer = implement(
+            &ctx,
+            &request("I0001", None),
+            worker_of(&ctx),
+            &adapting(),
+            bounds,
+        )
+        .unwrap();
+        assert_eq!(
+            answer.standing,
+            ImplementStanding::Started,
+            "{:?}",
+            answer.steps
+        );
+        let steps: Vec<&str> = answer.steps.iter().map(|s| s.step.as_str()).collect();
+        assert_eq!(
+            steps,
+            [
+                "readiness",
+                "preflight",
+                "claim",
+                "placement",
+                "worker",
+                "worktree",
+                "execution"
+            ]
+        );
+        assert_eq!(
+            answer.worker.as_deref(),
+            Some(format!("adapter:{}", fixture_worker()).as_str())
+        );
+        assert!(matches!(
+            answer.placement,
+            Some(crate::execution::placement::Placement::Chosen { .. })
+        ));
+        let id = answer.execution.unwrap().view.execution.id;
+        let done = until(&ctx, &id, ExecutionState::Succeeded);
+        // it held the issue's exclusive claim while it ran, and gave it back at the end
+        let claims: Vec<ClaimStanding> = events_of(&ctx, &id)
+            .into_iter()
+            .filter_map(|e| match e {
+                crate::execution::EventPayload::IssueClaim(c) => Some(c.standing),
+                _ => None,
+            })
+            .collect();
+        assert!(claims.contains(&ClaimStanding::Held), "{claims:?}");
+        assert_eq!(done.issue_claim.unwrap().standing, ClaimStanding::Released);
+        // the run is the one held under the key, now carrying its place and bounds
+        assert_eq!(done.input["adapter"], fixture_worker());
+        assert_eq!(done.input["bounds"]["max_tokens"], 10_000);
+        assert_eq!(done.input["node"], "this node");
+        let report: RunReport = serde_json::from_value(done.output.unwrap()).unwrap();
+        assert_eq!(report.usage.unwrap().tokens, 120);
+        assert_eq!(report.usage.unwrap().cost_cents, 2);
+        assert_eq!(report.evidence.len(), 1);
+        assert!(report.evidence[0].ok && report.evidence[0].commit.is_some());
+        let pushed = report.pushed.unwrap();
+        assert_eq!(pushed.branch, "feature/I0001-work-I0001");
+        let file = forge_has(&forge, "feature/I0001-work-I0001:implemented.txt").unwrap();
+        assert!(file.starts_with("Implement I0001"), "{file}");
+        // evidence is a typed event of its own
+        assert!(events_of(&ctx, &id).iter().any(|e| matches!(e,
+            crate::execution::EventPayload::Diagnostic(d) if d.code == "evidence")));
+
+        // the forge's default branch, as origin/HEAD names it, is the base
+        for args in [
+            vec!["fetch", "-q", "origin"],
+            vec!["remote", "set-head", "origin", "master"],
+        ] {
+            assert!(std::process::Command::new("git")
+                .current_dir(repo.root())
+                .args(&args)
+                .status()
+                .unwrap()
+                .success());
+        }
+        // the delivery opens the pull request on the fixture forge, and merges nothing
+        let (api, seen) = stub_api();
+        let on = |repository: &str| Forge {
+            api: api.clone(),
+            repository: repository.into(),
+            token: "planted-forge-token-0042".into(),
+        };
+        let delivered = deliver(
+            &ctx,
+            &DeliverInput {
+                execution: id.to_string(),
+                base: None,
+            },
+            &on("owner/repo"),
+        )
+        .unwrap();
+        assert_eq!((delivered.number, delivered.merged), (7, false));
+        assert_eq!(delivered.base, "master");
+        let sent = seen.lock().unwrap().clone();
+        assert_eq!(sent.len(), 1, "one request, and no merge: {sent:?}");
+        let (method, path, auth, body) = &sent[0];
+        assert_eq!(
+            (method.as_str(), path.as_str()),
+            ("POST", "/repos/owner/repo/pulls")
+        );
+        assert_eq!(auth, "Bearer planted-forge-token-0042");
+        let body: Value = serde_json::from_str(body).unwrap();
+        assert_eq!(body["head"], "feature/I0001-work-I0001");
+        assert_eq!(body["draft"], true);
+        // a forge that refuses is named, with no credential in the refusal
+        match deliver(
+            &ctx,
+            &DeliverInput {
+                execution: id.to_string(),
+                base: Some("main".into()),
+            },
+            &on("owner/refused"),
+        ) {
+            Err(CapabilityError::Refused(m)) => {
+                assert!(m.contains("answered 422"), "{m}");
+                assert!(!m.contains("planted-forge-token-0042"), "{m}");
+            }
+            other => panic!("{other:?}"),
+        }
+        // a forge that answers 201 with no pull request in it is not believed
+        match deliver(
+            &ctx,
+            &DeliverInput {
+                execution: id.to_string(),
+                base: None,
+            },
+            &on("owner/empty"),
+        ) {
+            Err(CapabilityError::Refused(m)) => {
+                assert!(m.contains("answered 201, not a pull request"), "{m}")
+            }
+            other => panic!("{other:?}"),
+        }
+        // and a forge that cannot be reached
+        let gone = Forge {
+            api: "http://127.0.0.1:9".into(),
+            ..on("owner/repo")
+        };
+        match deliver(
+            &ctx,
+            &DeliverInput {
+                execution: id.to_string(),
+                base: None,
+            },
+            &gone,
+        ) {
+            Err(CapabilityError::Refused(m)) => {
+                assert!(m.starts_with("forge: http://127.0.0.1:9"), "{m}")
+            }
+            other => panic!("{other:?}"),
+        }
+        let _ = std::fs::remove_dir_all(worktrees_beside(&repo));
+    }
+
+    #[test]
+    fn only_a_run_that_pushed_is_delivered() {
+        let repo = planned_with(&[]);
+        let ctx = repo.context().unwrap();
+        let forge = Forge {
+            api: "http://127.0.0.1:9".into(),
+            repository: "o/r".into(),
+            token: "t".into(),
+        };
+        let ask = |e: &str| {
+            deliver(
+                &ctx,
+                &DeliverInput {
+                    execution: e.into(),
+                    base: None,
+                },
+                &forge,
+            )
+        };
+        assert!(matches!(
+            ask("not an id"),
+            Err(CapabilityError::InvalidInput(_))
+        ));
+        let fresh = crate::execution::ExecutionId::fresh().to_string();
+        assert!(matches!(ask(&fresh), Err(CapabilityError::NotFound(_))));
+        let held = implement(
+            &ctx,
+            &request("I0001", None),
+            worker_of(&ctx),
+            &roomy(),
+            Default::default(),
+        )
+        .unwrap()
+        .execution
+        .unwrap()
+        .view
+        .execution
+        .id;
+        match ask(held.as_str()) {
+            Err(CapabilityError::Refused(m)) => assert!(m.starts_with("not_delivered:"), "{m}"),
+            other => panic!("{other:?}"),
+        }
+        // outside the process's environment the handler finds no credential here
+        let none = Forge::of(repo.root(), &|_: &str| None).err().unwrap();
+        assert!(none.starts_with("no_credential"), "{none}");
+    }
+
+    #[test]
+    fn the_forge_is_the_nodes_own() {
+        let repo = planned_with(&[]);
+        let env = |pairs: &'static [(&'static str, &'static str)]| {
+            move |k: &str| {
+                pairs
+                    .iter()
+                    .find(|(n, _)| *n == k)
+                    .map(|(_, v)| v.to_string())
+            }
+        };
+        let named = Forge::of(
+            repo.root(),
+            &env(&[("GH_TOKEN", "t1"), ("MAJORDOMUS_FORGE_REPOSITORY", "a/b")]),
+        )
+        .unwrap();
+        assert_eq!(
+            (
+                named.api.as_str(),
+                named.repository.as_str(),
+                named.token.as_str()
+            ),
+            ("https://api.github.com", "a/b", "t1")
+        );
+        let none = Forge::of(repo.root(), &env(&[("GITHUB_TOKEN", "t2")]))
+            .err()
+            .unwrap();
+        assert!(none.contains("no origin"), "{none}");
+        assert!(std::process::Command::new("git")
+            .arg("-C")
+            .arg(repo.root())
+            .args([
+                "remote",
+                "add",
+                "origin",
+                "git@github.com:korczis/prismatic-majordomus.git"
+            ])
+            .status()
+            .unwrap()
+            .success());
+        let derived = Forge::of(
+            repo.root(),
+            &env(&[
+                ("MAJORDOMUS_FORGE_TOKEN", "t3"),
+                ("MAJORDOMUS_FORGE_API", "http://x"),
+            ]),
+        )
+        .unwrap();
+        assert_eq!(
+            (derived.repository.as_str(), derived.api.as_str()),
+            ("korczis/prismatic-majordomus", "http://x")
+        );
+        assert_eq!(
+            repository_of_url("https://github.com/o/r.git").as_deref(),
+            Some("o/r")
+        );
+        assert_eq!(
+            repository_of_url("https://github.com/o/r/").as_deref(),
+            Some("o/r")
+        );
+        assert_eq!(repository_of_url("/srv/forge.git"), None);
+        assert_eq!(repository_of_url("git@host:r"), None);
+        std::fs::write(
+            repo.root().join(".git/config"),
+            "[remote \"origin\"]\n\turl = /srv/forge.git\n",
+        )
+        .ok();
+        let odd = Forge::of(repo.root(), &env(&[("GH_TOKEN", "t")]));
+        assert!(odd
+            .err()
+            .is_some_and(|e| e.contains("unrecognised") || e.contains("no origin")));
+    }
+
+    #[test]
+    fn a_run_reaching_its_token_bound_is_stopped_saying_which_and_pushes_nothing() {
+        let spend = "id: I0041\nmilestone: m-first\ntitle: The spender\nslug: spender\npriority: p1\nprofile: implementation\nobjective: \"spend beyond its bound\"\nscope:\n  - tests\nacceptance_criteria:\n  - It stops\nvalidation:\n  - \"true\"\nevidence_required:\n  - proof\n";
+        let failing = "id: I0040\nmilestone: m-first\ntitle: The unproven\nslug: unproven\npriority: p1\nprofile: implementation\nobjective: \"Leave it unproven.\"\nscope:\n  - examples\nacceptance_criteria:\n  - It fails\nvalidation:\n  - \"test -f absent.txt\"\nevidence_required:\n  - proof\n";
+        let repo = planned_with(&[
+            (".ai/repo/project/issues/I0041.yaml", spend),
+            (".ai/repo/project/issues/I0040.yaml", failing),
+        ]);
+        let forge = with_forge(&repo);
+        let ctx = repo.context().unwrap();
+        let bounds = crate::worker::Bounds {
+            max_tokens: Some(300),
+            max_cost_cents: None,
+        };
+        let answer = implement(
+            &ctx,
+            &request("I0041", None),
+            worker_of(&ctx),
+            &adapting(),
+            bounds,
+        )
+        .unwrap();
+        let id = answer.execution.unwrap().view.execution.id;
+        let failed = until(&ctx, &id, ExecutionState::Failed);
+        let message = failed.error.unwrap().message;
+        assert!(
+            message.starts_with("bound: the worker reached its tokens bound (300 of 300)"),
+            "{message}"
+        );
+        assert!(
+            forge_has(&forge, "feature/I0041-spender").is_none(),
+            "nothing was pushed"
+        );
+
+        let answer = implement(
+            &ctx,
+            &request("I0040", None),
+            worker_of(&ctx),
+            &adapting(),
+            Default::default(),
+        )
+        .unwrap();
+        let id = answer.execution.unwrap().view.execution.id;
+        let failed = until(&ctx, &id, ExecutionState::Failed);
+        let message = failed.error.unwrap().message;
+        assert_eq!(
+            message,
+            "validation: `test -f absent.txt` exited 1; the branch was not pushed"
+        );
+        assert!(forge_has(&forge, "feature/I0040-unproven").is_none());
+        let _ = std::fs::remove_dir_all(worktrees_beside(&repo));
+    }
+
+    #[test]
+    fn a_run_held_for_want_of_room_is_placed_when_asked_again_and_stays_one_execution() {
+        let repo = planned_with(&[]);
+        let _forge = with_forge(&repo);
+        let ctx = repo.context().unwrap();
+        let full = Here {
+            observation: crate::execution::placement::Observation {
+                free_mb: Some(1),
+                builders: Some(0),
+                available_mem_mb: Some(1 << 16),
+            },
+            ..adapting()
+        };
+        let held = implement(
+            &ctx,
+            &request("I0001", None),
+            worker_of(&ctx),
+            &full,
+            Default::default(),
+        )
+        .unwrap();
+        assert_eq!(held.standing, ImplementStanding::Queued);
+        let why = held.pending.clone().unwrap();
+        assert!(
+            why.contains("this node is at its disk floor: 1 MB free"),
+            "{why}"
+        );
+        let id = held.execution.unwrap().view.execution.id;
+        assert!(ctx.executions.is_held(&id));
+        // asked again while the node is still full: the same execution, still queued
+        let still = implement(
+            &ctx,
+            &request("I0001", None),
+            worker_of(&ctx),
+            &full,
+            Default::default(),
+        )
+        .unwrap();
+        assert_eq!(still.standing, ImplementStanding::Deduplicated);
+        assert_eq!(still.execution.unwrap().view.execution.id, id);
+        // asked again once there is room: that execution moves forward, nothing new is made
+        let placed = implement(
+            &ctx,
+            &request("I0001", None),
+            worker_of(&ctx),
+            &adapting(),
+            Default::default(),
+        )
+        .unwrap();
+        assert_eq!(
+            placed.standing,
+            ImplementStanding::Started,
+            "{:?}",
+            placed.steps
+        );
+        assert_eq!(placed.execution.unwrap().view.execution.id, id);
+        assert!(!ctx.executions.is_held(&id));
+        until(&ctx, &id, ExecutionState::Succeeded);
+        assert_eq!(ctx.executions.store().len(), 1);
+        let _ = std::fs::remove_dir_all(worktrees_beside(&repo));
+    }
+
+    #[test]
+    fn a_held_run_is_handed_to_the_peer_that_asks_for_it_later() {
+        let repo = planned_with(&[]);
+        let ctx = repo.context().unwrap();
+        let held = implement(
+            &ctx,
+            &request("I0001", None),
+            worker_of(&ctx),
+            &roomy(),
+            Default::default(),
+        )
+        .unwrap();
+        let id = held.execution.unwrap().view.execution.id;
+        let (c, peer) = as_worker(&ctx);
+        let taken = implement(
+            &c,
+            &request("I0001", None),
+            worker_of(&c),
+            &roomy(),
+            Default::default(),
+        )
+        .unwrap();
+        assert_eq!(taken.standing, ImplementStanding::Started);
+        assert_eq!(taken.worker.as_deref(), Some(peer.id.as_str()));
+        until(&c, &id, ExecutionState::Running);
+        ctx.peers.detach(&peer.id);
+        until(&c, &id, ExecutionState::Succeeded);
+        let _ = std::fs::remove_dir_all(worktrees_beside(&repo));
+    }
+
+    #[test]
+    fn an_adapter_that_cannot_run_here_leaves_the_run_queued_saying_why() {
+        let repo = planned_with(&[]);
+        let ctx = repo.context().unwrap();
+        let broken = Here {
+            adapter: Some(Err("`claude` is not on PATH here".into())),
+            ..roomy()
+        };
+        let answer = implement(
+            &ctx,
+            &request("I0001", None),
+            worker_of(&ctx),
+            &broken,
+            Default::default(),
+        )
+        .unwrap();
+        assert_eq!(answer.standing, ImplementStanding::Queued);
+        assert!(answer
+            .pending
+            .unwrap()
+            .contains("this node: `claude` is not on PATH here"));
+        // the run itself refuses an adapter it cannot select or run
+        let declared: Result<
+            std::collections::BTreeMap<String, crate::share::WorkerDeclaration>,
+            String,
+        > = Err("bad file".into());
+        assert_eq!(Here::adapter_of("x", declared).unwrap_err(), "bad file");
+        let missing = Here::adapter_of("/no/such/worker", Ok(Default::default())).unwrap_err();
+        assert!(
+            missing.starts_with("the adapter /no/such/worker cannot run here"),
+            "{missing}"
+        );
+    }
+
+    #[test]
+    fn this_node_and_the_mesh_are_read_as_candidates() {
+        let repo = planned_with(&[]);
+        let ctx = repo.context().unwrap();
+        let here = Here::read(&ctx);
+        assert_eq!(here.version, crate::VERSION);
+        assert!(here.remote.is_empty(), "no mesh here");
+        let node = |presence| crate::mesh::registry::NodeRecord {
+            node_id: serde_json::from_value(serde_json::json!(format!("{:032x}", 7))).unwrap(),
+            runtime: "r".into(),
+            public_key: "k".into(),
+            display_name: String::new(),
+            instance_id: serde_json::from_value(serde_json::json!("0000000000000001")).unwrap(),
+            trust: crate::mesh::trust::TrustState::Observed,
+            presence,
+            endpoints: vec![],
+            capabilities: vec![],
+            repositories: vec![],
+            protocol_version: 2,
+            version: "9.9.9".into(),
+            sources: vec![],
+            first_seen: String::new(),
+            last_seen: String::new(),
+            restarts: 0,
+        };
+        let mut named = node(crate::mesh::registry::Presence::Absent);
+        named.display_name = "lundra".into();
+        let remote = Here::remote_of(&[node(crate::mesh::registry::Presence::Present), named]);
+        assert_eq!(remote[0].node, format!("{:032x}", 7));
+        assert!(remote[0].live && !remote[1].live && !remote[0].asked);
+        let mut h = roomy();
+        h.remote = remote;
+        let conflicted = h.candidates(None, Some("somebody"));
+        assert_eq!(
+            conflicted.len(),
+            2,
+            "no peer, no adapter: the mesh's nodes only"
+        );
+        match crate::execution::placement::place(&conflicted, &h.limits, &h.version) {
+            crate::execution::placement::Placement::Refused { refused } => {
+                assert!(refused.iter().all(|r| r.limit == "asked"), "{refused:?}");
+            }
+            other => panic!("{other:?}"),
+        }
+        let a = adapting();
+        let with = a.candidates(None, Some("somebody"));
+        assert_eq!(with[0].conflict.as_deref(), Some("somebody"));
+        assert!(a.absent().is_none());
+    }
+
+    /// A worktree of its own with no `origin`, and a run input for I0001 by `adapter`.
+    fn bare_run(dir: &Path, adapter: &str) -> RunInput {
+        let wt = dir.join("wt");
+        std::fs::create_dir_all(&wt).unwrap();
+        for args in [
+            vec!["init", "-q"],
+            vec![
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@t",
+                "-c",
+                "commit.gpgsign=false",
+                "commit",
+                "-q",
+                "--allow-empty",
+                "-m",
+                "one",
+            ],
+        ] {
+            assert!(std::process::Command::new("git")
+                .current_dir(&wt)
+                .args(&args)
+                .status()
+                .unwrap()
+                .success());
+        }
+        RunInput {
+            issue: "I0001".into(),
+            branch: "feature/I0001-x".into(),
+            worktree: wt.to_string_lossy().into_owned(),
+            worker: format!("adapter:{adapter}"),
+            worker_attached_at: crate::ledger::now(),
+            deadline_minutes: 1,
+            adapter: Some(adapter.into()),
+            node: Some("this node".into()),
+            bounds: None,
+        }
+    }
+
+    fn script(dir: &Path, name: &str, body: &str) -> String {
+        use std::os::unix::fs::PermissionsExt;
+        let path = dir.join(name);
+        std::fs::write(&path, format!("#!/bin/sh\n{body}\n")).unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+        path.to_string_lossy().into_owned()
+    }
+
+    #[test]
+    fn an_adapters_run_that_cannot_start_fails_or_is_cancelled_says_so_and_pushes_nothing() {
+        let repo = planned_with(&[]);
+        let ctx = repo.context().unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let minute = std::time::Duration::from_secs(60);
+        // an adapter this node cannot run
+        match run_adapter(&ctx, &bare_run(dir.path(), "/no/such/worker"), minute, &[]) {
+            Err(CapabilityError::Refused(m)) => assert!(m.starts_with("no_adapter: "), "{m}"),
+            other => panic!("{other:?}"),
+        }
+        // a worker that fails
+        let failing = script(dir.path(), "fail.sh", "exit 3");
+        match run_adapter(&ctx, &bare_run(dir.path(), &failing), minute, &[]) {
+            Err(CapabilityError::Internal(m)) => {
+                assert_eq!(m, "the worker exited 3; nothing was validated or pushed")
+            }
+            other => panic!("{other:?}"),
+        }
+        // a worker that is a file but cannot be executed
+        let unexecutable = dir.path().join("plain.sh");
+        std::fs::write(&unexecutable, "true\n").unwrap();
+        match run_adapter(
+            &ctx,
+            &bare_run(dir.path(), unexecutable.to_str().unwrap()),
+            minute,
+            &[],
+        ) {
+            Err(CapabilityError::Internal(m)) => {
+                assert!(m.starts_with("the worker could not start: "), "{m}")
+            }
+            other => panic!("{other:?}"),
+        }
+        // a worker that succeeds where there is no forge to push to
+        let ok = script(dir.path(), "ok.sh", "true");
+        match run_adapter(&ctx, &bare_run(dir.path(), &ok), minute, &[]) {
+            Err(CapabilityError::Refused(m)) => assert!(
+                m.starts_with("push: the push of feature/I0001-x to origin"),
+                "{m}"
+            ),
+            other => panic!("{other:?}"),
+        }
+        // a run whose execution is cancelled stops its worker
+        let store = std::sync::Arc::new(crate::execution::ExecutionStore::new(Default::default()));
+        let cancelled = ctx.reporting(crate::execution::Progress::reporting(
+            store,
+            crate::execution::ExecutionId::fresh(),
+            std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)),
+        ));
+        let slow = script(dir.path(), "slow.sh", "sleep 30");
+        match run_adapter(&cancelled, &bare_run(dir.path(), &slow), minute, &[]) {
+            Err(CapabilityError::Refused(m)) => assert_eq!(m, "the execution was cancelled"),
+            other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn the_handlers_read_this_node_and_the_forge_from_their_own_environment() {
+        let repo = planned_with(&[]);
+        let ctx = repo.context().unwrap();
+        let answer = devtask_implement(&ctx, request("I0001", None)).unwrap();
+        assert!(
+            matches!(
+                answer.standing,
+                ImplementStanding::Queued | ImplementStanding::Started
+            ),
+            "{:?}",
+            answer.standing
+        );
+        assert!(devtask_deliver(
+            &ctx,
+            DeliverInput {
+                execution: "not an id".into(),
+                base: None
+            }
+        )
+        .is_err());
+        assert_eq!(node_name(None), "this node");
+        assert_eq!(node_name(Some("ab12".into())), "this node (ab12)");
+        let cases =
+            <DeliverInput as BenchmarkCases>::benchmark_cases(&CaseContext { index: &ctx.index });
+        assert!(cases.is_empty(), "waived: a delivery opens a pull request");
+        let unknown = Here::adapter_of("not-declared", Ok(Default::default())).unwrap_err();
+        assert!(
+            unknown.starts_with("MAJORDOMUS_WORKER_ADAPTER names not-declared"),
+            "{unknown}"
+        );
+        let _ = std::fs::remove_dir_all(worktrees_beside(&repo));
+    }
+
+    #[test]
+    fn a_peer_that_asked_on_a_full_node_is_held_naming_the_node_and_its_limit() {
+        let repo = planned_with(&[]);
+        let ctx = repo.context().unwrap();
+        let (c, _) = as_worker(&ctx);
+        let full = Here {
+            observation: crate::execution::placement::Observation {
+                free_mb: Some(100_000),
+                builders: Some(9),
+                available_mem_mb: Some(1 << 16),
+            },
+            ..roomy()
+        };
+        let answer = implement(
+            &c,
+            &request("I0001", None),
+            worker_of(&c),
+            &full,
+            Default::default(),
+        )
+        .unwrap();
+        assert_eq!(answer.standing, ImplementStanding::Queued);
+        let why = answer.pending.unwrap();
+        assert!(
+            why.contains("this node is at its builder limit: 9 builds running"),
+            "{why}"
+        );
+        assert!(!why.contains("no worker is attached"), "{why}");
+    }
+
+    #[test]
+    fn a_run_that_cannot_be_held_or_placed_is_refused_with_the_reason() {
+        let repo = planned_with(&[]);
+        let _forge = with_forge(&repo);
+        let ctx = repo.context().unwrap();
+        // the key k already holds another issue's run, so holding I0001 under it is refused
+        implement(
+            &ctx,
+            &request("I0003", Some("k")),
+            worker_of(&ctx),
+            &roomy(),
+            Default::default(),
+        )
+        .unwrap();
+        let run = Run {
+            id: "I0001",
+            branch: "feature/I0001-work-I0001",
+            deadline: 1,
+            key: IdempotencyKey::parse("k").unwrap(),
+            bounds: Default::default(),
+        };
+        let nowhere = placed(&ctx, &run, worker_of(&ctx), &roomy(), None, Vec::new());
+        assert!(
+            matches!(nowhere, Err(CapabilityError::Refused(_))),
+            "{nowhere:?}"
+        );
+        let adapter = placed(&ctx, &run, worker_of(&ctx), &adapting(), None, Vec::new());
+        assert!(
+            matches!(adapter, Err(CapabilityError::Refused(_))),
+            "{adapter:?}"
+        );
+        // an execution that is not held is not placed
+        let other = ctx
+            .executions
+            .submit(
+                &ctx,
+                "executions.demonstrate",
+                serde_json::json!({ "steps": 1, "delay_ms": 0 }),
+                crate::execution::Actor::of(crate::execution::ActorKind::Internal),
+            )
+            .unwrap();
+        match placed(
+            &ctx,
+            &run,
+            worker_of(&ctx),
+            &adapting(),
+            Some(other),
+            Vec::new(),
+        ) {
+            Err(CapabilityError::Refused(m)) => assert!(m.starts_with("placement: "), "{m}"),
+            r => panic!("{r:?}"),
+        }
+        let _ = std::fs::remove_dir_all(worktrees_beside(&repo));
+    }
+
+    #[test]
+    fn a_preview_shows_the_bounds_each_run_is_held_to() {
+        let repo = planned_with(&[]);
+        let ctx = repo.context().unwrap();
+        let preview = devtask_start(&ctx, work(WorkKind::Milestone, "m-first")).unwrap();
+        let bounds = preview.bounds.unwrap();
+        assert_eq!(bounds.runs, preview.admitted.len());
+        assert_eq!(bounds.source, ".ai/repo/policy.yaml worker");
+        let p = crate::policy::WorkerPolicy {
+            max_tokens_per_run: Some(1000),
+            max_cost_cents_per_run: Some(250),
+            max_tokens_per_fan_out: Some(1500),
+            max_cost_cents_per_fan_out: None,
+        };
+        let b = WorkBounds::of(&p, 2);
+        assert_eq!(
+            (b.each.max_tokens, b.each.max_cost_cents),
+            (Some(750), Some(250))
+        );
+        assert_eq!(
+            b.summary(),
+            "each run is held to 750 tokens and $2.50 (.ai/repo/policy.yaml worker)"
+        );
+        assert_eq!(
+            WorkBounds::of(&Default::default(), 1).summary(),
+            "each run is held to unbounded tokens and unbounded cost (.ai/repo/policy.yaml worker)"
+        );
+    }
+
+    /// This node as placement sees it in a test: roomy, asking for no work of its own.
+    fn roomy() -> Here {
+        Here {
+            node: "this node".into(),
+            version: crate::VERSION.into(),
+            observation: crate::execution::placement::Observation {
+                free_mb: Some(1 << 20),
+                builders: Some(0),
+                available_mem_mb: Some(1 << 16),
+            },
+            limits: crate::execution::placement::Limits::defaults(),
+            adapter: None,
+            remote: Vec::new(),
         }
     }
 
@@ -2569,7 +4454,13 @@ mod tests {
         )]);
         let ctx = repo.context().unwrap();
         let (c, _) = as_worker(&ctx);
-        match implement(&c, &request("I0030", None), worker_of(&c)) {
+        match implement(
+            &c,
+            &request("I0030", None),
+            worker_of(&c),
+            &roomy(),
+            Default::default(),
+        ) {
             Err(CapabilityError::Refused(m)) => {
                 assert_eq!(m, "not_ready: I0030: withdrawn; nothing was created")
             }
@@ -2676,7 +4567,15 @@ mod tests {
             let id = ctx.peers.attach(Transport::Http);
             Ok(ctx.peers.get(&id).unwrap())
         };
-        let go = || implement(&ctx, &request("I0001", None), worker());
+        let go = || {
+            implement(
+                &ctx,
+                &request("I0001", None),
+                worker(),
+                &roomy(),
+                Default::default(),
+            )
+        };
         let refused = |r: Result<ImplementAnswer, CapabilityError>, owner: &str| match r {
             Err(CapabilityError::Refused(m)) => {
                 assert_eq!(m, format!("{owner} does not answer"))
@@ -2747,9 +4646,10 @@ mod tests {
             .map(|s| (s.step.as_str(), s.detail.as_str()))
             .collect();
         assert_eq!(said[1], ("preflight", "serves a live intent"));
-        assert_eq!(said[4], ("worktree", "/w (existed)"));
+        assert_eq!(said[3].0, "placement");
+        assert_eq!(said[5], ("worktree", "/w (existed)"));
         assert!(
-            said[5].1.ends_with("(already started by this key)"),
+            said[6].1.ends_with("(already started by this key)"),
             "{said:?}"
         );
         assert_eq!(answer.worktree.as_deref(), Some("/w"));

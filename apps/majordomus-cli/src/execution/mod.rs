@@ -49,6 +49,7 @@ pub mod confirmation;
 pub mod engine;
 pub mod event;
 pub mod model;
+pub mod placement;
 pub mod redact;
 pub mod sink;
 pub mod store;

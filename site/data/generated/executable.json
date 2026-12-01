@@ -715,6 +715,23 @@
       "tool": "majordomus_devcontext_policy"
     },
     {
+      "api_anchor": null,
+      "claims": [],
+      "cli": null,
+      "id": "devtask.deliver",
+      "kind": "command",
+      "module": "devtask",
+      "module_route": "/registry/modules/devtask/",
+      "resource": null,
+      "route": "/registry/capabilities/devtask-deliver/",
+      "slug": "devtask-deliver",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/devtask.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/devtask.rs",
+      "tests": [],
+      "title": "Open the pull request of a run's pushed branch",
+      "tool": null
+    },
+    {
       "api_anchor": "/docs/api/devtask/#op-devtask-implement",
       "claims": [],
       "cli": null,
@@ -4819,7 +4836,7 @@
     ]
   },
   "counts": {
-    "capabilities": 236,
+    "capabilities": 237,
     "claims": 93,
     "modules": 62
   },
@@ -5191,6 +5208,11 @@
     },
     {
       "capabilities": [
+        {
+          "id": "devtask.deliver",
+          "route": "/registry/capabilities/devtask-deliver/",
+          "slug": "devtask-deliver"
+        },
         {
           "id": "devtask.implement",
           "route": "/registry/capabilities/devtask-implement/",

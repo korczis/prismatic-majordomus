@@ -182,6 +182,39 @@ pub struct Policy {
     /// (ADR 0157, I3952). Absent keeps the executable's default.
     #[serde(default)]
     pub build_cache: BuildCachePolicy,
+    /// `worker:` — the token and cost bounds of a worker adapter's run (I4881). Absent bounds
+    /// nothing, and says so in every preview.
+    #[serde(default)]
+    pub worker: WorkerPolicy,
+}
+
+/// `worker:` — how much one worker run, and one fan-out of runs (a milestone's or an
+/// intent's Implement), may spend. Each run of a fan-out of `n` runs is bounded by the
+/// smaller of its own bound and the fan-out's divided by `n`, so that the fan-out cannot
+/// exceed its own whatever each run spends. A preview shows the bounds before anything starts
+/// and the adapter's run is stopped, naming the bound, when its reported usage reaches one.
+///
+/// ```
+/// use majordomus_cli::policy::WorkerPolicy;
+/// assert_eq!(WorkerPolicy::default().max_tokens_per_run, None, "absent bounds nothing");
+/// let p: WorkerPolicy = serde_json::from_str(r#"{"max_tokens_per_run": 2000000, "max_cost_cents_per_fan_out": 5000}"#).unwrap();
+/// assert_eq!((p.max_tokens_per_run, p.max_cost_cents_per_fan_out), (Some(2_000_000), Some(5000)));
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Default)]
+pub struct WorkerPolicy {
+    /// `worker.max_tokens_per_run:` — the tokens one run may use.
+    #[serde(default)]
+    pub max_tokens_per_run: Option<u64>,
+    /// `worker.max_cost_cents_per_run:` — the estimated cost one run may reach, in US cents.
+    #[serde(default)]
+    pub max_cost_cents_per_run: Option<u64>,
+    /// `worker.max_tokens_per_fan_out:` — the tokens every run of one fan-out may use together.
+    #[serde(default)]
+    pub max_tokens_per_fan_out: Option<u64>,
+    /// `worker.max_cost_cents_per_fan_out:` — the estimated cost of every run of one fan-out
+    /// together, in US cents.
+    #[serde(default)]
+    pub max_cost_cents_per_fan_out: Option<u64>,
 }
 
 /// `build_cache:` — what the machine-wide archive level of `mesh build-cache ensure` may hold.

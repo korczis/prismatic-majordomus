@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 236 | 189 | 0 | 47 |
+| direct | 237 | 189 | 0 | 48 |
 | http | 224 | 187 | 0 | 37 |
 | mcp | 220 | 184 | 0 | 36 |
 | system | 14 | 14 | 0 | 0 |
-| total | 694 | 574 | 0 | 120 |
+| total | 695 | 574 | 0 | 121 |
 
 ## Capabilities
 
@@ -61,6 +61,7 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `devcontext.compile` | devcontext | query | process, 16 entries | covered | covered | covered | `no-seed`, `issue`, `milestone`, `intent`, `source-ranges` |
 | `devcontext.explain` | devcontext | query | process, 8 entries | covered | covered | covered | `policy`, `absent` |
 | `devcontext.policy` | devcontext | query | — | covered | covered | covered | `default` |
+| `devtask.deliver` | devtask | command | — | waived | — | — | — |
 | `devtask.implement` | devtask | command | — | waived | waived | waived | — |
 | `devtask.issue` | devtask | query | — | covered | covered | covered | `records-only`, `with-git` |
 | `devtask.milestone` | devtask | query | — | covered | covered | covered | `first-milestone` |

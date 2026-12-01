@@ -81,6 +81,10 @@ git add -A >/dev/null && git commit -qm layer
 # the server, from a copy of the executable, on loopback and a port the system picks; its
 # address is read from the lease it publishes (the harness of cases 3861, 4000 and 4004)
 cp "$RB" "$S/majordomus"
+# this machine's room is not what is under test: placement's disk floor, builder limit and
+# memory gate (I4881) are lifted for this server, and their refusals are dispatch_place.rs's
+export MAJORDOMUS_MIN_FREE_MB=0 MAJORDOMUS_MAX_BUILDERS=0 MAJORDOMUS_MIN_AVAILABLE_MEM_GIB=0
+unset MAJORDOMUS_WORKER_ADAPTER
 ( exec "$S/majordomus" serve --host 127.0.0.1 --port 0 --idle 0 --discovery filesystem </dev/null >"$S/serve.log" 2>&1 ) &
 SRV=$!
 U=""
@@ -145,7 +149,7 @@ http_implement() { # name
 code="$(http_implement http)"
 [ "$code" = 200 ] || { echo "    a request nobody can take was not answered ($code):"; sed 's/^/      /' "$S/http.json"; exit 1; }
 jq -e '.standing == "queued" and (.pending | startswith("no worker is attached"))
-       and ([.steps[] | [.step, .ok]] == [["readiness",true],["preflight",true],["claim",true],["worker",false],["execution",true]])
+       and ([.steps[] | [.step, .ok]] == [["readiness",true],["preflight",true],["claim",true],["placement",false],["worker",false],["execution",true]])
        and .execution.capability == "devtask.run" and .execution.state == "queued"
        and .idempotency_key == "implement-I0001" and (has("worktree") | not)' "$S/http.json" >/dev/null \
   || { echo "    with no worker attached the answer is not one queued execution:"; jq -c . "$S/http.json"; exit 1; }
@@ -196,11 +200,14 @@ nothing_created "a preview and a forged confirmation" 1
 # ---------------------------------------------------------------- the worker asks: one run, claimed
 implement first '{"issue":"I0001","idempotency_key":"click-1"}'
 ok_of first > "$S/first.ok.json"
-jq -e '.standing == "started" and .branch == "feature/I0001-work-I0001" and .worker != null
-       and ([.steps[] | .step] == ["readiness","preflight","claim","worker","worktree","execution"])
+# the issue's run was held queued since nobody could take it: the worker's request, under its
+# own key, places that run rather than making a second one (I4881: one run per issue)
+jq -e --arg q "$QUEUED" '.standing == "started" and .branch == "feature/I0001-work-I0001" and .worker != null
+       and ([.steps[] | .step] == ["readiness","preflight","claim","placement","worker","worktree","execution"])
        and ([.steps[] | .ok] | all) and .execution.capability == "devtask.run"
-       and .execution.deduplicated == false' "$S/first.ok.json" >/dev/null \
-  || { echo "    the worker's request did not start one run:"; jq -c . "$S/first.json"; exit 1; }
+       and .execution.deduplicated == false and .execution.id == $q
+       and .idempotency_key == "implement-I0001"' "$S/first.ok.json" >/dev/null \
+  || { echo "    the worker's request did not place the one run:"; jq -c . "$S/first.json"; exit 1; }
 RUN="$(jq -r .execution.id "$S/first.ok.json")"
 TREE="$(jq -r .worktree "$S/first.ok.json")"
 [ "$TREE" = "$WT/feature/I0001-work-I0001" ] && [ -e "$TREE/.git" ] \
@@ -219,8 +226,8 @@ ok_of again > "$S/again.ok.json"
 jq -e --arg id "$RUN" --arg t "$TREE" '.standing == "deduplicated" and .execution.id == $id
        and .worktree == $t' "$S/again.ok.json" >/dev/null \
   || { echo "    the same request again was not answered the same execution:"; jq -c . "$S/again.json"; exit 1; }
-# the queued execution and this run: a repeated request added none
-count_is 2 "a repeated request"
+# the one run of the issue, placed: a repeated request added none
+count_is 1 "a repeated request"
 
 # ---------------------------------------------------------------- the worker leaves: the run ends
 curl -sS --max-time 30 -o /dev/null -X DELETE -H "mcp-session-id: $SID" "$U/mcp" || true
@@ -228,4 +235,4 @@ until_state first "$RUN" '.state == "succeeded"'
 jq -e '.issue_claim.standing == "released" and (.output.ended | contains("detached"))' "$S/first.now.json" >/dev/null \
   || { echo "    the run did not end with its worker and give its claim back:"; jq -c '{state, output, issue_claim}' "$S/first.now.json"; exit 1; }
 
-echo "    $QUEUED queued with nobody attached, answered twice; invalid_intent and claim_conflict created nothing; $RUN held $KEY in $TREE, answered twice, released when its worker left"
+echo "    $QUEUED queued with nobody attached, answered twice; invalid_intent and claim_conflict created nothing; placed on the worker, it held $KEY in $TREE, answered twice, released when its worker left"

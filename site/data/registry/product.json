@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.4.0"
   },
-  "fingerprint": "34e6aeedc186638b86d1cabe68ec03f7620707bc3083bdc43542f115945565d2",
+  "fingerprint": "ede5d185d269b6872bc1ecea92807baae2f142166fc134885727eb9f0856c5dd",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -1162,7 +1162,7 @@
         "use_cases": 6,
         "rules": 13,
         "enforced_rules": 11,
-        "capabilities": 94,
+        "capabilities": 95,
         "moments": 17
       },
       "evidence": {
@@ -13519,6 +13519,12 @@
           "source_path": "apps/majordomus-cli/src/capability/builtin/devtask.rs",
           "capabilities": [
             {
+              "id": "devtask.deliver",
+              "title": "Open the pull request of a run's pushed branch",
+              "kind": "command",
+              "stability": "experimental"
+            },
+            {
               "id": "devtask.implement",
               "title": "Implement an issue: readiness, preflight, claim, worktree and one run",
               "kind": "command",
@@ -13902,7 +13908,7 @@
       ],
       "backlinks": [],
       "counts": {
-        "capabilities": 31,
+        "capabilities": 32,
         "mcp_tools": 30,
         "mcp_resources": 1565,
         "http_routes": 30,
@@ -18914,8 +18920,8 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4169,
-    "builtin": 236,
+    "capabilities": 4170,
+    "builtin": 237,
     "declarative": 3933,
     "modules": 62,
     "mcp_tools": 220,
