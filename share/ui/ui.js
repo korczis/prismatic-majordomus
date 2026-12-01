@@ -927,7 +927,9 @@ async function readScreen() {
     holder.innerHTML = await response.text();
     const screen = holder.firstElementChild;
     const current = main.lastElementChild;
-    if (!screen || !current) return;
+    // a panel the reader made busy while this reading was in flight (an open preview, a run
+    // followed live, I4882) is still the reader's: the reading is dropped, not shown over it
+    if (!screen || !current || main.querySelector('[aria-busy="true"]')) return;
     current.replaceWith(screen);
     const stamp = document.querySelector('[data-read-at]');
     if (stamp) {
