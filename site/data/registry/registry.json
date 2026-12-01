@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "d448a1a41d4f34b61d0876887fd0f897eb6dfc5929e2beca25f0d44ffae726d2",
+    "fingerprint": "b2bf3d7a48b36829f63f98eb123ee267085fd3294408b78715846d941c8fe399",
     "summary": {
-      "total": 4168,
+      "total": 4169,
       "builtin": 235,
-      "declarative": 3933,
+      "declarative": 3934,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3933
+        "resource": 3934
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3943
+        "implemented": 3944
       },
       "mcp_tools": 219,
-      "mcp_resources": 3991,
+      "mcp_resources": 3992,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1351,
+        "capabilities": 1352,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "ed01bd5127ad3a0a2fc049074a91c55b03e172a26393ff416858f82e9615421b",
+    "fingerprint": "4fb517bdf82e35bad6d104379471eabc1bbae1a174e4c7b29bf605c61e34c8de",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1351,
+      "issue": 1352,
       "knowledge": 233,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -108510,7 +108510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 149384
+        "bytes": 149391
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127202,6 +127202,17 @@
         "bytes": 5843
       },
       {
+        "uri": "majordomus://issue/I4847",
+        "kind": "issue",
+        "identity": "I4847",
+        "title": "ADR 0212 is superseded by a decision that ChatGPT reaches Majordomus only through supported mechanisms, and remote writes get an intent of their own",
+        "description": "Write the ADR that supersedes ADR 0212: ChatGPT reaches Majordomus only through officially supported mechanisms (a remote MCP connector or MCP App, and the OpenAI API for programmatic workers), never by reading or resuming browser chats. Propose a new intent for remote writes by a vendor connector or remote worker (submitting intents, requesting execution; with authentication, scoped authorisation and confirmation), move the criterion a-proposal-names-its-source and I3286 to it, and leave a-vendor-reads-and-never-writes on the workspace intent as it is.",
+        "path": ".ai/repo/project/issues/I4847.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3933
+      },
+      {
         "uri": "majordomus://issue/I4848",
         "kind": "issue",
         "identity": "I4848",
@@ -128209,11 +128220,11 @@
         "kind": "knowledge",
         "identity": "s-20261018084357-7bca-0373844f873a",
         "title": "ADR 0212 (proposed; a browser read of ChatGPT conversations) is to be superseded: ChatGPT reaches Majordomus only through officially supported mechanisms (a remote MCP connector / MCP App, the OpenAI API for programmatic workers), never by reading or resuming browser chats",
-        "description": "Recorded as a decision under task t-20261009182131-ef1f in episode s-20261018084357-7bca.",
-        "path": ".ai/repo/knowledge/candidates/s-20261018084357-7bca-0373844f873a.md",
+        "description": "The owner's decision of 2026-10-20 about ADR 0212, not yet carried out; I4847 owes it.",
+        "path": ".ai/repo/knowledge/curated/s-20261018084357-7bca-0373844f873a.md",
         "section": "knowledge",
-        "source_class": "candidates",
-        "bytes": 1046,
+        "source_class": "curated",
+        "bytes": 2390,
         "tags": [
           "derived",
           "decision"
@@ -128224,11 +128235,11 @@
         "kind": "knowledge",
         "identity": "s-20261018084357-7bca-3ea48508170d",
         "title": "Remote writes by a vendor connector or remote worker (submitting intents, requesting execution, with authentication, scoped authorisation and confirmation) get a new intent of their own, instead of criteria on the browser-workspace intent whose a-vendor-reads-and-never-writes stays as it is",
-        "description": "Recorded as a decision under task t-20261009182131-ef1f in episode s-20261018084357-7bca.",
-        "path": ".ai/repo/knowledge/candidates/s-20261018084357-7bca-3ea48508170d.md",
+        "description": "The owner's decision of 2026-10-20 that remote writes get an intent of their own, not yet carried out; I4847 owes it.",
+        "path": ".ai/repo/knowledge/curated/s-20261018084357-7bca-3ea48508170d.md",
         "section": "knowledge",
-        "source_class": "candidates",
-        "bytes": 1082,
+        "source_class": "curated",
+        "bytes": 2737,
         "tags": [
           "derived",
           "decision"
@@ -144304,7 +144315,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1351
+      "objects": 1352
     },
     {
       "name": "knowledge",
