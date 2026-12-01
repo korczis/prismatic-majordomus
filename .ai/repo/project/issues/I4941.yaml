@@ -1,0 +1,36 @@
+id: I4941
+milestone: mesh-connectivity
+title: "A slow first sync is a timeout and not a lost link: a socket wait that runs out is reported as a timeout, a sync waits for an answerer that is ingesting its delta, and a link failing on one endpoint is dialed again through another"
+slug: a-slow-first-sync-is-a-timeout-not-a-lost-link
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Three changes to the link path, each with its test. (1) `mcp::bridge::request_json_within` reports a socket wait that ran out — `WouldBlock` (EAGAIN) or `TimedOut`, on the request's write or on a reply's idle read — as `TimedOut` naming what the peer did not do and for how long (`mcp::bridge::timed_out`), instead of the raw `Resource temporarily unavailable (os error 35)` macOS gives. (2) A link's sync waits `SYNC_IDLE` (15 s) for each next byte instead of the 5 s `REQUEST_TIMEOUT` a hello keeps, because the answerer ingests and verifies up to `SYNC_EVENT_BUDGET` of events before it writes a byte; `LINK_REPLY_WITHIN` (20 s) still bounds the whole. (3) Two syncs in a row failing at the transport (`REDIAL_AFTER_FAILURES`) drop the outbound link for a dial, and the dial tries every other endpoint of the peer before the one that failed."
+why: "On 2026-12-01 at 17:14:31Z the shared server of the primary checkout on 5d81b5c9 restarted; within two seconds of linking, three of its links (jetson, lundra, MBP2) read `unreachable` with `…/api/v1/mesh/link/sync: Resource temporarily unavailable (os error 35)` and the fourth (imac) `degraded`; a minute later all were connected. The code shows why: the first sync of a fresh link carries the whole delta the peer lacks, the answerer is silent while it ingests up to 600 KiB, the dialer's 5 s SO_RCVTIMEO/SO_SNDTIMEO passes, macOS answers EAGAIN, and `request_json_within` returns it raw unless the overall deadline is the nearer wait, so `cooperation::sync_with` files a timeout as an unreachable peer. A link that fails on one endpoint also never moves to the peer's other addresses until it expires."
+current_state: "Measured at origin/master cbbca8e33af. mcp/bridge.rs request_json_within maps WouldBlock/TimedOut to `Late` only when `left <= idle`, and the write path returns the error with `?`. mesh/link.rs HttpTransport::post uses `idle: REQUEST_TIMEOUT` (5 s) for every path. cooperation.rs sync_with keeps `out.endpoint`, re-dialing only on `unknown_link` or expiry; dial_to tries endpoints in the order given."
+desired_state: "A timeout reads as a timeout on every link and in every log; the first sync of a restarted runtime completes against a peer that answers within 15 s of silence; a link failing on one address continues on another the peer advertises."
+scope:
+  - ".ai/repo/project/issues/I4941.yaml"
+  - "apps/majordomus-cli/src/mcp/bridge.rs"
+  - "apps/majordomus-cli/src/mesh/link.rs"
+  - "apps/majordomus-cli/src/mesh/cooperation.rs"
+  - "docs/MESH.md"
+non_scope:
+  - "Naming the endpoint candidates a link tried and why: I3187"
+  - "Advertising only the addresses a server has now: I4013"
+  - "Pacing the first sync with a smaller event budget: a later issue if 15 s proves short"
+depends_on: []
+acceptance_criteria:
+  - "A peer silent past the idle wait yields `TimedOut` with `sent no byte of the reply for <ms> ms` and no `temporarily unavailable`; a peer that takes no byte of a 32 MiB request yields `TimedOut` with `took no byte of the request`, within the idle wait, and no refusal"
+  - "`idle_wait(SYNC_PATH)` is 15 s, `idle_wait(HELLO_PATH)` 5 s, and both are under `LINK_REPLY_WITHIN`"
+  - "One sync failing at the transport keeps the link; the second in a row drops it; a dial then reaches the peer through its other endpoint even when the failed one answers again; a hello resets the failure count"
+  - "Negative control: before the change the silent-peer test sees `WouldBlock` with `Resource temporarily unavailable` on macOS, and the link test keeps `b:lan` after two failures"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml mcp::bridge"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml mesh::cooperation"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --doc mesh::link"
+evidence_required:
+  - "a_peer_that_takes_no_byte_of_the_request_is_a_send_timeout"
+  - "a_silent_peer_past_its_idle_wait_is_a_timeout_and_no_refusal"
+  - "a_link_failing_on_one_endpoint_is_dialed_again_through_another"
+created_at: 2026-12-01

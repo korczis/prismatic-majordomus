@@ -632,6 +632,35 @@ impl ReplyRefused {
     }
 }
 
+/// A socket wait that ran out, as the timeout it is: `WouldBlock` (EAGAIN, which macOS and
+/// Linux answer for a socket whose `SO_RCVTIMEO` or `SO_SNDTIMEO` passed) and `TimedOut`
+/// become `TimedOut` naming what the peer did not do and for how long; any other error is
+/// returned as it came (I4941).
+///
+/// ```
+/// use std::time::Duration;
+/// use majordomus_cli::mcp::bridge::timed_out;
+///
+/// let eagain = std::io::Error::from(std::io::ErrorKind::WouldBlock);
+/// let e = timed_out(eagain, "sent no byte of the reply", Duration::from_secs(5));
+/// assert_eq!(e.kind(), std::io::ErrorKind::TimedOut);
+/// assert_eq!(e.to_string(), "timed out: the peer sent no byte of the reply for 5000 ms");
+///
+/// let reset = std::io::Error::from(std::io::ErrorKind::ConnectionReset);
+/// let e = timed_out(reset, "sent no byte of the reply", Duration::from_secs(5));
+/// assert_eq!(e.kind(), std::io::ErrorKind::ConnectionReset);
+/// ```
+pub fn timed_out(error: std::io::Error, what: &str, wait: Duration) -> std::io::Error {
+    match error.kind() {
+        std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut => std::io::Error::new(
+            std::io::ErrorKind::TimedOut,
+            format!("timed out: the peer {what} for {} ms", wait.as_millis()),
+        ),
+        _ => error,
+    }
+}
+
+
 /// One HTTP/1.1 request whose reply is a JSON document held at most at `bound.bytes` and
 /// read whole within `bound.within`: what a dialer asks of a peer it does not control.
 ///
@@ -671,7 +700,11 @@ pub fn request_json_within(
     // connection that could not be made
     let (mut stream, host) = connect(base_url, first)
         .and_then(|(stream, host)| self::bound(stream.socket(), first).map(|()| (stream, host)))?;
-    write_request(&mut stream, &host, method, path, headers, body)?;
+    // A peer that takes no byte of the request for the idle wait is a timeout, said as one:
+    // macOS reports a send timeout as EAGAIN, "Resource temporarily unavailable", which a
+    // reader takes for a peer that is gone (I4941).
+    write_request(&mut stream, &host, method, path, headers, body)
+        .map_err(|e| timed_out(e, "took no byte of the request", bound.idle))?;
     let late = || {
         ReplyRefused::Late {
             millis: u64::try_from(bound.within.as_millis()).unwrap_or(u64::MAX),
@@ -710,7 +743,7 @@ pub fn request_json_within(
             {
                 return Err(late())
             }
-            Err(e) => return Err(e),
+            Err(e) => return Err(timed_out(e, "sent no byte of the reply", bound.idle)),
         };
         let mut bytes = &chunk[..n];
         let rest;
@@ -2347,13 +2380,40 @@ mod tests {
         let error = request_json_within(&silent(), "GET", "/", &[], None, bound)
             .expect_err("nothing arrived");
         assert_eq!(ReplyRefused::of(&error), None, "{error}");
+        // a timeout, said as one: never the EAGAIN a reader takes for a peer that is gone
+        assert_eq!(error.kind(), std::io::ErrorKind::TimedOut, "{error:?}");
         assert!(
-            matches!(
-                error.kind(),
-                std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
-            ),
-            "{error:?}"
+            error.to_string().contains("sent no byte of the reply for 300 ms"),
+            "{error}"
         );
+        assert!(!error.to_string().contains("temporarily unavailable"), "{error}");
+    }
+
+    /// I4941: a peer that takes no byte of a request for the idle wait — it is busy, or its
+    /// receive buffer is full — is a timeout of the request, not a peer that is gone.
+    #[test]
+    fn a_peer_that_takes_no_byte_of_the_request_is_a_send_timeout() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let (done, held) = std::sync::mpsc::channel::<()>();
+        std::thread::spawn(move || {
+            // accepted and never read: the request fills both socket buffers and stops
+            let (_stream, _) = listener.accept().unwrap();
+            let _ = held.recv_timeout(Duration::from_secs(30));
+        });
+        let body = "x".repeat(32 * 1024 * 1024);
+        let bound = waits(Duration::from_millis(300), Duration::from_secs(60));
+        let started = std::time::Instant::now();
+        let error = request_json_within(&url, "POST", "/", &[], Some(&body), bound)
+            .expect_err("nothing took the request");
+        drop(done);
+        assert_eq!(error.kind(), std::io::ErrorKind::TimedOut, "{error:?}");
+        assert!(
+            error.to_string().contains("took no byte of the request for 300 ms"),
+            "{error}"
+        );
+        assert_eq!(ReplyRefused::of(&error), None, "{error}");
+        assert!(started.elapsed() < Duration::from_secs(20), "bounded by the idle wait");
     }
 
     #[test]

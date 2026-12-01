@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "e20dc2266cbc4a6d7c8bb134f72560eeeaa82e22ae9281bec4e9a7f46cc8ddfa",
+    "fingerprint": "9912112b4ca1257c71d5b573f0bbcd0017399afe651d6dd0c75fdf46b7090a80",
     "summary": {
-      "total": 4212,
+      "total": 4213,
       "builtin": 235,
-      "declarative": 3977,
+      "declarative": 3978,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3977
+        "resource": 3978
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3987
+        "implemented": 3988
       },
       "mcp_tools": 219,
-      "mcp_resources": 4035,
+      "mcp_resources": 4036,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1380,
+        "capabilities": 1381,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "bb17a4aa6bc95c0118e8461065da0b76778f883ff529d00107abfd12eea01b40",
+    "fingerprint": "ef3147e9d0595a00fac678f200863414b85d72cdd1c5092a4004238ad70fd3b6",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 47,
-      "issue": 1380,
+      "issue": 1381,
       "knowledge": 238,
       "mesh-declaration": 1,
       "milestone": 121,
@@ -108461,7 +108461,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 104929
+        "bytes": 106031
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -108542,7 +108542,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 152814
+        "bytes": 152821
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127749,6 +127749,17 @@
         "bytes": 4090
       },
       {
+        "uri": "majordomus://issue/I4941",
+        "kind": "issue",
+        "identity": "I4941",
+        "title": "A slow first sync is a timeout and not a lost link: a socket wait that runs out is reported as a timeout, a sync waits for an answerer that is ingesting its delta, and a link failing on one endpoint is dialed again through another",
+        "description": "Three changes to the link path, each with its test. (1) `mcp::bridge::request_json_within` reports a socket wait that ran out — `WouldBlock` (EAGAIN) or `TimedOut`, on the request's write or on a reply's idle read — as `TimedOut` naming what the peer did not do and for how long (`mcp::bridge::timed_out`), instead of the raw `Resource temporarily unavailable (os error 35)` macOS gives. (2) A link's sync waits `SYNC_IDLE` (15 s) for each next byte instead of the 5 s `REQUEST_TIMEOUT` a hello keeps, because the answerer ingests and verifies up to `SYNC_EVENT_BUDGET` of events before it writes a byte; `LINK_REPLY_WITHIN` (20 s) still bounds the whole. (3) Two syncs in a row failing at the transport (`REDIAL_AFTER_FAILURES`) drop the outbound link for a dial, and the dial tries every other endpoint of the peer before the one that failed.",
+        "path": ".ai/repo/project/issues/I4941.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4472
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -144803,7 +144814,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1380
+      "objects": 1381
     },
     {
       "name": "knowledge",

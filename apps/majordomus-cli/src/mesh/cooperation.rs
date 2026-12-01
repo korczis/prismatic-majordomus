@@ -156,6 +156,12 @@ pub fn session_beat_limit(ttl: Duration) -> usize {
 pub const OVERTAKEN: &str =
     "suspended while its holder made no progress, and another session was admitted to its scope";
 
+/// How many syncs in a row may fail at the transport before the link is dialed again, its
+/// failing endpoint tried last (I4941). A peer advertises every address it has — LAN,
+/// tailnet, container bridges — and a link that stays on the one its hello reached keeps
+/// failing on it while another would answer.
+pub const REDIAL_AFTER_FAILURES: u32 = 2;
+
 /// How long an expired peer stays listed before it leaves the table.
 pub const PEER_RETENTION: Duration = Duration::from_secs(15 * 60);
 
@@ -343,6 +349,8 @@ struct PeerLink {
     reconnects: u64,
     restarts: u64,
     expired: bool,
+    /// The endpoint a sync last failed on, tried last when the link is dialed again (I4941).
+    avoid: Option<String>,
 }
 
 struct Refused {
@@ -2643,6 +2651,7 @@ impl Cooperation {
                     reconnects: 0,
                     restarts: 0,
                     expired: false,
+                    avoid: None,
                 });
             if peer.card.instance != hello.card.instance {
                 // A new run of the same runtime: its old links are dead on both sides.
@@ -2976,6 +2985,22 @@ impl Cooperation {
         self.dial_to(None, endpoints)
     }
 
+    /// The order `endpoints` are tried in when dialing `to`: as given, except that the
+    /// endpoint a sync of that peer last failed on goes last (I4941), so a link that kept
+    /// failing on one address moves to another the peer advertises.
+    fn dial_order(&self, to: Option<&str>, endpoints: &[String]) -> Vec<String> {
+        let avoid = to.and_then(|key| {
+            let table = self.table.lock().expect("cooperation table");
+            table.peers.get(key).and_then(|p| p.avoid.clone())
+        });
+        let (mut first, last): (Vec<String>, Vec<String>) = endpoints
+            .iter()
+            .cloned()
+            .partition(|e| Some(e) != avoid.as_ref());
+        first.extend(last);
+        first
+    }
+
     /// [`Cooperation::dial`], addressed: when the dialer knows the runtime key it means to
     /// reach, the hello names it inside its signed bytes, and any other runtime that receives
     /// a copy refuses it as `misaddressed`.
@@ -2996,7 +3021,7 @@ impl Cooperation {
             serde_json::to_value(&hello).map_err(|e| RoundError::Unreachable(e.to_string()))?;
         let message = sign(&self.identity, Domain::Hello, body);
         let mut last = "no endpoint".to_string();
-        for endpoint in endpoints {
+        for endpoint in &self.dial_order(to, endpoints) {
             let started = Instant::now();
             let reply = match self.transport.post(endpoint, HELLO_PATH, &message) {
                 Ok(reply) => reply,
@@ -3100,6 +3125,7 @@ impl Cooperation {
                 reconnects: 0,
                 restarts: 0,
                 expired: false,
+                avoid: None,
             });
             if peer.card.instance != welcome.card.instance {
                 peer.restarts += 1;
@@ -3245,7 +3271,18 @@ impl Cooperation {
         };
         let reply = match self.transport.post(&out.endpoint, SYNC_PATH, &message) {
             Ok(reply) => reply,
-            Err(e) => return Err(RoundError::Unreachable(failed(e))),
+            Err(e) => {
+                let why = failed(e);
+                // Failing again on the endpoint the hello reached: dial again, every other
+                // endpoint of the peer before this one (I4941).
+                let mut table = self.table.lock().expect("cooperation table");
+                if let Some(peer) = table.peers.get_mut(runtime_key) {
+                    if peer.failures >= REDIAL_AFTER_FAILURES && peer.outbound.is_some() {
+                        peer.avoid = peer.outbound.take().map(|o| o.endpoint);
+                    }
+                }
+                return Err(RoundError::Unreachable(why));
+            }
         };
         if let Some(refusal) = reply.refusal {
             failed(refusal.to_string());
@@ -5430,6 +5467,42 @@ mod tests {
 
     fn session(name: &str) -> SessionInfo {
         SessionInfo::named(name, "test")
+    }
+
+    /// I4941: a link whose syncs keep failing on the endpoint its hello reached is dialed
+    /// again, every other endpoint of the peer first; one failure alone keeps the link.
+    #[test]
+    fn a_link_failing_on_one_endpoint_is_dialed_again_through_another() {
+        let net = Arc::new(InProcess::default());
+        let a = runtime(&net, "a:1", "root", TrustPolicy::Tofu);
+        let b = runtime(&net, "b:lan", "root", TrustPolicy::Tofu);
+        // the same runtime behind a second address, as a LAN and a tailnet address are
+        net.runtimes
+            .lock()
+            .unwrap()
+            .insert("b:tailnet".into(), Arc::downgrade(&b));
+        let endpoints = vec!["b:lan".to_string(), "b:tailnet".to_string()];
+        let key = a.dial(&endpoints).unwrap();
+        a.sync_with(&key).unwrap();
+        let endpoint = |c: &Cooperation| {
+            let table = c.table.lock().unwrap();
+            table.peers[&key].outbound.as_ref().map(|o| o.endpoint.clone())
+        };
+        assert_eq!(endpoint(&a).as_deref(), Some("b:lan"));
+
+        net.cut.lock().unwrap().push("b:lan".into());
+        assert!(matches!(a.sync_with(&key), Err(RoundError::Unreachable(_))));
+        assert_eq!(endpoint(&a).as_deref(), Some("b:lan"), "one failure keeps the link");
+        assert!(matches!(a.sync_with(&key), Err(RoundError::Unreachable(_))));
+        assert_eq!(endpoint(&a), None, "the second in a row drops it for a dial");
+
+        // the LAN answers again, and the failing endpoint is still tried last
+        net.cut.lock().unwrap().clear();
+        assert_eq!(a.dial_to(Some(&key), &endpoints).unwrap(), key);
+        assert_eq!(endpoint(&a).as_deref(), Some("b:tailnet"));
+        a.sync_with(&key).unwrap();
+        let table = a.table.lock().unwrap();
+        assert_eq!(table.peers[&key].failures, 0, "a hello resets the count");
     }
 
     #[test]

@@ -97,6 +97,35 @@ pub const MAX_LINK_REPLY: usize = MAX_LINK_MESSAGE + r#"{"signed":}"#.len();
 /// otherwise hold the dialer one byte at a time for as long as it liked (I2704).
 pub const LINK_REPLY_WITHIN: Duration = Duration::from_secs(20);
 
+/// How long a dialer waits for the next byte of a sync, in either direction (I4941). An
+/// answerer reads the whole request, ingests and verifies up to [`SYNC_EVENT_BUDGET`] of
+/// events and builds its own answer before it writes a byte, so the first sync of a fresh
+/// link — the one that carries everything the peer lacks — is silent for as long as that
+/// takes. On 2026-12-01 every link of a restarted runtime failed that first sync at the
+/// [`REQUEST_TIMEOUT`] of five seconds and recovered a minute later. A hello carries no
+/// events and keeps the shorter wait; [`LINK_REPLY_WITHIN`] still bounds the whole.
+///
+/// ```
+/// use majordomus_cli::mesh::link::{
+///     idle_wait, HELLO_PATH, LINK_REPLY_WITHIN, REQUEST_TIMEOUT, SYNC_IDLE, SYNC_PATH,
+/// };
+///
+/// assert_eq!(idle_wait(HELLO_PATH), REQUEST_TIMEOUT);
+/// assert_eq!(idle_wait(SYNC_PATH), SYNC_IDLE);
+/// assert!(REQUEST_TIMEOUT < SYNC_IDLE && SYNC_IDLE < LINK_REPLY_WITHIN);
+/// ```
+pub const SYNC_IDLE: Duration = Duration::from_secs(15);
+
+/// The idle wait of a link request to `path`: [`SYNC_IDLE`] for a sync, [`REQUEST_TIMEOUT`]
+/// for everything else.
+pub fn idle_wait(path: &str) -> Duration {
+    if path == SYNC_PATH {
+        SYNC_IDLE
+    } else {
+        REQUEST_TIMEOUT
+    }
+}
+
 /// The message kinds, each its own signing domain. The domain is mixed into the bytes a
 /// signature covers, so a signature made over one kind of message cannot be presented as
 /// another: a captured welcome cannot be replayed as a sync answer even though both are
@@ -936,7 +965,7 @@ impl LinkTransport for HttpTransport {
             Some(&body),
             crate::mcp::bridge::ReplyBound {
                 bytes: MAX_LINK_REPLY,
-                idle: REQUEST_TIMEOUT,
+                idle: idle_wait(path),
                 within: LINK_REPLY_WITHIN,
             },
         )
