@@ -175,7 +175,7 @@ every Cockpit page the UI's snapshot wanted to link to, then, one page per famil
 what those link to, until `--limit` pages or `--budget-seconds`. The families take their
 turn by name and each gives its least page first. `/cockpit/integration` and `/cockpit/trains`
 draw the last forge observation: their pages are written, but no view of them is a page and
-nothing they link to enters the snapshot through them. The UI's PR Drain and Evidence seed only
+nothing they link to enters the snapshot through them. The UI's volatile screens seed only
 the capabilities their source lines cite, never an object of a pull request, and a link the UI
 already led to an earlier Cockpit snapshot seeds the page it was led to. So two snapshots of one
 commit hold the same pages (I4925). What differs from the Cockpit a process serves:

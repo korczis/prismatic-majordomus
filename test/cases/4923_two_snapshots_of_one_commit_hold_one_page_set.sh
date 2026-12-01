@@ -7,8 +7,9 @@
 #   one page set    `web report ui-snapshot --limit 40`, twice: the same .pages and .left_out
 #   the Cockpit     `web report cockpit-snapshot --limit 80`, twice, each after the UI's: the
 #                   same, because its seeds are the UI's and the UI's are the commit's
-#   nothing of the  no page is a view of the PR Drain or of Evidence (`/ui/prs?…`,
-#   minute          `/ui/evidence?…`), of `/cockpit/integration?…` or of `/cockpit/trains?…`
+#   nothing of the  no page is a view by what only the minute had: the PR Drain's pull
+#   minute          requests, tabs and search (`/ui/prs?pr=…`), a node of the Mesh
+#                   (`/ui/mesh?node=…`), any view of `/cockpit/integration` or `/cockpit/trains`
 #
 # The Rust test two_snapshots_of_one_commit_hold_one_page_set is the half that makes the
 # forge answer differently between the two readings; this case holds the executable a
@@ -49,7 +50,7 @@ done
   || { echo "    the UI's reading was not ended by its bound of 40 but by $(jq -r .stopped_by ui.1.json): the case proves nothing about a share"; exit 1; }
 
 minute="$(jq -r '.pages | keys[], (.left_out // [])[]' ui.1.json cockpit.1.json \
-  | grep -E '^/(ui/prs|ui/evidence|cockpit/integration|cockpit/trains)[?]' || true)"
+  | grep -E '^/ui/prs[?](pr|disposition|lane|q)=|^/ui/mesh[?]node=|^/cockpit/(integration|trains)[?]' || true)"
 [ -z "$minute" ] || { echo "    a snapshot holds or lists a view of what the forge said at the minute:"; printf '%s\n' "$minute" | sed 's/^/    | /'; exit 1; }
 
 echo "    two readings of one commit hold one page set, the UI's and the Cockpit's, and no view of the minute"

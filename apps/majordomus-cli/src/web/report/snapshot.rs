@@ -82,12 +82,24 @@ pub struct Subject {
     /// only when the page it leads to is in the snapshot: never a redirect to nothing.
     pub redirects: &'static [(&'static str, &'static str)],
     /// Routes whose answer is read from what the commit does not hold: the forge's open
-    /// pull requests, the nearest validated run. Such a route's own page is written, as
-    /// it read, but none of its views (`?pr=…`) is a page of the snapshot, and nothing it
-    /// links to joins the snapshot through it, so the page set is the commit's and a
-    /// redeploy of one commit swaps no page (I4925). A link to one of its views leads to
-    /// the live page and is not counted as left out: no bound would ever hold it.
-    pub volatile: &'static [&'static str],
+    /// pull requests, the nearest validated run, the machines the mesh sees. Every page of
+    /// such a route is written as it read, but nothing it links to joins the snapshot
+    /// through it, and the views it is asked with a key of the minute (`?pr=…`) are no
+    /// page at all, so the page set is the commit's and a redeploy of one commit swaps no
+    /// page (I4925). A link to such a view leads to the live page and is not counted as
+    /// left out: no bound would ever hold it.
+    pub(crate) volatile: &'static [Volatile],
+}
+
+/// A route whose answer is read from what the commit does not hold ([`Subject::volatile`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Volatile {
+    /// The route: its own page and every view of it are read at the minute.
+    pub(crate) route: &'static str,
+    /// The query keys whose views name what only that minute had (a pull request, a node),
+    /// and so are no page; `None` for every key. A view by a key of the commit's (an issue
+    /// of the plan) stays a page: it is reached through the commit's own screens.
+    pub(crate) minute_keys: Option<&'static [&'static str]>,
 }
 
 /// The UI's snapshot (ADR 0141).
@@ -109,12 +121,32 @@ pub const UI: Subject = Subject {
     // The PR Drain and the Dashboard's pull-request panel list the forge's open pull
     // requests at the minute of the read (213 one deploy, 309 the next), and Evidence lists
     // the claims of the nearest validated run (54, then 20): measured between gh-pages
-    // 49d22de0be6 and 7e87aca410a, two deploys of ce920ad21fc (I4925).
+    // 49d22de0be6 and 7e87aca410a, two deploys of ce920ad21fc (I4925). The drain's
+    // inspector of an issue (`?issue=`) reads `plan.issues` and is linked from the Issues,
+    // Roadmap, Milestone and Intent screens, so it stays a page; its pull requests, tabs
+    // and search are the forge's. A claim's view is linked from Evidence alone, so none
+    // is a page. The Mesh names the machines the mesh sees as it reads.
     volatile: &[
-        crate::ui::prs::ROUTE,
-        crate::ui::prs::PANEL,
-        crate::ui::dashboard::PULL_REQUESTS_PANEL,
-        crate::ui::evidence::ROUTE,
+        Volatile {
+            route: crate::ui::prs::ROUTE,
+            minute_keys: Some(&["pr", "disposition", "lane", "q"]),
+        },
+        Volatile {
+            route: crate::ui::prs::PANEL,
+            minute_keys: None,
+        },
+        Volatile {
+            route: crate::ui::dashboard::PULL_REQUESTS_PANEL,
+            minute_keys: None,
+        },
+        Volatile {
+            route: crate::ui::evidence::ROUTE,
+            minute_keys: None,
+        },
+        Volatile {
+            route: crate::ui::mesh::ROUTE,
+            minute_keys: Some(&["node"]),
+        },
     ],
 };
 
@@ -137,7 +169,16 @@ pub const COCKPIT: Subject = Subject {
     redirects: &[],
     // both draw the last recorded forge observation: the open pull requests and the trains
     // the landing seat has pushed, whatever they were at the minute of the read
-    volatile: &["/cockpit/integration", "/cockpit/trains"],
+    volatile: &[
+        Volatile {
+            route: "/cockpit/integration",
+            minute_keys: None,
+        },
+        Volatile {
+            route: "/cockpit/trains",
+            minute_keys: None,
+        },
+    ],
 };
 
 /// Every subject there is a snapshot of.
@@ -685,7 +726,7 @@ impl Subject {
             })
             .filter(|(k, _)| self.fragment.is_empty() || k != self.fragment)
             .collect();
-        if !pairs.is_empty() && self.is_volatile(route) {
+        if pairs.iter().any(|(k, _)| self.is_minute_key(route, k)) {
             return None; // a view of what the forge said at this minute: only a process answers it
         }
         match pairs.as_slice() {
@@ -707,13 +748,46 @@ impl Subject {
     /// /ui/prsx          not: only shares letters
     /// ```
     fn is_volatile(&self, target: &str) -> bool {
+        self.volatile_route(target).is_some()
+    }
+
+    /// The [`Volatile`] whose route `target` is a page of, with or without its query.
+    fn volatile_route(&self, target: &str) -> Option<&Volatile> {
         let path = target.split(['?', '#']).next().unwrap_or(target);
         let route = if path.len() > self.prefix.len() {
             path.trim_end_matches('/')
         } else {
             path
         };
-        self.volatile.contains(&route)
+        self.volatile.iter().find(|v| v.route == route)
+    }
+
+    /// Whether `key` asks `route` for what only the minute of the read had: such a view is
+    /// no page of the snapshot under any bound.
+    ///
+    /// ```text
+    /// /ui/prs   pr      the minute's: a pull request the forge listed
+    /// /ui/prs   issue   the commit's: an issue of the plan
+    /// ```
+    fn is_minute_key(&self, route: &str, key: &str) -> bool {
+        match self.volatile_route(route).map(|v| v.minute_keys) {
+            Some(None) => true,
+            Some(Some(keys)) => keys.contains(&key),
+            None => false,
+        }
+    }
+
+    /// Whether `target` is a view [`Subject::is_minute_key`] says no bound holds.
+    fn is_minute_view(&self, target: &str) -> bool {
+        let target = target.split('#').next().unwrap_or(target);
+        let Some((route, query)) = target.split_once('?') else {
+            return false;
+        };
+        query
+            .split('&')
+            .filter_map(|pair| pair.split('=').next())
+            .filter(|k| !k.is_empty() && (self.fragment.is_empty() || *k != self.fragment))
+            .any(|k| self.is_minute_key(route, &decode(k)))
     }
 }
 
@@ -884,8 +958,8 @@ fn relink(
             return format!("{}{target}{fragment}", up(file));
         }
         let missing = subject.canonical(link);
-        if !subject.is_volatile(&missing) {
-            // a volatile view is no page under any bound: not left out, only live
+        if !subject.is_minute_view(&missing) {
+            // a view of the minute is no page under any bound: not left out, only live
             left_out.insert(missing.clone());
         }
         return format!("{}{LIVE_PAGE}#{}", up(file), missing);
@@ -1621,8 +1695,47 @@ mod tests {
             None,
             "this minute's pull request"
         );
+        for minute in [
+            "/ui/prs?disposition=ready",
+            "/ui/prs?lane=repair",
+            "/ui/prs?q=x",
+        ] {
+            assert_eq!(
+                UI.page_file(minute),
+                None,
+                "{minute}: the forge's tabs and search"
+            );
+        }
+        assert_eq!(
+            UI.page_file("/ui/mesh?node=641bdb94"),
+            None,
+            "a node seen at the minute"
+        );
+        assert_eq!(UI.page_file("/ui/mesh").as_deref(), Some("mesh/index.html"));
+        assert_eq!(
+            COCKPIT.page_file("/cockpit/integration?pr=1"),
+            None,
+            "every view of a route with no key of the commit's"
+        );
+        // a view by a key of the commit's stays a page, though its route is volatile: the
+        // issue inspector reads the plan; a claim's view is linked from Evidence alone
+        assert_eq!(
+            UI.page_file("/ui/prs?issue=I0001").as_deref(),
+            Some("prs/_issue/I0001/index.html")
+        );
         assert_eq!(UI.page_file("/ui/evidence?claim=c"), None);
-        assert_eq!(COCKPIT.page_file("/cockpit/integration?pr=1"), None);
+        assert!(UI.is_minute_view("/ui/prs?pr=7#checks"));
+        assert!(
+            UI.is_minute_view("/ui/prs?issue=I1&pr=7"),
+            "any key of the minute"
+        );
+        assert!(!UI.is_minute_view("/ui/prs?issue=I1"));
+        assert!(!UI.is_minute_view("/ui/prs"), "the route itself is a page");
+        assert!(
+            !UI.is_minute_view("/ui/roadmap?milestone=M1"),
+            "not a volatile route"
+        );
+        assert!(COCKPIT.is_minute_view("/cockpit/trains?train=28f"));
         // a link to a volatile view leads to the live page and is not counted as left out
         let outside = Outside {
             kept: Vec::new(),
@@ -1647,9 +1760,11 @@ mod tests {
         );
         assert!(left.is_empty(), "{left:?}");
         go("/ui/roadmap?milestone=M1", &mut left);
-        assert!(
-            left.contains("/ui/roadmap?milestone=M1"),
-            "a page past the bound is"
+        go("/ui/prs?issue=I0001", &mut left);
+        assert_eq!(
+            left.into_iter().collect::<Vec<_>>(),
+            ["/ui/prs?issue=I0001", "/ui/roadmap?milestone=M1"],
+            "a page past the bound is, an issue inspector of the drain too"
         );
     }
 
@@ -1699,7 +1814,7 @@ mod tests {
                 let html = response.body.text().into_owned();
                 let first = if UI.is_volatile(&request.path) {
                     format!(
-                        r#"<a href="/ui/prs?pr={n}">#{n}</a><a href="/ui/governance?rule=of-minute-{n}">r</a>"#
+                        r#"<a href="/ui/prs?pr={n}">#{n}</a><a href="/ui/governance?rule=of-minute-{n}">r</a><a href="/ui/prs?issue=of-minute-{n}">i</a>"#
                     )
                 } else if n % 2 == 1 {
                     links(&html)
@@ -1739,7 +1854,7 @@ mod tests {
                     .pages
                     .keys()
                     .chain(snapshot.left_out.iter())
-                    .any(|p| p.starts_with("/ui/prs?") || p.contains("of-minute-")),
+                    .any(|p| UI.is_minute_view(p) || p.contains("of-minute-")),
                 "nothing of the minute: {:?}",
                 snapshot.pages.keys().collect::<Vec<_>>()
             );
@@ -1754,5 +1869,35 @@ mod tests {
             drain.contains("live/index.html#/ui/prs?pr=1"),
             "the drain names it"
         );
+        // and the drain's inspector of an issue is a page when a screen of the commit's links
+        // it: over a repository with a plan, the Issues screen's issues are read there
+        let planned = crate::synthetic::SyntheticRepository::planned();
+        let planned_ui = crate::ui::Ui::new(
+            std::sync::Arc::clone(&planned.context().expect("a context")),
+            "0.0.0-test",
+            Some(&share),
+        );
+        let planned_root = tempfile::tempdir().unwrap();
+        let planned_topology = crate::web::discover::discover(
+            planned_root.path(),
+            crate::web::discover::Runtime::full(),
+        )
+        .expect("a topology");
+        let held = render(
+            planned_root.path(),
+            &UI,
+            &|request| planned_ui.handle(request),
+            seeds(),
+            &planned_topology,
+            seeds().len() + 400,
+            600,
+        )
+        .expect("a snapshot of a repository with a plan");
+        assert!(
+            held.pages.keys().any(|p| p.starts_with("/ui/prs?issue=")),
+            "an issue inspector: {:?}",
+            held.pages.keys().collect::<Vec<_>>()
+        );
+        assert!(!held.pages.keys().any(|p| UI.is_minute_view(p)));
     }
 }
