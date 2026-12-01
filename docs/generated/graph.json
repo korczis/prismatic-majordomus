@@ -72302,6 +72302,8 @@
             "A second run of a job at the same cache key compiles markedly fewer units than the first, measured by the count of Compiling lines in two runs' logs, quoted in this record",
             "Every job that reported a cache hit still passes"
           ],
+          "completed_at": "2026-11-29T08:03:47Z",
+          "completed_event": "sha256:8cc8878e42fb30e0f4f999f0b199f515d2546b584d09efd5f5989791838ff9d9",
           "created_at": "2026-10-24",
           "current_state": "Swatinem/rust-cache caches the registry, git checkouts and apps/majordomus-cli/target (about 50 MB). build-shared, where every dependency is compiled, is rebuilt from nothing in each job.",
           "depends_on": [],
@@ -72324,7 +72326,7 @@
           "slug": "ci-caches-the-shared-build-dir",
           "started_at": "2026-11-01T02:43:58Z",
           "started_event": "sha256:b669456ca65049c8021c1de21a7d72d42e5be220e36b5a5159689a3519fc4c64",
-          "updated_at": "2026-11-01T02:43:58Z",
+          "updated_at": "2026-11-29T08:03:47Z",
           "validation": [
             "Read the coverage job log of two consecutive runs at one key: Cache Paths, Cache Size and the Compiling count"
           ]
@@ -73532,6 +73534,8 @@
           "acceptance_criteria": [
             "plan blocked names the blocking milestone for a dependency-free issue"
           ],
+          "completed_at": "2026-11-29T08:06:22Z",
+          "completed_event": "sha256:febe81135c542f039f408d7a01108e7a10c0f8609f95740ec18e20f504dfadc3",
           "created_at": "2026-10-27",
           "current_state": "The milestone edge blocks silently.",
           "depends_on": [],
@@ -73551,7 +73555,9 @@
             "test/cases/4266_a_milestone_block_is_named.sh"
           ],
           "slug": "a-milestone-dependency-is-explained",
-          "updated_at": "2026-10-27",
+          "started_at": "2026-11-29T08:05:05Z",
+          "started_event": "sha256:95010f1be9b288ba7fd063a41df55adf9be36e30747d8a4fd2917a1a4cf62f86",
+          "updated_at": "2026-11-29T08:06:22Z",
           "validation": [
             "bash test/run.sh 4266_a_milestone_block_is_named"
           ]

@@ -22,4 +22,16 @@ validation:
 evidence_required:
   - "case_a_milestone_dependency_is_explained"
 created_at: 2026-10-27
-updated_at: 2026-10-27
+updated_at: 2026-11-29T08:06:22Z
+started_at: 2026-11-29T08:05:05Z
+started_event: sha256:95010f1be9b288ba7fd063a41df55adf9be36e30747d8a4fd2917a1a4cf62f86
+completed_at: 2026-11-29T08:06:22Z
+completed_event: sha256:febe81135c542f039f408d7a01108e7a10c0f8609f95740ec18e20f504dfadc3
+evidence:
+  - covers: "case_a_milestone_dependency_is_explained"
+    type: ci
+    command: "bash test/run.sh 4266_a_milestone_block_is_named; majordomus plan blocked"
+    result: "delivered by af5337aeb4f (plan show names why a root issue waits and reads milestone counts by name) and 7a5ae855812 (plan-record-cases runs case 4266, #2611) on master. At origin/master 54fcf798031, validate run 46185464062 suite-shard (3) job 141105213518: ok 4266_a_milestone_block_is_named (a BLOCKED root issue names its milestone and the milestones that one waits on). majordomus plan blocked at 54fcf798031 names the blocking milestone for dependency-free issues: I3956 'waiting on: milestone:builds-reuse-the-mesh-cache', I4712 'waiting on: milestone:the-runtime-supervises-itself'"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/46185464062"
+    commit: 54fcf798031378b5cdb6a25ae1e824b6d0a7c550
+    recorded_at: 2026-11-29T08:05:53Z

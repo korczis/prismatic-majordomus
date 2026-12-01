@@ -1590,8 +1590,8 @@ artifacts:
     format: json
     schema: majordomus/capability-graph/v1
     source: the composed graph of the registry and the index
-    bytes: 6878333
-    sha256: d08d2da79382067a27eb50599ea900e63fc7ecdbbfacc64ef71739ced866efd5
+    bytes: 6878801
+    sha256: 6c9219e6232aeae4760273600268fc61f4efcb45fd11ed3bf34b389236172d24
   - path: docs/generated/graph.schema.json
     document: graph-schema
     format: json
@@ -2393,7 +2393,7 @@ artifacts:
     schema: majordomus-site-registry/v2
     source: "the capability registry and the index of this repository's layer"
     bytes: 9340460
-    sha256: 9100b32b6dba378dd082bbc5c42a56544f860a68005b6f4d89d9823bfe169a40
+    sha256: 9e7bd641e4907c242e3dde41831fee923c01f509769e6c9b941c3665a31a9016
   - path: site/data/registry/why-graph.json
     document: site-why-graph
     format: json
