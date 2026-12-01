@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.4.0",
-  "source_hash": "053ea86d17eb60ba4fa0a710171a52aaabd85c8e0a14894352637d1c96e0360c",
+  "source_hash": "74e50ed6227871c970c30299279ee1112885b633f6b6a219e7faa858ad449198",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -959,6 +959,7 @@
     "test/cases/489_rustdoc_deploy.sh",
     "test/cases/48_roadmap_graph.sh",
     "test/cases/490_rustdoc_new_module.sh",
+    "test/cases/4916_a_deploy_refuses_a_tree_over_the_pages_byte_budget.sh",
     "test/cases/491_the_mesh_is_on_here.sh",
     "test/cases/492_rustdoc_module_links.sh",
     "test/cases/493_mesh_compaction_keeps_what_is_live.sh",
@@ -2940,6 +2941,8 @@
     ".ai/repo/project/issues/I4806.yaml",
     ".ai/repo/project/issues/I4807.yaml",
     ".ai/repo/project/issues/I4808.yaml",
-    ".ai/repo/project/issues/I4810.yaml"
+    ".ai/repo/project/issues/I4810.yaml",
+    ".ai/repo/project/issues/I4919.yaml",
+    ".ai/repo/project/issues/I4920.yaml"
   ]
 }
