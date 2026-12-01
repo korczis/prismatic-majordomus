@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [merging-and-referencing-are-enforced](https://majordomus.dev/plan/merging-and-referencing-are-enforced/) | ACTIVE | 2/18 | 9 | 7 | 0 | 0 | 0 | Merging and referencing are projections, typed commands and gates: every pull request carries its metadata from the records, every reference resolves on master, every number is taken once. |
+| [merging-and-referencing-are-enforced](https://majordomus.dev/plan/merging-and-referencing-are-enforced/) | ACTIVE | 2/19 | 10 | 7 | 0 | 0 | 0 | Merging and referencing are projections, typed commands and gates: every pull request carries its metadata from the records, every reference resolves on master, every number is taken once. |
 
 ## Issues
 
@@ -33,6 +33,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4580](https://majordomus.dev/plan/i4580/) | BLOCKED | 1 | I4357 | An adopter declares its own numbered sequences, the mesh reserves their numbers in landing order, and a landing refuses a gap or a duplicate |
 | [I4582](https://majordomus.dev/plan/i4582/) | READY | 0 | — | When a gate lands on the trunk, every open pull request is judged by it on its merge with the trunk, and the lane that owns each one is told |
 | [I4922](https://majordomus.dev/plan/i4922/) | READY | 0 | — | A records pull request is judged by every check that reads records |
+| [I4923](https://majordomus.dev/plan/i4923/) | READY | 0 | — | A member joins a combined top only with a green verdict at the exact head it joins with |
 
 ## Findings
 
@@ -100,3 +101,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4568` | shares .githooks/commit-msg with I4789; they may not run concurrently |
 | WARN | `scope_conflict` | `I4582` | shares docs/INTEGRATION.md with I4597; they may not run concurrently |
 | WARN | `scope_conflict` | `I4582` | shares docs/INTEGRATION.md with I4754; they may not run concurrently |
+| WARN | `scope_conflict` | `I4582` | shares docs/INTEGRATION.md with I4923; they may not run concurrently |
