@@ -85777,6 +85777,44 @@
         }
       },
       {
+        "id": "majordomus://issue/I4922",
+        "kind": "issue",
+        "label": "I4922",
+        "summary": "A records pull request is judged by every check that reads records",
+        "route": "/cockpit/objects/issue/i4922",
+        "source": ".ai/repo/project/issues/I4922.yaml",
+        "facts": {
+          "created_at": "2026-12-01",
+          "evidence_required": [
+            "test"
+          ],
+          "milestone": "merging-and-referencing-are-enforced",
+          "non_scope": [
+            "A second definition of the board's lane rule or of the share check's patterns (ADR 0004): the gate asks the capability that owns each",
+            "Running a gate a sibling member of the same top introduces against this member's records (I4582)",
+            "Lanes that name a milestone the plan no longer declares: board.snapshot reports them as diagnostics, not a refusal, and the crate's test still judges them in rust-check",
+            "The landing seat admitting a member whose last validate was cancelled before its structure job ran"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4922.yaml",
+            ".ai/repo/ci/gates.yaml",
+            "test/cases/4922_a_records_pr_is_judged_by_every_check_that_reads_records.sh"
+          ],
+          "serves": [
+            "merging-and-referencing-are-enforced#merged-result-is-judged"
+          ],
+          "slug": "a-records-pr-is-judged-by-every-check-that-reads-records",
+          "validation": [
+            "bash test/run.sh 4922_a_records_pr_is_judged_by_every_check_that_reads_records",
+            "bash test/run.sh 94_ci_plan",
+            "scripts/ci-plan --check"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -114290,6 +114328,13 @@
         "label": "test/cases/491_the_mesh_is_on_here.sh",
         "route": "/cockpit/objects/test/test-cases-491-the-mesh-is-on-here-sh",
         "source": "test/cases/491_the_mesh_is_on_here.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4922_a_records_pr_is_judged_by_every_check_that_reads_records.sh",
+        "kind": "test",
+        "label": "test/cases/4922_a_records_pr_is_judged_by_every_check_that_reads_records.sh",
+        "route": "/cockpit/objects/test/test-cases-4922-a-records-pr-is-judged-by-every-check-that-reads-records-sh",
+        "source": "test/cases/4922_a_records_pr_is_judged_by_every_check_that_reads_records.sh"
       },
       {
         "id": "majordomus://test/test/cases/492_rustdoc_module_links.sh",
@@ -157255,6 +157300,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4922",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4922",
+        "target": "majordomus://milestone/merging-and-referencing-are-enforced",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -165235,6 +165290,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4922_a_records_pr_is_judged_by_every_check_that_reads_records.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/492_rustdoc_module_links.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -170326,8 +170386,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4630,
-      "edges": 10412,
+      "nodes": 4632,
+      "edges": 10415,
       "acyclic": false,
       "truncated": false
     }
