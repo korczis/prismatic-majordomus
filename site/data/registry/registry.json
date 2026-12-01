@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "efeba69049de50c9dbb59eb7fc74412660cf592c43a5900fb33cd8bb92890c2d",
+    "fingerprint": "2d76d1d27e54c0d76793f8a6d806c2983c4bceaac6f20e48106959f5a0cdbd4e",
     "summary": {
-      "total": 4208,
+      "total": 4212,
       "builtin": 235,
-      "declarative": 3973,
+      "declarative": 3977,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3973
+        "resource": 3977
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3983
+        "implemented": 3987
       },
       "mcp_tools": 219,
-      "mcp_resources": 4031,
+      "mcp_resources": 4035,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -99677,7 +99677,7 @@
         "title": "critique",
         "description": "Declarative objects of kind 'critique' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 42,
+        "capabilities": 43,
         "capability_ids": []
       },
       {
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1377,
+        "capabilities": 1380,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "29266e8d93fb519163fd08ece11eb03ea654633eb73b66de9b909e2c0912401c",
+    "fingerprint": "ae477999173fc1cd92f3896bd87a2147aa5b794547ae1a3b9d5ecdd0849925ea",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100876,7 +100876,7 @@
       "claim": 251,
       "command": 31,
       "context": 39,
-      "critique": 42,
+      "critique": 43,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 47,
-      "issue": 1377,
+      "issue": 1380,
       "knowledge": 238,
       "mesh-declaration": 1,
       "milestone": 121,
@@ -107494,6 +107494,17 @@
         "bytes": 7315
       },
       {
+        "uri": "majordomus://critique/intent-lifecycle",
+        "kind": "critique",
+        "identity": "intent-lifecycle",
+        "title": "intent-lifecycle",
+        "description": "649e41282d4",
+        "path": ".ai/repo/project/critiques/intent-lifecycle.yaml",
+        "section": "project",
+        "source_class": "critique",
+        "bytes": 10879
+      },
+      {
         "uri": "majordomus://critique/intent-planning",
         "kind": "critique",
         "identity": "intent-planning",
@@ -108531,7 +108542,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 152085
+        "bytes": 152880
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -115015,11 +115026,11 @@
         "kind": "issue",
         "identity": "I1900",
         "title": "An intent is a typed record whose stage and satisfaction are derived",
-        "description": "Deliver slice 1 of the intent-lifecycle milestone: the intent kind and schema, the read-only capabilities intent.list, intent.record, intent.validate and intent.preflight on every surface, and the intent-check gate.",
+        "description": "Deliver slice 1 of the intent-lifecycle milestone: the intent kind and schema, the read-only capabilities intents.list, intents.record, intents.validate and intents.preflight on every surface, and the intent-check gate.",
         "path": ".ai/repo/project/issues/I1900.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1763
+        "bytes": 4041
       },
       {
         "uri": "majordomus://issue/I1901",
@@ -115030,7 +115041,7 @@
         "path": ".ai/repo/project/issues/I1901.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1639
+        "bytes": 3099
       },
       {
         "uri": "majordomus://issue/I1902",
@@ -115041,7 +115052,7 @@
         "path": ".ai/repo/project/issues/I1902.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1866
+        "bytes": 3469
       },
       {
         "uri": "majordomus://issue/I1903",
@@ -115052,7 +115063,7 @@
         "path": ".ai/repo/project/issues/I1903.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1955
+        "bytes": 3509
       },
       {
         "uri": "majordomus://issue/I1945",
@@ -115514,7 +115525,7 @@
         "path": ".ai/repo/project/issues/I2000.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3013
+        "bytes": 5561
       },
       {
         "uri": "majordomus://issue/I2001",
@@ -115525,7 +115536,7 @@
         "path": ".ai/repo/project/issues/I2001.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3350
+        "bytes": 6158
       },
       {
         "uri": "majordomus://issue/I2002",
@@ -115536,7 +115547,7 @@
         "path": ".ai/repo/project/issues/I2002.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1764
+        "bytes": 2667
       },
       {
         "uri": "majordomus://issue/I2003",
@@ -115547,7 +115558,7 @@
         "path": ".ai/repo/project/issues/I2003.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1858
+        "bytes": 2732
       },
       {
         "uri": "majordomus://issue/I2004",
@@ -115558,7 +115569,7 @@
         "path": ".ai/repo/project/issues/I2004.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2091
+        "bytes": 3136
       },
       {
         "uri": "majordomus://issue/I2054",
@@ -120574,7 +120585,7 @@
         "path": ".ai/repo/project/issues/I3258.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1849
+        "bytes": 3000
       },
       {
         "uri": "majordomus://issue/I3259",
@@ -127419,6 +127430,39 @@
         "bytes": 5843
       },
       {
+        "uri": "majordomus://issue/I4812",
+        "kind": "issue",
+        "identity": "I4812",
+        "title": "The Cockpit's JavaScript is measured by a coverage run, and a gate refuses a changed line no test ran",
+        "description": "Deliver slice 4's remainder of milestone intent-lifecycle: the Cockpit's own scripts under share/cockpit/ are measured with V8 coverage from the browser suite that drives the Cockpit, and a gate in the cockpit lane refuses a change whose added or modified lines under share/cockpit/ no test ran, by file and line, with exemptions written down and listed in every run.",
+        "path": ".ai/repo/project/issues/I4812.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2549
+      },
+      {
+        "uri": "majordomus://issue/I4813",
+        "kind": "issue",
+        "identity": "I4813",
+        "title": "A GitHub milestone is closed only when the intents it serves are satisfied, and the drift check agrees",
+        "description": "Deliver slice 5 of milestone intent-lifecycle: the GitHub projection of a milestone carries the intents it serves, and the projection closes a milestone only when its derived status is DONE and every intent naming it reads satisfied; scripts/ci/github-check derives the same wanted state, so the closure rule and the drift check cannot contradict each other.",
+        "path": ".ai/repo/project/issues/I4813.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2762
+      },
+      {
+        "uri": "majordomus://issue/I4814",
+        "kind": "issue",
+        "identity": "I4814",
+        "title": "start --issue carries the issue's evidence_required and the obligations its paths imply into the task's requires",
+        "description": "When a task starts with --issue, write the issue's evidence_required and the obligations its paths imply into the task's requires, so check and finish hold them without a hand-typed --requires; case 960 proves it, for the bounded task/coordination row of milestone a-bounded-task-is-carried-to-accepted-work.",
+        "path": ".ai/repo/project/issues/I4814.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2574
+      },
+      {
         "uri": "majordomus://issue/I4828",
         "kind": "issue",
         "identity": "I4828",
@@ -132081,7 +132125,7 @@
         "path": ".ai/repo/project/milestones/intent-bound-work.yaml",
         "section": "project",
         "source_class": "milestone",
-        "bytes": 3615
+        "bytes": 3859
       },
       {
         "uri": "majordomus://milestone/intent-intake",
@@ -132103,7 +132147,7 @@
         "path": ".ai/repo/project/milestones/intent-lifecycle.yaml",
         "section": "project",
         "source_class": "milestone",
-        "bytes": 3980
+        "bytes": 4105
       },
       {
         "uri": "majordomus://milestone/intent-planning",
@@ -132114,7 +132158,7 @@
         "path": ".ai/repo/project/milestones/intent-planning.yaml",
         "section": "project",
         "source_class": "milestone",
-        "bytes": 2652
+        "bytes": 3109
       },
       {
         "uri": "majordomus://milestone/knowledge-acts-on-what-it-learns",
@@ -144666,7 +144710,7 @@
       "identity": [
         "intent"
       ],
-      "objects": 42
+      "objects": 43
     },
     {
       "name": "deployment",
@@ -144759,7 +144803,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1377
+      "objects": 1380
     },
     {
       "name": "knowledge",
