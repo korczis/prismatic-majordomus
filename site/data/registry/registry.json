@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "e20dc2266cbc4a6d7c8bb134f72560eeeaa82e22ae9281bec4e9a7f46cc8ddfa",
+    "fingerprint": "ab1571a7ecb022ca90979daeac36b0bcba0a9a8882a8e079b74b2d73623bb39c",
     "summary": {
-      "total": 4212,
+      "total": 4213,
       "builtin": 235,
-      "declarative": 3977,
+      "declarative": 3978,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3977
+        "resource": 3978
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3987
+        "implemented": 3988
       },
       "mcp_tools": 219,
-      "mcp_resources": 4035,
+      "mcp_resources": 4036,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1380,
+        "capabilities": 1381,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "bb17a4aa6bc95c0118e8461065da0b76778f883ff529d00107abfd12eea01b40",
+    "fingerprint": "aa16f54a434f3873d6543951e8d292cebe7311ed5c375ec9c882962dd69a65a1",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 47,
-      "issue": 1380,
+      "issue": 1381,
       "knowledge": 238,
       "mesh-declaration": 1,
       "milestone": 121,
@@ -108488,7 +108488,7 @@
         "title": "The derive offload",
         "path": "docs/OFFLOAD.md",
         "source_class": "document",
-        "bytes": 20486
+        "bytes": 21152
       },
       {
         "uri": "majordomus://document/docs/OWNER_PACKS.md",
@@ -108542,7 +108542,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 152814
+        "bytes": 152823
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127749,6 +127749,17 @@
         "bytes": 4090
       },
       {
+        "uri": "majordomus://issue/I4926",
+        "kind": "issue",
+        "identity": "I4926",
+        "title": "A build carried to a declared host on ssh's standard input is refused like one in its arguments",
+        "description": "The pre-tool guard refuses `ssh <declared host> bash -s <<'EOF' … cargo … EOF` (and `sh -s`, `zsh -s`, a here-string or a pipe into `ssh <host> bash`) as it refuses `ssh <host> 'cargo test'`, naming project.a-derive-offload-waits-its-turn and `majordomus offload derive`.",
+        "path": ".ai/repo/project/issues/I4926.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2898
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -144803,7 +144814,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1380
+      "objects": 1381
     },
     {
       "name": "knowledge",

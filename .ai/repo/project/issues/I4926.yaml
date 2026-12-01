@@ -1,0 +1,31 @@
+id: I4926
+milestone: builds-reuse-the-mesh-cache
+title: "A build carried to a declared host on ssh's standard input is refused like one in its arguments"
+slug: a-build-on-sshs-standard-input-is-refused
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "The pre-tool guard refuses `ssh <declared host> bash -s <<'EOF' … cargo … EOF` (and `sh -s`, `zsh -s`, a here-string or a pipe into `ssh <host> bash`) as it refuses `ssh <host> 'cargo test'`, naming project.a-derive-offload-waits-its-turn and `majordomus offload derive`."
+why: "On 2026-12-01 a session ran cargo test and build on lundra by hand through a heredoc on ssh's standard input and through a script copied there; the guard read only ssh's arguments and let both through, and a landing seat's builders were told to test on lundra the same way. docs/OFFLOAD.md now says such a build is forbidden in every form, but only the argument form is refused before it runs."
+current_state: "apps/majordomus-cli/src/guard/remote_build.rs reads ssh's remote command from its arguments (ssh_target) and a shell's script from `-c` or a file argument (shell_script); a here-document's body, a here-string and a pipe's left side are not read as the remote shell's script, so `ssh lundra bash -s <<'EOF'\\ncargo test\\nEOF` is let through."
+desired_state: "When ssh's remote command is a shell reading its script from standard input (`bash -s`, `sh`, `zsh -s`, or no command with stdin redirected), the here-document body or here-string the command line carries, or the left side of a pipe into it, is scanned as that shell's script, at the same nesting limit; a body the guard cannot see (a file redirected from the local disk) is let through as today and stays named in docs/OFFLOAD.md as forbidden by the rule."
+scope:
+  - "apps/majordomus-cli/src/guard/remote_build.rs"
+  - "docs/OFFLOAD.md"
+  - ".ai/repo/project/issues/I4926.yaml"
+non_scope:
+  - "A script copied to the host and run there by name (`scp x.sh host:` then `ssh host bash x.sh`): its body is on another machine and stays forbidden by the rule's statement alone"
+  - "The lundra hub's release build (docs/MESH.md), an exception pending the owner's decision"
+serves:
+  - "a-build-reuses-what-the-mesh-already-built#every-build-path-goes-through-it"
+acceptance_criteria:
+  - "`ssh lundra bash -s <<'EOF'` with a body naming `cargo test` is refused, naming the host and cargo; the same with `<<-EOF`, an unquoted delimiter, `sh -s` and `zsh -s`"
+  - "`printf 'cargo build\\n' | ssh lundra bash` and `ssh lundra bash <<< 'cargo test'` are refused"
+  - "A heredoc to a declared host whose body only reads (`df -h`, `ps`, `grep cargo`) and one to an undeclared host are let through"
+validation:
+  - "cargo test --lib -- guard::remote_build"
+evidence_required:
+  - "a_build_on_sshs_standard_input_is_refused"
+depends_on: []
+created_at: 2026-12-01
+updated_at: 2026-12-01
