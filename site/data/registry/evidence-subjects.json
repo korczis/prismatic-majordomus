@@ -15709,6 +15709,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:3123_a_verification_keeps_its_output",
+          "path": "test/cases/3123_a_verification_keeps_its_output.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:3151_a_task_is_claimed_when_it_starts",
           "path": "test/cases/3151_a_task_is_claimed_when_it_starts.sh",
           "category": "e2e"
@@ -15735,6 +15741,12 @@
           "via": "behaviour",
           "test": "suite:4598_the_scope_refusal_names_its_remedies",
           "path": "test/cases/4598_the_scope_refusal_names_its_remedies.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4610_a_push_names_a_tree_its_branch_did_not_verify",
+          "path": "test/cases/4610_a_push_names_a_tree_its_branch_did_not_verify.sh",
           "category": "e2e"
         },
         {
@@ -15823,8 +15835,20 @@
         },
         {
           "via": "negative",
+          "test": "suite:3123_a_verification_keeps_its_output",
+          "path": "test/cases/3123_a_verification_keeps_its_output.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
           "test": "suite:32_refusal_lifecycle",
           "path": "test/cases/32_refusal_lifecycle.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4610_a_push_names_a_tree_its_branch_did_not_verify",
+          "path": "test/cases/4610_a_push_names_a_tree_its_branch_did_not_verify.sh",
           "category": "e2e"
         },
         {
@@ -18999,6 +19023,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4652_start_refusal_names_the_active_task_owner",
+          "path": "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:494_the_mesh_is_declared_and_held",
           "path": "test/cases/494_the_mesh_is_declared_and_held.sh",
           "category": "e2e"
@@ -19365,6 +19395,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4652_start_refusal_names_the_active_task_owner",
+          "path": "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:4788_an_explore_task_closes_into_a_record",
           "path": "test/cases/4788_an_explore_task_closes_into_a_record.sh",
           "category": "e2e"
@@ -19421,6 +19457,12 @@
           "via": "negative",
           "test": "suite:32_refusal_lifecycle",
           "path": "test/cases/32_refusal_lifecycle.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4652_start_refusal_names_the_active_task_owner",
+          "path": "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
           "category": "e2e"
         },
         {
@@ -30897,6 +30939,7 @@
     "suite:4592_the_projection_apply_checkout_is_blobless_and_bounded",
     "suite:4618_the_resolver_borrows_a_sibling_executable",
     "suite:4627_a_merge_does_not_borrow_a_foreign_executable",
+    "suite:4653_telemetry_does_not_run_for_a_cancelled_validate_run",
     "suite:4665_a_host_lists_its_runtimes",
     "suite:46_cross_surface",
     "suite:4779_homepage_check_compares_the_delivery_the_page_renders",

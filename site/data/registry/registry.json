@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "5d7b5fe907397008bf1995949c5bf9b91f0aa6a38d2cebd7413a6acaf6b6360d",
+    "fingerprint": "a6273a4dd85be31c3930e2a7dfc819f4a86ea5d64e150630415884302d002189",
     "summary": {
-      "total": 4148,
+      "total": 4171,
       "builtin": 235,
-      "declarative": 3913,
+      "declarative": 3936,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3913
+        "resource": 3936
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3923
+        "implemented": 3946
       },
       "mcp_tools": 219,
-      "mcp_resources": 3971,
+      "mcp_resources": 3994,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100219,7 +100219,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1336,
+        "capabilities": 1344,
         "capability_ids": []
       },
       {
@@ -100227,7 +100227,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 222,
+        "capabilities": 233,
         "capability_ids": []
       },
       {
@@ -100835,7 +100835,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 717,
+        "capabilities": 721,
         "capability_ids": []
       },
       {
@@ -100929,7 +100929,7 @@
     ]
   },
   "index": {
-    "fingerprint": "ef45c103d5ae222086210488b97124ca23072f27247fb4204b9683442be3b20f",
+    "fingerprint": "b9a650b4e149bbca1c76a3ab3cd43e96e8a865c1e87dbcee7e634adc1a3585a7",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100969,8 +100969,8 @@
       "gap": 6,
       "implementation": 54,
       "intent": 47,
-      "issue": 1336,
-      "knowledge": 222,
+      "issue": 1344,
+      "knowledge": 233,
       "mesh-declaration": 1,
       "milestone": 121,
       "moment": 38,
@@ -100983,7 +100983,7 @@
       "session": 95,
       "skill": 12,
       "taxonomy": 10,
-      "test": 717,
+      "test": 721,
       "use-case": 49,
       "workspace": 1
     },
@@ -106564,7 +106564,7 @@
         "description": "The repository's architecture decisions as objects: list, show, ask for the next free identity, propose one with provenance, and validate the whole set against this tree and every other ref.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/archive",
@@ -106574,7 +106574,7 @@
         "description": "Take a snapshot of the tracked tree that can be read, or checked, somewhere else.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/bench",
@@ -106584,7 +106584,7 @@
         "description": "Time every public command of the registry, cold and warm, and compare with the baseline.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/capture",
@@ -106594,7 +106594,7 @@
         "description": "Record the person's raw prompts from a provider hook as a record with its renderings, draw the episode boundary from the provider's own lifecycle hooks, install those hooks, reconcile and prune the archive, and report what each provider actually does here.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/check",
@@ -106604,7 +106604,7 @@
         "description": "Is the current task still consistent with its policy, its scope and this checkout?",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/checkpoint",
@@ -106614,7 +106614,7 @@
         "description": "Record compact progress inside the active task, so the next worker does not start over.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/context",
@@ -106624,7 +106624,7 @@
         "description": "What the next worker needs to know now, in authority order and within a budget.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/decision",
@@ -106634,7 +106634,7 @@
         "description": "Record a decision that was made between real alternatives, with its reason, and read them back.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/doctor",
@@ -106644,7 +106644,7 @@
         "description": "It checks governance only: is Majordomus itself healthy, and is every enforcement it declares actually wired here?",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/doctrine",
@@ -106654,7 +106654,7 @@
         "description": "What rules are enforced, by what, and whether each one is actually wired.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/evidence",
@@ -106664,7 +106664,7 @@
         "description": "Record evidence against the active task: one obligation it declared, discharged, or one validation gate of the CI model that has reported — each as a ledger line carrying the hash of the files it was taken over.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/finish",
@@ -106674,7 +106674,7 @@
         "description": "Evaluate the finish contract and refuse the outcome if any line of it is unmet.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/handover",
@@ -106684,7 +106684,7 @@
         "description": "Write an append-only continuation record, and resolve the most relevant prior one.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/help",
@@ -106694,7 +106694,7 @@
         "description": "Print the usage text, which is the list of every public command.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/history",
@@ -106704,7 +106704,7 @@
         "description": "Read the append-only ledger back, filtered by task, event or time.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/init",
@@ -106714,7 +106714,7 @@
         "description": "Create the .ai/ layer in this repository, and refuse to overwrite an existing one.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/knowledge",
@@ -106724,7 +106724,7 @@
         "description": "The compiled index over what this repository states, and the candidate records it derives from what an episode did.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/migrate",
@@ -106734,7 +106734,7 @@
         "description": "Move pre-.ai project data from .majordomus/ into .ai/, explicitly and backed up.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/plan",
@@ -106744,7 +106744,7 @@
         "description": "The milestone and issue model — validate it, read it, and move one issue through it.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/prompt",
@@ -106754,7 +106754,7 @@
         "description": "List, show and render the repository's own prompt assets, substituting known tokens only.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/question",
@@ -106764,7 +106764,7 @@
         "description": "Open a question that blocks acceptance, resolve it, and list what is still open.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/recover",
@@ -106774,7 +106774,7 @@
         "description": "Close episodes nobody ended, fold duplicate records, classify the stores' stray files.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/rules",
@@ -106784,7 +106784,7 @@
         "description": "The effective rule set, vendored baseline plus project rules.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/search",
@@ -106794,7 +106794,7 @@
         "description": "Find a durable record without reading all of them, in authority order.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/session",
@@ -106804,7 +106804,7 @@
         "description": "Open, inspect and close one execution episode.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/skills",
@@ -106814,7 +106814,7 @@
         "description": "The repository's skills — provider-neutral procedures under the skills section — listed, shown and checked from the one catalogue every surface reads.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/start",
@@ -106824,7 +106824,7 @@
         "description": "Begin one scoped task under a profile, and refuse while another is active.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/update",
@@ -106834,7 +106834,7 @@
         "description": "Regenerate every provider instruction file from the one policy, deterministically.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/usecase",
@@ -106844,7 +106844,7 @@
         "description": "The executable use cases: list, show, validate, run against the real tool, coverage, impact, scaffold.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/version",
@@ -106854,7 +106854,7 @@
         "description": "Print the version, without needing a repository or an installation.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://command/watch",
@@ -106864,7 +106864,7 @@
         "description": "What has drifted since the last update — policy, projections, state, retention.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 35844
+        "bytes": 36049
       },
       {
         "uri": "majordomus://context/ai.layer",
@@ -108073,7 +108073,7 @@
         "title": "Prismatic Majordomus",
         "path": "README.md",
         "source_class": "readme",
-        "bytes": 49081
+        "bytes": 49357
       },
       {
         "uri": "majordomus://document/SECURITY.md",
@@ -108172,7 +108172,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 48012
+        "bytes": 50804
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -108181,7 +108181,7 @@
         "title": "CLI specification — `majordomus`",
         "path": "docs/CLI.md",
         "source_class": "document",
-        "bytes": 147638
+        "bytes": 150028
       },
       {
         "uri": "majordomus://document/docs/COCKPIT.md",
@@ -108244,7 +108244,7 @@
         "title": "Continuity — how work survives the session that was doing it",
         "path": "docs/CONTINUITY.md",
         "source_class": "document",
-        "bytes": 41807
+        "bytes": 42389
       },
       {
         "uri": "majordomus://document/docs/COVERAGE.md",
@@ -108397,7 +108397,7 @@
         "title": "Executions — watching a capability call happen",
         "path": "docs/EXECUTIONS.md",
         "source_class": "document",
-        "bytes": 36447
+        "bytes": 36786
       },
       {
         "uri": "majordomus://document/docs/EXTRACTION_REPORT.md",
@@ -108523,7 +108523,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 102178
+        "bytes": 102482
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -108604,7 +108604,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 147307
+        "bytes": 148735
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -108703,7 +108703,7 @@
         "title": "File schemas — every file Majordomus reads or writes",
         "path": "docs/SCHEMAS.md",
         "source_class": "document",
-        "bytes": 90753
+        "bytes": 90913
       },
       {
         "uri": "majordomus://document/docs/SCOPE.md",
@@ -111846,7 +111846,7 @@
         "identity": "lib/finish.sh",
         "path": "lib/finish.sh",
         "source_class": "library",
-        "bytes": 21800
+        "bytes": 30029
       },
       {
         "uri": "majordomus://implementation/lib/fleet.sh",
@@ -112078,7 +112078,7 @@
         "identity": "lib/start.sh",
         "path": "lib/start.sh",
         "source_class": "library",
-        "bytes": 15160
+        "bytes": 17490
       },
       {
         "uri": "majordomus://implementation/lib/update.sh",
@@ -115545,7 +115545,7 @@
         "path": ".ai/repo/project/issues/I1997.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2517
+        "bytes": 3130
       },
       {
         "uri": "majordomus://issue/I1998",
@@ -123916,7 +123916,7 @@
         "path": ".ai/repo/project/issues/I4000.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1865
+        "bytes": 3276
       },
       {
         "uri": "majordomus://issue/I4001",
@@ -126013,7 +126013,7 @@
         "kind": "issue",
         "identity": "I4524",
         "title": "Telemetry does not run for a validate run that was cancelled",
-        "description": "The export job of .github/workflows/telemetry.yml carries `if: github.event.workflow_run.conclusion != 'cancelled'`. A validate run that was cancelled then starts no telemetry job and takes no hosted runner slot: the workflow run is recorded as skipped and no runner is assigned. The model .ai/repo/ci/telemetry.yaml declares the same condition (trigger.skip_conclusions: [cancelled]), and the workflow stays its adapter. Case 4524 reads the workflow and the model and fails when the job has no such condition or when the two disagree. docs/CI.md, section Telemetry, says a cancelled run is not exported, and why.",
+        "description": "The export job of .github/workflows/telemetry.yml carries `if: github.event.workflow_run.conclusion != 'cancelled'`. A validate run that was cancelled then starts no telemetry job and takes no hosted runner slot: the workflow run is recorded as skipped and no runner is assigned. The model .ai/repo/ci/telemetry.yaml declares the same condition (trigger.skip_conclusions: [cancelled]), and the workflow stays its adapter. Case 4653 reads the workflow and the model and fails when the job has no such condition or when the two disagree. docs/CI.md, section Telemetry, says a cancelled run is not exported, and why.",
         "path": ".ai/repo/project/issues/I4524.yaml",
         "section": "project",
         "source_class": "issue",
@@ -126482,6 +126482,17 @@
         "bytes": 2780
       },
       {
+        "uri": "majordomus://issue/I4610",
+        "kind": "issue",
+        "identity": "I4610",
+        "title": "The pre-push finish --check names a pushed tree that its branch's last finished task did not verify, and says what to do",
+        "description": "Once a task is finished, `finish --check` compares the tree of the commit a push publishes for this checkout's branch with the `verify.tree` of the branch's last `task.finished` event, and when they differ prints both tree ids and the remedy: re-run the verification over the pushed tree, or say why not. The policy key `verification.pushed_tree_unverified` (off, info, warning, error) decides the level; absent is warning, error refuses the push.",
+        "path": ".ai/repo/project/issues/I4610.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3973
+      },
+      {
         "uri": "majordomus://issue/I4612",
         "kind": "issue",
         "identity": "I4612",
@@ -126601,6 +126612,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 9370
+      },
+      {
+        "uri": "majordomus://issue/I4652",
+        "kind": "issue",
+        "identity": "I4652",
+        "title": "start's refusal over an active task names who opened it and how long ago, and offers a worktree of its own when that task is another session's",
+        "description": "When `majordomus start` meets an active task in the checkout it still refuses (exit 15), and the refusal now says whose task it is: the episode that opened it (task.started's session, mj_task_opening_session), whether that episode is still open here, its worker and provider session when the open record carries them, and the task's age from started_at. When the opener is a session other than the caller's, the refusal names `majordomus worktree create <branch>` and `cd \\\"$(majordomus worktree path <branch>)\\\"` as the way forward before finish or handover --close, because closing another session's task is not the caller's to do. When the caller opened the task, the advice stays finish or handover --close.",
+        "path": ".ai/repo/project/issues/I4652.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3173
       },
       {
         "uri": "majordomus://issue/I4665",
@@ -126799,6 +126821,72 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 4172
+      },
+      {
+        "uri": "majordomus://issue/I4701",
+        "kind": "issue",
+        "identity": "I4701",
+        "title": "A commit that adds an issue's record is that issue's creation, never its delivery, whatever else the commit changes",
+        "description": "plan.delivery passes over, for one issue, every naming commit or merge whose change against its first parent adds that issue's record (`.ai/repo/project/issues/<id>.yaml` absent before, present after). The commit created the issue, so it cannot have delivered it. The rule is per issue: other issues the same commit names are judged as before, and a commit that only plans stays planning by I2749's path rule. The newest commit passed over this way is reported in the issue's `planned` proof with `via: created`, so a reader sees why the commit that names the issue did not make it merged.",
+        "path": ".ai/repo/project/issues/I4701.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4789
+      },
+      {
+        "uri": "majordomus://issue/I4702",
+        "kind": "issue",
+        "identity": "I4702",
+        "title": "An issue whose work is its records declares `delivery: record`, and drift reads it as delivered by its evidence, not as done without trace",
+        "description": "Add an optional `delivery` field to the issue schema, with the values `change` (the default) and `record`. An issue that declares `delivery: record` is delivered by its own stamps and evidence: its work is a record, a decision or an observation, and no merge will name it. plan delivery reports its stage as `record` once it is DONE. plan drift never classes it as done_without_trace. Its delivery is a merge only if a commit outside the plan's records names it, and then drift reports that commit as a contradiction of the declaration. plan validate, in both plan engines, refuses `delivery: record` on an issue whose scope names a path outside `.ai/repo/` and the projections derived from it. The remedy of done_without_trace names the field.",
+        "path": ".ai/repo/project/issues/I4702.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3992
+      },
+      {
+        "uri": "majordomus://issue/I4703",
+        "kind": "issue",
+        "identity": "I4703",
+        "title": "A task another session opened is closed only when the liveness predicate says its worktree is reclaimable; otherwise finish refuses and names the evidence of life",
+        "description": "When the caller of `finish` (any outcome) or `handover` is not the episode that opened the active task, the runtime asks the one liveness predicate of I4346 (worktree.liveness) about the task's worktree before it writes anything. It proceeds only on `reclaim`. On `keep`, it refuses with exit 15 and names each piece of evidence of life: a process whose working directory is inside the worktree (other than the caller and the server), a file in the worktree's index or work tree changed since the task's last checkpoint and not in a commit, a mtime newer than the policy's session.stranded_after, or a mesh claim or board announcement that names the worktree. A predicate that cannot read its input refuses, as every destructive sweep does (project.destructive-sweeps-fail-closed). The caller's own task, judged by the ADR 0164 attribution as today, is never asked. The same check guards `recover tasks` (I4416). A refused close is a ledger event, task.close_refused, carrying the evidence.",
+        "path": ".ai/repo/project/issues/I4703.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4929
+      },
+      {
+        "uri": "majordomus://issue/I4704",
+        "kind": "issue",
+        "identity": "I4704",
+        "title": "plan.findings derives every open finding from the layer: what is blocked, left out of scope with no follow-up, handed to another repository, not run, partial or drifting, each with its locator",
+        "description": "A read-only capability plan.findings (CLI `majordomus plan findings [--json] [--live]`, MCP majordomus_plan_findings, GET /api/v1/plan/findings) answers one list of findings computed from the layer and written by nobody. Each finding has `kind`, `text`, `path`, `line`, `record`, `follow_up` (the open issue ids that take it over, empty when none does) and `label`. The label is OBSERVED when a record states the open status itself, and DERIVED when the answer computed it from several records. Built-in kinds: `blocked` (an open issue with a dependency that is not done, naming the blocker), `out-of-scope` (a non_scope entry of a DONE issue that no open issue cites), `not-run` and `partial` (an evidence result or a task outcome carrying a status the policy declares open, such as NOT RUN, PARTIAL or FAIL), `outbound` (an intent, critique or proposal addressed to another repository with no recorded answer), and `drift` (plan.drift's non-advisory findings, read only with `--live`, since they depend on the moment). A repository adds its own vocabulary under a policy key `findings:` (open statuses, Markdown table columns, front-matter fields and an in-document marker). The output carries the same fields as a repository-local generator that an adopter already runs, so that generator can become a thin projection of this capability. A derived page under docs/ is regenerated by the existing derive step and checked fresh by it.",
+        "path": ".ai/repo/project/issues/I4704.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5347
+      },
+      {
+        "uri": "majordomus://issue/I4705",
+        "kind": "issue",
+        "identity": "I4705",
+        "title": "Every source reference in a tracked document resolves, checked by one capability, and a document declared live refuses a commit that leaves one of its references dangling",
+        "description": "A read-only capability refs (CLI `majordomus refs check|index|impact`, MCP majordomus_refs_check, GET /api/v1/refs) reads the source references in tracked Markdown and judges each against the tree. A reference is an inline code span whose first segment is a tracked top-level entry, in one of the forms `path`, `path/`, `path:Symbol` or `path:line[-line]`, or a pathspec in a front-matter `tracks:` list. A file must be tracked. A directory must hold tracked files. A symbol must occur as a whole word in its file. A line must exist in the file, and a line reference whose document also quotes the cited text is judged against that text. A pathspec must match at least one file. `check` names each dangling reference with its document and line and exits 10. `index` answers the reverse index from each cited file to the documents that cite it. `impact <rev-range>` names the documents citing a file the range changed. The policy key `references.live` declares the documents, such as a capability matrix or a status table, whose references must always resolve. The derive step and the pre-commit doctor refuse a change that leaves one of them dangling, while any other document is reported only. A document whose front matter says `status: superseded` or `deprecated` is history and is not judged. The resolver is the one I4583 uses for outbound drafts, not a second one.",
+        "path": ".ai/repo/project/issues/I4705.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5141
+      },
+      {
+        "uri": "majordomus://issue/I4706",
+        "kind": "issue",
+        "identity": "I4706",
+        "title": "A dependency the policy declares consumed from outside changes only by a pin bump to a commit its upstream holds, and every other change to it is refused at commit and at push",
+        "description": "A policy key `dependencies.consumed` lists the paths of dependencies that the repository consumes and must never edit. Each entry is a git submodule, or a vendored directory with a declared sync command, and names its upstream (a remote URL and optionally a branch). commit.validate, run by the commit-msg hook, and `finish --check`, run by the pre-push hook, judge each commit that touches such a path. For a submodule, the only allowed change is its gitlink, moving to a commit that is reachable from the declared upstream branch or tag at the time of the check. A gitlink that points at a commit the upstream does not hold is refused, because that commit was made by editing the dependency locally. For a vendored directory, a change is allowed only when the commit's trailer names the declared sync command and the tree equals what that command produces. doctor names a declared submodule whose checkout is dirty or detached from its pinned commit. A refusal names the path, the commit and the remedy: change the dependency upstream, then bump the pin.",
+        "path": ".ai/repo/project/issues/I4706.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4623
       },
       {
         "uri": "majordomus://issue/I4712",
@@ -128120,10 +128208,10 @@
         "identity": "s-20261015194158-7f51-f2e1b28d9060",
         "title": "continuity resolve ran git merge-base --is-ancestor for every candidate handover and checkpoint and kept one: 23-31 s per cold read in the primary, which the session start brief waited on",
         "description": "Observed as defect about capability:continuity.state in episode s-20261015194158-7f51.",
-        "path": ".ai/repo/knowledge/candidates/s-20261015194158-7f51-f2e1b28d9060.md",
+        "path": ".ai/repo/knowledge/curated/s-20261015194158-7f51-f2e1b28d9060.md",
         "section": "knowledge",
-        "source_class": "candidates",
-        "bytes": 957,
+        "source_class": "curated",
+        "bytes": 1531,
         "tags": [
           "derived",
           "observation"
@@ -128630,10 +128718,10 @@
         "identity": "s-20261028132518-6330-c5e04465e153",
         "title": "start --help says majordomus evidence with no arguments lists the obligation tokens; it prints usage only",
         "description": "Observed as defect about command:start in episode s-20261028132518-6330.",
-        "path": ".ai/repo/knowledge/candidates/s-20261028132518-6330-c5e04465e153.md",
+        "path": ".ai/repo/knowledge/curated/s-20261028132518-6330-c5e04465e153.md",
         "section": "knowledge",
-        "source_class": "candidates",
-        "bytes": 780,
+        "source_class": "curated",
+        "bytes": 1448,
         "tags": [
           "derived",
           "observation"
@@ -130014,6 +130102,171 @@
         "section": "knowledge",
         "source_class": "curated",
         "bytes": 2963,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261107134205-cfde-01b5a327da23",
+        "kind": "knowledge",
+        "identity": "s-20261107134205-cfde-01b5a327da23",
+        "title": "one change's way to the published site measured on 2026-11-07 as the 75th percentile of the last 20 green first attempts: pull-request validate 15134 s, master validate 12410 s, release 3042 s, pages 4743 s, about 14 hours with the record's own validate; a suite-shard (4 shards) alone ran 5497 s (run 42331200044) and 7331 s (run 42357908072), so a delivery promised in 30 minutes was infeasible before any work started",
+        "description": "Observed as drift about docs/CI.md in episode s-20261107134205-cfde.",
+        "path": ".ai/repo/knowledge/curated/s-20261107134205-cfde-01b5a327da23.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2085,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261107134205-cfde-5a5ea71ff217",
+        "kind": "knowledge",
+        "identity": "s-20261107134205-cfde-5a5ea71ff217",
+        "title": "a job that hangs leaves no evidence once its run is cancelled: run 42271470301 held lane 2 of rust in Post Run ./.github/actions/setup-rust from 18:54:49Z to the cancel at 20:08:23Z on 2026-11-06, and the next morning the job's log answered 404 BlobNotFound, so the cause stayed unknown while 54 of the 55 rust jobs of the 30 newest completed validate runs finished that post-step in 0-1 s; save the job's steps, live log and runner before cancelling a run that stands still",
+        "description": "Observed as friction about docs/CI.md in episode s-20261107134205-cfde.",
+        "path": ".ai/repo/knowledge/curated/s-20261107134205-cfde-5a5ea71ff217.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2252,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261107134205-cfde-5f460bceaf93",
+        "kind": "knowledge",
+        "identity": "s-20261107134205-cfde-5f460bceaf93",
+        "title": "within a resolution tier the newest handover wins whatever it is about: four side handovers (a mesh dispatch and coordinator status) written on the primary checkout's master in eight minutes on 2026-11-07 became what handover --resolve returns, over a record whose Next Action held four open acts of the landing seat, which survived only because each new body carried them over",
+        "description": "Observed as friction about docs/CONTINUITY.md in episode s-20261107134205-cfde.",
+        "path": ".ai/repo/knowledge/curated/s-20261107134205-cfde-5f460bceaf93.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1929,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261107134205-cfde-65b5bb77507d",
+        "kind": "knowledge",
+        "identity": "s-20261107134205-cfde-65b5bb77507d",
+        "title": "release.yml's publish job died on its 20-minute bound on 2026-11-06 (checkout 6.5 min, build 6, derive cut), leaving a GitHub release with no metadata, record or record pull request; #2952 raised the bound to 40, and a release.yml dispatched with tag=v1.0.0 from a branch runs that branch's workflow file, so a bound fix can run before it lands; its adopt step's transient HTTP 500 was settled by gh run rerun --failed",
+        "description": "Observed as friction about .github/workflows/release.yml in episode s-20261107134205-cfde.",
+        "path": ".ai/repo/knowledge/curated/s-20261107134205-cfde-65b5bb77507d.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2159,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261107134205-cfde-65d1edfbb0e0",
+        "kind": "knowledge",
+        "identity": "s-20261107134205-cfde-65d1edfbb0e0",
+        "title": "case 10 failed the same way on the judging host of trains 29 to 32 (plan delivery --at exits 12 in the fixture) and was read as a host quirk; it was #2946 (I3769) calling an executable pages.yml's deploy job does not have, CI's job had one and was green, and master's first Pages run after train 32 (42339976144) died at build; fixed by #2959 (d7fd9a36170) and #2960",
+        "description": "Observed as defect about .ai/repo/skills/integrator/SKILL.md in episode s-20261107134205-cfde.",
+        "path": ".ai/repo/knowledge/curated/s-20261107134205-cfde-65d1edfbb0e0.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2195,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261107134205-cfde-73b8e61854e8",
+        "kind": "knowledge",
+        "identity": "s-20261107134205-cfde-73b8e61854e8",
+        "title": "the session brief's integration line on 2026-11-07 read master at 51b38035a7 observed 7 d ago, 108 open, next merge #2743, while origin/master was d7fd9a36170: the line is the last prs observation this checkout recorded, printed with its age but with no word that it is stale or what refreshes it",
+        "description": "Observed as drift about command:brief in episode s-20261107134205-cfde.",
+        "path": ".ai/repo/knowledge/curated/s-20261107134205-cfde-73b8e61854e8.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2026,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261107134205-cfde-7e816aa85e27",
+        "kind": "knowledge",
+        "identity": "s-20261107134205-cfde-7e816aa85e27",
+        "title": "run-plan --before-push runs no shell-lint (the script never names it), so #2959's first validate died on SC1090 in a case that sources a function lifted at run time; run scripts/ci/shell-lint by hand before pushing a case that sources anything",
+        "description": "Observed as friction about scripts/ci/run-plan in episode s-20261107134205-cfde.",
+        "path": ".ai/repo/knowledge/candidates/s-20261107134205-cfde-7e816aa85e27.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1398,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261107134205-cfde-c346fe31acea",
+        "kind": "knowledge",
+        "identity": "s-20261107134205-cfde-c346fe31acea",
+        "title": "a pull request's validate that is not an integration branch cancels itself at its first red (a failed branch run ends here), so every other shard reads cancelled and the verdict is the job with a failed step, not the fan-ins",
+        "description": "Observed as friction about .ai/repo/skills/integrator/SKILL.md in episode s-20261107134205-cfde.",
+        "path": ".ai/repo/knowledge/curated/s-20261107134205-cfde-c346fe31acea.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1673,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261107134205-cfde-ca50e816aae7",
+        "kind": "knowledge",
+        "identity": "s-20261107134205-cfde-ca50e816aae7",
+        "title": "mesh.claim refuses a claim with no path (a claim names at least one path, journal.rs), so a coordination claim names a scope of its own as the seats do (pack-30m/coordinator, campaign/*/landing, release/seat), and a 60 KB prompt pack crossed the 32 KiB handover body bound and went out as three mesh handovers naming each other on 2026-11-07",
+        "description": "Observed as friction about docs/MESH.md in episode s-20261107134205-cfde.",
+        "path": ".ai/repo/knowledge/curated/s-20261107134205-cfde-ca50e816aae7.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1998,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261107134205-cfde-e10d13294b36",
+        "kind": "knowledge",
+        "identity": "s-20261107134205-cfde-e10d13294b36",
+        "title": "on a machine below the build floor a tree of the published release's generation can be derived, checked and committed with that release's own executable (gh release download, SHA256SUMS verified, MAJORDOMUS_BIN=<archive>/libexec/majordomus-cli, MAJORDOMUS_BIN_COMMIT=<RELEASE.json commit>): mj_rust_same_generation accepts it when the crate inputs match byte for byte; an older executable whose crate inputs differ is refused (derive rc 15), as an alpha.10 executable was against 1.0.0 on 2026-11-07",
+        "description": "Observed as friction about lib/rust_bin.sh in episode s-20261107134205-cfde.",
+        "path": ".ai/repo/knowledge/curated/s-20261107134205-cfde-e10d13294b36.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2191,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261107134205-cfde-fc3f7864025e",
+        "kind": "knowledge",
+        "identity": "s-20261107134205-cfde-fc3f7864025e",
+        "title": "run-plan --before-push never runs shell-lint: it takes a structure gate only when CI recorded it at 15 s or less, and shell-lint costs about 300 s in CI (validate.yml's structure job comment; .ai/repo/ci/structure-durations.tsv), so a case that sources a function lifted at run time (SC1090) is first met in CI; run scripts/ci/shell-lint by hand before pushing a case or script that sources anything",
+        "description": "Observed as friction about scripts/ci/run-plan in episode s-20261107134205-cfde.",
+        "path": ".ai/repo/knowledge/curated/s-20261107134205-cfde-fc3f7864025e.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2031,
         "tags": [
           "derived",
           "observation"
@@ -137445,7 +137698,7 @@
         "path": ".ai/repo/skills/integrator/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 15945,
+        "bytes": 16993,
         "tags": [
           "integration",
           "landing",
@@ -139001,7 +139254,7 @@
         "identity": "test/cases/28_catalogue.sh",
         "path": "test/cases/28_catalogue.sh",
         "source_class": "case",
-        "bytes": 4910
+        "bytes": 5001
       },
       {
         "uri": "majordomus://test/test/cases/28_no_hardcoded_values.sh",
@@ -139682,6 +139935,14 @@
         "path": "test/cases/3113_the_adoption_footprint_is_inventoried.sh",
         "source_class": "case",
         "bytes": 3867
+      },
+      {
+        "uri": "majordomus://test/test/cases/3123_a_verification_keeps_its_output.sh",
+        "kind": "test",
+        "identity": "test/cases/3123_a_verification_keeps_its_output.sh",
+        "path": "test/cases/3123_a_verification_keeps_its_output.sh",
+        "source_class": "case",
+        "bytes": 4791
       },
       {
         "uri": "majordomus://test/test/cases/3125_the_reaper_asks_cargo_for_the_build_dir.sh",
@@ -141532,6 +141793,14 @@
         "bytes": 2978
       },
       {
+        "uri": "majordomus://test/test/cases/4610_a_push_names_a_tree_its_branch_did_not_verify.sh",
+        "kind": "test",
+        "identity": "test/cases/4610_a_push_names_a_tree_its_branch_did_not_verify.sh",
+        "path": "test/cases/4610_a_push_names_a_tree_its_branch_did_not_verify.sh",
+        "source_class": "case",
+        "bytes": 4642
+      },
+      {
         "uri": "majordomus://test/test/cases/4618_the_resolver_borrows_a_sibling_executable.sh",
         "kind": "test",
         "identity": "test/cases/4618_the_resolver_borrows_a_sibling_executable.sh",
@@ -141554,6 +141823,22 @@
         "path": "test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
         "source_class": "case",
         "bytes": 7591
+      },
+      {
+        "uri": "majordomus://test/test/cases/4652_start_refusal_names_the_active_task_owner.sh",
+        "kind": "test",
+        "identity": "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
+        "path": "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
+        "source_class": "case",
+        "bytes": 2994
+      },
+      {
+        "uri": "majordomus://test/test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh",
+        "kind": "test",
+        "identity": "test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh",
+        "path": "test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh",
+        "source_class": "case",
+        "bytes": 5833
       },
       {
         "uri": "majordomus://test/test/cases/4665_a_host_lists_its_runtimes.sh",
@@ -142017,7 +142302,7 @@
         "identity": "test/cases/572_verification_records_the_tree_it_proved.sh",
         "path": "test/cases/572_verification_records_the_tree_it_proved.sh",
         "source_class": "case",
-        "bytes": 4376
+        "bytes": 4378
       },
       {
         "uri": "majordomus://test/test/cases/575_nothing_runs_perl.sh",
@@ -144126,7 +144411,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1336
+      "objects": 1344
     },
     {
       "name": "knowledge",
@@ -144136,7 +144421,7 @@
       "identity": [
         "id"
       ],
-      "objects": 222
+      "objects": 233
     },
     {
       "name": "mesh-declaration",
@@ -144288,7 +144573,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 717
+      "objects": 721
     },
     {
       "name": "use-case",
