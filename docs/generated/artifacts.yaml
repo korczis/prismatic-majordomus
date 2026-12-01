@@ -874,6 +874,12 @@ artifacts:
     source: apps/majordomus-cli/src/capability/builtin/intents.rs
     bytes: 1491
     sha256: b12127a6a52ef5932262f4ba058dc8429c00742196025d282be3bf6a23166a24
+  - path: .agents/skills/meta-proceed/SKILL.md
+    document: editors/skill
+    format: markdown
+    source: .ai/repo/skills/meta-proceed/SKILL.md
+    bytes: 1081
+    sha256: dd114e00af9466271f40b68313ae93ce23c5abdb3cf026ed8a2434a47ea727df
   - path: .agents/skills/pack-for-chatgpt/SKILL.md
     document: editors/skill
     format: markdown
@@ -952,6 +958,12 @@ artifacts:
     source: apps/majordomus-cli/src/capability/builtin/intents.rs
     bytes: 1460
     sha256: 1426438c0af04719bac15a27c9f852a145ff9d3fda568a6c14bd637df571a242
+  - path: .claude/skills/meta-proceed/SKILL.md
+    document: editors/skill
+    format: markdown
+    source: .ai/repo/skills/meta-proceed/SKILL.md
+    bytes: 1081
+    sha256: 457cb1c9ba97579f352a0e385808ec9690ccd81dc642c72220d1594eb66f1c66
   - path: .claude/skills/mj-artifacts/SKILL.md
     document: editors/domain
     format: markdown
@@ -1584,14 +1596,14 @@ artifacts:
     format: json
     source: the composed graph under site/data/publication.toml
     bytes: 738107
-    sha256: 57e9ab91073c88f5abe0db096a274a283c49c18bbecd8affe27c8e7172881131
+    sha256: dcdf4e445dd34f955e433651fdd578e20541dd0bb7ac2a19bc4f6f211ff8b002
   - path: docs/generated/graph.json
     document: graph
     format: json
     schema: majordomus/capability-graph/v1
     source: the composed graph of the registry and the index
-    bytes: 7014459
-    sha256: b39d906ac798a4a2e1269567e5fa0dbff74afff7464233d107879158065a071e
+    bytes: 7017135
+    sha256: 992820ec680763babc02b74ad6abaad9135648081bf5870955dfe6be5262767b
   - path: docs/generated/graph.schema.json
     document: graph-schema
     format: json
@@ -2379,21 +2391,21 @@ artifacts:
     format: json
     source: "the features, what they are made of, and the interfaces that follow, as the derived `product` graph"
     bytes: 112747
-    sha256: 141ade00f7f31697f0e5cdf6fe577d7ca727d210c0aa255d4333d445634541b2
+    sha256: 3a20bacaadec913b3473334feb5ec085b7cd630b53a741cfd3f125febf6f045e
   - path: site/data/registry/product.json
     document: site-product
     format: json
     schema: majordomus-site-product/v1
     source: "the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology"
     bytes: 789449
-    sha256: 3e4d53c4bc68c54c89b507d844d01cb4677143affa550ed83cf5c2c5a50d6d27
+    sha256: aab14a6947904f14d5cf033b923d679b227d7b49f0ae1180ad0690080b7a5062
   - path: site/data/registry/registry.json
     document: site-registry
     format: json
     schema: majordomus-site-registry/v2
     source: "the capability registry and the index of this repository's layer"
-    bytes: 9409605
-    sha256: d16ebcf706e9ffcaa3cdc063efb45ff5ca86b2ea6e93ad9157ef26e87d6c88ce
+    bytes: 9410932
+    sha256: e7253c35f612d9d0f926cc3e02239361880ef27c652aed8223924a24c3a927f6
   - path: site/data/registry/why-graph.json
     document: site-why-graph
     format: json

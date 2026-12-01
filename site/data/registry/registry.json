@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "e20dc2266cbc4a6d7c8bb134f72560eeeaa82e22ae9281bec4e9a7f46cc8ddfa",
+    "fingerprint": "87f39d1f60a5c63e7bb9d3cd7b915a3e9a43f1676d6b8d5fff6badf0ee226bcf",
     "summary": {
-      "total": 4212,
+      "total": 4214,
       "builtin": 235,
-      "declarative": 3977,
+      "declarative": 3979,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3977
+        "resource": 3979
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3987
+        "implemented": 3989
       },
       "mcp_tools": 219,
-      "mcp_resources": 4035,
+      "mcp_resources": 4037,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -99836,7 +99836,7 @@
         "title": "document",
         "description": "Declarative objects of kind 'document' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 363,
+        "capabilities": 364,
         "capability_ids": []
       },
       {
@@ -100717,7 +100717,7 @@
         "title": "skill",
         "description": "Declarative objects of kind 'skill' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 11,
+        "capabilities": 12,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "bb17a4aa6bc95c0118e8461065da0b76778f883ff529d00107abfd12eea01b40",
+    "fingerprint": "c6ef63829ae03f02065b779961dce211bbfef1463e3a8d93816cd1d967ecba13",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100880,7 +100880,7 @@
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 363,
+      "document": 364,
       "domain": 6,
       "feature": 29,
       "gap": 6,
@@ -100898,7 +100898,7 @@
       "rule": 193,
       "scope": 1,
       "session": 95,
-      "skill": 11,
+      "skill": 12,
       "taxonomy": 10,
       "test": 719,
       "use-case": 49,
@@ -107789,6 +107789,16 @@
         "bytes": 647
       },
       {
+        "uri": "majordomus://document/.ai/repo/skills/meta-proceed/examples/lundra-before-login.md",
+        "kind": "document",
+        "identity": ".ai/repo/skills/meta-proceed/examples/lundra-before-login.md",
+        "title": "Lundra, cleaned, current and serving before login",
+        "path": ".ai/repo/skills/meta-proceed/examples/lundra-before-login.md",
+        "section": "skills",
+        "source_class": "skill_example",
+        "bytes": 573
+      },
+      {
         "uri": "majordomus://document/.ai/repo/skills/pack-for-chatgpt/examples/upload-sources-to-a-project.md",
         "kind": "document",
         "identity": ".ai/repo/skills/pack-for-chatgpt/examples/upload-sources-to-a-project.md",
@@ -107956,7 +107966,7 @@
         "path": ".ai/repo/workflows/task-lifecycle.md",
         "section": "workflows",
         "source_class": "workflow",
-        "bytes": 9505
+        "bytes": 9850
       },
       {
         "uri": "majordomus://document/.ai/repo/workflows/use-cases.md",
@@ -108560,7 +108570,7 @@
         "title": "Proceeding — one step, one work order",
         "path": "docs/PROCEED.md",
         "source_class": "document",
-        "bytes": 5159
+        "bytes": 7361
       },
       {
         "uri": "majordomus://document/docs/PRODUCT.md",
@@ -108596,7 +108606,7 @@
         "title": "Documentation index",
         "path": "docs/README.md",
         "source_class": "document",
-        "bytes": 27613
+        "bytes": 27758
       },
       {
         "uri": "majordomus://document/docs/REASONING.md",
@@ -138117,6 +138127,25 @@
         ]
       },
       {
+        "uri": "majordomus://skill/meta-proceed",
+        "kind": "skill",
+        "identity": "meta-proceed",
+        "title": "Bring a fleet machine to a proven, maintained state",
+        "description": "Take one machine of the fleet from whatever state it is in to free disk, current sources and packages and a Majordomus hub that starts at boot before anyone logs in, proven by a reboot, without asking and without touching a peer's build, and stop only at every acceptance check passing or a named blocker with the command that clears it.",
+        "path": ".ai/repo/skills/meta-proceed/SKILL.md",
+        "section": "skills",
+        "source_class": "skill",
+        "bytes": 7540,
+        "tags": [
+          "fleet",
+          "mesh",
+          "maintenance",
+          "disk",
+          "service",
+          "autonomy"
+        ]
+      },
+      {
         "uri": "majordomus://skill/pack-for-chatgpt",
         "kind": "skill",
         "identity": "pack-for-chatgpt",
@@ -141494,7 +141523,7 @@
         "identity": "test/cases/391_skills_are_proven_capabilities.sh",
         "path": "test/cases/391_skills_are_proven_capabilities.sh",
         "source_class": "case",
-        "bytes": 11021
+        "bytes": 11034
       },
       {
         "uri": "majordomus://test/test/cases/3932_the_coverage_export_is_its_one_measurement.sh",
@@ -144746,7 +144775,7 @@
       "front_matter": "optional",
       "schema": "majordomus.document/v1",
       "identity": [],
-      "objects": 363
+      "objects": 364
     },
     {
       "name": "domain",
@@ -144938,7 +144967,7 @@
       "identity": [
         "id"
       ],
-      "objects": 11
+      "objects": 12
     },
     {
       "name": "taxonomy",

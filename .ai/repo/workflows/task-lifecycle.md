@@ -88,6 +88,10 @@ the integration engine's own assessment and never rewrites a published branch, a
 it from an open pull request to a verified master and release follows
 `majordomus://skill/integrator`, through the one engine (`majordomus prs`) and the one
 landing seat.
+The machine the work runs on is maintained the same way: a fleet machine that is out of disk,
+behind its sources or packages, or whose hub does not serve at boot is brought to a proven
+state by `majordomus://skill/meta-proceed` (`/meta-proceed`), under its `host:<machine>`
+claim, ending in a reboot that proves the hub serves before any login.
 What a task learned does not end as a note: before the episode closes, or whenever the
 briefing names candidates awaiting review, follow `majordomus://skill/evolve` — decide each
 candidate, put each lesson where it changes behaviour, deliver, and tell the peers.

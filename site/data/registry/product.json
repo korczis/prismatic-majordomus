@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.4.0"
   },
-  "fingerprint": "d4bdbdecb8a86fa1390ce69defaafacff68c8c6ca708f0c1cbed5323661d4c46",
+  "fingerprint": "0ed68cb12577c33035a887817ee11560e47019dfdc8e92ac75b314fe2af9803c",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -7597,7 +7597,7 @@
         },
         {
           "name": "document",
-          "objects": 363
+          "objects": 364
         }
       ],
       "rule_refs": [
@@ -7870,11 +7870,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 774,
+        "mcp_resources": 775,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 771,
+        "objects": 772,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -14783,7 +14783,7 @@
       "kind_refs": [
         {
           "name": "skill",
-          "objects": 11
+          "objects": 12
         }
       ],
       "rule_refs": [
@@ -14844,11 +14844,11 @@
       "counts": {
         "capabilities": 3,
         "mcp_tools": 3,
-        "mcp_resources": 12,
+        "mcp_resources": 13,
         "http_routes": 3,
         "cli_paths": 3,
         "commands": 1,
-        "objects": 11,
+        "objects": 12,
         "rules": 1,
         "enforced_rules": 1,
         "docs": 1,
@@ -17931,7 +17931,7 @@
       },
       {
         "id": "skill",
-        "title": "skill (11)",
+        "title": "skill (12)",
         "features": [
           "skills"
         ]
@@ -18906,17 +18906,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4212,
+    "capabilities": 4214,
     "builtin": 235,
-    "declarative": 3977,
+    "declarative": 3979,
     "modules": 62,
     "mcp_tools": 219,
-    "mcp_resources": 4035,
+    "mcp_resources": 4037,
     "http_routes": 223,
     "cli_commands": 231,
     "shell_commands": 30,
     "kinds": 34,
-    "objects": 3977,
+    "objects": 3979,
     "by_kind": {
       "adr": 170,
       "application": 5,
@@ -18929,7 +18929,7 @@
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 363,
+      "document": 364,
       "domain": 6,
       "feature": 29,
       "gap": 6,
@@ -18947,7 +18947,7 @@
       "rule": 193,
       "scope": 1,
       "session": 95,
-      "skill": 11,
+      "skill": 12,
       "taxonomy": 10,
       "test": 719,
       "use-case": 49,

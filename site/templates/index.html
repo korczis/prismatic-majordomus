@@ -277,6 +277,9 @@
       {%- endfor %}
     </ol>
     <p class="mt-6 max-w-3xl text-base leading-relaxed text-heading">{{ m.workflow.closing }}</p>
+    {%- if m.workflow.machine_skill %}
+    <p class="mt-3 max-w-3xl text-sm leading-relaxed text-body" data-machine-skill="{{ m.workflow.machine_skill }}">{{ m.workflow.machine }} <a href="{{ get_url(path="/skills/" ~ m.workflow.machine_skill ~ "/", trailing_slash=true) }}" class="font-medium text-fg-brand hover:underline">{{ m.workflow.machine_link }} &rarr;</a></p>
+    {%- endif %}
   </div>
 </section>
 

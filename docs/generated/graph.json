@@ -17174,6 +17174,14 @@
         "source": ".ai/repo/skills/integrator/examples/finished-but-not-on-master.md"
       },
       {
+        "id": "majordomus://document/.ai/repo/skills/meta-proceed/examples/lundra-before-login.md",
+        "kind": "document",
+        "label": ".ai/repo/skills/meta-proceed/examples/lundra-before-login.md",
+        "summary": "Lundra, cleaned, current and serving before login",
+        "route": "/cockpit/objects/document/ai-repo-skills-meta-proceed-examples-lundra-before-login-md",
+        "source": ".ai/repo/skills/meta-proceed/examples/lundra-before-login.md"
+      },
+      {
         "id": "majordomus://document/.ai/repo/skills/pack-for-chatgpt/examples/upload-sources-to-a-project.md",
         "kind": "document",
         "label": ".ai/repo/skills/pack-for-chatgpt/examples/upload-sources-to-a-project.md",
@@ -112964,6 +112972,42 @@
         }
       },
       {
+        "id": "majordomus://skill/meta-proceed",
+        "kind": "skill",
+        "label": "meta-proceed",
+        "summary": "Bring a fleet machine to a proven, maintained state",
+        "route": "/cockpit/objects/skill/meta-proceed",
+        "source": ".ai/repo/skills/meta-proceed/SKILL.md",
+        "status": "active",
+        "facts": {
+          "inputs": [
+            "the machine, as the fleet names it (the default is lundra), and an ssh target that reaches it",
+            "the mesh, readable, so that a `host:<machine>` claim can be taken and the peers' claims read",
+            "the latest release recorded under `.ai/repo/releases/`"
+          ],
+          "outputs": [
+            "free disk before and after, and every directory reclaimed with its size and why it was safe",
+            "every checkout of the repository on the machine with its commit before and after, or why it was left",
+            "the packages upgraded and whether the machine was rebooted",
+            "the installed version against the latest release, and the hub unit's state",
+            "the post-reboot proof that the hub served before any login, or the blocker that stopped it",
+            "the `host:<machine>` claim taken and released"
+          ],
+          "related": [
+            "assess-before-deleting",
+            "report-verification-state"
+          ],
+          "tags": [
+            "fleet",
+            "mesh",
+            "maintenance",
+            "disk",
+            "service",
+            "autonomy"
+          ]
+        }
+      },
+      {
         "id": "majordomus://skill/pack-for-chatgpt",
         "kind": "skill",
         "label": "pack-for-chatgpt",
@@ -138656,6 +138700,11 @@
       },
       {
         "source": "majordomus://document/.ai/repo/skills/integrator/examples/finished-but-not-on-master.md",
+        "target": "kind:document",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://document/.ai/repo/skills/meta-proceed/examples/lundra-before-login.md",
         "target": "kind:document",
         "kind": "is_a"
       },
@@ -165830,6 +165879,21 @@
         "kind": "related_to"
       },
       {
+        "source": "majordomus://skill/meta-proceed",
+        "target": "kind:skill",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://skill/meta-proceed",
+        "target": "majordomus://skill/assess-before-deleting",
+        "kind": "related_to"
+      },
+      {
+        "source": "majordomus://skill/meta-proceed",
+        "target": "majordomus://skill/report-verification-state",
+        "kind": "related_to"
+      },
+      {
         "source": "majordomus://skill/pack-for-chatgpt",
         "target": "kind:skill",
         "kind": "is_a"
@@ -173596,8 +173660,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4690,
-      "edges": 10564,
+      "nodes": 4692,
+      "edges": 10568,
       "acyclic": false,
       "truncated": false
     }

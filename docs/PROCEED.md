@@ -82,3 +82,32 @@ own; a hand edit of either fails `majordomus generate --check`. The text typed a
 ```
 
 The evidence is `test/cases/4005_proceed_step_is_one_idempotent_work_order.sh`.
+
+## `/meta-proceed` — the machine under the work
+
+`/proceed` moves the plan. `/meta-proceed` maintains the machine the plan runs on. It is the
+skill [`meta-proceed`](../.ai/repo/skills/meta-proceed/SKILL.md), and it takes one fleet
+machine (lundra unless another is named) to a state anyone can check:
+
+| check | what proves it |
+|---|---|
+| the machine is this session's | an exclusive `host:<machine>` mesh claim, taken first and released last |
+| no peer's build was disturbed | the `CARGO_TARGET_DIR` of every running `cargo`, read before anything was deleted, still exists |
+| free disk | `df -h /` before and after, and each directory reclaimed with its size (rebuildable output only, per `assess-before-deleting`; a CI runner's caches and the sccache ceiling its configuration declares are kept) |
+| current sources | every clean checkout fast-forwarded to origin, and the hub checkout detached at origin's default branch |
+| current packages | `apt-get full-upgrade` (or the platform's package manager) run while nothing was building |
+| the latest release | the installed `majordomus --version` equals the newest record under `.ai/repo/releases/` |
+| served before login | after a reboot with no login, `/api/v1/ready` answers `ready: true` and `mesh.ok: true` from another machine, and the boot journal shows the hub starting before the first session |
+
+The hub on Linux is the user unit `majordomus-hub.service` with linger, which starts the
+user's systemd manager at boot. On macOS it is the launchd job `dev.majordomus.hub`. The
+skill adds no second unit on the same port.
+
+The work is finished only when every row is VERIFIED. Otherwise the report names the row
+that is BLOCKED and the one command that clears it. The skill is projected like every other
+skill: `majordomus skills explain meta-proceed`, the MCP resource
+`majordomus://skill/meta-proceed`, `.claude/skills/meta-proceed/SKILL.md` and
+`.agents/skills/meta-proceed/SKILL.md`. The task lifecycle invokes it
+(`.ai/repo/workflows/task-lifecycle.md`). The evidence is
+`test/cases/391_skills_are_proven_capabilities.sh` and `apps/majordomus-cli/tests/skills.rs`,
+which hold every active skill to being valid, invoked and tested.
