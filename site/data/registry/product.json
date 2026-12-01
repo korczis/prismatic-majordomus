@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.4.0"
   },
-  "fingerprint": "a70d64529915adabdee412648bf4941eef729319bedbb3b6561c4bdbe10a9872",
+  "fingerprint": "2b29cb6ee5dd45a83a32648b1277a519a5b125f2024a348c22980ecd358c6b4b",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -4948,7 +4948,7 @@
         {
           "id": "monitor",
           "title": "The monitor",
-          "description": "Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures) and GitHub (pull requests opened, merged and closed, finished workflow runs), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133).",
+          "description": "Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures), GitHub (pull requests opened, merged and closed, finished workflow runs) and this checkout's runtime (a version older than the installed or published release, a checkout lagging its trunk, and their clearing, I4892), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133).",
           "stability": "experimental",
           "source_path": "apps/majordomus-cli/src/capability/builtin/monitor.rs",
           "capabilities": [
@@ -13686,7 +13686,7 @@
         },
         {
           "name": "issue",
-          "objects": 1335
+          "objects": 1336
         },
         {
           "name": "intent",
@@ -13896,11 +13896,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1551,
+        "mcp_resources": 1552,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1548,
+        "objects": 1549,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -17846,7 +17846,7 @@
       },
       {
         "id": "issue",
-        "title": "issue (1335)",
+        "title": "issue (1336)",
         "features": [
           "planning"
         ]
@@ -18906,17 +18906,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4152,
+    "capabilities": 4154,
     "builtin": 235,
-    "declarative": 3917,
+    "declarative": 3919,
     "modules": 62,
     "mcp_tools": 219,
-    "mcp_resources": 3975,
+    "mcp_resources": 3977,
     "http_routes": 223,
     "cli_commands": 231,
     "shell_commands": 30,
     "kinds": 34,
-    "objects": 3917,
+    "objects": 3919,
     "by_kind": {
       "adr": 170,
       "application": 5,
@@ -18935,7 +18935,7 @@
       "gap": 6,
       "implementation": 54,
       "intent": 46,
-      "issue": 1335,
+      "issue": 1336,
       "knowledge": 233,
       "mesh-declaration": 1,
       "milestone": 120,
@@ -18949,7 +18949,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 716,
+      "test": 717,
       "use-case": 49,
       "workspace": 1
     },

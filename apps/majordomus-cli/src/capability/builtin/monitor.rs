@@ -14,8 +14,8 @@ use crate::capability::handler::{CapabilityError, Context};
 use crate::capability::model::{Exposure, Stability};
 use crate::capability::module::ModuleDescriptor;
 use crate::monitor::{
-    assemble, executor, github, mesh, Cursor, MonitorPage, MonitorSource, MonitorSourceHealth,
-    Reader, Reads, SourceRead,
+    assemble, executor, github, mesh, runtime, Cursor, MonitorPage, MonitorSource,
+    MonitorSourceHealth, Reader, Reads, SourceRead,
 };
 use crate::{capability, module};
 
@@ -42,7 +42,7 @@ pub struct MonitorInput {
     /// At most this many signals (default 50, at most 500).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limit: Option<u64>,
-    /// A comma-separated subset of `mesh`, `executor` and `github` (default: all three).
+    /// A comma-separated subset of `mesh`, `executor`, `github` and `runtime` (default: all four).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sources: Option<String>,
     /// Comma-separated names of the reader — a worker (`1b`), a role, a login — so that what
@@ -99,7 +99,7 @@ pub(crate) fn wanted(list: Option<&str>) -> Result<Vec<MonitorSource>, Capabilit
         .map(|name| {
             MonitorSource::parse(name).ok_or_else(|| {
                 CapabilityError::InvalidInput(format!(
-                    "unknown source {:?}: the sources are mesh, executor and github",
+                    "unknown source {:?}: the sources are mesh, executor, github and runtime",
                     name.trim()
                 ))
             })
@@ -196,11 +196,27 @@ pub(crate) fn monitor(ctx: &Context, input: MonitorInput) -> Result<MonitorPage,
         github::fetch(root).map(|f| github::fold(&f, previous.github, since, &reader))
     };
 
+    let runtime = if !sources.contains(&MonitorSource::Runtime) {
+        skipped()
+    } else {
+        let file = crate::release::standing::notices_file(root, &super::server::local_half(root));
+        let notices = crate::release::standing::read_notices(&file);
+        if notices.is_empty() {
+            Err((
+                MonitorSourceHealth::Absent,
+                "this checkout's server has recorded no change of its runtime or its trunk".into(),
+            ))
+        } else {
+            Ok(runtime::fold(&notices, previous.runtime, since))
+        }
+    };
+
     Ok(assemble(
         Reads {
             mesh,
             executor,
             github,
+            runtime,
         },
         &previous,
         resuming,
@@ -213,7 +229,7 @@ pub fn module() -> ModuleDescriptor {
     module! {
         id: "monitor",
         title: "The monitor",
-        description: "Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures) and GitHub (pull requests opened, merged and closed, finished workflow runs), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133).",
+        description: "Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures), GitHub (pull requests opened, merged and closed, finished workflow runs) and this checkout's runtime (a version older than the installed or published release, a checkout lagging its trunk, and their clearing, I4892), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133).",
         stability: Stability::Experimental,
         capabilities: [
             capability! {
@@ -314,8 +330,23 @@ mod tests {
                 runs: json!([]),
             },
         );
+        // the runtime's notice, as its shared server records it (I4892)
+        let root = Path::new(&ctx.index.repository.root);
+        let notices =
+            crate::release::standing::notices_file(root, &super::super::server::local_half(root));
+        std::fs::create_dir_all(notices.parent().unwrap()).unwrap();
+        std::fs::write(
+            &notices,
+            format!(
+                "{}\n",
+                json!({"schema": crate::release::standing::NOTICE_SCHEMA,
+                       "at": "2026-10-10T20:06:00Z", "kind": "runtime.outdated",
+                       "summary": "Majordomus runtime outdated: the server of this checkout runs 1.2.0"})
+            ),
+        )
+        .unwrap();
 
-        let page = monitor(&ctx, input("mesh,executor,github")).unwrap();
+        let page = monitor(&ctx, input("mesh,executor,github,runtime")).unwrap();
         for source in MonitorSource::ALL {
             assert_eq!(
                 state(&page, source).0,
@@ -324,7 +355,13 @@ mod tests {
             );
         }
         let kinds: Vec<&str> = page.signals.iter().map(|s| s.kind.as_str()).collect();
-        for kind in ["session_joined", "review_requested", "merged", "pr_opened"] {
+        for kind in [
+            "session_joined",
+            "review_requested",
+            "merged",
+            "pr_opened",
+            "runtime.outdated",
+        ] {
             assert!(kinds.contains(&kind), "{kind} is missing from {kinds:?}");
         }
         assert_eq!(
@@ -332,7 +369,7 @@ mod tests {
             "the review and the pull request name 1b: {kinds:?}"
         );
 
-        let mut next = input("mesh,executor,github");
+        let mut next = input("mesh,executor,github,runtime");
         next.after = Some(page.cursor.clone());
         let resumed = monitor(&ctx, next).unwrap();
         assert!(resumed.signals.is_empty(), "{:?}", resumed.signals);
@@ -361,6 +398,15 @@ mod tests {
             state(&page, MonitorSource::Github).0,
             MonitorSourceHealth::Skipped
         );
+        assert_eq!(
+            state(&page, MonitorSource::Runtime).0,
+            MonitorSourceHealth::Skipped
+        );
+        // a server that never recorded a change of its runtime has no runtime source yet
+        let page = monitor(&ctx, input("runtime")).unwrap();
+        let (runtime, reason) = state(&page, MonitorSource::Runtime);
+        assert_eq!(runtime, MonitorSourceHealth::Absent);
+        assert!(reason.is_some_and(|r| r.contains("recorded no change")));
 
         let mut bad = input("mesh");
         bad.after = Some("m12".into());

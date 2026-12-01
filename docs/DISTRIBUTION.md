@@ -658,6 +658,36 @@ operating system — and is declared `unavailable` with its reason: the command 
 is `bash`, and until that half has a Windows answer, publishing a Windows archive would
 ship an executable nothing can drive.
 
+## Telling a session it is behind
+
+On 2026-11-30 the primary checkout of this repository was 117 commits behind its trunk and its
+shared server ran 1.2.0 four days after 1.4.0 shipped. Every comparison of versions ran only
+when a newer client asked, and nothing told anybody (I4892). Now the comparison is pushed:
+
+- **The brief** (`majordomus brief`, `majordomus_brief`) carries a `currency` section and one
+  `warning` line per thing worth acting on: the version the checkout's lease declares against
+  the installed executable (the installer's launcher first on `PATH`, read from its `exec`
+  line) and the published release (the stable version last cached: the self-update
+  follower's `<prefix>/self-update.json`, or the `releases/latest.json` file
+  `MAJORDOMUS_RELEASE_LATEST_FILE` names), and the checkout's distance from its trunk judged by
+  `checkout.trunk_distance`. Each line names the versions or the distance and the remedy:
+  `majordomus serve stop && majordomus serve ensure` for a server older than the installed
+  executable, the installer (or a pull and a build in a checkout) for a release newer than
+  everything here, the trunk's merge for a lagging checkout. A brief forwarded from a server
+  older than the section is measured by the process that asked. `majordomus brief
+  --warnings` prints the lines alone, and nothing when all is current.
+- **The session start** prints those lines in the briefing, under the server line, so a session
+  reads them before its first tool call. Its hook runs the newer of the checkout's launcher and
+  the installed one, and says which it chose when their versions differ.
+- **The monitor** has a `runtime` source: `runtime.outdated`, `checkout.lagging` and their
+  clearing, each recorded once per change by the shared server ([MONITOR.md](MONITOR.md)).
+
+None of it fetches anything: entering a repository reads no network, and a published version
+nobody cached is said to be unknown. Nothing is updated or restarted either; that stays with
+`majordomus self update` and the follower (ADR 0161). The proof is
+`test/cases/4892_an_outdated_runtime_is_told_to_every_session.sh` and the unit tests of
+`apps/majordomus-cli/src/release/standing.rs`.
+
 ## Where things are
 
 | What | Where |

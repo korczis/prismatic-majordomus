@@ -33608,6 +33608,20 @@
             ]
           },
           {
+            "name": "warnings",
+            "long": "warnings",
+            "positional": false,
+            "help": "Print the brief's warnings alone, one per line, and nothing when all is current: a runtime older than the installed or published release, a checkout lagging its trunk",
+            "value_name": "WARNINGS",
+            "takes_value": false,
+            "required": false,
+            "global": false,
+            "possible_values": [],
+            "defaults": [
+              "false"
+            ]
+          },
+          {
             "name": "session",
             "long": "session",
             "positional": false,

@@ -56,6 +56,14 @@ fn render(out: &mut impl Write, v: &serde_json::Value, args: &BriefArgs) -> std:
     if args.line {
         return writeln!(out, "{}", text("/line"));
     }
+    if args.warnings {
+        let none = Vec::new();
+        let warnings = v.pointer("/currency/warnings").and_then(|w| w.as_array());
+        for w in warnings.unwrap_or(&none) {
+            writeln!(out, "{}", w.as_str().unwrap_or_default())?;
+        }
+        return Ok(());
+    }
     let empty = Vec::new();
     for l in v["lines"].as_array().unwrap_or(&empty) {
         writeln!(out, "{}", l.as_str().unwrap_or_default())?;
@@ -107,6 +115,13 @@ mod tests {
         let back: serde_json::Value = serde_json::from_str(&json_out).expect("one JSON document");
         assert_eq!(back, v);
         assert!(json_out.ends_with("}\n"), "one document, one line end");
+        // no currency measured, or all of it current: the warnings are nothing at all
+        assert_eq!(rendered(&v, &["--warnings"]), "");
+        let warned = json!({ "currency": { "warnings": ["Majordomus runtime outdated: a", "Checkout lagging its trunk: b"] } });
+        assert_eq!(
+            rendered(&warned, &["--warnings"]),
+            "Majordomus runtime outdated: a\nCheckout lagging its trunk: b\n"
+        );
     }
 
     /// A writer that refuses every byte: a closed pipe.
@@ -131,11 +146,13 @@ mod tests {
             "line": "I1 @main",
             "lines": ["session      a"],
             "keep_awake": "Keep yourself awake.",
+            "currency": { "warnings": ["Checkout lagging its trunk: b"] },
         });
         for argv in [
             &[][..],
             &["--line"][..],
             &["--keep-awake"][..],
+            &["--warnings"][..],
             &["--format", "json"][..],
         ] {
             let e = render(&mut Closed, &v, &args(argv)).expect_err("nothing can be written");

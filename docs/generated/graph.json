@@ -85777,6 +85777,51 @@
         }
       },
       {
+        "id": "majordomus://issue/I4892",
+        "kind": "issue",
+        "label": "I4892",
+        "summary": "An outdated runtime or a lagging checkout is told to every session and to the monitor",
+        "route": "/cockpit/objects/issue/i4892",
+        "source": ".ai/repo/project/issues/I4892.yaml",
+        "facts": {
+          "created_at": "2026-11-30",
+          "depends_on": [],
+          "evidence_required": [
+            "an_outdated_runtime_is_told_to_every_session"
+          ],
+          "milestone": "safe-self-update",
+          "non_scope": [
+            "Updating or restarting anything by itself: the node following the release is ADR 0161's self update, and a server's hand-off is I2127's session move",
+            "A network fetch on entering a repository (the milestone's non_scope): the published version is read on a bounded interval and cached",
+            "Changing the trunk_distance thresholds"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4892.yaml",
+            "apps/majordomus-cli/src/capability/builtin/server.rs",
+            "apps/majordomus-cli/src/lease.rs",
+            "apps/majordomus-cli/src/capability/builtin/brief.rs",
+            "apps/majordomus-cli/src/worktree/trunk.rs",
+            "apps/majordomus-cli/src/commands/monitor.rs",
+            "apps/majordomus-cli/src/release",
+            ".claude/hooks/majordomus-session-start",
+            "share/skeleton",
+            "docs/DISTRIBUTION.md",
+            "docs/MONITOR.md",
+            "docs/generated",
+            "test/cases/4892_an_outdated_runtime_is_told_to_every_session.sh"
+          ],
+          "serves": [],
+          "slug": "an-outdated-runtime-is-told-to-every-session",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bash test/run.sh <the new cases>"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -114262,6 +114307,13 @@
         "label": "test/cases/488_rustdoc_discoverable.sh",
         "route": "/cockpit/objects/test/test-cases-488-rustdoc-discoverable-sh",
         "source": "test/cases/488_rustdoc_discoverable.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4892_an_outdated_runtime_is_told_to_every_session.sh",
+        "kind": "test",
+        "label": "test/cases/4892_an_outdated_runtime_is_told_to_every_session.sh",
+        "route": "/cockpit/objects/test/test-cases-4892-an-outdated-runtime-is-told-to-every-session-sh",
+        "source": "test/cases/4892_an_outdated_runtime_is_told_to_every_session.sh"
       },
       {
         "id": "majordomus://test/test/cases/489_rustdoc_deploy.sh",
@@ -157255,6 +157307,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4892",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4892",
+        "target": "majordomus://milestone/safe-self-update",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -165215,6 +165277,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4892_an_outdated_runtime_is_told_to_every_session.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/489_rustdoc_deploy.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -170326,8 +170393,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4630,
-      "edges": 10412,
+      "nodes": 4632,
+      "edges": 10415,
       "acyclic": false,
       "truncated": false
     }

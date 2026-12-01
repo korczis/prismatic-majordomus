@@ -7390,6 +7390,7 @@ majordomus brief [OPTIONS]
 | `--share` | `<DIR>` | — | The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable (accepted by every subcommand) |
 | `--line` | flag | — | Print the one-line brief alone: the status line's text |
 | `--keep-awake` | flag | — | Print what a session is told at its start about keeping itself awake, then the one-line brief |
+| `--warnings` | flag | — | Print the brief's warnings alone, one per line, and nothing when all is current: a runtime older than the installed or published release, a checkout lagging its trunk |
 | `--session` | `<ID>` | — | The provider's own session identity: the brief names the open episode it owns |
 | `--this-checkout` | flag | — | Read this checkout's board alone instead of every checkout's |
 | `--format` | `text` \| `json` | `text` | Output shape — `text`: Lines for a person; `json`: One JSON document, deterministic |

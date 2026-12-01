@@ -9,8 +9,9 @@ source = "docs/MONITOR.md"
 {% raw %}
 
 `majordomus monitor` is everything that happens around a repository, in one stream: sessions,
-claims, handovers and reviews on every linked machine, the executor's merges and failures, and
-GitHub's pull requests and workflow runs. What names you comes first, and the noise is folded
+claims, handovers and reviews on every linked machine, the executor's merges and failures,
+GitHub's pull requests and workflow runs, and this checkout's runtime falling behind its release
+or its trunk. What names you comes first, and the noise is folded
 away and counted. The decision is ADR 0133
 (`.ai/repo/adrs/0133-everything-is-followed-in-one-stream.md`).
 
@@ -54,7 +55,7 @@ checkout's running server. With no server, the command prints the reason and exi
 | field | meaning |
 |---|---|
 | `at` | when it happened, in Unix seconds, on the clock of whoever recorded it |
-| `source` | `mesh`, `executor` or `github` |
+| `source` | `mesh`, `executor`, `github` or `runtime` |
 | `kind` | what happened (below) |
 | `severity` | `info`; `attention` when something failed or waits; `action` when it waits for you |
 | `machine`, `session`, `actor` | where and by whom; a machine by its mesh display name when known |
@@ -80,6 +81,16 @@ Kinds, by source:
   run is shown, never folded: on the trunk it asks for attention, on a branch it is news. A
   failed deploy run whose `deploy` job succeeded is `deploy_needs_help`, naming the jobs that
   failed: the site went out, and something around it asks for a person.
+- **runtime** (I4892): `runtime.outdated` when the version this checkout's server runs is
+  older than the installed executable or the published release, `checkout.lagging` when the
+  checkout is at or past `checkout.trunk_distance.warn_behind` commits behind its trunk, both
+  asking for attention with the remedy in the summary; `runtime.current` and
+  `checkout.current` when either is current again. The shared server looks every five minutes
+  (`MAJORDOMUS_CURRENCY_INTERVAL_SECONDS` sets it) and appends a notice to
+  `<local half>/state/runtime/notices.jsonl` only when the standing changed, so each change is
+  one signal and a look that finds nothing new records nothing. The published version is the
+  one last cached (the self-update follower's record, or the file
+  `MAJORDOMUS_RELEASE_LATEST_FILE` names); nothing is fetched to decide.
 
 ## The fold: what is not shown
 
@@ -127,7 +138,8 @@ position:
 - for the mesh, the full causal key (Lamport stamp, stream, sequence), so that events sharing
   a stamp are never split by a page boundary;
 - for the executor, how many lines of its trail were read;
-- for GitHub, the last second read. Signals of one second are never split across pages.
+- for GitHub, the last second read. Signals of one second are never split across pages;
+- for the runtime, how many lines of its notices were read.
 
 A cursor that cannot be read is refused with exit 10; it never restarts the stream silently.
 `--cursor-file FILE` keeps the cursor on disk: the command starts after the cursor the file
@@ -140,8 +152,8 @@ cursor stands after everything read.
 Every page lists every source with its state:
 
 - `ok`;
-- `absent`, with a reason: the mesh is not running, the executor has recorded nothing, `gh`
-  could not be started;
+- `absent`, with a reason: the mesh is not running, the executor has recorded nothing, the
+  server has recorded no change of its runtime or its trunk, `gh` could not be started;
 - `error`, with a reason: `gh` failed or took longer than its budget;
 - `skipped`: not asked for in `sources`.
 
@@ -158,7 +170,7 @@ of one process, and nothing joins them into one feed.
 ## The command
 
 ```
-majordomus monitor [--follow] [--for NAMES] [--sources mesh,executor,github] [--since 30m]
+majordomus monitor [--follow] [--for NAMES] [--sources mesh,executor,github,runtime] [--since 30m]
                    [--limit N] [--after CURSOR] [--cursor-file FILE] [--match TEXT]
                    [--count N] [--until KIND]
                    [--timeout 1h] [--interval SECONDS] [--format text|json]
@@ -210,5 +222,8 @@ majordomus monitor [--follow] [--for NAMES] [--sources mesh,executor,github] [--
   - `1050_the_monitor_folds_the_noise`: one server, the fold, for-you, refusals and resuming;
   - `1051_a_followed_stream_can_be_waited_on`: `--count`, `--until`, `--match`, `--timeout`
     and NDJSON;
-  - `1052_an_absent_source_is_reported`: GitHub through a fixture `gh`.
+  - `1052_an_absent_source_is_reported`: GitHub through a fixture `gh`;
+  - `4892_an_outdated_runtime_is_told_to_every_session`: a runtime older than a fixture
+    release and installation, and a checkout behind a fixture trunk, each one signal and its
+    clearing one more.
 {% endraw %}

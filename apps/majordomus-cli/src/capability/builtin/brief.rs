@@ -300,6 +300,13 @@ pub struct SessionBrief {
     /// field.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub runtime: Option<server::RuntimeState>,
+    /// Whether the version that runs this checkout is older than the installed or the
+    /// published release, and whether the checkout lags its trunk past
+    /// `checkout.trunk_distance.warn_behind` (I4892). Each warning is also a line of `lines`,
+    /// and the session-start hook prints them into the first context. Absent from the answer
+    /// of a server older than the field.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub currency: Option<crate::release::standing::ReleaseStanding>,
 }
 
 impl SessionBrief {
@@ -316,7 +323,27 @@ impl SessionBrief {
         self.runtime = Some(runtime);
         self
     }
+
+    /// The brief with the standing of this checkout's runtime and tree: the field, and one
+    /// line per warning before the line that says who answered. A brief that already carries
+    /// warnings (a server's, forwarded) has them replaced, never doubled.
+    fn with_currency(mut self, standing: crate::release::standing::ReleaseStanding) -> Self {
+        self.lines.retain(|l| !l.starts_with(WARNING_LABEL));
+        let at = self
+            .lines
+            .iter()
+            .position(|l| l.starts_with("answered by"))
+            .unwrap_or(self.lines.len());
+        for (i, w) in standing.warnings.iter().enumerate() {
+            self.lines.insert(at + i, format!("{WARNING_LABEL}{w}"));
+        }
+        self.currency = Some(standing);
+        self
+    }
 }
+
+/// The label of a warning's line in the brief.
+pub(crate) const WARNING_LABEL: &str = "warning      ";
 
 /// The runtime in words: the state, why, and the last transition recorded.
 fn runtime_summary(r: &server::RuntimeState) -> String {
@@ -349,6 +376,17 @@ fn brief(ctx: &Context, input: BriefInput) -> Result<SessionBrief, CapabilityErr
     let own = doc.is_some_and(lease::is_own);
     let url = doc.and_then(|d| d.url.clone());
     let answering = matches!(standing, ServerStanding::Ready | ServerStanding::Outdated);
+    // what runs this checkout, as its lease declares it, and whether that is current (I4892):
+    // measured by the process that answers, so a brief forwarded from a server older than
+    // this measurement still carries it
+    let running = match doc.and_then(|d| d.version.clone()).filter(|_| answering) {
+        Some(v) => (v, "the server of this checkout"),
+        None => (
+            crate::VERSION.to_string(),
+            "this executable (no server answers for this checkout)",
+        ),
+    };
+    let currency = || crate::release::standing::assess(&root, &running.0, running.1);
 
     // The command line (and a plain request to a server that is not the leaseholder) asks
     // the leaseholder, which holds the board and the mesh. An MCP session of a superseded
@@ -357,7 +395,7 @@ fn brief(ctx: &Context, input: BriefInput) -> Result<SessionBrief, CapabilityErr
     if !own && !input.local && ctx.caller.is_none() {
         if let (true, Some(url)) = (answering, url.as_deref()) {
             match forward(ctx, url, &input) {
-                Ok(b) => return Ok(b),
+                Ok(b) => return Ok(b.with_currency(currency())),
                 Err(why) => note = Some(why),
             }
         } else {
@@ -413,7 +451,8 @@ fn brief(ctx: &Context, input: BriefInput) -> Result<SessionBrief, CapabilityErr
         release,
         derive,
     )
-    .with_runtime(runtime))
+    .with_runtime(runtime)
+    .with_currency(currency()))
 }
 
 /// Ask the leaseholder over the route the registry declares for this capability.
@@ -967,6 +1006,7 @@ fn compose(
         release,
         derive,
         runtime: None,
+        currency: None,
     }
 }
 
@@ -1541,6 +1581,11 @@ mod tests {
 
     /// Write a lease of another process into the checkout, naming `url`.
     fn lease_of_another(repo: &SyntheticRepository, url: Option<&str>) {
+        lease_of_another_at(repo, url, None);
+    }
+
+    /// [`lease_of_another`], declaring `version` as the version that serves.
+    fn lease_of_another_at(repo: &SyntheticRepository, url: Option<&str>, version: Option<&str>) {
         let root = canonical(repo);
         let file = lease::lease_file(&root, &server::local_half(&root));
         std::fs::create_dir_all(file.parent().unwrap()).unwrap();
@@ -1553,6 +1598,7 @@ mod tests {
                 "root": root,
                 "url": url,
                 "started_at": "2026-10-11T00:00:00Z",
+                "version": version,
             })
             .to_string(),
         )
@@ -2083,6 +2129,80 @@ mod tests {
             b.lines
         );
         assert_eq!(b.session.episode.as_deref(), Some("s-0002"));
+    }
+
+    /// A leaseholder older than the currency measurement briefs without it: the process that
+    /// asked measures it against the version the lease declares, and a brief that already
+    /// carries warnings has them replaced, never doubled (I4892).
+    #[test]
+    fn a_forwarded_brief_carries_the_currency_of_the_version_the_lease_declares() {
+        let repo = SyntheticRepository::small().expect("a repository");
+        let id = crate::repository::identity(&canonical(&repo));
+        let mut theirs = a_brief();
+        theirs
+            .lines
+            .push(format!("{WARNING_LABEL}a warning of yesterday"));
+        let body = serde_json::to_string(&theirs).unwrap();
+        let url = serve(move |path| {
+            if path == "/" {
+                (
+                    200,
+                    json!({ "name": "majordomus", "repository_id": id }).to_string(),
+                )
+            } else {
+                (200, body.clone())
+            }
+        });
+        lease_of_another_at(&repo, Some(&url), Some("0.0.1"));
+        let b = brief(&canned_context(&repo), input(Checkouts::This, None)).expect("a brief");
+        let c = b
+            .currency
+            .clone()
+            .expect("measured by the process that asked");
+        assert_eq!(
+            (c.runtime.running.as_str(), c.runtime.running_is.as_str()),
+            ("0.0.1", "the server of this checkout")
+        );
+        assert!(
+            !b.lines.iter().any(|l| l.contains("of yesterday")),
+            "{:?}",
+            b.lines
+        );
+        let warned = b.lines.iter().filter(|l| l.starts_with(WARNING_LABEL));
+        assert_eq!(warned.count(), c.warnings.len());
+    }
+
+    /// Each warning is a line before the one that says who answered; a current checkout and
+    /// runtime add none.
+    #[test]
+    fn warnings_are_lines_before_who_answered_and_none_when_all_is_current() {
+        use crate::release::standing::{judge_runtime, standing_of, KnownVersion};
+        let trunk: crate::worktree::trunk::TrunkDistance = serde_json::from_value(json!({
+            "standing": "current", "local_trunk_standing": "current", "worktree": "/r",
+            "on_trunk": true, "thresholds": {}, "message": "current"}))
+        .unwrap();
+        let known = |v: &str| {
+            Some(KnownVersion {
+                version: v.into(),
+                from: "fixture".into(),
+            })
+        };
+        let mut b = a_brief();
+        b.lines.push("answered by  this_process (no server)".into());
+        let n = b.lines.len();
+        let current = b.clone().with_currency(standing_of(
+            judge_runtime("1.4.0", "s", known("1.4.0"), known("1.4.0")),
+            &trunk,
+        ));
+        assert_eq!(current.lines.len(), n, "{:?}", current.lines);
+        let outdated = b.with_currency(standing_of(
+            judge_runtime("1.2.0", "s", known("1.4.0"), known("1.4.0")),
+            &trunk,
+        ));
+        assert_eq!(outdated.lines.len(), n + 1);
+        assert!(outdated.lines[n - 1]
+            .starts_with("warning      Majordomus runtime outdated: s runs 1.2.0"));
+        assert!(outdated.lines[n].starts_with("answered by"));
     }
 
     // ------------------------------------------------ the mesh section
