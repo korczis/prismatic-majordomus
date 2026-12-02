@@ -15,10 +15,10 @@ tags:
 provenance:
   origin: extracted
   derived_from:
-    - file:.ai/repo/knowledge/curated/disk-reclaim.md
+    - file:.ai/repo/adrs/0055-disk-is-the-fifth-quantity-reclaimed-by-predicate-and-bounded-before-a-build.md
 relations:
   - type: relates_to
-    target: file:.ai/repo/knowledge/curated/disk-reclaim.md
+    target: file:.ai/repo/adrs/0055-disk-is-the-fifth-quantity-reclaimed-by-predicate-and-bounded-before-a-build.md
 ---
 
 # Owner answers 2026-12-01: build output reclaimed, and one build allowed below the floor

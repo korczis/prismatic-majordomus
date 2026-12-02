@@ -2,12 +2,15 @@
    from data/generated/plan.json, so the diagram and the table cannot disagree. A node is a
    milestone and an arrow counts the issues of one that wait on issues of another: the graph of
    every issue (824 nodes on 2026-10-21) kept this page from answering the site probe within
-   90 s (I3841). Each milestone's own page draws its issues. #}
+   90 s (I3841). Each milestone's own page draws its issues and lists, under "Waits on", the
+   issue pairs behind every arrow that ends at it: printed here they made the page grow with
+   every crossing dependency, and 274 of them put it over the site probe's element ceiling on
+   2026-12-01 (case 3860). This page grows with milestone edges only. #}
 {% extends "page.html" %}
 {% block body %}
 {%- set plan = load_data(path="data/generated/plan.json") -%}
 <div class="min-w-0">
-  <p class="max-w-3xl text-base leading-relaxed text-body">Every node below is a milestone of the canonical model, and every arrow says that issues of one wait on issues of the other, with how many <code class="font-mono text-heading">depends_on</code> entries cross it. Each milestone's own page draws its issues and the edges between them. The table under the diagram is the same edge list in text, for a reader who cannot see the picture, and names the issues behind every arrow.</p>
+  <p class="max-w-3xl text-base leading-relaxed text-body">Every node below is a milestone of the canonical model, and every arrow says that issues of one wait on issues of the other, with how many <code class="font-mono text-heading">depends_on</code> entries cross it. Each milestone's own page draws its issues and the edges between them. The table under the diagram is the same edge list in text, for a reader who cannot see the picture; the count of every edge leads to the page of the milestone that waits, which names the issues behind that arrow.</p>
 
   {{ <plan_graph mermaid={plan.milestone_mermaid} caption="Milestone dependency graph" name="plan-milestones" /> }}
 
@@ -21,7 +24,7 @@
         <tr class="border-t border-default align-top">
           <td class="px-4 py-2"><a href="{{ get_url(path="/plan/" ~ (e.from | lower) ~ "/", trailing_slash=true) }}" class="font-mono text-xs text-fg-brand underline">{{ e.from }}</a> <span class="text-heading">{{ f.title }}</span></td>
           <td class="px-4 py-2"><a href="{{ get_url(path="/plan/" ~ (e.to | lower) ~ "/", trailing_slash=true) }}" class="font-mono text-xs text-fg-brand underline">{{ e.to }}</a> <span class="text-heading">{{ t.title }}</span></td>
-          <td class="px-4 py-2 font-mono text-xs text-body"><data value="{{ e.count }}">{{ e.count }}</data>:{%- for i in e.issues %} <span class="whitespace-nowrap"><a href="{{ get_url(path="/plan/" ~ (i.from | lower) ~ "/", trailing_slash=true) }}" class="text-fg-brand underline">{{ i.from }}</a> → <a href="{{ get_url(path="/plan/" ~ (i.to | lower) ~ "/", trailing_slash=true) }}" class="text-fg-brand underline">{{ i.to }}</a></span>{%- endfor %}</td>
+          <td class="px-4 py-2 font-mono text-xs text-body"><a href="{{ get_url(path="/plan/" ~ (e.to | lower) ~ "/", trailing_slash=true) }}#waits-on-{{ e.from | lower }}" class="text-fg-brand underline"><data value="{{ e.count }}">{{ e.count }}</data> issue pair(s)</a></td>
         </tr>
         {%- endfor %}
       </tbody>

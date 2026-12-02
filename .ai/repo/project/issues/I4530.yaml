@@ -37,6 +37,16 @@ evidence_required:
   - "the_live_site_is_probed_in_a_real_browser"
 depends_on: []
 created_at: 2026-11-06
-updated_at: 2026-11-06T21:27:47Z
+updated_at: 2026-11-30T19:02:18Z
 started_at: 2026-11-06T21:27:47Z
 started_event: sha256:082b9de8ba8055b6859ca03d077bfce63538d0c50216918d4f988086afa825b9
+completed_at: 2026-11-30T19:02:18Z
+completed_event: sha256:1e396fb1e54914574e792d15026186725aae106d2890cd519a2a34b57566c48b
+evidence:
+  - covers: "the_live_site_is_probed_in_a_real_browser"
+    type: ci
+    command: "bash test/run.sh 4563_the_live_site_is_probed_in_a_real_browser 26_ci_wiring 08_no_forbidden_constructs; scripts/release-probe --wait 60 --out target/release-probe (pages.yml deploy)"
+    result: "delivered by c554ad63890, c8d9aaf6ee4 and e34bfa6cad3 on master since v1.0.1, unchanged at ce920ad21fc. (1) master validate run https://github.com/korczis/prismatic-majordomus/actions/runs/46185464062 at 54fcf798031: suite-shard (3) job 141105213518 ok 4563_the_live_site_is_probed_in_a_real_browser; (2) suite-shard (4) job 141105213549 ok 26_ci_wiring, and pages.yml:847-854 runs the probe in the deploy job and uploads target/release-probe; (3) release.yml:579-586 runs scripts/release-probe --expect <tag> after publish and uploads the artifact; (4) .ai/repo/skills/deploy-site/SKILL.md:128 and .ai/repo/skills/integrator/SKILL.md:225 end a hand deploy and a release with the probe; (5) master pages run https://github.com/korczis/prismatic-majordomus/actions/runs/46199509137 at 54fcf798031, deploy job 141165366122, 2026-11-29T00:26:17Z: 'release-probe: https://majordomus.dev/ (ok; home.png, result.json)', trust strip 1.4.0, navbar badge v1.4.0, hero pre-release (none), /releases/latest.json 1.4.0, /build.json commit 54fcf798031 = footer 54fcf798031; the screenshot and result.json are artifact 15287538291 (release-probe, 214965 bytes) and this verdict is recorded in the pull request that records the issue done"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/46199509137/artifacts/15287538291"
+    commit: ce920ad21fc3dcf86610fa14458fd53721edbeb0
+    recorded_at: 2026-11-30T19:01:51Z
