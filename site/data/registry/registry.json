@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "7451c98958f1eeff23f8bb3f21141e9dcef7781d3b74a4fa2b5c20a6f5500459",
+    "fingerprint": "11d9df2a5487dc7efe48a92a5572c49a5cc7b47451317a2b16b201ca34fb1d84",
     "summary": {
-      "total": 4248,
+      "total": 4249,
       "builtin": 235,
-      "declarative": 4013,
+      "declarative": 4014,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 4013
+        "resource": 4014
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 4023
+        "implemented": 4024
       },
       "mcp_tools": 219,
-      "mcp_resources": 4071,
+      "mcp_resources": 4072,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100087,7 +100087,7 @@
         "title": "intent",
         "description": "Declarative objects of kind 'intent' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 48,
+        "capabilities": 49,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "5b2b49592347270f3e8df2d1c039a74e07b702e3f0ed1ce0c28ec5638ec26eeb",
+    "fingerprint": "e0f7c3de1d719417cdc522c5c609653cbddb12be1cf15bf6afb1e715cf718972",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100885,7 +100885,7 @@
       "feature": 29,
       "gap": 6,
       "implementation": 55,
-      "intent": 48,
+      "intent": 49,
       "issue": 1404,
       "knowledge": 240,
       "mesh-declaration": 1,
@@ -112420,6 +112420,17 @@
         "section": "project",
         "source_class": "intent",
         "bytes": 4072
+      },
+      {
+        "uri": "majordomus://intent/majordomus-is-measured-against-agent-memory-systems",
+        "kind": "intent",
+        "identity": "majordomus-is-measured-against-agent-memory-systems",
+        "title": "Majordomus is measured against agent memory systems on their own published benchmarks, before it is optimised, and every claim about it cites a recorded run",
+        "description": "The owner decided on 2026-12-02 that how well Majordomus remembers, updates and answers from what agents learned is settled by measurement, not by its architecture: the native knowledge, context and graph layer, frozen at a recorded commit and binary digest, runs the xmemory datasets (github.com/xmemory-ai/datasets, arXiv 2604.27906) at a pinned upstream revision in their published chronological order, with ground truth held where the evaluated system cannot read it; answers are judged by the upstream judge prompt into fact classifications and the scores are computed by deterministic code; xmemory itself and independent baselines (plain retrieval, full context, a deterministic structured store, and other memory systems where they can really be run) run the same workloads or are shown as published references only, never as local measurements; every attempted, failed and unsupported case is reported beside the completed ones; the first native baseline is recorded before any optimisation, and every later change is judged against it; the experiment is a Rhai script over typed capabilities (ADR 0069), runnable locally and through the mesh, and its results reach the CLI, MCP, HTTP, the UI and the site only from recorded evidence. A second, separately versioned suite measures what no memory benchmark measures: superseded facts, contradictory sources, success claimed without evidence, stale verdicts, resumed sessions, conflicting peers and injected instructions, comparing the same model standalone, with conventional memory, with Majordomus, and with Majordomus and the mesh. A result that shows Majordomus worse is published as such.",
+        "path": ".ai/repo/project/intents/majordomus-is-measured-against-agent-memory-systems.yaml",
+        "section": "project",
+        "source_class": "intent",
+        "bytes": 1980
       },
       {
         "uri": "majordomus://intent/merging-and-referencing-are-enforced",
@@ -145195,7 +145206,7 @@
       "identity": [
         "id"
       ],
-      "objects": 48
+      "objects": 49
     },
     {
       "name": "issue",

@@ -23387,6 +23387,21 @@
         }
       },
       {
+        "id": "majordomus://intent/majordomus-is-measured-against-agent-memory-systems",
+        "kind": "intent",
+        "label": "majordomus-is-measured-against-agent-memory-systems",
+        "summary": "Majordomus is measured against agent memory systems on their own published benchmarks, before it is optimised, and every claim about it cites a recorded run",
+        "route": "/cockpit/objects/intent/majordomus-is-measured-against-agent-memory-systems",
+        "source": ".ai/repo/project/intents/majordomus-is-measured-against-agent-memory-systems.yaml",
+        "facts": {
+          "created_at": "2026-12-02",
+          "invariants": [],
+          "milestones": [],
+          "satisfaction": [],
+          "updated_at": "2026-12-02"
+        }
+      },
+      {
         "id": "majordomus://intent/merging-and-referencing-are-enforced",
         "kind": "intent",
         "label": "merging-and-referencing-are-enforced",
@@ -142490,6 +142505,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://intent/majordomus-is-measured-against-agent-memory-systems",
+        "target": "kind:intent",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://intent/merging-and-referencing-are-enforced",
         "target": "kind:intent",
         "kind": "is_a"
@@ -175481,8 +175501,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4727,
-      "edges": 10659,
+      "nodes": 4728,
+      "edges": 10660,
       "acyclic": false,
       "truncated": false
     }
