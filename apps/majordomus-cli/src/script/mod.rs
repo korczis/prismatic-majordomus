@@ -18,13 +18,26 @@
 //! - **deterministic maps.** A Rhai object map iterates in key order, whatever order its keys
 //!   were inserted in.
 //!
+//! - **a deadline.** [`run`] adds a wall-clock deadline, checked by the host in the same
+//!   per-operation callback as cancellation; the script itself still has no clock.
+//!
 //! The engine registers no filesystem, process or network function. A script reaches the
-//! repository only through capabilities, which a later change binds; `import` resolves no
-//! module, and `print` and `debug` write nowhere until the caller routes them.
+//! repository only through capabilities, by the one host function [`run`] binds — `cap(id,
+//! input)`, which calls [`crate::capability::Context::execute`] — and only to those whose
+//! effect its [`Grant`] admits; `import` resolves no module, and `print` and `debug` write
+//! nowhere until the caller routes them. A script is compiled only from a file git tracks
+//! under `.ai/repo/scripts/` ([`source`]).
 
-// The engine is wired to a capability by the next change of this milestone; until then only
-// the tests below build one.
-#![allow(dead_code)]
+// No capability calls `run` yet: the scripted-capability kind of ADR 0069, which declares a
+// script's id, schemas and effect and makes it a capability of the registry, is the next
+// slice of the `automation` milestone. Until it lands only the tests below and beside the
+// runtime call into this module, and the library build would call all of it dead.
+#![cfg_attr(not(test), allow(dead_code, unused_imports))]
+
+mod runtime;
+pub(crate) mod source;
+
+pub(crate) use runtime::{run, At, Call, Grant, Outcome, ScriptError};
 
 use rhai::{Dynamic, Engine};
 
@@ -68,6 +81,9 @@ impl Default for Limits {
 /// The value a cancelled script's evaluation returns as its termination token.
 const CANCELLED: &str = "cancelled";
 
+/// The termination token of a script stopped by its wall-clock deadline.
+const DEADLINE: &str = "deadline";
+
 /// Build the sandboxed engine every scripted capability runs in.
 ///
 /// `cancelled` is asked on every operation: once it answers true, the script stops at that
@@ -79,6 +95,16 @@ const CANCELLED: &str = "cancelled";
 pub(crate) fn engine(
     limits: &Limits,
     cancelled: impl Fn() -> bool + Send + Sync + 'static,
+) -> Engine {
+    stoppable(limits, move || cancelled().then_some(CANCELLED))
+}
+
+/// The same engine, stopped by whichever reason `stop` names first: [`CANCELLED`] or
+/// [`DEADLINE`]. The reason becomes the termination token, so the caller can tell a script
+/// that was asked to stop from one that ran out of time.
+fn stoppable(
+    limits: &Limits,
+    stop: impl Fn() -> Option<&'static str> + Send + Sync + 'static,
 ) -> Engine {
     let mut engine = Engine::new();
     engine
@@ -94,7 +120,7 @@ pub(crate) fn engine(
     engine.set_module_resolver(rhai::module_resolvers::DummyModuleResolver::new());
     engine.on_print(|_| {});
     engine.on_debug(|_, _, _| {});
-    engine.on_progress(move |_| cancelled().then(|| Dynamic::from(CANCELLED)));
+    engine.on_progress(move |_| stop().map(Dynamic::from));
     engine
 }
 
