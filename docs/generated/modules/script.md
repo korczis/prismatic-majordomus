@@ -39,7 +39,7 @@ Run the Rhai script .ai/repo/scripts/<name>.rhai — only a file git tracks — 
 | HTTP | `POST /api/v1/script/run` |
 | CLI | `majordomus script run` |
 | cache | — |
-| benchmark | required |
+| benchmark | waived (repository_declaration) |
 | provenance | builtin majordomus_cli::capability::builtin::script |
 | tags | script, automation |
 

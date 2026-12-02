@@ -63094,7 +63094,8 @@ capabilities:
       - script
       - automation
     benchmark:
-      policy: required
+      policy: waived
+      reason: repository_declaration
     cache:
       policy: disabled
     execution:

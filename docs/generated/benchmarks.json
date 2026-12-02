@@ -6,25 +6,25 @@
     {
       "scope": "direct",
       "required": 237,
-      "covered": 191,
+      "covered": 190,
       "missing": 0,
-      "waived": 46,
+      "waived": 47,
       "inapplicable": 0
     },
     {
       "scope": "http",
       "required": 225,
-      "covered": 189,
+      "covered": 188,
       "missing": 0,
-      "waived": 36,
+      "waived": 37,
       "inapplicable": 0
     },
     {
       "scope": "mcp",
       "required": 221,
-      "covered": 186,
+      "covered": 185,
       "missing": 0,
-      "waived": 35,
+      "waived": 36,
       "inapplicable": 0
     },
     {
@@ -38,9 +38,9 @@
     {
       "scope": "total",
       "required": 697,
-      "covered": 580,
+      "covered": 577,
       "missing": 0,
-      "waived": 117,
+      "waived": 120,
       "inapplicable": 0
     }
   ],
@@ -2520,12 +2520,10 @@
       "module": "script",
       "kind": "query",
       "cache": "—",
-      "direct": "covered",
-      "mcp": "covered",
-      "http": "covered",
-      "cases": [
-        "repository-probe"
-      ]
+      "direct": "waived",
+      "mcp": "waived",
+      "http": "waived",
+      "cases": []
     },
     {
       "id": "served.forge",

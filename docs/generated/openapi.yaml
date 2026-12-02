@@ -13491,7 +13491,8 @@ paths:
         source: builtin
         module: majordomus_cli::capability::builtin::script
       x-majordomus-benchmark:
-        policy: required
+        policy: waived
+        reason: repository_declaration
       x-majordomus-cache:
         policy: disabled
       x-majordomus-effect: read

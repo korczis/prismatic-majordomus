@@ -6,7 +6,7 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "013a897abf72bdfa0f26bdfacc4464913373964c06f383a0e4e4b6fafd869778",
+    "fingerprint": "8c88d7c6ca968593d853829138ad75cfc2659c7b3483d51dbb1c9d48ccf3e7db",
     "summary": {
       "total": 4251,
       "builtin": 237,
@@ -26,8 +26,8 @@
       "http_routes": 225,
       "cli_commands": 132,
       "modules": 97,
-      "benchmark_required": 191,
-      "benchmark_waived": 46,
+      "benchmark_required": 190,
+      "benchmark_waived": 47,
       "cached": 55
     },
     "builtin": [
@@ -88551,7 +88551,8 @@
           "automation"
         ],
         "benchmark": {
-          "policy": "required"
+          "policy": "waived",
+          "reason": "repository_declaration"
         },
         "cache": {
           "policy": "disabled"
@@ -100889,12 +100890,7 @@
           "script.list",
           "script.run"
         ],
-        "source_path": "apps/majordomus-cli/src/capability/builtin/script.rs",
-        "rustdoc": {
-          "surface": "rustdoc",
-          "module": "majordomus_cli::capability::builtin::script",
-          "path": "majordomus_cli/capability/builtin/script/index.html"
-        }
+        "source_path": "apps/majordomus-cli/src/capability/builtin/script.rs"
       },
       {
         "id": "served",
@@ -101105,7 +101101,7 @@
     ]
   },
   "index": {
-    "fingerprint": "2b02c94307bfe9679e068d213dfb7400d24dcde87ca37f5a1e4086ec5bd884f3",
+    "fingerprint": "2d9626001c350b9043f6e0615433e179944e37d17287b86a6dc3f2e76f75b9aa",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -194760,35 +194756,6 @@
         "route": "GET /api/v1/script/list"
       },
       {
-        "key": "script.run|direct|repository-probe",
-        "kind": "capability",
-        "transport": "direct",
-        "id": "script.run",
-        "module": "script",
-        "case": "repository-probe",
-        "cached": false
-      },
-      {
-        "key": "script.run|mcp|repository-probe",
-        "kind": "capability",
-        "transport": "mcp",
-        "id": "script.run",
-        "module": "script",
-        "case": "repository-probe",
-        "cached": false,
-        "tool": "majordomus_script_run"
-      },
-      {
-        "key": "script.run|http|repository-probe",
-        "kind": "capability",
-        "transport": "http",
-        "id": "script.run",
-        "module": "script",
-        "case": "repository-probe",
-        "cached": false,
-        "route": "POST /api/v1/script/run"
-      },
-      {
         "key": "served.show|direct|head",
         "kind": "capability",
         "transport": "direct",
@@ -200547,22 +200514,25 @@
           "subject": "script.run",
           "module": "script",
           "transport": "direct",
-          "state": "covered",
-          "cases": 1
+          "state": "waived",
+          "cases": 0,
+          "reason": "repository_declaration"
         },
         {
           "subject": "script.run",
           "module": "script",
           "transport": "mcp",
-          "state": "covered",
-          "cases": 1
+          "state": "waived",
+          "cases": 0,
+          "reason": "repository_declaration"
         },
         {
           "subject": "script.run",
           "module": "script",
           "transport": "http",
-          "state": "covered",
-          "cases": 1
+          "state": "waived",
+          "cases": 0,
+          "reason": "repository_declaration"
         },
         {
           "subject": "served.forge",
@@ -201249,23 +201219,23 @@
       "tallies": {
         "direct": {
           "required": 237,
-          "covered": 191,
+          "covered": 190,
           "missing": 0,
-          "waived": 46,
+          "waived": 47,
           "inapplicable": 0
         },
         "http": {
           "required": 225,
-          "covered": 189,
+          "covered": 188,
           "missing": 0,
-          "waived": 36,
+          "waived": 37,
           "inapplicable": 0
         },
         "mcp": {
           "required": 221,
-          "covered": 186,
+          "covered": 185,
           "missing": 0,
-          "waived": 35,
+          "waived": 36,
           "inapplicable": 0
         },
         "system": {
@@ -201277,9 +201247,9 @@
         },
         "total": {
           "required": 697,
-          "covered": 580,
+          "covered": 577,
           "missing": 0,
-          "waived": 117,
+          "waived": 120,
           "inapplicable": 0
         }
       }

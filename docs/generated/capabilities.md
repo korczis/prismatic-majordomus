@@ -284,7 +284,7 @@ Every capability this executable ships, as the registry holds it. MCP tools and 
 | `rules.report` | `rules` | query | behaviorally_verified | `majordomus_rules` | `majordomus://rules` | `GET /api/v1/rules` | `majordomus rules report` | process, 8 entries, per checkout state | required |
 | `rules.show` | `rules` | query | behaviorally_verified | `majordomus_rule` | — | `GET /api/v1/rules/rule` | `majordomus rules show` | process, 32 entries, per checkout state | required |
 | `script.list` | `script` | query | experimental | `majordomus_script_list` | — | `GET /api/v1/script/list` | `majordomus script list` | — | required |
-| `script.run` | `script` | query | experimental | `majordomus_script_run` | — | `POST /api/v1/script/run` | `majordomus script run` | — | required |
+| `script.run` | `script` | query | experimental | `majordomus_script_run` | — | `POST /api/v1/script/run` | `majordomus script run` | — | waived (repository_declaration) |
 | `served.forge` | `served` | command | behaviorally_verified | — | — | — | `majordomus served forge` | — | waived (external_dependency) |
 | `served.observe` | `served` | command | behaviorally_verified | — | — | — | `majordomus served observe` | — | waived (external_dependency) |
 | `served.show` | `served` | query | behaviorally_verified | `majordomus_served` | `majordomus://served` | `GET /api/v1/served` | `majordomus served show` | — | required |
