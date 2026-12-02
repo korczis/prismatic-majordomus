@@ -28,6 +28,10 @@ order = ["hero", "recognise", "how", "map", "surfaces", "blackboard", "refuses",
 # does not show or a problem the page does not render.
 problems = ["context", "coordination", "completion"]
 
+# The skill the how section closes on: the one that keeps the machines the work runs on. Its
+# words are the skill's own title and description (data/generated/skills.json), linked to its page.
+machine_skill = "meta-proceed"
+
 # The peer blackboard's section (ADR 0176). `doc` is the document it leads to, by its path under
 # docs/: the link is the route site/data/generated/docs.json gives that path. `waits` is the
 # work the blackboard waits for, as issue ids in the order the section lists them. Which issues
