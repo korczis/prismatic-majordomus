@@ -1641,9 +1641,33 @@ changes the other.
   rule rather than a score. A node is placed on the first rung it reaches: `id` (the query is
   its canonical id), `title` (the query is its title), `title-prefix` (its title begins with
   the query), `path` (its source path contains the query), `body` (its source file contains
-  the query literally); every comparison ignores case. Within a rung the order is byte order
-  of the id. Each result names the rung it was placed on (`matched`, and `rung` in `--json`),
-  so the reason for the order is in the answer. Nodes carry no tags, so there is no tag rung.
+  the query literally), and last `bm25`: the query read as its content words (each word of
+  three or more letters or digits, lower-cased, once, common English function words left out,
+  at most twelve; plural and `-ing`/`-ed` endings are normalised the same way in the query
+  and the index, and a word of a file counts when it begins with a query word), the text of
+  every source with its YAML front matter removed (its title kept), every source no earlier
+  rung placed scored by Okapi BM25 (k1 1.2, b 0.75,
+  Lucene's idf) over an inverted index compiled on each call from every source in scope, so
+  that a question finds the records that answer it though no file holds it verbatim, and no
+  stored index can go stale. Every comparison ignores case. Within rungs one to five the
+  order is byte order of the id; on `bm25` the higher score first (four decimal places),
+  the id breaking a tie. Each result names its rung (`matched`, and `rung` in `--json`),
+  a `bm25` result its score and what each word added (`bm25.score`, `bm25.terms`), and
+  `--json` states the query's words (`terms`), so the order can be recomputed from the
+  answer. Nodes carry no tags, so there is no tag rung.
+- `recall <question> [--budget <tokens>] [--kind <k>] [--scope ...]` answers what a model
+  should read to answer a question: the nodes of one kind (`knowledge` by default), each
+  costed at a quarter of its bytes (`estimator`), printed in write order (the date its front
+  matter states, then its id), so a record that supersedes an earlier one reads after it.
+  When every candidate fits the budget, all of them are the answer and each says
+  `fits-budget`: under a budget that holds everything, leaving one out can only lose a fact.
+  Otherwise the nodes `search`'s BM25 scores highest go first while they fit (`bm25`, with
+  each word's share of the score), then the nodes sharing the most rare words with those
+  (`expansion`, naming the words; a rare word is held by two or more candidates and by no
+  more than a tenth of them). Without `--budget` the budget is the smallest context window
+  `share/models.yaml` declares divided by eight, and `budget.source` says so; the answer
+  also states the candidates, their total cost, the tokens used and whether everything fit.
+  Exits `2` with no question, two questions, or a budget that is not a positive number.
 - `show <id> [--scope ...]` prints one node with its kind, scope, title, source path and
   content hash. Exits `12` when no node has that id.
 - `related <id> [--scope ...]` prints the edges out of and into one node, each with its type

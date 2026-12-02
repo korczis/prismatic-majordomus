@@ -22360,6 +22360,13 @@
         "source": "lib/json_unesc.awk"
       },
       {
+        "id": "majordomus://implementation/lib/knowledge-bm25.awk",
+        "kind": "implementation",
+        "label": "lib/knowledge-bm25.awk",
+        "route": "/cockpit/objects/implementation/lib-knowledge-bm25-awk",
+        "source": "lib/knowledge-bm25.awk"
+      },
+      {
         "id": "majordomus://implementation/lib/knowledge.awk",
         "kind": "implementation",
         "label": "lib/knowledge.awk",
@@ -142210,6 +142217,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://implementation/lib/knowledge-bm25.awk",
+        "target": "kind:implementation",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://implementation/lib/knowledge.awk",
         "target": "kind:implementation",
         "kind": "is_a"
@@ -175481,8 +175493,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4727,
-      "edges": 10659,
+      "nodes": 4728,
+      "edges": 10660,
       "acyclic": false,
       "truncated": false
     }
