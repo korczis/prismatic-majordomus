@@ -89334,6 +89334,48 @@
         }
       },
       {
+        "id": "majordomus://issue/I4954",
+        "kind": "issue",
+        "label": "I4954",
+        "summary": "A derived count in the UI's navbar does not make every executable of the last release foreign to master, so a machine under its build floor can still commit",
+        "route": "/cockpit/objects/issue/i4954",
+        "source": ".ai/repo/project/issues/I4954.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A tree whose crate differs from the installed release's commit only in the derived navbar copy is of the release's generation, and the commit hook runs with the release",
+            "A tree whose crate differs in any Rust source is still refused without a built executable",
+            "Adding a page to the site and deriving leaves the generation unchanged, or the executable reads the page count from the tree at run time"
+          ],
+          "created_at": "2026-12-02",
+          "depends_on": [],
+          "evidence_required": [
+            "generation_ignores_the_derived_count_case"
+          ],
+          "milestone": "development-runtime",
+          "non_scope": [
+            "Relaxing the generation for any change to Rust source, Cargo files or schemas: those still need an executable built from the tree",
+            "The 35 GiB builder floor itself"
+          ],
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "lib/rust_bin.sh",
+            "apps/majordomus-cli/src/ui/navbar.html",
+            "apps/majordomus-cli/src/ui/navbar.rs",
+            "scripts/ui",
+            "test/cases",
+            ".ai/repo/project/issues/I4954.yaml"
+          ],
+          "serves": [],
+          "slug": "a-derived-count-does-not-change-the-generation",
+          "updated_at": "2026-12-02",
+          "validation": [
+            "majordomus plan validate",
+            "bash test/run.sh 4954_a_derived_count_does_not_change_the_generation"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -162285,6 +162327,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4954",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4954",
+        "target": "majordomus://milestone/development-runtime",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -175481,8 +175533,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4727,
-      "edges": 10659,
+      "nodes": 4728,
+      "edges": 10661,
       "acyclic": false,
       "truncated": false
     }
