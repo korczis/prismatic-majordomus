@@ -89385,6 +89385,252 @@
         }
       },
       {
+        "id": "majordomus://issue/I4929",
+        "kind": "issue",
+        "label": "I4929",
+        "summary": "A public hub keeps a handler for the mesh: connections are bounded and the signed routes have slots of their own",
+        "route": "/cockpit/objects/issue/i4929",
+        "source": ".ai/repo/project/issues/I4929.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Connections beyond the bound are refused before a thread is spawned",
+            "Signed mesh routes answer while remote reads saturate their slots",
+            "A header line over the bound is refused"
+          ],
+          "created_at": "2026-12-01",
+          "current_state": "http/server.rs: MAX_HANDLERS 64 for every route; tiny_http TaskPool unbounded; read_deadline_seconds 30 from policy; no per-route body limit (1 MiB for all).",
+          "depends_on": [
+            "I3826",
+            "I2488"
+          ],
+          "evidence_required": [
+            "connections_bounded",
+            "mesh_slots_reserved"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/http/server.rs",
+            "apps/majordomus-cli/src/http/deadline.rs",
+            "apps/majordomus-cli/tests/http_bounds.rs",
+            ".ai/repo/project/issues/I4929.yaml"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+          ],
+          "slug": "a-public-hub-keeps-a-handler-for-the-mesh",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test http_bounds"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4931",
+        "kind": "issue",
+        "label": "I4931",
+        "summary": "A hosted hub runs the hub's work only: no multicast, broadcast, tailnet probe, private rendezvous or board projection",
+        "route": "/cockpit/objects/issue/i4931",
+        "source": ".ai/repo/project/issues/I4931.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A hosted server starts no multicast, broadcast, tailscale or private-range rendezvous",
+            "mesh status names the role and every skipped provider with its reason"
+          ],
+          "created_at": "2026-12-01",
+          "current_state": "ServeArgs has host, port, fallback, idle, deployment, node_seed_env and advertise; no role (cli.rs); mesh providers start from the declaration alone.",
+          "depends_on": [
+            "I3826"
+          ],
+          "desired_state": "A unit test starts the hosted shape and lists exactly the providers and threads of the hub role; mesh status names the role and what it skipped and why.",
+          "evidence_required": [
+            "hub_role_providers"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/commands/serve.rs",
+            "apps/majordomus-cli/src/shared.rs",
+            "apps/majordomus-cli/src/mesh/manager.rs",
+            "apps/majordomus-cli/tests/hub_role.rs",
+            "docs/MESH.md",
+            ".ai/repo/project/issues/I4931.yaml"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+          ],
+          "slug": "a-hosted-hub-runs-the-hubs-work-only",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test hub_role"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4933",
+        "kind": "issue",
+        "label": "I4933",
+        "summary": "A hosted hub dials no loopback, link-local, private or metadata address, whatever a trusted envelope advertises",
+        "route": "/cockpit/objects/issue/i4933",
+        "source": ".ai/repo/project/issues/I4933.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A hosted hub refuses to dial a private, link-local or metadata address",
+            "The refusal names the endpoint and the rule"
+          ],
+          "created_at": "2026-12-01",
+          "current_state": "mcp/bridge.rs refuses cleartext to public addresses only; no hosted-mode outbound address policy.",
+          "depends_on": [
+            "I3826"
+          ],
+          "evidence_required": [
+            "outbound_private_refused"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/mcp/bridge.rs",
+            "apps/majordomus-cli/src/mesh/link.rs",
+            "apps/majordomus-cli/tests/hub_outbound.rs",
+            ".ai/repo/project/issues/I4933.yaml"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+          ],
+          "slug": "a-hosted-hub-dials-no-private-address",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test hub_outbound"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4934",
+        "kind": "issue",
+        "label": "I4934",
+        "summary": "The journal a hub holds in memory has a byte budget below its instance's memory",
+        "route": "/cockpit/objects/issue/i4934",
+        "source": ".ai/repo/project/issues/I4934.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The journal never holds more bytes than its budget",
+            "The budget follows the deployment's declared memory"
+          ],
+          "created_at": "2026-12-01",
+          "current_state": "journal.rs: MAX events 20 000, MAX event bytes 48 KiB; no byte budget; deployments/majordomus.yaml resources.memory_mb 256 is an unmeasured hypothesis.",
+          "depends_on": [
+            "I3826"
+          ],
+          "desired_state": "A test fills the journal past the byte budget and sees eviction keep it under; the deployment object's memory budget is written by a measured run.",
+          "evidence_required": [
+            "journal_byte_budget"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/mesh/journal.rs",
+            "apps/majordomus-cli/tests/journal_budget.rs",
+            ".ai/repo/project/issues/I4934.yaml"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+          ],
+          "slug": "the-hub-journal-has-a-byte-budget",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test journal_budget"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4935",
+        "kind": "issue",
+        "label": "I4935",
+        "summary": "A hub's seed leaves its process environment once read, and no child process inherits it",
+        "route": "/cockpit/objects/issue/i4935",
+        "source": ".ai/repo/project/issues/I4935.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "No child process of a hub sees its seed",
+            "The seed variable is classified as a secret"
+          ],
+          "created_at": "2026-12-01",
+          "current_state": "shared.rs reads the variable and leaves it set; continuity/local.rs secret list lacks SEED.",
+          "depends_on": [
+            "I3826"
+          ],
+          "desired_state": "A test starts the hosted identity, spawns a child through the server's own spawn helper and reads its environment: no seed; the classifier marks MAJORDOMUS_MESH_NODE_SEED secret.",
+          "evidence_required": [
+            "seed_not_inherited"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/shared.rs",
+            "apps/majordomus-cli/src/continuity/local.rs",
+            "apps/majordomus-cli/tests/seed_environment.rs",
+            ".ai/repo/project/issues/I4935.yaml"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+          ],
+          "slug": "a-hub-seed-leaves-the-environment",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test seed_environment"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4936",
+        "kind": "issue",
+        "label": "I4936",
+        "summary": "The deployment object says where and how large the hub really is, and the free tier's no-deploy scale-down is watched",
+        "route": "/cockpit/objects/issue/i4936",
+        "source": ".ai/repo/project/issues/I4936.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The declared region and size match the observed provider or the drift is reported",
+            "The days left before the free tier's no-deploy scale-down are reported"
+          ],
+          "created_at": "2026-12-01",
+          "current_state": "deployments/majordomus.yaml: region fra, resources.memory_mb 256 (a hypothesis), status declared; no observation of the provider's size, region or last deploy.",
+          "depends_on": [
+            "I3821"
+          ],
+          "desired_state": "served.observe (or its successor) records region, size and last deploy time for the Gigalixir provider; mj deploy check names drift and the days left before the no-deploy scale-down.",
+          "evidence_required": [
+            "provider_drift_reported"
+          ],
+          "milestone": "fly-deployment",
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/deployments/majordomus.yaml",
+            "apps/majordomus-cli/src/deploy/mod.rs",
+            "apps/majordomus-cli/tests/deployment_observed_drift.rs",
+            ".ai/repo/project/issues/I4936.yaml"
+          ],
+          "serves": [],
+          "slug": "the-deployment-says-where-the-hub-is",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test deployment_observed_drift"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -162390,6 +162636,101 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4929",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4929",
+        "target": "majordomus://issue/I2488",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4929",
+        "target": "majordomus://issue/I3826",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4929",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4931",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4931",
+        "target": "majordomus://issue/I3826",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4931",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4933",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4933",
+        "target": "majordomus://issue/I3826",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4933",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4934",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4934",
+        "target": "majordomus://issue/I3826",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4934",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4935",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4935",
+        "target": "majordomus://issue/I3826",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4935",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4936",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4936",
+        "target": "majordomus://issue/I3821",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4936",
+        "target": "majordomus://milestone/fly-deployment",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -175596,8 +175937,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4730,
-      "edges": 10664,
+      "nodes": 4736,
+      "edges": 10683,
       "acyclic": false,
       "truncated": false
     }
