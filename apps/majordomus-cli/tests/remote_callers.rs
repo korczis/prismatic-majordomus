@@ -395,6 +395,35 @@ fn sessions_from_other_hosts_are_bounded_marked_and_clipped() {
     assert_eq!(status, 200);
 }
 
+/// What a stranger says about itself is cut to text a row can show: every control character
+/// and every invisible formatting character a caller could use to reorder or hide what a
+/// local reader sees is dropped, one of each kind here, and a name of nothing visible is no
+/// name at all (I4927).
+#[test]
+fn a_strangers_client_info_keeps_only_what_a_row_can_show() {
+    use majordomus_cli::peers::ClientInfo;
+
+    let hidden = [
+        '\u{7}', '\u{200b}', '\u{200f}', '\u{202a}', '\u{202e}', '\u{2060}', '\u{2064}',
+        '\u{2066}', '\u{2069}', '\u{feff}',
+    ];
+    let mut name = String::from("a");
+    for c in hidden {
+        name.push(c);
+        name.push('b');
+    }
+    let info = ClientInfo::from_initialize(&json!({
+        "clientInfo": { "name": name, "version": "1\u{202e}2", "title": "t\u{feff}u" }
+    }));
+    assert_eq!(info.name, format!("a{}", "b".repeat(hidden.len())));
+    assert_eq!(info.version, "12");
+    assert_eq!(info.title.as_deref(), Some("tu"));
+
+    let blank: String = hidden.iter().collect();
+    let none = ClientInfo::from_initialize(&json!({ "clientInfo": { "name": blank } }));
+    assert_eq!(none, ClientInfo::unknown());
+}
+
 /// An address of this machine that is not loopback: the source address the kernel would use
 /// to reach a documentation-only address. Connecting a UDP socket sends nothing.
 fn own_non_loopback_address() -> IpAddr {
