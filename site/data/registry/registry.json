@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "8c88d7c6ca968593d853829138ad75cfc2659c7b3483d51dbb1c9d48ccf3e7db",
+    "fingerprint": "60580865cb7ed9abff471ce5dc591a98d335f19a882ee5ec82b0e19da9245a28",
     "summary": {
-      "total": 4251,
+      "total": 4253,
       "builtin": 237,
-      "declarative": 4014,
+      "declarative": 4016,
       "by_kind": {
         "command": 42,
         "query": 195,
-        "resource": 4014
+        "resource": 4016
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 72,
-        "implemented": 4024
+        "implemented": 4026
       },
       "mcp_tools": 221,
-      "mcp_resources": 4072,
+      "mcp_resources": 4074,
       "http_routes": 225,
       "cli_commands": 132,
       "modules": 97,
@@ -100378,7 +100378,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1404,
+        "capabilities": 1405,
         "capability_ids": []
       },
       {
@@ -100386,7 +100386,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 240,
+        "capabilities": 241,
         "capability_ids": []
       },
       {
@@ -101101,7 +101101,7 @@
     ]
   },
   "index": {
-    "fingerprint": "2d9626001c350b9043f6e0615433e179944e37d17287b86a6dc3f2e76f75b9aa",
+    "fingerprint": "30ec165d8b0f265ac88eb7e20a9d622af48ed168a7e79e7d3f5ae68edf4b64a3",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -101141,8 +101141,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1404,
-      "knowledge": 240,
+      "issue": 1405,
+      "knowledge": 241,
       "mesh-declaration": 1,
       "milestone": 122,
       "moment": 38,
@@ -108738,7 +108738,7 @@
         "title": "MCP surface — `majordomus mcp`",
         "path": "docs/MCP.md",
         "source_class": "document",
-        "bytes": 86566
+        "bytes": 87423
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -108828,7 +108828,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 155023
+        "bytes": 155191
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -128318,6 +128318,17 @@
         "bytes": 4181
       },
       {
+        "uri": "majordomus://issue/I4927",
+        "kind": "issue",
+        "identity": "I4927",
+        "title": "A public hub signs nothing a stranger wrote, and holds a bounded number of strangers' sessions",
+        "description": "A session that a caller on another host opens at /mcp is marked as a stranger's on the peer board and is never projected into the journal this node signs; the remote sessions one server holds are bounded, and clientInfo is clipped to a board row at intake. ADR 0126 keeps remote reads; ADR 0220 makes the hub's key trusted by every node.",
+        "path": ".ai/repo/project/issues/I4927.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3295
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -128947,6 +128958,22 @@
         "tags": [
           "ui-surfaces",
           "chatgpt-project"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/owner-disk-answers-of-the-mothership-session",
+        "kind": "knowledge",
+        "identity": "owner-disk-answers-of-the-mothership-session",
+        "title": "Owner answers 2026-12-01: reclaim idle worktree build output, and a one-off incremental build of the hub hardening below the 35 GiB floor",
+        "description": "When a session asks whether a build may start below the floor, or what build output may be reclaimed",
+        "path": ".ai/repo/knowledge/curated/owner-disk-answers-of-the-mothership-session.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3301,
+        "tags": [
+          "decision",
+          "disk",
+          "owner-answer"
         ]
       },
       {
@@ -145470,7 +145497,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1404
+      "objects": 1405
     },
     {
       "name": "knowledge",
@@ -145480,7 +145507,7 @@
       "identity": [
         "id"
       ],
-      "objects": 240
+      "objects": 241
     },
     {
       "name": "mesh-declaration",
