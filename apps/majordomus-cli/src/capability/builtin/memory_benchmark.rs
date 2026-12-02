@@ -382,6 +382,23 @@ mod tests {
     }
 
     #[test]
+    fn a_failure_that_is_not_an_object_is_carried_as_recorded() {
+        let dir = tempfile::tempdir().unwrap();
+        write(
+            dir.path(),
+            r#"{ "results": [{ "suite": "splitwise", "adapter": { "name": "bm25" },
+                 "failures": ["ledger#2"] }] }"#,
+        );
+        let q = MemoryBenchmarkQuery {
+            failures: true,
+            ..Default::default()
+        };
+        let answer = summarise(dir.path(), &q);
+        assert_eq!(answer.failures, [Value::String("ledger#2".into())]);
+        assert_eq!(answer.results[0].failed_reads, 1);
+    }
+
+    #[test]
     fn no_report_is_an_answer_and_never_a_number() {
         let dir = tempfile::tempdir().unwrap();
         let missing = summarise(dir.path(), &MemoryBenchmarkQuery::default());
