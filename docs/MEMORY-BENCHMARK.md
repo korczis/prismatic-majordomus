@@ -133,12 +133,15 @@ knowledge layer that hold independently of any score, each checkable in a scratc
     query to awk as `-v query=...`, and the BSD awk of macOS refuses a newline in a `-v` value
     (`awk: newline in string`). 50 of the 250 Splitwise reads ask a question followed by an
     answer-format instruction on its own line; every native adapter errors on all 50 at build
-    62b02e884355, and the report counts them as wrong in "accuracy, errors wrong".
+    62b02e884355, and the report counts them as wrong in "accuracy, errors wrong". Build
+    5cca28dc1ccc passes the query through the environment as one line and errors on none; its
+    Splitwise runs land where "accuracy, errors wrong" put the earlier build (recall-1024 92.0%,
+    recall-512 28.8%, recall-256 24.0%, literal 57.2%).
 12. **A budget the whole store fits is not retrieval.** At 1024 tokens every store of both suites
     fit, so `majordomus-recall-1024` handed over the whole history on every read: it reaches the
     full-history ceiling by size. Retrieval is measured at the budgets where `fits-budget` is
-    below one (256 and 512 tokens). There Splitwise accuracy is 24.0% and 28.4% with errors
-    counted wrong (30.0% and 35.5% of the reads scored), against 22.8% and 26.8% for bm25 at the
+    below one (256 and 512 tokens). There Splitwise accuracy is 24.0% and 28.8% at 5cca28dc1ccc
+    with no errored read, against 22.8% and 26.8% for bm25 at the
     same budget and 92.8% for full history: a balance needs every expense of the ledger, and no
     selection by words returns all of them.
 

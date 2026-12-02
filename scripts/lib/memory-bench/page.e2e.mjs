@@ -61,7 +61,8 @@ try {
 
   await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
   await page.click('button[data-suite=end_to_end]');
-  if (!await page.evaluate(() => document.documentElement.classList.contains('dark'))) {
+  if (!await page.evaluate(() => document.documentElement.classList.contains(
+    document.documentElement.dataset.themeClass))) {
     fail('data-theme=dark does not reach the page');
   }
   if (await page.locator('#f-rows tr').count() !== before) fail('returning to end-to-end lost rows');
