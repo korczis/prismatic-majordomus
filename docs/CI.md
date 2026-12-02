@@ -206,6 +206,14 @@ SITE_PROBE_JOBS=4 scripts/site-probe   # every route at three widths, four route
 
 `just ci-plan`, `just ci-structure`, `just ci-fast` and `just ci-full` are the recipes.
 
+The references step of `core-check` is `scripts/ci/reference-check`: every repository path a
+hand-written document names, and every relative link and fragment it carries, resolves
+(`scripts/lib/markdown-links.awk` over `scripts/lib/markdown-scan.awk`, rule
+[`project.hand-written-links-resolve`](../.ai/repo/rules/project/hand-written-links-resolve.v1.md)).
+`scripts/generate-site-data` refuses the same broken link in a projected document rather than
+showing it as plain text, so `scripts/ci/link-check`, which decides the built site, is never
+handed a link that was silently dropped.
+
 ## The suite in parallel
 
 `test/run.sh` runs the cases through a bounded pool when `MJ_TEST_JOBS` is set: that many

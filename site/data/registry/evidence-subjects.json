@@ -2144,6 +2144,11 @@
     },
     {
       "kind": "claim",
+      "subject": "claim:record-attribution",
+      "path": "/evidence/claims/record-attribution/"
+    },
+    {
+      "kind": "claim",
       "subject": "claim:record-resolution",
       "path": "/evidence/claims/record-resolution/"
     },
@@ -4151,6 +4156,11 @@
       "kind": "use_case",
       "subject": "use_case:use-the-tool-as-your-own-in-a-shared-repository",
       "path": "/evidence/use-cases/use-the-tool-as-your-own-in-a-shared-repository/"
+    },
+    {
+      "kind": "use_case",
+      "subject": "use_case:widen-a-scope-the-work-outgrew",
+      "path": "/evidence/use-cases/widen-a-scope-the-work-outgrew/"
     },
     {
       "kind": "use_case",
@@ -11201,6 +11211,29 @@
       "mechanisms": [],
       "findings": []
     },
+    "claim:record-attribution": {
+      "kind": "claim",
+      "id": "record-attribution",
+      "status": "guaranteed",
+      "page": "/evidence/claims/record-attribution/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "test": "suite:3049_a_second_workers_record_lands_on_the_first_workers_task",
+          "path": "test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh",
+          "category": "e2e",
+          "inputs": [
+            "docs/CLI.md",
+            "lib/common.sh",
+            "test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "claim:record-resolution": {
       "kind": "claim",
       "id": "record-resolution",
@@ -13297,6 +13330,12 @@
           "via": "behaviour",
           "test": "suite:19_end_to_end",
           "path": "test/cases/19_end_to_end.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:2114_a_task_scope_is_widened_in_place",
+          "path": "test/cases/2114_a_task_scope_is_widened_in_place.sh",
           "category": "e2e"
         },
         {
@@ -15637,6 +15676,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:2114_a_task_scope_is_widened_in_place",
+          "path": "test/cases/2114_a_task_scope_is_widened_in_place.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:25_continuity_lifecycle",
           "path": "test/cases/25_continuity_lifecycle.sh",
           "category": "e2e"
@@ -15705,6 +15750,12 @@
           "via": "behaviour",
           "test": "suite:3995_a_task_started_before_the_first_commit_finishes",
           "path": "test/cases/3995_a_task_started_before_the_first_commit_finishes.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4520_a_verify_command_runs_in_the_callers_environment",
+          "path": "test/cases/4520_a_verify_command_runs_in_the_callers_environment.sh",
           "category": "e2e"
         },
         {
@@ -15801,6 +15852,12 @@
           "via": "negative",
           "test": "suite:32_refusal_lifecycle",
           "path": "test/cases/32_refusal_lifecycle.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4520_a_verify_command_runs_in_the_callers_environment",
+          "path": "test/cases/4520_a_verify_command_runs_in_the_callers_environment.sh",
           "category": "e2e"
         },
         {
@@ -17503,6 +17560,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4778_plan_evidence_records_a_named_trunk_commit",
+          "path": "test/cases/4778_plan_evidence_records_a_named_trunk_commit.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:581_no_plan_stamp_without_its_event",
           "path": "test/cases/581_no_plan_stamp_without_its_event.sh",
           "category": "e2e"
@@ -17571,6 +17634,12 @@
           "via": "negative",
           "test": "suite:43_plan_command",
           "path": "test/cases/43_plan_command.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4778_plan_evidence_records_a_named_trunk_commit",
+          "path": "test/cases/4778_plan_evidence_records_a_named_trunk_commit.sh",
           "category": "e2e"
         },
         {
@@ -18654,10 +18723,23 @@
       "id": "scope",
       "page": "/evidence/commands/scope/",
       "programs": [
-        "native"
+        "native",
+        "shell"
       ],
       "members": [],
       "routes": [
+        {
+          "via": "behaviour",
+          "test": "suite:2114_a_task_scope_is_widened_in_place",
+          "path": "test/cases/2114_a_task_scope_is_widened_in_place.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:2114_a_task_scope_is_widened_in_place",
+          "path": "test/cases/2114_a_task_scope_is_widened_in_place.sh",
+          "category": "e2e"
+        },
         {
           "via": "example",
           "test": "crate:cli_examples",
@@ -18666,7 +18748,14 @@
         }
       ],
       "mechanisms": [],
-      "findings": []
+      "findings": [
+        {
+          "code": "command_in_two_programs",
+          "severity": "warning",
+          "subject": "command:scope",
+          "message": "the word `scope` is a public command of the shell tool and a command path of the executable: its behaviour and negative routes come from the shell tool's case headers, its example route from the executable's documented examples, and one page shows both"
+        }
+      ]
     },
     "command:search": {
       "kind": "command",
@@ -20738,6 +20827,7 @@
         "command:check",
         "command:finish",
         "command:question",
+        "command:scope",
         "command:start",
         "rule:majordomus.blocker-resolution",
         "rule:majordomus.define-done-first",
@@ -20752,7 +20842,8 @@
         "use_case:catch-an-agent-that-says-it-is-done",
         "use_case:know-whether-this-work-is-finished",
         "use_case:prove-what-a-task-owed-before-calling-it-done",
-        "use_case:say-what-reached-the-remote-and-what-did-not"
+        "use_case:say-what-reached-the-remote-and-what-did-not",
+        "use_case:widen-a-scope-the-work-outgrew"
       ],
       "routes": [],
       "mechanisms": [],
@@ -26530,6 +26621,29 @@
       ],
       "findings": []
     },
+    "rule:project.every-page-carries-its-share-contract": {
+      "kind": "rule",
+      "id": "project.every-page-carries-its-share-contract",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:4864_every_page_carries_its_share_contract",
+          "path": "test/cases/4864_every_page_carries_its_share_contract.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/4864_every_page_carries_its_share_contract.sh",
+            ".ai/repo/rules/project/every-page-carries-its-share-contract.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [
+        "scripts/lib/share-check.test.mjs"
+      ],
+      "findings": []
+    },
     "rule:project.every-wait-is-bounded": {
       "kind": "rule",
       "id": "project.every-wait-is-bounded",
@@ -26708,6 +26822,39 @@
         }
       ],
       "mechanisms": [],
+      "findings": []
+    },
+    "rule:project.hand-written-links-resolve": {
+      "kind": "rule",
+      "id": "project.hand-written-links-resolve",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:4832_hand_written_links_resolve",
+          "path": "test/cases/4832_hand_written_links_resolve.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/4832_hand_written_links_resolve.sh",
+            ".ai/repo/rules/project/hand-written-links-resolve.v1.md"
+          ]
+        },
+        {
+          "via": "rule",
+          "test": "suite:59_reference_integrity",
+          "path": "test/cases/59_reference_integrity.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/59_reference_integrity.sh",
+            ".ai/repo/rules/project/hand-written-links-resolve.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [
+        "scripts/ci/reference-check"
+      ],
       "findings": []
     },
     "rule:project.homepage-tells-a-declared-story": {
@@ -30435,6 +30582,30 @@
       "mechanisms": [],
       "findings": []
     },
+    "use_case:widen-a-scope-the-work-outgrew": {
+      "kind": "use_case",
+      "id": "widen-a-scope-the-work-outgrew",
+      "status": "active",
+      "page": "/evidence/use-cases/widen-a-scope-the-work-outgrew/",
+      "programs": [],
+      "members": [
+        "claim:scope-enforcement",
+        "claim:scoped-task",
+        "command:check",
+        "command:scope",
+        "rule:majordomus.scope-integrity",
+        "rule:majordomus.state-consistency"
+      ],
+      "routes": [
+        {
+          "via": "scenario",
+          "path": ".ai/repo/use-cases/widen-a-scope-the-work-outgrew.md",
+          "category": "scenario"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "use_case:work-on-a-branch-in-its-canonical-worktree": {
       "kind": "use_case",
       "id": "work-on-a-branch-in-its-canonical-worktree",
@@ -30563,6 +30734,7 @@
     "crate:ui_shared_scope",
     "crate:worktree",
     "suite:09_site_mobile_first",
+    "suite:1017_the_installer_installs_what_the_libc_can_load",
     "suite:1023_a_branch_cannot_widen_the_mesh_trust",
     "suite:1024_an_installed_release_serves_a_foreign_repository",
     "suite:102_completion_shell",
@@ -30822,7 +30994,6 @@
     "suite:575_nothing_runs_perl",
     "suite:593_generation_states_its_subject",
     "suite:599_a_silent_check_is_not_a_pass",
-    "suite:59_reference_integrity",
     "suite:617_a_case_can_name_what_it_covers",
     "suite:620_mcp_tools_are_invoked_and_answer",
     "suite:623_a_ref_verdict_needs_the_refs",

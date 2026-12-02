@@ -9,14 +9,18 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [the-mesh-is-operated-from-any-device](https://majordomus.dev/plan/the-mesh-is-operated-from-any-device/) | BLOCKED | 0/1 | 0 | 1 | 0 | 0 | 0 | From a phone, a desktop or a Claude Code session the owner sees which nodes, sessions and tasks are live, what is blocked and why, and performs an authorised action whose result and evidence come back live; the page is a client of the persistent runtime, so closing it or ending a session loses nothing and changes nothing. |
+| [the-mesh-is-operated-from-any-device](https://majordomus.dev/plan/the-mesh-is-operated-from-any-device/) | PLANNED | 0/2 | 1 | 1 | 0 | 0 | 0 | From a phone, a desktop or a Claude Code session the owner sees which nodes, sessions and tasks are live, what is blocked and why, and performs an authorised action whose result and evidence come back live; the page is a client of the persistent runtime, so closing it or ending a session loses nothing and changes nothing. |
 
 ## Issues
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
 | [I3181](https://majordomus.dev/plan/i3181/) | BLOCKED | 2 | I3138, I3222 | A change made on another node reaches every open page by push, and a gap is refetched |
+| [I4893](https://majordomus.dev/plan/i4893/) | READY | 0 | — | A mesh page refused to a LAN-address caller names the loopback URL that shows it |
 
 ## Findings
 
-None about this milestone or its issues.
+| level | code | subject | message |
+|---|---|---|---|
+| WARN | `scope_conflict` | `I4893` | shares docs/UI.md with I4896; they may not run concurrently |
+| WARN | `scope_conflict` | `I4893` | shares docs/UI.md with I4903; they may not run concurrently |

@@ -1,0 +1,47 @@
+id: I4881
+milestone: the-ui-implements-through-the-mesh
+title: "A confirmed Implement is placed on this node or on a peer that asked, with room under the floors and claims, and a worker adapter runs it within its bounds until its evidence and pushed branch"
+slug: the-click-is-placed-on-the-mesh
+priority: p1
+profile: deep-work
+parallel_safe: false
+serves:
+  - "any-work-is-implemented-from-the-ui-through-the-mesh#the-click-is-placed-on-the-mesh"
+objective: "Give devtask.implement a placement step and a worker. Placement is one pure, read-only function with property cases (I4827) over the candidates this node and the peers that asked for work; it reads liveness and version from mesh.nodes and the nodes' outcome records (I4817; no channel of its own), free disk against the floor and the builder count against the limit from the one machine-readable source I3825 and I4006 establish, available memory against the memory gate (I4829's min_available_mem_gib), and the issue's exclusive claim, and it answers the chosen candidate or a refusal naming the node at its limit (I4876's form). The worker adapter declared beside its provider in share/providers.yaml, revived from I3982's worker/mod.rs on a8ff99d9694, runs headless in the issue's worktree within the per-run and per-fan-out token and cost bounds read from policy data, shown in I4880's confirmation preview and enforced by the adapter. Provider and forge credentials stay in the environment of the node that runs the work, never in an input, an event or the journal. The run ends by running the issue's validation, recording it as evidence (revived from I3986) and pushing the branch; opening the pull request is a separate delivery execution the page offers (ADR 0225 decision 6, done is not delivered). Tests use a fixture worker adapter and a fixture forge (a local bare remote and a stub pull-request API), never a provider."
+why: "The owner's order asks that the mesh, nodes and peers are used automatically. Today devtask.implement over HTTP answers pending (capability/builtin/devtask.rs:774-791), nothing places work on a node (docs/MESH.md:26-28, execution/engine.rs:18-21), no headless worker is ever started (only economics/runner.rs launches a harness, for benchmarks), and the 35 GiB floor is held by hand (lib/rust_bin.sh:546 defaults to 5 GiB; the rule waits on I3825)."
+current_state: "Verified on ce920ad21fc: offload's host choice (offload/host.rs:55-109) is the only machine choice and serves derives only; the builder limit is enforced for local builds (lib/rust_bin.sh:623, :680-701); the memory gate and the hub's outcome records are on branches (pull request 3224, feature/the-hub-broadcasts-its-update); src/worker does not exist on master."
+desired_state: "A confirmed Implement from I4880 runs on the chosen candidate under the issue's claim and within its bounds, ending with its evidence and pushed branch, or is refused with the node and the limit named; with no adapter available the execution stays queued and says why."
+scope:
+  - "apps/majordomus-cli/src/capability/builtin/devtask.rs"
+  - "apps/majordomus-cli/src/execution/placement.rs"
+  - "apps/majordomus-cli/src/worker"
+  - "share/providers.yaml"
+  - ".ai/repo/policy.yaml"
+  - "test/fixtures/forge"
+  - "apps/majordomus-cli/tests/dispatch_place.rs"
+  - ".ai/repo/project/issues/I4881.yaml"
+non_scope:
+  - "Placement on a remote node that did not ask for work (I4891)"
+  - "A placement optimiser over cost history"
+  - "Streaming the worker's output to the browser (I4882)"
+  - "Defining the floors; they are read from I3825's and I4006's source"
+depends_on:
+  - "I4880"
+  - "I4003"
+  - "I4006"
+  - "I3825"
+acceptance_criteria:
+  - "Placement's property cases show it never chooses a candidate below the floor, above the memory gate, at the builder limit or holding a conflicting claim, and that it names the node and the limit when it refuses"
+  - "Changing the floor or the limit in their one source changes the choice with no code change"
+  - "A confirmed Implement with the fixture adapter runs in the issue's worktree, holds the issue's exclusive claim while it runs and releases it when it ends"
+  - "A run that reaches its token or cost bound is stopped and says which bound; the preview showed the bound before the start"
+  - "The run ends with the issue's validation recorded as evidence and the branch pushed to the fixture forge; the delivery execution opens the pull request on the fixture forge; nothing merges"
+  - "A planted credential in the node's environment never appears in the execution's input, events or journal"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test dispatch_place"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib worker"
+  - "majordomus plan validate"
+evidence_required:
+  - "apps/majordomus-cli/tests/dispatch_place.rs"
+created_at: 2026-11-30
+updated_at: 2026-11-30

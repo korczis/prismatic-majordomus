@@ -1,0 +1,36 @@
+id: I4883
+milestone: the-ui-implements-through-the-mesh
+title: "A reload or a late viewer replays a run's events from I4480's journal past the memory bound, then follows live, and a dropped range is named"
+slug: the-output-is-persisted-and-replayed
+priority: p1
+profile: implementation
+parallel_safe: true
+serves:
+  - "any-work-is-implemented-from-the-ui-through-the-mesh#the-output-is-persisted-and-replayed"
+objective: "Build on the execution journal I4480 writes under .ai/local/state/executions/ (it appends each accepted execution and each event and bounds the journal): make /events?after=<seq> and the run panel read past the in-memory bound from that journal, so a reload or a viewer that joins late replays from the first kept event and then follows live with no gap and no duplicate at the seam; report a range the bound dropped as truncated with its sequence numbers; and bound the kept events per execution, so one long run cannot evict the others. This issue writes no second journal."
+why: "The owner's order asks for persistence. The store keeps a bounded number of events in memory only (execution/store.rs:1-11, :38, :961); I4480 makes them survive a restart through executions.events, but the WebSocket and the page do not read past the memory bound."
+current_state: "Verified on ce920ad21fc: retained events are memory-only; I4480 is planned behind I4001 in the-runtime-supervises-itself; /events replays only what memory holds."
+desired_state: "After a reload, a late join or a server restart, a run's page shows every kept event, then the live ones, and names any dropped range."
+scope:
+  - "apps/majordomus-cli/src/http/events.rs"
+  - "apps/majordomus-cli/src/execution/store.rs"
+  - "share/ui/socket.js"
+  - "apps/majordomus-cli/tests/execution_event_journal.rs"
+  - ".ai/repo/project/issues/I4883.yaml"
+non_scope:
+  - "The journal itself and the unknown-outcome answer across a restart (I4480)"
+  - "Shipping events off the machine"
+depends_on:
+  - "I4480"
+acceptance_criteria:
+  - "A run that emitted more events than the memory bound replays all kept events through /events?after=0, in order, with no duplicate at the seam with the live stream"
+  - "After a server restart the run's page shows its kept events before its recovered state"
+  - "The kept events are bounded per execution, and a dropped range is reported as truncated with its sequence numbers on the WebSocket and on the page"
+  - "Every new line of Rust and browser JavaScript is run by a test, and the step this issue adds to I4888's walk passes"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test execution_event_journal"
+  - "majordomus plan validate"
+evidence_required:
+  - "apps/majordomus-cli/tests/execution_event_journal.rs"
+created_at: 2026-11-30
+updated_at: 2026-11-30

@@ -9,13 +9,14 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [ordinary-commands-never-build](https://majordomus.dev/plan/ordinary-commands-never-build/) | DONE | 1/1 | 0 | 0 | 0 | 0 | 0 | Every entry path and every gate calls the tree's executable, a missing or stale one fails fast naming the explicit build or answers through a release whose generation matches, and no caller passes silently. |
+| [ordinary-commands-never-build](https://majordomus.dev/plan/ordinary-commands-never-build/) | ACTIVE | 1/2 | 1 | 0 | 0 | 0 | 0 | Every entry path and every gate calls the tree's executable, a missing or stale one fails fast naming the explicit build or answers through a release whose generation matches, and no caller passes silently. |
 
 ## Issues
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
 | [I3957](https://majordomus.dev/plan/i3957/) | DONE | 0 | — | No entry path or gate builds: the launcher, the gates, the test harness and the just bridge call the tree's executable and fail fast or use a release of the same generation |
+| [I4914](https://majordomus.dev/plan/i4914/) | READY | 0 | — | A MAJORDOMUS_BIN that reaches a launcher is refused at once, on every path that runs it |
 
 ## Findings
 

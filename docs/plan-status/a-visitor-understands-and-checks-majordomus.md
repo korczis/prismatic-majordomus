@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-visitor-understands-and-checks-majordomus](https://majordomus.dev/plan/a-visitor-understands-and-checks-majordomus/) | ACTIVE | 6/9 | 2 | 0 | 1 | 0 | 0 | The hero links every recorded refusal and the challenge, every problem and step leads to its derived features and evidence, and the published page is probed after deploy. |
+| [a-visitor-understands-and-checks-majordomus](https://majordomus.dev/plan/a-visitor-understands-and-checks-majordomus/) | ACTIVE | 7/16 | 5 | 4 | 0 | 0 | 0 | The hero links every recorded refusal and the challenge, every problem and step leads to its derived features and evidence, and the published page is probed after deploy. |
 
 ## Issues
 
@@ -22,14 +22,21 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3224](https://majordomus.dev/plan/i3224/) | DONE | 1 | I2745 | Every problem and every step on the homepage leads to the feature and evidence behind it, with the maturity the product model derives |
 | [I3324](https://majordomus.dev/plan/i3324/) | DONE | 2 | I3223 | After every deploy the published homepage's hero choices are probed and found reachable |
 | [I3843](https://majordomus.dev/plan/i3843/) | READY | 1 | I3134 | The homepage title says the product sentence as declared, and in Czech on the Czech homepage |
-| [I4530](https://majordomus.dev/plan/i4530/) | ACTIVE | 0 | — | The live site is probed in a real browser after every deploy and release, and the deploy is held to what it shows |
+| [I4530](https://majordomus.dev/plan/i4530/) | DONE | 0 | — | The live site is probed in a real browser after every deploy and release, and the deploy is held to what it shows |
+| [I4869](https://majordomus.dev/plan/i4869/) | READY | 0 | — | Every published page carries a complete share contract in its head, and site-check refuses a page that does not |
+| [I4870](https://majordomus.dev/plan/i4870/) | BLOCKED | 1 | I4869 | Each sharable landing page has its own share card and every other page its section's, rendered deterministically at build time |
+| [I4871](https://majordomus.dev/plan/i4871/) | BLOCKED | 1 | I4869 | Content pages carry JSON-LD derived from their head, in the page's own language |
+| [I4872](https://majordomus.dev/plan/i4872/) | BLOCKED | 1 | I4869 | The mounts other generators write carry the site's share contract: rustdoc, the Cockpit and UI snapshots |
+| [I4873](https://majordomus.dev/plan/i4873/) | READY | 0 | — | The README and the homepage lead with the problem, the refusal and the first check, and say what Majordomus does not guarantee |
+| [I4879](https://majordomus.dev/plan/i4879/) | BLOCKED | 1 | I4869 | The share gate refuses what a review of I4869 found it let through |
+| [I4896](https://majordomus.dev/plan/i4896/) | READY | 0 | — | The published mesh snapshot leads to the live view |
 | [I4905](https://majordomus.dev/plan/i4905/) | READY | 0 | — | Which built page is indexable is decided once, and the sitemap writer, homepage-check and the share-contract check all read that one decision |
 
 ## Findings
 
 | level | code | subject | message |
 |---|---|---|---|
-| WARN | `scope_conflict` | `I4530` | shares .github/workflows/pages.yml with I4532; they may not run concurrently |
-| WARN | `scope_conflict` | `I4530` | shares .github/workflows/pages.yml with I4533; they may not run concurrently |
-| WARN | `scope_conflict` | `I4530` | shares .github/workflows/pages.yml with I4569; they may not run concurrently |
-| WARN | `scope_conflict` | `I4530` | shares .github/workflows/pages.yml with I4921; they may not run concurrently |
+| WARN | `scope_conflict` | `I4869` | shares .ai/repo/project/intents/a-visitor-understands-and-checks-majordomus.yaml with I4895; they may not run concurrently |
+| WARN | `scope_conflict` | `I4869` | shares scripts/lib/site-i18n.mjs with I4905; they may not run concurrently |
+| WARN | `scope_conflict` | `I4873` | shares site/data/marketing.toml with I4895; they may not run concurrently |
+| WARN | `scope_conflict` | `I4896` | shares docs/UI.md with I4903; they may not run concurrently |
