@@ -1,7 +1,7 @@
 +++
 title = "A worker reclaims only what it owns, and every deleting sweep asks one liveness predicate"
 description = "A worker reclaims only what it owns, and every deleting sweep asks one liveness predicate"
-weight = 152
+weight = 153
 [extra]
 kind = "rule"
 slug = "project-reclaim-only-what-you-own-2"
