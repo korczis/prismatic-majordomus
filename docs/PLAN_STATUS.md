@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `071c8df2d46c`.
+Generated from canonical inputs `c2f34c4b0a3a`.
 
 ## Milestones
 
@@ -130,7 +130,7 @@ Generated from canonical inputs `071c8df2d46c`.
 | [the-session-domain-is-written-once](https://majordomus.dev/plan/the-session-domain-is-written-once/) | ACTIVE | 1/10 | 2 | 7 | 0 | 0 | 0 | Each lifecycle transition has one implementation in the typed domain; the shell commands keep their arguments, output and exit codes and delegate; a closed record states whether it is complete. | [`plan-status/the-session-domain-is-written-once.md`](plan-status/the-session-domain-is-written-once.md) |
 | [the-ui-runs-and-explains](https://majordomus.dev/plan/the-ui-runs-and-explains/) | PLANNED | 0/7 | 3 | 4 | 0 | 0 | 0 | I3225, I3226, I3227, I3228, I3229 and I3230 close these gaps on the existing screens. | [`plan-status/the-ui-runs-and-explains.md`](plan-status/the-ui-runs-and-explains.md) |
 | [the-ui-works-on-a-phone](https://majordomus.dev/plan/the-ui-works-on-a-phone/) | PLANNED | 0/4 | 2 | 2 | 0 | 0 | 0 | The narrow-screen menu behaves as one tested component on /ui and /cockpit, the audit refuses a control a thumb cannot hit, the dense screens have a phone projection, and the IDD loop is accepted at the floor width. | [`plan-status/the-ui-works-on-a-phone.md`](plan-status/the-ui-works-on-a-phone.md) |
-| [truthful-plan-surfaces](https://majordomus.dev/plan/truthful-plan-surfaces/) | ACTIVE | 25/55 | 24 | 5 | 0 | 1 | 0 | Every plan surface draws every milestone in the graph's order, each issue with its declared status beside the delivery stage inferred from branches, pull requests, merges, tags and the published site; a merged but unrecorded issue turns the trunk red past a window; no milestone carries a typed version; every relationship is a drawn, clickable diagram; every code block is highlighted by one engine with one token-derived palette. | [`plan-status/truthful-plan-surfaces.md`](plan-status/truthful-plan-surfaces.md) |
+| [truthful-plan-surfaces](https://majordomus.dev/plan/truthful-plan-surfaces/) | ACTIVE | 26/55 | 23 | 5 | 0 | 1 | 0 | Every plan surface draws every milestone in the graph's order, each issue with its declared status beside the delivery stage inferred from branches, pull requests, merges, tags and the published site; a merged but unrecorded issue turns the trunk red past a window; no milestone carries a typed version; every relationship is a drawn, clickable diagram; every code block is highlighted by one engine with one token-derived palette. | [`plan-status/truthful-plan-surfaces.md`](plan-status/truthful-plan-surfaces.md) |
 | [two-folder-integration](https://majordomus.dev/plan/two-folder-integration/) | ACTIVE | 3/31 | 2 | 26 | 0 | 0 | 0 | Adoption is a reconciliation, not a template copy. One typed repository model is discovered once and every consumer reads it. A desired integration is computed from that model, diffed against what the repository actually holds, and applied as the smallest mutation that closes the gap — with everything Majordomus owns living under `.ai/` and `.majordomus/`, and anything outside those two namespaces reduced to a small managed bridge whose ownership is recorded. Running the reconciliation twice changes nothing the second time, and uninstalling gives back exactly what was taken and nothing a person authored. | [`plan-status/two-folder-integration.md`](plan-status/two-folder-integration.md) |
 | [web-sign-in](https://majordomus.dev/plan/web-sign-in/) | PLANNED | 0/8 | 1 | 7 | 0 | 0 | 0 | One canonical identity-provider kind under .ai/repo/identity/providers/ describes each provider as data: its issuer, its endpoints or its discovery document, the scopes requested, the claim that carries a stable subject and the environment variable names its credentials arrive in. A single OpenID-Connect-shaped flow in the executable serves every provider in that directory; Google and Facebook are two objects, not two code paths. Sessions are cookie-borne, signed, short and revocable; identity is attached to a request once, in the router, and every surface — HTTP, Cockpit, OpenAPI, MCP — reads it from the same place. The capability registry's effect classification, not a per-route list, decides what an anonymous reader may do, and the OpenAPI document and the Cockpit both state that decision because both project it from the registry. Striking a provider is deleting one file and regenerating. | [`plan-status/web-sign-in.md`](plan-status/web-sign-in.md) |
 | [what-a-workspace-decides-reaches-the-repository-with-its-source](https://majordomus.dev/plan/what-a-workspace-decides-reaches-the-repository-with-its-source/) | BLOCKED | 0/2 | 0 | 2 | 0 | 0 | 0 | The owner thinks aloud in the ChatGPT project. What the owner decides there is read into this checkout's own store, promoted by a person into intents, ADRs, milestones, issues and knowledge, and every promoted record names the conversation and message it came from, so that from the UI one click opens that message for the operator who holds the store, while the public repository and site carry only the reference. | [`plan-status/what-a-workspace-decides-reaches-the-repository-with-its-source.md`](plan-status/what-a-workspace-decides-reaches-the-repository-with-its-source.md) |
@@ -569,13 +569,12 @@ Generated from canonical inputs `071c8df2d46c`.
 - `I4863` (a-second-adopter-is-served, wave 0) — An unevidenced skill's hint gives the whole recording recipe, with its case filled in
 - `I4864` (a-session-proceeds-through-the-mesh, wave 0) — A build host's Rust slots have one owner: every cargo job on a declared offload host holds an exclusive mesh claim on one of the host's slots, a waiter is queued, and offload probe shows the holders
 - `I4865` (the-session-domain-is-written-once, wave 0) — A handover can be closed or superseded: `handover close <record> --because <commit|pr|issue>` marks it superseded without deleting it, and context, the brief and `handover --resolve` stop surfacing it
-- `I4951` (truthful-plan-surfaces, wave 3) — A pull request landed in a combined top is judged planning by its own changes, not by the train's merge
 - `I4952` (development-runtime, wave 1) — A server that follows a superseded one serves its address, or says why not
 
 
 ## Findings
 
-12487 finding(s), each on the page of the milestone its subject is or belongs to:
+12484 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
@@ -614,7 +613,7 @@ Generated from canonical inputs `071c8df2d46c`.
 | [`command-and-deployment-criteria-are-judged`](plan-status/command-and-deployment-criteria-are-judged.md) | 7 |
 | [`delivery-economics-are-measured-over-declared-windows`](plan-status/delivery-economics-are-measured-over-declared-windows.md) | 1 |
 | [`derived-data-integrity`](plan-status/derived-data-integrity.md) | 41 |
-| [`development-runtime`](plan-status/development-runtime.md) | 890 |
+| [`development-runtime`](plan-status/development-runtime.md) | 889 |
 | [`every-session-joins-the-mesh`](plan-status/every-session-joins-the-mesh.md) | 41 |
 | [`every-sessions-usage-is-observed`](plan-status/every-sessions-usage-is-observed.md) | 59 |
 | [`every-surface-follows-what-changed`](plan-status/every-surface-follows-what-changed.md) | 20 |
@@ -653,6 +652,6 @@ Generated from canonical inputs `071c8df2d46c`.
 | [`the-session-domain-is-written-once`](plan-status/the-session-domain-is-written-once.md) | 8 |
 | [`the-ui-runs-and-explains`](plan-status/the-ui-runs-and-explains.md) | 19 |
 | [`the-ui-works-on-a-phone`](plan-status/the-ui-works-on-a-phone.md) | 16 |
-| [`truthful-plan-surfaces`](plan-status/truthful-plan-surfaces.md) | 288 |
+| [`truthful-plan-surfaces`](plan-status/truthful-plan-surfaces.md) | 286 |
 | [`two-folder-integration`](plan-status/two-folder-integration.md) | 13 |
 | [`web-sign-in`](plan-status/web-sign-in.md) | 55 |

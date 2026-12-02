@@ -88110,6 +88110,8 @@
             "A code-changing pull request that landed through the same octopus merge still makes the issue it names merged",
             "plan drift on the trunk no longer reports I2148 or I3915 as merged_not_recorded through #1233 or #1858"
           ],
+          "completed_at": "2026-12-02T09:31:34Z",
+          "completed_event": "sha256:50ce348daaecb6d2223076113b42b4245bf91ee254271e2935e0ad164a1ca32a",
           "created_at": "2026-12-01",
           "depends_on": [
             "I2749"
@@ -88132,12 +88134,16 @@
             "docs/PLANNING.md"
           ],
           "slug": "a-train-member-is-judged-planning-by-its-own-changes",
-          "updated_at": "2026-12-01",
+          "started_at": "2026-12-02T00:41:44Z",
+          "started_event": "sha256:e6e8a78aaae6d5564d38aac3a58b4ee0d21f39732ed28b0229e4168169a35f42",
+          "updated_at": "2026-12-02T09:31:34Z",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test plan_delivery",
             "bash test/run.sh 3100_an_issue_delivery_is_inferred 3101_merged_work_unrecorded_is_drift",
             "majordomus plan drift --format json"
-          ]
+          ],
+          "verified_at": "2026-12-02T08:42:08Z",
+          "verified_event": "sha256:db409e9853fbeaa0aa8aa8c99a3ec9a97b84c52b8d830adcfb02066475862f14"
         }
       },
       {

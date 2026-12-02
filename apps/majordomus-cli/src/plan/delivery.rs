@@ -46,6 +46,8 @@
 //! is never a merge proof (I2749). Each naming commit is read against its first parent, in
 //! one `git diff-tree --stdin` for all of them; the newest one passed over is reported as
 //! `planned`, so a reader sees why a commit naming the issue did not make it `merged`. A
+//! pull request that landed in a combined top is read by its own head against where it left
+//! the trunk, never by the train's octopus merge, whose change is every member's (I4951). A
 //! commit whose parent is unknown, or a read that fails, is never called planning: the
 //! answer can only be less wrong than it was, never newly wrong.
 //!
@@ -359,6 +361,9 @@ pub(crate) struct History {
     pub merges: Vec<MergeCommit>,
     /// Every commit that is not a merge, newest first.
     pub subjects: Vec<MergeCommit>,
+    /// Each merge's parents after the first: the heads it merged. A pull request's own merge
+    /// merged one head, its own; a combined top's octopus merged every member's (I4951).
+    pub merged_heads: BTreeMap<String, Vec<String>>,
 }
 
 /// Parse the output of `git log --format=%H%x00%ct%x00%P%x00%s%x00%b%x1e`: a commit with more
@@ -367,6 +372,7 @@ pub(crate) struct History {
 pub(crate) fn parse_history(text: &str) -> Option<History> {
     let mut head: Option<(String, u64)> = None;
     let (mut merges, mut subjects) = (Vec::new(), Vec::new());
+    let mut merged_heads = BTreeMap::new();
     for record in text.split(RECORD) {
         let mut f = record.trim_start_matches(['\n', '\r']).splitn(5, FIELD);
         // a split always yields a first field; an empty one is no commit
@@ -381,6 +387,8 @@ pub(crate) fn parse_history(text: &str) -> Option<History> {
         let body = f.next().unwrap_or_default();
         head.get_or_insert((commit.clone(), time));
         if parents.len() > 1 {
+            let heads = parents[1..].iter().map(|p| (*p).to_string()).collect();
+            merged_heads.insert(commit.clone(), heads);
             let (pull_request, branch, subject_title, is_pull) = merge_subject(subject);
             let title = if is_pull {
                 body.lines()
@@ -415,6 +423,7 @@ pub(crate) fn parse_history(text: &str) -> Option<History> {
         time,
         merges,
         subjects,
+        merged_heads,
     })
 }
 
@@ -536,8 +545,10 @@ pub(crate) struct Evidence {
     pub branches_read: bool,
     /// The merges naming each issue, newest first.
     pub merges: BTreeMap<String, Vec<(MergeCommit, &'static str)>>,
-    /// The commits among those that change only plan records and their projections.
-    pub planning: BTreeSet<String>,
+    /// The commits among those that change only plan records and their projections, each
+    /// with the parent it was read against: one commit can be a train member's head, read
+    /// from where its branch left the trunk, and its own commit, read from its parent (I4951).
+    pub planning: BTreeSet<(String, String)>,
     /// The first release containing a commit, by commit.
     pub first_release: BTreeMap<String, (String, String)>,
     /// The published version and where it was read; `None` when the publication was not read.
@@ -554,7 +565,11 @@ pub(crate) fn assess(issue: &PlanIssue, e: &Evidence) -> IssueDelivery {
         .map(Vec::as_slice)
         .unwrap_or_default()
         .iter()
-        .partition(|(m, _)| !e.planning.contains(&m.commit));
+        .partition(|(m, _)| {
+            !m.parent
+                .as_ref()
+                .is_some_and(|p| e.planning.contains(&(m.commit.clone(), p.clone())))
+        });
     let proof = |named: &[&(MergeCommit, &'static str)]| {
         named.first().map(|(m, via)| DeliveryMerge {
             commit: m.commit.clone(),
@@ -700,17 +715,47 @@ const PLANNING_PATHS: [&str; 2] = [
     ":(exclude,attr:merge=derived)",
 ];
 
-/// Which of `commits` (each with its first parent) change nothing outside
-/// [`PLANNING_PATHS`]. One `git diff-tree --stdin` reads every pair, and prints a commit's id
-/// only when its change reaches some other path; a commit with no known parent is never
-/// planning.
-fn planning_only(root: &Path, commits: &[(&str, &str)]) -> Result<BTreeSet<String>, String> {
+/// Which of `pairs` (a commit and the parent it is read against) change nothing outside
+/// [`PLANNING_PATHS`]. `git diff-tree --stdin` reads a batch of pairs and prints a commit's
+/// id only when its change reaches some other path; it prints the commit and not the parent,
+/// so one commit read against two parents (I4951) goes into separate batches. A commit with
+/// no known parent is never asked, and so never planning.
+fn planning_only(
+    root: &Path,
+    pairs: &[(&str, &str)],
+) -> Result<BTreeSet<(String, String)>, String> {
+    let mut batches: Vec<Vec<(&str, &str)>> = Vec::new();
+    for &(commit, parent) in pairs {
+        match batches
+            .iter_mut()
+            .find(|batch| batch.iter().all(|(c, _)| *c != commit))
+        {
+            Some(batch) => batch.push((commit, parent)),
+            None => batches.push(vec![(commit, parent)]),
+        }
+    }
+    let mut planning = BTreeSet::new();
+    for batch in &batches {
+        let changed = changes_outside_planning(root, batch)?;
+        planning.extend(
+            batch
+                .iter()
+                .filter(|(c, _)| !changed.contains(*c))
+                .map(|(c, p)| ((*c).to_string(), (*p).to_string())),
+        );
+    }
+    Ok(planning)
+}
+
+/// The commits of `pairs`, each named once, whose change against its parent reaches a path
+/// outside [`PLANNING_PATHS`], in one `git diff-tree --stdin`.
+fn changes_outside_planning(
+    root: &Path,
+    pairs: &[(&str, &str)],
+) -> Result<BTreeSet<String>, String> {
     use std::io::Write;
     use std::process::Stdio;
-    if commits.is_empty() {
-        return Ok(BTreeSet::new());
-    }
-    let input: String = commits.iter().map(|(c, p)| format!("{c} {p}\n")).collect();
+    let input: String = pairs.iter().map(|(c, p)| format!("{c} {p}\n")).collect();
     let mut args = vec!["diff-tree", "--stdin", "-r", "--name-only", "--", "."];
     args.extend(PLANNING_PATHS);
     let out = crate::git::read_only(root)
@@ -736,14 +781,54 @@ fn planning_only(root: &Path, commits: &[(&str, &str)]) -> Result<BTreeSet<Strin
         ));
     }
     // diff-tree prints commit ids, which are hex: a lossy reading loses nothing
-    let stdout = String::from_utf8_lossy(&out.stdout);
-    let printed: BTreeSet<&str> = stdout.lines().collect();
-    Ok(commits
-        .iter()
-        .map(|(c, _)| *c)
-        .filter(|c| !printed.contains(c))
+    Ok(String::from_utf8_lossy(&out.stdout)
+        .lines()
         .map(str::to_string)
         .collect())
+}
+
+/// Where a merged pull request the forge names landed in the history read: the commit that
+/// proves it, that commit's time, and what its change is read against (I4951).
+///
+/// A pull request merged by its own merge commit, one that merged its head and nothing else,
+/// is that merge read against its first parent; a squash or rebase commit is read against its
+/// parent. A pull request that landed in a combined top shares its merge commit with the
+/// other members (an octopus merges them all, and the forge names it for each), so that
+/// merge's change is every member's: the pull request is then its own head, at the merge's
+/// time, read against where it left the trunk, `merge_base(first parent, head)`. A head the
+/// history did not read, a base git cannot name, or a head the trunk held before the merge
+/// (#2386 in 8837bf40dd4) has no parent, and is never planning.
+/// `None` when neither the merge commit nor the head is in the history.
+fn forge_landing(
+    pr: &ObservedMergedPullRequest,
+    times: &BTreeMap<&str, (u64, Option<&String>)>,
+    merged_heads: &BTreeMap<String, Vec<String>>,
+    shared: &BTreeSet<&str>,
+    merge_base: impl Fn(&str, &str) -> Option<String>,
+) -> Option<(String, u64, Option<String>)> {
+    let merge = pr.merge_commit.as_str();
+    let Some(&(time, first)) = times.get(merge) else {
+        // a head that landed is one commit of it, and what that one commit changed says
+        // nothing about the rest
+        let &(time, _) = times.get(pr.head_sha.as_str())?;
+        return Some((pr.head_sha.clone(), time, None));
+    };
+    let own = match merged_heads.get(merge) {
+        None => true,
+        Some(heads) => !shared.contains(merge) && heads.as_slice() == [pr.head_sha.as_str()],
+    };
+    if own {
+        return Some((merge.to_string(), time, first.cloned()));
+    }
+    if !times.contains_key(pr.head_sha.as_str()) {
+        return Some((merge.to_string(), time, None));
+    }
+    // a head the trunk already held before this merge landed earlier, through a merge that
+    // did not name it: its base is itself, and an empty change would read as planning
+    let base = first
+        .and_then(|f| merge_base(f, &pr.head_sha))
+        .filter(|base| *base != pr.head_sha);
+    Some((pr.head_sha.clone(), time, base))
 }
 
 /// For each commit reachable from the releases, the first release (in version order) that
@@ -1097,7 +1182,7 @@ pub(crate) fn infer(
         ),
         _ => (rev, crate::peers::rfc3339(SystemTime::now())),
     };
-    let (all_merges, all_subjects) = (read.merges, read.subjects);
+    let (all_merges, all_subjects, merged_heads) = (read.merges, read.subjects, read.merged_heads);
     // The anticipated merge, at the commit read. A merge (the forge's test merge) is judged
     // against its first parent, the trunk. Any other commit is a head, one commit of the pull
     // request, and what that one commit changed says nothing about the rest (a last commit
@@ -1151,26 +1236,38 @@ pub(crate) fn infer(
             .chain(&all_subjects)
             .map(|c| (c.commit.as_str(), (c.time, c.parent.as_ref())))
             .collect();
+        // a merge commit the forge names for more than one pull request is a combined top's
+        let mut members: BTreeMap<&str, usize> = BTreeMap::new();
+        for pr in list.iter().filter(|pr| !pr.merge_commit.is_empty()) {
+            *members.entry(pr.merge_commit.as_str()).or_default() += 1;
+        }
+        let shared: BTreeSet<&str> = members
+            .into_iter()
+            .filter_map(|(m, n)| (n > 1).then_some(m))
+            .collect();
+        let merge_base = |a: &str, b: &str| {
+            git_ok(root, &["merge-base", "--end-of-options", a, b])
+                .map(|base| base.trim().to_string())
+                .filter(|base| !base.is_empty())
+        };
         for pr in list {
-            let landed = [pr.merge_commit.as_str(), pr.head_sha.as_str()]
-                .into_iter()
-                .find_map(|c| times.get(c).map(|t| (c, *t)));
-            let Some((commit, (time, parent))) = landed else {
+            let ids = named_by(Some(&pr.title), Some(&pr.head_ref), &declared, &slugs);
+            if ids.is_empty() {
+                continue;
+            }
+            let Some((commit, time, parent)) =
+                forge_landing(pr, &times, &merged_heads, &shared, merge_base)
+            else {
                 continue;
             };
-            // the merge's first parent reads the whole pull request; a head that landed is
-            // one commit of it, and what that one commit changed says nothing about the rest
-            let parent = (commit == pr.merge_commit)
-                .then(|| parent.cloned())
-                .flatten();
-            for (id, _) in named_by(Some(&pr.title), Some(&pr.head_ref), &declared, &slugs) {
+            for (id, _) in ids {
                 let named = merges.entry(id).or_default();
                 if named.iter().any(|(m, _)| m.commit == commit) {
                     continue;
                 }
                 named.push((
                     MergeCommit {
-                        commit: commit.to_string(),
+                        commit: commit.clone(),
                         time,
                         pull_request: Some(pr.number),
                         branch: Some(pr.head_ref.clone()),
@@ -1623,6 +1720,149 @@ mod tests {
         String::from_utf8(out.stdout).unwrap().trim().to_string()
     }
 
+    fn merged_pr(number: u64, head: &str, merge: &str) -> ObservedMergedPullRequest {
+        ObservedMergedPullRequest {
+            number,
+            title: format!("pull request {number}"),
+            head_ref: format!("branch-{number}"),
+            head_sha: head.to_string(),
+            merge_commit: merge.to_string(),
+            merged_at: "2026-12-01T00:00:00Z".to_string(),
+        }
+    }
+
+    #[test]
+    fn a_train_members_planning_pr_is_judged_by_its_own_change() {
+        // I4951: a records-only pull request and a code one land through one octopus merge,
+        // after the trunk moved on, and a third pull request is merged on its own
+        let dir = tempfile::tempdir().unwrap();
+        let d = dir.path();
+        let write = |path: &str, text: &str| {
+            let file = d.join(path);
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(file, text).unwrap();
+        };
+        let commit = |path: &str, text: &str, message: &str| {
+            write(path, text);
+            sh_git(d, &["add", "-A"]);
+            sh_git(d, &["commit", "-q", "-m", message]);
+            sh_git(d, &["rev-parse", "HEAD"])
+        };
+        sh_git(d, &["init", "-q", "-b", "trunk"]);
+        let base = commit("src/lib.rs", "fn a() {}\n", "base");
+        sh_git(d, &["checkout", "-q", "-b", "records"]);
+        let records = commit(".ai/repo/project/issues/I0001.yaml", "id: I0001\n", "plan");
+        sh_git(d, &["checkout", "-q", "-b", "code", &base]);
+        let code = commit("src/code.rs", "fn b() {}\n", "feat (I0002)");
+        sh_git(d, &["checkout", "-q", "trunk"]);
+        let moved = commit("src/other.rs", "fn c() {}\n", "trunk moves on");
+        sh_git(
+            d,
+            &["merge", "-q", "--no-ff", "-m", "train", "records", "code"],
+        );
+        let train = sh_git(d, &["rev-parse", "HEAD"]);
+        sh_git(d, &["checkout", "-q", "-b", "alone"]);
+        let alone = commit("src/alone.rs", "fn e() {}\n", "alone");
+        sh_git(d, &["checkout", "-q", "trunk"]);
+        sh_git(d, &["merge", "-q", "--no-ff", "-m", "own merge", "alone"]);
+        let own = sh_git(d, &["rev-parse", "HEAD"]);
+        let squash = commit("src/squash.rs", "fn f() {}\n", "squashed");
+
+        let h = history_of(d, "trunk").expect("a history");
+        assert_eq!(h.merged_heads[&train], [records.as_str(), code.as_str()]);
+        assert_eq!(h.merged_heads[&own], [alone.as_str()]);
+        let times: BTreeMap<&str, (u64, Option<&String>)> = h
+            .merges
+            .iter()
+            .chain(&h.subjects)
+            .map(|c| (c.commit.as_str(), (c.time, c.parent.as_ref())))
+            .collect();
+        let shared: BTreeSet<&str> = [train.as_str()].into();
+        let merge_base = |a: &str, b: &str| {
+            git_ok(d, &["merge-base", "--end-of-options", a, b]).map(|s| s.trim().to_string())
+        };
+        let land = |pr: &ObservedMergedPullRequest| {
+            forge_landing(pr, &times, &h.merged_heads, &shared, merge_base)
+        };
+        let train_time = times[train.as_str()].0;
+        assert_eq!(
+            times[train.as_str()].1,
+            Some(&moved),
+            "the train's first parent is the moved trunk"
+        );
+
+        let (r_commit, r_time, r_parent) = land(&merged_pr(1, &records, &train)).unwrap();
+        let (c_commit, _, c_parent) = land(&merged_pr(2, &code, &train)).unwrap();
+        assert_eq!(
+            (r_commit.as_str(), r_time, r_parent.as_deref()),
+            (records.as_str(), train_time, Some(base.as_str())),
+            "a train member is its own head, at the train's time, read from where it left the trunk"
+        );
+        assert_eq!(
+            (c_commit.as_str(), c_parent.as_deref()),
+            (code.as_str(), Some(base.as_str()))
+        );
+        assert_eq!(
+            land(&merged_pr(3, &alone, &own)).unwrap(),
+            (own.clone(), times[own.as_str()].0, Some(train.clone())),
+            "a pull request's own merge is read against its first parent"
+        );
+        assert_eq!(
+            land(&merged_pr(4, "unknown", &squash))
+                .unwrap()
+                .2
+                .as_deref(),
+            Some(own.as_str()),
+            "a squash commit is the pull request's own change, read against its parent"
+        );
+        assert_eq!(
+            land(&merged_pr(5, &code, "not-in-history")).unwrap(),
+            (code.clone(), times[code.as_str()].0, None),
+            "a head that landed without its merge is one commit of it, and never planning"
+        );
+        assert_eq!(land(&merged_pr(6, "nope", "nada")), None);
+        assert_eq!(
+            land(&merged_pr(7, "unread-head", &train)).unwrap(),
+            (train.clone(), train_time, None),
+            "a member whose head the history did not read is the train, and never planning"
+        );
+        assert_eq!(
+            land(&merged_pr(8, &base, &train)).unwrap(),
+            (base.clone(), train_time, None),
+            "a member the trunk already held is no empty change, and never planning"
+        );
+        let own_alone: BTreeSet<&str> = BTreeSet::new();
+        assert_eq!(
+            forge_landing(
+                &merged_pr(1, &records, &train),
+                &times,
+                &h.merged_heads,
+                &own_alone,
+                merge_base
+            )
+            .unwrap()
+            .0,
+            records,
+            "an octopus is a combined top even when the forge names only one of its members"
+        );
+
+        let pairs = [
+            (r_commit.as_str(), r_parent.as_deref().unwrap()),
+            (c_commit.as_str(), c_parent.as_deref().unwrap()),
+            (train.as_str(), times[train.as_str()].1.unwrap().as_str()),
+            // the same commit read against another parent: the moved trunk's file is gone
+            (records.as_str(), moved.as_str()),
+        ];
+        let planning = planning_only(d, &pairs).unwrap();
+        assert_eq!(
+            planning,
+            [(records.clone(), base.clone())].into(),
+            "the records-only member planned; the code member and the train as a whole \
+             delivered; and one commit's verdict against one parent is not its verdict \
+             against another"
+        );
+    }
+
     #[test]
     fn the_live_trunk_is_the_remote_one_unless_the_local_one_is_ahead() {
         let dir = tempfile::tempdir().unwrap();
@@ -1768,7 +2008,8 @@ mod tests {
                 (commit("planned-first", 1), "subject"),
             ],
         );
-        e.planning = ["plans".to_string(), "planned-first".to_string()].into();
+        let pair = |c: &str| (c.to_string(), "p".to_string());
+        e.planning = [pair("plans"), pair("planned-first")].into();
         let d = assess(&issue("I0001", ""), &e);
         assert_eq!(d.stage, DeliveryStage::Merged);
         let merged = d.merged.unwrap();
@@ -1780,7 +2021,7 @@ mod tests {
         let planned = d.planned.unwrap();
         assert_eq!((planned.commit.as_str(), planned.merges), ("plans", 2));
 
-        e.planning.insert("delivers".into());
+        e.planning.insert(pair("delivers"));
         let d = assess(&issue("I0001", ""), &e);
         assert_eq!(
             (d.stage, d.merged),

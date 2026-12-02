@@ -29,4 +29,18 @@ validation:
 evidence_required:
   - "train_member_planning_is_not_delivery"
 created_at: 2026-12-01
-updated_at: 2026-12-01
+updated_at: 2026-12-02T09:31:34Z
+started_at: 2026-12-02T00:41:44Z
+started_event: sha256:e6e8a78aaae6d5564d38aac3a58b4ee0d21f39732ed28b0229e4168169a35f42
+verified_at: 2026-12-02T08:42:08Z
+verified_event: sha256:db409e9853fbeaa0aa8aa8c99a3ec9a97b84c52b8d830adcfb02066475862f14
+completed_at: 2026-12-02T09:31:34Z
+completed_event: sha256:50ce348daaecb6d2223076113b42b4245bf91ee254271e2935e0ad164a1ca32a
+evidence:
+  - covers: "train_member_planning_is_not_delivery"
+    type: test
+    command: "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib plan::delivery"
+    result: "pass"
+    artifact: "/private/tmp/claude-501/-Users-korczis-dev-prismatic-majordomus/f2ea8dfd-cefd-4a21-a4dc-be20e3ab6487/scratchpad/I4951-drift-compare.txt"
+    commit: ea535a62923d5ca3614eb308ad9444a708fa2eae
+    recorded_at: 2026-12-02T09:13:49Z
