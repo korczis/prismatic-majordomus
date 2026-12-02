@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "7451c98958f1eeff23f8bb3f21141e9dcef7781d3b74a4fa2b5c20a6f5500459",
+    "fingerprint": "a7fc6410ec817fa88746232ff6a76ded7579a772653d90d92361f51f3359f405",
     "summary": {
-      "total": 4248,
+      "total": 4249,
       "builtin": 235,
-      "declarative": 4013,
+      "declarative": 4014,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 4013
+        "resource": 4014
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 4023
+        "implemented": 4024
       },
       "mcp_tools": 219,
-      "mcp_resources": 4071,
+      "mcp_resources": 4072,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 722,
+        "capabilities": 723,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "5b2b49592347270f3e8df2d1c039a74e07b702e3f0ed1ce0c28ec5638ec26eeb",
+    "fingerprint": "d798987c80032e45b6048609f7acec92bd5a706688dfe3a579e8c57951ba02d5",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100900,7 +100900,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 722,
+      "test": 723,
       "use-case": 50,
       "workspace": 1
     },
@@ -108473,7 +108473,7 @@
         "title": "MCP surface — `majordomus mcp`",
         "path": "docs/MCP.md",
         "source_class": "document",
-        "bytes": 86566
+        "bytes": 86902
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -108563,7 +108563,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 155023
+        "bytes": 154862
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -111646,7 +111646,7 @@
         "identity": "bin/majordomus",
         "path": "bin/majordomus",
         "source_class": "entrypoint",
-        "bytes": 17387
+        "bytes": 17720
       },
       {
         "uri": "majordomus://implementation/bin/majordomus-cli",
@@ -111790,7 +111790,7 @@
         "identity": "lib/doctor.sh",
         "path": "lib/doctor.sh",
         "source_class": "library",
-        "bytes": 121666
+        "bytes": 125452
       },
       {
         "uri": "majordomus://implementation/lib/doctrine.sh",
@@ -124805,7 +124805,7 @@
         "path": ".ai/repo/project/issues/I4323.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4579
+        "bytes": 5507
       },
       {
         "uri": "majordomus://issue/I4324",
@@ -142416,6 +142416,14 @@
         "bytes": 7105
       },
       {
+        "uri": "majordomus://test/test/cases/4323_a_full_disk_is_one_finding.sh",
+        "kind": "test",
+        "identity": "test/cases/4323_a_full_disk_is_one_finding.sh",
+        "path": "test/cases/4323_a_full_disk_is_one_finding.sh",
+        "source_class": "case",
+        "bytes": 3459
+      },
+      {
         "uri": "majordomus://test/test/cases/4324_a_worktree_whose_work_is_in_trunk_is_finished.sh",
         "kind": "test",
         "identity": "test/cases/4324_a_worktree_whose_work_is_in_trunk_is_finished.sh",
@@ -145367,7 +145375,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 722
+      "objects": 723
     },
     {
       "name": "use-case",
