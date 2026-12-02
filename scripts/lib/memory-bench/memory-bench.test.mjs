@@ -22,7 +22,9 @@ import { claudeArgs, fakeTransport, pool, usageOf, claudeTransport } from './llm
 import { runSuite } from './run.mjs';
 import { budgetSummary, buildReport, classify, renderMarkdown } from './report.mjs';
 import { executableIdentity, portablePath, portableText } from './identity.mjs';
-import { bestMajordomus, designOf, headline, pageData, renderPage } from './page.mjs';
+import {
+  bestMajordomus, designOf, headline, pageData, renderPage, reproduce, wholeHistory,
+} from './page.mjs';
 
 const README = `# x
 
@@ -517,7 +519,9 @@ test('the page states only what the report derives, and escapes what it embeds',
   assert.equal(h.adapter, best.adapter.name);
   assert.equal(h.e2e.f1, best.f1.mean);
   for (const r of report.results) {
-    if (r.suite === 'end_to_end' && r.adapter.kind === 'majordomus') assert.ok(r.f1.mean <= h.e2e.f1);
+    if (r.suite === 'end_to_end' && r.adapter.kind === 'majordomus' && !wholeHistory(r)) {
+      assert.ok(r.f1.mean <= h.e2e.f1);
+    }
   }
   assert.ok(Math.abs(h.xmemory.f1 - 0.971) < 1e-9);
   assert.ok(Math.abs(h.xmemory.accuracy - 0.952) < 1e-9);
@@ -530,13 +534,30 @@ test('the page states only what the report derives, and escapes what it embeds',
   assert.match(renderPage(errored), /3 of \d+ reads errored and count as wrong/);
   ew.pooled.errors = 0;
   assert.doesNotMatch(renderPage(errored), /reads errored/);
+  // a result that handed over the whole history is never the headline, in either suite
+  for (const suite of ['end_to_end', 'splitwise']) {
+    for (const r of report.results.filter((x) => x.suite === suite && x.adapter.kind === 'majordomus')) {
+      if (wholeHistory(r)) assert.notEqual(r, bestMajordomus(report, suite));
+    }
+  }
+  assert.ok(report.results.some(wholeHistory), 'the recorded runs hold a whole-history result');
+  assert.equal(wholeHistory(best), false);
+  assert.match(h.finding, /the loss is in what retrieval hands over/);
   const eb = errored.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === h.adapter);
   eb.budget = { tokens: 1, mean_used: 1, fits_budget_share: 1, rungs: {} };
-  assert.match(headline(errored).finding, /reached by size, not a measure of retrieval/);
-  eb.budget = null;
-  assert.match(headline(errored).finding, /the loss is in what retrieval hands over/);
+  assert.notEqual(headline(errored).adapter === h.adapter && headline(errored).e2e.f1 === h.e2e.f1, true);
+  const swAll = errored.results.filter((r) => r.suite === 'splitwise');
+  swAll.forEach((r) => { r.budget = { tokens: 1, mean_used: 1, fits_budget_share: 1, rungs: {} }; });
+  assert.equal(headline(errored).splitwise, null);
+  const steps = reproduce(report).split('\n');
+  assert.equal(steps[0], 'scripts/memory-bench.mjs fetch');
+  for (const r of report.results) {
+    assert.ok(steps.some((l) => l.includes(`--suite ${r.suite} --adapter ${r.adapter.name} `)), r.label);
+  }
   const html = renderPage(report);
   assert.match(html, /^<!DOCTYPE html>/);
+  assert.ok(html.includes('<td class="py-2 pr-3">end-to-end</td>'));
+  assert.doesNotMatch(html, /end-to_end/);
   const design = designOf();
   assert.equal(design.themeClass, 'dark');
   assert.equal(design.themeKey, 'color-theme');

@@ -36,10 +36,15 @@ function bySuite(report, suite) {
   return report.results.filter((r) => r.suite === suite);
 }
 
-// The best Majordomus adapter of a suite by its primary metric, or null when none ran.
+// A budgeted result whose every store fit its budget handed over the whole history: its score
+// is the full-history ceiling reached by size, not a measurement of Majordomus retrieval.
+export const wholeHistory = (r) => (r.budget?.fits_budget_share ?? 0) >= 0.99;
+
+// The best Majordomus adapter of a suite by its primary metric, or null when none ran; never
+// a result that handed over the whole history.
 export function bestMajordomus(report, suite) {
   const key = PRIMARY[suite];
-  const rows = bySuite(report, suite).filter((r) => r.adapter.kind === 'majordomus');
+  const rows = bySuite(report, suite).filter((r) => r.adapter.kind === 'majordomus' && !wholeHistory(r));
   rows.sort((a, b) => b[key].mean - a[key].mean || byCodeUnit(a.adapter.name, b.adapter.name));
   return rows[0] ?? null;
 }
@@ -55,18 +60,18 @@ function published(report, suite, system) {
 export function headline(report) {
   const e2e = bestMajordomus(report, 'end_to_end');
   const adapter = e2e?.adapter.name ?? null;
-  const sw = bySuite(report, 'splitwise').find((r) => r.adapter.name === adapter) ?? null;
+  // the newest Splitwise measurement of the same adapter, held to the same rule
+  const latest = (r) => [...r.runs].sort(byCodeUnit).at(-1);
+  const sw = bySuite(report, 'splitwise').filter((r) => r.adapter.name === adapter && !wholeHistory(r))
+    .sort((a, b) => byCodeUnit(latest(b), latest(a)))[0] ?? null;
   const ceiling = bySuite(report, 'end_to_end').find((r) => r.adapter.name === 'full-history');
   const f1 = e2e?.f1.mean ?? null;
   const title = e2e
     ? `Majordomus scores ${pct(f1)} F1 on the xmemory end-to-end memory benchmark`
     : 'Majordomus has no recorded run on the xmemory end-to-end benchmark';
   const gap = e2e && ceiling ? (ceiling.f1.mean - f1) * 100 : null;
-  const whole = e2e?.budget?.fits_budget_share;
   let finding = 'Run the suite to measure it.';
-  if (e2e && ceiling && whole >= 0.99) {
-    finding = `${adapter}, ${e2e.run_count} run(s). Every store fit its budget, so recall handed over the whole history: this is the full-history ceiling (${pct(ceiling.f1.mean)}) reached by size, not a measure of retrieval. Read the smaller budgets for that.`;
-  } else if (e2e && ceiling) {
+  if (e2e && ceiling) {
     finding = `${adapter}, ${e2e.run_count} run(s). The full-history ceiling under the same synthesis and judge reaches ${pct(ceiling.f1.mean)}, ${gap.toFixed(2)} points higher: the loss is in what retrieval hands over.`;
   }
   return {
@@ -107,7 +112,7 @@ function tiles(h) {
 function publishedTables(report) {
   return report.published.map((p) => `<div class="scroll"><table class="w-full text-sm">
 <caption class="text-left font-semibold pb-2">${esc(p.benchmark)} <span class="font-normal text-[var(--mj-muted)]">(${esc(p.source)}; reported by xmemory, not reproduced here)</span></caption>
-<thead><tr class="border-b border-[var(--mj-line)]"><th class="py-2 pr-4 text-left">system</th>${p.columns.map((c) => `<th class="py-2 pl-4 text-right">${esc(c.replace('_', ' '))}</th>`).join('')}</tr></thead>
+<thead><tr class="border-b border-[var(--mj-line)]"><th class="py-2 pr-4 text-left">system</th>${p.columns.map((c) => `<th class="py-2 pl-4 text-right">${esc(c.replace(/_/g, ' '))}</th>`).join('')}</tr></thead>
 <tbody>${p.rows.map((r) => `<tr class="border-b border-[var(--mj-line)]"><td class="py-2 pr-4">${esc(r.system)}</td>${p.columns.map((c) => `<td class="py-2 pl-4 text-right num">${esc(r[c].toFixed(2))} %</td>`).join('')}</tr>`).join('')}</tbody>
 </table></div>`).join('\n');
 }
@@ -121,7 +126,7 @@ function pairedTable(report) {
   const band = (m) => (m.ci ? `${pp(m.difference)} [${pp(m.ci[0])}, ${pp(m.ci[1])}]` : `${pp(m.difference)}`);
   const reading = (c) => (!c.f1.ci ? c.interval : !c.f1.excludes_zero ? 'no measured difference'
     : `${c.f1.difference > 0 ? c.a : c.b} higher`);
-  const rows = p.comparisons.map((c) => `<tr class="border-b border-[var(--mj-line)]"><td class="py-2 pr-3">${esc(c.suite.replace('_', '-'))}</td><td class="py-2 pr-3"><code>${esc(c.a)}</code> − <code>${esc(c.b)}</code></td><td class="py-2 pr-3 text-right num">${c.scenarios} / ${c.reads}</td><td class="py-2 pr-3 text-right num">${esc(band(c.f1))}</td><td class="py-2 pr-3 text-right num">${esc(band(c.accuracy))}</td><td class="py-2">${esc(reading(c))}${c.interval && c.interval.startsWith('coarse') ? ` <span class="text-[var(--mj-muted)]">(${esc(c.interval)})</span>` : ''}</td></tr>`).join('');
+  const rows = p.comparisons.map((c) => `<tr class="border-b border-[var(--mj-line)]"><td class="py-2 pr-3">${esc(c.suite.replace(/_/g, '-'))}</td><td class="py-2 pr-3"><code>${esc(c.a)}</code> − <code>${esc(c.b)}</code></td><td class="py-2 pr-3 text-right num">${c.scenarios} / ${c.reads}</td><td class="py-2 pr-3 text-right num">${esc(band(c.f1))}</td><td class="py-2 pr-3 text-right num">${esc(band(c.accuracy))}</td><td class="py-2">${esc(reading(c))}${c.interval && c.interval.startsWith('coarse') ? ` <span class="text-[var(--mj-muted)]">(${esc(c.interval)})</span>` : ''}</td></tr>`).join('');
   return `<p class="pb-2 text-sm text-[var(--mj-muted)]">A minus B on the reads both answered; each read averaged over its runs, then a percentile bootstrap over scenarios (${esc(p.iterations)} resamples, seed ${esc(p.seed)}, ${Math.round(100 * p.confidence)}% interval). An interval that covers zero is no measured difference.</p>
 <div class="scroll"><table class="w-full text-sm"><thead><tr class="border-b border-[var(--mj-line)] text-left"><th class="py-2 pr-3">suite</th><th class="py-2 pr-3">A − B</th><th class="py-2 pr-3 text-right">scenarios / reads</th><th class="py-2 pr-3 text-right">micro F1</th><th class="py-2 pr-3 text-right">accuracy</th><th class="py-2">reading</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
@@ -153,11 +158,14 @@ export function pageData(report) {
   }).replace(/</g, '\\u003c');
 }
 
-const REPRODUCE = `scripts/memory-bench.mjs fetch
-scripts/memory-bench.mjs run --suite end_to_end --adapter majordomus-terms --runs 3
-scripts/memory-bench.mjs run --suite splitwise --adapter majordomus-terms
-scripts/memory-bench.mjs report --check
-scripts/memory-bench.mjs page --out report.html`;
+// The commands that reproduce exactly the runs the report counts, derived from them.
+export function reproduce(report) {
+  const runs = [...new Map(report.results.map((r) => [`${r.suite} ${r.adapter.name}`,
+    `scripts/memory-bench.mjs run --suite ${r.suite} --adapter ${r.adapter.name} --runs ${r.run_count}`]))
+    .values()];
+  return ['scripts/memory-bench.mjs fetch', ...runs, 'scripts/memory-bench.mjs report --check',
+    'scripts/memory-bench.mjs page --out report.html'].join('\n');
+}
 
 export function renderPage(report, design = designOf()) {
   const h = headline(report);
@@ -294,7 +302,7 @@ ${publishedTables(report)}
 <div class="scroll"><table class="w-full text-sm"><tbody>${provenance(report)}</tbody></table></div>
 <div class="flex items-center justify-between"><h3 class="font-semibold">Reproduce</h3>
 <button type="button" id="copy" class="rounded-lg bg-[var(--mj-accent-fill)] px-3 py-2 text-sm font-medium text-[var(--mj-on-accent)] hover:bg-[var(--mj-accent-strong)]">Copy</button></div>
-<pre class="rounded-lg bg-[var(--mj-sunken)] p-3 text-sm"><code id="repro">${esc(REPRODUCE)}</code></pre>
+<pre class="rounded-lg bg-[var(--mj-sunken)] p-3 text-sm"><code id="repro">${esc(reproduce(report))}</code></pre>
 <p class="text-sm text-[var(--mj-muted)]">The judge model behind xmemory's bundles is not published; the judge here is ${esc(report.results[0]?.llm.judge_model ?? 'not recorded')}. Extraction is not run: Majordomus has no capability that extracts a document into a schema.</p>
 </div>
 </section>
