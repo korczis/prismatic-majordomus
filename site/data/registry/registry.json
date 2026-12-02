@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "7451c98958f1eeff23f8bb3f21141e9dcef7781d3b74a4fa2b5c20a6f5500459",
+    "fingerprint": "3110a3e96fef1b5856218bc5e407772d471ec34b6303f3363a0ffe3f216bb37b",
     "summary": {
-      "total": 4248,
+      "total": 4249,
       "builtin": 235,
-      "declarative": 4013,
+      "declarative": 4014,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 4013
+        "resource": 4014
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 4023
+        "implemented": 4024
       },
       "mcp_tools": 219,
-      "mcp_resources": 4071,
+      "mcp_resources": 4072,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1404,
+        "capabilities": 1405,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "5b2b49592347270f3e8df2d1c039a74e07b702e3f0ed1ce0c28ec5638ec26eeb",
+    "fingerprint": "774bf969d6fea1ef51ac057d4857507e3075bc2120fb86fa44a28c079429c56d",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1404,
+      "issue": 1405,
       "knowledge": 240,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -108563,7 +108563,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 155023
+        "bytes": 155319
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -128053,6 +128053,17 @@
         "bytes": 4181
       },
       {
+        "uri": "majordomus://issue/I4954",
+        "kind": "issue",
+        "identity": "I4954",
+        "title": "A derived count in the UI's navbar does not make every executable of the last release foreign to master, so a machine under its build floor can still commit",
+        "description": "Keep the executable's generation (lib/rust_bin.sh mj_rust_same_generation over MJ_RUST_CRATE_INPUTS) from moving when only a derived presentation value changes: either apps/majordomus-cli/src/ui/navbar.html stops carrying counts that a derive rewrites (the site map's page count is read at run time or dropped from the compiled-in copy), or the generation compares the crate with the derived navbar copy excluded and the executable serves the copy from the tree it answers for; in both cases a commit whose crate inputs differ from the installed release only in that copy is judged by the release.",
+        "path": ".ai/repo/project/issues/I4954.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3413
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -145205,7 +145216,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1404
+      "objects": 1405
     },
     {
       "name": "knowledge",

@@ -36,4 +36,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | level | code | subject | message |
 |---|---|---|---|
 | WARN | `scope_conflict` | `I4869` | shares .ai/repo/project/intents/a-visitor-understands-and-checks-majordomus.yaml with I4895; they may not run concurrently |
+| WARN | `scope_conflict` | `I4869` | shares test/cases/4864_every_page_carries_its_share_contract.sh with I4954; they may not run concurrently |
 | WARN | `scope_conflict` | `I4873` | shares site/data/marketing.toml with I4895; they may not run concurrently |
+| WARN | `scope_conflict` | `I4896` | shares apps/majordomus-cli/src/ui with I4954; they may not run concurrently |
