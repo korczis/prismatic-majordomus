@@ -5799,7 +5799,9 @@ mod tests {
             let mut pauses = Vec::new();
             for _ in 0..ROUNDS {
                 // what the worker does each round: hello while unlinked, then sync
-                let key = dialer.dial(&["b:1".into()]).expect("b welcomes every hello");
+                let key = dialer
+                    .dial(&["b:1".into()])
+                    .expect("b welcomes every hello");
                 // b forgets every link it made: the sync names a link it does not know
                 b.table.lock().unwrap().inbound_links.clear();
                 let outcome = dialer.sync_with(&key);
@@ -5811,19 +5813,32 @@ mod tests {
             }
             let refused = dialer.status().counters.refused_out[&RefusalCode::UnknownLink];
             assert_eq!(refused, u64::from(ROUNDS), "every refusal is counted");
-            assert_eq!(pauses[0], Duration::ZERO, "the first is a restart, greeted at once");
+            assert_eq!(
+                pauses[0],
+                Duration::ZERO,
+                "the first is a restart, greeted at once"
+            );
             let elapsed: Duration = pauses.iter().sum();
             assert!(
                 elapsed >= beat * (ROUNDS - 1) && elapsed <= ceiling * (ROUNDS - 1),
                 "{refused} refusals in {elapsed:?}: no faster than one per {beat:?}"
             );
             let retries = &pauses[1..];
-            assert!(retries.iter().all(|p| *p >= beat && *p <= ceiling), "{retries:?}");
+            assert!(
+                retries.iter().all(|p| *p >= beat && *p <= ceiling),
+                "{retries:?}"
+            );
             let distinct: std::collections::BTreeSet<_> = retries.iter().collect();
-            assert!(distinct.len() > retries.len() / 2, "jittered, not fixed: {retries:?}");
+            assert!(
+                distinct.len() > retries.len() / 2,
+                "jittered, not fixed: {retries:?}"
+            );
             sequences.push(pauses);
         }
-        assert_ne!(sequences[0], sequences[1], "two dialers of one peer drift apart");
+        assert_ne!(
+            sequences[0], sequences[1],
+            "two dialers of one peer drift apart"
+        );
 
         // a peer that refuses every hello: another repository's runtime
         let d = runtime(&net, "d:1", "elsewhere", TrustPolicy::Tofu);
@@ -5831,7 +5846,10 @@ mod tests {
         let mut elapsed = Duration::ZERO;
         for round in 0..ROUNDS {
             let outcome = a.dial(&["d:1".into()]).map(|_| ());
-            assert!(matches!(&outcome, Err(RoundError::Refused(_))), "{outcome:?}");
+            assert!(
+                matches!(&outcome, Err(RoundError::Refused(_))),
+                "{outcome:?}"
+            );
             let pause = a.after_round(&outcome, &mut failures, &mut unknown);
             let base = a.backoff(failures);
             assert!(
