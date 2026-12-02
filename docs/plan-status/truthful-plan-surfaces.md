@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [truthful-plan-surfaces](https://majordomus.dev/plan/truthful-plan-surfaces/) | ACTIVE | 25/55 | 24 | 5 | 0 | 1 | 0 | Every plan surface draws every milestone in the graph's order, each issue with its declared status beside the delivery stage inferred from branches, pull requests, merges, tags and the published site; a merged but unrecorded issue turns the trunk red past a window; no milestone carries a typed version; every relationship is a drawn, clickable diagram; every code block is highlighted by one engine with one token-derived palette. |
+| [truthful-plan-surfaces](https://majordomus.dev/plan/truthful-plan-surfaces/) | ACTIVE | 26/55 | 23 | 5 | 0 | 1 | 0 | Every plan surface draws every milestone in the graph's order, each issue with its declared status beside the delivery stage inferred from branches, pull requests, merges, tags and the published site; a merged but unrecorded issue turns the trunk red past a window; no milestone carries a typed version; every relationship is a drawn, clickable diagram; every code block is highlighted by one engine with one token-derived palette. |
 
 ## Issues
 
@@ -68,7 +68,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4704](https://majordomus.dev/plan/i4704/) | READY | 0 | — | plan.findings derives every open finding from the layer: what is blocked, left out of scope with no follow-up, handed to another repository, not run, partial or drifting, each with its locator |
 | [I4810](https://majordomus.dev/plan/i4810/) | DONE | 0 | — | homepage-check holds the hero's delivery counts to the delivery the page renders: the build's reading when the build carries one, the committed projection otherwise |
 | [I4855](https://majordomus.dev/plan/i4855/) | READY | 0 | — | The campaign records branch of 2026-10-20 (I3439-I3447) lands or is retired |
-| [I4862](https://majordomus.dev/plan/i4862/) | READY | 0 | — | Every relative link in a hand-written Markdown document resolves, fragments included, and the site projection refuses a link it would turn into plain text |
+| [I4862](https://majordomus.dev/plan/i4862/) | DONE | 0 | — | Every relative link in a hand-written Markdown document resolves, fragments included, and the site projection refuses a link it would turn into plain text |
 | [I4894](https://majordomus.dev/plan/i4894/) | READY | 0 | — | plan drift reads what is published, not a stale local observation |
 
 ## Findings
@@ -155,7 +155,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3319` | shares .ai/repo/ci/gates.yaml with I4534; they may not run concurrently |
 | WARN | `scope_conflict` | `I3319` | shares scripts/ci/no-machine-paths with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I3319` | shares .ai/repo/ci/gates.yaml with I4838; they may not run concurrently |
-| WARN | `scope_conflict` | `I3319` | shares .ai/repo/ci/gates.yaml with I4862; they may not run concurrently |
 | WARN | `scope_conflict` | `I3319` | shares .ai/repo/ci/gates.yaml with I4888; they may not run concurrently |
 | WARN | `scope_conflict` | `I3319` | shares .ai/repo/ci/gates.yaml with I4922; they may not run concurrently |
 | WARN | `scope_conflict` | `I3440` | shares apps/majordomus-cli/src/ui/view.rs with I3447; they may not run concurrently |
@@ -234,7 +233,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3750` | shares scripts/generate-site-data with I3836; they may not run concurrently |
 | WARN | `scope_conflict` | `I3750` | shares scripts/generate-site-data with I3841; they may not run concurrently |
 | WARN | `scope_conflict` | `I3750` | shares scripts/generate-site-data with I3945; they may not run concurrently |
-| WARN | `scope_conflict` | `I3750` | shares scripts/generate-site-data with I4862; they may not run concurrently |
 | WARN | `scope_conflict` | `I3751` | shares site/i18n/cs/memory with I3753; they may not run concurrently |
 | WARN | `scope_conflict` | `I3751` | shares site/templates/roadmap.html with I3757; they may not run concurrently |
 | WARN | `scope_conflict` | `I3751` | shares site/content/roadmap.md with I3775; they may not run concurrently |
@@ -317,7 +315,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3762` | shares docs/generated with I4680; they may not run concurrently |
 | WARN | `scope_conflict` | `I3762` | shares apps/majordomus-cli/src/plan.rs with I4704; they may not run concurrently |
 | WARN | `scope_conflict` | `I3762` | shares apps/majordomus-cli/src/capability/builtin/plan.rs with I4753; they may not run concurrently |
-| WARN | `scope_conflict` | `I3762` | shares test/lib.sh with I4862; they may not run concurrently |
 | WARN | `scope_conflict` | `I3762` | shares docs/generated with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I3762` | shares apps/majordomus-cli/src/capability/builtin/plan.rs with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I3762` | shares docs/generated with I4895; they may not run concurrently |
@@ -391,9 +388,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4704` | shares docs/CLI.md with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4704` | shares share/skeleton/policy.yaml with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I4704` | shares apps/majordomus-cli/src/capability/builtin/plan.rs with I4894; they may not run concurrently |
-| WARN | `scope_conflict` | `I4862` | shares .ai/repo/ci/gates.yaml with I4888; they may not run concurrently |
-| WARN | `scope_conflict` | `I4862` | shares docs/UI.md with I4893; they may not run concurrently |
-| WARN | `scope_conflict` | `I4862` | shares docs/UI.md with I4896; they may not run concurrently |
-| WARN | `scope_conflict` | `I4862` | shares docs/UI.md with I4903; they may not run concurrently |
-| WARN | `scope_conflict` | `I4862` | shares .ai/repo/ci/gates.yaml with I4922; they may not run concurrently |
 | WARN | `scope_conflict` | `I4894` | shares docs/generated with I4895; they may not run concurrently |

@@ -37229,6 +37229,8 @@
         "route": "/cockpit/objects/issue/i2106",
         "source": ".ai/repo/project/issues/I2106.yaml",
         "facts": {
+          "completed_at": "2026-12-01T14:18:03Z",
+          "completed_event": "sha256:b746406ca05df4e850d9d35164f9554441944195a5e94c72659b150d8b329284",
           "created_at": "2026-10-09",
           "evidence_required": [
             "the_installer_falls_back_to_a_build_the_host_can_load"
@@ -37243,11 +37245,15 @@
             "test/cases/1017_the_installer_installs_what_the_libc_can_load.sh"
           ],
           "slug": "the-installer-installs-what-the-libc-can-load",
-          "updated_at": "2026-11-29",
+          "started_at": "2026-12-01T14:10:53Z",
+          "started_event": "sha256:348b278e8f143572cc44c901cdc6ff39435cdb4d4ee99e4333e6ca398b9662bc",
+          "updated_at": "2026-12-01T14:18:03Z",
           "validation": [
             "bash test/run.sh 1017_the_installer_installs_what_the_libc_can_load",
             "bash test/run.sh 85_installer 86_installer_platform"
-          ]
+          ],
+          "verified_at": "2026-12-01T14:14:41Z",
+          "verified_event": "sha256:795d634307cdc23d58cb80241ff84787617390a9fb9fba1cf82db22acc189e73"
         }
       },
       {
@@ -68901,7 +68907,7 @@
             "nothing-in-the-mesh-waits-on-something-dead#repair-is-bounded"
           ],
           "slug": "a-deploy-is-done-when-the-site-serves-it",
-          "updated_at": "2026-10-22",
+          "updated_at": "2026-12-01T13:56:15Z",
           "validation": [
             "bash test/run.sh 625_a_rebuild_is_asked_only_when_it_helps"
           ]
@@ -72239,7 +72245,7 @@
             "an-authorised-node-connects-from-anywhere#path-is-explained"
           ],
           "slug": "a-hub-advertises-the-address-it-has-now",
-          "updated_at": "2026-10-23",
+          "updated_at": "2026-12-01T13:59:25Z",
           "validation": [
             "cargo test --doc mesh::provider",
             "cargo test --lib shared::"
@@ -80856,6 +80862,8 @@
             "Case 4520: an MJ_* variable the caller exported reaches the verify command with the caller's value, and MJ_FINISH_OUTCOME does not",
             "Case 4520: under a launcher that exports MAJORDOMUS_LAUNCHER, as the installed one does, the verify command does not see it"
           ],
+          "completed_at": "2026-12-01T13:51:05Z",
+          "completed_event": "sha256:eb3c9491a1830402e92560e59444086a7357dac4c1aa137b44930eff79150eb8",
           "created_at": "2026-10-30",
           "depends_on": [],
           "desired_state": "A verify command sees no MJ_* variable and no MAJORDOMUS_LAUNCHER that its caller did not have, and keeps every MJ_* variable its caller did have, with the caller's value. Enforced by case 4520.",
@@ -80878,11 +80886,15 @@
           ],
           "serves": [],
           "slug": "finish-verify-does-not-inherit-the-launcher-env",
-          "updated_at": "2026-10-30",
+          "started_at": "2026-12-01T13:48:40Z",
+          "started_event": "sha256:52da0cc5e5049495a11670a10d04707c78b9648d1d98fc0e7ce1614e5a6ad3e6",
+          "updated_at": "2026-12-01T13:51:05Z",
           "validation": [
             "env -u TMPDIR bash test/run.sh 4520_a_verify_command_runs_in_the_callers_environment 572_verification_records_the_tree_it_proved 06_finish",
             "bin/majordomus plan validate"
-          ]
+          ],
+          "verified_at": "2026-12-01T13:49:38Z",
+          "verified_event": "sha256:646a391495039dbe0dac94cdf73e6c69afb46c3ce48a30482ae262abe72cb41e"
         }
       },
       {
@@ -81031,6 +81043,8 @@
         "route": "/cockpit/objects/issue/i4524",
         "source": ".ai/repo/project/issues/I4524.yaml",
         "facts": {
+          "completed_at": "2026-12-01T14:02:42Z",
+          "completed_event": "sha256:61fb0c956adb1fa6d89865becb46ddfa9eb2852562182f55625b5efc9e3fe770",
           "created_at": "2026-10-30",
           "depends_on": [],
           "evidence_required": [
@@ -81058,12 +81072,16 @@
             "a-change-is-judged-in-minutes#pr-verdict-within-five-minutes"
           ],
           "slug": "telemetry-does-not-run-for-a-cancelled-validate-run",
-          "updated_at": "2026-11-18",
+          "started_at": "2026-12-01T14:00:17Z",
+          "started_event": "sha256:0be7e844cde517575ea54eca670dae5b2acf61e9ecf3a75eb0ecdb8602930a2b",
+          "updated_at": "2026-12-01T14:02:42Z",
           "validation": [
             "bash test/run.sh 4653_telemetry_does_not_run_for_a_cancelled_validate_run",
             "actionlint .github/workflows/telemetry.yml",
             "bin/majordomus plan validate"
-          ]
+          ],
+          "verified_at": "2026-12-01T14:01:12Z",
+          "verified_event": "sha256:ab22fbb282635762ca3057333abb35ab3d4357d46fb044a83adf9c645a47f2fc"
         }
       },
       {
@@ -83495,6 +83513,8 @@
         "route": "/cockpit/objects/issue/i4610",
         "source": ".ai/repo/project/issues/I4610.yaml",
         "facts": {
+          "completed_at": "2026-12-01T13:54:17Z",
+          "completed_event": "sha256:51d2b0490bd50396f51b7d6f9d5bdf6a4fb66a86d6970e22f4ca7b8ef2ad7d12",
           "created_at": "2026-11-15",
           "depends_on": [],
           "evidence_required": [
@@ -83523,9 +83543,14 @@
           ],
           "serves": [],
           "slug": "a-push-names-a-tree-its-branch-did-not-verify",
+          "started_at": "2026-12-01T13:51:59Z",
+          "started_event": "sha256:6e5b01b34b1dce688b2f3c7cd73670bec684439c64ee87d59bf5702d8a914faa",
+          "updated_at": "2026-12-01T13:54:17Z",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4610_a_push_names_a_tree_its_branch_did_not_verify 572_verification_records_the_tree_it_proved 06_finish"
-          ]
+          ],
+          "verified_at": "2026-12-01T13:52:52Z",
+          "verified_event": "sha256:36a619d5907a4824e19f9884581bc39a2b1273bd931abba846832d76ba190a2a"
         }
       },
       {
@@ -83999,6 +84024,8 @@
             "A start refused over the caller's own task exits 15 and advises finish or handover --close, without calling the task another session's",
             "A start refused over a task whose opener is unknown exits 15 and names both ways forward"
           ],
+          "completed_at": "2026-12-01T14:27:55Z",
+          "completed_event": "sha256:2aa1d467012b3da8e00ca1c8c2d345aa428ba6f1b10c97b309620cee336eb88f",
           "created_at": "2026-11-17",
           "depends_on": [],
           "evidence_required": [
@@ -84020,9 +84047,14 @@
           ],
           "serves": [],
           "slug": "start-refusal-names-the-active-task-owner",
+          "started_at": "2026-12-01T14:20:30Z",
+          "started_event": "sha256:d3ddb20904b6b0a834ae310a013859f41118fa5699bf7d018af4fd65c94bdd94",
+          "updated_at": "2026-12-01T14:27:55Z",
           "validation": [
             "bin/majordomus plan validate"
-          ]
+          ],
+          "verified_at": "2026-12-01T14:23:06Z",
+          "verified_event": "sha256:ecfbff0cccc8853bc47bfa2335483724c6aa4d19bb6f6c1bdd4ff95b7e12da1f"
         }
       },
       {
@@ -87209,6 +87241,8 @@
             "Case 353: the step that runs gh pr create is conditioned on allocation off, and a landing-branch step opens nothing and fails on an owed version",
             "Before the change, case 353 fails at the new assertion"
           ],
+          "completed_at": "2026-12-01T14:08:52Z",
+          "completed_event": "sha256:ac7d0c1b67416a3aa94ecca5a015c4fc3f7eb3104b15cdf6f76c5e9c1fe3ccc5",
           "created_at": "2026-11-29",
           "depends_on": [],
           "desired_state": "Under off the workflow behaves as today; under landing it never runs release bump or gh pr create, and an owed answer on master fails the run with the reason that a landing bypassed the allocation.",
@@ -87232,10 +87266,15 @@
             "a-version-follows-every-session#measured"
           ],
           "slug": "the-version-workflow-proposes-nothing-under-landing",
+          "started_at": "2026-12-01T14:04:10Z",
+          "started_event": "sha256:c0805231789d052011b3bb10082cd73d0825e53c4a5dec0ddaa225949087b310",
+          "updated_at": "2026-12-01T14:08:52Z",
           "validation": [
             "bash test/run.sh 353_the_version_bump_has_an_actor",
             "majordomus plan validate"
-          ]
+          ],
+          "verified_at": "2026-12-01T14:06:02Z",
+          "verified_event": "sha256:11901877bd2e4d07f56a03a317b7acfc1c6b9093f1c12f822e398c69270fc618"
         }
       },
       {
@@ -88032,6 +88071,8 @@
         "route": "/cockpit/objects/issue/i4862",
         "source": ".ai/repo/project/issues/I4862.yaml",
         "facts": {
+          "completed_at": "2026-12-01T13:47:08Z",
+          "completed_event": "sha256:601ca43e99b1514315b9904e682b1176437cf4a61919e16b8dc8f6f71a3aa068",
           "created_at": "2026-11-29",
           "depends_on": [],
           "evidence_required": [
@@ -88067,10 +88108,15 @@
           ],
           "serves": [],
           "slug": "hand-written-links-resolve",
+          "started_at": "2026-12-01T13:45:01Z",
+          "started_event": "sha256:81b3591b65935c13c68e81bea9b95a49fc12a56a6f9ed2b991434220acc0b2e8",
+          "updated_at": "2026-12-01T13:47:08Z",
           "validation": [
             "MJ_TEST_JOBS=1 bash test/run.sh 4832_hand_written_links_resolve 59_reference_integrity 335_every_link_resolves",
             "scripts/ci/reference-check"
-          ]
+          ],
+          "verified_at": "2026-12-01T13:45:57Z",
+          "verified_event": "sha256:706f84a8f3447fcb908b7c932fafbf341093e5f841612104fc7b71fb832e14f5"
         }
       },
       {

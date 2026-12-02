@@ -37,4 +37,18 @@ depends_on: []
 serves:
   - "a-change-is-judged-in-minutes#pr-verdict-within-five-minutes"
 created_at: 2026-10-30
-updated_at: 2026-11-18
+updated_at: 2026-12-01T14:02:42Z
+started_at: 2026-12-01T14:00:17Z
+started_event: sha256:0be7e844cde517575ea54eca670dae5b2acf61e9ecf3a75eb0ecdb8602930a2b
+verified_at: 2026-12-01T14:01:12Z
+verified_event: sha256:ab22fbb282635762ca3057333abb35ab3d4357d46fb044a83adf9c645a47f2fc
+completed_at: 2026-12-01T14:02:42Z
+completed_event: sha256:61fb0c956adb1fa6d89865becb46ddfa9eb2852562182f55625b5efc9e3fe770
+evidence:
+  - covers: "test"
+    type: ci
+    command: "test/run.sh 4653"
+    result: "case 4653 passed in train 29d's validate (run 46362540926); on GitHub a cancelled validate 46626375924 led to telemetry 46658531295 skipped, while successful validate 46603176635 led to telemetry 46642445439 exporting; fix b77aeb57557 through #3244"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/46658531295"
+    commit: cbbca8e33aff6702cb01f9d84d414c5d3f6f128f
+    recorded_at: 2026-12-01T14:02:11Z

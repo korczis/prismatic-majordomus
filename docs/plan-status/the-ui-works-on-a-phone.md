@@ -40,7 +40,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3215` | shares .ai/repo/project/issues/I1016.yaml with I3373; they may not run concurrently |
 | WARN | `scope_conflict` | `I3215` | shares scripts/lib/ui-audit.mjs with I3795; they may not run concurrently |
 | WARN | `scope_conflict` | `I3215` | shares scripts/lib/ui-audit.mjs with I4853; they may not run concurrently |
-| WARN | `scope_conflict` | `I3215` | shares docs/UI.md with I4862; they may not run concurrently |
 | WARN | `scope_conflict` | `I3215` | shares docs/UI.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I3215` | shares docs/UI.md with I4896; they may not run concurrently |
 | WARN | `scope_conflict` | `I3215` | shares docs/UI.md with I4903; they may not run concurrently |

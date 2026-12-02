@@ -23,4 +23,18 @@ validation:
 evidence_required:
   - the_installer_falls_back_to_a_build_the_host_can_load
 created_at: 2026-10-09
-updated_at: 2026-11-29
+updated_at: 2026-12-01T14:18:03Z
+started_at: 2026-12-01T14:10:53Z
+started_event: sha256:348b278e8f143572cc44c901cdc6ff39435cdb4d4ee99e4333e6ca398b9662bc
+verified_at: 2026-12-01T14:14:41Z
+verified_event: sha256:795d634307cdc23d58cb80241ff84787617390a9fb9fba1cf82db22acc189e73
+completed_at: 2026-12-01T14:18:03Z
+completed_event: sha256:b746406ca05df4e850d9d35164f9554441944195a5e94c72659b150d8b329284
+evidence:
+  - covers: "the_installer_falls_back_to_a_build_the_host_can_load"
+    type: ci
+    command: "test/run.sh 1017"
+    result: "case 1017 passed in train 28f2's validate (run 46603176635, head a8b4fb666e7); #3242 on master at cbbca8e33af through #3286"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/46603176635"
+    commit: cbbca8e33aff6702cb01f9d84d414c5d3f6f128f
+    recorded_at: 2026-12-01T14:17:00Z
