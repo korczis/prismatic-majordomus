@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.4.0",
-  "source_hash": "0daa618e6133ddae78814a3bac305302357d6ca0891ad29a85d55da9b6740c01",
+  "source_hash": "02bb79843d2748086134d2173f965e7072c155ba46aa98a551d46ec764416b89",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -972,6 +972,7 @@
     "test/cases/491_the_mesh_is_on_here.sh",
     "test/cases/4922_a_records_pr_is_judged_by_every_check_that_reads_records.sh",
     "test/cases/492_rustdoc_module_links.sh",
+    "test/cases/4931_an_auditor_sees_what_the_agents_did.sh",
     "test/cases/493_mesh_compaction_keeps_what_is_live.sh",
     "test/cases/494_the_mesh_is_declared_and_held.sh",
     "test/cases/495_the_firewall_admits_the_mesh.sh",
@@ -1295,6 +1296,7 @@
     ".ai/repo/use-cases/say-what-the-tool-is-for.md",
     ".ai/repo/use-cases/see-what-the-repository-holds-without-reading-it.md",
     ".ai/repo/use-cases/serve-the-layer-to-ai-clients.md",
+    ".ai/repo/use-cases/show-an-auditor-what-the-agents-did.md",
     ".ai/repo/use-cases/trace-a-change-to-the-context-it-affects.md",
     ".ai/repo/use-cases/trust-the-policy-before-reading-it.md",
     ".ai/repo/use-cases/use-the-tool-as-your-own-in-a-shared-repository.md",
@@ -1395,7 +1397,9 @@
     "site/content-src/a-record-not-a-message.md",
     "site/content-src/a-saving-is-measured-not-claimed.md",
     "site/content-src/a-session-ends-the-work-does-not.md",
+    "site/content-src/an-auditor-reads-what-the-agents-did.md",
     "site/content-src/architecture.md",
+    "site/content-src/auditor-cte-co-agenti-udelali.md",
     "site/content-src/automation-is-a-capability.md",
     "site/content-src/automatizace-je-schopnost.md",
     "site/content-src/build-se-pta-nez-zacne.md",
@@ -3054,6 +3058,8 @@
     ".ai/repo/project/issues/I4922.yaml",
     ".ai/repo/project/issues/I4923.yaml",
     ".ai/repo/project/issues/I4926.yaml",
+    ".ai/repo/project/issues/I4949.yaml",
+    ".ai/repo/project/issues/I4950.yaml",
     ".ai/repo/project/issues/I4951.yaml",
     ".ai/repo/project/issues/I4952.yaml"
   ]

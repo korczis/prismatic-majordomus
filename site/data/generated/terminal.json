@@ -1,9 +1,9 @@
 {
   "counts": {
-    "executions": 197,
+    "executions": 210,
     "lifecycle": 6,
-    "refusals": 14,
-    "scenarios": 48,
+    "refusals": 15,
+    "scenarios": 49,
     "walkthrough": 6
   },
   "default": 3,
@@ -498,6 +498,60 @@
       "use_case": "say-what-reached-the-remote-and-what-did-not",
       "use_case_title": "Say what reached the remote and what did not",
       "what": "FAIL note        t-<id> — no --note file and no handover for this task"
+    },
+    {
+      "argv": [
+        "finish",
+        "--outcome",
+        "completed"
+      ],
+      "assertions": [
+        {
+          "expected": 10,
+          "kind": "exit",
+          "pattern": null,
+          "result": "pass"
+        },
+        {
+          "expected": null,
+          "kind": "stdout_contains",
+          "pattern": "^FAIL verification .*requires --verify-command",
+          "result": "pass"
+        },
+        {
+          "expected": null,
+          "kind": "stdout_contains",
+          "pattern": "^finish: refused.+ 1 unmet$",
+          "result": "pass"
+        },
+        {
+          "expected": null,
+          "kind": "stdout_contains",
+          "pattern": "^- majordomus\\.verification-integrity$",
+          "result": "pass"
+        },
+        {
+          "expected": null,
+          "kind": "stdout_not_contains",
+          "pattern": "FAIL scope",
+          "result": "pass"
+        },
+        {
+          "expected": null,
+          "kind": "stdout_not_contains",
+          "pattern": "FAIL note",
+          "result": "pass"
+        }
+      ],
+      "command": "majordomus finish --outcome completed",
+      "exit": 10,
+      "label": "finish",
+      "lines": 16,
+      "output": "OK   blockers    t-<id> — none open\nOK   note        t-<id> — <time>--main--<head>--<hash>.md\nINFO regression  t-<id> — profile implementation adds no requirement beyond the shared contract\nOK   scope       t-<id> — 1 touched file(s), all within scope\nOK   state       t-<id> — exact (head <head>)\nINFO continuity  t-<id> — applies to partial and blocked\nINFO mesh        t-<id> — the repository declares no enabled mesh\nINFO use-case    31 advisory gap(s) — not covered by an active use case, and the policy does not require it: command:init command:update command:doctor command:watch command:start command:context command:checkpoint command:handover command:scope command:check command:finish command:history command:decision command:question command:prompt command:evidence command:skills command:capture command:search command:doctrine command:plan command:version command:session command:knowledge command:adr command:usecase command:rules command:migrate command:recover command:bench command:archive  [reproduce: majordomus usecase coverage]\nOK   use-case    0 of 31 target(s) covered — every public command the policy requires is named and run by an active use case (policy use_cases.coverage)\nFAIL verification t-<id> — profile implementation requires --verify-command  [reproduce: majordomus finish --outcome completed --verify-command \"<cmd>\"]\nINFO obligation  t-<id> — the task declares no obligations\nINFO gate        t-<id> — this repository declares no CI model at .ai/repo/ci/gates.yaml; nothing can be planned\nINFO gate        t-<id> — not in verification.finish_requires\nfinish: refused, 1 unmet\nblocking doctrines:\n- majordomus.verification-integrity",
+      "route": "/use-cases/show-an-auditor-what-the-agents-did/",
+      "use_case": "show-an-auditor-what-the-agents-did",
+      "use_case_title": "Show an auditor what the agents did, and under which rules",
+      "what": "FAIL verification t-<id> — profile implementation requires --verify-command"
     }
   ],
   "scenarios": [
@@ -563,6 +617,13 @@
       "title": "Say what reached the remote and what did not",
       "use_case": "say-what-reached-the-remote-and-what-did-not",
       "verdict": "FAIL note        t-<id> — no --note file and no handover for this task"
+    },
+    {
+      "command": "majordomus finish --outcome completed",
+      "route": "/use-cases/show-an-auditor-what-the-agents-did/",
+      "title": "Show an auditor what the agents did, and under which rules",
+      "use_case": "show-an-auditor-what-the-agents-did",
+      "verdict": "FAIL verification t-<id> — profile implementation requires --verify-command"
     }
   ],
   "schema": 1,

@@ -176,7 +176,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1422
+      "count": 1424
     },
     {
       "kind": "knowledge",
@@ -288,7 +288,7 @@
       "route": null,
       "title": null,
       "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-      "count": 726
+      "count": 727
     },
     {
       "kind": "use-case",
@@ -296,7 +296,7 @@
       "route": "/use-cases/",
       "title": null,
       "reason": null,
-      "count": 50
+      "count": 51
     },
     {
       "kind": "workspace",
@@ -15780,6 +15780,13 @@
           "kind": "use-case",
           "route": "/use-cases/",
           "external": false
+        },
+        {
+          "edge": "exercises",
+          "label": "show-an-auditor-what-the-agents-did",
+          "kind": "use-case",
+          "route": "/use-cases/",
+          "external": false
         }
       ]
     },
@@ -16448,6 +16455,13 @@
         {
           "edge": "exercises",
           "label": "read-back-what-happened",
+          "kind": "use-case",
+          "route": "/use-cases/",
+          "external": false
+        },
+        {
+          "edge": "exercises",
+          "label": "show-an-auditor-what-the-agents-did",
           "kind": "use-case",
           "route": "/use-cases/",
           "external": false
@@ -17403,6 +17417,13 @@
         },
         {
           "edge": "exercises",
+          "label": "show-an-auditor-what-the-agents-did",
+          "kind": "use-case",
+          "route": "/use-cases/",
+          "external": false
+        },
+        {
+          "edge": "exercises",
           "label": "widen-a-scope-the-work-outgrew",
           "kind": "use-case",
           "route": "/use-cases/",
@@ -17908,6 +17929,13 @@
         {
           "edge": "exercises",
           "label": "prove-performance-with-benchmarks",
+          "kind": "use-case",
+          "route": "/use-cases/",
+          "external": false
+        },
+        {
+          "edge": "exercises",
+          "label": "show-an-auditor-what-the-agents-did",
           "kind": "use-case",
           "route": "/use-cases/",
           "external": false
