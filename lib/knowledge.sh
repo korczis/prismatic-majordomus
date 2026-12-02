@@ -275,7 +275,7 @@ mj_cmd_knowledge() {
   local sub="${1:-sources}"
   case "$sub" in
     --help|-h|help) mj_knowledge_usage; return 0 ;;
-    sources|nodes|edges|search|show|related|derive|candidates|promote|reject|check|validate|observe) shift || true ;;
+    sources|nodes|edges|search|recall|show|related|derive|candidates|promote|reject|check|validate|observe) shift || true ;;
     *) mj_die "$MJ_EX_USAGE" "knowledge: unknown subcommand '$sub' (see: majordomus knowledge --help)" ;;
   esac
   mj_require_installed
@@ -284,6 +284,7 @@ mj_cmd_knowledge() {
     nodes)      mj_knowledge_nodes_cmd "$@" ;;
     edges)      mj_knowledge_edges_cmd "$@" ;;
     search)     mj_knowledge_search_cmd "$@" ;;
+    recall)     mj_knowledge_recall_cmd "$@" ;;
     show)       mj_knowledge_show_cmd "$@" ;;
     related)    mj_knowledge_related_cmd "$@" ;;
     derive)     mj_knowledge_derive_cmd "$@" ;;
@@ -308,7 +309,14 @@ usage: majordomus knowledge <subcommand> [options]
         one edge per stated relationship, with where it was observed   (read-only)
   search <query> [--scope ...] [--json]
         the nodes the query matches, best rung of the ladder first, each with the
-        field it matched on: id, title, title-prefix, path, body        (read-only)
+        field it matched on: id, title, title-prefix, path, body, and last the
+        rest by BM25 over the query's content words, score shown       (read-only)
+  recall <question> [--budget <tokens>] [--kind <k>] [--scope ...] [--json]
+        the records of one kind (default knowledge) to hand a model for the question,
+        within a token budget, in write order: all of them when they fit (fits-budget),
+        else the best BM25 scores, then those sharing the most rare words (expansion);
+        each with its cost and why; the default budget is derived from share/models.yaml
+                                                                         (read-only)
   show <id> [--scope ...] [--json]
         one node with its kind, source path and content hash           (read-only)
   related <id> [--scope ...] [--json]
@@ -886,12 +894,139 @@ mj_validate_knowledge_graph() {
 #   title-prefix  the node's title begins with the query
 #   path          the node's source path contains the query
 #   body          the node's source file contains the query, literally
+#   bm25          the node's source file holds some of the query's content words, scored
 #
-# Within a rung, nodes are in byte order of their id. Every result names the rung it was
-# placed on, so the reason a node is where it is can be read off the answer. Nothing
-# similar, nothing weighted, nothing embedded: a ranking nobody can explain is a ranking
-# nobody can debug. The nodes do not carry tags, so there is no tag rung.
-MJ_KNOWLEDGE_LADDER="id title title-prefix path body"
+# A question is rarely a phrase any file holds verbatim, so the last rung reads the query
+# as its content words: each word of three or more letters or digits, lower-cased, once,
+# with the common English function words left out (MJ_KNOWLEDGE_STOPWORDS), at most twelve.
+# A word of a file counts for a query word when it begins with it, so "payment" finds
+# "payments" and "alice" finds "Alice's". The rung scores every source no earlier rung
+# placed by Okapi BM25 (k1 1.2, b 0.75, Lucene's idf ln(1 + (N - df + 0.5) / (df + 0.5))),
+# over an inverted index compiled on every call from the same sources the ladder reads, the
+# corpus being every source in scope: no index is stored, so none can go stale.
+#
+# Within rungs one to five, nodes are in byte order of their id; on the bm25 rung, the
+# higher score first, rounded to four places so that the order is the same on every
+# machine, and byte order of the id breaks a tie. Every result names the rung it was placed
+# on, and a bm25 result its score and what each query word added to it, so the reason a node
+# is where it is can be read off the answer: a weight that is printed beside its terms is a
+# weight anybody can recompute. Nothing similar, nothing embedded. The nodes do not carry
+# tags, so there is no tag rung.
+MJ_KNOWLEDGE_LADDER="id title title-prefix path body bm25"
+MJ_KNOWLEDGE_BM25_K1=1.2
+MJ_KNOWLEDGE_BM25_B=0.75
+MJ_KNOWLEDGE_MAX_TERMS=12
+MJ_KNOWLEDGE_STOPWORDS="the and for are was were been being has have had did does doing not but
+nor can could would should will shall may might must than then that this these those there
+their them they its into onto over under from with without about above below after before
+between during each every all any some many much more most other same such only own too
+very just also how what which who whom whose when where why yes you your our ours his her
+hers him she one ever get got"
+
+# The content words of a query, one per line, normalised, in the order they first appear:
+# the word rules are lib/knowledge-bm25.awk's, the same for the query and the index.
+mj_knowledge_terms() {
+  LC_ALL=C awk -v mode=terms -v query="$1" -v max="$MJ_KNOWLEDGE_MAX_TERMS" \
+    -v stop="$(printf %s "$MJ_KNOWLEDGE_STOPWORDS" | tr "\n" " ")" -f "$MJ_LIB_DIR/knowledge-bm25.awk"
+}
+
+# ================================================================ recall
+# recall answers "what should a model read to answer this question" with a bounded list:
+# the records of one kind (knowledge by default), costed at a quarter of their bytes, in the
+# order they were written (their front matter's date, then their id). When the whole kind
+# fits the budget, all of it is the answer and every record says fits-budget: under a budget
+# that holds everything, leaving a record out can only lose a fact. Otherwise the records
+# BM25 scores highest go first while they fit, then the records sharing the most rare words
+# (held by at most a tenth of the records, and by two or more) with those, each naming the
+# words; the answer is still printed in write order, so a later record that supersedes an
+# earlier one reads after it. The scorer is lib/knowledge-bm25.awk, the same one search's bm25
+# rung uses. Without --budget the budget is the smallest context window share/models.yaml
+# declares divided by MJ_KNOWLEDGE_RECALL_SHARE, and the answer says so.
+MJ_KNOWLEDGE_RECALL_SHARE=8
+
+mj_knowledge_recall_budget() {
+  local min
+  min="$(grep -E '^[[:space:]]*context_window:[[:space:]]*[0-9]+' "$MJ_SHARE_DIR/models.yaml" 2>/dev/null \
+    | awk '{ print $2 }' | LC_ALL=C sort -n | head -n 1)"
+  [ -n "$min" ] || return 1
+  printf '%s\t%s\n' "$((min / MJ_KNOWLEDGE_RECALL_SHARE))" \
+    "the smallest context window in share/models.yaml ($min) divided by $MJ_KNOWLEDGE_RECALL_SHARE"
+}
+
+mj_knowledge_recall_cmd() {
+  local q="" scope=all kind=knowledge budget="" source="--budget" out words list rows sel
+  while [ $# -gt 0 ]; do case "$1" in
+    --budget) [ $# -ge 2 ] || mj_die "$MJ_EX_USAGE" "--budget needs a value"; budget="$2"; shift 2 ;;
+    --budget=*) budget="${1#--budget=}"; shift ;;
+    --kind) [ $# -ge 2 ] || mj_die "$MJ_EX_USAGE" "--kind needs a value"; kind="$2"; shift 2 ;;
+    --kind=*) kind="${1#--kind=}"; shift ;;
+    --scope) [ $# -ge 2 ] || mj_die "$MJ_EX_USAGE" "--scope needs a value"; scope="$2"; shift 2 ;;
+    --scope=*) scope="${1#--scope=}"; shift ;;
+    --help|-h) mj_knowledge_usage; exit 0 ;;
+    -*) mj_die "$MJ_EX_USAGE" "knowledge recall: unknown option $1" ;;
+    *) [ -z "$q" ] || mj_die "$MJ_EX_USAGE" "knowledge recall: one question, not two ('$q', '$1')"; q="$1"; shift ;;
+  esac; done
+  [ -n "$q" ] || mj_die "$MJ_EX_USAGE" "knowledge recall: ask a question (see: majordomus knowledge --help)"
+  case "$scope" in shared|operational|all) ;;
+    *) mj_die "$MJ_EX_USAGE" "knowledge recall: --scope must be shared, operational or all" ;;
+  esac
+  if [ -z "$budget" ]; then
+    budget="$(mj_knowledge_recall_budget)" || mj_die "$MJ_EX_USAGE" "knowledge recall: no --budget, and share/models.yaml declares no context window to derive one from"
+    source="${budget#*$MJ_TAB}"; budget="${budget%%$MJ_TAB*}"
+  fi
+  case "$budget" in ''|*[!0-9]*|0) mj_die "$MJ_EX_USAGE" "knowledge recall: --budget must be a positive whole number of tokens" ;; esac
+
+  out="$(mktemp "${TMPDIR:-/tmp}/mj.krq.XXXXXX")"; words="$(mktemp "${TMPDIR:-/tmp}/mj.krw.XXXXXX")"
+  list="$(mktemp "${TMPDIR:-/tmp}/mj.krl.XXXXXX")"; sel="$(mktemp "${TMPDIR:-/tmp}/mj.krs.XXXXXX")"
+  mj_knowledge_nodes "$scope" > "$out" || { rm -f "$out" "$words" "$list" "$sel"; return "$MJ_EX_INTERNAL"; }
+  mj_knowledge_terms "$q" > "$words"
+  # the candidates in write order: the date their front matter states, then their id
+  awk -F'\t' -v kind="$kind" '$1 == "N" && $3 == kind { print $5 "\t" $2 "\t" $7 }' "$out" \
+    | ( cd "$MJ_ROOT" && while IFS="$MJ_TAB" read -r p i t; do
+          [ -f "$p" ] || continue
+          d="$(awk 'NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit } /^date:[ \t]/ { sub(/^date:[ \t]+/, ""); gsub(/["\047]/, ""); print; exit }' "$p")"
+          printf '%s\t%s\t%s\t%s\n' "${d:-0000}" "$i" "$p" "$t"
+        done ) | LC_ALL=C sort -t "$MJ_TAB" -k1,1 -k2,2 | awk -F'\t' '{ print $3 "\t" $2 "\t" $4 }' > "$list"
+  if [ -s "$list" ]; then
+    ( cd "$MJ_ROOT" && LC_ALL=C awk -v mode=recall -v list="$list" -v words="$words" -v budget="$budget" \
+        -v stop="$(printf %s "$MJ_KNOWLEDGE_STOPWORDS" | tr "\n" " ")" \
+        -v k1="$MJ_KNOWLEDGE_BM25_K1" -v b="$MJ_KNOWLEDGE_BM25_B" -f "$MJ_LIB_DIR/knowledge-bm25.awk" ) > "$sel" \
+      || { rm -f "$out" "$words" "$list" "$sel"; return "$MJ_EX_INTERNAL"; }
+  else
+    printf 'S\t0\t0\t0\t%s\ttrue\n' "$budget" > "$sel"
+  fi
+  local tag rung ord path id cost score why first=1 cands ccost used fits title
+  IFS="$MJ_TAB" read -r tag cands ccost used _ fits < <(grep '^S' "$sel")
+  if [ "$MJ_JSON" = 1 ]; then
+    printf '{"schema":1,"query":"%s","scope":"%s","kind":"%s","terms":[%s],"estimator":"bytes/4","budget":{"tokens":%s,"source":"%s","used":%s,"candidates":%s,"candidate_cost":%s,"fits":%s},"results":[' \
+      "$(mj_json_esc "$q")" "$scope" "$(mj_json_esc "$kind")" \
+      "$(awk 'NR > 1 { printf "," } { printf "\"%s\"", $0 }' "$words")" \
+      "$budget" "$(mj_json_esc "$source")" "$used" "$cands" "$ccost" "$fits"
+    while IFS="$MJ_TAB" read -r tag rung ord path id cost score why; do
+      [ "$tag" = R ] || continue
+      title="$(awk -F'\t' -v p="$path" '$1 == p { print $3; exit }' "$list")"
+      [ "$first" = 1 ] || printf ','; first=0
+      printf '{"id":"%s","title":"%s","source":"%s","rung":"%s","order":%s,"cost":%s,"score":%s' \
+        "$(mj_json_esc "$id")" "$(mj_json_esc "$title")" "$(mj_json_esc "$path")" "$rung" "$ord" "$cost" "$score"
+      case "$rung" in
+        bm25) printf ',"terms":{%s}' "$(printf '%s' "$why" | awk -F, '{ for (i = 1; i <= NF; i++) { split($i, p, ":"); printf "%s\"%s\":%s", (i > 1 ? "," : ""), p[1], p[2] } }')" ;;
+        expansion) printf ',"shared":[%s]' "$(printf '%s' "$why" | awk -F, '{ for (i = 1; i <= NF; i++) printf "%s\"%s\"", (i > 1 ? "," : ""), $i }')" ;;
+      esac
+      printf '}'
+    done < "$sel"
+    printf ']}\n'
+  else
+    while IFS="$MJ_TAB" read -r tag rung ord path id cost score why; do
+      [ "$tag" = R ] || continue
+      printf '%-12s %-52s %6s tok  %s\n' "$rung" "$id" "$cost" "${why:+[$why]}"
+    done < "$sel"
+    printf 'knowledge recall: %s of %s %s record(s), %s of %s token(s) (%s); estimate bytes/4\n' \
+      "$(grep -c '^R' "$sel" || true)" "$cands" "$kind" "$used" "$budget" \
+      "$([ "$fits" = true ] && echo "all fit: fits-budget" || echo "bm25, then expansion")"
+  fi
+  rm -f "$out" "$words" "$list" "$sel"
+  return 0
+}
 
 # Shared option parsing for the three lookups: one positional argument, a scope.
 mj_knowledge_lookup_args() {
@@ -913,12 +1048,15 @@ mj_knowledge_lookup_args() {
 
 mj_knowledge_search_cmd() {
   mj_knowledge_lookup_args search "$@"
-  local q="$MJ_KQ_ARG" scope="$MJ_KQ_SCOPE" out ranked rest hits n=0
+  local q="$MJ_KQ_ARG" scope="$MJ_KQ_SCOPE" out ranked rest hits words matches n=0 t
   out="$(mktemp "${TMPDIR:-/tmp}/mj.ksq.XXXXXX")"
   ranked="$(mktemp "${TMPDIR:-/tmp}/mj.ksr.XXXXXX")"
   rest="$(mktemp "${TMPDIR:-/tmp}/mj.kss.XXXXXX")"
   hits="$(mktemp "${TMPDIR:-/tmp}/mj.ksh.XXXXXX")"
-  mj_knowledge_nodes "$scope" > "$out" || { rm -f "$out" "$ranked" "$rest" "$hits"; return "$MJ_EX_INTERNAL"; }
+  words="$(mktemp "${TMPDIR:-/tmp}/mj.ksw.XXXXXX")"
+  matches="$(mktemp "${TMPDIR:-/tmp}/mj.ksm.XXXXXX")"
+  mj_knowledge_nodes "$scope" > "$out" || { rm -f "$out" "$ranked" "$rest" "$hits" "$words" "$matches"; return "$MJ_EX_INTERNAL"; }
+  mj_knowledge_terms "$q" > "$words"
 
   # rungs 1-4 from the node row itself; the sources of every node they did not place are
   # the only files the body rung reads
@@ -938,29 +1076,54 @@ mj_knowledge_search_cmd() {
     cut -f1 "$rest" | LC_ALL=C sort -u \
       | ( cd "$MJ_ROOT" && while IFS= read -r p; do [ -f "$p" ] && printf '%s\n' "$p"; done ) \
       | ( cd "$MJ_ROOT" && tr '\n' '\0' | xargs -0 grep -F -i -l -- "$q" 2>/dev/null ) > "$hits" || true
-    awk -F'\t' 'NR == FNR { hit[$0] = 1; next } ($1 in hit) { printf "5\tbody\t%s\t%s\t%s\t%s\n", $2, $3, $4, $1 }' \
+    awk -F'\t' 'NR == FNR { hit[$0] = 1; next } ($1 in hit) { printf "5\tbody\t%s\t%s\t%s\t%s\t\n", $2, $3, $4, $1 }' \
       "$hits" "$rest" >> "$ranked"
   fi
   LC_ALL=C sort -t "$MJ_TAB" -k1,1n -k3,3 "$ranked" -o "$ranked"
 
-  local rung m id kind title src first=1
+  # the bm25 rung: every source in scope is the corpus (its length and document frequency),
+  # the sources no earlier rung placed are the ones scored
+  if [ -s "$words" ]; then
+    awk -F'\t' '$1 == "N" { print $5 }' "$out" | LC_ALL=C sort -u \
+      | ( cd "$MJ_ROOT" && while IFS= read -r p; do [ -f "$p" ] && printf '%s\n' "$p"; done ) > "$matches"
+    if [ -s "$matches" ] && [ -s "$rest" ]; then
+      # one process reads every source, so the corpus statistics are the whole corpus's and
+      # never a chunk's
+      ( cd "$MJ_ROOT" && LC_ALL=C awk -v mode=search -v list="$matches" -v words="$words" \
+          -v k1="$MJ_KNOWLEDGE_BM25_K1" -v b="$MJ_KNOWLEDGE_BM25_B" -f "$MJ_LIB_DIR/knowledge-bm25.awk" ) > "$hits.bm25" || true
+      awk -F'\t' '
+        FILENAME == ARGV[1] { placed[$0] = 1; next }
+        FILENAME == ARGV[2] { sc[$1] = $2; parts[$1] = $3; next }
+        !($1 in placed) && ($1 in sc) {
+          printf "%012.4f\t6\tbm25\t%s\t%s\t%s\t%s\t%s:%s\n", 99999999 - sc[$1], $2, $3, $4, $1, sc[$1], parts[$1]
+        }' "$hits" "$hits.bm25" "$rest" | LC_ALL=C sort -t "$MJ_TAB" -k1,1 -k4,4 | cut -f2- >> "$ranked"
+      rm -f "$hits.bm25"
+    fi
+  fi
+
+  local rung m id kind title src terms first=1
   if [ "$MJ_JSON" = 1 ]; then
-    printf '{"schema":1,"query":"%s","scope":"%s","ladder":["id","title","title-prefix","path","body"],"results":[' \
-      "$(mj_json_esc "$q")" "$scope"
-    while IFS="$MJ_TAB" read -r rung m id kind title src; do
+    printf '{"schema":1,"query":"%s","scope":"%s","ladder":[%s],"terms":[%s],"results":[' \
+      "$(mj_json_esc "$q")" "$scope" \
+      "$(printf '"%s",' $MJ_KNOWLEDGE_LADDER | sed 's/,$//')" \
+      "$(awk 'NR > 1 { printf "," } { printf "\"%s\"", $0 }' "$words")"
+    while IFS="$MJ_TAB" read -r rung m id kind title src terms; do
       [ "$first" = 1 ] || printf ','; first=0
-      printf '{"id":"%s","kind":"%s","title":"%s","source":"%s","matched":"%s","rung":%s}' \
+      printf '{"id":"%s","kind":"%s","title":"%s","source":"%s","matched":"%s","rung":%s' \
         "$(mj_json_esc "$id")" "$kind" "$(mj_json_esc "$title")" "$(mj_json_esc "$src")" "$m" "$rung"
+      [ -z "$terms" ] || printf ',"bm25":{"score":%s,"terms":{%s}}' "${terms%%:*}" \
+        "$(printf '%s' "${terms#*:}" | awk -F, '{ for (i = 1; i <= NF; i++) { split($i, p, ":"); printf "%s\"%s\":%s", (i > 1 ? "," : ""), p[1], p[2] } }')"
+      printf '}'
     done < "$ranked"
     printf ']}\n'
   else
-    while IFS="$MJ_TAB" read -r rung m id kind title src; do
-      printf '%-12s %-11s %-52s %s\n' "$m" "$kind" "$id" "$title"
+    while IFS="$MJ_TAB" read -r rung m id kind title src terms; do
+      printf '%-12s %-11s %-52s %s%s\n' "$m" "$kind" "$id" "$title" "${terms:+  [bm25 ${terms%%:*}: $(printf %s "${terms#*:}" | sed -e "s/:/ /g" -e "s/,/, /g")]}"
       n=$((n + 1))
     done < "$ranked"
     printf 'knowledge search: %s node(s) match "%s" in scope %s (ladder: %s)\n' "$n" "$q" "$scope" "$MJ_KNOWLEDGE_LADDER"
   fi
-  rm -f "$out" "$ranked" "$rest" "$hits"
+  rm -f "$out" "$ranked" "$rest" "$hits" "$words" "$matches"
   return 0
 }
 

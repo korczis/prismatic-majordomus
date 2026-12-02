@@ -336,8 +336,8 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/economics.json` | `economics` | json | 56203 | `36704311bc48b4d0` |
 | `docs/generated/economics.md` | `economics` | markdown | 15763 | `54838550e08d4166` |
 | `docs/generated/economics.yaml` | `economics` | yaml | 46587 | `6e65a29ee713cc8e` |
-| `docs/generated/entities.json` | `entities` | json | 740216 | `1f6d99f177888d05` |
-| `docs/generated/graph.json` | `graph` | json | 7093027 | `9630085a6ed8563f` |
+| `docs/generated/entities.json` | `entities` | json | 740216 | `19c70ddd14edef9b` |
+| `docs/generated/graph.json` | `graph` | json | 7093460 | `dbbcf213fe7daff9` |
 | `docs/generated/graph.schema.json` | `graph-schema` | json | 7616 | `6602c5951cb841e2` |
 | `docs/generated/modules/artifacts.md` | `modules/artifacts` | markdown | 1741 | `dc440f25aebcd5c2` |
 | `docs/generated/modules/blackboard.md` | `modules/blackboard` | markdown | 2710 | `f3192c5863e19fc1` |
@@ -468,8 +468,8 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `site/data/registry/distribution.json` | `site-distribution` | json | 3001 | `8c39b26c985419e7` |
 | `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 893413 | `91d0b9f2969813c7` |
 | `site/data/registry/product-graph.json` | `site-product-graph` | json | 113274 | `1dfc238b20db80fb` |
-| `site/data/registry/product.json` | `site-product` | json | 790196 | `4509aec36cf9fd8d` |
-| `site/data/registry/registry.json` | `site-registry` | json | 9450264 | `bb98ddf6c7f2d40c` |
+| `site/data/registry/product.json` | `site-product` | json | 790196 | `318f0c88cd453967` |
+| `site/data/registry/registry.json` | `site-registry` | json | 9450529 | `8595cdcfc95ef5d8` |
 | `site/data/registry/why-graph.json` | `site-why-graph` | json | 180162 | `0e114c4c23dea371` |
 | `site/data/registry/why.json` | `site-why` | json | 349923 | `39f8685c9b896c75` |
 | `site/static/favicon.svg` | `design-mark` | text | 903 | `b994e39b5c565e7d` |
