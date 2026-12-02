@@ -1,0 +1,35 @@
+id: I4963
+milestone: a-second-adopter-is-served
+title: "worktree create leaves a new worktree with its dependencies installed from the lockfile, so its first push runs the hooks it carried"
+slug: a-new-worktree-has-its-dependencies
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "When `majordomus worktree create` makes a worktree of a repository with a dependency lockfile (package-lock.json, yarn.lock, mix.lock and the other lockfiles the policy declares), it installs the dependencies in the new worktree with the lockfile's exact command (`npm ci`, `yarn install --frozen-lockfile`, `mix deps.get`), or restores them from the build cache where I3952 has one. It does so before it reports the worktree ready, and the report names each install with its command, duration and exit. An install that fails leaves the worktree created and says so, and nothing is retried in silence. A repository can declare `worktree.install: off`, and the policy names the commands."
+why: "On 2026-12-02 the adopter session sonic-playground-51 created sonic-playground-wt/docs/orchestrating-another-repository with `worktree create` 1.4.0. The first push of that worktree failed in its pre-push og render test because playwright-core was missing, and `npm ci` in the worktree fixed it. create already carries the git hooks into the new worktree, so the first push runs those hooks, but the dependencies they need are not there. Every fresh worktree of a repository with a Node or Elixir toolchain meets the same failure on its first push, and the remedy is a step the worker has to remember."
+current_state: "Measured at origin/master 2e99e676e5e. apps/majordomus-cli/src/worktree/service.rs create (:1124) and create_locked (:1156) add the worktree and bind it to its own tree's hooks before its first commit (:1284-1285, hooks::carry_hooks_path, I2718). Nothing in create reads a lockfile or runs an install. The records next to this one do not cover it. I4595 (completed) makes doctor report a checkout whose install is behind its lockfile, and it installs nothing. I3952 restores and saves a dependency install through `mesh build-cache ensure` when a caller asks for one, and create never asks. I4002 declares worktree.create as a typed capability over the git calls, with no install. I3123 is about the verify commands finish admits. I4684 is about the base that create chooses."
+desired_state: "A worktree that `worktree create` reports ready can run its own hooks and tests at once. The report and `worktree inspect` say which installs ran, or why none did, and doctor's I4595 finding stays the check for a worktree whose install has since fallen behind."
+scope:
+  - "apps/majordomus-cli/src/worktree/"
+  - ".ai/repo/policy.yaml"
+  - "share/skeleton/"
+  - "docs/WORKTREES.md"
+  - "test/cases/4963_a_new_worktree_has_its_dependencies.sh"
+  - ".ai/repo/project/issues/I4963.yaml"
+non_scope:
+  - "Keeping an existing worktree's install current after a merge (doctor's I4595 finding reports it)"
+  - "The build cache's keys and stores (I3952)"
+depends_on: []
+acceptance_criteria:
+  - "Over a fixture repository with package-lock.json and a stand-in npm on PATH, `worktree create <branch>` runs `npm ci` in the new worktree before it reports ready, and the report names the command, its duration and its exit"
+  - "With `worktree.install: off` it runs nothing and says so; with no lockfile it runs nothing and says why"
+  - "A failing install leaves the worktree created, exits with a code distinct from success, and names the command and its exit"
+  - "docs/WORKTREES.md states what create installs and how to turn it off"
+validation:
+  - "bin/majordomus plan validate"
+  - "MJ_TEST_JOBS=2 bash test/run.sh 4963_a_new_worktree_has_its_dependencies"
+evidence_required:
+  - "a_new_worktree_has_its_dependencies"
+serves: []
+created_at: 2026-12-02
+updated_at: 2026-12-02

@@ -39,6 +39,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4297` | shares apps/majordomus-cli/src/capability/builtin/quality.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I4298` | shares scripts/ci/link-check with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I4298` | shares scripts/ci/link-check with I4812; they may not run concurrently |
+| WARN | `scope_conflict` | `I4298` | shares site/templates/source-links.html with I4962; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares scripts/ci/design-check with I4316; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I4321; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I4322; they may not run concurrently |
@@ -100,6 +101,10 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4306` | shares docs/MONITOR.md with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I4894; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I4911; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/COVERAGE.md with I4960; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/GITHUB_PAGES_ARCHITECTURE.md with I4962; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares share/skeleton/ai/repo/workflows/task-lifecycle.md with I4963; they may not run concurrently |
 | WARN | `scope_conflict` | `I4309` | shares apps/majordomus-cli/src/intent_review.rs with I4321; they may not run concurrently |
 | WARN | `scope_conflict` | `I4316` | shares scripts/ci/design-check with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I4316` | shares .ai/repo/adrs/0036-the-design-system-is-a-typed-declaration-and-every-first-party-surface-consumes-its-projections.md with I4481; they may not run concurrently |

@@ -21330,6 +21330,54 @@
         }
       },
       {
+        "id": "majordomus://feature/landing",
+        "kind": "feature",
+        "label": "landing",
+        "summary": "A change lands on the master it was judged against, or it does not land",
+        "route": "/cockpit/objects/feature/landing",
+        "source": ".ai/repo/features/landing.md",
+        "status": "draft",
+        "facts": {
+          "adrs": [
+            "adr-0101",
+            "adr-0129",
+            "adr-0138",
+            "adr-0167"
+          ],
+          "areas": [
+            "coordination"
+          ],
+          "docs": [
+            "docs/INTEGRATION.md",
+            "docs/PLANNING.md"
+          ],
+          "domain": "coordination",
+          "featured": false,
+          "modules": [
+            "integration"
+          ],
+          "related": [
+            "coordination",
+            "planning",
+            "ci"
+          ],
+          "rules": [
+            "project.integration-follows-the-current-master",
+            "project.the-cooperation-model-is-the-owners-word",
+            "project.a-push-runs-what-ci-would-find-first",
+            "project.the-projection-is-applied-at-landing"
+          ],
+          "short_title": "Landing",
+          "tags": [
+            "integration",
+            "landing",
+            "trains",
+            "pull-requests"
+          ],
+          "weight": 35
+        }
+      },
+      {
         "id": "majordomus://feature/mesh",
         "kind": "feature",
         "label": "mesh",
@@ -21774,6 +21822,57 @@
           ],
           "use_cases": [],
           "weight": 47
+        }
+      },
+      {
+        "id": "majordomus://feature/releases",
+        "kind": "feature",
+        "label": "releases",
+        "summary": "Landed work becomes a release whose version the contract decides and every surface offers",
+        "route": "/cockpit/objects/feature/releases",
+        "source": ".ai/repo/features/releases.md",
+        "status": "draft",
+        "facts": {
+          "adrs": [
+            "adr-0051",
+            "adr-0131"
+          ],
+          "areas": [
+            "verification"
+          ],
+          "claims": [
+            "release-is-complete-or-absent",
+            "release-prerelease-channel"
+          ],
+          "docs": [
+            "docs/RELEASE.md",
+            "docs/DISTRIBUTION.md"
+          ],
+          "domain": "surfaces",
+          "featured": false,
+          "kinds": [
+            "release-record"
+          ],
+          "modules": [
+            "release"
+          ],
+          "related": [
+            "install",
+            "landing"
+          ],
+          "rules": [
+            "project.the-version-is-measured",
+            "project.release-is-a-projection",
+            "project.the-site-offers-the-release-it-published"
+          ],
+          "short_title": "Releases",
+          "tags": [
+            "release",
+            "version",
+            "changelog",
+            "publication"
+          ],
+          "weight": 125
         }
       },
       {
@@ -70566,7 +70665,7 @@
             "a-build-reuses-what-the-mesh-already-built#every-build-path-goes-through-it"
           ],
           "slug": "every-process-is-traced-to-its-session",
-          "updated_at": "2026-10-22",
+          "updated_at": "2026-12-02",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=2 bash test/run.sh 3957_every_process_is_traced_to_its_session"
@@ -73583,7 +73682,7 @@
           "slug": "a-task-scope-grows-on-the-record",
           "started_at": "2026-11-29T11:30:42Z",
           "started_event": "sha256:6631746ec178ba1f973a9958c2dced978d667c854324b441a1883c49ba20b41f",
-          "updated_at": "2026-11-30T18:10:25Z",
+          "updated_at": "2026-12-02",
           "validation": [
             "bash test/run.sh 2114_a_task_scope_is_widened_in_place"
           ]
@@ -82160,6 +82259,7 @@
           ],
           "serves": [],
           "slug": "finish-after-a-rebase",
+          "updated_at": "2026-12-02",
           "validation": [
             "bash test/run.sh <the new case>"
           ]
@@ -84778,7 +84878,7 @@
           ],
           "serves": [],
           "slug": "worktree-create-follows-the-tracked-trunk-remote",
-          "updated_at": "2026-11-29",
+          "updated_at": "2026-12-02",
           "validation": [
             "bin/majordomus plan validate",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test worktree",
@@ -89297,6 +89397,45 @@
         }
       },
       {
+        "id": "majordomus://issue/I4911",
+        "kind": "issue",
+        "label": "I4911",
+        "summary": "A retitled pull request is judged again by merge-delivery without a person re-running the run",
+        "route": "/cockpit/objects/issue/i4911",
+        "source": ".ai/repo/project/issues/I4911.yaml",
+        "facts": {
+          "created_at": "2026-11-30",
+          "depends_on": [],
+          "evidence_required": [
+            "a_retitle_is_judged_again"
+          ],
+          "milestone": "truthful-plan-surfaces",
+          "non_scope": [
+            "Starting the whole validate pipeline on `edited`: every body edit pr-meta writes would start it (I4634's non_scope).",
+            "Changing what merge-delivery judges or how plan.delivery reads an anticipated merge (I4634)."
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".github/workflows/merge-delivery.yml",
+            ".ai/repo/ci/merge-delivery.yaml",
+            "scripts/ci/merge-delivery-check",
+            "test/cases/4911_a_retitle_is_judged_again.sh",
+            "docs/PLANNING.md",
+            "docs/CI.md",
+            ".ai/repo/project/issues/I4911.yaml"
+          ],
+          "serves": [],
+          "slug": "a-retitle-is-judged-again-by-merge-delivery",
+          "updated_at": "2026-11-30",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bash test/run.sh 26_ci_wiring 4911_a_retitle_is_judged_again"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I4914",
         "kind": "issue",
         "label": "I4914",
@@ -89330,6 +89469,242 @@
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=2 bash test/run.sh 4914_a_launcher_named_as_the_executable_is_refused 3958_no_entry_path_or_gate_builds"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4958",
+        "kind": "issue",
+        "label": "I4958",
+        "summary": "The ci verdict runs hosted when the labelled pool it is pointed at has no online runner, and a verdict held by an offline pool is named on the pull request",
+        "route": "/cockpit/objects/issue/i4958",
+        "source": ".ai/repo/project/issues/I4958.yaml",
+        "facts": {
+          "created_at": "2026-12-02",
+          "depends_on": [],
+          "evidence_required": [
+            "an_offline_aggregate_pool_does_not_hold_the_verdict"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Moving any other job to a self-hosted runner",
+            "Provisioning or monitoring lundra's runners (I4343, I4345, I4359)",
+            "Changing the account's hosted concurrency cap (I4532)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".github/workflows/validate.yml",
+            ".ai/repo/ci/gates.yaml",
+            "scripts/ci/aggregate-runner",
+            "docs/CI.md",
+            "test/cases/4958_an_offline_aggregate_pool_does_not_hold_the_verdict.sh",
+            ".ai/repo/project/issues/I4958.yaml"
+          ],
+          "serves": [],
+          "slug": "an-offline-aggregate-pool-does-not-hold-the-verdict",
+          "updated_at": "2026-12-02",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bash test/run.sh 26_ci_wiring 4958_an_offline_aggregate_pool_does_not_hold_the_verdict"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4959",
+        "kind": "issue",
+        "label": "I4959",
+        "summary": "A cargo job on a declared build host is admitted above the host's disk floor, its private build directory counts against that floor, and the job is stopped before it fills the disk",
+        "route": "/cockpit/objects/issue/i4959",
+        "source": ".ai/repo/project/issues/I4959.yaml",
+        "facts": {
+          "created_at": "2026-12-02",
+          "depends_on": [
+            "I4864"
+          ],
+          "evidence_required": [
+            "a_remote_cargo_job_holds_the_hosts_disk_floor"
+          ],
+          "milestone": "a-session-proceeds-through-the-mesh",
+          "non_scope": [
+            "A cargo started over ssh by a session outside every majordomus command: refusing that is I3956's hook, and the host-side refusal it now names",
+            "The host's own disk guard and ballast (I4343) and the local Mac's floors (I3825, I4354)",
+            "Slot ownership on a host (I4864)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/offload/derive.yaml",
+            "apps/majordomus-cli/src/offload/",
+            "docs/OFFLOAD.md",
+            ".ai/repo/rules/project/a-derive-offload-waits-its-turn.v1.md",
+            "test/cases/4959_a_remote_cargo_job_holds_the_hosts_disk_floor.sh",
+            ".ai/repo/project/issues/I4959.yaml"
+          ],
+          "serves": [],
+          "slug": "a-remote-cargo-job-holds-the-hosts-disk-floor",
+          "updated_at": "2026-12-02",
+          "validation": [
+            "bin/majordomus plan validate",
+            "MJ_TEST_JOBS=2 bash test/run.sh 4959_a_remote_cargo_job_holds_the_hosts_disk_floor"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4960",
+        "kind": "issue",
+        "label": "I4960",
+        "summary": "An untrusted coverage count names the binary whose copy saturated and the known cause that fits it, so one round finds the test to fix",
+        "route": "/cockpit/objects/issue/i4960",
+        "source": ".ai/repo/project/issues/I4960.yaml",
+        "facts": {
+          "created_at": "2026-12-02",
+          "depends_on": [],
+          "evidence_required": [
+            "an_untrusted_count_names_its_copy_and_cause"
+          ],
+          "milestone": "a-change-is-judged-in-minutes",
+          "non_scope": [
+            "Trusting a saturated count, or changing what exit 12 means (project.new-code-is-covered: blocked is not pass)",
+            "Fixing the test servers themselves: each is its own change"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "scripts/rust-coverage",
+            "scripts/ci/coverage-differential",
+            "docs/COVERAGE.md",
+            "test/cases/4960_an_untrusted_count_names_its_copy_and_cause.sh",
+            ".ai/repo/project/issues/I4960.yaml"
+          ],
+          "serves": [],
+          "slug": "an-untrusted-count-names-its-copy-and-cause",
+          "updated_at": "2026-12-02",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bash test/run.sh 4960_an_untrusted_count_names_its_copy_and_cause"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4961",
+        "kind": "issue",
+        "label": "I4961",
+        "summary": "The prose-figures check reads a day before a month name as a date, and a count does not reach across a sentence's end",
+        "route": "/cockpit/objects/issue/i4961",
+        "source": ".ai/repo/project/issues/I4961.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Over fixture articles, '24 November 2026. Case 4665 landed.', '1 December 2026 ADR 0230' and the Czech '24. listopadu 2026. Případ 4665' pass `site-check --prose-figures`",
+            "'24 cases', '12 rules were added' and '3 pravidla' still fail with the existing message",
+            "A number at the end of one sentence and a counted noun at the start of the next do not combine into a finding"
+          ],
+          "created_at": "2026-12-02",
+          "depends_on": [],
+          "evidence_required": [
+            "a_date_is_not_a_count_typed_by_hand"
+          ],
+          "milestone": "public-proof",
+          "non_scope": [
+            "Which nouns count (the stem list) and the figures registry (site/data/figures.toml)",
+            "Rewriting the articles of #3354 back to their first order"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "scripts/site-check",
+            "test/cases/1070_a_number_in_prose_is_a_number_the_repository_states.sh",
+            "test/cases/4961_a_date_is_not_a_count_typed_by_hand.sh",
+            ".ai/repo/project/issues/I4961.yaml"
+          ],
+          "serves": [],
+          "slug": "a-date-is-not-a-count-typed-by-hand",
+          "updated_at": "2026-12-02",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bash test/run.sh 1070_a_number_in_prose_is_a_number_the_repository_states 4961_a_date_is_not_a_count_typed_by_hand"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4962",
+        "kind": "issue",
+        "label": "I4962",
+        "summary": "An article links a rule by its identity, and the link survives the rule's next version",
+        "route": "/cockpit/objects/issue/i4962",
+        "source": ".ai/repo/project/issues/I4962.yaml",
+        "facts": {
+          "created_at": "2026-12-02",
+          "depends_on": [],
+          "evidence_required": [
+            "a_rule_link_survives_its_next_version"
+          ],
+          "milestone": "public-proof",
+          "non_scope": [
+            "Changing rule identity or versioning (the rules README and ADR 0056)",
+            "Links to other kinds of entities, which a later record may extend the same way"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "scripts/generate-site-data",
+            "scripts/site-check",
+            "site/templates/",
+            "site/content-src/",
+            "site/content/",
+            "docs/GITHUB_PAGES_ARCHITECTURE.md",
+            "test/cases/4962_a_rule_link_survives_its_next_version.sh",
+            ".ai/repo/project/issues/I4962.yaml"
+          ],
+          "serves": [],
+          "slug": "a-rule-link-survives-its-next-version",
+          "updated_at": "2026-12-02",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bash test/run.sh 3389_related_articles_answer_each_other_in_every_language 4962_a_rule_link_survives_its_next_version"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4963",
+        "kind": "issue",
+        "label": "I4963",
+        "summary": "worktree create leaves a new worktree with its dependencies installed from the lockfile, so its first push runs the hooks it carried",
+        "route": "/cockpit/objects/issue/i4963",
+        "source": ".ai/repo/project/issues/I4963.yaml",
+        "facts": {
+          "created_at": "2026-12-02",
+          "depends_on": [],
+          "evidence_required": [
+            "a_new_worktree_has_its_dependencies"
+          ],
+          "milestone": "a-second-adopter-is-served",
+          "non_scope": [
+            "Keeping an existing worktree's install current after a merge (doctor's I4595 finding reports it)",
+            "The build cache's keys and stores (I3952)"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/worktree/",
+            ".ai/repo/policy.yaml",
+            "share/skeleton/",
+            "docs/WORKTREES.md",
+            "test/cases/4963_a_new_worktree_has_its_dependencies.sh",
+            ".ai/repo/project/issues/I4963.yaml"
+          ],
+          "serves": [],
+          "slug": "a-new-worktree-has-its-dependencies",
+          "updated_at": "2026-12-02",
+          "validation": [
+            "bin/majordomus plan validate",
+            "MJ_TEST_JOBS=2 bash test/run.sh 4963_a_new_worktree_has_its_dependencies"
           ]
         }
       },
@@ -141970,6 +142345,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://feature/landing",
+        "target": "kind:feature",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://feature/mesh",
         "target": "kind:feature",
         "kind": "is_a"
@@ -142001,6 +142381,11 @@
       },
       {
         "source": "majordomus://feature/reasoning",
+        "target": "kind:feature",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://feature/releases",
         "target": "kind:feature",
         "kind": "is_a"
       },
@@ -162275,6 +162660,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4911",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4911",
+        "target": "majordomus://milestone/truthful-plan-surfaces",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I4914",
         "target": "kind:issue",
         "kind": "is_a"
@@ -162282,6 +162677,71 @@
       {
         "source": "majordomus://issue/I4914",
         "target": "majordomus://milestone/ordinary-commands-never-build",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4958",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4958",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4959",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4959",
+        "target": "majordomus://issue/I4864",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4959",
+        "target": "majordomus://milestone/a-session-proceeds-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4960",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4960",
+        "target": "majordomus://milestone/a-change-is-judged-in-minutes",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4961",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4961",
+        "target": "majordomus://milestone/public-proof",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4962",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4962",
+        "target": "majordomus://milestone/public-proof",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4963",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4963",
+        "target": "majordomus://milestone/a-second-adopter-is-served",
         "kind": "belongs_to"
       },
       {
@@ -175481,8 +175941,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4727,
-      "edges": 10659,
+      "nodes": 4736,
+      "edges": 10676,
       "acyclic": false,
       "truncated": false
     }

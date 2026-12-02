@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "7451c98958f1eeff23f8bb3f21141e9dcef7781d3b74a4fa2b5c20a6f5500459",
+    "fingerprint": "6244831e4022c2ad37d16756ba120fed9b5939ebd9f0d3403a0e065e1a79cada",
     "summary": {
-      "total": 4248,
+      "total": 4257,
       "builtin": 235,
-      "declarative": 4013,
+      "declarative": 4022,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 4013
+        "resource": 4022
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 4023
+        "implemented": 4032
       },
       "mcp_tools": 219,
-      "mcp_resources": 4071,
+      "mcp_resources": 4080,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -99981,7 +99981,7 @@
         "title": "feature",
         "description": "Declarative objects of kind 'feature' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 29,
+        "capabilities": 31,
         "capability_ids": []
       },
       {
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1404,
+        "capabilities": 1411,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "5b2b49592347270f3e8df2d1c039a74e07b702e3f0ed1ce0c28ec5638ec26eeb",
+    "fingerprint": "b48510181bdacf722e3325c58c0f2dbfbfcf9f321d0cd51749f2614fec2d7ca8",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100882,11 +100882,11 @@
       "distribution-model": 1,
       "document": 363,
       "domain": 6,
-      "feature": 29,
+      "feature": 31,
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1404,
+      "issue": 1411,
       "knowledge": 240,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -108563,7 +108563,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 155023
+        "bytes": 156161
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -111386,6 +111386,23 @@
         ]
       },
       {
+        "uri": "majordomus://feature/landing",
+        "kind": "feature",
+        "identity": "landing",
+        "title": "A change lands on the master it was judged against, or it does not land",
+        "description": "The integration executor observes the forge, decides each pull request's relation to master with git rather than the forge's mergeable flag, and lands one ready head at a time by a non-forced fast-forward, verifying the landing afterwards; stacked pull requests are a typed train the command line, HTTP, MCP and the Cockpit show; the merge-delivery gate reads a pull request's merge before it exists and refuses one that would move the committed delivery; and the GitHub projection of the plan is applied by the landing itself.",
+        "path": ".ai/repo/features/landing.md",
+        "section": "features",
+        "source_class": "feature",
+        "bytes": 2748,
+        "tags": [
+          "integration",
+          "landing",
+          "trains",
+          "pull-requests"
+        ]
+      },
+      {
         "uri": "majordomus://feature/mesh",
         "kind": "feature",
         "identity": "mesh",
@@ -111498,6 +111515,23 @@
           "reasoning",
           "advisors",
           "review"
+        ]
+      },
+      {
+        "uri": "majordomus://feature/releases",
+        "kind": "feature",
+        "identity": "releases",
+        "title": "Landed work becomes a release whose version the contract decides and every surface offers",
+        "description": "The release module compares the capability registry of the last release with the tree, as contracts in both directions, and decides the minimum version; a workflow raises the declared version when the contract requires it and never tags; release.currency measures the landed work past the last release and how long it has waited; the changelog is one typed value nobody writes; and the site build derives the release it offers from the newest record and the published metadata, checked before the push and against the live site after it.",
+        "path": ".ai/repo/features/releases.md",
+        "section": "features",
+        "source_class": "feature",
+        "bytes": 2319,
+        "tags": [
+          "release",
+          "version",
+          "changelog",
+          "publication"
         ]
       },
       {
@@ -123639,7 +123673,7 @@
         "path": ".ai/repo/project/issues/I3956.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3903
+        "bytes": 4810
       },
       {
         "uri": "majordomus://issue/I3957",
@@ -124376,7 +124410,7 @@
         "path": ".ai/repo/project/issues/I4260.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4353
+        "bytes": 4932
       },
       {
         "uri": "majordomus://issue/I4261",
@@ -126290,7 +126324,7 @@
         "path": ".ai/repo/project/issues/I4567.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3243
+        "bytes": 3833
       },
       {
         "uri": "majordomus://issue/I4568",
@@ -126972,7 +127006,7 @@
         "path": ".ai/repo/project/issues/I4684.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4769
+        "bytes": 5019
       },
       {
         "uri": "majordomus://issue/I4685",
@@ -128042,6 +128076,17 @@
         "bytes": 2867
       },
       {
+        "uri": "majordomus://issue/I4911",
+        "kind": "issue",
+        "identity": "I4911",
+        "title": "A retitled pull request is judged again by merge-delivery without a person re-running the run",
+        "description": "When a pull request's title changes, the gate merge-delivery (scripts/ci/merge-delivery-check) is asked again against the new title without a person re-running validate. A run that a title edit starts runs that gate alone, on the pull request's test merge, reading the live title as the gate already does, and its verdict reaches the pull request where the refused one did. A body edit, a label or a milestone that pr-meta writes starts nothing new.",
+        "path": ".ai/repo/project/issues/I4911.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3953
+      },
+      {
         "uri": "majordomus://issue/I4914",
         "kind": "issue",
         "identity": "I4914",
@@ -128051,6 +128096,72 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 4181
+      },
+      {
+        "uri": "majordomus://issue/I4958",
+        "kind": "issue",
+        "identity": "I4958",
+        "title": "The ci verdict runs hosted when the labelled pool it is pointed at has no online runner, and a verdict held by an offline pool is named on the pull request",
+        "description": "When vars.MJ_AGGREGATE_RUNNER names a self-hosted label and no runner with that label is online, the validate run's ci aggregate verdict runs on ubuntu-latest instead of waiting for the pool. A hosted step that runs before ci decides the label from the pool's online state, and it falls back to hosted when the state cannot be read. When a verdict job has still waited past a declared bound on a labelled pool, a check or comment on the pull request names the pool, the time it has waited and the remedy. No person has to unset a repository variable to release a train.",
+        "path": ".ai/repo/project/issues/I4958.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4953
+      },
+      {
+        "uri": "majordomus://issue/I4959",
+        "kind": "issue",
+        "identity": "I4959",
+        "title": "A cargo job on a declared build host is admitted above the host's disk floor, its private build directory counts against that floor, and the job is stopped before it fills the disk",
+        "description": "Every cargo job a majordomus command starts on a declared offload host (an offload derive, a remote test or coverage run, a remote build) is admitted only while the host's free space, less the job's declared estimate, stays above the host's min_free_gib. A debug test build and an llvm-cov build are estimated separately. While the job runs, the host's free space is read on an interval. When it falls below the floor, the job's own process group is stopped, and the stop is recorded with the host, the free space and the directory that grew. A CARGO_TARGET_DIR outside the host's declared target is named in the run record, and its size counts in `offload probe`. When the job exits, that directory is removed or bounded.",
+        "path": ".ai/repo/project/issues/I4959.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4573
+      },
+      {
+        "uri": "majordomus://issue/I4960",
+        "kind": "issue",
+        "identity": "I4960",
+        "title": "An untrusted coverage count names the binary whose copy saturated and the known cause that fits it, so one round finds the test to fix",
+        "description": "When scripts/rust-coverage refuses a measurement as untrusted (exit 12, passed through by scripts/ci/coverage-differential), each UNTRUSTED line names the object every saturated copy came from: the library's unit-test binary, an integration-test binary, or a majordomus executable that a test spawned. It also names which known cause fits the region's shape. A loop body that rustc counts as a counter expression, rounds minus entries, goes negative when a process exits while a thread is in its first wait. The commonest instance is a test server that exits while a follower is still in its first wait. A long-lived thread still in a loop when the profile is written is the cause the message names today. The line names the function and its test-side remedy.",
+        "path": ".ai/repo/project/issues/I4960.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4317
+      },
+      {
+        "uri": "majordomus://issue/I4961",
+        "kind": "issue",
+        "identity": "I4961",
+        "title": "The prose-figures check reads a day before a month name as a date, and a count does not reach across a sentence's end",
+        "description": "In scripts/site-check's prose_counts (the check that case 1070 and `site-check --prose-figures` run), a number from 1 to 31 that a month name follows or precedes is a day of a date and never a count, in English and in Czech (genitive month forms included). The window in which a counted noun is looked for after a number ends at the end of a sentence, a token that ended with '.', '!' or '?' before the punctuation was stripped. A real count such as '24 cases' or '3 rules' is still refused.",
+        "path": ".ai/repo/project/issues/I4961.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3312
+      },
+      {
+        "uri": "majordomus://issue/I4962",
+        "kind": "issue",
+        "identity": "I4962",
+        "title": "An article links a rule by its identity, and the link survives the rule's next version",
+        "description": "An article (site/content-src/*.md and its translations) can link a rule without its version, and the link reaches the rule's current page after every version bump without anyone editing the article. Two ways would do it, and the work chooses one and records why. In the first, every rule gets a stable unversioned route: the generated rule page carries an alias, or a section page for the identity resolves to the active version. In the second, the derive resolves a link form such as `@/rules/project-<id>.md` or a shortcode to the active version's page when it writes site/content. A versioned link stays possible where an article means one exact version.",
+        "path": ".ai/repo/project/issues/I4962.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3823
+      },
+      {
+        "uri": "majordomus://issue/I4963",
+        "kind": "issue",
+        "identity": "I4963",
+        "title": "worktree create leaves a new worktree with its dependencies installed from the lockfile, so its first push runs the hooks it carried",
+        "description": "When `majordomus worktree create` makes a worktree of a repository with a dependency lockfile (package-lock.json, yarn.lock, mix.lock and the other lockfiles the policy declares), it installs the dependencies in the new worktree with the lockfile's exact command (`npm ci`, `yarn install --frozen-lockfile`, `mix deps.get`), or restores them from the build cache where I3952 has one. It does so before it reports the worktree ready, and the report names each install with its command, duration and exit. An install that fails leaves the worktree created and says so, and nothing is retried in silence. A repository can declare `worktree.install: off`, and the policy names the commands.",
+        "path": ".ai/repo/project/issues/I4963.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3876
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -145168,7 +145279,7 @@
       "identity": [
         "id"
       ],
-      "objects": 29
+      "objects": 31
     },
     {
       "name": "gap",
@@ -145205,7 +145316,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1404
+      "objects": 1411
     },
     {
       "name": "knowledge",

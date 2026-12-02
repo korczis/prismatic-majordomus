@@ -1,0 +1,36 @@
+id: I4962
+milestone: public-proof
+title: "An article links a rule by its identity, and the link survives the rule's next version"
+slug: a-rule-link-survives-its-next-version
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "An article (site/content-src/*.md and its translations) can link a rule without its version, and the link reaches the rule's current page after every version bump without anyone editing the article. Two ways would do it, and the work chooses one and records why. In the first, every rule gets a stable unversioned route: the generated rule page carries an alias, or a section page for the identity resolves to the active version. In the second, the derive resolves a link form such as `@/rules/project-<id>.md` or a shortcode to the active version's page when it writes site/content. A versioned link stays possible where an article means one exact version."
+why: "Master 2e99e676e5e raised project.the-cooperation-model-is-the-owners-word from version 3 to version 4, and with it renamed the generated page from project-the-cooperation-model-is-the-owners-word-3.md to -4.md. On #3354 the build article and its Czech copy linked `@/rules/project-the-cooperation-model-is-the-owners-word-3.md`, so zola refused the build (case 3389). After train 28h the article needed a fix commit (4085fbd221b, 2026-12-02), which was nothing but the new number in both languages. site/content-src holds 38 such versioned links (77 with their copies in site/content), and each one breaks at its rule's next version. Reported by the /evolve run of session sonic-playground-12."
+current_state: "Measured at origin/master 2e99e676e5e. scripts/generate-site-data writes each rule's page as site/content/rules/<kind>-<id>-<version>.md (:2255; slug 'project-the-version-is-measured-2', identity 'project.the-version-is-measured@2'). It writes no alias and no unversioned page. Articles link `@/rules/<slug>-<version>.md`, which zola resolves at build time and refuses when the file is gone. Nothing checks an article's rule links when a rule's version changes, before the site build. ADR 0056 and project.entities-are-routable derive an entity's address from its kind and identity, and a rule's identity includes its version."
+desired_state: "A rule's version bump changes no article. An article links the rule by its identity and reaches the active version's page, and a link to an exact version that no longer exists is reported by the derive, by name, before zola runs."
+scope:
+  - "scripts/generate-site-data"
+  - "scripts/site-check"
+  - "site/templates/"
+  - "site/content-src/"
+  - "site/content/"
+  - "docs/GITHUB_PAGES_ARCHITECTURE.md"
+  - "test/cases/4962_a_rule_link_survives_its_next_version.sh"
+  - ".ai/repo/project/issues/I4962.yaml"
+non_scope:
+  - "Changing rule identity or versioning (the rules README and ADR 0056)"
+  - "Links to other kinds of entities, which a later record may extend the same way"
+depends_on: []
+acceptance_criteria:
+  - "Over a fixture repository, an article links a rule by its unversioned form; the rule is raised from version 1 to 2 and derived again; the built link reaches the version 2 page and the article's bytes are unchanged"
+  - "A versioned link to a version that no longer exists is reported by the derive or by site-check, with the article, the link and the active version, before the site build"
+  - "The journal's existing versioned links to active rules are moved to the stable form in both languages, and each translation records its new source digest"
+validation:
+  - "bin/majordomus plan validate"
+  - "bash test/run.sh 3389_related_articles_answer_each_other_in_every_language 4962_a_rule_link_survives_its_next_version"
+evidence_required:
+  - "a_rule_link_survives_its_next_version"
+serves: []
+created_at: 2026-12-02
+updated_at: 2026-12-02

@@ -1,0 +1,33 @@
+id: I4960
+milestone: a-change-is-judged-in-minutes
+title: "An untrusted coverage count names the binary whose copy saturated and the known cause that fits it, so one round finds the test to fix"
+slug: an-untrusted-count-names-its-copy-and-cause
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "When scripts/rust-coverage refuses a measurement as untrusted (exit 12, passed through by scripts/ci/coverage-differential), each UNTRUSTED line names the object every saturated copy came from: the library's unit-test binary, an integration-test binary, or a majordomus executable that a test spawned. It also names which known cause fits the region's shape. A loop body that rustc counts as a counter expression, rounds minus entries, goes negative when a process exits while a thread is in its first wait. The commonest instance is a test server that exits while a follower is still in its first wait. A long-lived thread still in a loop when the profile is written is the cause the message names today. The line names the function and its test-side remedy."
+why: "Train 28c spent four CI rounds on one exit 12 from coverage-differential. The saturated regions were loop bodies of test servers that exit while a follower is still in its first wait. rustc counts such a body as rounds minus entries, so a body that was entered and never completed a round comes out negative, and llvm-cov clamps it to 2**63-1. The message said only that 'the profile was most likely written while a thread was still in it' and to 'stop or join the thread'. It did not say whether the copy came from the library's tests or from a spawned binary, so each round tried a fix in the wrong place. Reported by the /evolve run of session sonic-playground-12."
+current_state: "Measured at origin/master 2e99e676e5e. scripts/rust-coverage's describe() (:659-671) prints the region's span, the demangled function names, and how many of its copies saturated. It gives one cause and one remedy for every case: a thread still in a loop, so stop or join it. It does not name the object (binary) a copy was read from, although llvm-cov's export lists a function's copies per object. The header (:81-103) and the commit that introduced the handling (b2fa293aab7, 2026-11-05) describe the counter-expression mechanism in general, not the rounds-minus-entries shape of a loop body. scripts/ci/coverage-differential passes exit 12 straight through (:65-67). The issues close to this, I3919 (the end of a test module) and I1520 (a step that runs out of time), are completed and say nothing about saturated counts."
+desired_state: "An UNTRUSTED line reads, for example, '<span> in <fn>: the copy from the spawned majordomus executable saturated (the library's copy counted 0); a loop body counted as rounds minus entries: a test server exited while a follower was in its first wait, so join the follower or let the server finish its round before the test ends'. A region whose shape fits no known cause says so, and does not guess."
+scope:
+  - "scripts/rust-coverage"
+  - "scripts/ci/coverage-differential"
+  - "docs/COVERAGE.md"
+  - "test/cases/4960_an_untrusted_count_names_its_copy_and_cause.sh"
+  - ".ai/repo/project/issues/I4960.yaml"
+non_scope:
+  - "Trusting a saturated count, or changing what exit 12 means (project.new-code-is-covered: blocked is not pass)"
+  - "Fixing the test servers themselves: each is its own change"
+acceptance_criteria:
+  - "Over a fixture export where one function has two copies, one in the library's test binary that counted 0 and one in a spawned executable that saturated, the UNTRUSTED line names the spawned executable as the saturated copy and the library's copy as 0"
+  - "Over a fixture where the saturated region is a loop body whose counter expression subtracts the entry count, the line names the rounds-minus-entries cause and the follower's first wait; over a region of another shape it names no cause it cannot support"
+  - "Exit codes are unchanged: 12 for an untrusted measurement, 10 for an uncovered changed line, 0 for a pass"
+validation:
+  - "bin/majordomus plan validate"
+  - "bash test/run.sh 4960_an_untrusted_count_names_its_copy_and_cause"
+evidence_required:
+  - "an_untrusted_count_names_its_copy_and_cause"
+depends_on: []
+serves: []
+created_at: 2026-12-02
+updated_at: 2026-12-02
