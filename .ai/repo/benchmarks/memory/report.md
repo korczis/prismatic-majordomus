@@ -55,6 +55,23 @@ Synthesis `claude-sonnet-4-6`, judge `claude-haiku-4-5`. Precision, recall, stri
 | `majordomus-terms` | 2 | 0 | 1 | 4 | 16 | 3 |
 | `structured-store` | 1 | 7 | 0 | 0 | 0 | 0 |
 
+### Paired differences (95% interval)
+
+A minus B on the reads both adapters answered. Each read is averaged over its runs first; the interval is a percentile bootstrap over scenarios (10000 resamples, seed 20261202), because the reads of one scenario share its state. An interval that covers zero is no measured difference.
+
+| A | B | scenarios / reads | runs A / B | micro F1 A − B | accuracy A − B | reading |
+|---|---|---|---|---|---|---|
+| `bm25` | `full-history` | 4 / 109 | 3 / 3 | -16.44 pp [-21.81 pp, -11.42 pp] | -20.49 pp [-26.42 pp, -12.38 pp] | full-history higher F1; coarse: only 4 scenarios to resample |
+| `bm25` | `majordomus-literal` | 4 / 109 | 3 / 3 | +62.33 pp [+51.64 pp, +72.48 pp] | +62.39 pp [+52.20 pp, +72.02 pp] | bm25 higher F1; coarse: only 4 scenarios to resample |
+| `bm25` | `majordomus-terms` | 4 / 109 | 3 / 3 | +0.23 pp [-1.80 pp, +2.87 pp] | -1.22 pp [-4.36 pp, +1.19 pp] | no measured F1 difference; coarse: only 4 scenarios to resample |
+| `bm25` | `structured-store` | 4 / 109 | 3 / 3 | -12.24 pp [-12.94 pp, -11.51 pp] | -16.51 pp [-19.64 pp, -13.21 pp] | structured-store higher F1; coarse: only 4 scenarios to resample |
+| `full-history` | `majordomus-literal` | 4 / 109 | 3 / 3 | +78.77 pp [+71.42 pp, +83.90 pp] | +82.87 pp [+78.62 pp, +86.90 pp] | full-history higher F1; coarse: only 4 scenarios to resample |
+| `full-history` | `majordomus-terms` | 4 / 109 | 3 / 3 | +16.66 pp [+13.39 pp, +20.14 pp] | +19.27 pp [+12.65 pp, +24.13 pp] | full-history higher F1; coarse: only 4 scenarios to resample |
+| `full-history` | `structured-store` | 4 / 109 | 3 / 3 | +4.19 pp [-0.97 pp, +9.86 pp] | +3.98 pp [-3.21 pp, +10.51 pp] | no measured F1 difference; coarse: only 4 scenarios to resample |
+| `majordomus-literal` | `majordomus-terms` | 4 / 109 | 3 / 3 | -62.10 pp [-70.51 pp, -52.83 pp] | -63.61 pp [-71.11 pp, -55.97 pp] | majordomus-terms higher F1; coarse: only 4 scenarios to resample |
+| `majordomus-literal` | `structured-store` | 4 / 109 | 3 / 3 | -74.58 pp [-84.87 pp, -63.74 pp] | -78.90 pp [-88.69 pp, -68.55 pp] | structured-store higher F1; coarse: only 4 scenarios to resample |
+| `majordomus-terms` | `structured-store` | 4 / 109 | 3 / 3 | -12.47 pp [-14.72 pp, -10.28 pp] | -15.29 pp [-19.64 pp, -9.35 pp] | structured-store higher F1; coarse: only 4 scenarios to resample |
+
 ## Splitwise ledger (measured here)
 
 | adapter | runs | micro F1 (mean ± sd) | precision | recall | accuracy | strict accuracy | hallucination | p50 / p95 read | cost / correct |
@@ -86,6 +103,23 @@ Synthesis `claude-sonnet-4-6`, judge `claude-haiku-4-5`. Precision, recall, stri
 | `majordomus-literal` | 17 | 0 | 183 | 0 | 50 |
 | `majordomus-terms` | 4 | 0 | 0 | 128 | 0 |
 | `structured-store` | 9 | 25 | 0 | 0 | 0 |
+
+### Paired differences (95% interval)
+
+A minus B on the reads both adapters answered. Each read is averaged over its runs first; the interval is a percentile bootstrap over scenarios (10000 resamples, seed 20261202), because the reads of one scenario share its state. An interval that covers zero is no measured difference.
+
+| A | B | scenarios / reads | runs A / B | micro F1 A − B | accuracy A − B | reading |
+|---|---|---|---|---|---|---|
+| `bm25` | `full-history` | 50 / 250 | 1 / 1 | -35.19 pp [-38.03 pp, -32.38 pp] | -48.40 pp [-52.40 pp, -44.40 pp] | full-history higher F1 |
+| `bm25` | `majordomus-literal` | 50 / 250 | 1 / 1 | +59.26 pp [+57.09 pp, +61.31 pp] | +44.40 pp [+41.60 pp, +47.20 pp] | bm25 higher F1 |
+| `bm25` | `majordomus-terms` | 50 / 250 | 1 / 1 | -2.36 pp [-4.38 pp, -0.68 pp] | -2.80 pp [-5.20 pp, -0.80 pp] | majordomus-terms higher F1 |
+| `bm25` | `structured-store` | 50 / 250 | 1 / 1 | -29.95 pp [-33.76 pp, -26.23 pp] | -42.00 pp [-46.80 pp, -37.20 pp] | structured-store higher F1 |
+| `full-history` | `majordomus-literal` | 50 / 250 | 1 / 1 | +94.45 pp [+92.01 pp, +96.66 pp] | +92.80 pp [+89.60 pp, +95.60 pp] | full-history higher F1 |
+| `full-history` | `majordomus-terms` | 50 / 250 | 1 / 1 | +32.84 pp [+30.11 pp, +35.57 pp] | +45.60 pp [+41.60 pp, +49.20 pp] | full-history higher F1 |
+| `full-history` | `structured-store` | 50 / 250 | 1 / 1 | +5.25 pp [+1.91 pp, +8.57 pp] | +6.40 pp [+2.00 pp, +10.80 pp] | full-history higher F1 |
+| `majordomus-literal` | `majordomus-terms` | 50 / 250 | 1 / 1 | -61.62 pp [-64.04 pp, -59.31 pp] | -47.20 pp [-50.40 pp, -44.40 pp] | majordomus-terms higher F1 |
+| `majordomus-literal` | `structured-store` | 50 / 250 | 1 / 1 | -89.21 pp [-92.21 pp, -86.16 pp] | -86.40 pp [-90.00 pp, -82.40 pp] | structured-store higher F1 |
+| `majordomus-terms` | `structured-store` | 50 / 250 | 1 / 1 | -27.59 pp [-31.18 pp, -24.16 pp] | -39.20 pp [-44.00 pp, -34.80 pp] | structured-store higher F1 |
 
 ## Published results (reported by xmemory, not reproduced here)
 

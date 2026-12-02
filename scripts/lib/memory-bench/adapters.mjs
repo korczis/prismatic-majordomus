@@ -206,7 +206,8 @@ export function nativeAdapter({ name, majordomus = 'majordomus', literal = false
     kind: 'majordomus',
     description: literal
       ? 'Majordomus as shipped: each write a curated knowledge record, each read one '
-        + '`majordomus knowledge search` for the question verbatim.'
+        + `\`majordomus knowledge search\` for the question verbatim, its first ${TOP_K} results `
+        + 'in the order the search returned them.'
       : `Majordomus knowledge records searched with \`majordomus knowledge search\` once per `
         + `query term (at most ${MAX_TERMS}, names first), records ranked by terms matched, `
         + `top ${TOP_K}.`,
@@ -253,7 +254,9 @@ export function nativeAdapter({ name, majordomus = 'majordomus', literal = false
               hits.get(r.id).terms.add(terms[i]);
             }
           });
-          const ranked = rankByHits(hits);
+          // the shipped search keeps its own order (its ladder: id, title, path, body); only
+          // the adapter's term plan ranks by terms matched
+          const ranked = literal ? [...hits.values()].slice(0, TOP_K) : rankByHits(hits);
           return {
             memories: ranked.map(({ seq, text }) => ({ seq, text })),
             latency_ms: Number(process.hrtime.bigint() - t0) / 1e6,

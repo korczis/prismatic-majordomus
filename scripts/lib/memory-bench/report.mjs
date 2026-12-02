@@ -3,7 +3,7 @@
 // other systems come from the methodology, each with its source, and are labelled as
 // reported by their authors, never as measured here.
 
-import { aggregate, aggregateBy, latencySummary, mean, stddev } from './metrics.mjs';
+import { aggregate, aggregateBy, f1, latencySummary, mean, stddev } from './metrics.mjs';
 
 const pct = (x) => (x === null || x === undefined ? 'n/a' : `${(100 * x).toFixed(2)}%`);
 const ms = (x) => {
@@ -16,10 +16,25 @@ const ms = (x) => {
 export const LOSS_STAGE = { 'structured-store': 'ingestion' };
 const usd = (x) => (x === null || x === undefined ? 'n/a' : `$${x.toFixed(4)}`);
 
+// The measured build of a Majordomus adapter's runs: the first twelve hex digits of the
+// executable's sha256, or '' for runs recorded before the runner took it and for baselines,
+// whose answer does not depend on the executable.
+export function buildOf(run) {
+  const sha = run.adapter.kind === 'majordomus' && run.source && run.source.majordomus_sha256;
+  return sha ? sha.slice(0, 12) : '';
+}
+
+// An adapter as a report names it: with its build when one was recorded.
+export function adapterLabel(run) {
+  const build = buildOf(run);
+  return build ? `${run.adapter.name}@${build}` : run.adapter.name;
+}
+
 export function groupKey(run) {
-  // runs under another methodology or dataset commit are reported apart, never pooled
+  // runs under another methodology, dataset commit or Majordomus build are reported apart,
+  // never pooled
   return [run.suite, run.adapter.name, run.llm.synthesis_model, run.llm.judge_model,
-    run.methodology_version, run.dataset && run.dataset.commit].join('|');
+    run.methodology_version, run.dataset && run.dataset.commit, buildOf(run)].join('|');
 }
 
 function readKey(r) {
@@ -146,10 +161,12 @@ export function buildReport(runs, methodology) {
   const results = [];
   for (const [, rs] of [...groups.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     const base = methodology.taxonomy_baseline;
+    // the baseline is the one of the same cohort, whatever build the adapter measured
     const baselineRuns = rs[0].adapter.name === base ? null : real.filter((r) =>
-      r.suite === rs[0].suite && r.adapter.name === base
-      && groupKey({ ...r, adapter: rs[0].adapter }) === groupKey(rs[0]));
+      r.adapter.name === base && comparableKey(r) === comparableKey(rs[0]));
     const summary = summariseGroup(rs, baselineRuns && baselineRuns.length ? baselineRuns : null);
+    summary.label = adapterLabel(rs[0]);
+    summary.build = buildOf(rs[0]) || null;
     summary.methodology_version = rs[0].methodology_version ?? null;
     summary.dataset_commit = (rs[0].dataset && rs[0].dataset.commit) || null;
     results.push(summary);
@@ -164,6 +181,7 @@ export function buildReport(runs, methodology) {
     excluded_fake_runs: runs.length - real.length,
     published: methodology.published,
     results,
+    paired: pairedComparisons(real, methodology.paired),
   };
 }
 
@@ -197,7 +215,7 @@ export function renderMarkdown(report) {
       ['adapter', 'runs', 'micro F1 (mean ± sd)', 'precision', 'recall', 'accuracy',
         'strict accuracy', 'hallucination', 'p50 / p95 read', 'cost / correct'],
       rs.map((r) => [
-        `\`${r.adapter.name}\``, r.run_count,
+        `\`${r.label}\``, r.run_count,
         `${pct(r.f1.mean)}${sd(r.f1.stddev)}`,
         pct(r.pooled.micro.precision), pct(r.pooled.micro.recall),
         `${pct(r.accuracy.mean)}${sd(r.accuracy.stddev)}`,
@@ -215,7 +233,7 @@ export function renderMarkdown(report) {
       const domains = [...new Set(rs.flatMap((r) => Object.keys(r.by_domain)))];
       out.push('### By domain (micro P / R / F1, pooled)');
       out.push('');
-      out.push(table(['adapter', ...domains], rs.map((r) => [`\`${r.adapter.name}\``,
+      out.push(table(['adapter', ...domains], rs.map((r) => [`\`${r.label}\``,
         ...domains.map((d) => {
           const a = r.by_domain[d];
           return a ? `${pct(a.micro.precision)} / ${pct(a.micro.recall)} / ${pct(a.micro.f1)}` : 'n/a';
@@ -226,7 +244,7 @@ export function renderMarkdown(report) {
     if (cats.length) {
       out.push('### By category (micro F1, pooled)');
       out.push('');
-      out.push(table(['adapter', ...cats], rs.map((r) => [`\`${r.adapter.name}\``,
+      out.push(table(['adapter', ...cats], rs.map((r) => [`\`${r.label}\``,
         ...cats.map((c) => (r.by_category[c] ? pct(r.by_category[c].micro.f1) : 'n/a'))])));
       out.push('');
     }
@@ -237,7 +255,7 @@ export function renderMarkdown(report) {
         'memories / read', 'synthesis tokens in / out per read', 'synthesis cost', 'write cost',
         'lost writes', 'judge cost'],
       rs.map((r) => [
-        `\`${r.adapter.name}\``,
+        `\`${r.label}\``,
         `${ms(r.latency.write.p50_ms)} / ${ms(r.latency.write.p95_ms)}`,
         `${ms(r.latency.retrieval.p50_ms)} / ${ms(r.latency.retrieval.p95_ms)}`,
         `${ms(r.latency.synthesis.p50_ms)} / ${ms(r.latency.synthesis.p95_ms)}`,
@@ -250,9 +268,10 @@ export function renderMarkdown(report) {
     out.push('### Failure taxonomy (reads failed in at least half the runs)');
     out.push('');
     const classes = [...new Set(rs.flatMap((r) => Object.keys(r.taxonomy)))].sort();
-    out.push(table(['adapter', ...classes], rs.map((r) => [`\`${r.adapter.name}\``,
+    out.push(table(['adapter', ...classes], rs.map((r) => [`\`${r.label}\``,
       ...classes.map((c) => r.taxonomy[c] || 0)])));
     out.push('');
+    if (report.paired) out.push(...renderPaired(report.paired, suite));
   }
   out.push('## Published results (reported by xmemory, not reproduced here)');
   out.push('');
@@ -264,4 +283,213 @@ export function renderMarkdown(report) {
     out.push('');
   }
   return `${out.join('\n')}\n`;
+}
+
+// Paired comparison of two adapters measured on the same reads, under the same models,
+// methodology and dataset commit. The reads of one scenario share its memory state, so the
+// interval is a percentile bootstrap over whole scenarios, never over reads; each read is
+// first averaged over its adapter's runs, so repeated runs stay repetitions of one read and
+// are never counted as independent reads. A difference is A minus B; an interval that covers
+// zero is reported as no measured difference.
+export const PAIRED_DEFAULTS = { iterations: 10000, seed: 20261202, confidence: 0.95 };
+
+export function comparableKey(run) {
+  return [run.suite, run.llm.synthesis_model, run.llm.judge_model, run.methodology_version,
+    run.dataset && run.dataset.commit].join('|');
+}
+
+// mulberry32: a small seeded generator, so that a report is reproduced bit for bit
+export function seededRandom(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const TOTALS = ['predFacts', 'predCorrect', 'labelFacts', 'labelCaptured', 'exact', 'scored'];
+
+function emptyTotals() {
+  return Object.fromEntries(TOTALS.map((k) => [k, 0]));
+}
+
+function addTotals(into, from) {
+  for (const k of TOTALS) into[k] += from[k];
+  return into;
+}
+
+// The counts of every read, averaged over the runs that read it. An errored run of a read
+// contributes nothing to its counts and lowers its share of scored reads, as aggregate does.
+export function readTotals(runs) {
+  const m = new Map();
+  for (const run of runs) {
+    for (const r of run.reads) {
+      const k = readKey(r);
+      if (!m.has(k)) m.set(k, { scenario: r.scenario, runs: 0, errors: 0, sums: emptyTotals() });
+      const e = m.get(k);
+      e.runs += 1;
+      if (!r.counts) {
+        e.errors += 1;
+        continue;
+      }
+      const c = r.counts;
+      e.sums.predFacts += c.prediction_facts;
+      e.sums.predCorrect += c.prediction_facts - c.false_positives;
+      e.sums.labelFacts += c.label_facts;
+      e.sums.labelCaptured += c.label_facts - c.false_negatives;
+      e.sums.exact += c.exact ? 1 : 0;
+      e.sums.scored += 1;
+    }
+  }
+  for (const e of m.values()) {
+    e.totals = Object.fromEntries(TOTALS.map((k) => [k, e.sums[k] / e.runs]));
+  }
+  return m;
+}
+
+// micro F1 and accuracy from pooled totals, by the conventions of metrics.aggregate
+export function scoreTotals(t) {
+  const precision = t.predFacts === 0 ? 0 : t.predCorrect / t.predFacts;
+  const recall = t.labelFacts === 0 ? 1 : t.labelCaptured / t.labelFacts;
+  return { f1: f1(precision, recall), accuracy: t.scored === 0 ? 0 : t.exact / t.scored };
+}
+
+function percentile(sorted, q) {
+  return sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(q * (sorted.length - 1))))];
+}
+
+export function pairedDifference(runsA, runsB, options = {}) {
+  const { iterations, seed, confidence } = { ...PAIRED_DEFAULTS, ...options };
+  const a = readTotals(runsA);
+  const b = readTotals(runsB);
+  const paired = [...a.keys()].filter((k) => b.has(k)).sort((x, y) => x.localeCompare(y));
+  const unpaired = new Set([...a.keys(), ...b.keys()]).size - paired.length;
+  const byScenario = new Map();
+  for (const k of paired) {
+    const s = a.get(k).scenario;
+    if (!byScenario.has(s)) byScenario.set(s, { a: emptyTotals(), b: emptyTotals() });
+    addTotals(byScenario.get(s).a, a.get(k).totals);
+    addTotals(byScenario.get(s).b, b.get(k).totals);
+  }
+  const scenarios = [...byScenario.keys()].sort((x, y) => x.localeCompare(y))
+    .map((s) => byScenario.get(s));
+  const diff = (picked) => {
+    const ta = emptyTotals();
+    const tb = emptyTotals();
+    for (const s of picked) {
+      addTotals(ta, s.a);
+      addTotals(tb, s.b);
+    }
+    const sa = scoreTotals(ta);
+    const sb = scoreTotals(tb);
+    return { a: sa, b: sb, f1: sa.f1 - sb.f1, accuracy: sa.accuracy - sb.accuracy };
+  };
+  const point = diff(scenarios);
+  const result = {
+    scenarios: scenarios.length,
+    reads: paired.length,
+    unpaired_reads: unpaired,
+    runs: { a: runsA.length, b: runsB.length },
+    errors: {
+      a: paired.reduce((n, k) => n + a.get(k).errors, 0),
+      b: paired.reduce((n, k) => n + b.get(k).errors, 0),
+    },
+    f1: { a: point.a.f1, b: point.b.f1, difference: point.f1, ci: null },
+    accuracy: { a: point.a.accuracy, b: point.b.accuracy, difference: point.accuracy, ci: null },
+    interval: null,
+  };
+  if (scenarios.length < 2) {
+    result.interval = 'not computed: fewer than two paired scenarios';
+    return result;
+  }
+  const next = seededRandom(seed);
+  const f1s = [];
+  const accs = [];
+  for (let i = 0; i < iterations; i += 1) {
+    const picked = scenarios.map(() => scenarios[Math.floor(next() * scenarios.length)]);
+    const d = diff(picked);
+    f1s.push(d.f1);
+    accs.push(d.accuracy);
+  }
+  f1s.sort((x, y) => x - y);
+  accs.sort((x, y) => x - y);
+  const tail = (1 - confidence) / 2;
+  const ci = (sorted) => [percentile(sorted, tail), percentile(sorted, 1 - tail)];
+  result.f1.ci = ci(f1s);
+  result.accuracy.ci = ci(accs);
+  const excludesZero = ([lo, hi]) => lo > 0 || hi < 0;
+  result.f1.excludes_zero = excludesZero(result.f1.ci);
+  result.accuracy.excludes_zero = excludesZero(result.accuracy.ci);
+  result.interval = scenarios.length < 10
+    ? `coarse: only ${scenarios.length} scenarios to resample` : 'percentile bootstrap';
+  return result;
+}
+
+// Every pair of adapters that ran the same suite under the same models, methodology and
+// dataset commit, in name order; nothing is compared across those boundaries.
+export function pairedComparisons(runs, options = {}) {
+  const params = { ...PAIRED_DEFAULTS, ...options };
+  const cohorts = new Map();
+  for (const run of runs.filter((r) => !r.fake)) {
+    const key = comparableKey(run);
+    if (!cohorts.has(key)) cohorts.set(key, new Map());
+    const byAdapter = cohorts.get(key);
+    const label = adapterLabel(run);
+    if (!byAdapter.has(label)) byAdapter.set(label, []);
+    byAdapter.get(label).push(run);
+  }
+  const comparisons = [];
+  for (const key of [...cohorts.keys()].sort((x, y) => x.localeCompare(y))) {
+    const byAdapter = cohorts.get(key);
+    const names = [...byAdapter.keys()].sort((x, y) => x.localeCompare(y));
+    for (let i = 0; i < names.length; i += 1) {
+      for (let j = i + 1; j < names.length; j += 1) {
+        const [first] = byAdapter.get(names[i]);
+        comparisons.push({
+          suite: first.suite,
+          a: names[i],
+          b: names[j],
+          ...pairedDifference(byAdapter.get(names[i]), byAdapter.get(names[j]), params),
+        });
+      }
+    }
+  }
+  return {
+    method: 'paired percentile bootstrap over scenarios; each read averaged over its runs first',
+    iterations: params.iterations,
+    seed: params.seed,
+    confidence: params.confidence,
+    comparisons,
+  };
+}
+
+const pp = (x) => `${x >= 0 ? '+' : ''}${(100 * x).toFixed(2)} pp`;
+
+export function renderPaired(paired, suite) {
+  const rows = paired.comparisons.filter((c) => c.suite === suite);
+  if (!rows.length) return [];
+  const band = (m) => (m.ci ? `${pp(m.difference)} [${pp(m.ci[0])}, ${pp(m.ci[1])}]`
+    : `${pp(m.difference)} (no interval)`);
+  const verdict = (c) => {
+    if (!c.f1.ci) return c.interval;
+    if (!c.f1.excludes_zero) return 'no measured F1 difference';
+    return `${c.f1.difference > 0 ? c.a : c.b} higher F1`;
+  };
+  return [
+    `### Paired differences (${Math.round(100 * paired.confidence)}% interval)`,
+    '',
+    `A minus B on the reads both adapters answered. Each read is averaged over its runs first; `
+      + `the interval is a percentile bootstrap over scenarios `
+      + `(${paired.iterations} resamples, seed ${paired.seed}), because the reads of one `
+      + 'scenario share its state. An interval that covers zero is no measured difference.',
+    '',
+    table(['A', 'B', 'scenarios / reads', 'runs A / B', 'micro F1 A − B', 'accuracy A − B',
+      'reading'], rows.map((c) => [`\`${c.a}\``, `\`${c.b}\``, `${c.scenarios} / ${c.reads}`,
+      `${c.runs.a} / ${c.runs.b}`, band(c.f1), band(c.accuracy),
+      c.interval && c.interval.startsWith('coarse') ? `${verdict(c)}; ${c.interval}` : verdict(c)])),
+    '',
+  ];
 }

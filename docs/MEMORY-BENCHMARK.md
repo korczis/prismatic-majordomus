@@ -26,7 +26,7 @@ run record.
 
 | adapter | what stores and retrieves |
 |---|---|
-| `majordomus-literal` | Majordomus as shipped. Each write is a curated knowledge record (`knowledge/v1`) staged in a scratch repository, the way the knowledge layer discovers sources; each read is one `majordomus knowledge search` for the question verbatim. |
+| `majordomus-literal` | Majordomus as shipped. Each write is a curated knowledge record (`knowledge/v1`) staged in a scratch repository, the way the knowledge layer discovers sources; each read is one `majordomus knowledge search` for the question verbatim, its first ten results in the order the search returned them. |
 | `majordomus-terms` | The same store and the same search, with the adapter's query plan: one search per content word of the question (names first, at most eight), records ranked by how many words they matched, the best ten handed over in write order. |
 | `bm25` | An independent plain-text baseline: Okapi BM25 over the same writes, best ten. |
 | `structured-store` | Not Majordomus: an LLM-assisted structured reference store. The synthesis model folds each write into one JSON state of typed objects and relations under the dataset's published schema; a read hands that state to synthesis. Its writes cost model calls, and that cost counts toward its cost per correct answer. A write the model could not fold is recorded as lost. |
@@ -52,6 +52,17 @@ nothing is added to it to pass this benchmark, and no adapter sees a label.
 - **Cost per correct answer**: what the system under test spent (synthesis, and model-assisted
   writes where an adapter makes them) over the reads answered correctly. The judge's cost is
   reported apart.
+
+- **Paired differences**: every two adapters of one cohort (suite, models, methodology,
+  dataset commit) compared on the reads both answered. Each read is averaged over its runs
+  first, and the interval is a seeded percentile bootstrap over whole scenarios, never over
+  reads, because the reads of one scenario share its state. An interval that covers zero is
+  reported as no measured difference; with fewer than ten scenarios the interval is labelled
+  coarse.
+
+Every run records the Majordomus executable it measured (path, version, sha256 and the commit
+it reports): runs of two builds are reported as two results (`majordomus-terms@<sha>`) and never
+pooled, so a change to the knowledge layer is measured against the runs before it.
 
 Failures (reads failed in at least half the runs) are classified from the evidence: a read the
 `full-history` ceiling answers but the adapter does not is a retrieval failure (`retrieval_empty`

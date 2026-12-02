@@ -92,6 +92,20 @@ function publishedTables(report) {
 </table></div>`).join('\n');
 }
 
+const pp = (x) => `${x >= 0 ? '+' : '\u2212'}${Math.abs(100 * x).toFixed(2)}\u00a0pp`;
+
+// The paired differences the report computed, as a table per suite; the page computes none.
+function pairedTable(report) {
+  const p = report.paired;
+  if (!p || !p.comparisons.length) return '<p class="text-sm">No paired comparison: no two adapters ran one cohort.</p>';
+  const band = (m) => (m.ci ? `${pp(m.difference)} [${pp(m.ci[0])}, ${pp(m.ci[1])}]` : `${pp(m.difference)}`);
+  const reading = (c) => (!c.f1.ci ? c.interval : !c.f1.excludes_zero ? 'no measured difference'
+    : `${c.f1.difference > 0 ? c.a : c.b} higher`);
+  const rows = p.comparisons.map((c) => `<tr class="border-b border-gray-100 dark:border-gray-800"><td class="py-2 pr-3">${esc(c.suite.replace('_', '-'))}</td><td class="py-2 pr-3"><code>${esc(c.a)}</code> − <code>${esc(c.b)}</code></td><td class="py-2 pr-3 text-right num">${c.scenarios} / ${c.reads}</td><td class="py-2 pr-3 text-right num">${esc(band(c.f1))}</td><td class="py-2 pr-3 text-right num">${esc(band(c.accuracy))}</td><td class="py-2">${esc(reading(c))}${c.interval && c.interval.startsWith('coarse') ? ` <span class="text-gray-600 dark:text-gray-300">(${esc(c.interval)})</span>` : ''}</td></tr>`).join('');
+  return `<p class="pb-2 text-sm text-gray-600 dark:text-gray-300">A minus B on the reads both answered; each read averaged over its runs, then a percentile bootstrap over scenarios (${esc(p.iterations)} resamples, seed ${esc(p.seed)}, ${Math.round(100 * p.confidence)}% interval). An interval that covers zero is no measured difference.</p>
+<div class="scroll"><table class="w-full text-sm"><thead><tr class="border-b border-gray-200 dark:border-gray-700 text-left"><th class="py-2 pr-3">suite</th><th class="py-2 pr-3">A − B</th><th class="py-2 pr-3 text-right">scenarios / reads</th><th class="py-2 pr-3 text-right">micro F1</th><th class="py-2 pr-3 text-right">accuracy</th><th class="py-2">reading</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
 function provenance(report) {
   const llm = report.results[0]?.llm ?? {};
   const rows = [
@@ -113,7 +127,8 @@ function provenance(report) {
 export function pageData(report) {
   return JSON.stringify({
     published: report.published,
-    results: report.results,
+    // a result is named with its build when one was recorded, so two builds never share a row
+    results: report.results.map((r) => ({ ...r, adapter: { ...r.adapter, name: r.label || r.adapter.name } })),
     primary: PRIMARY,
   }).replace(/</g, '\\u003c');
 }
@@ -246,6 +261,11 @@ ${tiles(h)}
 <div class="scroll"><table class="w-full text-sm">
 <thead><tr class="border-b border-gray-200 dark:border-gray-700 text-left"><th class="py-2 pr-3">read</th><th class="py-2 pr-3">class</th><th class="py-2 pr-3">question</th><th class="py-2 pr-3">label</th><th class="py-2 pr-3">answer</th><th class="py-2 text-right">exact</th></tr></thead>
 <tbody id="f-rows"></tbody></table></div>
+</section>
+
+<section class="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+<h2 class="pb-2 text-xl font-semibold">Which differences are measured, and which are noise</h2>
+${pairedTable(report)}
 </section>
 
 <section class="grid gap-6 lg:grid-cols-2">

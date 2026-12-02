@@ -546,3 +546,143 @@ test('the page states only what the report derives, and escapes what it embeds',
   assert.match(page, /not measured/);
   assert.match(page, /the judge here is not recorded/);
 });
+
+// ---------------------------------------------------------------- paired differences
+
+function pairedRun(adapter, exactByRead, { scenarios = 4, perScenario = 3, error = null } = {}) {
+  const reads = [];
+  for (let s = 0; s < scenarios; s += 1) {
+    for (let i = 0; i < perScenario; i += 1) {
+      const key = `s${s}#${i}`;
+      const exact = exactByRead(key, s, i);
+      reads.push({
+        scenario: `s${s}`, index: i, domain: 'd', categories: [], memories: [], query: 'q',
+        label: 'l', prediction: exact ? 'l' : 'x', error: error && error(key) ? 'boom' : null,
+        counts: error && error(key) ? null : {
+          label_facts: 1, prediction_facts: 1, false_positives: exact ? 0 : 1,
+          false_negatives: exact ? 0 : 1, precision: exact ? 1 : 0, recall: exact ? 1 : 0,
+          f1: exact ? 1 : 0, exact,
+        },
+      });
+    }
+  }
+  return {
+    run_id: `${adapter}-${reads.length}`, suite: 'end_to_end', fake: false, adapter: { name: adapter },
+    llm: { synthesis_model: 's', judge_model: 'j' }, methodology_version: 1,
+    dataset: { commit: 'c' }, writes: [], reads,
+  };
+}
+
+test('a paired difference resamples scenarios with a seed and reads A minus B', async () => {
+  const { pairedDifference } = await import('./report.mjs');
+  const good = pairedRun('a', () => true, { scenarios: 12 });
+  const bad = pairedRun('b', (k, s, i) => i === 0, { scenarios: 12 });
+  const d = pairedDifference([good], [bad], { iterations: 500, seed: 7 });
+  assert.equal(d.scenarios, 12);
+  assert.equal(d.reads, 36);
+  assert.equal(d.unpaired_reads, 0);
+  assert.equal(d.f1.a, 1);
+  assert.ok(Math.abs(d.f1.b - 1 / 3) < 1e-12);
+  assert.ok(Math.abs(d.accuracy.difference - 2 / 3) < 1e-12);
+  // every scenario differs by the same amount, so every resample does too
+  assert.ok(Math.abs(d.f1.ci[0] - d.f1.difference) < 1e-12);
+  assert.ok(Math.abs(d.f1.ci[1] - d.f1.difference) < 1e-12);
+  assert.equal(d.f1.excludes_zero, true);
+  assert.equal(d.interval, 'percentile bootstrap');
+  assert.deepEqual(pairedDifference([good], [bad], { iterations: 500, seed: 7 }), d);
+});
+
+test('a paired difference that covers zero is no difference, and few scenarios say so', async () => {
+  const { pairedDifference, renderPaired } = await import('./report.mjs');
+  // a wins scenario 0, b wins scenario 1: the resamples straddle zero
+  const a = pairedRun('a', (k, s) => s === 0, { scenarios: 2 });
+  const b = pairedRun('b', (k, s) => s === 1, { scenarios: 2 });
+  const d = pairedDifference([a], [b], { iterations: 2000, seed: 1 });
+  assert.equal(d.f1.difference, 0);
+  assert.ok(d.f1.ci[0] < 0 && d.f1.ci[1] > 0);
+  assert.equal(d.f1.excludes_zero, false);
+  assert.match(d.interval, /^coarse: only 2 scenarios/);
+  const md = renderPaired({ confidence: 0.95, iterations: 2000, seed: 1,
+    comparisons: [{ suite: 'end_to_end', a: 'a', b: 'b', ...d }] }, 'end_to_end').join('\n');
+  assert.match(md, /no measured F1 difference; coarse: only 2 scenarios/);
+  assert.deepEqual(renderPaired({ comparisons: [] }, 'end_to_end'), []);
+});
+
+test('repeated runs are averaged per read before scenarios are resampled', async () => {
+  const { pairedDifference, readTotals } = await import('./report.mjs');
+  const right = pairedRun('a', () => true);
+  const wrong = pairedRun('a', () => false);
+  const t = readTotals([right, wrong]).get('s0#0').totals;
+  assert.equal(t.exact, 0.5);
+  assert.equal(t.scored, 1);
+  const d = pairedDifference([right, wrong], [right], { iterations: 100, seed: 3 });
+  assert.equal(d.runs.a, 2);
+  assert.equal(d.reads, 12);
+  assert.ok(Math.abs(d.accuracy.difference + 0.5) < 1e-12);
+});
+
+test('an errored read lowers the scored share, unpaired reads are counted, one scenario has no interval', async () => {
+  const { pairedDifference, scoreTotals } = await import('./report.mjs');
+  const a = pairedRun('a', () => true, { scenarios: 1, error: (k) => k === 's0#0' });
+  const b = pairedRun('b', () => true, { scenarios: 1, perScenario: 4 });
+  const d = pairedDifference([a], [b], { iterations: 10, seed: 1 });
+  assert.equal(d.reads, 3);
+  assert.equal(d.unpaired_reads, 1);
+  assert.equal(d.errors.a, 1);
+  assert.equal(d.f1.ci, null);
+  assert.equal(d.interval, 'not computed: fewer than two paired scenarios');
+  assert.deepEqual(scoreTotals({ predFacts: 0, predCorrect: 0, labelFacts: 0, labelCaptured: 0,
+    exact: 0, scored: 0 }), { f1: 0, accuracy: 0 });
+});
+
+test('the report compares every adapter pair inside one cohort and never across cohorts', async () => {
+  const { pairedComparisons } = await import('./report.mjs');
+  const runs = [pairedRun('a', () => true), pairedRun('b', () => false), pairedRun('c', () => true),
+    { ...pairedRun('d', () => true), methodology_version: 2 }, { ...pairedRun('e', () => true), fake: true }];
+  const p = pairedComparisons(runs, { iterations: 50 });
+  assert.deepEqual(p.comparisons.map((c) => `${c.a}-${c.b}`), ['a-b', 'a-c', 'b-c']);
+  assert.equal(p.seed, 20261202);
+  const methodology = { version: 1, taxonomy_baseline: 'a', dataset: { repository: 'r', url: 'u', commit: 'c' }, published: [] };
+  const report = buildReport(runs.slice(0, 2), methodology);
+  assert.deepEqual(report.paired.comparisons.map((c) => `${c.a}-${c.b}`), ['a-b']);
+  assert.match(renderMarkdown(report), /### Paired differences \(95% interval\)[\s\S]*`a` \| `b` \| 4 \/ 12/);
+});
+
+test('the seeded generator is reproducible and uniform enough to resample', async () => {
+  const { seededRandom } = await import('./report.mjs');
+  const x = seededRandom(42);
+  const y = seededRandom(42);
+  const xs = Array.from({ length: 1000 }, () => x());
+  assert.deepEqual(xs.slice(0, 5), Array.from({ length: 5 }, () => y()));
+  assert.ok(xs.every((v) => v >= 0 && v < 1));
+  assert.ok(Math.abs(xs.reduce((s, v) => s + v, 0) / xs.length - 0.5) < 0.05);
+});
+
+test('two builds of Majordomus are reported apart, and each still finds its baseline', async () => {
+  const { adapterLabel, buildOf } = await import('./report.mjs');
+  const base = { ...pairedRun('full-history', () => true), source: { majordomus_sha256: 'f'.repeat(64) } };
+  base.adapter.kind = 'baseline';
+  const old = { ...pairedRun('majordomus-terms', (k, s, i) => i > 0) };
+  old.adapter.kind = 'majordomus';
+  const fresh = { ...pairedRun('majordomus-terms', () => true), source: { majordomus_sha256: 'ab'.repeat(32) } };
+  fresh.adapter = { name: 'majordomus-terms', kind: 'majordomus' };
+  assert.equal(buildOf(base), '', 'a baseline does not depend on the executable');
+  assert.equal(buildOf(old), '', 'a run recorded before the runner took the hash');
+  assert.equal(adapterLabel(fresh), 'majordomus-terms@abababababab');
+  const methodology = { version: 1, taxonomy_baseline: 'full-history', dataset: { repository: 'r', url: 'u', commit: 'c' }, published: [] };
+  const report = buildReport([base, old, fresh], methodology);
+  assert.deepEqual(report.results.map((r) => r.label).sort(),
+    ['full-history', 'majordomus-terms', 'majordomus-terms@abababababab']);
+  const before = report.results.find((r) => r.label === 'majordomus-terms');
+  assert.equal(before.build, null);
+  assert.deepEqual(before.taxonomy, { retrieval_empty: 4 }, 'the baseline was found across builds');
+  assert.ok(report.paired.comparisons.some((c) => c.a === 'majordomus-terms' && c.b === 'majordomus-terms@abababababab'));
+  assert.match(renderMarkdown(report), /`majordomus-terms@abababababab`/);
+
+  const html = renderPage(report);
+  const data = JSON.parse(html.match(/id="bench-data">([^<]*)<\/script>/)[1]);
+  assert.ok(data.results.some((r) => r.adapter.name === 'majordomus-terms@abababababab'));
+  assert.match(html, /Which differences are measured/);
+  assert.match(html, /no measured difference|higher/);
+  assert.match(renderPage({ ...report, paired: { comparisons: [] } }), /No paired comparison/);
+});

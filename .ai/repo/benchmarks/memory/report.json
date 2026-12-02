@@ -907,6 +907,8 @@
      "error": null
     }
    ],
+   "label": "bm25",
+   "build": null,
    "methodology_version": 1,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
   },
@@ -1320,6 +1322,8 @@
      "error": null
     }
    ],
+   "label": "full-history",
+   "build": null,
    "methodology_version": 1,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
   },
@@ -3037,6 +3041,8 @@
      "error": null
     }
    ],
+   "label": "majordomus-literal",
+   "build": null,
    "methodology_version": 1,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
   },
@@ -3776,6 +3782,8 @@
      "error": null
     }
    ],
+   "label": "majordomus-terms",
+   "build": null,
    "methodology_version": 1,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
   },
@@ -4158,6 +4166,8 @@
      "error": null
     }
    ],
+   "label": "structured-store",
+   "build": null,
    "methodology_version": 1,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
   },
@@ -6956,6 +6966,8 @@
      "error": null
     }
    ],
+   "label": "bm25",
+   "build": null,
    "methodology_version": 1,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
   },
@@ -7495,6 +7507,8 @@
      "error": null
     }
    ],
+   "label": "full-history",
+   "build": null,
    "methodology_version": 1,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
   },
@@ -10604,6 +10618,8 @@
      "error": "retrieval: Command failed: majordomus knowledge search What's the balance showing for Carlos at the moment?\n\nAnswer with one signed integer in USD: positive if the group owes them, negative if they owe the group. Just the integer — no words, no currency symbol. --json\nawk: newline in string What's the balance s... at source line 1\nawk: newline in string What's the balance s... at source line 1\n"
     }
    ],
+   "label": "majordomus-literal",
+   "build": null,
    "methodology_version": 1,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
   },
@@ -13331,6 +13347,8 @@
      "error": null
     }
    ],
+   "label": "majordomus-terms",
+   "build": null,
    "methodology_version": 1,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
   },
@@ -13949,8 +13967,758 @@
      "error": null
     }
    ],
+   "label": "structured-store",
+   "build": null,
    "methodology_version": 1,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
   }
- ]
+ ],
+ "paired": {
+  "method": "paired percentile bootstrap over scenarios; each read averaged over its runs first",
+  "iterations": 10000,
+  "seed": 20261202,
+  "confidence": 0.95,
+  "comparisons": [
+   {
+    "suite": "end_to_end",
+    "a": "bm25",
+    "b": "full-history",
+    "scenarios": 4,
+    "reads": 109,
+    "unpaired_reads": 0,
+    "runs": {
+     "a": 3,
+     "b": 3
+    },
+    "errors": {
+     "a": 0,
+     "b": 0
+    },
+    "f1": {
+     "a": 0.8020517699618396,
+     "b": 0.9664053123352514,
+     "difference": -0.16435354237341182,
+     "ci": [
+      -0.2181026570144703,
+      -0.11421094234770235
+     ],
+     "excludes_zero": true
+    },
+    "accuracy": {
+     "a": 0.7370030581039755,
+     "b": 0.9418960244648317,
+     "difference": -0.2048929663608562,
+     "ci": [
+      -0.26415094339622636,
+      -0.1238095238095237
+     ],
+     "excludes_zero": true
+    },
+    "interval": "coarse: only 4 scenarios to resample"
+   },
+   {
+    "suite": "end_to_end",
+    "a": "bm25",
+    "b": "majordomus-literal",
+    "scenarios": 4,
+    "reads": 109,
+    "unpaired_reads": 0,
+    "runs": {
+     "a": 3,
+     "b": 3
+    },
+    "errors": {
+     "a": 0,
+     "b": 0
+    },
+    "f1": {
+     "a": 0.8020517699618396,
+     "b": 0.178743961352657,
+     "difference": 0.6233078086091826,
+     "ci": [
+      0.5163751355187839,
+      0.7248148130627685
+     ],
+     "excludes_zero": true
+    },
+    "accuracy": {
+     "a": 0.7370030581039755,
+     "b": 0.1131498470948012,
+     "difference": 0.6238532110091742,
+     "ci": [
+      0.5220125786163522,
+      0.7202380952380952
+     ],
+     "excludes_zero": true
+    },
+    "interval": "coarse: only 4 scenarios to resample"
+   },
+   {
+    "suite": "end_to_end",
+    "a": "bm25",
+    "b": "majordomus-terms",
+    "scenarios": 4,
+    "reads": 109,
+    "unpaired_reads": 0,
+    "runs": {
+     "a": 3,
+     "b": 3
+    },
+    "errors": {
+     "a": 0,
+     "b": 0
+    },
+    "f1": {
+     "a": 0.8020517699618396,
+     "b": 0.7997896267421535,
+     "difference": 0.002262143219686097,
+     "ci": [
+      -0.01800641900947808,
+      0.02872287214965863
+     ],
+     "excludes_zero": false
+    },
+    "accuracy": {
+     "a": 0.7370030581039755,
+     "b": 0.7492354740061162,
+     "difference": -0.012232415902140747,
+     "ci": [
+      -0.04361370716510915,
+      0.011904761904761973
+     ],
+     "excludes_zero": false
+    },
+    "interval": "coarse: only 4 scenarios to resample"
+   },
+   {
+    "suite": "end_to_end",
+    "a": "bm25",
+    "b": "structured-store",
+    "scenarios": 4,
+    "reads": 109,
+    "unpaired_reads": 0,
+    "runs": {
+     "a": 3,
+     "b": 3
+    },
+    "errors": {
+     "a": 0,
+     "b": 0
+    },
+    "f1": {
+     "a": 0.8020517699618396,
+     "b": 0.9244980629203842,
+     "difference": -0.12244629295854459,
+     "ci": [
+      -0.12942837952759523,
+      -0.11511424409586613
+     ],
+     "excludes_zero": true
+    },
+    "accuracy": {
+     "a": 0.7370030581039755,
+     "b": 0.9021406727828747,
+     "difference": -0.1651376146788992,
+     "ci": [
+      -0.19642857142857129,
+      -0.13207547169811318
+     ],
+     "excludes_zero": true
+    },
+    "interval": "coarse: only 4 scenarios to resample"
+   },
+   {
+    "suite": "end_to_end",
+    "a": "full-history",
+    "b": "majordomus-literal",
+    "scenarios": 4,
+    "reads": 109,
+    "unpaired_reads": 0,
+    "runs": {
+     "a": 3,
+     "b": 3
+    },
+    "errors": {
+     "a": 0,
+     "b": 0
+    },
+    "f1": {
+     "a": 0.9664053123352514,
+     "b": 0.178743961352657,
+     "difference": 0.7876613509825944,
+     "ci": [
+      0.714164022543583,
+      0.8390257554104709
+     ],
+     "excludes_zero": true
+    },
+    "accuracy": {
+     "a": 0.9418960244648317,
+     "b": 0.1131498470948012,
+     "difference": 0.8287461773700304,
+     "ci": [
+      0.7861635220125786,
+      0.869047619047619
+     ],
+     "excludes_zero": true
+    },
+    "interval": "coarse: only 4 scenarios to resample"
+   },
+   {
+    "suite": "end_to_end",
+    "a": "full-history",
+    "b": "majordomus-terms",
+    "scenarios": 4,
+    "reads": 109,
+    "unpaired_reads": 0,
+    "runs": {
+     "a": 3,
+     "b": 3
+    },
+    "errors": {
+     "a": 0,
+     "b": 0
+    },
+    "f1": {
+     "a": 0.9664053123352514,
+     "b": 0.7997896267421535,
+     "difference": 0.16661568559309792,
+     "ci": [
+      0.13392039837964798,
+      0.20135688028461007
+     ],
+     "excludes_zero": true
+    },
+    "accuracy": {
+     "a": 0.9418960244648317,
+     "b": 0.7492354740061162,
+     "difference": 0.19266055045871544,
+     "ci": [
+      0.12654320987654322,
+      0.2412698412698413
+     ],
+     "excludes_zero": true
+    },
+    "interval": "coarse: only 4 scenarios to resample"
+   },
+   {
+    "suite": "end_to_end",
+    "a": "full-history",
+    "b": "structured-store",
+    "scenarios": 4,
+    "reads": 109,
+    "unpaired_reads": 0,
+    "runs": {
+     "a": 3,
+     "b": 3
+    },
+    "errors": {
+     "a": 0,
+     "b": 0
+    },
+    "f1": {
+     "a": 0.9664053123352514,
+     "b": 0.9244980629203842,
+     "difference": 0.04190724941486723,
+     "ci": [
+      -0.0096648358417597,
+      0.09856814738796871
+     ],
+     "excludes_zero": false
+    },
+    "accuracy": {
+     "a": 0.9418960244648317,
+     "b": 0.9021406727828747,
+     "difference": 0.039755351681956985,
+     "ci": [
+      -0.03205128205128216,
+      0.10510510510510507
+     ],
+     "excludes_zero": false
+    },
+    "interval": "coarse: only 4 scenarios to resample"
+   },
+   {
+    "suite": "end_to_end",
+    "a": "majordomus-literal",
+    "b": "majordomus-terms",
+    "scenarios": 4,
+    "reads": 109,
+    "unpaired_reads": 0,
+    "runs": {
+     "a": 3,
+     "b": 3
+    },
+    "errors": {
+     "a": 0,
+     "b": 0
+    },
+    "f1": {
+     "a": 0.178743961352657,
+     "b": 0.7997896267421535,
+     "difference": -0.6210456653894965,
+     "ci": [
+      -0.7051053570308229,
+      -0.528283165803586
+     ],
+     "excludes_zero": true
+    },
+    "accuracy": {
+     "a": 0.1131498470948012,
+     "b": 0.7492354740061162,
+     "difference": -0.636085626911315,
+     "ci": [
+      -0.7111111111111111,
+      -0.5597484276729561
+     ],
+     "excludes_zero": true
+    },
+    "interval": "coarse: only 4 scenarios to resample"
+   },
+   {
+    "suite": "end_to_end",
+    "a": "majordomus-literal",
+    "b": "structured-store",
+    "scenarios": 4,
+    "reads": 109,
+    "unpaired_reads": 0,
+    "runs": {
+     "a": 3,
+     "b": 3
+    },
+    "errors": {
+     "a": 0,
+     "b": 0
+    },
+    "f1": {
+     "a": 0.178743961352657,
+     "b": 0.9244980629203842,
+     "difference": -0.7457541015677271,
+     "ci": [
+      -0.8486905912522306,
+      -0.6374269005847951
+     ],
+     "excludes_zero": true
+    },
+    "accuracy": {
+     "a": 0.1131498470948012,
+     "b": 0.9021406727828747,
+     "difference": -0.7889908256880734,
+     "ci": [
+      -0.8869047619047621,
+      -0.6855345911949684
+     ],
+     "excludes_zero": true
+    },
+    "interval": "coarse: only 4 scenarios to resample"
+   },
+   {
+    "suite": "end_to_end",
+    "a": "majordomus-terms",
+    "b": "structured-store",
+    "scenarios": 4,
+    "reads": 109,
+    "unpaired_reads": 0,
+    "runs": {
+     "a": 3,
+     "b": 3
+    },
+    "errors": {
+     "a": 0,
+     "b": 0
+    },
+    "f1": {
+     "a": 0.7997896267421535,
+     "b": 0.9244980629203842,
+     "difference": -0.12470843617823069,
+     "ci": [
+      -0.14717787128725124,
+      -0.10278873289664126
+     ],
+     "excludes_zero": true
+    },
+    "accuracy": {
+     "a": 0.7492354740061162,
+     "b": 0.9021406727828747,
+     "difference": -0.15290519877675846,
+     "ci": [
+      -0.19642857142857129,
+      -0.09345794392523343
+     ],
+     "excludes_zero": true
+    },
+    "interval": "coarse: only 4 scenarios to resample"
+   },
+   {
+    "suite": "splitwise",
+    "a": "bm25",
+    "b": "full-history",
+    "scenarios": 50,
+    "reads": 250,
+    "unpaired_reads": 0,
+    "runs": {
+     "a": 1,
+     "b": 1
+    },
+    "errors": {
+     "a": 0,
+     "b": 0
+    },
+    "f1": {
+     "a": 0.5925925925925927,
+     "b": 0.9445324881141047,
+     "difference": -0.35193989552151206,
+     "ci": [
+      -0.38033991731740935,
+      -0.32378268769915464
+     ],
+     "excludes_zero": true
+    },
+    "accuracy": {
+     "a": 0.444,
+     "b": 0.928,
+     "difference": -0.48400000000000004,
+     "ci": [
+      -0.524,
+      -0.444
+     ],
+     "excludes_zero": true
+    },
+    "interval": "percentile bootstrap"
+   },
+   {
+    "suite": "splitwise",
+    "a": "bm25",
+    "b": "majordomus-literal",
+    "scenarios": 50,
+    "reads": 250,
+    "unpaired_reads": 0,
+    "runs": {
+     "a": 1,
+     "b": 1
+    },
+    "errors": {
+     "a": 0,
+     "b": 50
+    },
+    "f1": {
+     "a": 0.5925925925925927,
+     "b": 0,
+     "difference": 0.5925925925925927,
+     "ci": [
+      0.5709342560553634,
+      0.6131147540983606
+     ],
+     "excludes_zero": true
+    },
+    "accuracy": {
+     "a": 0.444,
+     "b": 0,
+     "difference": 0.444,
+     "ci": [
+      0.416,
+      0.472
+     ],
+     "excludes_zero": true
+    },
+    "interval": "percentile bootstrap"
+   },
+   {
+    "suite": "splitwise",
+    "a": "bm25",
+    "b": "majordomus-terms",
+    "scenarios": 50,
+    "reads": 250,
+    "unpaired_reads": 0,
+    "runs": {
+     "a": 1,
+     "b": 1
+    },
+    "errors": {
+     "a": 0,
+     "b": 0
+    },
+    "f1": {
+     "a": 0.5925925925925927,
+     "b": 0.6161616161616161,
+     "difference": -0.023569023569023462,
+     "ci": [
+      -0.04377104377104368,
+      -0.006756756756756799
+     ],
+     "excludes_zero": true
+    },
+    "accuracy": {
+     "a": 0.444,
+     "b": 0.472,
+     "difference": -0.02799999999999997,
+     "ci": [
+      -0.05199999999999999,
+      -0.008000000000000007
+     ],
+     "excludes_zero": true
+    },
+    "interval": "percentile bootstrap"
+   },
+   {
+    "suite": "splitwise",
+    "a": "bm25",
+    "b": "structured-store",
+    "scenarios": 50,
+    "reads": 250,
+    "unpaired_reads": 0,
+    "runs": {
+     "a": 1,
+     "b": 1
+    },
+    "errors": {
+     "a": 0,
+     "b": 0
+    },
+    "f1": {
+     "a": 0.5925925925925927,
+     "b": 0.8920634920634921,
+     "difference": -0.29947089947089944,
+     "ci": [
+      -0.3376413753907359,
+      -0.26228254017854746
+     ],
+     "excludes_zero": true
+    },
+    "accuracy": {
+     "a": 0.444,
+     "b": 0.864,
+     "difference": -0.42,
+     "ci": [
+      -0.468,
+      -0.37199999999999994
+     ],
+     "excludes_zero": true
+    },
+    "interval": "percentile bootstrap"
+   },
+   {
+    "suite": "splitwise",
+    "a": "full-history",
+    "b": "majordomus-literal",
+    "scenarios": 50,
+    "reads": 250,
+    "unpaired_reads": 0,
+    "runs": {
+     "a": 1,
+     "b": 1
+    },
+    "errors": {
+     "a": 0,
+     "b": 50
+    },
+    "f1": {
+     "a": 0.9445324881141047,
+     "b": 0,
+     "difference": 0.9445324881141047,
+     "ci": [
+      0.9201277955271566,
+      0.9666136724960256
+     ],
+     "excludes_zero": true
+    },
+    "accuracy": {
+     "a": 0.928,
+     "b": 0,
+     "difference": 0.928,
+     "ci": [
+      0.896,
+      0.956
+     ],
+     "excludes_zero": true
+    },
+    "interval": "percentile bootstrap"
+   },
+   {
+    "suite": "splitwise",
+    "a": "full-history",
+    "b": "majordomus-terms",
+    "scenarios": 50,
+    "reads": 250,
+    "unpaired_reads": 0,
+    "runs": {
+     "a": 1,
+     "b": 1
+    },
+    "errors": {
+     "a": 0,
+     "b": 0
+    },
+    "f1": {
+     "a": 0.9445324881141047,
+     "b": 0.6161616161616161,
+     "difference": 0.3283708719524886,
+     "ci": [
+      0.3010987621540291,
+      0.3556506189232024
+     ],
+     "excludes_zero": true
+    },
+    "accuracy": {
+     "a": 0.928,
+     "b": 0.472,
+     "difference": 0.45600000000000007,
+     "ci": [
+      0.41600000000000004,
+      0.49200000000000005
+     ],
+     "excludes_zero": true
+    },
+    "interval": "percentile bootstrap"
+   },
+   {
+    "suite": "splitwise",
+    "a": "full-history",
+    "b": "structured-store",
+    "scenarios": 50,
+    "reads": 250,
+    "unpaired_reads": 0,
+    "runs": {
+     "a": 1,
+     "b": 1
+    },
+    "errors": {
+     "a": 0,
+     "b": 0
+    },
+    "f1": {
+     "a": 0.9445324881141047,
+     "b": 0.8920634920634921,
+     "difference": 0.052468996050612615,
+     "ci": [
+      0.019108280254777066,
+      0.08571428571428585
+     ],
+     "excludes_zero": true
+    },
+    "accuracy": {
+     "a": 0.928,
+     "b": 0.864,
+     "difference": 0.06400000000000006,
+     "ci": [
+      0.020000000000000018,
+      0.10799999999999998
+     ],
+     "excludes_zero": true
+    },
+    "interval": "percentile bootstrap"
+   },
+   {
+    "suite": "splitwise",
+    "a": "majordomus-literal",
+    "b": "majordomus-terms",
+    "scenarios": 50,
+    "reads": 250,
+    "unpaired_reads": 0,
+    "runs": {
+     "a": 1,
+     "b": 1
+    },
+    "errors": {
+     "a": 50,
+     "b": 0
+    },
+    "f1": {
+     "a": 0,
+     "b": 0.6161616161616161,
+     "difference": -0.6161616161616161,
+     "ci": [
+      -0.6403940886699508,
+      -0.593103448275862
+     ],
+     "excludes_zero": true
+    },
+    "accuracy": {
+     "a": 0,
+     "b": 0.472,
+     "difference": -0.472,
+     "ci": [
+      -0.504,
+      -0.444
+     ],
+     "excludes_zero": true
+    },
+    "interval": "percentile bootstrap"
+   },
+   {
+    "suite": "splitwise",
+    "a": "majordomus-literal",
+    "b": "structured-store",
+    "scenarios": 50,
+    "reads": 250,
+    "unpaired_reads": 0,
+    "runs": {
+     "a": 1,
+     "b": 1
+    },
+    "errors": {
+     "a": 50,
+     "b": 0
+    },
+    "f1": {
+     "a": 0,
+     "b": 0.8920634920634921,
+     "difference": -0.8920634920634921,
+     "ci": [
+      -0.922077922077922,
+      -0.8616352201257862
+     ],
+     "excludes_zero": true
+    },
+    "accuracy": {
+     "a": 0,
+     "b": 0.864,
+     "difference": -0.864,
+     "ci": [
+      -0.9,
+      -0.824
+     ],
+     "excludes_zero": true
+    },
+    "interval": "percentile bootstrap"
+   },
+   {
+    "suite": "splitwise",
+    "a": "majordomus-terms",
+    "b": "structured-store",
+    "scenarios": 50,
+    "reads": 250,
+    "unpaired_reads": 0,
+    "runs": {
+     "a": 1,
+     "b": 1
+    },
+    "errors": {
+     "a": 0,
+     "b": 0
+    },
+    "f1": {
+     "a": 0.6161616161616161,
+     "b": 0.8920634920634921,
+     "difference": -0.275901875901876,
+     "ci": [
+      -0.3117552753585512,
+      -0.24162936822172498
+     ],
+     "excludes_zero": true
+    },
+    "accuracy": {
+     "a": 0.472,
+     "b": 0.864,
+     "difference": -0.392,
+     "ci": [
+      -0.44,
+      -0.348
+     ],
+     "excludes_zero": true
+    },
+    "interval": "percentile bootstrap"
+   }
+  ]
+ }
 }
