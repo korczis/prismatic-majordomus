@@ -12,7 +12,7 @@ published, with their source, never as measured here.
 
 `scripts/memory-bench.mjs run` replays the pinned xmemory dataset through one adapter, in the
 published order of writes and reads, and writes one record per run. `report` derives the
-report from every record; `report --check` refuses a report that differs from what its records
+report from every record, and `page` the interactive page from the same records; `report --check` refuses a report that differs from what its records
 derive. A run made with the `fake` transport is marked and left out. `run` refuses a dataset
 that is not a clean checkout of the commit `methodology.json` pins. The importer, scoring,
 retrieval and report are in `scripts/lib/memory-bench/` and are held to fixtures by
@@ -26,8 +26,8 @@ scripts/memory-bench.mjs report --check
 ```
 
 `test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh` runs both, then refuses an
-edited report, a directory that is not the dataset and an edited dataset, and shows a fake run
-excluded.
+edited report, a directory that is not the dataset and an edited dataset, shows a fake run
+excluded, and drives the derived page in a real browser.
 
 ## What it does not cover
 

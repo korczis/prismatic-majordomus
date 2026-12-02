@@ -7,11 +7,13 @@
 //                                   [--dataset DIR] [--llm claude|fake] [--concurrency N]
 //                                   [--only SCENARIO[,..]] [--majordomus BIN] [--out DIR]
 //   scripts/memory-bench.mjs report [--runs-dir DIR] [--check]   (report beside DIR)
+//   scripts/memory-bench.mjs page   --out FILE [--runs-dir DIR]
 //
 // fetch clones the dataset at the commit methodology.json pins and verifies it; run
 // replays a suite through one adapter and writes one raw record per run under
 // .ai/repo/benchmarks/memory/runs/<suite>/; report derives report.json and report.md from
-// every record there, and --check refuses a committed report that differs from them.
+// every record there, and --check refuses a committed report that differs from them; page
+// writes the same report as one self-contained HTML page (the benchmark's artifact).
 //
 // Exit: 0 done, 2 bad arguments, 3 the dataset does not verify, 4 the report is stale.
 
@@ -23,6 +25,7 @@ import { loadSuite, SUITES, suiteCounts } from './lib/memory-bench/dataset.mjs';
 import { adapters as makeAdapters } from './lib/memory-bench/adapters.mjs';
 import { claudeTransport, fakeTransport } from './lib/memory-bench/llm.mjs';
 import { loadPrompts } from './lib/memory-bench/prompts.mjs';
+import { renderPage } from './lib/memory-bench/page.mjs';
 import { buildReport, renderMarkdown } from './lib/memory-bench/report.mjs';
 import { runSuite } from './lib/memory-bench/run.mjs';
 
@@ -53,7 +56,7 @@ function parse(argv) {
     else if (a === '--concurrency') opts.concurrency = Number(next());
     else if (a === '--only') opts.only = next().split(',');
     else if (a === '--majordomus') opts.majordomus = next();
-    else if (a === '--out' || a === '--runs-dir') opts.out = path.resolve(next());
+    else if (a === '--out' || a === '--runs-dir') opts[a.slice(2)] = path.resolve(next());
     else if (a === '--check') opts.check = true;
     else usage(`unknown argument ${a}`);
   }
@@ -138,7 +141,7 @@ async function runCommand(opts) {
     process.exit(3);
   }
   const prompts = loadPrompts(fs.readFileSync(path.join(dataset, 'end_to_end', 'README.md'), 'utf8'));
-  const outDir = path.join(opts.out || path.join(HOME, 'runs'), opts.suite);
+  const outDir = path.join(opts.out || opts['runs-dir'] || path.join(HOME, 'runs'), opts.suite);
   fs.mkdirSync(outDir, { recursive: true });
   const log = (line) => process.stderr.write(`${line}\n`);
   for (let i = 1; i <= opts.runs; i += 1) {
@@ -171,7 +174,7 @@ export function readRuns(dir) {
 }
 
 function reportCommand(opts) {
-  const dir = opts.out || path.join(HOME, 'runs');
+  const dir = opts['runs-dir'] || opts.out || path.join(HOME, 'runs');
   const report = buildReport(readRuns(dir), methodology());
   const json = `${JSON.stringify(report, null, 1)}\n`;
   const md = renderMarkdown(report);
@@ -193,8 +196,17 @@ function reportCommand(opts) {
   process.stdout.write(md);
 }
 
+function pageCommand(opts) {
+  if (!opts.out) usage('page needs --out FILE');
+  const report = buildReport(readRuns(opts['runs-dir'] || path.join(HOME, 'runs')), methodology());
+  fs.mkdirSync(path.dirname(opts.out), { recursive: true });
+  fs.writeFileSync(opts.out, renderPage(report));
+  process.stdout.write(`memory-bench: wrote ${opts.out}\n`);
+}
+
 const opts = parse(process.argv.slice(2));
 if (opts.command === 'fetch') fetchDataset(opts);
 else if (opts.command === 'run') await runCommand(opts);
 else if (opts.command === 'report') reportCommand(opts);
-else usage('a command: fetch, run or report');
+else if (opts.command === 'page') pageCommand(opts);
+else usage('a command: fetch, run, report or page');

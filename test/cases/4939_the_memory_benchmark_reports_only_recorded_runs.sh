@@ -4,7 +4,8 @@
 # `scripts/memory-bench.mjs report` derives from the committed raw runs, a run made without a
 # model is never counted, and a dataset not at the pinned commit is refused before anything
 # runs. The importer, scoring, retrieval and report are held to fixtures by the node suite,
-# with no network, model or credential.
+# with no network, model or credential; the page `page` derives from the same runs is driven in a
+# real browser (scripts/lib/memory-bench/page.e2e.mjs).
 . "$ROOT/test/lib.sh"
 mj_runs node || {
   [ -z "${CI:-}" ] || { echo "    node is required on CI: the memory benchmark suite cannot run"; exit 1; }
@@ -16,7 +17,7 @@ printf '%s\n' "$out" | grep -qE '^# fail 0$' || { printf '%s\n' "$out" | tail -2
 pass="$(printf '%s\n' "$out" | sed -n 's/^# pass \([0-9]*\)$/\1/p')"
 # a suite that ran nothing passes nothing: the count is a measured floor (the native adapter's
 # test needs majordomus on PATH and is counted as skipped without it)
-[ "${pass:-0}" -ge 19 ] || { echo "    the suite ran ${pass:-0} test(s), fewer than the 19 it holds"; exit 1; }
+[ "${pass:-0}" -ge 20 ] || { echo "    the suite ran ${pass:-0} test(s), fewer than the 20 it holds"; exit 1; }
 
 bench="$ROOT/scripts/memory-bench.mjs"
 work="$(mktemp -d)"
@@ -61,4 +62,22 @@ if git ls-remote --exit-code https://github.com/xmemory-ai/datasets HEAD >/dev/n
     || { cat "$work/dirty.out"; echo "    an edited dataset was not refused (exit $st)"; exit 1; }
 else
   echo "    note: github.com is not reachable; the fetch and fake-run checks did not run"
+fi
+
+# the page is derived from the same runs and holds in a real browser: every chart renders, every
+# control does what it says, nothing widens a phone, and the page raises no error
+node "$bench" page --out "$work/page/index.html" >/dev/null 2>&1 || { echo "    page did not render"; exit 1; }
+st=0; node "$bench" page >/dev/null 2>&1 || st=$?
+[ "$st" -eq 2 ] || { echo "    page without --out: exit $st, expected 2"; exit 1; }
+if [ -d "$ROOT/node_modules/playwright" ] && curl -fsI --max-time 10 https://cdn.jsdelivr.net/npm/echarts@6.0.0/dist/echarts.min.js >/dev/null 2>&1; then
+  out="$(node "$ROOT/scripts/lib/memory-bench/page.e2e.mjs" "$work/page/index.html" 2>&1)" \
+    || { printf '%s\n' "$out"; echo "    the benchmark page failed in the browser"; exit 1; }
+  case "$out" in
+    NO-BROWSER*) [ -z "${CI:-}" ] || { echo "    no browser on CI: the page was not driven"; exit 1; }
+                 echo "    note: no browser started; the page was not driven" ;;
+  esac
+elif [ -n "${CI:-}" ]; then
+  echo "    playwright or the CDN is missing on CI: the page was not driven"; exit 1
+else
+  echo "    note: playwright or the CDN is unavailable; the page was not driven"
 fi

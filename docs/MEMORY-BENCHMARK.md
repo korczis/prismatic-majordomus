@@ -118,7 +118,14 @@ scripts/memory-bench.mjs run --suite end_to_end --adapter full-history --runs 3
 scripts/memory-bench.mjs run --suite splitwise --adapter majordomus-terms
 scripts/memory-bench.mjs report                      # derive report.json and report.md
 scripts/memory-bench.mjs report --check              # refuse a report its runs do not derive
+scripts/memory-bench.mjs page --out report.html      # the same report as one interactive page
 ```
+
+`page` writes one self-contained HTML page derived from the same runs: the score of every adapter
+beside the published systems (hatched, labelled as published), the breakdown by category and
+domain, the failure classes, cost against latency, and every failed read with its question,
+label, answer and the command that replays it. It is what is published as the benchmark's
+artifact; `scripts/lib/memory-bench/page.e2e.mjs` drives it in a real browser.
 
 `run` refuses a dataset that is not a clean checkout of the pinned commit. `--llm fake` runs
 the whole pipeline with no model, for testing; its records are marked and never reported.

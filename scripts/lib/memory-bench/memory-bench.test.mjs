@@ -21,6 +21,7 @@ import { EMPTY_ANSWER, judgeMessage, loadPrompts, synthesisMessage } from './pro
 import { claudeArgs, fakeTransport, pool, usageOf, claudeTransport } from './llm.mjs';
 import { runSuite } from './run.mjs';
 import { buildReport, classify, renderMarkdown } from './report.mjs';
+import { bestMajordomus, headline, pageData, renderPage } from './page.mjs';
 
 const README = `# x
 
@@ -505,4 +506,43 @@ test('write cost counts toward the cost of a correct answer', async () => {
   assert.equal(r.cost.write_usd, 1);
   assert.equal(r.write_errors, 1);
   assert.equal(r.cost.per_correct_answer_usd, (1 + 1) / 2);
+});
+
+test('the page states only what the report derives, and escapes what it embeds', () => {
+  const file = new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url);
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const h = headline(report);
+  const best = bestMajordomus(report, 'end_to_end');
+  assert.equal(h.adapter, best.adapter.name);
+  assert.equal(h.e2e.f1, best.f1.mean);
+  for (const r of report.results) {
+    if (r.suite === 'end_to_end' && r.adapter.kind === 'majordomus') assert.ok(r.f1.mean <= h.e2e.f1);
+  }
+  assert.ok(Math.abs(h.xmemory.f1 - 0.971) < 1e-9);
+  assert.ok(Math.abs(h.xmemory.accuracy - 0.952) < 1e-9);
+  const html = renderPage(report);
+  assert.match(html, /^<!DOCTYPE html>/);
+  assert.ok(html.includes(`<h1>${h.title}</h1>`));
+  assert.match(html, /reported by xmemory, not reproduced here/);
+  assert.equal(html.match(/echarts\.init\(/g).length, 1);
+  const embedded = html.match(/<script type="application\/json" id="bench-data">([^<]*)<\/script>/)[1];
+  assert.equal(JSON.parse(embedded).results.length, report.results.length);
+
+  const hostile = structuredClone(report);
+  hostile.results[0].failures[0].query = '</script><b>x</b>';
+  hostile.dataset.repository = '<i>';
+  assert.ok(!pageData(hostile).includes('<'));
+  const h2 = renderPage(hostile);
+  assert.ok(!h2.includes('</script><b>'));
+  assert.ok(h2.includes('&lt;i&gt;'));
+
+  const empty = { ...report, results: [], source_commits: [], majordomus_versions: [], published: [] };
+  const he = headline(empty);
+  assert.equal(he.e2e, null);
+  assert.equal(he.splitwise, null);
+  assert.equal(he.xmemory.f1, null);
+  const page = renderPage(empty);
+  assert.match(page, /has no recorded run/);
+  assert.match(page, /not measured/);
+  assert.match(page, /the judge here is not recorded/);
 });
