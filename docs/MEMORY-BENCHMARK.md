@@ -52,6 +52,10 @@ nothing is added to it to pass this benchmark, and no adapter sees a label.
   This is the only number to compare with the published ones.
 - **Accuracy**: a read the judge scores with precision 1 and recall 1. The Splitwise bundles
   name `single_answer_accuracy_llm`, whose prompt is not published; this is its approximation.
+- **Errored reads**: a read whose retrieval, synthesis or judge failed is not scored, so every
+  figure above leaves it out. The report states how many there were and an **accuracy, errors
+  wrong** that counts each as a wrong answer, which is what a user of the system would have got;
+  the page's Splitwise headline is that figure.
 - **Strict accuracy**: normalised literal equality, list order ignored, no semantic latitude and
   no credit for a superset. Reported beside the compatible score and never folded into it.
 - **Hallucination rate**: reads in which the judge found at least one false positive.
@@ -125,6 +129,18 @@ knowledge layer that hold independently of any score, each checkable in a scratc
 10. **Writes are files in a git index.** Each fact is a staged record, which is the layer's
     contract for curated knowledge; it is cheap per write, but a high-frequency fact stream is not
     what the layer was built to ingest.
+11. **A question with a line break fails.** `knowledge search` and `knowledge recall` hand the
+    query to awk as `-v query=...`, and the BSD awk of macOS refuses a newline in a `-v` value
+    (`awk: newline in string`). 50 of the 250 Splitwise reads ask a question followed by an
+    answer-format instruction on its own line; every native adapter errors on all 50 at build
+    62b02e884355, and the report counts them as wrong in "accuracy, errors wrong".
+12. **A budget the whole store fits is not retrieval.** At 1024 tokens every store of both suites
+    fit, so `majordomus-recall-1024` handed over the whole history on every read: it reaches the
+    full-history ceiling by size. Retrieval is measured at the budgets where `fits-budget` is
+    below one (256 and 512 tokens). There Splitwise accuracy is 24.0% and 28.4% with errors
+    counted wrong (30.0% and 35.5% of the reads scored), against 22.8% and 26.8% for bm25 at the
+    same budget and 92.8% for full history: a balance needs every expense of the ledger, and no
+    selection by words returns all of them.
 
 ## Reproduce it
 

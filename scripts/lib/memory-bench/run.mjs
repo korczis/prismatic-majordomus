@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { loadSuite } from './dataset.mjs';
 import { judgeMessage, synthesisMessage } from './prompts.mjs';
 import { pool } from './llm.mjs';
+import { portableText } from './identity.mjs';
 import { readCounts, strictMatch } from './metrics.mjs';
 
 export const RUN_SCHEMA = 'memory-bench-run/v1';
@@ -19,7 +20,8 @@ async function replay(scenario, adapter, log) {
     let seq = 0;
     if (scenario.setup) {
       const w = await session.write(seq, scenario.setup);
-      writes.push({ seq, latency_ms: w.latency_ms, setup: true, usage: w.usage, error: w.error });
+      writes.push({ seq, latency_ms: w.latency_ms, setup: true, usage: w.usage,
+        error: portableText(w.error) });
     }
     const texts = new Map(scenario.setup ? [[0, scenario.setup]] : []);
     let readIndex = 0;
@@ -28,7 +30,8 @@ async function replay(scenario, adapter, log) {
         seq += 1;
         texts.set(seq, action.query);
         const w = await session.write(seq, action.query);
-        writes.push({ seq, latency_ms: w.latency_ms, usage: w.usage, error: w.error });
+        writes.push({ seq, latency_ms: w.latency_ms, usage: w.usage,
+          error: portableText(w.error) });
       } else {
         readIndex += 1;
         let got;
@@ -36,7 +39,7 @@ async function replay(scenario, adapter, log) {
         try {
           got = await session.read(action.query);
         } catch (e) {
-          error = `retrieval: ${e.message}`;
+          error = `retrieval: ${portableText(e.message)}`;
           got = { memories: [], latency_ms: null, trace: null };
         }
         reads.push({
@@ -86,7 +89,7 @@ export async function runSuite({
       r.prediction = reply.text.trim();
       r.synthesis = { usage: reply.usage, latency_ms: reply.latency_ms, attempts: reply.attempts };
     } catch (e) {
-      r.error = `synthesis: ${e.message}`;
+      r.error = `synthesis: ${portableText(e.message)}`;
     }
   });
 
@@ -104,7 +107,7 @@ export async function runSuite({
       r.counts = readCounts(verdict);
       r.strict = strictMatch(r.label, r.prediction);
     } catch (e) {
-      r.error = `judge: ${e.message}`;
+      r.error = `judge: ${portableText(e.message)}`;
     }
   });
 

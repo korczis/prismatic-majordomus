@@ -25,7 +25,7 @@ import { loadSuite, SUITES, suiteCounts } from './lib/memory-bench/dataset.mjs';
 import { adapters as makeAdapters } from './lib/memory-bench/adapters.mjs';
 import { claudeTransport, fakeTransport } from './lib/memory-bench/llm.mjs';
 import { loadPrompts } from './lib/memory-bench/prompts.mjs';
-import { executableIdentity } from './lib/memory-bench/identity.mjs';
+import { executableIdentity, portablePath } from './lib/memory-bench/identity.mjs';
 import { renderPage } from './lib/memory-bench/page.mjs';
 import { buildReport, renderMarkdown } from './lib/memory-bench/report.mjs';
 import { runSuite } from './lib/memory-bench/run.mjs';
@@ -121,7 +121,7 @@ function sourceIdentity(majordomus) {
   }
   const resolved = majordomus.includes('/') ? majordomus : (process.env.PATH || '').split(':')
     .map((d) => path.join(d, majordomus)).find((f) => fs.existsSync(f)) || majordomus;
-  return { commit, majordomus_bin: resolved, majordomus_version: version,
+  return { commit, majordomus_bin: portablePath(resolved, ROOT), majordomus_version: version,
     ...executableIdentity(resolved) };
 }
 

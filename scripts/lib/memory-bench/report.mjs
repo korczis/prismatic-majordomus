@@ -3,7 +3,7 @@
 // other systems come from the methodology, each with its source, and are labelled as
 // reported by their authors, never as measured here.
 
-import { aggregate, aggregateBy, f1, latencySummary, mean, stddev } from './metrics.mjs';
+import { aggregate, aggregateBy, f1, latencySummary, mean, stddev, byCodeUnit } from './metrics.mjs';
 
 const pct = (x) => (x === null || x === undefined ? 'n/a' : `${(100 * x).toFixed(2)}%`);
 const ms = (x) => {
@@ -87,6 +87,7 @@ export function summariseGroup(runs, baselineRuns) {
   const perRun = runs.map((r) => aggregate(r.reads));
   const f1s = perRun.map((a) => a.micro.f1);
   const accs = perRun.map((a) => a.accuracy);
+  const accsAll = perRun.map((a) => a.accuracy_all_reads);
   const synthesis = reads.filter((r) => r.synthesis);
   const judged = reads.filter((r) => r.judge);
   const pooled = aggregate(reads);
@@ -129,6 +130,7 @@ export function summariseGroup(runs, baselineRuns) {
     run_count: runs.length,
     f1: { mean: mean(f1s), stddev: stddev(f1s), per_run: f1s },
     accuracy: { mean: mean(accs), stddev: stddev(accs), per_run: accs },
+    accuracy_all_reads: { mean: mean(accsAll), stddev: stddev(accsAll), per_run: accsAll },
     pooled,
     by_domain: aggregateBy(reads, (r) => [r.domain]),
     by_category: aggregateBy(reads, (r) => r.categories || []),
@@ -184,7 +186,7 @@ export function buildReport(runs, methodology) {
     groups.get(groupKey(run)).push(run);
   }
   const results = [];
-  for (const [, rs] of [...groups.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+  for (const [, rs] of [...groups.entries()].sort(([a], [b]) => byCodeUnit(a, b))) {
     const base = methodology.taxonomy_baseline;
     // the baseline is the one of the same cohort, whatever build the adapter measured
     const baselineRuns = rs[0].adapter.name === base ? null : real.filter((r) =>
@@ -238,12 +240,14 @@ export function renderMarkdown(report) {
     out.push('');
     out.push(table(
       ['adapter', 'runs', 'micro F1 (mean ± sd)', 'precision', 'recall', 'accuracy',
-        'strict accuracy', 'hallucination', 'p50 / p95 read', 'cost / correct'],
+        'errored reads', 'accuracy, errors wrong', 'strict accuracy', 'hallucination', 'p50 / p95 read', 'cost / correct'],
       rs.map((r) => [
         `\`${r.label}\``, r.run_count,
         `${pct(r.f1.mean)}${sd(r.f1.stddev)}`,
         pct(r.pooled.micro.precision), pct(r.pooled.micro.recall),
         `${pct(r.accuracy.mean)}${sd(r.accuracy.stddev)}`,
+        `${r.pooled.errors} / ${r.pooled.reads}`,
+        `${pct(r.accuracy_all_reads.mean)}${sd(r.accuracy_all_reads.stddev)}`,
         pct(r.pooled.strict_accuracy), pct(r.pooled.hallucination_rate),
         `${ms(r.latency.read_end_to_end.p50_ms)} / ${ms(r.latency.read_end_to_end.p95_ms)}`,
         usd(r.cost.per_correct_answer_usd),
@@ -252,7 +256,10 @@ export function renderMarkdown(report) {
     out.push('');
     out.push(`Synthesis \`${rs[0].llm.synthesis_model}\`, judge \`${rs[0].llm.judge_model}\`. `
       + 'Precision, recall, strict accuracy and hallucination are pooled over every run; '
-      + 'accuracy is the share of reads the judge scored exactly right (precision and recall 1).');
+      + 'accuracy is the share of scored reads the judge scored exactly right (precision and '
+      + 'recall 1). A read whose retrieval, synthesis or judge failed is not scored: every '
+      + 'figure but the last accuracy leaves it out, and "accuracy, errors wrong" counts it as a '
+      + 'wrong answer, which is what a user of the system would have got.');
     out.push('');
     if (suite === 'end_to_end') {
       const domains = [...new Set(rs.flatMap((r) => Object.keys(r.by_domain)))];
@@ -301,7 +308,7 @@ export function renderMarkdown(report) {
       out.push(table(['adapter', 'budget', 'mean used', 'fits-budget reads', 'records by rung'],
         budgeted.map((r) => [`\`${r.label}\``, r.budget.tokens, Math.round(r.budget.mean_used),
           r.budget.fits_budget_share === null ? 'n/a' : pct(r.budget.fits_budget_share),
-          Object.entries(r.budget.rungs).sort(([a], [b]) => a.localeCompare(b))
+          Object.entries(r.budget.rungs).sort(([a], [b]) => byCodeUnit(a, b))
             .map(([k, n]) => `${k} ${n}`).join(', ') || 'n/a'])));
       out.push('');
     }
@@ -405,7 +412,7 @@ export function pairedDifference(runsA, runsB, options = {}) {
   const { iterations, seed, confidence } = { ...PAIRED_DEFAULTS, ...options };
   const a = readTotals(runsA);
   const b = readTotals(runsB);
-  const paired = [...a.keys()].filter((k) => b.has(k)).sort((x, y) => x.localeCompare(y));
+  const paired = [...a.keys()].filter((k) => b.has(k)).sort(byCodeUnit);
   const unpaired = new Set([...a.keys(), ...b.keys()]).size - paired.length;
   const byScenario = new Map();
   for (const k of paired) {
@@ -414,7 +421,7 @@ export function pairedDifference(runsA, runsB, options = {}) {
     addTotals(byScenario.get(s).a, a.get(k).totals);
     addTotals(byScenario.get(s).b, b.get(k).totals);
   }
-  const scenarios = [...byScenario.keys()].sort((x, y) => x.localeCompare(y))
+  const scenarios = [...byScenario.keys()].sort(byCodeUnit)
     .map((s) => byScenario.get(s));
   const diff = (picked) => {
     const ta = emptyTotals();
@@ -482,9 +489,9 @@ export function pairedComparisons(runs, options = {}) {
     byAdapter.get(label).push(run);
   }
   const comparisons = [];
-  for (const key of [...cohorts.keys()].sort((x, y) => x.localeCompare(y))) {
+  for (const key of [...cohorts.keys()].sort(byCodeUnit)) {
     const byAdapter = cohorts.get(key);
-    const names = [...byAdapter.keys()].sort((x, y) => x.localeCompare(y));
+    const names = [...byAdapter.keys()].sort(byCodeUnit);
     for (let i = 0; i < names.length; i += 1) {
       for (let j = i + 1; j < names.length; j += 1) {
         const [first] = byAdapter.get(names[i]);

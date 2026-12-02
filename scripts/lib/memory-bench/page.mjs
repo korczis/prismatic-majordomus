@@ -5,6 +5,8 @@
 // pins in package.json. The page is what `scripts/memory-bench.mjs page` writes and what is
 // published as the benchmark's artifact.
 
+import { byCodeUnit } from './metrics.mjs';
+
 export const VERSIONS = { tailwind: '4.1.14', flowbite: '4.0.2', echarts: '6.0.0' };
 
 const PRIMARY = { end_to_end: 'f1', splitwise: 'accuracy' };
@@ -25,7 +27,7 @@ function bySuite(report, suite) {
 export function bestMajordomus(report, suite) {
   const key = PRIMARY[suite];
   const rows = bySuite(report, suite).filter((r) => r.adapter.kind === 'majordomus');
-  rows.sort((a, b) => b[key].mean - a[key].mean || a.adapter.name.localeCompare(b.adapter.name));
+  rows.sort((a, b) => b[key].mean - a[key].mean || byCodeUnit(a.adapter.name, b.adapter.name));
   return rows[0] ?? null;
 }
 
@@ -47,15 +49,20 @@ export function headline(report) {
     ? `Majordomus scores ${pct(f1)} F1 on the xmemory end-to-end memory benchmark`
     : 'Majordomus has no recorded run on the xmemory end-to-end benchmark';
   const gap = e2e && ceiling ? (ceiling.f1.mean - f1) * 100 : null;
-  const finding = e2e && ceiling
-    ? `${adapter}, ${e2e.run_count} run(s). The full-history ceiling under the same synthesis and judge reaches ${pct(ceiling.f1.mean)}, ${gap.toFixed(2)} points higher: the loss is in what retrieval hands over.`
-    : 'Run the suite to measure it.';
+  const whole = e2e?.budget?.fits_budget_share;
+  let finding = 'Run the suite to measure it.';
+  if (e2e && ceiling && whole >= 0.99) {
+    finding = `${adapter}, ${e2e.run_count} run(s). Every store fit its budget, so recall handed over the whole history: this is the full-history ceiling (${pct(ceiling.f1.mean)}) reached by size, not a measure of retrieval. Read the smaller budgets for that.`;
+  } else if (e2e && ceiling) {
+    finding = `${adapter}, ${e2e.run_count} run(s). The full-history ceiling under the same synthesis and judge reaches ${pct(ceiling.f1.mean)}, ${gap.toFixed(2)} points higher: the loss is in what retrieval hands over.`;
+  }
   return {
     adapter,
     title,
     finding,
     e2e: e2e && { f1, sd: e2e.f1.stddev, runs: e2e.run_count, accuracy: e2e.accuracy.mean },
-    splitwise: sw && { accuracy: sw.accuracy.mean, runs: sw.run_count },
+    splitwise: sw && { accuracy: sw.accuracy_all_reads.mean, runs: sw.run_count,
+      errors: sw.pooled.errors, reads: sw.pooled.reads },
     cost: e2e?.cost.per_correct_answer_usd ?? null,
     p95: e2e?.latency.read_end_to_end.p95_ms ?? null,
     p50: e2e?.latency.read_end_to_end.p50_ms ?? null,
@@ -77,7 +84,7 @@ function tiles(h) {
     tile('End-to-end F1', h.e2e ? `${(h.e2e.f1 * 100).toFixed(2)} %` : 'not measured',
       h.e2e ? `± ${(h.e2e.sd * 100).toFixed(2)} pt over ${h.e2e.runs} runs; xmemory published ${pct(h.xmemory.f1)}` : '', true),
     tile('Splitwise accuracy', h.splitwise ? pct(h.splitwise.accuracy) : 'not measured',
-      h.splitwise ? `${h.splitwise.runs} run(s); xmemory published ${pct(h.xmemory.accuracy, 1)}` : ''),
+      h.splitwise ? `${h.splitwise.runs} run(s)${h.splitwise.errors ? `, ${h.splitwise.errors} of ${h.splitwise.reads} reads errored and count as wrong` : ''}; xmemory published ${pct(h.xmemory.accuracy, 1)}` : ''),
     tile('Cost per correct answer', h.cost == null ? 'not measured' : `$${h.cost.toFixed(4)}`,
       'synthesis and model-assisted writes; the judge excluded'),
     tile('Read latency p95', ms(h.p95), `p50 ${ms(h.p50)}, retrieval plus synthesis`),
