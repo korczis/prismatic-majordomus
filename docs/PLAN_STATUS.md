@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `02bb79843d27`.
+Generated from canonical inputs `4657b98b00ce`.
 
 ## Milestones
 
@@ -46,7 +46,7 @@ Generated from canonical inputs `02bb79843d27`.
 | [a-stranger-adopts-it-unaided](https://majordomus.dev/plan/a-stranger-adopts-it-unaided/) | BLOCKED | 0/8 | 0 | 8 | 0 | 0 | 0 | The stranger's first ten minutes are one measured gate, init tells an adopter something true about their own repository, and each real outside run is recorded unedited and turned into cases. | [`plan-status/a-stranger-adopts-it-unaided.md`](plan-status/a-stranger-adopts-it-unaided.md) |
 | [a-test-fails-when-the-code-is-wrong](https://majordomus.dev/plan/a-test-fails-when-the-code-is-wrong/) | PLANNED | 0/3 | 3 | 0 | 0 | 0 | 0 | Declared critical predicates carry a scheduled mutation run with published survivors, and the compatibility analyzer's algebraic invariants are property tests. | [`plan-status/a-test-fails-when-the-code-is-wrong.md`](plan-status/a-test-fails-when-the-code-is-wrong.md) |
 | [a-version-follows-the-work](https://majordomus.dev/plan/a-version-follows-the-work/) | ACTIVE | 2/12 | 5 | 5 | 0 | 0 | 0 | One capability, release.currency, answers how much landed work the trunk holds past the last release, since when, and which version the contract requires for it. The brief, doctor and /ui/delivery read it. A task holding the release seat cannot finish completed once that work has waited past its threshold. project.land-and-publish names the capability's case as its proof. | [`plan-status/a-version-follows-the-work.md`](plan-status/a-version-follows-the-work.md) |
-| [a-visitor-understands-and-checks-majordomus](https://majordomus.dev/plan/a-visitor-understands-and-checks-majordomus/) | ACTIVE | 7/16 | 5 | 4 | 0 | 0 | 0 | The hero links every recorded refusal and the challenge, every problem and step leads to its derived features and evidence, and the published page is probed after deploy. | [`plan-status/a-visitor-understands-and-checks-majordomus.md`](plan-status/a-visitor-understands-and-checks-majordomus.md) |
+| [a-visitor-understands-and-checks-majordomus](https://majordomus.dev/plan/a-visitor-understands-and-checks-majordomus/) | ACTIVE | 7/17 | 6 | 4 | 0 | 0 | 0 | The hero links every recorded refusal and the challenge, every problem and step leads to its derived features and evidence, and the published page is probed after deploy. | [`plan-status/a-visitor-understands-and-checks-majordomus.md`](plan-status/a-visitor-understands-and-checks-majordomus.md) |
 | [a-workspace-reaches-the-repository](https://majordomus.dev/plan/a-workspace-reaches-the-repository/) | BLOCKED | 0/3 | 0 | 3 | 0 | 0 | 0 | Read-only connector first; a proposal path only after an ADR amends ADR 0126. | [`plan-status/a-workspace-reaches-the-repository.md`](plan-status/a-workspace-reaches-the-repository.md) |
 | [adopter-upgrades](https://majordomus.dev/plan/adopter-upgrades/) | ACTIVE | 20/31 | 6 | 5 | 0 | 0 | 0 | An adopter can upgrade the tool, or vendor its rules, and be told exactly what to migrate before anything refuses its commits. The migration is a command, not a hand replay. What the tool writes into an adopter (rules, skeleton, scope, candidates) is neutral to this repository and keeps a PR-only trunk clean. | [`plan-status/adopter-upgrades.md`](plan-status/adopter-upgrades.md) |
 | [an-authorised-node-connects-from-anywhere](https://majordomus.dev/plan/an-authorised-node-connects-from-anywhere/) | ACTIVE | 2/5 | 3 | 0 | 0 | 0 | 0 | Two trusted Majordomus nodes cooperate whether they share a LAN, a tailnet or neither, choose a working path by themselves, fall back to a relay when no direct path exists, and every surface shows the path in use and why it was chosen. | [`plan-status/an-authorised-node-connects-from-anywhere.md`](plan-status/an-authorised-node-connects-from-anywhere.md) |
@@ -103,7 +103,7 @@ Generated from canonical inputs `02bb79843d27`.
 | [ordinary-commands-never-build](https://majordomus.dev/plan/ordinary-commands-never-build/) | ACTIVE | 1/2 | 1 | 0 | 0 | 0 | 0 | Every entry path and every gate calls the tree's executable, a missing or stale one fails fast naming the explicit build or answers through a release whose generation matches, and no caller passes silently. | [`plan-status/ordinary-commands-never-build.md`](plan-status/ordinary-commands-never-build.md) |
 | [peer-blackboard](https://majordomus.dev/plan/peer-blackboard/) | ACTIVE | 2/10 | 1 | 7 | 0 | 0 | 0 | One capability computes the blackboard from the records that exist; a change of the board or the journal is pushed over one WebSocket to every page that follows it, with the monitor's cursor for resume; /ui, /cockpit and the home page read the same frames; the published site carries a public-safe snapshot labelled as one. | [`plan-status/peer-blackboard.md`](plan-status/peer-blackboard.md) |
 | [prismatic-lumen](https://majordomus.dev/plan/prismatic-lumen/) | PLANNED | 0/4 | 1 | 3 | 0 | 0 | 0 | Lumen is a declared term naming one composed view over the runtime: a page that reads blackboard, peers, mesh and monitor with freshness and reconnect recovery, offers one authorised action whose result comes from the journal, and has measured latency before any is claimed. | [`plan-status/prismatic-lumen.md`](plan-status/prismatic-lumen.md) |
-| [public-proof](https://majordomus.dev/plan/public-proof/) | ACTIVE | 14/29 | 9 | 6 | 0 | 0 | 0 | One recorded scenario tells the whole story — a worker strays, claims it is done, hands over, and is refused until the repository's own test passes — and it drives the homepage hero, its own route, the README's first transcript and the live smoke check, each held to the recorded run by a gate rather than by care. | [`plan-status/public-proof.md`](plan-status/public-proof.md) |
+| [public-proof](https://majordomus.dev/plan/public-proof/) | ACTIVE | 14/28 | 8 | 6 | 0 | 0 | 0 | One recorded scenario tells the whole story — a worker strays, claims it is done, hands over, and is refused until the repository's own test passes — and it drives the homepage hero, its own route, the README's first transcript and the live smoke check, each held to the recorded run by a gate rather than by care. | [`plan-status/public-proof.md`](plan-status/public-proof.md) |
 | [recovery-from-injected-faults-is-proven](https://majordomus.dev/plan/recovery-from-injected-faults-is-proven/) | PLANNED | 0/5 | 1 | 4 | 0 | 0 | 0 | A conservation reading counts completions per issue, unreachable commits, stranded claims and multiply-consumed handovers; the T5 protocol registers three fault kinds; mesh lab scenarios and live single-host trials inject them; the T5 row publishes every trial. | [`plan-status/recovery-from-injected-faults-is-proven.md`](plan-status/recovery-from-injected-faults-is-proven.md) |
 | [repository-automation-is-typed](https://majordomus.dev/plan/repository-automation-is-typed/) | PLANNED | 0/12 | 3 | 9 | 0 | 0 | 0 | A person, CI and an agent run the same repository automation through one executable with an embedded Rhai engine and typed Rust capabilities; just recipes are derived from the command graph and the commit hook is one call of the executable; shell remains only at declared OS, bootstrap and provider boundaries, and the domain logic left in shell only shrinks; and every migrated unit proved it behaves as its predecessor before the predecessor was deleted. | [`plan-status/repository-automation-is-typed.md`](plan-status/repository-automation-is-typed.md) |
 | [routing-recommendations](https://majordomus.dev/plan/routing-recommendations/) | BLOCKED | 0/4 | 0 | 4 | 0 | 0 | 0 | The profile a task should run under is recommended from measured cost per accepted outcome, and the recommendation names the data it came from. | [`plan-status/routing-recommendations.md`](plan-status/routing-recommendations.md) |
@@ -581,7 +581,7 @@ Generated from canonical inputs `02bb79843d27`.
 - `I4921` (finished-work-reaches-a-verified-release, wave 0) — A snapshot is bounded by its declared page count, not by the clock
 - `I4922` (merging-and-referencing-are-enforced, wave 0) — A records pull request is judged by every check that reads records
 - `I4923` (merging-and-referencing-are-enforced, wave 0) — A member joins a combined top only with a green verdict at the exact head it joins with
-- `I4949` (public-proof, wave 0) — An auditor sees what the agents did: one executable use case and one page say what Majordomus proves about AI-assisted work, which EU AI Act and ISO/IEC 42001 duties it supplies evidence for, and what it does not do
+- `I4949` (a-visitor-understands-and-checks-majordomus, wave 0) — An auditor sees what the agents did: one executable use case and one page say what Majordomus proves about AI-assisted work, which EU AI Act and ISO/IEC 42001 duties it supplies evidence for, and what it does not do
 - `I4950` (the-session-domain-is-written-once, wave 0) — The shared session record carries the audit trail: decisions, refused and accepted finishes with their verification, and every closed episode reaches the tracked tree
 - `I4951` (truthful-plan-surfaces, wave 3) — A pull request landed in a combined top is judged planning by its own changes, not by the train's merge
 - `I4952` (development-runtime, wave 1) — A server that follows a superseded one serves its address, or says why not
@@ -589,7 +589,7 @@ Generated from canonical inputs `02bb79843d27`.
 
 ## Findings
 
-12958 finding(s), each on the page of the milestone its subject is or belongs to:
+12937 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
@@ -598,11 +598,11 @@ Generated from canonical inputs `02bb79843d27`.
 | [`M004`](plan-status/M004.md) | 361 |
 | [`a-bounded-task-is-carried-to-accepted-work`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) | 277 |
 | [`a-change-is-judged-in-minutes`](plan-status/a-change-is-judged-in-minutes.md) | 132 |
-| [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 270 |
+| [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 269 |
 | [`a-derive-does-only-the-work-its-inputs-changed`](plan-status/a-derive-does-only-the-work-its-inputs-changed.md) | 68 |
-| [`a-downstream-adopters-findings-are-fixed-in-the-tool`](plan-status/a-downstream-adopters-findings-are-fixed-in-the-tool.md) | 29 |
+| [`a-downstream-adopters-findings-are-fixed-in-the-tool`](plan-status/a-downstream-adopters-findings-are-fixed-in-the-tool.md) | 27 |
 | [`a-finding-is-tracked-to-its-issue`](plan-status/a-finding-is-tracked-to-its-issue.md) | 4 |
-| [`a-newcomer-reaches-a-first-verified-intent`](plan-status/a-newcomer-reaches-a-first-verified-intent.md) | 4 |
+| [`a-newcomer-reaches-a-first-verified-intent`](plan-status/a-newcomer-reaches-a-first-verified-intent.md) | 3 |
 | [`a-paste-is-decomposed-by-a-skill`](plan-status/a-paste-is-decomposed-by-a-skill.md) | 19 |
 | [`a-profile-is-resolved-once-and-enforced`](plan-status/a-profile-is-resolved-once-and-enforced.md) | 3 |
 | [`a-promoted-record-opens-its-message`](plan-status/a-promoted-record-opens-its-message.md) | 23 |
@@ -612,27 +612,27 @@ Generated from canonical inputs `02bb79843d27`.
 | [`a-screen-is-fast-bounded-and-says-why`](plan-status/a-screen-is-fast-bounded-and-says-why.md) | 8 |
 | [`a-second-adopter-is-served`](plan-status/a-second-adopter-is-served.md) | 448 |
 | [`a-session-proceeds`](plan-status/a-session-proceeds.md) | 87 |
-| [`a-session-proceeds-through-the-mesh`](plan-status/a-session-proceeds-through-the-mesh.md) | 190 |
+| [`a-session-proceeds-through-the-mesh`](plan-status/a-session-proceeds-through-the-mesh.md) | 188 |
 | [`a-test-fails-when-the-code-is-wrong`](plan-status/a-test-fails-when-the-code-is-wrong.md) | 58 |
-| [`a-version-follows-the-work`](plan-status/a-version-follows-the-work.md) | 35 |
+| [`a-version-follows-the-work`](plan-status/a-version-follows-the-work.md) | 32 |
 | [`a-visitor-understands-and-checks-majordomus`](plan-status/a-visitor-understands-and-checks-majordomus.md) | 5 |
 | [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 799 |
-| [`an-authorised-node-connects-from-anywhere`](plan-status/an-authorised-node-connects-from-anywhere.md) | 10 |
+| [`an-authorised-node-connects-from-anywhere`](plan-status/an-authorised-node-connects-from-anywhere.md) | 9 |
 | [`an-outcome-becomes-a-reviewed-plan`](plan-status/an-outcome-becomes-a-reviewed-plan.md) | 19 |
 | [`an-unmet-criterion-is-drafted-into-work`](plan-status/an-unmet-criterion-is-drafted-into-work.md) | 195 |
 | [`architecture-is-enforced`](plan-status/architecture-is-enforced.md) | 2 |
 | [`automation`](plan-status/automation.md) | 112 |
 | [`campaigns-are-read-as-provenance`](plan-status/campaigns-are-read-as-provenance.md) | 33 |
 | [`capability-graph`](plan-status/capability-graph.md) | 16 |
-| [`ci-critical-path`](plan-status/ci-critical-path.md) | 499 |
+| [`ci-critical-path`](plan-status/ci-critical-path.md) | 498 |
 | [`command-and-deployment-criteria-are-judged`](plan-status/command-and-deployment-criteria-are-judged.md) | 8 |
 | [`delivery-economics-are-measured-over-declared-windows`](plan-status/delivery-economics-are-measured-over-declared-windows.md) | 1 |
 | [`derived-data-integrity`](plan-status/derived-data-integrity.md) | 42 |
-| [`development-runtime`](plan-status/development-runtime.md) | 922 |
+| [`development-runtime`](plan-status/development-runtime.md) | 921 |
 | [`every-session-joins-the-mesh`](plan-status/every-session-joins-the-mesh.md) | 48 |
 | [`every-sessions-usage-is-observed`](plan-status/every-sessions-usage-is-observed.md) | 63 |
 | [`every-surface-follows-what-changed`](plan-status/every-surface-follows-what-changed.md) | 23 |
-| [`every-task-states-its-delivery-economics`](plan-status/every-task-states-its-delivery-economics.md) | 9 |
+| [`every-task-states-its-delivery-economics`](plan-status/every-task-states-its-delivery-economics.md) | 8 |
 | [`everything-is-followed-in-one-stream`](plan-status/everything-is-followed-in-one-stream.md) | 6 |
 | [`external-workspaces`](plan-status/external-workspaces.md) | 40 |
 | [`failure-is-visible`](plan-status/failure-is-visible.md) | 73 |
@@ -643,16 +643,16 @@ Generated from canonical inputs `02bb79843d27`.
 | [`intent-lifecycle`](plan-status/intent-lifecycle.md) | 23 |
 | [`intent-planning`](plan-status/intent-planning.md) | 13 |
 | [`knowledge-acts-on-what-it-learns`](plan-status/knowledge-acts-on-what-it-learns.md) | 133 |
-| [`landing-survives-any-session`](plan-status/landing-survives-any-session.md) | 22 |
-| [`mcp-transports-are-reliable`](plan-status/mcp-transports-are-reliable.md) | 263 |
-| [`measurements-are-tracked-over-time`](plan-status/measurements-are-tracked-over-time.md) | 19 |
+| [`landing-survives-any-session`](plan-status/landing-survives-any-session.md) | 21 |
+| [`mcp-transports-are-reliable`](plan-status/mcp-transports-are-reliable.md) | 262 |
+| [`measurements-are-tracked-over-time`](plan-status/measurements-are-tracked-over-time.md) | 18 |
 | [`merging-and-referencing-are-enforced`](plan-status/merging-and-referencing-are-enforced.md) | 74 |
 | [`mesh-journal-converges`](plan-status/mesh-journal-converges.md) | 244 |
 | [`one-frame-one-kit-one-library-per-job`](plan-status/one-frame-one-kit-one-library-per-job.md) | 11 |
 | [`one-kit-on-every-surface`](plan-status/one-kit-on-every-surface.md) | 8 |
-| [`peer-blackboard`](plan-status/peer-blackboard.md) | 10 |
+| [`peer-blackboard`](plan-status/peer-blackboard.md) | 9 |
 | [`prismatic-lumen`](plan-status/prismatic-lumen.md) | 13 |
-| [`public-proof`](plan-status/public-proof.md) | 133 |
+| [`public-proof`](plan-status/public-proof.md) | 132 |
 | [`recovery-from-injected-faults-is-proven`](plan-status/recovery-from-injected-faults-is-proven.md) | 2 |
 | [`repository-automation-is-typed`](plan-status/repository-automation-is-typed.md) | 36 |
 | [`runtime-adapters`](plan-status/runtime-adapters.md) | 9 |
@@ -660,15 +660,15 @@ Generated from canonical inputs `02bb79843d27`.
 | [`runtime-trust`](plan-status/runtime-trust.md) | 62 |
 | [`safe-self-update`](plan-status/safe-self-update.md) | 660 |
 | [`surfaces-never-disagree`](plan-status/surfaces-never-disagree.md) | 484 |
-| [`test-evidence`](plan-status/test-evidence.md) | 26 |
+| [`test-evidence`](plan-status/test-evidence.md) | 25 |
 | [`the-corpus-is-registered-before-it-runs`](plan-status/the-corpus-is-registered-before-it-runs.md) | 4 |
 | [`the-mesh-is-operated-from-any-device`](plan-status/the-mesh-is-operated-from-any-device.md) | 2 |
 | [`the-mesh-works-out-of-the-box`](plan-status/the-mesh-works-out-of-the-box.md) | 385 |
 | [`the-plan-says-what-a-fix-unblocks`](plan-status/the-plan-says-what-a-fix-unblocks.md) | 39 |
 | [`the-proof-scorecard-is-published`](plan-status/the-proof-scorecard-is-published.md) | 2 |
 | [`the-proof-tests-are-registered-before-they-run`](plan-status/the-proof-tests-are-registered-before-they-run.md) | 11 |
-| [`the-session-domain-is-written-once`](plan-status/the-session-domain-is-written-once.md) | 10 |
-| [`the-ui-implements-through-the-mesh`](plan-status/the-ui-implements-through-the-mesh.md) | 2 |
+| [`the-session-domain-is-written-once`](plan-status/the-session-domain-is-written-once.md) | 9 |
+| [`the-ui-implements-through-the-mesh`](plan-status/the-ui-implements-through-the-mesh.md) | 1 |
 | [`the-ui-runs-and-explains`](plan-status/the-ui-runs-and-explains.md) | 24 |
 | [`the-ui-works-on-a-phone`](plan-status/the-ui-works-on-a-phone.md) | 19 |
 | [`truthful-plan-surfaces`](plan-status/truthful-plan-surfaces.md) | 317 |

@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-visitor-understands-and-checks-majordomus](https://majordomus.dev/plan/a-visitor-understands-and-checks-majordomus/) | ACTIVE | 7/16 | 5 | 4 | 0 | 0 | 0 | The hero links every recorded refusal and the challenge, every problem and step leads to its derived features and evidence, and the published page is probed after deploy. |
+| [a-visitor-understands-and-checks-majordomus](https://majordomus.dev/plan/a-visitor-understands-and-checks-majordomus/) | ACTIVE | 7/17 | 6 | 4 | 0 | 0 | 0 | The hero links every recorded refusal and the challenge, every problem and step leads to its derived features and evidence, and the published page is probed after deploy. |
 
 ## Issues
 
@@ -31,13 +31,14 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4879](https://majordomus.dev/plan/i4879/) | BLOCKED | 1 | I4869 | The share gate refuses what a review of I4869 found it let through |
 | [I4896](https://majordomus.dev/plan/i4896/) | READY | 0 | — | The published mesh snapshot leads to the live view |
 | [I4905](https://majordomus.dev/plan/i4905/) | READY | 0 | — | Which built page is indexable is decided once, and the sitemap writer, homepage-check and the share-contract check all read that one decision |
+| [I4949](https://majordomus.dev/plan/i4949/) | READY | 0 | — | An auditor sees what the agents did: one executable use case and one page say what Majordomus proves about AI-assisted work, which EU AI Act and ISO/IEC 42001 duties it supplies evidence for, and what it does not do |
 
 ## Findings
 
 | level | code | subject | message |
 |---|---|---|---|
-| WARN | `scope_conflict` | `I3843` | shares test/cases/333_homepage_narrative.sh with I4952; they may not run concurrently |
 | WARN | `scope_conflict` | `I4869` | shares .ai/repo/project/intents/a-visitor-understands-and-checks-majordomus.yaml with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I4869` | shares scripts/lib/site-i18n.mjs with I4905; they may not run concurrently |
 | WARN | `scope_conflict` | `I4873` | shares site/data/marketing.toml with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I4896` | shares docs/UI.md with I4903; they may not run concurrently |
+| WARN | `scope_conflict` | `I4949` | shares .ai/repo/project/issues/I4950.yaml with I4950; they may not run concurrently |

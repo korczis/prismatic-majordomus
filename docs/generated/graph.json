@@ -90049,7 +90049,7 @@
           "evidence_required": [
             "an_auditor_sees_what_the_agents_did"
           ],
-          "milestone": "public-proof",
+          "milestone": "a-visitor-understands-and-checks-majordomus",
           "non_scope": [
             "A claim of legal conformity with the AI Act or any certification; the page says it is evidence for an auditor, not an audit",
             "Risk classification of AI systems, inventory or discovery of AI use outside the repository, oversight of AI systems in operation",
@@ -90195,10 +90195,10 @@
             "apps/majordomus-cli/src/lease.rs",
             "apps/majordomus-cli/src/commands/serve.rs",
             "docs/MCP.md",
-            "test/cases"
+            "test/cases/4952_a_successor_serves_the_superseded_address.sh"
           ],
           "slug": "a-successor-serves-the-superseded-address",
-          "updated_at": "2026-12-01",
+          "updated_at": "2026-12-02",
           "validation": [
             "majordomus plan validate",
             "MJ_TEST_JOBS=4 bash test/run.sh <the case this issue adds>"
@@ -163951,7 +163951,7 @@
       },
       {
         "source": "majordomus://issue/I4949",
-        "target": "majordomus://milestone/public-proof",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
         "kind": "belongs_to"
       },
       {

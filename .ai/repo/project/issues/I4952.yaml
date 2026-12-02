@@ -13,7 +13,7 @@ scope:
   - "apps/majordomus-cli/src/lease.rs"
   - "apps/majordomus-cli/src/commands/serve.rs"
   - "docs/MCP.md"
-  - "test/cases"
+  - "test/cases/4952_a_successor_serves_the_superseded_address.sh"
 depends_on: [I2059]
 acceptance_criteria:
   - "A successor started after a supersession binds the host and port the superseded lease published, or `serve status` names both addresses and why they differ"
@@ -24,4 +24,4 @@ validation:
 evidence_required:
   - "successor_address_case"
 created_at: 2026-12-01
-updated_at: 2026-12-01
+updated_at: 2026-12-02
