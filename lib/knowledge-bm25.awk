@@ -2,8 +2,10 @@
 # `knowledge recall`. Run with LC_ALL=C and every input named by a -v variable; it reads no
 # standard input and writes one tab-separated row per scored or selected source.
 #
-#   -v mode=terms   with -v query=TEXT -v stop=WORDS -v max=N: print the query's content
-#                   words, one per line, normalised, in the order they first appear, and stop
+#   -v mode=terms   with the query in the environment as MJ_KNOWLEDGE_QUERY (never -v, which
+#                   BSD awk refuses for a newline and which turns a backslash into an escape)
+#                   and -v stop=WORDS -v max=N: print the query's content words, one per
+#                   line, normalised, in the order they first appear, and stop
 #   -v words=FILE   the query's content words, one per line, as mode=terms printed them
 #   -v list=FILE    the corpus: one row per source, "path<TAB>id<TAB>title" (id and title
 #                   may be empty); every row is a document of the corpus statistics
@@ -84,7 +86,7 @@ function rank(n, by,   i, j, x) {
 BEGIN {
   ns = split(stop, sw, /[[:space:]]+/); for (i = 1; i <= ns; i++) if (sw[i] != "") isstop[sw[i]] = 1
   if (mode == "terms") {
-    t = tolower(query); gsub(/[^a-z0-9\200-\377]+/, " ", t); k = split(t, tok, " ")
+    t = tolower(ENVIRON["MJ_KNOWLEDGE_QUERY"]); gsub(/[^a-z0-9\200-\377]+/, " ", t); k = split(t, tok, " ")
     for (i = 1; i <= k; i++) {
       if (length(tok[i]) < 3 || (tok[i] in isstop)) continue
       w = norm(tok[i])

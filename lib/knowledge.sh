@@ -923,10 +923,19 @@ between during each every all any some many much more most other same such only 
 very just also how what which who whom whose when where why yes you your our ours his her
 hers him she one ever get got"
 
+# A query is one line: every run of spaces, tabs, carriage returns and newlines becomes one
+# space and the ends are trimmed, so a question asked over several lines (a question, then
+# the form its answer takes) is the same question on one, and a query of nothing but
+# whitespace is no query. awk never receives it through -v, which refuses a newline on BSD
+# awk and turns a backslash into an escape everywhere; it reads it from ENVIRON.
+mj_knowledge_one_line() {
+  printf '%s' "$1" | tr -s ' \t\r\n' ' ' | sed 's/^ //; s/ $//'
+}
+
 # The content words of a query, one per line, normalised, in the order they first appear:
 # the word rules are lib/knowledge-bm25.awk's, the same for the query and the index.
 mj_knowledge_terms() {
-  LC_ALL=C awk -v mode=terms -v query="$1" -v max="$MJ_KNOWLEDGE_MAX_TERMS" \
+  MJ_KNOWLEDGE_QUERY="$1" LC_ALL=C awk -v mode=terms -v max="$MJ_KNOWLEDGE_MAX_TERMS" \
     -v stop="$(printf %s "$MJ_KNOWLEDGE_STOPWORDS" | tr "\n" " ")" -f "$MJ_LIB_DIR/knowledge-bm25.awk"
 }
 
@@ -966,6 +975,7 @@ mj_knowledge_recall_cmd() {
     -*) mj_die "$MJ_EX_USAGE" "knowledge recall: unknown option $1" ;;
     *) [ -z "$q" ] || mj_die "$MJ_EX_USAGE" "knowledge recall: one question, not two ('$q', '$1')"; q="$1"; shift ;;
   esac; done
+  q="$(mj_knowledge_one_line "$q")"
   [ -n "$q" ] || mj_die "$MJ_EX_USAGE" "knowledge recall: ask a question (see: majordomus knowledge --help)"
   case "$scope" in shared|operational|all) ;;
     *) mj_die "$MJ_EX_USAGE" "knowledge recall: --scope must be shared, operational or all" ;;
@@ -1040,6 +1050,7 @@ mj_knowledge_lookup_args() {
     *) [ -z "$MJ_KQ_ARG" ] || mj_die "$MJ_EX_USAGE" "knowledge $what: one argument, not two ('$MJ_KQ_ARG', '$1')"
        MJ_KQ_ARG="$1"; shift ;;
   esac; done
+  MJ_KQ_ARG="$(mj_knowledge_one_line "$MJ_KQ_ARG")"
   case "$MJ_KQ_SCOPE" in shared|operational|all) ;;
     *) mj_die "$MJ_EX_USAGE" "knowledge $what: --scope must be shared, operational or all" ;;
   esac
@@ -1060,8 +1071,8 @@ mj_knowledge_search_cmd() {
 
   # rungs 1-4 from the node row itself; the sources of every node they did not place are
   # the only files the body rung reads
-  awk -F'\t' -v q="$q" -v ranked="$ranked" -v rest="$rest" '
-    BEGIN { lq = tolower(q) }
+  MJ_KNOWLEDGE_QUERY="$q" awk -F'\t' -v ranked="$ranked" -v rest="$rest" '
+    BEGIN { lq = tolower(ENVIRON["MJ_KNOWLEDGE_QUERY"]) }
     $1 != "N" { next }
     {
       id = $2; title = $7; src = $5; rung = 0

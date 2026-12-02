@@ -1649,7 +1649,10 @@ changes the other.
   rung placed scored by Okapi BM25 (k1 1.2, b 0.75,
   Lucene's idf) over an inverted index compiled on each call from every source in scope, so
   that a question finds the records that answer it though no file holds it verbatim, and no
-  stored index can go stale. Every comparison ignores case. Within rungs one to five the
+  stored index can go stale. Every comparison ignores case. A query is one line: each run of
+  whitespace in it, newlines included, is one space and its ends are trimmed, so a question
+  asked over several lines is the same question, and a query of only whitespace is refused
+  like none (`recall` reads its question the same way). Within rungs one to five the
   order is byte order of the id; on `bm25` the higher score first (four decimal places),
   the id breaking a tie. Each result names its rung (`matched`, and `rung` in `--json`),
   a `bm25` result its score and what each word added (`bm25.score`, `bm25.terms`), and

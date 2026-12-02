@@ -22,7 +22,9 @@ printf '# Docs\n\nSee [the exact one](EXACT.md).\n' > docs/README.md
 printf '# Ledger one\n\nAlice paid for the dinner with Bob.\n' > docs/DINNER.md
 printf '# Ledger two\n\nBob moved house in March; his payments are late.\n' > docs/MOVE.md
 mkdir -p .ai/repo/knowledge/curated
-rec() { printf -- '---\nschema: knowledge/v1\nid: %s\nkind: knowledge\ntitle: "%s"\nstatus: verified\ndate: %s\n---\n\n%s\n' "$1" "$2" "$3" "$4" > ".ai/repo/knowledge/curated/$1.md"; }
+# records the schema admits (the index refuses one that lacks a required field, and a refused
+# record is no node, so a malformed fixture would leave recall nothing to choose from)
+rec() { printf -- '---\nschema: knowledge/v1\nid: %s\nkind: knowledge\nclass: fact\ntitle: "%s"\ndescription: "%s"\nstatus: verified\nepistemics: observed\ndate: %s\n---\n\n%s\n' "$1" "$2" "$2" "$3" "$4" > ".ai/repo/knowledge/curated/$1.md"; }
 rec r1 "Dinner" 2026-01-02 "Alice paid 30 dollars for the dinner at Luigis."
 rec r2 "Closing" 2026-01-03 "Luigis closed for the whole of May."
 rec r3 "Weather" 2026-01-01 "The weather stayed mild and dry all week long."
@@ -102,6 +104,16 @@ jq -e '.terms == ["zqxv"] and (.results | length) == 0' z.json >/dev/null \
   || { echo "    a word no file holds found something"; cat z.json; exit 1; }
 "$MJ" knowledge search "of it" --json > f.json
 jq -e '.terms == []' f.json >/dev/null || { echo "    function words were searched for"; cat f.json; exit 1; }
+# a query is one line: a question asked over several lines (the question, then the form of
+# its answer) is the same question, and a backslash is a character, never an escape
+"$MJ" knowledge search "$(printf 'How did Alice pay\nfor a dinner\twith Bob?\n')" --json > t3.json \
+  || { echo "    a search over several lines exited non-zero"; cat t3.json; exit 1; }
+cmp -s t.json t3.json || { echo "    a question over several lines was not the same question"; diff t.json t3.json | head; exit 1; }
+"$MJ" knowledge search 'Alice\tdinner' --json > bs.json \
+  || { echo "    a search with a backslash exited non-zero"; cat bs.json; exit 1; }
+jq -e '.terms == ["alice","tdinner"]' bs.json >/dev/null \
+  || { echo "    a backslash in the query was read as an escape"; jq -c .terms bs.json; exit 1; }
+expect_exit 2 "$MJ" knowledge search "$(printf ' \n\t ')"
 
 # ---------------------------------------------------------------- recall
 # recall hands a model the records of one kind within a budget, in write order: all of them
@@ -138,6 +150,10 @@ expect_exit 2 "$MJ" knowledge recall "q" --budget ten
 expect_exit 2 "$MJ" knowledge recall "q" "r"
 expect_exit 2 "$MJ" knowledge recall "q" --scope nowhere
 expect_exit 2 "$MJ" knowledge recall "q" --bogus
+"$MJ" knowledge recall "$(printf 'What did Alice pay\nfor the dinner?\n')" --budget "$((c1 + c2))" --json > rb3.json \
+  || { echo "    a recall over several lines exited non-zero"; cat rb3.json; exit 1; }
+cmp -s rb.json rb3.json || { echo "    a recall over several lines was not the same question"; diff rb.json rb3.json | head; exit 1; }
+expect_exit 2 "$MJ" knowledge recall "$(printf ' \n\t ')"
 
 # ---------------------------------------------------------------- show and related
 "$MJ" knowledge show "$exact" --json > show.json
@@ -157,6 +173,6 @@ expect_exit 2 "$MJ" knowledge search
 "$MJ" knowledge related "$exact" > /dev/null
 after="$(git status --porcelain --untracked-files=all)"
 # the case's own answer files are the only difference
-strip() { printf '%s\n' "$1" | grep -vE '^\?\? (nodes|s|s2|i|t|t2|l|z|f|r|rb|rb2|rk|rn|show|rel)\.json$' || true; }
+strip() { printf '%s\n' "$1" | grep -vE '^\?\? (nodes|s|s2|i|t|t2|t3|bs|l|z|f|r|rb|rb2|rb3|rk|rn|show|rel)\.json$' || true; }
 [ "$(strip "$before")" = "$(strip "$after")" ] || {
   echo "    a read-only lookup changed the working tree:"; diff <(strip "$before") <(strip "$after"); exit 1; }
