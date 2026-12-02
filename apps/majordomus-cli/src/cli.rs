@@ -618,13 +618,14 @@ pub enum ShellCommand {
 /// # Example
 ///
 /// ```
-/// use majordomus_cli::cli::{Cli, Command, OutputFormat, ScriptCommand};
+/// use majordomus_cli::cli::{Cli, Command, OutputFormat, ScriptArgs, ScriptCommand};
 /// use clap::Parser;
 /// let cli = Cli::try_parse_from([
 ///     "majordomus", "script", "run", "scoring", "--input", "{\"reads\":[]}",
 ///     "--deadline-ms", "500", "--format", "json",
 /// ]).unwrap();
 /// let Command::Script(args) = cli.command else { panic!("not the script command") };
+/// let args: ScriptArgs = args;
 /// assert!(matches!(args.format, OutputFormat::Json));
 /// let ScriptCommand::Run { name, input, deadline_ms } = args.command else { panic!("run") };
 /// assert_eq!(name, "scoring");

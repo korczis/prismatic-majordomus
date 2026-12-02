@@ -87,7 +87,7 @@ pub mod release;
 pub mod repository;
 pub mod rules;
 mod scope;
-pub mod script;
+pub(crate) mod script;
 pub mod served;
 pub mod server;
 pub mod session_domain;
@@ -165,10 +165,7 @@ pub use plan::{PlanIssueFilter, PlanMilestoneFilter, PlanRecordInput, PLAN_URI};
 pub use quality::{QualityAnswer, QualityInput, QUALITY_URI};
 pub use repository::{RepositoryReport, REPOSITORY_URI};
 pub use scope::{normalise_path, ClassifyInput, ScopeReport, SCOPE_URI};
-pub use script::{
-    ScriptCallRecord, ScriptEntry, ScriptListAnswer, ScriptRunAnswer, ScriptRunInput,
-    SCRIPT_DEFAULT_DEADLINE_MS, SCRIPT_MAX_DEADLINE_MS,
-};
+pub(crate) use script::{ScriptListAnswer, ScriptRunAnswer};
 pub use server::{
     Checkouts, Desired, FoundBy, HostIndexView, HostProcessView, HostRuntime, HostRuntimes,
     LeaseView, ProcessTableView, ServerStanding, ServerStatus, ServerStatusInput, ServerView,

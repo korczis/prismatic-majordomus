@@ -28,7 +28,9 @@ use serde_json::{Map, Value};
 
 use crate::capability::benchmark::{BenchmarkCases, CaseContext, NamedCase};
 use crate::capability::handler::{CapabilityError, Context};
-use crate::capability::model::{CliExposure, Exposure, Stability};
+use crate::capability::model::{
+    BenchmarkPolicy, CachePolicy, CliExposure, Exposure, Stability, WaiverReason,
+};
 use crate::capability::module::ModuleDescriptor;
 use crate::script::{self, Grant, ScriptError};
 use crate::{capability, module};
@@ -211,6 +213,12 @@ pub fn module() -> ModuleDescriptor {
                     cli: Some(CliExposure { path: vec!["script".into(), "run".into()] }),
                 },
                 tags: ["script", "automation"],
+                cache: CachePolicy::Disabled,
+                // A script runs only from a file this repository tracks under
+                // .ai/repo/scripts/; a benchmark fixture tracks none, so its honest answer
+                // there is not_found and timing it would time an error path. The run is
+                // proved by this module's tests and tests/script.rs.
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::RepositoryDeclaration },
                 handler: run,
             }
             .cancellable(),
