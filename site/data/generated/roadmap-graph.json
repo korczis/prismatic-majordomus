@@ -432,7 +432,7 @@
       "id": "the-host-knows-its-runtimes",
       "kind": "milestone",
       "label": "the-host-knows-its-runtimes",
-      "status": "PLANNED",
+      "status": "ACTIVE",
       "route": "/plan/the-host-knows-its-runtimes/",
       "external": false,
       "summary": "A host knows every Majordomus runtime it runs, with no project open"
@@ -459,7 +459,7 @@
       "id": "the-mesh-is-operated-from-any-device",
       "kind": "milestone",
       "label": "the-mesh-is-operated-from-any-device",
-      "status": "BLOCKED",
+      "status": "PLANNED",
       "route": "/plan/the-mesh-is-operated-from-any-device/",
       "external": false,
       "summary": "The owner understands and operates the whole mesh from one page, on any device"
@@ -476,8 +476,8 @@
     {
       "id": "ordinary-commands-never-build",
       "kind": "milestone",
-      "label": "v1.0.0  ordinary-commands-never-build",
-      "status": "DONE",
+      "label": "ordinary-commands-never-build",
+      "status": "ACTIVE",
       "route": "/plan/ordinary-commands-never-build/",
       "external": false,
       "summary": "No ordinary command builds: every entry path fails fast or answers through a release of the same generation"
@@ -859,6 +859,15 @@
       "route": "/plan/a-downstream-adopters-findings-are-fixed-in-the-tool/",
       "external": false,
       "summary": "What a downstream adopter met on 1.2.0 is fixed in the tool: truthful advisors, registered proofs, versioned hooks, an honest plan and doctor"
+    },
+    {
+      "id": "the-ui-implements-through-the-mesh",
+      "kind": "milestone",
+      "label": "the-ui-implements-through-the-mesh",
+      "status": "PLANNED",
+      "route": "/plan/the-ui-implements-through-the-mesh/",
+      "external": false,
+      "summary": "Implement on a /ui issue, milestone or intent page runs the work on the mesh, streamed, kept and watched from anywhere"
     },
     {
       "id": "runtime-adapters",

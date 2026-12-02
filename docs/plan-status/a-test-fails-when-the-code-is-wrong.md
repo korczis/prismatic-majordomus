@@ -46,7 +46,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4488; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/adrs/0190-mutation-testing-is-scheduled-evidence-over-declared-critical-pr.md with I4500; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I4524; they may not run concurrently |
-| WARN | `scope_conflict` | `I3120` | shares .github/workflows with I4530; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4532; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I4533; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4534; they may not run concurrently |
@@ -56,7 +55,11 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I4841; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4862; they may not run concurrently |
+| WARN | `scope_conflict` | `I3120` | shares .ai/repo/project/intents with I4869; they may not run concurrently |
+| WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4888; they may not run concurrently |
+| WARN | `scope_conflict` | `I3120` | shares .ai/repo/project/intents with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3121` | shares apps/majordomus-cli/src/release/compat.rs with I4838; they may not run concurrently |
+| WARN | `scope_conflict` | `I3121` | shares apps/majordomus-cli/src/release/compat.rs with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares test/cases/16_profiles.sh with I3318; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares test/cases/16_profiles.sh with I3448; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares test/cases/16_profiles.sh with I3607; they may not run concurrently |

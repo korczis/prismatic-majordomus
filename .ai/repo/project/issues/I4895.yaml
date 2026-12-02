@@ -1,0 +1,36 @@
+id: I4895
+milestone: intent-lifecycle
+serves:
+  - "intent-lifecycle#stage-is-derived"
+title: "Intent criteria name the command or test that judges them"
+slug: intent-criteria-name-what-judges-them
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Every satisfaction criterion of an intent names, as its evidence, the test, case, claim or recorded command that judges it, instead of the placeholder `majordomus intent explain <its own intent>`, which the engine reads as never met by itself. Each replacement is judged per criterion against what the repository already proves; a criterion that nothing proves yet keeps a planned proof in its text and is listed as unproven, not given an invented reference. The work starts with the intents nearest to closure (a-visitor-understands-and-checks-majordomus, operation-convergence) and then the rest; intent validate warns on a criterion whose ref is its own intent's explain command."
+why: "On 2026-11-30, 232 of the 273 criteria across the 46 intents cited `majordomus intent explain <own id>` as their evidence (233 before this change records I3184's criterion with case 4665). apps/majordomus-cli/src/intent.rs:1227-1231 answers every `command` evidence as not_derivable, which state_words calls never met by itself, so no intent carrying one can ever be satisfied: 0 criteria are met and no intent closes, whatever is delivered. The placeholder was written when the intents were planned, as 'planned proof: ...' text beside a ref that could not judge anything."
+current_state: "Measured at origin/master ce920ad21fc. 46 intent files under .ai/repo/project/intents hold 273 criteria; 233 have `evidence: command` with `ref: \"majordomus intent explain <the intent's own id>\"`, in 33 files. intent.rs:1227-1231 maps every `command` ref to IntentEvidenceState::NotDerivable and records it as the reproduce command only; intent_realization.rs:1983 asserts that state reads 'never met by itself'. a-visitor-understands-and-checks-majordomus has 4 criteria, all placeholders, although I4530 (the-published-page-is-probed) is delivered; operation-convergence has 1 criterion with a placeholder. Neighbouring intents already use `evidence: test` with `ref: test/cases/<case>.sh` (for example a-session-leaves-what-it-observed, case 980 and 981)."
+desired_state: "No criterion's ref is its own intent's explain command; each names a test, case, claim or recorded command that judges it, or is listed as unproven with its planned proof; intent validate warns on the placeholder so it cannot return."
+scope:
+  - ".ai/repo/project/issues/I4895.yaml"
+  - ".ai/repo/project/intents"
+  - "apps/majordomus-cli/src/intent.rs"
+  - "docs/generated"
+  - "site/data"
+  - "test/cases/4895_intent_criteria_name_what_judges_them.sh"
+non_scope:
+  - "Choosing criteria the owner has not stated: a criterion's text and meaning stay as written, only its evidence and ref change"
+  - "Recording an intent satisfied: that follows from the evidence by derivation"
+  - "Changing what `command` evidence means in the engine"
+depends_on: []
+acceptance_criteria:
+  - "a-visitor-understands-and-checks-majordomus and operation-convergence carry no placeholder ref; each criterion names what judges it or is listed unproven in this record with its planned proof"
+  - "Every other intent is worked through the same way, one reviewed change per intent or small group, each criterion judged against what master proves"
+  - "intent validate warns on a criterion whose ref is `majordomus intent explain <its own intent>`, and a case proves the warning and its absence"
+  - "`majordomus intent explain` for a-visitor-understands-and-checks-majordomus reads the-published-page-is-probed met by its test once its ref names the release probe's case"
+validation:
+  - "bin/majordomus plan validate"
+  - "bin/majordomus intent validate"
+evidence_required:
+  - "intent_criteria_name_what_judges_them"
+created_at: 2026-11-30

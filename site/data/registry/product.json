@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.4.0"
   },
-  "fingerprint": "afd63a51b4c80b02bc48f3d3b85eb8bdb5092714c9e8b2746b9f524f83b44db3",
+  "fingerprint": "95bce7d2d285f51b219de9bea0c42322c1e5420c4860d9382b80b89a67b749ff",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -15,8 +15,8 @@
     "providers": 6,
     "modules": 62,
     "modules_covered": 59,
-    "commands": 30,
-    "commands_covered": 30,
+    "commands": 31,
+    "commands_covered": 31,
     "kinds": 31,
     "kinds_covered": 31
   },
@@ -2206,7 +2206,7 @@
           },
           "claims": 9,
           "tested": 9,
-          "use_cases": 7
+          "use_cases": 8
         },
         {
           "id": "ci",
@@ -2560,13 +2560,18 @@
           "id": "say-what-reached-the-remote-and-what-did-not",
           "title": "Say what reached the remote and what did not",
           "category": "completion"
+        },
+        {
+          "id": "widen-a-scope-the-work-outgrew",
+          "title": "Widen a scope the work outgrew, and say why",
+          "category": "completion"
         }
       ],
       "counts": {
         "features": 3,
         "claims": 16,
         "tested": 16,
-        "use_cases": 8,
+        "use_cases": 9,
         "rules": 12,
         "enforced_rules": 10,
         "capabilities": 6,
@@ -3505,7 +3510,7 @@
         },
         {
           "name": "command",
-          "objects": 31
+          "objects": 32
         },
         {
           "name": "claim",
@@ -3782,11 +3787,11 @@
       "counts": {
         "capabilities": 12,
         "mcp_tools": 12,
-        "mcp_resources": 324,
+        "mcp_resources": 325,
         "http_routes": 12,
         "cli_paths": 11,
         "commands": 2,
-        "objects": 317,
+        "objects": 318,
         "rules": 5,
         "enforced_rules": 4,
         "docs": 3,
@@ -7593,7 +7598,7 @@
         },
         {
           "name": "knowledge",
-          "objects": 238
+          "objects": 241
         },
         {
           "name": "document",
@@ -7870,11 +7875,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 774,
+        "mcp_resources": 777,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 771,
+        "objects": 774,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -8109,7 +8114,7 @@
       "kind_refs": [
         {
           "name": "rule",
-          "objects": 193
+          "objects": 194
         }
       ],
       "rule_refs": [
@@ -8485,11 +8490,11 @@
       "counts": {
         "capabilities": 7,
         "mcp_tools": 5,
-        "mcp_resources": 195,
+        "mcp_resources": 196,
         "http_routes": 7,
         "cli_paths": 4,
         "commands": 5,
-        "objects": 193,
+        "objects": 194,
         "rules": 7,
         "enforced_rules": 7,
         "docs": 2,
@@ -8690,6 +8695,7 @@
       ],
       "commands": [
         "start",
+        "scope",
         "check",
         "finish",
         "question"
@@ -8727,7 +8733,8 @@
         "catch-an-agent-that-says-it-is-done",
         "know-whether-this-work-is-finished",
         "prove-what-a-task-owed-before-calling-it-done",
-        "say-what-reached-the-remote-and-what-did-not"
+        "say-what-reached-the-remote-and-what-did-not",
+        "widen-a-scope-the-work-outgrew"
       ],
       "cockpit": [],
       "web": [],
@@ -8827,6 +8834,12 @@
           "id": "start",
           "summary": "Begin one scoped task under a profile, and refuse while another is active.",
           "stage": "begin",
+          "read_only": false
+        },
+        {
+          "id": "scope",
+          "summary": "Add paths to the active task's scope, keeping its id, and say who widened it and why.",
+          "stage": "work",
           "read_only": false
         },
         {
@@ -9009,6 +9022,11 @@
           "id": "say-what-reached-the-remote-and-what-did-not",
           "title": "Say what reached the remote and what did not",
           "category": "completion"
+        },
+        {
+          "id": "widen-a-scope-the-work-outgrew",
+          "title": "Widen a scope the work outgrew, and say why",
+          "category": "completion"
         }
       ],
       "cockpit_refs": [],
@@ -9145,14 +9163,14 @@
         "mcp_resources": 6,
         "http_routes": 6,
         "cli_paths": 0,
-        "commands": 4,
+        "commands": 5,
         "objects": 0,
         "rules": 7,
         "enforced_rules": 5,
         "docs": 2,
         "adrs": 0,
         "claims": 9,
-        "use_cases": 7,
+        "use_cases": 8,
         "moments": 20
       },
       "evidence": {
@@ -13682,15 +13700,15 @@
       "kind_refs": [
         {
           "name": "milestone",
-          "objects": 121
+          "objects": 122
         },
         {
           "name": "issue",
-          "objects": 1386
+          "objects": 1411
         },
         {
           "name": "intent",
-          "objects": 47
+          "objects": 48
         },
         {
           "name": "gap",
@@ -13698,7 +13716,7 @@
         },
         {
           "name": "critique",
-          "objects": 43
+          "objects": 44
         }
       ],
       "rule_refs": [
@@ -13896,11 +13914,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1606,
+        "mcp_resources": 1634,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1603,
+        "objects": 1631,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -14534,7 +14552,7 @@
       "kind_refs": [
         {
           "name": "use-case",
-          "objects": 49
+          "objects": 50
         },
         {
           "name": "application",
@@ -14650,11 +14668,11 @@
       "counts": {
         "capabilities": 0,
         "mcp_tools": 0,
-        "mcp_resources": 64,
+        "mcp_resources": 65,
         "http_routes": 0,
         "cli_paths": 0,
         "commands": 1,
-        "objects": 64,
+        "objects": 65,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -17677,6 +17695,13 @@
         ]
       },
       {
+        "id": "scope",
+        "title": "scope widen",
+        "features": [
+          "finish-contract"
+        ]
+      },
+      {
         "id": "search",
         "title": "search",
         "features": [
@@ -17776,7 +17801,7 @@
       },
       {
         "id": "command",
-        "title": "command (31)",
+        "title": "command (32)",
         "features": [
           "declare-once"
         ]
@@ -17790,7 +17815,7 @@
       },
       {
         "id": "critique",
-        "title": "critique (43)",
+        "title": "critique (44)",
         "features": [
           "planning"
         ]
@@ -17839,21 +17864,21 @@
       },
       {
         "id": "intent",
-        "title": "intent (47)",
+        "title": "intent (48)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "issue",
-        "title": "issue (1386)",
+        "title": "issue (1411)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "knowledge",
-        "title": "knowledge (238)",
+        "title": "knowledge (241)",
         "features": [
           "knowledge"
         ]
@@ -17867,7 +17892,7 @@
       },
       {
         "id": "milestone",
-        "title": "milestone (121)",
+        "title": "milestone (122)",
         "features": [
           "planning"
         ]
@@ -17909,7 +17934,7 @@
       },
       {
         "id": "rule",
-        "title": "rule (193)",
+        "title": "rule (194)",
         "features": [
           "doctrine"
         ]
@@ -17945,7 +17970,7 @@
       },
       {
         "id": "use-case",
-        "title": "use-case (49)",
+        "title": "use-case (50)",
         "features": [
           "use-cases"
         ]
@@ -18906,26 +18931,26 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4218,
+    "capabilities": 4256,
     "builtin": 235,
-    "declarative": 3983,
+    "declarative": 4021,
     "modules": 62,
     "mcp_tools": 219,
-    "mcp_resources": 4041,
+    "mcp_resources": 4079,
     "http_routes": 223,
     "cli_commands": 231,
-    "shell_commands": 30,
+    "shell_commands": 31,
     "kinds": 34,
-    "objects": 3983,
+    "objects": 4021,
     "by_kind": {
       "adr": 170,
       "application": 5,
       "area": 9,
       "audience": 8,
       "claim": 251,
-      "command": 31,
+      "command": 32,
       "context": 39,
-      "critique": 43,
+      "critique": 44,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
@@ -18933,24 +18958,24 @@
       "domain": 6,
       "feature": 29,
       "gap": 6,
-      "implementation": 54,
-      "intent": 47,
-      "issue": 1386,
-      "knowledge": 238,
+      "implementation": 55,
+      "intent": 48,
+      "issue": 1411,
+      "knowledge": 241,
       "mesh-declaration": 1,
-      "milestone": 121,
+      "milestone": 122,
       "moment": 38,
       "policy": 1,
       "profile": 4,
       "prompt": 5,
       "release-record": 46,
-      "rule": 193,
+      "rule": 194,
       "scope": 1,
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 719,
-      "use-case": 49,
+      "test": 722,
+      "use-case": 50,
       "workspace": 1
     },
     "providers": 6,
