@@ -6,7 +6,7 @@ template = "page.html"
 lang = "cs"
 translated_from = "one-branch-one-place/"
 source_digest = "1ab3ad1da36211469625c6943721c15c5d267bcd4656a5f332177c05573eea58"
-related = ["zabrano-driv-nez-se-stavi/", "session-skonci-prace-ne/", "napsano-jednou-odvozeno-vsude/"]
+related = ["zabrano-driv-nez-se-stavi/", "session-skonci-prace-ne/", "napsano-jednou-odvozeno-vsude/", "kazdy-runtime-na-stroji/"]
 [extra.translations]
 en = "one-branch-one-place/"
 +++
