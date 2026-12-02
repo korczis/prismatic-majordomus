@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "60580865cb7ed9abff471ce5dc591a98d335f19a882ee5ec82b0e19da9245a28",
+    "fingerprint": "df6969b6d91b5f87c962abd7df747653295ccc2a1be1a883bcad924cb3651704",
     "summary": {
-      "total": 4253,
+      "total": 4259,
       "builtin": 237,
-      "declarative": 4016,
+      "declarative": 4022,
       "by_kind": {
         "command": 42,
         "query": 195,
-        "resource": 4016
+        "resource": 4022
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 72,
-        "implemented": 4026
+        "implemented": 4032
       },
       "mcp_tools": 221,
-      "mcp_resources": 4074,
+      "mcp_resources": 4080,
       "http_routes": 225,
       "cli_commands": 132,
       "modules": 97,
@@ -100378,7 +100378,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1405,
+        "capabilities": 1411,
         "capability_ids": []
       },
       {
@@ -101101,7 +101101,7 @@
     ]
   },
   "index": {
-    "fingerprint": "30ec165d8b0f265ac88eb7e20a9d622af48ed168a7e79e7d3f5ae68edf4b64a3",
+    "fingerprint": "bc14ffd6690c950c6f08332cdeeabd651f1064b02c5b3806ff3a5381f2bf48df",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -101141,7 +101141,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1405,
+      "issue": 1411,
       "knowledge": 241,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -108828,7 +108828,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 155191
+        "bytes": 156054
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -128329,6 +128329,72 @@
         "bytes": 3295
       },
       {
+        "uri": "majordomus://issue/I4929",
+        "kind": "issue",
+        "identity": "I4929",
+        "title": "A public hub keeps a handler for the mesh: connections are bounded and the signed routes have slots of their own",
+        "description": "On a server bound beyond loopback, the number of connections tiny_http threads serve is bounded before a thread is spawned, request lines and headers have a length bound, the read deadline of a hosted deployment is a few seconds, and mesh.register, mesh.link.hello and mesh.link.sync keep handler slots that remote reads cannot take.",
+        "path": ".ai/repo/project/issues/I4929.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2182
+      },
+      {
+        "uri": "majordomus://issue/I4931",
+        "kind": "issue",
+        "identity": "I4931",
+        "title": "A hosted hub runs the hub's work only: no multicast, broadcast, tailnet probe, private rendezvous or board projection",
+        "description": "serve derives a hub role from a deployment that names a provider (or --node-seed-env): it starts the HTTP routes, the registry, mesh.register and the links its trusted callers open, and skips multicast, broadcast, the tailscale probe, outbound rendezvous to private and overlay addresses, the build-cache offer and the projection of its own peer board. compiled, configured, active and authorised capabilities are reported apart in mesh status.",
+        "path": ".ai/repo/project/issues/I4931.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2218
+      },
+      {
+        "uri": "majordomus://issue/I4933",
+        "kind": "issue",
+        "identity": "I4933",
+        "title": "A hosted hub dials no loopback, link-local, private or metadata address, whatever a trusted envelope advertises",
+        "description": "On a server whose deployment names a provider, every outbound mesh dial (link hello, sync, rendezvous) resolves the endpoint once and refuses loopback, link-local (169.254.0.0/16, fe80::/10, the cloud metadata address), RFC 1918, 100.64.0.0/10 and unique-local addresses before connecting, with a refusal that names the endpoint and the rule; a signed advertisement is a claim, not an authorisation.",
+        "path": ".ai/repo/project/issues/I4933.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2109
+      },
+      {
+        "uri": "majordomus://issue/I4934",
+        "kind": "issue",
+        "identity": "I4934",
+        "title": "The journal a hub holds in memory has a byte budget below its instance's memory",
+        "description": "The in-memory journal is bounded by bytes as well as by events, with the bound derived from the deployment's declared memory (and a default for a local node), evicting by the existing compaction order, and the hub's measured RSS under a filled journal is recorded as the deployment's memory budget.",
+        "path": ".ai/repo/project/issues/I4934.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1850
+      },
+      {
+        "uri": "majordomus://issue/I4935",
+        "kind": "issue",
+        "identity": "I4935",
+        "title": "A hub's seed leaves its process environment once read, and no child process inherits it",
+        "description": "The node seed named by --node-seed-env is read once before any thread starts and removed from the process environment, every subprocess the server spawns (git, tailscale, hooks) is started without it, and the secret-environment classifier names *_SEED variables so that no diagnostic lists one.",
+        "path": ".ai/repo/project/issues/I4935.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1786
+      },
+      {
+        "uri": "majordomus://issue/I4936",
+        "kind": "issue",
+        "identity": "I4936",
+        "title": "The deployment object says where and how large the hub really is, and the free tier's no-deploy scale-down is watched",
+        "description": "The deployment object's region and resources are the provider's observed facts (Gigalixir prismatic-majordomus: GCP us-central1, size 0.4, FREE tier), written by an observation and not by hand; deployments.observed reports drift between the declaration and the provider; and the free tier's rule that an app with no deploy for 30 days is scaled to zero is surfaced as a dated warning from the last deploy, met by the repository's ordinary deploy-on-landing, never by artificial deploys or keep-alive traffic.",
+        "path": ".ai/repo/project/issues/I4936.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2172
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -145497,7 +145563,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1405
+      "objects": 1411
     },
     {
       "name": "knowledge",
