@@ -96,11 +96,20 @@ export function aggregate(reads) {
     micro: { precision, recall, f1: f1(precision, recall) },
     macro_f1: scored === 0 ? 0 : f1Sum / scored,
     accuracy: scored === 0 ? 0 : exact / scored,
+    // an errored read is a question the system did not answer: wrong, not absent
+    accuracy_all_reads: reads.length === 0 ? 0 : exact / reads.length,
     strict_accuracy: scored === 0 ? 0 : strict / scored,
     hallucination_rate: scored === 0 ? 0 : hallucinated / scored,
     unanswered_rate: scored === 0 ? 0 : unanswered / scored,
     correct: exact,
   };
+}
+
+// Orders strings by UTF-16 code unit, never by the reader's locale (scripts/ci/order-check):
+// the same report on every machine.
+export function byCodeUnit(a, b) {
+  if (a < b) return -1;
+  return a > b ? 1 : 0;
 }
 
 // Group reads by a key function (one read may fall in several groups) and aggregate each.
@@ -112,7 +121,7 @@ export function aggregateBy(reads, keys) {
       groups.get(k).push(r);
     }
   }
-  return Object.fromEntries([...groups.entries()].sort(([a], [b]) => a.localeCompare(b))
+  return Object.fromEntries([...groups.entries()].sort(([a], [b]) => byCodeUnit(a, b))
     .map(([k, rs]) => [k, aggregate(rs)]));
 }
 

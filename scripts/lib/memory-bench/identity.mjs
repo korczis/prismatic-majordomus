@@ -6,6 +6,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 const sha256 = (data) => createHash('sha256').update(data).digest('hex');
@@ -37,4 +38,20 @@ export function executableIdentity(executable) {
   const build = commit ? (dirty ? `${commit}+${dirty}` : commit) : digest;
   return { majordomus_sha256: digest, majordomus_commit: commit, majordomus_dirty: dirty,
     majordomus_build: build };
+}
+
+// A path as a record may carry it: relative to this checkout when inside it, else with the
+// home directory as `~`, so no record names the machine it ran on (scripts/ci/no-machine-paths).
+export function portablePath(file, root, home = os.homedir()) {
+  const rel = path.relative(root, file);
+  if (rel && !rel.startsWith('..') && !path.isAbsolute(rel)) return rel;
+  const underHome = home && (file === home || file.startsWith(`${home}${path.sep}`));
+  return underHome ? `~${file.slice(home.length)}` : file;
+}
+
+// Text a record keeps verbatim (an error message naming the executable it ran) with the home
+// directory written as `~`, for the same reason.
+export function portableText(text, home = os.homedir()) {
+  if (!home || typeof text !== 'string') return text;
+  return text.split(`${home}${path.sep}`).join(`~${path.sep}`);
 }

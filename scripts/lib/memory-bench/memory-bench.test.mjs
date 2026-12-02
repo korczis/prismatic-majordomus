@@ -15,13 +15,13 @@ import {
   tokens,
 } from './adapters.mjs';
 import {
-  aggregate, aggregateBy, f1, latencySummary, mean, normalise, readCounts, stddev, strictMatch,
+  aggregate, aggregateBy, byCodeUnit, f1, latencySummary, mean, normalise, readCounts, stddev, strictMatch,
 } from './metrics.mjs';
 import { EMPTY_ANSWER, judgeMessage, loadPrompts, synthesisMessage } from './prompts.mjs';
 import { claudeArgs, fakeTransport, pool, usageOf, claudeTransport } from './llm.mjs';
 import { runSuite } from './run.mjs';
 import { budgetSummary, buildReport, classify, renderMarkdown } from './report.mjs';
-import { executableIdentity } from './identity.mjs';
+import { executableIdentity, portablePath, portableText } from './identity.mjs';
 import { bestMajordomus, headline, pageData, renderPage } from './page.mjs';
 
 const README = `# x
@@ -521,6 +521,20 @@ test('the page states only what the report derives, and escapes what it embeds',
   }
   assert.ok(Math.abs(h.xmemory.f1 - 0.971) < 1e-9);
   assert.ok(Math.abs(h.xmemory.accuracy - 0.952) < 1e-9);
+  const sw = report.results.find((r) => r.suite === 'splitwise' && r.adapter.name === h.adapter);
+  assert.equal(h.splitwise.accuracy, sw.accuracy_all_reads.mean);
+  assert.equal(h.splitwise.errors, sw.pooled.errors);
+  const errored = structuredClone(report);
+  const ew = errored.results.find((r) => r.suite === 'splitwise' && r.adapter.name === h.adapter);
+  ew.pooled.errors = 3;
+  assert.match(renderPage(errored), /3 of \d+ reads errored and count as wrong/);
+  ew.pooled.errors = 0;
+  assert.doesNotMatch(renderPage(errored), /reads errored/);
+  const eb = errored.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === h.adapter);
+  eb.budget = { tokens: 1, mean_used: 1, fits_budget_share: 1, rungs: {} };
+  assert.match(headline(errored).finding, /reached by size, not a measure of retrieval/);
+  eb.budget = null;
+  assert.match(headline(errored).finding, /the loss is in what retrieval hands over/);
   const html = renderPage(report);
   assert.match(html, /^<!DOCTYPE html>/);
   assert.ok(html.includes(`<h1>${h.title}</h1>`));
@@ -804,4 +818,30 @@ test('a build is the commit of the tree the executable lives in, and its uncommi
   assert.deepEqual(executableIdentity(path.join(dir, 'nope')), { majordomus_sha256: null,
     majordomus_commit: null, majordomus_dirty: null, majordomus_build: null });
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('strings order by code unit, whatever the locale', () => {
+  assert.deepEqual(['b', 'B', 'a', 'a'].sort(byCodeUnit), ['B', 'a', 'a', 'b']);
+  assert.equal(byCodeUnit('x', 'x'), 0);
+});
+
+test('a recorded path never names the machine it ran on', () => {
+  const root = path.join(path.sep, 'r', 'repo');
+  const home = path.join(path.sep, 'h', 'me');
+  assert.equal(portablePath(path.join(root, 'bin', 'majordomus'), root, home), 'bin/majordomus');
+  assert.equal(portablePath(path.join(home, 'dev', 'x', 'bin', 'm'), root, home), '~/dev/x/bin/m');
+  assert.equal(portablePath(home, root, home), '~');
+  assert.equal(portablePath(path.join(home + 'x', 'm'), root, home), path.join(home + 'x', 'm'));
+  assert.equal(portablePath('/usr/local/bin/m', root, ''), '/usr/local/bin/m');
+  assert.equal(typeof portablePath('/usr/local/bin/m', root), 'string');
+});
+
+test('an error a record keeps names no home directory', () => {
+  const home = path.join(path.sep, 'h', 'me');
+  const msg = `Command failed: ${path.join(home, 'dev', 'bin', 'm')} search\n${home}x`;
+  const want = `Command failed: ~${path.sep}${path.join('dev', 'bin', 'm')} search\n${home}x`;
+  assert.equal(portableText(msg, home), want);
+  assert.equal(portableText(null, home), null);
+  assert.equal(portableText('x', ''), 'x');
+  assert.equal(portableText('plain'), 'plain');
 });
