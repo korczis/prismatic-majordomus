@@ -72,6 +72,23 @@ record is named on standard error and left where it is. Until a branch carries t
 `context` and `doctor` name how many records wait. ADR 0091, amendment of 2026-10-15, and
 `docs/KNOWLEDGE.md` have the whole of it.
 
+A checkout that lives on the trunk never reaches that next boundary, so its outbox is carried
+by `majordomus recover outbox` (and by `recover all`, last) (I4953): each record this
+directory on the remote trunk does not hold by `session_id` is added, unchanged and under its
+own name, to the branch `chore/session-records-<worktree id>`, built from the remote trunk by
+plumbing and pushed as a fast-forward, and one pull request against the trunk carries it.
+`HEAD`, the index and the working tree are never touched. No close, end hook or `recover
+episodes` carries it, because the push runs the repository's pre-push; on the trunk each says
+`the record waits in the outbox (run: majordomus recover outbox)`. The outbox copy stays until
+`HEAD` holds the record here, which is once the pull request has landed and the trunk has been
+pulled. `doctor` names a record a remote records branch carries, and fails when one has waited
+past the stale threshold on no remote ref.
+
+Off the trunk a `session close`, by hand or by the end hook, commits its own record onto the
+branch it closed on, and only that path: what the worker staged stays staged, a second close
+of the same episode adds no commit, and nothing is committed onto a detached `HEAD` or while
+a merge, cherry-pick, revert, bisect or rebase is in progress.
+
 ## What is derived from this directory
 
 The source class `session` in `../knowledge/sources.yaml` discovers `*.md` here; that one

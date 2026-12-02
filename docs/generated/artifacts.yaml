@@ -1584,14 +1584,14 @@ artifacts:
     format: json
     source: the composed graph under site/data/publication.toml
     bytes: 738915
-    sha256: 95928a34558e394c5ca455b7b9e111da1b676992d05e4c742b274051f993bad0
+    sha256: 54d2dd34ed19b01af25e0ebf26310ca15e3364735d9afbd1e10bf1304480d1ae
   - path: docs/generated/graph.json
     document: graph
     format: json
     schema: majordomus/capability-graph/v1
     source: the composed graph of the registry and the index
-    bytes: 7028741
-    sha256: ba5bbc46dbf9e5bf41be85d585441ab9675a548c7d7d156f1b0d0aee2175f03b
+    bytes: 7029853
+    sha256: a195a3d761f3eb162eb5fad4833c97774b4f2818de258e0323b45a6dea7ae8b6
   - path: docs/generated/graph.schema.json
     document: graph-schema
     format: json
@@ -2372,8 +2372,8 @@ artifacts:
     format: json
     schema: majordomus-site-evidence-subjects/v1
     source: "the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases"
-    bytes: 891852
-    sha256: cb85ac073bca028ee14277ad0112629a13c233f874f2a901dd86927143358a19
+    bytes: 892545
+    sha256: 148f5d1bbddf79c955b2bdf056caf03315a7e2b3f6a22cb4ecba76554364be69
   - path: site/data/registry/product-graph.json
     document: site-product-graph
     format: json
@@ -2386,14 +2386,14 @@ artifacts:
     schema: majordomus-site-product/v1
     source: "the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology"
     bytes: 789872
-    sha256: f640e21bf329ba316f4e049ca5fd9770db0ff1acaa009410117fd06b8e990c9b
+    sha256: 2adf407c883f931a9022c83c0daf4ee6e2de976c60095e7e0ab413731aff44fb
   - path: site/data/registry/registry.json
     document: site-registry
     format: json
     schema: majordomus-site-registry/v2
     source: "the capability registry and the index of this repository's layer"
-    bytes: 9414681
-    sha256: 96bd402511ef8f4b0e9eff24ffade815c2be0fad0bf74670c245f9f8a57ea6e9
+    bytes: 9415033
+    sha256: fcd076d1397cd7220e8ae3e96ee706f2d0e92f85361819cd8941b0847afb705d
   - path: site/data/registry/why-graph.json
     document: site-why-graph
     format: json

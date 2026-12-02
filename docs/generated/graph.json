@@ -15296,19 +15296,21 @@
             ".ai/local/state/ledger.jsonl",
             ".ai/repo/sessions/",
             ".ai/local/state/checkpoints/",
-            ".ai/local/state/handovers/"
+            ".ai/local/state/handovers/",
+            ".ai/local/state/outbox/sessions/"
           ],
           "requires_installed": true,
           "requires_repository": true,
           "requires_task": "none",
           "stage": "setup",
           "summary": "Close episodes nobody ended, fold duplicate records, classify the stores' stray files.",
-          "syntax": "majordomus recover [status|episodes|records|orphans|all] [--check] [--older-than <duration>]",
+          "syntax": "majordomus recover [status|episodes|records|orphans|outbox|all] [--check] [--older-than <duration>]",
           "visibility": "public",
           "writes": [
             ".ai/repo/sessions/",
             ".ai/local/state/sessions-open/",
-            ".ai/local/state/ledger.jsonl"
+            ".ai/local/state/ledger.jsonl",
+            ".ai/local/state/outbox/sessions/"
           ]
         }
       },
@@ -88221,7 +88223,17 @@
             "lib/session.sh",
             "lib/recover.sh",
             "lib/capture.sh",
-            "lib/doctor.sh"
+            "lib/doctor.sh",
+            "test/lib.sh",
+            "test/cases/4935_a_closed_episodes_record_reaches_master.sh",
+            "test/cases/62_session_divergence.sh",
+            "test/cases/63_session_records.sh",
+            "share/commands.yaml",
+            "share/skeleton/ai/repo/sessions/README.md",
+            ".ai/repo/sessions/README.md",
+            ".ai/repo/automation/inventory.jsonl",
+            "docs/CLI.md",
+            "docs/KNOWLEDGE.md"
           ],
           "serves": [
             "a-session-record-says-what-it-served#record-states-completeness"
@@ -116961,6 +116973,13 @@
         "label": "test/cases/4933_the_shared_session_record_carries_the_audit_trail.sh",
         "route": "/cockpit/objects/test/test-cases-4933-the-shared-session-record-carries-the-audit-trail-sh",
         "source": "test/cases/4933_the_shared_session_record_carries_the_audit_trail.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4935_a_closed_episodes_record_reaches_master.sh",
+        "kind": "test",
+        "label": "test/cases/4935_a_closed_episodes_record_reaches_master.sh",
+        "route": "/cockpit/objects/test/test-cases-4935-a-closed-episodes-record-reaches-master-sh",
+        "source": "test/cases/4935_a_closed_episodes_record_reaches_master.sh"
       },
       {
         "id": "majordomus://test/test/cases/493_mesh_compaction_keeps_what_is_live.sh",
@@ -168763,6 +168782,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4935_a_closed_episodes_record_reaches_master.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/493_mesh_compaction_keeps_what_is_live.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -173964,8 +173988,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4696,
-      "edges": 10596,
+      "nodes": 4697,
+      "edges": 10597,
       "acyclic": false,
       "truncated": false
     }

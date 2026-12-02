@@ -14721,6 +14721,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4935_a_closed_episodes_record_reaches_master",
+          "path": "test/cases/4935_a_closed_episodes_record_reaches_master.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:707_knowledge_check_refuses_malformed_records",
           "path": "test/cases/707_knowledge_check_refuses_malformed_records.sh",
           "category": "e2e"
@@ -18344,6 +18350,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4935_a_closed_episodes_record_reaches_master",
+          "path": "test/cases/4935_a_closed_episodes_record_reaches_master.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:608_deletion_is_accounted_for",
           "path": "test/cases/608_deletion_is_accounted_for.sh",
           "category": "e2e"
@@ -19004,6 +19016,12 @@
           "via": "behaviour",
           "test": "suite:4933_the_shared_session_record_carries_the_audit_trail",
           "path": "test/cases/4933_the_shared_session_record_carries_the_audit_trail.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4935_a_closed_episodes_record_reaches_master",
+          "path": "test/cases/4935_a_closed_episodes_record_reaches_master.sh",
           "category": "e2e"
         },
         {

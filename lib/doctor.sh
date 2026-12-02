@@ -739,11 +739,70 @@ mj_report_clone() {
   fi
 
   # Records a trunk episode staged and no branch has carried yet (ADR 0091, amendment of
-  # 2026-10-15). Named, not judged: the outbox is the trunk's correct place for them, and a
-  # clone that never branches again must still say what it holds. Silent when empty.
+  # 2026-10-15). The outbox is the trunk's correct place for a record while it travels, so a
+  # fresh one is named, not judged, and a clone that never branches again must still say what
+  # it holds. Silent when empty.
+  #
+  # A session record that has waited past the stale threshold on no remote ref is judged:
+  # nothing carried it, and on 2026-12-02 that silence had lasted four weeks, with no tracked
+  # record newer than 2026-11-05 and every finding an INFO. A record the working tree's
+  # section or the remote trunk's tree already holds by session_id has arrived, whatever copy
+  # is left behind, so it is not counted. A record a remote records branch holds
+  # (refs/remotes/<remote>/chore/session-records-*, as the last fetch left it; doctor fetches
+  # nothing) has been carried and waits for its pull request to land, which is named, not
+  # judged: landing is the landing seat's step. Candidates are not judged here: their route is
+  # a review, not this carry.
   local ob os oc
   ob="$(mj_outbox_counts)"; os="${ob% *}"; oc="${ob#* }"
-  if [ "$os" != 0 ] || [ "$oc" != 0 ]; then
+  local ostale=0 oldest="" oldest_sid="" otrunk="" oaway=0 obranches=""
+  if [ "$os" != 0 ] && [ -n "${MJ_SESSIONS_DIR:-}" ]; then
+    local of osid oca ohave orel tref oref obr onbranch
+    orel="$(mj_rel "$(mj_session_store)")"
+    tref="$(mj_git_trunk_ref)"; otrunk="${tref#refs/remotes/}"
+    ohave="$(mktemp "${TMPDIR:-/tmp}/mj.dob.XXXXXX")"
+    {
+      grep -rh --exclude='.tmp.*' '^session_id: ' "$(mj_session_store)" 2>/dev/null || true
+      [ -z "$tref" ] || mj_git grep -h -e '^session_id: ' "$tref" -- "$orel" 2>/dev/null || true
+    } | sed 's/^session_id: //' > "$ohave"
+    # "<session id> <branch>" for every record a remote records branch carries.
+    onbranch="$(mktemp "${TMPDIR:-/tmp}/mj.dobr.XXXXXX")"
+    if [ -n "$tref" ]; then
+      while IFS= read -r oref; do
+        [ -n "$oref" ] || continue
+        obr="${oref#refs/remotes/}"
+        mj_git grep -h -e '^session_id: ' "$oref" -- "$orel" 2>/dev/null \
+          | sed "s|^session_id: \(.*\)\$|\1 $obr|" >> "$onbranch" || true
+      done <<EOF
+$(mj_git for-each-ref --format='%(refname)' "refs/remotes/${otrunk%%/*}/chore/session-records-*" 2>/dev/null || true)
+EOF
+    fi
+    for of in "$(mj_session_outbox_dir)"/*.md; do
+      [ -f "$of" ] || continue
+      osid="$(mj_session_outbox_record_sid "$of")"
+      [ -n "$osid" ] || continue
+      grep -qxF -- "$osid" "$ohave" && continue
+      obr="$(awk -v s="$osid" '$1 == s { print $2; exit }' "$onbranch")"
+      if [ -n "$obr" ]; then
+        oaway=$((oaway + 1))
+        case " $obranches " in *" $obr "*) ;; *) obranches="$obranches${obranches:+ }$obr" ;; esac
+        continue
+      fi
+      oca="$(sed -n 's/^closed_at: //p' "$of" | head -n 1)"
+      [ "$(mj_freshness "$oca")" = stale ] || continue
+      ostale=$((ostale + 1))
+      if [ -z "$oldest" ] || [[ "$oca" < "$oldest" ]]; then oldest="$oca"; oldest_sid="$osid"; fi
+    done
+    rm -f "$ohave" "$onbranch"
+  fi
+  if [ "$ostale" -gt 0 ]; then
+    mj_fail clone "outbox" \
+      "$ostale session record(s) have waited in $(mj_rel "$(mj_outbox_dir)")/ past the stale threshold (oldest: $oldest_sid, closed $oldest); nothing carried them to ${otrunk:-the trunk}" \
+      "majordomus recover outbox"
+  elif [ "$oaway" -gt 0 ]; then
+    mj_info clone "outbox" \
+      "$os session record(s) and $oc knowledge candidate(s) wait in $(mj_rel "$(mj_outbox_dir)")/; $oaway of the records are carried to $obranches and wait for its pull request to land on ${otrunk:-the trunk}" \
+      "majordomus recover outbox --check"
+  elif [ "$os" != 0 ] || [ "$oc" != 0 ]; then
     mj_info clone "outbox" \
       "$os session record(s) and $oc knowledge candidate(s) wait in $(mj_rel "$(mj_outbox_dir)")/ for a branch episode to carry them" \
       "ls $(mj_rel "$(mj_outbox_dir)")/*/"

@@ -15,6 +15,14 @@
 . "$ROOT/test/lib.sh"
 "$MJ" init >/dev/null
 "$MJ" update >/dev/null
+# A close commits its own record (session.commit_record_on_end, I4953), which moves HEAD one
+# commit past the head the record names. This case is about what a record says and how it
+# reads back, not about how it is published, so its fixture turns the commit off until its
+# last section, which is about the commit; case 4935 holds the hand close's.
+sed -i.bak -e 's/^  commit_record_on_end: true$/  commit_record_on_end: false/' .ai/repo/policy.yaml
+rm -f .ai/repo/policy.yaml.bak
+grep -q '^  commit_record_on_end: false$' .ai/repo/policy.yaml \
+  || { echo "    the fixture's policy declares no commit_record_on_end to turn off"; exit 1; }
 mkdir -p lib docs && echo a > lib/a && echo d > docs/d
 git add -A >/dev/null; git commit -qm base
 
@@ -189,6 +197,9 @@ git add -A >/dev/null
 # ---------------------------------------------------------------- the lifecycle commits it
 # A record nobody committed reaches no surface that reads session records. The lifecycle
 # wrote one at every episode end and nothing committed it, so the gap was the default.
+# The policy this fixture turned off at its start is turned back on: this half is the commit.
+sed -i.bak -e 's/^  commit_record_on_end: false$/  commit_record_on_end: true/' .ai/repo/policy.yaml
+rm -f .ai/repo/policy.yaml.bak
 "$MJ" capture install >/dev/null
 PATH="$(dirname "$MJ"):$PATH"; export PATH
 unset MAJORDOMUS_PROVIDER_SESSION CLAUDE_CODE_SESSION_ID
