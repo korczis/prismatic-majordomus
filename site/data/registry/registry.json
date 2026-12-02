@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "b7c8a85c4ad643f576d96871fb7d7c3f56eb9e44212b6ddbd0939a10fb9d0171",
+    "fingerprint": "ffda418bc535f173994002a33f607b2a812b16681ff50701de8049b398b73d5c",
     "summary": {
-      "total": 4294,
+      "total": 4295,
       "builtin": 235,
-      "declarative": 4059,
+      "declarative": 4060,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 4059
+        "resource": 4060
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 4069
+        "implemented": 4070
       },
       "mcp_tools": 219,
-      "mcp_resources": 4117,
+      "mcp_resources": 4118,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1419,
+        "capabilities": 1420,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "1bd3447eb0a67e0cfa6c0adcbfefa24fdcc3f7e1b8aa500f9184fc2be582d3b3",
+    "fingerprint": "a0595cd6e8d1ebe945d47827d8528f92eb19cdd1b73b2f745b7e49da780d7d5b",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1419,
+      "issue": 1420,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -108428,7 +108428,7 @@
         "title": "Pull-request integration",
         "path": "docs/INTEGRATION.md",
         "source_class": "document",
-        "bytes": 88752
+        "bytes": 89353
       },
       {
         "uri": "majordomus://document/docs/INTEGRATION_ROLLOUT.md",
@@ -108482,7 +108482,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 105397
+        "bytes": 105810
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -108509,7 +108509,7 @@
         "title": "The derive offload",
         "path": "docs/OFFLOAD.md",
         "source_class": "document",
-        "bytes": 21158
+        "bytes": 21832
       },
       {
         "uri": "majordomus://document/docs/OWNER_PACKS.md",
@@ -108563,7 +108563,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 157531
+        "bytes": 157540
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -128218,6 +128218,17 @@
         "bytes": 3798
       },
       {
+        "uri": "majordomus://issue/I4926",
+        "kind": "issue",
+        "identity": "I4926",
+        "title": "A build carried to a declared host on ssh's standard input is refused like one in its arguments",
+        "description": "The pre-tool guard refuses `ssh <declared host> bash -s <<'EOF' … cargo … EOF` (and `sh -s`, `zsh -s`, a here-string or a pipe into `ssh <host> bash`) as it refuses `ssh <host> 'cargo test'`, naming project.a-derive-offload-waits-its-turn and `majordomus offload derive`.",
+        "path": ".ai/repo/project/issues/I4926.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2898
+      },
+      {
         "uri": "majordomus://knowledge/a-background-watcher-is-a-bounded-bash-script",
         "kind": "knowledge",
         "identity": "a-background-watcher-is-a-bounded-bash-script",
@@ -132041,7 +132052,7 @@
         "path": ".ai/repo/knowledge/curated/s-20261201091800-7927-226f94796f60.md",
         "section": "knowledge",
         "source_class": "curated",
-        "bytes": 2586,
+        "bytes": 2619,
         "tags": [
           "derived",
           "observation"
@@ -132052,11 +132063,11 @@
         "kind": "knowledge",
         "identity": "s-20261201091800-7927-2e1c10cd12a2",
         "title": "ssh joins its arguments into one command line that the remote login shell parses again: a multi-line script passed as arguments after 'ssh <host> bash -s --' reached the Linux build host's zsh split at its newlines, so its cd and cp ran in zsh, failed, and the run still exited 0. Ship a command to another host as a file (scp, then bash <file>) or on stdin, never as ssh arguments",
-        "description": "Observed as friction about long-running-shell-on-this-machine.md, a curated note of the ~/dev workspace repository rather than this one, in episode s-20261201091800-7927.",
+        "description": "Observed as friction about docs/OFFLOAD.md (and the workspace note on long-running shells on this machine) on 2026-12-01.",
         "path": ".ai/repo/knowledge/curated/s-20261201091800-7927-2e1c10cd12a2.md",
         "section": "knowledge",
         "source_class": "curated",
-        "bytes": 2689,
+        "bytes": 2498,
         "tags": [
           "derived",
           "observation"
@@ -139046,7 +139057,7 @@
         "path": ".ai/repo/skills/integrator/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 17701,
+        "bytes": 18694,
         "tags": [
           "integration",
           "landing",
@@ -145810,7 +145821,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1419
+      "objects": 1420
     },
     {
       "name": "knowledge",

@@ -909,7 +909,11 @@ hub whose host firewall drops port 8791 is a hub nobody can register with
 checkout (`~/dev/prismatic-majordomus-hub`, detached at the trunk) with `serve --host 0.0.0.0
 --port 8791 --idle 0`, `Restart=always`, and the share of that checkout; updating it is a
 fetch and checkout of the trunk there, `just build-release`, and `systemctl --user restart
-majordomus`. On the owner's MacBook Pro the hub runs the installed release from a dedicated
+majordomus`. That release build is a build started by hand on a declared offload host, which
+`project.a-derive-offload-waits-its-turn` otherwise forbids (`docs/OFFLOAD.md`). It is a
+service update, not a derive or a judgement, and stays named here as an exception pending the
+owner's decision; a hub that runs a published release archive, as the jetson hub does (its
+musl archive, checked against its digest), needs no build. On the owner's MacBook Pro the hub runs the installed release from a dedicated
 worktree (`~/dev/prismatic-majordomus-hub`, detached at the trunk): `majordomus serve --repo
 ~/dev/prismatic-majordomus-hub --host 0.0.0.0 --port 8791 --idle 0`, started by hand, because
 the checkout a person works in already runs its own shared server and a second one is refused.

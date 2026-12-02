@@ -89943,6 +89943,47 @@
         }
       },
       {
+        "id": "majordomus://issue/I4926",
+        "kind": "issue",
+        "label": "I4926",
+        "summary": "A build carried to a declared host on ssh's standard input is refused like one in its arguments",
+        "route": "/cockpit/objects/issue/i4926",
+        "source": ".ai/repo/project/issues/I4926.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "`ssh lundra bash -s <<'EOF'` with a body naming `cargo test` is refused, naming the host and cargo; the same with `<<-EOF`, an unquoted delimiter, `sh -s` and `zsh -s`",
+            "`printf 'cargo build\\\\n' | ssh lundra bash` and `ssh lundra bash <<< 'cargo test'` are refused",
+            "A heredoc to a declared host whose body only reads (`df -h`, `ps`, `grep cargo`) and one to an undeclared host are let through"
+          ],
+          "created_at": "2026-12-01",
+          "depends_on": [],
+          "evidence_required": [
+            "a_build_on_sshs_standard_input_is_refused"
+          ],
+          "milestone": "builds-reuse-the-mesh-cache",
+          "non_scope": [
+            "A script copied to the host and run there by name (`scp x.sh host:` then `ssh host bash x.sh`): its body is on another machine and stays forbidden by the rule's statement alone",
+            "The lundra hub's release build (docs/MESH.md), an exception pending the owner's decision"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/guard/remote_build.rs",
+            "docs/OFFLOAD.md",
+            ".ai/repo/project/issues/I4926.yaml"
+          ],
+          "serves": [
+            "a-build-reuses-what-the-mesh-already-built#every-build-path-goes-through-it"
+          ],
+          "slug": "a-build-on-sshs-standard-input-is-refused",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --lib -- guard::remote_build"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-background-watcher-is-a-bounded-bash-script",
         "kind": "knowledge",
         "label": "a-background-watcher-is-a-bounded-bash-script",
@@ -163611,6 +163652,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4926",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4926",
+        "target": "majordomus://milestone/builds-reuse-the-mesh-cache",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-background-watcher-is-a-bounded-bash-script",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -176962,8 +177013,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4773,
-      "edges": 10720,
+      "nodes": 4774,
+      "edges": 10722,
       "acyclic": false,
       "truncated": false
     }

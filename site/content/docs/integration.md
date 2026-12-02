@@ -707,11 +707,18 @@ The procedure:
    `cargo clippy --all-targets --all-features -- -D warnings`, `cargo test --lib --tests`, and
    the gates and cases `scripts/ci/run-plan` plans for the tree against `origin/master`. The
    target is the owner's: the top is pushed within 30 minutes of being composed, and what does
-   not fit that time is left to CI and named. Two limits bound what a local run can prove. A
-   macOS build host differs from CI's `ubuntu-latest`: bash 3.2, BSD tools and another
-   browser stack. So a platform-dependent case that passes there can fail in CI, and ui-audit
-   and site-probe are judged by CI, not here. Clause 7 starts no build below 35 GiB free, so
-   when no host has that much room, nobody builds the top's executable: CI's coverage and rust
+   not fit that time is left to CI and named. It runs them on its own machine, never by a
+   build started by hand on a declared offload host (lundra, macbook-2, imac): such a build,
+   over ssh, through a copied script or a heredoc, is what
+   `project.a-derive-offload-waits-its-turn` forbids ([A build over ssh is refused before it
+   runs](@/docs/offload.md#a-build-over-ssh-is-refused-before-it-runs)). Moving the top's commits to
+   another machine with `git bundle` does not make that machine a judge. Two limits bound
+   what a local run can prove. A macOS machine differs from CI's `ubuntu-latest`: bash 3.2,
+   BSD tools and another browser stack. So a platform-dependent case that passes there can
+   fail in CI, and ui-audit and site-probe are judged by CI, not here. Clause 7 starts no
+   build below 35 GiB free, a test or coverage run waits for room above that floor for what
+   it writes, and an exception is only the owner's recorded decision. When the composer's
+   machine has less room, it does not build the top's executable: CI's coverage and rust
    jobs are then the judges of coverage and of the crate's tests, and the composer says so in
    the top's pull request. The composer pushes only a top that passed what it could run.
 3. **A pre-push failure on a train top refuses the push.** Since version 3 of
