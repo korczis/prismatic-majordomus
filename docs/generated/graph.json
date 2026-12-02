@@ -88164,21 +88164,69 @@
           "non_scope": [
             "Moving the ledger itself into git; it stays checkout-local (ADR on local state)",
             "Signing or hash-chaining the ledger",
-            "Retention policy of an organisation's checkouts"
+            "Retention policy of an organisation's checkouts",
+            "Editing this repository's .claude/settings.json: the owner's guard refuses an agent's edit of it, so adding the timeouts is the owner's act, which doctor now names",
+            "Carrying trunk records to master and recovering the stranded backlog (I4953)"
           ],
           "parallel_safe": true,
           "priority": "p2",
           "profile": "implementation",
           "scope": [
             ".ai/repo/project/issues/I4950.yaml",
+            ".ai/repo/project/issues/I4953.yaml",
             "lib/session.sh",
+            "lib/doctor.sh",
+            "lib/capture.sh",
             "share/schemas/majordomus/session-record",
-            "docs/SCHEMAS.md"
+            "share/allow/session-record.txt",
+            "docs/SCHEMAS.md",
+            "test/cases/4933_the_shared_session_record_carries_the_audit_trail.sh"
           ],
           "serves": [
             "a-session-record-says-what-it-served#record-states-completeness"
           ],
           "slug": "the-shared-session-record-carries-the-audit-trail",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bin/majordomus shell check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4953",
+        "kind": "issue",
+        "label": "I4953",
+        "summary": "A closed episode's record reaches master: the trunk's outbox is carried by a pull request, a hand close off the trunk commits its record, and the stranded backlog is recovered",
+        "route": "/cockpit/objects/issue/i4953",
+        "source": ".ai/repo/project/issues/I4953.yaml",
+        "facts": {
+          "created_at": "2026-12-02",
+          "depends_on": [
+            "I4950"
+          ],
+          "evidence_required": [
+            "a_closed_episodes_record_reaches_master"
+          ],
+          "milestone": "the-session-domain-is-written-once",
+          "non_scope": [
+            "Committing anything under .ai/local/; the outbox stays checkout-local and only the records it holds are carried",
+            "Writing to master or to HEAD from a lifecycle step; the route is a pull request the landing seat lands",
+            "The end hook's budget, which is I4950's"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4953.yaml",
+            "lib/session.sh",
+            "lib/recover.sh",
+            "lib/capture.sh",
+            "lib/doctor.sh"
+          ],
+          "serves": [
+            "a-session-record-says-what-it-served#record-states-completeness"
+          ],
+          "slug": "a-closed-episodes-record-reaches-master",
           "validation": [
             "bin/majordomus plan validate",
             "bin/majordomus shell check"
@@ -116906,6 +116954,13 @@
         "label": "test/cases/4931_an_auditor_sees_what_the_agents_did.sh",
         "route": "/cockpit/objects/test/test-cases-4931-an-auditor-sees-what-the-agents-did-sh",
         "source": "test/cases/4931_an_auditor_sees_what_the_agents_did.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4933_the_shared_session_record_carries_the_audit_trail.sh",
+        "kind": "test",
+        "label": "test/cases/4933_the_shared_session_record_carries_the_audit_trail.sh",
+        "route": "/cockpit/objects/test/test-cases-4933-the-shared-session-record-carries-the-audit-trail-sh",
+        "source": "test/cases/4933_the_shared_session_record_carries_the_audit_trail.sh"
       },
       {
         "id": "majordomus://test/test/cases/493_mesh_compaction_keeps_what_is_live.sh",
@@ -160653,6 +160708,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4953",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4953",
+        "target": "majordomus://issue/I4950",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4953",
+        "target": "majordomus://milestone/the-session-domain-is-written-once",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -168688,6 +168758,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4933_the_shared_session_record_carries_the_audit_trail.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/493_mesh_compaction_keeps_what_is_live.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -173889,8 +173964,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4694,
-      "edges": 10592,
+      "nodes": 4696,
+      "edges": 10596,
       "acyclic": false,
       "truncated": false
     }

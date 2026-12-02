@@ -7,25 +7,32 @@ profile: implementation
 parallel_safe: true
 objective: "Make the tracked session record (.ai/repo/sessions/) carry what an auditor needs from a closed episode, read from the ledger window it already derives from: the decisions recorded in the episode, every refused finish with the outcome claimed and the doctrines that refused it, and every accepted finish with its verification command, exit code and tree. Find why the decisions list is empty in every tracked record and why records stopped reaching the tracked tree, and fix both, so that the evidence /an-auditor-reads-what-the-agents-did/ describes is shared with the repository rather than left in one checkout's .ai/local/."
 why: "On 2026-12-01, writing the page for auditors (I4949), an independent review found that the page implied the audit trail travels with the repository. It does not: the ledger, decisions.md and the handovers are checkout-local state that git ignores, and the tracked session record is the only part of an episode that reaches everyone. Measured on master on 2026-12-01, that record is thin: of 95 tracked records, every one lists `decisions: []`, 73 list no task and 87 no handover, while the primary checkout's ledger holds 101 decision.recorded events; and the newest tracked record was committed on 2026-11-05. A refused finish and a verification run never reach it at all. I4949's page states this gap plainly; this issue closes it."
-current_state: "lib/session.sh mj_session_refs (around line 860) collects decisions from decision.recorded lines inside the episode's ledger window by the field `decision`; the window is chosen by the episode's session stamp. A decision.recorded line in the primary checkout's ledger carries a session id that is not the closing episode's (observed: s-20261126132139-e289 on a line written 2026-12-01), which is a plausible reason the list is always empty. task.refused and task.finished lines (with verify {command, exit, tree}) are not collected into any field of the record. No tracked record is newer than 2026-11-05."
-desired_state: "A closed episode's tracked record lists its decisions by title, each refused finish (outcome claimed, unmet count, refusing doctrines) and each accepted finish (verify command, exit, tree), all derived from the ledger window and valid against the session-record schema; an episode whose decisions were recorded under another session stamp is either attributed correctly or reported by name; closed episodes reach the tracked tree again, and a gate notices when they stop."
+current_state: "Measured on 2026-12-02. The decision extraction is correct: mj_session_refs reads the `decision` field of the decision.recorded lines stamped with the episode's id, and a fixture episode that records a decision lists it. The lists are empty because no episode that recorded a decision ever closed: the primary checkout's ledger holds 104 decision.recorded lines, 77 of them stamped by 11 sessions that are all still open, and 116 end events since the last close on 2026-09-11, none followed by a close, a recovery or a typed failure. The cause is the end hook's budget. Claude Code gives a SessionEnd hook without its own timeout 1.5 seconds; the end handler needs 3 seconds in an empty fixture and more here. I3060 made `capture install` write the timeouts, but this repository's own .claude/settings.json had been edited by hand on 2026-10-10, so install leaves it alone and only names what it lacks, and nobody runs install on a repository that already has hooks. doctor counted typed failures, and a hook stopped before it could fail writes none, so it said \"none failed\". task.refused and task.finished were not collected into any field of the record."
+desired_state: "A closed episode's tracked record lists its decisions by title, each refused finish (outcome claimed, unmet count, refusing doctrines) in `refusals` and each accepted finish (verify command, exit, tree) in `finishes`, all derived from the ledger window and valid against the session-record schema; doctor fails on an episode that received an end event and neither closed nor reported a failure, and on a hook configuration whose handlers carry no timeout, so the stopped hook is named before and after it happens. Carrying closed records from the trunk to master is I4953."
 scope:
   - ".ai/repo/project/issues/I4950.yaml"
+  - ".ai/repo/project/issues/I4953.yaml"
   - "lib/session.sh"
+  - "lib/doctor.sh"
+  - "lib/capture.sh"
   - "share/schemas/majordomus/session-record"
+  - "share/allow/session-record.txt"
   - "docs/SCHEMAS.md"
+  - "test/cases/4933_the_shared_session_record_carries_the_audit_trail.sh"
 non_scope:
   - "Moving the ledger itself into git; it stays checkout-local (ADR on local state)"
   - "Signing or hash-chaining the ledger"
   - "Retention policy of an organisation's checkouts"
+  - "Editing this repository's .claude/settings.json: the owner's guard refuses an agent's edit of it, so adding the timeouts is the owner's act, which doctor now names"
+  - "Carrying trunk records to master and recovering the stranded backlog (I4953)"
 depends_on: []
 serves:
   - "a-session-record-says-what-it-served#record-states-completeness"
 acceptance_criteria:
-  - "In a fixture episode that records a decision, a refused finish and an accepted finish, `session close` writes a tracked record whose front matter lists the decision, the refusal (with its doctrines) and the acceptance (with its verify command and exit code), and the record validates"
-  - "Negative control: on master the same fixture writes `decisions: []` and no refusal or verification"
-  - "The reason the 95 tracked records carry no decision is named in the issue's evidence, and an episode whose decision lines carry another session stamp is either attributed or reported, never silently dropped"
-  - "The reason no record newer than 2026-11-05 is tracked is named, and closed episodes reach .ai/repo/sessions/ again"
+  - "In a fixture episode that records a decision, a refused finish and an accepted finish, `session close` writes a tracked record whose front matter lists the decision, the refusal (with its doctrines) and the acceptance (with its verify command, exit code and tree, the checkout's root dropped from the command), and the record validates"
+  - "Negative control: on master the same fixture writes no `refusals` and no `finishes` (case 4933 fails at `^refusals:$` there)"
+  - "The reason the tracked records carry no decision and the reason none is newer than 2026-11-05 are named in current_state: the end hook stopped at the provider's 1.5-second default before it closed the episode"
+  - "doctor fails on an end event whose episode neither closed nor reported a failure and clears once it closes, and fails on a hook configuration whose handlers carry no timeout"
 validation:
   - "bin/majordomus plan validate"
   - "bin/majordomus shell check"

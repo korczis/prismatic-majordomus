@@ -887,7 +887,77 @@ mj_session_refs() {
         if (i != "" && c != "" && !((i ":" c) in seen)) { seen[i ":" c] = 1; print i ":" c } }' "$win" > "$tmp"
   mj_session_emit_list evidence "$tmp"
 
+  # What `finish` judged, both ways (I4950). A refusal and an acceptance are the two facts an
+  # auditor asks of an episode: "done" was claimed and the contract said no, naming the
+  # doctrines; "done" was claimed and accepted, with the verification that ran, its exit and
+  # the tree it ran over. Until these were here the tracked record named the task and nothing
+  # it was judged by, so the evidence never left the checkout whose ledger held it.
+  mj_session_judgements "$win" task.refused > "$tmp"
+  mj_session_emit_list refusals "$tmp"
+  mj_session_judgements "$win" task.finished > "$tmp"
+  mj_session_emit_list finishes "$tmp"
+
   rm -f "$tmp"
+}
+
+# One line per refused or accepted finish in the window, in ledger order and not
+# de-duplicated: each line is an event, and a task refused twice was refused twice.
+#
+#   refused:  t-…: claimed completed, 1 unmet, refused by majordomus.verification-integrity
+#   accepted: t-…: completed, verified by `bash test/run.sh 61` (exit 0, tree 4b825dc642cb)
+#             t-…: partial, no verification
+#
+# The verification command is the worker's text, so it is the one value here that can name
+# the machine: the checkout's own root is dropped and the home directory is written `~`,
+# because a shared record names no absolute path (ADR 0014).
+mj_session_judgements() {
+  local win="$1" ev="$2" phys logical=""
+  # The root as the worker may have typed it: the path this process resolved, its physical
+  # form, and the logical one the shell showed (/var and /private/var are one directory).
+  phys="$(cd "$MJ_ROOT" 2>/dev/null && pwd -P)" || phys="$MJ_ROOT"
+  [ "$(pwd -P 2>/dev/null)" = "$phys" ] && logical="$PWD"
+  awk -v ev="$ev" -v roots="$MJ_ROOT/|$phys/|${logical:+$logical/}" -v home="${HOME:-/nonexistent}" '
+    function jstr(s, key,   i, j, n, c, r) {
+      i = index(s, "\"" key "\":\""); if (!i) return ""
+      s = substr(s, i + length(key) + 4); n = length(s); r = ""
+      for (j = 1; j <= n; j++) {
+        c = substr(s, j, 1)
+        if (c == "\\") { j++; c = substr(s, j, 1); if (c == "n" || c == "t" || c == "r") c = " "; r = r c; continue }
+        if (c == "\"") break
+        r = r c
+      }
+      return r
+    }
+    function jnum(s, key,   i) {
+      i = index(s, "\"" key "\":"); if (!i) return ""
+      s = substr(s, i + length(key) + 3); sub(/[,}\]].*/, "", s); return s
+    }
+    function scrub(s,   i, k, n, r, root) {
+      n = split(roots, r, "|")
+      for (k = 1; k <= n; k++) {
+        root = r[k]; if (root == "" || root == "/") continue
+        while ((i = index(s, root)) > 0) s = substr(s, 1, i - 1) substr(s, i + length(root))
+      }
+      while ((i = index(s, home)) > 0) s = substr(s, 1, i - 1) "~" substr(s, i + length(home))
+      return s
+    }
+    index($0, "\"event\":\"" ev "\"") {
+      t = jstr($0, "task_id"); o = jstr($0, "outcome")
+      if (t == "") next
+      v = ""; i = index($0, "\"verify\":{")
+      if (i) {
+        vs = substr($0, i + 9)
+        tree = jstr(vs, "tree")
+        v = "verified by `" scrub(jstr(vs, "command")) "` (exit " jnum(vs, "exit") (tree == "" ? "" : ", tree " substr(tree, 1, 12)) ")"
+      }
+      if (ev == "task.refused") {
+        r = ""; i = index($0, "\"refused\":[")
+        if (i) { r = substr($0, i + 11); sub(/\].*/, "", r); gsub(/"/, "", r); gsub(/,/, " ", r) }
+        print t ": claimed " o ", " jnum($0, "unmet") " unmet" (r == "" ? "" : ", refused by " r) (v == "" ? "" : ", " v)
+      } else {
+        print t ": " o ", " (v == "" ? "no verification" : v)
+      }
+    }' "$win"
 }
 
 # Values of one JSON field on the window's lines whose event matches a pattern, in ledger

@@ -172,6 +172,20 @@
       "items": {
         "type": "string"
       }
+    },
+    "refusals": {
+      "description": "Every finish the contract refused, one line each in ledger order: the task, the outcome claimed, how many doctrines were unmet and which, and the verification that ran with its exit when one did. Derived from the ledger's own events for this episode; never authored.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "finishes": {
+      "description": "Every finish the contract accepted, one line each in ledger order: the task, its outcome, and the verification command with its exit and the tree it ran over, or that none ran. Derived from the ledger's own events for this episode; never authored.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
     }
   },
   "x-majordomus-schema": "majordomus.session-record/v1"
