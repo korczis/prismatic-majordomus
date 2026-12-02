@@ -89338,6 +89338,53 @@
         }
       },
       {
+        "id": "majordomus://issue/I4927",
+        "kind": "issue",
+        "label": "I4927",
+        "summary": "A public hub signs nothing a stranger wrote, and holds a bounded number of strangers' sessions",
+        "route": "/cockpit/objects/issue/i4927",
+        "source": ".ai/repo/project/issues/I4927.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A session opened from another host is marked as one and never reaches the signed journal",
+            "The sessions other hosts hold are bounded, and loopback is never refused for them",
+            "What a caller says about itself is clipped to a board row",
+            "A stranger is told nothing of the board and is named to no local agent"
+          ],
+          "created_at": "2026-12-01",
+          "depends_on": [
+            "I3826"
+          ],
+          "evidence_required": [
+            "stranger_not_projected",
+            "remote_sessions_bounded"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/peers.rs",
+            "apps/majordomus-cli/src/http/mcp.rs",
+            "apps/majordomus-cli/src/mesh/cooperation.rs",
+            "apps/majordomus-cli/src/mcp/protocol.rs",
+            "apps/majordomus-cli/tests/remote_callers.rs",
+            "docs/MCP.md",
+            ".ai/repo/knowledge/curated/owner-disk-answers-of-the-mothership-session.md",
+            ".ai/repo/project/issues/I4927.yaml"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+          ],
+          "slug": "a-hub-signs-nothing-a-stranger-wrote",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers sessions_from_other_hosts_are_bounded_marked_and_clipped",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --doc -- peers mesh::cooperation::Cooperation::project_board"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -90089,6 +90136,25 @@
           "tags": [
             "ui-surfaces",
             "chatgpt-project"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/owner-disk-answers-of-the-mothership-session",
+        "kind": "knowledge",
+        "label": "owner-disk-answers-of-the-mothership-session",
+        "summary": "Owner answers 2026-12-01: reclaim idle worktree build output, and a one-off incremental build of the hub hardening below the 35 GiB floor",
+        "route": "/cockpit/objects/knowledge/owner-disk-answers-of-the-mothership-session",
+        "source": ".ai/repo/knowledge/curated/owner-disk-answers-of-the-mothership-session.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-01",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "disk",
+            "owner-answer"
           ]
         }
       },
@@ -162309,6 +162375,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4927",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4927",
+        "target": "majordomus://issue/I3826",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4927",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -162510,6 +162591,11 @@
       },
       {
         "source": "majordomus://knowledge/overview-first-evidence-one-click-away",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/owner-disk-answers-of-the-mothership-session",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -175510,8 +175596,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4728,
-      "edges": 10660,
+      "nodes": 4730,
+      "edges": 10664,
       "acyclic": false,
       "truncated": false
     }
