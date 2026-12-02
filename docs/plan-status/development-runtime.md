@@ -627,7 +627,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I3304; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I3307; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I3309; they may not run concurrently |
-| WARN | `scope_conflict` | `I2114` | shares lib/start.sh with I3310; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I3318; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I3400; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I3447; they may not run concurrently |

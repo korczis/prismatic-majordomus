@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "7451c98958f1eeff23f8bb3f21141e9dcef7781d3b74a4fa2b5c20a6f5500459",
+    "fingerprint": "9e61b77c2b6ef14d4d541bf0df97c128cbb0d54952c8e5b6e623ff1cf5cdfb57",
     "summary": {
-      "total": 4248,
+      "total": 4249,
       "builtin": 235,
-      "declarative": 4013,
+      "declarative": 4014,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 4013
+        "resource": 4014
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 4023
+        "implemented": 4024
       },
       "mcp_tools": 219,
-      "mcp_resources": 4071,
+      "mcp_resources": 4072,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 722,
+        "capabilities": 723,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "5b2b49592347270f3e8df2d1c039a74e07b702e3f0ed1ce0c28ec5638ec26eeb",
+    "fingerprint": "72d94be2c6c132123e27245824ea2549746c4faefdfe3a08afeeec644c9fd9c8",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100900,7 +100900,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 722,
+      "test": 723,
       "use-case": 50,
       "workspace": 1
     },
@@ -108140,7 +108140,7 @@
         "title": "CLI specification — `majordomus`",
         "path": "docs/CLI.md",
         "source_class": "document",
-        "bytes": 151862
+        "bytes": 152314
       },
       {
         "uri": "majordomus://document/docs/COCKPIT.md",
@@ -108563,7 +108563,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 155023
+        "bytes": 154878
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -111742,7 +111742,7 @@
         "identity": "lib/common.sh",
         "path": "lib/common.sh",
         "source_class": "library",
-        "bytes": 124325
+        "bytes": 125534
       },
       {
         "uri": "majordomus://implementation/lib/context.sh",
@@ -112054,7 +112054,7 @@
         "identity": "lib/start.sh",
         "path": "lib/start.sh",
         "source_class": "library",
-        "bytes": 16572
+        "bytes": 17403
       },
       {
         "uri": "majordomus://implementation/lib/update.sh",
@@ -121131,7 +121131,7 @@
         "path": ".ai/repo/project/issues/I3310.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2266
+        "bytes": 3508
       },
       {
         "uri": "majordomus://issue/I3311",
@@ -132397,7 +132397,7 @@
         "path": ".ai/repo/project/milestones/failure-is-visible.yaml",
         "section": "project",
         "source_class": "milestone",
-        "bytes": 5821
+        "bytes": 6503
       },
       {
         "uri": "majordomus://milestone/finished-work-reaches-a-verified-release",
@@ -142304,6 +142304,14 @@
         "bytes": 5122
       },
       {
+        "uri": "majordomus://test/test/cases/4233_start_refuses_unsafe_scalars.sh",
+        "kind": "test",
+        "identity": "test/cases/4233_start_refuses_unsafe_scalars.sh",
+        "path": "test/cases/4233_start_refuses_unsafe_scalars.sh",
+        "source_class": "case",
+        "bytes": 3261
+      },
+      {
         "uri": "majordomus://test/test/cases/4235_an_evidence_token_is_matched_whole.sh",
         "kind": "test",
         "identity": "test/cases/4235_an_evidence_token_is_matched_whole.sh",
@@ -145367,7 +145375,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 722
+      "objects": 723
     },
     {
       "name": "use-case",
