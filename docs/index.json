@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "2e99e676e5efaf3de0b8ff14ebd6df540ca80877",
+  "commit": "c3906241b2f3eb2c663a8c1747a85d62f84381f3",
   "source_version": "1.4.0",
-  "registry_fingerprint": "7451c98958f1eeff23f8bb3f21141e9dcef7781d3b74a4fa2b5c20a6f5500459"
+  "registry_fingerprint": "c3dcd20874bcf0caf305e8f531f9ddf441a224745cf9534198835cb5bc6624a1"
  },
  "counts": {
-  "pages": 6865,
-  "capabilities": 4248,
+  "pages": 6879,
+  "capabilities": 4256,
   "cli_commands": 130,
   "http_routes": 223,
   "mcp_tools": 219,
-  "mcp_resources": 4071,
+  "mcp_resources": 4079,
   "modules": 96
  },
  "kinds": [
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1404
+   "count": 1411
   },
   {
    "kind": "knowledge",
@@ -166,7 +166,7 @@
    "route": null,
    "title": null,
    "reason": "Curated knowledge is written for the worker reading the layer, not for a visitor: it is the orientation a session starts from, and it changes with the work rather than with the product.",
-   "count": 240
+   "count": 241
   },
   {
    "kind": "mesh-declaration",
@@ -16992,6 +16992,48 @@
    "route": "/cs/plan/i4914/",
    "title": "I4914 — A MAJORDOMUS_BIN that reaches a launcher is refused at once, on every path that runs it",
    "description": "When MAJORDOMUS_BIN resolves to the installer's launcher (~/.local/bin/majordomus), to the versioned bin/majordomus entry it execs, or to a wrapper script that calls either, every path that runs the named executable refuses it before running it, with one bounded failure that names the fix: point MAJORDOMUS_BIN at <prefix>/versions/<v>/libexec/majordomus-cli or at a worktree's apps/majordomus-cli/target/debug/majordomus, or unset it. A wrapper the content check cannot recognise is still stopped by a re-entry bound: an environment counter the entry path raises on every pass, refusing past a small depth instead of running again.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4927/",
+   "title": "I4927 — A public hub signs nothing a stranger wrote, and holds a bounded number of strangers' sessions",
+   "description": "A session that a caller on another host opens at /mcp is marked as a stranger's on the peer board and is never projected into the journal this node signs; the remote sessions one server holds are bounded, and clientInfo is clipped to a board row at intake. ADR 0126 keeps remote reads; ADR 0220 makes the hub's key trusted by every node.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4929/",
+   "title": "I4929 — A public hub keeps a handler for the mesh: connections are bounded and the signed routes have slots of their own",
+   "description": "On a server bound beyond loopback, the number of connections tiny_http threads serve is bounded before a thread is spawned, request lines and headers have a length bound, the read deadline of a hosted deployment is a few seconds, and mesh.register, mesh.link.hello and mesh.link.sync keep handler slots that remote reads cannot take.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4931/",
+   "title": "I4931 — A hosted hub runs the hub's work only: no multicast, broadcast, tailnet probe, private rendezvous or board projection",
+   "description": "serve derives a hub role from a deployment that names a provider (or --node-seed-env): it starts the HTTP routes, the registry, mesh.register and the links its trusted callers open, and skips multicast, broadcast, the tailscale probe, outbound rendezvous to private and overlay addresses, the build-cache offer and the projection of its own peer board. compiled, configured, active and authorised capabilities are reported apart in mesh status.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4933/",
+   "title": "I4933 — A hosted hub dials no loopback, link-local, private or metadata address, whatever a trusted envelope advertises",
+   "description": "On a server whose deployment names a provider, every outbound mesh dial (link hello, sync, rendezvous) resolves the endpoint once and refuses loopback, link-local (169.254.0.0/16, fe80::/10, the cloud metadata address), RFC 1918, 100.64.0.0/10 and unique-local addresses before connecting, with a refusal that names the endpoint and the rule; a signed advertisement is a claim, not an authorisation.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4934/",
+   "title": "I4934 — The journal a hub holds in memory has a byte budget below its instance's memory",
+   "description": "The in-memory journal is bounded by bytes as well as by events, with the bound derived from the deployment's declared memory (and a default for a local node), evicting by the existing compaction order, and the hub's measured RSS under a filled journal is recorded as the deployment's memory budget.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4935/",
+   "title": "I4935 — A hub's seed leaves its process environment once read, and no child process inherits it",
+   "description": "The node seed named by --node-seed-env is read once before any thread starts and removed from the process environment, every subprocess the server spawns (git, tailscale, hooks) is started without it, and the secret-environment classifier names *_SEED variables so that no diagnostic lists one.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4936/",
+   "title": "I4936 — The deployment object says where and how large the hub really is, and the free tier's no-deploy scale-down is watched",
+   "description": "The deployment object's region and resources are the provider's observed facts (Gigalixir prismatic-majordomus: GCP us-central1, size 0.4, FREE tier), written by an observation and not by hand; deployments.observed reports drift between the declaration and the provider; and the free tier's rule that an app with no deploy for 30 days is scaled to zero is surfaced as a dated warning from the last deploy, met by the repository's ordinary deploy-on-landing, never by artificial deploys or keep-alive traffic.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -35439,6 +35481,48 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i4927/",
+   "title": "I4927 — A public hub signs nothing a stranger wrote, and holds a bounded number of strangers' sessions",
+   "description": "A session that a caller on another host opens at /mcp is marked as a stranger's on the peer board and is never projected into the journal this node signs; the remote sessions one server holds are bounded, and clientInfo is clipped to a board row at intake. ADR 0126 keeps remote reads; ADR 0220 makes the hub's key trusted by every node.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4929/",
+   "title": "I4929 — A public hub keeps a handler for the mesh: connections are bounded and the signed routes have slots of their own",
+   "description": "On a server bound beyond loopback, the number of connections tiny_http threads serve is bounded before a thread is spawned, request lines and headers have a length bound, the read deadline of a hosted deployment is a few seconds, and mesh.register, mesh.link.hello and mesh.link.sync keep handler slots that remote reads cannot take.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4931/",
+   "title": "I4931 — A hosted hub runs the hub's work only: no multicast, broadcast, tailnet probe, private rendezvous or board projection",
+   "description": "serve derives a hub role from a deployment that names a provider (or --node-seed-env): it starts the HTTP routes, the registry, mesh.register and the links its trusted callers open, and skips multicast, broadcast, the tailscale probe, outbound rendezvous to private and overlay addresses, the build-cache offer and the projection of its own peer board. compiled, configured, active and authorised capabilities are reported apart in mesh status.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4933/",
+   "title": "I4933 — A hosted hub dials no loopback, link-local, private or metadata address, whatever a trusted envelope advertises",
+   "description": "On a server whose deployment names a provider, every outbound mesh dial (link hello, sync, rendezvous) resolves the endpoint once and refuses loopback, link-local (169.254.0.0/16, fe80::/10, the cloud metadata address), RFC 1918, 100.64.0.0/10 and unique-local addresses before connecting, with a refusal that names the endpoint and the rule; a signed advertisement is a claim, not an authorisation.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4934/",
+   "title": "I4934 — The journal a hub holds in memory has a byte budget below its instance's memory",
+   "description": "The in-memory journal is bounded by bytes as well as by events, with the bound derived from the deployment's declared memory (and a default for a local node), evicting by the existing compaction order, and the hub's measured RSS under a filled journal is recorded as the deployment's memory budget.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4935/",
+   "title": "I4935 — A hub's seed leaves its process environment once read, and no child process inherits it",
+   "description": "The node seed named by --node-seed-env is read once before any thread starts and removed from the process environment, every subprocess the server spawns (git, tailscale, hooks) is started without it, and the secret-environment classifier names *_SEED variables so that no diagnostic lists one.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4936/",
+   "title": "I4936 — The deployment object says where and how large the hub really is, and the free tier's no-deploy scale-down is watched",
+   "description": "The deployment object's region and resources are the provider's observed facts (Gigalixir prismatic-majordomus: GCP us-central1, size 0.4, FREE tier), written by an observation and not by hand; deployments.observed reports drift between the declaration and the provider; and the free tier's rule that an app with no deploy for 30 days is scaled to zero is surfaced as a dated warning from the last deploy, met by the repository's ordinary deploy-on-landing, never by artificial deploys or keep-alive traffic.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/idd-reads-at-a-glance/",
    "title": "idd-reads-at-a-glance — The intent workspace reads at a glance and leads everywhere it names",
    "description": "The workspace reads in the order a person asks (what the intent is, what is missing, what to do next, the work, the evidence), every id on it is a link, its numbers are the intent's, its texts render through the UI's one prose renderer, it offers one primary action, and audit rules keep bare ids and raw markdown off every /ui page from now on.",
@@ -39449,7 +39533,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.4.0 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.4.0, built from commit 2e99e676e5efaf3de0b8ff14ebd6df540ca80877: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.4.0, built from commit c3906241b2f3eb2c663a8c1747a85d62f84381f3: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.4.0 — Rust API reference"
   },
   {

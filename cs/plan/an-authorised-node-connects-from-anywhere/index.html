@@ -181,11 +181,11 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <div class="mx-auto max-w-screen-xl px-4 py-10 sm:px-6 lg:px-8">
   <div class="min-w-0">
   <p class="flex flex-wrap items-center gap-3"><span class="mj-badge mj-badge--active relative" data-status="active"><span aria-hidden="true">•</span>AKTIVNÍ</span>
-<span class="text-sm text-body">2 z 5 úkolů hotovo</span></p>
+<span class="text-sm text-body">2 z 11 úkolů hotovo</span></p>
 
   <dl class="mt-8 grid grid-cols-2 gap-4 border-y border-default py-6 sm:grid-cols-5">
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">připraveno</dt><dd class="mt-1 text-2xl font-semibold text-heading">3</dd></div>
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">blokováno</dt><dd class="mt-1 text-2xl font-semibold text-heading">0</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">připraveno</dt><dd class="mt-1 text-2xl font-semibold text-heading">8</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">blokováno</dt><dd class="mt-1 text-2xl font-semibold text-heading">1</dd></div>
     <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">aktivní</dt><dd class="mt-1 text-2xl font-semibold text-heading">0</dd></div>
     <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">verify</dt><dd class="mt-1 text-2xl font-semibold text-heading">0</dd></div>
     <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">hotovo</dt><dd class="mt-1 text-2xl font-semibold text-heading">2</dd></div>
@@ -254,6 +254,54 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <td class="px-4 py-2 font-mono text-xs text-body"><a href="https://majordomus.dev/cs/plan/i3826/" class="text-fg-brand hover:underline">I3826</a></td>
           <td class="px-4 py-2 text-heading">A caller on another host never sees this process&#39;s executions, live or recorded</td>
         </tr>
+        <tr class="border-t border-default align-top">
+          <td class="px-4 py-2 font-mono text-xs"><a href="https://majordomus.dev/cs/plan/i4927/" class="text-fg-brand hover:underline">I4927</a></td>
+          <td class="px-4 py-2"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>PŘIPRAVENO</span>
+</td>
+          <td class="px-4 py-2 font-mono text-xs text-body">2</td>
+          <td class="px-4 py-2 font-mono text-xs text-body"><a href="https://majordomus.dev/cs/plan/i3826/" class="text-fg-brand hover:underline">I3826</a></td>
+          <td class="px-4 py-2 text-heading">A public hub signs nothing a stranger wrote, and holds a bounded number of strangers&#39; sessions</td>
+        </tr>
+        <tr class="border-t border-default align-top">
+          <td class="px-4 py-2 font-mono text-xs"><a href="https://majordomus.dev/cs/plan/i4929/" class="text-fg-brand hover:underline">I4929</a></td>
+          <td class="px-4 py-2"><span class="mj-badge mj-badge--blocked relative" data-status="blocked"><span aria-hidden="true">✕</span>BLOKOVÁNO</span>
+</td>
+          <td class="px-4 py-2 font-mono text-xs text-body">3</td>
+          <td class="px-4 py-2 font-mono text-xs text-body"><a href="https://majordomus.dev/cs/plan/i3826/" class="text-fg-brand hover:underline">I3826</a>, <a href="https://majordomus.dev/cs/plan/i2488/" class="text-fg-brand hover:underline">I2488</a></td>
+          <td class="px-4 py-2 text-heading">A public hub keeps a handler for the mesh: connections are bounded and the signed routes have slots of their own</td>
+        </tr>
+        <tr class="border-t border-default align-top">
+          <td class="px-4 py-2 font-mono text-xs"><a href="https://majordomus.dev/cs/plan/i4931/" class="text-fg-brand hover:underline">I4931</a></td>
+          <td class="px-4 py-2"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>PŘIPRAVENO</span>
+</td>
+          <td class="px-4 py-2 font-mono text-xs text-body">2</td>
+          <td class="px-4 py-2 font-mono text-xs text-body"><a href="https://majordomus.dev/cs/plan/i3826/" class="text-fg-brand hover:underline">I3826</a></td>
+          <td class="px-4 py-2 text-heading">A hosted hub runs the hub&#39;s work only: no multicast, broadcast, tailnet probe, private rendezvous or board projection</td>
+        </tr>
+        <tr class="border-t border-default align-top">
+          <td class="px-4 py-2 font-mono text-xs"><a href="https://majordomus.dev/cs/plan/i4933/" class="text-fg-brand hover:underline">I4933</a></td>
+          <td class="px-4 py-2"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>PŘIPRAVENO</span>
+</td>
+          <td class="px-4 py-2 font-mono text-xs text-body">2</td>
+          <td class="px-4 py-2 font-mono text-xs text-body"><a href="https://majordomus.dev/cs/plan/i3826/" class="text-fg-brand hover:underline">I3826</a></td>
+          <td class="px-4 py-2 text-heading">A hosted hub dials no loopback, link-local, private or metadata address, whatever a trusted envelope advertises</td>
+        </tr>
+        <tr class="border-t border-default align-top">
+          <td class="px-4 py-2 font-mono text-xs"><a href="https://majordomus.dev/cs/plan/i4934/" class="text-fg-brand hover:underline">I4934</a></td>
+          <td class="px-4 py-2"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>PŘIPRAVENO</span>
+</td>
+          <td class="px-4 py-2 font-mono text-xs text-body">2</td>
+          <td class="px-4 py-2 font-mono text-xs text-body"><a href="https://majordomus.dev/cs/plan/i3826/" class="text-fg-brand hover:underline">I3826</a></td>
+          <td class="px-4 py-2 text-heading">The journal a hub holds in memory has a byte budget below its instance&#39;s memory</td>
+        </tr>
+        <tr class="border-t border-default align-top">
+          <td class="px-4 py-2 font-mono text-xs"><a href="https://majordomus.dev/cs/plan/i4935/" class="text-fg-brand hover:underline">I4935</a></td>
+          <td class="px-4 py-2"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>PŘIPRAVENO</span>
+</td>
+          <td class="px-4 py-2 font-mono text-xs text-body">2</td>
+          <td class="px-4 py-2 font-mono text-xs text-body"><a href="https://majordomus.dev/cs/plan/i3826/" class="text-fg-brand hover:underline">I3826</a></td>
+          <td class="px-4 py-2 text-heading">A hub&#39;s seed leaves its process environment once read, and no child process inherits it</td>
+        </tr>
       </tbody>
     </table>
   </div>
@@ -262,7 +310,10 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
   <div class="mt-4 overflow-x-auto rounded-base border border-default" tabindex="0">
     <table class="w-full min-w-[30rem] text-left text-sm" tabindex="0">
       <thead class="bg-neutral-secondary-soft text-xs uppercase tracking-wide text-body-subtle"><tr><th scope="col" class="px-4 py-2">musí skončit</th><th scope="col" class="px-4 py-2">issue dependencies</th></tr></thead>
-      <tbody><tr id="waits-on-fly-deployment" class="border-t border-default align-top">
+      <tbody><tr id="waits-on-development-runtime" class="border-t border-default align-top">
+          <td class="px-4 py-2"><a href="https://majordomus.dev/cs/plan/development-runtime/" class="font-mono text-xs text-fg-brand underline">development-runtime</a> <span class="text-heading">Runtime má vývojový povrch</span></td>
+          <td class="px-4 py-2 font-mono text-xs text-body"><data value="1">1</data>: <span class="whitespace-nowrap"><a href="https://majordomus.dev/cs/plan/i2488/" class="text-fg-brand underline">I2488</a> → <a href="https://majordomus.dev/cs/plan/i4929/" class="text-fg-brand underline">I4929</a></span></td>
+        </tr><tr id="waits-on-fly-deployment" class="border-t border-default align-top">
           <td class="px-4 py-2"><a href="https://majordomus.dev/cs/plan/fly-deployment/" class="font-mono text-xs text-fg-brand underline">fly-deployment</a> <span class="text-heading">Image kontejneru je projekce modelu repozitáře a jeho smoke test je jeho důkaz</span></td>
           <td class="px-4 py-2 font-mono text-xs text-body"><data value="2">2</data>: <span class="whitespace-nowrap"><a href="https://majordomus.dev/cs/plan/i3820/" class="text-fg-brand underline">I3820</a> → <a href="https://majordomus.dev/cs/plan/i3826/" class="text-fg-brand underline">I3826</a></span> <span class="whitespace-nowrap"><a href="https://majordomus.dev/cs/plan/i3822/" class="text-fg-brand underline">I3822</a> → <a href="https://majordomus.dev/cs/plan/i3827/" class="text-fg-brand underline">I3827</a></span></td>
         </tr><tr id="waits-on-the-mesh-works-out-of-the-box" class="border-t border-default align-top">
@@ -277,15 +328,27 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
   
 <figure class="not-format my-6 overflow-hidden rounded-base border border-default bg-neutral-primary-soft">
   <figcaption class="flex flex-wrap items-baseline justify-between gap-2 border-b border-default px-4 py-2"><span class="text-sm font-medium text-heading">Graf závislostí an-authorised-node-connects-from-anywhere</span><span class="font-mono text-xs text-body-subtle">z .ai/repo/project</span></figcaption>
-  <div class="overflow-x-auto p-4" tabindex="0"><pre class="mermaid m-0 bg-transparent font-mono text-xs text-heading" tabindex="0" id="diagram-an-authorised-node-connects-from-anywhere" data-diagram="an-authorised-node-connects-from-anywhere" data-nodes="I3176 I3823 I3826 I3827 I3842">flowchart LR
+  <div class="overflow-x-auto p-4" tabindex="0"><pre class="mermaid m-0 bg-transparent font-mono text-xs text-heading" tabindex="0" id="diagram-an-authorised-node-connects-from-anywhere" data-diagram="an-authorised-node-connects-from-anywhere" data-nodes="I3176 I3823 I3826 I3827 I3842 I4927 I4929 I4931 I4933 I4934 I4935">flowchart LR
     I3176[&quot;I3176&lt;br/&gt;The committed mesh declaration names its hubs by node, and no private address is tracked or published&quot;]:::ready
     I3823[&quot;I3823&lt;br/&gt;The mesh client reaches an https endpoint over TLS and refuses cleartext to a public address&quot;]:::done
     I3826[&quot;I3826&lt;br/&gt;A hosted hub keeps one key from a secret, advertises its URL, and shows the mesh only to those it trusts&quot;]:::done
     I3827[&quot;I3827&lt;br/&gt;The hosted hub is this repository&#39;s default rendezvous, and every node shows it as the path from anywhere&quot;]:::ready
     I3842[&quot;I3842&lt;br/&gt;A caller on another host never sees this process&#39;s executions, live or recorded&quot;]:::ready
+    I4927[&quot;I4927&lt;br/&gt;A public hub signs nothing a stranger wrote, and holds a bounded number of strangers&#39; sessions&quot;]:::ready
+    I4929[&quot;I4929&lt;br/&gt;A public hub keeps a handler for the mesh: connections are bounded and the signed routes have slots of their own&quot;]:::blocked
+    I4931[&quot;I4931&lt;br/&gt;A hosted hub runs the hub&#39;s work only: no multicast, broadcast, tailnet probe, private rendezvous or board projection&quot;]:::ready
+    I4933[&quot;I4933&lt;br/&gt;A hosted hub dials no loopback, link-local, private or metadata address, whatever a trusted envelope advertises&quot;]:::ready
+    I4934[&quot;I4934&lt;br/&gt;The journal a hub holds in memory has a byte budget below its instance&#39;s memory&quot;]:::ready
+    I4935[&quot;I4935&lt;br/&gt;A hub&#39;s seed leaves its process environment once read, and no child process inherits it&quot;]:::ready
     I3823 --&gt; I3827
     I3826 --&gt; I3827
     I3826 --&gt; I3842
+    I3826 --&gt; I4927
+    I3826 --&gt; I4929
+    I3826 --&gt; I4931
+    I3826 --&gt; I4933
+    I3826 --&gt; I4934
+    I3826 --&gt; I4935
     classDef done stroke:#16a34a,fill:#dcfce7,color:#14532d,stroke-width:2px
     classDef active stroke:#2563eb,fill:#eff6ff,color:#1e3a8a,stroke-width:2px
     classDef verify stroke:#7c3aed,fill:#f5f3ff,color:#4c1d95,stroke-width:2px
@@ -293,11 +356,11 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
     classDef planned stroke:#0891b2,fill:#ecfeff,color:#164e63,stroke-width:2px
     classDef blocked stroke:#b45309,fill:#fffbeb,color:#78350f,stroke-width:2px
     classDef cancelled stroke:#6b7280,fill:#f9fafb,color:#374151,stroke-width:2px
-    classDef superseded stroke:#6b7280,fill:#f9fafb,color:#374151,stroke-width:2px</pre><div class="mj-diagram-bar" role="toolbar" aria-label="Diagram an-authorised-node-connects-from-anywhere" aria-controls="diagram-an-authorised-node-connects-from-anywhere" data-diagram-bar="diagram-an-authorised-node-connects-from-anywhere" hidden><button type="button" class="mj-button mj-button--quiet" data-diagram-action="zoom-out" aria-label="Oddálit" title="Oddálit">−</button><button type="button" class="mj-button mj-button--quiet" data-diagram-action="zoom-in" aria-label="Přiblížit" title="Přiblížit">+</button><button type="button" class="mj-button mj-button--quiet" data-diagram-action="fit" aria-label="Přizpůsobit diagram rámu" title="Přizpůsobit diagram rámu">Přizpůsobit</button><button type="button" class="mj-button mj-button--quiet" data-diagram-action="expand" aria-label="Zobrazit na celou obrazovku" title="Zobrazit na celou obrazovku">Rozbalit</button><button type="button" class="mj-button mj-button--quiet" data-diagram-action="download" aria-label="Stáhnout SVG" title="Stáhnout SVG">SVG</button><button type="button" class="mj-button mj-button--quiet" data-diagram-action="link" aria-label="Odkaz: zkopírovat adresu tohoto diagramu" title="Odkaz: zkopírovat adresu tohoto diagramu">Odkaz</button><span class="mj-diagram-status" role="status"></span></div><details class="mj-diagram-links" data-diagram-links="diagram-an-authorised-node-connects-from-anywhere"><summary>Odkazuje z tohoto diagramu (5)</summary><ul><li><a href="https://majordomus.dev/cs/plan/i3176/" data-node="I3176" data-kind="issue">I3176 Commitnutá deklarace meshe jmenuje své huby podle uzlu a žádná soukromá adresa se nesleduje ani nepublikuje</a></li><li><a href="https://majordomus.dev/cs/plan/i3823/" data-node="I3823" data-kind="issue">I3823 The mesh client reaches an https endpoint over TLS and refuses cleartext to a public address</a></li><li><a href="https://majordomus.dev/cs/plan/i3826/" data-node="I3826" data-kind="issue">I3826 A hosted hub keeps one key from a secret, advertises its URL, and shows the mesh only to those it trusts</a></li><li><a href="https://majordomus.dev/cs/plan/i3827/" data-node="I3827" data-kind="issue">I3827 The hosted hub is this repository's default rendezvous, and every node shows it as the path from anywhere</a></li><li><a href="https://majordomus.dev/cs/plan/i3842/" data-node="I3842" data-kind="issue">I3842 A caller on another host never sees this process's executions, live or recorded</a></li></ul></details></div>
+    classDef superseded stroke:#6b7280,fill:#f9fafb,color:#374151,stroke-width:2px</pre><div class="mj-diagram-bar" role="toolbar" aria-label="Diagram an-authorised-node-connects-from-anywhere" aria-controls="diagram-an-authorised-node-connects-from-anywhere" data-diagram-bar="diagram-an-authorised-node-connects-from-anywhere" hidden><button type="button" class="mj-button mj-button--quiet" data-diagram-action="zoom-out" aria-label="Oddálit" title="Oddálit">−</button><button type="button" class="mj-button mj-button--quiet" data-diagram-action="zoom-in" aria-label="Přiblížit" title="Přiblížit">+</button><button type="button" class="mj-button mj-button--quiet" data-diagram-action="fit" aria-label="Přizpůsobit diagram rámu" title="Přizpůsobit diagram rámu">Přizpůsobit</button><button type="button" class="mj-button mj-button--quiet" data-diagram-action="expand" aria-label="Zobrazit na celou obrazovku" title="Zobrazit na celou obrazovku">Rozbalit</button><button type="button" class="mj-button mj-button--quiet" data-diagram-action="download" aria-label="Stáhnout SVG" title="Stáhnout SVG">SVG</button><button type="button" class="mj-button mj-button--quiet" data-diagram-action="link" aria-label="Odkaz: zkopírovat adresu tohoto diagramu" title="Odkaz: zkopírovat adresu tohoto diagramu">Odkaz</button><span class="mj-diagram-status" role="status"></span></div><details class="mj-diagram-links" data-diagram-links="diagram-an-authorised-node-connects-from-anywhere"><summary>Odkazuje z tohoto diagramu (11)</summary><ul><li><a href="https://majordomus.dev/cs/plan/i3176/" data-node="I3176" data-kind="issue">I3176 Commitnutá deklarace meshe jmenuje své huby podle uzlu a žádná soukromá adresa se nesleduje ani nepublikuje</a></li><li><a href="https://majordomus.dev/cs/plan/i3823/" data-node="I3823" data-kind="issue">I3823 The mesh client reaches an https endpoint over TLS and refuses cleartext to a public address</a></li><li><a href="https://majordomus.dev/cs/plan/i3826/" data-node="I3826" data-kind="issue">I3826 A hosted hub keeps one key from a secret, advertises its URL, and shows the mesh only to those it trusts</a></li><li><a href="https://majordomus.dev/cs/plan/i3827/" data-node="I3827" data-kind="issue">I3827 The hosted hub is this repository's default rendezvous, and every node shows it as the path from anywhere</a></li><li><a href="https://majordomus.dev/cs/plan/i3842/" data-node="I3842" data-kind="issue">I3842 A caller on another host never sees this process's executions, live or recorded</a></li><li><a href="https://majordomus.dev/cs/plan/i4927/" data-node="I4927" data-kind="issue">I4927 A public hub signs nothing a stranger wrote, and holds a bounded number of strangers' sessions</a></li><li><a href="https://majordomus.dev/cs/plan/i4929/" data-node="I4929" data-kind="issue">I4929 A public hub keeps a handler for the mesh: connections are bounded and the signed routes have slots of their own</a></li><li><a href="https://majordomus.dev/cs/plan/i4931/" data-node="I4931" data-kind="issue">I4931 A hosted hub runs the hub's work only: no multicast, broadcast, tailnet probe, private rendezvous or board projection</a></li><li><a href="https://majordomus.dev/cs/plan/i4933/" data-node="I4933" data-kind="issue">I4933 A hosted hub dials no loopback, link-local, private or metadata address, whatever a trusted envelope advertises</a></li><li><a href="https://majordomus.dev/cs/plan/i4934/" data-node="I4934" data-kind="issue">I4934 The journal a hub holds in memory has a byte budget below its instance's memory</a></li><li><a href="https://majordomus.dev/cs/plan/i4935/" data-node="I4935" data-kind="issue">I4935 A hub's seed leaves its process environment once read, and no child process inherits it</a></li></ul></details></div>
 </figure>
 
 
-  <p class="mt-8 text-sm text-body">Kanonický záznam: <a href="https://github.com/korczis/prismatic-majordomus/blob/2e99e676e5efaf3de0b8ff14ebd6df540ca80877/.ai/repo/project/milestones/an-authorised-node-connects-from-anywhere.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/milestones/an-authorised-node-connects-from-anywhere.yaml</a>. Přečtěte jej zpět pomocí <code class="font-mono text-heading">majordomus plan show an-authorised-node-connects-from-anywhere</code>.</p>
+  <p class="mt-8 text-sm text-body">Kanonický záznam: <a href="https://github.com/korczis/prismatic-majordomus/blob/c3906241b2f3eb2c663a8c1747a85d62f84381f3/.ai/repo/project/milestones/an-authorised-node-connects-from-anywhere.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/milestones/an-authorised-node-connects-from-anywhere.yaml</a>. Přečtěte jej zpět pomocí <code class="font-mono text-heading">majordomus plan show an-authorised-node-connects-from-anywhere</code>.</p>
 </div>
 
 </div>
@@ -347,16 +410,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/2e99e676e5efaf3de0b8ff14ebd6df540ca80877/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/2e99e676e5efaf3de0b8ff14ebd6df540ca80877/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/2e99e676e5efaf3de0b8ff14ebd6df540ca80877/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/c3906241b2f3eb2c663a8c1747a85d62f84381f3/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/c3906241b2f3eb2c663a8c1747a85d62f84381f3/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/c3906241b2f3eb2c663a8c1747a85d62f84381f3/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.4.0">v1.4.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/2e99e676e5efaf3de0b8ff14ebd6df540ca80877" class="font-mono underline">2e99e67</a> · inputs <span class="font-mono">0f82d449e1f6</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.4.0">v1.4.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/c3906241b2f3eb2c663a8c1747a85d62f84381f3" class="font-mono underline">c390624</a> · inputs <span class="font-mono">abfd2821a2b9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>
