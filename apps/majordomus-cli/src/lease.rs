@@ -389,6 +389,14 @@ pub struct Succession {
 /// What a server's start asked for: the interface and who named it, and the port. Handed to
 /// the [`Lease`] before the bind, so that a successor can say why the address it serves is
 /// not the one its predecessor published ([`why_the_address_differs`]).
+///
+/// ```
+/// use majordomus_cli::lease::{why_the_address_differs, AddressAsked};
+/// // a start that asked for the superseded server's port, still held by it
+/// let asked = AddressAsked { host: "127.0.0.1".into(), named_by: "--host named it".into(), port: 8741 };
+/// let why = why_the_address_differs("http://127.0.0.1:8741", "http://127.0.0.1:9000", Some(&asked));
+/// assert!(why.unwrap().starts_with("port 8741 was still held"));
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AddressAsked {
     /// The interface the start asked for.
@@ -1825,7 +1833,7 @@ impl Lease {
     /// Say what this server's start asked for, before it binds: the lease it publishes then
     /// says why the address it serves is not the one the superseded server published
     /// ([`why_the_address_differs`]), and the log says so too.
-    pub fn asked_for(&mut self, asked: AddressAsked) {
+    pub(crate) fn asked_for(&mut self, asked: AddressAsked) {
         self.asked = Some(Box::new(asked));
     }
 
