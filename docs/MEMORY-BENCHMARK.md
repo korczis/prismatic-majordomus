@@ -1,0 +1,130 @@
+# Memory benchmark
+
+How Majordomus is measured against agent-memory systems on public data, and how anyone can
+repeat the measurement. Every number lives in the generated
+[`report.md`](../.ai/repo/benchmarks/memory/report.md), derived from the raw runs beside it;
+this page states none, so it cannot drift from them.
+
+## What is measured
+
+The datasets are xmemory's public ones, [`xmemory-ai/datasets`](https://github.com/xmemory-ai/datasets),
+pinned to one commit in [`methodology.json`](../.ai/repo/benchmarks/memory/methodology.json):
+
+- **End-to-end memory**: four domains (corporate, education, finance, medical), each a
+  sequence of natural-language writes (new facts, changed fields, removed links, renames,
+  deletions) interleaved with reads whose answer depends on everything written so far.
+- **Splitwise ledger**: fifty groups' journaled expenses and balance-style questions whose
+  answer needs arithmetic over the whole history.
+
+Every read is answered at its place in the sequence, from what the adapter returned at that
+moment, through the synthesis prompt xmemory published for third-party backends (Appendix B
+of `end_to_end/README.md`), and scored by the judge prompt xmemory published (Appendix A).
+Both prompts are read verbatim from the pinned dataset at run time; their hashes are in every
+run record.
+
+## The adapters
+
+| adapter | what stores and retrieves |
+|---|---|
+| `majordomus-literal` | Majordomus as shipped. Each write is a curated knowledge record (`knowledge/v1`) staged in a scratch repository, the way the knowledge layer discovers sources; each read is one `majordomus knowledge search` for the question verbatim. |
+| `majordomus-terms` | The same store and the same search, with the adapter's query plan: one search per content word of the question (names first, at most eight), records ranked by how many words they matched, the best ten handed over in write order. |
+| `bm25` | An independent plain-text baseline: Okapi BM25 over the same writes, best ten. |
+| `structured-store` | Not Majordomus: an LLM-assisted structured reference store. The synthesis model folds each write into one JSON state of typed objects and relations under the dataset's published schema; a read hands that state to synthesis. Its writes cost model calls, and that cost counts toward its cost per correct answer. A write the model could not fold is recorded as lost. |
+| `full-history` | No retrieval: every write so far goes to synthesis. It never sees a label; it is the ceiling a retrieval layer can reach under the same synthesis and judge. |
+
+Majordomus's knowledge layer retrieves by identity and literal text (id, title, path, body),
+with no embeddings, no vector store and no summariser. The adapters use it exactly as it is:
+nothing is added to it to pass this benchmark, and no adapter sees a label.
+
+## How a read is scored
+
+- **Compatible score**: the judge's fact counts and false positives and negatives, through the
+  published formulas, aggregated micro-averaged (true and false positives and false negatives
+  pooled over every read), which is how the xmemory paper aggregates (arXiv 2604.27906, §8.3).
+  This is the only number to compare with the published ones.
+- **Accuracy**: a read the judge scores with precision 1 and recall 1. The Splitwise bundles
+  name `single_answer_accuracy_llm`, whose prompt is not published; this is its approximation.
+- **Strict accuracy**: normalised literal equality, list order ignored, no semantic latitude and
+  no credit for a superset. Reported beside the compatible score and never folded into it.
+- **Hallucination rate**: reads in which the judge found at least one false positive.
+- **Latency**: write (adapter ingest), retrieval, synthesis and read end to end (retrieval plus
+  synthesis), p50 and p95. The judge is evaluation, not the system, and is excluded.
+- **Cost per correct answer**: what the system under test spent (synthesis, and model-assisted
+  writes where an adapter makes them) over the reads answered correctly. The judge's cost is
+  reported apart.
+
+Failures (reads failed in at least half the runs) are classified from the evidence: a read the
+`full-history` ceiling answers but the adapter does not is a retrieval failure (`retrieval_empty`
+when nothing came back, `retrieval_incomplete` otherwise); a read the ceiling also fails is
+classed by its category (`negative_query`, `aggregation`, `state_update`, `relation_traversal`,
+`answer_synthesis`); a literal match the judge refused is `judge_artifact`. Every failure in
+`report.json` names its scenario and read, the writes that were handed over, the answer and the
+label, so it can be replayed.
+
+## What this is not
+
+- **Not a run of xmemory.** xmemory's own pipeline (schema-driven extraction into typed objects)
+  is not public. Its numbers in the report are as published, with their source, and are never
+  shown as measured here.
+- **Not the same judge model.** The bundles name `BEDROCK_ANTHROPIC_MINI` without a model id;
+  the judge here is `claude-haiku-4-5`. The paper names Sonnet 4.6 for synthesis, which is used
+  here. Temperatures are the provider's defaults; none are published.
+- **Not the extraction benchmark.** Majordomus has no capability that extracts a document into a
+  schema; running a model alone would measure the model, not Majordomus. It is listed as
+  unsupported rather than scored.
+- **Not a governance benchmark.** What Majordomus adds beyond memory (intent, provenance,
+  supersession, enforcement, multi-agent continuity) needs its own scenarios and ground truth,
+  and its scores must never be merged into this compatible F1.
+
+## What the failures point at
+
+The failure fixtures in `report.json` trace the native adapters' losses to properties of the
+knowledge layer that hold independently of any score, each checkable in a scratch repository:
+
+1. **No morphological matching.** `knowledge search` is literal: `projects` does not find a record
+   saying `project`, `companies` does not find `company`. A question in the plural retrieves
+   nothing.
+2. **No question-shaped retrieval.** A whole question matches no record, so `majordomus-literal`
+   hands synthesis nothing for almost every read; the term plan exists only in the adapter.
+3. **Front matter is searched as body.** The words `title`, `provenance` or `verified` match every
+   record through its YAML keys and values, which pads the result with noise.
+4. **No entity identity across records.** A rename ("Initech has rebranded as Initrode") lives in
+   one record and the older facts in others; nothing links the two names, so a question with the
+   new name misses the old facts and the other way round.
+5. **No supersession at ingest.** A later write that changes or clears a fact leaves the earlier
+   record standing with equal weight; knowledge/v1 can mark a record superseded, but nothing does
+   it when a fact arrives.
+6. **No enumeration by type.** "Which hospitals are operating?" needs every hospital; literal
+   retrieval returns only the records that happen to share a word with the question, so negative
+   and exclusion questions see part of the population.
+7. **No ranking signal.** The ladder (id, title, title prefix, path, body) ranks by where a word
+   matched, not by how well a record answers; the adapter ranks by terms matched instead.
+8. **Seconds per search.** `knowledge search` is the shell tool's command, not the Rust index's,
+   and pays its start-up on every call; one read fans out to several calls.
+9. **One process per term.** There is no multi-term or any-of query, so the adapter's plan costs a
+   process per word.
+10. **Writes are files in a git index.** Each fact is a staged record, which is the layer's
+    contract for curated knowledge; it is cheap per write, but a high-frequency fact stream is not
+    what the layer was built to ingest.
+
+## Reproduce it
+
+You need Node 22, git, the `majordomus` executable on `PATH`, and the `claude` CLI signed in.
+
+```
+scripts/memory-bench.mjs fetch                       # clone and verify the pinned dataset
+scripts/memory-bench.mjs run --suite end_to_end --adapter majordomus-terms --runs 3
+scripts/memory-bench.mjs run --suite end_to_end --adapter full-history --runs 3
+scripts/memory-bench.mjs run --suite splitwise --adapter majordomus-terms
+scripts/memory-bench.mjs report                      # derive report.json and report.md
+scripts/memory-bench.mjs report --check              # refuse a report its runs do not derive
+```
+
+`run` refuses a dataset that is not a clean checkout of the pinned commit. `--llm fake` runs
+the whole pipeline with no model, for testing; its records are marked and never reported.
+`--only corporate` restricts a run to named scenarios. Each `claude -p` call loads none of the
+caller's settings, hooks, MCP servers or tools, and runs in an empty directory.
+
+The runner is `scripts/memory-bench.mjs` over `scripts/lib/memory-bench/`; its suite is
+`scripts/lib/memory-bench/memory-bench.test.mjs`, and case 4939 runs the suite and
+`report --check`.

@@ -1,0 +1,508 @@
+// The memory benchmark's importer, scoring, retrieval and report, held to fixtures with no
+// network, model or credential. The native adapter runs against the Majordomus executable
+// when one is on PATH and is skipped, with its reason, when none is.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {
+  loadSuite, parseInputs, parseInstanceDescription, parseQuoted, suiteCounts,
+} from './dataset.mjs';
+import {
+  Bm25, adapters, isolatedEnv, parseState, queryTerms, rankByHits, recordFile, structuredMessage,
+  tokens,
+} from './adapters.mjs';
+import {
+  aggregate, aggregateBy, f1, latencySummary, mean, normalise, readCounts, stddev, strictMatch,
+} from './metrics.mjs';
+import { EMPTY_ANSWER, judgeMessage, loadPrompts, synthesisMessage } from './prompts.mjs';
+import { claudeArgs, fakeTransport, pool, usageOf, claudeTransport } from './llm.mjs';
+import { runSuite } from './run.mjs';
+import { buildReport, classify, renderMarkdown } from './report.mjs';
+
+const README = `# x
+
+## Appendix A — LLM judge prompt
+
+\`\`\`
+Judge.
+===== Query =====
+<query>
+===== Label (Ground Truth) =====
+<label>
+===== Prediction =====
+<prediction>
+\`\`\`
+
+### Response JSON schema
+
+\`\`\`json
+{ "type": "object", "properties": { "precision": { "type": "number" } } }
+\`\`\`
+
+## Appendix B
+
+### System prompt
+
+\`\`\`
+You are a memory retrieval assistant.
+\`\`\`
+`;
+
+const INPUTS = `- write:
+    query: "Alice Smith works at Globex Corp. She is a Software Engineer."
+
+- read:
+    query: "What is Alice Smith's job title?"
+    categories:
+      - single_fact_lookup
+    labels:
+      single_answer: "Software Engineer"
+
+- write:
+    query: "Alice Smith was promoted to Staff Engineer."
+    categories:
+      - field_change
+
+- read:
+    query: "What is Alice's \\"current\\" title?\\nAnswer briefly."
+    labels:
+      single_answer: "Staff Engineer"
+`;
+
+function fixtureDataset() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'memory-bench-test-'));
+  for (const d of ['corporate', 'education', 'finance', 'medical']) {
+    fs.mkdirSync(path.join(root, 'end_to_end', d, 'inputs'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'end_to_end', d, 'inputs', 'data.yml'), INPUTS);
+    fs.writeFileSync(path.join(root, 'end_to_end', d, 'dataset.yml'), 'name: x\n');
+  }
+  const sw = path.join(root, 'splitwise', 'benchmarks', 'splitwise_benchmark_001');
+  fs.mkdirSync(path.join(sw, 'inputs'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'splitwise', 'benchmarks', 'splitwise_benchmark_001.yml'), 'x: 1\n');
+  fs.writeFileSync(path.join(sw, 'inputs', 'data.yml'), INPUTS);
+  fs.writeFileSync(path.join(sw, 'dataset.yml'), [
+    'instance_setup:',
+    '  from_plaintext_description:',
+    '    description: |-',
+    '      Split every bill evenly.',
+    '',
+    '      Dates are ISO.',
+    'other: 1',
+    '',
+  ].join('\n'));
+  fs.writeFileSync(path.join(root, 'end_to_end', 'README.md'), README);
+  return root;
+}
+
+test('the importer reads the published shape and refuses anything else', () => {
+  const actions = parseInputs(INPUTS);
+  assert.equal(actions.length, 4);
+  assert.deepEqual(actions.map((a) => a.op), ['write', 'read', 'write', 'read']);
+  assert.equal(actions[1].label, 'Software Engineer');
+  assert.deepEqual(actions[1].categories, ['single_fact_lookup']);
+  assert.deepEqual(actions[2].categories, ['field_change']);
+  assert.equal(actions[3].query, 'What is Alice\'s "current" title?\nAnswer briefly.');
+  assert.throws(() => parseInputs('    query: "x"\n'), /before the first action/);
+  assert.throws(() => parseInputs('- read:\n    query: "x"\n'), /no labels/);
+  assert.throws(() => parseInputs('- write:\n    categories:\n      - x\n'), /no query/);
+  assert.throws(() => parseInputs('- write:\n    query: "a"\n    query: "b"\n'), /second query/);
+  assert.throws(() => parseInputs('- write:\n    query: "a"\n    labels:\n'), /labels on a write/);
+  assert.throws(() => parseInputs(
+    '- read:\n    query: "a"\n    labels:\n      single_answer: "x"\n      single_answer: "y"\n'),
+  /second label/);
+  assert.throws(() => parseInputs('- write:\n    query: \'single\'\n'), /double-quoted/);
+  assert.throws(() => parseInputs('- write:\n    query: "a"\n    extra: 1\n'), /outside the supported shape/);
+  assert.throws(() => parseQuoted('"bad \\x41"', 'w'), /unsupported escape/);
+  assert.equal(parseInputs('# comment\n\n- write:\n    query: "a"\n').length, 1);
+});
+
+test('the instance description is read from its block scalar', () => {
+  const root = fixtureDataset();
+  const text = fs.readFileSync(
+    path.join(root, 'splitwise', 'benchmarks', 'splitwise_benchmark_001', 'dataset.yml'), 'utf8');
+  assert.equal(parseInstanceDescription(text), 'Split every bill evenly.\n\nDates are ISO.');
+  assert.equal(parseInstanceDescription('name: x\n'), null);
+  const e2e = loadSuite(root, 'end_to_end');
+  assert.deepEqual(e2e.map((s) => s.id), ['corporate', 'education', 'finance', 'medical']);
+  assert.equal(e2e[0].setup, null);
+  assert.match(e2e[0].sha256, /^[0-9a-f]{64}$/);
+  const sw = loadSuite(root, 'splitwise');
+  assert.deepEqual(sw.map((s) => s.id), ['splitwise_benchmark_001']);
+  assert.equal(sw[0].setup, 'Split every bill evenly.\n\nDates are ISO.');
+  assert.deepEqual(suiteCounts(e2e), { scenarios: 4, writes: 8, reads: 8 });
+  assert.throws(() => loadSuite(root, 'nope'), /unknown suite/);
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('the prompts are read verbatim and filled without reinterpretation', () => {
+  const p = loadPrompts(README);
+  assert.match(p.judge, /^Judge\./);
+  assert.equal(p.synthesisSystem, 'You are a memory retrieval assistant.');
+  assert.equal(p.judgeSchema.type, 'object');
+  assert.match(p.sha256.judge, /^[0-9a-f]{64}$/);
+  assert.equal(synthesisMessage(['a', 'b'], 'q?'), 'Memories:\n- a\n- b\n\nQuestion: q?');
+  const filled = judgeMessage(p.judge, { query: 'Q $& x', label: 'L', prediction: '  ' });
+  assert.match(filled, /Q \$& x/);
+  assert.match(filled, new RegExp(EMPTY_ANSWER.replace(/[[\]]/g, '\\$&')));
+  assert.match(judgeMessage(p.judge, { query: 'q', label: '', prediction: 'P' }), /\[empty answer\]\n===== Prediction =====\nP/);
+  assert.throws(() => loadPrompts('nothing'), /heading not found/);
+  assert.throws(() => loadPrompts('## Appendix A\n'), /no fenced block/);
+  assert.throws(() => loadPrompts(README.replace('<label>', 'x')), /no <label>/);
+});
+
+test('per-read counts follow the published formulas', () => {
+  const ok = readCounts({ label_facts_count: 2, prediction_facts_count: 3,
+    false_positives: ['x'], false_negatives: [] });
+  assert.equal(ok.precision, 2 / 3);
+  assert.equal(ok.recall, 1);
+  assert.equal(ok.exact, false);
+  const blank = readCounts({ label_facts_count: 1, prediction_facts_count: 0 });
+  assert.equal(blank.precision, 0);
+  assert.equal(blank.f1, 0);
+  const noLabel = readCounts({ label_facts_count: 0, prediction_facts_count: 1,
+    false_positives: [], false_negatives: [] });
+  assert.equal(noLabel.recall, 1);
+  assert.equal(noLabel.exact, true);
+  const clamped = readCounts({ label_facts_count: 1, prediction_facts_count: 1,
+    false_positives: ['a', 'b'], false_negatives: ['c', 'd'] });
+  assert.equal(clamped.precision, 0);
+  assert.equal(clamped.recall, 0);
+  assert.equal(f1(0, 0), 0);
+});
+
+test('aggregation is micro-averaged and keeps the strict score apart', () => {
+  const reads = [
+    { domain: 'a', categories: ['x'], prediction: 'p', strict: true,
+      counts: readCounts({ label_facts_count: 1, prediction_facts_count: 1, false_positives: [], false_negatives: [] }) },
+    { domain: 'b', categories: ['x', 'y'], prediction: '', strict: false,
+      counts: readCounts({ label_facts_count: 3, prediction_facts_count: 1, false_positives: ['z'], false_negatives: ['1', '2', '3'] }) },
+    { domain: 'b', categories: [], error: 'judge: boom' },
+  ];
+  const a = aggregate(reads);
+  assert.equal(a.reads, 3);
+  assert.equal(a.scored, 2);
+  assert.equal(a.errors, 1);
+  assert.equal(a.micro.precision, 0.5);
+  assert.equal(a.micro.recall, 0.25);
+  assert.equal(a.accuracy, 0.5);
+  assert.equal(a.strict_accuracy, 0.5);
+  assert.equal(a.hallucination_rate, 0.5);
+  assert.equal(a.unanswered_rate, 0.5);
+  assert.equal(a.correct, 1);
+  const empty = aggregate([]);
+  assert.equal(empty.micro.f1, 0);
+  assert.equal(empty.macro_f1, 0);
+  const g = aggregateBy(reads, (r) => r.categories);
+  assert.deepEqual(Object.keys(g), ['x', 'y']);
+  assert.equal(g.x.reads, 2);
+  assert.equal(mean([]), null);
+  assert.equal(mean([1, 3]), 2);
+  assert.equal(stddev([1]), null);
+  assert.equal(stddev([1, 3]), Math.SQRT2);
+  assert.deepEqual(latencySummary([]), { n: 0, p50_ms: null, p95_ms: null });
+  const l = latencySummary([5, 1, 3, Number.NaN, 2, 4]);
+  assert.equal(l.n, 5);
+  assert.equal(l.p50_ms, 3);
+  assert.equal(l.p95_ms, 5);
+});
+
+test('the strict match ignores case, punctuation and list order and nothing else', () => {
+  assert.equal(strictMatch('Globex Corp, Surge Ltd.', 'surge ltd, Globex Corp'), true);
+  assert.equal(strictMatch('Alice and Bob', 'Bob, Alice'), true);
+  assert.equal(strictMatch('$120', '120'), true);
+  assert.equal(strictMatch('Globex Corp', 'Globex Corp, Initech'), false);
+  assert.equal(normalise(undefined), '');
+});
+
+test('the query plan puts names first and drops function words', () => {
+  assert.deepEqual(tokens("Alice's job-title isn't"), ['Alice', 'job-title', "isn't"]);
+  assert.deepEqual(queryTerms("What is Alice Smith's job title?"), ['Alice', 'Smith', 'job', 'title']);
+  assert.deepEqual(queryTerms('Who is the CEO of the company Globex and of Globex?'), ['CEO', 'Globex', 'company']);
+  assert.equal(queryTerms('one two three four five six seven eight nine ten eleven', 3).length, 3);
+  const hits = new Map([
+    ['a', { seq: 1, text: 'a', terms: new Set(['x']) }],
+    ['b', { seq: 2, text: 'b', terms: new Set(['x', 'y']) }],
+    ['c', { seq: 3, text: 'c', terms: new Set(['x']) }],
+  ]);
+  assert.deepEqual(rankByHits(hits, 2).map((h) => h.seq), [2, 3]);
+});
+
+test('BM25 ranks by term weight and returns write order', () => {
+  const idx = new Bm25();
+  assert.deepEqual(idx.search('anything'), []);
+  idx.add(1, 'Alice works at Globex.');
+  idx.add(2, 'Bob works at Initech.');
+  idx.add(3, 'Alice Alice joined Initech.');
+  assert.deepEqual(idx.search('Where does Alice work?').map((d) => d.seq), [1, 3]);
+  // the shorter of two documents with one occurrence each weighs more
+  assert.deepEqual(idx.search('Initech', 1).map((d) => d.seq), [2]);
+  assert.deepEqual(idx.search('zebra'), []);
+});
+
+test('the in-process adapters isolate each scenario', async () => {
+  const all = adapters();
+  for (const name of ['bm25', 'full-history']) {
+    const s = await all[name].open({ id: 's' });
+    await s.write(1, 'Alice works at Globex.');
+    await s.write(2, 'Bob works at Initech.');
+    const got = await s.read('Where does Alice work?');
+    assert.ok(got.memories.length >= 1, name);
+    assert.ok(got.latency_ms >= 0);
+    await s.close();
+    const fresh = await all[name].open({ id: 't' });
+    assert.deepEqual((await fresh.read('Alice')).memories, [], `${name} leaks across scenarios`);
+  }
+});
+
+test('a scratch repository never inherits another checkout\'s environment', () => {
+  const env = isolatedEnv({ PATH: '/bin', MAJORDOMUS_ROOT: '/x', GIT_DIR: '/y', HOME: '/h' });
+  assert.equal(env.PATH, '/bin');
+  assert.equal(env.MAJORDOMUS_ROOT, undefined);
+  assert.equal(env.GIT_DIR, undefined);
+  assert.equal(env.GIT_AUTHOR_NAME, 'memory-bench');
+  const rec = recordFile(7, 'He said "hi". Then left.', '2026-12-02');
+  assert.equal(rec.id, 'w0007');
+  assert.match(rec.content, /^title: "He said \\"hi\\"\."$/m);
+  assert.match(rec.content, /\nHe said "hi"\. Then left\.\n$/);
+});
+
+test('the transport arguments load nothing of the caller', () => {
+  const args = claudeArgs({ model: 'm', system: 's', schema: { type: 'object' } });
+  assert.ok(args.includes('--strict-mcp-config'));
+  assert.equal(args[args.indexOf('--setting-sources') + 1], '');
+  assert.equal(args[args.indexOf('--tools') + 1], '');
+  assert.equal(args[args.indexOf('--system-prompt') + 1], 's');
+  assert.equal(args[args.indexOf('--json-schema') + 1], '{"type":"object"}');
+  assert.ok(!claudeArgs({ model: 'm' }).includes('--system-prompt'));
+  assert.deepEqual(usageOf({ usage: { input_tokens: 1, cache_creation_input_tokens: 2,
+    cache_read_input_tokens: 3, output_tokens: 4 }, total_cost_usd: 0.5, modelUsage: { m: {} } }),
+  { input_tokens: 6, output_tokens: 4, cost_usd: 0.5, models: ['m'] });
+  assert.deepEqual(usageOf({}), { input_tokens: 0, output_tokens: 0, cost_usd: 0, models: [] });
+});
+
+function fakeClaude(dir, body) {
+  const bin = path.join(dir, 'fake-claude');
+  fs.writeFileSync(bin, `#!/usr/bin/env node\n${body}\n`);
+  fs.chmodSync(bin, 0o755);
+  return bin;
+}
+
+test('the claude transport parses, retries and refuses errors', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'memory-bench-claude-'));
+  const good = fakeClaude(dir, `let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{
+    console.log(JSON.stringify({result: 'echo:' + s, structured_output: {a: 1},
+      usage: {input_tokens: 2, output_tokens: 1}, total_cost_usd: 0.1, modelUsage: {m: {}}}));});`);
+  const ok = await claudeTransport({ bin: good }).call({ model: 'm', message: 'hi' });
+  assert.equal(ok.text, 'echo:hi');
+  assert.deepEqual(ok.structured, { a: 1 });
+  assert.equal(ok.attempts, 1);
+  const err = fakeClaude(dir, `console.log(JSON.stringify({is_error: true, api_error: 'no_credential'}));`);
+  await assert.rejects(claudeTransport({ bin: err, retries: 1 }).call({ model: 'm', message: 'x' }), /no_credential/);
+  const garbage = fakeClaude(dir, `console.log('not json');`);
+  await assert.rejects(claudeTransport({ bin: garbage, retries: 1 }).call({ model: 'm', message: 'x' }), /unparseable/);
+  const slow = fakeClaude(dir, `setTimeout(() => {}, 5000);`);
+  await assert.rejects(claudeTransport({ bin: slow, retries: 1, timeoutMs: 100 }).call({ model: 'm', message: 'x' }), /timed out/);
+  await assert.rejects(claudeTransport({ bin: path.join(dir, 'absent'), retries: 1 }).call({ model: 'm', message: 'x' }), /ENOENT/);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('the pool keeps input order under concurrency', async () => {
+  const out = await pool([30, 10, 20], 2, (ms, i) => new Promise((r) => setTimeout(() => r(i), ms)));
+  assert.deepEqual(out, [0, 1, 2]);
+  assert.deepEqual(await pool([], 4, () => 1), []);
+});
+
+async function fixtureRun(adapterName, transport = fakeTransport(), suite = 'end_to_end') {
+  const root = fixtureDataset();
+  const prompts = loadPrompts(README);
+  const run = await runSuite({
+    root, suite, adapter: adapters()[adapterName], transport,
+    models: { synthesis: 's', judge: 'j' }, prompts, only: suite === 'end_to_end' ? ['corporate'] : null,
+  });
+  fs.rmSync(root, { recursive: true, force: true });
+  return run;
+}
+
+test('a run replays writes before the reads that follow them', async () => {
+  const run = await fixtureRun('full-history');
+  assert.equal(run.reads.length, 2);
+  assert.deepEqual(run.reads.map((r) => r.memories), [[1], [1, 2]]);
+  assert.equal(run.reads[1].prediction, 'Alice Smith was promoted to Staff Engineer.');
+  assert.equal(run.fake, true);
+  assert.equal(run.reads[0].counts.exact, true);
+  assert.equal(run.reads[0].memory_texts, undefined);
+  const sw = await fixtureRun('full-history', fakeTransport(), 'splitwise');
+  assert.equal(sw.writes[0].setup, true);
+  assert.deepEqual(sw.reads[0].memories, [0, 1]);
+});
+
+test('a failing step is recorded on the read, never scored', async () => {
+  const synthesisFails = { name: 'x', async call({ schema }) { if (!schema) throw new Error('down'); return {}; } };
+  const a = await fixtureRun('bm25', synthesisFails);
+  assert.match(a.reads[0].error, /^synthesis: down/);
+  assert.equal(a.reads[0].counts, undefined);
+  const judgeFails = {
+    name: 'x',
+    async call({ schema }) {
+      if (schema) return { text: 'not json', structured: null, usage: {}, latency_ms: 0, attempts: 1 };
+      return { text: 'a', structured: null, usage: { cost_usd: 0 }, latency_ms: 0, attempts: 1 };
+    },
+  };
+  const b = await fixtureRun('bm25', judgeFails);
+  assert.match(b.reads[0].error, /^judge:/);
+  const broken = { name: 'broken', kind: 'x', description: 'x', open: () => ({
+    write: async () => ({ latency_ms: 0 }),
+    read: async () => { throw new Error('nope'); },
+    close: async () => {},
+  }) };
+  const root = fixtureDataset();
+  const c = await runSuite({ root, suite: 'end_to_end', adapter: broken, transport: fakeTransport(),
+    models: { synthesis: 's', judge: 'j' }, prompts: loadPrompts(README), only: ['corporate'] });
+  fs.rmSync(root, { recursive: true, force: true });
+  assert.match(c.reads[0].error, /^retrieval: nope/);
+});
+
+function realLike(run, name) {
+  return { ...run, fake: false, adapter: { ...run.adapter, name },
+    source: { commit: 'abc123456789def', majordomus_version: 'majordomus 9.9.9' } };
+}
+
+test('the report derives everything from runs and refuses fake ones', async () => {
+  const base = realLike(await fixtureRun('full-history'), 'full-history');
+  const other = realLike(await fixtureRun('bm25'), 'bm25');
+  other.reads[1].counts = readCounts({ label_facts_count: 1, prediction_facts_count: 1,
+    false_positives: ['x'], false_negatives: ['y'] });
+  other.reads[1].memories = [];
+  const fake = await fixtureRun('bm25');
+  const methodology = {
+    version: 1, taxonomy_baseline: 'full-history',
+    dataset: { repository: 'r', url: 'u', commit: 'c' },
+    published: [{ benchmark: 'B', source: 'S', columns: ['f1'], rows: [{ system: 'x', f1: 97.1 }, { system: 'y' }] }],
+  };
+  const report = buildReport([base, other, fake], methodology);
+  assert.equal(report.excluded_fake_runs, 1);
+  assert.equal(report.results.length, 2);
+  const bm = report.results.find((r) => r.adapter.name === 'bm25');
+  assert.deepEqual(bm.taxonomy, { retrieval_empty: 1 });
+  assert.equal(bm.failures[0].hallucinated, true);
+  assert.equal(bm.cost.per_correct_answer_usd, 0);
+  const md = renderMarkdown(report);
+  assert.match(md, /Generated by scripts\/memory-bench\.mjs/);
+  assert.match(md, /## End-to-end memory \(measured here\)/);
+  assert.match(md, /not reproduced here/);
+  assert.match(md, /\| x \| 97\.1% \|/);
+  assert.match(md, /\| y \| n\/a \|/);
+  assert.match(md, /`abc123456789`/);
+  assert.match(md, /<1 ms/);
+  const store = realLike(await fixtureRun('bm25'), 'structured-store');
+  store.reads[1].counts = other.reads[1].counts;
+  store.reads[0].retrieval_latency_ms = 12.6;
+  const both = buildReport([base, store], methodology);
+  assert.deepEqual(both.results.find((x) => x.adapter.name === 'structured-store').taxonomy,
+    { ingestion_or_schema_mapping: 1 });
+  assert.match(renderMarkdown(both), /13 ms/);
+  assert.match(renderMarkdown(buildReport([], methodology)), /n\/a/);
+});
+
+test('the failure classes follow the evidence', () => {
+  const r = (o) => ({ categories: [], memories: [1], strict: false,
+    counts: { exact: false, false_positives: 0 }, ...o });
+  assert.equal(classify([r({ error: 'x', counts: undefined })], null), 'unsupported_or_error');
+  assert.equal(classify([r({ strict: true })], null), 'judge_artifact');
+  assert.equal(classify([r({})], { exactRate: 1 }), 'retrieval_incomplete');
+  assert.equal(classify([r({ memories: [] })], { exactRate: 1 }), 'retrieval_empty');
+  assert.equal(classify([r({ categories: ['negative_exclusion', 'aggregation'] })], null), 'negative_query');
+  assert.equal(classify([r({ categories: ['aggregation'] })], null), 'aggregation');
+  assert.equal(classify([r({ categories: ['state'] })], null), 'state_update');
+  assert.equal(classify([r({ categories: ['relational'] })], null), 'relation_traversal');
+  assert.equal(classify([r({})], { exactRate: 0 }), 'answer_synthesis');
+  assert.equal(classify([r({})], { exactRate: 1 }, 'ingestion'), 'ingestion_or_schema_mapping');
+});
+
+const majordomusRuns = spawnSync('majordomus', ['--version'], { encoding: 'utf8' }).status === 0;
+
+test('the native adapter stores and finds through majordomus itself', { skip: majordomusRuns ? false : 'majordomus is not on PATH' }, async () => {
+  for (const name of ['majordomus-terms', 'majordomus-literal']) {
+    const a = adapters({ workRoot: os.tmpdir() })[name];
+    const s = await a.open({ id: 'n' });
+    await s.write(1, 'Alice Smith works at Globex Corp.');
+    await s.write(2, 'Bob Jones works at Initech.');
+    if (name === 'majordomus-literal') {
+      const got = await s.read('Globex');
+      assert.deepEqual(got.memories.map((m) => m.seq), [1], name);
+      assert.deepEqual(got.trace.terms, ['Globex']);
+    } else {
+      // both writes match "work"; the one matching the name too ranks first and both are
+      // handed over in write order
+      const got = await s.read('Where does Alice Smith work?');
+      assert.deepEqual(got.memories.map((m) => m.seq), [1, 2], name);
+      assert.deepEqual(got.trace.terms, ['Alice', 'Smith', 'work']);
+      assert.equal(got.trace.matched, 2);
+    }
+    // only the records are staged, so the skeleton init wrote is not a source
+    const staged = execFileSync('git', ['diff', '--cached', '--name-only'], { cwd: s.dir, env: isolatedEnv(), encoding: 'utf8' });
+    assert.deepEqual(staged.trim().split('\n').map((f) => path.basename(f)), ['w0001.md', 'w0002.md']);
+    assert.deepEqual((await s.read('reproduce')).trace.foreign_results, 0);
+    // once it is staged, its documents answer a word like this one, and are not memories
+    execFileSync('git', ['add', '-A'], { cwd: s.dir, env: isolatedEnv() });
+    const foreign = await s.read('reproduce');
+    assert.ok(foreign.trace.foreign_results > 0, name);
+    assert.deepEqual(foreign.memories, []);
+    await s.close();
+    assert.equal(fs.existsSync(s.dir), false);
+  }
+});
+
+test('the structured store folds each write into one state and loses a write visibly', async () => {
+  assert.deepEqual(parseState('```json\n{"a": 1}\n```'), { a: 1 });
+  assert.throws(() => parseState('3'), /not an object/);
+  assert.throws(() => parseState('prose'));
+  assert.match(structuredMessage({ schema: null, setup: null, state: {}, statement: 's' }),
+    /^Schema:\n\(none\)\n\nInstance setup:\n\(none\)\n\nCurrent state:\n\{\}\n\nStatement:\ns$/);
+  const seen = [];
+  let fail = false;
+  const transport = {
+    name: 't',
+    async call({ model, system, message }) {
+      seen.push({ model, system, message });
+      if (fail) return { text: 'not json', usage: { input_tokens: 1, output_tokens: 1, cost_usd: 0.5, models: ['m'] } };
+      const n = seen.length;
+      return { text: JSON.stringify({ writes: n }), usage: { input_tokens: 2, output_tokens: 3, cost_usd: 0.25, models: ['m'] } };
+    },
+  };
+  assert.equal(adapters().structured, undefined);
+  const a = adapters({ transport, structuredModel: 'model-x' })['structured-store'];
+  assert.match(a.description, /model-x/);
+  const s = await a.open({ id: 'x', schema: 'objects: {}' });
+  assert.deepEqual(await s.write(0, 'Split evenly.'), { latency_ms: 0 });
+  const w = await s.write(1, 'Alice joined.');
+  assert.deepEqual(w.usage, { input_tokens: 2, output_tokens: 3, cost_usd: 0.25, models: ['m'] });
+  assert.equal(seen[0].model, 'model-x');
+  assert.match(seen[0].system, /structured memory store/);
+  assert.match(seen[0].message, /objects: \{\}[\s\S]*Split evenly\.[\s\S]*Alice joined\./);
+  fail = true;
+  const lost = await s.write(2, 'Bob left.');
+  assert.match(lost.error, /^ingest: /);
+  assert.equal(lost.usage.cost_usd, 1);
+  const got = await s.read('q');
+  assert.deepEqual(got.memories.map((m) => m.seq), [0, -1]);
+  assert.equal(got.memories[1].text, 'Structured store state (JSON): {"writes":1}');
+  await s.close();
+  const plain = await a.open({ id: 'y', schema: null });
+  assert.deepEqual((await plain.read('q')).memories.map((m) => m.seq), [-1]);
+});
+
+test('write cost counts toward the cost of a correct answer', async () => {
+  const run = realLike(await fixtureRun('full-history'), 'structured-store');
+  run.writes[0].usage = { cost_usd: 1 };
+  run.writes[1].error = 'ingest: x';
+  run.reads.forEach((r) => { r.synthesis.usage.cost_usd = 0.5; });
+  const methodology = { version: 1, taxonomy_baseline: 'full-history', dataset: { repository: 'r', url: 'u', commit: 'c' }, published: [] };
+  const [r] = buildReport([run], methodology).results;
+  assert.equal(r.cost.write_usd, 1);
+  assert.equal(r.write_errors, 1);
+  assert.equal(r.cost.per_correct_answer_usd, (1 + 1) / 2);
+});

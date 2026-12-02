@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "question": "How well does Majordomus answer questions over facts it was told, on the public xmemory datasets, scored the way xmemory scored the systems it published?",
+  "dataset": {
+    "repository": "xmemory-ai/datasets",
+    "url": "https://github.com/xmemory-ai/datasets",
+    "commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0",
+    "licence": "MIT (end_to_end, splitwise); Apache-2.0 (extraction)",
+    "prompts": "end_to_end/README.md, Appendix A (judge) and Appendix B (synthesis), read verbatim at run time"
+  },
+  "models": {
+    "synthesis": "claude-sonnet-4-6",
+    "judge": "claude-haiku-4-5",
+    "structured_store": "claude-sonnet-4-6",
+    "why": "The paper names Anthropic Sonnet 4.6 as the synthesis model for every third-party backend; the bundles name the judge BEDROCK_ANTHROPIC_MINI without a model id, read here as the Anthropic small model of the same generation. The structured-store baseline folds writes with the synthesis model."
+  },
+  "scoring": {
+    "compatible": "Per read: the judge's fact counts and false positive/negative lists through the published formulas. Aggregate: micro-averaged, true and false positives and false negatives pooled over every read (arXiv 2604.27906, section 8.3).",
+    "accuracy": "A read is correct when the judge scores precision 1 and recall 1. The Splitwise bundles name single_answer_accuracy_llm, whose prompt is not published; this is the approximation.",
+    "strict": "Normalised literal equality of label and prediction, list order ignored, no semantic latitude and no credit for a superset. Reported beside the compatible score, never folded into it.",
+    "hallucination": "Share of reads in which the judge found at least one false positive.",
+    "cost": "Cost per correct answer: what the system under test spent (synthesis, and model-assisted writes where an adapter makes them) over the reads the judge scored exactly right. The judge is evaluation and is reported apart."
+  },
+  "adapters": {
+    "majordomus-terms": "Majordomus native, with the adapter's query plan: one knowledge search per content term of the question.",
+    "majordomus-literal": "Majordomus native as shipped: one knowledge search for the question verbatim.",
+    "bm25": "Independent plain-text retrieval baseline over the same writes.",
+    "full-history": "Every write handed to synthesis: no retrieval; the ceiling of a retrieval layer under the same synthesis and judge. Not an oracle: it never sees a label.",
+    "structured-store": "LLM-assisted structured reference store, not Majordomus: the synthesis model folds each write into one JSON state of typed objects and relations under the published schema, and a read hands that state to synthesis. Its write cost counts toward its cost per correct answer."
+  },
+  "taxonomy_baseline": "full-history",
+  "known_gaps": [
+    "xmemory's own pipeline (schema-driven extraction into typed objects) is not public and is not run; its numbers below are as published.",
+    "The judge model behind BEDROCK_ANTHROPIC_MINI and the temperatures are not published; claude -p uses the provider's defaults.",
+    "The structured extraction dataset is not run: Majordomus has no capability that extracts a document into a schema, and running a model alone would measure the model, not Majordomus.",
+    "The published end-to-end run count is not stated; runs here are repeated to report variance."
+  ],
+  "published": [
+    {
+      "benchmark": "End-to-end memory (four domains, LLM judge)",
+      "source": "arXiv 2604.27906 v3, table 8",
+      "columns": [
+        "precision",
+        "recall",
+        "f1"
+      ],
+      "rows": [
+        {
+          "system": "xmemory",
+          "precision": 99.15,
+          "recall": 95.12,
+          "f1": 97.1
+        },
+        {
+          "system": "Mem0 (no graph)",
+          "precision": 89.08,
+          "recall": 85.48,
+          "f1": 87.24
+        },
+        {
+          "system": "Mem0 (graph)",
+          "precision": 88.24,
+          "recall": 84.0,
+          "f1": 86.07
+        },
+        {
+          "system": "Cognee",
+          "precision": 86.18,
+          "recall": 86.18,
+          "f1": 86.18
+        },
+        {
+          "system": "Supermemory",
+          "precision": 80.49,
+          "recall": 80.49,
+          "f1": 80.49
+        },
+        {
+          "system": "Zep",
+          "precision": 77.44,
+          "recall": 83.06,
+          "f1": 80.16
+        }
+      ]
+    },
+    {
+      "benchmark": "Splitwise ledger (single answer, LLM judge)",
+      "source": "arXiv 2604.27906 v3, table 9",
+      "columns": [
+        "accuracy"
+      ],
+      "rows": [
+        {
+          "system": "xmemory",
+          "accuracy": 95.2
+        },
+        {
+          "system": "Supermemory",
+          "accuracy": 73.75
+        },
+        {
+          "system": "Cognee",
+          "accuracy": 68.0
+        },
+        {
+          "system": "Mem0 (graph)",
+          "accuracy": 59.1
+        },
+        {
+          "system": "Mem0 (no graph)",
+          "accuracy": 54.9
+        },
+        {
+          "system": "Zep",
+          "accuracy": 25.7
+        }
+      ]
+    },
+    {
+      "benchmark": "Structured extraction (insurance claims, 10 runs)",
+      "source": "arXiv 2604.27906 v3, tables 5 and 6",
+      "columns": [
+        "field_f1",
+        "object_accuracy"
+      ],
+      "rows": [
+        {
+          "system": "xmemory with LLM judge in the loop",
+          "field_f1": 97.53,
+          "object_accuracy": 90.42
+        },
+        {
+          "system": "xmemory",
+          "field_f1": 96.97,
+          "object_accuracy": 86.61
+        },
+        {
+          "system": "Sonnet 4.6 alone",
+          "field_f1": 96.4,
+          "object_accuracy": 83.56
+        }
+      ]
+    }
+  ]
+}
