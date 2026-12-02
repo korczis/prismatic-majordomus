@@ -1,0 +1,34 @@
+id: I4851
+milestone: architecture-is-enforced
+title: "The release follow-up records of 2026-10-13 (I2639-I2643) land or are retired"
+slug: the-release-follow-up-records-land-or-retire
+priority: p3
+profile: implementation
+parallel_safe: true
+objective: "Each stranded branch below and the ids it carries (I2639, I2640, I2641, I2642, I2643) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason."
+why: "Found by the .ai-unfinished lane of the landing seat on 2026-11-29 (owner order \"dotahuj .ai/ nedokoncene\"): the handover record(s) 20261013T132822Z name this work as their next action. The commits reach no merged pull request, no open pull request carries them, and I2639-I2643 have records only on the branch. The sessions that wrote them are gone, so nothing in the plan says the work exists. The next action they wrote was: Land chore/the-release-follow-ups-are-issues at a free landing claim."
+current_state: "Measured at origin/master 54fcf798031 on 2026-11-29. Stranded work: chore/the-release-follow-ups-are-issues (head 5ac9ea7a3f1, 1987 commits behind origin/master 54fcf798031). No open pull request names these branches or ids (gh pr list), and none of their commits is on master."
+desired_state: "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept."
+scope:
+  - ".ai/repo/project/issues/I2639.yaml"
+  - ".ai/repo/project/issues/I2640.yaml"
+  - ".ai/repo/project/issues/I2641.yaml"
+  - ".ai/repo/project/issues/I2642.yaml"
+  - ".ai/repo/project/issues/I2643.yaml"
+  - ".ai/repo/project/issues/I4851.yaml"
+non_scope:
+  - "Deleting any branch, worktree or rescue ref"
+  - "Force-pushing any head"
+  - "Work an open pull request, a train or a board claim already carries"
+depends_on: []
+acceptance_criteria:
+  - "chore/the-release-follow-ups-are-issues: either an open or merged pull request carries its work from current master, or a refs/rescue/ ref on origin holds its head and the reason it is retired is written in this issue's evidence"
+  - "Each of I2639, I2640, I2641, I2642, I2643 has a record on master whose status is DONE (with the landing commit) or CANCELLED (with the reason), so no id lives only on a branch"
+  - "No branch is deleted and no head is force-pushed"
+validation:
+  - "bin/majordomus plan validate"
+  - "gh pr list --state all --search \"I4851\""
+evidence_required:
+  - "the_release_follow_up_records_land_or_retire"
+serves: []
+created_at: 2026-11-29

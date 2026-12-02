@@ -24,9 +24,9 @@ satisfaction:
     evidence: command
     ref: "majordomus intent explain nothing-in-the-mesh-waits-on-something-dead"
   - id: host-lists-its-runtimes
-    criterion: "On a host with no checkout open, one command lists every Majordomus runtime of that user with version and repository (planned proof: case_a_host_lists_its_runtimes, numbered with scripts/case-numbers (I3184))"
-    evidence: command
-    ref: "majordomus intent explain nothing-in-the-mesh-waits-on-something-dead"
+    criterion: "On a host with no checkout open, one command lists every Majordomus runtime of that user with version and repository (case 4665 of I3184)"
+    evidence: test
+    ref: test/cases/4665_a_host_lists_its_runtimes.sh
   - id: assigned-work-returns
     criterion: "Work offered to a peer under a fenced lease reaches only a peer whose declared capabilities and execution profile satisfy it, is refused with the missing one otherwise, and returns, saying so, when its lease is lost (planned proof: majordomus intent explain nothing-in-the-mesh-waits-on-something-dead)"
     evidence: command

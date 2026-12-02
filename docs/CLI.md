@@ -332,6 +332,37 @@ INFO overlap  ../wt-alice-oauth-refresh claims lib/auth/oauth — contained by y
 next: worker reads AGENTS.md; checkpoint every 15m; majordomus check
 ```
 
+## `majordomus scope widen <paths>`
+
+Add paths to the active task's scope. The task keeps its id (I2114).
+
+**Arguments:** one or more paths, comma- or space-separated. `--because "<reason>"`
+required. `--by <string>` free-form, default `$USER`.
+
+**Reads:** `state/current.yaml`, policy, git state.
+**Writes:** `state/current.yaml` and one `task.scope_widened` line to `state/ledger.jsonl`.
+
+**Behaviour:**
+- Refuses (`12`) when this checkout has no task of its own, or its task is not active.
+- Refuses (`2`) without `--because`, without a path, or with a path `start --scope` would
+  refuse: the same normalisation and the same context judgement admit both.
+- Leaves out a path the scope already contains, saying so. A call that adds nothing writes
+  nothing and exits `0`.
+- Appends the new paths under `scope:` and records `scope_widened_at`, `scope_widened_by`
+  and `scope_widened_because`, replacing those of an earlier widening; the ledger keeps
+  every widening. Nothing is ever removed from a scope.
+- Reports overlap of the added paths with other worktrees' active tasks, as `start` does.
+- On a running mesh, releases the task's claim and claims its whole scope again, so no
+  linked runtime keeps reading the narrower claim. Silent when no server answers; `check`
+  claims the scope once one does.
+- Every other word under `majordomus scope` is the executable's (the repository scope,
+  read only); the launcher hands `widen` alone to the shell tool.
+
+```
+$ majordomus scope widen README.md --because "the roadmap gate wants a line"
+widened t-20261027091637-9b83  added=README.md  scope=lib,docs,README.md
+```
+
 ## `majordomus check`
 
 Is the current task consistent with policy, scope, and state? Read-only.
@@ -667,6 +698,25 @@ repository, two workers were writing to it, and no timestamp separates them, so 
 episode's envelope claimed the other's tasks, checkpoints and handovers. A line with no
 session belongs to no episode — sessions are optional, and work done outside one is
 attributed to nobody rather than to whoever had a session open nearby.
+
+**What attribution guarantees, and what it does not (ADR 0164).** Every durable record
+(a decision, a question opened or resolved, a checkpoint, `check --checkpoint`, a handover,
+`knowledge observe`) carries the session that ran the command. That session is the
+caller's own episode, found by the identity the caller supplies: the provider session a
+hook names, `MAJORDOMUS_PROVIDER_SESSION`, or the session variable the provider's
+lifecycle adapter declares (`CLAUDE_CODE_SESSION_ID` for Claude Code). When the caller supplies no identity, the one open episode of the checkout is used.
+When several are open, the record names none rather than the last one opened. An identity
+that names no open episode also names none. A record relates the active task unless a
+different episode that is still open opened that task; then it is still written, with no
+task. `lib/common.sh` (`mj_record_attribution`) prepares this once per record, and
+`test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh` proves it.
+
+The identity is **supplied, never verified**. Majordomus records the session it was told
+about; it does not authenticate the worker behind it, and nothing here proves who a worker
+was. A process that sets another session's variable is attributed to that session. With no
+episode open at all, two workers cannot be told apart, and the active task is treated as
+the caller's. Read a record's `session` as "the session the tool was told wrote this", not
+as proof of authorship.
 
 `--outcome` takes `closed` or `interrupted`. Both are self-reported and neither is
 verified; `interrupted` exists because "this episode was cut short and its records may be
@@ -1967,7 +2017,15 @@ majordomus plan done <id>        record completion
 
 **Options:** `--json` on the read subcommands a surface consumes; `--milestone <id>` to
 restrict `list`, `ready`, `blocked`, `waves` and `graph`; `--covers`, `--type`, `--command`,
-`--result` and `--artifact` on `evidence`.
+`--result`, `--artifact` and `--commit` on `evidence`.
+
+`evidence` records HEAD as the entry's `commit:` unless `--commit <rev>` names one (I4410):
+the revision is resolved to its full name and recorded only when the trunk's remote-tracking
+branch (`refs/remotes/<remote>/HEAD`) reaches it. A commit the trunk does not reach exits
+`15`, naming the commit and the trunk ref; a shallow clone, or a repository with no
+`refs/remotes/<remote>/HEAD`, exits `15` with the reason; a revision that names no commit
+exits `2`. A refusal writes nothing. The `plan_evidence` ledger event carries `commit` and
+`commit_source` (`named` or `head`).
 
 **Behaviour:**
 - No status is stored anywhere. `BLOCKED`, `READY`, `ACTIVE`, `VERIFY`, `DONE` and

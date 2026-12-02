@@ -215,6 +215,15 @@
       "status": "inspect"
     },
     {
+      "id": "command:scope",
+      "kind": "command",
+      "label": "majordomus scope",
+      "summary": "Add paths to the active task's scope, keeping its id, and say who widened it and why.",
+      "route": "/commands/scope/",
+      "source": "share/commands.yaml",
+      "status": "work"
+    },
+    {
       "id": "command:search",
       "kind": "command",
       "label": "majordomus search",
@@ -570,14 +579,14 @@
       "id": "kind:claim",
       "kind": "kind",
       "label": "claim",
-      "summary": "250 object(s) of the layer",
+      "summary": "251 object(s) of the layer",
       "source": "share/kinds.yaml"
     },
     {
       "id": "kind:command",
       "kind": "kind",
       "label": "command",
-      "summary": "31 object(s) of the layer",
+      "summary": "32 object(s) of the layer",
       "source": "share/kinds.yaml"
     },
     {
@@ -591,7 +600,7 @@
       "id": "kind:critique",
       "kind": "kind",
       "label": "critique",
-      "summary": "41 object(s) of the layer",
+      "summary": "44 object(s) of the layer",
       "source": "share/kinds.yaml"
     },
     {
@@ -619,7 +628,7 @@
       "id": "kind:document",
       "kind": "kind",
       "label": "document",
-      "summary": "362 object(s) of the layer",
+      "summary": "363 object(s) of the layer",
       "source": "share/kinds.yaml"
     },
     {
@@ -647,21 +656,21 @@
       "id": "kind:intent",
       "kind": "kind",
       "label": "intent",
-      "summary": "46 object(s) of the layer",
+      "summary": "48 object(s) of the layer",
       "source": "share/kinds.yaml"
     },
     {
       "id": "kind:issue",
       "kind": "kind",
       "label": "issue",
-      "summary": "1336 object(s) of the layer",
+      "summary": "1405 object(s) of the layer",
       "source": "share/kinds.yaml"
     },
     {
       "id": "kind:knowledge",
       "kind": "kind",
       "label": "knowledge",
-      "summary": "233 object(s) of the layer",
+      "summary": "240 object(s) of the layer",
       "source": "share/kinds.yaml"
     },
     {
@@ -675,7 +684,7 @@
       "id": "kind:milestone",
       "kind": "kind",
       "label": "milestone",
-      "summary": "120 object(s) of the layer",
+      "summary": "122 object(s) of the layer",
       "source": "share/kinds.yaml"
     },
     {
@@ -717,7 +726,7 @@
       "id": "kind:rule",
       "kind": "kind",
       "label": "rule",
-      "summary": "192 object(s) of the layer",
+      "summary": "194 object(s) of the layer",
       "source": "share/kinds.yaml"
     },
     {
@@ -752,7 +761,7 @@
       "id": "kind:use-case",
       "kind": "kind",
       "label": "use-case",
-      "summary": "49 object(s) of the layer",
+      "summary": "50 object(s) of the layer",
       "source": "share/kinds.yaml"
     },
     {
@@ -1436,6 +1445,11 @@
       "kind": "exposed_through"
     },
     {
+      "source": "command:scope",
+      "target": "surface:cli",
+      "kind": "exposed_through"
+    },
+    {
       "source": "command:search",
       "target": "surface:cli",
       "kind": "exposed_through"
@@ -2003,6 +2017,11 @@
     {
       "source": "feature:finish-contract",
       "target": "command:question",
+      "kind": "made_of"
+    },
+    {
+      "source": "feature:finish-contract",
+      "target": "command:scope",
       "kind": "made_of"
     },
     {
@@ -4107,8 +4126,8 @@
     }
   ],
   "metadata": {
-    "nodes": 154,
-    "edges": 556,
+    "nodes": 155,
+    "edges": 558,
     "acyclic": false,
     "truncated": false
   },
