@@ -813,10 +813,12 @@ fn forge_landing(
         let &(time, _) = times.get(pr.head_sha.as_str())?;
         return Some((pr.head_sha.clone(), time, None));
     };
-    let own = match merged_heads.get(merge) {
-        None => true,
-        Some(heads) => !shared.contains(merge) && heads.as_slice() == [pr.head_sha.as_str()],
-    };
+    // a commit the forge names for several pull requests is a combined top's, merge or not
+    // (a top that landed by fast-forward is its tip, often a derive commit)
+    let own = !shared.contains(merge)
+        && merged_heads
+            .get(merge)
+            .is_none_or(|heads| heads.as_slice() == [pr.head_sha.as_str()]);
     if own {
         return Some((merge.to_string(), time, first.cloned()));
     }
@@ -829,6 +831,20 @@ fn forge_landing(
         .and_then(|f| merge_base(f, &pr.head_sha))
         .filter(|base| *base != pr.head_sha);
     Some((pr.head_sha.clone(), time, base))
+}
+
+/// Add `m` to the commits naming an issue unless the same commit, read against the same
+/// parent, is already there. A train member's head is often named by its own subject too,
+/// read against its parent (its last commit alone); the pull request read from where its
+/// branch left the trunk is another reading of that commit, and dropping it would judge the
+/// whole pull request by a last commit that only re-derived (I4951).
+fn name_once(named: &mut Vec<(MergeCommit, &'static str)>, m: MergeCommit, via: &'static str) {
+    if !named
+        .iter()
+        .any(|(n, _)| n.commit == m.commit && n.parent == m.parent)
+    {
+        named.push((m, via));
+    }
 }
 
 /// For each commit reachable from the releases, the first release (in version order) that
@@ -1261,21 +1277,15 @@ pub(crate) fn infer(
                 continue;
             };
             for (id, _) in ids {
-                let named = merges.entry(id).or_default();
-                if named.iter().any(|(m, _)| m.commit == commit) {
-                    continue;
-                }
-                named.push((
-                    MergeCommit {
-                        commit: commit.clone(),
-                        time,
-                        pull_request: Some(pr.number),
-                        branch: Some(pr.head_ref.clone()),
-                        title: Some(pr.title.clone()),
-                        parent: parent.clone(),
-                    },
-                    "forge_title",
-                ));
+                let landed = MergeCommit {
+                    commit: commit.clone(),
+                    time,
+                    pull_request: Some(pr.number),
+                    branch: Some(pr.head_ref.clone()),
+                    title: Some(pr.title.clone()),
+                    parent: parent.clone(),
+                };
+                name_once(merges.entry(id).or_default(), landed, "forge_title");
             }
         }
     }
@@ -1831,6 +1841,20 @@ mod tests {
             (base.clone(), train_time, None),
             "a member the trunk already held is no empty change, and never planning"
         );
+        let tip: BTreeSet<&str> = [squash.as_str()].into();
+        assert_eq!(
+            forge_landing(
+                &merged_pr(9, &alone, &squash),
+                &times,
+                &h.merged_heads,
+                &tip,
+                merge_base
+            )
+            .unwrap(),
+            (alone.clone(), times[squash.as_str()].0, None),
+            "a commit the forge names for several pull requests is a top's even when it is no \
+             merge, and a member it already held is never planning"
+        );
         let own_alone: BTreeSet<&str> = BTreeSet::new();
         assert_eq!(
             forge_landing(
@@ -1861,6 +1885,37 @@ mod tests {
              delivered; and one commit's verdict against one parent is not its verdict \
              against another"
         );
+    }
+
+    #[test]
+    fn a_members_last_commit_does_not_hide_the_pull_request_it_ends() {
+        // a pull request whose last commit only re-derives and names the issue in its subject,
+        // landed in a combined top: the subject reads the last commit, the forge's title the
+        // whole pull request, and the pull request delivered
+        let at = |parent: &str, pull_request: Option<u64>| MergeCommit {
+            commit: "head".into(),
+            time: 5,
+            pull_request,
+            branch: None,
+            title: Some("chore: derive (I0001)".into()),
+            parent: Some(parent.into()),
+        };
+        let mut named = Vec::new();
+        name_once(&mut named, at("head^", None), "subject");
+        name_once(&mut named, at("base", Some(7)), "forge_title");
+        name_once(&mut named, at("base", Some(7)), "forge_title");
+        assert_eq!(
+            named.len(),
+            2,
+            "one reading per parent, never the same one twice"
+        );
+        let mut e = evidence();
+        e.merges.insert("I0001".into(), named);
+        e.planning = [("head".to_string(), "head^".to_string())].into();
+        let d = assess(&issue("I0001", ""), &e);
+        assert_eq!(d.stage, DeliveryStage::Merged);
+        assert_eq!(d.merged.unwrap().pull_request, Some(7));
+        assert_eq!(d.planned.unwrap().via, "subject");
     }
 
     #[test]
