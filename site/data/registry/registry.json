@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "7451c98958f1eeff23f8bb3f21141e9dcef7781d3b74a4fa2b5c20a6f5500459",
+    "fingerprint": "b254c2c532b77eae2a960143d04cd4d6ea81812ec3cd4f7cc711e3744311a782",
     "summary": {
-      "total": 4248,
+      "total": 4254,
       "builtin": 235,
-      "declarative": 4013,
+      "declarative": 4019,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 4013
+        "resource": 4019
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 4023
+        "implemented": 4029
       },
       "mcp_tools": 219,
-      "mcp_resources": 4071,
+      "mcp_resources": 4077,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100144,7 +100144,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 240,
+        "capabilities": 246,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "5b2b49592347270f3e8df2d1c039a74e07b702e3f0ed1ce0c28ec5638ec26eeb",
+    "fingerprint": "a6e4265b35c75c6830739c0d79159aa2757dba9f8b3ed7003addc652c8781cb7",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100887,7 +100887,7 @@
       "implementation": 55,
       "intent": 48,
       "issue": 1404,
-      "knowledge": 240,
+      "knowledge": 246,
       "mesh-declaration": 1,
       "milestone": 122,
       "moment": 38,
@@ -130050,6 +130050,96 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/s-20261101044146-a241-2e54137a1f42",
+        "kind": "knowledge",
+        "identity": "s-20261101044146-a241-2e54137a1f42",
+        "title": "A pre-push of train 13d (2026-11-01) printed 'scripts/ci-plan: line 457: printf: write error: Broken pipe' and the push exited 141; a retry pushed. ci-plan sets -eu without pipefail, so that pipeline cannot fail on its own and scripts/ci/pipefail-check does not examine it; what returned 141 is not established. Undecided: recorded so a second occurrence can be correlated.",
+        "description": "Observed as friction about scripts/ci-plan in episode s-20261101044146-a241.",
+        "path": ".ai/repo/knowledge/candidates/s-20261101044146-a241-2e54137a1f42.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1325,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261101044146-a241-5af28ee69f14",
+        "kind": "knowledge",
+        "identity": "s-20261101044146-a241-5af28ee69f14",
+        "title": "collision-check --added examines only paths a head adds, so two branches rewriting the same existing file (pull request 2741 and I4400, both on site/charts.js and share/design/figure.css, two days apart) and two branches declaring the same flag (pull request 2748 and I4268, evidence --run-gates) passed it; each was found only when a train was composed. Being fixed under I3974 on feature/one-number-and-one-flag-are-claimed-once-2 (revived 2026-12-02 from pull request 2840, closed stale 2026-11-28).",
+        "description": "Observed as defect about scripts/collision-check in episode s-20261101044146-a241.",
+        "path": ".ai/repo/knowledge/curated/s-20261101044146-a241-5af28ee69f14.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2371,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261101044146-a241-5ed739361aee",
+        "kind": "knowledge",
+        "identity": "s-20261101044146-a241-5ed739361aee",
+        "title": "the_socket_says_where_a_request_came_from failed with WouldBlock in two full runs on a build host at load average 12 (cargo test --tests and llvm-cov, train 13d, 2026-11-01) and passed 3 of 3 runs alone; cases 1086 and 3861, which also call over a non-loopback address, failed in the same host's pre-push. A test that posts to the host's own LAN address with a 10 s timeout measures the host's load and network, and its failure kept the train's coverage unmeasured.",
+        "description": "Observed as friction about apps/majordomus-cli/tests/remote_callers.rs in episode s-20261101044146-a241.",
+        "path": ".ai/repo/knowledge/candidates/s-20261101044146-a241-5ed739361aee.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1649,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261101044146-a241-66280d0db827",
+        "kind": "knowledge",
+        "identity": "s-20261101044146-a241-66280d0db827",
+        "title": "A merge of master into a pull request branch is refused by the commit hook in two alternating ways: scripts/derive's merge-aware stage A writes a changelog that generate --check, judging from the old head's history, calls stale; and majordomus generate alone leaves site/data stale. What committed it (#2414, 2026-11-01): majordomus generate, then scripts/generate-site-data, then majordomus generate again, commit, then scripts/derive on the committed merge and a second commit. Owned by I4513 (pull request 2759).",
+        "description": "Observed as workaround about gate:pages in episode s-20261101044146-a241.",
+        "path": ".ai/repo/knowledge/curated/s-20261101044146-a241-66280d0db827.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2212,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261101044146-a241-662a9b4f0fc9",
+        "kind": "knowledge",
+        "identity": "s-20261101044146-a241-662a9b4f0fc9",
+        "title": "Step 1 says to pass the key that ls .ai/local/state/sessions-open/ lists as MJ_SESSION_KEY; it lists a file name ending in .yaml, and observe refuses that key (adr-0118, no episode open for provider session <key>.yaml) until the suffix is dropped (2026-11-01). The step should say the key is the file name without .yaml.",
+        "description": "Observed as friction about .ai/repo/skills/evolve/SKILL.md in episode s-20261101044146-a241.",
+        "path": ".ai/repo/knowledge/curated/s-20261101044146-a241-662a9b4f0fc9.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1699,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261101044146-a241-7d519c68a210",
+        "kind": "knowledge",
+        "identity": "s-20261101044146-a241-7d519c68a210",
+        "title": "A dry run of 'majordomus prs repair <n>' on one pull request ran over 10 minutes with no output on 2026-11-01 (972 unmerged branches), so the repair lane fell back to git merge-tree, which classified 20 pull requests in about a minute. The decision of 2026-11-01 makes prs repair (I3903) the owner of drift repair only after it answers within seconds.",
+        "description": "Observed as defect about command:prs.repair in episode s-20261101044146-a241.",
+        "path": ".ai/repo/knowledge/curated/s-20261101044146-a241-7d519c68a210.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1864,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/s-20261103014800-e1b0-11e9357c5980",
         "kind": "knowledge",
         "identity": "s-20261103014800-e1b0-11e9357c5980",
@@ -138439,7 +138529,7 @@
         "path": ".ai/repo/skills/evolve/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 16018,
+        "bytes": 16123,
         "tags": [
           "knowledge",
           "review",
@@ -143061,7 +143151,7 @@
         "identity": "test/cases/566_the_collision_guard_has_a_caller.sh",
         "path": "test/cases/566_the_collision_guard_has_a_caller.sh",
         "source_class": "case",
-        "bytes": 12902
+        "bytes": 34061
       },
       {
         "uri": "majordomus://test/test/cases/569_independent_of_prismatic.sh",
@@ -145215,7 +145305,7 @@
       "identity": [
         "id"
       ],
-      "objects": 240
+      "objects": 246
     },
     {
       "name": "mesh-declaration",
