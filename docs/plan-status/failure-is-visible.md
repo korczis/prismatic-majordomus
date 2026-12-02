@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [failure-is-visible](https://majordomus.dev/plan/failure-is-visible/) | ACTIVE | 5/8 | 3 | 0 | 0 | 0 | 0 | A client can tell running from ready from mesh-healthy from degraded on one endpoint; no client can hold a worker past a declared deadline; each failure class in a published table names its test or its stated limitation. |
+| [failure-is-visible](https://majordomus.dev/plan/failure-is-visible/) | ACTIVE | 6/8 | 2 | 0 | 0 | 0 | 0 | A client can tell running from ready from mesh-healthy from degraded on one endpoint; no client can hold a worker past a declared deadline; each failure class in a published table names its test or its stated limitation. |
 
 ## Issues
 
@@ -21,7 +21,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I2731](https://majordomus.dev/plan/i2731/) | DONE | 0 | — | Every failure class in the published failure table names its test or its stated limitation |
 | [I2827](https://majordomus.dev/plan/i2827/) | DONE | 0 | — | A tool written a moment ago is run once its writer lets go |
 | [I3310](https://majordomus.dev/plan/i3310/) | READY | 0 | — | majordomus start refuses a task, owner or reason that the task record cannot hold, and writes nothing |
-| [I4323](https://majordomus.dev/plan/i4323/) | READY | 0 | — | A full disk is one finding in doctor and in the pre-commit hook, and no check it breaks prescribes majordomus update |
+| [I4323](https://majordomus.dev/plan/i4323/) | DONE | 0 | — | A full disk is one finding in doctor and in the pre-commit hook, and no check it breaks prescribes majordomus update |
 | [I4584](https://majordomus.dev/plan/i4584/) | READY | 0 | — | A long-lived shell wait loop on a shared machine is a finding doctor names with its size, and an agent brief forbids one |
 
 ## Findings
@@ -30,7 +30,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|
 | WARN | `scope_conflict` | `I3310` | shares lib/common.sh with I4259; they may not run concurrently |
 | WARN | `scope_conflict` | `I3310` | shares docs/CLI.md with I4306; they may not run concurrently |
-| WARN | `scope_conflict` | `I3310` | shares lib/common.sh with I4323; they may not run concurrently |
 | WARN | `scope_conflict` | `I3310` | shares docs/CLI.md with I4329; they may not run concurrently |
 | WARN | `scope_conflict` | `I3310` | shares lib/common.sh with I4333; they may not run concurrently |
 | WARN | `scope_conflict` | `I3310` | shares docs/CLI.md with I4357; they may not run concurrently |
@@ -64,33 +63,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3310` | shares docs/CLI.md with I4852; they may not run concurrently |
 | WARN | `scope_conflict` | `I3310` | shares lib/common.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I3310` | shares lib/common.sh with I4914; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/common.sh with I4333; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4336; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/common.sh with I4411; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/common.sh with I4413; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/common.sh with I4415; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4416; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4418; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/common.sh with I4461; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/common.sh with I4467; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4468; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4584; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4668; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4669; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4671; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4673; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4674; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4706; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/common.sh with I4741; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/common.sh with I4753; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4781; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4783; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/common.sh with I4789; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4793; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4805; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4850; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/common.sh with I4865; they may not run concurrently |
-| WARN | `scope_conflict` | `I4323` | shares lib/common.sh with I4914; they may not run concurrently |
 | WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I4671; they may not run concurrently |
