@@ -32,7 +32,7 @@ Since I4618 the resolver asks those worktrees before it refuses: after the tree'
 
 ## At most five builds at once
 
-A build that is truly needed still asks the machine first. Clause 7 of the rule [project.the-cooperation-model-is-the-owners-word](@/rules/project-the-cooperation-model-is-the-owners-word-3.md) allows at most five builders on one machine, and since I3825 that is a count rather than a number each session has to remember. Before a build starts, the guard counts the cargo processes of the machine that compile, treating a cargo started by a counted one as the same build. At five, it refuses, lists the builds that are running, and names the two ways forward: wait for one to finish, or run the derive elsewhere. `MAJORDOMUS_MAX_BUILDERS=0` disables the count, and a CI runner, which runs one job's build at a time, is not counted. Case 3825 proves it.
+A build that is truly needed still asks the machine first. Clause 7 of the rule [project.the-cooperation-model-is-the-owners-word](@/rules/project-the-cooperation-model-is-the-owners-word-4.md) allows at most five builders on one machine, and since I3825 that is a count rather than a number each session has to remember. Before a build starts, the guard counts the cargo processes of the machine that compile, treating a cargo started by a counted one as the same build. At five, it refuses, lists the builds that are running, and names the two ways forward: wait for one to finish, or run the derive elsewhere. `MAJORDOMUS_MAX_BUILDERS=0` disables the count, and a CI runner, which runs one job's build at a time, is not counted. Case 3825 proves it.
 
 ## The derive goes elsewhere
 

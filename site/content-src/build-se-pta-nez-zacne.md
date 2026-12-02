@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "a-build-asks-before-it-starts/"
-source_digest = "6ee41ceb58e951f8d26a4c9faf08e37db6ad8907a2f27c55b4e0f69cd5a88d33"
+source_digest = "133df26bab10d760e71db27007e0ccb343279e7a485e5c360d1fc1b61d650032"
 related = ["uspora-se-meri-netvrdi/", "pochybnost-rozhodne-experiment/"]
 [extra.translations]
 en = "a-build-asks-before-it-starts/"
@@ -33,7 +33,7 @@ Od I4618 se resolver ptá těch worktree dřív, než odmítne: po vlastním spu
 
 ## Nejvýš pět buildů najednou
 
-Build, který je opravdu potřeba, se stroje stejně nejdřív zeptá. Klauzule 7 pravidla [project.the-cooperation-model-is-the-owners-word](@/rules/project-the-cooperation-model-is-the-owners-word-3.md) povoluje na jednom stroji nejvýš pět builderů a od I3825 je to počet, ne číslo, které si každá session musí pamatovat. Než build začne, strážce spočítá cargo procesy stroje, které kompilují, a cargo spuštěné započítaným cargem bere jako tentýž build. Při pěti odmítne, vypíše běžící buildy a jmenuje dvě cesty dál: počkat, až jeden skončí, nebo spustit derive jinde. `MAJORDOMUS_MAX_BUILDERS=0` počítání vypne a runner CI, který staví vždy jen build jednoho jobu, se nepočítá. Dokazuje to case 3825.
+Build, který je opravdu potřeba, se stroje stejně nejdřív zeptá. Klauzule 7 pravidla [project.the-cooperation-model-is-the-owners-word](@/rules/project-the-cooperation-model-is-the-owners-word-4.md) povoluje na jednom stroji nejvýš pět builderů a od I3825 je to počet, ne číslo, které si každá session musí pamatovat. Než build začne, strážce spočítá cargo procesy stroje, které kompilují, a cargo spuštěné započítaným cargem bere jako tentýž build. Při pěti odmítne, vypíše běžící buildy a jmenuje dvě cesty dál: počkat, až jeden skončí, nebo spustit derive jinde. `MAJORDOMUS_MAX_BUILDERS=0` počítání vypne a runner CI, který staví vždy jen build jednoho jobu, se nepočítá. Dokazuje to case 3825.
 
 ## Derive jde jinam
 
