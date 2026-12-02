@@ -1486,6 +1486,14 @@
       "sha256": "b12127a6a52ef5932262f4ba058dc8429c00742196025d282be3bf6a23166a24"
     },
     {
+      "path": ".agents/skills/meta-proceed/SKILL.md",
+      "document": "editors/skill",
+      "format": "markdown",
+      "source": ".ai/repo/skills/meta-proceed/SKILL.md",
+      "bytes": 1081,
+      "sha256": "dd114e00af9466271f40b68313ae93ce23c5abdb3cf026ed8a2434a47ea727df"
+    },
+    {
       "path": ".agents/skills/pack-for-chatgpt/SKILL.md",
       "document": "editors/skill",
       "format": "markdown",
@@ -1588,6 +1596,14 @@
       "source": "apps/majordomus-cli/src/capability/builtin/intents.rs",
       "bytes": 1460,
       "sha256": "1426438c0af04719bac15a27c9f852a145ff9d3fda568a6c14bd637df571a242"
+    },
+    {
+      "path": ".claude/skills/meta-proceed/SKILL.md",
+      "document": "editors/skill",
+      "format": "markdown",
+      "source": ".ai/repo/skills/meta-proceed/SKILL.md",
+      "bytes": 1081,
+      "sha256": "457cb1c9ba97579f352a0e385808ec9690ccd81dc642c72220d1594eb66f1c66"
     },
     {
       "path": ".claude/skills/mj-artifacts/SKILL.md",
@@ -2428,7 +2444,7 @@
       "format": "json",
       "source": "the composed graph under site/data/publication.toml",
       "bytes": 740216,
-      "sha256": "1f6d99f177888d05d4feb9b54ba855037654bb8db2249d97620cf1781618b4ab"
+      "sha256": "972ddca60772d083ea4e651ca6041b145d62a92086194422a14d29dbf1ac0038"
     },
     {
       "path": "docs/generated/graph.json",
@@ -2436,8 +2452,8 @@
       "format": "json",
       "schema": "majordomus/capability-graph/v1",
       "source": "the composed graph of the registry and the index",
-      "bytes": 7093027,
-      "sha256": "9630085a6ed8563f89d73c0965a0fe2a89ae55c4d7f14ed7719b8ed3c6e8ec95"
+      "bytes": 7095703,
+      "sha256": "352358b3385f5b3b54f3eff019fcf19c3152d2a35ff6ef48f4e7d2a5dabadd31"
     },
     {
       "path": "docs/generated/graph.schema.json",
@@ -3485,7 +3501,7 @@
       "format": "json",
       "source": "the features, what they are made of, and the interfaces that follow, as the derived `product` graph",
       "bytes": 113274,
-      "sha256": "1dfc238b20db80fb966bc7ee3835af5ff43c102fcd011a63ede23176272a6385"
+      "sha256": "3b363382493294eae9238548d4e4f8079884ab23ca30b95ffbeab521d2cec812"
     },
     {
       "path": "site/data/registry/product.json",
@@ -3494,7 +3510,7 @@
       "schema": "majordomus-site-product/v1",
       "source": "the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology",
       "bytes": 790196,
-      "sha256": "4509aec36cf9fd8d706e271665bdc19abd95a3f4eec8621c70a2d8565807b6ce"
+      "sha256": "9dd7b5f029f028edaaa1d9c87a7eb70d07551f094233f10da3bb177b842a3975"
     },
     {
       "path": "site/data/registry/registry.json",
@@ -3502,8 +3518,8 @@
       "format": "json",
       "schema": "majordomus-site-registry/v2",
       "source": "the capability registry and the index of this repository's layer",
-      "bytes": 9450264,
-      "sha256": "bb98ddf6c7f2d40c172ad77305d33b2cd26774e698eea64df7dde1e0f2488b83"
+      "bytes": 9451592,
+      "sha256": "ee41ae97ea5c23e85267cad2a00318ca7b8fc17c088c75be8182333f6c82f07c"
     },
     {
       "path": "site/data/registry/why-graph.json",
