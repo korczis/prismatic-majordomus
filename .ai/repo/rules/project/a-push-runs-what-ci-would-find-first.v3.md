@@ -7,7 +7,7 @@ description: Before a push, the pre-push hook runs the plan's structure gates th
 statement: Push through the pre-push hook, which runs `scripts/ci/run-plan --before-push` after `finish --check` and the case-number check. A failed gate or case is named and reported, and CI holds the verdict on it, unless the push carries a train top (a ref under `refs/heads/integration/train-*` that receives a commit, the name the landing seat's procedure in docs/INTEGRATION.md gives every top), which it refuses. When no executable of the tree's generation exists, a gate whose exit 12 is the launcher's own refusal (`run: just build`) is not judged here, and a fast case that calls `rust_bin` is left out; any other exit 12, and any other case, is judged. An uncomputable plan, a failed `finish --check` and a duplicate case number refuse the push. In the commit hook, `scripts/pages current`, the worktree guard and the SSH permissions check refuse and doctor reports. A gate the step leaves out is named with its reason and left to CI. Nothing skips the step.
 status: active
 class: blocking
-depends_on: [project.the-cooperation-model-is-the-owners-word@3]
+depends_on: [project.the-cooperation-model-is-the-owners-word@4]
 tags: [ci, process]
 
 x-majordomus:
