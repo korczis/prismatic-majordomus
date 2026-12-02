@@ -507,6 +507,13 @@
     {
       "document": "editors/domain",
       "format": "markdown",
+      "path": ".claude/skills/mj-script/SKILL.md",
+      "schema": null,
+      "source": "module:script"
+    },
+    {
+      "document": "editors/domain",
+      "format": "markdown",
       "path": ".claude/skills/mj-served/SKILL.md",
       "schema": null,
       "source": "module:served"
@@ -1245,6 +1252,13 @@
       "path": "docs/generated/modules/rules.md",
       "schema": null,
       "source": "the `rules` module of the canonical Majordomus capability registry"
+    },
+    {
+      "document": "modules/script",
+      "format": "markdown",
+      "path": "docs/generated/modules/script.md",
+      "schema": null,
+      "source": "the `script` module of the canonical Majordomus capability registry"
     },
     {
       "document": "modules/served",
@@ -2946,6 +2960,13 @@
       ],
       "id": "modules/rules",
       "source": "the `rules` module of the canonical Majordomus capability registry"
+    },
+    {
+      "formats": [
+        "markdown"
+      ],
+      "id": "modules/script",
+      "source": "the `script` module of the canonical Majordomus capability registry"
     },
     {
       "formats": [

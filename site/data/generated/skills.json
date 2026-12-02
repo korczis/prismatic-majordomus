@@ -975,6 +975,13 @@
       "description": "Majordomus rules: What this test proves; Every rule against the proof there is for it; What proves this rule."
     },
     {
+      "name": "mj-script",
+      "path": ".claude/skills/mj-script/SKILL.md",
+      "kind": "domain",
+      "source": "module:script",
+      "description": "Majordomus script: List the tracked scripts; Run a tracked script."
+    },
+    {
       "name": "mj-served",
       "path": ".claude/skills/mj-served/SKILL.md",
       "kind": "domain",
@@ -1110,7 +1117,7 @@
   ],
   "claude_by_kind": {
     "command": 2,
-    "domain": 62,
+    "domain": 63,
     "skill": 10
   }
 }

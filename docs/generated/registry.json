@@ -428,6 +428,14 @@
       "capabilities": 3
     },
     {
+      "id": "script",
+      "title": "Scripts",
+      "description": "The tracked Rhai scripts of the layer run as capabilities (ADR 0069): a script under .ai/repo/scripts/ reaches the repository only through capabilities, called by the same executor every transport uses, and only those whose effect its grant admits.",
+      "stability": "experimental",
+      "source": "builtin",
+      "capabilities": 2
+    },
+    {
       "id": "served",
       "title": "Served deployments",
       "description": "Whether a deployment serves the commit it was meant to: the build identity a site serves, read from outside the way a visitor reads it, judged by commit containment and recorded so that a later reader can re-judge it. Only `served` passes; a site that could not be reached, an identity that could not be read, a build from an uncommitted tree and a served commit this clone does not hold are each an unanswered question, never a yes. Observing reaches the network and is a command of the trusted command line; reading the recorded standing is a read on every surface.",
@@ -88791,6 +88799,247 @@
         "concurrency": "unrestricted"
       },
       "source_path": "apps/majordomus-cli/src/capability/builtin/rules.rs"
+    },
+    {
+      "id": "script.list",
+      "module": "script",
+      "kind": "query",
+      "title": "List the tracked scripts",
+      "description": "Every .rhai file git tracks under .ai/repo/scripts/: the name script.run takes, the repository-relative path and the SHA-256 of the file as it is in the working tree. Reads git's index and the files; nothing runs.",
+      "input": {
+        "name": "Empty",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "No input.",
+          "title": "Empty"
+        }
+      },
+      "output": {
+        "name": "ScriptListAnswer",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "directory": {
+              "type": "string",
+              "description": "The directory the scripts are read from, repository-relative."
+            },
+            "scripts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ScriptEntry"
+              },
+              "description": "Every tracked `.rhai` file under it, in git's order."
+            }
+          },
+          "required": [
+            "directory",
+            "scripts"
+          ],
+          "description": "What `script.list` answers.",
+          "title": "ScriptListAnswer",
+          "$defs": {
+            "ScriptEntry": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The name `script.run` takes: the path under `.ai/repo/scripts/` without `.rhai`."
+                },
+                "path": {
+                  "type": "string",
+                  "description": "The repository-relative path of the file."
+                },
+                "digest": {
+                  "type": "string",
+                  "description": "`sha256:` and the hexadecimal SHA-256 of the file as it is in the working tree."
+                }
+              },
+              "required": [
+                "name",
+                "path",
+                "digest"
+              ],
+              "description": "One tracked script."
+            }
+          }
+        }
+      },
+      "provenance": {
+        "source": "builtin",
+        "module": "majordomus_cli::capability::builtin::script"
+      },
+      "exposure": {
+        "mcp": {
+          "tool": "majordomus_script_list"
+        },
+        "http": {
+          "method": "GET",
+          "path": "/api/v1/script/list"
+        },
+        "cli": {
+          "path": [
+            "script",
+            "list"
+          ]
+        }
+      },
+      "availability": "runtime",
+      "visibility": "public",
+      "stability": "experimental",
+      "tags": [
+        "script",
+        "automation"
+      ],
+      "benchmark": {
+        "policy": "required"
+      },
+      "cache": {
+        "policy": "disabled"
+      },
+      "execution": {
+        "effect": "read",
+        "cancellable": false,
+        "concurrency": "unrestricted"
+      },
+      "source_path": "apps/majordomus-cli/src/capability/builtin/script.rs"
+    },
+    {
+      "id": "script.run",
+      "module": "script",
+      "kind": "query",
+      "title": "Run a tracked script",
+      "description": "Run the Rhai script .ai/repo/scripts/<name>.rhai — only a file git tracks — over `input`, and answer its last expression with every capability call it made, in order. The script reaches the repository only through `cap(id, input)`, which calls the capability through the executor; the grant is read-only, so a call to a capability that changes anything is refused and answered `ok: false`, and the run changes nothing. A script does not call a script. The run is bounded by operation, depth and size limits and by `deadline_ms`, and stops at its next operation when its execution is cancelled. An error names the file, line and column: a name that resolves to no tracked script is not_found, a script that throws, runs out of time or is cancelled is refused, and a script that does not compile is internal.",
+      "input": {
+        "name": "ScriptRunInput",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "The script's name under `.ai/repo/scripts/`, without its `.rhai` extension\n(`repository-probe`, `scoring`). Only a file git tracks there runs."
+            },
+            "input": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "What the script sees as its constant `input`; an empty object when absent.",
+              "default": {}
+            },
+            "deadline_ms": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint64",
+              "minimum": 1,
+              "description": "The wall-clock bound of the run in milliseconds, at most 600000; 60000 when absent.",
+              "maximum": 600000
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "description": "The input of `script.run`.",
+          "title": "ScriptRunInput"
+        }
+      },
+      "output": {
+        "name": "ScriptRunAnswer",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "output": {
+              "description": "The script's last expression, as JSON."
+            },
+            "calls": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ScriptCallRecord"
+              },
+              "description": "Every `cap` call, in order, refusals included."
+            }
+          },
+          "required": [
+            "output",
+            "calls"
+          ],
+          "description": "What `script.run` answers: the script's last expression and every call it made.",
+          "title": "ScriptRunAnswer",
+          "$defs": {
+            "ScriptCallRecord": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The capability asked for."
+                },
+                "ok": {
+                  "type": "boolean",
+                  "description": "Whether it answered with an output."
+                },
+                "elapsed_ms": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "How long the call took, refusals included."
+                },
+                "error": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Why it did not answer, when it did not; null when it did."
+                }
+              },
+              "required": [
+                "id",
+                "ok",
+                "elapsed_ms"
+              ],
+              "description": "One capability call a script made, in the order it made them."
+            }
+          }
+        }
+      },
+      "provenance": {
+        "source": "builtin",
+        "module": "majordomus_cli::capability::builtin::script"
+      },
+      "exposure": {
+        "mcp": {
+          "tool": "majordomus_script_run"
+        },
+        "http": {
+          "method": "POST",
+          "path": "/api/v1/script/run"
+        },
+        "cli": {
+          "path": [
+            "script",
+            "run"
+          ]
+        }
+      },
+      "availability": "runtime",
+      "visibility": "public",
+      "stability": "experimental",
+      "tags": [
+        "script",
+        "automation"
+      ],
+      "benchmark": {
+        "policy": "required"
+      },
+      "cache": {
+        "policy": "disabled"
+      },
+      "execution": {
+        "effect": "read",
+        "cancellable": true,
+        "concurrency": "unrestricted"
+      },
+      "source_path": "apps/majordomus-cli/src/capability/builtin/script.rs"
     },
     {
       "id": "served.forge",

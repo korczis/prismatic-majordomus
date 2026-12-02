@@ -23842,6 +23842,273 @@ cli:
           subcommands: []
     - path:
         - majordomus
+        - script
+      route: /docs/cli/script/
+      executable: false
+      usage: "majordomus script [OPTIONS] <COMMAND>"
+      about: "The tracked Rhai scripts under .ai/repo/scripts/: run one over a JSON input, reaching the repository only through read capabilities, or list them with their digests (ADR 0069)"
+      args:
+        - name: repo
+          long: repo
+          positional: false
+          help: "Start the search for the repository root here (default: the current directory)"
+          value_name: PATH
+          takes_value: true
+          required: false
+          global: true
+          possible_values: []
+          defaults: []
+        - name: discovery
+          long: discovery
+          positional: false
+          help: How declarative files are enumerated
+          value_name: DISCOVERY
+          takes_value: true
+          required: false
+          global: true
+          possible_values:
+            - name: vcs
+              help: "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+            - name: filesystem
+              help: A walk of the work tree with the same glob semantics; untracked files included
+          defaults:
+            - vcs
+        - name: strict
+          long: strict
+          positional: false
+          help: Refuse to proceed when any file of the layer carries an error diagnostic
+          value_name: STRICT
+          takes_value: false
+          required: false
+          global: true
+          possible_values: []
+          defaults:
+            - "false"
+        - name: share
+          long: share
+          positional: false
+          help: "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable"
+          value_name: DIR
+          takes_value: true
+          required: false
+          global: true
+          possible_values: []
+          defaults: []
+        - name: format
+          long: format
+          positional: false
+          help: Output shape
+          value_name: FORMAT
+          takes_value: true
+          required: false
+          global: true
+          possible_values:
+            - name: text
+              help: Lines for a person
+            - name: json
+              help: "One JSON document, deterministic"
+          defaults:
+            - text
+      examples: []
+      subcommands:
+        - path:
+            - majordomus
+            - script
+            - run
+          route: /docs/cli/script/run/
+          executable: true
+          usage: "majordomus script run [OPTIONS] <NAME>"
+          about: Run the tracked script .ai/repo/scripts/NAME.rhai over a JSON input and print its output and every capability call it made; exit 12 when no tracked script has the name
+          args:
+            - name: name
+              positional: true
+              help: "The script's name under .ai/repo/scripts/, without .rhai"
+              value_name: NAME
+              takes_value: true
+              required: true
+              global: false
+              possible_values: []
+              defaults: []
+            - name: input
+              long: input
+              positional: false
+              help: "What the script sees as `input`, as one JSON object; `{}` when absent"
+              value_name: JSON
+              takes_value: true
+              required: false
+              global: false
+              possible_values: []
+              defaults: []
+            - name: deadline_ms
+              long: deadline-ms
+              positional: false
+              help: "The run's wall-clock bound in milliseconds, at most 600000; 60000 when absent"
+              value_name: MS
+              takes_value: true
+              required: false
+              global: false
+              possible_values: []
+              defaults: []
+            - name: repo
+              long: repo
+              positional: false
+              help: "Start the search for the repository root here (default: the current directory)"
+              value_name: PATH
+              takes_value: true
+              required: false
+              global: true
+              possible_values: []
+              defaults: []
+            - name: discovery
+              long: discovery
+              positional: false
+              help: How declarative files are enumerated
+              value_name: DISCOVERY
+              takes_value: true
+              required: false
+              global: true
+              possible_values:
+                - name: vcs
+                  help: "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                - name: filesystem
+                  help: A walk of the work tree with the same glob semantics; untracked files included
+              defaults:
+                - vcs
+            - name: strict
+              long: strict
+              positional: false
+              help: Refuse to proceed when any file of the layer carries an error diagnostic
+              value_name: STRICT
+              takes_value: false
+              required: false
+              global: true
+              possible_values: []
+              defaults:
+                - "false"
+            - name: share
+              long: share
+              positional: false
+              help: "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable"
+              value_name: DIR
+              takes_value: true
+              required: false
+              global: true
+              possible_values: []
+              defaults: []
+            - name: format
+              long: format
+              positional: false
+              help: Output shape
+              value_name: FORMAT
+              takes_value: true
+              required: false
+              global: true
+              possible_values:
+                - name: text
+                  help: Lines for a person
+                - name: json
+                  help: "One JSON document, deterministic"
+              defaults:
+                - text
+          examples:
+            - id: script-run-absent
+              title: A name no tracked script has
+              description: "`script run` compiles only a file git tracks under `.ai/repo/scripts/`, never a string it was handed. This repository tracks no script, so the name resolves to nothing and the run is refused with exit 12, naming the file it looked for. Where `.ai/repo/scripts/repository-probe.rhai` is tracked, the same command prints the script's `output` and its `calls` — `repository.info` answered, and `plan.transition` refused because it is above the read-only grant — and exits 0."
+              argv:
+                - script
+                - run
+                - repository-probe
+                - "--format"
+                - json
+              command: majordomus script run repository-probe --format json
+              setup: []
+              expectation: exits 12
+          subcommands: []
+        - path:
+            - majordomus
+            - script
+            - list
+          route: /docs/cli/script/list/
+          executable: true
+          usage: "majordomus script list [OPTIONS]"
+          about: "Every tracked .rhai file under .ai/repo/scripts/ with its name, path and SHA-256"
+          args:
+            - name: repo
+              long: repo
+              positional: false
+              help: "Start the search for the repository root here (default: the current directory)"
+              value_name: PATH
+              takes_value: true
+              required: false
+              global: true
+              possible_values: []
+              defaults: []
+            - name: discovery
+              long: discovery
+              positional: false
+              help: How declarative files are enumerated
+              value_name: DISCOVERY
+              takes_value: true
+              required: false
+              global: true
+              possible_values:
+                - name: vcs
+                  help: "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                - name: filesystem
+                  help: A walk of the work tree with the same glob semantics; untracked files included
+              defaults:
+                - vcs
+            - name: strict
+              long: strict
+              positional: false
+              help: Refuse to proceed when any file of the layer carries an error diagnostic
+              value_name: STRICT
+              takes_value: false
+              required: false
+              global: true
+              possible_values: []
+              defaults:
+                - "false"
+            - name: share
+              long: share
+              positional: false
+              help: "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable"
+              value_name: DIR
+              takes_value: true
+              required: false
+              global: true
+              possible_values: []
+              defaults: []
+            - name: format
+              long: format
+              positional: false
+              help: Output shape
+              value_name: FORMAT
+              takes_value: true
+              required: false
+              global: true
+              possible_values:
+                - name: text
+                  help: Lines for a person
+                - name: json
+                  help: "One JSON document, deterministic"
+              defaults:
+                - text
+          examples:
+            - id: script-list-json
+              title: The tracked scripts
+              description: "Every `.rhai` file git tracks under `.ai/repo/scripts/`, as `/scripts` — each with the `name` that `script run` takes, its `path` and the `sha256:` digest of the file — and the directory read, as `/directory`. This repository tracks none, so the list is empty and the exit is 0."
+              argv:
+                - script
+                - list
+                - "--format"
+                - json
+              command: majordomus script list --format json
+              setup: []
+              expectation: "exits 0; prints one JSON document carrying /directory, /scripts"
+          subcommands: []
+    - path:
+        - majordomus
         - layout
       route: /docs/cli/layout/
       executable: false

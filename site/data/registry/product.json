@@ -13,7 +13,7 @@
     "features_all": 29,
     "featured": 16,
     "providers": 6,
-    "modules": 62,
+    "modules": 63,
     "modules_covered": 59,
     "commands": 31,
     "commands_covered": 31,
@@ -17463,6 +17463,11 @@
         ]
       },
       {
+        "id": "script",
+        "title": "Scripts",
+        "features": []
+      },
+      {
         "id": "served",
         "title": "Served deployments",
         "features": [
@@ -18931,14 +18936,14 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4249,
-    "builtin": 235,
+    "capabilities": 4251,
+    "builtin": 237,
     "declarative": 4014,
-    "modules": 62,
-    "mcp_tools": 219,
+    "modules": 63,
+    "mcp_tools": 221,
     "mcp_resources": 4072,
-    "http_routes": 223,
-    "cli_commands": 231,
+    "http_routes": 225,
+    "cli_commands": 233,
     "shell_commands": 31,
     "kinds": 34,
     "objects": 4014,

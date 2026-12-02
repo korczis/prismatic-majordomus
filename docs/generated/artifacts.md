@@ -118,6 +118,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `modules/release` | `markdown` | — | the `release` module of the canonical Majordomus capability registry |
 | `modules/repository` | `markdown` | — | the `repository` module of the canonical Majordomus capability registry |
 | `modules/rules` | `markdown` | — | the `rules` module of the canonical Majordomus capability registry |
+| `modules/script` | `markdown` | — | the `script` module of the canonical Majordomus capability registry |
 | `modules/served` | `markdown` | — | the `served` module of the canonical Majordomus capability registry |
 | `modules/server` | `markdown` | — | the `server` module of the canonical Majordomus capability registry |
 | `modules/session_domain` | `markdown` | — | the `session_domain` module of the canonical Majordomus capability registry |
@@ -286,6 +287,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `.claude/skills/mj-release/SKILL.md` | `editors/domain` | markdown | 2035 | `b30137506be37e9d` |
 | `.claude/skills/mj-repository/SKILL.md` | `editors/domain` | markdown | 1655 | `c6dac7905a28dcdd` |
 | `.claude/skills/mj-rules/SKILL.md` | `editors/domain` | markdown | 1663 | `37c191626d93db68` |
+| `.claude/skills/mj-script/SKILL.md` | `editors/domain` | markdown | 1508 | `d1eebd6ffecf0153` |
 | `.claude/skills/mj-served/SKILL.md` | `editors/domain` | markdown | 1417 | `d247765c856526c2` |
 | `.claude/skills/mj-server/SKILL.md` | `editors/domain` | markdown | 1625 | `dfbad36a5251694a` |
 | `.claude/skills/mj-session-domain/SKILL.md` | `editors/domain` | markdown | 1639 | `df0c6279a4b1facc` |
@@ -319,16 +321,16 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/artifacts.json` | `artifacts` | json | — | — (this file) |
 | `docs/generated/artifacts.md` | `artifacts` | markdown | — | — (this file) |
 | `docs/generated/artifacts.yaml` | `artifacts` | yaml | — | — (this file) |
-| `docs/generated/benchmarks.json` | `benchmarks` | json | 65982 | `830a43396d89e653` |
-| `docs/generated/benchmarks.md` | `benchmarks` | markdown | 28664 | `f8137e0703d1da0f` |
-| `docs/generated/benchmarks.yaml` | `benchmarks` | yaml | 46247 | `0efb9e19aaccfee4` |
-| `docs/generated/capabilities.md` | `capabilities` | markdown | 49882 | `c6644adc5410e7b0` |
+| `docs/generated/benchmarks.json` | `benchmarks` | json | 66450 | `2a828f8ee09ffe72` |
+| `docs/generated/benchmarks.md` | `benchmarks` | markdown | 28838 | `63dac201f90696a2` |
+| `docs/generated/benchmarks.yaml` | `benchmarks` | yaml | 46563 | `7791e3dc0b51d7c6` |
+| `docs/generated/capabilities.md` | `capabilities` | markdown | 50278 | `1e4efe6836f42d83` |
 | `docs/generated/changelog.json` | `changelog` | json | 2100666 | `ba03c0a5e408c24a` |
 | `docs/generated/changelog.md` | `changelog` | markdown | 384874 | `24449206b5a85fe7` |
 | `docs/generated/changelog.yaml` | `changelog` | yaml | 1651644 | `398ab6204c42b540` |
-| `docs/generated/cli.json` | `cli` | json | 1405925 | `00fae42c6c283a6c` |
-| `docs/generated/cli.md` | `cli` | markdown | 620456 | `7c5463b66eb6676a` |
-| `docs/generated/cli.yaml` | `cli` | yaml | 1102844 | `495fbdb3a0f8bf48` |
+| `docs/generated/cli.json` | `cli` | json | 1419558 | `f4c6d25f62f8872e` |
+| `docs/generated/cli.md` | `cli` | markdown | 626694 | `bbd6c3b054f0beac` |
+| `docs/generated/cli.yaml` | `cli` | yaml | 1113484 | `116525474f1559f7` |
 | `docs/generated/design.json` | `design` | json | 155549 | `6f22caff7031b637` |
 | `docs/generated/design.md` | `design` | markdown | 11790 | `42682d660c5e2fdc` |
 | `docs/generated/design.yaml` | `design` | yaml | 126199 | `9658d5a09f89c066` |
@@ -337,7 +339,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/economics.md` | `economics` | markdown | 15763 | `54838550e08d4166` |
 | `docs/generated/economics.yaml` | `economics` | yaml | 46587 | `6e65a29ee713cc8e` |
 | `docs/generated/entities.json` | `entities` | json | 740216 | `88601b15df61da98` |
-| `docs/generated/graph.json` | `graph` | json | 7093717 | `250fce89c6f7b751` |
+| `docs/generated/graph.json` | `graph` | json | 7095693 | `6ec392c5c4be8d1f` |
 | `docs/generated/graph.schema.json` | `graph-schema` | json | 7616 | `6602c5951cb841e2` |
 | `docs/generated/modules/artifacts.md` | `modules/artifacts` | markdown | 1741 | `dc440f25aebcd5c2` |
 | `docs/generated/modules/blackboard.md` | `modules/blackboard` | markdown | 2710 | `f3192c5863e19fc1` |
@@ -392,6 +394,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/modules/release.md` | `modules/release` | markdown | 7969 | `019ddaf7ce3f1aba` |
 | `docs/generated/modules/repository.md` | `modules/repository` | markdown | 2515 | `0d94060db22abf98` |
 | `docs/generated/modules/rules.md` | `modules/rules` | markdown | 5066 | `1a4aabcab7d0aba1` |
+| `docs/generated/modules/script.md` | `modules/script` | markdown | 2807 | `c244c9f12bd76025` |
 | `docs/generated/modules/served.md` | `modules/served` | markdown | 4766 | `4264aa66958953a1` |
 | `docs/generated/modules/server.md` | `modules/server` | markdown | 4502 | `01ac3b29093c21a0` |
 | `docs/generated/modules/session_domain.md` | `modules/session_domain` | markdown | 2685 | `b448e6a2e4b53e94` |
@@ -401,13 +404,13 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/modules/web.md` | `modules/web` | markdown | 1462 | `938dfef54e75f2e7` |
 | `docs/generated/modules/why.md` | `modules/why` | markdown | 6121 | `706d2f69ac778991` |
 | `docs/generated/modules/worktree.md` | `modules/worktree` | markdown | 12189 | `c6270ea72af9956a` |
-| `docs/generated/openapi.json` | `openapi` | json | 2967059 | `456429d0e1ad2889` |
-| `docs/generated/openapi.yaml` | `openapi` | yaml | 2402303 | `d51daa980a6a1b1a` |
+| `docs/generated/openapi.json` | `openapi` | json | 2978087 | `dcedf02b92d7454a` |
+| `docs/generated/openapi.yaml` | `openapi` | yaml | 2410955 | `a6b80c8dcef635a5` |
 | `docs/generated/providers.json` | `providers` | json | 12861 | `a05c3848ac8801bb` |
 | `docs/generated/providers.md` | `providers` | markdown | 2745 | `fb97ee6e50a64fe8` |
 | `docs/generated/providers.yaml` | `providers` | yaml | 12099 | `be1ae83acad05c67` |
-| `docs/generated/registry.json` | `registry` | json | 4540156 | `4758511121532ba4` |
-| `docs/generated/registry.yaml` | `registry` | yaml | 3666874 | `8aa6f84cc1366596` |
+| `docs/generated/registry.json` | `registry` | json | 4548592 | `88383cb69461f006` |
+| `docs/generated/registry.yaml` | `registry` | yaml | 3673485 | `133f29e63f2c4a43` |
 | `docs/generated/web.json` | `web` | json | 5554 | `5dc32a1e3ecc888c` |
 | `docs/generated/web.yaml` | `web` | yaml | 4217 | `67636c55d15bade0` |
 | `share/allow/adr.txt` | `allow/adr` | text | 372 | `b9dd98c9958aedc3` |
@@ -466,10 +469,10 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `share/version.txt` | `version` | text | 229 | `e91a3e201d9e66b9` |
 | `site/data/registry/design.json` | `site-design` | json | 11586 | `bad5b3fa1745542f` |
 | `site/data/registry/distribution.json` | `site-distribution` | json | 3001 | `8c39b26c985419e7` |
-| `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 893413 | `91d0b9f2969813c7` |
+| `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 896040 | `0ba7cfde376dd103` |
 | `site/data/registry/product-graph.json` | `site-product-graph` | json | 113274 | `526e9b81906b806c` |
-| `site/data/registry/product.json` | `site-product` | json | 790196 | `46442554d359fc11` |
-| `site/data/registry/registry.json` | `site-registry` | json | 9450707 | `3df8018520c50fc6` |
+| `site/data/registry/product.json` | `site-product` | json | 790288 | `b236e0b90e3abb18` |
+| `site/data/registry/registry.json` | `site-registry` | json | 9478437 | `baccdfa9e69dac1a` |
 | `site/data/registry/why-graph.json` | `site-why-graph` | json | 180162 | `0e114c4c23dea371` |
 | `site/data/registry/why.json` | `site-why` | json | 349923 | `39f8685c9b896c75` |
 | `site/static/favicon.svg` | `design-mark` | text | 903 | `b994e39b5c565e7d` |

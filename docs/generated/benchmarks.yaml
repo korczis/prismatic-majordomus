@@ -6,20 +6,20 @@ generated: "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the benchmark proje
 generator: majordomus-cli 1.4.0
 coverage:
   - scope: direct
-    required: 235
-    covered: 189
+    required: 237
+    covered: 191
     missing: 0
     waived: 46
     inapplicable: 0
   - scope: http
-    required: 223
-    covered: 187
+    required: 225
+    covered: 189
     missing: 0
     waived: 36
     inapplicable: 0
   - scope: mcp
-    required: 219
-    covered: 184
+    required: 221
+    covered: 186
     missing: 0
     waived: 35
     inapplicable: 0
@@ -30,8 +30,8 @@ coverage:
     waived: 0
     inapplicable: 0
   - scope: total
-    required: 691
-    covered: 574
+    required: 697
+    covered: 580
     missing: 0
     waived: 117
     inapplicable: 0
@@ -1920,6 +1920,24 @@ capabilities:
     http: covered
     cases:
       - first
+  - id: script.list
+    module: script
+    kind: query
+    cache: "—"
+    direct: covered
+    mcp: covered
+    http: covered
+    cases:
+      - default
+  - id: script.run
+    module: script
+    kind: query
+    cache: "—"
+    direct: covered
+    mcp: covered
+    http: covered
+    cases:
+      - repository-probe
   - id: served.forge
     module: served
     kind: command
