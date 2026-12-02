@@ -9,12 +9,51 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 
 | document | encodings | schema | source |
 |---|---|---|---|
+| `allow/adr` | `text` | — | the document schema `share/schemas/majordomus/adr/adr.v1.proto` |
+| `allow/application` | `text` | — | the document schema `share/schemas/majordomus/application/application.v1.proto` |
+| `allow/context` | `text` | — | the document schema `share/schemas/majordomus/context/context.v1.proto` |
+| `allow/critique` | `text` | — | the JSON Schema `majordomus.critique/v1` of the kind it validates |
+| `allow/current` | `text` | — | the JSON Schema `majordomus.current/v1` of the kind it validates |
+| `allow/deployment` | `text` | — | the JSON Schema `majordomus.deployment/v1` of the kind it validates |
+| `allow/derive-offload` | `text` | — | the JSON Schema `majordomus.derive-offload/v1` of the kind it validates |
+| `allow/distribution` | `text` | — | the JSON Schema `majordomus.distribution/v1` of the kind it validates |
+| `allow/document` | `text` | — | the JSON Schema `majordomus.document/v1` of the kind it validates |
+| `allow/gap` | `text` | — | the JSON Schema `majordomus.gap/v1` of the kind it validates |
+| `allow/intent` | `text` | — | the JSON Schema `majordomus.intent/v1` of the kind it validates |
+| `allow/issue` | `text` | — | the JSON Schema `majordomus.issue/v1` of the kind it validates |
+| `allow/knowledge` | `text` | — | the document schema `share/schemas/majordomus/knowledge/knowledge.v1.proto` |
+| `allow/manifest` | `text` | — | the JSON Schema `majordomus.manifest/v1` of the kind it validates |
+| `allow/mesh-declaration` | `text` | — | the JSON Schema `majordomus.mesh-declaration/v1` of the kind it validates |
+| `allow/milestone` | `text` | — | the JSON Schema `majordomus.milestone/v1` of the kind it validates |
+| `allow/policy` | `text` | — | the JSON Schema `majordomus.policy/v1` of the kind it validates |
+| `allow/profile` | `text` | — | the JSON Schema `majordomus.profile/v1` of the kind it validates |
+| `allow/project` | `text` | — | the JSON Schema `majordomus.project/v1` of the kind it validates |
+| `allow/prompt` | `text` | — | the document schema `share/schemas/majordomus/prompt/prompt.v1.proto` |
+| `allow/release` | `text` | — | the JSON Schema `majordomus.release/v1` of the kind it validates |
+| `allow/rule` | `text` | — | the document schema `share/schemas/majordomus/rule/rule.v1.proto` |
+| `allow/scope` | `text` | — | the JSON Schema `majordomus.scope/v1` of the kind it validates |
+| `allow/session` | `text` | — | the JSON Schema `majordomus.session/v1` of the kind it validates |
+| `allow/session-context` | `text` | — | the JSON Schema `majordomus.session-context/v1` of the kind it validates |
+| `allow/session-record` | `text` | — | the JSON Schema `majordomus.session-record/v1` of the kind it validates |
+| `allow/skill` | `text` | — | the document schema `share/schemas/majordomus/skill/skill.v1.proto` |
+| `allow/taxonomy` | `text` | — | the JSON Schema `majordomus.taxonomy/v1` of the kind it validates |
+| `allow/telemetry` | `text` | — | the JSON Schema `majordomus.telemetry/v1` of the kind it validates |
+| `allow/use-case` | `text` | — | the document schema `share/schemas/majordomus/use-case/use-case.v1.proto` |
+| `allow/workspace` | `text` | — | the JSON Schema `majordomus.workspace/v1` of the kind it validates |
 | `artifacts` | `json`, `markdown`, `yaml` | `majordomus/generated-artifacts/v1` | the generation plan itself, over every other target |
 | `benchmarks` | `json`, `markdown`, `yaml` | `majordomus/benchmark-matrix/v1` | the benchmark projection of the canonical capability registry |
 | `capabilities` | `markdown` | — | the canonical Majordomus capability registry |
 | `changelog` | `json`, `markdown`, `yaml` | `majordomus/changelog/v1` | the layer's release records, the decisions dated in each release's window, and the commits in its range |
 | `cli` | `json`, `markdown`, `yaml` | `majordomus/cli/v1` | the clap declaration in apps/majordomus-cli/src/cli.rs and the examples beside it |
 | `deployment` | `text` | — | .ai/repo/deployments/majordomus.yaml |
+| `design` | `json`, `markdown`, `yaml` | `majordomus/design-system/v1` | share/design/tokens.yaml, the one declaration of the design |
+| `design-declaration` | `yaml` | — | share/design/tokens.yaml, the one declaration of the design |
+| `design-logo` | `text` | — | share/design/brand/logo.svg, the canonical logo |
+| `design-mark` | `text` | — | share/design/brand/logo-mark.svg, the canonical mark |
+| `design-status` | `text` | — | share/design/tokens.yaml, the one declaration of the design |
+| `design-surface` | `text` | — | share/design/tokens.yaml, the one declaration of the design |
+| `design-theme` | `text` | — | share/design/tokens.yaml, the one declaration of the design |
+| `design-tokens` | `text` | — | share/design/tokens.yaml, the one declaration of the design |
 | `distribution-matrix` | `json` | — | share/distribution.yaml and the release records |
 | `economics` | `json`, `markdown`, `yaml` | `majordomus/economics-summary/v1` | the token-economics methodology and every benchmark run committed under .ai/repo/benchmarks/economics |
 | `editors/command` | `markdown` | — | apps/majordomus-cli/src/capability/builtin/intents.rs |
@@ -142,6 +181,24 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `release/v1.2.0` | `json` | — | the release record v1.2.0 |
 | `release/v1.3.0` | `json` | — | the release record v1.3.0 |
 | `release/v1.4.0` | `json` | — | the release record v1.4.0 |
+| `schemas/majordomus.adr/v1` | `json` | — | the document schema `share/schemas/majordomus/adr/adr.v1.proto` |
+| `schemas/majordomus.application/v1` | `json` | — | the document schema `share/schemas/majordomus/application/application.v1.proto` |
+| `schemas/majordomus.capture/v1` | `json` | — | the document schema `share/schemas/majordomus/capture/capture.v1.proto` |
+| `schemas/majordomus.context/v1` | `json` | — | the document schema `share/schemas/majordomus/context/context.v1.proto` |
+| `schemas/majordomus.knowledge/v1` | `json` | — | the document schema `share/schemas/majordomus/knowledge/knowledge.v1.proto` |
+| `schemas/majordomus.prompt/v1` | `json` | — | the document schema `share/schemas/majordomus/prompt/prompt.v1.proto` |
+| `schemas/majordomus.rule/v1` | `json` | — | the document schema `share/schemas/majordomus/rule/rule.v1.proto` |
+| `schemas/majordomus.skill/v1` | `json` | — | the document schema `share/schemas/majordomus/skill/skill.v1.proto` |
+| `schemas/majordomus.use-case/v1` | `json` | — | the document schema `share/schemas/majordomus/use-case/use-case.v1.proto` |
+| `sections/adr` | `text` | — | the document schema `share/schemas/majordomus/adr/adr.v1.proto` |
+| `sections/application` | `text` | — | the document schema `share/schemas/majordomus/application/application.v1.proto` |
+| `sections/context` | `text` | — | the document schema `share/schemas/majordomus/context/context.v1.proto` |
+| `sections/knowledge` | `text` | — | the document schema `share/schemas/majordomus/knowledge/knowledge.v1.proto` |
+| `sections/prompt` | `text` | — | the document schema `share/schemas/majordomus/prompt/prompt.v1.proto` |
+| `sections/rule` | `text` | — | the document schema `share/schemas/majordomus/rule/rule.v1.proto` |
+| `sections/skill` | `text` | — | the document schema `share/schemas/majordomus/skill/skill.v1.proto` |
+| `sections/use-case` | `text` | — | the document schema `share/schemas/majordomus/use-case/use-case.v1.proto` |
+| `site-design` | `json` | `majordomus-site-design/v1` | share/design/tokens.yaml, the one declaration of the design |
 | `site-distribution` | `json` | — | share/distribution.yaml and the release records |
 | `site-evidence-subjects` | `json` | `majordomus-site-evidence-subjects/v1` | the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases |
 | `site-product` | `json` | `majordomus-site-product/v1` | the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology |
@@ -149,6 +206,8 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `site-registry` | `json` | `majordomus-site-registry/v2` | the capability registry and the index of this repository's layer |
 | `site-why` | `json` | `majordomus-site-why/v1` | the operational moments, audiences and areas of this repository's layer |
 | `site-why-graph` | `json` | — | the moments and what answers them, as the derived `why` graph |
+| `ui-icons` | `text` | — | site/data/kit/icons.toml, the kit's icons |
+| `version` | `text` | — | apps/majordomus-cli/Cargo.toml ([package] version), the one place the version is authored |
 | `web` | `json`, `yaml` | `majordomus/web-topology/v1` | the resolved web topology of this repository |
 
 ## Files
@@ -247,6 +306,10 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `AGENTS.md` | `providers/agents` | markdown | 8709 | `893dcdb5bd6e0653` |
 | `CLAUDE.md` | `providers/claude-code` | markdown | 7998 | `835562a51a2b7bdb` |
 | `GEMINI.md` | `providers/gemini` | markdown | 8216 | `62b042961512aba6` |
+| `apps/majordomus-cli/src/cockpit/logo-mark.svg` | `design-mark` | text | 903 | `b994e39b5c565e7d` |
+| `apps/majordomus-cli/src/design/tokens.yaml` | `design-declaration` | yaml | 21257 | `0a38cd3253195fc5` |
+| `apps/majordomus-cli/src/ui/icons.toml` | `ui-icons` | text | 9026 | `74790675d684dd27` |
+| `apps/majordomus-cli/src/web/tokens.css` | `design-tokens` | text | 9319 | `7ea0776d01cb123e` |
 | `deploy/Dockerfile` | `deployment` | text | 4608 | `b0cc326e4f5b85ae` |
 | `deploy/gigalixir/Procfile` | `deployment` | text | 522 | `5dbc7258766f2753` |
 | `deploy/gigalixir/bin/compile` | `deployment` | text | 432 | `ec41143398e3794a` |
@@ -266,6 +329,9 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/cli.json` | `cli` | json | 1405925 | `00fae42c6c283a6c` |
 | `docs/generated/cli.md` | `cli` | markdown | 620456 | `7c5463b66eb6676a` |
 | `docs/generated/cli.yaml` | `cli` | yaml | 1102844 | `495fbdb3a0f8bf48` |
+| `docs/generated/design.json` | `design` | json | 155549 | `6f22caff7031b637` |
+| `docs/generated/design.md` | `design` | markdown | 11790 | `42682d660c5e2fdc` |
+| `docs/generated/design.yaml` | `design` | yaml | 126199 | `9658d5a09f89c066` |
 | `docs/generated/distribution-matrix.json` | `distribution-matrix` | json | 2672 | `babb306155a4fc7c` |
 | `docs/generated/economics.json` | `economics` | json | 56203 | `36704311bc48b4d0` |
 | `docs/generated/economics.md` | `economics` | markdown | 15763 | `54838550e08d4166` |
@@ -344,6 +410,61 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/registry.yaml` | `registry` | yaml | 3666874 | `8aa6f84cc1366596` |
 | `docs/generated/web.json` | `web` | json | 5554 | `5dc32a1e3ecc888c` |
 | `docs/generated/web.yaml` | `web` | yaml | 4217 | `67636c55d15bade0` |
+| `share/allow/adr.txt` | `allow/adr` | text | 372 | `b9dd98c9958aedc3` |
+| `share/allow/application.txt` | `allow/application` | text | 383 | `b26d0bf1b6436811` |
+| `share/allow/context.txt` | `allow/context` | text | 523 | `b05f9f406271af06` |
+| `share/allow/critique.txt` | `allow/critique` | text | 478 | `d785322de1008cff` |
+| `share/allow/current.txt` | `allow/current` | text | 528 | `255496be9bb6b0da` |
+| `share/allow/deployment.txt` | `allow/deployment` | text | 966 | `f907393d5e6a5ec4` |
+| `share/allow/derive-offload.txt` | `allow/derive-offload` | text | 612 | `dd6763e3f1ccea34` |
+| `share/allow/distribution.txt` | `allow/distribution` | text | 996 | `b1ca2892243d2016` |
+| `share/allow/document.txt` | `allow/document` | text | 273 | `7598d4d68a78476b` |
+| `share/allow/gap.txt` | `allow/gap` | text | 626 | `522c90eb97504fb1` |
+| `share/allow/intent.txt` | `allow/intent` | text | 485 | `29099fee2b65c2d6` |
+| `share/allow/issue.txt` | `allow/issue` | text | 908 | `826134733ff58b9d` |
+| `share/allow/knowledge.txt` | `allow/knowledge` | text | 444 | `3fdcbc7690f310bf` |
+| `share/allow/manifest.txt` | `allow/manifest` | text | 696 | `d03cc87af61ff73b` |
+| `share/allow/mesh-declaration.txt` | `allow/mesh-declaration` | text | 811 | `83c32ea1cad95d2f` |
+| `share/allow/milestone.txt` | `allow/milestone` | text | 758 | `bf90a3bedb9bf4d2` |
+| `share/allow/policy.txt` | `allow/policy` | text | 2878 | `3240118e2111ab08` |
+| `share/allow/profile.txt` | `allow/profile` | text | 822 | `8e09c973b53bb94f` |
+| `share/allow/project.txt` | `allow/project` | text | 244 | `3e08de207c9e605e` |
+| `share/allow/prompt.txt` | `allow/prompt` | text | 226 | `42042b3003db9d08` |
+| `share/allow/release.txt` | `allow/release` | text | 433 | `96e1580539d34324` |
+| `share/allow/rule.txt` | `allow/rule` | text | 549 | `e5ef65a95edabc8c` |
+| `share/allow/scope.txt` | `allow/scope` | text | 824 | `510d4d3e61a70178` |
+| `share/allow/session-context.txt` | `allow/session-context` | text | 326 | `164f88d1eed5857c` |
+| `share/allow/session-record.txt` | `allow/session-record` | text | 650 | `625bc928eb48cedc` |
+| `share/allow/session.txt` | `allow/session` | text | 333 | `f5b5043b0a16f528` |
+| `share/allow/skill.txt` | `allow/skill` | text | 393 | `d662ad25f0304c6e` |
+| `share/allow/taxonomy.txt` | `allow/taxonomy` | text | 312 | `ec1066ea8f34aec4` |
+| `share/allow/telemetry.txt` | `allow/telemetry` | text | 1081 | `ab9d9e1b72446bc5` |
+| `share/allow/use-case.txt` | `allow/use-case` | text | 546 | `782875c7827569fe` |
+| `share/allow/workspace.txt` | `allow/workspace` | text | 567 | `39872edbf6ca1949` |
+| `share/cockpit/favicon.svg` | `design-mark` | text | 903 | `b994e39b5c565e7d` |
+| `share/design/status.css` | `design-status` | text | 13326 | `88313485c7f90961` |
+| `share/design/surface.css` | `design-surface` | text | 6061 | `8ea81c14daa24ea4` |
+| `share/design/theme.css` | `design-theme` | text | 2407 | `3d7df4a228b6e0f3` |
+| `share/schemas/majordomus/adr/adr.v1.schema.json` | `schemas/majordomus.adr/v1` | json | 6106 | `33b63d87393983df` |
+| `share/schemas/majordomus/application/application.v1.schema.json` | `schemas/majordomus.application/v1` | json | 3960 | `0e48b3ac98527a74` |
+| `share/schemas/majordomus/capture/capture.v1.schema.json` | `schemas/majordomus.capture/v1` | json | 6774 | `e8225d6a4f721c77` |
+| `share/schemas/majordomus/context/context.v1.schema.json` | `schemas/majordomus.context/v1` | json | 8132 | `aba99b6a91f55cbc` |
+| `share/schemas/majordomus/knowledge/knowledge.v1.schema.json` | `schemas/majordomus.knowledge/v1` | json | 7449 | `4fe376d72f44f422` |
+| `share/schemas/majordomus/prompt/prompt.v1.schema.json` | `schemas/majordomus.prompt/v1` | json | 2410 | `51ec9c6593fadb25` |
+| `share/schemas/majordomus/rule/rule.v1.schema.json` | `schemas/majordomus.rule/v1` | json | 5785 | `2e290df17c2a19d2` |
+| `share/schemas/majordomus/skill/skill.v1.schema.json` | `schemas/majordomus.skill/v1` | json | 5187 | `0881110b8ea73da2` |
+| `share/schemas/majordomus/use-case/use-case.v1.schema.json` | `schemas/majordomus.use-case/v1` | json | 11169 | `9116e8227157e402` |
+| `share/sections/adr.txt` | `sections/adr` | text | 319 | `0058ce8d5dbe09a3` |
+| `share/sections/application.txt` | `sections/application` | text | 234 | `d3ff410fc84d9ead` |
+| `share/sections/context.txt` | `sections/context` | text | 297 | `f0d2cd2b8436c5dd` |
+| `share/sections/knowledge.txt` | `sections/knowledge` | text | 201 | `a2a3bba16c7407f1` |
+| `share/sections/prompt.txt` | `sections/prompt` | text | 195 | `493a125a74ecb49b` |
+| `share/sections/rule.txt` | `sections/rule` | text | 335 | `3ef5cbe4cf3fe7c0` |
+| `share/sections/skill.txt` | `sections/skill` | text | 281 | `4970f767435c47e6` |
+| `share/sections/use-case.txt` | `sections/use-case` | text | 289 | `00c8a096da3f51d8` |
+| `share/ui/favicon.svg` | `design-mark` | text | 903 | `b994e39b5c565e7d` |
+| `share/version.txt` | `version` | text | 229 | `e91a3e201d9e66b9` |
+| `site/data/registry/design.json` | `site-design` | json | 11586 | `bad5b3fa1745542f` |
 | `site/data/registry/distribution.json` | `site-distribution` | json | 3001 | `8c39b26c985419e7` |
 | `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 893413 | `91d0b9f2969813c7` |
 | `site/data/registry/product-graph.json` | `site-product-graph` | json | 113274 | `f87837052d892b34` |
@@ -351,6 +472,9 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `site/data/registry/registry.json` | `site-registry` | json | 9452585 | `554436214e4987c2` |
 | `site/data/registry/why-graph.json` | `site-why-graph` | json | 180162 | `0e114c4c23dea371` |
 | `site/data/registry/why.json` | `site-why` | json | 349923 | `39f8685c9b896c75` |
+| `site/static/favicon.svg` | `design-mark` | text | 903 | `b994e39b5c565e7d` |
+| `site/static/images/logo-mark.svg` | `design-mark` | text | 903 | `b994e39b5c565e7d` |
+| `site/static/images/logo.svg` | `design-logo` | text | 1058 | `ed9c4125aedc4574` |
 | `site/static/install.sh` | `installer` | text | 42667 | `31c220598a751886` |
 | `site/static/releases/latest.json` | `release/latest` | json | 2375 | `bb4a4a58d31f3858` |
 | `site/static/releases/v0.10.0.json` | `release/v0.10.0` | json | 2397 | `d5d062b81a621263` |
