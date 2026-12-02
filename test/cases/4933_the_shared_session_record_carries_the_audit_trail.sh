@@ -24,8 +24,9 @@ expect_exit 0 "$MJ" decision add 'Refuse tabs in the parser' --why 'the grammar 
 printf '# Objective\no\n\n# Current State\nc\n\n# Next Action\nn\n' | "$MJ" handover >/dev/null
 expect_exit 10 "$MJ" finish --outcome completed
 expect_grep '^- majordomus\.verification-integrity$'
-# The command names the checkout's own root, which a shared record must not carry.
-expect_exit 0 "$MJ" finish --outcome completed --verify-command "grep -q tabs $PWD/lib/a"
+# The command names the checkout's own root, alone and as a prefix, which a shared record
+# must not carry: the root becomes `.` and a path under it becomes relative.
+expect_exit 0 "$MJ" finish --outcome completed --verify-command "cd $PWD && grep -q tabs $PWD/lib/a"
 rec="$(printf 'parser narrowed\n' | "$MJ" session close)"
 [ -f "$rec" ] || { echo "    close printed a path that is not a file: $rec"; exit 1; }
 
@@ -34,7 +35,7 @@ expect_grep '^  - "Refuse tabs in the parser"$' "$rec"
 expect_grep '^refusals:$' "$rec"
 expect_grep '^  - "t-[0-9]+-[0-9a-f]+: claimed completed, 1 unmet, refused by majordomus\.verification-integrity"$' "$rec"
 expect_grep '^finishes:$' "$rec"
-expect_grep '^  - "t-[0-9]+-[0-9a-f]+: completed, verified by `grep -q tabs lib/a` \(exit 0, tree [0-9a-f]{12}\)"$' "$rec"
+expect_grep '^  - "t-[0-9]+-[0-9a-f]+: completed, verified by `cd \. && grep -q tabs lib/a` \(exit 0, tree [0-9a-f]{12}\)"$' "$rec"
 # the root was dropped, not merely moved: no absolute path anywhere in the record
 expect_no_grep "$PWD" "$rec"
 # The tree is the one finish recorded, not a guess.
@@ -62,23 +63,39 @@ expect_grep '^  - "t-[0-9]+-[0-9a-f]+: partial, no verification"$' "$rec3"
 expect_no_grep '^  - "t-.*claimed' "$rec3"
 
 # ---------------------------------------------------------------- an end event the provider cut short
-# Before any unfinished end, doctor says every end closed or said why not.
-"$MJ" session start --owner tester --provider claude-code --provider-session cc-cut-1 >/dev/null 2>&1 \
-  || "$MJ" session start --owner tester >/dev/null
-sid="$(sed -n 's/^session_id: //p' .ai/local/state/sessions-open/*.yaml .ai/local/state/session-current.yaml 2>/dev/null | head -n 1)"
-[ -n "$sid" ] || { echo "    no open episode to cut short"; exit 1; }
 # What a stopped hook leaves: the receipt, stamped with its episode, and nothing after it.
-printf '{"ts":"%s","event":"provider.event.received","head":"x","branch":"main","by":"test","session":"%s","provider":"claude-code","provider_event":"end","provider_session":"cc-cut-1"}\n' \
-  "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$sid" >> "$LED"
-"$MJ" doctor > "$T/doc" 2>&1 || true
-grep -qE 'FAIL +lifecycle +end events .*1 episode\(s\) received an end event and neither closed nor reported a failure' "$T/doc" \
+cut_short() {
+  "$MJ" session start --owner tester --provider claude-code --provider-session "$1" >/dev/null 2>&1
+  sid="$(grep -l "$1" .ai/local/state/sessions-open/*.yaml 2>/dev/null | head -n 1 | xargs sed -n 's/^session_id: //p')"
+  [ -n "$sid" ] || { echo "    no open episode for provider session $1"; ls .ai/local/state/sessions-open; exit 1; }
+  printf '{"ts":"%s","event":"provider.event.received","head":"x","branch":"main","by":"test","session":"%s","provider":"claude-code","provider_event":"end","provider_session":"%s"}\n' \
+    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$sid" "$1" >> "$LED"
+}
+end_events() { "$MJ" doctor > "$T/doc" 2>&1 || true; grep -E 'lifecycle +end events' "$T/doc"; }
+
+cut_short cc-cut-1
+end_events | grep -qE 'FAIL +lifecycle +end events .*1 episode\(s\) received an end event and neither closed nor reported a failure' \
   || { echo "    doctor did not name the episode whose end event never closed it"; cat "$T/doc"; exit 1; }
-# Once the episode closes, the finding clears: it is about this shape, not about the count.
-printf 'closed late\n' | "$MJ" session close >/dev/null 2>&1 || "$MJ" recover episodes >/dev/null 2>&1 || true
-"$MJ" doctor > "$T/doc" 2>&1 || true
-grep -qE 'FAIL +lifecycle +end events' "$T/doc" && { echo "    the finding outlived the close"; cat "$T/doc"; exit 1; }
-grep -qE 'OK +lifecycle +end events' "$T/doc" \
-  || { echo "    doctor did not say every end event closed its episode"; cat "$T/doc"; exit 1; }
+# Closed by hand, the finding clears: it is about this shape, not about the count.
+MAJORDOMUS_PROVIDER_SESSION=cc-cut-1 sh -c 'printf "closed late\n" | "$0" session close' "$MJ" >/dev/null 2>&1 \
+  || { echo "    the cut-short episode could not be closed"; exit 1; }
+end_events | grep -qE 'OK +lifecycle +end events' \
+  || { echo "    the finding outlived the close"; cat "$T/doc"; exit 1; }
+
+# Recovered, it clears too. A recovery names the episode it closed in its payload, not in the
+# envelope, which is the episode that ran it or nobody.
+cut_short cc-cut-2
+end_events | grep -qE 'FAIL +lifecycle +end events .*1 episode' \
+  || { echo "    the second cut-short episode was not named"; cat "$T/doc"; exit 1; }
+sleep 2
+# Run from another open episode, so the cut-short one is not this process's own: recovery
+# never takes the episode it runs inside, and with one episode open that is the only one.
+"$MJ" session start --owner tester --provider claude-code --provider-session cc-recoverer >/dev/null 2>&1
+MAJORDOMUS_PROVIDER_SESSION=cc-recoverer "$MJ" recover episodes --older-than 1s > "$T/rec" 2>&1 \
+  || { echo "    recover failed"; cat "$T/rec"; exit 1; }
+grep -q '"event":"session.recovered"' "$LED" || { echo "    recover wrote no session.recovered"; cat "$T/rec"; exit 1; }
+end_events | grep -qE 'OK +lifecycle +end events' \
+  || { echo "    a recovered episode still reads as cut short"; cat "$T/doc"; exit 1; }
 
 # ---------------------------------------------------------------- the cause, read before it happens
 # A hook configuration whose handlers carry no timeout is named by doctor every time, not only

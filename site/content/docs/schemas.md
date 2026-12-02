@@ -1089,7 +1089,7 @@ The reference lists carry the identity each kind actually has, and nothing inven
 | `questions` | the question text | `open-questions.md` has no id field either; the text is what its line format keys on. |
 | `evidence` | `<issue>:<token>` | The pair an evidence record is attached to. |
 | `refusals` | one line per `task.refused` | `<task>: claimed <outcome>, <n> unmet, refused by <doctrine>…`, with the verification and its exit when one ran. Not de-duplicated: a task refused twice was refused twice. |
-| `finishes` | one line per `task.finished` | `<task>: <outcome>, verified by` the command in backticks, then `(exit <n>, tree <12 hex>)`; or `<task>: <outcome>, no verification`. The command is the worker's text: the checkout's root is dropped from it and the home directory is written `~`, because a shared record names no absolute path. |
+| `finishes` | one line per `task.finished` | `<task>: <outcome>, verified by` the command in backticks, then `(exit <n>, tree <12 hex>)`; or `<task>: <outcome>, no verification`. The command is the worker's text: a path under the checkout's root becomes relative, the root alone becomes `.`, and the home directory is written `~`, each only where it stands as a whole path, because a shared record names no absolute path. |
 
 </div>
 

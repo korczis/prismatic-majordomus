@@ -1314,11 +1314,14 @@ mj_validate_lifecycle() {
   # hook configuration carried no timeout and Claude Code gives a SessionEnd hook without one
   # 1.5 seconds (I4950). The episodes stayed open, so no record reached the tracked tree.
   local unfinished
+  # A recovery names the episode it closed in its payload's `session_id`; its envelope's
+  # `session` is the episode that ran the recovery, or nobody (lib/recover.sh).
   unfinished="$(awk "$MJ_LEDGER_FIELD_AWK"'
-      { e = mjfield($0, "event"); s = mjfield($0, "session"); if (s == "") next }
-      e == "provider.event.received" && mjfield($0, "provider_event") == "end" { ended[s] = 1 }
-      e == "session.closed" || e == "session.recovered" { done[s] = 1 }
-      e == "provider.event.failed" && mjfield($0, "provider_event") == "end" { done[s] = 1 }
+      { e = mjfield($0, "event"); s = mjfield($0, "session") }
+      e == "provider.event.received" && s != "" && mjfield($0, "provider_event") == "end" { ended[s] = 1 }
+      e == "session.closed" && s != "" { done[s] = 1 }
+      e == "session.recovered" { r = mjfield($0, "session_id"); if (r != "") done[r] = 1 }
+      e == "provider.event.failed" && s != "" && mjfield($0, "provider_event") == "end" { done[s] = 1 }
       END { n = 0; for (s in ended) if (!(s in done)) n++; print n }' "$ledger" 2>/dev/null)"
   : "${unfinished:=0}"
   if [ "$unfinished" -gt 0 ]; then
@@ -1341,7 +1344,7 @@ mj_validate_lifecycle() {
     cfg="$(mj_lifecycle_field "$p" 2)"
     [ -f "$MJ_ROOT/$cfg" ] || continue
     if ! mj_has jq; then
-      mj_doctrine_ok lifecycle "hook timeouts" "$cfg not read: jq is not installed"
+      mj_doctrine_skip lifecycle "hook timeouts" "$cfg not read: jq is not installed"
       continue
     fi
     lacking="$(mj_capture_lacking_timeouts "$p" "$MJ_ROOT/$cfg" | wc -l | tr -d ' ')"
