@@ -110,7 +110,7 @@ What each budgeted adapter was allowed and used per read (bytes / 4), and the sh
 
 ### Paired differences (95% interval)
 
-A minus B on the reads both adapters answered. Each read is averaged over its runs first; the interval is a percentile bootstrap over scenarios (10000 resamples, seed 20261202), because the reads of one scenario share its state. An interval that covers zero is no measured difference.
+A minus B on the reads both adapters answered: a read either side never answered (every run of it errored) is left out of both, and the reads column counts only the compared ones. Each read is averaged over its runs first; the interval is a percentile bootstrap over scenarios (10000 resamples, seed 20261202), because the reads of one scenario share its state. An interval that covers zero is no measured difference.
 
 | A | B | scenarios / reads | runs A / B | micro F1 A − B | accuracy A − B | reading |
 |---|---|---|---|---|---|---|
@@ -239,86 +239,86 @@ What each budgeted adapter was allowed and used per read (bytes / 4), and the sh
 
 ### Paired differences (95% interval)
 
-A minus B on the reads both adapters answered. Each read is averaged over its runs first; the interval is a percentile bootstrap over scenarios (10000 resamples, seed 20261202), because the reads of one scenario share its state. An interval that covers zero is no measured difference.
+A minus B on the reads both adapters answered: a read either side never answered (every run of it errored) is left out of both, and the reads column counts only the compared ones. Each read is averaged over its runs first; the interval is a percentile bootstrap over scenarios (10000 resamples, seed 20261202), because the reads of one scenario share its state. An interval that covers zero is no measured difference.
 
 | A | B | scenarios / reads | runs A / B | micro F1 A − B | accuracy A − B | reading |
 |---|---|---|---|---|---|---|
 | `bm25` | `full-history` | 50 / 250 | 1 / 1 | -35.19 pp [-38.03 pp, -32.38 pp] | -48.40 pp [-52.40 pp, -44.40 pp] | full-history higher F1 |
-| `bm25` | `majordomus-literal` | 50 / 250 | 1 / 1 | +59.26 pp [+57.09 pp, +61.31 pp] | +44.40 pp [+41.60 pp, +47.20 pp] | bm25 higher F1 |
+| `bm25` | `majordomus-literal` | 50 / 200 | 1 / 1 | +71.26 pp [+68.85 pp, +73.44 pp] | +55.50 pp [+52.00 pp, +59.00 pp] | bm25 higher F1 |
 | `bm25` | `majordomus-terms` | 50 / 250 | 1 / 1 | -2.36 pp [-4.38 pp, -0.68 pp] | -2.80 pp [-5.20 pp, -0.80 pp] | majordomus-terms higher F1 |
 | `bm25` | `structured-store` | 50 / 250 | 1 / 1 | -29.95 pp [-33.76 pp, -26.23 pp] | -42.00 pp [-46.80 pp, -37.20 pp] | structured-store higher F1 |
-| `full-history` | `majordomus-literal` | 50 / 250 | 1 / 1 | +94.45 pp [+92.01 pp, +96.66 pp] | +92.80 pp [+89.60 pp, +95.60 pp] | full-history higher F1 |
+| `full-history` | `majordomus-literal` | 50 / 200 | 1 / 1 | +93.79 pp [+90.91 pp, +96.32 pp] | +91.50 pp [+88.00 pp, +95.00 pp] | full-history higher F1 |
 | `full-history` | `majordomus-terms` | 50 / 250 | 1 / 1 | +32.84 pp [+30.11 pp, +35.57 pp] | +45.60 pp [+41.60 pp, +49.20 pp] | full-history higher F1 |
 | `full-history` | `structured-store` | 50 / 250 | 1 / 1 | +5.25 pp [+1.91 pp, +8.57 pp] | +6.40 pp [+2.00 pp, +10.80 pp] | full-history higher F1 |
-| `majordomus-literal` | `majordomus-terms` | 50 / 250 | 1 / 1 | -61.62 pp [-64.04 pp, -59.31 pp] | -47.20 pp [-50.40 pp, -44.40 pp] | majordomus-terms higher F1 |
-| `majordomus-literal` | `structured-store` | 50 / 250 | 1 / 1 | -89.21 pp [-92.21 pp, -86.16 pp] | -86.40 pp [-90.00 pp, -82.40 pp] | structured-store higher F1 |
+| `majordomus-literal` | `majordomus-terms` | 50 / 200 | 1 / 1 | -73.28 pp [-76.04 pp, -70.54 pp] | -58.00 pp [-62.00 pp, -54.00 pp] | majordomus-terms higher F1 |
+| `majordomus-literal` | `structured-store` | 50 / 200 | 1 / 1 | -87.92 pp [-91.29 pp, -84.64 pp] | -84.00 pp [-88.50 pp, -79.50 pp] | structured-store higher F1 |
 | `majordomus-terms` | `structured-store` | 50 / 250 | 1 / 1 | -27.59 pp [-31.18 pp, -24.16 pp] | -39.20 pp [-44.00 pp, -34.80 pp] | structured-store higher F1 |
 | `bm25@1024` | `bm25@256` | 50 / 250 | 1 / 1 | +37.83 pp [+33.54 pp, +42.61 pp] | +42.00 pp [+38.40 pp, +45.60 pp] | bm25@1024 higher F1 |
 | `bm25@1024` | `bm25@512` | 50 / 250 | 1 / 1 | +31.91 pp [+30.10 pp, +33.58 pp] | +38.00 pp [+36.00 pp, +40.00 pp] | bm25@1024 higher F1 |
 | `bm25@1024` | `full-history` | 50 / 250 | 1 / 1 | -17.07 pp [-19.59 pp, -14.44 pp] | -26.80 pp [-30.40 pp, -22.80 pp] | full-history higher F1 |
 | `bm25@1024` | `majordomus-literal@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +10.08 pp [+7.67 pp, +12.53 pp] | +7.60 pp [+4.00 pp, +11.20 pp] | bm25@1024 higher F1 |
-| `bm25@1024` | `majordomus-literal@62b02e884355` | 50 / 250 | 1 / 1 | -3.27 pp [-5.86 pp, -0.69 pp] | -7.70 pp [-11.60 pp, -3.80 pp] | majordomus-literal@62b02e884355 higher F1 |
+| `bm25@1024` | `majordomus-literal@62b02e884355` | 50 / 200 | 1 / 1 | -7.63 pp [-10.24 pp, -5.05 pp] | -16.00 pp [-20.00 pp, -12.00 pp] | majordomus-literal@62b02e884355 higher F1 |
 | `bm25@1024` | `majordomus-recall-1024@5cca28dc1ccc` | 50 / 250 | 1 / 1 | -17.39 pp [-19.76 pp, -14.94 pp] | -27.20 pp [-30.80 pp, -23.60 pp] | majordomus-recall-1024@5cca28dc1ccc higher F1 |
-| `bm25@1024` | `majordomus-recall-1024@62b02e884355` | 50 / 250 | 1 / 1 | -17.53 pp [-20.14 pp, -14.74 pp] | -27.20 pp [-30.90 pp, -23.30 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
+| `bm25@1024` | `majordomus-recall-1024@62b02e884355` | 50 / 200 | 1 / 1 | -21.90 pp [-24.70 pp, -18.99 pp] | -35.50 pp [-39.50 pp, -31.50 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
 | `bm25@1024` | `majordomus-recall-256@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +36.92 pp [+32.54 pp, +41.86 pp] | +40.80 pp [+36.80 pp, +44.80 pp] | bm25@1024 higher F1 |
-| `bm25@1024` | `majordomus-recall-256@62b02e884355` | 50 / 250 | 1 / 1 | +28.55 pp [+23.48 pp, +34.26 pp] | +34.80 pp [+29.80 pp, +39.70 pp] | bm25@1024 higher F1 |
+| `bm25@1024` | `majordomus-recall-256@62b02e884355` | 50 / 200 | 1 / 1 | +24.18 pp [+19.23 pp, +29.79 pp] | +26.50 pp [+21.50 pp, +31.50 pp] | bm25@1024 higher F1 |
 | `bm25@1024` | `majordomus-recall-512@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +30.53 pp [+28.28 pp, +32.74 pp] | +36.00 pp [+33.20 pp, +38.80 pp] | bm25@1024 higher F1 |
-| `bm25@1024` | `majordomus-recall-512@62b02e884355` | 50 / 250 | 1 / 1 | +21.70 pp [+19.18 pp, +24.14 pp] | +29.30 pp [+25.70 pp, +32.70 pp] | bm25@1024 higher F1 |
+| `bm25@1024` | `majordomus-recall-512@62b02e884355` | 50 / 200 | 1 / 1 | +17.34 pp [+14.88 pp, +19.71 pp] | +21.00 pp [+17.50 pp, +24.50 pp] | bm25@1024 higher F1 |
 | `bm25@256` | `bm25@512` | 50 / 250 | 1 / 1 | -5.92 pp [-10.77 pp, -1.78 pp] | -4.00 pp [-7.60 pp, -0.80 pp] | bm25@512 higher F1 |
 | `bm25@256` | `full-history` | 50 / 250 | 1 / 1 | -54.91 pp [-60.95 pp, -49.16 pp] | -68.80 pp [-74.40 pp, -62.80 pp] | full-history higher F1 |
 | `bm25@256` | `majordomus-literal@5cca28dc1ccc` | 50 / 250 | 1 / 1 | -27.75 pp [-33.02 pp, -23.05 pp] | -34.40 pp [-39.20 pp, -29.60 pp] | majordomus-literal@5cca28dc1ccc higher F1 |
-| `bm25@256` | `majordomus-literal@62b02e884355` | 50 / 250 | 1 / 1 | -41.10 pp [-46.51 pp, -36.33 pp] | -49.70 pp [-54.90 pp, -44.70 pp] | majordomus-literal@62b02e884355 higher F1 |
+| `bm25@256` | `majordomus-literal@62b02e884355` | 50 / 200 | 1 / 1 | -32.89 pp [-39.04 pp, -27.47 pp] | -44.00 pp [-50.00 pp, -38.00 pp] | majordomus-literal@62b02e884355 higher F1 |
 | `bm25@256` | `majordomus-recall-1024@5cca28dc1ccc` | 50 / 250 | 1 / 1 | -55.22 pp [-61.10 pp, -49.67 pp] | -69.20 pp [-74.40 pp, -63.60 pp] | majordomus-recall-1024@5cca28dc1ccc higher F1 |
-| `bm25@256` | `majordomus-recall-1024@62b02e884355` | 50 / 250 | 1 / 1 | -55.37 pp [-61.57 pp, -49.50 pp] | -69.20 pp [-75.20 pp, -63.10 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
+| `bm25@256` | `majordomus-recall-1024@62b02e884355` | 50 / 200 | 1 / 1 | -47.15 pp [-54.18 pp, -40.66 pp] | -63.50 pp [-70.50 pp, -56.50 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
 | `bm25@256` | `majordomus-recall-256@5cca28dc1ccc` | 50 / 250 | 1 / 1 | -0.91 pp [-2.30 pp, +0.37 pp] | -1.20 pp [-2.80 pp, +0.40 pp] | no measured F1 difference |
-| `bm25@256` | `majordomus-recall-256@62b02e884355` | 50 / 250 | 1 / 1 | -9.28 pp [-11.00 pp, -7.62 pp] | -7.20 pp [-9.70 pp, -5.00 pp] | majordomus-recall-256@62b02e884355 higher F1 |
+| `bm25@256` | `majordomus-recall-256@62b02e884355` | 50 / 200 | 1 / 1 | -1.07 pp [-2.72 pp, +0.45 pp] | -1.50 pp [-3.50 pp, +0.50 pp] | no measured F1 difference |
 | `bm25@256` | `majordomus-recall-512@5cca28dc1ccc` | 50 / 250 | 1 / 1 | -7.30 pp [-12.49 pp, -2.65 pp] | -6.00 pp [-10.40 pp, -1.60 pp] | majordomus-recall-512@5cca28dc1ccc higher F1 |
-| `bm25@256` | `majordomus-recall-512@62b02e884355` | 50 / 250 | 1 / 1 | -16.13 pp [-21.15 pp, -11.56 pp] | -12.70 pp [-17.40 pp, -8.30 pp] | majordomus-recall-512@62b02e884355 higher F1 |
+| `bm25@256` | `majordomus-recall-512@62b02e884355` | 50 / 200 | 1 / 1 | -7.92 pp [-13.68 pp, -2.75 pp] | -7.00 pp [-12.50 pp, -2.00 pp] | majordomus-recall-512@62b02e884355 higher F1 |
 | `bm25@512` | `full-history` | 50 / 250 | 1 / 1 | -48.98 pp [-52.27 pp, -45.48 pp] | -64.80 pp [-69.20 pp, -60.00 pp] | full-history higher F1 |
 | `bm25@512` | `majordomus-literal@5cca28dc1ccc` | 50 / 250 | 1 / 1 | -21.83 pp [-24.69 pp, -18.87 pp] | -30.40 pp [-34.40 pp, -26.40 pp] | majordomus-literal@5cca28dc1ccc higher F1 |
-| `bm25@512` | `majordomus-literal@62b02e884355` | 50 / 250 | 1 / 1 | -35.18 pp [-38.23 pp, -32.06 pp] | -45.70 pp [-50.10 pp, -41.20 pp] | majordomus-literal@62b02e884355 higher F1 |
+| `bm25@512` | `majordomus-literal@62b02e884355` | 50 / 200 | 1 / 1 | -26.15 pp [-29.42 pp, -22.77 pp] | -39.00 pp [-44.00 pp, -34.00 pp] | majordomus-literal@62b02e884355 higher F1 |
 | `bm25@512` | `majordomus-recall-1024@5cca28dc1ccc` | 50 / 250 | 1 / 1 | -49.30 pp [-52.39 pp, -46.02 pp] | -65.20 pp [-69.20 pp, -61.20 pp] | majordomus-recall-1024@5cca28dc1ccc higher F1 |
-| `bm25@512` | `majordomus-recall-1024@62b02e884355` | 50 / 250 | 1 / 1 | -49.44 pp [-52.81 pp, -45.78 pp] | -65.20 pp [-69.60 pp, -60.40 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
+| `bm25@512` | `majordomus-recall-1024@62b02e884355` | 50 / 200 | 1 / 1 | -40.41 pp [-44.01 pp, -36.46 pp] | -58.50 pp [-63.50 pp, -53.00 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
 | `bm25@512` | `majordomus-recall-256@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +5.01 pp [+0.63 pp, +10.07 pp] | +2.80 pp [-0.80 pp, +6.80 pp] | bm25@512 higher F1 |
-| `bm25@512` | `majordomus-recall-256@62b02e884355` | 50 / 250 | 1 / 1 | -3.36 pp [-8.34 pp, +2.46 pp] | -3.20 pp [-7.90 pp, +1.70 pp] | no measured F1 difference |
+| `bm25@512` | `majordomus-recall-256@62b02e884355` | 50 / 200 | 1 / 1 | +5.67 pp [+0.60 pp, +11.57 pp] | +3.50 pp [-1.00 pp, +8.50 pp] | bm25@512 higher F1 |
 | `bm25@512` | `majordomus-recall-512@5cca28dc1ccc` | 50 / 250 | 1 / 1 | -1.38 pp [-3.09 pp, +0.25 pp] | -2.00 pp [-4.40 pp, +0.40 pp] | no measured F1 difference |
-| `bm25@512` | `majordomus-recall-512@62b02e884355` | 50 / 250 | 1 / 1 | -10.21 pp [-12.30 pp, -8.22 pp] | -8.70 pp [-11.70 pp, -5.80 pp] | majordomus-recall-512@62b02e884355 higher F1 |
+| `bm25@512` | `majordomus-recall-512@62b02e884355` | 50 / 200 | 1 / 1 | -1.18 pp [-3.33 pp, +0.92 pp] | -2.00 pp [-5.00 pp, +1.00 pp] | no measured F1 difference |
 | `full-history` | `majordomus-literal@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +27.15 pp [+23.96 pp, +30.35 pp] | +34.40 pp [+30.00 pp, +38.40 pp] | full-history higher F1 |
-| `full-history` | `majordomus-literal@62b02e884355` | 50 / 250 | 1 / 1 | +13.81 pp [+10.36 pp, +17.29 pp] | +19.10 pp [+14.30 pp, +23.80 pp] | full-history higher F1 |
+| `full-history` | `majordomus-literal@62b02e884355` | 50 / 200 | 1 / 1 | +13.34 pp [+10.03 pp, +16.79 pp] | +18.00 pp [+13.50 pp, +23.00 pp] | full-history higher F1 |
 | `full-history` | `majordomus-recall-1024@5cca28dc1ccc` | 50 / 250 | 1 / 1 | -0.32 pp [-1.85 pp, +0.96 pp] | -0.40 pp [-2.40 pp, +1.20 pp] | no measured F1 difference |
-| `full-history` | `majordomus-recall-1024@62b02e884355` | 50 / 250 | 1 / 1 | -0.46 pp [-2.24 pp, +1.19 pp] | -0.40 pp [-3.00 pp, +1.90 pp] | no measured F1 difference |
+| `full-history` | `majordomus-recall-1024@62b02e884355` | 50 / 200 | 1 / 1 | -0.93 pp [-2.47 pp, +0.40 pp] | -1.50 pp [-3.50 pp, +0.50 pp] | no measured F1 difference |
 | `full-history` | `majordomus-recall-256@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +53.99 pp [+48.13 pp, +60.23 pp] | +67.60 pp [+61.60 pp, +73.60 pp] | full-history higher F1 |
-| `full-history` | `majordomus-recall-256@62b02e884355` | 50 / 250 | 1 / 1 | +45.62 pp [+39.07 pp, +52.69 pp] | +61.60 pp [+54.40 pp, +68.60 pp] | full-history higher F1 |
+| `full-history` | `majordomus-recall-256@62b02e884355` | 50 / 200 | 1 / 1 | +45.15 pp [+38.32 pp, +52.41 pp] | +60.50 pp [+52.50 pp, +68.00 pp] | full-history higher F1 |
 | `full-history` | `majordomus-recall-512@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +47.61 pp [+43.87 pp, +51.12 pp] | +62.80 pp [+57.60 pp, +67.60 pp] | full-history higher F1 |
-| `full-history` | `majordomus-recall-512@62b02e884355` | 50 / 250 | 1 / 1 | +38.77 pp [+34.73 pp, +42.53 pp] | +56.10 pp [+50.30 pp, +61.60 pp] | full-history higher F1 |
-| `majordomus-literal@5cca28dc1ccc` | `majordomus-literal@62b02e884355` | 50 / 250 | 1 / 1 | -13.35 pp [-14.44 pp, -12.50 pp] | -15.30 pp [-16.70 pp, -14.10 pp] | majordomus-literal@62b02e884355 higher F1 |
+| `full-history` | `majordomus-recall-512@62b02e884355` | 50 / 200 | 1 / 1 | +38.30 pp [+34.16 pp, +42.18 pp] | +55.00 pp [+49.00 pp, +61.00 pp] | full-history higher F1 |
+| `majordomus-literal@5cca28dc1ccc` | `majordomus-literal@62b02e884355` | 50 / 200 | 1 / 1 | -0.76 pp [-1.92 pp, +0.00 pp] | -1.00 pp [-2.50 pp, +0.00 pp] | no measured F1 difference |
 | `majordomus-literal@5cca28dc1ccc` | `majordomus-recall-1024@5cca28dc1ccc` | 50 / 250 | 1 / 1 | -27.47 pp [-30.25 pp, -24.83 pp] | -34.80 pp [-38.40 pp, -31.20 pp] | majordomus-recall-1024@5cca28dc1ccc higher F1 |
-| `majordomus-literal@5cca28dc1ccc` | `majordomus-recall-1024@62b02e884355` | 50 / 250 | 1 / 1 | -27.61 pp [-30.64 pp, -24.62 pp] | -34.80 pp [-38.70 pp, -31.00 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
+| `majordomus-literal@5cca28dc1ccc` | `majordomus-recall-1024@62b02e884355` | 50 / 200 | 1 / 1 | -15.02 pp [-18.27 pp, -11.91 pp] | -20.50 pp [-25.00 pp, -16.50 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
 | `majordomus-literal@5cca28dc1ccc` | `majordomus-recall-256@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +26.84 pp [+21.90 pp, +32.32 pp] | +33.20 pp [+28.00 pp, +38.40 pp] | majordomus-literal@5cca28dc1ccc higher F1 |
-| `majordomus-literal@5cca28dc1ccc` | `majordomus-recall-256@62b02e884355` | 50 / 250 | 1 / 1 | +18.47 pp [+12.85 pp, +24.77 pp] | +27.20 pp [+21.10 pp, +33.50 pp] | majordomus-literal@5cca28dc1ccc higher F1 |
+| `majordomus-literal@5cca28dc1ccc` | `majordomus-recall-256@62b02e884355` | 50 / 200 | 1 / 1 | +31.06 pp [+25.33 pp, +37.46 pp] | +41.50 pp [+35.00 pp, +48.00 pp] | majordomus-literal@5cca28dc1ccc higher F1 |
 | `majordomus-literal@5cca28dc1ccc` | `majordomus-recall-512@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +20.45 pp [+17.35 pp, +23.53 pp] | +28.40 pp [+24.00 pp, +32.80 pp] | majordomus-literal@5cca28dc1ccc higher F1 |
-| `majordomus-literal@5cca28dc1ccc` | `majordomus-recall-512@62b02e884355` | 50 / 250 | 1 / 1 | +11.62 pp [+8.18 pp, +14.95 pp] | +21.70 pp [+16.70 pp, +26.50 pp] | majordomus-literal@5cca28dc1ccc higher F1 |
-| `majordomus-literal@62b02e884355` | `majordomus-recall-1024@5cca28dc1ccc` | 50 / 250 | 1 / 1 | -14.12 pp [-17.20 pp, -11.22 pp] | -19.50 pp [-23.70 pp, -15.50 pp] | majordomus-recall-1024@5cca28dc1ccc higher F1 |
-| `majordomus-literal@62b02e884355` | `majordomus-recall-1024@62b02e884355` | 50 / 250 | 1 / 1 | -14.27 pp [-17.64 pp, -11.04 pp] | -19.50 pp [-24.00 pp, -15.00 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
-| `majordomus-literal@62b02e884355` | `majordomus-recall-256@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +40.19 pp [+35.18 pp, +45.81 pp] | +48.50 pp [+43.00 pp, +54.10 pp] | majordomus-literal@62b02e884355 higher F1 |
-| `majordomus-literal@62b02e884355` | `majordomus-recall-256@62b02e884355` | 50 / 250 | 1 / 1 | +31.82 pp [+26.17 pp, +38.24 pp] | +42.50 pp [+36.00 pp, +49.00 pp] | majordomus-literal@62b02e884355 higher F1 |
-| `majordomus-literal@62b02e884355` | `majordomus-recall-512@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +33.80 pp [+30.48 pp, +37.13 pp] | +43.70 pp [+39.00 pp, +48.40 pp] | majordomus-literal@62b02e884355 higher F1 |
-| `majordomus-literal@62b02e884355` | `majordomus-recall-512@62b02e884355` | 50 / 250 | 1 / 1 | +24.97 pp [+21.32 pp, +28.53 pp] | +37.00 pp [+31.50 pp, +42.00 pp] | majordomus-literal@62b02e884355 higher F1 |
-| `majordomus-recall-1024@5cca28dc1ccc` | `majordomus-recall-1024@62b02e884355` | 50 / 250 | 1 / 1 | -0.14 pp [-1.46 pp, +0.96 pp] | +0.00 pp [-1.90 pp, +1.60 pp] | no measured F1 difference |
+| `majordomus-literal@5cca28dc1ccc` | `majordomus-recall-512@62b02e884355` | 50 / 200 | 1 / 1 | +24.21 pp [+20.57 pp, +27.78 pp] | +36.00 pp [+30.50 pp, +41.00 pp] | majordomus-literal@5cca28dc1ccc higher F1 |
+| `majordomus-literal@62b02e884355` | `majordomus-recall-1024@5cca28dc1ccc` | 50 / 200 | 1 / 1 | -13.34 pp [-16.79 pp, -10.02 pp] | -18.00 pp [-23.00 pp, -13.50 pp] | majordomus-recall-1024@5cca28dc1ccc higher F1 |
+| `majordomus-literal@62b02e884355` | `majordomus-recall-1024@62b02e884355` | 50 / 200 | 1 / 1 | -14.27 pp [-17.64 pp, -11.04 pp] | -19.50 pp [-24.00 pp, -15.00 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
+| `majordomus-literal@62b02e884355` | `majordomus-recall-256@5cca28dc1ccc` | 50 / 200 | 1 / 1 | +31.82 pp [+26.17 pp, +38.24 pp] | +42.50 pp [+36.00 pp, +49.00 pp] | majordomus-literal@62b02e884355 higher F1 |
+| `majordomus-literal@62b02e884355` | `majordomus-recall-256@62b02e884355` | 50 / 200 | 1 / 1 | +31.82 pp [+26.17 pp, +38.24 pp] | +42.50 pp [+36.00 pp, +49.00 pp] | majordomus-literal@62b02e884355 higher F1 |
+| `majordomus-literal@62b02e884355` | `majordomus-recall-512@5cca28dc1ccc` | 50 / 200 | 1 / 1 | +24.57 pp [+20.94 pp, +28.20 pp] | +36.50 pp [+31.00 pp, +42.00 pp] | majordomus-literal@62b02e884355 higher F1 |
+| `majordomus-literal@62b02e884355` | `majordomus-recall-512@62b02e884355` | 50 / 200 | 1 / 1 | +24.97 pp [+21.32 pp, +28.53 pp] | +37.00 pp [+31.50 pp, +42.00 pp] | majordomus-literal@62b02e884355 higher F1 |
+| `majordomus-recall-1024@5cca28dc1ccc` | `majordomus-recall-1024@62b02e884355` | 50 / 200 | 1 / 1 | -0.93 pp [-2.10 pp, +0.00 pp] | -1.50 pp [-3.50 pp, +0.00 pp] | no measured F1 difference |
 | `majordomus-recall-1024@5cca28dc1ccc` | `majordomus-recall-256@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +54.31 pp [+48.60 pp, +60.36 pp] | +68.00 pp [+62.00 pp, +73.60 pp] | majordomus-recall-1024@5cca28dc1ccc higher F1 |
-| `majordomus-recall-1024@5cca28dc1ccc` | `majordomus-recall-256@62b02e884355` | 50 / 250 | 1 / 1 | +45.94 pp [+39.53 pp, +52.81 pp] | +62.00 pp [+55.10 pp, +68.70 pp] | majordomus-recall-1024@5cca28dc1ccc higher F1 |
+| `majordomus-recall-1024@5cca28dc1ccc` | `majordomus-recall-256@62b02e884355` | 50 / 200 | 1 / 1 | +45.15 pp [+38.34 pp, +52.38 pp] | +60.50 pp [+53.00 pp, +67.50 pp] | majordomus-recall-1024@5cca28dc1ccc higher F1 |
 | `majordomus-recall-1024@5cca28dc1ccc` | `majordomus-recall-512@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +47.92 pp [+44.42 pp, +51.22 pp] | +63.20 pp [+58.40 pp, +67.60 pp] | majordomus-recall-1024@5cca28dc1ccc higher F1 |
-| `majordomus-recall-1024@5cca28dc1ccc` | `majordomus-recall-512@62b02e884355` | 50 / 250 | 1 / 1 | +39.09 pp [+35.31 pp, +42.65 pp] | +56.50 pp [+51.10 pp, +61.70 pp] | majordomus-recall-1024@5cca28dc1ccc higher F1 |
-| `majordomus-recall-1024@62b02e884355` | `majordomus-recall-256@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +54.45 pp [+48.36 pp, +60.87 pp] | +68.00 pp [+61.50 pp, +74.30 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
-| `majordomus-recall-1024@62b02e884355` | `majordomus-recall-256@62b02e884355` | 50 / 250 | 1 / 1 | +46.08 pp [+39.30 pp, +53.29 pp] | +62.00 pp [+54.50 pp, +69.50 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
-| `majordomus-recall-1024@62b02e884355` | `majordomus-recall-512@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +48.07 pp [+44.19 pp, +51.70 pp] | +63.20 pp [+58.00 pp, +68.10 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
-| `majordomus-recall-1024@62b02e884355` | `majordomus-recall-512@62b02e884355` | 50 / 250 | 1 / 1 | +39.23 pp [+35.05 pp, +43.15 pp] | +56.50 pp [+50.50 pp, +62.00 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
-| `majordomus-recall-256@5cca28dc1ccc` | `majordomus-recall-256@62b02e884355` | 50 / 250 | 1 / 1 | -8.37 pp [-9.12 pp, -7.51 pp] | -6.00 pp [-7.20 pp, -4.90 pp] | majordomus-recall-256@62b02e884355 higher F1 |
+| `majordomus-recall-1024@5cca28dc1ccc` | `majordomus-recall-512@62b02e884355` | 50 / 200 | 1 / 1 | +38.30 pp [+34.11 pp, +42.17 pp] | +55.00 pp [+49.00 pp, +60.50 pp] | majordomus-recall-1024@5cca28dc1ccc higher F1 |
+| `majordomus-recall-1024@62b02e884355` | `majordomus-recall-256@5cca28dc1ccc` | 50 / 200 | 1 / 1 | +46.08 pp [+39.30 pp, +53.29 pp] | +62.00 pp [+54.50 pp, +69.50 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
+| `majordomus-recall-1024@62b02e884355` | `majordomus-recall-256@62b02e884355` | 50 / 200 | 1 / 1 | +46.08 pp [+39.30 pp, +53.29 pp] | +62.00 pp [+54.50 pp, +69.50 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
+| `majordomus-recall-1024@62b02e884355` | `majordomus-recall-512@5cca28dc1ccc` | 50 / 200 | 1 / 1 | +38.83 pp [+34.63 pp, +42.77 pp] | +56.00 pp [+50.00 pp, +61.50 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
+| `majordomus-recall-1024@62b02e884355` | `majordomus-recall-512@62b02e884355` | 50 / 200 | 1 / 1 | +39.23 pp [+35.05 pp, +43.15 pp] | +56.50 pp [+50.50 pp, +62.00 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
+| `majordomus-recall-256@5cca28dc1ccc` | `majordomus-recall-256@62b02e884355` | 50 / 200 | 1 / 1 | +0.00 pp [+0.00 pp, +0.00 pp] | +0.00 pp [+0.00 pp, +0.00 pp] | no measured F1 difference |
 | `majordomus-recall-256@5cca28dc1ccc` | `majordomus-recall-512@5cca28dc1ccc` | 50 / 250 | 1 / 1 | -6.39 pp [-11.57 pp, -1.90 pp] | -4.80 pp [-9.20 pp, -0.80 pp] | majordomus-recall-512@5cca28dc1ccc higher F1 |
-| `majordomus-recall-256@5cca28dc1ccc` | `majordomus-recall-512@62b02e884355` | 50 / 250 | 1 / 1 | -15.22 pp [-20.15 pp, -10.90 pp] | -11.50 pp [-15.80 pp, -7.60 pp] | majordomus-recall-512@62b02e884355 higher F1 |
-| `majordomus-recall-256@62b02e884355` | `majordomus-recall-512@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +1.99 pp [-3.99 pp, +7.11 pp] | +1.20 pp [-3.90 pp, +6.00 pp] | no measured F1 difference |
-| `majordomus-recall-256@62b02e884355` | `majordomus-recall-512@62b02e884355` | 50 / 250 | 1 / 1 | -6.85 pp [-12.51 pp, -1.92 pp] | -5.50 pp [-10.50 pp, -1.00 pp] | majordomus-recall-512@62b02e884355 higher F1 |
-| `majordomus-recall-512@5cca28dc1ccc` | `majordomus-recall-512@62b02e884355` | 50 / 250 | 1 / 1 | -8.83 pp [-9.51 pp, -7.92 pp] | -6.70 pp [-7.80 pp, -5.40 pp] | majordomus-recall-512@62b02e884355 higher F1 |
+| `majordomus-recall-256@5cca28dc1ccc` | `majordomus-recall-512@62b02e884355` | 50 / 200 | 1 / 1 | -6.85 pp [-12.51 pp, -1.92 pp] | -5.50 pp [-10.50 pp, -1.00 pp] | majordomus-recall-512@62b02e884355 higher F1 |
+| `majordomus-recall-256@62b02e884355` | `majordomus-recall-512@5cca28dc1ccc` | 50 / 200 | 1 / 1 | -7.25 pp [-13.29 pp, -2.04 pp] | -6.00 pp [-11.50 pp, -1.00 pp] | majordomus-recall-512@5cca28dc1ccc higher F1 |
+| `majordomus-recall-256@62b02e884355` | `majordomus-recall-512@62b02e884355` | 50 / 200 | 1 / 1 | -6.85 pp [-12.51 pp, -1.92 pp] | -5.50 pp [-10.50 pp, -1.00 pp] | majordomus-recall-512@62b02e884355 higher F1 |
+| `majordomus-recall-512@5cca28dc1ccc` | `majordomus-recall-512@62b02e884355` | 50 / 200 | 1 / 1 | +0.40 pp [+0.00 pp, +1.22 pp] | +0.50 pp [+0.00 pp, +1.50 pp] | no measured F1 difference |
 
 ## Published results (reported by xmemory, not reproduced here)
 

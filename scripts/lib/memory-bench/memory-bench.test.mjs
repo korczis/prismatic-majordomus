@@ -673,13 +673,28 @@ test('an errored read lowers the scored share, unpaired reads are counted, one s
   const a = pairedRun('a', () => true, { scenarios: 1, error: (k) => k === 's0#0' });
   const b = pairedRun('b', () => true, { scenarios: 1, perScenario: 4 });
   const d = pairedDifference([a], [b], { iterations: 10, seed: 1 });
-  assert.equal(d.reads, 3);
+  assert.equal(d.reads, 2);
   assert.equal(d.unpaired_reads, 1);
-  assert.equal(d.errors.a, 1);
+  assert.equal(d.unanswered_reads, 1);
+  assert.equal(d.errors.a, 0);
   assert.equal(d.f1.ci, null);
   assert.equal(d.interval, 'not computed: fewer than two paired scenarios');
   assert.deepEqual(scoreTotals({ predFacts: 0, predCorrect: 0, labelFacts: 0, labelCaptured: 0,
     exact: 0, scored: 0 }), { f1: 0, accuracy: 0 });
+});
+
+test('a read one side never answered is left out of both sides, so it makes no difference', async () => {
+  const { pairedDifference } = await import('./report.mjs');
+  // B answered every read and missed the first of each scenario; A is the same system with the
+  // read it would have missed errored instead: the comparison must find no difference at all
+  const b = pairedRun('b', (k, s, i) => i !== 0, { scenarios: 12 });
+  const a = pairedRun('a', (k, s, i) => i !== 0, { scenarios: 12, error: (k) => k.endsWith('#0') });
+  const d = pairedDifference([a], [b], { iterations: 200, seed: 3 });
+  assert.equal(d.reads, 24);
+  assert.equal(d.unanswered_reads, 12);
+  assert.equal(d.f1.difference, 0);
+  assert.equal(d.accuracy.difference, 0);
+  assert.deepEqual(d.accuracy.ci, [0, 0]);
 });
 
 test('the report compares every adapter pair inside one cohort and never across cohorts', async () => {

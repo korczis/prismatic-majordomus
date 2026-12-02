@@ -66,7 +66,8 @@ nothing is added to it to pass this benchmark, and no adapter sees a label.
   reported apart.
 
 - **Paired differences**: every two adapters of one cohort (suite, models, methodology,
-  dataset commit) compared on the reads both answered. Each read is averaged over its runs
+  dataset commit) compared on the reads both answered: a read one side never answered (every
+  run of it errored) is left out of both sides, never of one. Each read is averaged over its runs
   first, and the interval is a seeded percentile bootstrap over whole scenarios, never over
   reads, because the reads of one scenario share its state. An interval that covers zero is
   reported as no measured difference; with fewer than ten scenarios the interval is labelled
