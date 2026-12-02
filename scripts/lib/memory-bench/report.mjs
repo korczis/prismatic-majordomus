@@ -412,8 +412,13 @@ export function pairedDifference(runsA, runsB, options = {}) {
   const { iterations, seed, confidence } = { ...PAIRED_DEFAULTS, ...options };
   const a = readTotals(runsA);
   const b = readTotals(runsB);
-  const paired = [...a.keys()].filter((k) => b.has(k)).sort(byCodeUnit);
-  const unpaired = new Set([...a.keys(), ...b.keys()]).size - paired.length;
+  // a read is compared only when both sides answered it in at least one run: a read one side
+  // never answered would otherwise drop out of that side alone and compare different questions
+  const common = [...a.keys()].filter((k) => b.has(k));
+  const answered = (k) => a.get(k).sums.scored > 0 && b.get(k).sums.scored > 0;
+  const paired = common.filter(answered).sort(byCodeUnit);
+  const unanswered = common.length - paired.length;
+  const unpaired = new Set([...a.keys(), ...b.keys()]).size - common.length;
   const byScenario = new Map();
   for (const k of paired) {
     const s = a.get(k).scenario;
@@ -439,6 +444,7 @@ export function pairedDifference(runsA, runsB, options = {}) {
     scenarios: scenarios.length,
     reads: paired.length,
     unpaired_reads: unpaired,
+    unanswered_reads: unanswered,
     runs: { a: runsA.length, b: runsB.length },
     errors: {
       a: paired.reduce((n, k) => n + a.get(k).errors, 0),
@@ -528,7 +534,9 @@ export function renderPaired(paired, suite) {
   return [
     `### Paired differences (${Math.round(100 * paired.confidence)}% interval)`,
     '',
-    `A minus B on the reads both adapters answered. Each read is averaged over its runs first; `
+    `A minus B on the reads both adapters answered: a read either side never answered (every `
+      + 'run of it errored) is left out of both, and the reads column counts only the compared '
+      + 'ones. Each read is averaged over its runs first; '
       + `the interval is a percentile bootstrap over scenarios `
       + `(${paired.iterations} resamples, seed ${paired.seed}), because the reads of one `
       + 'scenario share its state. An interval that covers zero is no measured difference.',
