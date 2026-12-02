@@ -5,10 +5,10 @@ slug: a-rebuild-never-replaces-a-leased-executable
 priority: p1
 profile: implementation
 parallel_safe: true
-objective: "Stop an entry point from rebuilding the executable in place under a running shared server, and make the server that follows a superseded one bind the address the old one was serving, or say that it did not."
+objective: "Stop an entry point from rebuilding the executable in place under a running shared server. What a successor does after a supersession is I4952 (split 2026-12-01)."
 why: "bin/majordomus-cli rebuilds apps/majordomus-cli/target/debug/majordomus whenever the sources moved. In the primary checkout that file is the one the shared server was started from, and since #747 a replaced executable supersedes the lease. On 2026-10-08 a server the owner had ordered onto every interface (0.0.0.0:57547, started 2026-10-07T18:49Z) lost its lease at 08:06:32Z: .ai/local/state/mcp/server.log records 'superseded lease: the server was started from ... target/debug/majordomus and that file has been replaced since', after a diagnostic build in the primary. The integrator reported the same after every `prs refresh`, `plan` and `drain` run from the primary following a fast-forward. The successor was started by a launcher whose environment did not carry MAJORDOMUS_HTTP_HOST, so it bound loopback on another port; new sessions were answered 409 lease_lost by the old server and nobody was told the address had changed. #747 made the consequence visible. It did not remove the cause."
-current_state: "Since 2026-10-15 a build no longer supersedes a ready server: `mcp` and `serve` started from a cargo build output run from a copy of it (`<profile dir>/served/`, apps/majordomus-cli/src/served_executable.rs), the lease names the copy, and a rebuild leaves the server ready on its address (test/cases/3061, the first acceptance criterion). Still open: a server superseded for another reason (an older release) is followed by a successor on the default address, and the address the old server was serving is not carried over or mentioned (the second and third criteria)."
-desired_state: "Building in a checkout leaves its ready server ready on the same address until something restarts it on purpose: the build writes beside the leased executable and a restart swaps it, or the server runs from a copy. When a server is superseded, its successor serves the address the old one published, or the supersession is reported with both addresses on every surface that reports a server's standing."
+current_state: "Since 2026-10-15 a build no longer supersedes a ready server: `mcp` and `serve` started from a cargo build output run from a copy of it (`<profile dir>/served/`, apps/majordomus-cli/src/served_executable.rs), the lease names the copy, and a rebuild leaves the server ready on its address (test/cases/3061, the first acceptance criterion). The second and third criteria (a successor serving the superseded address, a line when a non-loopback server is replaced) were split into I4952 on 2026-12-01, so this issue is judged on what #1228 delivered."
+desired_state: "Building in a checkout leaves its ready server ready on the same address until something restarts it on purpose: the build writes beside the leased executable and a restart swaps it, or the server runs from a copy."
 scope:
   - "bin/majordomus-cli"
   - "lib/rust_bin.sh"
@@ -18,13 +18,24 @@ scope:
   - "test/cases"
 acceptance_criteria:
   - "A build run in a checkout whose server is ready leaves `serve status` reporting that server ready on the address it had before the build"
-  - "A successor started after a supersession binds the host and port the superseded lease published, or `serve status` names both addresses and why they differ"
-  - "A server bound through MAJORDOMUS_HTTP_HOST or --host is not replaced by a loopback server without a line in server.log saying so"
 validation:
   - "bin/majordomus plan validate"
   - "MJ_TEST_JOBS=4 bash test/run.sh <the case this issue adds>"
 evidence_required:
   - "rebuild_keeps_server_ready_case"
-  - "successor_address_case"
 created_at: 2026-10-08
-updated_at: 2026-10-15
+updated_at: 2026-12-01T22:19:02Z
+started_at: 2026-12-01T22:16:39Z
+started_event: sha256:59c23f43390578b009fe3d5ec81e2077a300cf9512742146f454f39ea30eeb54
+verified_at: 2026-12-01T22:17:32Z
+verified_event: sha256:e5bea3f908af6ef1e3b21593a7a9558a844bcf07f696aa5926de5a7c0c579dcf
+completed_at: 2026-12-01T22:19:02Z
+completed_event: sha256:cd4c1769add26081b5ba37d9af365bd358d5582f4cbc38aad2786b207da28a34
+evidence:
+  - covers: "rebuild_keeps_server_ready_case"
+    type: test
+    command: "MAJORDOMUS_BIN=~/.local/share/majordomus/versions/1.4.0/libexec/majordomus-cli MAJORDOMUS_BIN_COMMIT=cbbca8e33aff6702cb01f9d84d414c5d3f6f128f MJ_TEST_JOBS=2 bash test/run.sh 3061_a_rebuild_leaves_its_server_ready"
+    result: "ok: 3061_a_rebuild_leaves_its_server_ready passed on cbbca8e33aff6702cb01f9d84d414c5d3f6f128f (crate unchanged since v1.4.0, whose release executable ran it); delivered by #1228 (served_executable.rs). Criteria 2 and 3 were split into I4952"
+    artifact: "test/cases/3061_a_rebuild_leaves_its_server_ready.sh"
+    commit: cbbca8e33aff6702cb01f9d84d414c5d3f6f128f
+    recorded_at: 2026-12-01T22:18:39Z

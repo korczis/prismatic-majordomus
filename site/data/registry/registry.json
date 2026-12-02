@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "3e0de64912afe791f726d47cd3b82f90b6f8bbe5664efba529ef5f5eed5893c2",
+    "fingerprint": "706394e3de39485b0cb14976b25cfb112b7cf5f6164095f6d81a9ef14feae078",
     "summary": {
-      "total": 4295,
+      "total": 4297,
       "builtin": 235,
-      "declarative": 4060,
+      "declarative": 4062,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 4060
+        "resource": 4062
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 4070
+        "implemented": 4072
       },
       "mcp_tools": 219,
-      "mcp_resources": 4118,
+      "mcp_resources": 4120,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1420,
+        "capabilities": 1422,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "f8f3b36f30c0e7071405aa200ebe74f06ce4b0c502e4faac52fa97d7bf51bec4",
+    "fingerprint": "d3fa19ac6953137242331951f95e8f0e6adf31dc4650dc0359d8a17ee59aa2a3",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1420,
+      "issue": 1422,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -108563,7 +108563,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156412
+        "bytes": 156595
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -115627,11 +115627,11 @@
         "kind": "issue",
         "identity": "I2059",
         "title": "A rebuild never replaces the executable a live lease names",
-        "description": "Stop an entry point from rebuilding the executable in place under a running shared server, and make the server that follows a superseded one bind the address the old one was serving, or say that it did not.",
+        "description": "Stop an entry point from rebuilding the executable in place under a running shared server. What a successor does after a supersession is I4952 (split 2026-12-01).",
         "path": ".ai/repo/project/issues/I2059.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3332
+        "bytes": 3841
       },
       {
         "uri": "majordomus://issue/I2068",
@@ -128227,6 +128227,28 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2898
+      },
+      {
+        "uri": "majordomus://issue/I4951",
+        "kind": "issue",
+        "identity": "I4951",
+        "title": "A pull request landed in a combined top is judged planning by its own changes, not by the train's merge",
+        "description": "plan.delivery decides whether a pull request that names an issue only planned it from the paths that pull request changed, also when it landed through a combined top whose merge commit carries many members, so that plan.drift's merged_not_recorded stops naming issues whose only matching pull request was a planning one.",
+        "path": ".ai/repo/project/issues/I4951.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3381
+      },
+      {
+        "uri": "majordomus://issue/I4952",
+        "kind": "issue",
+        "identity": "I4952",
+        "title": "A server that follows a superseded one serves its address, or says why not",
+        "description": "Make the server that follows a superseded one bind the host and port the old lease published, or report both addresses on every surface that reports a server's standing, and never replace a server bound through MAJORDOMUS_HTTP_HOST or --host with a loopback one silently.",
+        "path": ".ai/repo/project/issues/I4952.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2274
       },
       {
         "uri": "majordomus://knowledge/a-background-watcher-is-a-bounded-bash-script",
@@ -145821,7 +145843,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1420
+      "objects": 1422
     },
     {
       "name": "knowledge",

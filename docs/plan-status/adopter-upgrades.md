@@ -54,7 +54,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1980` | shares share/skeleton with I1990; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I1997; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares share/skeleton with I1999; they may not run concurrently |
-| WARN | `scope_conflict` | `I1980` | shares test/cases with I2059; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I2114; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I2115; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares share/skeleton with I2148; they may not run concurrently |
@@ -314,9 +313,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1988` | shares share/schemas with I4787; they may not run concurrently |
 | WARN | `scope_conflict` | `I1988` | shares share/skeleton with I4790; they may not run concurrently |
 | WARN | `scope_conflict` | `I1988` | shares test/cases with I4880; they may not run concurrently |
+| WARN | `scope_conflict` | `I1988` | shares docs with I4952; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I1997; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares lib/finish.sh with I1999; they may not run concurrently |
-| WARN | `scope_conflict` | `I1990` | shares test/cases with I2059; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares docs/CLI.md with I2114; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I2115; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares share/skeleton with I2148; they may not run concurrently |
@@ -527,7 +526,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I4919; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I4921; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I4922; they may not run concurrently |
-| WARN | `scope_conflict` | `I1999` | shares lib with I2059; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares lib with I2114; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares test/cases with I2115; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares lib with I2148; they may not run concurrently |

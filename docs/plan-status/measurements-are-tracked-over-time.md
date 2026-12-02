@@ -29,6 +29,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|
 | WARN | `no_evidence_required` | `I3934` | requires no evidence; nothing gates its completion |
 | WARN | `scope_conflict` | `I3932` | shares .github/workflows/validate.yml with I4353; they may not run concurrently |
+| WARN | `scope_conflict` | `I3932` | shares test/cases/3932_the_coverage_export_is_its_one_measurement.sh with I4952; they may not run concurrently |
 | WARN | `scope_conflict` | `I3934` | shares docs/CI.md with I4349; they may not run concurrently |
 | WARN | `scope_conflict` | `I3934` | shares docs/CI.md with I4460; they may not run concurrently |
 | WARN | `scope_conflict` | `I3934` | shares .ai/repo/ci/telemetry.yaml with I4468; they may not run concurrently |

@@ -497,6 +497,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I4787; they may not run concurrently |
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I4790; they may not run concurrently |
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I4880; they may not run concurrently |
+| WARN | `scope_conflict` | `I3825` | shares test/cases with I4952; they may not run concurrently |
 | WARN | `scope_conflict` | `I3930` | shares .github/workflows/validate.yml with I3931; they may not run concurrently |
 | WARN | `scope_conflict` | `I3930` | shares .github/workflows/validate.yml with I3936; they may not run concurrently |
 | WARN | `scope_conflict` | `I3930` | shares .github/workflows/validate.yml with I3973; they may not run concurrently |
@@ -543,6 +544,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4154` | shares apps/majordomus-cli/src/http/follow.rs with I4481; they may not run concurrently |
 | WARN | `scope_conflict` | `I4154` | shares apps/majordomus-cli/src/http/follow.rs with I4856; they may not run concurrently |
 | WARN | `scope_conflict` | `I4154` | shares apps/majordomus-cli/src/http/follow.rs with I4893; they may not run concurrently |
+| WARN | `scope_conflict` | `I4353` | shares test/cases/3027_the_release_path_goes_first.sh with I4952; they may not run concurrently |
 | WARN | `scope_conflict` | `I4513` | shares scripts/pages with I4533; they may not run concurrently |
 | WARN | `scope_conflict` | `I4513` | shares .githooks/pre-commit with I4573; they may not run concurrently |
 | WARN | `scope_conflict` | `I4513` | shares scripts/derive with I4586; they may not run concurrently |

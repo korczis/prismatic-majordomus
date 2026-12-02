@@ -36983,16 +36983,16 @@
         "source": ".ai/repo/project/issues/I2059.yaml",
         "facts": {
           "acceptance_criteria": [
-            "A build run in a checkout whose server is ready leaves `serve status` reporting that server ready on the address it had before the build",
-            "A successor started after a supersession binds the host and port the superseded lease published, or `serve status` names both addresses and why they differ",
-            "A server bound through MAJORDOMUS_HTTP_HOST or --host is not replaced by a loopback server without a line in server.log saying so"
+            "A build run in a checkout whose server is ready leaves `serve status` reporting that server ready on the address it had before the build"
           ],
+          "completed_at": "2026-12-01T22:19:02Z",
+          "completed_event": "sha256:cd4c1769add26081b5ba37d9af365bd358d5582f4cbc38aad2786b207da28a34",
           "created_at": "2026-10-08",
           "evidence_required": [
-            "rebuild_keeps_server_ready_case",
-            "successor_address_case"
+            "rebuild_keeps_server_ready_case"
           ],
           "milestone": "development-runtime",
+          "objective": "Stop an entry point from rebuilding the executable in place under a running shared server. What a successor does after a supersession is I4952 (split 2026-12-01).",
           "parallel_safe": true,
           "priority": "p1",
           "profile": "implementation",
@@ -37005,11 +37005,15 @@
             "test/cases"
           ],
           "slug": "a-rebuild-never-replaces-a-leased-executable",
-          "updated_at": "2026-10-15",
+          "started_at": "2026-12-01T22:16:39Z",
+          "started_event": "sha256:59c23f43390578b009fe3d5ec81e2077a300cf9512742146f454f39ea30eeb54",
+          "updated_at": "2026-12-01T22:19:02Z",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=4 bash test/run.sh <the case this issue adds>"
-          ]
+          ],
+          "verified_at": "2026-12-01T22:17:32Z",
+          "verified_event": "sha256:e5bea3f908af6ef1e3b21593a7a9558a844bcf07f696aa5926de5a7c0c579dcf"
         }
       },
       {
@@ -90026,6 +90030,86 @@
           "updated_at": "2026-12-01",
           "validation": [
             "cargo test --lib -- guard::remote_build"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4951",
+        "kind": "issue",
+        "label": "I4951",
+        "summary": "A pull request landed in a combined top is judged planning by its own changes, not by the train's merge",
+        "route": "/cockpit/objects/issue/i4951",
+        "source": ".ai/repo/project/issues/I4951.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A records-only pull request that landed through an octopus merge with a code-changing member leaves the issue it names at the stage it had without that pull request",
+            "A code-changing pull request that landed through the same octopus merge still makes the issue it names merged",
+            "plan drift on the trunk no longer reports I2148 or I3915 as merged_not_recorded through #1233 or #1858"
+          ],
+          "created_at": "2026-12-01",
+          "depends_on": [
+            "I2749"
+          ],
+          "evidence_required": [
+            "train_member_planning_is_not_delivery"
+          ],
+          "milestone": "truthful-plan-surfaces",
+          "non_scope": [
+            "Reading prose in titles or bodies to decide what a pull request meant (I2749 non_scope).",
+            "Changing how combined tops are built or merged."
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/plan/delivery.rs",
+            "apps/majordomus-cli/tests/plan_delivery.rs",
+            "test/cases/3100_an_issue_delivery_is_inferred.sh",
+            "docs/PLANNING.md"
+          ],
+          "slug": "a-train-member-is-judged-planning-by-its-own-changes",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test plan_delivery",
+            "bash test/run.sh 3100_an_issue_delivery_is_inferred 3101_merged_work_unrecorded_is_drift",
+            "majordomus plan drift --format json"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4952",
+        "kind": "issue",
+        "label": "I4952",
+        "summary": "A server that follows a superseded one serves its address, or says why not",
+        "route": "/cockpit/objects/issue/i4952",
+        "source": ".ai/repo/project/issues/I4952.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A successor started after a supersession binds the host and port the superseded lease published, or `serve status` names both addresses and why they differ",
+            "A server bound through MAJORDOMUS_HTTP_HOST or --host is not replaced by a loopback server without a line in server.log saying so"
+          ],
+          "created_at": "2026-12-01",
+          "depends_on": [
+            "I2059"
+          ],
+          "evidence_required": [
+            "successor_address_case"
+          ],
+          "milestone": "development-runtime",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/lease.rs",
+            "apps/majordomus-cli/src/commands/serve.rs",
+            "docs/MCP.md",
+            "test/cases"
+          ],
+          "slug": "a-successor-serves-the-superseded-address",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "majordomus plan validate",
+            "MJ_TEST_JOBS=4 bash test/run.sh <the case this issue adds>"
           ]
         }
       },
@@ -163708,6 +163792,36 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4951",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4951",
+        "target": "majordomus://issue/I2749",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4951",
+        "target": "majordomus://milestone/truthful-plan-surfaces",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4952",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4952",
+        "target": "majordomus://issue/I2059",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4952",
+        "target": "majordomus://milestone/development-runtime",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-background-watcher-is-a-bounded-bash-script",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -177059,8 +177173,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4774,
-      "edges": 10722,
+      "nodes": 4776,
+      "edges": 10728,
       "acyclic": false,
       "truncated": false
     }
