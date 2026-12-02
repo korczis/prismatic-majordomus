@@ -30,7 +30,15 @@ run record.
 | `majordomus-terms` | The same store and the same search, with the adapter's query plan: one search per content word of the question (names first, at most eight), records ranked by how many words they matched, the best ten handed over in write order. |
 | `bm25` | An independent plain-text baseline: Okapi BM25 over the same writes, best ten. |
 | `structured-store` | Not Majordomus: an LLM-assisted structured reference store. The synthesis model folds each write into one JSON state of typed objects and relations under the dataset's published schema; a read hands that state to synthesis. Its writes cost model calls, and that cost counts toward its cost per correct answer. A write the model could not fold is recorded as lost. |
+| `majordomus-recall-<budget>` | Majordomus native through `majordomus knowledge recall --budget <budget>` (methodology version 2): the whole store when it fits the budget (rung `fits-budget`), otherwise the records BM25 scores highest, then records sharing rare words with them, while they fit; in write order. The report states the share of reads answered by `fits-budget`, where recall is full history. |
+| `bm25@<budget>` | The independent baseline at the same budget: BM25 over the writes, the best-scoring while they fit, each charged what recall charges its record (bytes of title and body over four). |
 | `full-history` | No retrieval: every write so far goes to synthesis. It never sees a label; it is the ceiling a retrieval layer can reach under the same synthesis and judge. |
+
+The recall sweep (`recall_budgets` in `methodology.json`: 256, 512 and 1024 tokens) was declared
+before any of its runs. Every budget is reported and none is chosen after the fact. The design
+of `knowledge recall` was frozen on the end-to-end suite, and Splitwise is held out: one run per
+adapter, with no change after it. Runs of methodology versions 1 and 2 are never pooled or
+paired, and `run` refuses an adapter that `methodology.json` does not declare.
 
 Majordomus's knowledge layer retrieves by identity and literal text (id, title, path, body),
 with no embeddings, no vector store and no summariser. The adapters use it exactly as it is:

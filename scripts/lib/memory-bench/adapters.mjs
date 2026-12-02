@@ -85,7 +85,8 @@ export class Bm25 {
     this.docs.push({ seq, text, tf, len: terms.length });
   }
 
-  search(query, k = TOP_K) {
+  // every document that matched, best first, with its score
+  rank(query) {
     const n = this.docs.length;
     if (n === 0) return [];
     const avg = this.docs.reduce((s, d) => s + d.len, 0) / n;
@@ -104,12 +105,86 @@ export class Bm25 {
         return { d, score };
       })
       .filter((x) => x.score > 0)
-      .sort((a, b) => b.score - a.score || b.d.seq - a.d.seq)
+      .sort((a, b) => b.score - a.score || b.d.seq - a.d.seq);
+  }
+
+  search(query, k = TOP_K) {
+    return this.rank(query)
       .slice(0, k)
       .map((x) => x.d)
       .sort((a, b) => a.seq - b.seq)
       .map(({ seq, text }) => ({ seq, text }));
   }
+}
+
+// What `majordomus knowledge recall` charges for a record, by its own rule (lib/knowledge-
+// bm25.awk): the bytes of the title and the body, front matter otherwise dropped, divided by
+// four and rounded up. A baseline held to a token budget is charged the same, so two adapters
+// at one budget hand synthesis the same allowance.
+export function recallCost(content) {
+  const lines = content.split('\n');
+  if (lines[lines.length - 1] === '') lines.pop();
+  let txt = '';
+  let front = false;
+  lines.forEach((raw, i) => {
+    let line = raw;
+    if (i === 0 && line === '---') {
+      front = true;
+      return;
+    }
+    if (front) {
+      if (line === '---') {
+        front = false;
+        return;
+      }
+      if (!/^title:[ \t]/.test(line)) return;
+      line = line.replace(/^title:[ \t]+/, '').replace(/^["']|["']$/g, '');
+    }
+    txt += `${line}\n`;
+  });
+  return Math.floor((Buffer.byteLength(txt) + 3) / 4);
+}
+
+// BM25 held to a token budget: the best-scoring writes while they fit, each charged what
+// recall charges for its record, handed over in write order.
+export function bm25Budget(budget) {
+  return {
+    name: `bm25@${budget}`,
+    kind: 'baseline',
+    description: `Okapi BM25 (k1 1.2, b 0.75) over the raw writes, the best-scoring writes while `
+      + `they fit ${budget} tokens (each charged as \`knowledge recall\` charges its record), `
+      + 'in write order.',
+    open() {
+      const index = new Bm25();
+      const costs = new Map();
+      return {
+        async write(seq, text) {
+          const { ms } = timed(() => {
+            index.add(seq, text);
+            costs.set(seq, recallCost(recordFile(seq, text, '2000-01-01').content));
+          });
+          return { latency_ms: ms };
+        },
+        async read(query) {
+          const { value, ms } = timed(() => {
+            let used = 0;
+            const picked = [];
+            for (const { d } of index.rank(query)) {
+              const cost = costs.get(d.seq);
+              if (used + cost > budget) continue;
+              used += cost;
+              picked.push(d);
+            }
+            picked.sort((a, b) => a.seq - b.seq);
+            return { memories: picked.map(({ seq, text }) => ({ seq, text })), used };
+          });
+          return { memories: value.memories, latency_ms: ms,
+            trace: { returned: value.memories.length, budget: { tokens: budget, used: value.used } } };
+        },
+        async close() {},
+      };
+    },
+  };
 }
 
 function timed(fn) {
@@ -200,11 +275,15 @@ export function recordFile(seq, text, date) {
   return { id, name: `${id}.md`, content: front.join('\n') };
 }
 
-export function nativeAdapter({ name, majordomus = 'majordomus', literal = false, workRoot }) {
+export function nativeAdapter({ name, majordomus = 'majordomus', literal = false, budget = null,
+  workRoot }) {
   return {
     name,
     kind: 'majordomus',
-    description: literal
+    description: budget ? 'Majordomus knowledge records handed over by `majordomus knowledge recall '
+      + `--budget ${budget}\`: the whole store when it fits, otherwise BM25 then shared rare `
+      + 'words while they fit, in write order.'
+      : literal
       ? 'Majordomus as shipped: each write a curated knowledge record, each read one '
         + `\`majordomus knowledge search\` for the question verbatim, its first ${TOP_K} results `
         + 'in the order the search returned them.'
@@ -226,6 +305,27 @@ export function nativeAdapter({ name, majordomus = 'majordomus', literal = false
           { cwd: dir, env, maxBuffer: 16 * 1024 * 1024 });
         return JSON.parse(stdout).results || [];
       };
+      // one recall call; the answer is already in write order and within the budget
+      const recall = async (query, t0) => {
+        const { stdout } = await run(majordomus, ['knowledge', 'recall', query, '--budget',
+          String(budget), '--kind', 'knowledge', '--json'], { cwd: dir, env, maxBuffer: 16 * 1024 * 1024 });
+        const answer = JSON.parse(stdout);
+        const rungs = {};
+        const memories = [];
+        let foreign = 0;
+        for (const r of answer.results || []) {
+          rungs[r.rung] = (rungs[r.rung] || 0) + 1;
+          const known = texts.get(r.id);
+          if (known) memories.push({ seq: known.seq, text: known.text });
+          else foreign += 1;
+        }
+        return {
+          memories,
+          latency_ms: Number(process.hrtime.bigint() - t0) / 1e6,
+          trace: { terms: answer.terms, budget: answer.budget, rungs, returned: memories.length,
+            foreign_results: foreign },
+        };
+      };
       return {
         dir,
         scenario: scenario.id,
@@ -239,6 +339,7 @@ export function nativeAdapter({ name, majordomus = 'majordomus', literal = false
         },
         async read(query) {
           const t0 = process.hrtime.bigint();
+          if (budget) return recall(query, t0);
           const terms = literal ? [query] : queryTerms(query);
           const results = await Promise.all(terms.map(search));
           const hits = new Map();
@@ -358,6 +459,10 @@ export function structuredAdapter({ transport, model }) {
   };
 }
 
+// The token budgets of the recall sweep, declared before any run (methodology.json carries
+// the same list, and a run refuses an adapter it does not declare).
+export const RECALL_BUDGETS = [256, 512, 1024];
+
 export function adapters(opts = {}) {
   return {
     ...(opts.transport ? {
@@ -367,5 +472,9 @@ export function adapters(opts = {}) {
     'majordomus-literal': nativeAdapter({ ...opts, name: 'majordomus-literal', literal: true }),
     bm25,
     'full-history': fullHistory,
+    ...Object.fromEntries(RECALL_BUDGETS.flatMap((b) => [
+      [`majordomus-recall-${b}`, nativeAdapter({ ...opts, name: `majordomus-recall-${b}`, budget: b })],
+      [`bm25@${b}`, bm25Budget(b)],
+    ])),
   };
 }

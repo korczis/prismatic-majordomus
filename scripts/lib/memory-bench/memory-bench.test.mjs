@@ -11,7 +11,7 @@ import {
   loadSuite, parseInputs, parseInstanceDescription, parseQuoted, suiteCounts,
 } from './dataset.mjs';
 import {
-  Bm25, adapters, isolatedEnv, parseState, queryTerms, rankByHits, recordFile, structuredMessage,
+  Bm25, RECALL_BUDGETS, adapters, bm25Budget, nativeAdapter, recallCost, isolatedEnv, parseState, queryTerms, rankByHits, recordFile, structuredMessage,
   tokens,
 } from './adapters.mjs';
 import {
@@ -20,7 +20,8 @@ import {
 import { EMPTY_ANSWER, judgeMessage, loadPrompts, synthesisMessage } from './prompts.mjs';
 import { claudeArgs, fakeTransport, pool, usageOf, claudeTransport } from './llm.mjs';
 import { runSuite } from './run.mjs';
-import { buildReport, classify, renderMarkdown } from './report.mjs';
+import { budgetSummary, buildReport, classify, renderMarkdown } from './report.mjs';
+import { executableIdentity } from './identity.mjs';
 import { bestMajordomus, headline, pageData, renderPage } from './page.mjs';
 
 const README = `# x
@@ -685,4 +686,122 @@ test('two builds of Majordomus are reported apart, and each still finds its base
   assert.match(html, /Which differences are measured/);
   assert.match(html, /no measured difference|higher/);
   assert.match(renderPage({ ...report, paired: { comparisons: [] } }), /No paired comparison/);
+});
+
+test('a budgeted baseline is charged what recall charges, and keeps to its budget', async () => {
+  // the same cost knowledge recall printed for this record: title and body, bytes over four
+  assert.equal(recallCost(recordFile(4, 'Carol paid 12 dollars for drinks.', '2026-12-02').content), 18);
+  assert.equal(recallCost('no front matter\n'), 4);
+  assert.equal(recallCost('---\ntitle: \'q\'\nid: x\n---\nab'), 2, 'quotes and other keys dropped');
+  const a = bm25Budget(30);
+  assert.equal(a.name, 'bm25@30');
+  const s = a.open();
+  await s.write(1, 'Bob paid 30 dollars for pizza for the whole group on Friday night.');
+  await s.write(2, 'Carol paid 12 dollars for drinks.');
+  await s.write(3, 'Dave likes pizza.');
+  const r = await s.read('Who paid for the pizza?');
+  // write 1 scores best but costs more than the budget; the two that fit come in write order
+  assert.deepEqual(r.memories.map((m) => m.seq), [2, 3]);
+  assert.ok(r.trace.budget.used <= 30);
+  assert.equal(r.trace.budget.tokens, 30);
+  await s.close();
+});
+
+test('the recall adapter hands over what knowledge recall answered, in its order', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mb-recall-'));
+  const bin = path.join(dir, 'majordomus');
+  // a stand-in for the executable: init succeeds, recall answers two records and one foreign
+  fs.writeFileSync(bin, `#!/usr/bin/env node
+const a = process.argv.slice(2);
+if (a[0] === 'knowledge' && a[1] === 'recall') {
+  if (!a.includes('--budget') || a[a.indexOf('--budget') + 1] !== '64') process.exit(9);
+  process.stdout.write(JSON.stringify({ terms: ['pizza'], budget: { tokens: 64, used: 30, fits: false },
+    results: [{ id: 'knowledge:w0001', rung: 'bm25' }, { id: 'knowledge:w0002', rung: 'expansion' },
+      { id: 'knowledge:elsewhere', rung: 'bm25' }] }));
+}
+`);
+  fs.chmodSync(bin, 0o755);
+  const adapter = nativeAdapter({ name: 'majordomus-recall-64', majordomus: bin, budget: 64, workRoot: dir });
+  assert.match(adapter.description, /knowledge recall --budget 64/);
+  const s = await adapter.open({ id: 'x' });
+  await s.write(1, 'Bob paid for pizza.');
+  await s.write(2, 'Bob is in the Friday group.');
+  const r = await s.read('Who paid for the pizza?');
+  assert.deepEqual(r.memories.map((m) => m.seq), [1, 2]);
+  assert.deepEqual(r.trace.rungs, { bm25: 2, expansion: 1 });
+  assert.equal(r.trace.foreign_results, 1);
+  assert.equal(r.trace.budget.used, 30);
+  await s.close();
+  fs.rmSync(dir, { recursive: true, force: true });
+
+  assert.deepEqual(budgetSummary([{ trace: {} }]), null);
+  const b = budgetSummary([
+    { trace: { budget: { tokens: 64, used: 64, fits: true }, rungs: { 'fits-budget': 3 } } },
+    { trace: { budget: { tokens: 64, used: 30, fits: false }, rungs: { bm25: 1 } } },
+  ]);
+  assert.deepEqual(b, { tokens: 64, mean_used: 47, fits_budget_share: 0.5, rungs: { 'fits-budget': 3, bm25: 1 } });
+  assert.equal(budgetSummary([{ trace: { budget: { tokens: 8, used: 8 } } }]).fits_budget_share, null);
+
+  const traced = (name, fits, rungs) => {
+    const run = pairedRun(name, () => true);
+    run.reads.forEach((x) => { x.trace = { budget: { tokens: 64, used: 10, fits }, rungs }; });
+    return run;
+  };
+  const methodology = { version: 2, taxonomy_baseline: 'x', dataset: { repository: 'r', url: 'u', commit: 'c' }, published: [] };
+  const md = renderMarkdown(buildReport([traced('recall', true, { 'fits-budget': 2 }),
+    traced('plain', undefined, undefined)], methodology));
+  assert.match(md, /### Token budget/);
+  assert.match(md, /`recall` \| 64 \| 10 \| 100\.00% \| fits-budget 24/);
+  assert.match(md, /`plain` \| 64 \| 10 \| n\/a \| n\/a/);
+});
+
+test('the methodology declares every adapter and the sweep before any run', () => {
+  const m = JSON.parse(fs.readFileSync(new URL('../../../.ai/repo/benchmarks/memory/methodology.json',
+    import.meta.url), 'utf8'));
+  assert.deepEqual(m.recall_budgets, RECALL_BUDGETS);
+  assert.ok(m.versions[String(m.version)], 'the current version says what it is');
+  const names = Object.keys(adapters({ transport: fakeTransport() }));
+  for (const n of names) assert.ok(m.adapters[n], `${n} is not declared`);
+  for (const b of RECALL_BUDGETS) assert.ok(names.includes(`majordomus-recall-${b}`) && names.includes(`bm25@${b}`));
+});
+
+test('a build is the commit of the tree the executable lives in, and its uncommitted change', async () => {
+  const { buildOf } = await import('./report.mjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mb-id-'));
+  const env = isolatedEnv();
+  const sh = (args) => execFileSync('git', args, { cwd: dir, env, encoding: 'utf8' }).trim();
+  fs.mkdirSync(path.join(dir, 'bin'));
+  fs.mkdirSync(path.join(dir, 'lib'));
+  fs.writeFileSync(path.join(dir, 'bin', 'majordomus'), '#!/bin/sh\n. "$(dirname "$0")/../lib/k.sh"\n');
+  fs.writeFileSync(path.join(dir, 'lib', 'k.sh'), 'echo one\n');
+  sh(['init', '-q']);
+  sh(['add', '-A']);
+  sh(['commit', '-q', '-m', 'one']);
+  const head = sh(['rev-parse', 'HEAD']);
+  const clean = executableIdentity(path.join(dir, 'bin', 'majordomus'));
+  assert.equal(clean.majordomus_commit, head);
+  assert.equal(clean.majordomus_dirty, null);
+  assert.equal(clean.majordomus_build, head);
+  assert.match(clean.majordomus_sha256, /^[0-9a-f]{64}$/);
+  // the launcher's bytes are unchanged; the library it sources is not, and that is a new build
+  fs.writeFileSync(path.join(dir, 'lib', 'k.sh'), 'echo two\n');
+  const dirty = executableIdentity(path.join(dir, 'bin', 'majordomus'));
+  assert.equal(dirty.majordomus_sha256, clean.majordomus_sha256);
+  assert.match(dirty.majordomus_build, new RegExp(`^${head}\\+[0-9a-f]{12}$`));
+  const run = (source) => ({ adapter: { name: 'm', kind: 'majordomus' }, source });
+  assert.equal(buildOf(run(clean)), head.slice(0, 12));
+  assert.equal(buildOf(run(dirty)), `${head.slice(0, 12)}+${dirty.majordomus_dirty}`);
+  assert.equal(buildOf(run({ majordomus_sha256: 'c'.repeat(64) })), 'c'.repeat(12));
+  assert.equal(buildOf(run({})), '');
+  assert.equal(buildOf({ adapter: { name: 'm', kind: 'majordomus' } }), '');
+  // outside a git tree the bytes are the build; a missing file has none
+  const loose = path.join(os.tmpdir(), `mb-loose-${process.pid}`);
+  fs.writeFileSync(loose, 'x');
+  const l = executableIdentity(loose);
+  assert.equal(l.majordomus_commit, null);
+  assert.equal(l.majordomus_build, l.majordomus_sha256);
+  fs.rmSync(loose);
+  assert.deepEqual(executableIdentity(path.join(dir, 'nope')), { majordomus_sha256: null,
+    majordomus_commit: null, majordomus_dirty: null, majordomus_build: null });
+  fs.rmSync(dir, { recursive: true, force: true });
 });

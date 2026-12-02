@@ -16,12 +16,16 @@ const ms = (x) => {
 export const LOSS_STAGE = { 'structured-store': 'ingestion' };
 const usd = (x) => (x === null || x === undefined ? 'n/a' : `$${x.toFixed(4)}`);
 
-// The measured build of a Majordomus adapter's runs: the first twelve hex digits of the
-// executable's sha256, or '' for runs recorded before the runner took it and for baselines,
-// whose answer does not depend on the executable.
+// The measured build of a Majordomus adapter's runs (identity.mjs: the commit of the tree
+// the executable lives in, with a digest of uncommitted changes, else the executable's
+// sha256), shortened to twelve characters plus any dirty digest; '' for runs recorded before
+// the runner took it and for baselines, whose answer does not depend on the executable.
 export function buildOf(run) {
-  const sha = run.adapter.kind === 'majordomus' && run.source && run.source.majordomus_sha256;
-  return sha ? sha.slice(0, 12) : '';
+  if (run.adapter.kind !== 'majordomus' || !run.source) return '';
+  const build = run.source.majordomus_build || run.source.majordomus_sha256;
+  if (!build) return '';
+  const [base, dirty] = build.split('+');
+  return dirty ? `${base.slice(0, 12)}+${dirty}` : base.slice(0, 12);
 }
 
 // An adapter as a report names it: with its build when one was recorded.
@@ -146,8 +150,29 @@ export function summariseGroup(runs, baselineRuns) {
       per_correct_answer_usd: pooled.correct === 0 ? null : (synthesisCost + writeCost) / pooled.correct,
     },
     write_errors: writeErrors,
+    budget: budgetSummary(reads),
     taxonomy,
     failures,
+  };
+}
+
+// How a budgeted adapter spent its budget: the tokens it was allowed, what it used on average,
+// and, for knowledge recall, the share of reads it answered with the whole store because the
+// whole store fit (rung fits-budget). Null for an adapter with no budget.
+export function budgetSummary(reads) {
+  const traced = reads.filter((r) => r.trace && r.trace.budget);
+  if (!traced.length) return null;
+  const rungs = {};
+  for (const r of traced) {
+    for (const [k, n] of Object.entries(r.trace.rungs || {})) rungs[k] = (rungs[k] || 0) + n;
+  }
+  const withFits = traced.filter((r) => typeof r.trace.budget.fits === 'boolean');
+  return {
+    tokens: traced[0].trace.budget.tokens,
+    mean_used: mean(traced.map((r) => r.trace.budget.used)),
+    fits_budget_share: withFits.length
+      ? withFits.filter((r) => r.trace.budget.fits).length / withFits.length : null,
+    rungs,
   };
 }
 
@@ -265,6 +290,21 @@ export function renderMarkdown(report) {
       ]),
     ));
     out.push('');
+    const budgeted = rs.filter((r) => r.budget);
+    if (budgeted.length) {
+      out.push('### Token budget');
+      out.push('');
+      out.push('What each budgeted adapter was allowed and used per read (bytes / 4), and the share '
+        + 'of reads knowledge recall answered with the whole store because it fit (`fits-budget`: '
+        + 'there, recall is full history).');
+      out.push('');
+      out.push(table(['adapter', 'budget', 'mean used', 'fits-budget reads', 'records by rung'],
+        budgeted.map((r) => [`\`${r.label}\``, r.budget.tokens, Math.round(r.budget.mean_used),
+          r.budget.fits_budget_share === null ? 'n/a' : pct(r.budget.fits_budget_share),
+          Object.entries(r.budget.rungs).sort(([a], [b]) => a.localeCompare(b))
+            .map(([k, n]) => `${k} ${n}`).join(', ') || 'n/a'])));
+      out.push('');
+    }
     out.push('### Failure taxonomy (reads failed in at least half the runs)');
     out.push('');
     const classes = [...new Set(rs.flatMap((r) => Object.keys(r.taxonomy)))].sort();

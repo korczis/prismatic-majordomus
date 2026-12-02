@@ -18,7 +18,6 @@
 // Exit: 0 done, 2 bad arguments, 3 the dataset does not verify, 4 the report is stale.
 
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -26,6 +25,7 @@ import { loadSuite, SUITES, suiteCounts } from './lib/memory-bench/dataset.mjs';
 import { adapters as makeAdapters } from './lib/memory-bench/adapters.mjs';
 import { claudeTransport, fakeTransport } from './lib/memory-bench/llm.mjs';
 import { loadPrompts } from './lib/memory-bench/prompts.mjs';
+import { executableIdentity } from './lib/memory-bench/identity.mjs';
 import { renderPage } from './lib/memory-bench/page.mjs';
 import { buildReport, renderMarkdown } from './lib/memory-bench/report.mjs';
 import { runSuite } from './lib/memory-bench/run.mjs';
@@ -121,24 +121,8 @@ function sourceIdentity(majordomus) {
   }
   const resolved = majordomus.includes('/') ? majordomus : (process.env.PATH || '').split(':')
     .map((d) => path.join(d, majordomus)).find((f) => fs.existsSync(f)) || majordomus;
-  // the measured executable itself: its bytes, and the commit it reports it was built from,
-  // so that runs of two builds of the same version are never pooled (report.groupKey)
-  let sha256 = null;
-  try {
-    sha256 = createHash('sha256').update(fs.readFileSync(fs.realpathSync(resolved))).digest('hex');
-  } catch {
-    sha256 = null;
-  }
-  let built = null;
-  try {
-    const v = JSON.parse(execFileSync(majordomus, ['version', '--json'],
-      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 30000 }));
-    built = v.commit || v.git_commit || (v.build && v.build.commit) || null;
-  } catch {
-    built = null;
-  }
   return { commit, majordomus_bin: resolved, majordomus_version: version,
-    majordomus_sha256: sha256, majordomus_commit: built };
+    ...executableIdentity(resolved) };
 }
 
 async function runCommand(opts) {
@@ -151,6 +135,8 @@ async function runCommand(opts) {
   const all = makeAdapters({ majordomus, workRoot, transport, structuredModel: m.models.structured_store });
   const adapter = all[opts.adapter];
   if (!adapter) usage(`--adapter must be one of ${Object.keys(all).join(', ')}`);
+  // an adapter the methodology does not declare would be a number nobody decided to measure
+  if (!m.adapters[opts.adapter]) usage(`--adapter ${opts.adapter} is not declared in methodology.json`);
   if (!(opts.runs >= 1)) usage('--runs must be at least 1');
   const dataset = opts.dataset || defaultDatasetDir(m.dataset.commit);
   const problem = verifyDataset(dataset, m.dataset.commit);

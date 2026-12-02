@@ -1,6 +1,6 @@
 {
  "schema": "memory-bench-report/v1",
- "methodology_version": 1,
+ "methodology_version": 2,
  "dataset": {
   "repository": "xmemory-ai/datasets",
   "url": "https://github.com/xmemory-ai/datasets",
@@ -357,6 +357,7 @@
     "per_correct_answer_usd": 0.003994257261410791
    },
    "write_errors": 0,
+   "budget": null,
    "taxonomy": {
     "retrieval_incomplete": 18,
     "retrieval_empty": 4,
@@ -1146,6 +1147,7 @@
     "per_correct_answer_usd": 0.0033169402597402614
    },
    "write_errors": 0,
+   "budget": null,
    "taxonomy": {
     "state_update": 3,
     "aggregation": 2,
@@ -1561,6 +1563,7 @@
     "per_correct_answer_usd": 0.048529621621621624
    },
    "write_errors": 0,
+   "budget": null,
    "taxonomy": {
     "retrieval_empty": 92,
     "state_update": 2,
@@ -3280,6 +3283,7 @@
     "per_correct_answer_usd": 0.0038782653061224482
    },
    "write_errors": 0,
+   "budget": null,
    "taxonomy": {
     "retrieval_incomplete": 16,
     "retrieval_empty": 4,
@@ -4021,6 +4025,7 @@
     "per_correct_answer_usd": 0.010281831864406777
    },
    "write_errors": 1,
+   "budget": null,
    "taxonomy": {
     "ingestion_or_schema_mapping": 7,
     "aggregation": 1
@@ -4270,6 +4275,7 @@
     "per_correct_answer_usd": 0.023693567567567568
    },
    "write_errors": 0,
+   "budget": null,
    "taxonomy": {
     "retrieval_incomplete": 135,
     "answer_synthesis": 4
@@ -7070,6 +7076,7 @@
     "per_correct_answer_usd": 0.013828642241379308
    },
    "write_errors": 0,
+   "budget": null,
    "taxonomy": {
     "answer_synthesis": 18
    },
@@ -7611,6 +7618,7 @@
     "per_correct_answer_usd": null
    },
    "write_errors": 0,
+   "budget": null,
    "taxonomy": {
     "retrieval_empty": 183,
     "answer_synthesis": 17,
@@ -10722,6 +10730,7 @@
     "per_correct_answer_usd": 0.015298815254237288
    },
    "write_errors": 0,
+   "budget": null,
    "taxonomy": {
     "retrieval_incomplete": 128,
     "answer_synthesis": 4
@@ -13451,6 +13460,7 @@
     "per_correct_answer_usd": 0.08132342916666667
    },
    "write_errors": 1,
+   "budget": null,
    "taxonomy": {
     "answer_synthesis": 9,
     "ingestion_or_schema_mapping": 25

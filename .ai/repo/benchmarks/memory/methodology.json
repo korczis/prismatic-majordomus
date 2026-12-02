@@ -1,5 +1,14 @@
 {
-  "version": 1,
+  "version": 2,
+  "versions": {
+    "1": "2026-12-02: the published end-to-end and Splitwise suites through majordomus-literal, majordomus-terms, bm25 (top 10), structured-store and full-history.",
+    "2": "2026-12-02: version 1 unchanged, plus the recall sweep declared before any of its runs: majordomus-recall-<budget> against bm25@<budget> at the budgets in recall_budgets, both charged as knowledge recall charges a record (bytes of title and body over four). The design of knowledge recall was frozen on the end-to-end suite; Splitwise is held out and run once per adapter, with no change after it. Every budget is reported; none is chosen after the fact. Runs of version 1 and 2 are never pooled or paired."
+  },
+  "recall_budgets": [
+    256,
+    512,
+    1024
+  ],
   "question": "How well does Majordomus answer questions over facts it was told, on the public xmemory datasets, scored the way xmemory scored the systems it published?",
   "dataset": {
     "repository": "xmemory-ai/datasets",
@@ -26,7 +35,13 @@
     "majordomus-literal": "Majordomus native as shipped: one knowledge search for the question verbatim.",
     "bm25": "Independent plain-text retrieval baseline over the same writes.",
     "full-history": "Every write handed to synthesis: no retrieval; the ceiling of a retrieval layer under the same synthesis and judge. Not an oracle: it never sees a label.",
-    "structured-store": "LLM-assisted structured reference store, not Majordomus: the synthesis model folds each write into one JSON state of typed objects and relations under the published schema, and a read hands that state to synthesis. Its write cost counts toward its cost per correct answer."
+    "structured-store": "LLM-assisted structured reference store, not Majordomus: the synthesis model folds each write into one JSON state of typed objects and relations under the published schema, and a read hands that state to synthesis. Its write cost counts toward its cost per correct answer.",
+    "majordomus-recall-256": "Majordomus native: one `majordomus knowledge recall --budget 256` per read. The whole store when it fits the budget (rung fits-budget, the share of such reads is reported), otherwise BM25 then records sharing rare words with the best ones, while they fit; in write order.",
+    "bm25@256": "Independent baseline at the same budget: BM25 over the raw writes, the best-scoring while they fit 256 tokens, each charged what recall charges its record; in write order.",
+    "majordomus-recall-512": "Majordomus native: one `majordomus knowledge recall --budget 512` per read. The whole store when it fits the budget (rung fits-budget, the share of such reads is reported), otherwise BM25 then records sharing rare words with the best ones, while they fit; in write order.",
+    "bm25@512": "Independent baseline at the same budget: BM25 over the raw writes, the best-scoring while they fit 512 tokens, each charged what recall charges its record; in write order.",
+    "majordomus-recall-1024": "Majordomus native: one `majordomus knowledge recall --budget 1024` per read. The whole store when it fits the budget (rung fits-budget, the share of such reads is reported), otherwise BM25 then records sharing rare words with the best ones, while they fit; in write order.",
+    "bm25@1024": "Independent baseline at the same budget: BM25 over the raw writes, the best-scoring while they fit 1024 tokens, each charged what recall charges its record; in write order."
   },
   "taxonomy_baseline": "full-history",
   "known_gaps": [
