@@ -1,11 +1,11 @@
 +++
 title = "Work moves through seats held as mesh claims, a worker lands its own green head, and every checkout is kept current"
 description = "Work moves through seats held as mesh claims, a worker lands its own green head, and every checkout is kept current"
-weight = 170
+weight = 171
 [extra]
 kind = "rule"
-slug = "project-the-cooperation-model-is-the-owners-word-3"
-identity = "project.the-cooperation-model-is-the-owners-word@3"
+slug = "project-the-cooperation-model-is-the-owners-word-4"
+identity = "project.the-cooperation-model-is-the-owners-word@4"
 status = "active"
 source = ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md"
 +++
@@ -66,6 +66,35 @@ record yet shows any of the eight carried.
 How a top's branch is named, the label its pull request carries and how its pull request lists
 the fixes are practice, described in `docs/INTEGRATION.md`, not obligations of this rule.
 
+### The owner's decision of 2026-11-30 (version 4)
+
+ADR 0134 allocates the version at landing: under `release.allocation: landing` the integration
+executor's refresh writes the version a landing raises the trunk to, and a combined top, which
+lands without the executor, writes the same number with `majordomus release bump --allocate`
+and names it in a `Version-Allocated` trailer. Version 3 still said the release seat "bumps"
+and that "a release's bump may ride inside a top", which a hand-written version would contradict
+once the trunk allocates at landing. On 2026-11-30 at 17:52Z session
+4873c434-768a-41e5-b893-858b3beef7a0 asked the owner through AskUserQuestion, in Czech; its
+English rendering is: "ADR 0134 (the version is allocated at landing) is built: PRs #3249,
+#3250 and #3251 are waiting for a train. Before the landing seat flips release.allocation:
+landing (I4844), your rule the-cooperation-model-is-the-owners-word must change: it still says
+the release seat 'bumps' and that 'a release's bump may ride inside a top' (and ADR 0167 has the
+same sentence). After the flip nobody writes the version by hand: the executor's refresh
+allocates it, or on a combined top `release bump --allocate` with a Version-Allocated trailer.
+How should I amend the rule?" The owner chose "Amend as proposed (Recommended)", whose text was:
+"Release seat: tags, records and verifies, and no longer bumps. Top: carries its landing's
+allocation (`release bump --allocate` + trailer), never a hand bump. Lander: additionally
+refuses a head that does not carry its allocation (`needs_refresh version_unallocated`). The
+same change goes into ADR 0167. The flip lands alone, after C1–C4." The knowledge record
+`the-release-seat-allocates-not-bumps` keeps the question and the answer.
+
+Version 4 records exactly that, and is true once the trunk's committed policy sets
+`release.allocation: landing` (ADR 0134). This rule does not flip the policy: the flip is
+I4844, a change of its own landed after slices C1 to C4. Until it lands the trunk allocates
+nothing at landing and the release seat raises the version as version 3 said. The landing seat
+lands this version before the flip, or as the first member of the train that carries it, so
+that the rule already holds when the flip lands.
+
 The file keeps its name, `the-cooperation-model-is-the-owners-word.v2.md`. The rule's identity
 is the `id` and `version` above, and the file name is a convenience (`README.md` of this
 directory); the Mesh screen's unit test (`apps/majordomus-cli/src/ui/mesh.rs`) and cases 3150
@@ -85,7 +114,7 @@ and 3824 read this file by that path, and renaming it would change the crate for
    | seat | claims | does |
    |---|---|---|
    | landing seat | `campaign/*/landing` | composes and lands combined tops when heads must ship together, pinned to the head CI judged; runs the guarded lander's queue |
-   | release seat | `release/seat` | bumps, tags on master's own green ci, records and verifies the site after landings, whenever master holds landed work past the last tag |
+   | release seat | `release/seat` | tags on master's own green ci, records and verifies the site after landings, whenever master holds landed work past the last tag; under `release.allocation: landing` (ADR 0134) it no longer bumps, because the landing allocates the version, and while the trunk allocates nothing at landing it bumps as before |
    | repair lane | `refs/heads/*` | merges master into a pull request that conflicts, on that pull request's own branch, one claim per branch |
    | worker | the paths of its one issue | one issue, one pull request: announces on the board, claims on the mesh, asks for a mesh review, lands its own green head through the guarded lander's queue |
 
@@ -99,8 +128,11 @@ and 3824 read this file by that path, and renaming it would change the crate for
    own branch, or its fix travels inside the top as its own commit that names the member, and
    is carried to the member's branch afterwards. The top lands by one merge,
    `gh pr merge <n> --admin --merge --match-head-commit <sha>`, and only when that exact head's
-   `ci` concluded success and the head contains the current `origin/master`. A release's bump
-   may ride inside a top. The pull request of a top names its members and their heads.
+   `ci` concluded success and the head contains the current `origin/master`. Under
+   `release.allocation: landing` (ADR 0134) a top carries its landing's allocation, written by
+   `majordomus release bump --allocate` and named by the commit's `Version-Allocated` trailer,
+   and never a hand bump; while the trunk allocates nothing at landing, a release's bump may
+   still ride inside a top. The pull request of a top names its members and their heads.
 3. **Always current, preserved first.** A checkout or branch found behind master is brought
    current by whoever finds it, without asking. Before anything is moved, what it holds is
    preserved: uncommitted work as `git stash create` recorded under `refs/rescue/<name>` by
@@ -118,7 +150,9 @@ and 3824 read this file by that path, and renaming it would change the crate for
    number in the guarded lander's queue (`.e7-land-queue`, beside the checkouts) and does not
    wait for a seat. The lander fast-forwards master only when the newest `ci` check run on the
    pull request's head concluded success, that head is still the pull request's head, and it
-   contains `origin/master`; anything else stays queued and is named. A head that must ship
+   contains `origin/master`. Under `release.allocation: landing` (ADR 0134) it also refuses a
+   head that does not carry its landing's allocation, as `needs_refresh` with
+   `version_unallocated:VERSION`. Anything else stays queued and is named. A head that must ship
    with others still goes to the landing seat as a member of a combined top (clause 2).
 7. **Builds are bounded by the machine, not by a slot order.** At most five builders run at
    once on one machine, and none starts while less than 35 GiB is free. Within those limits a
@@ -138,6 +172,12 @@ give. And the local pre-commit and pre-push gates are judged by their own issue 
 critical path, not by this rule.
 
 ## What it amends, and what still holds
+
+Version 4 changes three sentences, each true once `release.allocation: landing` is set (ADR
+0134; the flip is I4844), as the owner decided on 2026-11-30: the release seat's row no longer bumps, clause 2's
+"a release's bump may ride inside a top" becomes a top that carries its landing's allocation,
+and clause 6's lander also refuses a head that does not carry its allocation. Nothing about
+what may reach master is looser: every pin of version 3 holds, and the lander gains a refusal.
 
 Version 3 widens one sentence of clause 2, "never inside the top": a member's fix may travel
 inside the top as its own commit that names the member, and is carried to the member's branch

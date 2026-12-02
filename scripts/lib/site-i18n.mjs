@@ -614,6 +614,45 @@ export function switchLanguage(html, { lang, base, englishRoute, prefix, langs =
   return out;
 }
 
+/** The share tags a page owes that its template cannot write (rule
+ *  project.every-page-carries-its-share-contract): og:locale for the language the page is in
+ *  now, one og:locale:alternate for each other language its hreflang alternates name, and
+ *  twitter:title and twitter:description equal to the og:title and og:description the page
+ *  finished with, translated or not, with no Markdown code span, emphasis or link left in any of
+ *  them, and og:url equal to the canonical the page names (a copy
+ *  that is a duplicate names its original, and is shared as it). `locales` maps a language to its Open Graph locale
+ *  (site/i18n/languages.json). A page whose template wrote no og:locale is not one of the
+ *  site's (a redirect, another generator's) and is returned as it is. Idempotent: what it
+ *  writes it first removes. */
+export function shareTags(html, locales = {}) {
+  const tag = /<meta property="og:locale" content="[^"]*">/;
+  if (!tag.test(html)) return html;
+  const lang = /<html[^>]*\slang="([^"]+)"/.exec(html)?.[1] ?? '';
+  let out = html.replace(/\n?<meta property="og:locale:alternate" content="[^"]*">/g, '')
+    .replace(/\n?<meta name="twitter:(?:title|description)" content="[^"]*">/g, '');
+  const locale = locales[lang];
+  const alternates = [...new Set([...out.matchAll(/<link rel="alternate" hreflang="([A-Za-z-]+)"/g)]
+    .map((m) => m[1]))].filter((l) => l !== lang && locales[l] && locales[l] !== locale)
+    .map((l) => `\n<meta property="og:locale:alternate" content="${locales[l]}">`).join('');
+  out = out.replace(tag, (t) => `${locale ? `<meta property="og:locale" content="${locale}">` : t}${alternates}`);
+  const canonical = /<link rel="canonical" href="([^"]*)">/.exec(out)?.[1];
+  if (canonical !== undefined) {
+    out = out.replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${canonical}">`);
+  }
+  // a page's title and summary are written in Markdown at their source, and a preview shows
+  // text: code spans, emphasis and link syntax are markup, not words, in every value it reads
+  const plain = (v) => v.replace(/`/g, '').replace(/\*\*|__/g, '')
+    .replace(/(^|[\s(])\*([A-Za-z\u00C0-\u024F](?:[^*\n]*?[A-Za-z\u00C0-\u024F])?)\*(?=[\s,;:)!?]|\.(?:\s|$)|$)/g, '$1$2')
+    .replace(/\[([^\]]+)\]\([^)\s]+\)/g, '$1');
+  out = out.replace(/(<title>)([^<]*)(<\/title>)/, (all, a, v, b) => `${a}${plain(v)}${b}`)
+    .replace(/(<meta (?:name|property)="(?:description|og:title|og:description|og:site_name|og:image:alt|twitter:image:alt)" content=")([^"]*)(")/g,
+      (all, a, v, b) => `${a}${plain(v)}${b}`);
+  const og = (p) => new RegExp(`<meta property="og:${p}" content="([^"]*)">`).exec(out)?.[1];
+  const twitter = ['title', 'description'].filter((p) => og(p) !== undefined)
+    .map((p) => `\n<meta name="twitter:${p}" content="${og(p)}">`).join('');
+  return out.replace(/<meta name="twitter:card" content="[^"]*">/, (t) => `${t}${twitter}`);
+}
+
 // ---------------------------------------------------------------------------------------------
 // The pass scripts/site-build runs.
 
@@ -630,6 +669,11 @@ export function build({ publicDir, i18nDir, base, missingOut, exclude = [] }) {
   // can reach. The pages are the same for every language, so the first one counts them.
   const reach = new Map();
   let reachLang = null;
+  // the pages written in another language at an English address: their copies are duplicates
+  // that name the original canonical, so the sitemap lists the original alone
+  const authored = new Set(pages.filter((p) => (/<html[^>]*\slang="([^"]+)"/
+    .exec(readFileSync(p, 'utf8'))?.[1] ?? config.source) !== config.source)
+    .map((p) => routeOf(relative(publicDir, p))));
   for (const lang of config.languages) {
     if (lang === config.source) continue;
     if (reachLang === null) reachLang = lang;
@@ -643,7 +687,9 @@ export function build({ publicDir, i18nDir, base, missingOut, exclude = [] }) {
       const englishRoute = routeOf(rel);
       const pageLang = /<html[^>]*\slang="([^"]+)"/.exec(html)?.[1] ?? 'en';
       let result;
-      if (html.includes('<title>Redirect</title>')) {
+      // a redirect is known by its head, as share-check knows it (a page without </head> is read whole)
+      const headEnd = html.indexOf('</head>');
+      if ((headEnd < 0 ? html : html.slice(0, headEnd)).includes('<title>Redirect</title>')) {
         // a Zola alias: no words, only a target; the copy leads to the target's copy in this
         // language and keeps the marker the site's checks recognise a redirect by
         const to = (url) => {
@@ -683,7 +729,7 @@ export function build({ publicDir, i18nDir, base, missingOut, exclude = [] }) {
       }
       const target = join(publicDir, lang, rel);
       mkdirSync(dirname(target), { recursive: true });
-      writeFileSync(target, result.html);
+      writeFileSync(target, shareTags(result.html, config.locales));
     }
     report.languages[lang] = { segments: total, translated: done, pages: pages.length,
       unique_missing: missing.size,
@@ -698,14 +744,14 @@ export function build({ publicDir, i18nDir, base, missingOut, exclude = [] }) {
     const pageLang = /<html[^>]*\slang="([^"]+)"/.exec(read)?.[1] ?? config.source;
     const html = pageLang === config.source ? read
       : authoredAlternates(read, base, routeOf(rel), pageLang);
-    const next = switchLanguage(html, { lang: config.source, base, englishRoute: routeOf(rel),
-      prefix: '', langs: config.languages });
+    const next = shareTags(switchLanguage(html, { lang: config.source, base,
+      englishRoute: routeOf(rel), prefix: '', langs: config.languages }), config.locales);
     if (next !== html) writeFileSync(page, next);
   }
   for (const lang of Object.keys(report.languages)) {
     writeFileSync(join(publicDir, lang, 'i18n.json'), `${JSON.stringify(report, null, 2)}\n`);
   }
-  sitemap({ publicDir, base, routes, languages: config.languages, source: config.source });
+  sitemap({ publicDir, base, routes, languages: config.languages, source: config.source, authored });
   if (missingOut) {
     mkdirSync(dirname(missingOut), { recursive: true });
     writeFileSync(missingOut, `${JSON.stringify(missingAll)}\n`);
@@ -736,8 +782,15 @@ export function reachOf(keys, reach) {
  *  followed by its copy in every other language, and each names all of them as hreflang
  *  alternates, the form search engines read a multilingual site in. The English sitemap decides
  *  which pages are indexable (templates/sitemap.xml, held by scripts/ci/homepage-check); a copy
- *  is listed exactly when its original is. */
-export function sitemap({ publicDir, base, routes, languages, source }) {
+ *  is listed exactly when its original is, unless the original is written in another language:
+ *  then its copies are duplicates naming it canonical, and it is listed alone (I4869). */
+/** The canonical a built page names, or null when the file is not there. */
+function canonicalOf(file) {
+  if (!existsSync(file)) return null;
+  return /<link rel="canonical" href="([^"]*)">/.exec(readFileSync(file, 'utf8'))?.[1] ?? null;
+}
+
+export function sitemap({ publicDir, base, routes, languages, source, authored = new Set() }) {
   const file = join(publicDir, 'sitemap.xml');
   if (!existsSync(file)) return;
   const xml = readFileSync(file, 'utf8');
@@ -746,10 +799,14 @@ export function sitemap({ publicDir, base, routes, languages, source }) {
   const urlOf = (l, path) => `${base}${l === source ? '' : `/${l}`}${path}`;
   const body = xml.replace(entry, (all, loc, lastmod) => {
     const path = loc.startsWith(base) ? loc.slice(base.length) || '/' : null;
-    if (!path || !routes.has(path)) return all;
-    const alternates = [...languages.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${urlOf(l, path)}"/>`),
+    if (!path || !routes.has(path) || authored.has(path)) return all;
+    // a copy whose canonical is another page (an authored counterpart) is a duplicate: not listed
+    const listed = languages.filter((l) => l === source
+      || canonicalOf(join(publicDir, l, path, 'index.html')) === urlOf(l, path));
+    if (listed.length < 2) return all;
+    const alternates = [...listed.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${urlOf(l, path)}"/>`),
       `<xhtml:link rel="alternate" hreflang="x-default" href="${urlOf(source, path)}"/>`].join('');
-    return languages.map((l) => `<url><loc>${urlOf(l, path)}</loc>${lastmod}${alternates}</url>`)
+    return listed.map((l) => `<url><loc>${urlOf(l, path)}</loc>${lastmod}${alternates}</url>`)
       .join('\n  ');
   }).replace('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">');

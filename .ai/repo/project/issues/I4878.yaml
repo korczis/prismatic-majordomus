@@ -1,0 +1,36 @@
+id: I4878
+milestone: a-session-proceeds-through-the-mesh
+title: "A repeated devtask.implement request never starts a second run, also concurrently and under load, and case 4003 reports the count it read"
+slug: a-repeated-devtask-request-starts-once
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Prove the claim path of devtask.implement (apps/majordomus-cli/src/capability/builtin/devtask.rs, fn implement) against two requests with the same idempotency key that arrive at once, not one after the other as case 4003 sends them. Step 1 reads ExecutionStore::keyed before readiness, preflight, the claim admission and worktree.create, and only step 7, executions.start, inserts the key under the store's lock (ExecutionStore::create_once, apps/majordomus-cli/src/execution/store.rs). Two requests can both pass step 1, so the window between them is the race to prove or rule out. A deterministic test forces that interleaving: both requests are released together by a barrier in the test's own fixture, never by a delay or a hook in product code. Either both answer the same execution (one started, one deduplicated), or the second is refused with a named cause and creates nothing. If the test fails on master, the fix closes the window in devtask.implement. Case 4003 also reads the devtask.run count once and prints that value, so an unanswered or failed count query reads as such and never as a second run."
+why: "A local pre-push run on branch feature/exploration-closes-into-records at head 56fa06eddb9 failed case 4003 (test/cases/4003_devtask_implement_claims_creates_and_starts_once.sh) with 'a repeated request started a second run: 1'. The case took 598 s, against its declared timeout of 300 s. It ran inside a before-push plan of 47 gates and 233 cases that took 5256 s on a heavily loaded shared Mac, where other sessions' cargo builds ran at the same time. The same case passed on the same machine at c91ed35616c, and the only change between the two heads is one line in share/board.yaml, so a real defect would be master's. The landing seat read the failure as an idempotency failure, not slowness, because a timing flake shows a timeout and not a duplicate run. The case's line 182 weakens that reading: `[ \"$(runs)\" = 1 ] || { echo \"... second run: $(runs)\"; exit 1; }` queries GET /api/v1/executions?capability=devtask.run twice, and the printed 1 is the second answer. The first answer was not 1. The store forgets no execution below its retention bound, so a count of 2 cannot fall back to 1, and the likelier first answer is empty or null: curl --max-time 30 failing under load gives jq no input. The assertion just before it also passed, so the repeated request had answered the same execution (standing deduplicated, same id and worktree). The local evidence therefore does not show a second run, and it does not rule one out either, because case 4003 never sends two requests at once. CI is the independent check on 56fa06eddb9, and it has no verdict yet: its validate run 46371652555 was cancelled after 41 min. I2974, which owned 'claims and starts once', was cancelled on 2026-11-02 in favour of I4003, which proves only the sequential repeat."
+current_state: "On master 54fcf798031, case 4003 sends the repeated request only after the first run is running, and its count assertion queries twice and prints the second answer. No test sends two devtask.implement requests with one key at once, so it is unproven whether a second run, a second worktree or a stray claim can come from the window between the keyed lookup (step 1) and executions.start (step 7)."
+desired_state: "A deterministic test releases two devtask.implement requests with one key together, and they end with exactly one devtask.run execution and one worktree. Each request answers that execution or a named refusal, and no claim is left behind. Case 4003 reads the run count once and names a failed query as a failed query."
+scope:
+  - "apps/majordomus-cli/src/capability/builtin/devtask.rs"
+  - "apps/majordomus-cli/src/execution/store.rs"
+  - "test/cases/4003_devtask_implement_claims_creates_and_starts_once.sh"
+  - ".ai/repo/project/issues/I4878.yaml"
+non_scope:
+  - "The speed of case 4003 or of the before-push plan on a loaded machine"
+  - "A delay, barrier or test hook in product code: the interleaving is forced by the test's own fixture"
+  - "executions.start's own key admission, which ExecutionStore::create_once already decides under one lock (I4000)"
+depends_on:
+  - "I4003"
+acceptance_criteria:
+  - "A deterministic test sends two devtask.implement requests for one ready issue with one idempotency key, released together by a barrier in the test's own fixture (for example both callers blocked on one fifo or one std::sync::Barrier). It ends with exactly one devtask.run execution, at most one worktree on the issue's branch, and each answer is that execution (started or deduplicated) or a refusal naming its cause"
+  - "That test runs on master before any fix. If it fails there, the race is real and the fix in devtask.implement makes it pass. If it passes, the record says the claim path holds under concurrency and case 4003's failure was its count assertion"
+  - "Neither request leaves a mesh claim or a worktree that no execution holds"
+  - "Case 4003 reads the devtask.run count into a variable once, asserts on that variable and prints it; an empty or non-numeric answer is reported as 'the count query failed' with what it returned, never as a second run"
+validation:
+  - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4003_devtask_implement_claims_creates_and_starts_once"
+evidence_required:
+  - "concurrent_implement_requests_start_one_run"
+  - "case_4003_devtask_implement_claims_creates_and_starts_once"
+serves:
+  - "a-session-proceeds-through-the-mesh#an-implement-request-runs-once"
+created_at: 2026-11-30
+updated_at: 2026-11-30

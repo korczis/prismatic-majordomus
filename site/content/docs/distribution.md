@@ -471,7 +471,12 @@ the build the publish job asks for below is the one that moves the homepage, min
 archives rather than hours. `scripts/pages release-live` holds the homepage, `latest.json`
 and GitHub's newest release to one version past `deploy.release_window`, after every deploy
 and in the `pages-live` gate (`project.the-site-offers-the-release-it-published`,
-`test/cases/1087_the_site_offers_the_release_it_published.sh`).
+`test/cases/1087_the_site_offers_the_release_it_published.sh`). The release's own `live` job then
+reads the page as a person sees it: `scripts/release-probe --expect <tag>` renders the published
+homepage in a real browser, waits up to ten minutes for the Pages build the publish asked for,
+and holds the trust strip, the navbar badge, the hero's pre-release and the footer's commit to
+what was published, keeping a screenshot as the run's artifact (I4530;
+[`GITHUB_PAGES_ARCHITECTURE.md`](@/docs/github-pages-architecture.md) says what it reads).
 
 #### Why the release asks Pages to publish
 
