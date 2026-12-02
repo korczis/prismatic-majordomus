@@ -6,29 +6,29 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "c104387fd3600789decb6d34f23ebf780bb406de07465fa380734c504333c4d4",
+    "fingerprint": "bc888e3e2fd4946817f7ec9a5185e4997d17bfa8fa5361ae978d6adad39ce072",
     "summary": {
-      "total": 4253,
-      "builtin": 235,
-      "declarative": 4018,
+      "total": 4256,
+      "builtin": 236,
+      "declarative": 4020,
       "by_kind": {
         "command": 42,
-        "query": 193,
-        "resource": 4018
+        "query": 194,
+        "resource": 4020
       },
       "by_stability": {
-        "behaviorally_verified": 155,
+        "behaviorally_verified": 156,
         "experimental": 70,
-        "implemented": 4028
+        "implemented": 4030
       },
-      "mcp_tools": 219,
-      "mcp_resources": 4076,
-      "http_routes": 223,
+      "mcp_tools": 220,
+      "mcp_resources": 4079,
+      "http_routes": 224,
       "cli_commands": 130,
-      "modules": 96,
-      "benchmark_required": 189,
+      "modules": 97,
+      "benchmark_required": 190,
       "benchmark_waived": 46,
-      "cached": 55
+      "cached": 56
     },
     "builtin": [
       {
@@ -51876,6 +51876,265 @@
         "source_path": "apps/majordomus-cli/src/capability/builtin/mcp.rs"
       },
       {
+        "id": "memory_benchmark.report",
+        "module": "memory_benchmark",
+        "kind": "query",
+        "title": "The memory benchmark",
+        "description": "Every measured adapter on every suite with its compatible micro F1 (mean and deviation over runs), accuracy, strict accuracy, hallucination rate, read latency p50 and p95, cost per correct answer and failure classes; the dataset and runner commits; the results xmemory published, labelled as such; and, when asked, every failed read with its question, label, answer and the writes retrieval handed over. A repository with no recorded report is answered with `present: false` and the reason.",
+        "input": {
+          "name": "MemoryBenchmarkQuery",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "suite": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Only this suite (`end_to_end`, `splitwise`)."
+              },
+              "adapter": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Only this adapter (`majordomus-terms`, `bm25`, `full-history`, ...)."
+              },
+              "failures": {
+                "type": "boolean",
+                "description": "Include every failed read of the selected results."
+              }
+            },
+            "description": "Which results to answer with. Absent filters select everything; `failures` adds the\nfailed reads of the selected results, each with what a replay needs.",
+            "title": "MemoryBenchmarkQuery"
+          }
+        },
+        "output": {
+          "name": "MemoryBenchmarkReport",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "present": {
+                "type": "boolean",
+                "description": "Whether a report is recorded here."
+              },
+              "statement": {
+                "type": "string",
+                "description": "What the answer rests on, or why there is none."
+              },
+              "path": {
+                "type": "string",
+                "description": "The report read, relative to the repository root."
+              },
+              "dataset_commit": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The dataset commit the runs replayed."
+              },
+              "source_commits": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The commits the runner ran at."
+              },
+              "methodology_version": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "uint64",
+                "minimum": 0,
+                "description": "The methodology version the runs followed."
+              },
+              "results": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/MemoryBenchmarkResult"
+                },
+                "description": "Every selected result."
+              },
+              "published": {
+                "type": "array",
+                "items": true,
+                "description": "The results xmemory published, carried with their source and never as measured here."
+              },
+              "failures": {
+                "type": "array",
+                "items": true,
+                "description": "The failed reads of the selected results, when asked for; each names its suite and\nadapter."
+              }
+            },
+            "required": [
+              "present",
+              "statement",
+              "path",
+              "source_commits",
+              "results",
+              "published",
+              "failures"
+            ],
+            "description": "The memory benchmark, as its derived report states it.",
+            "title": "MemoryBenchmarkReport",
+            "$defs": {
+              "MemoryBenchmarkResult": {
+                "type": "object",
+                "properties": {
+                  "suite": {
+                    "type": "string",
+                    "description": "The suite: `end_to_end` or `splitwise`."
+                  },
+                  "adapter": {
+                    "type": "string",
+                    "description": "The adapter's name."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "description": "`majordomus` for Majordomus's own adapters, `baseline` for the others."
+                  },
+                  "runs": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "How many recorded runs the figures pool."
+                  },
+                  "f1_mean": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "format": "double",
+                    "description": "The compatible micro F1, mean over runs."
+                  },
+                  "f1_stddev": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "format": "double",
+                    "description": "Its standard deviation over runs."
+                  },
+                  "accuracy_mean": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "format": "double",
+                    "description": "Reads the judge scored with precision and recall 1, mean over runs."
+                  },
+                  "strict_accuracy": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "format": "double",
+                    "description": "Normalised literal equality over every pooled read."
+                  },
+                  "hallucination_rate": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "format": "double",
+                    "description": "Reads with at least one false positive over every pooled read."
+                  },
+                  "read_p50_ms": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "format": "double",
+                    "description": "Read latency (retrieval plus synthesis), median, in milliseconds."
+                  },
+                  "read_p95_ms": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "format": "double",
+                    "description": "Read latency, 95th percentile, in milliseconds."
+                  },
+                  "cost_per_correct_usd": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "format": "double",
+                    "description": "What the system under test spent per correct answer, in US dollars."
+                  },
+                  "failed_reads": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Reads failed in at least half the runs."
+                  },
+                  "taxonomy": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "format": "uint64",
+                      "minimum": 0
+                    },
+                    "description": "Those failures by class."
+                  }
+                },
+                "required": [
+                  "suite",
+                  "adapter",
+                  "kind",
+                  "runs",
+                  "failed_reads",
+                  "taxonomy"
+                ],
+                "description": "One adapter on one suite, as the report states it."
+              }
+            }
+          }
+        },
+        "provenance": {
+          "source": "builtin",
+          "module": "majordomus_cli::capability::builtin::memory_benchmark"
+        },
+        "exposure": {
+          "mcp": {
+            "tool": "majordomus_memory_benchmark",
+            "resource": {
+              "uri": "majordomus://memory-benchmark",
+              "name": "memory-benchmark"
+            }
+          },
+          "http": {
+            "method": "GET",
+            "path": "/api/v1/memory-benchmark"
+          }
+        },
+        "availability": "runtime",
+        "visibility": "public",
+        "stability": "behaviorally_verified",
+        "tags": [
+          "benchmark",
+          "evidence",
+          "memory"
+        ],
+        "benchmark": {
+          "policy": "required"
+        },
+        "cache": {
+          "policy": "process",
+          "max_entries": 8,
+          "ttl_seconds": 5
+        },
+        "execution": {
+          "effect": "read",
+          "cancellable": false,
+          "concurrency": "unrestricted"
+        },
+        "source_path": "apps/majordomus-cli/src/capability/builtin/memory_benchmark.rs"
+      },
+      {
         "id": "mesh.beat",
         "module": "mesh",
         "kind": "command",
@@ -99981,7 +100240,7 @@
         "title": "feature",
         "description": "Declarative objects of kind 'feature' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 29,
+        "capabilities": 30,
         "capability_ids": []
       },
       {
@@ -100220,6 +100479,18 @@
           "module": "majordomus_cli::capability::builtin::mcp",
           "path": "majordomus_cli/capability/builtin/mcp/index.html"
         }
+      },
+      {
+        "id": "memory_benchmark",
+        "title": "Memory benchmark",
+        "description": "How Majordomus scores on the public xmemory memory datasets (end-to-end memory, Splitwise ledger), beside independent baselines and the results xmemory published: every figure read from the report scripts/memory-bench.mjs derives from its recorded runs, none computed here, and published results carried as published, never as measured.",
+        "stability": "behaviorally_verified",
+        "source": "builtin",
+        "capabilities": 1,
+        "capability_ids": [
+          "memory_benchmark.report"
+        ],
+        "source_path": "apps/majordomus-cli/src/capability/builtin/memory_benchmark.rs"
       },
       {
         "id": "mesh",
@@ -100752,7 +101023,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 723,
+        "capabilities": 724,
         "capability_ids": []
       },
       {
@@ -100846,7 +101117,7 @@
     ]
   },
   "index": {
-    "fingerprint": "4bd26acdeb6a89d6490754a0ffb60dd1e9945f7e07d39acda04a68f5e7887eee",
+    "fingerprint": "1b5eeb93a9b41f77c55b77e48f9e5795ccb8a12658c6d442e855b37fc4c3469e",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100882,7 +101153,7 @@
       "distribution-model": 1,
       "document": 365,
       "domain": 6,
-      "feature": 29,
+      "feature": 30,
       "gap": 6,
       "implementation": 55,
       "intent": 48,
@@ -100900,7 +101171,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 723,
+      "test": 724,
       "use-case": 50,
       "workspace": 1
     },
@@ -108502,7 +108773,7 @@
         "title": "Memory benchmark",
         "path": "docs/MEMORY-BENCHMARK.md",
         "source_class": "document",
-        "bytes": 11446
+        "bytes": 12248
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -110005,7 +110276,7 @@
         "title": "The memory benchmark publishes no number a recorded run did not produce — its report is derived from the raw runs on the public xmemory datasets, a run made without a model is never counted, and a dataset not at the pinned commit is refused",
         "path": "docs/claims/memory-benchmark-reports-only-recorded-runs.md",
         "source_class": "claim_page",
-        "bytes": 2380
+        "bytes": 2546
       },
       {
         "uri": "majordomus://document/docs/claims/mesh-claims-cross-runtime.md",
@@ -111421,6 +111692,22 @@
           "decisions",
           "adr",
           "knowledge"
+        ]
+      },
+      {
+        "uri": "majordomus://feature/memory-benchmark",
+        "kind": "feature",
+        "identity": "memory-benchmark",
+        "title": "Majordomus measured as agent memory, on public data, against published systems",
+        "description": "scripts/memory-bench.mjs replays the pinned xmemory datasets (end-to-end memory, Splitwise ledger) through Majordomus's knowledge layer and through independent baselines, answers with the published synthesis prompt and scores with the published judge; the report, the interactive page and the memory_benchmark capability (MCP, HTTP, OpenAPI) read only what the recorded runs produced, and published results are carried as published, never as measured.",
+        "path": ".ai/repo/features/memory-benchmark.md",
+        "section": "features",
+        "source_class": "feature",
+        "bytes": 1956,
+        "tags": [
+          "benchmark",
+          "memory",
+          "evidence"
         ]
       },
       {
@@ -142822,6 +143109,14 @@
         "bytes": 2679
       },
       {
+        "uri": "majordomus://test/test/cases/4940_the_memory_benchmark_answers_over_mcp_from_its_report.sh",
+        "kind": "test",
+        "identity": "test/cases/4940_the_memory_benchmark_answers_over_mcp_from_its_report.sh",
+        "path": "test/cases/4940_the_memory_benchmark_answers_over_mcp_from_its_report.sh",
+        "source_class": "case",
+        "bytes": 3047
+      },
+      {
         "uri": "majordomus://test/test/cases/494_the_mesh_is_declared_and_held.sh",
         "kind": "test",
         "identity": "test/cases/494_the_mesh_is_declared_and_held.sh",
@@ -145214,7 +145509,7 @@
       "identity": [
         "id"
       ],
-      "objects": 29
+      "objects": 30
     },
     {
       "name": "gap",
@@ -145413,7 +145708,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 723
+      "objects": 724
     },
     {
       "name": "use-case",
@@ -183608,6 +183903,23 @@
         "output": "McpProjection"
       },
       {
+        "name": "majordomus_memory_benchmark",
+        "id": "memory_benchmark.report",
+        "title": "The memory benchmark",
+        "description": "Every measured adapter on every suite with its compatible micro F1 (mean and deviation over runs), accuracy, strict accuracy, hallucination rate, read latency p50 and p95, cost per correct answer and failure classes; the dataset and runner commits; the results xmemory published, labelled as such; and, when asked, every failed read with its question, label, answer and the writes retrieval handed over. A repository with no recorded report is answered with `present: false` and the reason.",
+        "kind": "query",
+        "read_only": true,
+        "effect": "read",
+        "hints": {
+          "read_only": true,
+          "destructive": false,
+          "idempotent": true,
+          "open_world": false
+        },
+        "input": "MemoryBenchmarkQuery",
+        "output": "MemoryBenchmarkReport"
+      },
+      {
         "name": "majordomus_mesh_beat",
         "id": "mesh.beat",
         "title": "Say a session is making progress",
@@ -185734,6 +186046,13 @@
         "kind": "query"
       },
       {
+        "uri": "majordomus://memory-benchmark",
+        "name": "memory-benchmark",
+        "id": "memory_benchmark.report",
+        "title": "The memory benchmark",
+        "kind": "query"
+      },
+      {
         "uri": "majordomus://mesh",
         "name": "mesh",
         "id": "mesh.status",
@@ -186587,6 +186906,12 @@
         "method": "GET",
         "path": "/api/v1/mcp",
         "id": "mcp.projection",
+        "kind": "query"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/memory-benchmark",
+        "id": "memory_benchmark.report",
         "kind": "query"
       },
       {
@@ -191188,6 +191513,64 @@
         "case": "writers",
         "cached": false,
         "route": "GET /api/v1/mcp"
+      },
+      {
+        "key": "memory_benchmark.report|direct|default",
+        "kind": "capability",
+        "transport": "direct",
+        "id": "memory_benchmark.report",
+        "module": "memory_benchmark",
+        "case": "default",
+        "cached": true
+      },
+      {
+        "key": "memory_benchmark.report|direct|narrowed",
+        "kind": "capability",
+        "transport": "direct",
+        "id": "memory_benchmark.report",
+        "module": "memory_benchmark",
+        "case": "narrowed",
+        "cached": true
+      },
+      {
+        "key": "memory_benchmark.report|mcp|default",
+        "kind": "capability",
+        "transport": "mcp",
+        "id": "memory_benchmark.report",
+        "module": "memory_benchmark",
+        "case": "default",
+        "cached": true,
+        "tool": "majordomus_memory_benchmark"
+      },
+      {
+        "key": "memory_benchmark.report|mcp|narrowed",
+        "kind": "capability",
+        "transport": "mcp",
+        "id": "memory_benchmark.report",
+        "module": "memory_benchmark",
+        "case": "narrowed",
+        "cached": true,
+        "tool": "majordomus_memory_benchmark"
+      },
+      {
+        "key": "memory_benchmark.report|http|default",
+        "kind": "capability",
+        "transport": "http",
+        "id": "memory_benchmark.report",
+        "module": "memory_benchmark",
+        "case": "default",
+        "cached": true,
+        "route": "GET /api/v1/memory-benchmark"
+      },
+      {
+        "key": "memory_benchmark.report|http|narrowed",
+        "kind": "capability",
+        "transport": "http",
+        "id": "memory_benchmark.report",
+        "module": "memory_benchmark",
+        "case": "narrowed",
+        "cached": true,
+        "route": "GET /api/v1/memory-benchmark"
       },
       {
         "key": "mesh.cooperation|direct|default",
@@ -197909,6 +198292,27 @@
           "cases": 2
         },
         {
+          "subject": "memory_benchmark.report",
+          "module": "memory_benchmark",
+          "transport": "direct",
+          "state": "covered",
+          "cases": 2
+        },
+        {
+          "subject": "memory_benchmark.report",
+          "module": "memory_benchmark",
+          "transport": "mcp",
+          "state": "covered",
+          "cases": 2
+        },
+        {
+          "subject": "memory_benchmark.report",
+          "module": "memory_benchmark",
+          "transport": "http",
+          "state": "covered",
+          "cases": 2
+        },
+        {
           "subject": "mesh.beat",
           "module": "mesh",
           "transport": "direct",
@@ -200516,22 +200920,22 @@
       ],
       "tallies": {
         "direct": {
-          "required": 235,
-          "covered": 189,
+          "required": 236,
+          "covered": 190,
           "missing": 0,
           "waived": 46,
           "inapplicable": 0
         },
         "http": {
-          "required": 223,
-          "covered": 187,
+          "required": 224,
+          "covered": 188,
           "missing": 0,
           "waived": 36,
           "inapplicable": 0
         },
         "mcp": {
-          "required": 219,
-          "covered": 184,
+          "required": 220,
+          "covered": 185,
           "missing": 0,
           "waived": 35,
           "inapplicable": 0
@@ -200544,8 +200948,8 @@
           "inapplicable": 0
         },
         "total": {
-          "required": 691,
-          "covered": 574,
+          "required": 694,
+          "covered": 577,
           "missing": 0,
           "waived": 117,
           "inapplicable": 0

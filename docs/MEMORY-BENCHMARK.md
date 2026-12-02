@@ -126,6 +126,18 @@ knowledge layer that hold independently of any score, each checkable in a scratc
     contract for curated knowledge; it is cheap per write, but a high-frequency fact stream is not
     what the layer was built to ingest.
 
+## Read it from an agent
+
+The report is a capability, `memory_benchmark.report`, so every surface answers from the same
+file: the MCP tool `majordomus_memory_benchmark` (and the resource `majordomus://memory-benchmark`)
+in Claude Code, Codex or any MCP client attached to `majordomus mcp`, and
+`GET /api/v1/memory-benchmark` over HTTP. With no arguments it answers every result with its
+F1, accuracy, strict accuracy, hallucination rate, read latency, cost per correct answer and
+failure classes, the dataset and runner commits, and the published tables labelled as published;
+`{"suite": "end_to_end", "adapter": "majordomus-terms", "failures": true}` narrows to one result
+and adds every failed read with what a replay needs. A repository with no report is answered
+`present: false`, with no number.
+
 ## Reproduce it
 
 You need Node 22, git, the `majordomus` executable on `PATH`, and the `claude` CLI signed in.
