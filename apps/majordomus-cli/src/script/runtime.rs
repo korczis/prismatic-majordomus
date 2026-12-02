@@ -1,7 +1,7 @@
 //! Running a tracked script against a repository: [`run`] and the one host function it binds.
 //!
 //! A script is compiled from its tracked file ([`super::source`]) into the sandboxed engine
-//! ([`super::engine`]), sees its input as the constant `input`, and answers with its last
+//! (the parent module's sandbox), sees its input as the constant `input`, and answers with its last
 //! expression. It reaches the repository through `cap(id, input)` and nothing else:
 //!
 //! ```text

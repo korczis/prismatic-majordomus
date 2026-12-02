@@ -28,16 +28,13 @@
 //! nowhere until the caller routes them. A script is compiled only from a file git tracks
 //! under `.ai/repo/scripts/` ([`source`]).
 
-// No capability calls `run` yet: the scripted-capability kind of ADR 0069, which declares a
-// script's id, schemas and effect and makes it a capability of the registry, is the next
-// slice of the `automation` milestone. Until it lands only the tests below and beside the
-// runtime call into this module, and the library build would call all of it dead.
-#![cfg_attr(not(test), allow(dead_code, unused_imports))]
-
 mod runtime;
 pub(crate) mod source;
 
-pub(crate) use runtime::{run, At, Call, Grant, Outcome, ScriptError};
+pub(crate) use runtime::{run, Grant, ScriptError};
+// what a caller other than `script.run` would name; only the tests do so far
+#[cfg(test)]
+pub(crate) use runtime::{At, Call, Outcome};
 
 use rhai::{Dynamic, Engine};
 
@@ -88,10 +85,12 @@ const DEADLINE: &str = "deadline";
 ///
 /// `cancelled` is asked on every operation: once it answers true, the script stops at that
 /// operation with [`rhai::EvalAltResult::ErrorTerminated`]. An execution passes its progress
-/// handle's flag; a compilation, which runs nothing, passes `|| false`.
+/// handle's flag; a compilation, which runs nothing, passes `|| false`. Only the tests build
+/// one this way: [`run`] builds its engine with a deadline as well.
 ///
 /// `print` and `debug` write nowhere until the caller routes them: the shared server speaks
 /// MCP on its standard output, and a script's line there would corrupt the protocol.
+#[cfg(test)]
 pub(crate) fn engine(
     limits: &Limits,
     cancelled: impl Fn() -> bool + Send + Sync + 'static,
