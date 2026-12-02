@@ -306,10 +306,12 @@ pub struct Desired {
 /// ```
 /// use majordomus_cli::capability::builtin::server::LeaseView;
 /// let view = LeaseView { pid: 7, url: Some("http://127.0.0.1:8741".into()),
-///     started_at: "2026-09-10T00:00:00Z".into(), executable: None, version: Some("1.0.0".into()) };
+///     started_at: "2026-09-10T00:00:00Z".into(), executable: None, version: Some("1.0.0".into()),
+///     follows: None };
 /// let v = serde_json::to_value(&view).unwrap();
 /// assert_eq!(v["pid"], 7);
 /// assert!(v.get("token").is_none() && v.get("root").is_none());
+/// assert!(v.get("follows").is_none(), "a server that followed nobody says nothing about it");
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct LeaseView {
@@ -329,6 +331,10 @@ pub struct LeaseView {
     /// The executable's version; absent for a server too old to have written one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub version: Option<String>,
+    /// The superseded server this one took the lease over from: its address, why it was
+    /// superseded, and why this server serves another address when it does (I4952).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub follows: Option<crate::lease::Succession>,
 }
 
 impl LeaseView {
@@ -339,6 +345,7 @@ impl LeaseView {
             started_at: d.started_at.clone(),
             executable: d.executable.clone(),
             version: d.version.clone(),
+            follows: d.follows.as_deref().cloned(),
         }
     }
 }
@@ -454,6 +461,7 @@ pub struct ServerStatus {
 ///     schema: SCHEMA.into(), pid: 1, token: "t".into(), root: "/r".into(),
 ///     url: url.map(str::to_string), started_at: "2026-09-10T00:00:00Z".into(),
 ///     executable: None, version: version.map(str::to_string),
+///     follows: None,
 /// };
 /// // still binding, then abandoned
 /// assert_eq!(standing_of(&LeaseFile::Document(lease(None, None)), young, never, "1.0.0").0, ServerStanding::Starting);
@@ -1711,6 +1719,7 @@ mod tests {
             started_at: "2026-09-10T00:00:00Z".into(),
             executable: None,
             version: Some(version.into()),
+            follows: None,
         })
     }
 
@@ -1763,6 +1772,7 @@ mod tests {
             started_at: "2026-10-23T00:00:00Z".into(),
             executable: None,
             version: Some(crate::VERSION.into()),
+            follows: None,
         })
     }
 

@@ -109,7 +109,7 @@ fn serve(args: &ServeArgs, repo: &Repository) -> Result<u8> {
     // decided: the claim it was started under is spent, and the next `ensure` reads the
     // lease rather than waiting on this process.
     release_spawn_claim(repo);
-    let lease = match elected? {
+    let mut lease = match elected? {
         Role::Peer { url } => {
             tracing::info!(
                 url = %url,
@@ -130,19 +130,28 @@ fn serve(args: &ServeArgs, repo: &Repository) -> Result<u8> {
         Some(id) => Some(deployment(&app, id)?),
         None => None,
     };
-    let (host, port) = match &declared {
-        Some((_, listen)) => (listen.interface.host().to_string(), listen.port.get()),
-        None => (
-            crate::cli::checkout_http_host(
+    let asked = match &declared {
+        Some((file, listen)) => lease::AddressAsked {
+            host: listen.interface.host().to_string(),
+            named_by: format!("the deployment object {file} declares it"),
+            port: listen.port.get(),
+        },
+        None => {
+            let (host, origin) = crate::cli::checkout_http_host(
                 args.host.as_deref(),
                 std::path::Path::new(&app.context.index.repository.root),
-            )
-            .0,
+            );
             // the port this checkout asks for on every start, unless one was given (I2702)
-            args.port
-                .unwrap_or_else(|| crate::cli::checkout_port(repo.root())),
-        ),
+            let port = args
+                .port
+                .unwrap_or_else(|| crate::cli::checkout_port(repo.root()));
+            lease::AddressAsked::resolved(&host, origin, "--host", port)
+        }
     };
+    let (host, port) = (asked.host.clone(), asked.port);
+    // a successor says, in its lease and its log, why it is not on the address the server
+    // it superseded published (I4952)
+    lease.asked_for(asked);
     // The server outlives many commits. It follows the repository rather than freezing
     // the picture it started with: `crate::live` says what that costs and why.
     let live = std::sync::Arc::new(crate::live::Live::watching(
@@ -358,6 +367,9 @@ fn render_status(out: &mut impl Write, s: &Value, checkouts: Checkouts) -> Resul
                 p["started_at"].as_str().unwrap_or("-")
             ),
         )?;
+        if let Some(line) = follows_line(&p["follows"], p["url"].as_str()) {
+            w(out, format!("           {line}"))?;
+        }
     }
     w(
         out,
@@ -428,8 +440,25 @@ fn render_status(out: &mut impl Write, s: &Value, checkouts: Checkouts) -> Resul
         if let Some(r) = v["reason"].as_str() {
             w(out, format!("            {r}"))?;
         }
+        if let Some(line) = follows_line(&v["lease"]["follows"], v["lease"]["url"].as_str()) {
+            w(out, format!("            {line}"))?;
+        }
     }
     Ok(())
+}
+
+/// The line `serve status` prints under a server that took its lease over from a superseded
+/// one (I4952): both addresses, and why they differ. `None` for a server that followed
+/// nobody, or a `follows` this reader cannot read.
+fn follows_line(follows: &Value, serving: Option<&str>) -> Option<String> {
+    let s: lease::Succession = serde_json::from_value(follows.clone()).ok()?;
+    Some(match serving {
+        Some(url) => lease::succession_line(&s, url),
+        None => format!(
+            "this server follows the superseded server at {} and has not bound yet",
+            s.url
+        ),
+    })
 }
 
 fn pretty(v: &Value) -> String {
@@ -451,6 +480,9 @@ struct EnsureReport {
     /// Its version, from the lease.
     #[serde(skip_serializing_if = "Option::is_none")]
     version: Option<String>,
+    /// The superseded server it took the lease over from, when it did (I4952).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    follows: Option<lease::Succession>,
     /// Whether this call started the server that now answers.
     started: bool,
     /// Why the standing is not `ready`, when it is not.
@@ -832,6 +864,7 @@ fn report(
         url: doc.as_ref().and_then(|d| d.url.clone()),
         pid: doc.as_ref().map(|d| d.pid),
         version: doc.as_ref().and_then(|d| d.version.clone()),
+        follows: doc.as_ref().and_then(|d| d.follows.as_deref().cloned()),
         started,
         reason,
         log: log.to_path_buf(),
@@ -863,6 +896,9 @@ fn report(
                 line.push_str(&format!(": {why}"));
             }
             writeln!(out, "{line}").map_err(Error::Transport)?;
+            if let (Some(f), Some(url)) = (&r.follows, &r.url) {
+                writeln!(out, "  {}", lease::succession_line(f, url)).map_err(Error::Transport)?;
+            }
         }
     }
     Ok(if standing == ServerStanding::Ready {
@@ -1202,6 +1238,7 @@ mod tests {
             started_at: "2026-10-23T00:00:00Z".into(),
             executable: None,
             version: None,
+            follows: None,
         });
         assert_eq!(
             record_if_gone(dir.path(), ".ai/local", ServerStanding::Ready, &gone),
@@ -1312,6 +1349,48 @@ mod tests {
                 .to_string();
             assert_eq!(discovery_word(mode), word);
         }
+    }
+
+    /// `serve status` names both addresses of a successor and why they differ, for the
+    /// server answering and for the checkout's row; a server that followed nobody, or one
+    /// still binding, prints what it can (I4952).
+    #[test]
+    fn serve_status_names_the_superseded_address_and_why_it_is_not_served() {
+        let follows = json!({
+            "url": "http://0.0.0.0:8741",
+            "superseded": "superseded lease: an older release",
+            "differs": "the interface is 127.0.0.1: neither --host nor MAJORDOMUS_HTTP_HOST named an interface",
+        });
+        let answer = json!({
+            "standing": "ready",
+            "this_process": { "url": "http://127.0.0.1:9000", "pid": 2, "follows": follows },
+            "desired": { "host": "127.0.0.1", "port": 8741, "version": "0" },
+            "servers": [
+                { "standing": "ready", "worktree": "/r",
+                  "lease": { "url": "http://127.0.0.1:9000", "follows": follows } },
+                { "standing": "starting", "worktree": "/w", "lease": { "follows": follows } },
+                { "standing": "ready", "worktree": "/v", "lease": { "url": "http://127.0.0.1:1" } },
+            ],
+        });
+        let mut out = Vec::new();
+        render_status(&mut out, &answer, Checkouts::Repository).expect("rendered");
+        let text = String::from_utf8(out).expect("text");
+        let narrowed =
+            "the superseded server at http://0.0.0.0:8741 was bound beyond loopback and \
+                        is replaced by a loopback server at http://127.0.0.1:9000: the interface \
+                        is 127.0.0.1";
+        assert_eq!(text.matches(narrowed).count(), 2, "{text}");
+        assert!(
+            text.contains(
+                "follows the superseded server at http://0.0.0.0:8741 and has not bound yet"
+            ),
+            "{text}"
+        );
+        assert_eq!(
+            text.matches("follows").count() + text.matches("replaced by").count(),
+            3
+        );
+        assert_eq!(follows_line(&json!(null), Some("http://127.0.0.1:1")), None);
     }
 
     /// `serve status` names the served tree's distance from the remote trunk when the

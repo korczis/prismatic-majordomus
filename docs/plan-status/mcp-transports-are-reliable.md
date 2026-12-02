@@ -285,7 +285,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3992` | shares apps/majordomus-cli/src/mesh/journal.rs with I3994; they may not run concurrently |
 | WARN | `scope_conflict` | `I3992` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I4004; they may not run concurrently |
 | WARN | `scope_conflict` | `I3992` | shares apps/majordomus-cli/src/cli.rs with I4523; they may not run concurrently |
-| WARN | `scope_conflict` | `I3992` | shares test/cases/3992_a_session_waiting_on_a_person_says_so.sh with I4952; they may not run concurrently |
 | WARN | `scope_conflict` | `I3993` | shares docs/MESH.md with I3994; they may not run concurrently |
 | WARN | `scope_conflict` | `I3993` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I4004; they may not run concurrently |
 | WARN | `scope_conflict` | `I3994` | shares apps/majordomus-cli/src/mesh/journal.rs with I4004; they may not run concurrently |

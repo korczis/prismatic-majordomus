@@ -310,7 +310,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3837` | shares test/cases with I4703; they may not run concurrently |
 | WARN | `scope_conflict` | `I3837` | shares test/cases with I4787; they may not run concurrently |
 | WARN | `scope_conflict` | `I3837` | shares test/cases with I4790; they may not run concurrently |
-| WARN | `scope_conflict` | `I3837` | shares test/cases with I4952; they may not run concurrently |
 | WARN | `scope_conflict` | `I4327` | shares apps/majordomus-cli/src/capability/builtin with I4329; they may not run concurrently |
 | WARN | `scope_conflict` | `I4327` | shares apps/majordomus-cli/src/capability/builtin with I4330; they may not run concurrently |
 | WARN | `scope_conflict` | `I4327` | shares apps/majordomus-cli/src/mesh/journal.rs with I4343; they may not run concurrently |

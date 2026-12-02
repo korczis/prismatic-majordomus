@@ -265,6 +265,31 @@ This was measured before it was written: on 2026-09-10 this repository had two s
 lease, and a session whose environment carried the older address read a peer board with one
 peer on it while the board everybody else shared had two.
 
+The successor rarely serves the superseded server's address, and it says so (I4952). It binds
+the interface its own start names (`--host`, `--http-host`, `MAJORDOMUS_HTTP_HOST`, a
+deployment object, or loopback, [below](#the-machine-names-the-interface)), never one it read
+from the lease it took over, so a server put on every interface by hand is not silently
+carried into every later generation. And the port the superseded server published is still
+that server's socket while it hands its sessions on, so a start that asks for it gets it only
+where the platform lets a second socket share it (macOS binds loopback beside a wildcard
+socket; Linux refuses), and takes a free one otherwise. What the successor does is name both
+addresses wherever its standing is read:
+
+<div class="overflow-x-auto" tabindex="0">
+
+| | |
+|---|---|
+| its lease | `follows`: the superseded server's `url`, why the election `superseded` it, and, once bound, why this server `differs` from it: who named the interface, and whether the port was asked for or still held |
+| `server.status`, `serve status` | the lease's `follows` under `this_process` and under the checkout's row, and a line naming both addresses and the reason |
+| `serve ensure` | `follows` in its JSON report, and the same line under its text one |
+| its log (`server.log` for a server `serve ensure` started) | one line when it publishes; when the superseded server was bound beyond loopback and the successor binds loopback, the line says exactly that and how to serve that interface again. The runtime record of its readiness carries the same line |
+
+</div>
+
+
+`test/cases/4938` holds it: a server on `0.0.0.0`, superseded as an older release by a
+`serve ensure` that carries no `MAJORDOMUS_HTTP_HOST`.
+
 ### Four readings of "ready"
 
 This executable answers "ready" four times, and the audit that prompted ADR 0035 counted

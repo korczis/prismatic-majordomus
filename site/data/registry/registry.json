@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "38127fb2f2e6766bbdf722d22dd4ca21176ebe90b9b8c08928762bd0e10cd310",
+    "fingerprint": "e7cbfb4cbbc4443d594692f117ee7aab0c42f6510956050bba4277866d3d84bd",
     "summary": {
-      "total": 4214,
+      "total": 4215,
       "builtin": 235,
-      "declarative": 3979,
+      "declarative": 3980,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 3979
+        "resource": 3980
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 3989
+        "implemented": 3990
       },
       "mcp_tools": 219,
-      "mcp_resources": 4037,
+      "mcp_resources": 4038,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -89357,13 +89357,24 @@
                       "null"
                     ],
                     "description": "The executable's version; absent for a server too old to have written one."
+                  },
+                  "follows": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/Succession"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The superseded server this one took the lease over from: its address, why it was\nsuperseded, and why this server serves another address when it does (I4952)."
                   }
                 },
                 "required": [
                   "pid",
                   "started_at"
                 ],
-                "description": "A lease as a reader sees it: what the server wrote about itself, without the token that\nmakes the file the server's own.\n\n```\nuse majordomus_cli::capability::builtin::server::LeaseView;\nlet view = LeaseView { pid: 7, url: Some(\"http://127.0.0.1:8741\".into()),\n    started_at: \"2026-09-10T00:00:00Z\".into(), executable: None, version: Some(\"1.0.0\".into()) };\nlet v = serde_json::to_value(&view).unwrap();\nassert_eq!(v[\"pid\"], 7);\nassert!(v.get(\"token\").is_none() && v.get(\"root\").is_none());\n```"
+                "description": "A lease as a reader sees it: what the server wrote about itself, without the token that\nmakes the file the server's own.\n\n```\nuse majordomus_cli::capability::builtin::server::LeaseView;\nlet view = LeaseView { pid: 7, url: Some(\"http://127.0.0.1:8741\".into()),\n    started_at: \"2026-09-10T00:00:00Z\".into(), executable: None, version: Some(\"1.0.0\".into()),\n    follows: None };\nlet v = serde_json::to_value(&view).unwrap();\nassert_eq!(v[\"pid\"], 7);\nassert!(v.get(\"token\").is_none() && v.get(\"root\").is_none());\nassert!(v.get(\"follows\").is_none(), \"a server that followed nobody says nothing about it\");\n```"
               },
               "ExecutableIdentity": {
                 "type": "object",
@@ -89391,6 +89402,31 @@
                   "size"
                 ],
                 "description": "The identity of the file an executable was started from: where it is, and the mtime\nand size of the file at that path. A server outlives its own binary — a rebuild replaces\nthe file under a process that keeps serving the code it loaded hours ago — and nothing\nabout the process itself says so. This is what makes that visible.\n\n```\nuse majordomus_cli::lease::ExecutableIdentity;\nlet recorded = ExecutableIdentity { path: \"/opt/majordomus\".into(), mtime: 1_700_000_000, size: 42 };\nlet text = serde_json::to_string(&recorded).unwrap();\nassert_eq!(serde_json::from_str::<ExecutableIdentity>(&text).unwrap(), recorded);\n```"
+              },
+              "Succession": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "The address the superseded server published."
+                  },
+                  "superseded": {
+                    "type": "string",
+                    "description": "Why the election superseded it."
+                  },
+                  "differs": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Why this server serves another address than `Succession::url`; absent when it\nserves the same one, or has not bound yet."
+                  }
+                },
+                "required": [
+                  "url",
+                  "superseded"
+                ],
+                "description": "The server a successor took the lease over from, as the successor writes it into its own\nlease (I4952).\n\nA superseded server keeps its socket until its sessions are handed on, so a successor\nrarely gets the same port; and it binds the interface its own start names, which need not\nbe the one its predecessor was started on. On 2026-10-08 a server the owner had put on\nevery interface was followed by one on loopback and on another port, and nobody was told.\nSo the successor names both addresses and why they differ, wherever its lease is read.\n\n```\nuse majordomus_cli::lease::Succession;\nlet s = Succession {\n    url: \"http://0.0.0.0:8741\".into(),\n    superseded: \"superseded lease: an older release\".into(),\n    differs: None,\n};\nlet v = serde_json::to_value(&s).unwrap();\nassert!(v.get(\"differs\").is_none(), \"the same address is not written as a difference\");\nassert_eq!(serde_json::from_value::<Succession>(v).unwrap(), s);\n```"
               },
               "VersionSource": {
                 "oneOf": [
@@ -89751,13 +89787,49 @@
                       "null"
                     ],
                     "description": "The executable's version; absent for a server too old to have written one."
+                  },
+                  "follows": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/Succession"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The superseded server this one took the lease over from: its address, why it was\nsuperseded, and why this server serves another address when it does (I4952)."
                   }
                 },
                 "required": [
                   "pid",
                   "started_at"
                 ],
-                "description": "A lease as a reader sees it: what the server wrote about itself, without the token that\nmakes the file the server's own.\n\n```\nuse majordomus_cli::capability::builtin::server::LeaseView;\nlet view = LeaseView { pid: 7, url: Some(\"http://127.0.0.1:8741\".into()),\n    started_at: \"2026-09-10T00:00:00Z\".into(), executable: None, version: Some(\"1.0.0\".into()) };\nlet v = serde_json::to_value(&view).unwrap();\nassert_eq!(v[\"pid\"], 7);\nassert!(v.get(\"token\").is_none() && v.get(\"root\").is_none());\n```"
+                "description": "A lease as a reader sees it: what the server wrote about itself, without the token that\nmakes the file the server's own.\n\n```\nuse majordomus_cli::capability::builtin::server::LeaseView;\nlet view = LeaseView { pid: 7, url: Some(\"http://127.0.0.1:8741\".into()),\n    started_at: \"2026-09-10T00:00:00Z\".into(), executable: None, version: Some(\"1.0.0\".into()),\n    follows: None };\nlet v = serde_json::to_value(&view).unwrap();\nassert_eq!(v[\"pid\"], 7);\nassert!(v.get(\"token\").is_none() && v.get(\"root\").is_none());\nassert!(v.get(\"follows\").is_none(), \"a server that followed nobody says nothing about it\");\n```"
+              },
+              "Succession": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "The address the superseded server published."
+                  },
+                  "superseded": {
+                    "type": "string",
+                    "description": "Why the election superseded it."
+                  },
+                  "differs": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Why this server serves another address than `Succession::url`; absent when it\nserves the same one, or has not bound yet."
+                  }
+                },
+                "required": [
+                  "url",
+                  "superseded"
+                ],
+                "description": "The server a successor took the lease over from, as the successor writes it into its own\nlease (I4952).\n\nA superseded server keeps its socket until its sessions are handed on, so a successor\nrarely gets the same port; and it binds the interface its own start names, which need not\nbe the one its predecessor was started on. On 2026-10-08 a server the owner had put on\nevery interface was followed by one on loopback and on another port, and nobody was told.\nSo the successor names both addresses and why they differ, wherever its lease is read.\n\n```\nuse majordomus_cli::lease::Succession;\nlet s = Succession {\n    url: \"http://0.0.0.0:8741\".into(),\n    superseded: \"superseded lease: an older release\".into(),\n    differs: None,\n};\nlet v = serde_json::to_value(&s).unwrap();\nassert!(v.get(\"differs\").is_none(), \"the same address is not written as a difference\");\nassert_eq!(serde_json::from_value::<Succession>(v).unwrap(), s);\n```"
               },
               "ServerStanding": {
                 "oneOf": [
@@ -100752,7 +100824,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 719,
+        "capabilities": 720,
         "capability_ids": []
       },
       {
@@ -100846,7 +100918,7 @@
     ]
   },
   "index": {
-    "fingerprint": "139fff14434fd43de59fe2814d7d45473f96538e7f315c49ee476926dd332218",
+    "fingerprint": "69c57ef826dfe7f00d98a6da95a7be8b0b2af98e5531b23b9b16ba3799ed4b30",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100900,7 +100972,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 719,
+      "test": 720,
       "use-case": 49,
       "workspace": 1
     },
@@ -108452,7 +108524,7 @@
         "title": "MCP surface — `majordomus mcp`",
         "path": "docs/MCP.md",
         "source_class": "document",
-        "bytes": 86566
+        "bytes": 88266
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -108542,7 +108614,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 152996
+        "bytes": 152875
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127768,7 +127840,7 @@
         "path": ".ai/repo/project/issues/I4952.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2274
+        "bytes": 3909
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -142399,6 +142471,14 @@
         "bytes": 9497
       },
       {
+        "uri": "majordomus://test/test/cases/4938_a_successor_names_the_address_it_follows.sh",
+        "kind": "test",
+        "identity": "test/cases/4938_a_successor_names_the_address_it_follows.sh",
+        "path": "test/cases/4938_a_successor_names_the_address_it_follows.sh",
+        "source_class": "case",
+        "bytes": 6555
+      },
+      {
         "uri": "majordomus://test/test/cases/493_mesh_compaction_keeps_what_is_live.sh",
         "kind": "test",
         "identity": "test/cases/493_mesh_compaction_keeps_what_is_live.sh",
@@ -144987,7 +145067,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 719
+      "objects": 720
     },
     {
       "name": "use-case",

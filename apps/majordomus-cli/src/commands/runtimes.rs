@@ -292,6 +292,7 @@ mod tests {
                     started_at: "t".into(),
                     executable: None,
                     version: Some("1.0.0".into()),
+                    follows: None,
                 }),
                 port: Some(8741),
                 version: Some("1.0.0".into()),

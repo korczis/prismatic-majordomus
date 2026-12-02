@@ -1269,6 +1269,7 @@
     "schema-StreamLiveness": "docs/api/mesh/",
     "schema-StreamView": "docs/api/mesh/",
     "schema-Subcommand": "docs/api/server/",
+    "schema-Succession": "docs/api/server/",
     "schema-Summary": "docs/api/shared/",
     "schema-Surface": "docs/api/web/",
     "schema-SurfaceAvailability": "docs/api/web/",
@@ -1442,7 +1443,7 @@
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
     "operations": 223,
-    "schemas": 1153,
+    "schemas": 1154,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -2812,6 +2813,7 @@
     "StreamLiveness": "mesh",
     "StreamView": "mesh",
     "Subcommand": "server",
+    "Succession": "server",
     "Summary": "shared",
     "Surface": "web",
     "SurfaceAvailability": "web",
@@ -34813,7 +34815,7 @@
       "variants": []
     },
     {
-      "description": "A lease as a reader sees it: what the server wrote about itself, without the token that\nmakes the file the server's own.\n\n```\nuse majordomus_cli::capability::builtin::server::LeaseView;\nlet view = LeaseView { pid: 7, url: Some(\"http://127.0.0.1:8741\".into()),\n    started_at: \"2026-09-10T00:00:00Z\".into(), executable: None, version: Some(\"1.0.0\".into()) };\nlet v = serde_json::to_value(&view).unwrap();\nassert_eq!(v[\"pid\"], 7);\nassert!(v.get(\"token\").is_none() && v.get(\"root\").is_none());\n```",
+      "description": "A lease as a reader sees it: what the server wrote about itself, without the token that\nmakes the file the server's own.\n\n```\nuse majordomus_cli::capability::builtin::server::LeaseView;\nlet view = LeaseView { pid: 7, url: Some(\"http://127.0.0.1:8741\".into()),\n    started_at: \"2026-09-10T00:00:00Z\".into(), executable: None, version: Some(\"1.0.0\".into()),\n    follows: None };\nlet v = serde_json::to_value(&view).unwrap();\nassert_eq!(v[\"pid\"], 7);\nassert!(v.get(\"token\").is_none() && v.get(\"root\").is_none());\nassert!(v.get(\"follows\").is_none(), \"a server that followed nobody says nothing about it\");\n```",
       "home": "server",
       "is_enum": false,
       "name": "LeaseView",
@@ -34854,6 +34856,15 @@
           "refs": [],
           "required": false,
           "type": "string | null"
+        },
+        {
+          "description": "The superseded server this one took the lease over from: its address, why it was\nsuperseded, and why this server serves another address when it does (I4952).",
+          "name": "follows",
+          "refs": [
+            "Succession"
+          ],
+          "required": false,
+          "type": "Succession | null"
         }
       ],
       "type": "object",
@@ -62015,6 +62026,42 @@
           "value": "mcp"
         }
       ],
+      "variants": []
+    },
+    {
+      "description": "The server a successor took the lease over from, as the successor writes it into its own\nlease (I4952).\n\nA superseded server keeps its socket until its sessions are handed on, so a successor\nrarely gets the same port; and it binds the interface its own start names, which need not\nbe the one its predecessor was started on. On 2026-10-08 a server the owner had put on\nevery interface was followed by one on loopback and on another port, and nobody was told.\nSo the successor names both addresses and why they differ, wherever its lease is read.\n\n```\nuse majordomus_cli::lease::Succession;\nlet s = Succession {\n    url: \"http://0.0.0.0:8741\".into(),\n    superseded: \"superseded lease: an older release\".into(),\n    differs: None,\n};\nlet v = serde_json::to_value(&s).unwrap();\nassert!(v.get(\"differs\").is_none(), \"the same address is not written as a difference\");\nassert_eq!(serde_json::from_value::<Succession>(v).unwrap(), s);\n```",
+      "home": "server",
+      "is_enum": false,
+      "name": "Succession",
+      "properties": [
+        {
+          "description": "The address the superseded server published.",
+          "name": "url",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Why the election superseded it.",
+          "name": "superseded",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Why this server serves another address than `Succession::url`; absent when it\nserves the same one, or has not bound yet.",
+          "name": "differs",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "LeaseView"
+      ],
+      "values": [],
       "variants": []
     },
     {

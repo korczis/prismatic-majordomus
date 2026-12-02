@@ -183,7 +183,7 @@ impl Session {
     fn serve(
         args: &McpArgs,
         repo: &Repository,
-        lease: Lease,
+        mut lease: Lease,
         resume: Option<crate::peers::ClientInfo>,
     ) -> Result<Backend> {
         // the lease is kept young while the layer loads, so that a peer waiting on it
@@ -193,11 +193,18 @@ impl Session {
         let live = Arc::new(Live::watching(args.repo.clone(), app.context.clone()));
         let ctx = live.current();
         let root = std::path::Path::new(&app.context.index.repository.root);
-        let (http_host, _) = crate::cli::checkout_http_host(args.http_host.as_deref(), root);
+        let (http_host, origin) = crate::cli::checkout_http_host(args.http_host.as_deref(), root);
         // the port this checkout asks for on every start, unless one was given (I2702)
         let http_port = args
             .http_port
             .unwrap_or_else(|| crate::cli::checkout_port(root));
+        // a successor says why it is not on the superseded server's address (I4952)
+        lease.asked_for(crate::lease::AddressAsked::resolved(
+            &http_host,
+            origin,
+            "--http-host",
+            http_port,
+        ));
         let shared = SharedServer::start(
             Arc::clone(&live),
             crate::VERSION,

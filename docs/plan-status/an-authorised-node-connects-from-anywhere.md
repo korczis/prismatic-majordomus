@@ -33,5 +33,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3176` | shares docs/MESH.md with I3994; they may not run concurrently |
 | WARN | `scope_conflict` | `I3176` | shares share/schemas/majordomus/mesh-declaration with I4001; they may not run concurrently |
 | WARN | `scope_conflict` | `I3176` | shares apps/majordomus-cli/src/mesh/config.rs with I4004; they may not run concurrently |
-| WARN | `scope_conflict` | `I3176` | shares test/cases/491_the_mesh_is_on_here.sh with I4952; they may not run concurrently |
 | WARN | `scope_conflict` | `I3842` | shares test/cases/3861_a_remote_caller_never_sees_the_executions.sh with I4493; they may not run concurrently |

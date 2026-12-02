@@ -28,4 +28,3 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3396` | shares test/cases/2978_an_intent_is_proposed_by_a_capability.sh with I3825; they may not run concurrently |
 | WARN | `scope_conflict` | `I3396` | shares test/cases/2978_an_intent_is_proposed_by_a_capability.sh with I3837; they may not run concurrently |
 | WARN | `scope_conflict` | `I3396` | shares docs/generated/cli.json with I4523; they may not run concurrently |
-| WARN | `scope_conflict` | `I3396` | shares test/cases/2978_an_intent_is_proposed_by_a_capability.sh with I4952; they may not run concurrently |

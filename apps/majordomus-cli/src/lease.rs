@@ -346,6 +346,158 @@ pub struct LeaseDocument {
     /// which is itself a fact: that server is older than any executable that reads this.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub version: Option<String>,
+    /// The superseded server this one took the lease over from, when it took it over from
+    /// one (I4952): that server's address, why it was superseded, and why this one serves
+    /// another address when it does. Absent for a server that followed nobody, or whose
+    /// predecessor was not superseded but gone.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub follows: Option<Box<Succession>>,
+}
+
+/// The server a successor took the lease over from, as the successor writes it into its own
+/// lease (I4952).
+///
+/// A superseded server keeps its socket until its sessions are handed on, so a successor
+/// rarely gets the same port; and it binds the interface its own start names, which need not
+/// be the one its predecessor was started on. On 2026-10-08 a server the owner had put on
+/// every interface was followed by one on loopback and on another port, and nobody was told.
+/// So the successor names both addresses and why they differ, wherever its lease is read.
+///
+/// ```
+/// use majordomus_cli::lease::Succession;
+/// let s = Succession {
+///     url: "http://0.0.0.0:8741".into(),
+///     superseded: "superseded lease: an older release".into(),
+///     differs: None,
+/// };
+/// let v = serde_json::to_value(&s).unwrap();
+/// assert!(v.get("differs").is_none(), "the same address is not written as a difference");
+/// assert_eq!(serde_json::from_value::<Succession>(v).unwrap(), s);
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Succession {
+    /// The address the superseded server published.
+    pub url: String,
+    /// Why the election superseded it.
+    pub superseded: String,
+    /// Why this server serves another address than [`Succession::url`]; absent when it
+    /// serves the same one, or has not bound yet.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub differs: Option<String>,
+}
+
+/// What a server's start asked for: the interface and who named it, and the port. Handed to
+/// the [`Lease`] before the bind, so that a successor can say why the address it serves is
+/// not the one its predecessor published ([`why_the_address_differs`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AddressAsked {
+    /// The interface the start asked for.
+    pub host: String,
+    /// Who named it, as a reason: `--host named it`.
+    pub named_by: String,
+    /// The port the start asked for first.
+    pub port: u16,
+}
+
+impl AddressAsked {
+    /// What a start that resolved its interface through [`crate::cli::checkout_http_host`]
+    /// asked for; `flag` is the option that names a host on that command (`--host` for
+    /// `serve`, `--http-host` for `mcp`).
+    ///
+    /// ```
+    /// use majordomus_cli::cli::HostOrigin;
+    /// use majordomus_cli::lease::AddressAsked;
+    /// let asked = AddressAsked::resolved("127.0.0.1", HostOrigin::Default, "--host", 8741);
+    /// assert!(asked.named_by.contains("neither --host nor MAJORDOMUS_HTTP_HOST"));
+    /// assert_eq!(asked.port, 8741);
+    /// ```
+    pub fn resolved(host: &str, origin: crate::cli::HostOrigin, flag: &str, port: u16) -> Self {
+        use crate::cli::{HostOrigin, HTTP_HOST_ENV};
+        let named_by = match origin {
+            HostOrigin::Flag => format!("{flag} named it"),
+            HostOrigin::Environment => format!("{HTTP_HOST_ENV} names it"),
+            HostOrigin::Default => format!(
+                "neither {flag} nor {HTTP_HOST_ENV} named an interface, and loopback is the default"
+            ),
+            HostOrigin::LinkedWorktree => format!(
+                "{HTTP_HOST_ENV} names the machine's interface, which a linked worktree leaves to \
+                 the primary checkout's server"
+            ),
+        };
+        AddressAsked {
+            host: host.to_string(),
+            named_by,
+            port,
+        }
+    }
+}
+
+/// `(host, port)` of `http://host:port`; `None` for anything else.
+fn host_and_port(url: &str) -> Option<(&str, u16)> {
+    let rest = url
+        .strip_prefix("http://")
+        .or_else(|| url.strip_prefix("https://"))
+        .unwrap_or(url);
+    let authority = rest.split('/').next()?;
+    let (host, port) = authority.rsplit_once(':')?;
+    Some((host, port.parse().ok()?))
+}
+
+/// Why a successor serving `serving` is not on `followed`, the address the server it
+/// superseded published: `None` when it is. Pure, so that each reason is a test.
+///
+/// The interface is the start's to name ([`AddressAsked::named_by`]); the port differs
+/// because the start asked for another one, or because the one it asked for was still held
+/// — a superseded server keeps its socket until its sessions are handed on, and a start
+/// with a fallback then takes a free port.
+///
+/// ```
+/// use majordomus_cli::lease::{why_the_address_differs, AddressAsked};
+/// let asked = AddressAsked { host: "127.0.0.1".into(), named_by: "--host named it".into(), port: 8741 };
+/// assert_eq!(why_the_address_differs("http://127.0.0.1:8741", "http://127.0.0.1:8741", Some(&asked)), None);
+/// let why = why_the_address_differs("http://0.0.0.0:8741", "http://127.0.0.1:8741", Some(&asked)).unwrap();
+/// assert!(why.contains("127.0.0.1: --host named it"), "{why}");
+/// ```
+pub fn why_the_address_differs(
+    followed: &str,
+    serving: &str,
+    asked: Option<&AddressAsked>,
+) -> Option<String> {
+    if followed == serving {
+        return None;
+    }
+    let (Some((old_host, old_port)), Some((new_host, new_port))) =
+        (host_and_port(followed), host_and_port(serving))
+    else {
+        return Some(format!("this server is bound to {serving}, not {followed}"));
+    };
+    let mut why = Vec::new();
+    if old_host != new_host {
+        why.push(match asked {
+            Some(a) => format!("the interface is {new_host}: {}", a.named_by),
+            None => format!("the interface is {new_host}"),
+        });
+    }
+    if old_port != new_port {
+        why.push(match asked {
+            Some(a) if a.port == old_port => format!(
+                "port {old_port} was still held (a superseded server keeps its socket until its \
+                 sessions are handed on), so port {new_port} was taken instead"
+            ),
+            Some(a) if a.port == new_port || a.port == 0 => {
+                format!("this start asked for port {}", a.port)
+            }
+            Some(a) => format!(
+                "this start asked for port {} and took port {new_port} because that one was held",
+                a.port
+            ),
+            None => format!("the port is {new_port}"),
+        });
+    }
+    if why.is_empty() {
+        return Some(format!("this server is bound to {serving}, not {followed}"));
+    }
+    Some(why.join("; "))
 }
 
 /// What a lease file holds, read once. Every state of the file is a variant, so that a
@@ -421,6 +573,7 @@ impl LeaseFile {
     /// let doc = LeaseDocument {
     ///     schema: SCHEMA.into(), pid: 7, token: "t".into(), root: "/r".into(), url: None,
     ///     started_at: "2026-09-10T00:00:00Z".into(), executable: None, version: None,
+    ///     follows: None,
     /// };
     /// assert_eq!(LeaseFile::Document(doc.clone()).document(), Some(&doc));
     /// assert_eq!(LeaseFile::Corrupt("not JSON".into()).document(), None);
@@ -492,6 +645,11 @@ pub struct Lease {
     /// lock under which it and `publish` write, so that a touch can never land on top of
     /// the URL.
     binding: Arc<Mutex<bool>>,
+    /// The superseded server this process took the lease over from, when it did (I4952);
+    /// its `differs` is filled in when the URL is published.
+    follows: Option<Box<Succession>>,
+    /// What this server's start asked for, once it says ([`Lease::asked_for`]).
+    asked: Option<Box<AddressAsked>>,
 }
 
 /// What the election decided for this process.
@@ -558,6 +716,9 @@ pub fn elect(repo: &Repository) -> Result<Role> {
     // when a live server first failed to answer this election; cleared whenever it answers,
     // or the file stops naming a busy server
     let mut busy_since: Option<Instant> = None;
+    // the superseded server whose lease this election took over last, if it was one: the
+    // lease this process creates names it (I4952)
+    let mut followed: Option<Succession> = None;
     loop {
         match fs::OpenOptions::new()
             .write(true)
@@ -580,6 +741,8 @@ pub fn elect(repo: &Repository) -> Result<Role> {
                     released: false,
                     started_at: crate::peers::rfc3339(SystemTime::now()),
                     binding: Arc::new(Mutex::new(true)),
+                    follows: followed.take().map(Box::new),
+                    asked: None,
                 };
                 let text =
                     serde_json::to_string(&lease.document(None)).map_err(|e| Error::Lease {
@@ -615,11 +778,18 @@ pub fn elect(repo: &Repository) -> Result<Role> {
                             );
                             take_over(&path, &seen)?;
                             busy_since = None;
+                            followed = None;
                         }
                     }
                     Found::Stale(reason) => {
                         tracing::warn!(lease = %path.display(), "{reason}; taking it over");
                         take_over(&path, &seen)?;
+                        followed = None;
+                    }
+                    Found::Superseded(reason) => {
+                        tracing::warn!(lease = %path.display(), "{reason}; taking it over");
+                        take_over(&path, &seen)?;
+                        followed = succession_of(&seen, reason);
                     }
                     // an owner that is still binding keeps its file young (`keep_alive`), so
                     // a file that is old enough to be abandoned is classified so by `inspect`
@@ -650,6 +820,9 @@ enum Found {
     Busy(String),
     /// The file is not a usable lease; the reason says why, for the log.
     Stale(String),
+    /// The server the lease names is superseded: it runs replaced code or an older release.
+    /// Taken over like a stale lease, and named by the lease that follows it (I4952).
+    Superseded(String),
     /// A lease without a URL, young enough that its owner may still be binding.
     Binding,
 }
@@ -881,7 +1054,7 @@ fn inspect(path: &Path, root: &Path) -> (Found, LeaseFile) {
     // before asking whether it answers: a server that answers from a binary that has been
     // replaced answers with yesterday's code, which is the harder failure to see
     if let Some(reason) = superseded(&doc) {
-        return (Found::Stale(reason), seen);
+        return (Found::Superseded(reason), seen);
     }
     let found = match doc.url.as_deref() {
         Some(url) => match ask(url, root, timings().probe_timeout) {
@@ -892,7 +1065,7 @@ fn inspect(path: &Path, root: &Path) -> (Found, LeaseFile) {
                 if version_verdict(doc.version.as_deref(), crate::VERSION)
                     == VersionVerdict::ServerOlder =>
             {
-                Found::Stale(format!(
+                Found::Superseded(format!(
                     "superseded lease: the server at {url} runs version {}, older than this executable's {}",
                     doc.version.as_deref().unwrap_or_default(),
                     crate::VERSION
@@ -912,6 +1085,52 @@ fn inspect(path: &Path, root: &Path) -> (Found, LeaseFile) {
         None => Found::Binding,
     };
     (found, seen)
+}
+
+/// What the lease that follows a superseded one says about it: the address that lease
+/// published and why it was superseded. `None` for a lease that published no address, which
+/// leaves its successor nothing to serve in its place.
+fn succession_of(seen: &LeaseFile, reason: String) -> Option<Succession> {
+    let url = seen.document()?.url.clone()?;
+    Some(Succession {
+        url,
+        superseded: reason,
+        differs: None,
+    })
+}
+
+/// The line a successor serving `serving` writes to its log, and into the runtime record of
+/// its readiness, about the server it superseded (I4952): both addresses, and why they differ.
+/// A server that was reachable beyond loopback and is followed by one on loopback is named as
+/// exactly that, because it is the change a person on another host notices first and can
+/// least explain.
+///
+/// ```
+/// use majordomus_cli::lease::{succession_line, Succession};
+/// let s = Succession { url: "http://0.0.0.0:8741".into(), superseded: "superseded lease".into(),
+///     differs: Some("the interface is 127.0.0.1".into()) };
+/// assert!(succession_line(&s, "http://127.0.0.1:8741").contains("replaced by a loopback server"));
+/// ```
+pub fn succession_line(s: &Succession, serving: &str) -> String {
+    let Some(why) = &s.differs else {
+        return format!(
+            "this server follows the superseded server at {} on the same address",
+            s.url
+        );
+    };
+    if !crate::mesh::root::is_loopback(&s.url) && crate::mesh::root::is_loopback(serving) {
+        format!(
+            "the superseded server at {} was bound beyond loopback and is replaced by a loopback \
+             server at {serving}: {why}; set MAJORDOMUS_HTTP_HOST, or pass --host (--http-host to \
+             `mcp`), to serve that interface again",
+            s.url
+        )
+    } else {
+        format!(
+            "this server serves {serving} and follows the superseded server at {}: {why}",
+            s.url
+        )
+    }
 }
 
 /// How long ago the file was last written; zero when that cannot be read, so that a file
@@ -1587,7 +1806,27 @@ impl Lease {
             started_at: self.started_at.clone(),
             executable: executable_identity(),
             version: Some(crate::VERSION.into()),
+            follows: self.follows.as_deref().map(|f| {
+                Box::new(Succession {
+                    differs: url
+                        .and_then(|u| why_the_address_differs(&f.url, u, self.asked.as_deref())),
+                    ..f.clone()
+                })
+            }),
         }
+    }
+
+    /// The superseded server this process took the lease over from, when it took it over
+    /// from one: its address and why it was superseded (I4952).
+    pub fn follows(&self) -> Option<&Succession> {
+        self.follows.as_deref()
+    }
+
+    /// Say what this server's start asked for, before it binds: the lease it publishes then
+    /// says why the address it serves is not the one the superseded server published
+    /// ([`why_the_address_differs`]), and the log says so too.
+    pub fn asked_for(&mut self, asked: AddressAsked) {
+        self.asked = Some(Box::new(asked));
     }
 
     /// Record the URL the server is listening on, atomically, so that a peer reading the
@@ -1627,14 +1866,21 @@ impl Lease {
         }
         renamed?;
         sync_dir(&self.path);
+        let succession = document.follows.as_ref().map(|f| succession_line(f, url));
         if let Ok(mut slot) = published().lock() {
             *slot = Some(document);
+        }
+        if let Some(line) = &succession {
+            tracing::warn!("{line}");
         }
         record_runtime(
             &self.path,
             &self.token,
             crate::capability::builtin::server::ServerStanding::Ready,
-            &format!("published {url}"),
+            &match &succession {
+                Some(line) => format!("published {url}; {line}"),
+                None => format!("published {url}"),
+            },
         );
         host::remember(&self.root);
         Ok(())
@@ -1878,6 +2124,7 @@ mod tests {
             started_at: "2026-10-20T22:25:31Z".into(),
             executable: Some(exe.clone()),
             version: Some(version.into()),
+            follows: None,
         }
     }
 
@@ -2001,6 +2248,7 @@ mod tests {
             started_at: "2026-10-09T00:00:00Z".into(),
             executable: None,
             version: None,
+            follows: None,
         })
         .unwrap()
     }
@@ -2033,6 +2281,8 @@ mod tests {
             released: false,
             started_at: "2026-10-09T00:00:00Z".into(),
             binding: Arc::new(Mutex::new(true)),
+            follows: None,
+            asked: None,
         }
     }
 
@@ -2850,5 +3100,194 @@ mod tests {
             ),
             None
         );
+    }
+
+    fn asked(port: u16) -> AddressAsked {
+        AddressAsked {
+            host: "127.0.0.1".into(),
+            named_by: "--host named it".into(),
+            port,
+        }
+    }
+
+    #[test]
+    fn a_successor_on_the_same_address_names_no_difference() {
+        let same = "http://127.0.0.1:8741";
+        assert_eq!(
+            why_the_address_differs(same, same, Some(&asked(8741))),
+            None
+        );
+    }
+
+    #[test]
+    fn each_reason_an_address_differs_is_named() {
+        let why = |followed, serving, a: Option<&AddressAsked>| {
+            why_the_address_differs(followed, serving, a).expect("the addresses differ")
+        };
+        // the interface: who named it, when the start said
+        let host = why("http://0.0.0.0:1", "http://127.0.0.1:1", Some(&asked(1)));
+        assert_eq!(host, "the interface is 127.0.0.1: --host named it");
+        assert_eq!(
+            why("http://0.0.0.0:1", "http://127.0.0.1:1", None),
+            "the interface is 127.0.0.1"
+        );
+        // the port: still held, asked for, asked for and held, or unexplained
+        let held = why("http://127.0.0.1:1", "http://127.0.0.1:2", Some(&asked(1)));
+        assert!(held.starts_with("port 1 was still held"), "{held}");
+        assert!(held.ends_with("so port 2 was taken instead"), "{held}");
+        assert_eq!(
+            why("http://127.0.0.1:1", "http://127.0.0.1:2", Some(&asked(2))),
+            "this start asked for port 2"
+        );
+        assert_eq!(
+            why("http://127.0.0.1:1", "http://127.0.0.1:2", Some(&asked(0))),
+            "this start asked for port 0"
+        );
+        assert_eq!(
+            why("http://127.0.0.1:1", "http://127.0.0.1:2", Some(&asked(3))),
+            "this start asked for port 3 and took port 2 because that one was held"
+        );
+        assert_eq!(
+            why("http://127.0.0.1:1", "http://127.0.0.1:2", None),
+            "the port is 2"
+        );
+        // both at once, in that order
+        let both = why("http://0.0.0.0:1", "http://127.0.0.1:2", Some(&asked(2)));
+        assert_eq!(
+            both,
+            "the interface is 127.0.0.1: --host named it; this start asked for port 2"
+        );
+        // what is not host:port, or differs only in spelling, is still said
+        assert_eq!(
+            why("unix:/socket", "http://127.0.0.1:2", None),
+            "this server is bound to http://127.0.0.1:2, not unix:/socket"
+        );
+        assert_eq!(
+            why("https://127.0.0.1:2/", "http://127.0.0.1:2", None),
+            "this server is bound to http://127.0.0.1:2, not https://127.0.0.1:2/"
+        );
+    }
+
+    #[test]
+    fn every_origin_of_an_interface_is_named() {
+        use crate::cli::HostOrigin;
+        let named = |origin| AddressAsked::resolved("h", origin, "--flag", 7).named_by;
+        assert_eq!(named(HostOrigin::Flag), "--flag named it");
+        assert_eq!(
+            named(HostOrigin::Environment),
+            "MAJORDOMUS_HTTP_HOST names it"
+        );
+        assert!(named(HostOrigin::Default).starts_with("neither --flag nor MAJORDOMUS_HTTP_HOST"));
+        assert!(named(HostOrigin::LinkedWorktree).contains("linked worktree"));
+        let asked = AddressAsked::resolved("h", HostOrigin::Flag, "--flag", 7);
+        assert_eq!((asked.host.as_str(), asked.port), ("h", 7));
+    }
+
+    #[test]
+    fn a_loopback_successor_of_a_wider_server_is_named_as_such() {
+        let followed = |url: &str, differs: Option<&str>| Succession {
+            url: url.into(),
+            superseded: "superseded lease".into(),
+            differs: differs.map(str::to_string),
+        };
+        let same = succession_line(&followed("http://127.0.0.1:1", None), "http://127.0.0.1:1");
+        assert!(same.ends_with("on the same address"), "{same}");
+        let narrowed = succession_line(
+            &followed("http://0.0.0.0:1", Some("the interface is 127.0.0.1")),
+            "http://127.0.0.1:2",
+        );
+        assert!(
+            narrowed.contains("http://0.0.0.0:1 was bound beyond loopback and is replaced by a loopback server at http://127.0.0.1:2"),
+            "{narrowed}"
+        );
+        assert!(narrowed.contains("MAJORDOMUS_HTTP_HOST"), "{narrowed}");
+        let moved = succession_line(
+            &followed("http://127.0.0.1:1", Some("the port is 2")),
+            "http://127.0.0.1:2",
+        );
+        assert_eq!(
+            moved,
+            "this server serves http://127.0.0.1:2 and follows the superseded server at \
+             http://127.0.0.1:1: the port is 2"
+        );
+        // a wider server followed by another wide one is no narrowing
+        let wide = succession_line(
+            &followed("http://0.0.0.0:1", Some("the port is 2")),
+            "http://0.0.0.0:2",
+        );
+        assert!(
+            wide.starts_with("this server serves http://0.0.0.0:2"),
+            "{wide}"
+        );
+    }
+
+    #[test]
+    fn a_lease_without_an_address_leaves_its_successor_nothing_to_follow() {
+        assert_eq!(succession_of(&LeaseFile::Absent, "r".into()), None);
+        let unbound: LeaseDocument =
+            serde_json::from_str(&lease_text("t", None)).expect("a lease document");
+        assert_eq!(
+            succession_of(&LeaseFile::Document(unbound), "r".into()),
+            None
+        );
+    }
+
+    /// The election that takes a superseded lease over names it in the lease it creates, and
+    /// the published lease says why the successor serves another address; the runtime record
+    /// of its readiness says so too (I4952).
+    #[test]
+    fn a_successor_names_the_superseded_server_and_why_its_address_differs() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::create_dir_all(dir.path().join(".ai/repo")).unwrap();
+        fs::write(
+            dir.path().join(".ai/manifest.yaml"),
+            "schema: ai-repository/v1\nrepo:\n  path: repo\nlocal:\n  path: local\n  \
+             tracked: false\n  implicit_context: false\nsections:\n  policy: repo/policy.yaml\n",
+        )
+        .unwrap();
+        let repo = Repository::discover(dir.path()).unwrap();
+        let path = lease_path(&repo);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        // a server started from this very executable, which has been replaced since
+        let mut exe = executable_identity().expect("a test binary knows where it is");
+        exe.mtime = exe.mtime.saturating_sub(1);
+        let mut predecessor = lease_from(&exe, crate::VERSION);
+        predecessor.url = Some("http://0.0.0.0:1".into());
+        predecessor.root = dir.path().to_path_buf();
+        fs::write(&path, serde_json::to_string(&predecessor).unwrap()).unwrap();
+
+        let Role::Server(mut lease) = elect(&repo).unwrap() else {
+            panic!("a superseded lease is taken over")
+        };
+        let follows = lease
+            .follows()
+            .cloned()
+            .expect("the successor names what it followed");
+        assert_eq!(follows.url, "http://0.0.0.0:1");
+        assert!(
+            follows.superseded.starts_with("superseded lease"),
+            "{follows:?}"
+        );
+        assert_eq!(follows.differs, None, "nothing is bound yet");
+        lease.asked_for(asked(1));
+        lease.publish("http://127.0.0.1:2").unwrap();
+
+        let published = LeaseFile::read(&path).document().cloned().unwrap();
+        let differs = published.follows.and_then(|f| f.differs).unwrap();
+        assert!(
+            differs.contains("the interface is 127.0.0.1: --host named it"),
+            "{differs}"
+        );
+        assert!(differs.contains("port 1 was still held"), "{differs}");
+        let runtime = crate::capability::builtin::server::runtime_file_beside(&path).unwrap();
+        let ready = crate::capability::builtin::server::read_transition(&runtime).unwrap();
+        assert!(
+            ready
+                .reason
+                .contains("replaced by a loopback server at http://127.0.0.1:2"),
+            "{}",
+            ready.reason
+        );
+        lease.release();
     }
 }

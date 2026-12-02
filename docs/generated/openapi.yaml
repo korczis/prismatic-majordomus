@@ -32676,10 +32676,15 @@ components:
             - string
             - "null"
           description: "The executable's version; absent for a server too old to have written one."
+        follows:
+          anyOf:
+            - "$ref": "#/components/schemas/Succession"
+            - type: "null"
+          description: "The superseded server this one took the lease over from: its address, why it was\nsuperseded, and why this server serves another address when it does (I4952)."
       required:
         - pid
         - started_at
-      description: "A lease as a reader sees it: what the server wrote about itself, without the token that\nmakes the file the server's own.\n\n```\nuse majordomus_cli::capability::builtin::server::LeaseView;\nlet view = LeaseView { pid: 7, url: Some(\"http://127.0.0.1:8741\".into()),\n    started_at: \"2026-09-10T00:00:00Z\".into(), executable: None, version: Some(\"1.0.0\".into()) };\nlet v = serde_json::to_value(&view).unwrap();\nassert_eq!(v[\"pid\"], 7);\nassert!(v.get(\"token\").is_none() && v.get(\"root\").is_none());\n```"
+      description: "A lease as a reader sees it: what the server wrote about itself, without the token that\nmakes the file the server's own.\n\n```\nuse majordomus_cli::capability::builtin::server::LeaseView;\nlet view = LeaseView { pid: 7, url: Some(\"http://127.0.0.1:8741\".into()),\n    started_at: \"2026-09-10T00:00:00Z\".into(), executable: None, version: Some(\"1.0.0\".into()),\n    follows: None };\nlet v = serde_json::to_value(&view).unwrap();\nassert_eq!(v[\"pid\"], 7);\nassert!(v.get(\"token\").is_none() && v.get(\"root\").is_none());\nassert!(v.get(\"follows\").is_none(), \"a server that followed nobody says nothing about it\");\n```"
     LedgerMark:
       type: object
       properties:
@@ -47677,6 +47682,24 @@ components:
           const: mcp
           description: "`majordomus mcp`: a client's session, which serves its checkout when it won the\nelection and attaches to the server that did otherwise."
       description: "Which Majordomus process a row of the process table is.\n\n```\nuse majordomus_cli::lease::host::Subcommand;\nassert_eq!(serde_json::to_value(Subcommand::Serve).unwrap(), \"serve\");\n```"
+    Succession:
+      type: object
+      properties:
+        url:
+          type: string
+          description: The address the superseded server published.
+        superseded:
+          type: string
+          description: Why the election superseded it.
+        differs:
+          type:
+            - string
+            - "null"
+          description: "Why this server serves another address than `Succession::url`; absent when it\nserves the same one, or has not bound yet."
+      required:
+        - url
+        - superseded
+      description: "The server a successor took the lease over from, as the successor writes it into its own\nlease (I4952).\n\nA superseded server keeps its socket until its sessions are handed on, so a successor\nrarely gets the same port; and it binds the interface its own start names, which need not\nbe the one its predecessor was started on. On 2026-10-08 a server the owner had put on\nevery interface was followed by one on loopback and on another port, and nobody was told.\nSo the successor names both addresses and why they differ, wherever its lease is read.\n\n```\nuse majordomus_cli::lease::Succession;\nlet s = Succession {\n    url: \"http://0.0.0.0:8741\".into(),\n    superseded: \"superseded lease: an older release\".into(),\n    differs: None,\n};\nlet v = serde_json::to_value(&s).unwrap();\nassert!(v.get(\"differs\").is_none(), \"the same address is not written as a difference\");\nassert_eq!(serde_json::from_value::<Succession>(v).unwrap(), s);\n```"
     Summary:
       type: object
       properties:

@@ -7,11 +7,13 @@ profile: implementation
 parallel_safe: true
 objective: "Make the server that follows a superseded one bind the host and port the old lease published, or report both addresses on every surface that reports a server's standing, and never replace a server bound through MAJORDOMUS_HTTP_HOST or --host with a loopback one silently."
 why: "Split from I2059 on 2026-12-01. I2059's first criterion (a rebuild leaves the ready server ready, test/cases/3061) was delivered by #1228 on 2026-10-15; its second and third criteria were not, and its own current_state said so. plan drift reported I2059 as merged_not_recorded through #1228, which would have recorded the whole issue as delivered. The remainder is this issue, so I2059 can be judged on what it delivered."
-current_state: "apps/majordomus-cli/src/served_executable.rs keeps a rebuilt server ready. A server superseded for another reason (an older release) is followed by a successor on the default address; the address the old server was serving is neither carried over nor mentioned, and apps/majordomus-cli/src/commands/serve.rs has no line for a non-loopback host being replaced."
+current_state: "Delivered on feature/I4952-a-successor-serves-the-superseded-address: the election names the superseded lease it took over (lease::Succession), and the successor writes it into its own lease as `follows` with the reason it was superseded and, once bound, why its address differs (who named the interface; whether the port was asked for or still held). server.status (this_process and each checkout row), serve status, serve ensure and server.log report both addresses; a superseded server bound beyond loopback followed by a loopback one gets its own line naming the narrowing and the remedy. The successor does not inherit the old interface: the interface stays the start's to name (--host, --http-host, MAJORDOMUS_HTTP_HOST, a deployment). test/cases/4938 holds it."
 desired_state: "When a server is superseded, its successor serves the address the old one published, or the supersession is reported with both addresses on every surface that reports a server's standing, and server.log says when a non-loopback server is replaced by a loopback one."
 scope:
   - "apps/majordomus-cli/src/lease.rs"
   - "apps/majordomus-cli/src/commands/serve.rs"
+  - "apps/majordomus-cli/src/commands/mcp.rs"
+  - "apps/majordomus-cli/src/capability/builtin/server.rs"
   - "docs/MCP.md"
   - "test/cases"
 depends_on: [I2059]
@@ -20,8 +22,22 @@ acceptance_criteria:
   - "A server bound through MAJORDOMUS_HTTP_HOST or --host is not replaced by a loopback server without a line in server.log saying so"
 validation:
   - "majordomus plan validate"
-  - "MJ_TEST_JOBS=4 bash test/run.sh <the case this issue adds>"
+  - "MJ_TEST_JOBS=4 bash test/run.sh 4938_a_successor_names_the_address_it_follows"
 evidence_required:
   - "successor_address_case"
 created_at: 2026-12-01
-updated_at: 2026-12-01
+updated_at: 2026-12-02T13:20:57Z
+started_at: 2026-12-02T12:14:54Z
+started_event: sha256:929383ef1b738614f8c0531d880004ffa556846ba2b1a90565b55e2486d73015
+verified_at: 2026-12-02T13:18:48Z
+verified_event: sha256:f767f0e5a6ab68a6202cb95cc972e3eab8c01393b9ea99ffc0c1164126a776b0
+completed_at: 2026-12-02T13:20:57Z
+completed_event: sha256:235a1f088f5038a2184fba39af40dcc076fc94d99622861560ca9b4347c0c958
+evidence:
+  - covers: "successor_address_case"
+    type: test
+    command: "MAJORDOMUS_BIN=apps/majordomus-cli/target/debug/majordomus MJ_TEST_JOBS=4 bash test/run.sh 4938_a_successor_names_the_address_it_follows"
+    result: "ok: 4938 passed with this branch's debug build (a 0.0.0.0 server superseded as an older release; the successor's lease, server.log, serve status and serve ensure name both addresses and why); cargo test --lib lease:: commands::serve:: capability::builtin::server:: commands::mcp:: 233 passed; clippy --all-targets -D warnings clean"
+    artifact: "test/cases/4938_a_successor_names_the_address_it_follows.sh"
+    commit: ea535a62923d5ca3614eb308ad9444a708fa2eae
+    recorded_at: 2026-12-02T13:20:09Z

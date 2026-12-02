@@ -88152,6 +88152,8 @@
             "A successor started after a supersession binds the host and port the superseded lease published, or `serve status` names both addresses and why they differ",
             "A server bound through MAJORDOMUS_HTTP_HOST or --host is not replaced by a loopback server without a line in server.log saying so"
           ],
+          "completed_at": "2026-12-02T13:20:57Z",
+          "completed_event": "sha256:235a1f088f5038a2184fba39af40dcc076fc94d99622861560ca9b4347c0c958",
           "created_at": "2026-12-01",
           "depends_on": [
             "I2059"
@@ -88166,15 +88168,21 @@
           "scope": [
             "apps/majordomus-cli/src/lease.rs",
             "apps/majordomus-cli/src/commands/serve.rs",
+            "apps/majordomus-cli/src/commands/mcp.rs",
+            "apps/majordomus-cli/src/capability/builtin/server.rs",
             "docs/MCP.md",
             "test/cases"
           ],
           "slug": "a-successor-serves-the-superseded-address",
-          "updated_at": "2026-12-01",
+          "started_at": "2026-12-02T12:14:54Z",
+          "started_event": "sha256:929383ef1b738614f8c0531d880004ffa556846ba2b1a90565b55e2486d73015",
+          "updated_at": "2026-12-02T13:20:57Z",
           "validation": [
             "majordomus plan validate",
-            "MJ_TEST_JOBS=4 bash test/run.sh <the case this issue adds>"
-          ]
+            "MJ_TEST_JOBS=4 bash test/run.sh 4938_a_successor_names_the_address_it_follows"
+          ],
+          "verified_at": "2026-12-02T13:18:48Z",
+          "verified_event": "sha256:f767f0e5a6ab68a6202cb95cc972e3eab8c01393b9ea99ffc0c1164126a776b0"
         }
       },
       {
@@ -116891,6 +116899,13 @@
         "label": "test/cases/492_rustdoc_module_links.sh",
         "route": "/cockpit/objects/test/test-cases-492-rustdoc-module-links-sh",
         "source": "test/cases/492_rustdoc_module_links.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4938_a_successor_names_the_address_it_follows.sh",
+        "kind": "test",
+        "label": "test/cases/4938_a_successor_names_the_address_it_follows.sh",
+        "route": "/cockpit/objects/test/test-cases-4938-a-successor-names-the-address-it-follows-sh",
+        "source": "test/cases/4938_a_successor_names_the_address_it_follows.sh"
       },
       {
         "id": "majordomus://test/test/cases/493_mesh_compaction_keeps_what_is_live.sh",
@@ -168624,6 +168639,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4938_a_successor_names_the_address_it_follows.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/493_mesh_compaction_keeps_what_is_live.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -173710,8 +173730,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4692,
-      "edges": 10570,
+      "nodes": 4693,
+      "edges": 10571,
       "acyclic": false,
       "truncated": false
     }
