@@ -22,7 +22,7 @@ import { claudeArgs, fakeTransport, pool, usageOf, claudeTransport } from './llm
 import { runSuite } from './run.mjs';
 import { budgetSummary, buildReport, classify, renderMarkdown } from './report.mjs';
 import { executableIdentity, portablePath, portableText } from './identity.mjs';
-import { bestMajordomus, headline, pageData, renderPage } from './page.mjs';
+import { bestMajordomus, designOf, headline, pageData, renderPage } from './page.mjs';
 
 const README = `# x
 
@@ -369,7 +369,7 @@ test('a failing step is recorded on the read, never scored', async () => {
 
 function realLike(run, name) {
   return { ...run, fake: false, adapter: { ...run.adapter, name },
-    source: { commit: 'abc123456789def', majordomus_version: 'majordomus 9.9.9' } };
+    source: { commit: 'abc123456789def', majordomus_version: 'fixture-build' } };
 }
 
 test('the report derives everything from runs and refuses fake ones', async () => {
@@ -537,6 +537,17 @@ test('the page states only what the report derives, and escapes what it embeds',
   assert.match(headline(errored).finding, /the loss is in what retrieval hands over/);
   const html = renderPage(report);
   assert.match(html, /^<!DOCTYPE html>/);
+  const design = designOf();
+  assert.equal(design.themeClass, 'dark');
+  assert.equal(design.themeKey, 'color-theme');
+  assert.ok(html.includes('data-theme-class="dark"'));
+  assert.ok(html.includes(design.surface));
+  assert.doesNotMatch(html, /\b(text|bg|border)-(gray|blue)-\d/);
+  const bare = fs.mkdtempSync(path.join(os.tmpdir(), 'design-'));
+  fs.writeFileSync(path.join(bare, 'surface.css'), ':root{}');
+  fs.writeFileSync(path.join(bare, 'tokens.yaml'), 'theme:\n  other: x\n');
+  assert.deepEqual(designOf(new URL(`file://${bare}/`)), { surface: ':root{}', themeClass: null, themeKey: null });
+  fs.rmSync(bare, { recursive: true, force: true });
   assert.ok(html.includes(`<h1>${h.title}</h1>`));
   assert.match(html, /reported by xmemory, not reproduced here/);
   assert.equal(html.match(/echarts\.init\(/g).length, 1);
