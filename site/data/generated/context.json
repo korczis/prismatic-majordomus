@@ -487,6 +487,28 @@
       ]
     },
     {
+      "id": "ai.repo.scripts",
+      "path": ".ai/repo/scripts/README.md",
+      "dir": ".ai/repo/scripts",
+      "depth": 2,
+      "scope": "subtree",
+      "composition": "extend",
+      "order": 100,
+      "status": "active",
+      "title": "Tracked scripts",
+      "description": "The Rhai scripts a capability may run, each compiled only from its tracked file here and reaching the repository only through capabilities.",
+      "children_require_contract": null,
+      "providers": [
+        "*"
+      ],
+      "audience": [
+        "human",
+        "agent"
+      ],
+      "supersedes": [],
+      "tracks": []
+    },
+    {
       "id": "ai.repo.sessions",
       "path": ".ai/repo/sessions/README.md",
       "dir": ".ai/repo/sessions",
@@ -1004,7 +1026,7 @@
         "supersedes": [],
         "tracks": [],
         "paths": [],
-        "sha256": "388a4ed4693285c5e2869b534701055535f8120bf3b672c226c7c8ef7ff832f2"
+        "sha256": "3427c63885ca9e6e6d59911738248b97bb0ec168d98b0fc5a3485dabb0309939"
       }
     },
     {
@@ -1147,7 +1169,7 @@
       "depth": 3,
       "name": "economics",
       "contract": {
-        "index": 27,
+        "index": 28,
         "id": "ai.repo.benchmarks.economics",
         "path": ".ai/repo/benchmarks/economics/README.md",
         "dir": ".ai/repo/benchmarks/economics",
@@ -1282,7 +1304,7 @@
       "depth": 3,
       "name": "observatory",
       "contract": {
-        "index": 28,
+        "index": 29,
         "id": "ai.repo.benchmarks.observatory",
         "path": ".ai/repo/benchmarks/observatory/README.md",
         "dir": ".ai/repo/benchmarks/observatory",
@@ -1333,7 +1355,7 @@
       "depth": 3,
       "name": "pages",
       "contract": {
-        "index": 29,
+        "index": 30,
         "id": "ai.repo.benchmarks.pages",
         "path": ".ai/repo/benchmarks/pages/README.md",
         "dir": ".ai/repo/benchmarks/pages",
@@ -1368,7 +1390,7 @@
       "depth": 3,
       "name": "rust",
       "contract": {
-        "index": 30,
+        "index": 31,
         "id": "ai.repo.benchmarks.rust",
         "path": ".ai/repo/benchmarks/rust/README.md",
         "dir": ".ai/repo/benchmarks/rust",
@@ -1549,7 +1571,7 @@
       "depth": 3,
       "name": "domains",
       "contract": {
-        "index": 39,
+        "index": 40,
         "id": "ai.repo.features.domains",
         "path": ".ai/repo/features/domains/README.md",
         "dir": ".ai/repo/features/domains",
@@ -1625,7 +1647,7 @@
       "depth": 3,
       "name": "candidates",
       "contract": {
-        "index": 31,
+        "index": 32,
         "id": "ai.repo.knowledge.candidates",
         "path": ".ai/repo/knowledge/candidates/README.md",
         "dir": ".ai/repo/knowledge/candidates",
@@ -1658,7 +1680,7 @@
       "depth": 3,
       "name": "curated",
       "contract": {
-        "index": 32,
+        "index": 33,
         "id": "ai.repo.knowledge.curated",
         "path": ".ai/repo/knowledge/curated/README.md",
         "dir": ".ai/repo/knowledge/curated",
@@ -1871,7 +1893,7 @@
       "depth": 3,
       "name": "critiques",
       "contract": {
-        "index": 33,
+        "index": 34,
         "id": "ai.repo.project.critiques",
         "path": ".ai/repo/project/critiques/README.md",
         "dir": ".ai/repo/project/critiques",
@@ -1904,7 +1926,7 @@
       "depth": 3,
       "name": "gaps",
       "contract": {
-        "index": 34,
+        "index": 35,
         "id": "ai.repo.project.gaps",
         "path": ".ai/repo/project/gaps/README.md",
         "dir": ".ai/repo/project/gaps",
@@ -1937,7 +1959,7 @@
       "depth": 3,
       "name": "intents",
       "contract": {
-        "index": 35,
+        "index": 36,
         "id": "ai.repo.project.intents",
         "path": ".ai/repo/project/intents/README.md",
         "dir": ".ai/repo/project/intents",
@@ -1973,7 +1995,7 @@
       "depth": 3,
       "name": "issues",
       "contract": {
-        "index": 36,
+        "index": 37,
         "id": "ai.repo.project.issues",
         "path": ".ai/repo/project/issues/README.md",
         "dir": ".ai/repo/project/issues",
@@ -2008,7 +2030,7 @@
       "depth": 3,
       "name": "milestones",
       "contract": {
-        "index": 37,
+        "index": 38,
         "id": "ai.repo.project.milestones",
         "path": ".ai/repo/project/milestones/README.md",
         "dir": ".ai/repo/project/milestones",
@@ -2186,7 +2208,7 @@
       "depth": 3,
       "name": "project",
       "contract": {
-        "index": 38,
+        "index": 39,
         "id": "ai.repo.rules.project",
         "path": ".ai/repo/rules/project/README.md",
         "dir": ".ai/repo/rules/project",
@@ -2212,6 +2234,39 @@
       }
     },
     {
+      "dir": ".ai/repo/scripts",
+      "document": "ai.repo.scripts",
+      "requires_contract": true,
+      "governed_by": null,
+      "depth": 2,
+      "name": "scripts",
+      "contract": {
+        "index": 21,
+        "id": "ai.repo.scripts",
+        "path": ".ai/repo/scripts/README.md",
+        "dir": ".ai/repo/scripts",
+        "depth": 2,
+        "scope": "subtree",
+        "composition": "extend",
+        "order": 100,
+        "status": "active",
+        "title": "Tracked scripts",
+        "description": "The Rhai scripts a capability may run, each compiled only from its tracked file here and reaching the repository only through capabilities.",
+        "children_require_contract": null,
+        "providers": [
+          "*"
+        ],
+        "audience": [
+          "human",
+          "agent"
+        ],
+        "supersedes": [],
+        "tracks": [],
+        "paths": [],
+        "sha256": "4d3ab9b4d388409584fd706b4d02a33fa1458ce3e825691dd471bbe5db1bd3e3"
+      }
+    },
+    {
       "dir": ".ai/repo/sessions",
       "document": "ai.repo.sessions",
       "requires_contract": true,
@@ -2219,7 +2274,7 @@
       "depth": 2,
       "name": "sessions",
       "contract": {
-        "index": 21,
+        "index": 22,
         "id": "ai.repo.sessions",
         "path": ".ai/repo/sessions/README.md",
         "dir": ".ai/repo/sessions",
@@ -2255,7 +2310,7 @@
       "depth": 2,
       "name": "skills",
       "contract": {
-        "index": 22,
+        "index": 23,
         "id": "ai.repo.skills",
         "path": ".ai/repo/skills/README.md",
         "dir": ".ai/repo/skills",
@@ -2477,7 +2532,7 @@
       "depth": 2,
       "name": "use-cases",
       "contract": {
-        "index": 23,
+        "index": 24,
         "id": "ai.repo.use-cases",
         "path": ".ai/repo/use-cases/README.md",
         "dir": ".ai/repo/use-cases",
@@ -2510,7 +2565,7 @@
       "depth": 2,
       "name": "why",
       "contract": {
-        "index": 24,
+        "index": 25,
         "id": "ai.repo.why",
         "path": ".ai/repo/why/README.md",
         "dir": ".ai/repo/why",
@@ -2573,7 +2628,7 @@
       "depth": 2,
       "name": "workflows",
       "contract": {
-        "index": 25,
+        "index": 26,
         "id": "ai.repo.workflows",
         "path": ".ai/repo/workflows/README.md",
         "dir": ".ai/repo/workflows",
@@ -2612,7 +2667,7 @@
       "depth": 2,
       "name": "workspaces",
       "contract": {
-        "index": 26,
+        "index": 27,
         "id": "ai.repo.workspaces",
         "path": ".ai/repo/workspaces/README.md",
         "dir": ".ai/repo/workspaces",
@@ -2642,8 +2697,8 @@
     }
   ],
   "counts": {
-    "directories": 76,
-    "documented": 39,
+    "directories": 77,
+    "documented": 40,
     "exempt": 37
   }
 }

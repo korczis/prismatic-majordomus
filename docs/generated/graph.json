@@ -16458,6 +16458,27 @@
         }
       },
       {
+        "id": "majordomus://context/ai.repo.scripts",
+        "kind": "context",
+        "label": "ai.repo.scripts",
+        "summary": "Tracked scripts",
+        "route": "/cockpit/objects/context/ai-repo-scripts",
+        "source": ".ai/repo/scripts/README.md",
+        "status": "active",
+        "facts": {
+          "audience": [
+            "human",
+            "agent"
+          ],
+          "composition": "extend",
+          "order": 100,
+          "providers": [
+            "*"
+          ],
+          "scope": "subtree"
+        }
+      },
+      {
         "id": "majordomus://context/ai.repo.sessions",
         "kind": "context",
         "label": "ai.repo.sessions",
@@ -139720,6 +139741,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://context/ai.repo.scripts",
+        "target": "kind:context",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://context/ai.repo.sessions",
         "target": "file:share/schemas/majordomus/session-record/session-record.v1.schema.json",
         "kind": "tracks"
@@ -175481,8 +175507,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4727,
-      "edges": 10659,
+      "nodes": 4728,
+      "edges": 10660,
       "acyclic": false,
       "truncated": false
     }
