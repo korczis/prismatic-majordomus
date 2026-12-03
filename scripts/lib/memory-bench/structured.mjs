@@ -27,8 +27,9 @@ export function structuredMajordomusSystem() {
   return [
     STRUCTURED_SYSTEM,
     'Where the instance setup says which questions will be asked later, keep the quantities those',
-    'questions need up to date in the state, computed by the setup\'s rules, as fields of their',
-    'own objects.',
+    'questions need up to date in the state, computed by the setup\'s rules. Keep the state',
+    'compact: a quantity that accumulates over many statements is one running value on the object',
+    'it belongs to (one object per entity), never one object per contribution or per pair.',
   ].join('\n');
 }
 
@@ -93,7 +94,8 @@ export function structuredMajordomusAdapter({ transport, model, budget, majordom
   workRoot }) {
   return {
     name: `majordomus-structured-${budget}`,
-    kind: 'majordomus',
+    // reported beside native Majordomus, never as it: the fold is a model, not Majordomus
+    kind: 'majordomus-assisted',
     description: `Majordomus as a structured store: ${model} folds each write into typed objects, `
       + 'each object kept as a Majordomus knowledge record; a read is `majordomus knowledge recall '
       + `--budget ${budget}\`. The fold's cost counts toward the writes. Labels are never seen.`,

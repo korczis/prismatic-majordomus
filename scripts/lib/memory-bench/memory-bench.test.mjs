@@ -881,7 +881,7 @@ if (a[0] === 'knowledge' && a[1] === 'recall') {
   };
   const a = adapters({ transport, structuredModel: 'model-x', majordomus: bin, workRoot: dir })['majordomus-structured-256'];
   assert.equal(adapters()['majordomus-structured-256'], undefined);
-  assert.equal(a.kind, 'majordomus');
+  assert.equal(a.kind, 'majordomus-assisted');
   assert.match(a.description, /model-x folds each write[\s\S]*knowledge recall --budget 256/);
   const s = await a.open({ id: 'x', schema: null });
   const curated = path.join(s.dir, '.ai', 'repo', 'knowledge', 'curated');
