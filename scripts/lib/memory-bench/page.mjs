@@ -847,10 +847,10 @@ function renderForest() {
   const c = ecInit('chart-forest'); if (!c) return;
   const t = theme();
   const key = D.primary[st.suite];
-  const maj = (n) => kindOf.get(n) === 'majordomus';
+  const maj = (n) => kindOf.get(n) === 'majordomus' || kindOf.get(n.replace(/ \(v[\d?]+\)$/, '')) === 'majordomus';
   const cs = D.paired.filter((x) => x.suite === st.suite && x[key] && (st.forest === 'all' || maj(x.a) !== maj(x.b)))
-    .map((x) => (x.methodology_version != null && x.methodology_version !== D.version ? Object.assign({}, x, { a: x.a + ' (v' + x.methodology_version + ')', b: x.b + ' (v' + x.methodology_version + ')' }) : x))
-    .map((x) => (maj(x.b.replace(/ \(v\d+\)$/, '')) && !maj(x.a.replace(/ \(v\d+\)$/, '')) ? { a: x.b, b: x.a, m: { difference: -x[key].difference, ci: x[key].ci && [-x[key].ci[1], -x[key].ci[0]], excludes_zero: x[key].excludes_zero }, n: x.reads } : { a: x.a, b: x.b, m: x[key], n: x.reads }))
+    .map((x) => { const tag = (l) => (/ \(v[\d?]+\)$/.test(l) ? l : l + ' (v' + x.methodology_version + ')'); return x.methodology_version != null && x.methodology_version !== D.version ? Object.assign({}, x, { a: tag(x.a), b: tag(x.b) }) : x; })
+    .map((x) => (maj(x.b) && !maj(x.a) ? { a: x.b, b: x.a, m: { difference: -x[key].difference, ci: x[key].ci && [-x[key].ci[1], -x[key].ci[0]], excludes_zero: x[key].excludes_zero }, n: x.reads } : { a: x.a, b: x.b, m: x[key], n: x.reads }))
     .sort((p, q) => p.m.difference - q.m.difference);
   const fig = document.getElementById('chart-forest').parentElement;
   fig.style.minHeight = Math.max(520, cs.length * 24 + 80) + 'px';
