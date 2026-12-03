@@ -183,6 +183,7 @@ export function pageData(report) {
     // a result is named with its build when one was recorded, so two builds never share a row
     results: report.results.map((r) => ({ ...r, adapter: { ...r.adapter, name: r.label || r.adapter.name } })),
     primary: PRIMARY,
+    version: report.methodology_version,
     curves: { end_to_end: budgetCurves(report, 'end_to_end'), splitwise: budgetCurves(report, 'splitwise') },
     paired: report.paired?.comparisons ?? [],
   }).replace(/</g, '\\u003c');
@@ -214,6 +215,21 @@ function ceilingOf(report, suite) {
     .sort((a, b) => b.run_count - a.run_count || byCodeUnit(newestRun(b), newestRun(a)))[0] ?? null;
 }
 
+// Results recorded under different methodologies are never compared: the report holds them
+// side by side, and a label alone does not tell them apart.
+const versionOf = (r) => r.methodology_version ?? null;
+
+// The report narrowed to one methodology version: its results, and the comparisons that say
+// they were drawn under it (a comparison that states no version is kept).
+export function atVersion(report, v) {
+  return {
+    ...report,
+    results: report.results.filter((r) => versionOf(r) === v),
+    paired: report.paired && { ...report.paired,
+      comparisons: report.paired.comparisons.filter((c) => c.methodology_version == null || c.methodology_version === v) },
+  };
+}
+
 // a paired comparison of two labels, oriented as a minus b on one metric
 export function pairedOf(report, suite, a, b, key) {
   const c = report.paired?.comparisons.find((x) => x.suite === suite
@@ -240,9 +256,10 @@ const band = (m) => (m.ci ? `${pp(m.difference)} [${pp(m.ci[0])}, ${pp(m.ci[1])}
 export function budgetCurves(report, suite) {
   const key = PRIMARY[suite];
   const rows = bySuite(report, suite).filter((r) => r.budget?.tokens);
+  const versions = new Set(rows.map(versionOf));
   const family = (r) => (r.adapter.kind === 'majordomus'
     ? `${r.adapter.name.replace(/-\d+$/, '')}${r.build ? `@${r.build}` : ''}`
-    : r.adapter.name.replace(/@\d+$/, ''));
+    : r.adapter.name.replace(/@\d+$/, '')) + (versions.size > 1 ? ` (v${versionOf(r)})` : '');
   const series = new Map();
   for (const r of rows) {
     const f = family(r);
@@ -287,13 +304,18 @@ function failuresSentence(r) {
   return `${labelOf(r)} fails ${n} read${n === 1 ? '' : 's'} in at least half its runs: ${list}.`;
 }
 
-// The findings as paragraphs, each { id, title, text, data: [[name, value], ...] }.
-export function story(report) {
+// The findings as paragraphs, each { id, title, text, data: [[name, value], ...] }, all drawn
+// from the methodology version of the headline result, so no paragraph mixes two versions.
+export function story(full) {
+  const lead = bestMajordomus(full, 'end_to_end');
+  const report = lead ? atVersion(full, versionOf(lead)) : full;
   const out = [];
   const llm = report.results[0]?.llm ?? {};
   out.push({ id: 'method', title: 'What is compared',
     text: `Every adapter receives the same writes and answers the same questions. One synthesis model (${llm.synthesis_model ?? 'not recorded'}) answers from what the adapter hands over, and one judge (${llm.judge_model ?? 'not recorded'}) scores each answer against the dataset's label. Only what is handed over differs, so a difference between two adapters is a difference in retrieval. "Full history" hands over every write: no retrieval, the ceiling any retrieval can reach under the same synthesis.`,
-    data: [['methodology', `version ${report.methodology_version}`],
+    data: [['methodology', lead && versionOf(lead) !== full.methodology_version
+      ? `version ${versionOf(lead)} (the report's current version is ${full.methodology_version})`
+      : `version ${full.methodology_version}`],
       ['runs counted', String(report.results.reduce((n, r) => n + r.run_count, 0))],
       ['dataset', `${report.dataset.repository} at ${String(report.dataset.commit).slice(0, 12)}`]] });
 
@@ -827,7 +849,8 @@ function renderForest() {
   const key = D.primary[st.suite];
   const maj = (n) => kindOf.get(n) === 'majordomus';
   const cs = D.paired.filter((x) => x.suite === st.suite && x[key] && (st.forest === 'all' || maj(x.a) !== maj(x.b)))
-    .map((x) => (maj(x.b) && !maj(x.a) ? { a: x.b, b: x.a, m: { difference: -x[key].difference, ci: x[key].ci && [-x[key].ci[1], -x[key].ci[0]], excludes_zero: x[key].excludes_zero }, n: x.reads } : { a: x.a, b: x.b, m: x[key], n: x.reads }))
+    .map((x) => (x.methodology_version != null && x.methodology_version !== D.version ? Object.assign({}, x, { a: x.a + ' (v' + x.methodology_version + ')', b: x.b + ' (v' + x.methodology_version + ')' }) : x))
+    .map((x) => (maj(x.b.replace(/ \(v\d+\)$/, '')) && !maj(x.a.replace(/ \(v\d+\)$/, '')) ? { a: x.b, b: x.a, m: { difference: -x[key].difference, ci: x[key].ci && [-x[key].ci[1], -x[key].ci[0]], excludes_zero: x[key].excludes_zero }, n: x.reads } : { a: x.a, b: x.b, m: x[key], n: x.reads }))
     .sort((p, q) => p.m.difference - q.m.difference);
   const fig = document.getElementById('chart-forest').parentElement;
   fig.style.minHeight = Math.max(520, cs.length * 24 + 80) + 'px';

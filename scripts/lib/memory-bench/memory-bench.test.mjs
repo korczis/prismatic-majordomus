@@ -23,7 +23,7 @@ import { runSuite } from './run.mjs';
 import { budgetSummary, buildReport, classify, renderMarkdown } from './report.mjs';
 import { executableIdentity, portablePath, portableText } from './identity.mjs';
 import {
-  bestMajordomus, budgetCurves, designOf, GLOSSARY, headline, measuredWorse, pageData, pairedOf, renderPage,
+  atVersion, bestMajordomus, budgetCurves, designOf, GLOSSARY, headline, measuredWorse, pageData, pairedOf, renderPage,
   reproduce, splitwiseHeadline, story, wholeHistory,
 } from './page.mjs';
 
@@ -630,14 +630,18 @@ test('the story states the report\'s figures, and names where Majordomus is meas
     assert.ok(w.ci[1] < 0, `${w.mine} - ${w.other}`);
   }
   assert.ok(worse.every((w, i) => i === 0 || worse[i - 1].difference <= w.difference));
-  assert.match(s.find((x) => x.id === 'worse').text, new RegExp(`^${worse.length} paired comparisons find`));
+  // the story counts the losses of its own methodology version only
+  const own = measuredWorse(atVersion(report, best.methodology_version));
+  assert.ok(own.length > 0 && own.length <= worse.length);
+  assert.match(s.find((x) => x.id === 'worse').text, new RegExp(`^${own.length} paired comparisons find`));
   const none = { ...report, paired: { comparisons: [] } };
   assert.deepEqual(measuredWorse(none), []);
   assert.match(story(none).find((x) => x.id === 'worse').text, /^No paired comparison finds/);
   const w1 = structuredClone(report);
-  const src = report.paired.comparisons.find((x) => x.suite === worse[0].suite
-    && [x.a, x.b].includes(worse[0].mine) && [x.a, x.b].includes(worse[0].other));
+  const src = report.paired.comparisons.find((x) => x.suite === own[0].suite
+    && [x.a, x.b].includes(own[0].mine) && [x.a, x.b].includes(own[0].other));
   w1.paired.comparisons = [src];
+  w1.results = w1.results.map((r) => ({ ...r, methodology_version: best.methodology_version }));
   assert.match(story(w1).find((x) => x.id === 'worse').text, /^1 paired comparison finds/);
   // an interval the report could not draw is said so
   const coarse = structuredClone(src);
@@ -682,6 +686,40 @@ test('the story states the report\'s figures, and names where Majordomus is meas
   assert.equal(bareStory.find((x) => x.id === 'cost'), undefined);
   const noLlm = story({ ...report, results: [] });
   assert.match(noLlm[0].text, /synthesis model \(not recorded\)/);
+});
+
+test('the story never mixes two methodology versions', () => {
+  const file = new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url);
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const versions = new Set(report.results.map((r) => r.methodology_version));
+  assert.ok(versions.size > 1, 'the recorded runs span methodologies');
+  const lead = bestMajordomus(report, 'end_to_end');
+  const at = atVersion(report, lead.methodology_version);
+  assert.ok(at.results.length > 0 && at.results.every((r) => r.methodology_version === lead.methodology_version));
+  // the ceiling the end-to-end paragraph states is the full history of the lead's version
+  const fh = at.results.filter((r) => r.suite === 'end_to_end' && r.adapter.name === 'full-history')
+    .sort((a, b) => b.run_count - a.run_count)[0];
+  const e2e = story(report).find((x) => x.id === 'end-to-end');
+  assert.deepEqual(e2e.data.find(([k]) => k === 'full-history'), ['full-history', `${(fh.f1.mean * 100).toFixed(2)} %`]);
+  // a comparison that names another version is left out; one that names none is kept
+  const tagged = structuredClone(report);
+  tagged.paired.comparisons[0].methodology_version = lead.methodology_version + 1;
+  tagged.paired.comparisons[1].methodology_version = lead.methodology_version;
+  const kept = atVersion(tagged, lead.methodology_version).paired.comparisons;
+  assert.equal(kept.length, report.paired.comparisons.length - 1);
+  assert.equal(atVersion({ ...report, paired: undefined }, 2).paired, undefined);
+  // the methodology line says when the story's version is not the report's current one
+  const later = { ...report, methodology_version: lead.methodology_version + 1 };
+  assert.equal(story(later)[0].data[0][1], `version ${lead.methodology_version} (the report's current version is ${lead.methodology_version + 1})`);
+  const same = { ...report, methodology_version: lead.methodology_version };
+  assert.equal(story(same)[0].data[0][1], `version ${lead.methodology_version}`);
+  // budget curves split a family that spans versions
+  const mixed = structuredClone(report);
+  mixed.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === 'bm25@256').methodology_version = 9;
+  const names = budgetCurves(mixed, 'end_to_end').series.map((x) => x.name);
+  assert.ok(names.includes('bm25 (v9)') && names.some((n) => /^bm25 \(v\d\)$/.test(n) && n !== 'bm25 (v9)'), names.join(', '));
+  assert.ok(budgetCurves(report, 'end_to_end').series.every((x) => !/\(v\d+\)$/.test(x.name)));
+  assert.equal(JSON.parse(pageData(report)).version, report.methodology_version);
 });
 
 const PRIMARY_OF = (suite) => (suite === 'end_to_end' ? 'f1' : 'accuracy');
