@@ -6,6 +6,8 @@
 // published as the benchmark's artifact.
 
 import fs from 'node:fs';
+import { CSS_SLOT } from './css.mjs';
+import { landing } from './landing.mjs';
 import { byCodeUnit } from './metrics.mjs';
 
 // The design is declared once (share/design/tokens.yaml); the page carries its generated
@@ -24,7 +26,7 @@ export const VERSIONS = { tailwind: '4.1.14', flowbite: '4.0.2', echarts: '6.0.0
 
 const PRIMARY = { end_to_end: 'f1', splitwise: 'accuracy' };
 
-function esc(value) {
+export function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   })[c]);
@@ -100,14 +102,14 @@ export function headline(report) {
     : 'Majordomus has no recorded run on the xmemory end-to-end benchmark';
   const gap = e2e && ceiling ? (ceiling.f1.mean - f1) * 100 : null;
   let finding = 'Run the suite to measure it.';
+  // a loss or a gain is named only when the paired test against the ceiling of the same
+  // version and setup measures one, on the metric the gap is stated in
+  const vs = e2e && ceiling ? versusCeiling(report, e2e, ceiling) : null;
   if (e2e && ceiling) {
-    // a loss or a gain is named only when the paired test against the ceiling of the same
-    // version and setup measures one, on the metric the gap is stated in
-    const vs = versusCeiling(report, e2e, ceiling);
     const fits = e2e.budget?.fits_budget_share;
     const whole = fits != null && e2e.budget?.tokens ? ` ${pct(fits, 0)} of its reads fit the budget whole.` : '';
     const budgetSaid = e2e.budget?.tokens ? `, which hands over the whole history where the adapter hands at most ${e2e.budget.tokens} tokens,` : '';
-    finding = `${adapter}, ${e2e.run_count} run(s)${older}. The full-history ceiling${budgetSaid} under the same synthesis and judge reaches ${pct(ceiling.f1.mean)}, ${Math.abs(gap).toFixed(2)} points ${gap >= 0 ? 'higher' : 'lower'}`
+    finding = `${adapter}, ${e2e.run_count} run(s)${older}. The full-history ceiling (${ceiling.run_count} run(s))${budgetSaid} under the same synthesis and judge reaches ${pct(ceiling.f1.mean)}, ${Math.abs(gap).toFixed(2)} points ${gap >= 0 ? 'higher' : 'lower'}`
       + (vs.verdict === 'loss' ? ': a measured loss (the paired interval excludes zero), in what retrieval hands over.'
         : vs.verdict === 'gain' ? ': the adapter is measurably above it (the paired interval excludes zero).'
           : `, which is no measured difference (${vs.pair ? 'the paired interval covers zero' : 'no paired comparison'}).`)
@@ -119,6 +121,12 @@ export function headline(report) {
     older: older || null,
     title,
     finding,
+    // what the finding states, for its wording in another language
+    facts: e2e && { f1, runs: e2e.run_count, older_version: older ? v : null,
+      current_version: report.methodology_version, ceiling: ceiling?.f1.mean ?? null,
+      ceiling_runs: ceiling?.run_count ?? null, gap, verdict: vs?.verdict ?? null,
+      paired: Boolean(vs?.pair), fits: e2e.budget?.fits_budget_share ?? null,
+      budget: e2e.budget?.tokens ?? null },
     e2e: e2e && { f1, sd: e2e.f1.stddev, runs: e2e.run_count, accuracy: e2e.accuracy.mean,
       budget: e2e.budget?.tokens ?? null, fits: e2e.budget?.fits_budget_share ?? null },
     splitwise: sw && splitwiseHeadline(sw),
@@ -128,38 +136,6 @@ export function headline(report) {
     xmemory: { f1: published(report, 'end_to_end', 'xmemory'),
       accuracy: published(report, 'splitwise', 'xmemory') },
   };
-}
-
-function tile(label, value, note, key = false) {
-  return `<div class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-4${key ? ' key' : ''}">
-<dt class="text-sm text-[var(--mj-muted)]">${esc(label)}</dt>
-<dd class="mt-1 text-3xl font-bold tracking-tight num">${esc(value)}</dd>
-<p class="mt-1 text-sm text-[var(--mj-muted)]">${esc(note)}</p></div>`;
-}
-
-function splitwiseNote(h) {
-  const sw = h.splitwise;
-  const errored = sw.errors ? `, ${sw.errors} of ${sw.reads} reads errored and count as wrong` : '';
-  const halves = sw.held_out
-    ? `; ${sw.scenarios} scenarios the design did not study${sw.strength === 'weak'
-      ? ' (their earlier failures were seen, so only weakly held out)' : ''}; design half ${pct(sw.design)}, all ${pct(sw.all)}`
-    : '';
-  return `${sw.runs} run(s)${errored}${halves}; xmemory reported ${pct(h.xmemory.accuracy, 1)}, not reproduced here`;
-}
-
-function tiles(h) {
-  const ms = (x) => (x == null ? 'not measured' : `${Math.round(x).toLocaleString('en-US')} ms`);
-  return [
-    tile('End-to-end F1', h.e2e ? `${(h.e2e.f1 * 100).toFixed(2)} %` : 'not measured',
-      h.e2e ? `${h.e2e.sd == null ? 'spread not measured' : `± ${(h.e2e.sd * 100).toFixed(2)} pt`} over ${h.e2e.runs} run(s)${h.e2e.budget && h.e2e.fits != null ? `; ${pct(h.e2e.fits, 0)} of the questions fit ${h.e2e.budget} tokens whole` : ''}; xmemory reported ${pct(h.xmemory.f1)}, not reproduced here` : '', true),
-    tile(h.splitwise?.held_out
-      ? `Splitwise accuracy, ${h.splitwise.strength === 'weak' ? 'weakly ' : ''}held-out half`
-      : 'Splitwise accuracy',
-      h.splitwise ? pct(h.splitwise.accuracy) : 'not measured', h.splitwise ? splitwiseNote(h) : ''),
-    tile('Cost per correct answer', h.cost == null ? 'not measured' : `$${h.cost.toFixed(4)}`,
-      'synthesis and model-assisted writes; the judge excluded'),
-    tile('Read latency p95', ms(h.p95), `p50 ${ms(h.p50)}, retrieval plus synthesis`),
-  ].join('\n');
 }
 
 function publishedTables(report) {
@@ -253,7 +229,7 @@ const FORM_WORDS = { lookup: 'lookups', count: 'counts', aggregate: 'aggregates 
 // Every sentence below is assembled from report.json: a figure the report lacks is written
 // "not measured", never estimated, and each paragraph carries the figures it rests on.
 
-const labelOf = (r) => r.label || r.adapter.name;
+export const labelOf = (r) => r.label || r.adapter.name;
 // reads per run when every run read as many, else the pooled count said as such
 const readsPerRun = (r) => (r.pooled.reads % r.run_count === 0
   ? `${r.pooled.reads / r.run_count} reads each` : `${r.pooled.reads} reads pooled`);
@@ -278,7 +254,7 @@ function ceilingOf(report, suite, like = null) {
 
 // Results recorded under different methodologies are never compared: the report holds them
 // side by side, and a label alone does not tell them apart.
-const versionOf = (r) => r.methodology_version ?? null;
+export const versionOf = (r) => r.methodology_version ?? null;
 
 // The report narrowed to one methodology version: its results, and the comparisons that say
 // they were drawn under it (a comparison that states no version is kept).
@@ -576,7 +552,7 @@ const sync=()=>{const t=root.dataset.theme;root.classList.toggle(cls,t?t==='dark
 sync();mq.addEventListener('change',sync);
 new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-theme']});}
 </script>
-<script src="${cdn}/@tailwindcss/browser@${VERSIONS.tailwind}/dist/index.global.js"></script>
+${CSS_SLOT}
 <style>${design.surface}</style>
 <style>
 /* VOICE work: a graphics-desk report of one measurement, finding first
@@ -605,23 +581,7 @@ html{scroll-padding-top:72px}
 </head>
 <body>
 <main class="mx-auto max-w-[1240px] px-4 sm:px-6 py-8 space-y-8">
-<header class="space-y-3">
-<p class="text-sm text-[var(--mj-muted)]">Memory benchmark on <a class="underline" href="${esc(report.dataset.url)}">${esc(report.dataset.repository)}</a>, methodology ${esc(report.methodology_version)}</p>
-<h1>${esc(h.title)}</h1>
-<p class="max-w-3xl text-[var(--mj-body)]">${esc(h.finding)}</p>
-</header>
-<nav x-data class="sticky top-0 z-40 -mx-4 border-b border-[var(--mj-line)] bg-[var(--mj-bg)] px-4 py-2 sm:-mx-6 sm:px-6" aria-label="Sections and suite">
-<div class="flex flex-wrap items-center gap-2">
-<ul class="mr-auto flex flex-wrap gap-1 text-sm">${SECTIONS.map(([id, name]) => `<li><a href="#${id}" @click.prevent="document.getElementById('${id}').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })" class="block rounded-lg px-3 py-1.5 hover:bg-[var(--mj-sunken)]" :class="$store.bench.section === '${id}' ? 'bg-[var(--mj-sunken)] font-semibold' : ''" :aria-current="$store.bench.section === '${id}' ? 'true' : null">${esc(name)}</a></li>`).join('')}</ul>
-<div class="inline-flex rounded-lg shadow-xs" role="group" aria-label="Suite">
-<button type="button" data-suite="end_to_end" @click="$store.bench.setSuite('end_to_end')" :aria-pressed="$store.bench.suite === 'end_to_end'" :class="$store.bench.suite === 'end_to_end' ? 'bg-[var(--mj-accent-fill)] border-[var(--mj-accent-fill)] text-[var(--mj-on-accent)]' : 'border-[var(--mj-line)]'" class="suite rounded-s-lg border px-4 py-2 text-sm font-medium">End-to-end</button>
-<button type="button" data-suite="splitwise" @click="$store.bench.setSuite('splitwise')" :aria-pressed="$store.bench.suite === 'splitwise'" :class="$store.bench.suite === 'splitwise' ? 'bg-[var(--mj-accent-fill)] border-[var(--mj-accent-fill)] text-[var(--mj-on-accent)]' : 'border-[var(--mj-line)]'" class="suite rounded-e-lg border px-4 py-2 text-sm font-medium">Splitwise</button>
-</div>
-</div>
-</nav>
-<dl class="grid gap-4 grid-cols-[repeat(auto-fit,minmax(14em,1fr))]">
-${tiles(h)}
-</dl>
+${landing(report, { lang: 'en', sections: SECTIONS, h })}
 
 <section id="sec-summary" class="space-y-4">
 <h2 class="text-2xl font-semibold">The findings in plain words</h2>
@@ -776,7 +736,7 @@ const css = (v) => { probe.style.color = 'var(' + v + ')'; return getComputedSty
 const kindColour = (t, kind) => (kind === 'majordomus' ? t.pal[0] : kind === 'majordomus-assisted' ? t.pal[3] : t.pal[2]);
 const theme = () => ({ ink: css('--mj-fg'), muted: css('--mj-muted'), grid: css('--mj-line'), bg: css('--mj-bg'),
   sunken: css('--mj-sunken'), pal: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => css('--mj-series-' + n)) });
-const METRIC = { f1: 'Compatible micro F1', accuracy: 'Accuracy', strict_accuracy: 'Strict accuracy', hallucination_rate: 'Hallucination rate' };
+const METRIC = { f1: 'Compatible micro F1', accuracy: 'Accuracy (errored reads count as wrong)', strict_accuracy: 'Strict accuracy', hallucination_rate: 'Hallucination rate' };
 // the view's state: suite, metric, breakdown and comparisons live in an Alpine store that the
 // controls bind to; the failure filters are this script's own
 const st = { suite: location.hash === '#splitwise' ? 'splitwise' : 'end_to_end', metric: null, slice: 'by_category', forest: 'rivals', sbudget: null, adapter: null, cls: '', q: '' };
@@ -808,8 +768,9 @@ function ecInit(id) {
 const rows = () => D.results.filter((r) => r.suite === st.suite);
 // accuracy over every read, an errored read counted wrong, as the glossary defines it
 const value = (r, m) => (m === 'f1' ? r.f1.mean : m === 'accuracy' ? r.accuracy_all_reads.mean : r.pooled[m]);
-const spread = (r, m) => (m === 'f1' ? r.f1.stddev : m === 'accuracy' ? r.accuracy.stddev : null);
-const sliceValue = (s, m) => (m === 'f1' ? s.micro.f1 : s[m]);
+const spread = (r, m) => (m === 'f1' ? r.f1.stddev : m === 'accuracy' ? r.accuracy_all_reads.stddev : null);
+// accuracy counts an errored read as wrong, in every chart as in every figure
+const sliceValue = (s, m) => (m === 'f1' ? s.micro.f1 : m === 'accuracy' ? s.accuracy_all_reads : s[m]);
 const fmt = (x) => (x * 100).toFixed(2) + '\u00a0%';
 function publishedRows() {
   if (st.metric !== D.primary[st.suite]) return [];

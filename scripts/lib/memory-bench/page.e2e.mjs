@@ -34,6 +34,42 @@ try {
     const said = /^Not measured/.test(document.getElementById(el.id.replace(/^chart-/, '') + '-note')?.textContent ?? '');
     return { id: el.id, ok: Boolean(c) && el.clientWidth > 0 && (c.getOption().series.length > 0 || said) };
   }));
+  // styled by its own compiled stylesheet: no Tailwind runtime, and a utility takes effect
+  const styled = await page.evaluate(() => ({
+    runtime: [...document.scripts].some((x) => /tailwindcss/.test(x.src)),
+    compiled: Boolean(document.querySelector('style[data-tailwind]')),
+    weight: getComputedStyle(document.querySelector('.font-semibold')).fontWeight,
+  }));
+  if (styled.runtime) fail('the page loads a Tailwind runtime');
+  if (!styled.compiled || styled.weight !== '600') fail(`the compiled stylesheet does not style the page (font-semibold weighs ${styled.weight})`);
+  // the landing's tour: opens on its button, walks the sections with its step in the address,
+  // never in the hash, closes on Escape and gives focus back; an address with ?tour=N opens it
+  const tourStep = () => page.evaluate(() => new URLSearchParams(location.search).get('tour'));
+  await page.click('[data-tour-start]');
+  await page.waitForSelector('[role=dialog][aria-labelledby=tour-title]', { state: 'visible', timeout: 5000 })
+    .catch(() => fail('the tour does not open'));
+  if (await tourStep() !== '1') fail(`the tour's first step is ${await tourStep()} in the address`);
+  const first = await page.textContent('#tour-title');
+  await page.click('[role=dialog] [x-ref=next]');
+  if (await tourStep() !== '2' || await page.textContent('#tour-title') === first) fail('Next does not move the tour on');
+  const marked = await page.evaluate(() => document.querySelectorAll('.toured').length);
+  if (marked !== 1) fail(`the tour marks ${marked} sections`);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('[role=dialog][aria-labelledby=tour-title]', { state: 'hidden', timeout: 5000 })
+    .catch(() => fail('Escape does not close the tour'));
+  if (await tourStep() !== null) fail('the closed tour stays in the address');
+  if (!await page.evaluate(() => document.activeElement && document.activeElement.hasAttribute('data-tour-start'))) fail('focus does not return to the tour button');
+  if (await page.evaluate(() => document.querySelectorAll('.toured').length)) fail('the closed tour leaves a section marked');
+  const deep = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await deep.goto(`file://${file}?tour=3`);
+  await deep.waitForSelector('[role=dialog][aria-labelledby=tour-title]', { state: 'visible', timeout: 10000 })
+    .catch(() => fail('an address with ?tour=3 does not open the tour'));
+  const deepTitle = await deep.textContent('#tour-title');
+  const third = await deep.evaluate(() => document.querySelectorAll('nav[aria-label] ul a')[2].textContent);
+  if (deepTitle !== third) fail(`?tour=3 opens "${deepTitle}", not "${third}"`);
+  const wide = await deep.evaluate(() => document.documentElement.scrollWidth);
+  if (wide > 390) fail(`the landing is ${wide} px wide at 390`);
+  await deep.close();
   const bad = (await charts()).filter((c) => !c.ok).map((c) => c.id);
   if (bad.length) fail(`chart(s) without an instance, a width or a series: ${bad.join(', ')}`);
 
@@ -46,6 +82,19 @@ try {
   }
   await page.waitForFunction(() => document.getElementById('metric').value === 'accuracy', null, { timeout: 5000 })
     .catch(() => fail('Splitwise does not open on accuracy'));
+  // the score chart draws accuracy with errored reads counted wrong, as every figure states it
+  await page.waitForTimeout(300);
+  const drawn = await page.evaluate(() => {
+    const D = JSON.parse(document.getElementById('bench-data').textContent);
+    const c = window.echarts.getInstanceByDom(document.getElementById('chart-score'));
+    const values = c.getOption().series.flatMap((x) => x.data.map((d) => (typeof d === 'object' && d !== null ? d.value : d)));
+    const rows = D.results.filter((r) => r.suite === 'splitwise' && r.pooled.errors > 0);
+    return rows.map((r) => ({ all: r.accuracy_all_reads.mean, scored: r.accuracy.mean,
+      drawnAll: values.some((v) => Math.abs(v - r.accuracy_all_reads.mean) < 1e-9 || Math.abs(v - 100 * r.accuracy_all_reads.mean) < 1e-6),
+      drawnScored: values.some((v) => Math.abs(v - r.accuracy.mean) < 1e-9 || Math.abs(v - 100 * r.accuracy.mean) < 1e-6) }))
+      .filter((x) => x.all !== x.scored);
+  });
+  if (drawn.some((x) => x.drawnScored && !x.drawnAll)) fail('a Splitwise bar leaves its errored reads out of accuracy');
   await page.selectOption('#metric', 'hallucination_rate');
   await page.waitForFunction(() => /measured here only/.test(document.getElementById('score-note').textContent),
     null, { timeout: 5000 }).catch(() => fail('a metric xmemory did not publish still draws published bars'));
@@ -135,6 +184,10 @@ try {
   }
   // the structured store beside recall of the same build, on end-to-end only: one budget paired
   // with an interval (recall named first), one paired without an interval, one not paired
+  // the recorded structured runs are set aside, so that the fixture alone decides what is drawn
+  const recorded = (l) => /^majordomus-structured-/.test(String(l));
+  report.results = report.results.filter((r) => !recorded(r.adapter.name));
+  report.paired.comparisons = report.paired.comparisons.filter((c) => !recorded(c.a) && !recorded(c.b));
   const recalls = report.results.filter((r) => r.suite === 'end_to_end' && r.methodology_version === report.methodology_version
     && /^majordomus-recall-\d+$/.test(r.adapter.name) && r.build);
   const built = recalls.map((r) => {

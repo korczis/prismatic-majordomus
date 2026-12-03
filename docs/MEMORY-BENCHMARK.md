@@ -32,6 +32,7 @@ run record.
 | `structured-store` | Not Majordomus: an LLM-assisted structured reference store. The synthesis model folds each write into one JSON state of typed objects and relations under the dataset's published schema; a read hands that state to synthesis. Its writes cost model calls, and that cost counts toward its cost per correct answer. A write the model could not fold is recorded as lost. |
 | `majordomus-recall-<budget>` | Majordomus native through `majordomus knowledge recall --budget <budget>` (methodology version 2): the whole store when it fits the budget (rung `fits-budget`), otherwise the records BM25 scores highest (from version 3, most score per token first), then records sharing rare words with them, while they fit, and from version 3 the remaining records newest first while they fit (rung `fill`); in write order. From version 3 a date written as ISO, "Month D[th], YYYY", "D Month YYYY" or M/D/YYYY is one word in the index and in the query. The report states the share of reads answered by `fits-budget`, where recall is full history. |
 | `bm25@<budget>` | The independent baseline at the same budget: BM25 over the writes, the best-scoring while they fit, each charged what recall charges its record under the version's `cost_rule`: bytes of title and body over four (`title-and-body`, versions 1 and 2), and from version 3 the title left out when the body's first non-blank line begins with it (`title-once`). |
+| `majordomus-structured-<budget>` | Majordomus as a structured store. The structured-store model folds each write into typed objects under the same rules, plus one: what the instance setup says later questions will ask about is kept computed in the state. Each object is one Majordomus knowledge record, rewritten when it changes and removed when it goes; the instance setup governs the fold and is not stored. A read is `majordomus knowledge recall --budget <budget>`, as for `majordomus-recall-<budget>`. The fold's cost counts toward its cost per correct answer. Majordomus contributes the store and the budgeted recall; the extraction is the model's. |
 | `full-history` | No retrieval: every write so far goes to synthesis. It never sees a label; it is the ceiling a retrieval layer can reach under the same synthesis and judge. |
 
 The recall sweep (`recall_budgets` in `methodology.json`: 256, 512 and 1024 tokens) was declared
@@ -193,7 +194,11 @@ scripts/memory-bench.mjs report --check              # refuse a report its runs 
 scripts/memory-bench.mjs page --out report.html      # the same report as one interactive page
 ```
 
-`page` writes one self-contained HTML page derived from the same runs. It opens on the findings
+`page` writes one self-contained HTML page derived from the same runs. It opens on a landing
+(`scripts/lib/memory-bench/landing.mjs`, in English and Czech): the headline with the runs and
+the budget share it rests on, the key figures, what is measured in three cards, who competes,
+the questions the page answers (each a link to the section that answers it), the sources, and a
+guided tour whose step is in the address (`?tour=N`). Then the findings
 in plain words: paragraphs assembled from the report (what is compared, end-to-end, Splitwise,
 where Majordomus is measured worse, why reads fail, what it costs), each with the figures it
 states, and "not measured" wherever no run measured a figure. Then the score of every adapter
@@ -209,7 +214,13 @@ each paired comparison in which a Majordomus adapter is below a retrieving basel
 history, not another Majordomus adapter) with an interval wholly under zero. One suite switch,
 the metric, the breakdown and the comparisons filter live in an Alpine store that the controls
 bind to, so the suite is in the address. It is what is published as the benchmark's
-artifact; `scripts/lib/memory-bench/page.e2e.mjs` drives it in a real browser.
+artifact; `scripts/lib/memory-bench/page.e2e.mjs` drives it in a real browser. Its stylesheet
+is compiled Tailwind (`scripts/lib/memory-bench/css.mjs`): the pinned Tailwind 4 CLI with the
+Flowbite plugin compiles exactly the classes the rendered page holds and the page carries the
+result inline, so no Tailwind runtime runs in the reader's browser. Without an installed
+`node_modules` (`npm ci`) `page` refuses with exit 5 rather than write an unstyled page.
+`--only` writes a partial run; record it with `--out` outside the runs directory, because the
+report refuses a result whose runs read different scenarios.
 
 `run` refuses a dataset that is not a clean checkout of the pinned commit. `--llm fake` runs
 the whole pipeline with no model, for testing; its records are marked and never reported.

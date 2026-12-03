@@ -18,6 +18,7 @@ import {
   aggregate, aggregateBy, byCodeUnit, f1, latencySummary, mean, normalise, readCounts, stddev, strictMatch,
 } from './metrics.mjs';
 import { EMPTY_ANSWER, judgeMessage, loadPrompts, synthesisMessage } from './prompts.mjs';
+import { factRecord, objectsOf, schemaGroups, structuredMajordomusSystem } from './structured.mjs';
 import { claudeArgs, fakeTransport, pool, usageOf, claudeTransport } from './llm.mjs';
 import { runSuite } from './run.mjs';
 import { adapterLabel, budgetSummary, buildReport, classify, renderMarkdown } from './report.mjs';
@@ -645,7 +646,10 @@ test('the story states the report\'s figures, and names where Majordomus is meas
   const report = JSON.parse(fs.readFileSync(file, 'utf8'));
   const p100 = (x) => `${(x * 100).toFixed(2)} %`;
   const s = story(report);
-  assert.deepEqual(s.map((x) => x.id), ['method', 'end-to-end', 'splitwise', 'forms', 'worse', 'failures', 'cost']);
+  // the structured paragraph is written exactly when the report holds a structured-store run
+  const hasStructured = report.results.some((r) => /^majordomus-structured-\d+$/.test(r.adapter.name));
+  assert.ok(hasStructured, 'the recorded report holds structured-store runs');
+  assert.deepEqual(s.map((x) => x.id), ['method', 'end-to-end', 'splitwise', 'forms', 'structured', 'worse', 'failures', 'cost']);
   const best = bestMajordomus(report, 'end_to_end');
   const e2e = s.find((x) => x.id === 'end-to-end');
   assert.ok(e2e.text.includes(`scores ${p100(best.f1.mean)} micro F1`));
@@ -753,7 +757,9 @@ test('the story states the report\'s figures, and names where Majordomus is meas
   assert.match(card, /Earlier or other methodology versions hold \d+ more such loss(es)?, reported apart in the table\./);
   assert.doesNotMatch(story(here).find((x) => x.id === 'worse').text, /Earlier or other methodology versions/);
   // the ceiling's gap is said to be between unequal budgets, in the header and the story
-  assert.match(headline(report).finding, /The full-history ceiling, which hands over the whole history where the adapter hands at most \d+ tokens, under the same/);
+  // and how many runs the ceiling rests on, which may be fewer than the adapter's
+  const hc = headline(report);
+  assert.match(hc.finding, new RegExp(`The full-history ceiling \\(${hc.facts.ceiling_runs} run\\(s\\)\\), which hands over the whole history where the adapter hands at most \\d+ tokens, under the same`));
   assert.match(s.map((x) => x.text).join(' '), /Handing over the whole history, no budget against its \d+ tokens, scores/);
   assert.match(s.map((x) => x.text).join(' '), /Majordomus minus BM25 in micro F1 is /);
   // accuracy is drawn over every read: an errored read counts wrong in the curves too
@@ -916,9 +922,11 @@ test('the story reads the Splitwise row by question form and names the structure
   const report = JSON.parse(fs.readFileSync(file, 'utf8'));
   // without the breakdown or a structured run, neither paragraph is written
   const bare = structuredClone(report);
+  bare.results = bare.results.filter((r) => !/^majordomus-structured-/.test(r.adapter.name));
   bare.results.forEach((r) => { delete r.by_form; });
   assert.ok(!story(bare).some((x) => x.id === 'forms' || x.id === 'structured'));
   const fx = structuredClone(report);
+  fx.results = fx.results.filter((r) => !/^majordomus-structured-/.test(r.adapter.name));
   const lead = bestMajordomus(fx, 'end_to_end');
   const sw = fx.results.filter((r) => r.suite === 'splitwise' && r.adapter.name === lead.adapter.name
     && r.methodology_version === lead.methodology_version && !wholeHistory(r))
@@ -973,8 +981,10 @@ test('the page keeps versions, builds and kinds apart where the review found the
   bestMajordomus(nob, 'end_to_end').budget = null;
   assert.equal(headline(nob).e2e.budget, null);
   assert.ok(!renderPage(nob).includes('tokens whole;'));
-  // model-assisted Majordomus is one family over the budgets, drawn as Majordomus is
+  // model-assisted Majordomus is one family over the budgets, drawn as Majordomus is; the
+  // recorded structured runs are set aside so that the fixture alone decides the family
   const fx = structuredClone(report);
+  fx.results = fx.results.filter((r) => !/^majordomus-structured-/.test(r.adapter.name));
   const sw = (n) => fx.results.find((r) => r.suite === 'splitwise' && r.adapter.name === n && r.methodology_version === v
     && r.build === lead.build);
   for (const b of [256, 512, 1024]) {
@@ -1256,6 +1266,136 @@ if (a[0] === 'knowledge' && a[1] === 'recall') {
   assert.match(md, /`plain` \| 64 \| 10 \| n\/a \| n\/a/);
 });
 
+test('the structured store keeps one Majordomus record per object and recalls them', async () => {
+  // objects: a list by its identifying field or position, a map by its keys, a scalar alone;
+  // a plain list reads joined, a structure as JSON; an empty field is left out
+  assert.deepEqual(objectsOf({
+    outings: [{ date: '2026-01-20', type: 'Pizza', attendees: ['Ann', 'Bo'], note: null }, { total: 5 }],
+    balances: { Ann: { net: -5 }, Bo: 3 },
+    rule: 'split evenly',
+    meta: { by: { nested: { deep: 1 } }, name: 'x' },
+  }).map((o) => o.text), [
+    'outings 1: date 2026-01-20; type Pizza; attendees Ann, Bo',
+    'outings 2: total 5',
+    'balances Ann: net -5',
+    'balances Bo: 3',
+    'rule: split evenly',
+    'meta by: nested {"deep":1}',
+    'meta name: x',
+  ]);
+  const texts = (state) => objectsOf(state).map((o) => o.text);
+  assert.deepEqual(texts({ people: [{ name: 'Ann' }] }), ['people Ann']);
+  assert.deepEqual(objectsOf(null), []);
+  // a naming field must be unique: two outings on one date are two objects, by position
+  assert.deepEqual(texts({ outings: [{ date: 'd', type: 'Pizza' }, { date: 'd', type: 'Sushi' }] }),
+    ['outings 1: date d; type Pizza', 'outings 2: date d; type Sushi']);
+  // a field named like a name, when the usual ones repeat; a field pointing elsewhere never names
+  assert.deepEqual(texts({ Payment: [{ payer_id: 'Ann', amount: 5 }, { payer_id: 'Bo', amount: 7 }] }),
+    ['Payment 1: payer_id Ann; amount 5', 'Payment 2: payer_id Bo; amount 7']);
+  assert.deepEqual(texts({ Teacher: [{ full_name: 'Ann Lee', title: 'lecturer' }, { full_name: 'Bo Ng', title: 'lecturer' }] }),
+    ['Teacher Ann Lee: title lecturer', 'Teacher Bo Ng: title lecturer']);
+  // a value equal to the key is kept; a field not named like an identifier never names
+  assert.deepEqual(texts({ items: [{ id: 3, qty: 3 }], scores: [{ points: 1 }], people: [{ name: 'Ann', team: ['Ann'] }] }),
+    ['items 3: qty 3', 'scores 1: points 1', 'people Ann: team Ann']);
+  assert.deepEqual(texts({ items: [{ id: 2, qty: 1 }, { qty: 7 }], mixed: [1, { a: 1 }] }),
+    ['items 1: id 2; qty 1', 'items 2: qty 7', 'mixed 1: 1', 'mixed 2: a 1']);
+  // a state wrapped in a group the schema declares is read as the group's types, whatever
+  // their shape; a repeated id is numbered; nothing else is unwrapped
+  const groups = schemaGroups('xmd_version: 1\nobjects:  # the types\n  Employee:\n    key: full_name\nrelations:\n  works: {}\n');
+  assert.deepEqual(groups, ['objects', 'relations']);
+  assert.deepEqual(schemaGroups(null), []);
+  const wrapped = objectsOf({ objects: { Employee: [{ full_name: 'Ann' }, { full_name: 'Bo' }], Company: { Acme: { size: 3 } } },
+    relations: [{ from: 'Ann', to: 'Acme' }], Employee: { Ann: 1 } }, groups);
+  assert.deepEqual(wrapped.map((o) => o.text), ['Employee Ann', 'Employee Bo', 'Company Acme: size 3',
+    'relations 1: from Ann; to Acme', 'Employee Ann: 1']);
+  assert.equal(new Set(wrapped.map((o) => o.id)).size, 5);
+  assert.deepEqual(texts({ balances: { Ann: [1, 2], Bo: [] } }), ['balances Ann: 1, 2', 'balances Bo: []']);
+  assert.deepEqual(texts({ objects: { T: [{ name: 'x' }] } }), ['objects T: [{"name":"x"}]']);
+  // a plain list joins only when that is unambiguous
+  assert.deepEqual(texts({ l: { a: ['a, b'], b: [null, 'b'], c: ['', 'b'], d: [true, 2] } }),
+    ['l a: ["a, b"]', 'l b: [null,"b"]', 'l c: ["","b"]', 'l d: true, 2']);
+  // a title is cut at a character, never inside one
+  const long = `${'a'.repeat(159)}\u{1F600}tail`;
+  assert.match(factRecord(1, long, 'd').content, new RegExp(`title: "a{159}\u{1F600}"`, 'u'));
+  const rec = factRecord(7, 'balances Ann: net -5', '2026-12-03');
+  assert.equal(rec.name, 'o0007.md');
+  assert.match(rec.content, /^---\nschema: knowledge\/v1\nid: o0007\n[\s\S]*title: "balances Ann: net -5"[\s\S]*---\n\nbalances Ann: net -5\n$/);
+  assert.match(structuredMajordomusSystem(), /structured memory store[\s\S]*questions will be asked later/);
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mb-structured-'));
+  const bin = path.join(dir, 'majordomus');
+  // a stand-in for the executable: recall answers every record the store holds, and one foreign
+  fs.writeFileSync(bin, `#!/usr/bin/env node
+const fs = require('node:fs');
+const a = process.argv.slice(2);
+if (a[0] === 'knowledge' && a[1] === 'recall') {
+  if (a[a.indexOf('--budget') + 1] !== '256') process.exit(9);
+  const d = '.ai/repo/knowledge/curated';
+  const ids = fs.readdirSync(d).sort().map((f) => 'knowledge:' + f.replace(/\\.md$/, ''));
+  process.stdout.write(JSON.stringify({ terms: ['ann'], budget: { tokens: 256, used: 9, fits: true },
+    results: [...ids, 'knowledge:elsewhere'].map((id) => ({ id, rung: 'fits-budget' })) }));
+}
+`);
+  fs.chmodSync(bin, 0o755);
+  const states = [{ balances: { Ann: { net: 5 }, Bo: { net: -5 } } }, { balances: { Ann: { net: 0 } } }];
+  const seen = [];
+  let fail = false;
+  const transport = {
+    async call({ model, system, message }) {
+      seen.push({ model, system, message });
+      if (fail) return { text: 'not json', usage: { input_tokens: 1, output_tokens: 1, cost_usd: 0.5, models: ['m'] } };
+      return { text: JSON.stringify(states[seen.length - 1]), usage: { input_tokens: 2, output_tokens: 3, cost_usd: 0.25, models: ['m'] } };
+    },
+  };
+  const a = adapters({ transport, structuredModel: 'model-x', majordomus: bin, workRoot: dir })['majordomus-structured-256'];
+  assert.equal(adapters()['majordomus-structured-256'], undefined);
+  assert.equal(a.kind, 'majordomus-assisted');
+  assert.match(a.description, /model-x folds each write[\s\S]*knowledge recall --budget 256/);
+  const s = await a.open({ id: 'x', schema: null });
+  const curated = path.join(s.dir, '.ai', 'repo', 'knowledge', 'curated');
+  assert.deepEqual(await s.write(0, 'Split evenly.'), { latency_ms: 0 });
+  const w1 = await s.write(1, 'Ann paid 10 for Ann and Bo.');
+  assert.deepEqual(w1.usage, { input_tokens: 2, output_tokens: 3, cost_usd: 0.25, models: ['m'] });
+  assert.equal(seen[0].model, 'model-x');
+  assert.match(seen[0].message, /Instance setup:\nSplit evenly\.[\s\S]*Statement:\nAnn paid/);
+  assert.deepEqual(fs.readdirSync(curated).sort(), ['o0001.md', 'o0002.md']);
+  let r = await s.read('What is Ann owed?');
+  assert.deepEqual(r.memories, [{ seq: 1, text: 'balances Ann: net 5' }, { seq: 2, text: 'balances Bo: net -5' }]);
+  assert.deepEqual(r.trace.rungs, { 'fits-budget': 3 });
+  assert.equal(r.trace.foreign_results, 1);
+  assert.equal(r.trace.objects, 2);
+  // a changed object rewrites its record, a gone one removes it
+  await s.write(2, 'Bo paid Ann back.');
+  assert.deepEqual(fs.readdirSync(curated), ['o0001.md']);
+  r = await s.read('What is Ann owed?');
+  assert.deepEqual(r.memories, [{ seq: 1, text: 'balances Ann: net 0' }]);
+  // a store that cannot be written loses the write: the retry folds from the old state, and
+  // the store and its records stay as they were
+  // (the fold rewrites Ann, which a read-only folder allows, and adds Cy, which it refuses:
+  // Ann's rewritten record is put back)
+  const blockedState = { balances: { Ann: { net: 7 }, Cy: { net: 1 } } };
+  states.push(blockedState, blockedState, { balances: { Ann: { net: 9 } } });
+  fs.chmodSync(curated, 0o555);
+  const blocked = await s.write(3, 'Ann was paid 7.');
+  fs.chmodSync(curated, 0o755);
+  assert.match(blocked.error, /^ingest: /);
+  assert.match(seen[3].message, /Current state:\n\{"balances":\{"Ann":\{"net":0\}\}\}/);
+  assert.equal(seen[3].message, seen[2].message);
+  assert.deepEqual((await s.read('Ann')).memories, [{ seq: 1, text: 'balances Ann: net 0' }]);
+  await s.write(4, 'Ann was paid 9.');
+  assert.deepEqual((await s.read('Ann')).memories, [{ seq: 1, text: 'balances Ann: net 9' }]);
+  // a fold that fails twice loses the write, records it, and leaves the store as it was
+  fail = true;
+  const lost = await s.write(5, 'Cy joined.');
+  assert.match(lost.error, /^ingest: /);
+  assert.equal(lost.usage.cost_usd, 1);
+  assert.equal(seen.length, 7);
+  assert.deepEqual(fs.readdirSync(curated), ['o0001.md']);
+  await s.close();
+  assert.equal(fs.existsSync(s.dir), false);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
 test('the methodology declares every adapter and the sweep before any run', () => {
   const m = JSON.parse(fs.readFileSync(new URL('../../../.ai/repo/benchmarks/memory/methodology.json',
     import.meta.url), 'utf8'));
@@ -1501,4 +1641,147 @@ test('the structured chart offers the budgets the structured store ran at, under
   const html = renderPage(some);
   assert.match(html, /<select id="sbudget"[^>]*><option value="256">256 tokens<\/option><option value="512">512 tokens<\/option><\/select>/);
   assert.match(html, /id="chart-structured" role="img"/);
+});
+
+test('the page carries compiled Tailwind, never a runtime, and refuses to go out without it', async () => {
+  const { CSS_SLOT, compileCss, entryCss, inlineCss } = await import('./css.mjs');
+  const { renderPage } = await import('./page.mjs');
+  const report = JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname),
+    '..', '..', '..', '.ai', 'repo', 'benchmarks', 'memory', 'report.json'), 'utf8'));
+  const html = renderPage(report);
+  assert.ok(html.includes(CSS_SLOT), 'the page leaves one slot for its stylesheet');
+  assert.doesNotMatch(html, /tailwindcss\/browser|cdn\.tailwindcss/, 'no Tailwind runtime');
+  // the entry point: the framework, the Flowbite plugin, and the page as the only source
+  assert.equal(entryCss('/m', '/t/page.html'), '@import "/m/tailwindcss/index.css" source(none);\n'
+    + '@plugin "/m/flowbite/plugin.js";\n@source "/t/page.html";\n');
+  // the stylesheet replaces the slot, and nothing in it can close the element
+  const done = inlineCss(html, '.a{b:c}</style><script>x</script>');
+  assert.ok(done.includes('<style data-tailwind>.a{b:c}<\\/style><script>x</script></style>'));
+  assert.ok(!done.includes(CSS_SLOT));
+  assert.ok(inlineCss(html, '.x{content:"$&"}').includes('.x{content:"$&"}'), 'no replacement pattern is expanded');
+  assert.throws(() => inlineCss('<html></html>', '.a{}'), /no stylesheet slot/);
+  assert.throws(() => inlineCss(html, '  \n'), /stylesheet is empty/);
+  // no CLI: refused, with the remedy
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mb-css-'));
+  assert.throws(() => compileCss(html, { modules: path.join(tmp, 'none') }), /no Tailwind CLI at .*; run: npm ci/);
+  // the CLI is handed the entry point and the page, and its scratch folder is removed after
+  fs.mkdirSync(path.join(tmp, 'mods', '.bin'), { recursive: true });
+  fs.writeFileSync(path.join(tmp, 'mods', '.bin', 'tailwindcss'), '');
+  let seen = null;
+  const css = compileCss('<p class="x">', { modules: path.join(tmp, 'mods'), tmp, run: (bin, args) => {
+    seen = { bin, args, entry: fs.readFileSync(args[1], 'utf8'), page: fs.readFileSync(path.join(path.dirname(args[1]), 'page.html'), 'utf8') };
+    fs.writeFileSync(args[3], '.x{y:z}');
+  } });
+  assert.equal(css, '.x{y:z}');
+  assert.equal(seen.bin, path.join(tmp, 'mods', '.bin', 'tailwindcss'));
+  assert.deepEqual([seen.args[0], seen.args[2], seen.args[4]], ['-i', '-o', '--minify']);
+  assert.equal(seen.page, '<p class="x">');
+  assert.match(seen.entry, /@source ".*page\.html";/);
+  assert.deepEqual(fs.readdirSync(tmp).filter((f) => f.startsWith('memory-bench-css-')), [], 'scratch removed');
+  assert.throws(() => compileCss('<p>', { modules: path.join(tmp, 'mods'), tmp, run: () => { throw new Error('cli failed'); } }), /cli failed/);
+  assert.deepEqual(fs.readdirSync(tmp).filter((f) => f.startsWith('memory-bench-css-')), [], 'scratch removed after a failure');
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+const tailwindModules = process.env.MEMORY_BENCH_NODE_MODULES
+  || path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..', '..', 'node_modules');
+test('the compiled stylesheet styles every Tailwind class the page uses', {
+  skip: fs.existsSync(path.join(tailwindModules, '.bin', 'tailwindcss')) ? false : 'node_modules holds no Tailwind CLI',
+}, async () => {
+  const { compileCss, inlineCss } = await import('./css.mjs');
+  const { renderPage } = await import('./page.mjs');
+  const report = JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname),
+    '..', '..', '..', '.ai', 'repo', 'benchmarks', 'memory', 'report.json'), 'utf8'));
+  const html = renderPage(report);
+  const css = compileCss(html, { modules: tailwindModules });
+  assert.match(css, /^\/\*! tailwindcss v4\.1\.14/);
+  // every class in the markup, the page's own hooks aside, has a rule in the compiled sheet
+  const own = new Set(['num', 'key', 'scroll', 'fig', 'chart', 'frame', 'suite', 'maximize', 'tall']);
+  const classes = new Set([...html.matchAll(/class="([^"$+]+)"/g)].flatMap((m) => m[1].split(/\s+/)).filter(Boolean));
+  const escaped = (c) => c.replace(/[^a-zA-Z0-9_-]/g, (ch) => `\\${ch}`);
+  assert.ok(classes.size > 50);
+  assert.deepEqual([...classes].filter((c) => !own.has(c) && !css.includes(`.${escaped(c)}`)), []);
+  assert.match(inlineCss(html, css), /<style data-tailwind>\/\*! tailwindcss/);
+});
+
+test('the landing explains the benchmark in both languages from the report alone', async () => {
+  const { landing, landingFacts, headlineText, tiles, plural, WORDS } = await import('./landing.mjs');
+  const report = JSON.parse(fs.readFileSync(new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url), 'utf8'));
+  const h = headline(report);
+  const sections = [['sec-summary', 'Summary'], ['sec-differences', 'Differences'], ['sec-unknown', 'Other']];
+  // English: the headline is headline()'s own, word for word
+  const en = headlineText(h, 'en');
+  assert.equal(en.title, h.title);
+  assert.equal(en.finding, h.finding);
+  // Czech: the same figures in Czech words and a decimal comma
+  const cs = headlineText(h, 'cs');
+  assert.match(cs.title, /^Majordomus dosahuje \d+,\d\d.% F1 v end-to-end benchmarku paměti xmemory$/);
+  assert.match(cs.finding, /Strop s celou historií \(1 běh\), který předá celou historii tam, kde adaptér předá nejvýše 256 tokenů,/);
+  assert.match(cs.finding, /což není změřený rozdíl \(párový interval pokrývá nulu\)\. Do rozpočtu se celých vešlo 64.% jeho čtení\.$/);
+  // every verdict and every missing part, in both languages
+  const variant = (patch) => ({ ...h, facts: { ...h.facts, ...patch } });
+  for (const lang of ['en', 'cs']) {
+    const w = WORDS[lang];
+    assert.ok(headlineText(variant({ verdict: 'loss' }), lang).finding.includes(w.loss));
+    assert.ok(headlineText(variant({ verdict: 'gain' }), lang).finding.includes(w.gain));
+    assert.ok(headlineText(variant({ verdict: null, paired: false }), lang).finding.includes(w.none(false)));
+    assert.ok(headlineText(variant({ older_version: 2, current_version: 3 }), lang).finding.includes(w.older(2, 3)));
+    assert.ok(!headlineText(variant({ budget: null }), lang).finding.includes(w.budgetSaid(256)));
+    assert.equal(headlineText(variant({ ceiling: null }), lang).finding, `${h.adapter}, ${w.runs(h.facts.runs)}.`);
+    assert.deepEqual(headlineText({ ...h, facts: null }, lang), { title: w.noTitle, finding: w.noFinding });
+    assert.match(headlineText(variant({ gap: -1.5 }), lang).finding, lang === 'en' ? /1\.50 points lower/ : /o 1,50 bodu méně/);
+  }
+  // the tiles state the same figures in each language, and "not measured" where nothing was
+  const tEn = tiles(h, 'en');
+  assert.ok(tEn.includes(`xmemory reported ${(h.xmemory.f1 * 100).toFixed(2)}\u00a0%, not reproduced here`));
+  assert.ok(tiles(h, 'cs').includes('zde nereprodukováno'));
+  const bare = { ...h, e2e: null, splitwise: null, cost: null, p95: null, p50: null };
+  assert.equal((tiles(bare, 'en').match(/not measured/g) || []).length, 5);
+  assert.equal((tiles(bare, 'cs').match(/neměřeno/g) || []).length, 5);
+  const oneRun = { ...h, e2e: { ...h.e2e, sd: null, budget: null }, splitwise: { ...h.splitwise, errors: 2, reads: 9, held_out: true, strength: 'weak', scenarios: 4, design: 0.5, all: 0.6 } };
+  assert.match(tiles(oneRun, 'en'), /spread not measured over 3 run\(s\)/);
+  assert.match(tiles(oneRun, 'en'), /2 of 9 reads errored and count as wrong; 4 scenarios the design did not study \(their earlier failures/);
+  assert.match(tiles(oneRun, 'en'), /Splitwise accuracy, weakly held-out half/);
+  assert.match(tiles(oneRun, 'cs'), /rozptyl neměřen přes 3 běhy/);
+  assert.match(tiles({ ...oneRun, splitwise: { ...oneRun.splitwise, strength: 'strong' } }, 'cs'), /Přesnost na Splitwise, odložená polovina/);
+  // Czech counts
+  assert.deepEqual([1, 2, 4, 5, 0].map((n) => plural('cs', n, ['a', 'b', 'c'])), ['a', 'b', 'b', 'c', 'c']);
+  assert.deepEqual([1, 2].map((n) => plural('en', n, ['a', 'b', 'c'])), ['a', 'b']);
+  // the facts come from the headline's version: adapters by kind, runs, models, the paper
+  const f = landingFacts(report);
+  const lead = bestMajordomus(report, 'end_to_end');
+  assert.equal(f.version, lead.methodology_version);
+  assert.equal(f.synth, lead.llm.synthesis_model);
+  assert.equal(f.arxiv, '2604.27906');
+  assert.equal(f.reads, Math.round(lead.pooled.reads / lead.run_count));
+  assert.ok(f.kinds.some((k) => k.kind === 'majordomus-assisted' && k.adapters.includes('majordomus-structured-256')));
+  assert.equal(f.adapters, f.kinds.reduce((n, k) => n + k.adapters.length, 0));
+  assert.equal(f.worse, measuredWorse(atVersion(report, lead.methodology_version)).length);
+  const none = landingFacts({ ...report, results: [], published: [] });
+  assert.deepEqual([none.reads, none.synth, none.arxiv, none.adapters, none.lead], [null, null, null, 0, null]);
+  // the landing: crumbs, the hero with what it rests on, navigation over the given sections,
+  // the controls handed in, questions only for sections it knows, links out, and the tour
+  const html = landing(report, { lang: 'en', sections, h, controls: '<span id="ctl"></span>' });
+  assert.ok(html.includes(`<h1>${en.title}</h1>`.replace(/&/g, '&amp;')));
+  assert.match(html, /<li class="[^"]+">3 run\(s\) of the headline adapter<\/li><li class="[^"]+">full history: 1 run\(s\)<\/li><li class="[^"]+">64.% of questions fit 256 tokens whole<\/li>/);
+  assert.ok(html.includes('<span id="ctl"></span>'));
+  for (const [id] of sections) assert.ok(html.includes(`href="#${id}"`), id);
+  assert.ok(html.includes('Is a difference real, or noise?'));
+  assert.ok(!/<span class="block text-xs [^"]+">Other<\/span>/.test(html), 'no question for a section the landing does not know');
+  assert.ok(html.includes('https://arxiv.org/abs/2604.27906'));
+  assert.ok(html.includes(`${report.dataset.url}/tree/${report.dataset.commit}`));
+  assert.ok(html.includes('x-data="benchTour('));
+  assert.ok(html.includes('data-tour-start'));
+  const htmlCs = landing(report, { lang: 'cs', sections, h });
+  assert.match(htmlCs, /Za třicet vteřin/);
+  assert.ok(htmlCs.includes('https://majordomus.dev/cs/'));
+  assert.ok(htmlCs.includes("' z ' + steps.length"));
+  // no sections: no questions block, no differences link; no facts: no badges
+  const plain = landing({ ...report, published: [] }, { h: { ...h, facts: null } });
+  assert.ok(!plain.includes('Questions this page answers'));
+  assert.ok(!plain.includes('aria-label="What the headline figure rests on"'));
+  assert.ok(!plain.includes('arxiv.org'));
+  // an unknown language falls back to English
+  assert.equal(headlineText(h, 'de').title, h.title);
+  assert.ok(landing(report, { lang: 'de', sections, h }).includes('In thirty seconds'));
 });
