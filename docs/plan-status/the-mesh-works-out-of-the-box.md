@@ -250,6 +250,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4327` | shares apps/majordomus-cli/src/capability/builtin with I4972; they may not run concurrently |
 | WARN | `scope_conflict` | `I4577` | shares apps/majordomus-cli/src/commands/offload.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I4577` | shares apps/majordomus-cli/src/offload/host.rs with I4864; they may not run concurrently |
+| WARN | `scope_conflict` | `I4577` | shares apps/majordomus-cli/src/offload/host.rs with I4955; they may not run concurrently |
 | WARN | `scope_conflict` | `I4577` | shares test/cases/4577_a_probe_says_whether_a_host_can_judge_a_top.sh with I4974; they may not run concurrently |
 | WARN | `scope_conflict` | `I4581` | shares docs/MESH.md with I4587; they may not run concurrently |
 | WARN | `scope_conflict` | `I4581` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4622; they may not run concurrently |
