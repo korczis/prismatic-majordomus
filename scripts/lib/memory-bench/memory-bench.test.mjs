@@ -616,6 +616,42 @@ test('the page states only what the report derives, and escapes what it embeds',
   const swAll = errored.results.filter((r) => r.suite === 'splitwise');
   swAll.forEach((r) => { r.budget = { tokens: 1, mean_used: 1, fits_budget_share: 1, rungs: {} }; });
   assert.equal(headline(errored).splitwise, null);
+  // the paired table reads each suite by its primary metric and names it, and marks a
+  // comparison between budgets that differ
+  const pairedHtml = renderPage(report);
+  const row = (c) => {
+    const html = pairedHtml;
+    const cell = `>${esc(c.suite.replace(/_/g, '-'))}</td><td class="py-2 pr-3"><code>${esc(c.a)}</code> − <code>${esc(c.b)}</code>`;
+    const i = html.indexOf(cell);
+    assert.ok(i >= 0 && html.indexOf(cell, i + 1) < 0, `one row for ${c.suite} ${c.a} − ${c.b}`);
+    return html.slice(i, html.indexOf('</tr>', i));
+  };
+  const esc = (v) => String(v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+  const swSplit = report.paired.comparisons.find((c) => c.suite === 'splitwise' && c.f1.excludes_zero && !c.accuracy.excludes_zero);
+  assert.ok(swSplit, 'the recorded report holds a Splitwise pair whose F1 and accuracy disagree');
+  assert.match(row(swSplit), /no measured difference in accuracy/);
+  const e2eSplit = report.paired.comparisons.find((c) => c.suite === 'end_to_end' && !c.f1.excludes_zero && c.accuracy.excludes_zero);
+  if (e2eSplit) assert.match(row(e2eSplit), /no measured difference in F1/);
+  const higher = report.paired.comparisons.find((c) => c.suite === 'splitwise' && c.accuracy.excludes_zero && c.accuracy.difference < 0);
+  assert.match(row(higher), new RegExp(`<code>${esc(higher.b).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</code>`));
+  assert.match(row(higher), / higher in accuracy/);
+  const tokensOf = (suite, label) => report.results.find((r) => r.suite === suite && r.label === label)?.budget?.tokens ?? null;
+  const uneven = report.paired.comparisons.find((c) => tokensOf(c.suite, c.a) && tokensOf(c.suite, c.b) && tokensOf(c.suite, c.a) !== tokensOf(c.suite, c.b));
+  const even = report.paired.comparisons.find((c) => tokensOf(c.suite, c.a) && tokensOf(c.suite, c.a) === tokensOf(c.suite, c.b));
+  assert.match(row(uneven), new RegExp(`unequal budgets, ${tokensOf(uneven.suite, uneven.a)} and ${tokensOf(uneven.suite, uneven.b)} tokens`));
+  assert.doesNotMatch(row(even), /unequal budgets/);
+  // xmemory's figures are named as reported, not reproduced; runs are counted by version
+  const shownPage = renderPage(report);
+  assert.match(shownPage, /xmemory reported [\d.]+.%, not reproduced here/);
+  assert.doesNotMatch(shownPage, /xmemory published [\d]/);
+  const byVersion = (pick) => report.results.filter(pick).reduce((n, r) => n + r.run_count, 0);
+  const cur = byVersion((r) => r.methodology_version === report.methodology_version);
+  const old = byVersion((r) => r.methodology_version !== report.methodology_version);
+  assert.ok(old > 0, 'the recorded runs hold older versions');
+  assert.ok(shownPage.includes(`<code>${cur} under version ${report.methodology_version}, ${old} under other versions, reported apart</code>`));
+  const onlyCurrent = structuredClone(report);
+  onlyCurrent.results = onlyCurrent.results.filter((r) => r.methodology_version === report.methodology_version);
+  assert.ok(renderPage(onlyCurrent).includes(`<code>${cur} under version ${report.methodology_version}</code>`));
   const steps = reproduce(report).split('\n');
   assert.equal(steps[0], 'scripts/memory-bench.mjs fetch');
   for (const r of report.results) {
