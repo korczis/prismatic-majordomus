@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "64e92b02fe5c342cacb8f3b88ad240398b9965765546c237801cbaf20295fcdd",
+    "fingerprint": "b530d300edcc426361dcf711e5f06346f93eed2684eb2d6fd73a835d473660ad",
     "summary": {
-      "total": 4250,
+      "total": 4252,
       "builtin": 235,
-      "declarative": 4015,
+      "declarative": 4017,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 4015
+        "resource": 4017
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 4025
+        "implemented": 4027
       },
       "mcp_tools": 219,
-      "mcp_resources": 4073,
+      "mcp_resources": 4075,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1405,
+        "capabilities": 1407,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "ac62549e589909c702b6d9633cd745b0f421948751a4fcbed5fd061ff0a6a401",
+    "fingerprint": "a3b615ba24134c88e78f98b3e55b48059e5880171ed5f8b7c856ff5e054b37dc",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1405,
+      "issue": 1407,
       "knowledge": 241,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -108563,7 +108563,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 155191
+        "bytes": 155219
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -123177,7 +123177,7 @@
         "path": ".ai/repo/project/issues/I3842.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2703
+        "bytes": 3438
       },
       {
         "uri": "majordomus://issue/I3843",
@@ -128061,7 +128061,29 @@
         "path": ".ai/repo/project/issues/I4927.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3295
+        "bytes": 4527
+      },
+      {
+        "uri": "majordomus://issue/I4965",
+        "kind": "issue",
+        "identity": "I4965",
+        "title": "generate and the pre-commit hook refuse a MAJORDOMUS_SHARE that names another worktree, as the pre-push already does",
+        "description": "majordomus generate, generate --check and the pre-commit generation gate refuse to run when MAJORDOMUS_SHARE names the share directory of another worktree of this repository, naming both paths, exactly as lib/common.sh already refuses for the shell callers (the pre-push), so a commit can never carry artifacts derived from another checkout's share.",
+        "path": ".ai/repo/project/issues/I4965.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2759
+      },
+      {
+        "uri": "majordomus://issue/I4966",
+        "kind": "issue",
+        "identity": "I4966",
+        "title": "A site heading's accessible name is its own text, not \\\"Anchor link for: <slug>\\\"",
+        "description": "Every heading Zola renders on majordomus.dev is announced by assistive technology with its visible text: the anchor that insert_anchor_links adds no longer replaces the heading's accessible name, and a probe of the published copy decides it.",
+        "path": ".ai/repo/project/issues/I4966.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2296
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -145232,7 +145254,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1405
+      "objects": 1407
     },
     {
       "name": "knowledge",
