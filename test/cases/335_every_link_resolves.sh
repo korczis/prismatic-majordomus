@@ -7,7 +7,7 @@
 # class fails with a finding that names the page and the link: an internal path with no file, a
 # fragment its page does not carry, a blob link to an untracked file, a blob link to a directory, a
 # commit outside the published history, a tag that does not exist, a host nothing can decide offline,
-# javascript:, and a bare "#". And a shallow clone refuses to report clean rather than skip what it
+# javascript:, and a bare "#". A source a tracked benchmark record pins is decided; no other is. And a shallow clone refuses to report clean rather than skip what it
 # cannot see.
 #
 # The fixture's topology composes a surface at /ref (ADR 0086): its pages are that surface's own and
@@ -122,6 +122,30 @@ printf '{"schema": "trends/v0", "runs": [{"run_id": 888}]}\n' > "$F/site/data/tr
 expect_finding 10 'FAIL refused .*actions/runs/888: a actions link cannot be decided offline' 'a run named by a series of another schema'
 printf '[{"run_id": 888}]\n' > "$F/site/data/trends.json"
 expect_finding 10 'FAIL refused .*actions/runs/888: a actions link cannot be decided offline' 'a run named by a series with no schema'
+
+# ---------------------------------------------------------------- a cited source, by provenance
+# A benchmark record git tracks (.ai/repo/benchmarks/*/report.json) pins the dataset it ran on, at
+# its commit, and the paper its published figures quote: exactly those addresses are decided
+# (I4975); another tree of the dataset, another paper, or a record git does not track decides none.
+DS=https://github.com/other/datasets; DC=0123456789abcdef0123456789abcdef01234567
+record() {
+  mkdir -p "$F/.ai/repo/benchmarks/memory"
+  printf '{"dataset":{"url":"%s","commit":"%s"},"published":[{"source":"arXiv 2604.27906 v3, table 8"}]}\n' "$DS" "$DC" \
+    > "$F/.ai/repo/benchmarks/memory/report.json"
+  if [ "${1:-}" != untracked ]; then
+    git -C "$F" add .ai && git -C "$F" -c user.name=t -c user.email=t@t commit -qm record
+  fi
+}
+break_with cited "<a href=\"$DS\">d</a><a href=\"$DS/tree/$DC\">t</a><a href=\"https://arxiv.org/abs/2604.27906\">p</a>"
+record; run
+[ "$(cat rc.txt)" = 0 ] || { echo "    the sources a tracked record pins were not decided"; cat out.txt; exit 1; }
+expect_grep '3 cited' out.txt
+break_with citedtree "<a href=\"$DS/tree/master\">x</a>"; record
+expect_finding 10 'FAIL refused .*other/datasets/tree/master is on the forge but not this repository' 'another tree of the cited dataset'
+break_with citedpaper '<a href="https://arxiv.org/abs/2604.00001">x</a>'; record
+expect_finding 10 'FAIL refused .*arxiv\.org cannot be decided offline' 'a paper the record does not quote'
+break_with citeduntracked '<a href="https://arxiv.org/abs/2604.27906">x</a>'; record untracked
+expect_finding 10 'FAIL refused .*arxiv\.org cannot be decided offline' 'a source named only by an untracked record'
 
 # ---------------------------------------------------------------- the composed surface
 fresh composed; run

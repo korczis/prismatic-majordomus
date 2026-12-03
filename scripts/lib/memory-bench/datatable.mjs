@@ -38,7 +38,9 @@ export function shown(key, v, lang = 'en') {
   const n = (x, d = 0) => x.toLocaleString(locale(lang), { minimumFractionDigits: d, maximumFractionDigits: d });
   switch (key) {
     case 'suite': return v.replace(/_/g, '-');
-    case 'f1': case 'accuracy': case 'strict': case 'halluc': case 'fits': return `${n(v * 100, 1)}\u00a0%`;
+    case 'f1': case 'accuracy': case 'strict': case 'halluc': return `${n(v * 100, 1)}\u00a0%`;
+    // a budget that held every history whole selected nothing: said in the cell, not left to a reader
+    case 'fits': return `${n(v * 100, 1)}\u00a0%${v >= 0.99 ? ` (${t(lang, 'data.unselected')})` : ''}`;
     case 'cost': return `$${n(v, 4)}`;
     case 'tokens': case 'p50': case 'p95': return n(Math.round(v));
     case 'version': return `v${v}`;
@@ -50,15 +52,15 @@ export function dataTable(report, lang = 'en') {
   const cols = t(lang, 'data.cols');
   const rows = report.results.map(cells)
     .sort((a, b) => (a.suite < b.suite ? -1 : a.suite > b.suite ? 1 : 0) || (b.f1 ?? -1) - (a.f1 ?? -1));
-  const head = COLUMNS.map((k) => `<th scope="col" class="whitespace-nowrap px-3 py-2${NUMERIC.has(k) ? ' text-right' : ''}" aria-sort="none"><button type="button" class="sort inline-flex items-center gap-1 font-semibold hover:text-[var(--mj-accent)]" data-key="${k}" aria-label="${esc(`${t(lang, 'data.sort')} ${cols[k]}`)}">${esc(cols[k])}<span aria-hidden="true" class="arrow text-[var(--mj-muted)]">\u2195</span></button></th>`).join('');
+  const head = COLUMNS.map((k) => `<th scope="col" class="whitespace-nowrap px-3 py-2${NUMERIC.has(k) ? ' text-right' : ''}" aria-sort="none"><button type="button" data-bench="sort" class="sort inline-flex items-center gap-1 font-semibold hover:text-[var(--mj-accent)]" data-key="${k}" aria-label="${esc(`${t(lang, 'data.sort')} ${cols[k]}`)}">${esc(cols[k])}<span aria-hidden="true" class="arrow text-[var(--mj-muted)]">\u2195</span></button></th>`).join('');
   const body = rows.map((c) => `<tr class="border-b border-[var(--mj-line)] hover:bg-[var(--mj-sunken)] cursor-pointer" tabindex="0" data-suite="${esc(c.suite)}" data-adapter="${esc(c.adapter)}" ${COLUMNS.map((k) => `data-${k}="${esc(c[k] ?? '')}"`).join(' ')}>${COLUMNS.map((k) => `<td class="whitespace-nowrap px-3 py-2${NUMERIC.has(k) ? ' text-right num' : ''}">${k === 'adapter' ? `<code>${esc(c[k])}</code>` : esc(shown(k, c[k], lang))}</td>`).join('')}</tr>`).join('\n');
   return `<div class="flex flex-wrap items-end gap-3 pb-3">
 <div><label for="d-suite" class="block text-sm text-[var(--mj-muted)]">${esc(t(lang, 'data.suite'))}</label>
-<select id="d-suite" class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base"><option value="">${esc(t(lang, 'data.both'))}</option><option value="end_to_end">${esc(t(lang, 'suite.end_to_end'))}</option><option value="splitwise">${esc(t(lang, 'suite.splitwise'))}</option></select></div>
+<select id="d-suite" data-bench="filter-select" class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base"><option value="">${esc(t(lang, 'data.both'))}</option><option value="end_to_end">${esc(t(lang, 'suite.end_to_end'))}</option><option value="splitwise">${esc(t(lang, 'suite.splitwise'))}</option></select></div>
 <div class="grow"><label for="d-q" class="block text-sm text-[var(--mj-muted)]">${esc(t(lang, 'data.filter'))}</label>
-<input id="d-q" type="search" class="w-full rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base" placeholder="${esc(t(lang, 'data.placeholder'))}"></div>
-<button type="button" id="d-csv" class="rounded-lg bg-[var(--mj-accent-fill)] px-3 py-2 text-sm font-medium text-[var(--mj-on-accent)] hover:bg-[var(--mj-accent-strong)]">${esc(t(lang, 'data.csv'))}</button>
-<a id="d-json" class="rounded-lg border border-[var(--mj-line)] px-3 py-2 text-sm font-medium hover:bg-[var(--mj-sunken)]" href="https://github.com/korczis/prismatic-majordomus/raw/master/.ai/repo/benchmarks/memory/report.json" rel="noopener">${esc(t(lang, 'data.json'))}</a>
+<input id="d-q" data-bench="filter-search" type="search" class="w-full rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base" placeholder="${esc(t(lang, 'data.placeholder'))}"></div>
+<button type="button" id="d-csv" data-bench="csv" class="rounded-lg bg-[var(--mj-accent-fill)] px-3 py-2 text-sm font-medium text-[var(--mj-on-accent)] hover:bg-[var(--mj-accent-strong)]">${esc(t(lang, 'data.csv'))}</button>
+<a id="d-json" class="rounded-lg border border-[var(--mj-line)] px-3 py-2 text-sm font-medium hover:bg-[var(--mj-sunken)]" href="https://github.com/korczis/prismatic-majordomus/blob/master/.ai/repo/benchmarks/memory/report.json?raw=1" rel="noopener">${esc(t(lang, 'data.json'))}</a>
 </div>
 <p class="pb-2 text-sm text-[var(--mj-muted)]" id="d-count" data-all="${rows.length}">${esc(t(lang, 'data.shown', rows.length, rows.length))}</p>
 <div class="scroll max-h-[70vh] overflow-y-auto rounded-lg border border-[var(--mj-line)]"><table id="data-table" class="w-full text-sm">

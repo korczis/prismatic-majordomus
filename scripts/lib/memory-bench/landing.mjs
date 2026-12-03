@@ -30,16 +30,33 @@ export const WORDS = {
     runs: (n) => `${n} run(s)`,
     crumbs: ['Majordomus', 'Benchmarks', 'Memory'],
     eyebrow: (repo, commit, v) => `Memory benchmark on ${repo} at ${commit}, methodology ${v}`,
-    title: (f1) => `Majordomus scores ${f1} F1 on the xmemory end-to-end memory benchmark`,
+    // the headline says where Majordomus stands, never a bare score: against the full history and
+    // against the baseline that retrieves under the same budget, each as the paired test measured it
+    title: (budget, ceil, base) => `${budget ? `Within ${budget} tokens, Majordomus is` : 'Majordomus is'} ${ceil}${base}`,
+    pp: (x) => `${x >= 0 ? '+' : '\u2212'}${num('en', Math.abs(x * 100), 2)} pp`,
+    ppAbs: (x) => `${num('en', Math.abs(x * 100), 2)} pp`,
+    ms: (x) => (x < 1 ? 'under 1 ms' : `${Math.round(x).toLocaleString('en-US')} ms`),
+    ceilWords: {
+      none: (d) => `within the noise of the full history (${d})`,
+      loss: (d) => `measurably below the full history (${d})`,
+      gain: (d) => `measurably above the full history (${d})`,
+      unpaired: (d) => `${d} from the full history, with no paired test`,
+      absent: 'measured with no full-history ceiling to compare',
+    },
+    baseWords: {
+      gain: (d, b) => ` and ${d} above ${b} at the same budget`,
+      loss: (d, b) => ` and ${d} below ${b} at the same budget`,
+      none: (d, b) => ` and level with ${b} at the same budget, within the noise (${d})`,
+    },
     noTitle: 'Majordomus has no recorded run on the xmemory end-to-end benchmark',
     noFinding: 'Run the suite to measure it.',
     older: (v, cur) => ` (measured under version ${v}; version ${cur} has no Majordomus result eligible for the headline yet)`,
-    budgetSaid: (b) => `, which hands over the whole history where the adapter hands at most ${b} tokens,`,
-    ceilingSaid: (adapter, runs, older, ceilRuns, budgetSaid, ceil, gap, higher) => `${adapter}, ${runs}${older}. The full-history ceiling (${ceilRuns})${budgetSaid} under the same synthesis and judge reaches ${ceil}, ${gap} points ${higher ? 'higher' : 'lower'}`,
-    loss: ': a measured loss (the paired interval excludes zero), in what retrieval hands over.',
-    gain: ': the adapter is measurably above it (the paired interval excludes zero).',
-    none: (paired) => `, which is no measured difference (${paired ? 'the paired interval covers zero' : 'no paired comparison'}).`,
-    whole: (share) => ` ${share} of its reads fit the budget whole.`,
+    sample: (adapter, runs, older, scenarios, reads, ceilRuns) => `${adapter}, ${runs}${older}${scenarios ? `, on ${scenarios} scenarios and ${reads} reads per run` : ''}${ceilRuns ? `; the full history ${ceilRuns}` : ''}.`,
+    interval: (conf, lo, hi, covers) => ` Against the full history the paired ${conf} interval is [${lo}, ${hi}]${covers ? ', which covers zero: no measured difference.' : ', which excludes zero.'}`,
+    fits: (share, b) => ` On ${share} of the questions the whole history fits ${b} tokens, so nothing had to be selected there.`,
+    tokens: (a, b, share, small, more) => ` Synthesis reads ${a} tokens per read against ${b} for the full history, ${share} ${more ? 'more' : 'fewer'}${small ? ': no meaningful saving at this history size.' : '.'}`,
+    retrieval: (a, p95, b) => ` Retrieval takes ${a} at p50 (p95 ${p95}); the full history takes ${b}.`,
+    unselected: (list) => ` ${list} held every history whole and selected nothing: their scores are the full history's, not selection's.`,
     rests: 'What the headline figure rests on',
     badgeRuns: (n) => `${n} run(s) of the headline adapter`,
     badgeCeil: (n) => `full history: ${n} run(s)`,
@@ -57,6 +74,12 @@ export const WORDS = {
       cost: 'Cost per correct answer', costNote: 'synthesis and model-assisted writes; the judge excluded',
       p95: 'Read latency p95', p95Note: (p50) => `p50 ${p50}, retrieval plus synthesis`,
       ms: (x) => `${Math.round(x).toLocaleString('en-US')} ms`,
+      gap: 'Against the full history (F1)',
+      gapNote: (lo, hi, covers) => `paired interval [${lo}, ${hi}]${covers ? ': covers zero, no measured difference' : ': excludes zero'}`,
+      unpaired: 'no paired test against the full history', noCeiling: 'no full-history run to compare',
+      tokens: 'Synthesis input per read (tokens)',
+      tokensNote: (ceil, share, small, more) => `full history ${ceil}, ${share} ${more ? 'more' : 'fewer'}${small ? ': no meaningful saving at this history size' : ''}`,
+      retrieval: 'Retrieval p50', retrievalNote: (ceil) => `full history ${ceil}: nothing to search`,
     },
     intro: 'In thirty seconds',
     what: 'What is measured',
@@ -94,16 +117,31 @@ export const WORDS = {
     runs: (n) => `${n} ${plural('cs', n, ['běh', 'běhy', 'běhů'])}`,
     crumbs: ['Majordomus', 'Benchmarky', 'Paměť'],
     eyebrow: (repo, commit, v) => `Benchmark paměti nad ${repo} v commitu ${commit}, metodika ${v}`,
-    title: (f1) => `Majordomus dosahuje ${f1} F1 v end-to-end benchmarku paměti xmemory`,
+    title: (budget, ceil, base) => `${budget ? `V rozpočtu ${budget} tokenů je Majordomus` : 'Majordomus je'} ${ceil}${base}`,
+    pp: (x) => `${x >= 0 ? '+' : '\u2212'}${num('cs', Math.abs(x * 100), 2)} p. b.`,
+    ppAbs: (x) => `${num('cs', Math.abs(x * 100), 2)} p. b.`,
+    ms: (x) => (x < 1 ? 'méně než 1 ms' : `${Math.round(x).toLocaleString('cs-CZ')} ms`),
+    ceilWords: {
+      none: (d) => `v šumu celé historie (${d})`,
+      loss: (d) => `změřeně pod celou historií (${d})`,
+      gain: (d) => `změřeně nad celou historií (${d})`,
+      unpaired: (d) => `${d} od celé historie, bez párového testu`,
+      absent: 'změřen bez stropu celé historie ke srovnání',
+    },
+    baseWords: {
+      gain: (d, b) => ` a o ${d} nad ${b} při stejném rozpočtu`,
+      loss: (d, b) => ` a o ${d} pod ${b} při stejném rozpočtu`,
+      none: (d, b) => ` a vyrovnaný s ${b} při stejném rozpočtu, v šumu (${d})`,
+    },
     noTitle: 'Majordomus zatím nemá zaznamenaný běh v end-to-end benchmarku xmemory',
     noFinding: 'Spusťte sadu a změřte ji.',
     older: (v, cur) => ` (změřeno ve verzi ${v}; verze ${cur} zatím nemá výsledek Majordomu způsobilý pro titulek)`,
-    budgetSaid: (b) => `, který předá celou historii tam, kde adaptér předá nejvýše ${b} tokenů,`,
-    ceilingSaid: (adapter, runs, older, ceilRuns, budgetSaid, ceil, gap, higher) => `${adapter}, ${runs}${older}. Strop s celou historií (${ceilRuns})${budgetSaid} dosahuje se stejnou syntézou i soudcem ${ceil}, o ${gap} bodu ${higher ? 'víc' : 'méně'}`,
-    loss: ': změřená ztráta (párový interval vylučuje nulu) v tom, co vyhledávání předá.',
-    gain: ': adaptér je změřeně nad ním (párový interval vylučuje nulu).',
-    none: (paired) => `, což není změřený rozdíl (${paired ? 'párový interval pokrývá nulu' : 'žádné párové srovnání'}).`,
-    whole: (share) => ` Do rozpočtu se celých vešlo ${share} jeho čtení.`,
+    sample: (adapter, runs, older, scenarios, reads, ceilRuns) => `${adapter}, ${runs}${older}${scenarios ? `, na ${scenarios} scénářích a ${reads} čteních za běh` : ''}${ceilRuns ? `; celá historie ${ceilRuns}` : ''}.`,
+    interval: (conf, lo, hi, covers) => ` Proti celé historii je párový ${conf} interval [${lo}, ${hi}]${covers ? ', pokrývá nulu: žádný změřený rozdíl.' : ', vylučuje nulu.'}`,
+    fits: (share, b) => ` U ${share} otázek se celá historie vejde do ${b} tokenů, takže se tam nemuselo nic vybírat.`,
+    tokens: (a, b, share, small, more) => ` Syntéza čte ${a} tokenů na čtení proti ${b} u celé historie, o ${share} ${more ? 'víc' : 'méně'}${small ? ': při této velikosti historie žádná podstatná úspora.' : '.'}`,
+    retrieval: (a, p95, b) => ` Vyhledání trvá ${a} v mediánu (p95 ${p95}); celá historie ${b}.`,
+    unselected: (list) => ` ${list} pojaly každou historii celou a nic nevybraly: jejich skóre patří celé historii, ne výběru.`,
     rests: 'Na čem titulní číslo stojí',
     badgeRuns: (n) => `${n} ${plural('cs', n, ['běh', 'běhy', 'běhů'])} titulního adaptéru`,
     badgeCeil: (n) => `celá historie: ${n} ${plural('cs', n, ['běh', 'běhy', 'běhů'])}`,
@@ -121,6 +159,12 @@ export const WORDS = {
       cost: 'Cena za správnou odpověď', costNote: 'syntéza a zápisy s pomocí modelu; bez soudce',
       p95: 'Latence čtení p95', p95Note: (p50) => `p50 ${p50}, vyhledání plus syntéza`,
       ms: (x) => `${Math.round(x).toLocaleString('cs-CZ')} ms`,
+      gap: 'Proti celé historii (F1)',
+      gapNote: (lo, hi, covers) => `párový interval [${lo}, ${hi}]${covers ? ': pokrývá nulu, žádný změřený rozdíl' : ': vylučuje nulu'}`,
+      unpaired: 'bez párového testu proti celé historii', noCeiling: 'žádný běh celé historie ke srovnání',
+      tokens: 'Vstup syntézy na čtení (tokeny)',
+      tokensNote: (ceil, share, small, more) => `celá historie ${ceil}, o ${share} ${more ? 'víc' : 'méně'}${small ? ': při této velikosti historie žádná podstatná úspora' : ''}`,
+      retrieval: 'Vyhledání, medián', retrievalNote: (ceil) => `celá historie ${ceil}: nic se nehledá`,
     },
     intro: 'Za třicet vteřin',
     what: 'Co se měří',
@@ -157,18 +201,39 @@ export const WORDS = {
 const words = (lang) => WORDS[lang] ?? WORDS.en;
 
 // The headline's title and finding in a language, from the facts headline() derived.
+// Below this share of synthesis input saved against the full history, the page says there is no
+// meaningful saving rather than quoting a percentage that reads as one.
+export const SAVING_THRESHOLD = 0.10;
+
+// The heading and the sentence under it, from the headline's facts alone. The heading is never
+// the adapter's score by itself: it says where Majordomus stands against the full history and the
+// baseline at the same budget, as the paired test measured each, so it can say Majordomus is worse.
 export function headlineText(h, lang = 'en') {
   const w = words(lang);
   const f = h.facts;
   if (!f) return { title: w.noTitle, finding: w.noFinding };
-  const title = w.title(w.pct(f.f1));
+  const v = f.versus;
+  const ceil = f.ceiling == null ? w.ceilWords.absent
+    : v ? w.ceilWords[f.verdict ?? 'none'](w.pp(v.difference))
+      : w.ceilWords.unpaired(w.pp(-f.gap / 100));
+  const b = f.base;
+  const base = b?.verdict ? w.baseWords[b.verdict](b.verdict === 'none' ? w.pp(b.difference) : w.ppAbs(b.difference), b.label) : '';
+  const title = w.title(f.budget, ceil, base);
   const older = f.older_version == null ? '' : w.older(f.older_version, f.current_version);
-  if (f.ceiling == null) return { title, finding: `${h.adapter}, ${w.runs(f.runs)}${older}.` };
-  const budgetSaid = f.budget ? w.budgetSaid(f.budget) : '';
-  const finding = w.ceilingSaid(h.adapter, w.runs(f.runs), older, w.runs(f.ceiling_runs), budgetSaid, w.pct(f.ceiling),
-    num(lang, Math.abs(f.gap), 2), f.gap >= 0)
-    + (f.verdict === 'loss' ? w.loss : f.verdict === 'gain' ? w.gain : w.none(f.paired))
-    + (f.fits != null && f.budget ? w.whole(w.pct(f.fits, 0)) : '');
+  let finding = w.sample(h.adapter, w.runs(f.runs), older, f.scenarios, f.reads, f.ceiling == null ? null : w.runs(f.ceiling_runs));
+  if (v?.ci) {
+    const conf = f.confidence == null ? '' : w.pct(f.confidence, 0);
+    finding += w.interval(conf, w.pp(v.ci[0]), w.pp(v.ci[1]), v.ci[0] <= 0 && v.ci[1] >= 0);
+  }
+  if (f.fits != null && f.budget && f.fits > 0) finding += w.fits(w.pct(f.fits, 0), f.budget);
+  if (f.saving != null) {
+    finding += w.tokens(num(lang, f.tokens, 0), num(lang, f.ceiling_tokens, 0), w.pct(Math.abs(f.saving), 1),
+      f.saving < SAVING_THRESHOLD, f.saving < 0);
+  }
+  if (f.retrieval != null && f.ceiling_retrieval != null) {
+    finding += w.retrieval(w.ms(f.retrieval), w.ms(f.retrieval_p95 ?? f.retrieval), w.ms(f.ceiling_retrieval));
+  }
+  if (f.unselected?.length) finding += w.unselected(f.unselected.join(', '));
   return { title, finding };
 }
 
@@ -191,8 +256,18 @@ export function tiles(h, lang = 'en') {
   const swNote = sw ? w.runs(sw.runs) + (sw.errors ? t.errored(sw.errors, sw.reads) : '')
     + (sw.held_out ? t.halves(sw.scenarios, sw.strength === 'weak', p(sw.design), p(sw.all)) : '')
     + t.xmemory(p(h.xmemory.accuracy, 1)) : '';
+  const f = h.facts;
+  const v = f?.versus;
+  const gapNote = v?.ci ? t.gapNote(w.pp(v.ci[0]), w.pp(v.ci[1]), v.ci[0] <= 0 && v.ci[1] >= 0)
+    : f?.ceiling != null ? t.unpaired : t.noCeiling;
+  const tokNote = f?.saving != null
+    ? t.tokensNote(num(lang, f.ceiling_tokens, 0), w.pct(Math.abs(f.saving), 1), f.saving < SAVING_THRESHOLD, f.saving < 0) : t.noCeiling;
   return [
-    tile(t.e2e, e ? `${num(lang, e.f1 * 100, 2)} %` : w.notMeasured, e2eNote, true),
+    tile(t.gap, v ? w.pp(v.difference) : w.notMeasured, gapNote, true),
+    tile(t.e2e, e ? `${num(lang, e.f1 * 100, 2)} %` : w.notMeasured, e2eNote),
+    tile(t.tokens, f?.tokens != null ? num(lang, f.tokens, 0) : w.notMeasured, tokNote),
+    tile(t.retrieval, f?.retrieval != null ? w.ms(f.retrieval) : w.notMeasured,
+      f?.ceiling_retrieval != null ? t.retrievalNote(w.ms(f.ceiling_retrieval)) : t.noCeiling),
     tile(t.sw(Boolean(sw?.held_out), sw?.strength === 'weak'), sw ? p(sw.accuracy) : w.notMeasured, swNote),
     tile(t.cost, h.cost == null ? w.notMeasured : `$${h.cost.toFixed(4)}`, t.costNote),
     tile(t.p95, ms(h.p95), t.p95Note(ms(h.p50))),
@@ -269,8 +344,8 @@ export function landing(report, { lang = 'en', sections = [], h, controls = '' }
     ...(hf.fits != null && hf.budget ? [w.badgeFit(w.pct(hf.fits, 0), hf.budget)] : [])] : [];
   const asked = sections.filter(([id]) => w.ask[id]);
   const steps = sections.map(([id, label]) => ({ id, title: label, text: w.ask[id] ?? '' }));
-  const navLink = ([id, name]) => `<li class="shrink-0"><a href="#${esc(id)}" @click.prevent="document.getElementById('${esc(id)}').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })" class="block rounded-lg px-3 py-1.5 hover:bg-[var(--mj-sunken)]" :class="$store.bench.section === '${esc(id)}' ? 'bg-[var(--mj-sunken)] font-semibold' : ''" :aria-current="$store.bench.section === '${esc(id)}' ? 'true' : null">${esc(name)}</a></li>`;
-  const suiteButton = (s, edge) => `<button type="button" data-suite="${s}" @click="$store.bench.setSuite('${s}')" :aria-pressed="$store.bench.suite === '${s}'" :class="$store.bench.suite === '${s}' ? 'bg-[var(--mj-accent-fill)] border-[var(--mj-accent-fill)] text-[var(--mj-on-accent)]' : 'border-[var(--mj-line)]'" class="suite ${edge} border px-4 py-2 text-sm font-medium">${esc(w.suites[s])}</button>`;
+  const navLink = ([id, name]) => `<li class="shrink-0"><a href="#${esc(id)}" data-bench="nav-link" @click.prevent="document.getElementById('${esc(id)}').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })" class="block rounded-lg px-3 py-1.5 hover:bg-[var(--mj-sunken)]" :class="$store.bench.section === '${esc(id)}' ? 'bg-[var(--mj-sunken)] font-semibold' : ''" :aria-current="$store.bench.section === '${esc(id)}' ? 'true' : null">${esc(name)}</a></li>`;
+  const suiteButton = (s, edge) => `<button type="button" data-bench="suite" data-suite="${s}" @click="$store.bench.setSuite('${s}')" :aria-pressed="$store.bench.suite === '${s}'" :class="$store.bench.suite === '${s}' ? 'bg-[var(--mj-accent-fill)] border-[var(--mj-accent-fill)] text-[var(--mj-on-accent)]' : 'border-[var(--mj-line)]'" class="suite ${edge} border px-4 py-2 text-sm font-medium">${esc(w.suites[s])}</button>`;
   const chip = (k) => `<li class="flex items-start gap-3 rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-3">
 <span aria-hidden="true" class="mt-1 inline-block h-3 w-3 shrink-0 rounded-sm ${SWATCH[k.slot]}"></span>
 <div><p class="text-sm font-semibold">${esc(w.kinds[k.kind])} <span class="font-normal text-[var(--mj-muted)]">(${k.adapters.length})</span></p>
@@ -284,7 +359,7 @@ export function landing(report, { lang = 'en', sections = [], h, controls = '' }
 <p class="max-w-3xl text-lg text-[var(--mj-body)]">${esc(finding)}</p>
 ${badges.length ? `<ul class="flex flex-wrap gap-2" aria-label="${esc(w.rests)}">${badges.map((b) => `<li class="rounded-md bg-[var(--mj-sunken)] px-2.5 py-1 text-xs font-medium">${esc(b)}</li>`).join('')}</ul>` : ''}
 <div class="flex flex-wrap gap-3">
-<button type="button" data-tour-start @click="$dispatch('bench-tour', { from: $el })" class="rounded-lg bg-[var(--mj-accent-fill)] px-5 py-2.5 text-sm font-medium text-[var(--mj-on-accent)] focus:outline-none focus:ring-4 focus:ring-[var(--mj-line)]">${esc(w.tour)}</button>
+<button type="button" data-bench="tour-start" data-tour-start @click="$dispatch('bench-tour', { from: $el })" class="rounded-lg bg-[var(--mj-accent-fill)] px-5 py-2.5 text-sm font-medium text-[var(--mj-on-accent)] focus:outline-none focus:ring-4 focus:ring-[var(--mj-line)]">${esc(w.tour)}</button>
 <a href="${esc(`${REPOSITORY}/blob/master/docs/MEMORY-BENCHMARK.md`)}" class="rounded-lg border border-[var(--mj-line)] px-5 py-2.5 text-sm font-medium hover:bg-[var(--mj-sunken)]">${esc(w.method)}</a>
 <a href="${esc(`${REPOSITORY}/blob/master/.ai/repo/benchmarks/memory/report.json`)}" class="rounded-lg border border-[var(--mj-line)] px-5 py-2.5 text-sm font-medium hover:bg-[var(--mj-sunken)]">${esc(w.data)}</a>
 </div>
@@ -318,18 +393,18 @@ ${card(w.counts, w.countsText(f.worse), sections.some(([id]) => id === 'sec-diff
 ${asked.length ? `<div><h3 class="text-base font-semibold">${esc(w.questions)}</h3>
 <ol class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">${asked.map(([id, label], i) => `<li><a href="#${esc(id)}" class="flex h-full items-start gap-3 rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-3 hover:bg-[var(--mj-sunken)]"><span class="num text-sm font-semibold text-[var(--mj-muted)]">${i + 1}</span><span><span class="block text-sm font-medium">${esc(w.ask[id])}</span><span class="block text-xs text-[var(--mj-muted)]">${esc(label)}</span></span></a></li>`).join('')}</ol></div>` : ''}
 </section>
-<div x-data="benchTour(${esc(JSON.stringify(steps))})" @bench-tour.window="start($event.detail.from)" @keydown.escape.window="open && close()">
+<div data-bench="tour" x-data="benchTour(${esc(JSON.stringify(steps))})" @bench-tour.window="start($event.detail.from)" @keydown.escape.window="open && close()">
 <template x-if="open"><div role="dialog" aria-modal="false" aria-labelledby="tour-title" class="fixed bottom-4 right-4 z-50 w-[min(26rem,calc(100vw-2rem))] rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-4 shadow-lg">
 <div class="flex items-start justify-between gap-3">
 <p id="tour-title" class="font-semibold" x-text="steps[i] && steps[i].title"></p>
-<button type="button" @click="close()" class="rounded-lg px-2 text-[var(--mj-muted)] hover:bg-[var(--mj-sunken)]" aria-label="${esc(w.close)}">×</button>
+<button type="button" data-bench="tour-close" @click="close()" class="rounded-lg px-2 text-[var(--mj-muted)] hover:bg-[var(--mj-sunken)]" aria-label="${esc(w.close)}">×</button>
 </div>
 <p id="tour-text" class="mt-1 text-sm text-[var(--mj-body)]" x-text="steps[i] && steps[i].text"></p>
 <div class="mt-3 flex items-center justify-between gap-2">
 <span class="text-xs text-[var(--mj-muted)] num" x-text="(i + 1) + ' ${esc(w.of)} ' + steps.length"></span>
 <div class="flex gap-2">
-<button type="button" @click="go(i - 1)" :disabled="i === 0" class="rounded-lg border border-[var(--mj-line)] px-3 py-1.5 text-sm disabled:opacity-50">${esc(w.prev)}</button>
-<button type="button" x-ref="next" @click="i + 1 < steps.length ? go(i + 1) : close()" class="rounded-lg bg-[var(--mj-accent-fill)] px-3 py-1.5 text-sm font-medium text-[var(--mj-on-accent)]" x-text="i + 1 < steps.length ? '${esc(w.next)}' : '${esc(w.done)}'"></button>
+<button type="button" data-bench="tour-prev" @click="go(i - 1)" :disabled="i === 0" class="rounded-lg border border-[var(--mj-line)] px-3 py-1.5 text-sm disabled:opacity-50">${esc(w.prev)}</button>
+<button type="button" data-bench="tour-next" x-ref="next" @click="i + 1 < steps.length ? go(i + 1) : close()" class="rounded-lg bg-[var(--mj-accent-fill)] px-3 py-1.5 text-sm font-medium text-[var(--mj-on-accent)]" x-text="i + 1 < steps.length ? '${esc(w.next)}' : '${esc(w.done)}'"></button>
 </div></div></div></template></div>
 <script>${TOUR}</script>
 <style>.toured{outline:3px solid var(--mj-accent);outline-offset:6px;border-radius:.5rem}</style>`;

@@ -5,7 +5,19 @@
 // the reads behind it. Nothing here states a figure: the figures come from the report, and
 // these words say how to read them.
 
+import fs from 'node:fs';
 import { LANGS } from './i18n.mjs';
+
+// The site's own declarations, read where they live: each language's Open Graph locale
+// (site/i18n/languages.json) and the social card every page of the site shares, its type and
+// size read from the PNG's header, so a preview names what it will receive.
+const SITE_DIR = new URL('../../../site/', import.meta.url);
+export const LOCALES = JSON.parse(fs.readFileSync(new URL('i18n/languages.json', SITE_DIR), 'utf8')).locales;
+export const CARD = (() => {
+  const png = fs.readFileSync(new URL('static/images/social-card.png', SITE_DIR));
+  if (png.toString('latin1', 12, 16) !== 'IHDR') throw new Error('site/static/images/social-card.png is not a PNG');
+  return { path: '/images/social-card.png', type: 'image/png', width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
+})();
 
 export { LANGS };
 export const SITE = 'https://majordomus.dev';
@@ -375,7 +387,7 @@ ${formal ? part(u.formal, formal, 'scientific') : ''}
 export function glossary(lang = 'en') {
   return `<div id="glossary-accordion" data-accordion="collapse">${Object.keys(TERMS).map((key, i) => {
     const [name, text] = pick(lang, TERMS[key]);
-    return `<h3 id="${termId(key)}" class="rounded-lg"><button type="button" class="flex w-full items-center justify-between gap-3 border-b border-[var(--mj-line)] py-3 text-left font-medium" data-accordion-target="#g-b-${i}" aria-expanded="false" aria-controls="g-b-${i}"><span>${esc(name)}</span><span aria-hidden="true">+</span></button></h3>
+    return `<h3 id="${termId(key)}" class="rounded-lg"><button type="button" data-bench="accordion" class="flex w-full items-center justify-between gap-3 border-b border-[var(--mj-line)] py-3 text-left font-medium" data-accordion-target="#g-b-${i}" aria-expanded="false" aria-controls="g-b-${i}"><span>${esc(name)}</span><span aria-hidden="true">+</span></button></h3>
 <div id="g-b-${i}" class="hidden" aria-labelledby="${termId(key)}"><p class="py-3 text-sm text-[var(--mj-body)]">${esc(text)}</p><p class="pb-3 text-sm"><a class="term-page font-medium text-[var(--mj-accent)] underline underline-offset-2" href="terms/${termId(key).replace(/^g-/, '')}.html">${esc(pick(lang, UI).termPage)} \u2192</a></p></div>`;
   }).join('\n')}</div>`;
 }
@@ -406,7 +418,7 @@ export function headMeta(report, { title, description, lang = 'en', themeKey = '
     variableMeasured: ['Compatible micro F1', 'Accuracy', 'Strict accuracy', 'Hallucination rate',
       'Cost per correct answer', 'Read latency p50 and p95'],
     distribution: [{ '@type': 'DataDownload', encodingFormat: 'application/json',
-      contentUrl: `${RUNS.replace('/tree/', '/raw/')}/report.json` }],
+      contentUrl: `${RUNS.replace('/tree/', '/blob/')}/report.json?raw=1` }],
   };
   const meta = (k, v, attr = 'name') => `<meta ${attr}="${k}" content="${esc(v)}">`;
   return [
@@ -417,13 +429,21 @@ export function headMeta(report, { title, description, lang = 'en', themeKey = '
     `<link rel="alternate" hreflang="x-default" href="${canonicalOf('en', path)}">`,
     meta('og:type', 'article', 'property'),
     meta('og:site_name', 'Majordomus', 'property'),
-    meta('og:locale', lang === 'cs' ? 'cs_CZ' : 'en_US', 'property'),
+    meta('og:locale', LOCALES[lang], 'property'),
+    ...LANGS.filter((l) => l !== lang).map((l) => meta('og:locale:alternate', LOCALES[l], 'property')),
     meta('og:title', title, 'property'),
     meta('og:description', said, 'property'),
     meta('og:url', canonical, 'property'),
-    meta('twitter:card', 'summary'),
+    meta('og:image', `${SITE}${CARD.path}`, 'property'),
+    meta('og:image:type', CARD.type, 'property'),
+    meta('og:image:width', String(CARD.width), 'property'),
+    meta('og:image:height', String(CARD.height), 'property'),
+    meta('og:image:alt', title, 'property'),
+    meta('twitter:card', 'summary_large_image'),
     meta('twitter:title', title),
     meta('twitter:description', said),
+    meta('twitter:image', `${SITE}${CARD.path}`),
+    meta('twitter:image:alt', title),
     '<meta name="color-scheme" content="light dark">',
     '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">',
     '<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111827">',
@@ -437,12 +457,12 @@ export function headMeta(report, { title, description, lang = 'en', themeKey = '
 // under the hood) or scientific (the definitions); remembered, and in the address.
 export function depthSwitch(lang = 'en') {
   const u = ui(lang);
-  return `<div class="inline-flex rounded-lg border border-[var(--mj-line)] text-sm" role="group" aria-label="${esc(u.depth)}">${['plain', 'technical', 'scientific'].map((d) => `<button type="button" data-depth-set="${d}" class="px-2.5 py-1.5 first:rounded-s-lg last:rounded-e-lg hover:bg-[var(--mj-sunken)] aria-pressed:bg-[var(--mj-accent-soft)] aria-pressed:font-semibold" aria-pressed="false">${esc(u[d])}</button>`).join('')}</div>`;
+  return `<div class="inline-flex rounded-lg border border-[var(--mj-line)] text-sm" role="group" aria-label="${esc(u.depth)}">${['plain', 'technical', 'scientific'].map((d) => `<button type="button" data-bench="depth" data-depth-set="${d}" class="px-2.5 py-1.5 first:rounded-s-lg last:rounded-e-lg hover:bg-[var(--mj-sunken)] aria-pressed:bg-[var(--mj-accent-soft)] aria-pressed:font-semibold" aria-pressed="false">${esc(u[d])}</button>`).join('')}</div>`;
 }
 
 export function themeToggle(lang = 'en') {
   const u = ui(lang);
-  const b = (mode, label, edge) => `<button type="button" data-theme-set="${mode}" class="theme-set border border-[var(--mj-line)] px-3 py-1.5 text-sm font-medium hover:bg-[var(--mj-sunken)]${edge}" aria-pressed="false">${esc(label)}</button>`;
+  const b = (mode, label, edge) => `<button type="button" data-bench="theme" data-theme-set="${mode}" class="theme-set border border-[var(--mj-line)] px-3 py-1.5 text-sm font-medium hover:bg-[var(--mj-sunken)]${edge}" aria-pressed="false">${esc(label)}</button>`;
   return `<div class="inline-flex shadow-xs" role="group" aria-label="${esc(u.theme)}">${b('system', u.system, ' rounded-s-lg')}${b('light', u.light, '')}${b('dark', u.dark, ' rounded-e-lg')}</div>`;
 }
 

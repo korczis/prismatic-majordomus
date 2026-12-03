@@ -45,7 +45,9 @@ const exists = async (from, href) => {
 let pages = 0, charts = 0, links = 0;
 try {
   for (const lang of LANGS) {
-    const base = lang === 'en' ? dir : join(dir, `${lang}/`);
+    // another language: beside the English pages in a file pair, under /<lang>/ on a site
+    const base = lang === 'en' ? dir
+      : remote ? new URL(`/${lang}${new URL(dir).pathname}`, dir).href : join(dir, `${lang}/`);
     const files = ['index.html', ...Object.keys(TERMS).map((k) => `${termSlug(k)}.html`)];
     for (const f of files) {
       const file = join(base, TERM_DIR, f);

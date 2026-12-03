@@ -553,17 +553,21 @@ test('the page states only what the report derives, and escapes what it embeds',
   const cpair = ceilPair(report);
   const e2eText = (r) => story(r).find((x) => x.id === 'end-to-end').text;
   if (!cpair.f1.excludes_zero) {
-    assert.match(h.finding, /points higher, which is no measured difference \(the paired interval covers zero\)\. \d+.% of its reads fit the budget whole\.$/);
+    assert.match(h.title, /within the noise of the full history \(\u2212\d+\.\d\d pp\)/);
+    assert.match(h.finding, /Against the full history the paired 95.% interval is \[[^\]]+\], which covers zero: no measured difference\./);
+    assert.match(h.finding, /On \d+.% of the questions the whole history fits \d+ tokens, so nothing had to be selected there\./);
     assert.match(e2eText(report), /points more: no measured difference, paired /);
   }
   const lossy = structuredClone(report);
   const lp = ceilPair(lossy);
   const s1 = lp.a === best.label ? -1 : 1;
   lp.f1 = { ...lp.f1, difference: 0.02 * s1, ci: s1 < 0 ? [-0.03, -0.01] : [0.01, 0.03], excludes_zero: true };
-  assert.match(headline(lossy).finding, /: a measured loss \(the paired interval excludes zero\), in what retrieval hands over\./);
+  assert.match(headline(lossy).title, /measurably below the full history \(\u22122\.00 pp\)/);
+  assert.match(headline(lossy).finding, /\[\u22123\.00 pp, \u22121\.00 pp\], which excludes zero\./);
   assert.match(e2eText(lossy), /points more: a measured loss, paired \u2212/);
   const unpaired = { ...report, paired: { comparisons: report.paired.comparisons.filter((c) => c !== cpair) } };
-  assert.match(headline(unpaired).finding, /, which is no measured difference \(no paired comparison\)\./);
+  assert.match(headline(unpaired).title, /pp from the full history, with no paired test/);
+  assert.doesNotMatch(headline(unpaired).finding, /paired 95.% interval/);
   assert.match(e2eText(unpaired), /points more: no measured difference, no paired comparison\./);
   // above its ceiling, with a measured gain: the direction is said, never a loss
   const above = structuredClone(report);
@@ -574,7 +578,7 @@ test('the page states only what the report derives, and escapes what it embeds',
   const ap = ceilPair(above);
   const s2 = ap.a === ab.label ? 1 : -1;
   ap.f1 = { ...ap.f1, difference: 0.02 * s2, ci: s2 > 0 ? [0.01, 0.03] : [-0.03, -0.01], excludes_zero: true };
-  assert.match(headline(above).finding, /2\.00 points lower: the adapter is measurably above it \(the paired interval excludes zero\)\./);
+  assert.match(headline(above).title, /measurably above the full history \(\+2\.00 pp\)/);
   assert.match(e2eText(above), /2\.00 points less: a measured gain for the adapter, paired \+2\.00/);
   assert.equal(versusCeiling(above, ab, abCeil).verdict, 'gain');
   // a ceiling under another synthesis or judge is no ceiling of this result
@@ -759,7 +763,8 @@ test('the story states the report\'s figures, and names where Majordomus is meas
   // the ceiling's gap is said to be between unequal budgets, in the header and the story
   // and how many runs the ceiling rests on, which may be fewer than the adapter's
   const hc = headline(report);
-  assert.match(hc.finding, new RegExp(`The full-history ceiling \\(${hc.facts.ceiling_runs} run\\(s\\)\\), which hands over the whole history where the adapter hands at most \\d+ tokens, under the same`));
+  assert.ok(hc.finding.includes(`; the full history ${hc.facts.ceiling_runs} run(s).`), hc.finding);
+  assert.match(hc.title, /^Within \d+ tokens, Majordomus is /);
   assert.match(s.map((x) => x.text).join(' '), /Handing over the whole history, no budget against its \d+ tokens, scores/);
   assert.match(s.map((x) => x.text).join(' '), /Majordomus minus BM25 in micro F1 is /);
   // accuracy is drawn over every read: an errored read counts wrong in the curves too
@@ -906,7 +911,8 @@ test('the headline is the current methodology\'s, even when an older one scored 
   assert.equal(h.version, v + 1);
   assert.equal(h.older, null);
   assert.equal(h.splitwise.accuracy, 0.5);
-  assert.match(h.finding, /reaches 99\.00.%/);
+  assert.equal(h.facts.ceiling, 0.99);
+  assert.match(h.title, /the full history/);
   assert.ok(renderPage(fixture).includes(`<h1>${h.title}</h1>`));
   // the current version without a Majordomus run: the newest older version, and the page says so
   const pending = { ...report, methodology_version: v + 1 };
@@ -1837,7 +1843,7 @@ test('the compiled stylesheet styles every Tailwind class the page uses', {
 });
 
 test('the landing explains the benchmark in both languages from the report alone', async () => {
-  const { landing, landingFacts, headlineText, tiles, plural, WORDS } = await import('./landing.mjs');
+  const { landing, landingFacts, headlineText, tiles, plural, WORDS, SAVING_THRESHOLD } = await import('./landing.mjs');
   const report = JSON.parse(fs.readFileSync(new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url), 'utf8'));
   const h = headline(report);
   const sections = [['sec-summary', 'Summary'], ['sec-differences', 'Differences'], ['sec-unknown', 'Other']];
@@ -1847,22 +1853,52 @@ test('the landing explains the benchmark in both languages from the report alone
   assert.equal(en.finding, h.finding);
   // Czech: the same figures in Czech words and a decimal comma
   const cs = headlineText(h, 'cs');
-  assert.match(cs.title, /^Majordomus dosahuje \d+,\d\d.% F1 v end-to-end benchmarku paměti xmemory$/);
-  assert.match(cs.finding, /Strop s celou historií \(1 běh\), který předá celou historii tam, kde adaptér předá nejvýše 256 tokenů,/);
-  assert.match(cs.finding, /což není změřený rozdíl \(párový interval pokrývá nulu\)\. Do rozpočtu se celých vešlo 64.% jeho čtení\.$/);
-  // every verdict and every missing part, in both languages
+  assert.match(cs.title, /^V rozpočtu 256 tokenů je Majordomus v šumu celé historie \(\u2212\d+,\d\d p\. b\.\) a o \d+,\d\d p\. b\. nad bm25@256 při stejném rozpočtu$/);
+  assert.match(cs.finding, /párový 95.% interval \[[^\]]+\], pokrývá nulu: žádný změřený rozdíl\./);
+  assert.match(cs.finding, /U 64.% otázek se celá historie vejde do 256 tokenů/);
+  assert.match(cs.finding, /žádná podstatná úspora/);
+  // the heading can say Majordomus is worse, and is never its score alone (the owner's rule):
+  // each verdict against the full history and against the baseline, every missing part, both languages
   const variant = (patch) => ({ ...h, facts: { ...h.facts, ...patch } });
+  const d = h.facts.versus.difference;
   for (const lang of ['en', 'cs']) {
     const w = WORDS[lang];
-    assert.ok(headlineText(variant({ verdict: 'loss' }), lang).finding.includes(w.loss));
-    assert.ok(headlineText(variant({ verdict: 'gain' }), lang).finding.includes(w.gain));
-    assert.ok(headlineText(variant({ verdict: null, paired: false }), lang).finding.includes(w.none(false)));
+    const all = [h, variant({ verdict: 'loss' }), variant({ verdict: 'gain' }), variant({ versus: null }),
+      variant({ ceiling: null }), variant({ budget: null }), variant({ base: null })];
+    for (const x of all) {
+      const { title } = headlineText(x, lang);
+      assert.ok(!title.includes(w.pct(x.facts.f1)), `${lang}: the heading states the score alone: ${title}`);
+      assert.doesNotMatch(title, /scores|dosahuje/);
+    }
+    assert.ok(headlineText(variant({ verdict: 'loss' }), lang).title.includes(w.ceilWords.loss(w.pp(d))));
+    assert.ok(headlineText(variant({ verdict: 'gain' }), lang).title.includes(w.ceilWords.gain(w.pp(d))));
+    assert.ok(headlineText(variant({ versus: null }), lang).title.includes(w.ceilWords.unpaired(w.pp(-h.facts.gap / 100))));
+    assert.ok(headlineText(variant({ ceiling: null }), lang).title.includes(w.ceilWords.absent));
+    assert.ok(!headlineText(variant({ ceiling: null }), lang).finding.includes(w.runs(h.facts.ceiling_runs) + '.'));
+    assert.match(headlineText(variant({ budget: null }), lang).title, /^Majordomus (is|je) /);
     assert.ok(headlineText(variant({ older_version: 2, current_version: 3 }), lang).finding.includes(w.older(2, 3)));
-    assert.ok(!headlineText(variant({ budget: null }), lang).finding.includes(w.budgetSaid(256)));
-    assert.equal(headlineText(variant({ ceiling: null }), lang).finding, `${h.adapter}, ${w.runs(h.facts.runs)}.`);
     assert.deepEqual(headlineText({ ...h, facts: null }, lang), { title: w.noTitle, finding: w.noFinding });
-    assert.match(headlineText(variant({ gap: -1.5 }), lang).finding, lang === 'en' ? /1\.50 points lower/ : /o 1,50 bodu méně/);
+    // the baseline at the same budget: above, below, level, or absent
+    const b = h.facts.base;
+    assert.ok(headlineText(h, lang).title.endsWith(w.baseWords.gain(w.ppAbs(b.difference), b.label)));
+    assert.ok(headlineText(variant({ base: { ...b, verdict: 'loss' } }), lang).title.endsWith(w.baseWords.loss(w.ppAbs(b.difference), b.label)));
+    assert.ok(headlineText(variant({ base: { ...b, verdict: 'none' } }), lang).title.endsWith(w.baseWords.none(w.pp(b.difference), b.label)));
+    assert.ok(!headlineText(variant({ base: null }), lang).title.includes(b.label));
+    // the token saving: under the threshold it is said to be none; above it, quoted; a cost is "more"
+    const small = lang === 'en' ? 'no meaningful saving' : 'žádná podstatná úspora';
+    assert.ok(headlineText(variant({ saving: SAVING_THRESHOLD - 0.01 }), lang).finding.includes(small));
+    assert.ok(!headlineText(variant({ saving: SAVING_THRESHOLD + 0.2 }), lang).finding.includes(small));
+    assert.match(headlineText(variant({ saving: -0.05 }), lang).finding, lang === 'en' ? /5\.0.% more/ : /o 5,0.% víc/);
+    assert.ok(!headlineText(variant({ saving: null }), lang).finding.includes(small));
+    // what selected nothing is named, and nothing is said when every adapter selected
+    assert.ok(headlineText(h, lang).finding.includes(h.facts.unselected[0]));
+    assert.ok(!headlineText(variant({ unselected: [] }), lang).finding.includes(h.facts.unselected[0]));
+    assert.ok(!headlineText(variant({ retrieval: null }), lang).finding.includes(w.ms(h.facts.retrieval)));
+    assert.ok(!headlineText(variant({ fits: 0 }), lang).finding.includes(w.fits(w.pct(0, 0), 256)));
   }
+  assert.equal(h.facts.base.label, 'bm25@256');
+  assert.ok(h.facts.saving > 0 && h.facts.saving < SAVING_THRESHOLD, 'the recorded saving is under the threshold');
+  assert.ok(h.facts.unselected.every((l) => !l.startsWith('majordomus-recall-256')));
   // the tiles state the same figures in each language, and "not measured" where nothing was
   const tEn = tiles(h, 'en');
   assert.ok(tEn.includes(`xmemory reported ${(h.xmemory.f1 * 100).toFixed(2)}\u00a0%, not reproduced here`));
@@ -1870,6 +1906,16 @@ test('the landing explains the benchmark in both languages from the report alone
   const bare = { ...h, e2e: null, splitwise: null, cost: null, p95: null, p50: null };
   assert.equal((tiles(bare, 'en').match(/not measured/g) || []).length, 5);
   assert.equal((tiles(bare, 'cs').match(/neměřeno/g) || []).length, 5);
+  // with no facts at all, the gap, the tokens and the retrieval are not measured either
+  assert.equal((tiles({ ...bare, facts: null }, 'en').match(/not measured/g) || []).length, 8);
+  assert.match(tiles({ ...h, facts: { ...h.facts, versus: null } }, 'en'), /no paired test against the full history/);
+  assert.match(tiles({ ...h, facts: { ...h.facts, versus: null, ceiling: null } }, 'cs'), /žádný běh celé historie ke srovnání/);
+  // the gap tile comes first and is the keyed one; the token tile says when there is no saving
+  assert.ok(tEn.indexOf('Against the full history (F1)') < tEn.indexOf('End-to-end F1'));
+  assert.match(tEn, /full history \d+, 2\.\d.% fewer: no meaningful saving at this history size/);
+  assert.doesNotMatch(tiles({ ...h, facts: { ...h.facts, saving: 0.4 } }, 'en'), /no meaningful saving/);
+  assert.match(tiles({ ...h, facts: { ...h.facts, saving: -0.1 } }, 'cs'), /o 10,0.% víc/);
+  assert.match(tEn, /Retrieval p50[\s\S]*full history under 1 ms: nothing to search/);
   const oneRun = { ...h, e2e: { ...h.e2e, sd: null, budget: null }, splitwise: { ...h.splitwise, errors: 2, reads: 9, held_out: true, strength: 'weak', scenarios: 4, design: 0.5, all: 0.6 } };
   assert.match(tiles(oneRun, 'en'), /spread not measured over 3 run\(s\)/);
   assert.match(tiles(oneRun, 'en'), /2 of 9 reads errored and count as wrong; 4 scenarios the design did not study \(their earlier failures/);
@@ -2024,7 +2070,7 @@ test('the site serves the page with every library from its own origin, at the pi
   // one description: the page's own when its head writes one, else its headline's
   assert.equal(served.match(/<meta name="description"/g).length, 1);
   const bare = html.replace(/<meta name="description"[^>]*>\n?/, '');
-  assert.match(selfHosted(bare), /<meta name="description" content="Majordomus scores [^"]+ F1 on the xmemory end-to-end memory benchmark">/);
+  assert.match(selfHosted(bare), /<meta name="description" content="Within \d+ tokens, Majordomus is [^"]+">/);
   const described = bare.replace('</head>', '<meta name="description" content="x"></head>');
   assert.equal(selfHosted(described).split('<meta name="description"').length, 2);
   assert.ok(!selfHosted(bare.replace(/<h1[^>]*>[\s\S]*?<\/h1>/, '')).includes('<meta name="description"'));
@@ -2070,4 +2116,68 @@ test('the site serves the page with every library from its own origin, at the pi
   install('alpinejs', '0.0.1');
   assert.throws(() => copyLibraries(mods, path.join(tmp, 'static')), /alpinejs 0\.0\.1 is installed and the page pins/);
   fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('on the site the pages carry its share card, its search, its sitemap and its language prefixes', async () => {
+  const { joinSitemap, selfHosted, siteChrome, siteGroups } = await import('./site.mjs');
+  const { CARD, LOCALES, headMeta, languageSwitch } = await import('./explain.mjs');
+  const { termPages, anchorsOf } = await import('./terms.mjs');
+  const { renderPage, designOf, VERSIONS } = await import('./page.mjs');
+  const report = recorded();
+  // the share contract: the site's card at the size its PNG header states, the language's locale
+  // and the other languages' as alternates, from site/i18n/languages.json
+  const png = fs.readFileSync(new URL('../../../site/static/images/social-card.png', import.meta.url));
+  assert.deepEqual([CARD.width, CARD.height], [png.readUInt32BE(16), png.readUInt32BE(20)]);
+  const head = headMeta(report, { title: 'T', description: 'D', lang: 'cs', path: 'terms/budget.html' });
+  assert.match(head, new RegExp(`property="og:locale" content="${LOCALES.cs}"`));
+  assert.match(head, new RegExp(`property="og:locale:alternate" content="${LOCALES.en}"`));
+  assert.match(head, /property="og:image" content="https:\/\/majordomus\.dev\/images\/social-card\.png"/);
+  assert.match(head, new RegExp(`property="og:image:width" content="${CARD.width}"`));
+  assert.match(head, /name="twitter:card" content="summary_large_image"/);
+  assert.match(head, /name="twitter:image:alt" content="T"/);
+  // a budget that held every history whole is marked as selecting nothing, in both languages
+  const { shown } = await import('./datatable.mjs');
+  assert.equal(shown('fits', 1, 'en'), '100.0\u00a0% (no selection)');
+  assert.equal(shown('fits', 1, 'cs'), '100,0\u00a0% (bez výběru)');
+  assert.equal(shown('fits', 0.642, 'en'), '64.2\u00a0%');
+  // every control a reader can use says which behaviour it has (interaction-specs/memory-benchmark)
+  const page = renderPage(report);
+  const pages = [['index.html', page], ...termPages(report, { design: designOf(), versions: VERSIONS, anchors: anchorsOf(page) })];
+  for (const [rel, html] of pages) {
+    const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
+    for (const [tag] of markup.matchAll(/<(?:button|select|input)\b[^>]*>/g)) assert.match(tag, /data-bench="[a-z-]+"/, `${rel}: ${tag.slice(0, 90)}`);
+  }
+  // the search and the sections as the built homepage of each language renders them
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mb-chrome-'));
+  assert.equal(siteChrome(tmp, 'en'), null, 'no site built there');
+  const trigger = '<button type="button" data-site-search-open aria-controls="site-search">Hledat</button>';
+  const dialog = '<dialog id="site-search" data-index="/docs/index.json"><input type="search"></dialog>';
+  const script = '<script defer src="https://majordomus.dev/js/search.js"></script>';
+  fs.mkdirSync(path.join(tmp, 'cs'));
+  fs.writeFileSync(path.join(tmp, 'cs', 'index.html'), `<html><body><nav>${trigger}</nav>${dialog}${script}</body></html>`);
+  const chrome = siteChrome(tmp, 'cs');
+  assert.deepEqual(chrome, { trigger, dialog, script });
+  fs.writeFileSync(path.join(tmp, 'index.html'), `<html><body>${trigger}${trigger}${dialog}${script}</body></html>`);
+  assert.throws(() => siteChrome(tmp, 'en'), /carries 2 search trigger\(s\), not one/);
+  const groups = siteGroups(fs.readFileSync(new URL('../../../site/data/nav.toml', import.meta.url), 'utf8'));
+  const served = selfHosted(page, groups, { chrome });
+  assert.ok(served.indexOf(trigger) < served.indexOf('</nav>') && served.indexOf(trigger) > served.indexOf('aria-label="majordomus.dev"'));
+  assert.equal(served.split(dialog).length, 2);
+  assert.ok(served.indexOf(script) < served.indexOf('src="/js/nav.js"'), 'the site\'s own script is not another origin');
+  // the language switch takes the other language's address on the site
+  const sw = selfHosted(`${page.replace('</body>', `${languageSwitch('en')}</body>`)}`, groups);
+  assert.match(sw, /<a class="lang-switch[^"]*" href="\/cs\/benchmarks\/memory\/"/);
+  // the sitemap: each English page and its copies, with hreflang alternates, once
+  fs.writeFileSync(path.join(tmp, 'sitemap.xml'), '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n</urlset>');
+  const routes = ['/benchmarks/memory/index.html', '/benchmarks/memory/terms/budget.html'];
+  assert.equal(joinSitemap(tmp, routes, { base: 'https://majordomus.dev', languages: ['en', 'cs'] }), 4);
+  const xml = fs.readFileSync(path.join(tmp, 'sitemap.xml'), 'utf8');
+  assert.match(xml, /<loc>https:\/\/majordomus\.dev\/benchmarks\/memory\/<\/loc>/);
+  assert.match(xml, /<loc>https:\/\/majordomus\.dev\/cs\/benchmarks\/memory\/terms\/budget\.html<\/loc><xhtml:link rel="alternate" hreflang="en" href="https:\/\/majordomus\.dev\/benchmarks\/memory\/terms\/budget\.html"\/>/);
+  assert.match(xml, /hreflang="x-default" href="https:\/\/majordomus\.dev\/benchmarks\/memory\/"/);
+  assert.equal(joinSitemap(tmp, routes, { base: 'https://majordomus.dev', languages: ['en', 'cs'] }), 0, 'twice adds nothing');
+  fs.writeFileSync(path.join(tmp, 'sitemap.xml'), '<urlset>');
+  assert.throws(() => joinSitemap(tmp, ['/x.html'], { base: 'https://majordomus.dev', languages: ['en'] }), /no <\/urlset>/);
+  fs.rmSync(path.join(tmp, 'sitemap.xml'));
+  assert.throws(() => joinSitemap(tmp, routes, { base: 'https://majordomus.dev', languages: ['en'] }), /the site was not built there/);
 });

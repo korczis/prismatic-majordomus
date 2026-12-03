@@ -262,18 +262,21 @@ try {
   if (await page.evaluate(() => document.documentElement.classList.contains(document.documentElement.dataset.themeClass)) !== true) fail('the theme is not remembered');
   await page.click('[data-theme-set="system"]');
 
-  // the Czech page: its own words, a decimal comma, and the switch back
-  const csFile = path.join(path.dirname(file), 'cs', path.basename(file));
-  if (fs.existsSync(csFile)) {
-    await page.goto(`file://${csFile}`);
-    await page.waitForFunction(() => window.echarts && window.Alpine && document.querySelector('#f-rows tr'), null, { timeout: 60000 });
-    if (await page.getAttribute('html', 'lang') !== 'cs') fail('the Czech page is not marked cs');
-    if (!/,\d/.test(await page.textContent('#data-table tbody'))) fail('the Czech page does not use a decimal comma');
-    const back = await page.getAttribute('a[hreflang="en"]', 'href');
-    if (back !== `../${path.basename(file)}`) fail(`the Czech page links English as ${back}`);
-    await page.goto(`file://${file}`);
-    await page.waitForFunction(() => window.echarts && window.Alpine && document.querySelector('#f-rows tr'), null, { timeout: 60000 });
-  }
+  // the Czech page, reached by the page's own language switch wherever the pair is served
+  // (cs/ beside a file, /cs/... on the site): its own words, a decimal comma, and a switch that
+  // leads back to this page
+  const start = page.url().split(/[?#]/)[0];
+  const csHref = await page.evaluate(() => document.querySelector('a.lang-switch[hreflang="cs"]')?.href ?? null);
+  if (!csHref) fail('the page has no switch to Czech');
+  await page.goto(csHref);
+  await page.waitForFunction(() => window.echarts && window.Alpine && document.querySelector('#f-rows tr'), null, { timeout: 60000 })
+    .catch(() => fail(`the Czech page ${csHref} does not load`));
+  if (await page.getAttribute('html', 'lang') !== 'cs') fail('the Czech page is not marked cs');
+  if (!/,\d/.test(await page.textContent('#data-table tbody'))) fail('the Czech page does not use a decimal comma');
+  const back = await page.evaluate(() => document.querySelector('a.lang-switch[hreflang="en"]')?.href ?? null);
+  if (!back || back.split(/[?#]/)[0].replace(/index\.html$/, '') !== start.replace(/index\.html$/, '')) fail(`the Czech page links English as ${back}, not ${start}`);
+  await page.goto(address());
+  await page.waitForFunction(() => window.echarts && window.Alpine && document.querySelector('#f-rows tr'), null, { timeout: 60000 });
   await page.click('button[data-suite=splitwise]');
   await page.click('button[data-suite=end_to_end]');
   await page.waitForTimeout(300);

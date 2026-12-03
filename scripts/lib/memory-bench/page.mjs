@@ -7,7 +7,7 @@
 
 import fs from 'node:fs';
 import { CSS_SLOT } from './css.mjs';
-import { landing } from './landing.mjs';
+import { headlineText, landing } from './landing.mjs';
 import { byCodeUnit } from './metrics.mjs';
 import { t, plural, CLIENT_WORDS, locale } from './i18n.mjs';
 import { explainer, glossary, headMeta, themeToggle, languageSwitch, pageFooter, EXPLAIN_CLIENT,
@@ -131,25 +131,23 @@ export function headline(report) {
   const older = e2e && v !== report.methodology_version
     ? ` (measured under version ${v}; version ${report.methodology_version} has no Majordomus result eligible for the headline yet)` : '';
   const f1 = e2e?.f1.mean ?? null;
-  const title = e2e
-    ? `Majordomus scores ${pct(f1)} F1 on the xmemory end-to-end memory benchmark`
-    : 'Majordomus has no recorded run on the xmemory end-to-end benchmark';
   const gap = e2e && ceiling ? (ceiling.f1.mean - f1) * 100 : null;
-  let finding = 'Run the suite to measure it.';
   // a loss or a gain is named only when the paired test against the ceiling of the same
   // version and setup measures one, on the metric the gap is stated in
   const vs = e2e && ceiling ? versusCeiling(report, e2e, ceiling) : null;
-  if (e2e && ceiling) {
-    const fits = e2e.budget?.fits_budget_share;
-    const whole = fits != null && e2e.budget?.tokens ? ` ${pct(fits, 0)} of its reads fit the budget whole.` : '';
-    const budgetSaid = e2e.budget?.tokens ? `, which hands over the whole history where the adapter hands at most ${e2e.budget.tokens} tokens,` : '';
-    finding = `${adapter}, ${e2e.run_count} run(s)${older}. The full-history ceiling (${ceiling.run_count} run(s))${budgetSaid} under the same synthesis and judge reaches ${pct(ceiling.f1.mean)}, ${Math.abs(gap).toFixed(2)} points ${gap >= 0 ? 'higher' : 'lower'}`
-      + (vs.verdict === 'loss' ? ': a measured loss (the paired interval excludes zero), in what retrieval hands over.'
-        : vs.verdict === 'gain' ? ': the adapter is measurably above it (the paired interval excludes zero).'
-          : `, which is no measured difference (${vs.pair ? 'the paired interval covers zero' : 'no paired comparison'}).`)
-      + whole;
-  } else if (e2e) finding = `${adapter}, ${e2e.run_count} run(s)${older}.`;
-  return {
+  // with no Majordomus result there is nothing to state; with one, headlineText words it below
+  const title = 'Majordomus has no recorded run on the xmemory end-to-end benchmark';
+  const finding = 'Run the suite to measure it.';
+  // what the headline must be able to say against Majordomus: the baseline that retrieves under
+  // the same budget and version (BM25 at 256 tokens for recall at 256), the synthesis input it
+  // saves against the full history, the retrieval time it costs, and the sample all of it rests on
+  const base = e2e?.budget?.tokens != null ? bySuite(report, 'end_to_end').find((r) => r.adapter.kind === 'baseline'
+    && r.methodology_version === v && r.budget?.tokens === e2e.budget.tokens) ?? null : null;
+  const vsBase = base ? pairedOf(atVersion(report, v), 'end_to_end', labelOf(e2e), labelOf(base), 'f1') : null;
+  const synth = (r) => r?.tokens?.synthesis_input_per_read ?? null;
+  const retrieval = (r) => r?.latency?.retrieval?.p50_ms ?? null;
+  const saving = synth(e2e) != null && synth(ceiling) ? 1 - synth(e2e) / synth(ceiling) : null;
+  const out = {
     adapter,
     version: v ?? null,
     older: older || null,
@@ -160,7 +158,21 @@ export function headline(report) {
       current_version: report.methodology_version, ceiling: ceiling?.f1.mean ?? null,
       ceiling_runs: ceiling?.run_count ?? null, gap, verdict: vs?.verdict ?? null,
       paired: Boolean(vs?.pair), fits: e2e.budget?.fits_budget_share ?? null,
-      budget: e2e.budget?.tokens ?? null },
+      budget: e2e.budget?.tokens ?? null,
+      // the adapter minus the ceiling, with its interval, as the paired test measured it
+      versus: vs?.pair ? { difference: vs.pair.difference, ci: vs.pair.ci } : null,
+      confidence: report.paired?.confidence ?? null,
+      base: base && { label: labelOf(base), f1: base.f1.mean,
+        difference: vsBase?.ci ? vsBase.difference : null, ci: vsBase?.ci ?? null,
+        verdict: vsBase?.ci ? (vsBase.excludes_zero ? (vsBase.difference > 0 ? 'gain' : 'loss') : 'none') : null },
+      tokens: synth(e2e), ceiling_tokens: synth(ceiling), saving,
+      retrieval: retrieval(e2e), retrieval_p95: e2e.latency?.retrieval?.p95_ms ?? null,
+      ceiling_retrieval: retrieval(ceiling),
+      scenarios: vs?.pair?.scenarios ?? vsBase?.scenarios ?? null,
+      reads: e2e.pooled?.reads ? Math.round(e2e.pooled.reads / e2e.run_count) : null,
+      // the Majordomus adapters whose budget held every history whole: they selected nothing
+      unselected: bySuite(report, 'end_to_end').filter((r) => r.adapter.kind.startsWith('majordomus')
+        && r.methodology_version === v && wholeHistory(r)).map(labelOf).sort(byCodeUnit) },
     e2e: e2e && { f1, sd: e2e.f1.stddev, runs: e2e.run_count, accuracy: e2e.accuracy.mean,
       budget: e2e.budget?.tokens ?? null, fits: e2e.budget?.fits_budget_share ?? null },
     splitwise: sw && splitwiseHeadline(sw),
@@ -170,6 +182,10 @@ export function headline(report) {
     xmemory: { f1: published(report, 'end_to_end', 'xmemory'),
       accuracy: published(report, 'splitwise', 'xmemory') },
   };
+  // the English title and finding are the landing's, from the same facts: one wording in each
+  // language, so the page's <title>, its description and its heading cannot say different things
+  if (out.facts) Object.assign(out, headlineText(out, 'en'));
+  return out;
 }
 
 function publishedTables(report, lang = 'en') {
@@ -209,9 +225,9 @@ function pairedTable(report, lang = 'en') {
   const rows = p.comparisons.map((c) => `<tr class="border-b border-[var(--mj-line)]" data-suite="${esc(c.suite)}" data-version="${esc(c.methodology_version ?? '')}"><td class="whitespace-nowrap py-2 pr-3">${esc(t(lang, `suite.${c.suite}`))}${c.methodology_version != null ? ` <span class="text-[var(--mj-muted)]">v${esc(c.methodology_version)}</span>` : ''}</td><td class="min-w-[18rem] py-2 pr-3 break-words"><code>${esc(c.a)}</code> − <code>${esc(c.b)}</code></td><td class="py-2 pr-3 text-right num">${c.scenarios} / ${c.reads}</td><td class="py-2 pr-3 text-right num">${esc(band(c.f1))}</td><td class="py-2 pr-3 text-right num">${esc(band(c.accuracy))}</td><td class="py-2">${esc(reading(c))}${c.interval && c.interval.startsWith('coarse') ? ` <span class="text-[var(--mj-muted)]">(${esc(c.interval)})</span>` : ''}</td></tr>`).join('');
   const th = t(lang, 'paired.th');
   return `<p class="pb-2 text-sm text-[var(--mj-muted)]">${esc(t(lang, 'paired.intro', p.iterations, p.seed, Math.round(100 * p.confidence)))}</p>
-<div class="flex flex-wrap items-end gap-3 pb-2"><div class="grow"><label for="p-q" class="block text-sm text-[var(--mj-muted)]">${esc(t(lang, 'failures.search'))}</label><input id="p-q" type="search" class="w-full rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base" placeholder="${esc(t(lang, 'paired.placeholder'))}"></div><p id="p-count" class="text-sm text-[var(--mj-muted)]" aria-live="polite"></p></div>
+<div class="flex flex-wrap items-end gap-3 pb-2"><div class="grow"><label for="p-q" class="block text-sm text-[var(--mj-muted)]">${esc(t(lang, 'failures.search'))}</label><input id="p-q" data-bench="filter-search" type="search" class="w-full rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base" placeholder="${esc(t(lang, 'paired.placeholder'))}"></div><p id="p-count" class="text-sm text-[var(--mj-muted)]" aria-live="polite"></p></div>
 <div class="scroll"><table id="paired-table" class="w-full min-w-[46rem] text-sm"><thead><tr class="border-b border-[var(--mj-line)] text-left"><th class="py-2 pr-3">${esc(th[0])}</th><th class="py-2 pr-3">${esc(th[1])}</th><th class="py-2 pr-3 text-right">${esc(th[2])}</th><th class="py-2 pr-3 text-right">${esc(th[3])}</th><th class="py-2 pr-3 text-right">${esc(th[4])}</th><th class="py-2">${esc(th[5])}</th></tr></thead><tbody>${rows}</tbody></table></div>
-<button type="button" id="p-more" class="mt-3 rounded-lg border border-[var(--mj-line)] px-3 py-2 text-sm font-medium hover:bg-[var(--mj-sunken)]" hidden></button>`;
+<button type="button" id="p-more" data-bench="show-more" class="mt-3 rounded-lg border border-[var(--mj-line)] px-3 py-2 text-sm font-medium hover:bg-[var(--mj-sunken)]" hidden></button>`;
 }
 
 function provenance(report, lang = 'en') {
@@ -707,7 +723,7 @@ ${explainer(id, lang, under)}
 </section>`;
 }
 
-const maximizeButton = (lang) => `<button type="button" class="maximize rounded-lg border border-[var(--mj-line)] px-3 py-2 text-sm hover:bg-[var(--mj-sunken)]" aria-label="${esc(t(lang, 'maximize.aria'))}" data-max="${esc(t(lang, 'maximize'))}" data-restore="${esc(t(lang, 'restore'))}">${esc(t(lang, 'maximize'))}</button>`;
+const maximizeButton = (lang) => `<button type="button" data-bench="maximize" class="maximize rounded-lg border border-[var(--mj-line)] px-3 py-2 text-sm hover:bg-[var(--mj-sunken)]" aria-label="${esc(t(lang, 'maximize.aria'))}" data-max="${esc(t(lang, 'maximize'))}" data-restore="${esc(t(lang, 'restore'))}">${esc(t(lang, 'maximize'))}</button>`;
 
 // The sections in reading order: what was found, the scores, whether a difference is real,
 // then why (budget, breakdown), at what price, the reads behind it, every number, the method.
@@ -819,7 +835,7 @@ a.term-auto{text-decoration:underline dotted;text-underline-offset:3px}
 <a href="#sec-summary" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-80 focus:rounded-lg focus:bg-[var(--mj-raised)] focus:p-2">${lang === 'cs' ? 'Přeskočit na obsah' : 'Skip to the content'}</a>
 <main class="mx-auto max-w-screen-xl px-4 sm:px-6 py-8 space-y-10">
 ${landing(report, { lang, sections: SECTIONS.map((k) => [`sec-${k}`, T(`nav.${k}`)]), h, controls: `<label class="sr-only" for="versions">${esc(T('versions.label'))}</label>
-<select id="versions" x-model="$store.bench.versions" class="${select} py-1.5 text-sm">
+<select id="versions" data-bench="versions" x-model="$store.bench.versions" class="${select} py-1.5 text-sm">
 <option value="current">${esc(T('versions.current', report.methodology_version))}</option>
 <option value="all">${esc(T('versions.all'))}</option>
 </select>
@@ -838,7 +854,7 @@ ${sectionHead(lang, 'scores')}
 <div class="flex flex-wrap items-center gap-3 pb-1">
 <h3 class="mr-auto text-lg font-semibold">${esc(T('score.title'))}</h3>
 <label class="sr-only" for="metric">${esc(T('metric.label'))}</label>
-<select id="metric" x-model="$store.bench.metric" class="${select}">
+<select id="metric" data-bench="metric" x-model="$store.bench.metric" class="${select}">
 ${['f1', 'accuracy', 'strict_accuracy', 'hallucination_rate'].map((m) => option('metric', m)).join('\n')}
 </select>
 ${maximizeButton(lang)}
@@ -851,7 +867,7 @@ ${explainer('score', lang)}
 
 <section id="sec-differences" class="space-y-4">
 ${sectionHead(lang, 'differences')}
-${chartFrame({ id: 'forest', lang, tall: true, controls: `<label class="sr-only" for="forest">${esc(T('forest.label'))}</label><select id="forest" x-data x-model="$store.bench.forest" class="${select}">${option('forest', 'rivals')}${option('forest', 'all')}</select>` })}
+${chartFrame({ id: 'forest', lang, tall: true, controls: `<label class="sr-only" for="forest">${esc(T('forest.label'))}</label><select id="forest" data-bench="forest" x-data x-model="$store.bench.forest" class="${select}">${option('forest', 'rivals')}${option('forest', 'all')}</select>` })}
 ${chartFrame({ id: 'matrix', lang })}
 <section class="${card}">
 <h3 class="pb-1 text-lg font-semibold">${esc(T('paired.h'))}</h3>
@@ -867,7 +883,7 @@ ${chartFrame({ id: 'budget', lang })}
 ${chartFrame({ id: 'rungs', lang })}
 ${chartFrame({ id: 'halves', lang, under: halvesUnder(report, lang) })}
 ${chartFrame({ id: 'forms', lang })}
-${chartFrame({ id: 'structured', lang, controls: sb.length ? `<label class="sr-only" for="sbudget">${esc(T('structured.budget'))}</label><select id="sbudget" x-data x-model.number="$store.bench.sbudget" class="${select}">${sb.map((b) => `<option value="${b}">${esc(T('tokens.n', b))}</option>`).join('')}</select>` : '' })}
+${chartFrame({ id: 'structured', lang, controls: sb.length ? `<label class="sr-only" for="sbudget">${esc(T('structured.budget'))}</label><select id="sbudget" data-bench="sbudget" x-data x-model.number="$store.bench.sbudget" class="${select}">${sb.map((b) => `<option value="${b}">${esc(T('tokens.n', b))}</option>`).join('')}</select>` : '' })}
 ${chartFrame({ id: 'tokens', lang })}
 </div>
 </section>
@@ -879,7 +895,7 @@ ${sectionHead(lang, 'breakdown')}
 <div class="flex flex-wrap items-center gap-3 pb-1">
 <h3 class="mr-auto text-lg font-semibold">${esc(T('slice.title'))}</h3>
 <label class="sr-only" for="slice">${esc(T('slice.label'))}</label>
-<select id="slice" x-model="$store.bench.slice" class="${select}">${option('slice', 'by_category')}${option('slice', 'by_domain')}</select>
+<select id="slice" data-bench="slice" x-model="$store.bench.slice" class="${select}">${option('slice', 'by_category')}${option('slice', 'by_domain')}</select>
 ${maximizeButton(lang)}
 </div>
 ${explainer('slice', lang)}
@@ -909,11 +925,11 @@ ${explainer('tradeoff', lang)}
 <div class="flex flex-wrap items-end gap-3 pb-1">
 <h2 class="mr-auto text-xl font-semibold">${esc(T('failures.h'))}</h2>
 <div class="min-w-0 max-w-full"><label for="f-adapter" class="block text-sm text-[var(--mj-muted)]">${esc(T('failures.adapter'))}</label>
-<select id="f-adapter" class="max-w-full ${select}"></select></div>
+<select id="f-adapter" data-bench="filter-select" class="max-w-full ${select}"></select></div>
 <div class="min-w-0 max-w-full"><label for="f-class" class="block text-sm text-[var(--mj-muted)]">${esc(T('failures.class'))}</label>
-<select id="f-class" class="max-w-full ${select}"></select></div>
+<select id="f-class" data-bench="filter-select" class="max-w-full ${select}"></select></div>
 <div><label for="f-q" class="block text-sm text-[var(--mj-muted)]">${esc(T('failures.search'))}</label>
-<input id="f-q" type="search" class="${select}" placeholder="${esc(T('failures.placeholder'))}"></div>
+<input id="f-q" data-bench="filter-search" type="search" class="${select}" placeholder="${esc(T('failures.placeholder'))}"></div>
 </div>
 ${explainer('failures', lang)}
 <p class="pb-2 text-sm text-[var(--mj-muted)]" id="f-count" aria-live="polite"></p>
@@ -941,8 +957,8 @@ ${publishedTables(report, lang)}
 ${explainer('method', lang)}
 <div class="scroll"><table class="w-full text-sm"><tbody>${provenance(report, lang)}</tbody></table></div>
 <div class="flex items-center justify-between"><h3 class="font-semibold">${esc(T('reproduce.h'))}</h3>
-<button type="button" id="copy" data-copied="${esc(T('copied'))}" data-fail="${esc(T('copy.fail'))}" class="rounded-lg bg-[var(--mj-accent-fill)] px-3 py-2 text-sm font-medium text-[var(--mj-on-accent)] hover:bg-[var(--mj-accent-strong)]">${esc(T('copy'))}</button></div>
-<pre class="code rounded-lg bg-[var(--mj-sunken)] p-3 text-sm" data-lang="shell"><code id="repro">${highlight(reproduce(report), 'shell')}</code></pre>
+<button type="button" id="copy" data-bench="copy" data-copied="${esc(T('copied'))}" data-fail="${esc(T('copy.fail'))}" class="rounded-lg bg-[var(--mj-accent-fill)] px-3 py-2 text-sm font-medium text-[var(--mj-on-accent)] hover:bg-[var(--mj-accent-strong)]">${esc(T('copy'))}</button></div>
+<div class="overflow-x-auto"><pre class="code rounded-lg bg-[var(--mj-sunken)] p-3 text-sm" data-lang="shell"><code id="repro">${highlight(reproduce(report), 'shell')}</code></pre></div>
 <p class="text-sm text-[var(--mj-muted)]">${esc(T('method.judge', report.results[0]?.llm.judge_model ?? T('not.recorded')))}</p>
 </div>
 </section>
@@ -956,7 +972,7 @@ ${pageFooter(report, lang, file)}
 
 <div id="drawer" class="fixed top-0 right-0 z-70 h-screen w-full max-w-xl overflow-y-auto bg-[var(--mj-raised)] p-5 shadow-lg transition-transform translate-x-full" tabindex="-1" aria-labelledby="drawer-title" role="dialog">
 <div class="flex items-start justify-between gap-3"><h2 id="drawer-title" class="text-lg font-semibold"></h2>
-<button type="button" id="drawer-close" class="rounded-lg px-3 py-2 text-sm border border-[var(--mj-line)]" aria-label="${esc(T('drawer.close'))}">${esc(T('drawer.close'))}</button></div>
+<button type="button" id="drawer-close" data-bench="drawer-close" class="rounded-lg px-3 py-2 text-sm border border-[var(--mj-line)]" aria-label="${esc(T('drawer.close'))}">${esc(T('drawer.close'))}</button></div>
 <dl id="drawer-body" class="mt-4 space-y-3 text-sm"></dl>
 </div>
 

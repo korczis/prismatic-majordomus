@@ -42,6 +42,19 @@ pixels tall on a phone, because nothing measured what a reader of one version an
   forms (`FORMS`) by which the prose of every page links to it, and the glossary links each page.
 - The method diagram's labels and the method document shown on the page are derived (the report;
   `docs/MEMORY-BENCHMARK.md` rendered whole, nothing raw left).
+- The heading is never the headline adapter's score alone, because the benchmark must be able to say
+  Majordomus is worse. It states, from the report, where the adapter stands against the full
+  history and against the baseline that retrieves under the same budget, each as the paired test
+  measured it (within the noise, measurably below, measurably above). The sentence under it names
+  the sample (scenarios, reads, runs), the paired interval, the share of questions where the whole
+  history fit and nothing was selected, the synthesis input saved against the full history (below
+  `SAVING_THRESHOLD`, "no meaningful saving"), and the retrieval time beside the full history's.
+  Every Majordomus adapter whose budget held every history whole is named as selecting nothing,
+  in the finding and in the table.
+- On the site every page carries the share contract (`share-check`), the site's search once, the
+  site bar in its language, a sitemap entry with its alternates, and lives under its language's
+  prefix (`/cs/benchmarks/memory/...`); every control carries `data-bench="<kind>"`, a kind the
+  spec `interaction-specs/memory-benchmark.mjs` drives, and an unmarked control is a finding.
 
 ## Failure behaviour
 

@@ -74,7 +74,7 @@ export function markdown(src, { shift = 1, prefix = 'doc-', base = '' } = {}) {
       i++;
       const lang = m[1] || 'shell';
       if (lang === 'mermaid') { out.push(`<pre class="mermaid">${esc(body.join('\n'))}</pre>`); continue; }
-      out.push(`<pre class="code" data-lang="${esc(lang)}"><code>${highlight(body.join('\n'), lang)}</code></pre>`);
+      out.push(`<div class="overflow-x-auto"><pre class="code" data-lang="${esc(lang)}"><code>${highlight(body.join('\n'), lang)}</code></pre></div>`);
       continue;
     }
     if ((m = /^(#{1,6})\s+(.*)$/.exec(line))) {

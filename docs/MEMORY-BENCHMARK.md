@@ -232,11 +232,43 @@ publishes" in `.github/workflows/pages.yml`).
 `--only` writes a partial run; record it with `--out` outside the runs directory, because the
 report refuses a result whose runs read different scenarios.
 
+### What the heading may say
+
+The heading never states the headline adapter's score by itself. A score of 95.68 % reads as
+success whether or not retrieval did anything. The heading says where Majordomus stands
+against the full history and against the baseline at the same budget, each as the paired test
+measured it, for example "Within 256 tokens, Majordomus is within the noise of the full
+history (−1.06 pp) and 15.28 pp above bm25@256 at the same budget".
+
+The sentence under it states what works against Majordomus as plainly as what works for it:
+- the sample (scenarios, reads per run, runs of each side) and the paired interval;
+- the share of questions where the whole history fit the budget, so that nothing was selected;
+- the synthesis input saved against the full history, said to be no meaningful saving below 10 %;
+- the retrieval time beside the full history's, which needs none.
+
+Adapters whose budget held every history whole (`fits_budget_share` = 1) selected nothing, and
+are named so in the finding and in the table. Their scores are the full history's, not
+selection's. `landing.mjs` (`headlineText`, `SAVING_THRESHOLD`) words it from `headline()`'s facts
+in both languages, and the unit tests refuse a heading that is the score alone.
+
 ### How the page explains itself
 
 The page is written in English and Czech (`--out` gets English, `cs/<file>` beside it Czech;
-on the site `/benchmarks/memory/` and `/benchmarks/memory/cs/`), each with its canonical
-address, `hreflang` alternates, a description, Open Graph tags and schema.org `Dataset` data.
+on the site `/benchmarks/memory/` and `/cs/benchmarks/memory/`, under each language's prefix as
+every page of the site is), each with its canonical address, `hreflang` alternates, a description,
+Open Graph tags with the site's social card at the size its PNG states and the locales of
+`site/i18n/languages.json`, and schema.org `Dataset` data.
+
+On majordomus.dev the pages are part of the site, not beside it. `scripts/site-build` writes them
+into the built site after Zola and the languages and before the documentation index, so each page
+carries the site's bar (its sections, in the page's language), the site's search as that language's
+built homepage renders it (trigger, dialog and `js/search.js`, once each), and joins the site's
+`sitemap.xml` with its alternates, once. `site-check` holds them to what it holds every page to:
+the share contract, the search, the sitemap, every `<pre>` scrolling, and every link decided. The
+dataset, its tree at the recorded commit and the arXiv paper are links `link-check` decides by
+provenance (class `cited`), because a tracked `report.json` pins them. Every control carries
+`data-bench="<kind>"`, and `scripts/lib/interaction-specs/memory-benchmark.mjs` drives every kind
+in a real browser (`scripts/interaction-probe`).
 Every word it shows comes from `scripts/lib/memory-bench/i18n.mjs`, which holds the same keys
 and placeholders in both languages and refuses a missing one.
 

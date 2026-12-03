@@ -455,10 +455,6 @@ if [ "$NOCSS" = 0 ]; then
   # the `common` build, which holds the bar and line series the component draws and is two
   # thirds the size of the full one. Fetched by charts.js when a chart nears the viewport.
   cp "$ROOT/node_modules/echarts/dist/echarts.common.min.js" "$SITE/static/js/echarts.min.js"
-  # the memory benchmark page (docs/MEMORY-BENCHMARK.md, I4975), derived from the recorded runs
-  # under .ai/repo/benchmarks/memory/ and served at /benchmarks/memory/ with its libraries
-  # beside it under /js/bench/: it refuses a page that loads anything from another origin
-  node "$ROOT/scripts/memory-bench.mjs" page --site "$SITE/static" >/dev/null
 fi
 # the OpenAPI document the executable generated, served raw at /openapi.json: byte for byte the
 # committed file, so what the site offers is what `majordomus generate --check` verified
@@ -733,6 +729,17 @@ if [ -d "$PUBLIC" ] && [ -f "$SITE/i18n/languages.json" ]; then
   [ -n "$I18N_BASE" ] || I18N_BASE="$(sed -n 's/^base_url = "\(.*\)"/\1/p' "$SITE/config.toml")"
   node "$ROOT/scripts/lib/site-i18n.mjs" build "$PUBLIC" "$SITE/i18n" "$I18N_BASE" \
     "$ROOT/target/site-i18n/missing.json" || exit 10
+fi
+# The memory benchmark (docs/MEMORY-BENCHMARK.md, I4975): its page and a page per term, in every
+# language, derived from the recorded runs under .ai/repo/benchmarks/memory/ and written into
+# the built site at /benchmarks/memory/ and /<lang>/benchmarks/memory/. After Zola and the
+# languages, because each page carries the search the site's own homepage rendered in its
+# language and joins the sitemap with its alternates; before the documentation index, which
+# reads it. Its libraries are served beside it under /js/bench/; a page that loads anything
+# from another origin is refused.
+if [ -d "$PUBLIC" ] && [ "$NOCSS" = 0 ]; then
+  echo "== memory benchmark"
+  node "$ROOT/scripts/memory-bench.mjs" page --site "$PUBLIC" || exit 10
 fi
 # the site's own routes, counted before another surface's pages join them
 routes="$(find "$PUBLIC" -name 'index.html' | wc -l | tr -d ' ')"

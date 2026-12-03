@@ -31,7 +31,8 @@ import { renderPage, designOf, VERSIONS } from './lib/memory-bench/page.mjs';
 import { LANGS } from './lib/memory-bench/i18n.mjs';
 import { CSS_SLOT, compileCss, inlineCss } from './lib/memory-bench/css.mjs';
 import { anchorsOf, termPages } from './lib/memory-bench/terms.mjs';
-import { copyLibraries, selfHosted, siteGroups, LIBRARIES } from './lib/memory-bench/site.mjs';
+import { copyLibraries, joinSitemap, selfHosted, siteChrome, siteGroups, LIBRARIES } from './lib/memory-bench/site.mjs';
+import { SITE } from './lib/memory-bench/explain.mjs';
 import { buildReport, renderMarkdown } from './lib/memory-bench/report.mjs';
 import { runSuite } from './lib/memory-bench/run.mjs';
 
@@ -228,12 +229,21 @@ function pageCommand(opts) {
   // stylesheet is compiled, so that the bar's classes are compiled with the page's; a term page
   // loads ECharts alone, the benchmark page every library
   const groups = opts.site ? siteGroups(fs.readFileSync(path.join(ROOT, 'site', 'data', 'nav.toml'), 'utf8')) : null;
+  // the site's search, as its built homepage of each language carries it; none where no site
+  // was built (a bare --site directory), which site-check refuses on the published build
+  const chrome = Object.fromEntries(LANGS.map((l) => [l, opts.site ? siteChrome(opts.site, l) : null]));
+  const langOf = (rel) => (LANGS.includes(rel.split('/')[0]) ? rel.split('/')[0] : 'en');
   for (const [rel, raw] of pages) {
     let html = raw;
     if (opts.site) {
       try {
         const libraries = own.some(([r]) => r === rel) ? LIBRARIES : LIBRARIES.filter((l) => l.name === 'echarts');
-        html = selfHosted(html, groups, { libraries });
+        // the site's sections in the page's language: the site keeps each language under its prefix
+        const lang = langOf(rel);
+        const local = groups && lang !== 'en'
+          ? groups.map((g) => ({ ...g, href: g.href.startsWith('/') ? `/${lang}${g.href}` : g.href }))
+          : groups;
+        html = selfHosted(html, local, { libraries, chrome: chrome[lang] });
       } catch (e) {
         process.stderr.write(`memory-bench: ${rel}: ${e.message}\n`);
         process.exit(5);
@@ -246,9 +256,28 @@ function pageCommand(opts) {
       process.stderr.write(`memory-bench: ${e.message}\n`);
       process.exit(5);
     }
-    const out = path.join(dir, rel);
+    // on the site another language lives under its own prefix, /<lang>/benchmarks/memory/...,
+    // as every page of the site does; in a file pair, in a folder of its name beside English
+    const [first, ...rest] = rel.split('/');
+    const out = opts.site && first !== 'en' && LANGS.includes(first)
+      ? path.join(opts.site, first, path.relative(opts.site, dir), ...rest)
+      : path.join(dir, rel);
     fs.mkdirSync(path.dirname(out), { recursive: true });
     fs.writeFileSync(out, inlineCss(html, css));
+  }
+  if (opts.site && chrome.en) {
+    // every English page and its copies join the sitemap the site built
+    const routes = pages.map(([rel]) => rel).filter((rel) => langOf(rel) === 'en')
+      .map((rel) => `/${path.relative(opts.site, path.join(dir, rel)).split(path.sep).join('/')}`);
+    try {
+      const n = joinSitemap(opts.site, routes, { base: SITE, languages: LANGS });
+      process.stdout.write(`memory-bench: ${n} sitemap entries added\n`);
+    } catch (e) {
+      process.stderr.write(`memory-bench: ${e.message}\n`);
+      process.exit(5);
+    }
+  } else if (opts.site) {
+    process.stdout.write(`memory-bench: no site is built under ${opts.site}: the pages carry no search and join no sitemap\n`);
   }
   if (opts.site) {
     try {
