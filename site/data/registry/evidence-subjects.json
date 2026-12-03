@@ -1074,6 +1074,16 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:script.list",
+      "path": "/evidence/capabilities/script-list/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:script.run",
+      "path": "/evidence/capabilities/script-run/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:served.forge",
       "path": "/evidence/capabilities/served-forge/"
     },
@@ -3481,6 +3491,16 @@
       "kind": "command",
       "subject": "command:scope",
       "path": "/evidence/commands/scope/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:script list",
+      "path": "/evidence/commands/script-list/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:script run",
+      "path": "/evidence/commands/script-run/"
     },
     {
       "kind": "command",
@@ -6621,6 +6641,30 @@
       "programs": [],
       "members": [
         "command:rules show"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:script.list": {
+      "kind": "capability",
+      "id": "script.list",
+      "page": "/evidence/capabilities/script-list/",
+      "programs": [],
+      "members": [
+        "command:script list"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:script.run": {
+      "kind": "capability",
+      "id": "script.run",
+      "page": "/evidence/capabilities/script-run/",
+      "programs": [],
+      "members": [
+        "command:script run"
       ],
       "routes": [],
       "mechanisms": [],
@@ -18757,6 +18801,44 @@
         }
       ]
     },
+    "command:script list": {
+      "kind": "command",
+      "id": "script list",
+      "page": "/evidence/commands/script-list/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:script run": {
+      "kind": "command",
+      "id": "script run",
+      "page": "/evidence/commands/script-run/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "command:search": {
       "kind": "command",
       "id": "search",
@@ -23481,6 +23563,30 @@
       "programs": [],
       "members": [
         "capability:repository.scope_classify"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_script_list": {
+      "kind": "mcp",
+      "id": "majordomus_script_list",
+      "alias_of": "capability:script.list",
+      "programs": [],
+      "members": [
+        "capability:script.list"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_script_run": {
+      "kind": "mcp",
+      "id": "majordomus_script_run",
+      "alias_of": "capability:script.run",
+      "programs": [],
+      "members": [
+        "capability:script.run"
       ],
       "routes": [],
       "mechanisms": [],
@@ -30718,6 +30824,7 @@
     "crate:response_schema",
     "crate:rules",
     "crate:scope",
+    "crate:script",
     "crate:serve_in_use",
     "crate:serve_lifecycle",
     "crate:server_status",

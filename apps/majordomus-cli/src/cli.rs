@@ -119,6 +119,8 @@ pub enum Command {
     Entity(EntityArgs),
     /// The repository's shell automation against the tracked migration inventory: every shell unit declared with an exemption, and every exemption naming a unit the tree still has
     Shell(ShellArgs),
+    /// The tracked Rhai scripts under .ai/repo/scripts/: run one over a JSON input, reaching the repository only through read capabilities, or list them with their digests (ADR 0069)
+    Script(ScriptArgs),
     /// The boundary between the layer's tracked and local halves, checked against the layouts their contracts declare: every path a contract excludes, named with the contract
     Layout(LayoutArgs),
     /// The repository's user interface against its UI kit: `kit` judges it against a kit profile of the distribution signal by signal (dependency, Tailwind plugin and source, the kit's JavaScript, no other kit, the shell on every root layout) and `kit adopt` declares the profile; `licence` judges whether a public tree holds a licensed kit's files, from kit-evidence/v1 fingerprints
@@ -608,6 +610,68 @@ pub enum ShellCommand {
         #[arg(long)]
         canonical: bool,
     },
+}
+
+#[derive(Debug, Args)]
+/// `majordomus script`: the tracked scripts, through the registry's `script.run` and
+/// `script.list`.
+/// # Example
+///
+/// ```
+/// use majordomus_cli::cli::{Cli, Command, OutputFormat, ScriptArgs, ScriptCommand};
+/// use clap::Parser;
+/// let cli = Cli::try_parse_from([
+///     "majordomus", "script", "run", "scoring", "--input", "{\"reads\":[]}",
+///     "--deadline-ms", "500", "--format", "json",
+/// ]).unwrap();
+/// let Command::Script(args) = cli.command else { panic!("not the script command") };
+/// let args: ScriptArgs = args;
+/// assert!(matches!(args.format, OutputFormat::Json));
+/// let ScriptCommand::Run { name, input, deadline_ms } = args.command else { panic!("run") };
+/// assert_eq!(name, "scoring");
+/// assert_eq!(input.as_deref(), Some("{\"reads\":[]}"));
+/// assert_eq!(deadline_ms, Some(500));
+/// ```
+pub struct ScriptArgs {
+    #[command(flatten)]
+    /// Where and how the repository is read.
+    pub repo: RepoArgs,
+
+    #[command(subcommand)]
+    /// `run` or `list`. Required: the group runs nothing of its own.
+    pub command: ScriptCommand,
+
+    #[arg(long, value_enum, default_value_t = OutputFormat::Text, global = true)]
+    /// Output shape
+    pub format: OutputFormat,
+}
+
+#[derive(Debug, Subcommand)]
+/// The subcommands of `majordomus script`: `run` runs one tracked script, `list` names
+/// them.
+/// # Example
+///
+/// ```
+/// use majordomus_cli::cli::{Cli, Command, ScriptCommand};
+/// use clap::Parser;
+/// let cli = Cli::try_parse_from(["majordomus", "script", "list"]).unwrap();
+/// let Command::Script(args) = cli.command else { panic!("not the script command") };
+/// assert!(matches!(args.command, ScriptCommand::List));
+/// ```
+pub enum ScriptCommand {
+    /// Run the tracked script .ai/repo/scripts/NAME.rhai over a JSON input and print its output and every capability call it made; exit 12 when no tracked script has the name
+    Run {
+        /// The script's name under .ai/repo/scripts/, without .rhai
+        name: String,
+        /// What the script sees as `input`, as one JSON object; `{}` when absent
+        #[arg(long, value_name = "JSON")]
+        input: Option<String>,
+        /// The run's wall-clock bound in milliseconds, at most 600000; 60000 when absent
+        #[arg(long, value_name = "MS")]
+        deadline_ms: Option<u64>,
+    },
+    /// Every tracked .rhai file under .ai/repo/scripts/ with its name, path and SHA-256
+    List,
 }
 
 #[derive(Debug, Args)]
@@ -6534,6 +6598,28 @@ pub const EXAMPLES: &[CommandExamples] = &[
             argv: &["shell", "check", "--format", "json"],
             setup: &[],
             expect: Expect::ExitCode(10),
+        }],
+    },
+    CommandExamples {
+        command: "script run",
+        examples: &[ExampleDoc {
+            id: "script-run-absent",
+            title: "A name no tracked script has",
+            description: "`script run` compiles only a file git tracks under `.ai/repo/scripts/`, never a string it was handed. This repository tracks no script, so the name resolves to nothing and the run is refused with exit 12, naming the file it looked for. Where `.ai/repo/scripts/repository-probe.rhai` is tracked, the same command prints the script's `output` and its `calls` — `repository.info` answered, and `plan.transition` refused because it is above the read-only grant — and exits 0.",
+            argv: &["script", "run", "repository-probe", "--format", "json"],
+            setup: &[],
+            expect: Expect::ExitCode(12),
+        }],
+    },
+    CommandExamples {
+        command: "script list",
+        examples: &[ExampleDoc {
+            id: "script-list-json",
+            title: "The tracked scripts",
+            description: "Every `.rhai` file git tracks under `.ai/repo/scripts/`, as `/scripts` — each with the `name` that `script run` takes, its `path` and the `sha256:` digest of the file — and the directory read, as `/directory`. This repository tracks none, so the list is empty and the exit is 0.",
+            argv: &["script", "list", "--format", "json"],
+            setup: &[],
+            expect: Expect::Json(&["/directory", "/scripts"]),
         }],
     },
     CommandExamples {

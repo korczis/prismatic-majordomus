@@ -3673,6 +3673,40 @@
       "tool": "majordomus_rule"
     },
     {
+      "api_anchor": "/docs/api/script/#op-script-list",
+      "claims": [],
+      "cli": "majordomus script list",
+      "id": "script.list",
+      "kind": "query",
+      "module": "script",
+      "module_route": "/registry/modules/script/",
+      "resource": null,
+      "route": "/registry/capabilities/script-list/",
+      "slug": "script-list",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/script.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/script.rs",
+      "tests": [],
+      "title": "List the tracked scripts",
+      "tool": "majordomus_script_list"
+    },
+    {
+      "api_anchor": "/docs/api/script/#op-script-run",
+      "claims": [],
+      "cli": "majordomus script run",
+      "id": "script.run",
+      "kind": "query",
+      "module": "script",
+      "module_route": "/registry/modules/script/",
+      "resource": null,
+      "route": "/registry/capabilities/script-run/",
+      "slug": "script-run",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/script.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/script.rs",
+      "tests": [],
+      "title": "Run a tracked script",
+      "tool": "majordomus_script_run"
+    },
+    {
       "api_anchor": null,
       "claims": [],
       "cli": "majordomus served forge",
@@ -4802,9 +4836,9 @@
     ]
   },
   "counts": {
-    "capabilities": 235,
+    "capabilities": 237,
     "claims": 93,
-    "modules": 62
+    "modules": 63
   },
   "generator": "majordomus-cli 1.4.0",
   "modules": [
@@ -6452,6 +6486,27 @@
       "source_path": "apps/majordomus-cli/src/capability/builtin/rules.rs",
       "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/rules.rs",
       "title": "Rules"
+    },
+    {
+      "capabilities": [
+        {
+          "id": "script.list",
+          "route": "/registry/capabilities/script-list/",
+          "slug": "script-list"
+        },
+        {
+          "id": "script.run",
+          "route": "/registry/capabilities/script-run/",
+          "slug": "script-run"
+        }
+      ],
+      "claims": [],
+      "id": "script",
+      "route": "/registry/modules/script/",
+      "slug": "script",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/script.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/script.rs",
+      "title": "Scripts"
     },
     {
       "capabilities": [

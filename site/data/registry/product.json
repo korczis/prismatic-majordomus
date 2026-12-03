@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.4.0"
   },
-  "fingerprint": "95bce7d2d285f51b219de9bea0c42322c1e5420c4860d9382b80b89a67b749ff",
+  "fingerprint": "aa677c536d50848f8038f1867f9caf827ee6a191dbb16a5be4125723008ed3e9",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -13,7 +13,7 @@
     "features_all": 29,
     "featured": 16,
     "providers": 6,
-    "modules": 62,
+    "modules": 63,
     "modules_covered": 59,
     "commands": 31,
     "commands_covered": 31,
@@ -14155,7 +14155,7 @@
       "kind_refs": [
         {
           "name": "context",
-          "objects": 39
+          "objects": 40
         },
         {
           "name": "scope",
@@ -14448,11 +14448,11 @@
       "counts": {
         "capabilities": 9,
         "mcp_tools": 9,
-        "mcp_resources": 45,
+        "mcp_resources": 46,
         "http_routes": 9,
         "cli_paths": 6,
         "commands": 1,
-        "objects": 41,
+        "objects": 42,
         "rules": 6,
         "enforced_rules": 5,
         "docs": 2,
@@ -17463,6 +17463,11 @@
         ]
       },
       {
+        "id": "script",
+        "title": "Scripts",
+        "features": []
+      },
+      {
         "id": "served",
         "title": "Served deployments",
         "features": [
@@ -17808,7 +17813,7 @@
       },
       {
         "id": "context",
-        "title": "context (39)",
+        "title": "context (40)",
         "features": [
           "context"
         ]
@@ -18931,17 +18936,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4256,
-    "builtin": 235,
-    "declarative": 4021,
-    "modules": 62,
-    "mcp_tools": 219,
-    "mcp_resources": 4079,
-    "http_routes": 223,
-    "cli_commands": 231,
+    "capabilities": 4259,
+    "builtin": 237,
+    "declarative": 4022,
+    "modules": 63,
+    "mcp_tools": 221,
+    "mcp_resources": 4080,
+    "http_routes": 225,
+    "cli_commands": 233,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4021,
+    "objects": 4022,
     "by_kind": {
       "adr": 170,
       "application": 5,
@@ -18949,7 +18954,7 @@
       "audience": 8,
       "claim": 251,
       "command": 32,
-      "context": 39,
+      "context": 40,
       "critique": 44,
       "deployment": 1,
       "derive-offload": 1,

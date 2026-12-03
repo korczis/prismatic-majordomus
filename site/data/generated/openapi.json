@@ -196,6 +196,8 @@
     "op-rules-proves": "docs/api/rules/",
     "op-rules-report": "docs/api/rules/",
     "op-rules-show": "docs/api/rules/",
+    "op-script-list": "docs/api/script/",
+    "op-script-run": "docs/api/script/",
     "op-served-show": "docs/api/served/",
     "op-server-runtimes": "docs/api/server/",
     "op-server-status": "docs/api/server/",
@@ -1187,6 +1189,11 @@
     "schema-ScopeUse": "docs/api/commit/",
     "schema-ScopeVocabulary": "docs/api/commit/",
     "schema-ScopesReport": "docs/api/commit/",
+    "schema-ScriptCallRecord": "docs/api/script/",
+    "schema-ScriptEntry": "docs/api/script/",
+    "schema-ScriptListAnswer": "docs/api/script/",
+    "schema-ScriptRunAnswer": "docs/api/script/",
+    "schema-ScriptRunInput": "docs/api/script/",
     "schema-SearchHit": "docs/api/objects/",
     "schema-SearchResult": "docs/api/objects/",
     "schema-Seed": "docs/api/devcontext/",
@@ -1429,6 +1436,7 @@
     "tag-release": "docs/api/release/",
     "tag-repository": "docs/api/repository/",
     "tag-rules": "docs/api/rules/",
+    "tag-script": "docs/api/script/",
     "tag-served": "docs/api/served/",
     "tag-server": "docs/api/server/",
     "tag-session_domain": "docs/api/session-domain/",
@@ -1441,9 +1449,9 @@
   },
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
-    "operations": 223,
-    "schemas": 1153,
-    "tags": 62
+    "operations": 225,
+    "schemas": 1158,
+    "tags": 63
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
   "errors": [
@@ -1735,6 +1743,8 @@
     "rules.proves": "rules",
     "rules.report": "rules",
     "rules.show": "rules",
+    "script.list": "script",
+    "script.run": "script",
     "served.show": "served",
     "server.runtimes": "server",
     "server.status": "server",
@@ -2730,6 +2740,11 @@
     "ScopeUse": "commit",
     "ScopeVocabulary": "commit",
     "ScopesReport": "commit",
+    "ScriptCallRecord": "script",
+    "ScriptEntry": "script",
+    "ScriptListAnswer": "script",
+    "ScriptRunAnswer": "script",
+    "ScriptRunInput": "script",
     "SearchHit": "objects",
     "SearchResult": "objects",
     "Seed": "devcontext",
@@ -22626,6 +22641,8 @@
         "server.runtimes",
         "repository.scope",
         "repository.scope_classify",
+        "script.list",
+        "script.run",
         "objects.search",
         "served.show",
         "server.status",
@@ -57643,6 +57660,183 @@
       "variants": []
     },
     {
+      "description": "One capability call a script made, in the order it made them.",
+      "home": "script",
+      "is_enum": false,
+      "name": "ScriptCallRecord",
+      "properties": [
+        {
+          "description": "The capability asked for.",
+          "name": "id",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Whether it answered with an output.",
+          "name": "ok",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "How long the call took, refusals included.",
+          "name": "elapsed_ms",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "Why it did not answer, when it did not; null when it did.",
+          "name": "error",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "ScriptRunAnswer"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One tracked script.",
+      "home": "script",
+      "is_enum": false,
+      "name": "ScriptEntry",
+      "properties": [
+        {
+          "description": "The name `script.run` takes: the path under `.ai/repo/scripts/` without `.rhai`.",
+          "name": "name",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The repository-relative path of the file.",
+          "name": "path",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "`sha256:` and the hexadecimal SHA-256 of the file as it is in the working tree.",
+          "name": "digest",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "ScriptListAnswer"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "What `script.list` answers.",
+      "home": "script",
+      "is_enum": false,
+      "name": "ScriptListAnswer",
+      "properties": [
+        {
+          "description": "The directory the scripts are read from, repository-relative.",
+          "name": "directory",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Every tracked `.rhai` file under it, in git's order.",
+          "name": "scripts",
+          "refs": [
+            "ScriptEntry"
+          ],
+          "required": true,
+          "type": "array of ScriptEntry"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "script.list"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "What `script.run` answers: the script's last expression and every call it made.",
+      "home": "script",
+      "is_enum": false,
+      "name": "ScriptRunAnswer",
+      "properties": [
+        {
+          "description": "The script's last expression, as JSON.",
+          "name": "output",
+          "refs": [],
+          "required": true,
+          "type": "any"
+        },
+        {
+          "description": "Every `cap` call, in order, refusals included.",
+          "name": "calls",
+          "refs": [
+            "ScriptCallRecord"
+          ],
+          "required": true,
+          "type": "array of ScriptCallRecord"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "script.run"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The input of `script.run`.",
+      "home": "script",
+      "is_enum": false,
+      "name": "ScriptRunInput",
+      "properties": [
+        {
+          "description": "The script's name under `.ai/repo/scripts/`, without its `.rhai` extension\n(`repository-probe`, `scoring`). Only a file git tracks there runs.",
+          "name": "name",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What the script sees as its constant `input`; an empty object when absent.",
+          "name": "input",
+          "refs": [],
+          "required": false,
+          "type": "object"
+        },
+        {
+          "description": "The wall-clock bound of the run in milliseconds, at most 600000; 60000 when absent.",
+          "name": "deadline_ms",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "script.run"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "One search hit: the object, summarised, and the first matching line of its content.",
       "home": "objects",
       "is_enum": false,
@@ -81964,6 +82158,126 @@
         }
       ],
       "slug": "rules"
+    },
+    {
+      "description": "The tracked Rhai scripts of the layer run as capabilities (ADR 0069): a script under .ai/repo/scripts/ reaches the repository only through capabilities, called by the same executor every transport uses, and only those whose effect its grant admits.",
+      "name": "script",
+      "operations": [
+        {
+          "benchmark": "required",
+          "benchmark_reason": "",
+          "body_examples": [],
+          "body_schema": "",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "script list",
+          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/script/list\"",
+          "description": "Every .rhai file git tracks under .ai/repo/scripts/: the name script.run takes, the repository-relative path and the SHA-256 of the file as it is in the working tree. Reads git's index and the files; nothing runs.",
+          "home": "script",
+          "id": "script.list",
+          "kind": "query",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_script_list",
+          "method": "GET",
+          "parameters": [],
+          "path": "/api/v1/script/list",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::script",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "List the tracked scripts: the result.",
+              "schema": "ScriptListAnswer",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "ScriptListAnswer",
+          "stability": "experimental",
+          "summary": "List the tracked scripts"
+        },
+        {
+          "benchmark": "waived",
+          "benchmark_reason": "repository_declaration",
+          "body_examples": [
+            {
+              "case": "repository-probe",
+              "json": "{\"name\":\"repository-probe\",\"input\":{}}"
+            }
+          ],
+          "body_schema": "ScriptRunInput",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "script run",
+          "curl": "curl -s -X POST \"http://127.0.0.1:8741/api/v1/script/run\" -H \"content-type: application/json\" -d '{\"name\":\"repository-probe\",\"input\":{}}'",
+          "description": "Run the Rhai script .ai/repo/scripts/<name>.rhai — only a file git tracks — over `input`, and answer its last expression with every capability call it made, in order. The script reaches the repository only through `cap(id, input)`, which calls the capability through the executor; the grant is read-only, so a call to a capability that changes anything is refused and answered `ok: false`, and the run changes nothing. A script does not call a script. The run is bounded by operation, depth and size limits and by `deadline_ms`, and stops at its next operation when its execution is cancelled. An error names the file, line and column: a name that resolves to no tracked script is not_found, a script that throws, runs out of time or is cancelled is refused, and a script that does not compile is internal.",
+          "home": "script",
+          "id": "script.run",
+          "kind": "query",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_script_run",
+          "method": "POST",
+          "parameters": [],
+          "path": "/api/v1/script/run",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::script",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Run a tracked script: the result.",
+              "schema": "ScriptRunAnswer",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "ScriptRunAnswer",
+          "stability": "experimental",
+          "summary": "Run a tracked script"
+        }
+      ],
+      "slug": "script"
     },
     {
       "description": "Whether a deployment serves the commit it was meant to: the build identity a site serves, read from outside the way a visitor reads it, judged by commit containment and recorded so that a later reader can re-judge it. Only `served` passes; a site that could not be reached, an identity that could not be read, a build from an uncommitted tree and a served commit this clone does not hold are each an unanswered question, never a yes. Observing reaches the network and is a command of the trusted command line; reading the recorded standing is a read on every surface.",

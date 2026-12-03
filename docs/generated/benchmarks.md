@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 235 | 189 | 0 | 46 |
-| http | 223 | 187 | 0 | 36 |
-| mcp | 219 | 184 | 0 | 35 |
+| direct | 237 | 190 | 0 | 47 |
+| http | 225 | 188 | 0 | 37 |
+| mcp | 221 | 185 | 0 | 36 |
 | system | 14 | 14 | 0 | 0 |
-| total | 691 | 574 | 0 | 117 |
+| total | 697 | 577 | 0 | 120 |
 
 ## Capabilities
 
@@ -225,6 +225,8 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `rules.proves` | rules | query | — | covered | covered | covered | `suite` |
 | `rules.report` | rules | query | process, 8 entries, per checkout state | covered | covered | covered | `all`, `findings`, `blocking` |
 | `rules.show` | rules | query | process, 32 entries, per checkout state | covered | covered | covered | `first` |
+| `script.list` | script | query | — | covered | covered | covered | `default` |
+| `script.run` | script | query | — | waived | waived | waived | — |
 | `served.forge` | served | command | — | waived | — | — | — |
 | `served.observe` | served | command | — | waived | — | — | — |
 | `served.show` | served | query | — | covered | covered | covered | `head`, `pages-against-head` |

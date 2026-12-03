@@ -127,6 +127,8 @@ tags:
     description: "The repository this process serves: its layer, its git state, the state of the index built from it, and its scope: what a worker reads of it and what it never reads."
   - name: rules
     description: "What this repository refuses, and what it can actually show for each refusal. A rule declares a class — blocking, where a gate refuses the work, or advisory, where a reader is expected to have read it — and an enforcement block naming either the validator the dispatcher calls or the behavioural cases that prove it. This module joins that declaration to the tree and to the ledger of recorded runs, and reports, per rule, whether what it names is there, whether a runner owns it, whether it was ever run, whether the run passed, and whether the run is older than what it is about. A blocking rule whose proof is missing, dangling or failing is a finding, because a rule nobody can prove is a rule nobody enforces."
+  - name: script
+    description: "The tracked Rhai scripts of the layer run as capabilities (ADR 0069): a script under .ai/repo/scripts/ reaches the repository only through capabilities, called by the same executor every transport uses, and only those whose effect its grant admits."
   - name: served
     description: "Whether a deployment serves the commit it was meant to: the build identity a site serves, read from outside the way a visitor reads it, judged by commit containment and recorded so that a later reader can re-judge it. Only `served` passes; a site that could not be reached, an identity that could not be read, a build from an uncommitted tree and a served commit this clone does not hold are each an unanswered question, never a yes. Observing reaches the network and is a command of the trusted command line; reading the recorded standing is a read on every surface."
   - name: server
@@ -13379,6 +13381,124 @@ paths:
       x-majordomus-effect: read
       x-majordomus-mcp:
         tool: majordomus_scope_classify
+  "/api/v1/script/list":
+    get:
+      operationId: script.list
+      summary: List the tracked scripts
+      description: "Every .rhai file git tracks under .ai/repo/scripts/: the name script.run takes, the repository-relative path and the SHA-256 of the file as it is in the working tree. Reads git's index and the files; nothing runs."
+      tags:
+        - script
+      parameters: []
+      responses:
+        "200":
+          description: "List the tracked scripts: the result."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ScriptListAnswer"
+        "400":
+          description: "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "404":
+          description: "`not_found`: The input names something the repository does not hold."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "500":
+          description: "`internal`: The capability failed for a reason of its own; the message names it."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        default:
+          description: "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+      x-majordomus-id: script.list
+      x-majordomus-kind: query
+      x-majordomus-stability: experimental
+      x-majordomus-provenance:
+        source: builtin
+        module: majordomus_cli::capability::builtin::script
+      x-majordomus-benchmark:
+        policy: required
+      x-majordomus-cache:
+        policy: disabled
+      x-majordomus-effect: read
+      x-majordomus-mcp:
+        tool: majordomus_script_list
+      x-majordomus-cli: script list
+  "/api/v1/script/run":
+    post:
+      operationId: script.run
+      summary: Run a tracked script
+      description: "Run the Rhai script .ai/repo/scripts/<name>.rhai — only a file git tracks — over `input`, and answer its last expression with every capability call it made, in order. The script reaches the repository only through `cap(id, input)`, which calls the capability through the executor; the grant is read-only, so a call to a capability that changes anything is refused and answered `ok: false`, and the run changes nothing. A script does not call a script. The run is bounded by operation, depth and size limits and by `deadline_ms`, and stops at its next operation when its execution is cancelled. An error names the file, line and column: a name that resolves to no tracked script is not_found, a script that throws, runs out of time or is cancelled is refused, and a script that does not compile is internal."
+      tags:
+        - script
+      requestBody:
+        required: true
+        description: "The input of `script.run`."
+        content:
+          "application/json":
+            schema:
+              "$ref": "#/components/schemas/ScriptRunInput"
+            examples:
+              repository-probe:
+                value:
+                  name: repository-probe
+                  input: {}
+      responses:
+        "200":
+          description: "Run a tracked script: the result."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ScriptRunAnswer"
+        "400":
+          description: "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "404":
+          description: "`not_found`: The input names something the repository does not hold."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "500":
+          description: "`internal`: The capability failed for a reason of its own; the message names it."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        default:
+          description: "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+      x-majordomus-id: script.run
+      x-majordomus-kind: query
+      x-majordomus-stability: experimental
+      x-majordomus-provenance:
+        source: builtin
+        module: majordomus_cli::capability::builtin::script
+      x-majordomus-benchmark:
+        policy: waived
+        reason: repository_declaration
+      x-majordomus-cache:
+        policy: disabled
+      x-majordomus-effect: read
+      x-majordomus-mcp:
+        tool: majordomus_script_run
+      x-majordomus-cli: script run
   "/api/v1/search":
     get:
       operationId: objects.search
@@ -45309,6 +45429,99 @@ components:
         - vocabulary
         - sample
       description: "The vocabulary, with the policy that reads it.\n```\nuse majordomus_cli::capability::builtin::commit::ScopesReport;\nuse majordomus_cli::commit::ScopeVocabulary;\nlet r = ScopesReport { vocabulary: ScopeVocabulary::default(), sample: 1500 };\nassert_eq!(r.sample, majordomus_cli::commit::scopes::SAMPLE);\n```"
+    ScriptCallRecord:
+      type: object
+      properties:
+        id:
+          type: string
+          description: The capability asked for.
+        ok:
+          type: boolean
+          description: Whether it answered with an output.
+        elapsed_ms:
+          type: integer
+          format: uint64
+          minimum: 0
+          description: "How long the call took, refusals included."
+        error:
+          type:
+            - string
+            - "null"
+          description: "Why it did not answer, when it did not; null when it did."
+      required:
+        - id
+        - ok
+        - elapsed_ms
+      description: "One capability call a script made, in the order it made them."
+    ScriptEntry:
+      type: object
+      properties:
+        name:
+          type: string
+          description: "The name `script.run` takes: the path under `.ai/repo/scripts/` without `.rhai`."
+        path:
+          type: string
+          description: The repository-relative path of the file.
+        digest:
+          type: string
+          description: "`sha256:` and the hexadecimal SHA-256 of the file as it is in the working tree."
+      required:
+        - name
+        - path
+        - digest
+      description: One tracked script.
+    ScriptListAnswer:
+      type: object
+      properties:
+        directory:
+          type: string
+          description: "The directory the scripts are read from, repository-relative."
+        scripts:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ScriptEntry"
+          description: "Every tracked `.rhai` file under it, in git's order."
+      required:
+        - directory
+        - scripts
+      description: "What `script.list` answers."
+    ScriptRunAnswer:
+      type: object
+      properties:
+        output:
+          description: "The script's last expression, as JSON."
+        calls:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ScriptCallRecord"
+          description: "Every `cap` call, in order, refusals included."
+      required:
+        - output
+        - calls
+      description: "What `script.run` answers: the script's last expression and every call it made."
+    ScriptRunInput:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          description: "The script's name under `.ai/repo/scripts/`, without its `.rhai` extension\n(`repository-probe`, `scoring`). Only a file git tracks there runs."
+        input:
+          type: object
+          additionalProperties: true
+          description: "What the script sees as its constant `input`; an empty object when absent."
+          default: {}
+        deadline_ms:
+          type:
+            - integer
+            - "null"
+          format: uint64
+          minimum: 1
+          description: "The wall-clock bound of the run in milliseconds, at most 600000; 60000 when absent."
+          maximum: 600000
+      required:
+        - name
+      description: "The input of `script.run`."
     SearchHit:
       type: object
       properties:

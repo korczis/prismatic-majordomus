@@ -1924,6 +1924,24 @@
         "status": "query"
       },
       {
+        "id": "capability:script.list",
+        "kind": "capability",
+        "label": "script.list",
+        "summary": "List the tracked scripts",
+        "route": "/cockpit/capabilities/script.list",
+        "source": "apps/majordomus-cli/src/capability/builtin/script.rs",
+        "status": "query"
+      },
+      {
+        "id": "capability:script.run",
+        "kind": "capability",
+        "label": "script.run",
+        "summary": "Run a tracked script",
+        "route": "/cockpit/capabilities/script.run",
+        "source": "apps/majordomus-cli/src/capability/builtin/script.rs",
+        "status": "query"
+      },
+      {
         "id": "capability:served.forge",
         "kind": "capability",
         "label": "served.forge",
@@ -16443,6 +16461,27 @@
         "summary": "Project rules",
         "route": "/cockpit/objects/context/ai-repo-rules-project",
         "source": ".ai/repo/rules/project/README.md",
+        "status": "active",
+        "facts": {
+          "audience": [
+            "human",
+            "agent"
+          ],
+          "composition": "extend",
+          "order": 100,
+          "providers": [
+            "*"
+          ],
+          "scope": "subtree"
+        }
+      },
+      {
+        "id": "majordomus://context/ai.repo.scripts",
+        "kind": "context",
+        "label": "ai.repo.scripts",
+        "summary": "Tracked scripts",
+        "route": "/cockpit/objects/context/ai-repo-scripts",
+        "source": ".ai/repo/scripts/README.md",
         "status": "active",
         "facts": {
           "audience": [
@@ -122362,6 +122401,11 @@
         "label": "rules"
       },
       {
+        "id": "module:script",
+        "kind": "module",
+        "label": "script"
+      },
+      {
         "id": "module:served",
         "kind": "module",
         "label": "served"
@@ -125998,6 +126042,46 @@
       },
       {
         "source": "capability:rules.show",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:script.list",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:script.list",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:script.list",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:script.list",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:script.run",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:script.run",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:script.run",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:script.run",
         "target": "projection:mcp",
         "kind": "projects"
       },
@@ -140028,6 +140112,11 @@
       },
       {
         "source": "majordomus://context/ai.repo.rules.project",
+        "target": "kind:context",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://context/ai.repo.scripts",
         "target": "kind:context",
         "kind": "is_a"
       },
@@ -175762,6 +175851,16 @@
         "kind": "composes"
       },
       {
+        "source": "module:script",
+        "target": "capability:script.list",
+        "kind": "composes"
+      },
+      {
+        "source": "module:script",
+        "target": "capability:script.run",
+        "kind": "composes"
+      },
+      {
         "source": "module:served",
         "target": "capability:served.forge",
         "kind": "composes"
@@ -175908,8 +176007,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4735,
-      "edges": 10682,
+      "nodes": 4739,
+      "edges": 10693,
       "acyclic": false,
       "truncated": false
     }

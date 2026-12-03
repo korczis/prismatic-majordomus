@@ -252,6 +252,12 @@
           "route": "/docs/cli/shell/"
         },
         {
+          "about": "The tracked Rhai scripts under .ai/repo/scripts/: run one over a JSON input, reaching the repository only through read capabilities, or list them with their digests (ADR 0069)",
+          "command": "majordomus script",
+          "name": "script",
+          "route": "/docs/cli/script/"
+        },
+        {
           "about": "The boundary between the layer's tracked and local halves, checked against the layouts their contracts declare: every path a contract excludes, named with the contract",
           "command": "majordomus layout",
           "name": "layout",
@@ -37275,6 +37281,427 @@
       "usage": "majordomus shell check [OPTIONS]"
     },
     {
+      "about": "The tracked Rhai scripts under .ai/repo/scripts/: run one over a JSON input, reaching the repository only through read capabilities, or list them with their digests (ADR 0069)",
+      "ancestors": [
+        {
+          "command": "majordomus",
+          "name": "majordomus",
+          "route": "/docs/cli/"
+        }
+      ],
+      "args": [
+        {
+          "defaults": [],
+          "global": true,
+          "help": "Start the search for the repository root here (default: the current directory)",
+          "long": "repo",
+          "name": "repo",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "PATH"
+        },
+        {
+          "defaults": [
+            "vcs"
+          ],
+          "global": true,
+          "help": "How declarative files are enumerated",
+          "long": "discovery",
+          "name": "discovery",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree",
+              "name": "vcs"
+            },
+            {
+              "help": "A walk of the work tree with the same glob semantics; untracked files included",
+              "name": "filesystem"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DISCOVERY"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": true,
+          "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+          "long": "strict",
+          "name": "strict",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "STRICT"
+        },
+        {
+          "defaults": [],
+          "global": true,
+          "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+          "long": "share",
+          "name": "share",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DIR"
+        },
+        {
+          "defaults": [
+            "text"
+          ],
+          "global": true,
+          "help": "Output shape",
+          "long": "format",
+          "name": "format",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Lines for a person",
+              "name": "text"
+            },
+            {
+              "help": "One JSON document, deterministic",
+              "name": "json"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "FORMAT"
+        }
+      ],
+      "children": [
+        {
+          "about": "Run the tracked script .ai/repo/scripts/NAME.rhai over a JSON input and print its output and every capability call it made; exit 12 when no tracked script has the name",
+          "command": "majordomus script run",
+          "name": "run",
+          "route": "/docs/cli/script/run/"
+        },
+        {
+          "about": "Every tracked .rhai file under .ai/repo/scripts/ with its name, path and SHA-256",
+          "command": "majordomus script list",
+          "name": "list",
+          "route": "/docs/cli/script/list/"
+        }
+      ],
+      "command": "majordomus script",
+      "depth": 1,
+      "examples": [],
+      "executable": false,
+      "long_about": null,
+      "name": "script",
+      "parent_route": "/docs/cli/",
+      "path": [
+        "majordomus",
+        "script"
+      ],
+      "route": "/docs/cli/script/",
+      "usage": "majordomus script [OPTIONS] <COMMAND>"
+    },
+    {
+      "about": "Run the tracked script .ai/repo/scripts/NAME.rhai over a JSON input and print its output and every capability call it made; exit 12 when no tracked script has the name",
+      "ancestors": [
+        {
+          "command": "majordomus",
+          "name": "majordomus",
+          "route": "/docs/cli/"
+        },
+        {
+          "command": "majordomus script",
+          "name": "script",
+          "route": "/docs/cli/script/"
+        }
+      ],
+      "args": [
+        {
+          "defaults": [],
+          "global": false,
+          "help": "The script's name under .ai/repo/scripts/, without .rhai",
+          "name": "name",
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "takes_value": true,
+          "value_name": "NAME"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "What the script sees as `input`, as one JSON object; `{}` when absent",
+          "long": "input",
+          "name": "input",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "JSON"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "The run's wall-clock bound in milliseconds, at most 600000; 60000 when absent",
+          "long": "deadline-ms",
+          "name": "deadline_ms",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "MS"
+        },
+        {
+          "defaults": [],
+          "global": true,
+          "help": "Start the search for the repository root here (default: the current directory)",
+          "long": "repo",
+          "name": "repo",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "PATH"
+        },
+        {
+          "defaults": [
+            "vcs"
+          ],
+          "global": true,
+          "help": "How declarative files are enumerated",
+          "long": "discovery",
+          "name": "discovery",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree",
+              "name": "vcs"
+            },
+            {
+              "help": "A walk of the work tree with the same glob semantics; untracked files included",
+              "name": "filesystem"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DISCOVERY"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": true,
+          "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+          "long": "strict",
+          "name": "strict",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "STRICT"
+        },
+        {
+          "defaults": [],
+          "global": true,
+          "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+          "long": "share",
+          "name": "share",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DIR"
+        },
+        {
+          "defaults": [
+            "text"
+          ],
+          "global": true,
+          "help": "Output shape",
+          "long": "format",
+          "name": "format",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Lines for a person",
+              "name": "text"
+            },
+            {
+              "help": "One JSON document, deterministic",
+              "name": "json"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "FORMAT"
+        }
+      ],
+      "children": [],
+      "command": "majordomus script run",
+      "depth": 2,
+      "examples": [
+        {
+          "argv": [
+            "script",
+            "run",
+            "repository-probe",
+            "--format",
+            "json"
+          ],
+          "command": "majordomus script run repository-probe --format json",
+          "description": "`script run` compiles only a file git tracks under `.ai/repo/scripts/`, never a string it was handed. This repository tracks no script, so the name resolves to nothing and the run is refused with exit 12, naming the file it looked for. Where `.ai/repo/scripts/repository-probe.rhai` is tracked, the same command prints the script's `output` and its `calls` — `repository.info` answered, and `plan.transition` refused because it is above the read-only grant — and exits 0.",
+          "expectation": "exits 12",
+          "id": "script-run-absent",
+          "setup": [],
+          "title": "A name no tracked script has"
+        }
+      ],
+      "executable": true,
+      "long_about": null,
+      "name": "run",
+      "parent_route": "/docs/cli/script/",
+      "path": [
+        "majordomus",
+        "script",
+        "run"
+      ],
+      "route": "/docs/cli/script/run/",
+      "usage": "majordomus script run [OPTIONS] <NAME>"
+    },
+    {
+      "about": "Every tracked .rhai file under .ai/repo/scripts/ with its name, path and SHA-256",
+      "ancestors": [
+        {
+          "command": "majordomus",
+          "name": "majordomus",
+          "route": "/docs/cli/"
+        },
+        {
+          "command": "majordomus script",
+          "name": "script",
+          "route": "/docs/cli/script/"
+        }
+      ],
+      "args": [
+        {
+          "defaults": [],
+          "global": true,
+          "help": "Start the search for the repository root here (default: the current directory)",
+          "long": "repo",
+          "name": "repo",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "PATH"
+        },
+        {
+          "defaults": [
+            "vcs"
+          ],
+          "global": true,
+          "help": "How declarative files are enumerated",
+          "long": "discovery",
+          "name": "discovery",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree",
+              "name": "vcs"
+            },
+            {
+              "help": "A walk of the work tree with the same glob semantics; untracked files included",
+              "name": "filesystem"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DISCOVERY"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": true,
+          "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+          "long": "strict",
+          "name": "strict",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "STRICT"
+        },
+        {
+          "defaults": [],
+          "global": true,
+          "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+          "long": "share",
+          "name": "share",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DIR"
+        },
+        {
+          "defaults": [
+            "text"
+          ],
+          "global": true,
+          "help": "Output shape",
+          "long": "format",
+          "name": "format",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Lines for a person",
+              "name": "text"
+            },
+            {
+              "help": "One JSON document, deterministic",
+              "name": "json"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "FORMAT"
+        }
+      ],
+      "children": [],
+      "command": "majordomus script list",
+      "depth": 2,
+      "examples": [
+        {
+          "argv": [
+            "script",
+            "list",
+            "--format",
+            "json"
+          ],
+          "command": "majordomus script list --format json",
+          "description": "Every `.rhai` file git tracks under `.ai/repo/scripts/`, as `/scripts` — each with the `name` that `script run` takes, its `path` and the `sha256:` digest of the file — and the directory read, as `/directory`. This repository tracks none, so the list is empty and the exit is 0.",
+          "expectation": "exits 0; prints one JSON document carrying /directory, /scripts",
+          "id": "script-list-json",
+          "setup": [],
+          "title": "The tracked scripts"
+        }
+      ],
+      "executable": true,
+      "long_about": null,
+      "name": "list",
+      "parent_route": "/docs/cli/script/",
+      "path": [
+        "majordomus",
+        "script",
+        "list"
+      ],
+      "route": "/docs/cli/script/list/",
+      "usage": "majordomus script list [OPTIONS]"
+    },
+    {
       "about": "The boundary between the layer's tracked and local halves, checked against the layouts their contracts declare: every path a contract excludes, named with the contract",
       "ancestors": [
         {
@@ -42266,10 +42693,10 @@
     }
   ],
   "counts": {
-    "arguments": 1833,
-    "commands": 266,
-    "examples": 265,
-    "runnable": 231
+    "arguments": 1851,
+    "commands": 269,
+    "examples": 267,
+    "runnable": 233
   },
   "declaration": "apps/majordomus-cli/src/cli.rs",
   "generator_version": "1.4.0",

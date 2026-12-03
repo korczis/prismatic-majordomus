@@ -73,6 +73,7 @@ pub(crate) mod release;
 pub(crate) mod rules;
 pub(crate) mod runtimes;
 pub(crate) mod scope;
+pub(crate) mod script;
 pub(crate) mod serve;
 pub(crate) mod served;
 pub(crate) mod shell;
@@ -129,6 +130,7 @@ pub fn run(cli: Cli) -> Result<u8> {
         Command::Economics(args) => economics::run(args),
         Command::Entity(args) => entity::run(args),
         Command::Shell(args) => shell::run(args),
+        Command::Script(args) => script::run(args),
         Command::Layout(args) => layout::run(args),
         Command::Design(args) => design::run(args),
         Command::Pack(args) => pack::run(args),
