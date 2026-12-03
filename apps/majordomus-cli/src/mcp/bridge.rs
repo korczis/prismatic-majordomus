@@ -170,8 +170,10 @@ impl Reach {
 
 /// The rule by which a hosted hub refuses to dial `ip`, or `None` for a public address:
 /// loopback, the unspecified range, the cloud metadata addresses, link-local, RFC 1918,
-/// the shared 100.64.0.0/10 range, IPv6 unique-local, and IPv4 carried in IPv6 (mapped
-/// and NAT64), which is refused whole rather than read for the address it carries.
+/// the shared 100.64.0.0/10 range, 192.0.0.0/24, the benchmarking 198.18.0.0/15, multicast,
+/// 240.0.0.0/4 and broadcast, IPv6 unique-local, and IPv4 carried in IPv6 (mapped, NAT64,
+/// local-use NAT64, 6to4 and Teredo), which is refused whole rather than read for the
+/// address it carries.
 ///
 /// ```
 /// use majordomus_cli::mcp::bridge::hub_refuses;
@@ -198,6 +200,14 @@ pub fn hub_refuses(ip: IpAddr) -> Option<&'static str> {
                 Some("an IPv4-mapped address (::ffff:0:0/96)")
             } else if s[..6] == [0x64, 0xff9b, 0, 0, 0, 0] {
                 Some("a NAT64 address (64:ff9b::/96)")
+            } else if s[..3] == [0x64, 0xff9b, 1] {
+                Some("a local-use NAT64 address (64:ff9b:1::/48)")
+            } else if s[0] == 0x2002 {
+                Some("a 6to4 address (2002::/16)")
+            } else if s[..2] == [0x2001, 0] {
+                Some("a Teredo address (2001::/32)")
+            } else if v6.is_multicast() {
+                Some("a multicast address")
             } else {
                 None
             }
@@ -206,7 +216,7 @@ pub fn hub_refuses(ip: IpAddr) -> Option<&'static str> {
 }
 
 fn v4_hub_refuses(v4: Ipv4Addr) -> Option<&'static str> {
-    let [a, b, _, _] = v4.octets();
+    let [a, b, c, _] = v4.octets();
     if v4.is_loopback() {
         Some("a loopback address")
     } else if a == 0 {
@@ -219,6 +229,14 @@ fn v4_hub_refuses(v4: Ipv4Addr) -> Option<&'static str> {
         Some("a private address (RFC 1918)")
     } else if a == 100 && (b & 0xc0) == 64 {
         Some("a shared address (100.64.0.0/10)")
+    } else if a == 192 && b == 0 && c == 0 {
+        Some("an IETF protocol assignment (192.0.0.0/24), where a provider may keep its metadata service")
+    } else if a == 198 && (b & 0xfe) == 18 {
+        Some("a benchmarking address (198.18.0.0/15)")
+    } else if v4.is_multicast() {
+        Some("a multicast address")
+    } else if a >= 240 {
+        Some("a reserved or broadcast address (240.0.0.0/4)")
     } else {
         None
     }
@@ -809,10 +827,10 @@ pub fn request_json_within(
 /// use majordomus_cli::mcp::bridge::{request_json_reaching, Reach, ReplyBound};
 ///
 /// let bound = ReplyBound { bytes: 1024, idle: Duration::from_secs(1), within: Duration::from_secs(2) };
-/// let refused = request_json_reaching("https://10.0.0.1", "GET", "/", &[], None, bound, Reach::PublicOnly)
+/// let refused = request_json_reaching("https://100.64.0.1", "GET", "/", &[], None, bound, Reach::PublicOnly)
 ///     .unwrap_err();
 /// assert_eq!(refused.kind(), std::io::ErrorKind::PermissionDenied);
-/// assert!(refused.to_string().contains("10.0.0.1 is a private address (RFC 1918)"), "{refused}");
+/// assert!(refused.to_string().contains("100.64.0.1 is a shared address (100.64.0.0/10)"), "{refused}");
 /// ```
 pub fn request_json_reaching(
     base_url: &str,
@@ -1746,6 +1764,17 @@ mod tests {
             ),
             ("::ffff:127.0.0.1", "an IPv4-mapped address (::ffff:0:0/96)"),
             ("64:ff9b::a00:1", "a NAT64 address (64:ff9b::/96)"),
+            ("64:ff9b:1::1", "a local-use NAT64 address (64:ff9b:1::/48)"),
+            ("2002:c000:204::1", "a 6to4 address (2002::/16)"),
+            ("2001:0:4136:e378::1", "a Teredo address (2001::/32)"),
+            ("ff02::1", "a multicast address"),
+            ("192.0.0.192", "an IETF protocol assignment (192.0.0.0/24), where a provider may keep its metadata service"),
+            ("198.18.0.1", "a benchmarking address (198.18.0.0/15)"),
+            ("198.19.255.255", "a benchmarking address (198.18.0.0/15)"),
+            ("224.0.0.1", "a multicast address"),
+            ("239.255.77.77", "a multicast address"),
+            ("240.0.0.1", "a reserved or broadcast address (240.0.0.0/4)"),
+            ("255.255.255.255", "a reserved or broadcast address (240.0.0.0/4)"),
         ] {
             let ip: IpAddr = ip.parse().unwrap();
             assert_eq!(hub_refuses(ip), Some(rule), "{ip}");
@@ -1763,7 +1792,12 @@ mod tests {
             "2001:db8::1",
             "2606:4700::1111",
             "fec0::1",
-            "64:ff9b:1::1",
+            "64:ff9b:2::1",
+            "192.0.1.1",
+            "192.0.2.1",
+            "198.20.0.1",
+            "223.255.255.255",
+            "2001:1::1",
         ] {
             assert_eq!(hub_refuses(public.parse().unwrap()), None, "{public}");
         }

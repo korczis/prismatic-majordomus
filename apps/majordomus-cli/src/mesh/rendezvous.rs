@@ -425,12 +425,12 @@ mod tests {
         let envelope = crate::mesh::protocol::advertise(&hub, 1, &[], &[], &[], "test");
         for (endpoint, said) in [
             (
-                "http://192.168.1.20:8741",
-                "192.168.1.20 is a private address (RFC 1918)",
+                "http://100.64.0.1:8741",
+                "100.64.0.1 is a shared address (100.64.0.0/10)",
             ),
             (
-                "http://100.92.246.32:8741",
-                "100.92.246.32 is a shared address (100.64.0.0/10)",
+                "http://[fd00::1]:8741",
+                "fd00::1 is a unique-local address (fc00::/7)",
             ),
         ] {
             let error = register(endpoint, &envelope, hub.reach()).unwrap_err();
@@ -442,7 +442,7 @@ mod tests {
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         listener.set_nonblocking(true).unwrap();
         let endpoint = format!("http://{}", listener.local_addr().unwrap());
-        let mut provider = RendezvousProvider::new(vec![endpoint], 1);
+        let mut provider = RendezvousProvider::new(vec![endpoint.clone()], 1);
         let (tx, _rx) = crate::mesh::provider::ObservationSender::bounded(64);
         let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
         let ctx = crate::mesh::provider::ProviderContext {
@@ -459,8 +459,31 @@ mod tests {
         provider.start(&ctx).unwrap();
         std::thread::sleep(Duration::from_millis(300));
         stop.store(true, std::sync::atomic::Ordering::SeqCst);
-        assert_eq!(provider.status().sent, 0, "no registration was made");
         assert!(listener.accept().is_err(), "nothing reached the rendezvous");
+
+        // control: the same provider over a node that is not a hosted hub does reach it
+        listener.set_nonblocking(false).unwrap();
+        let seen = std::thread::spawn(move || listener.accept().is_ok());
+        let mut provider = RendezvousProvider::new(vec![endpoint], 1);
+        let (tx, _rx) = crate::mesh::provider::ObservationSender::bounded(64);
+        let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let ctx = crate::mesh::provider::ProviderContext {
+            tx,
+            stop: std::sync::Arc::clone(&stop),
+            beacon: std::sync::Arc::new(crate::mesh::provider::Beacon::new(
+                std::sync::Arc::new(crate::mesh::identity::NodeIdentity::ephemeral().unwrap()),
+                vec![],
+                vec![],
+                vec![],
+                "test",
+            )),
+        };
+        provider.start(&ctx).unwrap();
+        assert!(
+            seen.join().unwrap(),
+            "a node's provider reached the rendezvous"
+        );
+        stop.store(true, std::sync::atomic::Ordering::SeqCst);
     }
 
     #[test]
