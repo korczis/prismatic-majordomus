@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "64e92b02fe5c342cacb8f3b88ad240398b9965765546c237801cbaf20295fcdd",
+    "fingerprint": "76b80b22e5a6635bda82a16cb4cdc5923c4e7477ddea700b4fd4bf603f5834c9",
     "summary": {
-      "total": 4250,
+      "total": 4253,
       "builtin": 235,
-      "declarative": 4015,
+      "declarative": 4018,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 4015
+        "resource": 4018
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 4025
+        "implemented": 4028
       },
       "mcp_tools": 219,
-      "mcp_resources": 4073,
+      "mcp_resources": 4076,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100144,7 +100144,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 241,
+        "capabilities": 242,
         "capability_ids": []
       },
       {
@@ -100717,7 +100717,7 @@
         "title": "skill",
         "description": "Declarative objects of kind 'skill' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 11,
+        "capabilities": 12,
         "capability_ids": []
       },
       {
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 722,
+        "capabilities": 723,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "ac62549e589909c702b6d9633cd745b0f421948751a4fcbed5fd061ff0a6a401",
+    "fingerprint": "d51d2f5e339642fc5b07eabb58c1bf04ca16b17093b01644b996a9e9416664cb",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100887,7 +100887,7 @@
       "implementation": 55,
       "intent": 48,
       "issue": 1405,
-      "knowledge": 241,
+      "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
       "moment": 38,
@@ -100898,9 +100898,9 @@
       "rule": 194,
       "scope": 1,
       "session": 95,
-      "skill": 11,
+      "skill": 12,
       "taxonomy": 10,
-      "test": 722,
+      "test": 723,
       "use-case": 50,
       "workspace": 1
     },
@@ -108500,7 +108500,7 @@
         "title": "The monitor",
         "path": "docs/MONITOR.md",
         "source_class": "document",
-        "bytes": 10082
+        "bytes": 14436
       },
       {
         "uri": "majordomus://document/docs/OFFLOAD.md",
@@ -108617,7 +108617,7 @@
         "title": "Documentation index",
         "path": "docs/README.md",
         "source_class": "document",
-        "bytes": 27613
+        "bytes": 27665
       },
       {
         "uri": "majordomus://document/docs/REASONING.md",
@@ -131627,6 +131627,22 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/the-mesh-is-read-on-one-page",
+        "kind": "knowledge",
+        "identity": "the-mesh-is-read-on-one-page",
+        "title": "The whole mesh fits on one page drawn from what the mesh already publishes",
+        "description": "When building or changing a view of every machine, runtime, session and claim, or when a machine's name, load or disk is needed without a new protocol.",
+        "path": ".ai/repo/knowledge/curated/the-mesh-is-read-on-one-page.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2516,
+        "tags": [
+          "mesh",
+          "monitor",
+          "operators"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/the-owners-shorthand-names-contracts",
         "kind": "knowledge",
         "identity": "the-owners-shorthand-names-contracts",
@@ -138511,6 +138527,24 @@
         ]
       },
       {
+        "uri": "majordomus://skill/mesh-monitor",
+        "kind": "skill",
+        "identity": "mesh-monitor",
+        "title": "Watch the whole mesh on one page",
+        "description": "Keep one page in front of a person that shows every machine, runtime, session, claim, pull request and CI run of the mesh, refreshed every minute, either full screen with keys and colours or as a plain page sized to a transcript.",
+        "path": ".ai/repo/skills/mesh-monitor/SKILL.md",
+        "section": "skills",
+        "source_class": "skill",
+        "bytes": 4505,
+        "tags": [
+          "mesh",
+          "monitor",
+          "read-only",
+          "terminal",
+          "operators"
+        ]
+      },
+      {
         "uri": "majordomus://skill/pack-for-chatgpt",
         "kind": "skill",
         "identity": "pack-for-chatgpt",
@@ -141896,7 +141930,7 @@
         "identity": "test/cases/391_skills_are_proven_capabilities.sh",
         "path": "test/cases/391_skills_are_proven_capabilities.sh",
         "source_class": "case",
-        "bytes": 11021
+        "bytes": 11034
       },
       {
         "uri": "majordomus://test/test/cases/3932_the_coverage_export_is_its_one_measurement.sh",
@@ -142801,6 +142835,14 @@
         "path": "test/cases/493_mesh_compaction_keeps_what_is_live.sh",
         "source_class": "case",
         "bytes": 2679
+      },
+      {
+        "uri": "majordomus://test/test/cases/4943_the_mesh_monitor_draws_one_page.sh",
+        "kind": "test",
+        "identity": "test/cases/4943_the_mesh_monitor_draws_one_page.sh",
+        "path": "test/cases/4943_the_mesh_monitor_draws_one_page.sh",
+        "source_class": "case",
+        "bytes": 13050
       },
       {
         "uri": "majordomus://test/test/cases/494_the_mesh_is_declared_and_held.sh",
@@ -145242,7 +145284,7 @@
       "identity": [
         "id"
       ],
-      "objects": 241
+      "objects": 242
     },
     {
       "name": "mesh-declaration",
@@ -145367,7 +145409,7 @@
       "identity": [
         "id"
       ],
-      "objects": 11
+      "objects": 12
     },
     {
       "name": "taxonomy",
@@ -145394,7 +145436,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 722
+      "objects": 723
     },
     {
       "name": "use-case",

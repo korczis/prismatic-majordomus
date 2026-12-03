@@ -215,6 +215,41 @@
       "route": "/skills/integrator/"
     },
     {
+      "id": "mesh-monitor",
+      "uri": "majordomus://skill/mesh-monitor",
+      "title": "Watch the whole mesh on one page",
+      "description": "Keep one page in front of a person that shows every machine, runtime, session, claim, pull request and CI run of the mesh, refreshed every minute, either full screen with keys and colours or as a plain page sized to a transcript.",
+      "status": "active",
+      "version": 1,
+      "tags": [
+        "mesh",
+        "monitor",
+        "read-only",
+        "terminal",
+        "operators"
+      ],
+      "related": [
+        "report-verification-state",
+        "integrator"
+      ],
+      "inputs": [
+        "the installed majordomus release on PATH (or MESHMON_MAJORDOMUS), whose server is enrolled in the mesh",
+        "gh signed in to the repository, git, and tailscale when machines are named by the tailnet",
+        "optionally MESHMON_SSH, a comma-separated list of hosts that answer ssh in batch mode, for their load, memory and disk",
+        "optionally MESHMON_ALIASES (long=short,...) to shorten host names on the page"
+      ],
+      "outputs": [
+        "one page, exactly the size of the terminal less its margins, with numbered panels and a health verdict",
+        "a minute-by-minute history under the user's state directory, which the trends and sparklines draw from",
+        "in a transcript, the page itself and nothing else, every minute"
+      ],
+      "path": ".ai/repo/skills/mesh-monitor/SKILL.md",
+      "sha256": "1c00d4e6c9827a4b96e60791cc02d2e35981f01cc4fcf3ef2a0c5d111f4c6434",
+      "examples": [],
+      "valid": true,
+      "route": "/skills/mesh-monitor/"
+    },
+    {
       "id": "pack-for-chatgpt",
       "uri": "majordomus://skill/pack-for-chatgpt",
       "title": "Pack the sources for a ChatGPT project",
@@ -482,7 +517,7 @@
       "route": "/skills/report-verification-state/"
     }
   ],
-  "count": 11,
+  "count": 12,
   "by_tag": {
     "cleanup": [
       "assess-before-deleting"
@@ -550,7 +585,21 @@
       "integrator"
     ],
     "mesh": [
-      "integrator"
+      "integrator",
+      "mesh-monitor"
+    ],
+    "monitor": [
+      "mesh-monitor"
+    ],
+    "read-only": [
+      "mesh-monitor",
+      "project-picture"
+    ],
+    "terminal": [
+      "mesh-monitor"
+    ],
+    "operators": [
+      "mesh-monitor"
     ],
     "archive": [
       "pack-for-chatgpt",
@@ -567,9 +616,6 @@
       "project-picture"
     ],
     "coverage": [
-      "project-picture"
-    ],
-    "read-only": [
       "project-picture"
     ],
     "merge": [
@@ -1073,6 +1119,13 @@
       "description": "Carry a finished change from an open pull request to master and beyond through the one integration engine and the one landing seat, answering at each stage why it is not there yet and stopping only at a landing verified on master, a release, or a named blocker with its next act."
     },
     {
+      "name": "mesh-monitor",
+      "path": ".claude/skills/mesh-monitor/SKILL.md",
+      "kind": "skill",
+      "source": ".ai/repo/skills/mesh-monitor/SKILL.md",
+      "description": "Keep one page in front of a person that shows every machine, runtime, session, claim, pull request and CI run of the mesh, refreshed every minute, either full screen with keys and colours or as a plain page sized to a transcript."
+    },
+    {
       "name": "pack-for-chatgpt",
       "path": ".claude/skills/pack-for-chatgpt/SKILL.md",
       "kind": "skill",
@@ -1111,6 +1164,6 @@
   "claude_by_kind": {
     "command": 2,
     "domain": 62,
-    "skill": 10
+    "skill": 11
   }
 }

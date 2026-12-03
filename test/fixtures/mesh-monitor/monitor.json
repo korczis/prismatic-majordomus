@@ -1,0 +1,32 @@
+{
+ "signals": [
+  {
+   "at": 1796320000,
+   "source": "github",
+   "kind": "run_failed",
+   "severity": "attention",
+   "summary": "ci failure on master"
+  },
+  {
+   "at": 1796320600,
+   "source": "mesh",
+   "kind": "session_changed",
+   "severity": "info",
+   "summary": "board-p1 now: Write the release notes"
+  }
+ ],
+ "sources": [
+  {
+   "source": "mesh",
+   "state": "ok",
+   "signals": 1,
+   "suppressed": 40
+  },
+  {
+   "source": "github",
+   "state": "ok",
+   "signals": 1,
+   "suppressed": 0
+  }
+ ]
+}

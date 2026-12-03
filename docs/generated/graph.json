@@ -93990,6 +93990,25 @@
         }
       },
       {
+        "id": "majordomus://knowledge/the-mesh-is-read-on-one-page",
+        "kind": "knowledge",
+        "label": "the-mesh-is-read-on-one-page",
+        "summary": "The whole mesh fits on one page drawn from what the mesh already publishes",
+        "route": "/cockpit/objects/knowledge/the-mesh-is-read-on-one-page",
+        "source": ".ai/repo/knowledge/curated/the-mesh-is-read-on-one-page.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "tags": [
+            "mesh",
+            "monitor",
+            "operators"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/the-owners-shorthand-names-contracts",
         "kind": "knowledge",
         "label": "the-owners-shorthand-names-contracts",
@@ -114383,6 +114402,39 @@
         }
       },
       {
+        "id": "majordomus://skill/mesh-monitor",
+        "kind": "skill",
+        "label": "mesh-monitor",
+        "summary": "Watch the whole mesh on one page",
+        "route": "/cockpit/objects/skill/mesh-monitor",
+        "source": ".ai/repo/skills/mesh-monitor/SKILL.md",
+        "status": "active",
+        "facts": {
+          "inputs": [
+            "the installed majordomus release on PATH (or MESHMON_MAJORDOMUS), whose server is enrolled in the mesh",
+            "gh signed in to the repository, git, and tailscale when machines are named by the tailnet",
+            "optionally MESHMON_SSH, a comma-separated list of hosts that answer ssh in batch mode, for their load, memory and disk",
+            "optionally MESHMON_ALIASES (long=short,...) to shorten host names on the page"
+          ],
+          "outputs": [
+            "one page, exactly the size of the terminal less its margins, with numbered panels and a health verdict",
+            "a minute-by-minute history under the user's state directory, which the trends and sparklines draw from",
+            "in a transcript, the page itself and nothing else, every minute"
+          ],
+          "related": [
+            "report-verification-state",
+            "integrator"
+          ],
+          "tags": [
+            "mesh",
+            "monitor",
+            "read-only",
+            "terminal",
+            "operators"
+          ]
+        }
+      },
+      {
         "id": "majordomus://skill/pack-for-chatgpt",
         "kind": "skill",
         "label": "pack-for-chatgpt",
@@ -118254,6 +118306,13 @@
         "label": "test/cases/493_mesh_compaction_keeps_what_is_live.sh",
         "route": "/cockpit/objects/test/test-cases-493-mesh-compaction-keeps-what-is-live-sh",
         "source": "test/cases/493_mesh_compaction_keeps_what_is_live.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4943_the_mesh_monitor_draws_one_page.sh",
+        "kind": "test",
+        "label": "test/cases/4943_the_mesh_monitor_draws_one_page.sh",
+        "route": "/cockpit/objects/test/test-cases-4943-the-mesh-monitor-draws-one-page-sh",
+        "source": "test/cases/4943_the_mesh_monitor_draws_one_page.sh"
       },
       {
         "id": "majordomus://test/test/cases/494_the_mesh_is_declared_and_held.sh",
@@ -163546,6 +163605,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/the-mesh-is-read-on-one-page",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/the-owners-shorthand-names-contracts",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -167751,6 +167815,21 @@
         "kind": "related_to"
       },
       {
+        "source": "majordomus://skill/mesh-monitor",
+        "target": "kind:skill",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://skill/mesh-monitor",
+        "target": "majordomus://skill/integrator",
+        "kind": "related_to"
+      },
+      {
+        "source": "majordomus://skill/mesh-monitor",
+        "target": "majordomus://skill/report-verification-state",
+        "kind": "related_to"
+      },
+      {
         "source": "majordomus://skill/pack-for-chatgpt",
         "target": "kind:skill",
         "kind": "is_a"
@@ -170447,6 +170526,11 @@
       },
       {
         "source": "majordomus://test/test/cases/493_mesh_compaction_keeps_what_is_live.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4943_the_mesh_monitor_draws_one_page.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -175567,8 +175651,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4729,
-      "edges": 10663,
+      "nodes": 4732,
+      "edges": 10668,
       "acyclic": false,
       "truncated": false
     }

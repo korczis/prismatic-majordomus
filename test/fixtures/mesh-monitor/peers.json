@@ -1,0 +1,184 @@
+{
+ "active": true,
+ "digest": "x",
+ "repository": "example",
+ "runtime": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1-0000000000000001",
+ "view": "machines",
+ "refused": [],
+ "machines": [
+  {
+   "node": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+   "name": "alpha",
+   "local": true,
+   "runtimes": [
+    {
+     "runtime": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1-0000000000000001",
+     "liveness": "own",
+     "this_runtime": true,
+     "last_beat_ms": 10,
+     "link": {
+      "rtt_ms": 12,
+      "version": "1.4.0"
+     },
+     "sessions": [
+      {
+       "key": "board-p1",
+       "info": {
+        "session": "board-p1",
+        "client": "claude-code",
+        "intent": "Write the release notes",
+        "branch": "feature/example"
+       },
+       "state": "active",
+       "claims_held": 2,
+       "progress_ms": 120000,
+       "phase": ""
+      },
+      {
+       "key": "board-p2",
+       "info": {
+        "session": "board-p2",
+        "client": "codex",
+        "intent": "Review the landing queue",
+        "branch": "feature/example"
+       },
+       "state": "active",
+       "claims_held": 1,
+       "progress_ms": null,
+       "phase": "landing seat"
+      },
+      {
+       "key": "task-t-1",
+       "info": {
+        "session": "task-t-1",
+        "client": "cli",
+        "intent": "",
+        "branch": "feature/example"
+       },
+       "state": "active",
+       "claims_held": 0,
+       "progress_ms": 60000,
+       "phase": ""
+      },
+      {
+       "key": "old-1",
+       "info": {
+        "session": "old-1",
+        "client": "cli",
+        "intent": "closed work",
+        "branch": "feature/example"
+       },
+       "state": "closed",
+       "claims_held": 0,
+       "progress_ms": 60000,
+       "phase": ""
+      }
+     ]
+    },
+    {
+     "runtime": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1-0000000000000002",
+     "liveness": "expired",
+     "this_runtime": false,
+     "last_beat_ms": 999999,
+     "sessions": []
+    }
+   ]
+  },
+  {
+   "node": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+   "name": "bravo",
+   "local": false,
+   "runtimes": [
+    {
+     "runtime": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2-0000000000000001",
+     "liveness": "live",
+     "this_runtime": false,
+     "last_beat_ms": 50,
+     "link": {
+      "rtt_ms": 40,
+      "version": "1.4.0"
+     },
+     "sessions": [
+      {
+       "key": "host-bravo",
+       "info": {
+        "session": "host-bravo",
+        "client": "cli",
+        "intent": "bravo host: mesh hub",
+        "branch": "feature/example"
+       },
+       "state": "active",
+       "claims_held": 1,
+       "progress_ms": 30000,
+       "phase": "load 9.5 mem 7000/16000MiB free 170G derive idle"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "node": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+   "name": "charlie",
+   "local": false,
+   "runtimes": [
+    {
+     "runtime": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3-0000000000000001",
+     "liveness": "live",
+     "this_runtime": false,
+     "last_beat_ms": 80,
+     "link": {
+      "rtt_ms": 90,
+      "version": "1.3.0"
+     },
+     "sessions": [
+      {
+       "key": "board-p1",
+       "info": {
+        "session": "board-p1",
+        "client": "claude-code",
+        "intent": "Fix a flaky case",
+        "branch": "feature/example"
+       },
+       "state": "active",
+       "claims_held": 3,
+       "progress_ms": 7200000,
+       "phase": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "node": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+   "name": "delta",
+   "local": false,
+   "runtimes": [
+    {
+     "runtime": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4-0000000000000001",
+     "liveness": "live",
+     "this_runtime": false,
+     "last_beat_ms": 80,
+     "link": {
+      "rtt_ms": 200,
+      "version": "1.4.0"
+     },
+     "sessions": [
+      {
+       "key": "host-delta",
+       "info": {
+        "session": "host-delta",
+        "client": "cli",
+        "intent": "delta host",
+        "branch": "feature/example"
+       },
+       "state": "active",
+       "claims_held": 0,
+       "progress_ms": 200000000,
+       "phase": "load 2.4 mem 3000/8000MiB free 759G derive idle"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

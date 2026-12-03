@@ -1,0 +1,113 @@
+{
+ "count": 6,
+ "nodes": [
+  {
+   "node_id": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+   "runtime": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1-0000000000000001",
+   "presence": "present",
+   "version": "1.4.0",
+   "display_name": "alpha",
+   "endpoints": [
+    "100.64.0.1:8791"
+   ],
+   "sources": [
+    {
+     "source": "udp_multicast",
+     "path": "100.64.0.1:5353",
+     "at": "2026-12-03T20:00:00Z"
+    }
+   ],
+   "last_seen": "2026-12-03T19:58:00Z"
+  },
+  {
+   "node_id": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+   "runtime": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2-0000000000000001",
+   "presence": "present",
+   "version": "1.4.0",
+   "display_name": "bravo",
+   "endpoints": [
+    "100.64.0.2:8791"
+   ],
+   "sources": [
+    {
+     "source": "udp_multicast",
+     "path": "100.64.0.2:5353",
+     "at": "2026-12-03T20:00:00Z"
+    }
+   ],
+   "last_seen": "2026-12-03T19:58:00Z"
+  },
+  {
+   "node_id": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+   "runtime": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3-0000000000000001",
+   "presence": "present",
+   "version": "1.3.0",
+   "display_name": "charlie",
+   "endpoints": [
+    "127.0.0.1:8791"
+   ],
+   "sources": [
+    {
+     "source": "udp_multicast",
+     "path": "192.168.1.3:5353",
+     "at": "2026-12-03T20:00:00Z"
+    }
+   ],
+   "last_seen": "2026-12-03T19:58:00Z"
+  },
+  {
+   "node_id": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+   "runtime": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4-0000000000000001",
+   "presence": "present",
+   "version": "1.4.0",
+   "display_name": "delta",
+   "endpoints": [
+    "100.64.0.4:8791"
+   ],
+   "sources": [
+    {
+     "source": "udp_multicast",
+     "path": "100.64.0.4:5353",
+     "at": "2026-12-03T20:00:00Z"
+    }
+   ],
+   "last_seen": "2026-12-03T19:58:00Z"
+  },
+  {
+   "node_id": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+   "runtime": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5-0000000000000001",
+   "presence": "present",
+   "version": "1.4.0",
+   "display_name": "echo",
+   "endpoints": [
+    "100.64.0.5:8791"
+   ],
+   "sources": [
+    {
+     "source": "udp_multicast",
+     "path": "100.64.0.5:5353",
+     "at": "2026-12-03T20:00:00Z"
+    }
+   ],
+   "last_seen": "2026-12-03T19:58:00Z"
+  },
+  {
+   "node_id": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+   "runtime": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2-0000000000000002",
+   "presence": "absent",
+   "version": "1.4.0",
+   "display_name": "bravo",
+   "endpoints": [
+    "100.64.0.2:8791"
+   ],
+   "sources": [
+    {
+     "source": "udp_multicast",
+     "path": "100.64.0.2:5353",
+     "at": "2026-12-03T20:00:00Z"
+    }
+   ],
+   "last_seen": "2026-12-03T19:58:00Z"
+  }
+ ]
+}

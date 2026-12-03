@@ -874,6 +874,12 @@ artifacts:
     source: apps/majordomus-cli/src/capability/builtin/intents.rs
     bytes: 1491
     sha256: b12127a6a52ef5932262f4ba058dc8429c00742196025d282be3bf6a23166a24
+  - path: .agents/skills/mesh-monitor/SKILL.md
+    document: editors/skill
+    format: markdown
+    source: .ai/repo/skills/mesh-monitor/SKILL.md
+    bytes: 954
+    sha256: 533c27572f22decc301af32af121a57c84fef8b905e499e0110f99ba143e9052
   - path: .agents/skills/pack-for-chatgpt/SKILL.md
     document: editors/skill
     format: markdown
@@ -952,6 +958,12 @@ artifacts:
     source: apps/majordomus-cli/src/capability/builtin/intents.rs
     bytes: 1460
     sha256: 1426438c0af04719bac15a27c9f852a145ff9d3fda568a6c14bd637df571a242
+  - path: .claude/skills/mesh-monitor/SKILL.md
+    document: editors/skill
+    format: markdown
+    source: .ai/repo/skills/mesh-monitor/SKILL.md
+    bytes: 954
+    sha256: 79b66371fe53fe5b2d0282e6c451c26bb52a6cbf0ddc0e8d256fa703e04b379b
   - path: .claude/skills/mj-artifacts/SKILL.md
     document: editors/domain
     format: markdown
@@ -1370,8 +1382,8 @@ artifacts:
     document: editors/zed-tasks
     format: json
     source: "the recipes of the tracked justfile and .just/*.just"
-    bytes: 5504
-    sha256: 35a2ae20c76d97fd1150fa0889093870220fb68cdfe18c6b4e793a66c55f8153
+    bytes: 5646
+    sha256: 7407084c3e66c6b787d8cfea016f45853dfdf5b73c62c4584de6d40d968476b9
   - path: AGENTS.md
     document: providers/agents
     format: markdown
@@ -1584,14 +1596,14 @@ artifacts:
     format: json
     source: the composed graph under site/data/publication.toml
     bytes: 740216
-    sha256: 702862a425567466fbc25ce5f4dbdb41f7c8b6921c46023b55ff88f411aa237e
+    sha256: 41efe060b0c1def31e2cbdb74bb24ace8e1bbf5aa8bcbb64736f72a66ce08378
   - path: docs/generated/graph.json
     document: graph
     format: json
     schema: majordomus/capability-graph/v1
     source: the composed graph of the registry and the index
-    bytes: 7096589
-    sha256: 2af2281bdb0f71e4cc9f6ab9d3ecc8c19d8c0a5bff11cff97b0fe5d38420a4d5
+    bytes: 7099806
+    sha256: 6cb548cab55fe81e4d9028917ba336c03f334d196114ed63f2b5560f663813a1
   - path: docs/generated/graph.schema.json
     document: graph-schema
     format: json
@@ -2372,28 +2384,28 @@ artifacts:
     format: json
     schema: majordomus-site-evidence-subjects/v1
     source: "the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases"
-    bytes: 893413
-    sha256: 91d0b9f2969813c7909882ab2bb063773775234016a65b4538b7c12984552749
+    bytes: 893463
+    sha256: ba57b626e35e0f19396ef36f71a78cb8a2b4b0675669ef800a1c381847e96e80
   - path: site/data/registry/product-graph.json
     document: site-product-graph
     format: json
     source: "the features, what they are made of, and the interfaces that follow, as the derived `product` graph"
     bytes: 113274
-    sha256: 98f81f1fb0f2a02751a014b351265ff0b0b84fca3d3de65002526676fb2baf11
+    sha256: 1371719696fca8386860483d48932f3fb27d7bc75e298062752171b8e3a59b30
   - path: site/data/registry/product.json
     document: site-product
     format: json
     schema: majordomus-site-product/v1
     source: "the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology"
     bytes: 790196
-    sha256: fdc54d5985b9b77749a468f8e7df92b447733fe180aca2bd0ca84b8ad2e9fb1e
+    sha256: ad93dc9e375c34e2f757183c239f622ddd0266e79d22fc456fbdb742229e42d3
   - path: site/data/registry/registry.json
     document: site-registry
     format: json
     schema: majordomus-site-registry/v2
     source: "the capability registry and the index of this repository's layer"
-    bytes: 9451758
-    sha256: 3181f4eb2dccb6e99395a245b85c80e7fc472f6a8eb3bbecb7dd4b9f72c0b307
+    bytes: 9453496
+    sha256: b439084ffca82cecd71a6a542cbb4600edb5c1df32e06762773da2cc7f5ff10b
   - path: site/data/registry/why-graph.json
     document: site-why-graph
     format: json

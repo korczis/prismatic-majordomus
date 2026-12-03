@@ -177,6 +177,78 @@ majordomus monitor [--follow] [--for NAMES] [--sources mesh,executor,github] [--
   last hour, the signals for you, and those that ask for attention.
 - `majordomus context`: the `WHAT HAPPENED` section carries the same lines.
 
+## One page of the whole mesh
+
+The stream answers "what happened". A person who keeps a terminal beside their work also
+asks "what is the mesh doing now, and is anything wrong?", and wants the answer on one
+screen. `scripts/mesh-monitor` draws that screen. It reads every source in parallel: the
+installed release's `mesh peers`, `mesh nodes`, `mesh status`, `mesh state` and `monitor`,
+plus `gh`, `git`, `tailscale`, this machine's counters, and the hosts named in
+`MESHMON_SSH` over ssh in batch mode. From those it derives one model and draws numbered
+panels around a health verdict. It writes nothing but a minute-by-minute history under the
+user's state directory, and the trends and sparklines draw from that history.
+
+```console
+$ scripts/mesh-monitor --watch            # full screen: keys, colours, refresh every 60 s
+$ scripts/mesh-monitor                    # one plain page sized to the calling terminal
+$ scripts/mesh-monitor --zoom 2           # one panel as the whole page
+$ scripts/mesh-monitor --record now.json  # one collection, for MESHMON_REPLAY=now.json
+```
+
+**What is on the page.** The header holds the verdict, the time, the collection's duration,
+the discovery providers and a row of counters, from machines to the last release. Below it
+are ten panels, each numbered in its title:
+
+| key | panel | drawn from |
+|---|---|---|
+| `1` | machines: runtimes live/total, versions, round trip, sessions, claims, load per core, memory, free disk, uptime | `mesh peers`, `mesh nodes`, `mesh state`, local counters, ssh, a `host-*` session's phase |
+| `2` | health: every finding, critical first | all of the above, `gh run list` |
+| `3` | network: providers sent and received, trust tallies, refusals | `mesh status` |
+| `4` | trends: active sessions and mesh events per minute | the history |
+| `5` | sessions by machine and by client | `mesh peers` |
+| `6` | cooperation: sessions, claims, overlaps, open reviews, untaken handovers | `mesh state` |
+| `7` | GitHub: open pull requests by merge state, master's last runs, run outcomes | `gh` |
+| `8` | work in flight: what each session says it does, freshest first | `mesh peers` |
+| `9` | signals of the last hour, newest first | `monitor` |
+| `0` | sparklines: load and round trip per host, claims, pull requests, linked runtimes | the history |
+
+**Layout.** A page at least 150 columns wide and 32 rows tall is a grid. Machines sit beside
+health and network, four columns follow, and work sits beside signals and sparklines. A
+smaller page stacks the panels by importance and drops the least important first. Every line
+has exactly the page's width, and colour is added after layout, so it never moves a
+character.
+
+**Health.** The verdict is the worst finding:
+
+- `■` critical: a failed master run, a conflicted claim, less than 10 GiB free, or a load
+  above 2.5 times the cores.
+- `▲` degraded: less than the 35 GiB a builder needs, a load above 1.2 times the cores,
+  memory at 90 % or more, an absent runtime, or a source that did not answer.
+- `·` information: expired runtimes still in the journal, present runtimes on an older
+  release, and suspended claims.
+
+**Keys in watch mode.**
+
+- `1`–`9` and `0` zoom a panel; `g` or Esc returns to the grid.
+- `r` refreshes now and `p` pauses.
+- `c` turns colour off and on.
+- `f` filters work in flight by machine, and `s` sorts it by freshness, machine or client.
+- `?` shows help, and `q` quits.
+
+When the file changes on disk, the running monitor starts the new version in its place.
+
+**In a transcript.** A chat cannot be cleared, so the one-shot form prints exactly one page.
+It finds the terminal of the session that called it through its ancestor processes, and
+leaves room for the prompt and the status line. The skill `mesh-monitor`
+(`.ai/repo/skills/mesh-monitor/SKILL.md`) says how to keep that page every minute.
+
+**Proof.** Case `4943_the_mesh_monitor_draws_one_page` runs the program against stubs that
+print an invented fixture (`test/fixtures/mesh-monitor`). It checks the exact size at five
+page sizes, every health finding, every zoom, colour that moves nothing, record and replay,
+failing and absent sources, and every key in a pseudo-terminal. The standard library's
+`trace` counts every run, and the case fails on any line that none of them reached, unless
+the line itself says why it cannot be reached.
+
 ## What it is not
 
 - It writes nothing and keeps no store. Every signal is derived from a record that already
