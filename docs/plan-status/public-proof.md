@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [public-proof](https://majordomus.dev/plan/public-proof/) | ACTIVE | 14/28 | 8 | 6 | 0 | 0 | 0 | One recorded scenario tells the whole story — a worker strays, claims it is done, hands over, and is refused until the repository's own test passes — and it drives the homepage hero, its own route, the README's first transcript and the live smoke check, each held to the recorded run by a gate rather than by care. |
+| [public-proof](https://majordomus.dev/plan/public-proof/) | ACTIVE | 14/29 | 9 | 6 | 0 | 0 | 0 | One recorded scenario tells the whole story — a worker strays, claims it is done, hands over, and is refused until the repository's own test passes — and it drives the homepage hero, its own route, the README's first transcript and the live smoke check, each held to the recorded run by a gate rather than by care. |
 
 ## Issues
 
@@ -43,6 +43,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3777](https://majordomus.dev/plan/i3777/) | BLOCKED | 2 | I3758 | site-check refuses a translation-memory entry the build can no longer reach because it is keyed the old way |
 | [I3860](https://majordomus.dev/plan/i3860/) | BLOCKED | 13 | I3088 | An article explains in both languages why a saving is measured, not claimed |
 | [I4858](https://majordomus.dev/plan/i4858/) | READY | 0 | — | The README v2 branch (the README opens on the contract it enforces) lands or is retired |
+| [I4949](https://majordomus.dev/plan/i4949/) | READY | 0 | — | An auditor sees what the agents did: one executable use case and one page say what Majordomus proves about AI-assisted work, which EU AI Act and ISO/IEC 42001 duties it supplies evidence for, and what it does not do |
 
 ## Findings
 
@@ -174,3 +175,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3766` | shares site/templates/index.html with I4873; they may not run concurrently |
 | WARN | `scope_conflict` | `I3766` | shares site/data/marketing.toml with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I4858` | shares README.md with I4873; they may not run concurrently |
+| WARN | `scope_conflict` | `I4949` | shares .ai/repo/project/issues/I4950.yaml with I4950; they may not run concurrently |

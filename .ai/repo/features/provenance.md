@@ -18,7 +18,7 @@ rules: [majordomus.ledger-integrity, project.never-author-identity, majordomus.s
 docs: [docs/CONTINUITY.md, docs/ECONOMICS.md]
 adrs: [adr-0009, adr-0014]
 claims: [ledger-integrity, git-identity, task-commit-attribution, event-vocabulary, record-retention, history-ledger-read, retention-caps, telemetry, cost-per-outcome]
-use_cases: [read-back-what-happened, open-and-close-a-session]
+use_cases: [read-back-what-happened, open-and-close-a-session, show-an-auditor-what-the-agents-did]
 cockpit: [continuity]
 related: [continuity, knowledge]
 tags: [audit, ledger, sessions]

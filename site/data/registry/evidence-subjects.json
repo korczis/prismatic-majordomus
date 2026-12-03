@@ -4144,6 +4144,11 @@
     },
     {
       "kind": "use_case",
+      "subject": "use_case:show-an-auditor-what-the-agents-did",
+      "path": "/evidence/use-cases/show-an-auditor-what-the-agents-did/"
+    },
+    {
+      "kind": "use_case",
       "subject": "use_case:trace-a-change-to-the-context-it-affects",
       "path": "/evidence/use-cases/trace-a-change-to-the-context-it-affects/"
     },
@@ -19589,6 +19594,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4931_an_auditor_sees_what_the_agents_did",
+          "path": "test/cases/4931_an_auditor_sees_what_the_agents_did.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:632_a_scenario_shows_the_worker_it_judges",
           "path": "test/cases/632_a_scenario_shows_the_worker_it_judges.sh",
           "category": "e2e"
@@ -21100,7 +21111,8 @@
         "rule:majordomus.session-records",
         "rule:project.never-author-identity",
         "use_case:open-and-close-a-session",
-        "use_case:read-back-what-happened"
+        "use_case:read-back-what-happened",
+        "use_case:show-an-auditor-what-the-agents-did"
       ],
       "routes": [],
       "mechanisms": [],
@@ -30499,6 +30511,44 @@
         {
           "via": "scenario",
           "path": ".ai/repo/use-cases/serve-the-layer-to-ai-clients.md",
+          "category": "scenario"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "use_case:show-an-auditor-what-the-agents-did": {
+      "kind": "use_case",
+      "id": "show-an-auditor-what-the-agents-did",
+      "status": "active",
+      "page": "/evidence/use-cases/show-an-auditor-what-the-agents-did/",
+      "programs": [],
+      "members": [
+        "claim:decision-record",
+        "claim:event-vocabulary",
+        "claim:finish-contract",
+        "claim:finish-refusal-is-recorded",
+        "claim:handover-record",
+        "claim:history-ledger-read",
+        "claim:ledger-integrity",
+        "claim:scope-enforcement",
+        "claim:scoped-task",
+        "claim:typed-outcome",
+        "command:check",
+        "command:decision",
+        "command:finish",
+        "command:handover",
+        "command:history",
+        "command:start",
+        "rule:majordomus.decision-records",
+        "rule:majordomus.ledger-integrity",
+        "rule:majordomus.scope-integrity",
+        "rule:majordomus.verification-integrity"
+      ],
+      "routes": [
+        {
+          "via": "scenario",
+          "path": ".ai/repo/use-cases/show-an-auditor-what-the-agents-did.md",
           "category": "scenario"
         }
       ],

@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "2c05beadbb13685bf3a86b45ff6192d92c32ce50c0e6d029c596acb16692e0c6",
+    "fingerprint": "26b223b07ded9897c20034751a9abda9ec1eda037bb89780185f214d93ea43d2",
     "summary": {
-      "total": 4257,
+      "total": 4261,
       "builtin": 235,
-      "declarative": 4022,
+      "declarative": 4026,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 4022
+        "resource": 4026
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 4032
+        "implemented": 4036
       },
       "mcp_tools": 219,
-      "mcp_resources": 4080,
+      "mcp_resources": 4084,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1411,
+        "capabilities": 1413,
         "capability_ids": []
       },
       {
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 722,
+        "capabilities": 723,
         "capability_ids": []
       },
       {
@@ -100779,7 +100779,7 @@
         "title": "use-case",
         "description": "Declarative objects of kind 'use-case' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 50,
+        "capabilities": 51,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "b3209eb3c745ef85dd01fb874dcd878740594439f1bb9a84fa6ce179be4509fe",
+    "fingerprint": "fbdfda39e50c1b3fe25908275e41057a77e2f8c87466347d95f670fe5b44b378",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1411,
+      "issue": 1413,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -100900,8 +100900,8 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 722,
-      "use-case": 50,
+      "test": 723,
+      "use-case": 51,
       "workspace": 1
     },
     "diagnostics": {},
@@ -103674,7 +103674,7 @@
         "path": ".ai/repo/applications/ci-gated-project.md",
         "section": "applications",
         "source_class": "application",
-        "bytes": 1419
+        "bytes": 1456
       },
       {
         "uri": "majordomus://application/long-running-work",
@@ -103707,7 +103707,7 @@
         "path": ".ai/repo/applications/repository-with-authored-governance.md",
         "section": "applications",
         "source_class": "application",
-        "bytes": 1692
+        "bytes": 1729
       },
       {
         "uri": "majordomus://application/several-agents-one-repository",
@@ -108563,7 +108563,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156054
+        "bytes": 156547
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -111477,7 +111477,7 @@
         "path": ".ai/repo/features/provenance.md",
         "section": "features",
         "source_class": "feature",
-        "bytes": 2552,
+        "bytes": 2589,
         "tags": [
           "audit",
           "ledger",
@@ -128130,6 +128130,28 @@
         "bytes": 2172
       },
       {
+        "uri": "majordomus://issue/I4949",
+        "kind": "issue",
+        "identity": "I4949",
+        "title": "An auditor sees what the agents did: one executable use case and one page say what Majordomus proves about AI-assisted work, which EU AI Act and ISO/IEC 42001 duties it supplies evidence for, and what it does not do",
+        "description": "Add the use case show-an-auditor-what-the-agents-did, whose scenario runs the real tool in a disposable repository: a task starts with a declared scope, a change outside it is refused at check, finish is refused while its contract is unmet and accepted once it is met, a decision is recorded with its reason, and the ledger reads all of it back. Add the article /an-auditor-reads-what-the-agents-did/ (and its Czech counterpart /auditor-cte-co-agenti-udelali/) that says what this evidence is, maps it with care to the documentation and quality-management duties of the EU AI Act (Article 11 with Annex IV, Article 17) and to ISO/IEC 42001, links every guarantee it names to the test that proves it, and states what Majordomus is not: legal compliance, risk classification, oversight of a deployed AI system, or discovery of AI use outside the repository.",
+        "path": ".ai/repo/project/issues/I4949.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5418
+      },
+      {
+        "uri": "majordomus://issue/I4950",
+        "kind": "issue",
+        "identity": "I4950",
+        "title": "The shared session record carries the audit trail: decisions, refused and accepted finishes with their verification, and every closed episode reaches the tracked tree",
+        "description": "Make the tracked session record (.ai/repo/sessions/) carry what an auditor needs from a closed episode, read from the ledger window it already derives from: the decisions recorded in the episode, every refused finish with the outcome claimed and the doctrines that refused it, and every accepted finish with its verification command, exit code and tree. Find why the decisions list is empty in every tracked record and why records stopped reaching the tracked tree, and fix both, so that the evidence /an-auditor-reads-what-the-agents-did/ describes is shared with the repository rather than left in one checkout's .ai/local/.",
+        "path": ".ai/repo/project/issues/I4950.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4189
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -142878,6 +142900,14 @@
         "bytes": 9497
       },
       {
+        "uri": "majordomus://test/test/cases/4931_an_auditor_sees_what_the_agents_did.sh",
+        "kind": "test",
+        "identity": "test/cases/4931_an_auditor_sees_what_the_agents_did.sh",
+        "path": "test/cases/4931_an_auditor_sees_what_the_agents_did.sh",
+        "source_class": "case",
+        "bytes": 12504
+      },
+      {
         "uri": "majordomus://test/test/cases/493_mesh_compaction_keeps_what_is_live.sh",
         "kind": "test",
         "identity": "test/cases/493_mesh_compaction_keeps_what_is_live.sh",
@@ -145077,6 +145107,17 @@
         "bytes": 2887
       },
       {
+        "uri": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "kind": "use-case",
+        "identity": "show-an-auditor-what-the-agents-did",
+        "title": "Show an auditor what the agents did, and under which rules",
+        "description": "In the checkout the work was done in: the scope a task claimed, the rules it ran under, the stray change check refused, the claim of done refused for want of a verification and then accepted with one, and the decision with its reason; the task, the refusal, the acceptance and the decision read back from the ledger.",
+        "path": ".ai/repo/use-cases/show-an-auditor-what-the-agents-did.md",
+        "section": "use-cases",
+        "source_class": "use_case",
+        "bytes": 7008
+      },
+      {
         "uri": "majordomus://use-case/trace-a-change-to-the-context-it-affects",
         "kind": "use-case",
         "identity": "trace-a-change-to-the-context-it-affects",
@@ -145315,7 +145356,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1411
+      "objects": 1413
     },
     {
       "name": "knowledge",
@@ -145477,7 +145518,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 722
+      "objects": 723
     },
     {
       "name": "use-case",
@@ -145487,7 +145528,7 @@
       "identity": [
         "id"
       ],
-      "objects": 50
+      "objects": 51
     },
     {
       "name": "workspace",
