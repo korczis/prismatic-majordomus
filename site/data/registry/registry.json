@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "b530d300edcc426361dcf711e5f06346f93eed2684eb2d6fd73a835d473660ad",
+    "fingerprint": "0e00bc9c6a002aff57a77b48fd7e52cd925a5570c907868d27763b892b261a4d",
     "summary": {
-      "total": 4252,
+      "total": 4253,
       "builtin": 235,
-      "declarative": 4017,
+      "declarative": 4018,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 4017
+        "resource": 4018
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 4027
+        "implemented": 4028
       },
       "mcp_tools": 219,
-      "mcp_resources": 4075,
+      "mcp_resources": 4076,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 722,
+        "capabilities": 723,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "a3b615ba24134c88e78f98b3e55b48059e5880171ed5f8b7c856ff5e054b37dc",
+    "fingerprint": "5db244653629abe4ea7b26a4d6d36284e3cd1519a8e67988ee687e4dbe58497f",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100900,7 +100900,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 722,
+      "test": 723,
       "use-case": 50,
       "workspace": 1
     },
@@ -108563,7 +108563,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 155219
+        "bytes": 155308
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -111742,7 +111742,7 @@
         "identity": "lib/common.sh",
         "path": "lib/common.sh",
         "source_class": "library",
-        "bytes": 124325
+        "bytes": 124370
       },
       {
         "uri": "majordomus://implementation/lib/context.sh",
@@ -128072,7 +128072,7 @@
         "path": ".ai/repo/project/issues/I4965.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2759
+        "bytes": 2818
       },
       {
         "uri": "majordomus://issue/I4966",
@@ -142825,6 +142825,14 @@
         "bytes": 2679
       },
       {
+        "uri": "majordomus://test/test/cases/4941_a_foreign_share_is_refused_at_commit.sh",
+        "kind": "test",
+        "identity": "test/cases/4941_a_foreign_share_is_refused_at_commit.sh",
+        "path": "test/cases/4941_a_foreign_share_is_refused_at_commit.sh",
+        "source_class": "case",
+        "bytes": 4295
+      },
+      {
         "uri": "majordomus://test/test/cases/494_the_mesh_is_declared_and_held.sh",
         "kind": "test",
         "identity": "test/cases/494_the_mesh_is_declared_and_held.sh",
@@ -145416,7 +145424,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 722
+      "objects": 723
     },
     {
       "name": "use-case",

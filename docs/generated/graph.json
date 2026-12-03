@@ -89411,6 +89411,8 @@
           "scope": [
             "apps/majordomus-cli/src/capability/builtin/lifecycle.rs",
             "apps/majordomus-cli/src/commands/generate.rs",
+            "apps/majordomus-cli/src/share.rs",
+            "lib/common.sh",
             ".githooks/pre-commit",
             "test/cases/4941_a_foreign_share_is_refused_at_commit.sh",
             ".ai/repo/project/issues/I4965.yaml"
@@ -118338,6 +118340,13 @@
         "label": "test/cases/493_mesh_compaction_keeps_what_is_live.sh",
         "route": "/cockpit/objects/test/test-cases-493-mesh-compaction-keeps-what-is-live-sh",
         "source": "test/cases/493_mesh_compaction_keeps_what_is_live.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4941_a_foreign_share_is_refused_at_commit.sh",
+        "kind": "test",
+        "label": "test/cases/4941_a_foreign_share_is_refused_at_commit.sh",
+        "route": "/cockpit/objects/test/test-cases-4941-a-foreign-share-is-refused-at-commit-sh",
+        "source": "test/cases/4941_a_foreign_share_is_refused_at_commit.sh"
       },
       {
         "id": "majordomus://test/test/cases/494_the_mesh_is_declared_and_held.sh",
@@ -170555,6 +170564,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4941_a_foreign_share_is_refused_at_commit.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/494_the_mesh_is_declared_and_held.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -175671,8 +175685,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4731,
-      "edges": 10667,
+      "nodes": 4732,
+      "edges": 10668,
       "acyclic": false,
       "truncated": false
     }

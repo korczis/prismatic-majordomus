@@ -5,6 +5,13 @@
 # refuses with exit 12 naming `just build`, and so does this hook.
 # majordomus-on-stale-executable: fallback, else refuse
 MAJORDOMUS_HOOK=1; export MAJORDOMUS_HOOK
+# Before anything else reads a share: a MAJORDOMUS_SHARE carried in from another worktree of
+# this repository makes every gate below judge this tree by that checkout's schemas and
+# allow-lists, and a commit that dropped 62 allow-list rows went through that way (I4965).
+# Refused, naming both shares, by the one definition lib/common.sh keeps for the shell tool
+# (the pre-push meets it through `finish --check`), with git's hook variables removed so that
+# every directory is not answered for this repository.
+bash -c 'unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX; MJ_TMP_ROOT_DEFER=1; . lib/common.sh && MJ_ROOT="$(pwd -P)" && mj_require_share_is_ours' || exit $?
 # A local gate reports and CI decides (I3830, rule project.a-push-runs-what-ci-would-find-first
 # v2): a check CI runs again prints its finding and lets the commit through, because CI holds
 # the verdict and a loaded machine must not refuse a commit for the load. What CI cannot see

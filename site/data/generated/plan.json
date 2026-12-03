@@ -90450,6 +90450,8 @@
       "scope": [
         "apps/majordomus-cli/src/capability/builtin/lifecycle.rs",
         "apps/majordomus-cli/src/commands/generate.rs",
+        "apps/majordomus-cli/src/share.rs",
+        "lib/common.sh",
         ".githooks/pre-commit",
         "test/cases/4941_a_foreign_share_is_refused_at_commit.sh",
         ".ai/repo/project/issues/I4965.yaml"
@@ -104124,7 +104126,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I1999",
-      "message": "shares apps/majordomus-cli/src with I4965; they may not run concurrently"
+      "message": "shares lib with I4965; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -154997,6 +154999,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I3310",
+      "message": "shares lib/common.sh with I4965; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I3312",
       "message": "shares lib/adr.sh with I3974; they may not run concurrently"
     },
@@ -165449,6 +165457,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I4259",
+      "message": "shares lib/common.sh with I4965; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I4262",
       "message": "shares share/schemas/majordomus/policy/policy.v1.schema.json with I4333; they may not run concurrently"
     },
@@ -166661,6 +166675,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I4323",
+      "message": "shares lib/common.sh with I4965; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I4325",
       "message": "shares docs/EVIDENCE.md with I4583; they may not run concurrently"
     },
@@ -167567,6 +167587,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I4333",
+      "message": "shares lib/common.sh with I4965; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I4336",
       "message": "shares share/schemas/majordomus/policy with I4413; they may not run concurrently"
     },
@@ -168437,6 +168463,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I4411",
+      "message": "shares lib/common.sh with I4965; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I4413",
       "message": "shares lib/finish.sh with I4415; they may not run concurrently"
     },
@@ -168673,6 +168705,12 @@
       "code": "scope_conflict",
       "subject": "I4413",
       "message": "shares lib/common.sh with I4914; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I4413",
+      "message": "shares lib/common.sh with I4965; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -168917,6 +168955,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I4415",
+      "message": "shares lib/common.sh with I4965; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I4416",
       "message": "shares lib/doctor.sh with I4418; they may not run concurrently"
     },
@@ -169141,6 +169185,12 @@
       "code": "scope_conflict",
       "subject": "I4416",
       "message": "shares lib/common.sh with I4914; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I4416",
+      "message": "shares lib/common.sh with I4965; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -169585,6 +169635,12 @@
       "code": "scope_conflict",
       "subject": "I4461",
       "message": "shares lib/common.sh with I4914; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I4461",
+      "message": "shares lib/common.sh with I4965; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -170371,6 +170427,12 @@
       "code": "scope_conflict",
       "subject": "I4467",
       "message": "shares lib/common.sh with I4914; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I4467",
+      "message": "shares lib/common.sh with I4965; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -174185,6 +174247,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I4741",
+      "message": "shares lib/common.sh with I4965; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I4753",
       "message": "shares lib/plan.sh with I4788; they may not run concurrently"
     },
@@ -174235,6 +174303,12 @@
       "code": "scope_conflict",
       "subject": "I4753",
       "message": "shares lib/common.sh with I4914; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I4753",
+      "message": "shares lib/common.sh with I4965; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -174373,6 +174447,12 @@
       "code": "scope_conflict",
       "subject": "I4789",
       "message": "shares lib/common.sh with I4914; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I4789",
+      "message": "shares lib/common.sh with I4965; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -174713,6 +174793,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I4865",
+      "message": "shares lib/common.sh with I4965; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I4869",
       "message": "shares .ai/repo/project/intents/a-visitor-understands-and-checks-majordomus.yaml with I4895; they may not run concurrently"
     },
@@ -174757,13 +174843,19 @@
       "code": "scope_conflict",
       "subject": "I4894",
       "message": "shares docs/generated with I4895; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I4914",
+      "message": "shares lib/common.sh with I4965; they may not run concurrently"
     }
   ],
   "findings_by_code": [
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "count": 12998,
+      "count": 13013,
       "examples": [
         {
           "level": "WARN",

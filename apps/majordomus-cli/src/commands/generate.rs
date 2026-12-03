@@ -17,6 +17,10 @@ pub fn run(args: GenerateArgs) -> Result<u8> {
     // repository being generated is the one that declares this executable, the two must be
     // the same generation.
     refuse_foreign_generation(&app)?;
+    // Nor from another worktree's share: its schemas and allow-lists are another checkout's,
+    // and an artifact derived from them reads as an ordinary regeneration of this one, which
+    // is how 62 allow-list rows left docs/generated/artifacts.* on 2026-12-03 (I4965).
+    refuse_foreign_share(&app.share, app.repository.root())?;
     let targets: &[Target] = match args.target {
         GenerateTarget::All => Target::ALL,
         GenerateTarget::Openapi => &[Target::OpenApi],
@@ -143,6 +147,33 @@ pub fn run(args: GenerateArgs) -> Result<u8> {
 /// tree by running the command that overwrites it. The refusal names the executable, exits
 /// [`REFUSED`](crate::error::Error::Refused) rather than the contract-unmet code a stale
 /// artifact uses, and writes nothing.
+/// Refuse a share directory that `MAJORDOMUS_SHARE` carried in from another worktree of
+/// this repository, naming it and this worktree's own share. A share passed with `--share`
+/// is a choice made on the command line, not one inherited, and is left alone; so is a
+/// variable that names this worktree's share or an installation ([`Share::foreign_worktree`]).
+fn refuse_foreign_share(share: &crate::share::Share, root: &std::path::Path) -> Result<()> {
+    if share.origin != crate::share::SHARE_ENV {
+        return Ok(());
+    }
+    let Some(theirs) = share.foreign_worktree(root) else {
+        return Ok(());
+    };
+    Err(Error::Refused {
+        code: REFUSED,
+        reason: format!(
+            "{env} names {foreign}, the share of {theirs} — another worktree of this \
+             repository, not this one. This worktree's own share is {own}. Its schemas and \
+             allow-lists are another checkout's, and what they disagree about would be \
+             written here as this tree's derivation, so nothing was written and nothing was \
+             judged. Run with `env -u {env}`, or set it to {own}.",
+            env = crate::share::SHARE_ENV,
+            foreign = share.dir().display(),
+            theirs = theirs.display(),
+            own = crate::share::own(root).display(),
+        ),
+    })
+}
+
 fn refuse_foreign_generation(app: &App) -> Result<()> {
     let crate_dir = app.repository.root().join(CRATE_DIR);
     let manifest = crate_dir.join("Cargo.toml");
@@ -477,6 +508,32 @@ mod tests {
             crate::generation::crate_generation(&crate_dir).as_deref(),
             Some(crate::GENERATION)
         );
+    }
+
+    // ---- a share of another worktree (I4965)
+
+    #[test]
+    fn a_share_carried_in_from_another_worktree_is_refused_naming_both() {
+        let (_tmp, root, linked) = crate::share::tests::two_worktrees();
+        let mut share = crate::share::Share::locate(Some(&root.join("share")), &linked).unwrap();
+        // given on the command line, it is a choice and not an inheritance
+        super::refuse_foreign_share(&share, &linked).unwrap();
+        share.origin = crate::share::SHARE_ENV;
+        let err = super::refuse_foreign_share(&share, &linked).unwrap_err();
+        assert_eq!(err.exit_code(), 15);
+        let text = err.to_string();
+        assert!(
+            text.contains(&format!("{}", root.join("share").display())),
+            "{text}"
+        );
+        assert!(
+            text.contains(&format!("own share is {}", linked.join("share").display())),
+            "{text}"
+        );
+        // and the variable naming this worktree's own share proceeds
+        let mut own = crate::share::Share::locate(Some(&linked.join("share")), &linked).unwrap();
+        own.origin = crate::share::SHARE_ENV;
+        super::refuse_foreign_share(&own, &linked).unwrap();
     }
 
     // ---- `generate editors`, in process, over a repository with one skill

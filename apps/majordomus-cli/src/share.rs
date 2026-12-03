@@ -65,6 +65,43 @@ pub const GENERATED_SCHEMAS_DIR: &str = "generated";
 /// The suffix of a schema file: `<name>.schema.json`.
 pub const SCHEMA_SUFFIX: &str = ".schema.json";
 
+/// The share directory a repository carries for itself, `<repository root>/share`: the one
+/// [`Share::locate`] finds by convention, and the one a share of another worktree is
+/// refused in favour of.
+pub fn own(repo_root: &Path) -> PathBuf {
+    repo_root.join("share")
+}
+
+/// The working tree `dir` lies in and the git common directory it shares, both canonical;
+/// `None` where `dir` is in no working tree. Asked with git's own environment variables
+/// removed: inside a hook git exports `GIT_DIR`, and with it every directory would answer
+/// for the repository that runs the hook.
+fn worktree_of(dir: &Path) -> Option<(PathBuf, PathBuf)> {
+    let out = std::process::Command::new("git")
+        .arg("-C")
+        .arg(dir)
+        .args([
+            "rev-parse",
+            "--path-format=absolute",
+            "--show-toplevel",
+            "--git-common-dir",
+        ])
+        .env_remove("GIT_DIR")
+        .env_remove("GIT_WORK_TREE")
+        .env_remove("GIT_INDEX_FILE")
+        .env_remove("GIT_COMMON_DIR")
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let text = String::from_utf8_lossy(&out.stdout);
+    let mut lines = text.lines();
+    let top = PathBuf::from(lines.next()?).canonicalize().ok()?;
+    let common = PathBuf::from(lines.next()?).canonicalize().ok()?;
+    Some((top, common))
+}
+
 /// A located distribution directory.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Share {
@@ -88,7 +125,7 @@ impl Share {
         if let Some(p) = std::env::var_os(SHARE_ENV) {
             return Self::open(Path::new(&p), SHARE_ENV);
         }
-        let in_repo = repo_root.join("share");
+        let in_repo = own(repo_root);
         if in_repo.join(KINDS_FILE).is_file() {
             return Self::open(&in_repo, "repository");
         }
@@ -119,6 +156,27 @@ impl Share {
     /// The directory, canonical.
     pub fn dir(&self) -> &Path {
         &self.dir
+    }
+
+    /// The working tree this share lies in when that is another worktree of the repository
+    /// at `repo_root`, and `None` otherwise. Every worktree carries its own `share/` (see
+    /// [`own`]), so a share in a sibling worktree can only be a variable carried over from a
+    /// shell that entered the sibling, and its schemas and allow-lists are not this tree's:
+    /// what they disagree about would be written here as if it were this tree's derivation
+    /// (I4965). A share under no working tree is an installed distribution, and one in
+    /// another repository's working tree is a tool checkout serving this one; neither is
+    /// distinguishable from a legitimate installation, so neither is answered. The worktrees
+    /// of one repository are told apart from two repositories by the git common directory,
+    /// which they share and no two repositories do — the rule `lib/common.sh` keeps for the
+    /// shell (`mj_require_share_is_ours`).
+    pub fn foreign_worktree(&self, repo_root: &Path) -> Option<PathBuf> {
+        let root = repo_root.canonicalize().ok()?;
+        if self.dir.starts_with(&root) {
+            return None;
+        }
+        let (theirs, their_common) = worktree_of(&self.dir)?;
+        let (_, our_common) = worktree_of(&root)?;
+        (their_common == our_common && theirs != root).then_some(theirs)
     }
 
     /// The distribution's default scope declaration, the file `majordomus init` seeds.
@@ -862,8 +920,93 @@ pub fn schema_identity(relative: &str) -> Option<String> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
+
+    fn git(dir: &Path, args: &[&str]) {
+        let ok = std::process::Command::new("git")
+            .arg("-C")
+            .arg(dir)
+            .args(args)
+            .env_remove("GIT_DIR")
+            .env_remove("GIT_WORK_TREE")
+            .env_remove("GIT_INDEX_FILE")
+            .status()
+            .unwrap()
+            .success();
+        assert!(ok, "git {args:?}");
+    }
+
+    /// A repository whose committed tree carries a `share/`, with a linked worktree beside
+    /// it: (temporary directory, primary checkout, linked worktree).
+    pub(crate) fn two_worktrees() -> (tempfile::TempDir, PathBuf, PathBuf) {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path().canonicalize().unwrap().join("repo");
+        std::fs::create_dir_all(root.join("share/schemas")).unwrap();
+        std::fs::write(
+            root.join("share").join(KINDS_FILE),
+            "version: 1\nkinds: []\n",
+        )
+        .unwrap();
+        std::fs::write(root.join("share/schemas/.keep"), "").unwrap();
+        git(&root, &["init", "-q", "."]);
+        git(&root, &["add", "-A"]);
+        git(
+            &root,
+            &[
+                "-c",
+                "user.email=t@example.com",
+                "-c",
+                "user.name=t",
+                "commit",
+                "-qm",
+                "init",
+            ],
+        );
+        let linked = root.with_file_name("repo-wt");
+        git(
+            &root,
+            &[
+                "worktree",
+                "add",
+                "-q",
+                "-b",
+                "feature/x",
+                linked.to_str().unwrap(),
+            ],
+        );
+        (tmp, root, linked)
+    }
+
+    #[test]
+    fn a_share_of_another_worktree_is_foreign_and_its_own_is_not() {
+        let (_tmp, root, linked) = two_worktrees();
+        let sibling = Share::locate(Some(&own(&root)), &root).unwrap();
+        assert_eq!(sibling.foreign_worktree(&linked), Some(root.clone()));
+        let mine = Share::locate(Some(&own(&linked)), &linked).unwrap();
+        assert_eq!(mine.foreign_worktree(&linked), None, "its own share");
+        assert_eq!(
+            mine.foreign_worktree(&root),
+            Some(linked.clone()),
+            "and the other way"
+        );
+    }
+
+    #[test]
+    fn a_share_in_no_worktree_or_in_another_repository_is_not_foreign() {
+        let (_tmp, _root, linked) = two_worktrees();
+        // an installed distribution: under no working tree at all
+        let installed = tempfile::tempdir().unwrap();
+        std::fs::write(installed.path().join(KINDS_FILE), "version: 1\nkinds: []\n").unwrap();
+        let share = Share::locate(Some(installed.path()), &linked).unwrap();
+        assert_eq!(share.foreign_worktree(&linked), None);
+        // a tool checkout: a working tree of another repository
+        let (_other_tmp, other, _) = two_worktrees();
+        let share = Share::locate(Some(&own(&other)), &linked).unwrap();
+        assert_eq!(share.foreign_worktree(&linked), None);
+        // and a repository root that does not exist answers nothing
+        assert_eq!(share.foreign_worktree(&linked.join("absent")), None);
+    }
 
     /// The word each offer is printed as is the word it is declared and serialised as, so a
     /// reader of the table and a reader of the JSON read one vocabulary.

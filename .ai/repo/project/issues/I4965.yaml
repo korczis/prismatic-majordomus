@@ -12,6 +12,8 @@ desired_state: "A case sets MAJORDOMUS_SHARE to a sibling worktree's share and r
 scope:
   - "apps/majordomus-cli/src/capability/builtin/lifecycle.rs"
   - "apps/majordomus-cli/src/commands/generate.rs"
+  - "apps/majordomus-cli/src/share.rs"
+  - "lib/common.sh"
   - ".githooks/pre-commit"
   - "test/cases/4941_a_foreign_share_is_refused_at_commit.sh"
   - ".ai/repo/project/issues/I4965.yaml"
