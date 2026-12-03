@@ -23,7 +23,7 @@ import { runSuite } from './run.mjs';
 import { budgetSummary, buildReport, classify, renderMarkdown } from './report.mjs';
 import { executableIdentity, portablePath, portableText } from './identity.mjs';
 import {
-  bestMajordomus, designOf, headline, pageData, renderPage, reproduce, wholeHistory,
+  bestMajordomus, designOf, headline, pageData, renderPage, reproduce, splitwiseHeadline, wholeHistory,
 } from './page.mjs';
 
 const README = `# x
@@ -750,12 +750,25 @@ test('two builds of Majordomus are reported apart, and each still finds its base
 });
 
 test('a budgeted baseline is charged what recall charges, and keeps to its budget', async () => {
-  // the same cost knowledge recall printed for this record: title and body, bytes over four
-  assert.equal(recallCost(recordFile(4, 'Carol paid 12 dollars for drinks.', '2026-12-02').content), 18);
-  assert.equal(recallCost('no front matter\n'), 4);
-  assert.equal(recallCost('---\ntitle: \'q\'\nid: x\n---\nab'), 2, 'quotes and other keys dropped');
-  const a = bm25Budget(30);
-  assert.equal(a.name, 'bm25@30');
+  const carol = recordFile(4, 'Carol paid 12 dollars for drinks.', '2026-12-02').content;
+  // title-and-body (versions 1 and 2), the cost knowledge recall printed: title and body, bytes over four
+  assert.equal(recallCost(carol, 'title-and-body'), 18);
+  // title-once (version 3): the title is the body's first sentence, so it is charged once
+  assert.equal(recallCost(carol, 'title-once'), 9);
+  assert.equal(recallCost('no front matter\n', 'title-once'), 4);
+  assert.equal(recallCost('---\ntitle: \'q\'\nid: x\n---\nab', 'title-and-body'), 2, 'quotes and other keys dropped');
+  // a body that does not begin with its title is charged both, blank lines before it skipped
+  assert.equal(recallCost('---\ntitle: abc\n---\n\nxyz\n', 'title-once'), 3);
+  assert.equal(recallCost('---\ntitle: abc\n---\n\nabc and more\n', 'title-once'), 4);
+  // an empty title or one with no body is charged as before
+  assert.equal(recallCost('---\ntitle: ""\n---\nabc\n', 'title-once'), 2);
+  assert.equal(recallCost('---\ntitle: abcdefg\n---\n', 'title-once'), 2);
+  assert.throws(() => recallCost(carol, 'by-guess'), /unknown cost rule by-guess/);
+  assert.throws(() => bm25Budget(30), /unknown cost rule undefined/);
+  assert.match(bm25Budget(30, 'title-and-body').description, /cost rule title-and-body/);
+  // costs 17, 9 and 5 under title-once
+  const a = bm25Budget(15, 'title-once');
+  assert.equal(a.name, 'bm25@15');
   const s = a.open();
   await s.write(1, 'Bob paid 30 dollars for pizza for the whole group on Friday night.');
   await s.write(2, 'Carol paid 12 dollars for drinks.');
@@ -763,8 +776,8 @@ test('a budgeted baseline is charged what recall charges, and keeps to its budge
   const r = await s.read('Who paid for the pizza?');
   // write 1 scores best but costs more than the budget; the two that fit come in write order
   assert.deepEqual(r.memories.map((m) => m.seq), [2, 3]);
-  assert.ok(r.trace.budget.used <= 30);
-  assert.equal(r.trace.budget.tokens, 30);
+  assert.equal(r.trace.budget.used, 14);
+  assert.equal(r.trace.budget.tokens, 15);
   await s.close();
 });
 
@@ -891,4 +904,64 @@ test('an error a record keeps names no home directory', () => {
   assert.equal(portableText(null, home), null);
   assert.equal(portableText('x', ''), 'x');
   assert.equal(portableText('plain'), 'plain');
+});
+
+// ---------------------------------------------------------------- design and held-out halves
+
+test('a declared held-out half is reported apart, and headlines Splitwise', async () => {
+  const { partitionSummaries } = await import('./report.mjs');
+  const partitions = { splitwise: { since_version: 3, parts: [
+    { name: 'design', first: 'sw_001', last: 'sw_002' },
+    { name: 'held_out', first: 'sw_003', last: 'sw_004' }] } };
+  // reads of scenarios s0..s3 renamed sw_001..sw_004: the design half right, the held-out half
+  // right once in three, one held-out read errored
+  const run = (id, version) => {
+    const r = pairedRun('majordomus-recall-512', (k, s, i) => s < 2 || i === 0,
+      { scenarios: 4, error: (k) => k === 's3#2' });
+    r.reads.forEach((x) => { x.scenario = `sw_00${Number(x.scenario.slice(1)) + 1}`; });
+    return { ...r, run_id: id, suite: 'splitwise', methodology_version: version,
+      adapter: { name: 'majordomus-recall-512', kind: 'majordomus' } };
+  };
+  const parts = partitionSummaries([run('a', 3), run('b', 3)], partitions);
+  assert.deepEqual(parts.map((p) => [p.name, p.scenarios, p.reads, p.errors]),
+    [['design', 2, 12, 0], ['held_out', 2, 12, 2]]);
+  assert.equal(parts[0].accuracy_all_reads.mean, 1);
+  assert.equal(parts[1].accuracy_all_reads.mean, 2 / 6);
+  assert.equal(parts[1].accuracy.mean, 2 / 5, 'the errored read is left out of accuracy');
+  assert.deepEqual(parts[1].f1.per_run, [parts[1].f1.mean, parts[1].f1.mean]);
+  // runs of an earlier version, and suites with no partition, have none
+  assert.equal(partitionSummaries([run('c', 2)], partitions), null);
+  assert.equal(partitionSummaries([{ ...run('d', 3), suite: 'end_to_end' }], partitions), null);
+  assert.equal(partitionSummaries([run('e', 3)]), null);
+
+  const methodology = { version: 3, taxonomy_baseline: 'full-history', partitions,
+    dataset: { repository: 'r', url: 'u', commit: 'c' }, published: [] };
+  const report = buildReport([run('a', 3), run('b', 3)], methodology);
+  const md = renderMarkdown(report);
+  assert.match(md, /### Design and held-out halves/);
+  assert.deepEqual(report.run_methodology_versions, [3]);
+  assert.match(md, /Methodology version 3; runs recorded under version 3; dataset/);
+  const unstated = buildReport([run('a', 3), { ...run('u', 3), methodology_version: undefined }],
+    methodology);
+  assert.match(renderMarkdown(unstated), /runs recorded under version unstated, 3;/);
+  assert.match(renderMarkdown(buildReport([], methodology)), /runs recorded under version none;/);
+  assert.match(md, /\| `majordomus-recall-512` \| held-out \| 003\.\.004 \(2\) \| 2 \/ 12 \| 40\.00/);
+  const sw = report.results[0];
+  const h = splitwiseHeadline(sw);
+  assert.equal(h.held_out, true);
+  assert.equal(h.accuracy, 2 / 6);
+  assert.equal(h.design, 1);
+  assert.equal(h.all, sw.accuracy_all_reads.mean);
+  assert.deepEqual([h.errors, h.reads, h.scenarios, h.runs], [2, 12, 2, 2]);
+  const plain = splitwiseHeadline({ ...sw, partitions: undefined });
+  assert.deepEqual([plain.held_out, plain.design, plain.all, plain.accuracy],
+    [false, null, null, sw.accuracy_all_reads.mean]);
+
+  // the page: the tile names the half and states both
+  const e2e = { ...sw, suite: 'end_to_end', partitions: undefined, label: 'majordomus-recall-512' };
+  const html = renderPage({ ...report, results: [e2e, sw] });
+  assert.match(html, /Splitwise accuracy, held-out half/);
+  assert.match(html, /2 of 12 reads errored and count as wrong; 2 scenarios the design never looked at; design half 100\.00.%, all /);
+  assert.doesNotMatch(renderPage({ ...report, results: [e2e, { ...sw, partitions: undefined }] }),
+    /held-out half/);
 });

@@ -22,7 +22,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { loadSuite, SUITES, suiteCounts } from './lib/memory-bench/dataset.mjs';
-import { adapters as makeAdapters } from './lib/memory-bench/adapters.mjs';
+import { COST_RULES, adapters as makeAdapters } from './lib/memory-bench/adapters.mjs';
 import { claudeTransport, fakeTransport } from './lib/memory-bench/llm.mjs';
 import { loadPrompts } from './lib/memory-bench/prompts.mjs';
 import { executableIdentity, portablePath } from './lib/memory-bench/identity.mjs';
@@ -132,7 +132,10 @@ async function runCommand(opts) {
   const m = methodology();
   const transport = opts.llm === 'fake' ? fakeTransport() : claudeTransport();
   const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'memory-bench-'));
-  const all = makeAdapters({ majordomus, workRoot, transport, structuredModel: m.models.structured_store });
+  // the cost rule is the methodology's: a budgeted baseline is charged what recall charges
+  if (!COST_RULES.includes(m.cost_rule)) usage(`methodology.json declares no known cost_rule (${COST_RULES.join(', ')})`);
+  const all = makeAdapters({ majordomus, workRoot, transport, structuredModel: m.models.structured_store,
+    costRule: m.cost_rule });
   const adapter = all[opts.adapter];
   if (!adapter) usage(`--adapter must be one of ${Object.keys(all).join(', ')}`);
   // an adapter the methodology does not declare would be a number nobody decided to measure
