@@ -81,7 +81,9 @@ export function headline(report) {
   const latest = (r) => [...r.runs].sort(byCodeUnit).at(-1);
   const sw = bySuite(report, 'splitwise').filter((r) => r.adapter.name === adapter && !wholeHistory(r))
     .sort((a, b) => byCodeUnit(latest(b), latest(a)))[0] ?? null;
-  const ceiling = bySuite(report, 'end_to_end').find((r) => r.adapter.name === 'full-history');
+  const ceilings = bySuite(report, 'end_to_end').filter((r) => r.adapter.name === 'full-history');
+  const ceiling = ceilings.find((r) => r.methodology_version === e2e?.methodology_version)
+    ?? ceilings[0];
   const f1 = e2e?.f1.mean ?? null;
   const title = e2e
     ? `Majordomus scores ${pct(f1)} F1 on the xmemory end-to-end memory benchmark`
@@ -89,7 +91,15 @@ export function headline(report) {
   const gap = e2e && ceiling ? (ceiling.f1.mean - f1) * 100 : null;
   let finding = 'Run the suite to measure it.';
   if (e2e && ceiling) {
-    finding = `${adapter}, ${e2e.run_count} run(s). The full-history ceiling under the same synthesis and judge reaches ${pct(ceiling.f1.mean)}, ${gap.toFixed(2)} points higher: the loss is in what retrieval hands over.`;
+    const pair = (report.paired?.comparisons ?? []).find((c) => c.suite === 'end_to_end'
+      && [c.a, c.b].includes(e2e.label) && [c.a, c.b].includes(ceiling.label));
+    const measured = pair?.accuracy?.excludes_zero === true;
+    const fits = e2e.budget?.fits_budget_share;
+    const whole = fits ? ` ${pct(fits, 0)} of its reads fit the budget whole.` : '';
+    finding = `${adapter}, ${e2e.run_count} run(s). The full-history ceiling under the same synthesis and judge reaches ${pct(ceiling.f1.mean)}, ${gap.toFixed(2)} points higher`
+      + (measured ? ': a measured loss (paired interval excludes zero), in what retrieval hands over.'
+        : `, which is no measured loss (${pair ? 'the paired interval covers zero' : 'no paired comparison'}).`)
+      + whole;
   }
   return {
     adapter,
