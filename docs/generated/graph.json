@@ -1,7 +1,7 @@
 {
   "schema": "majordomus/capability-graph/v1",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and every object of the index; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.4.0",
+  "generator": "majordomus-cli 1.5.0",
   "graph": {
     "id": "composed",
     "title": "Everything, composed",
@@ -1231,6 +1231,42 @@
         "status": "command"
       },
       {
+        "id": "capability:mesh.hub",
+        "kind": "capability",
+        "label": "mesh.hub",
+        "summary": "The hub as a service of this host",
+        "route": "/cockpit/capabilities/mesh.hub",
+        "source": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+        "status": "query"
+      },
+      {
+        "id": "capability:mesh.hub.install",
+        "kind": "capability",
+        "label": "mesh.hub.install",
+        "summary": "Install the hub as a service of this host",
+        "route": "/cockpit/capabilities/mesh.hub.install",
+        "source": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+        "status": "command"
+      },
+      {
+        "id": "capability:mesh.hub.uninstall",
+        "kind": "capability",
+        "label": "mesh.hub.uninstall",
+        "summary": "Remove the hub's service from this host",
+        "route": "/cockpit/capabilities/mesh.hub.uninstall",
+        "source": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+        "status": "command"
+      },
+      {
+        "id": "capability:mesh.hub.update",
+        "kind": "capability",
+        "label": "mesh.hub.update",
+        "summary": "Bring the hub to the published release",
+        "route": "/cockpit/capabilities/mesh.hub.update",
+        "source": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+        "status": "command"
+      },
+      {
         "id": "capability:mesh.identity",
         "kind": "capability",
         "label": "mesh.identity",
@@ -1922,6 +1958,15 @@
         "route": "/cockpit/capabilities/rules.show",
         "source": "apps/majordomus-cli/src/capability/builtin/rules.rs",
         "status": "query"
+      },
+      {
+        "id": "capability:self.update",
+        "kind": "capability",
+        "label": "self.update",
+        "summary": "Report or apply an upgrade to the stable release",
+        "route": "/cockpit/capabilities/self.update",
+        "source": "apps/majordomus-cli/src/capability/builtin/self_update.rs",
+        "status": "command"
       },
       {
         "id": "capability:served.forge",
@@ -2735,6 +2780,14 @@
         "label": "rules.rs",
         "summary": "named by the layer; not an object of this index",
         "source": "apps/majordomus-cli/src/capability/builtin/rules.rs",
+        "external": true
+      },
+      {
+        "id": "file:apps/majordomus-cli/src/capability/builtin/self_update.rs",
+        "kind": "file",
+        "label": "self_update.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/src/capability/builtin/self_update.rs",
         "external": true
       },
       {
@@ -3554,6 +3607,14 @@
         "external": true
       },
       {
+        "id": "file:apps/majordomus-cli/src/mesh/tailscale.rs",
+        "kind": "file",
+        "label": "tailscale.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/src/mesh/tailscale.rs",
+        "external": true
+      },
+      {
         "id": "file:apps/majordomus-cli/src/mesh/trust.rs",
         "kind": "file",
         "label": "trust.rs",
@@ -3743,6 +3804,14 @@
         "label": "compat.rs",
         "summary": "named by the layer; not an object of this index",
         "source": "apps/majordomus-cli/src/release/compat.rs",
+        "external": true
+      },
+      {
+        "id": "file:apps/majordomus-cli/src/release/follow.rs",
+        "kind": "file",
+        "label": "follow.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/src/release/follow.rs",
         "external": true
       },
       {
@@ -9945,6 +10014,65 @@
             "profiles",
             "policy",
             "enforcement"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://adr/adr-0234",
+        "kind": "adr",
+        "label": "adr-0234",
+        "summary": "An enrolled machine is a mesh node out of the box — its servers bind every interface, the tailnet asks the checkout port, and a mesh read never waits on a build",
+        "route": "/cockpit/objects/adr/adr-0234",
+        "source": ".ai/repo/adrs/0234-an-enrolled-machine-is-a-mesh-node-out-of-the-box.md",
+        "status": "proposed",
+        "facts": {
+          "date": "2026-11-22",
+          "related": [
+            "file:.ai/repo/adrs/0059-the-mesh-is-on-for-this-repository-and-every-session-start-h.md",
+            "file:.ai/repo/adrs/0126-a-caller-beyond-loopback-reads-and-changes-nothing-it-cannot-authenticate.md",
+            "file:.ai/repo/adrs/0199-a-hub-is-a-declared-host-service-a-working-checkout-s-server-sta.md",
+            "file:.ai/repo/adrs/0224-no-ordinary-command-builds.md",
+            "file:.ai/repo/mesh/majordomus.yaml",
+            "file:docs/MESH.md",
+            "file:docs/MCP.md",
+            "file:apps/majordomus-cli/src/cli.rs",
+            "file:apps/majordomus-cli/src/mesh/tailscale.rs",
+            "file:lib/rust_bin.sh",
+            "test:test/cases/4654_an_enrolled_machine_binds_the_mesh_facing_interface.sh",
+            "test:test/cases/4655_a_mesh_read_does_not_wait_on_a_build.sh"
+          ],
+          "tags": [
+            "mesh",
+            "mesh-runtime",
+            "launcher"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://adr/adr-0235",
+        "kind": "adr",
+        "label": "adr-0235",
+        "summary": "A node follows the release only by consent, and hands its server over in order",
+        "route": "/cockpit/objects/adr/adr-0235",
+        "source": ".ai/repo/adrs/0235-a-node-follows-the-release-by-consent-and-hands-over-in-order.md",
+        "status": "proposed",
+        "facts": {
+          "date": "2026-11-22",
+          "related": [
+            "file:.ai/repo/adrs/0161-a-mesh-node-follows-the-published-release.md",
+            "file:.ai/repo/project/milestones/safe-self-update.yaml",
+            "file:docs/DISTRIBUTION.md",
+            "file:docs/MESH.md",
+            "file:apps/majordomus-cli/src/release/follow.rs",
+            "file:apps/majordomus-cli/src/capability/builtin/self_update.rs",
+            "test:test/cases/2720_self_update_wraps_the_installer.sh",
+            "test:test/cases/2721_a_node_follows_the_stable_release.sh"
+          ],
+          "tags": [
+            "distribution",
+            "release",
+            "mesh",
+            "runtime"
           ]
         }
       },
@@ -39588,32 +39716,48 @@
         "source": ".ai/repo/project/issues/I2411.yaml",
         "facts": {
           "acceptance_criteria": [
-            "A server started with the mesh enabled answers a trusted peer on its tailnet address with no --host",
+            "A server started on an enrolled machine with no --host and no MAJORDOMUS_HTTP_HOST binds 0.0.0.0, in the primary checkout and in a linked worktree, and says why",
             "The same server refuses a write from a non-loopback caller, as runtime-trust requires",
-            "A server with the mesh disabled still binds loopback only"
+            "A server with the mesh disabled, uncommitted or not listing this machine's key still binds loopback only",
+            "MAJORDOMUS_HTTP_HOST=127.0.0.1 keeps an enrolled machine on loopback",
+            "A mesh query in a checkout with no executable of its generation is answered by the installed release and says so; a mesh command is refused with exit 12"
           ],
           "created_at": "2026-10-10",
-          "current_state": "Cross-machine links exist only through hand-started hubs.",
           "depends_on": [],
           "evidence_required": [
             "mesh_server_reachable_on_tailnet_test"
           ],
           "milestone": "the-mesh-works-out-of-the-box",
+          "non_scope": [
+            "Keeping a session's server alive after its last client leaves: a hub is the declared exception (ADR 0199).",
+            "Binding only the tailnet and LAN addresses rather than every interface: the bind follows the existing 0.0.0.0 path the hubs and MAJORDOMUS_HTTP_HOST use.",
+            "Self-update of an installed release (docs/DISTRIBUTION.md, plan safe-self-update)."
+          ],
           "parallel_safe": false,
           "priority": "p0",
           "profile": "implementation",
           "scope": [
             "apps/majordomus-cli/src/cli.rs",
-            "apps/majordomus-cli/src/shared.rs",
-            "apps/majordomus-cli/src/mesh/address.rs",
+            "apps/majordomus-cli/src/commands/serve.rs",
+            "apps/majordomus-cli/src/commands/mcp.rs",
+            "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+            "apps/majordomus-cli/src/capability/builtin/server.rs",
+            "apps/majordomus-cli/src/mesh/tailscale.rs",
+            "lib/rust_bin.sh",
+            "bin/majordomus-cli",
+            "test/lib.sh",
+            "test/cases/4654_an_enrolled_machine_binds_the_mesh_facing_interface.sh",
+            "test/cases/4655_a_mesh_read_does_not_wait_on_a_build.sh",
+            ".ai/repo/adrs/0234-an-enrolled-machine-is-a-mesh-node-out-of-the-box.md",
             "docs/MESH.md",
-            "test/cases"
+            "docs/MCP.md",
+            "README.md"
           ],
           "slug": "a-mesh-server-is-reachable-by-its-peers",
-          "updated_at": "2026-10-10",
+          "updated_at": "2026-11-22",
           "validation": [
             "bin/majordomus plan validate",
-            "cargo test --test serve_lifecycle"
+            "bash test/run.sh 4654_an_enrolled_machine_binds_the_mesh_facing_interface 4655_a_mesh_read_does_not_wait_on_a_build 992_the_local_bind_is_the_machines_to_name"
           ]
         }
       },
@@ -44250,7 +44394,7 @@
             "A downgrade, a pre-release and an unlisted version are refused with the reason"
           ],
           "created_at": "2026-10-14",
-          "current_state": "There is no self-update command; a person reruns install.sh with --version on each machine.",
+          "current_state": "self update --check and --apply exist (case 2720); --check also reports the follower of ADR 0235 and its last round.",
           "depends_on": [],
           "evidence_required": [
             "self_update_wraps_installer_test",
@@ -44273,7 +44417,7 @@
             "test/cases"
           ],
           "slug": "self-update-wraps-the-installer",
-          "updated_at": "2026-10-14",
+          "updated_at": "2026-11-22",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=4 bash test/run.sh 85_installer <the case this issue adds>"
@@ -44294,7 +44438,6 @@
             "A mesh announcement naming a version the metadata does not list changes nothing"
           ],
           "created_at": "2026-10-14",
-          "current_state": "No process reads releases/latest.json except install.sh run by a person.",
           "depends_on": [
             "I2720",
             "I4728"
@@ -44322,7 +44465,7 @@
             "test/cases"
           ],
           "slug": "a-node-follows-the-stable-pointer",
-          "updated_at": "2026-10-14",
+          "updated_at": "2026-11-28",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=4 bash test/run.sh <the case this issue adds>"
@@ -44368,7 +44511,7 @@
             "test/cases"
           ],
           "slug": "a-hub-activates-and-rolls-back",
-          "updated_at": "2026-11-22",
+          "updated_at": "2026-11-28",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=4 bash test/run.sh <the case this issue adds>"
@@ -44389,7 +44532,6 @@
             "mesh doctor names a node more than one release behind the stable pointer"
           ],
           "created_at": "2026-10-14",
-          "current_state": "serve status reports an outdated server for one checkout; the mesh carries no versions.",
           "depends_on": [],
           "desired_state": "Runtime info on the mesh carries version and follow; mesh peers and the Cockpit show them; mesh doctor and the dashboard show rollout progress per release.",
           "evidence_required": [
@@ -44407,7 +44549,7 @@
             "test/cases"
           ],
           "slug": "the-mesh-shows-the-rollout",
-          "updated_at": "2026-10-14",
+          "updated_at": "2026-11-28",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=4 bash test/run.sh <the case this issue adds>"
@@ -54600,7 +54742,6 @@
             "Two concurrent updates end with one winner and no torn prefix"
           ],
           "created_at": "2026-10-18",
-          "current_state": "Verified: case 85_installer tests the installer's happy path; I2720 READY and I2722 BLOCKED on it (majordomus plan show, 2026-10-18); no case kills install.sh mid-stage.",
           "depends_on": [
             "I2720",
             "I2722"
@@ -54617,13 +54758,17 @@
           "profile": "verification",
           "scope": [
             "share/install/install.sh.in",
-            "scripts/ci/install-check"
+            "scripts/ci/install-check",
+            "site/static/install.sh",
+            "test/cases/4798_an_interrupted_update_recovers.sh",
+            "docs/DISTRIBUTION.md"
           ],
           "slug": "an-interrupted-update-recovers",
-          "updated_at": "2026-10-18",
+          "updated_at": "2026-11-28",
           "validation": [
             "majordomus plan validate",
-            "bash test/run.sh 85_installer"
+            "bash test/run.sh 85_installer",
+            "bash test/run.sh 4798_an_interrupted_update_recovers"
           ]
         }
       },
@@ -68020,7 +68165,6 @@
             "Two nodes on different networks exchange a claim through the hub"
           ],
           "created_at": "2026-10-21",
-          "current_state": "The declaration lists six private and tailnet hubs on port 8791; the hosted application's mesh is closed (its key is not in trust.allow).",
           "depends_on": [
             "I3823",
             "I3826",
@@ -68037,13 +68181,18 @@
             ".ai/repo/mesh/majordomus.yaml",
             "test/cases/491_the_mesh_is_on_here.sh",
             "docs/MESH.md",
+            "site/content/docs/mesh.md",
+            ".ai/repo/features/mesh.md",
+            "site/content/features/mesh.md",
+            "README.md",
+            ".ai/repo/knowledge/curated/the-hosted-hub-key-is-provisioned-and-trusted.md",
             ".ai/repo/project/issues/I3827.yaml"
           ],
           "serves": [
             "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
           ],
           "slug": "the-hosted-hub-is-the-default-rendezvous",
-          "updated_at": "2026-10-21",
+          "updated_at": "2026-12-01",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 491_the_mesh_is_on_here"
           ],
@@ -85659,7 +85808,7 @@
           "traces": [
             "https://github.com/korczis/prismatic-majordomus/pull/3110"
           ],
-          "updated_at": "2026-11-25",
+          "updated_at": "2026-11-28",
           "validation": [
             "majordomus plan validate",
             "MJ_TEST_JOBS=4 bash test/run.sh 85_installer <the case this issue adds>"
@@ -87022,6 +87171,45 @@
         }
       },
       {
+        "id": "majordomus://issue/I4816",
+        "kind": "issue",
+        "label": "I4816",
+        "summary": "The hub's launchd agent or systemd user unit and its daily update timer are written by a capability, the hub links with the mesh by itself, and status checks that it follows the release",
+        "route": "/cockpit/objects/issue/i4816",
+        "source": ".ai/repo/project/issues/I4816.yaml",
+        "facts": {
+          "created_at": "2026-11-28",
+          "evidence_required": [
+            "hub_service_written_by_a_capability_test"
+          ],
+          "milestone": "safe-self-update",
+          "non_scope": [
+            "Activating a newly installed version, its health check and rollback (I2722)",
+            "The executor's service (I3913)",
+            "Opening the host firewall, which mesh firewall apply already does as root"
+          ],
+          "parallel_safe": true,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/mesh/hub_service.rs",
+            "apps/majordomus-cli/src/mesh/mod.rs",
+            "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+            "test/cases/4783_the_hub_service_is_written_by_a_capability.sh",
+            "docs/MESH.md",
+            ".ai/repo/project/issues/I4816.yaml",
+            ".ai/repo/project/issues/I2722.yaml"
+          ],
+          "slug": "the-hub-runs-as-a-service",
+          "updated_at": "2026-11-28",
+          "validation": [
+            "bin/majordomus plan validate",
+            "env -u MAJORDOMUS_SHARE cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- mesh::hub_service",
+            "MJ_TEST_JOBS=4 bash test/run.sh 4783_the_hub_service_is_written_by_a_capability"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I4828",
         "kind": "issue",
         "label": "I4828",
@@ -88257,6 +88445,47 @@
           "validation": [
             "bin/majordomus plan validate",
             "bin/majordomus shell check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4866",
+        "kind": "issue",
+        "label": "I4866",
+        "summary": "The coverage job logs its disk, and the instrumented run measures the library and the tests, not the benches",
+        "route": "/cockpit/objects/issue/i4866",
+        "source": ".ai/repo/project/issues/I4866.yaml",
+        "facts": {
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "evidence_required": [
+            "the_coverage_run_measures_the_library_and_the_tests_not_the_benches"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Moving the coverage job to a larger or self-hosted runner",
+            "Changing the coverage thresholds or what scripts/rust-coverage drops as test code",
+            "The bench job of validate.yml and the benchmark baselines",
+            "Any other job of validate.yml"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/rust-coverage",
+            ".github/workflows/validate.yml",
+            "test/cases/132_coverage_differential.sh",
+            "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
+            "docs/claims/rust-coverage-floor.md",
+            "site/content/guarantees/rust-coverage-floor.md",
+            ".ai/repo/project/issues/I4866.yaml"
+          ],
+          "serves": [],
+          "slug": "the-coverage-runner-frees-its-disk",
+          "updated_at": "2026-11-30",
+          "validation": [
+            "MJ_TEST_JOBS=1 bash test/run.sh 132_coverage_differential 536_the_coverage_gate_names_the_failing_test 26_ci_wiring 94_ci_plan",
+            "scripts/ci/english-only-check"
           ]
         }
       },
@@ -90037,6 +90266,299 @@
         }
       },
       {
+        "id": "majordomus://issue/I4927",
+        "kind": "issue",
+        "label": "I4927",
+        "summary": "A public hub signs nothing a stranger wrote, and holds a bounded number of strangers' sessions",
+        "route": "/cockpit/objects/issue/i4927",
+        "source": ".ai/repo/project/issues/I4927.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A session opened from another host is marked as one and never reaches the signed journal",
+            "The sessions other hosts hold are bounded, and loopback is never refused for them",
+            "What a caller says about itself is clipped to a board row",
+            "A stranger is told nothing of the board and is named to no local agent"
+          ],
+          "created_at": "2026-12-01",
+          "depends_on": [
+            "I3826"
+          ],
+          "evidence_required": [
+            "stranger_not_projected",
+            "remote_sessions_bounded"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/peers.rs",
+            "apps/majordomus-cli/src/http/mcp.rs",
+            "apps/majordomus-cli/src/mesh/cooperation.rs",
+            "apps/majordomus-cli/src/mcp/protocol.rs",
+            "apps/majordomus-cli/tests/remote_callers.rs",
+            "docs/MCP.md",
+            ".ai/repo/knowledge/curated/owner-disk-answers-of-the-mothership-session.md",
+            ".ai/repo/project/issues/I4927.yaml"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+          ],
+          "slug": "a-hub-signs-nothing-a-stranger-wrote",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers sessions_from_other_hosts_are_bounded_marked_and_clipped",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --doc -- peers mesh::cooperation::Cooperation::project_board"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4929",
+        "kind": "issue",
+        "label": "I4929",
+        "summary": "A public hub keeps a handler for the mesh: connections are bounded and the signed routes have slots of their own",
+        "route": "/cockpit/objects/issue/i4929",
+        "source": ".ai/repo/project/issues/I4929.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Connections beyond the bound are refused before a thread is spawned",
+            "Signed mesh routes answer while remote reads saturate their slots",
+            "A header line over the bound is refused"
+          ],
+          "created_at": "2026-12-01",
+          "current_state": "http/server.rs: MAX_HANDLERS 64 for every route; tiny_http TaskPool unbounded; read_deadline_seconds 30 from policy; no per-route body limit (1 MiB for all).",
+          "depends_on": [
+            "I3826",
+            "I2488"
+          ],
+          "evidence_required": [
+            "connections_bounded",
+            "mesh_slots_reserved"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/http/server.rs",
+            "apps/majordomus-cli/src/http/deadline.rs",
+            "apps/majordomus-cli/tests/http_bounds.rs",
+            ".ai/repo/project/issues/I4929.yaml"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+          ],
+          "slug": "a-public-hub-keeps-a-handler-for-the-mesh",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test http_bounds"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4931",
+        "kind": "issue",
+        "label": "I4931",
+        "summary": "A hosted hub runs the hub's work only: no multicast, broadcast, tailnet probe, private rendezvous or board projection",
+        "route": "/cockpit/objects/issue/i4931",
+        "source": ".ai/repo/project/issues/I4931.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A hosted server starts no multicast, broadcast, tailscale or private-range rendezvous",
+            "mesh status names the role and every skipped provider with its reason"
+          ],
+          "created_at": "2026-12-01",
+          "current_state": "ServeArgs has host, port, fallback, idle, deployment, node_seed_env and advertise; no role (cli.rs); mesh providers start from the declaration alone.",
+          "depends_on": [
+            "I3826"
+          ],
+          "desired_state": "A unit test starts the hosted shape and lists exactly the providers and threads of the hub role; mesh status names the role and what it skipped and why.",
+          "evidence_required": [
+            "hub_role_providers"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/commands/serve.rs",
+            "apps/majordomus-cli/src/shared.rs",
+            "apps/majordomus-cli/src/mesh/manager.rs",
+            "apps/majordomus-cli/tests/hub_role.rs",
+            "docs/MESH.md",
+            ".ai/repo/project/issues/I4931.yaml"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+          ],
+          "slug": "a-hosted-hub-runs-the-hubs-work-only",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test hub_role"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4933",
+        "kind": "issue",
+        "label": "I4933",
+        "summary": "A hosted hub dials no loopback, link-local, private or metadata address, whatever a trusted envelope advertises",
+        "route": "/cockpit/objects/issue/i4933",
+        "source": ".ai/repo/project/issues/I4933.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A hosted hub refuses to dial a private, link-local or metadata address",
+            "The refusal names the endpoint and the rule"
+          ],
+          "created_at": "2026-12-01",
+          "current_state": "mcp/bridge.rs refuses cleartext to public addresses only; no hosted-mode outbound address policy.",
+          "depends_on": [
+            "I3826"
+          ],
+          "evidence_required": [
+            "outbound_private_refused"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/mcp/bridge.rs",
+            "apps/majordomus-cli/src/mesh/link.rs",
+            "apps/majordomus-cli/tests/hub_outbound.rs",
+            ".ai/repo/project/issues/I4933.yaml"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+          ],
+          "slug": "a-hosted-hub-dials-no-private-address",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test hub_outbound"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4934",
+        "kind": "issue",
+        "label": "I4934",
+        "summary": "The journal a hub holds in memory has a byte budget below its instance's memory",
+        "route": "/cockpit/objects/issue/i4934",
+        "source": ".ai/repo/project/issues/I4934.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The journal never holds more bytes than its budget",
+            "The budget follows the deployment's declared memory"
+          ],
+          "created_at": "2026-12-01",
+          "current_state": "journal.rs: MAX events 20 000, MAX event bytes 48 KiB; no byte budget; deployments/majordomus.yaml resources.memory_mb 256 is an unmeasured hypothesis.",
+          "depends_on": [
+            "I3826"
+          ],
+          "desired_state": "A test fills the journal past the byte budget and sees eviction keep it under; the deployment object's memory budget is written by a measured run.",
+          "evidence_required": [
+            "journal_byte_budget"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/mesh/journal.rs",
+            "apps/majordomus-cli/tests/journal_budget.rs",
+            ".ai/repo/project/issues/I4934.yaml"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+          ],
+          "slug": "the-hub-journal-has-a-byte-budget",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test journal_budget"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4935",
+        "kind": "issue",
+        "label": "I4935",
+        "summary": "A hub's seed leaves its process environment once read, and no child process inherits it",
+        "route": "/cockpit/objects/issue/i4935",
+        "source": ".ai/repo/project/issues/I4935.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "No child process of a hub sees its seed",
+            "The seed variable is classified as a secret"
+          ],
+          "created_at": "2026-12-01",
+          "current_state": "shared.rs reads the variable and leaves it set; continuity/local.rs secret list lacks SEED.",
+          "depends_on": [
+            "I3826"
+          ],
+          "desired_state": "A test starts the hosted identity, spawns a child through the server's own spawn helper and reads its environment: no seed; the classifier marks MAJORDOMUS_MESH_NODE_SEED secret.",
+          "evidence_required": [
+            "seed_not_inherited"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/shared.rs",
+            "apps/majordomus-cli/src/continuity/local.rs",
+            "apps/majordomus-cli/tests/seed_environment.rs",
+            ".ai/repo/project/issues/I4935.yaml"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+          ],
+          "slug": "a-hub-seed-leaves-the-environment",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test seed_environment"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4936",
+        "kind": "issue",
+        "label": "I4936",
+        "summary": "The deployment object says where and how large the hub really is, and the free tier's no-deploy scale-down is watched",
+        "route": "/cockpit/objects/issue/i4936",
+        "source": ".ai/repo/project/issues/I4936.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The declared region and size match the observed provider or the drift is reported",
+            "The days left before the free tier's no-deploy scale-down are reported"
+          ],
+          "created_at": "2026-12-01",
+          "current_state": "deployments/majordomus.yaml: region fra, resources.memory_mb 256 (a hypothesis), status declared; no observation of the provider's size, region or last deploy.",
+          "depends_on": [
+            "I3821"
+          ],
+          "desired_state": "served.observe (or its successor) records region, size and last deploy time for the Gigalixir provider; mj deploy check names drift and the days left before the no-deploy scale-down.",
+          "evidence_required": [
+            "provider_drift_reported"
+          ],
+          "milestone": "fly-deployment",
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/deployments/majordomus.yaml",
+            "apps/majordomus-cli/src/deploy/mod.rs",
+            "apps/majordomus-cli/tests/deployment_observed_drift.rs",
+            ".ai/repo/project/issues/I4936.yaml"
+          ],
+          "serves": [],
+          "slug": "the-deployment-says-where-the-hub-is",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test deployment_observed_drift"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I4949",
         "kind": "issue",
         "label": "I4949",
@@ -90996,6 +91518,25 @@
           "tags": [
             "ui-surfaces",
             "chatgpt-project"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/owner-disk-answers-of-the-mothership-session",
+        "kind": "knowledge",
+        "label": "owner-disk-answers-of-the-mothership-session",
+        "summary": "Owner answers 2026-12-01: reclaim idle worktree build output, and a one-off incremental build of the hub hardening below the 35 GiB floor",
+        "route": "/cockpit/objects/knowledge/owner-disk-answers-of-the-mothership-session",
+        "source": ".ai/repo/knowledge/curated/owner-disk-answers-of-the-mothership-session.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-01",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "disk",
+            "owner-answer"
           ]
         }
       },
@@ -95313,6 +95854,26 @@
             "delivery",
             "pages",
             "plan"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/the-hosted-hub-key-is-provisioned-and-trusted",
+        "kind": "knowledge",
+        "label": "the-hosted-hub-key-is-provisioned-and-trusted",
+        "summary": "Owner decision 2026-12-01: the Gigalixir hub's node key is minted, held there as MAJORDOMUS_MESH_NODE_SEED, and its public key and https URL are committed to the mesh declaration",
+        "route": "/cockpit/objects/knowledge/the-hosted-hub-key-is-provisioned-and-trusted",
+        "source": ".ai/repo/knowledge/curated/the-hosted-hub-key-is-provisioned-and-trusted.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-01",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "mesh",
+            "deployment",
+            "owner-answer"
           ]
         }
       },
@@ -117116,6 +117677,20 @@
         "source": "test/cases/271_adr_allocation.sh"
       },
       {
+        "id": "majordomus://test/test/cases/2720_self_update_wraps_the_installer.sh",
+        "kind": "test",
+        "label": "test/cases/2720_self_update_wraps_the_installer.sh",
+        "route": "/cockpit/objects/test/test-cases-2720-self-update-wraps-the-installer-sh",
+        "source": "test/cases/2720_self_update_wraps_the_installer.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/2721_a_node_follows_the_stable_release.sh",
+        "kind": "test",
+        "label": "test/cases/2721_a_node_follows_the_stable_release.sh",
+        "route": "/cockpit/objects/test/test-cases-2721-a-node-follows-the-stable-release-sh",
+        "source": "test/cases/2721_a_node_follows_the_stable_release.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/272_diagrams_are_drawn.sh",
         "kind": "test",
         "label": "test/cases/272_diagrams_are_drawn.sh",
@@ -119482,6 +120057,20 @@
         "source": "test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4654_an_enrolled_machine_binds_the_mesh_facing_interface.sh",
+        "kind": "test",
+        "label": "test/cases/4654_an_enrolled_machine_binds_the_mesh_facing_interface.sh",
+        "route": "/cockpit/objects/test/test-cases-4654-an-enrolled-machine-binds-the-mesh-facing-interface-sh",
+        "source": "test/cases/4654_an_enrolled_machine_binds_the_mesh_facing_interface.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4655_a_mesh_read_does_not_wait_on_a_build.sh",
+        "kind": "test",
+        "label": "test/cases/4655_a_mesh_read_does_not_wait_on_a_build.sh",
+        "route": "/cockpit/objects/test/test-cases-4655-a-mesh-read-does-not-wait-on-a-build-sh",
+        "source": "test/cases/4655_a_mesh_read_does_not_wait_on_a_build.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/4665_a_host_lists_its_runtimes.sh",
         "kind": "test",
         "label": "test/cases/4665_a_host_lists_its_runtimes.sh",
@@ -119508,6 +120097,20 @@
         "label": "test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh",
         "route": "/cockpit/objects/test/test-cases-4779-homepage-check-compares-the-delivery-the-page-renders-sh",
         "source": "test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4783_the_hub_service_is_written_by_a_capability.sh",
+        "kind": "test",
+        "label": "test/cases/4783_the_hub_service_is_written_by_a_capability.sh",
+        "route": "/cockpit/objects/test/test-cases-4783-the-hub-service-is-written-by-a-capability-sh",
+        "source": "test/cases/4783_the_hub_service_is_written_by_a_capability.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4798_an_interrupted_update_recovers.sh",
+        "kind": "test",
+        "label": "test/cases/4798_an_interrupted_update_recovers.sh",
+        "route": "/cockpit/objects/test/test-cases-4798-an-interrupted-update-recovers-sh",
+        "source": "test/cases/4798_an_interrupted_update_recovers.sh"
       },
       {
         "id": "majordomus://test/test/cases/47_mutation.sh",
@@ -123550,6 +124153,11 @@
         "label": "rules"
       },
       {
+        "id": "module:self",
+        "kind": "module",
+        "label": "self"
+      },
+      {
         "id": "module:served",
         "kind": "module",
         "label": "served"
@@ -125905,6 +126513,56 @@
         "kind": "projects"
       },
       {
+        "source": "capability:mesh.hub",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.hub",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.hub",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.hub",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.hub.install",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.hub.install",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.hub.uninstall",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.hub.uninstall",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.hub.update",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.hub.update",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
         "source": "capability:mesh.identity",
         "target": "projection:cli",
         "kind": "projects"
@@ -127187,6 +127845,16 @@
       {
         "source": "capability:rules.show",
         "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:self.update",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:self.update",
+        "target": "projection:cockpit",
         "kind": "projects"
       },
       {
@@ -135577,6 +136245,116 @@
       {
         "source": "majordomus://adr/adr-0232",
         "target": "majordomus://test/test/cases/4400_a_profile_axis_names_the_limit_it_derives.sh",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0234",
+        "target": "file:apps/majordomus-cli/src/cli.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0234",
+        "target": "file:apps/majordomus-cli/src/mesh/tailscale.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0234",
+        "target": "kind:adr",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://adr/adr-0234",
+        "target": "majordomus://adr/adr-0059",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0234",
+        "target": "majordomus://adr/adr-0126",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0234",
+        "target": "majordomus://adr/adr-0199",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0234",
+        "target": "majordomus://adr/adr-0224",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0234",
+        "target": "majordomus://document/docs/MCP.md",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0234",
+        "target": "majordomus://document/docs/MESH.md",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0234",
+        "target": "majordomus://implementation/lib/rust_bin.sh",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0234",
+        "target": "majordomus://mesh-declaration/majordomus",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0234",
+        "target": "majordomus://test/test/cases/4654_an_enrolled_machine_binds_the_mesh_facing_interface.sh",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0234",
+        "target": "majordomus://test/test/cases/4655_a_mesh_read_does_not_wait_on_a_build.sh",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0235",
+        "target": "file:apps/majordomus-cli/src/capability/builtin/self_update.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0235",
+        "target": "file:apps/majordomus-cli/src/release/follow.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0235",
+        "target": "kind:adr",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://adr/adr-0235",
+        "target": "majordomus://adr/adr-0161",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0235",
+        "target": "majordomus://document/docs/DISTRIBUTION.md",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0235",
+        "target": "majordomus://document/docs/MESH.md",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0235",
+        "target": "majordomus://milestone/safe-self-update",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0235",
+        "target": "majordomus://test/test/cases/2720_self_update_wraps_the_installer.sh",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0235",
+        "target": "majordomus://test/test/cases/2721_a_node_follows_the_stable_release.sh",
         "kind": "put_in_force"
       },
       {
@@ -163090,6 +163868,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4816",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4816",
+        "target": "majordomus://milestone/safe-self-update",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I4828",
         "target": "kind:issue",
         "kind": "is_a"
@@ -163407,6 +164195,16 @@
       {
         "source": "majordomus://issue/I4865",
         "target": "majordomus://milestone/the-session-domain-is-written-once",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4866",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4866",
+        "target": "majordomus://milestone/ci-critical-path",
         "kind": "belongs_to"
       },
       {
@@ -163945,6 +164743,116 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4927",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4927",
+        "target": "majordomus://issue/I3826",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4927",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4929",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4929",
+        "target": "majordomus://issue/I2488",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4929",
+        "target": "majordomus://issue/I3826",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4929",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4931",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4931",
+        "target": "majordomus://issue/I3826",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4931",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4933",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4933",
+        "target": "majordomus://issue/I3826",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4933",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4934",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4934",
+        "target": "majordomus://issue/I3826",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4934",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4935",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4935",
+        "target": "majordomus://issue/I3826",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4935",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4936",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4936",
+        "target": "majordomus://issue/I3821",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4936",
+        "target": "majordomus://milestone/fly-deployment",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I4949",
         "target": "kind:issue",
         "kind": "is_a"
@@ -164206,6 +165114,11 @@
       },
       {
         "source": "majordomus://knowledge/overview-first-evidence-one-click-away",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/owner-disk-answers-of-the-mothership-session",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -165296,6 +166209,11 @@
       },
       {
         "source": "majordomus://knowledge/the-deployed-stage-read-a-path-nobody-published",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/the-hosted-hub-key-is-provisioned-and-trusted",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -170435,6 +171353,16 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/2720_self_update_wraps_the_installer.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/2721_a_node_follows_the_stable_release.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/272_diagrams_are_drawn.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -172125,6 +173053,16 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4654_an_enrolled_machine_binds_the_mesh_facing_interface.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4655_a_mesh_read_does_not_wait_on_a_build.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4665_a_host_lists_its_runtimes.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -172141,6 +173079,16 @@
       },
       {
         "source": "majordomus://test/test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4783_the_hub_service_is_written_by_a_capability.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4798_an_interrupted_update_recovers.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -176936,6 +177884,26 @@
       },
       {
         "source": "module:mesh",
+        "target": "capability:mesh.hub",
+        "kind": "composes"
+      },
+      {
+        "source": "module:mesh",
+        "target": "capability:mesh.hub.install",
+        "kind": "composes"
+      },
+      {
+        "source": "module:mesh",
+        "target": "capability:mesh.hub.uninstall",
+        "kind": "composes"
+      },
+      {
+        "source": "module:mesh",
+        "target": "capability:mesh.hub.update",
+        "kind": "composes"
+      },
+      {
+        "source": "module:mesh",
         "target": "capability:mesh.identity",
         "kind": "composes"
       },
@@ -177320,6 +178288,11 @@
         "kind": "composes"
       },
       {
+        "source": "module:self",
+        "target": "capability:self.update",
+        "kind": "composes"
+      },
+      {
         "source": "module:served",
         "target": "capability:served.forge",
         "kind": "composes"
@@ -177466,8 +178439,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4780,
-      "edges": 10756,
+      "nodes": 4808,
+      "edges": 10829,
       "acyclic": false,
       "truncated": false
     }

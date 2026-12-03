@@ -1,10 +1,10 @@
 # GENERATED FILE — DO NOT EDIT DIRECTLY
 # Source: the clap declaration in apps/majordomus-cli/src/cli.rs and the examples beside it; regenerate with `majordomus generate`
-# Generator: majordomus-cli 1.4.0
+# Generator: majordomus-cli 1.5.0
 schema: majordomus/cli/v1
 generated: "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the clap declaration in apps/majordomus-cli/src/cli.rs and the examples beside it; regenerate with `majordomus generate`"
-generator: majordomus-cli 1.4.0
-version: "1.4.0"
+generator: majordomus-cli 1.5.0
+version: "1.5.0"
 source: apps/majordomus-cli/src/cli.rs
 route_prefix: /docs/cli
 cli:
@@ -125,7 +125,7 @@ cli:
         - name: http_host
           long: http-host
           positional: false
-          help: "Interface the shared server binds when this process is the one that starts it; without it, the one `MAJORDOMUS_HTTP_HOST` names on this machine, and loopback (`127.0.0.1`) when that is unset"
+          help: "Interface the shared server binds when this process is the one that starts it; without it, the one `MAJORDOMUS_HTTP_HOST` names on this machine, else every interface on a machine the committed mesh declaration enrols (ADR 0234), else loopback (`127.0.0.1`)"
           value_name: HOST
           takes_value: true
           required: false
@@ -230,7 +230,7 @@ cli:
         - name: host
           long: host
           positional: false
-          help: "Interface to bind; without it, the one `MAJORDOMUS_HTTP_HOST` names on this machine, and loopback (`127.0.0.1`) when that is unset"
+          help: "Interface to bind; without it, the one `MAJORDOMUS_HTTP_HOST` names on this machine, else every interface on a machine the committed mesh declaration enrols (ADR 0234), else loopback (`127.0.0.1`)"
           value_name: HOST
           takes_value: true
           required: false
@@ -15498,6 +15498,554 @@ cli:
         - path:
             - majordomus
             - mesh
+            - hub
+          route: /docs/cli/mesh/hub/
+          executable: true
+          usage: "majordomus mesh hub [OPTIONS] [COMMAND]"
+          about: "The hub as a service of this host: its units, its manager, its answer, its versions and its update; `install`, `uninstall` and `update` change it"
+          args:
+            - name: port
+              long: port
+              positional: false
+              help: "The hub port; default the port the declaration gives this machine, else 8791"
+              value_name: PORT
+              takes_value: true
+              required: false
+              global: false
+              possible_values: []
+              defaults: []
+            - name: root
+              long: root
+              positional: false
+              help: "A staging directory that stands for the home: no service manager or hub is asked"
+              value_name: ROOT
+              takes_value: true
+              required: false
+              global: false
+              possible_values: []
+              defaults: []
+            - name: repo
+              long: repo
+              positional: false
+              help: "Start the search for the repository root here (default: the current directory)"
+              value_name: PATH
+              takes_value: true
+              required: false
+              global: true
+              possible_values: []
+              defaults: []
+            - name: discovery
+              long: discovery
+              positional: false
+              help: How declarative files are enumerated
+              value_name: DISCOVERY
+              takes_value: true
+              required: false
+              global: true
+              possible_values:
+                - name: vcs
+                  help: "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                - name: filesystem
+                  help: A walk of the work tree with the same glob semantics; untracked files included
+              defaults:
+                - vcs
+            - name: strict
+              long: strict
+              positional: false
+              help: Refuse to proceed when any file of the layer carries an error diagnostic
+              value_name: STRICT
+              takes_value: false
+              required: false
+              global: true
+              possible_values: []
+              defaults:
+                - "false"
+            - name: share
+              long: share
+              positional: false
+              help: "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable"
+              value_name: DIR
+              takes_value: true
+              required: false
+              global: true
+              possible_values: []
+              defaults: []
+            - name: format
+              long: format
+              positional: false
+              help: "`text` for a person, `json` for a machine; both render the same answer"
+              value_name: FORMAT
+              takes_value: true
+              required: false
+              global: false
+              possible_values:
+                - name: text
+                  help: Lines for a person
+                - name: json
+                  help: "One JSON document, deterministic"
+              defaults:
+                - text
+          examples:
+            - id: mesh-hub
+              title: "Whether this machine's hub runs as a service and follows the release"
+              description: "Each unit file of the hub's service against what install renders, whether the service manager has it loaded and running, whether the hub answers on its port and with which version, the runtimes it is linked with, the published and installed versions and the update's last run. Here, in a staging home with nothing installed, the units are missing and the report exits 10."
+              argv:
+                - mesh
+                - hub
+                - "--root"
+                - hub-home
+              command: majordomus mesh hub --root hub-home
+              setup: []
+              expectation: exits 10
+          subcommands:
+            - path:
+                - majordomus
+                - mesh
+                - hub
+                - install
+              route: /docs/cli/mesh/hub/install/
+              executable: true
+              usage: "majordomus mesh hub install [OPTIONS]"
+              about: "Write the hub's launchd agent or systemd user unit and its hourly update from the declaration, and load them; a second install does nothing; exits 10 when it refuses"
+              args:
+                - name: apply
+                  long: apply
+                  positional: false
+                  help: Carry the plan out; without it nothing changes
+                  value_name: APPLY
+                  takes_value: false
+                  required: false
+                  global: false
+                  possible_values: []
+                  defaults:
+                    - "false"
+                - name: port
+                  long: port
+                  positional: false
+                  help: "The hub port; default the port the declaration gives this machine, else 8791"
+                  value_name: PORT
+                  takes_value: true
+                  required: false
+                  global: false
+                  possible_values: []
+                  defaults: []
+                - name: executable
+                  long: executable
+                  positional: false
+                  help: "The executable the units run; default the installer's launcher"
+                  value_name: EXECUTABLE
+                  takes_value: true
+                  required: false
+                  global: false
+                  possible_values: []
+                  defaults: []
+                - name: release_base
+                  long: release-base
+                  positional: false
+                  help: "The release origin; default MAJORDOMUS_RELEASE_BASE_URL, else `https://majordomus.dev`"
+                  value_name: RELEASE_BASE
+                  takes_value: true
+                  required: false
+                  global: false
+                  possible_values: []
+                  defaults: []
+                - name: root
+                  long: root
+                  positional: false
+                  help: "A staging directory that stands for the home: files only, no command"
+                  value_name: ROOT
+                  takes_value: true
+                  required: false
+                  global: false
+                  possible_values: []
+                  defaults: []
+                - name: retry
+                  long: retry
+                  positional: false
+                  help: "Update: try again the versions that failed on this node"
+                  value_name: RETRY
+                  takes_value: false
+                  required: false
+                  global: false
+                  possible_values: []
+                  defaults:
+                    - "false"
+                - name: repo
+                  long: repo
+                  positional: false
+                  help: "Start the search for the repository root here (default: the current directory)"
+                  value_name: PATH
+                  takes_value: true
+                  required: false
+                  global: true
+                  possible_values: []
+                  defaults: []
+                - name: discovery
+                  long: discovery
+                  positional: false
+                  help: How declarative files are enumerated
+                  value_name: DISCOVERY
+                  takes_value: true
+                  required: false
+                  global: true
+                  possible_values:
+                    - name: vcs
+                      help: "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                    - name: filesystem
+                      help: A walk of the work tree with the same glob semantics; untracked files included
+                  defaults:
+                    - vcs
+                - name: strict
+                  long: strict
+                  positional: false
+                  help: Refuse to proceed when any file of the layer carries an error diagnostic
+                  value_name: STRICT
+                  takes_value: false
+                  required: false
+                  global: true
+                  possible_values: []
+                  defaults:
+                    - "false"
+                - name: share
+                  long: share
+                  positional: false
+                  help: "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable"
+                  value_name: DIR
+                  takes_value: true
+                  required: false
+                  global: true
+                  possible_values: []
+                  defaults: []
+                - name: format
+                  long: format
+                  positional: false
+                  help: "`text` for a person, `json` for a machine; both render the same answer"
+                  value_name: FORMAT
+                  takes_value: true
+                  required: false
+                  global: false
+                  possible_values:
+                    - name: text
+                      help: Lines for a person
+                    - name: json
+                      help: "One JSON document, deterministic"
+                  defaults:
+                    - text
+              examples:
+                - id: mesh-hub-install
+                  title: Install the hub as a service of this host
+                  description: "Renders the launch agent or the systemd user unit of the hub and its hourly update from the declaration, and with --apply writes and loads them. It refuses on a machine the declaration does not name as a hub, and exits 10, as here, where nothing is declared."
+                  argv:
+                    - mesh
+                    - hub
+                    - install
+                    - "--root"
+                    - hub-home
+                  command: majordomus mesh hub install --root hub-home
+                  setup: []
+                  expectation: exits 10
+              subcommands: []
+            - path:
+                - majordomus
+                - mesh
+                - hub
+                - uninstall
+              route: /docs/cli/mesh/hub/uninstall/
+              executable: true
+              usage: "majordomus mesh hub uninstall [OPTIONS]"
+              about: Stop the hub and its update and remove their units
+              args:
+                - name: apply
+                  long: apply
+                  positional: false
+                  help: Carry the plan out; without it nothing changes
+                  value_name: APPLY
+                  takes_value: false
+                  required: false
+                  global: false
+                  possible_values: []
+                  defaults:
+                    - "false"
+                - name: port
+                  long: port
+                  positional: false
+                  help: "The hub port; default the port the declaration gives this machine, else 8791"
+                  value_name: PORT
+                  takes_value: true
+                  required: false
+                  global: false
+                  possible_values: []
+                  defaults: []
+                - name: executable
+                  long: executable
+                  positional: false
+                  help: "The executable the units run; default the installer's launcher"
+                  value_name: EXECUTABLE
+                  takes_value: true
+                  required: false
+                  global: false
+                  possible_values: []
+                  defaults: []
+                - name: release_base
+                  long: release-base
+                  positional: false
+                  help: "The release origin; default MAJORDOMUS_RELEASE_BASE_URL, else `https://majordomus.dev`"
+                  value_name: RELEASE_BASE
+                  takes_value: true
+                  required: false
+                  global: false
+                  possible_values: []
+                  defaults: []
+                - name: root
+                  long: root
+                  positional: false
+                  help: "A staging directory that stands for the home: files only, no command"
+                  value_name: ROOT
+                  takes_value: true
+                  required: false
+                  global: false
+                  possible_values: []
+                  defaults: []
+                - name: retry
+                  long: retry
+                  positional: false
+                  help: "Update: try again the versions that failed on this node"
+                  value_name: RETRY
+                  takes_value: false
+                  required: false
+                  global: false
+                  possible_values: []
+                  defaults:
+                    - "false"
+                - name: repo
+                  long: repo
+                  positional: false
+                  help: "Start the search for the repository root here (default: the current directory)"
+                  value_name: PATH
+                  takes_value: true
+                  required: false
+                  global: true
+                  possible_values: []
+                  defaults: []
+                - name: discovery
+                  long: discovery
+                  positional: false
+                  help: How declarative files are enumerated
+                  value_name: DISCOVERY
+                  takes_value: true
+                  required: false
+                  global: true
+                  possible_values:
+                    - name: vcs
+                      help: "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                    - name: filesystem
+                      help: A walk of the work tree with the same glob semantics; untracked files included
+                  defaults:
+                    - vcs
+                - name: strict
+                  long: strict
+                  positional: false
+                  help: Refuse to proceed when any file of the layer carries an error diagnostic
+                  value_name: STRICT
+                  takes_value: false
+                  required: false
+                  global: true
+                  possible_values: []
+                  defaults:
+                    - "false"
+                - name: share
+                  long: share
+                  positional: false
+                  help: "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable"
+                  value_name: DIR
+                  takes_value: true
+                  required: false
+                  global: true
+                  possible_values: []
+                  defaults: []
+                - name: format
+                  long: format
+                  positional: false
+                  help: "`text` for a person, `json` for a machine; both render the same answer"
+                  value_name: FORMAT
+                  takes_value: true
+                  required: false
+                  global: false
+                  possible_values:
+                    - name: text
+                      help: Lines for a person
+                    - name: json
+                      help: "One JSON document, deterministic"
+                  defaults:
+                    - text
+              examples:
+                - id: mesh-hub-uninstall
+                  title: "What removing the hub's service would do"
+                  description: "Plans the stop of the hub and its update and the removal of their unit files; --apply carries it out. Here, in an empty staging home, nothing is owed."
+                  argv:
+                    - mesh
+                    - hub
+                    - uninstall
+                    - "--root"
+                    - hub-home
+                  command: majordomus mesh hub uninstall --root hub-home
+                  setup: []
+                  expectation: exits 0; prints ok
+              subcommands: []
+            - path:
+                - majordomus
+                - mesh
+                - hub
+                - update
+              route: /docs/cli/mesh/hub/update/
+              executable: true
+              usage: "majordomus mesh hub update [OPTIONS]"
+              about: "Bring the hub to the published release: install it, move the hub checkout to its tag, restart, and roll back when the hub does not answer"
+              args:
+                - name: apply
+                  long: apply
+                  positional: false
+                  help: Carry the plan out; without it nothing changes
+                  value_name: APPLY
+                  takes_value: false
+                  required: false
+                  global: false
+                  possible_values: []
+                  defaults:
+                    - "false"
+                - name: port
+                  long: port
+                  positional: false
+                  help: "The hub port; default the port the declaration gives this machine, else 8791"
+                  value_name: PORT
+                  takes_value: true
+                  required: false
+                  global: false
+                  possible_values: []
+                  defaults: []
+                - name: executable
+                  long: executable
+                  positional: false
+                  help: "The executable the units run; default the installer's launcher"
+                  value_name: EXECUTABLE
+                  takes_value: true
+                  required: false
+                  global: false
+                  possible_values: []
+                  defaults: []
+                - name: release_base
+                  long: release-base
+                  positional: false
+                  help: "The release origin; default MAJORDOMUS_RELEASE_BASE_URL, else `https://majordomus.dev`"
+                  value_name: RELEASE_BASE
+                  takes_value: true
+                  required: false
+                  global: false
+                  possible_values: []
+                  defaults: []
+                - name: root
+                  long: root
+                  positional: false
+                  help: "A staging directory that stands for the home: files only, no command"
+                  value_name: ROOT
+                  takes_value: true
+                  required: false
+                  global: false
+                  possible_values: []
+                  defaults: []
+                - name: retry
+                  long: retry
+                  positional: false
+                  help: "Update: try again the versions that failed on this node"
+                  value_name: RETRY
+                  takes_value: false
+                  required: false
+                  global: false
+                  possible_values: []
+                  defaults:
+                    - "false"
+                - name: repo
+                  long: repo
+                  positional: false
+                  help: "Start the search for the repository root here (default: the current directory)"
+                  value_name: PATH
+                  takes_value: true
+                  required: false
+                  global: true
+                  possible_values: []
+                  defaults: []
+                - name: discovery
+                  long: discovery
+                  positional: false
+                  help: How declarative files are enumerated
+                  value_name: DISCOVERY
+                  takes_value: true
+                  required: false
+                  global: true
+                  possible_values:
+                    - name: vcs
+                      help: "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                    - name: filesystem
+                      help: A walk of the work tree with the same glob semantics; untracked files included
+                  defaults:
+                    - vcs
+                - name: strict
+                  long: strict
+                  positional: false
+                  help: Refuse to proceed when any file of the layer carries an error diagnostic
+                  value_name: STRICT
+                  takes_value: false
+                  required: false
+                  global: true
+                  possible_values: []
+                  defaults:
+                    - "false"
+                - name: share
+                  long: share
+                  positional: false
+                  help: "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable"
+                  value_name: DIR
+                  takes_value: true
+                  required: false
+                  global: true
+                  possible_values: []
+                  defaults: []
+                - name: format
+                  long: format
+                  positional: false
+                  help: "`text` for a person, `json` for a machine; both render the same answer"
+                  value_name: FORMAT
+                  takes_value: true
+                  required: false
+                  global: false
+                  possible_values:
+                    - name: text
+                      help: Lines for a person
+                    - name: json
+                      help: "One JSON document, deterministic"
+                  defaults:
+                    - text
+              examples:
+                - id: mesh-hub-update
+                  title: What bringing the hub to the published release would do
+                  description: "Asks the release origin, the executable and the hub for their versions and plans the update: current, install, restart onto the installed release, defer, or skip a version that failed here. Here no release origin answers and no hub runs, so the decision is unknown and it exits 10."
+                  argv:
+                    - mesh
+                    - hub
+                    - update
+                    - "--root"
+                    - hub-home
+                    - "--release-base"
+                    - http://127.0.0.1:9
+                    - "--executable"
+                    - /nonexistent/majordomus
+                  command: majordomus mesh hub update --root hub-home --release-base http://127.0.0.1:9 --executable /nonexistent/majordomus
+                  setup: []
+                  expectation: exits 10
+              subcommands: []
+        - path:
+            - majordomus
+            - mesh
             - peers
           route: /docs/cli/mesh/peers/
           executable: true
@@ -20336,6 +20884,216 @@ cli:
               command: majordomus served show --format json
               setup: []
               expectation: "exits 0; prints one JSON document carrying /expected, /observations, /unreadable, /deployments"
+          subcommands: []
+    - path:
+        - majordomus
+        - self
+      route: /docs/cli/self/
+      executable: false
+      usage: "majordomus self [OPTIONS] <COMMAND>"
+      about: "This installation itself: report or apply an upgrade to the published stable release, through the one installer (ADR 0161)"
+      args:
+        - name: repo
+          long: repo
+          positional: false
+          help: "Start the search for the repository root here (default: the current directory)"
+          value_name: PATH
+          takes_value: true
+          required: false
+          global: true
+          possible_values: []
+          defaults: []
+        - name: discovery
+          long: discovery
+          positional: false
+          help: How declarative files are enumerated
+          value_name: DISCOVERY
+          takes_value: true
+          required: false
+          global: true
+          possible_values:
+            - name: vcs
+              help: "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+            - name: filesystem
+              help: A walk of the work tree with the same glob semantics; untracked files included
+          defaults:
+            - vcs
+        - name: strict
+          long: strict
+          positional: false
+          help: Refuse to proceed when any file of the layer carries an error diagnostic
+          value_name: STRICT
+          takes_value: false
+          required: false
+          global: true
+          possible_values: []
+          defaults:
+            - "false"
+        - name: share
+          long: share
+          positional: false
+          help: "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable"
+          value_name: DIR
+          takes_value: true
+          required: false
+          global: true
+          possible_values: []
+          defaults: []
+        - name: format
+          long: format
+          positional: false
+          help: Output shape
+          value_name: FORMAT
+          takes_value: true
+          required: false
+          global: true
+          possible_values:
+            - name: text
+              help: Lines for a person
+            - name: json
+              help: "One JSON document, deterministic"
+          defaults:
+            - text
+      examples: []
+      subcommands:
+        - path:
+            - majordomus
+            - self
+            - update
+          route: /docs/cli/self/update/
+          executable: true
+          usage: "majordomus self update [OPTIONS]"
+          about: "Report (--check, the default) or apply (--apply) an upgrade to the published stable release, through install.sh"
+          args:
+            - name: check
+              long: check
+              positional: false
+              help: Report what applies and write nothing (the default)
+              value_name: CHECK
+              takes_value: false
+              required: false
+              global: false
+              possible_values: []
+              defaults:
+                - "false"
+            - name: apply
+              long: apply
+              positional: false
+              help: "Install the target by re-running the published install.sh with this installation's prefix"
+              value_name: APPLY
+              takes_value: false
+              required: false
+              global: false
+              possible_values: []
+              defaults:
+                - "false"
+            - name: base_url
+              long: base-url
+              positional: false
+              help: "The release base to read from (default: MAJORDOMUS_RELEASE_BASE_URL, else the installer base of share/distribution.yaml)"
+              value_name: BASE_URL
+              takes_value: true
+              required: false
+              global: false
+              possible_values: []
+              defaults: []
+            - name: timeout
+              long: timeout
+              positional: false
+              help: "Bound on each metadata read, in seconds (default 20)"
+              value_name: TIMEOUT
+              takes_value: true
+              required: false
+              global: false
+              possible_values: []
+              defaults: []
+            - name: require_provenance
+              long: require-provenance
+              positional: false
+              help: "Install only an archive whose provenance was verified (MAJORDOMUS_REQUIRE_PROVENANCE=1, whatever the environment says); what every unattended caller passes"
+              value_name: REQUIRE_PROVENANCE
+              takes_value: false
+              required: false
+              global: false
+              possible_values: []
+              defaults:
+                - "false"
+            - name: repo
+              long: repo
+              positional: false
+              help: "Start the search for the repository root here (default: the current directory)"
+              value_name: PATH
+              takes_value: true
+              required: false
+              global: true
+              possible_values: []
+              defaults: []
+            - name: discovery
+              long: discovery
+              positional: false
+              help: How declarative files are enumerated
+              value_name: DISCOVERY
+              takes_value: true
+              required: false
+              global: true
+              possible_values:
+                - name: vcs
+                  help: "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                - name: filesystem
+                  help: A walk of the work tree with the same glob semantics; untracked files included
+              defaults:
+                - vcs
+            - name: strict
+              long: strict
+              positional: false
+              help: Refuse to proceed when any file of the layer carries an error diagnostic
+              value_name: STRICT
+              takes_value: false
+              required: false
+              global: true
+              possible_values: []
+              defaults:
+                - "false"
+            - name: share
+              long: share
+              positional: false
+              help: "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable"
+              value_name: DIR
+              takes_value: true
+              required: false
+              global: true
+              possible_values: []
+              defaults: []
+            - name: format
+              long: format
+              positional: false
+              help: Output shape
+              value_name: FORMAT
+              takes_value: true
+              required: false
+              global: true
+              possible_values:
+                - name: text
+                  help: Lines for a person
+                - name: json
+                  help: "One JSON document, deterministic"
+              defaults:
+                - text
+          examples:
+            - id: self-update-unreachable
+              title: "A release base that cannot be reached answers nothing, and nothing is installed"
+              description: "Reads the stable pointer under the release base and judges it against the running version, writing nothing. Nothing listens on the discard port, so the pointer is not read and the answer is exit 12, the unanswered question. Against the published site the same command reports `upgrade` (with --apply: installs through install.sh and reads the version back), `current`, or a refused downgrade, pre-release or unlisted version (10)."
+              argv:
+                - self
+                - update
+                - "--check"
+                - "--base-url"
+                - https://127.0.0.1:9
+                - "--timeout"
+                - "1"
+              command: majordomus self update --check --base-url https://127.0.0.1:9 --timeout 1
+              setup: []
+              expectation: exits 12
           subcommands: []
     - path:
         - majordomus

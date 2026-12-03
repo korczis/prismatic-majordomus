@@ -340,9 +340,13 @@ impl Server {
             board.identify(peer, client.clone());
             tracing::info!(peer = %peer, client = %client.name, version = %client.version, "peer initialized");
             // where the worker can be reached (I3956), as its bridge carried it; the client
-            // on the server's own stdio was located when it attached
-            if let Some(address) = crate::peers::PeerAddress::from_initialize(params) {
-                board.locate(peer, address);
+            // on the server's own stdio was located when it attached. A caller on another
+            // host is never located: the address is its own unverified claim, and the board
+            // matches workers by it (I4927)
+            if !self.remote {
+                if let Some(address) = crate::peers::PeerAddress::from_initialize(params) {
+                    board.locate(peer, address);
+                }
             }
         }
         self.client = Some(client);
@@ -392,7 +396,10 @@ impl Server {
         if let Some(sentence) = trunk_sentence(&trunk) {
             text.push_str(&sentence);
         }
-        if let Some(peer) = self.surface.peer() {
+        // A caller on another host is told nothing of the board: who works here, on what,
+        // is the mesh's working state, which it may not read (ADR 0220 decision 4), and it
+        // cannot announce (ADR 0126). I4927.
+        if let Some(peer) = self.surface.peer().filter(|_| !self.remote) {
             let board = &self.surface.context().peers;
             text.push_str(&format!(
                 " You are peer {peer} on this checkout's board. majordomus_peers lists every worker of this repository — this board and the board of every other checkout of it, each peer stamped with the worktree it is working in; call majordomus_announce with your intent and the paths you expect to touch so that the other clients (Claude, Codex, Gemini, ...) can avoid colliding with you."
