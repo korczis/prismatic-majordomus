@@ -178,8 +178,9 @@ in plain words: paragraphs assembled from the report (what is compared, end-to-e
 where Majordomus is measured worse, why reads fail, what it costs), each with the figures it
 states, and "not measured" wherever no run measured a figure. Then the score of every adapter
 beside the published systems (hatched, labelled as published); the score by budget for recall
-and BM25 with the full-history ceiling; why recall picked each record (its rungs); the design
-and held-out halves; the tokens the synthesis model read per question; the breakdown by
+and BM25 with the full-history ceiling; why recall picked each record (its rungs); the score
+on the design scenarios beside the held-out ones; the synthesis model's input per question;
+the breakdown by
 category and domain; the failure classes; every paired difference with its interval, as a
 chart and a table; cost against latency; every failed read with its question, label, answer
 and the command that replays it; and a glossary of the page's terms. "Measured worse" lists
