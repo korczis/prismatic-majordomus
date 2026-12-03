@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the benchmark projection of the canonical capability registry; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.4.0 -->
+     Generator: majordomus-cli 1.5.0 -->
 # Benchmark targets and coverage
 
 Every externally callable operation is a benchmark target, derived from the registry: each executable capability directly and on every transport its exposure declares, with the cases its input type provides, plus the transports' own operations. Nothing below is listed by hand; `majordomus bench coverage` computes the same table live, `majordomus bench` times it, and `capabilities validate` fails when a requirement is missing.
@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 236 | 190 | 0 | 46 |
-| http | 224 | 188 | 0 | 36 |
-| mcp | 220 | 185 | 0 | 35 |
+| direct | 241 | 190 | 0 | 51 |
+| http | 225 | 188 | 0 | 37 |
+| mcp | 221 | 185 | 0 | 36 |
 | system | 14 | 14 | 0 | 0 |
-| total | 694 | 577 | 0 | 117 |
+| total | 701 | 577 | 0 | 124 |
 
 ## Capabilities
 
@@ -149,6 +149,10 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `mesh.firewall.apply` | mesh | command | — | waived | — | — | — |
 | `mesh.handover.consume` | mesh | command | — | waived | waived | waived | — |
 | `mesh.handover.publish` | mesh | command | — | waived | waived | waived | — |
+| `mesh.hub` | mesh | query | — | waived | waived | waived | — |
+| `mesh.hub.install` | mesh | command | — | waived | — | — | — |
+| `mesh.hub.uninstall` | mesh | command | — | waived | — | — | — |
+| `mesh.hub.update` | mesh | command | — | waived | — | — | — |
 | `mesh.identity` | mesh | query | — | covered | covered | covered | `default` |
 | `mesh.link.hello` | mesh | command | — | covered | — | covered | `malformed` |
 | `mesh.link.sync` | mesh | command | — | covered | — | covered | `malformed` |
@@ -226,6 +230,7 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `rules.proves` | rules | query | — | covered | covered | covered | `suite` |
 | `rules.report` | rules | query | process, 8 entries, per checkout state | covered | covered | covered | `all`, `findings`, `blocking` |
 | `rules.show` | rules | query | process, 32 entries, per checkout state | covered | covered | covered | `first` |
+| `self.update` | self | command | — | waived | — | — | — |
 | `served.forge` | served | command | — | waived | — | — | — |
 | `served.observe` | served | command | — | waived | — | — | — |
 | `served.show` | served | query | — | covered | covered | covered | `head`, `pages-against-head` |

@@ -1,7 +1,7 @@
 {
   "schema": "majordomus/capability-registry/v1",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the canonical capability registry; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.4.0",
+  "generator": "majordomus-cli 1.5.0",
   "modules": [
     {
       "id": "artifacts",
@@ -297,7 +297,7 @@
       "description": "The mesh of this process: discovery — authenticated observations of other running Majordomus instances in one registry — and cooperation — authenticated links to trusted runtimes of the same repository, replicating sessions, claims, handovers and reviews through one journal every runtime folds into the same state. Discovery grants nothing; a link is admitted per peer, and nothing a peer sends executes anything here.",
       "stability": "experimental",
       "source": "builtin",
-      "capabilities": 33
+      "capabilities": 37
     },
     {
       "id": "models",
@@ -434,6 +434,14 @@
       "stability": "behaviorally_verified",
       "source": "builtin",
       "capabilities": 3
+    },
+    {
+      "id": "self",
+      "title": "Self-update",
+      "description": "An installation keeps itself at the published stable release through the one installer: the running version against the version the published metadata names, forward only and stable only, and an apply that re-runs install.sh with the installation's own prefix rather than a second implementation of download, verification and swap (ADR 0161).",
+      "stability": "behaviorally_verified",
+      "source": "builtin",
+      "capabilities": 1
     },
     {
       "id": "served",
@@ -56727,6 +56735,1341 @@
       "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs"
     },
     {
+      "id": "mesh.hub",
+      "module": "mesh",
+      "kind": "query",
+      "title": "The hub as a service of this host",
+      "description": "Whether this machine's hub runs as its host's service and follows the release (I4816): each unit file — the launchd agent and its update agent on macOS, the systemd user unit, the update service and its hourly timer on Linux — as missing, drifted or as rendered, and whether the manager has it loaded and running; whether the hub answers on its port, with the version it serves, the sessions attached to it and the runtimes it is linked with; the published, installed and served versions; the update's last run; and every linked runtime behind the published release. Fails when a unit is missing, drifted or not loaded, the hub does not answer, it is linked with nobody, the update has not run within two hours, or it serves an older release than is published with no update on it. Reads the host; changes nothing.",
+      "input": {
+        "name": "HubStatusInput",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "port": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint16",
+              "minimum": 0,
+              "maximum": 65535,
+              "description": "The hub port; default the port the declaration gives this machine's address, else 8791."
+            },
+            "root": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "A staging directory that stands for the home: no service manager or hub is asked."
+            }
+          },
+          "description": "The input of `mesh.hub`, the status: what a caller over HTTP or MCP may name. The\nexecutable and the release origin are this process's own (the installer's launcher,\n`MAJORDOMUS_RELEASE_BASE_URL`), never a caller's, because the status runs the one and\nreads the other.",
+          "title": "HubStatusInput"
+        }
+      },
+      "output": {
+        "name": "HubStatusReport",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "manager": {
+              "$ref": "#/$defs/Manager",
+              "description": "The service manager."
+            },
+            "repo": {
+              "type": "string",
+              "description": "The hub's checkout."
+            },
+            "port": {
+              "type": "integer",
+              "format": "uint16",
+              "minimum": 0,
+              "maximum": 65535,
+              "description": "The hub port."
+            },
+            "units": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/UnitView"
+              },
+              "description": "The unit files."
+            },
+            "hub": {
+              "$ref": "#/$defs/HubAnswer",
+              "description": "What the hub answered."
+            },
+            "published": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The published release."
+            },
+            "installed": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The release the executable is."
+            },
+            "update": {
+              "$ref": "#/$defs/UpdateState",
+              "description": "What the update remembers."
+            },
+            "checks": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/HubCheck"
+              },
+              "description": "Every check."
+            },
+            "ok": {
+              "type": "boolean",
+              "description": "No check failed."
+            }
+          },
+          "required": [
+            "manager",
+            "repo",
+            "port",
+            "units",
+            "hub",
+            "update",
+            "checks",
+            "ok"
+          ],
+          "description": "The report of `mesh hub status`.",
+          "title": "HubStatusReport",
+          "$defs": {
+            "Manager": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "launchd",
+                  "description": "launchd, per user (macOS): `~/Library/LaunchAgents`."
+                },
+                {
+                  "type": "string",
+                  "const": "systemd_user",
+                  "description": "systemd, per user (Linux): `~/.config/systemd/user`."
+                },
+                {
+                  "type": "string",
+                  "const": "unsupported",
+                  "description": "Neither: no hub service can be written here."
+                }
+              ],
+              "description": "The service manager of a host."
+            },
+            "UnitView": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "$ref": "#/$defs/UnitRole",
+                  "description": "What it is for."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "The service manager's name of it."
+                },
+                "path": {
+                  "type": "string",
+                  "description": "Where it is."
+                },
+                "state": {
+                  "$ref": "#/$defs/FileState",
+                  "description": "Against what is rendered."
+                },
+                "loaded": {
+                  "type": "boolean",
+                  "description": "Whether the manager has it: loaded (launchd), or enabled or static (systemd)."
+                },
+                "enabled": {
+                  "type": "boolean",
+                  "description": "Whether the manager may start it: not disabled (launchd), enabled or static (systemd)."
+                },
+                "active": {
+                  "type": "boolean",
+                  "description": "Whether it runs now (the hub) or is scheduled (the timer)."
+                }
+              },
+              "required": [
+                "role",
+                "name",
+                "path",
+                "state",
+                "loaded",
+                "enabled",
+                "active"
+              ],
+              "description": "One unit file, as found."
+            },
+            "UnitRole": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "hub",
+                  "description": "The hub itself, kept running."
+                },
+                {
+                  "type": "string",
+                  "const": "update",
+                  "description": "The update, run by its schedule."
+                },
+                {
+                  "type": "string",
+                  "const": "update_timer",
+                  "description": "The schedule of the update (systemd only: launchd keeps it in the update's agent)."
+                }
+              ],
+              "description": "What one file is for."
+            },
+            "FileState": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "missing",
+                  "description": "Not there."
+                },
+                {
+                  "type": "string",
+                  "const": "drifted",
+                  "description": "There, with other content: a hand-made unit, or one an older release rendered."
+                },
+                {
+                  "type": "string",
+                  "const": "current",
+                  "description": "There, as rendered."
+                }
+              ],
+              "description": "A file against what is rendered for it."
+            },
+            "HubAnswer": {
+              "type": "object",
+              "properties": {
+                "answering": {
+                  "type": "boolean",
+                  "description": "Whether it answered at all."
+                },
+                "version": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The version it serves."
+                },
+                "attached": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "The sessions attached to the hub's own board."
+                },
+                "linked": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/LinkedRuntime"
+                  },
+                  "description": "Every runtime it is linked with, and the version each speaks: what the mesh\nbroadcasts about its members."
+                }
+              },
+              "required": [
+                "answering",
+                "attached",
+                "linked"
+              ],
+              "description": "What the hub answers on its port: its version, how many sessions are attached to it, and\nthe runtimes it is linked with."
+            },
+            "LinkedRuntime": {
+              "type": "object",
+              "properties": {
+                "machine": {
+                  "type": "string",
+                  "description": "The machine's short name."
+                },
+                "runtime": {
+                  "type": "string",
+                  "description": "The runtime."
+                },
+                "version": {
+                  "type": "string",
+                  "description": "The version it runs."
+                }
+              },
+              "required": [
+                "machine",
+                "runtime",
+                "version"
+              ],
+              "description": "A runtime the hub is linked with."
+            },
+            "UpdateState": {
+              "type": "object",
+              "properties": {
+                "last": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/UpdateRun"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The last run."
+                },
+                "failed": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Versions that failed on this node and are not tried again.",
+                  "default": []
+                },
+                "deferred_since": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "Since when the restart has been deferred, while it is."
+                }
+              },
+              "description": "What the update remembers between runs."
+            },
+            "UpdateRun": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "When it ran, in seconds since the epoch."
+                },
+                "result": {
+                  "type": "string",
+                  "description": "`current`, `updated`, `deferred`, `rolled_back`, `failed`, `skipped` or `unknown`."
+                },
+                "detail": {
+                  "type": "string",
+                  "description": "What it said."
+                }
+              },
+              "required": [
+                "at",
+                "result",
+                "detail"
+              ],
+              "description": "One run of the update."
+            },
+            "HubCheck": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Which."
+                },
+                "level": {
+                  "$ref": "#/$defs/Level",
+                  "description": "How it came out."
+                },
+                "detail": {
+                  "type": "string",
+                  "description": "What was found."
+                },
+                "remedy": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "What to run when it does not hold."
+                }
+              },
+              "required": [
+                "name",
+                "level",
+                "detail"
+              ],
+              "description": "One check of `mesh hub status`."
+            },
+            "Level": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "pass",
+                  "description": "Holds."
+                },
+                {
+                  "type": "string",
+                  "const": "warn",
+                  "description": "Holds, with something a person should know."
+                },
+                {
+                  "type": "string",
+                  "const": "fail",
+                  "description": "Does not hold."
+                }
+              ],
+              "description": "How one check of `mesh hub status` came out."
+            }
+          }
+        }
+      },
+      "provenance": {
+        "source": "builtin",
+        "module": "majordomus_cli::capability::builtin::mesh"
+      },
+      "exposure": {
+        "mcp": {
+          "tool": "majordomus_mesh_hub"
+        },
+        "http": {
+          "method": "GET",
+          "path": "/api/v1/mesh/hub"
+        },
+        "cli": {
+          "path": [
+            "mesh",
+            "hub"
+          ]
+        }
+      },
+      "availability": "runtime",
+      "visibility": "public",
+      "stability": "experimental",
+      "tags": [
+        "mesh",
+        "diagnostics",
+        "hub",
+        "service"
+      ],
+      "benchmark": {
+        "policy": "waived",
+        "reason": "external_dependency"
+      },
+      "cache": {
+        "policy": "disabled"
+      },
+      "execution": {
+        "effect": "read",
+        "cancellable": false,
+        "concurrency": "unrestricted",
+        "local_only": true
+      },
+      "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs"
+    },
+    {
+      "id": "mesh.hub.install",
+      "module": "mesh",
+      "kind": "command",
+      "title": "Install the hub as a service of this host",
+      "description": "Render the hub's service from the mesh declaration and this checkout — on macOS the launch agent dev.majordomus.hub (RunAtLoad, KeepAlive) and the update agent dev.majordomus.hub-update (at load and every hour), on Linux the systemd user units majordomus-hub.service (Restart=always, no start limit) and majordomus-hub-update.service with its hourly timer — each running the installer's launcher, whose path does not move with the version, on this checkout with --host 0.0.0.0, the declared hub port and --idle 0. Refuses on a machine the declaration does not name as a hub and for a checkout on a branch, because a hub serves a dedicated checkout detached at a release tag. Without `apply` it plans: every file missing or drifted and every manager command owed. With `apply` it writes them and loads them; a second install finds everything current and does nothing. A `root` is a staging home: files only, no command. Offered on the command line only: it installs a service, which nothing reachable over HTTP or MCP may do.",
+      "input": {
+        "name": "HubInput",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "apply": {
+              "type": "boolean",
+              "description": "Carry the plan out. Absent, install, uninstall and update only plan and change nothing.",
+              "default": false
+            },
+            "root": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "A staging directory that stands for the home: the units are written under it, no\nservice manager is asked and no hub is reached."
+            },
+            "port": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint16",
+              "minimum": 0,
+              "maximum": 65535,
+              "description": "The hub port; default the port the declaration gives this machine's address, else 8791."
+            },
+            "executable": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The executable the units run; default the installer's launcher, else this executable."
+            },
+            "release_base": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Where the published release and the installer are read; default\n`MAJORDOMUS_RELEASE_BASE_URL`, else `https://majordomus.dev`."
+            },
+            "retry": {
+              "type": "boolean",
+              "description": "Update: try again the versions that failed on this node.",
+              "default": false
+            }
+          },
+          "description": "The input of `mesh.hub.install`, `mesh.hub.uninstall` and `mesh.hub.update`, offered on\nthe command line alone.",
+          "title": "HubInput"
+        }
+      },
+      "output": {
+        "name": "HubServiceReport",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "description": "`plan`, `apply` or `staging`."
+            },
+            "manager": {
+              "$ref": "#/$defs/Manager",
+              "description": "The service manager."
+            },
+            "repo": {
+              "type": "string",
+              "description": "The hub's checkout the units serve."
+            },
+            "executable": {
+              "type": "string",
+              "description": "The executable the units run."
+            },
+            "port": {
+              "type": "integer",
+              "format": "uint16",
+              "minimum": 0,
+              "maximum": 65535,
+              "description": "The hub port."
+            },
+            "units": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/UnitView"
+              },
+              "description": "The unit files before anything was done."
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Step"
+              },
+              "description": "What was owed, and what came of it."
+            },
+            "refusal": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Why nothing could be done, when nothing could."
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "What still needs a person: lingering, the firewall, trust."
+            },
+            "ok": {
+              "type": "boolean",
+              "description": "No refusal, and every step that ran held."
+            }
+          },
+          "required": [
+            "mode",
+            "manager",
+            "repo",
+            "executable",
+            "port",
+            "units",
+            "steps",
+            "ok"
+          ],
+          "description": "The report of `mesh hub install` and `mesh hub uninstall`.",
+          "title": "HubServiceReport",
+          "$defs": {
+            "Manager": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "launchd",
+                  "description": "launchd, per user (macOS): `~/Library/LaunchAgents`."
+                },
+                {
+                  "type": "string",
+                  "const": "systemd_user",
+                  "description": "systemd, per user (Linux): `~/.config/systemd/user`."
+                },
+                {
+                  "type": "string",
+                  "const": "unsupported",
+                  "description": "Neither: no hub service can be written here."
+                }
+              ],
+              "description": "The service manager of a host."
+            },
+            "UnitView": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "$ref": "#/$defs/UnitRole",
+                  "description": "What it is for."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "The service manager's name of it."
+                },
+                "path": {
+                  "type": "string",
+                  "description": "Where it is."
+                },
+                "state": {
+                  "$ref": "#/$defs/FileState",
+                  "description": "Against what is rendered."
+                },
+                "loaded": {
+                  "type": "boolean",
+                  "description": "Whether the manager has it: loaded (launchd), or enabled or static (systemd)."
+                },
+                "enabled": {
+                  "type": "boolean",
+                  "description": "Whether the manager may start it: not disabled (launchd), enabled or static (systemd)."
+                },
+                "active": {
+                  "type": "boolean",
+                  "description": "Whether it runs now (the hub) or is scheduled (the timer)."
+                }
+              },
+              "required": [
+                "role",
+                "name",
+                "path",
+                "state",
+                "loaded",
+                "enabled",
+                "active"
+              ],
+              "description": "One unit file, as found."
+            },
+            "UnitRole": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "hub",
+                  "description": "The hub itself, kept running."
+                },
+                {
+                  "type": "string",
+                  "const": "update",
+                  "description": "The update, run by its schedule."
+                },
+                {
+                  "type": "string",
+                  "const": "update_timer",
+                  "description": "The schedule of the update (systemd only: launchd keeps it in the update's agent)."
+                }
+              ],
+              "description": "What one file is for."
+            },
+            "FileState": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "missing",
+                  "description": "Not there."
+                },
+                {
+                  "type": "string",
+                  "const": "drifted",
+                  "description": "There, with other content: a hand-made unit, or one an older release rendered."
+                },
+                {
+                  "type": "string",
+                  "const": "current",
+                  "description": "There, as rendered."
+                }
+              ],
+              "description": "A file against what is rendered for it."
+            },
+            "Step": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "string",
+                  "description": "What the step does, in words or as the command line."
+                },
+                "ran": {
+                  "type": "boolean",
+                  "description": "Whether it ran: a plan, a staging root and a step after a failed one run nothing."
+                },
+                "ok": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ],
+                  "description": "Whether it held, when it ran."
+                },
+                "output": {
+                  "type": "string",
+                  "description": "What it said, when it ran."
+                }
+              },
+              "required": [
+                "line",
+                "ran"
+              ],
+              "description": "One step a plan owes, and what came of it when it was carried out."
+            }
+          }
+        }
+      },
+      "provenance": {
+        "source": "builtin",
+        "module": "majordomus_cli::capability::builtin::mesh"
+      },
+      "exposure": {
+        "cli": {
+          "path": [
+            "mesh",
+            "hub",
+            "install"
+          ]
+        }
+      },
+      "availability": "runtime",
+      "visibility": "developer",
+      "stability": "experimental",
+      "tags": [
+        "mesh",
+        "hub",
+        "service"
+      ],
+      "benchmark": {
+        "policy": "waived",
+        "reason": "destructive"
+      },
+      "cache": {
+        "policy": "disabled"
+      },
+      "execution": {
+        "effect": "process_state",
+        "cancellable": false,
+        "concurrency": "serial"
+      },
+      "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs"
+    },
+    {
+      "id": "mesh.hub.uninstall",
+      "module": "mesh",
+      "kind": "command",
+      "title": "Remove the hub's service from this host",
+      "description": "Stop the hub and its update through the service manager (launchctl bootout, systemctl --user disable --now) and remove every unit file mesh hub install writes. Without `apply` it plans; a host without the units owes nothing. Offered on the command line only.",
+      "input": {
+        "name": "HubInput",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "apply": {
+              "type": "boolean",
+              "description": "Carry the plan out. Absent, install, uninstall and update only plan and change nothing.",
+              "default": false
+            },
+            "root": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "A staging directory that stands for the home: the units are written under it, no\nservice manager is asked and no hub is reached."
+            },
+            "port": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint16",
+              "minimum": 0,
+              "maximum": 65535,
+              "description": "The hub port; default the port the declaration gives this machine's address, else 8791."
+            },
+            "executable": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The executable the units run; default the installer's launcher, else this executable."
+            },
+            "release_base": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Where the published release and the installer are read; default\n`MAJORDOMUS_RELEASE_BASE_URL`, else `https://majordomus.dev`."
+            },
+            "retry": {
+              "type": "boolean",
+              "description": "Update: try again the versions that failed on this node.",
+              "default": false
+            }
+          },
+          "description": "The input of `mesh.hub.install`, `mesh.hub.uninstall` and `mesh.hub.update`, offered on\nthe command line alone.",
+          "title": "HubInput"
+        }
+      },
+      "output": {
+        "name": "HubServiceReport",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "description": "`plan`, `apply` or `staging`."
+            },
+            "manager": {
+              "$ref": "#/$defs/Manager",
+              "description": "The service manager."
+            },
+            "repo": {
+              "type": "string",
+              "description": "The hub's checkout the units serve."
+            },
+            "executable": {
+              "type": "string",
+              "description": "The executable the units run."
+            },
+            "port": {
+              "type": "integer",
+              "format": "uint16",
+              "minimum": 0,
+              "maximum": 65535,
+              "description": "The hub port."
+            },
+            "units": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/UnitView"
+              },
+              "description": "The unit files before anything was done."
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Step"
+              },
+              "description": "What was owed, and what came of it."
+            },
+            "refusal": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Why nothing could be done, when nothing could."
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "What still needs a person: lingering, the firewall, trust."
+            },
+            "ok": {
+              "type": "boolean",
+              "description": "No refusal, and every step that ran held."
+            }
+          },
+          "required": [
+            "mode",
+            "manager",
+            "repo",
+            "executable",
+            "port",
+            "units",
+            "steps",
+            "ok"
+          ],
+          "description": "The report of `mesh hub install` and `mesh hub uninstall`.",
+          "title": "HubServiceReport",
+          "$defs": {
+            "Manager": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "launchd",
+                  "description": "launchd, per user (macOS): `~/Library/LaunchAgents`."
+                },
+                {
+                  "type": "string",
+                  "const": "systemd_user",
+                  "description": "systemd, per user (Linux): `~/.config/systemd/user`."
+                },
+                {
+                  "type": "string",
+                  "const": "unsupported",
+                  "description": "Neither: no hub service can be written here."
+                }
+              ],
+              "description": "The service manager of a host."
+            },
+            "UnitView": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "$ref": "#/$defs/UnitRole",
+                  "description": "What it is for."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "The service manager's name of it."
+                },
+                "path": {
+                  "type": "string",
+                  "description": "Where it is."
+                },
+                "state": {
+                  "$ref": "#/$defs/FileState",
+                  "description": "Against what is rendered."
+                },
+                "loaded": {
+                  "type": "boolean",
+                  "description": "Whether the manager has it: loaded (launchd), or enabled or static (systemd)."
+                },
+                "enabled": {
+                  "type": "boolean",
+                  "description": "Whether the manager may start it: not disabled (launchd), enabled or static (systemd)."
+                },
+                "active": {
+                  "type": "boolean",
+                  "description": "Whether it runs now (the hub) or is scheduled (the timer)."
+                }
+              },
+              "required": [
+                "role",
+                "name",
+                "path",
+                "state",
+                "loaded",
+                "enabled",
+                "active"
+              ],
+              "description": "One unit file, as found."
+            },
+            "UnitRole": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "hub",
+                  "description": "The hub itself, kept running."
+                },
+                {
+                  "type": "string",
+                  "const": "update",
+                  "description": "The update, run by its schedule."
+                },
+                {
+                  "type": "string",
+                  "const": "update_timer",
+                  "description": "The schedule of the update (systemd only: launchd keeps it in the update's agent)."
+                }
+              ],
+              "description": "What one file is for."
+            },
+            "FileState": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "missing",
+                  "description": "Not there."
+                },
+                {
+                  "type": "string",
+                  "const": "drifted",
+                  "description": "There, with other content: a hand-made unit, or one an older release rendered."
+                },
+                {
+                  "type": "string",
+                  "const": "current",
+                  "description": "There, as rendered."
+                }
+              ],
+              "description": "A file against what is rendered for it."
+            },
+            "Step": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "string",
+                  "description": "What the step does, in words or as the command line."
+                },
+                "ran": {
+                  "type": "boolean",
+                  "description": "Whether it ran: a plan, a staging root and a step after a failed one run nothing."
+                },
+                "ok": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ],
+                  "description": "Whether it held, when it ran."
+                },
+                "output": {
+                  "type": "string",
+                  "description": "What it said, when it ran."
+                }
+              },
+              "required": [
+                "line",
+                "ran"
+              ],
+              "description": "One step a plan owes, and what came of it when it was carried out."
+            }
+          }
+        }
+      },
+      "provenance": {
+        "source": "builtin",
+        "module": "majordomus_cli::capability::builtin::mesh"
+      },
+      "exposure": {
+        "cli": {
+          "path": [
+            "mesh",
+            "hub",
+            "uninstall"
+          ]
+        }
+      },
+      "availability": "runtime",
+      "visibility": "developer",
+      "stability": "experimental",
+      "tags": [
+        "mesh",
+        "hub",
+        "service"
+      ],
+      "benchmark": {
+        "policy": "waived",
+        "reason": "destructive"
+      },
+      "cache": {
+        "policy": "disabled"
+      },
+      "execution": {
+        "effect": "process_state",
+        "cancellable": false,
+        "concurrency": "serial"
+      },
+      "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs"
+    },
+    {
+      "id": "mesh.hub.update",
+      "module": "mesh",
+      "kind": "command",
+      "title": "Bring the hub to the published release",
+      "description": "What the hub's update agent runs every hour. It asks the release origin for the latest release, the executable for its version and the hub for the version it serves and the sessions attached to it, and decides: current, install the newer release, restart the hub onto the installed one, defer while sessions are attached, or skip a version that failed here before until a newer one is published. With `apply` it carries the decision out: the verified installer (digest and attestation), the hub checkout detached at the release's tag (refused when the checkout has uncommitted changes), a restart through the service manager, and the hub's own answer within 90 seconds; a hub that does not answer with the new version gets the previous release and checkout back and the version is recorded as failed on this node. Every run is recorded under ~/.local/state/majordomus/hub-update.json, which mesh hub reads. Offered on the command line only: it installs a release and restarts a service.",
+      "input": {
+        "name": "HubInput",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "apply": {
+              "type": "boolean",
+              "description": "Carry the plan out. Absent, install, uninstall and update only plan and change nothing.",
+              "default": false
+            },
+            "root": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "A staging directory that stands for the home: the units are written under it, no\nservice manager is asked and no hub is reached."
+            },
+            "port": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint16",
+              "minimum": 0,
+              "maximum": 65535,
+              "description": "The hub port; default the port the declaration gives this machine's address, else 8791."
+            },
+            "executable": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The executable the units run; default the installer's launcher, else this executable."
+            },
+            "release_base": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Where the published release and the installer are read; default\n`MAJORDOMUS_RELEASE_BASE_URL`, else `https://majordomus.dev`."
+            },
+            "retry": {
+              "type": "boolean",
+              "description": "Update: try again the versions that failed on this node.",
+              "default": false
+            }
+          },
+          "description": "The input of `mesh.hub.install`, `mesh.hub.uninstall` and `mesh.hub.update`, offered on\nthe command line alone.",
+          "title": "HubInput"
+        }
+      },
+      "output": {
+        "name": "HubUpdateReport",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "description": "`plan` or `apply`."
+            },
+            "published": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The published release."
+            },
+            "installed": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The release the executable is, before the run."
+            },
+            "served": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The release the hub served, before the run."
+            },
+            "checkout": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The release the hub's checkout was at, before the run."
+            },
+            "decision": {
+              "$ref": "#/$defs/Decision",
+              "description": "What the versions called for."
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Step"
+              },
+              "description": "What was done."
+            },
+            "result": {
+              "type": "string",
+              "description": "How the run ended: the `result` it recorded."
+            },
+            "detail": {
+              "type": "string",
+              "description": "What it said about it."
+            },
+            "ok": {
+              "type": "boolean",
+              "description": "Nothing failed, and the hub serves what it should."
+            }
+          },
+          "required": [
+            "mode",
+            "decision",
+            "steps",
+            "result",
+            "detail",
+            "ok"
+          ],
+          "description": "The report of `mesh hub update`.",
+          "title": "HubUpdateReport",
+          "$defs": {
+            "Decision": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "decision": {
+                      "type": "string",
+                      "const": "current"
+                    }
+                  },
+                  "required": [
+                    "decision"
+                  ],
+                  "description": "The hub and its checkout are at the newest release there is: nothing to do."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "string",
+                      "description": "The version to install."
+                    },
+                    "decision": {
+                      "type": "string",
+                      "const": "install"
+                    }
+                  },
+                  "required": [
+                    "decision",
+                    "version"
+                  ],
+                  "description": "A newer release is published than installed: install it, then decide again."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "string",
+                      "description": "The version the hub moves to."
+                    },
+                    "decision": {
+                      "type": "string",
+                      "const": "activate"
+                    }
+                  },
+                  "required": [
+                    "decision",
+                    "version"
+                  ],
+                  "description": "The installed release is newer than the hub serves or its checkout is at: move the\ncheckout to its tag and restart the hub onto it."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "attached": {
+                      "type": "integer",
+                      "format": "uint64",
+                      "minimum": 0,
+                      "description": "How many."
+                    },
+                    "decision": {
+                      "type": "string",
+                      "const": "deferred"
+                    }
+                  },
+                  "required": [
+                    "decision",
+                    "attached"
+                  ],
+                  "description": "Sessions are attached to the hub: the restart waits, a day at most."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "string",
+                      "description": "The version."
+                    },
+                    "decision": {
+                      "type": "string",
+                      "const": "failed"
+                    }
+                  },
+                  "required": [
+                    "decision",
+                    "version"
+                  ],
+                  "description": "The version failed on this node before: it is not tried again until a newer one is\npublished, or the update is asked to retry."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "reason": {
+                      "type": "string",
+                      "description": "Which."
+                    },
+                    "decision": {
+                      "type": "string",
+                      "const": "unknown"
+                    }
+                  },
+                  "required": [
+                    "decision",
+                    "reason"
+                  ],
+                  "description": "A version could not be read, so nothing is done."
+                }
+              ],
+              "description": "What the update does about the versions it found."
+            },
+            "Step": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "string",
+                  "description": "What the step does, in words or as the command line."
+                },
+                "ran": {
+                  "type": "boolean",
+                  "description": "Whether it ran: a plan, a staging root and a step after a failed one run nothing."
+                },
+                "ok": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ],
+                  "description": "Whether it held, when it ran."
+                },
+                "output": {
+                  "type": "string",
+                  "description": "What it said, when it ran."
+                }
+              },
+              "required": [
+                "line",
+                "ran"
+              ],
+              "description": "One step a plan owes, and what came of it when it was carried out."
+            }
+          }
+        }
+      },
+      "provenance": {
+        "source": "builtin",
+        "module": "majordomus_cli::capability::builtin::mesh"
+      },
+      "exposure": {
+        "cli": {
+          "path": [
+            "mesh",
+            "hub",
+            "update"
+          ]
+        }
+      },
+      "availability": "runtime",
+      "visibility": "developer",
+      "stability": "experimental",
+      "tags": [
+        "mesh",
+        "hub",
+        "release"
+      ],
+      "benchmark": {
+        "policy": "waived",
+        "reason": "destructive"
+      },
+      "cache": {
+        "policy": "disabled"
+      },
+      "execution": {
+        "effect": "process_state",
+        "cancellable": false,
+        "concurrency": "serial"
+      },
+      "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs"
+    },
+    {
       "id": "mesh.identity",
       "module": "mesh",
       "kind": "query",
@@ -57729,6 +59072,20 @@
                     }
                   ],
                   "description": "This runtime's link to it, when there is one."
+                },
+                "version": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The Majordomus version it runs: this process's own, or what its link's card says;\nabsent for a runtime known only from the journal (I2723)."
+                },
+                "follow": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Whether it follows the stable release (`stable`, `pinned`, `off`): this process's own\nsetting, or what its link's card says; absent when the card says nothing (I2723)."
                 },
                 "newest_claim": {
                   "anyOf": [
@@ -58929,6 +60286,20 @@
                     }
                   ],
                   "description": "This runtime's link to it, when there is one."
+                },
+                "version": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The Majordomus version it runs: this process's own, or what its link's card says;\nabsent for a runtime known only from the journal (I2723)."
+                },
+                "follow": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Whether it follows the stable release (`stable`, `pinned`, `off`): this process's own\nsetting, or what its link's card says; absent when the card says nothing (I2723)."
                 },
                 "newest_claim": {
                   "anyOf": [
@@ -89086,6 +90457,545 @@
         "concurrency": "unrestricted"
       },
       "source_path": "apps/majordomus-cli/src/capability/builtin/rules.rs"
+    },
+    {
+      "id": "self.update",
+      "module": "self",
+      "kind": "command",
+      "title": "Report or apply an upgrade to the stable release",
+      "description": "Reads the release metadata the installation's share/distribution.yaml names (releases/latest.json, or releases/<tag>.json for a named version; MAJORDOMUS_RELEASE_BASE_URL overrides the base as it does for install.sh) and judges it against the running version: an upgrade applies only to a newer, stable, listed release; a downgrade, a pre-release and an unlisted version are refused with the reason. Without --apply it writes nothing. With --apply it fetches install.sh from the same base and runs it with --version <tag>, --prefix and --install-dir of this installation, then reads the installed version back from the launcher. Exit 0 nothing to do or done, 10 refused or the installer failed, 12 not answered.",
+      "input": {
+        "name": "UpdateInput",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "apply": {
+              "type": "boolean",
+              "description": "Install the target. Without it the command reports and writes nothing.",
+              "default": false
+            },
+            "version": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The release to move to (`v1.0.0` or `1.0.0`); the stable pointer when absent."
+            },
+            "base_url": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The release base to read the metadata and the installer from; when absent,\n`MAJORDOMUS_RELEASE_BASE_URL`, else the installer base of share/distribution.yaml."
+            },
+            "timeout_seconds": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint64",
+              "minimum": 0,
+              "description": "The bound on each metadata read, in seconds; twenty when absent."
+            },
+            "require_provenance": {
+              "type": "boolean",
+              "description": "Install only an archive whose provenance the installer verified: it runs with\n`MAJORDOMUS_REQUIRE_PROVENANCE=1` whatever the environment says. Every unattended\ncaller (the follower, a hub's service) sets it (I4728).",
+              "default": false
+            }
+          },
+          "description": "The input of `self.update`: report (the default), or apply; the stable release unless a\nversion is named.\n\n```\nuse majordomus_cli::capability::builtin::self_update::UpdateInput;\nlet input: UpdateInput = serde_json::from_str(r#\"{\"apply\":true,\"version\":\"v1.0.0\"}\"#).unwrap();\nassert!(input.apply && input.version.as_deref() == Some(\"v1.0.0\"));\nassert!(serde_json::from_str::<UpdateInput>(r#\"{\"prefix\":\"/tmp\"}\"#).is_err(),\n    \"the places are the installation's own, never given\");\n```",
+          "title": "UpdateInput"
+        }
+      },
+      "output": {
+        "name": "UpdateReport",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "running": {
+              "type": "string",
+              "description": "The version this installation runs: its tree's `share/version.txt`, or the version\nthis executable was built as when it is not an installed release."
+            },
+            "stable": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The version the stable pointer (`releases/latest.json`) names, when it was read."
+            },
+            "target": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The version asked about: the one named, or the stable one."
+            },
+            "metadata_url": {
+              "type": "string",
+              "description": "Where the metadata was read."
+            },
+            "decision": {
+              "$ref": "#/$defs/Decision",
+              "description": "The judgement: upgrade, current or refused, with its reason."
+            },
+            "applies": {
+              "type": "boolean",
+              "description": "Whether `--apply` would install something."
+            },
+            "installation": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Installation"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The installation this executable belongs to, when it is one."
+            },
+            "not_installed": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Why this executable is not an installation `--apply` can update, when it is not."
+            },
+            "applied": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Applied"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "What running the installer came to, under `--apply`."
+            },
+            "follower": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/FollowerView"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The follower of this repository's servers: the mode the declaration and this\nmachine give it, and what it last did on this installation (ADR 0235)."
+            },
+            "exit_code": {
+              "type": "integer",
+              "format": "int32",
+              "description": "The exit status the command line reports: 0 nothing to do, an upgrade reported or\ninstalled and read back; 10 refused, or an installer that failed; 12 not answered\n(the metadata could not be read, or this is no installation to apply to)."
+            }
+          },
+          "required": [
+            "running",
+            "metadata_url",
+            "decision",
+            "applies",
+            "exit_code"
+          ],
+          "description": "What `self.update` found and did: the running and the stable version, where the metadata\nwas read, the decision, whether `--apply` would install anything, the installation this\nexecutable belongs to (or why it is none), the installer run under `--apply`, and the\nexit status the command line reports.\n\n```\nuse majordomus_cli::capability::builtin::self_update::UpdateReport;\nlet r: UpdateReport = serde_json::from_str(r#\"{\n  \"running\":\"0.9.0\",\"stable\":\"1.0.0\",\"target\":\"1.0.0\",\n  \"metadata_url\":\"https://majordomus.dev/releases/latest.json\",\n  \"decision\":{\"verdict\":\"upgrade\",\"reason\":\"v1.0.0 is newer\"},\n  \"applies\":true,\"exit_code\":0}\"#).unwrap();\nassert!(r.applies && r.applied.is_none(), \"a check applies nothing\");\nassert_eq!(r.exit_code, 0);\n```",
+          "title": "UpdateReport",
+          "$defs": {
+            "Decision": {
+              "type": "object",
+              "properties": {
+                "verdict": {
+                  "$ref": "#/$defs/Verdict",
+                  "description": "The verdict."
+                },
+                "refusal": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Refusal"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Why a target is refused; absent unless the verdict is `refused`."
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "The reason, in one sentence."
+                }
+              },
+              "required": [
+                "verdict",
+                "reason"
+              ],
+              "description": "What `decide` concluded, with the sentence a person reads: the verdict, the refusal\nwhen there is one, and the reason, so that a report and a script read the same answer.\n\n```\nuse majordomus_cli::release::self_update::{Decision, Refusal, Verdict};\nlet d: Decision = serde_json::from_str(\n    r#\"{\"verdict\":\"refused\",\"refusal\":\"downgrade\",\"reason\":\"v0.9.0 is older\"}\"#).unwrap();\nassert_eq!((d.verdict, d.refusal), (Verdict::Refused, Some(Refusal::Downgrade)));\n// an upgrade carries no refusal, and none is serialized\nlet up = Decision { verdict: Verdict::Upgrade, refusal: None, reason: \"newer\".into() };\nassert!(!serde_json::to_string(&up).unwrap().contains(\"refusal\"));\n```"
+            },
+            "Verdict": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "upgrade",
+                  "description": "The target is newer than the running version, stable and listed: `--apply` installs it."
+                },
+                {
+                  "type": "string",
+                  "const": "current",
+                  "description": "The running version is the target: nothing applies."
+                },
+                {
+                  "type": "string",
+                  "const": "refused",
+                  "description": "The target is refused, for the reason beside it."
+                },
+                {
+                  "type": "string",
+                  "const": "unanswered",
+                  "description": "The question could not be answered: the metadata or the installer could not be read.\nNot a refusal and never a yes; nothing is installed."
+                }
+              ],
+              "description": "The verdict of comparing the running version with a target.\n\n```\nuse majordomus_cli::release::self_update::Verdict;\nassert_eq!(serde_json::to_value(Verdict::Upgrade).unwrap(), \"upgrade\");\nassert_eq!(serde_json::to_value(Verdict::Current).unwrap(), \"current\");\nassert_eq!(serde_json::to_value(Verdict::Refused).unwrap(), \"refused\");\nassert_eq!(serde_json::to_value(Verdict::Unanswered).unwrap(), \"unanswered\");\n```"
+            },
+            "Refusal": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "downgrade",
+                  "description": "The target is lower than the running version: going back is an operator's act through\n`install.sh --version`, never this command's (ADR 0161, forward only)."
+                },
+                {
+                  "type": "string",
+                  "const": "prerelease",
+                  "description": "The target is a pre-release: a node follows the stable channel only."
+                },
+                {
+                  "type": "string",
+                  "const": "unlisted",
+                  "description": "The published metadata lists no such release."
+                }
+              ],
+              "description": "Why an upgrade does not apply, or why the version asked for is refused.\n\n```\nuse majordomus_cli::release::self_update::Refusal;\nassert_eq!(serde_json::to_value(Refusal::Downgrade).unwrap(), \"downgrade\");\nassert_eq!(serde_json::to_value(Refusal::Prerelease).unwrap(), \"prerelease\");\nassert_eq!(serde_json::to_value(Refusal::Unlisted).unwrap(), \"unlisted\");\n```"
+            },
+            "Installation": {
+              "type": "object",
+              "properties": {
+                "prefix": {
+                  "type": "string",
+                  "description": "The installer's `--prefix`: the directory holding `versions/`."
+                },
+                "install_dir": {
+                  "type": "string",
+                  "description": "The installer's `--install-dir`: the directory holding the launchers."
+                },
+                "tree": {
+                  "type": "string",
+                  "description": "The version tree this executable runs from."
+                },
+                "version": {
+                  "type": "string",
+                  "description": "The version that tree states (`share/version.txt`)."
+                }
+              },
+              "required": [
+                "prefix",
+                "install_dir",
+                "tree",
+                "version"
+              ],
+              "description": "Where an installation made by `install.sh` lives, found from the executable's own path.\n\nThe installer lays a release out as `<prefix>/versions/<version>/` holding `bin/`,\n`libexec/` and `share/`, and writes launchers into `<install dir>` that export\n`MAJORDOMUS_LAUNCHER` as their own path (`share/install/install.sh.in`, `write_launcher`).\n`apply` hands the installer exactly these places, so that an update lands where the\ninstallation already is and not at the installer's defaults.\n\n```\nuse majordomus_cli::release::self_update::Installation;\nlet at = Installation {\n    prefix: \"/home/me/.local/share/majordomus\".into(),\n    install_dir: \"/home/me/.local/bin\".into(),\n    tree: \"/home/me/.local/share/majordomus/versions/0.9.0\".into(),\n    version: \"0.9.0\".into(),\n};\nassert!(at.tree.starts_with(&at.prefix), \"a version tree lives under its prefix\");\nlet json = serde_json::to_value(&at).unwrap();\nassert_eq!(json[\"install_dir\"], \"/home/me/.local/bin\");\n```"
+            },
+            "Applied": {
+              "type": "object",
+              "properties": {
+                "argv": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The command that ran, as an argument vector (the installer's path first after `sh`)."
+                },
+                "status": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32",
+                  "description": "The installer's exit status; absent when it was ended by a signal."
+                },
+                "output": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The last lines the installer printed, stdout and stderr together."
+                },
+                "installed": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The version the launcher reports after the run (`majordomus version`), when it ran."
+                },
+                "verified": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "What the installer says it verified, from its `Verified:` block: provenance and\nchecksum, or the checksum alone and why (I4728). Absent when it said nothing."
+                },
+                "provenance_refused": {
+                  "type": "boolean",
+                  "description": "Whether the installer refused because the archive's provenance could not be\nverified, which only a run with provenance required does (I4728).",
+                  "default": false
+                }
+              },
+              "required": [
+                "argv",
+                "output"
+              ],
+              "description": "What running the installer came to: the argument vector that ran, its exit status, the\ntail of what it printed, and the version the launcher reports afterwards. An installer\nthat failed reads back nothing, whatever it printed.\n\n```\nuse majordomus_cli::release::self_update::Applied;\nlet a: Applied = serde_json::from_str(\n    r#\"{\"argv\":[\"sh\",\"install.sh\",\"--version\",\"v1.0.0\"],\"status\":10,\"output\":[\"digest mismatch\"]}\"#,\n).unwrap();\nassert_eq!(a.status, Some(10));\nassert!(a.installed.is_none(), \"a failed run installs nothing it can read back\");\n```"
+            },
+            "FollowerView": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "Whether a server of this checkout runs the follower."
+                },
+                "why_not": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Why it does not, when it does not."
+                },
+                "mode": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Mode"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The effective mode."
+                },
+                "last": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/FollowState"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "What it last did on this installation, from `<prefix>/self-update.json`."
+                }
+              },
+              "required": [
+                "enabled"
+              ],
+              "description": "The follower as `self update --check` reports it.\n\n```\nuse majordomus_cli::capability::builtin::self_update::FollowerView;\nlet v: FollowerView = serde_json::from_str(r#\"{\"enabled\":false,\n  \"why_not\":\"the mesh declaration is absent or disabled\"}\"#).unwrap();\nassert!(!v.enabled && v.mode.is_none() && v.last.is_none());\n```"
+            },
+            "Mode": {
+              "type": "object",
+              "properties": {
+                "follow": {
+                  "$ref": "#/$defs/Follow",
+                  "description": "What the node does."
+                },
+                "dirty_consent": {
+                  "type": "boolean",
+                  "description": "Whether an upgrade may be applied over a dirty checkout."
+                },
+                "interval_seconds": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "Seconds between checks."
+                },
+                "source": {
+                  "type": "string",
+                  "description": "Where each part came from, in one line a person reads."
+                }
+              },
+              "required": [
+                "follow",
+                "dirty_consent",
+                "interval_seconds",
+                "source"
+              ],
+              "description": "The effective mode on this machine: the declaration, narrowed by the machine's override.\n\n```\nuse majordomus_cli::release::follow::{Follow, FollowConfig, Mode, Override};\nlet declared = FollowConfig::default();\nassert_eq!(Mode::resolve(&declared, Some(Override::Check)).follow, Follow::Pinned);\nassert_eq!(Mode::resolve(&declared, Some(Override::Off)).follow, Follow::Off);\nassert!(Mode::resolve(&declared, Some(Override::FollowDirty)).dirty_consent);\n// a machine cannot turn on what the declaration turned off\nlet off = FollowConfig { follow: Follow::Off, ..FollowConfig::default() };\nassert_eq!(Mode::resolve(&off, Some(Override::Follow)).follow, Follow::Off);\n```"
+            },
+            "Follow": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "stable",
+                  "description": "Check every interval, and apply a newer stable release when consent allows."
+                },
+                {
+                  "type": "string",
+                  "const": "pinned",
+                  "description": "Check and report; apply only when a person runs `majordomus self update --apply`."
+                },
+                {
+                  "type": "string",
+                  "const": "off",
+                  "description": "Start no check at all."
+                }
+              ],
+              "description": "What a node does with the stable pointer.\n\n```\nuse majordomus_cli::release::follow::Follow;\nassert_eq!(serde_json::to_value(Follow::Stable).unwrap(), \"stable\");\nassert_eq!(Follow::default(), Follow::Stable);\n```"
+            },
+            "FollowState": {
+              "type": "object",
+              "properties": {
+                "checked_at_unix": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "When the round ran, seconds since the Unix epoch."
+                },
+                "running": {
+                  "type": "string",
+                  "description": "The version running when it ran."
+                },
+                "stable": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The version the stable pointer named, when it was read."
+                },
+                "step": {
+                  "$ref": "#/$defs/Step",
+                  "description": "What the round decided.",
+                  "default": "hold"
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "Why."
+                },
+                "installed": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The version the round installed and read back, when it applied one."
+                },
+                "handover": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "How the running server was handed over to the new version, when one was installed."
+                },
+                "failed": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Versions that failed to install here, never retried."
+                },
+                "provenance_refused": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/ProvenanceRefusal"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The last version the installer refused because its provenance could not be\nverified: not a failure of the release, so it is tried again, but only after\n`PROVENANCE_RETRY_INTERVALS` intervals (I4728)."
+                },
+                "triggered_by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "What started this round early, when something did: a linked runtime that runs a\nnewer version. It is a trigger only; the version applied is the stable pointer's."
+                }
+              },
+              "required": [
+                "checked_at_unix",
+                "running",
+                "reason"
+              ],
+              "description": "What the follower last did on this installation, kept at `<prefix>/self-update.json` so\nthat every server of the installation, and `self update --check`, read the same record.\n\n```\nuse majordomus_cli::release::follow::{FollowState, Step};\nlet s: FollowState = serde_json::from_str(r#\"{\"checked_at_unix\":1,\"running\":\"1.2.0\",\n  \"stable\":\"1.3.0\",\"step\":\"hold\",\"reason\":\"dirty\"}\"#).unwrap();\nassert_eq!(s.step, Step::Hold);\nassert!(s.failed.is_empty() && s.handover.is_none());\n```"
+            },
+            "Step": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "apply",
+                  "description": "Run `self update --apply` now."
+                },
+                {
+                  "type": "string",
+                  "const": "hold",
+                  "description": "Apply nothing this round, for the reason beside it."
+                }
+              ],
+              "description": "Apply now, or hold and check again next interval.\n\n```\nuse majordomus_cli::release::follow::Step;\nassert_eq!(Step::default(), Step::Hold, \"a record without a step applied nothing\");\nassert_eq!(serde_json::to_value(Step::Apply).unwrap(), \"apply\");\n```"
+            },
+            "ProvenanceRefusal": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "string",
+                  "description": "The version refused."
+                },
+                "at_unix": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "When, seconds since the Unix epoch."
+                },
+                "why": {
+                  "type": "string",
+                  "description": "The installer's words."
+                }
+              },
+              "required": [
+                "version",
+                "at_unix",
+                "why"
+              ],
+              "description": "A version an unattended round did not install because its provenance could not be\nverified, and when (I4728).\n\n```\nuse majordomus_cli::release::follow::ProvenanceRefusal;\nlet r: ProvenanceRefusal = serde_json::from_str(\n    r#\"{\"version\":\"1.3.0\",\"at_unix\":5,\"why\":\"gh is not signed in\"}\"#).unwrap();\nassert_eq!((r.version.as_str(), r.at_unix), (\"1.3.0\", 5));\n```"
+            }
+          }
+        }
+      },
+      "provenance": {
+        "source": "builtin",
+        "module": "majordomus_cli::capability::builtin::self_update"
+      },
+      "exposure": {
+        "cli": {
+          "path": [
+            "self",
+            "update"
+          ]
+        }
+      },
+      "availability": "runtime",
+      "visibility": "developer",
+      "stability": "behaviorally_verified",
+      "tags": [
+        "distribution",
+        "release",
+        "install"
+      ],
+      "benchmark": {
+        "policy": "waived",
+        "reason": "external_dependency"
+      },
+      "cache": {
+        "policy": "disabled"
+      },
+      "execution": {
+        "effect": "process_state",
+        "cancellable": false,
+        "concurrency": "serial"
+      },
+      "source_path": "apps/majordomus-cli/src/capability/builtin/self_update.rs"
     },
     {
       "id": "served.forge",

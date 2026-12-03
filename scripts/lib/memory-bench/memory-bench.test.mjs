@@ -616,6 +616,42 @@ test('the page states only what the report derives, and escapes what it embeds',
   const swAll = errored.results.filter((r) => r.suite === 'splitwise');
   swAll.forEach((r) => { r.budget = { tokens: 1, mean_used: 1, fits_budget_share: 1, rungs: {} }; });
   assert.equal(headline(errored).splitwise, null);
+  // the paired table reads each suite by its primary metric and names it, and marks a
+  // comparison between budgets that differ
+  const pairedHtml = renderPage(report);
+  const row = (c) => {
+    const html = pairedHtml;
+    const cell = `>${esc(c.suite.replace(/_/g, '-'))}</td><td class="py-2 pr-3"><code>${esc(c.a)}</code> − <code>${esc(c.b)}</code>`;
+    const i = html.indexOf(cell);
+    assert.ok(i >= 0 && html.indexOf(cell, i + 1) < 0, `one row for ${c.suite} ${c.a} − ${c.b}`);
+    return html.slice(i, html.indexOf('</tr>', i));
+  };
+  const esc = (v) => String(v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+  const swSplit = report.paired.comparisons.find((c) => c.suite === 'splitwise' && c.f1.excludes_zero && !c.accuracy.excludes_zero);
+  assert.ok(swSplit, 'the recorded report holds a Splitwise pair whose F1 and accuracy disagree');
+  assert.match(row(swSplit), /no measured difference in accuracy/);
+  const e2eSplit = report.paired.comparisons.find((c) => c.suite === 'end_to_end' && !c.f1.excludes_zero && c.accuracy.excludes_zero);
+  if (e2eSplit) assert.match(row(e2eSplit), /no measured difference in F1/);
+  const higher = report.paired.comparisons.find((c) => c.suite === 'splitwise' && c.accuracy.excludes_zero && c.accuracy.difference < 0);
+  assert.match(row(higher), new RegExp(`<code>${esc(higher.b).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</code>`));
+  assert.match(row(higher), / higher in accuracy/);
+  const tokensOf = (suite, label) => report.results.find((r) => r.suite === suite && r.label === label)?.budget?.tokens ?? null;
+  const uneven = report.paired.comparisons.find((c) => tokensOf(c.suite, c.a) && tokensOf(c.suite, c.b) && tokensOf(c.suite, c.a) !== tokensOf(c.suite, c.b));
+  const even = report.paired.comparisons.find((c) => tokensOf(c.suite, c.a) && tokensOf(c.suite, c.a) === tokensOf(c.suite, c.b));
+  assert.match(row(uneven), new RegExp(`unequal budgets, ${tokensOf(uneven.suite, uneven.a)} and ${tokensOf(uneven.suite, uneven.b)} tokens`));
+  assert.doesNotMatch(row(even), /unequal budgets/);
+  // xmemory's figures are named as reported, not reproduced; runs are counted by version
+  const shownPage = renderPage(report);
+  assert.match(shownPage, /xmemory reported [\d.]+.%, not reproduced here/);
+  assert.doesNotMatch(shownPage, /xmemory published [\d]/);
+  const byVersion = (pick) => report.results.filter(pick).reduce((n, r) => n + r.run_count, 0);
+  const cur = byVersion((r) => r.methodology_version === report.methodology_version);
+  const old = byVersion((r) => r.methodology_version !== report.methodology_version);
+  assert.ok(old > 0, 'the recorded runs hold older versions');
+  assert.ok(shownPage.includes(`<code>${cur} under version ${report.methodology_version}, ${old} under other versions, reported apart</code>`));
+  const onlyCurrent = structuredClone(report);
+  onlyCurrent.results = onlyCurrent.results.filter((r) => r.methodology_version === report.methodology_version);
+  assert.ok(renderPage(onlyCurrent).includes(`<code>${cur} under version ${report.methodology_version}</code>`));
   const steps = reproduce(report).split('\n');
   assert.equal(steps[0], 'scripts/memory-bench.mjs fetch');
   for (const r of report.results) {
@@ -1139,4 +1175,65 @@ test('runs of one result read the same scenarios, and every executable kind carr
   assert.equal(buildOf({ adapter: { name: 'r', kind: 'majordomus' }, source }), 'abcdef012345');
   assert.equal(buildOf({ adapter: { name: 'b', kind: 'baseline' }, source }), '');
   assert.equal(buildOf({ adapter: { name: 'b' }, source }), '');
+});
+
+test('the page carries compiled Tailwind, never a runtime, and refuses to go out without it', async () => {
+  const { CSS_SLOT, compileCss, entryCss, inlineCss } = await import('./css.mjs');
+  const { renderPage } = await import('./page.mjs');
+  const report = JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname),
+    '..', '..', '..', '.ai', 'repo', 'benchmarks', 'memory', 'report.json'), 'utf8'));
+  const html = renderPage(report);
+  assert.ok(html.includes(CSS_SLOT), 'the page leaves one slot for its stylesheet');
+  assert.doesNotMatch(html, /tailwindcss\/browser|cdn\.tailwindcss/, 'no Tailwind runtime');
+  // the entry point: the framework, the Flowbite plugin, and the page as the only source
+  assert.equal(entryCss('/m', '/t/page.html'), '@import "/m/tailwindcss/index.css" source(none);\n'
+    + '@plugin "/m/flowbite/plugin.js";\n@source "/t/page.html";\n');
+  // the stylesheet replaces the slot, and nothing in it can close the element
+  const done = inlineCss(html, '.a{b:c}</style><script>x</script>');
+  assert.ok(done.includes('<style data-tailwind>.a{b:c}<\\/style><script>x</script></style>'));
+  assert.ok(!done.includes(CSS_SLOT));
+  assert.ok(inlineCss(html, '.x{content:"$&"}').includes('.x{content:"$&"}'), 'no replacement pattern is expanded');
+  assert.throws(() => inlineCss('<html></html>', '.a{}'), /no stylesheet slot/);
+  assert.throws(() => inlineCss(html, '  \n'), /stylesheet is empty/);
+  // no CLI: refused, with the remedy
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mb-css-'));
+  assert.throws(() => compileCss(html, { modules: path.join(tmp, 'none') }), /no Tailwind CLI at .*; run: npm ci/);
+  // the CLI is handed the entry point and the page, and its scratch folder is removed after
+  fs.mkdirSync(path.join(tmp, 'mods', '.bin'), { recursive: true });
+  fs.writeFileSync(path.join(tmp, 'mods', '.bin', 'tailwindcss'), '');
+  let seen = null;
+  const css = compileCss('<p class="x">', { modules: path.join(tmp, 'mods'), tmp, run: (bin, args) => {
+    seen = { bin, args, entry: fs.readFileSync(args[1], 'utf8'), page: fs.readFileSync(path.join(path.dirname(args[1]), 'page.html'), 'utf8') };
+    fs.writeFileSync(args[3], '.x{y:z}');
+  } });
+  assert.equal(css, '.x{y:z}');
+  assert.equal(seen.bin, path.join(tmp, 'mods', '.bin', 'tailwindcss'));
+  assert.deepEqual([seen.args[0], seen.args[2], seen.args[4]], ['-i', '-o', '--minify']);
+  assert.equal(seen.page, '<p class="x">');
+  assert.match(seen.entry, /@source ".*page\.html";/);
+  assert.deepEqual(fs.readdirSync(tmp).filter((f) => f.startsWith('memory-bench-css-')), [], 'scratch removed');
+  assert.throws(() => compileCss('<p>', { modules: path.join(tmp, 'mods'), tmp, run: () => { throw new Error('cli failed'); } }), /cli failed/);
+  assert.deepEqual(fs.readdirSync(tmp).filter((f) => f.startsWith('memory-bench-css-')), [], 'scratch removed after a failure');
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+const tailwindModules = process.env.MEMORY_BENCH_NODE_MODULES
+  || path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..', '..', 'node_modules');
+test('the compiled stylesheet styles every Tailwind class the page uses', {
+  skip: fs.existsSync(path.join(tailwindModules, '.bin', 'tailwindcss')) ? false : 'node_modules holds no Tailwind CLI',
+}, async () => {
+  const { compileCss, inlineCss } = await import('./css.mjs');
+  const { renderPage } = await import('./page.mjs');
+  const report = JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname),
+    '..', '..', '..', '.ai', 'repo', 'benchmarks', 'memory', 'report.json'), 'utf8'));
+  const html = renderPage(report);
+  const css = compileCss(html, { modules: tailwindModules });
+  assert.match(css, /^\/\*! tailwindcss v4\.1\.14/);
+  // every class in the markup, the page's own hooks aside, has a rule in the compiled sheet
+  const own = new Set(['num', 'key', 'scroll', 'fig', 'chart', 'frame', 'suite', 'maximize']);
+  const classes = new Set([...html.matchAll(/class="([^"$+]+)"/g)].flatMap((m) => m[1].split(/\s+/)).filter(Boolean));
+  const escaped = (c) => c.replace(/[^a-zA-Z0-9_-]/g, (ch) => `\\${ch}`);
+  assert.ok(classes.size > 50);
+  assert.deepEqual([...classes].filter((c) => !own.has(c) && !css.includes(`.${escaped(c)}`)), []);
+  assert.match(inlineCss(html, css), /<style data-tailwind>\/\*! tailwindcss/);
 });

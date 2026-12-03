@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the `memory_benchmark` module of the canonical Majordomus capability registry; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.4.0 -->
+     Generator: majordomus-cli 1.5.0 -->
 # Module `memory_benchmark` — Memory benchmark
 
 How Majordomus scores on the public xmemory memory datasets (end-to-end memory, Splitwise ledger), beside independent baselines and the results xmemory published: every figure read from the report scripts/memory-bench.mjs derives from its recorded runs, none computed here, and published results carried as published, never as measured.

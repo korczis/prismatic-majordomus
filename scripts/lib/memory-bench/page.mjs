@@ -6,6 +6,7 @@
 // published as the benchmark's artifact.
 
 import fs from 'node:fs';
+import { CSS_SLOT } from './css.mjs';
 import { byCodeUnit } from './metrics.mjs';
 
 // The design is declared once (share/design/tokens.yaml); the page carries its generated
@@ -142,14 +143,14 @@ function splitwiseNote(h) {
     ? `; ${sw.scenarios} scenarios the design did not study${sw.strength === 'weak'
       ? ' (their earlier failures were seen, so only weakly held out)' : ''}; design half ${pct(sw.design)}, all ${pct(sw.all)}`
     : '';
-  return `${sw.runs} run(s)${errored}${halves}; xmemory published ${pct(h.xmemory.accuracy, 1)}`;
+  return `${sw.runs} run(s)${errored}${halves}; xmemory reported ${pct(h.xmemory.accuracy, 1)}, not reproduced here`;
 }
 
 function tiles(h) {
   const ms = (x) => (x == null ? 'not measured' : `${Math.round(x).toLocaleString('en-US')} ms`);
   return [
     tile('End-to-end F1', h.e2e ? `${(h.e2e.f1 * 100).toFixed(2)} %` : 'not measured',
-      h.e2e ? `± ${(h.e2e.sd * 100).toFixed(2)} pt over ${h.e2e.runs} runs; xmemory published ${pct(h.xmemory.f1)}` : '', true),
+      h.e2e ? `± ${(h.e2e.sd * 100).toFixed(2)} pt over ${h.e2e.runs} runs; xmemory reported ${pct(h.xmemory.f1)}, not reproduced here` : '', true),
     tile(h.splitwise?.held_out
       ? `Splitwise accuracy, ${h.splitwise.strength === 'weak' ? 'weakly ' : ''}held-out half`
       : 'Splitwise accuracy',
@@ -175,9 +176,21 @@ function pairedTable(report) {
   const p = report.paired;
   if (!p || !p.comparisons.length) return '<p class="text-sm">No paired comparison: no two adapters ran one cohort.</p>';
   const band = (m) => (m.ci ? `${pp(m.difference)} [${pp(m.ci[0])}, ${pp(m.ci[1])}]` : `${pp(m.difference)}`);
-  const reading = (c) => (!c.f1.ci ? c.interval : !c.f1.excludes_zero ? 'no measured difference'
-    : `${c.f1.difference > 0 ? c.a : c.b} higher`);
-  const rows = p.comparisons.map((c) => `<tr class="border-b border-[var(--mj-line)]"><td class="py-2 pr-3">${esc(c.suite.replace(/_/g, '-'))}</td><td class="py-2 pr-3"><code>${esc(c.a)}</code> − <code>${esc(c.b)}</code></td><td class="py-2 pr-3 text-right num">${c.scenarios} / ${c.reads}</td><td class="py-2 pr-3 text-right num">${esc(band(c.f1))}</td><td class="py-2 pr-3 text-right num">${esc(band(c.accuracy))}</td><td class="py-2">${esc(reading(c))}${c.interval && c.interval.startsWith('coarse') ? ` <span class="text-[var(--mj-muted)]">(${esc(c.interval)})</span>` : ''}</td></tr>`).join('');
+  // the reading is the suite's primary metric (F1 end-to-end, accuracy on Splitwise), and says so
+  const reading = (c) => {
+    const key = PRIMARY[c.suite];
+    const m = c[key];
+    const name = key === 'f1' ? 'F1' : 'accuracy';
+    if (!m.ci) return c.interval;
+    return !m.excludes_zero ? `no measured difference in ${name}` : `${m.difference > 0 ? c.a : c.b} higher in ${name}`;
+  };
+  // two adapters held to different budgets are no like-for-like comparison: the row says so
+  const budgetOf = (suite, label) => report.results.find((r) => r.suite === suite && r.label === label)?.budget?.tokens ?? null;
+  const unequal = (c) => {
+    const [a, b] = [budgetOf(c.suite, c.a), budgetOf(c.suite, c.b)];
+    return a !== null && b !== null && a !== b ? `unequal budgets, ${a} and ${b} tokens` : null;
+  };
+  const rows = p.comparisons.map((c) => `<tr class="border-b border-[var(--mj-line)]"><td class="py-2 pr-3">${esc(c.suite.replace(/_/g, '-'))}</td><td class="py-2 pr-3"><code>${esc(c.a)}</code> − <code>${esc(c.b)}</code></td><td class="py-2 pr-3 text-right num">${c.scenarios} / ${c.reads}</td><td class="py-2 pr-3 text-right num">${esc(band(c.f1))}</td><td class="py-2 pr-3 text-right num">${esc(band(c.accuracy))}</td><td class="py-2">${esc(reading(c))}${c.interval && c.interval.startsWith('coarse') ? ` <span class="text-[var(--mj-muted)]">(${esc(c.interval)})</span>` : ''}${unequal(c) ? ` <span class="text-[var(--mj-muted)]">(${esc(unequal(c))})</span>` : ''}</td></tr>`).join('');
   return `<p class="pb-2 text-sm text-[var(--mj-muted)]">A minus B on the reads both answered (a read either side never answered is left out of both, and not counted); each read averaged over its runs, then a percentile bootstrap over scenarios (${esc(p.iterations)} resamples, seed ${esc(p.seed)}, ${Math.round(100 * p.confidence)}% interval). An interval that covers zero is no measured difference.</p>
 <div class="scroll"><table class="w-full text-sm"><thead><tr class="border-b border-[var(--mj-line)] text-left"><th class="py-2 pr-3">suite</th><th class="py-2 pr-3">A − B</th><th class="py-2 pr-3 text-right">scenarios / reads</th><th class="py-2 pr-3 text-right">micro F1</th><th class="py-2 pr-3 text-right">accuracy</th><th class="py-2">reading</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
@@ -193,7 +206,14 @@ function provenance(report) {
     ['Synthesis model', llm.synthesis_model],
     ['Judge model', llm.judge_model],
     ['Methodology', `version ${report.methodology_version}`],
-    ['Runs counted', String(report.results.reduce((n, r) => n + r.run_count, 0))],
+    // runs of the version the row beside it names; any other version's runs are counted apart
+    ['Runs counted', (() => {
+      const runs = (pick) => report.results.filter(pick).reduce((n, r) => n + r.run_count, 0);
+      const current = runs((r) => r.methodology_version === report.methodology_version);
+      const older = runs((r) => r.methodology_version !== report.methodology_version);
+      return `${current} under version ${report.methodology_version}`
+        + (older ? `, ${older} under other versions, reported apart` : '');
+    })()],
     ['Fake runs excluded', String(report.excluded_fake_runs)],
   ];
   return rows.map(([k, v]) => `<tr class="border-b border-[var(--mj-line)]"><th class="py-2 pr-4 text-left font-medium align-top">${esc(k)}</th><td class="py-2"><code>${esc(v)}</code></td></tr>`).join('');
@@ -237,7 +257,7 @@ const sync=()=>{const t=root.dataset.theme;root.classList.toggle(cls,t?t==='dark
 sync();mq.addEventListener('change',sync);
 new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-theme']});}
 </script>
-<script src="${cdn}/@tailwindcss/browser@${VERSIONS.tailwind}/dist/index.global.js"></script>
+${CSS_SLOT}
 <style>${design.surface}</style>
 <style>
 /* VOICE work: a graphics-desk report of one measurement, finding first
@@ -327,7 +347,7 @@ ${tiles(h)}
 <div class="flex flex-wrap items-end gap-3 pb-3">
 <h2 class="mr-auto text-xl font-semibold">Failed reads, replayable</h2>
 <div><label for="f-adapter" class="block text-sm text-[var(--mj-muted)]">Adapter</label>
-<select id="f-adapter" class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base"></select></div>
+<select id="f-adapter" class="max-w-full rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base"></select></div>
 <div><label for="f-class" class="block text-sm text-[var(--mj-muted)]">Class</label>
 <select id="f-class" class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base"></select></div>
 <div><label for="f-q" class="block text-sm text-[var(--mj-muted)]">Search</label>
@@ -389,7 +409,7 @@ document.body.appendChild(probe);
 const css = (v) => { probe.style.color = 'var(' + v + ')'; return getComputedStyle(probe).color; };
 const theme = () => ({ ink: css('--mj-fg'), muted: css('--mj-muted'), grid: css('--mj-line'), bg: css('--mj-bg'),
   sunken: css('--mj-sunken'), pal: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => css('--mj-series-' + n)) });
-const METRIC = { f1: 'Compatible micro F1', accuracy: 'Accuracy', strict_accuracy: 'Strict accuracy', hallucination_rate: 'Hallucination rate' };
+const METRIC = { f1: 'Compatible micro F1', accuracy: 'Accuracy (errored reads count as wrong)', strict_accuracy: 'Strict accuracy', hallucination_rate: 'Hallucination rate' };
 const st = { suite: location.hash === '#splitwise' ? 'splitwise' : 'end_to_end', metric: null, slice: 'by_category', adapter: null, cls: '', q: '' };
 st.metric = D.primary[st.suite];
 
@@ -416,9 +436,10 @@ function ecInit(id) {
 }
 
 const rows = () => D.results.filter((r) => r.suite === st.suite);
-const value = (r, m) => (m === 'f1' ? r.f1.mean : m === 'accuracy' ? r.accuracy.mean : r.pooled[m]);
-const spread = (r, m) => (m === 'f1' ? r.f1.stddev : m === 'accuracy' ? r.accuracy.stddev : null);
-const sliceValue = (s, m) => (m === 'f1' ? s.micro.f1 : s[m]);
+const value = (r, m) => (m === 'f1' ? r.f1.mean : m === 'accuracy' ? r.accuracy_all_reads.mean : r.pooled[m]);
+const spread = (r, m) => (m === 'f1' ? r.f1.stddev : m === 'accuracy' ? r.accuracy_all_reads.stddev : null);
+// accuracy counts an errored read as wrong, in every chart as in every figure
+const sliceValue = (s, m) => (m === 'f1' ? s.micro.f1 : m === 'accuracy' ? s.accuracy_all_reads : s[m]);
 const fmt = (x) => (x * 100).toFixed(2) + '\u00a0%';
 function publishedRows() {
   if (st.metric !== D.primary[st.suite]) return [];
