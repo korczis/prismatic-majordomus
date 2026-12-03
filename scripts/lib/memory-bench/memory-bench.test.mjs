@@ -525,14 +525,20 @@ test('the page states only what the report derives, and escapes what it embeds',
   }
   assert.ok(Math.abs(h.xmemory.f1 - 0.971) < 1e-9);
   assert.ok(Math.abs(h.xmemory.accuracy - 0.952) < 1e-9);
-  const sw = report.results.find((r) => r.suite === 'splitwise' && r.adapter.name === h.adapter);
-  assert.equal(h.splitwise.accuracy, sw.accuracy_all_reads.mean);
-  assert.equal(h.splitwise.errors, sw.pooled.errors);
+  // the Splitwise tile is the newest result of the headline adapter that is not whole history
+  const newest = (r) => [...r.runs].sort().at(-1);
+  const chosenSw = (rep) => rep.results.filter((r) => r.suite === 'splitwise'
+    && r.adapter.name === h.adapter && !wholeHistory(r))
+    .sort((a, b) => (newest(a) < newest(b) ? 1 : -1))[0];
+  const sw = chosenSw(report);
+  assert.deepEqual(h.splitwise, splitwiseHeadline(sw));
+  assert.equal(h.splitwise.held_out, Boolean(sw.partitions), 'a v3 result headlines its held-out half');
   const errored = structuredClone(report);
-  const ew = errored.results.find((r) => r.suite === 'splitwise' && r.adapter.name === h.adapter);
-  ew.pooled.errors = 3;
+  const ew = chosenSw(errored);
+  const errTarget = ew.partitions ? ew.partitions.find((p) => p.name === 'held_out') : ew.pooled;
+  errTarget.errors = 3;
   assert.match(renderPage(errored), /3 of \d+ reads errored and count as wrong/);
-  ew.pooled.errors = 0;
+  errTarget.errors = 0;
   assert.doesNotMatch(renderPage(errored), /reads errored/);
   // a result that handed over the whole history is never the headline, in either suite
   for (const suite of ['end_to_end', 'splitwise']) {
@@ -542,8 +548,26 @@ test('the page states only what the report derives, and escapes what it embeds',
   }
   assert.ok(report.results.some(wholeHistory), 'the recorded runs hold a whole-history result');
   assert.equal(wholeHistory(best), false);
-  assert.match(h.finding, /the loss is in what retrieval hands over/);
-  const eb = errored.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === h.adapter);
+  // the finding names a loss only when the paired interval against the ceiling excludes zero
+  const pairOf = (rep, hh) => rep.paired.comparisons.find((c) => c.suite === 'end_to_end'
+    && [c.a, c.b].includes(bestMajordomus(rep, 'end_to_end').label)
+    && [c.a, c.b].some((l) => l.startsWith('full-history')));
+  const shown = pairOf(report, h);
+  assert.equal(shown.accuracy.excludes_zero, false, 'the recorded report covers zero');
+  assert.match(h.finding, /which is no measured loss \(the paired interval covers zero\)\. 64.% of its reads fit the budget whole\./);
+  const lossy = structuredClone(report);
+  pairOf(lossy, h).accuracy.excludes_zero = true;
+  assert.match(headline(lossy).finding, /a measured loss \(paired interval excludes zero\), in what retrieval hands over\./);
+  const unpaired = structuredClone(report);
+  unpaired.paired.comparisons = unpaired.paired.comparisons.filter((c) => c !== pairOf(unpaired, h));
+  const bu = bestMajordomus(unpaired, 'end_to_end');
+  bu.budget = null;
+  assert.match(headline(unpaired).finding, /no measured loss \(no paired comparison\)\.$/);
+  const noPaired = structuredClone(report);
+  delete noPaired.paired;
+  assert.match(headline(noPaired).finding, /no paired comparison/);
+  // the headline result itself (the same adapter may also have an older version's row)
+  const eb = bestMajordomus(errored, 'end_to_end');
   eb.budget = { tokens: 1, mean_used: 1, fits_budget_share: 1, rungs: {} };
   assert.notEqual(headline(errored).adapter === h.adapter && headline(errored).e2e.f1 === h.e2e.f1, true);
   const swAll = errored.results.filter((r) => r.suite === 'splitwise');

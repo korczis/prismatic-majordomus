@@ -174,7 +174,10 @@ knowledge layer that hold independently of any score, each checkable in a scratc
     is 96.74% F1 end-to-end and 91.6% accuracy on Splitwise: end-to-end, recall-256 is not
     measurably below it (1.5 points, interval covering zero); on Splitwise recall-256 and
     recall-512 stay 36.4 and 30.4 points below it, and bm25@1024 (65.2%) is not measurably apart
-    from recall-512, though it is allowed twice the budget.
+    from recall-512, though it is allowed twice the budget. The one comparison in which a native
+    adapter is measurably worse, recall-256 against bm25@1024 on Splitwise (10.0 points, interval
+    6.0 to 14.4), is at unequal budgets: a real loss of the 256 budget, not a like-for-like
+    comparison of retrieval.
 
 ## Reproduce it
 
