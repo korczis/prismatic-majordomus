@@ -526,14 +526,17 @@ test('the page states only what the report derives, and escapes what it embeds',
   }
   assert.ok(Math.abs(h.xmemory.f1 - 0.971) < 1e-9);
   assert.ok(Math.abs(h.xmemory.accuracy - 0.952) < 1e-9);
-  const sw = report.results.find((r) => r.suite === 'splitwise' && r.adapter.name === h.adapter);
-  assert.equal(h.splitwise.accuracy, sw.accuracy_all_reads.mean);
-  assert.equal(h.splitwise.errors, sw.pooled.errors);
+  const sw = report.results.find((r) => r.suite === 'splitwise' && r.adapter.name === h.adapter
+    && r.methodology_version === best.methodology_version && r.build === best.build);
+  assert.equal(h.splitwise.all, sw.accuracy_all_reads.mean);
+  const heldOf = (r) => r.partitions?.find((x) => x.name === 'held_out') ?? r.pooled;
+  assert.equal(h.splitwise.errors, heldOf(sw).errors);
   const errored = structuredClone(report);
-  const ew = errored.results.find((r) => r.suite === 'splitwise' && r.adapter.name === h.adapter);
-  ew.pooled.errors = 3;
+  const ew = errored.results.find((r) => r.suite === 'splitwise' && r.adapter.name === h.adapter
+    && r.methodology_version === best.methodology_version && r.build === best.build);
+  heldOf(ew).errors = 3;
   assert.match(renderPage(errored), /3 of \d+ reads errored and count as wrong/);
-  ew.pooled.errors = 0;
+  heldOf(ew).errors = 0;
   assert.doesNotMatch(renderPage(errored), /reads errored/);
   // a result that handed over the whole history is never the headline, in either suite
   for (const suite of ['end_to_end', 'splitwise']) {
@@ -543,8 +546,17 @@ test('the page states only what the report derives, and escapes what it embeds',
   }
   assert.ok(report.results.some(wholeHistory), 'the recorded runs hold a whole-history result');
   assert.equal(wholeHistory(best), false);
-  assert.match(h.finding, /the loss is in what retrieval hands over/);
-  const eb = errored.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === h.adapter);
+  // against the full history of its own version, the finding says where the loss is
+  const capped = structuredClone(report);
+  const ofh = capped.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === 'full-history');
+  capped.results.push({ ...structuredClone(ofh), methodology_version: best.methodology_version,
+    f1: { ...ofh.f1, mean: Math.min(1, best.f1.mean + 0.02) } });
+  assert.match(headline(capped).finding, /the loss is in what retrieval hands over/);
+  const uncapped = { ...report, results: report.results.filter((r) => !(r.adapter.name === 'full-history'
+    && r.methodology_version === best.methodology_version)) };
+  assert.doesNotMatch(headline(uncapped).finding, /the loss is in what retrieval hands over/);
+  const eb = errored.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === h.adapter
+    && r.methodology_version === best.methodology_version && r.build === best.build);
   eb.budget = { tokens: 1, mean_used: 1, fits_budget_share: 1, rungs: {} };
   assert.notEqual(headline(errored).adapter === h.adapter && headline(errored).e2e.f1 === h.e2e.f1, true);
   const swAll = errored.results.filter((r) => r.suite === 'splitwise');
@@ -605,7 +617,8 @@ test('the story states the report\'s figures, and names where Majordomus is meas
   const e2e = s.find((x) => x.id === 'end-to-end');
   assert.ok(e2e.text.includes(`scores ${p100(best.f1.mean)} micro F1`));
   assert.ok(e2e.text.includes(`at most ${best.budget.tokens} tokens`));
-  const bm = report.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === `bm25@${best.budget.tokens}`);
+  const bm = report.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === `bm25@${best.budget.tokens}`
+    && r.methodology_version === best.methodology_version);
   assert.ok(e2e.text.includes(`scores ${p100(bm.f1.mean)}.`));
   assert.deepEqual(e2e.data[0], [best.label, `${p100(best.f1.mean)} ± ${(best.f1.stddev * 100).toFixed(2)} pt`]);
   // the Splitwise paragraph states the same figure the tile does
@@ -632,14 +645,22 @@ test('the story states the report\'s figures, and names where Majordomus is meas
   assert.ok(worse.every((w, i) => i === 0 || worse[i - 1].difference <= w.difference));
   // the story counts the losses of its own methodology version only
   const own = measuredWorse(atVersion(report, best.methodology_version));
-  assert.ok(own.length > 0 && own.length <= worse.length);
-  assert.match(s.find((x) => x.id === 'worse').text, new RegExp(`^${own.length} paired comparisons find`));
+  assert.ok(own.length <= worse.length);
+  if (!own.length) assert.match(s.find((x) => x.id === 'worse').text, /^No paired comparison finds a Majordomus adapter below/);
+  // a loss at the lead's version is counted and named
+  const lost = structuredClone(report);
+  const lc = lost.paired.comparisons.find((c) => c.methodology_version === best.methodology_version && c.suite === 'end_to_end'
+    && [c.a, c.b].includes(best.label) && [c.a, c.b].some((x) => x.startsWith('bm25@')));
+  const sign = lc.a === best.label ? -1 : 1;
+  lc.f1 = { ...lc.f1, difference: 0.1 * sign, ci: sign < 0 ? [-0.15, -0.05] : [0.05, 0.15], excludes_zero: true };
+  const all = measuredWorse(atVersion(lost, best.methodology_version));
+  assert.ok(all.length > 0);
+  assert.match(story(lost).find((x) => x.id === 'worse').text, new RegExp(`^${all.length} paired comparisons? finds?`));
   const none = { ...report, paired: { comparisons: [] } };
   assert.deepEqual(measuredWorse(none), []);
   assert.match(story(none).find((x) => x.id === 'worse').text, /^No paired comparison finds/);
   const w1 = structuredClone(report);
-  const src = report.paired.comparisons.find((x) => x.suite === own[0].suite
-    && [x.a, x.b].includes(own[0].mine) && [x.a, x.b].includes(own[0].other));
+  const src = lc;
   w1.paired.comparisons = [src];
   w1.results = w1.results.map((r) => ({ ...r, methodology_version: best.methodology_version }));
   assert.match(story(w1).find((x) => x.id === 'worse').text, /^1 paired comparison finds/);
@@ -651,18 +672,24 @@ test('the story states the report\'s figures, and names where Majordomus is meas
   assert.deepEqual(measuredWorse(nb), []);
 
   // the budget curves: one line per Majordomus build and one for BM25, points in budget order
-  const cv = budgetCurves(report, 'splitwise');
+  const cur = { ...report, results: report.results.filter((r) => r.methodology_version === report.methodology_version) };
+  const cv = budgetCurves(cur, 'splitwise');
   assert.deepEqual(cv.budgets, [256, 512, 1024]);
   assert.ok(cv.series.some((x) => x.name === 'bm25' && x.kind === 'baseline'));
   assert.ok(cv.series.every((x) => x.points.every((p, i) => i === 0 || x.points[i - 1].budget < p.budget)));
   assert.ok(cv.series.filter((x) => x.kind === 'majordomus').every((x) => /^majordomus-recall@[0-9a-f]+$/.test(x.name)));
   assert.equal(cv.metric, 'accuracy');
   assert.ok(Math.abs(cv.published - 0.952) < 1e-9);
-  const fh = report.results.filter((r) => r.suite === 'splitwise' && r.adapter.name === 'full-history');
-  assert.ok(fh.some((r) => r.accuracy.mean === cv.ceiling));
+  // the ceiling is the version's own full history, and none while that is not measured
+  const fh = cur.results.filter((r) => r.suite === 'splitwise' && r.adapter.name === 'full-history');
+  if (fh.length) assert.ok(fh.some((r) => r.accuracy.mean === cv.ceiling));
+  else assert.equal(cv.ceiling, null);
+  const swFull = report.results.find((r) => r.suite === 'splitwise' && r.adapter.name === 'full-history');
+  const withFull = { ...cur, results: [...cur.results, { ...swFull, methodology_version: report.methodology_version }] };
+  assert.equal(budgetCurves(withFull, 'splitwise').ceiling, swFull.accuracy.mean);
   const bare = budgetCurves({ ...report, results: [], published: [] }, 'end_to_end');
   assert.deepEqual([bare.budgets, bare.series, bare.ceiling, bare.published], [[], [], null, null]);
-  const unbuilt = structuredClone(report);
+  const unbuilt = structuredClone(cur);
   unbuilt.results.filter((r) => r.adapter.kind === 'majordomus').forEach((r) => { r.build = null; });
   assert.ok(budgetCurves(unbuilt, 'end_to_end').series.some((x) => x.name === 'majordomus-recall'));
 
@@ -675,7 +702,7 @@ test('the story states the report\'s figures, and names where Majordomus is meas
   for (const id of ['budget', 'rungs', 'halves', 'tokens', 'forest']) assert.ok(html.includes(`id="chart-${id}"`), id);
   const data = JSON.parse(pageData(report));
   assert.equal(data.paired.length, report.paired.comparisons.length);
-  assert.deepEqual(data.curves.splitwise, cv);
+  assert.deepEqual(data.curves.splitwise, budgetCurves(report, 'splitwise'));
   assert.deepEqual(JSON.parse(pageData({ ...report, paired: undefined })).paired, []);
 
   // a report without Majordomus runs says what is not measured, and states no cost
@@ -697,10 +724,19 @@ test('the story never mixes two methodology versions', () => {
   const at = atVersion(report, lead.methodology_version);
   assert.ok(at.results.length > 0 && at.results.every((r) => r.methodology_version === lead.methodology_version));
   // the ceiling the end-to-end paragraph states is the full history of the lead's version
-  const fh = at.results.filter((r) => r.suite === 'end_to_end' && r.adapter.name === 'full-history')
+  // (absent while the version has no full-history run: then no ceiling is stated at all)
+  const withCeiling = structuredClone(report);
+  const older = withCeiling.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === 'full-history');
+  withCeiling.results.push({ ...structuredClone(older), methodology_version: lead.methodology_version,
+    label: 'full-history', f1: { ...older.f1, mean: 0.987654 } });
+  const fh = atVersion(withCeiling, lead.methodology_version).results
+    .filter((r) => r.suite === 'end_to_end' && r.adapter.name === 'full-history')
     .sort((a, b) => b.run_count - a.run_count)[0];
-  const e2e = story(report).find((x) => x.id === 'end-to-end');
+  const e2e = story(withCeiling).find((x) => x.id === 'end-to-end');
   assert.deepEqual(e2e.data.find(([k]) => k === 'full-history'), ['full-history', `${(fh.f1.mean * 100).toFixed(2)} %`]);
+  const bare = structuredClone(report);
+  bare.results = bare.results.filter((r) => !(r.adapter.name === 'full-history' && r.methodology_version === lead.methodology_version));
+  assert.equal(story(bare).find((x) => x.id === 'end-to-end').data.find(([k]) => k === 'full-history'), undefined);
   // a comparison that names another version is left out; one that names none is kept
   const tagged = structuredClone(report);
   const own = (c) => c.methodology_version === lead.methodology_version;
@@ -724,7 +760,8 @@ test('the story never mixes two methodology versions', () => {
   mixed.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === 'bm25@256').methodology_version = 9;
   const names = budgetCurves(mixed, 'end_to_end').series.map((x) => x.name);
   assert.ok(names.includes('bm25 (v9)') && names.some((n) => /^bm25 \(v\d\)$/.test(n) && n !== 'bm25 (v9)'), names.join(', '));
-  assert.ok(budgetCurves(report, 'end_to_end').series.every((x) => !/\(v\d+\)$/.test(x.name)));
+  const single = { ...report, results: report.results.filter((r) => r.methodology_version === report.methodology_version) };
+  assert.ok(budgetCurves(single, 'end_to_end').series.every((x) => !/\(v\d+\)$/.test(x.name)));
   assert.equal(JSON.parse(pageData(report)).version, report.methodology_version);
 });
 
@@ -807,9 +844,11 @@ test('the page keeps versions, builds and kinds apart where the review found the
   const lead = bestMajordomus(report, 'end_to_end');
   const v = lead.methodology_version;
   // the budget curves' ceiling is the full history of the curves' own version
-  const own = report.results.filter((r) => r.suite === 'end_to_end' && r.adapter.name === 'full-history'
-    && r.methodology_version === v).sort((a, b) => b.run_count - a.run_count)[0];
-  assert.equal(budgetCurves(report, 'end_to_end').ceiling, own.f1.mean);
+  const ceil = structuredClone(report);
+  const old = ceil.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === 'full-history' && r.methodology_version !== v);
+  assert.equal(budgetCurves({ ...ceil, results: ceil.results.filter((r) => !(r.adapter.name === 'full-history' && r.methodology_version === v)) }, 'end_to_end').ceiling, null);
+  ceil.results.push({ ...structuredClone(old), methodology_version: v, f1: { ...old.f1, mean: 0.912345 } });
+  assert.equal(budgetCurves(ceil, 'end_to_end').ceiling, 0.912345);
   assert.equal(budgetCurves({ ...report, results: [] }, 'end_to_end').ceiling, null);
   // one run measures no spread, and the page says so instead of writing 0.00
   const one = structuredClone(report);
@@ -827,13 +866,13 @@ test('the page keeps versions, builds and kinds apart where the review found the
   // model-assisted Majordomus is one family over the budgets, drawn as Majordomus is
   const fx = structuredClone(report);
   const sw = (n) => fx.results.find((r) => r.suite === 'splitwise' && r.adapter.name === n && r.methodology_version === v
-    && r.build === '62b02e884355');
+    && r.build === lead.build);
   for (const b of [256, 512, 1024]) {
     fx.results.push({ ...structuredClone(sw(`majordomus-recall-${b}`)), adapter: { name: `majordomus-structured-${b}`, kind: 'majordomus-assisted' },
-      label: `majordomus-structured-${b}@62b02e884355`, accuracy_all_reads: { mean: 0.5 + b / 4096 } });
+      label: `majordomus-structured-${b}@${lead.build}`, accuracy_all_reads: { mean: 0.5 + b / 4096 } });
   }
   const fam = budgetCurves(fx, 'splitwise').series.find((x) => x.kind === 'majordomus-assisted');
-  assert.equal(fam.name, 'majordomus-structured@62b02e884355');
+  assert.match(fam.name, new RegExp(`^majordomus-structured@${lead.build}( \\(v${v}\\))?$`));
   assert.deepEqual(fam.points.map((p) => p.budget), [256, 512, 1024]);
   // beside a structured row, the recall row of the same build
   const st = story(fx).find((x) => x.id === 'structured');
