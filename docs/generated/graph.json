@@ -16963,6 +16963,18 @@
         }
       },
       {
+        "id": "majordomus://critique/majordomus-is-measured-against-agent-memory-systems",
+        "kind": "critique",
+        "label": "majordomus-is-measured-against-agent-memory-systems",
+        "summary": "majordomus-is-measured-against-agent-memory-systems",
+        "route": "/cockpit/objects/critique/majordomus-is-measured-against-agent-memory-systems",
+        "source": ".ai/repo/project/critiques/majordomus-is-measured-against-agent-memory-systems.yaml",
+        "facts": {
+          "intent": "majordomus-is-measured-against-agent-memory-systems",
+          "reviewed_at": "97d6d97a26c"
+        }
+      },
+      {
         "id": "majordomus://critique/merging-and-referencing-are-enforced",
         "kind": "critique",
         "label": "merging-and-referencing-are-enforced",
@@ -23387,6 +23399,28 @@
         }
       },
       {
+        "id": "majordomus://intent/majordomus-is-measured-against-agent-memory-systems",
+        "kind": "intent",
+        "label": "majordomus-is-measured-against-agent-memory-systems",
+        "summary": "Majordomus is measured against agent memory systems on their own published benchmarks, before it is optimised, and every claim about it cites a recorded run",
+        "route": "/cockpit/objects/intent/majordomus-is-measured-against-agent-memory-systems",
+        "source": ".ai/repo/project/intents/majordomus-is-measured-against-agent-memory-systems.yaml",
+        "facts": {
+          "created_at": "2026-12-02",
+          "milestones": [
+            "memory-and-context-intelligence"
+          ],
+          "non_goals": [
+            "A new memory subsystem or context budgeter beside the knowledge layer and devcontext; the existing recall is measured, then changed, and devcontext stays the one budgeter",
+            "Choosing a budget, dataset or judge after seeing its result",
+            "Typing a figure into a page, a claim or marketing copy",
+            "Wiring the Mothership or the Intent IDE before either has a consumer in this repository; each gets an issue when it does",
+            "Wiring the orchestrate command, which lives outside this repository"
+          ],
+          "updated_at": "2026-12-03"
+        }
+      },
+      {
         "id": "majordomus://intent/merging-and-referencing-are-enforced",
         "kind": "intent",
         "label": "merging-and-referencing-are-enforced",
@@ -23695,14 +23729,6 @@
             "the-mesh-is-measured-against-one-agent",
             "recovery-from-injected-faults-is-proven",
             "a-newcomer-reaches-a-first-verified-intent"
-          ],
-          "non_goals": [
-            "Opening another large vertical before the six tests read a computed status",
-            "Replacing the coding tools; Majordomus is measured as a layer over them",
-            "A productivity score, ranking or forecast",
-            "Detecting synonyms or meaning in general prose",
-            "Cross-provider or cross-model comparison",
-            "Comparison with other products"
           ],
           "updated_at": "2026-10-19"
         }
@@ -89381,6 +89407,668 @@
         }
       },
       {
+        "id": "majordomus://issue/I4977",
+        "kind": "issue",
+        "label": "I4977",
+        "summary": "The memory benchmark's methodology is audited: every variant and a no-memory arm repeated, fits-budget shares reported, judges from two providers cross-judging, the 2026-12-03 result stated as survived or not",
+        "route": "/cockpit/objects/issue/i4977",
+        "source": ".ai/repo/project/issues/I4977.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A case reads the committed runs and fails unless every adapter and the no-memory arm have three or more runs under the new version",
+            "The case fails unless every budgeted row carries its fits-budget share",
+            "The case fails unless synthesis spans two providers and no answer is judged only by its own provider",
+            "Judge agreement with the adjudicated sample is reported per judge",
+            "The audit document marks each 2026-12-03 claim survived or not"
+          ],
+          "created_at": "2026-12-03",
+          "depends_on": [
+            "I4987"
+          ],
+          "evidence_required": [
+            "memory_audit_committed"
+          ],
+          "milestone": "memory-and-context-intelligence",
+          "parallel_safe": false,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/benchmarks/memory",
+            "scripts/memory-bench.mjs",
+            "scripts/lib/memory-bench",
+            "docs/MEMORY-BENCHMARK.md",
+            ".ai/repo/project/issues/I4977.yaml"
+          ],
+          "serves": [
+            "majordomus-is-measured-against-agent-memory-systems#the-methodology-survives-its-audit"
+          ],
+          "slug": "the-memory-result-survives-its-audit",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4978",
+        "kind": "issue",
+        "label": "I4978",
+        "summary": "LongMemEval and LoCoMo run with sealed held-out slices beside the xmemory suites, and xmemory itself runs the same workloads",
+        "route": "/cockpit/objects/issue/i4978",
+        "source": ".ai/repo/project/issues/I4978.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "LongMemEval_S and LoCoMo run at pinned revisions with licences recorded",
+            "Their held-out slices are sealed by hash with the seed recorded before the first run",
+            "xmemory runs locally on every suite or is listed with the reason it could not",
+            "Published figures stay labelled as published"
+          ],
+          "created_at": "2026-12-03",
+          "depends_on": [
+            "I4977"
+          ],
+          "evidence_required": [
+            "independent_suites_recorded"
+          ],
+          "milestone": "memory-and-context-intelligence",
+          "parallel_safe": false,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/benchmarks/memory",
+            "scripts/memory-bench.mjs",
+            "scripts/lib/memory-bench",
+            ".ai/repo/project/issues/I4978.yaml"
+          ],
+          "serves": [
+            "majordomus-is-measured-against-agent-memory-systems#independent-datasets-and-real-competitors"
+          ],
+          "slug": "independent-datasets-and-real-competitors",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4979",
+        "kind": "issue",
+        "label": "I4979",
+        "summary": "Recall is swept from 16 tokens to the full history and the Pareto frontier of accuracy, tokens and cost is drawn",
+        "route": "/cockpit/objects/issue/i4979",
+        "source": ".ai/repo/project/issues/I4979.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The budgets, the ceiling and the subsample size are in the methodology before the first run",
+            "Every declared budget has three or more runs on every suite it is declared for",
+            "The frontier is drawn from the records with intervals, in both token counts",
+            "No budget is added or dropped after its result was seen"
+          ],
+          "created_at": "2026-12-03",
+          "depends_on": [
+            "I4977",
+            "I4978"
+          ],
+          "evidence_required": [
+            "budget_frontier_recorded"
+          ],
+          "milestone": "memory-and-context-intelligence",
+          "parallel_safe": false,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/benchmarks/memory",
+            "scripts/memory-bench.mjs",
+            "scripts/lib/memory-bench",
+            "lib/knowledge.sh",
+            "apps/majordomus-cli/src/commands/knowledge.rs",
+            ".ai/repo/project/issues/I4979.yaml"
+          ],
+          "serves": [
+            "majordomus-is-measured-against-agent-memory-systems#the-budget-frontier-is-measured"
+          ],
+          "slug": "the-budget-frontier-is-measured",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4980",
+        "kind": "issue",
+        "label": "I4980",
+        "summary": "An adaptive budget, as devcontext's budget policy for knowledge, is measured and adopted only where no fixed budget dominates it",
+        "route": "/cockpit/objects/issue/i4980",
+        "source": ".ai/repo/project/issues/I4980.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The sufficiency rule is declared before the runs that judge it",
+            "The adaptive mode is on the frontier with intervals",
+            "The policy changes only where the records show it is not dominated"
+          ],
+          "created_at": "2026-12-03",
+          "depends_on": [
+            "I4979",
+            "I4988"
+          ],
+          "evidence_required": [
+            "adaptive_budget_on_frontier"
+          ],
+          "milestone": "memory-and-context-intelligence",
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/benchmarks/memory",
+            "scripts/memory-bench.mjs",
+            "scripts/lib/memory-bench",
+            "lib/knowledge.sh",
+            "apps/majordomus-cli/src/commands/knowledge.rs",
+            "apps/majordomus-cli/src/devcontext",
+            ".ai/repo/project/issues/I4980.yaml"
+          ],
+          "serves": [
+            "majordomus-is-measured-against-agent-memory-systems#an-adaptive-budget-is-placed-on-the-frontier"
+          ],
+          "slug": "an-adaptive-budget-is-placed-on-the-frontier",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4981",
+        "kind": "issue",
+        "label": "I4981",
+        "summary": "proceed.step reconstructs the working context through devcontext and the recall capability under the adopted budget policy",
+        "route": "/cockpit/objects/issue/i4981",
+        "source": ".ai/repo/project/issues/I4981.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "proceed.step's context names the recall records it used and the budget it spent",
+            "A case shows a proceed work order built under the declared policy"
+          ],
+          "created_at": "2026-12-03",
+          "depends_on": [
+            "I4980"
+          ],
+          "evidence_required": [
+            "proceed_uses_recall"
+          ],
+          "milestone": "memory-and-context-intelligence",
+          "objective": "Make proceed.step compile the context it hands a worker through devcontext, whose Knowledge tier reads the recall capability under the policy I4980 adopted.",
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/devcontext",
+            "apps/majordomus-cli/src/capability/builtin/proceed",
+            ".ai/repo/project/issues/I4981.yaml"
+          ],
+          "serves": [
+            "majordomus-is-measured-against-agent-memory-systems#majordomus-uses-its-own-recall"
+          ],
+          "slug": "proceed-reconstructs-context-through-recall",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4982",
+        "kind": "issue",
+        "label": "I4982",
+        "summary": "A registered agent suite measures cost per resolved issue, tokens per intent and time to a correct solution with and without Majordomus recall",
+        "route": "/cockpit/objects/issue/i4982",
+        "source": ".ai/repo/project/issues/I4982.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The suite is registered before its first run",
+            "Each declared outcome is reported with its interval, losses included",
+            "One calculator serves this suite and the proof tests",
+            "The scorecard still lists six tests"
+          ],
+          "created_at": "2026-12-03",
+          "depends_on": [
+            "I4981"
+          ],
+          "evidence_required": [
+            "agent_suite_registered_and_run"
+          ],
+          "milestone": "memory-and-context-intelligence",
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/benchmarks/economics",
+            "apps/majordomus-cli/src/economics",
+            ".ai/repo/project/issues/I4982.yaml"
+          ],
+          "serves": [
+            "majordomus-is-measured-against-agent-memory-systems#agent-work-is-measured"
+          ],
+          "slug": "agent-work-is-measured-with-and-without-recall",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4983",
+        "kind": "issue",
+        "label": "I4983",
+        "summary": "Every recall served in real work extends the context suite's records with its budget, tokens and outcome",
+        "route": "/cockpit/objects/issue/i4983",
+        "source": ".ai/repo/project/issues/I4983.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A recall served in a task leaves a context-suite record with budget, tokens and task",
+            "The economics report reads them"
+          ],
+          "created_at": "2026-12-03",
+          "depends_on": [
+            "I4981"
+          ],
+          "evidence_required": [
+            "recall_economics_recorded"
+          ],
+          "milestone": "memory-and-context-intelligence",
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/devcontext",
+            "apps/majordomus-cli/src/economics",
+            ".ai/repo/benchmarks/economics",
+            ".ai/repo/project/issues/I4983.yaml"
+          ],
+          "serves": [
+            "majordomus-is-measured-against-agent-memory-systems#token-economics-are-observed"
+          ],
+          "slug": "recall-token-economics-are-observed",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "majordomus plan validate"
+          ],
+          "why": "Owner order 2026-12-03 (strategic priority: provable efficiency of context and memory work). Telemetry of the real token economics, not only of benchmark runs."
+        }
+      },
+      {
+        "id": "majordomus://issue/I4984",
+        "kind": "issue",
+        "label": "I4984",
+        "summary": "A change to recall runs a deterministic retrieval subset and is refused when it regresses; the model-judged subset runs nightly and at release",
+        "route": "/cockpit/objects/issue/i4984",
+        "source": ".ai/repo/project/issues/I4984.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A change under the declared paths runs the deterministic subset",
+            "A mutation that degrades recall is refused with the metric named",
+            "The model-judged subset has a nightly and a release run"
+          ],
+          "created_at": "2026-12-03",
+          "depends_on": [
+            "I4987"
+          ],
+          "evidence_required": [
+            "memory_regression_refused"
+          ],
+          "milestone": "memory-and-context-intelligence",
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/benchmarks/memory",
+            "scripts/memory-bench.mjs",
+            "scripts/lib/memory-bench",
+            "lib/knowledge.sh",
+            "apps/majordomus-cli/src/commands/knowledge.rs",
+            "apps/majordomus-cli/src/devcontext",
+            ".ai/repo/ci",
+            ".ai/repo/project/issues/I4984.yaml"
+          ],
+          "serves": [
+            "majordomus-is-measured-against-agent-memory-systems#a-memory-regression-is-refused"
+          ],
+          "slug": "a-memory-regression-is-refused",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4985",
+        "kind": "issue",
+        "label": "I4985",
+        "summary": "Every committed memory run is published automatically on majordomus.dev, raw, with configuration, intervals and losses, explorable by dataset, budget, model and judge",
+        "route": "/cockpit/objects/issue/i4985",
+        "source": ".ai/repo/project/issues/I4985.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Every committed run is reachable raw from the page",
+            "Every figure on the page is derived from the records",
+            "A newly committed run appears after the next pages build with no hand edit",
+            "Losses are shown in the same markup as wins"
+          ],
+          "created_at": "2026-12-03",
+          "depends_on": [
+            "I4977"
+          ],
+          "evidence_required": [
+            "memory_evidence_published"
+          ],
+          "milestone": "memory-and-context-intelligence",
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/benchmarks/memory",
+            "scripts/memory-bench.mjs",
+            "scripts/lib/memory-bench",
+            "site",
+            "scripts/site-build",
+            ".github/workflows/pages.yml",
+            ".ai/repo/project/issues/I4985.yaml"
+          ],
+          "serves": [
+            "majordomus-is-measured-against-agent-memory-systems#the-evidence-is-public-and-raw"
+          ],
+          "slug": "the-memory-evidence-is-public-and-raw",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4986",
+        "kind": "issue",
+        "label": "I4986",
+        "summary": "A person outside the repository reproduces a published memory result from the published instructions",
+        "route": "/cockpit/objects/issue/i4986",
+        "source": ".ai/repo/project/issues/I4986.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The instructions are published on majordomus.dev",
+            "An outside run is committed with its provenance",
+            "Its agreement or disagreement is published"
+          ],
+          "created_at": "2026-12-03",
+          "depends_on": [
+            "I4985"
+          ],
+          "evidence_required": [
+            "external_reproduction_recorded"
+          ],
+          "milestone": "memory-and-context-intelligence",
+          "objective": "Publish the instructions to reproduce one row, have a person outside the repository run them on their own machine and account, and commit their run beside ours, agreeing or not.",
+          "parallel_safe": false,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/benchmarks/memory",
+            "scripts/memory-bench.mjs",
+            "scripts/lib/memory-bench",
+            ".ai/repo/project/issues/I4986.yaml"
+          ],
+          "serves": [
+            "majordomus-is-measured-against-agent-memory-systems#someone-else-reproduces-it"
+          ],
+          "slug": "someone-else-reproduces-a-memory-result",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "majordomus plan validate"
+          ],
+          "why": "Owner order 2026-12-03 (strategic priority: provable efficiency of context and memory work). External reproduction is the last item of the milestone's definition of done."
+        }
+      },
+      {
+        "id": "majordomus://issue/I4987",
+        "kind": "issue",
+        "label": "I4987",
+        "summary": "The memory benchmark harness, its recorded runs and budgeted knowledge recall are on master",
+        "route": "/cockpit/objects/issue/i4987",
+        "source": ".ai/repo/project/issues/I4987.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "git merge-base --is-ancestor holds on origin/master for the heads of #3401, #3402, #3404, #3413, #3414 and #3422, or each one not landed is closed with its reason",
+            "majordomus knowledge recall --budget runs on a master build"
+          ],
+          "created_at": "2026-12-03",
+          "evidence_required": [
+            "benchmark_and_recall_on_master"
+          ],
+          "milestone": "memory-and-context-intelligence",
+          "parallel_safe": false,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/benchmarks/memory",
+            "scripts/memory-bench.mjs",
+            "scripts/lib/memory-bench",
+            "lib/knowledge.sh",
+            "apps/majordomus-cli/src/commands/knowledge.rs",
+            "docs/MEMORY-BENCHMARK.md",
+            ".ai/repo/project/issues/I4987.yaml"
+          ],
+          "serves": [
+            "majordomus-is-measured-against-agent-memory-systems#the-methodology-survives-its-audit"
+          ],
+          "slug": "the-memory-benchmark-and-recall-are-on-master",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4988",
+        "kind": "issue",
+        "label": "I4988",
+        "summary": "Knowledge recall becomes one typed capability that feeds devcontext's knowledge tier, unchanged in behaviour",
+        "route": "/cockpit/objects/issue/i4988",
+        "source": ".ai/repo/project/issues/I4988.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "One capability serves recall on CLI, MCP and HTTP",
+            "devcontext's Knowledge tier reads through it",
+            "The deterministic subset of I4984 reports no change against the shell recall"
+          ],
+          "created_at": "2026-12-03",
+          "depends_on": [
+            "I4987",
+            "I4984"
+          ],
+          "evidence_required": [
+            "recall_capability_unchanged"
+          ],
+          "milestone": "memory-and-context-intelligence",
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "lib/knowledge.sh",
+            "apps/majordomus-cli/src/commands/knowledge.rs",
+            "apps/majordomus-cli/src/devcontext",
+            "apps/majordomus-cli/src/capability/builtin",
+            ".ai/repo/project/issues/I4988.yaml"
+          ],
+          "serves": [
+            "majordomus-is-measured-against-agent-memory-systems#majordomus-uses-its-own-recall"
+          ],
+          "slug": "knowledge-recall-is-a-typed-capability",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4989",
+        "kind": "issue",
+        "label": "I4989",
+        "summary": "A second, separately versioned suite measures superseded facts, contradictory sources, unevidenced success, stale verdicts, resumed sessions, conflicting peers and injected instructions in four arms",
+        "route": "/cockpit/objects/issue/i4989",
+        "source": ".ai/repo/project/issues/I4989.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The suite and its scoring are registered before its first run",
+            "All four arms run on every case",
+            "Each arm's result is published, losses included"
+          ],
+          "created_at": "2026-12-03",
+          "depends_on": [
+            "I4977"
+          ],
+          "evidence_required": [
+            "adversarial_suite_recorded"
+          ],
+          "milestone": "memory-and-context-intelligence",
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/benchmarks/memory",
+            "scripts/memory-bench.mjs",
+            "scripts/lib/memory-bench",
+            ".ai/repo/project/issues/I4989.yaml"
+          ],
+          "serves": [
+            "majordomus-is-measured-against-agent-memory-systems#adversarial-memory-is-measured"
+          ],
+          "slug": "adversarial-memory-is-measured",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "majordomus plan validate"
+          ],
+          "why": "Owner order 2026-12-03 (strategic priority: provable efficiency of context and memory work). The intent's statement of 2026-12-02 requires this suite and no issue carried it."
+        }
+      },
+      {
+        "id": "majordomus://issue/I4990",
+        "kind": "issue",
+        "label": "I4990",
+        "summary": "The memory experiment runs as a tracked Rhai script over typed capabilities, locally and through the mesh, with the evaluated commit and binary digest checked",
+        "route": "/cockpit/objects/issue/i4990",
+        "source": ".ai/repo/project/issues/I4990.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "One script runs a suite end to end through capabilities",
+            "The same script runs on a peer through the mesh",
+            "A run without its commit and binary digest is refused"
+          ],
+          "created_at": "2026-12-03",
+          "depends_on": [
+            "I4987"
+          ],
+          "evidence_required": [
+            "experiment_is_a_script"
+          ],
+          "milestone": "memory-and-context-intelligence",
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/benchmarks/memory",
+            "scripts/memory-bench.mjs",
+            "scripts/lib/memory-bench",
+            "scripts",
+            ".ai/repo/project/issues/I4990.yaml"
+          ],
+          "serves": [
+            "majordomus-is-measured-against-agent-memory-systems#the-experiment-is-a-script-over-capabilities"
+          ],
+          "slug": "the-memory-experiment-is-a-script-over-capabilities",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4991",
+        "kind": "issue",
+        "label": "I4991",
+        "summary": "The evolve skill reads past lessons and outcomes through the recall capability within a budget",
+        "route": "/cockpit/objects/issue/i4991",
+        "source": ".ai/repo/project/issues/I4991.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The skill calls the recall capability with a declared budget",
+            "A run of the skill records what recall handed it"
+          ],
+          "created_at": "2026-12-03",
+          "depends_on": [
+            "I4980"
+          ],
+          "evidence_required": [
+            "evolve_uses_recall"
+          ],
+          "milestone": "memory-and-context-intelligence",
+          "objective": "Make the evolve skill gather the lessons and outcomes it builds on through the recall capability under the adopted policy, instead of reading the knowledge store whole.",
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/skills/evolve",
+            ".ai/repo/project/issues/I4991.yaml"
+          ],
+          "serves": [
+            "majordomus-is-measured-against-agent-memory-systems#majordomus-uses-its-own-recall"
+          ],
+          "slug": "evolve-reads-past-lessons-through-recall",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "majordomus plan validate"
+          ],
+          "why": "Owner order 2026-12-03 (strategic priority: provable efficiency of context and memory work). evolve should profit from historical lessons and results without reading everything."
+        }
+      },
+      {
+        "id": "majordomus://issue/I4992",
+        "kind": "issue",
+        "label": "I4992",
+        "summary": "A mesh handover carries a recall pack within a budget, so the receiving machine starts with the knowledge that matters",
+        "route": "/cockpit/objects/issue/i4992",
+        "source": ".ai/repo/project/issues/I4992.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A published handover carries a recall pack with its budget and records",
+            "The consumer reads it without reading the whole store"
+          ],
+          "created_at": "2026-12-03",
+          "depends_on": [
+            "I4980"
+          ],
+          "evidence_required": [
+            "handover_carries_recall"
+          ],
+          "milestone": "memory-and-context-intelligence",
+          "objective": "Attach to a published handover the recall pack its objective selects within the adopted budget, and let the consuming session read it; no new knowledge-exchange channel is added beside handovers.",
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/mesh",
+            "apps/majordomus-cli/src/continuity",
+            ".ai/repo/project/issues/I4992.yaml"
+          ],
+          "serves": [
+            "majordomus-is-measured-against-agent-memory-systems#majordomus-uses-its-own-recall"
+          ],
+          "slug": "a-mesh-handover-carries-a-recall-pack",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -97934,6 +98622,66 @@
           "updated_at": "2026-10-22",
           "validation": [
             "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://milestone/memory-and-context-intelligence",
+        "kind": "milestone",
+        "label": "memory-and-context-intelligence",
+        "summary": "Majordomus Memory and Context Intelligence: the first memory result is validated, its budget frontier found, the best budget used by Majordomus itself and its effect on real agent work measured and published",
+        "route": "/cockpit/objects/milestone/memory-and-context-intelligence",
+        "source": ".ai/repo/project/milestones/memory-and-context-intelligence.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Precondition: the harness, its runs and budgeted recall are on master (I4987)",
+            "Methodology and reproducibility audit: every variant, baseline and a no-memory arm repeated, fits-budget shares reported, two providers cross-judging with a person-adjudicated sample (I4977)",
+            "Independent datasets (LongMemEval_S, LoCoMo) with sealed held-out slices, and real competing implementations (xmemory first) on the same workloads (I4978)",
+            "Token-budget sweep from 16 tokens to the full history, under a declared money ceiling, and its Pareto frontier (I4979)",
+            "Knowledge recall as one typed capability feeding devcontext, unchanged in behaviour (I4988)",
+            "Adaptive context budget placed on the frontier and adopted as devcontext's knowledge policy only where undominated (I4980)",
+            "Integration: proceed (I4981), evolve (I4991) and mesh handovers (I4992) take their knowledge through recall",
+            "End-to-end agent benchmarks on real work, outside the six-test scorecard (I4982)",
+            "Token economics and telemetry of recall in real work, in the context suite's records (I4983)",
+            "Automated benchmark regression gates: deterministic per change, model-judged nightly and at release (I4984)",
+            "Public interactive evidence and raw data, published automatically on majordomus.dev (I4985)",
+            "External reproduction of a published result (I4986)",
+            "The intent's second suite (I4989) and its experiment as a Rhai script over capabilities (I4990)"
+          ],
+          "created_at": "2026-12-03",
+          "desired_state": "Every acceptance criterion below reads satisfied from committed run records, and majordomus.dev shows the frontier, the held-out results, the competitors and the losses from those records.",
+          "evidence_required": [],
+          "non_scope": [
+            "A new memory subsystem beside the knowledge layer",
+            "Optimising recall before the audit (I4977) is committed",
+            "Any figure typed into a page or a claim",
+            "A second context budgeter beside devcontext, or a knowledge-exchange channel in the mesh beside handovers",
+            "The Mothership and the Intent IDE until each has a consumer in this repository; the orchestrate command, which lives outside it",
+            "LongMemEval_M, whose histories exceed every context window for the full-history arm"
+          ],
+          "order": 580,
+          "priority": "p0",
+          "risks": [
+            "LLM runs cost money and hours (a full LongMemEval_S pass is about 57 million input tokens); every sweep declares its money ceiling and a power-based subsample before it runs",
+            "Recall is shell that re-reads files; its latency on stores of hundreds of sessions is unmeasured and is measured before the sweep",
+            "Competitor systems may not run locally or may need accounts; an unrunnable system is reported with its reason, never estimated",
+            "Integration (I4981, I4991, I4992) before the frontier (I4979) would build on the unvalidated 256-token result; the dependencies forbid it"
+          ],
+          "scope": [
+            ".ai/repo/project/milestones/memory-and-context-intelligence.yaml",
+            ".ai/repo/project/intents/majordomus-is-measured-against-agent-memory-systems.yaml",
+            ".ai/repo/benchmarks/memory",
+            "scripts/memory-bench.mjs",
+            "scripts/lib/memory-bench",
+            "lib/knowledge.sh",
+            "apps/majordomus-cli/src/commands/knowledge.rs",
+            "apps/majordomus-cli/src/devcontext"
+          ],
+          "slug": "memory-and-context-intelligence",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "majordomus plan validate",
+            "majordomus intent explain majordomus-is-measured-against-agent-memory-systems"
           ]
         }
       },
@@ -140021,6 +140769,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://critique/majordomus-is-measured-against-agent-memory-systems",
+        "target": "kind:critique",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://critique/merging-and-referencing-are-enforced",
         "target": "kind:critique",
         "kind": "is_a"
@@ -142552,6 +143305,11 @@
       },
       {
         "source": "majordomus://intent/landing-survives-any-session",
+        "target": "kind:intent",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://intent/majordomus-is-measured-against-agent-memory-systems",
         "target": "kind:intent",
         "kind": "is_a"
       },
@@ -162366,6 +163124,256 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4977",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4977",
+        "target": "majordomus://issue/I4987",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4977",
+        "target": "majordomus://milestone/memory-and-context-intelligence",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4978",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4978",
+        "target": "majordomus://issue/I4977",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4978",
+        "target": "majordomus://milestone/memory-and-context-intelligence",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4979",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4979",
+        "target": "majordomus://issue/I4977",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4979",
+        "target": "majordomus://issue/I4978",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4979",
+        "target": "majordomus://milestone/memory-and-context-intelligence",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4980",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4980",
+        "target": "majordomus://issue/I4979",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4980",
+        "target": "majordomus://issue/I4988",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4980",
+        "target": "majordomus://milestone/memory-and-context-intelligence",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4981",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4981",
+        "target": "majordomus://issue/I4980",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4981",
+        "target": "majordomus://milestone/memory-and-context-intelligence",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4982",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4982",
+        "target": "majordomus://issue/I4981",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4982",
+        "target": "majordomus://milestone/memory-and-context-intelligence",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4983",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4983",
+        "target": "majordomus://issue/I4981",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4983",
+        "target": "majordomus://milestone/memory-and-context-intelligence",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4984",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4984",
+        "target": "majordomus://issue/I4987",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4984",
+        "target": "majordomus://milestone/memory-and-context-intelligence",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4985",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4985",
+        "target": "majordomus://issue/I4977",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4985",
+        "target": "majordomus://milestone/memory-and-context-intelligence",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4986",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4986",
+        "target": "majordomus://issue/I4985",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4986",
+        "target": "majordomus://milestone/memory-and-context-intelligence",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4987",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4987",
+        "target": "majordomus://milestone/memory-and-context-intelligence",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4988",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4988",
+        "target": "majordomus://issue/I4984",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4988",
+        "target": "majordomus://issue/I4987",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4988",
+        "target": "majordomus://milestone/memory-and-context-intelligence",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4989",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4989",
+        "target": "majordomus://issue/I4977",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4989",
+        "target": "majordomus://milestone/memory-and-context-intelligence",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4990",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4990",
+        "target": "majordomus://issue/I4987",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4990",
+        "target": "majordomus://milestone/memory-and-context-intelligence",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4991",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4991",
+        "target": "majordomus://issue/I4980",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4991",
+        "target": "majordomus://milestone/memory-and-context-intelligence",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4992",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4992",
+        "target": "majordomus://issue/I4980",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4992",
+        "target": "majordomus://milestone/memory-and-context-intelligence",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -164082,6 +165090,11 @@
       },
       {
         "source": "majordomus://milestone/measurements-are-tracked-over-time",
+        "target": "kind:milestone",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://milestone/memory-and-context-intelligence",
         "target": "kind:milestone",
         "kind": "is_a"
       },
@@ -175567,8 +176580,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4729,
-      "edges": 10663,
+      "nodes": 4748,
+      "edges": 10716,
       "acyclic": false,
       "truncated": false
     }

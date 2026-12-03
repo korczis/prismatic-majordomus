@@ -1,0 +1,28 @@
+id: I4982
+milestone: memory-and-context-intelligence
+title: "A registered agent suite measures cost per resolved issue, tokens per intent and time to a correct solution with and without Majordomus recall"
+slug: agent-work-is-measured-with-and-without-recall
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Register before any run, in the registration format of the T2 corpus of the-product-proves-it-pays and computed by its calculator (economics/stats.rs), a suite outside the six-test scorecard that compares the same agents with Majordomus, with Majordomus without recall, and without Majordomus on cost per resolved issue, tokens per completed intent, time to a correct solution, resumption of an interrupted session, repetition of solved problems, violations of recorded decisions and multi-agent efficiency."
+why: "Owner order 2026-12-03 (strategic priority: provable efficiency of context and memory work). F1 is a laboratory metric; the cost of successfully finished work is the product metric. The suite stays outside the scorecard so its six totals still sum to six."
+scope:
+  - ".ai/repo/benchmarks/economics"
+  - "apps/majordomus-cli/src/economics"
+  - ".ai/repo/project/issues/I4982.yaml"
+acceptance_criteria:
+  - "The suite is registered before its first run"
+  - "Each declared outcome is reported with its interval, losses included"
+  - "One calculator serves this suite and the proof tests"
+  - "The scorecard still lists six tests"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "agent_suite_registered_and_run"
+depends_on:
+  - "I4981"
+serves:
+  - "majordomus-is-measured-against-agent-memory-systems#agent-work-is-measured"
+created_at: 2026-12-03
+updated_at: 2026-12-03

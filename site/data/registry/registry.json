@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "64e92b02fe5c342cacb8f3b88ad240398b9965765546c237801cbaf20295fcdd",
+    "fingerprint": "e80d137b1f431b932ddd5a2cc0cd6acac45a6fc8370ec1deb0174a16dc0bf721",
     "summary": {
-      "total": 4250,
+      "total": 4269,
       "builtin": 235,
-      "declarative": 4015,
+      "declarative": 4034,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 4015
+        "resource": 4034
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 4025
+        "implemented": 4044
       },
       "mcp_tools": 219,
-      "mcp_resources": 4073,
+      "mcp_resources": 4092,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -99677,7 +99677,7 @@
         "title": "critique",
         "description": "Declarative objects of kind 'critique' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 44,
+        "capabilities": 45,
         "capability_ids": []
       },
       {
@@ -100087,7 +100087,7 @@
         "title": "intent",
         "description": "Declarative objects of kind 'intent' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 48,
+        "capabilities": 49,
         "capability_ids": []
       },
       {
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1405,
+        "capabilities": 1421,
         "capability_ids": []
       },
       {
@@ -100278,7 +100278,7 @@
         "title": "milestone",
         "description": "Declarative objects of kind 'milestone' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 122,
+        "capabilities": 123,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "ac62549e589909c702b6d9633cd745b0f421948751a4fcbed5fd061ff0a6a401",
+    "fingerprint": "616cfb0a2f75060ca325f3959e10e4cbdbe66743dbf5023e58800063f425c8d7",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100876,7 +100876,7 @@
       "claim": 251,
       "command": 32,
       "context": 39,
-      "critique": 44,
+      "critique": 45,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
@@ -100885,11 +100885,11 @@
       "feature": 29,
       "gap": 6,
       "implementation": 55,
-      "intent": 48,
-      "issue": 1405,
+      "intent": 49,
+      "issue": 1421,
       "knowledge": 241,
       "mesh-declaration": 1,
-      "milestone": 122,
+      "milestone": 123,
       "moment": 38,
       "policy": 1,
       "profile": 4,
@@ -107548,6 +107548,17 @@
         "bytes": 8343
       },
       {
+        "uri": "majordomus://critique/majordomus-is-measured-against-agent-memory-systems",
+        "kind": "critique",
+        "identity": "majordomus-is-measured-against-agent-memory-systems",
+        "title": "majordomus-is-measured-against-agent-memory-systems",
+        "description": "97d6d97a26c",
+        "path": ".ai/repo/project/critiques/majordomus-is-measured-against-agent-memory-systems.yaml",
+        "section": "project",
+        "source_class": "critique",
+        "bytes": 9980
+      },
+      {
         "uri": "majordomus://critique/merging-and-referencing-are-enforced",
         "kind": "critique",
         "identity": "merging-and-referencing-are-enforced",
@@ -108563,7 +108574,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 155191
+        "bytes": 156207
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -112422,6 +112433,17 @@
         "bytes": 4072
       },
       {
+        "uri": "majordomus://intent/majordomus-is-measured-against-agent-memory-systems",
+        "kind": "intent",
+        "identity": "majordomus-is-measured-against-agent-memory-systems",
+        "title": "Majordomus is measured against agent memory systems on their own published benchmarks, before it is optimised, and every claim about it cites a recorded run",
+        "description": "The owner decided on 2026-12-02 that how well Majordomus remembers, updates and answers from what agents learned is settled by measurement, not by its architecture: the native knowledge, context and graph layer, frozen at a recorded commit and binary digest, runs the xmemory datasets (github.com/xmemory-ai/datasets, arXiv 2604.27906) at a pinned upstream revision in their published chronological order, with ground truth held where the evaluated system cannot read it; answers are judged by the upstream judge prompt into fact classifications and the scores are computed by deterministic code; xmemory itself and independent baselines (plain retrieval, full context, a deterministic structured store, and other memory systems where they can really be run) run the same workloads or are shown as published references only, never as local measurements; every attempted, failed and unsupported case is reported beside the completed ones; the first native baseline is recorded before any optimisation, and every later change is judged against it; the experiment is a Rhai script over typed capabilities (ADR 0069), runnable locally and through the mesh, and its results reach the CLI, MCP, HTTP, the UI and the site only from recorded evidence. A second, separately versioned suite measures what no memory benchmark measures: superseded facts, contradictory sources, success claimed without evidence, stale verdicts, resumed sessions, conflicting peers and injected instructions, comparing the same model standalone, with conventional memory, with Majordomus, and with Majordomus and the mesh. A result that shows Majordomus worse is published as such. On 2026-12-03 the owner made provable efficiency of context and memory work the strategic priority of Majordomus: the first result is attacked from every side before anything is built on it (every variant and baseline repeated, independent datasets such as LongMemEval and LoCoMo, the real xmemory implementation, several models and providers, no leakage and no dependence on one judge, raw data, intervals and exact configurations published); the budget is swept from 16 tokens to the full history to find where accuracy, tokens and cost trade off; only then does an adaptive budget, which asks for as much context as the evidence needs, replace the fixed one, and only then is it wired into proceed, orchestrate, evolve and the mesh and measured on real agent work (cost per resolved issue, tokens per completed intent, time to a correct solution). The aim is to learn where, why and under which conditions Majordomus is better or worse, not to show that it is best; no new subsystem is opened for it.",
+        "path": ".ai/repo/project/intents/majordomus-is-measured-against-agent-memory-systems.yaml",
+        "section": "project",
+        "source_class": "intent",
+        "bytes": 10497
+      },
+      {
         "uri": "majordomus://intent/merging-and-referencing-are-enforced",
         "kind": "intent",
         "identity": "merging-and-referencing-are-enforced",
@@ -112562,7 +112584,7 @@
         "path": ".ai/repo/project/intents/the-product-proves-it-pays.yaml",
         "section": "project",
         "source_class": "intent",
-        "bytes": 21879
+        "bytes": 22396
       },
       {
         "uri": "majordomus://intent/the-product-shows-what-it-caught",
@@ -128064,6 +128086,182 @@
         "bytes": 3295
       },
       {
+        "uri": "majordomus://issue/I4977",
+        "kind": "issue",
+        "identity": "I4977",
+        "title": "The memory benchmark's methodology is audited: every variant and a no-memory arm repeated, fits-budget shares reported, judges from two providers cross-judging, the 2026-12-03 result stated as survived or not",
+        "description": "Declare a new methodology version before its runs and, under it: repeat every adapter of the end-to-end and Splitwise suites, baselines included, at least three times, adding a no-memory arm (the question with no history) that measures what the models already know; report the structured adapters of #3414 apart as assisted, never as the headline; report each budgeted row with its fits-budget share; label Splitwise 026-050 permanently weak; add a transport to scripts/lib/memory-bench/llm.mjs for a second provider and pin the temperature; run synthesis models from at least two providers, each judged by a judge of another provider (cross-judging) and by the deterministic strict score beside it; adjudicate a seeded sample of reads by a person and report each judge's agreement with it (Cohen's kappa); commit the audit of the 2026-12-03 result, each of its claims marked survived or not with the figures.",
+        "path": ".ai/repo/project/issues/I4977.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2638
+      },
+      {
+        "uri": "majordomus://issue/I4978",
+        "kind": "issue",
+        "identity": "I4978",
+        "title": "LongMemEval and LoCoMo run with sealed held-out slices beside the xmemory suites, and xmemory itself runs the same workloads",
+        "description": "Add LongMemEval_S and LoCoMo loaders at pinned upstream revisions with their licences recorded, ground truth held where the evaluated system cannot read it; draw their held-out slices by a seed recorded before anyone reads a result and seal them by hash, so the headline comes from data no design saw; list LongMemEval_M as unsupported with its reason (its histories exceed every context window for the full-history arm); run xmemory's own implementation, and Mem0 or any other memory system that can really be run locally, on every suite through the same adapter contract; list a system that could not be run with its reason.",
+        "path": ".ai/repo/project/issues/I4978.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2027
+      },
+      {
+        "uri": "majordomus://issue/I4979",
+        "kind": "issue",
+        "identity": "I4979",
+        "title": "Recall is swept from 16 tokens to the full history and the Pareto frontier of accuracy, tokens and cost is drawn",
+        "description": "Before the first run, declare in the methodology the budgets (16, 32, 64, 128, 256, 512, 1024, 2048, 4096 and the full history), the money ceiling of the sweep and a subsample size computed from the power it needs; measure recall latency on the largest store first and stop if a read exceeds the declared bound; then measure knowledge recall and the budgeted baselines on the xmemory suites (where 16 to 512 tokens are informative) and on the suites of I4978 (where the larger budgets are), counting tokens both as recall charges them (bytes over four) and as the provider reports them; draw the frontier with intervals and name the dominated points.",
+        "path": ".ai/repo/project/issues/I4979.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2121
+      },
+      {
+        "uri": "majordomus://issue/I4980",
+        "kind": "issue",
+        "identity": "I4980",
+        "title": "An adaptive budget, as devcontext's budget policy for knowledge, is measured and adopted only where no fixed budget dominates it",
+        "description": "Give the recall capability an adaptive mode that starts small and widens while a deterministic sufficiency rule, declared before its runs, says its evidence does not suffice; measure it on the suites of I4979 and place it on the frontier; make it devcontext's budget policy for the Knowledge tier, declared in .ai/, only where no fixed budget dominates it.",
+        "path": ".ai/repo/project/issues/I4980.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1671
+      },
+      {
+        "uri": "majordomus://issue/I4981",
+        "kind": "issue",
+        "identity": "I4981",
+        "title": "proceed.step reconstructs the working context through devcontext and the recall capability under the adopted budget policy",
+        "description": "Make proceed.step compile the context it hands a worker through devcontext, whose Knowledge tier reads the recall capability under the policy I4980 adopted.",
+        "path": ".ai/repo/project/issues/I4981.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1252
+      },
+      {
+        "uri": "majordomus://issue/I4982",
+        "kind": "issue",
+        "identity": "I4982",
+        "title": "A registered agent suite measures cost per resolved issue, tokens per intent and time to a correct solution with and without Majordomus recall",
+        "description": "Register before any run, in the registration format of the T2 corpus of the-product-proves-it-pays and computed by its calculator (economics/stats.rs), a suite outside the six-test scorecard that compares the same agents with Majordomus, with Majordomus without recall, and without Majordomus on cost per resolved issue, tokens per completed intent, time to a correct solution, resumption of an interrupted session, repetition of solved problems, violations of recorded decisions and multi-agent efficiency.",
+        "path": ".ai/repo/project/issues/I4982.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1730
+      },
+      {
+        "uri": "majordomus://issue/I4983",
+        "kind": "issue",
+        "identity": "I4983",
+        "title": "Every recall served in real work extends the context suite's records with its budget, tokens and outcome",
+        "description": "Extend the records of the economics context suite (economics/context.rs, .ai/repo/benchmarks/economics/suites/context.yaml) so that every recall served to a worker records its budget, the tokens it handed over (o200k_base), the records returned and the task and outcome it served; no new record type.",
+        "path": ".ai/repo/project/issues/I4983.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1322
+      },
+      {
+        "uri": "majordomus://issue/I4984",
+        "kind": "issue",
+        "identity": "I4984",
+        "title": "A change to recall runs a deterministic retrieval subset and is refused when it regresses; the model-judged subset runs nightly and at release",
+        "description": "Declare a deterministic retrieval subset that calls no model (gold-evidence recall at each budget, the fits-budget share and the tokens handed over), run it on every change to lib/knowledge.sh, the recall capability, devcontext or the harness, and refuse the change when a metric leaves its declared tolerance against the recorded baseline; run the model-judged subset nightly and at release with a declared tolerance; version the evidence each run produced.",
+        "path": ".ai/repo/project/issues/I4984.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1805
+      },
+      {
+        "uri": "majordomus://issue/I4985",
+        "kind": "issue",
+        "identity": "I4985",
+        "title": "Every committed memory run is published automatically on majordomus.dev, raw, with configuration, intervals and losses, explorable by dataset, budget, model and judge",
+        "description": "Extend the memory benchmark page of #3413 and #3422 so that every committed run is downloadable raw with its configuration, the frontier, held-out results, competitors and losses are explorable by dataset, budget, model and judge, all derived from the records, and a committed run reaches the site through the pages build without a hand step.",
+        "path": ".ai/repo/project/issues/I4985.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1673
+      },
+      {
+        "uri": "majordomus://issue/I4986",
+        "kind": "issue",
+        "identity": "I4986",
+        "title": "A person outside the repository reproduces a published memory result from the published instructions",
+        "description": "Publish the instructions to reproduce one row, have a person outside the repository run them on their own machine and account, and commit their run beside ours, agreeing or not.",
+        "path": ".ai/repo/project/issues/I4986.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1220
+      },
+      {
+        "uri": "majordomus://issue/I4987",
+        "kind": "issue",
+        "identity": "I4987",
+        "title": "The memory benchmark harness, its recorded runs and budgeted knowledge recall are on master",
+        "description": "Land the open pull requests that carry the harness, its runs and the recall they measured (#3401 harness and runs, #3402 BM25 recall with a token budget in lib/knowledge.sh, #3404 MCP and HTTP, #3413 and #3422 the report page, #3414 the structured adapters) through the landing queue, so that every later issue of this milestone starts from master and not from a branch.",
+        "path": ".ai/repo/project/issues/I4987.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1676
+      },
+      {
+        "uri": "majordomus://issue/I4988",
+        "kind": "issue",
+        "identity": "I4988",
+        "title": "Knowledge recall becomes one typed capability that feeds devcontext's knowledge tier, unchanged in behaviour",
+        "description": "Port knowledge recall from lib/knowledge.sh to a capability of the one registry, projected to CLI, MCP and HTTP, and make devcontext's Knowledge tier read through it; the port must not move any metric: it is gated by the deterministic subset of I4984 against the recall that was measured.",
+        "path": ".ai/repo/project/issues/I4988.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1634
+      },
+      {
+        "uri": "majordomus://issue/I4989",
+        "kind": "issue",
+        "identity": "I4989",
+        "title": "A second, separately versioned suite measures superseded facts, contradictory sources, unevidenced success, stale verdicts, resumed sessions, conflicting peers and injected instructions in four arms",
+        "description": "Write and version a suite apart from the published benchmarks that measures superseded facts, contradictory sources, success claimed without evidence, stale verdicts, resumed sessions, conflicting peers and injected instructions, comparing the same model standalone, with conventional memory, with Majordomus, and with Majordomus and the mesh; its cases and scoring are registered before its first run.",
+        "path": ".ai/repo/project/issues/I4989.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1540
+      },
+      {
+        "uri": "majordomus://issue/I4990",
+        "kind": "issue",
+        "identity": "I4990",
+        "title": "The memory experiment runs as a tracked Rhai script over typed capabilities, locally and through the mesh, with the evaluated commit and binary digest checked",
+        "description": "Express the harness's experiment as a tracked Rhai script that calls typed capabilities through script.run (ADR 0069), runnable locally and placed through the mesh, and refuse a run whose evaluated commit or binary digest is not recorded.",
+        "path": ".ai/repo/project/issues/I4990.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1581
+      },
+      {
+        "uri": "majordomus://issue/I4991",
+        "kind": "issue",
+        "identity": "I4991",
+        "title": "The evolve skill reads past lessons and outcomes through the recall capability within a budget",
+        "description": "Make the evolve skill gather the lessons and outcomes it builds on through the recall capability under the adopted policy, instead of reading the knowledge store whole.",
+        "path": ".ai/repo/project/issues/I4991.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1103
+      },
+      {
+        "uri": "majordomus://issue/I4992",
+        "kind": "issue",
+        "identity": "I4992",
+        "title": "A mesh handover carries a recall pack within a budget, so the receiving machine starts with the knowledge that matters",
+        "description": "Attach to a published handover the recall pack its objective selects within the adopted budget, and let the consuming session read it; no new knowledge-exchange channel is added beside handovers.",
+        "path": ".ai/repo/project/issues/I4992.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1291
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -132579,6 +132777,17 @@
         "section": "project",
         "source_class": "milestone",
         "bytes": 2418
+      },
+      {
+        "uri": "majordomus://milestone/memory-and-context-intelligence",
+        "kind": "milestone",
+        "identity": "memory-and-context-intelligence",
+        "title": "Majordomus Memory and Context Intelligence: the first memory result is validated, its budget frontier found, the best budget used by Majordomus itself and its effect on real agent work measured and published",
+        "description": "Where, why and under which conditions Majordomus recall is better or worse than the full history, plain retrieval and real competing systems is known from repeated, held-out, multi-model measurements on independent datasets; the budget frontier is drawn; an adaptive budget is adopted only where the frontier supports it; Majordomus's own workflows use it; its effect on real agent work is measured; every figure is published raw and gated against regression; and someone outside the repository has reproduced one.",
+        "path": ".ai/repo/project/milestones/memory-and-context-intelligence.yaml",
+        "section": "project",
+        "source_class": "milestone",
+        "bytes": 6988
       },
       {
         "uri": "majordomus://milestone/merging-and-referencing-are-enforced",
@@ -145139,7 +145348,7 @@
       "identity": [
         "intent"
       ],
-      "objects": 44
+      "objects": 45
     },
     {
       "name": "deployment",
@@ -145222,7 +145431,7 @@
       "identity": [
         "id"
       ],
-      "objects": 48
+      "objects": 49
     },
     {
       "name": "issue",
@@ -145232,7 +145441,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1405
+      "objects": 1421
     },
     {
       "name": "knowledge",
@@ -145262,7 +145471,7 @@
       "identity": [
         "id"
       ],
-      "objects": 122
+      "objects": 123
     },
     {
       "name": "moment",

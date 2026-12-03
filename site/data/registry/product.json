@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.4.0"
   },
-  "fingerprint": "4ebb75f67eac30c46d39dfa3303310beca2c198434da4032a489790da3739fcc",
+  "fingerprint": "5cd590b9a9e8eddaa9c6f98a9a4295d71be52f355f373f774083bb662ef35abd",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -13700,15 +13700,15 @@
       "kind_refs": [
         {
           "name": "milestone",
-          "objects": 122
+          "objects": 123
         },
         {
           "name": "issue",
-          "objects": 1405
+          "objects": 1421
         },
         {
           "name": "intent",
-          "objects": 48
+          "objects": 49
         },
         {
           "name": "gap",
@@ -13716,7 +13716,7 @@
         },
         {
           "name": "critique",
-          "objects": 44
+          "objects": 45
         }
       ],
       "rule_refs": [
@@ -13914,11 +13914,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1628,
+        "mcp_resources": 1647,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1625,
+        "objects": 1644,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -17815,7 +17815,7 @@
       },
       {
         "id": "critique",
-        "title": "critique (44)",
+        "title": "critique (45)",
         "features": [
           "planning"
         ]
@@ -17864,14 +17864,14 @@
       },
       {
         "id": "intent",
-        "title": "intent (48)",
+        "title": "intent (49)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "issue",
-        "title": "issue (1405)",
+        "title": "issue (1421)",
         "features": [
           "planning"
         ]
@@ -17892,7 +17892,7 @@
       },
       {
         "id": "milestone",
-        "title": "milestone (122)",
+        "title": "milestone (123)",
         "features": [
           "planning"
         ]
@@ -18931,17 +18931,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4250,
+    "capabilities": 4269,
     "builtin": 235,
-    "declarative": 4015,
+    "declarative": 4034,
     "modules": 62,
     "mcp_tools": 219,
-    "mcp_resources": 4073,
+    "mcp_resources": 4092,
     "http_routes": 223,
     "cli_commands": 231,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4015,
+    "objects": 4034,
     "by_kind": {
       "adr": 170,
       "application": 5,
@@ -18950,7 +18950,7 @@
       "claim": 251,
       "command": 32,
       "context": 39,
-      "critique": 44,
+      "critique": 45,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
@@ -18959,11 +18959,11 @@
       "feature": 29,
       "gap": 6,
       "implementation": 55,
-      "intent": 48,
-      "issue": 1405,
+      "intent": 49,
+      "issue": 1421,
       "knowledge": 241,
       "mesh-declaration": 1,
-      "milestone": 122,
+      "milestone": 123,
       "moment": 38,
       "policy": 1,
       "profile": 4,
