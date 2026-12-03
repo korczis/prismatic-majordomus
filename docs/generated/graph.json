@@ -90155,6 +90155,25 @@
         }
       },
       {
+        "id": "majordomus://knowledge/owner-order-what-is-not-on-master-deployed-and-verified-does-not-exist",
+        "kind": "knowledge",
+        "label": "owner-order-what-is-not-on-master-deployed-and-verified-does-not-exist",
+        "summary": "Owner order 2026-12-03: work that is not integrated on master, deployed to the web and verified there with Playwright and tests does not exist",
+        "route": "/cockpit/objects/knowledge/owner-order-what-is-not-on-master-deployed-and-verified-does-not-exist",
+        "source": ".ai/repo/knowledge/curated/owner-order-what-is-not-on-master-deployed-and-verified-does-not-exist.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-03",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "delivery",
+            "owner-answer"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/positioning-leads-with-the-outcome",
         "kind": "knowledge",
         "label": "positioning-leads-with-the-outcome",
@@ -93870,6 +93889,66 @@
           "date": "2026-11-29",
           "epistemics": "observed",
           "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261203154613-62af-22792fe5dbcf",
+        "kind": "knowledge",
+        "label": "s-20261203154613-62af-22792fe5dbcf",
+        "summary": "Two independent checks of the published memory benchmark page against its report.json (2026-12-03, PR 3413 commits 425fa7f2b67 and ef950d6e9ea) found twelve sentences where every number matched the data and the prose still claimed more than it showed: a loss count without its metric, comparisons at unequal token budgets not flagged, counts pooled across methodology versions, accuracy that left out errored reads drawn as every read, and figures quoted from another system not marked as not reproduced. Unit tests over the same numbers passed throughout; only a reader who had not written the page, holding the data file, found them.",
+        "route": "/cockpit/objects/knowledge/s-20261203154613-62af-22792fe5dbcf",
+        "source": ".ai/repo/knowledge/curated/s-20261203154613-62af-22792fe5dbcf.md",
+        "status": "verified",
+        "facts": {
+          "about": "rule:project.no-claim-without-test",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "enforcement",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261203154613-62af-332e8f7e503a",
+        "kind": "knowledge",
+        "label": "s-20261203154613-62af-332e8f7e503a",
+        "summary": "measuredWorse excluded the ceiling by comparing a display label with the adapter name full-history; labels of older methodology versions carry a suffix (full-history (v1)), so every older ceiling was counted as a rival baseline and the page stated 23 measured losses where there were 12. Fixed in PR 3413 commit ef950d6e9ea by matching the ceiling through the adapter name of the result the label belongs to, with a test that no versioned ceiling label is ever a rival. A label is presentation: identity is compared on the field the label decorates.",
+        "route": "/cockpit/objects/knowledge/s-20261203154613-62af-332e8f7e503a",
+        "source": ".ai/repo/knowledge/curated/s-20261203154613-62af-332e8f7e503a.md",
+        "status": "verified",
+        "facts": {
+          "about": "scripts/lib/memory-bench/page.mjs",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261203154613-62af-3d8b3adee6d7",
+        "kind": "knowledge",
+        "label": "s-20261203154613-62af-3d8b3adee6d7",
+        "summary": "The memory benchmark page was built, reviewed twice and published as a private artifact over two days while no web surface on majordomus.dev mounted it and its pull requests had not reached master; the owner restated on 2026-12-03 that what is not integrated on master, deployed on the web and verified there with Playwright and tests does not exist. The rule land-and-publish and ADR 0071 already say this; what was missing was the benchmark's own deployment path, so the order became an issue for publishing the page and verifying it live.",
+        "route": "/cockpit/objects/knowledge/s-20261203154613-62af-3d8b3adee6d7",
+        "source": ".ai/repo/knowledge/curated/s-20261203154613-62af-3d8b3adee6d7.md",
+        "status": "verified",
+        "facts": {
+          "about": "rule:project.land-and-publish",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "enforcement",
           "tags": [
             "derived",
             "observation"
@@ -162576,6 +162655,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/owner-order-what-is-not-on-master-deployed-and-verified-does-not-exist",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/positioning-leads-with-the-outcome",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -163512,6 +163596,21 @@
       },
       {
         "source": "majordomus://knowledge/s-20261129095652-996e-b7cd2dfb1fc1",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261203154613-62af-22792fe5dbcf",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261203154613-62af-332e8f7e503a",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261203154613-62af-3d8b3adee6d7",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -175567,8 +175666,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4729,
-      "edges": 10663,
+      "nodes": 4733,
+      "edges": 10667,
       "acyclic": false,
       "truncated": false
     }

@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "64e92b02fe5c342cacb8f3b88ad240398b9965765546c237801cbaf20295fcdd",
+    "fingerprint": "0f6434ab2ac2f8247e124b662a1bb8de85f7ed6feb599f9834ea4cfadb99af30",
     "summary": {
-      "total": 4250,
+      "total": 4254,
       "builtin": 235,
-      "declarative": 4015,
+      "declarative": 4019,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 4015
+        "resource": 4019
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 4025
+        "implemented": 4029
       },
       "mcp_tools": 219,
-      "mcp_resources": 4073,
+      "mcp_resources": 4077,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100144,7 +100144,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 241,
+        "capabilities": 245,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "ac62549e589909c702b6d9633cd745b0f421948751a4fcbed5fd061ff0a6a401",
+    "fingerprint": "dce5d90ba87d3a409eee9a52ea63f2b726607c982fc4fe70bcfb86bd887a9f5d",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100887,7 +100887,7 @@
       "implementation": 55,
       "intent": 48,
       "issue": 1405,
-      "knowledge": 241,
+      "knowledge": 245,
       "mesh-declaration": 1,
       "milestone": 122,
       "moment": 38,
@@ -128712,6 +128712,22 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/owner-order-what-is-not-on-master-deployed-and-verified-does-not-exist",
+        "kind": "knowledge",
+        "identity": "owner-order-what-is-not-on-master-deployed-and-verified-does-not-exist",
+        "title": "Owner order 2026-12-03: work that is not integrated on master, deployed to the web and verified there with Playwright and tests does not exist",
+        "description": "When a session asks when a piece of work counts as done, or whether a merged but undeployed or unprobed change may be reported as delivered",
+        "path": ".ai/repo/knowledge/curated/owner-order-what-is-not-on-master-deployed-and-verified-does-not-exist.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2763,
+        "tags": [
+          "decision",
+          "delivery",
+          "owner-answer"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/positioning-leads-with-the-outcome",
         "kind": "knowledge",
         "identity": "positioning-leads-with-the-outcome",
@@ -131526,6 +131542,51 @@
         "section": "knowledge",
         "source_class": "curated",
         "bytes": 2155,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203154613-62af-22792fe5dbcf",
+        "kind": "knowledge",
+        "identity": "s-20261203154613-62af-22792fe5dbcf",
+        "title": "Two independent checks of the published memory benchmark page against its report.json (2026-12-03, PR 3413 commits 425fa7f2b67 and ef950d6e9ea) found twelve sentences where every number matched the data and the prose still claimed more than it showed: a loss count without its metric, comparisons at unequal token budgets not flagged, counts pooled across methodology versions, accuracy that left out errored reads drawn as every read, and figures quoted from another system not marked as not reproduced. Unit tests over the same numbers passed throughout; only a reader who had not written the page, holding the data file, found them.",
+        "description": "Observed as defect about rule:project.no-claim-without-test in episode s-20261203154613-62af.",
+        "path": ".ai/repo/knowledge/curated/s-20261203154613-62af-22792fe5dbcf.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2930,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203154613-62af-332e8f7e503a",
+        "kind": "knowledge",
+        "identity": "s-20261203154613-62af-332e8f7e503a",
+        "title": "measuredWorse excluded the ceiling by comparing a display label with the adapter name full-history; labels of older methodology versions carry a suffix (full-history (v1)), so every older ceiling was counted as a rival baseline and the page stated 23 measured losses where there were 12. Fixed in PR 3413 commit ef950d6e9ea by matching the ceiling through the adapter name of the result the label belongs to, with a test that no versioned ceiling label is ever a rival. A label is presentation: identity is compared on the field the label decorates.",
+        "description": "Observed as defect about scripts/lib/memory-bench/page.mjs in episode s-20261203154613-62af.",
+        "path": ".ai/repo/knowledge/curated/s-20261203154613-62af-332e8f7e503a.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2275,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203154613-62af-3d8b3adee6d7",
+        "kind": "knowledge",
+        "identity": "s-20261203154613-62af-3d8b3adee6d7",
+        "title": "The memory benchmark page was built, reviewed twice and published as a private artifact over two days while no web surface on majordomus.dev mounted it and its pull requests had not reached master; the owner restated on 2026-12-03 that what is not integrated on master, deployed on the web and verified there with Playwright and tests does not exist. The rule land-and-publish and ADR 0071 already say this; what was missing was the benchmark's own deployment path, so the order became an issue for publishing the page and verifying it live.",
+        "description": "Observed as drift about rule:project.land-and-publish in episode s-20261203154613-62af.",
+        "path": ".ai/repo/knowledge/curated/s-20261203154613-62af-3d8b3adee6d7.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2899,
         "tags": [
           "derived",
           "observation"
@@ -145242,7 +145303,7 @@
       "identity": [
         "id"
       ],
-      "objects": 241
+      "objects": 245
     },
     {
       "name": "mesh-declaration",
