@@ -89856,6 +89856,247 @@
         }
       },
       {
+        "id": "majordomus://issue/I4969",
+        "kind": "issue",
+        "label": "I4969",
+        "summary": "Case 4007 measures an idle server's life from before it starts, with a sub-second clock",
+        "route": "/cockpit/objects/issue/i4969",
+        "source": ".ai/repo/project/issues/I4969.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Case 4007 takes its section-1 start before the server is started and measures with EPOCHREALTIME; a refusal names the measured interval in milliseconds and prints the server's log tail",
+            "With the runner loaded (the case run with MJ_TEST_JOBS at the core count beside a busy loop), case 4007 passes 20 runs of 20 on a correct server",
+            "A server stubbed to leave after one second is still refused by section 1"
+          ],
+          "created_at": "2026-12-03",
+          "current_state": "Section 1 sets `began=\\\"$(date +%s)\\\"` after `start machine 3` and refuses when `$(date +%s) - began` is under 3; the same whole-second arithmetic bounds `gone_within`.",
+          "depends_on": [],
+          "evidence_required": [
+            "case_4007_measures_idle_life_from_the_start"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "The server's idle logic (apps/majordomus-cli/src/commands/serve.rs, server.rs)",
+            "Raising the case's bounds to absorb runner load"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "test/cases/4007_an_idle_server_leaves_by_itself.sh",
+            ".ai/repo/project/issues/I4969.yaml"
+          ],
+          "serves": [],
+          "slug": "case-4007-measures-idle-life-from-the-start",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "MJ_TEST_JOBS=1 bash test/run.sh 4007_an_idle_server_leaves_by_itself"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4970",
+        "kind": "issue",
+        "label": "I4970",
+        "summary": "mesh-lab's cli_verify waits for the mesh to converge within a bound and prints what mesh verify said when it fails",
+        "route": "/cockpit/objects/issue/i4970",
+        "source": ".ai/repo/project/issues/I4970.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Scenario 9 polls mesh verify until ok with two peers or its bound, and logs the seconds it took",
+            "A failing cli_verify prints the verify document's failing checks and reasons and records them in the lab's evidence",
+            "Ten consecutive mesh-lab runs on one commit pass cli_verify, read from the runs' logs"
+          ],
+          "created_at": "2026-12-03",
+          "current_state": "test/mesh-lab/run scenario 9 runs `docker exec ... majordomus mesh verify --format json | jq -e '.ok == true and (.peers | length == 2)'` once and prints a fixed failure line.",
+          "depends_on": [],
+          "desired_state": "The scenario retries within a declared bound, reports the time it took, and on failure prints the verify document's failing checks; a failure past the bound is a real red with its reason.",
+          "evidence_required": [
+            "mesh_lab_cli_verify_says_why"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Changing what mesh verify checks",
+            "Marking cli_verify optional or skipping it"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "test/mesh-lab/run",
+            "scripts/ci/mesh-lab-evidence",
+            "test/cases/414_mesh_lab_evidence.sh",
+            ".ai/repo/project/issues/I4970.yaml"
+          ],
+          "serves": [],
+          "slug": "mesh-lab-cli-verify-waits-and-says-why",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "bash test/mesh-lab/run (scenario 9), ten times on one commit",
+            "bash test/run.sh 414_mesh_lab_evidence"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4971",
+        "kind": "issue",
+        "label": "I4971",
+        "summary": "Case 3021 names the step that failed, and passes on a loaded machine",
+        "route": "/cockpit/objects/issue/i4971",
+        "source": ".ai/repo/project/issues/I4971.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A setup step made to fail in case 3021 prints its command and line number",
+            "Case 3021 passes 20 of 20 runs under the pre-push hook's job count with a concurrent full suite on the same machine"
+          ],
+          "created_at": "2026-12-03",
+          "current_state": "Every assertion of case 3021 prints its reason, but a setup command that fails under `set -e` before the first assertion ends the case with no output.",
+          "depends_on": [],
+          "desired_state": "Any failure of case 3021 prints the command and line that failed, and a run under load (the hook's job count beside other suites) passes it.",
+          "evidence_required": [
+            "case_3021_names_its_failing_step"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "scripts/ci/release-check's behaviour",
+            "The pre-push hook's plan"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "test/cases/3021_a_tag_does_not_freeze_the_queue.sh",
+            ".ai/repo/project/issues/I4971.yaml"
+          ],
+          "serves": [],
+          "slug": "case-3021-names-its-failing-step",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "MJ_TEST_JOBS=1 bash test/run.sh 3021_a_tag_does_not_freeze_the_queue"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4972",
+        "kind": "issue",
+        "label": "I4972",
+        "summary": "The executor tells a red job that is the runner's or a known flake from one that is the head's, reruns only the first, and restarts a run the forge left stuck",
+        "route": "/cockpit/objects/issue/i4972",
+        "source": ".ai/repo/project/issues/I4972.yaml",
+        "facts": {
+          "created_at": "2026-12-03",
+          "current_state": "The executor reads the newest ci check run of a head and lands on success; a red run waits for a person. The classification lives only in a landing seat's private carrier script.",
+          "depends_on": [],
+          "evidence_required": [
+            "executor_reruns_what_is_not_the_heads"
+          ],
+          "milestone": "landing-survives-any-session",
+          "non_scope": [
+            "Fixing the flaky cases themselves (I4969, I4970, I4971)",
+            "Cancelling runs past their bound (I3903)",
+            "Rerunning a job whose failure is the head's"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/integration",
+            "apps/majordomus-cli/src/capability/builtin",
+            ".ai/repo/ci",
+            "docs/INTEGRATION.md",
+            ".ai/repo/project/issues/I4972.yaml"
+          ],
+          "serves": [
+            "landing-survives-any-session#one-executor"
+          ],
+          "slug": "the-executor-reruns-what-is-not-the-heads",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib integration"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4973",
+        "kind": "issue",
+        "label": "I4973",
+        "summary": "A merge beside a combined top that is being judged is named with the round it costs the top, and the owner decides whether it waits",
+        "route": "/cockpit/objects/issue/i4973",
+        "source": ".ai/repo/project/issues/I4973.yaml",
+        "facts": {
+          "created_at": "2026-12-03",
+          "current_state": "The lander checks the pull request's own head, its ci and that it contains master; it reads nothing about combined tops being judged.",
+          "depends_on": [],
+          "desired_state": "No landing beside a top in flight happens without its cost being named, and the owner's recorded answer decides whether it waits.",
+          "evidence_required": [
+            "a_landing_beside_a_judged_top_names_its_cost"
+          ],
+          "milestone": "landing-survives-any-session",
+          "non_scope": [
+            "Changing the cooperation rule without the owner's recorded answer",
+            "Blocking merges on the forge before the owner has answered"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/integration",
+            "apps/majordomus-cli/src/monitor",
+            "docs/INTEGRATION.md",
+            ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md",
+            ".ai/repo/project/issues/I4973.yaml"
+          ],
+          "serves": [
+            "landing-survives-any-session#one-executor"
+          ],
+          "slug": "a-landing-beside-a-judged-top-names-its-cost",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib integration"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4974",
+        "kind": "issue",
+        "label": "I4974",
+        "summary": "A feature is publicly verified only when a real browser finds it on the live site",
+        "route": "/cockpit/objects/issue/i4974",
+        "source": ".ai/repo/project/issues/I4974.yaml",
+        "facts": {
+          "created_at": "2026-12-03",
+          "current_state": "publicly_verified passes when the identity is clean, scripts/pages verify confirms the served commit and GitHub's build is built; no browser opens the feature's page.",
+          "depends_on": [],
+          "desired_state": "publicly_verified passes only with a recorded real-browser probe of the feature's page on the live site at the served commit; delivery report --check refuses otherwise.",
+          "evidence_required": [
+            "publicly_verified_is_seen_in_a_real_browser"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "required_tests_current, test_evidence_published and ui_linked (I3119)",
+            "The homepage release probe's own checks (I4530)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/delivery",
+            "scripts/release-probe",
+            "docs/DELIVERY.md",
+            "test/cases",
+            ".ai/repo/project/issues/I4974.yaml"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#the-published-page-is-probed"
+          ],
+          "slug": "publicly-verified-is-seen-in-a-real-browser",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib delivery"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -94345,6 +94586,146 @@
           "date": "2026-11-29",
           "epistemics": "observed",
           "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261203153446-8fc7-1fb19248f4e1",
+        "kind": "knowledge",
+        "label": "s-20261203153446-8fc7-1fb19248f4e1",
+        "summary": "a landing seat that closed on 2026-12-02 at 12:20Z left its gated stages to a detached bash carrier (its own session, a STATE file naming its stage, an append-only log, STOPPED: <reason> on anything it did not recognise), and train 28c (#3225) landed through it as ee6581a1e02 at 13:14Z on 2026-12-03, about 25 h later, after an Actions outage and two repair rounds, each followed by a restart that resumed at its stage; a background task of an agent session dies with the session and its scratchpad can be cleared, so neither can hold such a carrier. The carrier held no landing claim and beat none, so it merged while no session held the seat, which the cooperation rule's clause 1 (a seat is only its exclusive mesh claim) does not allow; a carrier holds and beats the landing claim and stops when it loses it, until I3913 makes the executor itself the service that outlives sessions. macOS has no setsid: start it with Python's subprocess start_new_session=True",
+        "route": "/cockpit/objects/knowledge/s-20261203153446-8fc7-1fb19248f4e1",
+        "source": ".ai/repo/knowledge/curated/s-20261203153446-8fc7-1fb19248f4e1.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/integrator/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261203153446-8fc7-5fe8b7cb5f82",
+        "kind": "knowledge",
+        "label": "s-20261203153446-8fc7-5fe8b7cb5f82",
+        "summary": "while train 28c (#3225) was being judged, #3347 (18:49Z on 2026-12-02), #3343 (22:14Z) and #3344 (04:59Z on 12-03) were merged on the forge by merge commit, outside the train and outside the executor and the guarded lander; they left #3225 conflicting and cost it two repair rounds, each a master merge, a derive and a full validate: 2f536de4855 merged #3347 and #3343 (validate 47005253905, 00:40-05:54Z) and 97c79d869c9 merged #3344 (47054181360 attempt 1, 06:58-11:41Z), before the top landed as ee6581a1e02 at 13:14Z on 12-03. Nothing named what a forge merge cost a top in flight, and whether such a merge waits is the owner's word (I4973)",
+        "route": "/cockpit/objects/knowledge/s-20261203153446-8fc7-5fe8b7cb5f82",
+        "source": ".ai/repo/knowledge/curated/s-20261203153446-8fc7-5fe8b7cb5f82.md",
+        "status": "verified",
+        "facts": {
+          "about": "rule:project.the-cooperation-model-is-the-owners-word",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "enforcement",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261203153446-8fc7-75217dbdd565",
+        "kind": "knowledge",
+        "label": "s-20261203153446-8fc7-75217dbdd565",
+        "summary": "the owner's order of 2026-12-03, given to session 2e285d37 and recorded there with decision add, verbatim: \\\"co neni integrated na main/master deployed na web, verified using playwright a testy, tak neexistuje\\\" (what is not integrated on main/master, deployed to the web and verified using Playwright and tests does not exist). ADR 0071 and docs/DELIVERY.md already compute a feature's existence as on_master, deployed, publicly_verified, required_tests_current, test_evidence_published and ui_linked, and share/completion.yaml's done invariant asks integrated, deployed and deployment-verified; what they do not yet require is a real browser: publicly_verified is decided by scripts/pages verify and scripts/pages built, and the only real-browser probe of the live site (scripts/release-probe, case 4563) reads the homepage's release, not a feature. I4974 makes publicly_verified a real-browser probe of the feature's page",
+        "route": "/cockpit/objects/knowledge/s-20261203153446-8fc7-75217dbdd565",
+        "source": ".ai/repo/knowledge/curated/s-20261203153446-8fc7-75217dbdd565.md",
+        "status": "verified",
+        "facts": {
+          "about": "docs/DELIVERY.md",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261203153446-8fc7-976d2dc55281",
+        "kind": "knowledge",
+        "label": "s-20261203153446-8fc7-976d2dc55281",
+        "summary": "train 28c met failures that were not its head's: case 4007 ('the server left before its idle life', run 46855454758; the case takes a whole-second began after the server has started, I4969); mesh-lab cli_verify ('mesh verify on a did not pass' on 46957480790 and on 47054181360 attempt 1, passing on 46855454758, 47005253905 and attempt 2, and both passing and failing at head 4ef636adcd6; I4970); rust (2) lost to its runner with exit 143 on 47054181360 attempt 1, after which evidence failed with exit 12 for want of the crate measurement and ci failed as the aggregate; and, locally, the pre-push hook refusing case 3021 in about 1 s with no message under load while it passed alone and on the third push (I4971). A run whose failed jobs are all a lost runner, a named flake, a job that passed on another run of the same head, or a fan-in that failed only because such a job did, is rerun with --failed (which reruns every failed job), and any other failure is the head's (I4972)",
+        "route": "/cockpit/objects/knowledge/s-20261203153446-8fc7-976d2dc55281",
+        "source": ".ai/repo/knowledge/curated/s-20261203153446-8fc7-976d2dc55281.md",
+        "status": "verified",
+        "facts": {
+          "about": "test/cases/4007_an_idle_server_leaves_by_itself.sh",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261203153446-8fc7-b6b6450aa769",
+        "kind": "knowledge",
+        "label": "s-20261203153446-8fc7-b6b6450aa769",
+        "summary": "an agent's inline shell command runs in zsh (Claude Code's Bash tool runs /bin/zsh -c), and zsh does not word-split an unquoted parameter: the landing seat's loop for r in $ids over a space-separated list ran once with the whole list as one argument on 2026-12-02, as a saved-patch command git diff -- $F had matched nothing and written an empty patch on 2026-10-20; and $M:l, :h, :t, :r, :e, :u, :a and :s after a variable are zsh modifiers, so git show $M:lib/x asked for another path. Write the list literally, use an array (ids=(a b); for r in \\\"${ids[@]}\\\") or ${=ids}, brace every ${M}: before a path, and put a loop that must run as bash in a bash script",
+        "route": "/cockpit/objects/knowledge/s-20261203153446-8fc7-b6b6450aa769",
+        "source": ".ai/repo/knowledge/curated/s-20261203153446-8fc7-b6b6450aa769.md",
+        "status": "verified",
+        "facts": {
+          "about": "docs/SHELL.md",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261203153446-8fc7-e569e32393d2",
+        "kind": "knowledge",
+        "label": "s-20261203153446-8fc7-e569e32393d2",
+        "summary": "after GitHub's Actions outage of 2026-12-02 a gh run rerun --failed of #3225's run 46855454758 was accepted and never queued: cancel and force-cancel answered HTTP 409 'not yet queued', and the run stayed uncompleted until 08:23:39Z on 12-03, though it did not hold the validate-3225 group (46957480790 and 47054181360 started at once); the push of 1a8a5e16e10 at about 06:54Z on 12-03 started no validate run. A label started a full run both times: ci-rerun added at 19:55:16Z on 12-02 (run 46957480790) and removed and added again at 06:58:31-37Z on 12-03 (run 47054181360), since re-adding a label already present fires no event; validate.yml listens for pull_request labeled, and scripts/ci/carried-verdict (I4347) runs the whole plan only for a head with no completed verdict and carries that verdict for any other label, and the ci:full label it treats as widening the plan does not exist on the forge",
+        "route": "/cockpit/objects/knowledge/s-20261203153446-8fc7-e569e32393d2",
+        "source": ".ai/repo/knowledge/curated/s-20261203153446-8fc7-e569e32393d2.md",
+        "status": "verified",
+        "facts": {
+          "about": ".github/workflows/validate.yml",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261203153446-8fc7-fab58d53e10e",
+        "kind": "knowledge",
+        "label": "s-20261203153446-8fc7-fab58d53e10e",
+        "summary": "commit 3fd5a616192 (2026-12-02, the hosted-hub branch of #3344) wrote docs/generated/artifacts.md with 0 allow/ rows where its first parent and master hold 62, and the commit hook accepted it; a later merge restored them before #3344 landed. The session that made it reported a majordomus generate run with MAJORDOMUS_SHARE naming another checkout's share, the trap curated note s-20261105135037-9134-3338dd0df7e7 records; that cause was not reproduced here. A generated projection that loses every row of a kind is not refused by the hook",
+        "route": "/cockpit/objects/knowledge/s-20261203153446-8fc7-fab58d53e10e",
+        "source": ".ai/repo/knowledge/candidates/s-20261203153446-8fc7-fab58d53e10e.md",
+        "status": "candidate",
+        "facts": {
+          "about": ".githooks/pre-commit",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "project",
           "tags": [
             "derived",
             "observation"
@@ -163193,6 +163574,66 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4969",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4969",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4970",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4970",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4971",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4971",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4972",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4972",
+        "target": "majordomus://milestone/landing-survives-any-session",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4973",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4973",
+        "target": "majordomus://milestone/landing-survives-any-session",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4974",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4974",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -164339,6 +164780,41 @@
       },
       {
         "source": "majordomus://knowledge/s-20261129095652-996e-b7cd2dfb1fc1",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261203153446-8fc7-1fb19248f4e1",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261203153446-8fc7-5fe8b7cb5f82",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261203153446-8fc7-75217dbdd565",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261203153446-8fc7-976d2dc55281",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261203153446-8fc7-b6b6450aa769",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261203153446-8fc7-e569e32393d2",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261203153446-8fc7-fab58d53e10e",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -176454,8 +176930,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4755,
-      "edges": 10732,
+      "nodes": 4768,
+      "edges": 10751,
       "acyclic": false,
       "truncated": false
     }

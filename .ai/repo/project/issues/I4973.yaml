@@ -1,0 +1,33 @@
+id: I4973
+milestone: landing-survives-any-session
+title: "A merge beside a combined top that is being judged is named with the round it costs the top, and the owner decides whether it waits"
+slug: a-landing-beside-a-judged-top-names-its-cost
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "While an integration/* top's validate is in flight, a read of the integration engine (prs status and the briefing) names every open non-member pull request whose merge would leave that top conflicting or behind master: the top, its run, the authored and derived paths that would conflict, and the round it costs (a master merge, a derive and a full validate, with the last measured duration); `majordomus prs drain` reads the same before it lands a non-member; and the monitor names a merge made on the forge that did put a top behind. Whether such a merge then waits for the top is the owner's decision under project.the-cooperation-model-is-the-owners-word, asked once and recorded; how it is held if he says it waits (the executor, the board, or branch protection) follows from his answer."
+why: "While train 28c (#3225) was being judged, three pull requests were merged on the forge by merge commit, outside the executor and the guarded lander: #3347 at 18:49Z on 2026-12-02 (97d6d97a26c), #3343 at 22:14Z (c3906241b2f) and #3344 at 04:59Z on 2026-12-03 (c18a071e44b). They left #3225 conflicting, in .ai/repo/mesh/majordomus.yaml for #3344 and in derived files and the github projection for the others, and cost it two repair rounds, each a master merge, a derive, a push and a full validate: 2f536de4855 merged #3347 and #3343 (47005253905, 00:40-05:54Z) and 97c79d869c9 merged #3344 (47054181360 attempt 1, 06:58-11:41Z). The top landed as ee6581a1e02 at 13:14Z on 2026-12-03. Nothing told the person or session merging what the merge cost a top in flight."
+current_state: "The lander checks the pull request's own head, its ci and that it contains master; it reads nothing about combined tops being judged."
+desired_state: "No landing beside a top in flight happens without its cost being named, and the owner's recorded answer decides whether it waits."
+scope:
+  - "apps/majordomus-cli/src/integration"
+  - "apps/majordomus-cli/src/monitor"
+  - "docs/INTEGRATION.md"
+  - ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md"
+  - ".ai/repo/project/issues/I4973.yaml"
+non_scope:
+  - "Changing the cooperation rule without the owner's recorded answer"
+  - "Blocking merges on the forge before the owner has answered"
+depends_on: []
+serves:
+  - "landing-survives-any-session#one-executor"
+acceptance_criteria:
+  - "A fixture with a top whose validate is in progress and a non-member green pull request whose merge conflicts with it: prs status and the drain's decision name the top, its run, the conflicting paths and the last measured round duration"
+  - "A merge made on the forge that put a top behind master is named by the monitor with the top it put behind"
+  - "The owner's answer on whether such a merge waits is recorded with the question verbatim, and the drain follows it in the same fixture"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib integration"
+evidence_required:
+  - "a_landing_beside_a_judged_top_names_its_cost"
+created_at: 2026-12-03
+updated_at: 2026-12-03

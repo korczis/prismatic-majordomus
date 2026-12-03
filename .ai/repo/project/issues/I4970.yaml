@@ -1,0 +1,32 @@
+id: I4970
+milestone: ci-critical-path
+title: "mesh-lab's cli_verify waits for the mesh to converge within a bound and prints what mesh verify said when it fails"
+slug: mesh-lab-cli-verify-waits-and-says-why
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Scenario 9 of test/mesh-lab/run asks `majordomus mesh verify --format json` on node a until it reports ok with two peers or a declared bound passes, and on failure writes the last answer (its failing checks and reasons) into the job log and the evidence file, so a red cli_verify says which check failed instead of only 'mesh verify on a did not pass'."
+why: "On train 28c's validate runs, mesh-lab failed with only `FAIL cli_verify mesh verify on a did not pass` in 2 of 5 executions (46957480790, and 47054181360 attempt 1) and passed in the other three (46855454758, 47005253905, and 47054181360 attempt 2); at the one head 4ef636adcd6 it passed on 46855454758 and failed on 46957480790, so the same tree both passed and failed. The scenario asks once, right after the earlier scenarios, and discards the answer, so neither a convergence race nor a real defect can be told apart; the landing seat's carrier had to treat any lone cli_verify failure as a flake and rerun it."
+current_state: "test/mesh-lab/run scenario 9 runs `docker exec ... majordomus mesh verify --format json | jq -e '.ok == true and (.peers | length == 2)'` once and prints a fixed failure line."
+desired_state: "The scenario retries within a declared bound, reports the time it took, and on failure prints the verify document's failing checks; a failure past the bound is a real red with its reason."
+scope:
+  - "test/mesh-lab/run"
+  - "scripts/ci/mesh-lab-evidence"
+  - "test/cases/414_mesh_lab_evidence.sh"
+  - ".ai/repo/project/issues/I4970.yaml"
+non_scope:
+  - "Changing what mesh verify checks"
+  - "Marking cli_verify optional or skipping it"
+depends_on: []
+serves: []
+acceptance_criteria:
+  - "Scenario 9 polls mesh verify until ok with two peers or its bound, and logs the seconds it took"
+  - "A failing cli_verify prints the verify document's failing checks and reasons and records them in the lab's evidence"
+  - "Ten consecutive mesh-lab runs on one commit pass cli_verify, read from the runs' logs"
+validation:
+  - "bash test/mesh-lab/run (scenario 9), ten times on one commit"
+  - "bash test/run.sh 414_mesh_lab_evidence"
+evidence_required:
+  - "mesh_lab_cli_verify_says_why"
+created_at: 2026-12-03
+updated_at: 2026-12-03

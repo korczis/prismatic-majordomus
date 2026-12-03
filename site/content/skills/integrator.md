@@ -5,7 +5,7 @@ weight = 5
 [extra]
 id = "integrator"
 status = "active"
-version = 8
+version = 9
 source = ".ai/repo/skills/integrator/SKILL.md"
 +++
 {% raw %}
@@ -65,6 +65,15 @@ so the fast-forward the drain uses is what keeps master equal to a judged tree.
 - **The seat holder:** `majordomus prs drain --dry-run` decides, then `majordomus prs drain`
   lands — one merge at a time, observe → decide → observe again → act → verify. A stale
   decision is recorded and the next step starts from the new master; never force it.
+- **Anyone merging while a combined top is judged:** a merge that is not a member puts the
+  top behind master, and when it conflicts the top pays a round: a master merge, a derive and
+  a full validate. While train 28c (#3225) was judged, #3347, #3343 and #3344 were merged on
+  the forge (2026-12-02 18:49Z to 12-03 04:59Z), outside the executor and the guarded lander,
+  and cost it two rounds of about five hours each (runs 47005253905 and 47054181360) before it
+  landed as ee6581a1e02. Before such a merge, read the open `integration/*` tops and their runs
+  (`gh pr list --search 'head:integration/'`) and say on the board which top it puts behind
+  and what that costs. Whether it then waits is the owner's decision, not this skill's; I4973
+  asks it and makes the reading automatic (curated note s-20261203153446-8fc7-5fe8b7cb5f82).
 
 ### 3. Choose the lane by what it costs
 
@@ -104,7 +113,13 @@ when its own pre-push judgement passed, not when it is committed:
   what the merges brought in (curated note s-20261106212411-be2e-16bd427c8946); the site check
   then refuses a homepage that counts more merged issues than the committed projection. This
   holds for `majordomus offload derive .` as for `scripts/derive`, and on 2026-11-10 it cost
-  two pull requests (#2994, #2998) a full validate each. Rebuild between members only when a
+  two pull requests (#2994, #2998) a full validate each. An offloaded derive that finished on its host
+  can still lose its ssh return leg and exit 12 with a connection reset, its result left on
+  the host. I4955 (planned; its record is pull request #3395) will make the command return it
+  or name the step that lost it. Until then, a recovery is only that: take the result from the
+  host only when its derive log says done, checking the base tree, that it holds tracked files
+  only and the archive's checksum, and otherwise derive again through `majordomus offload`
+  (`project.a-derive-offload-waits-its-turn`). Rebuild between members only when a
   member changes the crate.
 - **A build host is not a judging host.** The host that builds, derives and commits a top may
   not carry CI's tools: on 2026-11-05 lundra refused train 25b's top at pre-push with
@@ -186,6 +201,55 @@ when its own pre-push judgement passed, not when it is committed:
   first. When it failed, prefer re-running its failed job over the manual apply the rule
   keeps for a workflow that cannot (`project.the-projection-is-applied-at-landing`), so the
   records keep one writer; once it is green, the seat re-runs the pull request's failed job.
+- **A seat that will close hands its gated stages to a detached carrier, which holds the seat.**
+  A background task of an agent session dies with the session, and the session's scratchpad
+  can be cleared. A seat that leaves work in flight (a top waiting for its validate, then the
+  release stages) writes those stages as one bash script, never an inline zsh loop: zsh does
+  not split an unquoted `$ids`, so `for r in $ids` runs once with the whole list (write the
+  list out, or use an array; curated note s-20261203153446-8fc7-b6b6450aa769). The script
+  lives outside every worktree (for example under `~/.cache/<seat>/`) and runs in its own
+  session (Python's `subprocess` with `start_new_session=True`; macOS has no `setsid`). It
+  writes its stage to a `STATE` file and every act to an append-only log, gates each stage on
+  what the forge says, and on anything it does not recognise writes `STOPPED: <reason>` and
+  exits; restarted, it resumes at its stage. A seat is only its exclusive mesh claim (clause
+  1 of `project.the-cooperation-model-is-the-owners-word`), so the carrier holds and beats the
+  landing claim (`majordomus mesh claim`, `majordomus mesh beat --phase`) and stops before any
+  merge once it has lost it. The handover names its pid, its `STATE` file, its log and the
+  manual procedure for a stop. Train 28c (#3225) landed through such a carrier 25 hours after
+  its seat's session handed over, holding no claim, which this bullet no longer allows
+  (curated note s-20261203153446-8fc7-1fb19248f4e1). It stands in for I3913, which makes the
+  executor itself the service that outlives sessions.
+- **When the forge stops scheduling.** Met while landing 28c after GitHub's Actions outage of
+  2026-12-02 (curated note s-20261203153446-8fc7-e569e32393d2; I4972 makes it the
+  executor's):
+  - A `gh run rerun --failed` can be accepted and never queued; cancel and force-cancel then
+    answer HTTP 409 "has not yet queued". A push can start no validate run at all.
+  - A label starts a fresh run, because `validate.yml` listens for `labeled`, but only on a
+    head with no completed verdict: `scripts/ci/carried-verdict` carries that verdict for any
+    label but `ci:full` and `hold`, and `ci:full` is not a label on the forge. Re-adding a
+    label that is already there fires no event, so remove it and add it again
+    (`gh pr edit <n> --remove-label ci-rerun`, then `--add-label ci-rerun`). Never on a pull
+    request labelled `ci:yielded`: the release path re-requests those.
+  - Give a rerun 15 minutes to queue and a push 5 minutes to start a run before acting.
+  - A run that a cancel did not end is force-cancelled only when it is your own run, one per
+    command, never another session's run on a current head
+    (`gh api -X POST repos/<owner>/<repo>/actions/runs/<id>/force-cancel`;
+    `project.an-expedited-landing-is-the-owners-word`).
+  - A master run is rerun once it has completed (`gh run rerun <id> --failed`), not
+    cancelled: master's own verdict is what a release reads.
+- **A red that is not the head's is rerun; every other red is the head's.** Before rerunning a
+  failed run, classify each of its failed jobs: a lost runner (its only failure annotations
+  are `exit code 143`, "lost communication with the server", "runner has received a shutdown
+  signal" or "The operation was canceled"); a named flake with an open issue (case 4007,
+  I4969; mesh-lab `cli_verify`, I4970); a job that passed on another run of the same head sha
+  (`gh run list --workflow validate --commit <sha>`, then each run's jobs); or a fan-in
+  (`evidence`, `suite`, `ci`) that failed only because one of those did. `gh run rerun
+  --failed` reruns every failed job, so use it only when every failed job is in one of these
+  classes, and say which class each was; anything else is a defect of the head. On 28c's run
+  47054181360, `rust (2)` lost its runner (exit 143), `evidence` then failed with exit 12 for
+  want of the crate measurement, `mesh-lab` flaked and `ci` failed as the aggregate; the rerun
+  passed. Case 3021 failing under the local pre-push load (I4971) is a push to retry, not a
+  CI class (curated note s-20261203153446-8fc7-976d2dc55281).
 - Stack the second validating top on the first top's head, not on master. Two tops judged
   side by side on master are one slot: when train P (#2855) landed at 02:53:53Z on
   2026-11-05, train 19c (#2918) went DIRTY on the forge at once, because derived files that
@@ -232,6 +296,15 @@ and `result.json` as the run's artifact. The release seat's report of a release 
 probe's lines and the screenshot (I4530); a `FAIL` names both sides, and the next act is on
 the source — the record that has not landed, the pages that read the tree's records only —
 never on the picture.
+
+The bar is the owner's, in his words of 2026-12-03: "co neni integrated na main/master
+deployed na web, verified using playwright a testy, tak neexistuje" — what is not on master,
+deployed to the web and verified there in a real browser and by the tests does not exist
+(curated note s-20261203153446-8fc7-75217dbdd565). A feature's existence is computed, not
+claimed (`majordomus delivery report`, ADR 0071), so report a change as delivered only when
+its delivery says so, and report anything short of that as PARTIAL with the missing stage
+named. Until I4974 lands, `publicly_verified` reads the served commit and not the feature's
+page in a browser, so the report also carries a real-browser look at that page.
 
 ### 6. Close the loop
 

@@ -1,0 +1,29 @@
+id: I4969
+milestone: ci-critical-path
+title: "Case 4007 measures an idle server's life from before it starts, with a sub-second clock"
+slug: case-4007-measures-idle-life-from-the-start
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "test/cases/4007_an_idle_server_leaves_by_itself.sh takes the moment its first section starts before it starts the server, reads it with a clock finer than a second (bash's EPOCHREALTIME, which every runner of the suite has), and judges 'the server left before its idle life' against the server's own logged idle line rather than the whole seconds the test counted after the address appeared."
+why: "On 2026-12-02 the suite shard of train 28c's validate run 46855454758 failed only on case 4007 with 'the server left before its idle life', and the next runs of a tree whose diff to the idle logic was empty passed it. Section 1 takes `began=$(date +%s)` after `start` returns, and `start` polls up to 30 s for the address while the server's three-second idle clock is already running; the whole-second clock then truncates up to one more second. On a loaded runner the server can leave three seconds after it started and less than three counted seconds after `began`, so the case refuses a correct server. The landing seat's carrier had to name it as a known flake (FLAKY_CASES) before a rerun; the rerun of that run then never queued after the Actions outage, and a fresh run had to be started."
+current_state: "Section 1 sets `began=\"$(date +%s)\"` after `start machine 3` and refuses when `$(date +%s) - began` is under 3; the same whole-second arithmetic bounds `gone_within`."
+desired_state: "The lower bound is measured from before the server starts, in sub-second time, and a refusal prints the measured interval and the server's log tail, so a red run says which bound it crossed and by how much."
+scope:
+  - "test/cases/4007_an_idle_server_leaves_by_itself.sh"
+  - ".ai/repo/project/issues/I4969.yaml"
+non_scope:
+  - "The server's idle logic (apps/majordomus-cli/src/commands/serve.rs, server.rs)"
+  - "Raising the case's bounds to absorb runner load"
+depends_on: []
+serves: []
+acceptance_criteria:
+  - "Case 4007 takes its section-1 start before the server is started and measures with EPOCHREALTIME; a refusal names the measured interval in milliseconds and prints the server's log tail"
+  - "With the runner loaded (the case run with MJ_TEST_JOBS at the core count beside a busy loop), case 4007 passes 20 runs of 20 on a correct server"
+  - "A server stubbed to leave after one second is still refused by section 1"
+validation:
+  - "MJ_TEST_JOBS=1 bash test/run.sh 4007_an_idle_server_leaves_by_itself"
+evidence_required:
+  - "case_4007_measures_idle_life_from_the_start"
+created_at: 2026-12-03
+updated_at: 2026-12-03
