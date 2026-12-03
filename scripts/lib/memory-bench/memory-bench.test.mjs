@@ -21,7 +21,7 @@ import { EMPTY_ANSWER, judgeMessage, loadPrompts, synthesisMessage } from './pro
 import { factRecord, objectsOf, structuredMajordomusSystem } from './structured.mjs';
 import { claudeArgs, fakeTransport, pool, usageOf, claudeTransport } from './llm.mjs';
 import { runSuite } from './run.mjs';
-import { budgetSummary, buildReport, classify, renderMarkdown } from './report.mjs';
+import { adapterLabel, budgetSummary, buildReport, classify, renderMarkdown } from './report.mjs';
 import { executableIdentity, portablePath, portableText } from './identity.mjs';
 import {
   bestMajordomus, designOf, headline, pageData, renderPage, reproduce, splitwiseHeadline, wholeHistory,
@@ -709,6 +709,18 @@ test('the report compares every adapter pair inside one cohort and never across 
   const report = buildReport(runs.slice(0, 2), methodology);
   assert.deepEqual(report.paired.comparisons.map((c) => `${c.a}-${c.b}`), ['a-b']);
   assert.match(renderMarkdown(report), /### Paired differences \(95% interval\)[\s\S]*`a` \| `b` \| 4 \/ 12/);
+  // a report over two versions names the older version's rows and comparisons, never merges them
+  const v2 = (r) => ({ ...r, methodology_version: 2, run_id: `${r.run_id}-v2` });
+  const mixed = buildReport([...runs.slice(0, 2), v2(runs[0]), v2(runs[1])],
+    { ...methodology, version: 2 });
+  assert.deepEqual(mixed.results.map((r) => r.label).sort(), ['a', 'a (v1)', 'b', 'b (v1)']);
+  assert.deepEqual(mixed.paired.comparisons.map((c) => `${c.a}-${c.b}@${c.methodology_version}`),
+    ['a (v1)-b (v1)@1', 'a-b@2']);
+  assert.equal(adapterLabel({ adapter: { name: 'x' } }, 3), 'x (v?)');
+  assert.equal(adapterLabel({ adapter: { name: 'x' }, methodology_version: 3 }, 3), 'x');
+  assert.equal(adapterLabel({ adapter: { name: 'x' }, methodology_version: 2 }), 'x');
+  assert.equal(pairedComparisons([{ ...runs[0], methodology_version: undefined }, { ...runs[1], methodology_version: undefined }], { iterations: 5 })
+    .comparisons[0].methodology_version, null);
 });
 
 test('the seeded generator is reproducible and uniform enough to resample', async () => {
@@ -822,7 +834,7 @@ if (a[0] === 'knowledge' && a[1] === 'recall') {
     run.reads.forEach((x) => { x.trace = { budget: { tokens: 64, used: 10, fits }, rungs }; });
     return run;
   };
-  const methodology = { version: 2, taxonomy_baseline: 'x', dataset: { repository: 'r', url: 'u', commit: 'c' }, published: [] };
+  const methodology = { version: 1, taxonomy_baseline: 'x', dataset: { repository: 'r', url: 'u', commit: 'c' }, published: [] };
   const md = renderMarkdown(buildReport([traced('recall', true, { 'fits-budget': 2 }),
     traced('plain', undefined, undefined)], methodology));
   assert.match(md, /### Token budget/);
@@ -1058,4 +1070,37 @@ test('a declared held-out half is reported apart, and headlines Splitwise', asyn
   assert.match(sh, /2 scenarios the design did not study; design half/);
   assert.doesNotMatch(renderPage({ ...report, results: [e2e, { ...sw, partitions: undefined }] }),
     /held-out half/);
+});
+
+// ---------------------------------------------------------------- question forms
+
+test('a question form is read from its text, first pattern wins, and the report breaks down by it', async () => {
+  const { questionForm, QUESTION_FORMS } = await import('./forms.mjs');
+  assert.deepEqual(QUESTION_FORMS.map(([f]) => f), ['count', 'aggregate', 'yes-no', 'lookup']);
+  assert.equal(questionForm('How many outings did Bob join?'), 'count');
+  assert.equal(questionForm('What is the number of members?'), 'count');
+  assert.equal(questionForm('What is the balance of Carol?'), 'aggregate', 'aggregate before lookup');
+  assert.equal(questionForm('How much did Dave spend?'), 'aggregate');
+  assert.equal(questionForm('Does Erin owe anything?'), 'aggregate', 'aggregate before yes-no');
+  assert.equal(questionForm('Is Frank in the group?'), 'yes-no');
+  assert.equal(questionForm('Who paid for pizza?'), 'lookup');
+  assert.equal(questionForm('List the members.'), 'other');
+  assert.equal(questionForm(undefined), 'other');
+  const run = pairedRun('a', (k, s) => s === 0, { scenarios: 2, perScenario: 2 });
+  run.reads[0].query = 'Who paid?';
+  run.reads[1].query = 'How many outings?';
+  run.reads[2].query = 'Who paid?';
+  run.reads[3].query = 'Name them.';
+  const report = buildReport([run], { version: 1, taxonomy_baseline: 'x',
+    dataset: { repository: 'r', url: 'u', commit: 'c' }, published: [] });
+  const bf = report.results[0].by_form;
+  assert.deepEqual(Object.keys(bf).sort(), ['count', 'lookup', 'other']);
+  assert.deepEqual([bf.lookup.reads, bf.lookup.accuracy_all_reads], [2, 0.5]);
+  const md = renderMarkdown(report);
+  assert.match(md, /### By question form \(accuracy, errors wrong; read from the question text after the runs\)/);
+  assert.match(md, /\| `a` \| 100\.00% \(1\) \| 50\.00% \(2\) \| 0\.00% \(1\) \|/);
+  const noForms = structuredClone(report);
+  noForms.results[0].by_form = { lookup: bf.lookup };
+  noForms.results.push({ ...noForms.results[0], label: 'b', by_form: undefined });
+  assert.match(renderMarkdown(noForms), /\| `b` \| n\/a \|/);
 });
