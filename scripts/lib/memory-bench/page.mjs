@@ -140,14 +140,14 @@ function splitwiseNote(h) {
     ? `; ${sw.scenarios} scenarios the design did not study${sw.strength === 'weak'
       ? ' (their earlier failures were seen, so only weakly held out)' : ''}; design half ${pct(sw.design)}, all ${pct(sw.all)}`
     : '';
-  return `${sw.runs} run(s)${errored}${halves}; xmemory published ${pct(h.xmemory.accuracy, 1)}`;
+  return `${sw.runs} run(s)${errored}${halves}; xmemory reported ${pct(h.xmemory.accuracy, 1)}, not reproduced here`;
 }
 
 function tiles(h) {
   const ms = (x) => (x == null ? 'not measured' : `${Math.round(x).toLocaleString('en-US')} ms`);
   return [
     tile('End-to-end F1', h.e2e ? `${(h.e2e.f1 * 100).toFixed(2)} %` : 'not measured',
-      h.e2e ? `${h.e2e.sd == null ? 'spread not measured' : `± ${(h.e2e.sd * 100).toFixed(2)} pt`} over ${h.e2e.runs} run(s)${h.e2e.budget && h.e2e.fits != null ? `; ${pct(h.e2e.fits, 0)} of the questions fit ${h.e2e.budget} tokens whole` : ''}; xmemory published ${pct(h.xmemory.f1)}` : '', true),
+      h.e2e ? `${h.e2e.sd == null ? 'spread not measured' : `± ${(h.e2e.sd * 100).toFixed(2)} pt`} over ${h.e2e.runs} run(s)${h.e2e.budget && h.e2e.fits != null ? `; ${pct(h.e2e.fits, 0)} of the questions fit ${h.e2e.budget} tokens whole` : ''}; xmemory reported ${pct(h.xmemory.f1)}, not reproduced here` : '', true),
     tile(h.splitwise?.held_out
       ? `Splitwise accuracy, ${h.splitwise.strength === 'weak' ? 'weakly ' : ''}held-out half`
       : 'Splitwise accuracy',
@@ -166,6 +166,15 @@ function publishedTables(report) {
 </table></div>`).join('\n');
 }
 
+const METRIC_WORDS = { f1: 'F1', accuracy: 'accuracy' };
+const tokensOf = (report, label) => report.results.find((r) => labelOf(r) === label)?.budget?.tokens ?? null;
+const budgetWords = (t) => (t == null ? 'no budget' : `${t} tokens`);
+// two adapters that ran under different token budgets are not compared at equal cost
+export function unequalBudgets(report, a, b) {
+  const [ta, tb] = [tokensOf(report, a), tokensOf(report, b)];
+  return ta === tb ? '' : ` (unequal budgets, ${budgetWords(ta)} and ${budgetWords(tb)})`;
+}
+
 const pp = (x) => `${x >= 0 ? '+' : '\u2212'}${Math.abs(100 * x).toFixed(2)}\u00a0pp`;
 
 // The paired differences the report computed, as a table per suite; the page computes none.
@@ -173,10 +182,15 @@ function pairedTable(report) {
   const p = report.paired;
   if (!p || !p.comparisons.length) return '<p class="text-sm">No paired comparison: no two adapters ran one cohort.</p>';
   const band = (m) => (m.ci ? `${pp(m.difference)} [${pp(m.ci[0])}, ${pp(m.ci[1])}]` : `${pp(m.difference)}`);
-  const reading = (c) => (!c.f1.ci ? c.interval : !c.f1.excludes_zero ? 'no measured difference'
-    : `${c.f1.difference > 0 ? c.a : c.b} higher`);
+  const reading = (c) => {
+    const key = PRIMARY[c.suite];
+    const m = c[key];
+    const said = !m?.ci ? c.interval : !m.excludes_zero ? `no measured difference in ${METRIC_WORDS[key]}`
+      : `${m.difference > 0 ? c.a : c.b} higher in ${METRIC_WORDS[key]}`;
+    return said + unequalBudgets(report, c.a, c.b);
+  };
   const rows = p.comparisons.map((c) => `<tr class="border-b border-[var(--mj-line)]"><td class="py-2 pr-3">${esc(c.suite.replace(/_/g, '-'))}</td><td class="py-2 pr-3"><code>${esc(c.a)}</code> − <code>${esc(c.b)}</code></td><td class="py-2 pr-3 text-right num">${c.scenarios} / ${c.reads}</td><td class="py-2 pr-3 text-right num">${esc(band(c.f1))}</td><td class="py-2 pr-3 text-right num">${esc(band(c.accuracy))}</td><td class="py-2">${esc(reading(c))}${c.interval && c.interval.startsWith('coarse') ? ` <span class="text-[var(--mj-muted)]">(${esc(c.interval)})</span>` : ''}</td></tr>`).join('');
-  return `<p class="pb-2 text-sm text-[var(--mj-muted)]">A minus B on the reads both answered (a read either side never answered is left out of both, and not counted); each read averaged over its runs, then a percentile bootstrap over scenarios (${esc(p.iterations)} resamples, seed ${esc(p.seed)}, ${Math.round(100 * p.confidence)}% interval). An interval that covers zero is no measured difference.</p>
+  return `<p class="pb-2 text-sm text-[var(--mj-muted)]">A minus B on the reads both answered (a read either side never answered is left out of both, and not counted); each read averaged over its runs, then a percentile bootstrap over scenarios (${esc(p.iterations)} resamples, seed ${esc(p.seed)}, ${Math.round(100 * p.confidence)}% interval). The reading uses the suite's primary metric (micro F1 end-to-end, accuracy on Splitwise); an interval that covers zero is no measured difference.</p>
 <div class="scroll"><table class="w-full text-sm"><thead><tr class="border-b border-[var(--mj-line)] text-left"><th class="py-2 pr-3">suite</th><th class="py-2 pr-3">A − B</th><th class="py-2 pr-3 text-right">scenarios / reads</th><th class="py-2 pr-3 text-right">micro F1</th><th class="py-2 pr-3 text-right">accuracy</th><th class="py-2">reading</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
@@ -191,10 +205,19 @@ function provenance(report) {
     ['Synthesis model', llm.synthesis_model],
     ['Judge model', llm.judge_model],
     ['Methodology', `version ${report.methodology_version}`],
-    ['Runs counted', String(report.results.reduce((n, r) => n + r.run_count, 0))],
+    ['Runs counted', runsByVersion(report)],
     ['Fake runs excluded', String(report.excluded_fake_runs)],
   ];
   return rows.map(([k, v]) => `<tr class="border-b border-[var(--mj-line)]"><th class="py-2 pr-4 text-left font-medium align-top">${esc(k)}</th><td class="py-2"><code>${esc(v)}</code></td></tr>`).join('');
+}
+
+// The runs of the stated version, and those of earlier ones, which the page reports apart.
+export function runsByVersion(report) {
+  const v = report.methodology_version;
+  const count = (keep) => report.results.filter(keep).reduce((n, r) => n + r.run_count, 0);
+  const here = count((r) => r.methodology_version === v);
+  const other = count((r) => r.methodology_version !== v);
+  return `${here} under version ${v}${other ? `, ${other} under other versions, reported apart` : ''}`;
 }
 
 // The JSON the client reads, with nothing that could close the script element it sits in.
@@ -227,6 +250,9 @@ const FORM_WORDS = { lookup: 'lookups', count: 'counts', aggregate: 'aggregates 
 // "not measured", never estimated, and each paragraph carries the figures it rests on.
 
 const labelOf = (r) => r.label || r.adapter.name;
+// reads per run when every run read as many, else the pooled count said as such
+const readsPerRun = (r) => (r.pooled.reads % r.run_count === 0
+  ? `${r.pooled.reads / r.run_count} reads each` : `${r.pooled.reads} reads pooled`);
 const runsOf = (r) => `${r.run_count} run${r.run_count === 1 ? '' : 's'}`;
 const ms = (x) => (x == null ? 'not measured' : `${Math.round(x).toLocaleString('en-US')} ms`);
 const usd = (x) => (x == null ? 'not measured' : `$${x.toFixed(4)}`);
@@ -317,6 +343,7 @@ export function budgetCurves(report, suite) {
     budgets: [...new Set(rows.map((r) => r.budget.tokens))].sort((a, b) => a - b),
     series: [...series.values()].sort((a, b) => byCodeUnit(a.name, b.name)),
     ceiling: ceiling ? ceiling[key].mean : null,
+    ceiling_label: versions.size > 1 && ceiling ? `full history (v${versionOf(ceiling)})` : 'full history',
     published: published(report, suite, 'xmemory'),
   };
 }
@@ -324,11 +351,11 @@ export function budgetCurves(report, suite) {
 // Every paired comparison in which a Majordomus adapter is measured below a baseline that
 // retrieves (full history is the ceiling, not a rival; Majordomus against itself is a sweep):
 // the benchmark has to be able to say so, and the page says it in words.
-export function measuredWorse(report) {
+export function measuredWorse(report, metric = null) {
   const kind = new Map(report.results.map((r) => [labelOf(r), r.adapter.kind]));
   const out = [];
   for (const c of report.paired?.comparisons ?? []) {
-    const key = PRIMARY[c.suite];
+    const key = metric ?? PRIMARY[c.suite];
     for (const [mine, other] of [[c.a, c.b], [c.b, c.a]]) {
       if (kind.get(mine) !== 'majordomus' || kind.get(other) !== 'baseline' || other === 'full-history') continue;
       const m = pairedOf(report, c.suite, mine, other, key);
@@ -369,7 +396,7 @@ export function story(full) {
     const b = e.budget?.tokens ?? null;
     const bm = b ? bySuite(report, 'end_to_end').find((r) => r.adapter.name === `bm25@${b}`) ?? null : null;
     const pair = bm ? pairedOf(report, 'end_to_end', labelOf(e), labelOf(bm), 'f1') : null;
-    const parts = [`Majordomus (${labelOf(e)}) scores ${pct(e.f1.mean)} micro F1 on the end-to-end suite, over ${runsOf(e)} of ${e.pooled.reads} reads.`];
+    const parts = [`Majordomus (${labelOf(e)}) scores ${pct(e.f1.mean)} micro F1 on the end-to-end suite, over ${runsOf(e)} of ${readsPerRun(e)}.`];
     if (b) parts.push(`It hands the model at most ${b} tokens per question; ${pct(e.budget.fits_budget_share, 0)} of the questions fit whole into that budget, because a scenario's history is small.`);
     if (ceil) {
       const vs = versusCeiling(report, e, ceil);
@@ -440,11 +467,16 @@ export function story(full) {
   }
 
   const worse = measuredWorse(report);
+  // the same losses under F1 everywhere, so a loss only F1 measures on Splitwise is not hidden
+  const worseF1 = measuredWorse(report, 'f1');
+  const lossWords = (w) => `${w.mine} against ${w.other} on ${words(w.suite)}, ${METRIC_WORDS[w.metric]} ${band(w)}${unequalBudgets(report, w.mine, w.other)}`;
+  const f1Only = worseF1.filter((w) => !worse.some((x) => x.suite === w.suite && x.mine === w.mine && x.other === w.other));
+  const f1Note = f1Only.length ? ` Under micro F1 on every suite, ${worseF1.length} do, adding ${f1Only.slice(0, 3).map(lossWords).join('; ')}.` : '';
   out.push({ id: 'worse', title: 'Where Majordomus is measured worse',
     text: worse.length
-      ? `${worse.length} paired comparison${worse.length === 1 ? ' finds' : 's find'} a Majordomus adapter below a retrieving baseline, with an interval that excludes zero. The largest: ${worse.slice(0, 3).map((w) => `${w.mine} against ${w.other} on ${words(w.suite)}, ${band(w)}`).join('; ')}. Every comparison, gains and losses alike, is in the table further down.`
-      : 'No paired comparison finds a Majordomus adapter below a retrieving baseline with an interval that excludes zero. Every comparison is in the table further down.',
-    data: worse.slice(0, 8).map((w) => [`${w.mine} − ${w.other} (${words(w.suite)})`, band(w)]) });
+      ? `Under each suite's primary metric (micro F1 end-to-end, accuracy on Splitwise), ${worse.length} paired comparison${worse.length === 1 ? ' finds' : 's find'} a Majordomus adapter below a retrieving baseline, with an interval that excludes zero. The largest: ${worse.slice(0, 3).map(lossWords).join('; ')}.${f1Note} Every comparison, gains and losses alike, is in the table further down.`
+      : `Under each suite's primary metric, no paired comparison finds a Majordomus adapter below a retrieving baseline with an interval that excludes zero.${f1Only.length ? ` Under micro F1 on every suite, ${worseF1.length} do: ${f1Only.slice(0, 3).map(lossWords).join('; ')}.` : ''} Every comparison is in the table further down.`,
+    data: [...worse, ...f1Only].slice(0, 8).map((w) => [`${w.mine} − ${w.other} (${words(w.suite)}, ${METRIC_WORDS[w.metric]})`, band(w)]) });
 
   const fail = [e, swRow].filter(Boolean);
   out.push({ id: 'failures', title: 'Why reads fail',
@@ -848,7 +880,7 @@ function renderBudget() {
   let mi = 0, bi = 0;
   const colours = order.map((m) => (m ? t.pal[[0, 6, 4, 7][mi++ % 4]] : t.pal[[2, 3, 5][bi++ % 3]]));
   const marks = [];
-  if (cv.ceiling != null) marks.push({ yAxis: cv.ceiling, name: 'full history', lineStyle: { type: 'dashed', color: t.ink }, label: { formatter: 'full history ' + fmt(cv.ceiling), color: t.ink, position: 'insideEndTop' } });
+  if (cv.ceiling != null) marks.push({ yAxis: cv.ceiling, name: cv.ceiling_label, lineStyle: { type: 'dashed', color: t.ink }, label: { formatter: cv.ceiling_label + ' ' + fmt(cv.ceiling), color: t.ink, position: 'insideEndTop' } });
   if (cv.published != null) marks.push({ yAxis: cv.published, name: 'xmemory (published)', lineStyle: { type: 'dotted', color: t.muted }, label: { formatter: 'xmemory, published ' + fmt(cv.published), color: t.muted, position: 'insideStartTop' } });
   const series = cv.series.map((s, i) => ({ name: s.name, type: 'line', symbolSize: 10,
     lineStyle: { width: order[i] ? 3 : 2, type: order[i] ? 'solid' : 'dashed', color: colours[i] },
