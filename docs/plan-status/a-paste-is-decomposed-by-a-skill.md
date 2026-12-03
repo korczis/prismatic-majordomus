@@ -46,4 +46,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3400` | shares site/data/generated/skills.json with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3400` | shares .ai/repo/skills with I4918; they may not run concurrently |
 | WARN | `scope_conflict` | `I3400` | shares site/content/skills with I4962; they may not run concurrently |
+| WARN | `scope_conflict` | `I3400` | shares test/cases/391_skills_are_proven_capabilities.sh with I4967; they may not run concurrently |
+| WARN | `scope_conflict` | `I3400` | shares test/cases/391_skills_are_proven_capabilities.sh with I4968; they may not run concurrently |
 | WARN | `scope_conflict` | `I3400` | shares test/cases/391_skills_are_proven_capabilities.sh with I4974; they may not run concurrently |

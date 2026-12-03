@@ -1,0 +1,32 @@
+id: I4967
+milestone: ci-critical-path
+title: "The before-push plan runs intent-check and names every selected gate it leaves out, whatever its job, so a record CI refuses in seconds is never pushed as 'nothing CI would find here first'"
+slug: the-push-runs-intent-check
+priority: p1
+profile: implementation
+parallel_safe: true
+serves: []
+objective: "`scripts/ci/run-plan --before-push` runs intent-check whenever the plan selects it, as it already runs the rust job's formatter and version-surface (I4570), and prints one `left out` line for every selected gate it does not run, including the gates of the rust jobs, so its closing verdict never claims more than it judged."
+why: "On 2026-12-02 the branch plan/an-offloaded-derive-returns-what-it-derived (pull request 3395, record I4955) passed the pre-push hook: 31 gates and 233 cases, 'nothing CI would find here first'. CI's rust (3) job then failed intent-check in seconds (`FAIL issue_without_purpose I4955: is under milestone a-session-proceeds-through-the-mesh ... but serves none of its criteria`). It ran plan-record-cases for about 50 more minutes and then cancelled its own run (I2664), so the run read as cancelled rather than red, and the author took it for a cancellation twice (job 143599774810 of run 46865046487, job 144193490087 of run 47085632143). Run 47074322792 shows the same pattern (`FAIL serves_outside_milestone I4949`). The plan-record shape selects intent-check (.ai/repo/ci/gates.yaml, shape plan-record), but the before-push candidates loop reads only gates of the jobs structure and structure-b. intent-check belongs to the rust job, so it is neither run nor named as left out. The script's own header says 'Every gate left out prints one line naming it and why'."
+current_state: "At origin/master c18a071e44b the before-push plan selects its candidates with `.job == \"structure\" or .job == \"structure-b\"` and adds only rust-fmt and version-surface from the rust job (I4570). intent-check (`bin/majordomus-cli intent validate`, about 10 s) is skipped without a line, and the closing verdict reads 'nothing CI would find here first'."
+desired_state: "A record change that `majordomus intent validate` refuses is refused by the pre-push hook with intent-check's finding and the record it names. Every gate the plan selects and the push does not run is listed with its job and the reason, and the verdict names the jobs it did not judge."
+scope:
+  - ".ai/repo/project/issues/I4967.yaml"
+  - "scripts/ci/run-plan"
+  - ".ai/repo/ci/gates.yaml"
+  - "test/cases"
+non_scope:
+  - "Stopping the rust lane at its first failed gate on a pull request, which would save the ~45 runner-minutes a red intent-check waits for plan-record-cases; that is a change to the CI lane, not to the push."
+  - "clippy, the crate's tests and plan-record-cases, which stay CI's"
+depends_on: []
+acceptance_criteria:
+  - "A case gives an issue under an intent-realised milestone no serves entry, and the before-push plan fails intent-check naming the issue, where master's plan exits 0"
+  - "A case selects a gate of the rust job that the push does not run, and the before-push plan prints a left-out line naming that gate and its job"
+  - "With every selected gate judged and passing, the verdict line is unchanged; with any left out, it names the jobs CI still judges"
+validation:
+  - "bash test/run.sh <the new cases>"
+  - "bash test/run.sh 4570_a_push_owes_the_crates_formatter_and_version_gate"
+evidence_required:
+  - test
+created_at: 2026-12-03
+updated_at: 2026-12-03

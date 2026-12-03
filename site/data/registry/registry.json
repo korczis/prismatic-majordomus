@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "1be07b984f498143d0e83962bdf281af31c3d79c3d5fbd6ce477700fd88927b9",
+    "fingerprint": "54914cb5aa95f9d3cca7340f9640eb6c2a8cb964b874834b4343b1f45a873c2e",
     "summary": {
-      "total": 4351,
+      "total": 4357,
       "builtin": 240,
-      "declarative": 4111,
+      "declarative": 4117,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4111
+        "resource": 4117
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4121
+        "implemented": 4127
       },
       "mcp_tools": 220,
-      "mcp_resources": 4169,
+      "mcp_resources": 4175,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1448,
+        "capabilities": 1450,
         "capability_ids": []
       },
       {
@@ -102046,7 +102046,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 276,
+        "capabilities": 279,
         "capability_ids": []
       },
       {
@@ -102602,7 +102602,7 @@
         "title": "session",
         "description": "Declarative objects of kind 'session' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 95,
+        "capabilities": 96,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "10a32f669526b717ebde2114446cd3868405b84d61fc398bb079fa802279a66d",
+    "fingerprint": "b17a03d2e78ab44fe8544eea4944e2bc9bf486eca8c4a4145f72b7d2318d5a58",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,8 +102809,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1448,
-      "knowledge": 276,
+      "issue": 1450,
+      "knowledge": 279,
       "mesh-declaration": 1,
       "milestone": 122,
       "moment": 38,
@@ -102820,7 +102820,7 @@
       "release-record": 46,
       "rule": 194,
       "scope": 1,
-      "session": 95,
+      "session": 96,
       "skill": 11,
       "taxonomy": 10,
       "test": 735,
@@ -110519,7 +110519,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160890
+        "bytes": 161322
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130461,6 +130461,28 @@
         "bytes": 3876
       },
       {
+        "uri": "majordomus://issue/I4967",
+        "kind": "issue",
+        "identity": "I4967",
+        "title": "The before-push plan runs intent-check and names every selected gate it leaves out, whatever its job, so a record CI refuses in seconds is never pushed as 'nothing CI would find here first'",
+        "description": "`scripts/ci/run-plan --before-push` runs intent-check whenever the plan selects it, as it already runs the rust job's formatter and version-surface (I4570), and prints one `left out` line for every selected gate it does not run, including the gates of the rust jobs, so its closing verdict never claims more than it judged.",
+        "path": ".ai/repo/project/issues/I4967.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3530
+      },
+      {
+        "uri": "majordomus://issue/I4968",
+        "kind": "issue",
+        "identity": "I4968",
+        "title": "The kit judge reads the pages a script writes: Tailwind compiled in the browser by a .mjs or .js page generator is a play_cdn finding",
+        "description": "`majordomus design kit` applies the play_cdn and cdn_flowbite signals to the profile's `scripts` files as well as its `markup` files. A page generator that writes `<script src=.../@tailwindcss/browser...>` into a template literal is then refused like the same line in an HTML file.",
+        "path": ".ai/repo/project/issues/I4968.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3127
+      },
+      {
         "uri": "majordomus://issue/I4969",
         "kind": "issue",
         "identity": "I4969",
@@ -134502,6 +134524,51 @@
         "section": "knowledge",
         "source_class": "candidates",
         "bytes": 1948,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203153533-4938-24030a765d1f",
+        "kind": "knowledge",
+        "identity": "s-20261203153533-4938-24030a765d1f",
+        "title": "a validate run that a branch's own red gate cancels (I2664) reads as cancelled on the PR; read the rust job's log for 'failed:' before calling a branch's CI a cancellation",
+        "description": "Observed as friction about .ai/repo/skills/evolve/SKILL.md in episode s-20261203153533-4938.",
+        "path": ".ai/repo/knowledge/candidates/s-20261203153533-4938-24030a765d1f.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1043,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203153533-4938-5c8faa10fa6b",
+        "kind": "knowledge",
+        "identity": "s-20261203153533-4938-5c8faa10fa6b",
+        "title": "play_cdn is matched only against the markup extensions, so a .mjs page generator that writes a @tailwindcss/browser script tag is not a kit finding",
+        "description": "Observed as defect about share/design/kits/flowbite-pro.yaml in episode s-20261203153533-4938.",
+        "path": ".ai/repo/knowledge/candidates/s-20261203153533-4938-5c8faa10fa6b.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1004,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203153533-4938-bd582fc847ef",
+        "kind": "knowledge",
+        "identity": "s-20261203153533-4938-bd582fc847ef",
+        "title": "run-plan --before-push reads only structure and structure-b gates, so a selected intent-check (rust job) is neither run nor named as left out, and a record CI refuses in seconds is pushed as 'nothing CI would find here first' (PR 3395, I4955 without serves)",
+        "description": "Observed as defect about scripts/ci/run-plan in episode s-20261203153533-4938.",
+        "path": ".ai/repo/knowledge/candidates/s-20261203153533-4938-bd582fc847ef.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1175,
         "tags": [
           "derived",
           "observation"
@@ -141416,6 +141483,17 @@
         "section": "sessions",
         "source_class": "session",
         "bytes": 4959
+      },
+      {
+        "uri": "majordomus://session/s-20261203153533-4938",
+        "kind": "session",
+        "identity": "s-20261203153533-4938",
+        "title": "Session s-20261203153533-4938 on plan/the-push-and-the-kit-judge-see-what-ci-refuses",
+        "description": "Session s-20261203153533-4938 on plan/the-push-and-the-kit-judge-see-what-ci-refuses",
+        "path": ".ai/repo/sessions/20261203T161411Z--s-20261203153533-4938--plan-the-push-and-the-kit-judge-see-what-ci-refuses--e182fab--15c35ac5f0e1e506.md",
+        "section": "sessions",
+        "source_class": "session",
+        "bytes": 2182
       },
       {
         "uri": "majordomus://skill/assess-before-deleting",
@@ -148340,7 +148418,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1448
+      "objects": 1450
     },
     {
       "name": "knowledge",
@@ -148350,7 +148428,7 @@
       "identity": [
         "id"
       ],
-      "objects": 276
+      "objects": 279
     },
     {
       "name": "mesh-declaration",
@@ -148455,7 +148533,7 @@
       "identity": [
         "session_id"
       ],
-      "objects": 95
+      "objects": 96
     },
     {
       "name": "session-context",

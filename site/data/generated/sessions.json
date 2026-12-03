@@ -2,8 +2,23 @@
   "schema": 1,
   "source": ".ai/repo/sessions/",
   "contract": "share/schemas/majordomus/session-record/session-record.v1.schema.json",
-  "count": 95,
+  "count": 96,
   "sessions": [
+    {
+      "session_id": "s-20261203153533-4938",
+      "closed_at": "2026-12-03T16:14:08Z",
+      "started_at": "2026-12-03T15:35:33Z",
+      "outcome": "closed",
+      "branch": "plan/the-push-and-the-kit-judge-see-what-ci-refuses",
+      "path": ".ai/repo/sessions/20261203T161411Z--s-20261203153533-4938--plan-the-push-and-the-kit-judge-see-what-ci-refuses--e182fab--15c35ac5f0e1e506.md",
+      "route": "/sessions/s-20261203153533-4938/",
+      "summary": "# What Happened\n\n2 commit(s) on plan/the-push-and-the-kit-judge-see-what-ci-refuses, c18a071..e182fab:\n\n- 2f4eeb63392 chore(plan): the push runs intent-check, the kit judge reads script-written pages (I4967, I4968)\n- e182fab5c93 chore(site): derive the delivery projection at the branch head\n\n69 file(s) changed since the episode opened.\n\n# Progress Notes\n\nThis episode recorded no checkpoint, so it left no note of its own about what it was doing or why. Everything above and below is derived.\n\nA worker that records progress with `majordomus checkpoint` puts its own words here; one that does not leaves this paragraph.\n\n# Decisions\n\nThis episode recorded no decision. `majordomus decision` is what puts one here and in the durable record; nothing infers one from a diff.\n\n# Open Questions\n\nNone. Nothing on this branch is blocking acceptance.\n\n# Outcome\n\nThe episode ended on a close the provider reported: the window was closed, cleared or logged out of deliberately.\n\nAt the close: on plan/the-push-and-the-kit-judge-see-what-ci-refuses at e182fab, working tree clean.\nNo task was active, so nothing here was measured against a declared scope.\nNothing was left blocking acceptance.\n\n\nComposed by `majordomus session close` from what this episode wrote down and what git and the ledger can prove. Every statement above is one or the other; nothing here is a summary a model was asked for after the fact.",
+      "commits": [
+        "2f4eeb6",
+        "e182fab"
+      ],
+      "changed_files": []
+    },
     {
       "session_id": "s-20261105133225-40b8",
       "closed_at": "2026-11-05T13:55:35Z",

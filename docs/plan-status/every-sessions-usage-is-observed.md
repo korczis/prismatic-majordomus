@@ -96,4 +96,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3299` | shares docs/generated/benchmarks.json with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares docs/generated/benchmarks.json with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares docs/generated/benchmarks.json with I4895; they may not run concurrently |
+| WARN | `scope_conflict` | `I3299` | shares test/cases/83_doctor_budget.sh with I4967; they may not run concurrently |
+| WARN | `scope_conflict` | `I3299` | shares test/cases/83_doctor_budget.sh with I4968; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares test/cases/83_doctor_budget.sh with I4974; they may not run concurrently |

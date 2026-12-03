@@ -26,7 +26,11 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | level | code | subject | message |
 |---|---|---|---|
 | WARN | `scope_conflict` | `I4919` | shares .ai/repo/ci/pages.yaml with I4921; they may not run concurrently |
+| WARN | `scope_conflict` | `I4919` | shares test/cases/4916_a_deploy_refuses_a_tree_over_the_pages_byte_budget.sh with I4967; they may not run concurrently |
+| WARN | `scope_conflict` | `I4919` | shares test/cases/4916_a_deploy_refuses_a_tree_over_the_pages_byte_budget.sh with I4968; they may not run concurrently |
 | WARN | `scope_conflict` | `I4919` | shares .ai/repo/ci/pages.yaml with I4972; they may not run concurrently |
 | WARN | `scope_conflict` | `I4919` | shares test/cases/4916_a_deploy_refuses_a_tree_over_the_pages_byte_budget.sh with I4974; they may not run concurrently |
+| WARN | `scope_conflict` | `I4921` | shares test/cases/2983_the_published_ui_is_the_trunks.sh with I4967; they may not run concurrently |
+| WARN | `scope_conflict` | `I4921` | shares test/cases/2983_the_published_ui_is_the_trunks.sh with I4968; they may not run concurrently |
 | WARN | `scope_conflict` | `I4921` | shares .ai/repo/ci/pages.yaml with I4972; they may not run concurrently |
 | WARN | `scope_conflict` | `I4921` | shares test/cases/2983_the_published_ui_is_the_trunks.sh with I4974; they may not run concurrently |
