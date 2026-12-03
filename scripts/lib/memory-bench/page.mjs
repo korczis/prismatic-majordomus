@@ -88,8 +88,7 @@ export function headline(report) {
   const v = e2e?.methodology_version;
   const sw = bySuite(report, 'splitwise').filter((r) => r.adapter.name === adapter && !wholeHistory(r)
     && r.methodology_version === v).sort((a, b) => byCodeUnit(latest(b), latest(a)))[0] ?? null;
-  const ceiling = bySuite(report, 'end_to_end').filter((r) => r.adapter.name === 'full-history'
-    && r.methodology_version === v).sort((a, b) => b.run_count - a.run_count)[0] ?? null;
+  const ceiling = e2e ? ceilingOf(report, 'end_to_end', e2e) : null;
   const older = e2e && v !== report.methodology_version
     ? ` (measured under version ${v}; version ${report.methodology_version} has no Majordomus result eligible for the headline yet)` : '';
   const f1 = e2e?.f1.mean ?? null;
@@ -99,15 +98,15 @@ export function headline(report) {
   const gap = e2e && ceiling ? (ceiling.f1.mean - f1) * 100 : null;
   let finding = 'Run the suite to measure it.';
   if (e2e && ceiling) {
-    // a loss is named only when the paired test against the ceiling of the same version
-    // measures one, on the metric the gap is stated in
-    const pair = pairedOf(atVersion(report, v), 'end_to_end', labelOf(e2e), labelOf(ceiling), 'f1');
-    const measured = Boolean(pair?.ci && pair.excludes_zero && pair.difference < 0);
+    // a loss or a gain is named only when the paired test against the ceiling of the same
+    // version and setup measures one, on the metric the gap is stated in
+    const vs = versusCeiling(report, e2e, ceiling);
     const fits = e2e.budget?.fits_budget_share;
     const whole = fits != null && e2e.budget?.tokens ? ` ${pct(fits, 0)} of its reads fit the budget whole.` : '';
-    finding = `${adapter}, ${e2e.run_count} run(s)${older}. The full-history ceiling under the same synthesis and judge reaches ${pct(ceiling.f1.mean)}, ${gap.toFixed(2)} points higher`
-      + (measured ? ': a measured loss (the paired interval excludes zero), in what retrieval hands over.'
-        : `, which is no measured loss (${pair?.ci ? 'the paired interval covers zero' : 'no paired comparison'}).`)
+    finding = `${adapter}, ${e2e.run_count} run(s)${older}. The full-history ceiling under the same synthesis and judge reaches ${pct(ceiling.f1.mean)}, ${Math.abs(gap).toFixed(2)} points ${gap >= 0 ? 'higher' : 'lower'}`
+      + (vs.verdict === 'loss' ? ': a measured loss (the paired interval excludes zero), in what retrieval hands over.'
+        : vs.verdict === 'gain' ? ': the adapter is measurably above it (the paired interval excludes zero).'
+          : `, which is no measured difference (${vs.pair ? 'the paired interval covers zero' : 'no paired comparison'}).`)
       + whole;
   } else if (e2e) finding = `${adapter}, ${e2e.run_count} run(s)${older}.`;
   return {
@@ -203,7 +202,7 @@ export function pageData(report) {
   return JSON.stringify({
     published: report.published,
     // a result is named with its build when one was recorded, so two builds never share a row
-    results: report.results.map((r) => ({ ...r, adapter: { ...r.adapter, name: r.label || r.adapter.name } })),
+    results: report.results.map((r) => ({ ...r, adapter: { ...r.adapter, id: r.adapter.name, name: r.label || r.adapter.name } })),
     primary: PRIMARY,
     version: report.methodology_version,
     curves: { end_to_end: budgetCurves(report, 'end_to_end'), splitwise: budgetCurves(report, 'splitwise') },
@@ -235,8 +234,15 @@ const words = (k) => k.replace(/_/g, ' ');
 const newestRun = (r) => [...r.runs].sort(byCodeUnit).at(-1);
 
 // the full-history result of a suite: the one with the most runs, the newest among equals
-function ceilingOf(report, suite) {
-  return bySuite(report, suite).filter((r) => r.adapter.name === 'full-history')
+// Two results share a setup when the same models synthesise and judge over the same dataset.
+const SETUP = (r) => [r.llm?.synthesis_model, r.llm?.judge_model, r.dataset_commit].join('\u0000');
+export const sameSetup = (a, b) => SETUP(a) === SETUP(b);
+
+// The full history a result is measured against: of its own version and setup, when a result
+// is given, so that "under the same synthesis and judge" is true.
+function ceilingOf(report, suite, like = null) {
+  return bySuite(report, suite).filter((r) => r.adapter.name === 'full-history'
+    && (!like || (r.methodology_version === like.methodology_version && sameSetup(r, like))))
     .sort((a, b) => b.run_count - a.run_count || byCodeUnit(newestRun(b), newestRun(a)))[0] ?? null;
 }
 
@@ -256,6 +262,15 @@ export function atVersion(report, v) {
 }
 
 // a paired comparison of two labels, oriented as a minus b on one metric
+// A result against its ceiling, paired on F1 and oriented as the result minus the ceiling:
+// 'loss' or 'gain' only when the interval excludes zero, otherwise 'none'.
+export function versusCeiling(report, r, ceiling) {
+  const m = pairedOf(atVersion(report, r.methodology_version), r.suite, labelOf(r), labelOf(ceiling), 'f1');
+  const pair = m?.ci ? m : null;
+  const verdict = pair && pair.excludes_zero ? (pair.difference < 0 ? 'loss' : 'gain') : 'none';
+  return { pair, verdict };
+}
+
 export function pairedOf(report, suite, a, b, key) {
   const c = report.paired?.comparisons.find((x) => x.suite === suite
     && ((x.a === a && x.b === b) || (x.a === b && x.b === a)));
@@ -347,7 +362,7 @@ export function story(full) {
       ['dataset', `${report.dataset.repository} at ${String(report.dataset.commit).slice(0, 12)}`]] });
 
   const e = bestMajordomus(report, 'end_to_end');
-  const ceil = ceilingOf(report, 'end_to_end');
+  const ceil = e ? ceilingOf(report, 'end_to_end', e) : null;
   if (!e) {
     out.push({ id: 'end-to-end', title: 'End-to-end', text: 'Majordomus has no recorded end-to-end run: not measured.', data: [] });
   } else {
@@ -357,9 +372,10 @@ export function story(full) {
     const parts = [`Majordomus (${labelOf(e)}) scores ${pct(e.f1.mean)} micro F1 on the end-to-end suite, over ${runsOf(e)} of ${e.pooled.reads} reads.`];
     if (b) parts.push(`It hands the model at most ${b} tokens per question; ${pct(e.budget.fits_budget_share, 0)} of the questions fit whole into that budget, because a scenario's history is small.`);
     if (ceil) {
-      const cp = pairedOf(atVersion(report, e.methodology_version), 'end_to_end', labelOf(e), labelOf(ceil), 'f1');
-      const lossWord = cp?.ci && cp.excludes_zero && cp.difference < 0 ? 'a measured loss' : 'not a measured loss';
-      parts.push(`Handing over the whole history scores ${pct(ceil.f1.mean)}, ${((ceil.f1.mean - e.f1.mean) * 100).toFixed(2)} points more: ${lossWord}${cp?.ci ? `, paired ${pp(cp.difference)} [${pp(cp.ci[0])}, ${pp(cp.ci[1])}]` : ', no paired comparison'}.`);
+      const vs = versusCeiling(report, e, ceil);
+      const d = (ceil.f1.mean - e.f1.mean) * 100;
+      const word = { loss: 'a measured loss', gain: 'a measured gain for the adapter', none: 'no measured difference' }[vs.verdict];
+      parts.push(`Handing over the whole history scores ${pct(ceil.f1.mean)}, ${Math.abs(d).toFixed(2)} points ${d >= 0 ? 'more' : 'less'}: ${word}${vs.pair ? `, paired ${pp(vs.pair.difference)} [${pp(vs.pair.ci[0])}, ${pp(vs.pair.ci[1])}]` : ', no paired comparison'}.`);
     }
     if (bm) parts.push(`Plain BM25 held to the same ${b} tokens scores ${pct(bm.f1.mean)}.`);
     if (pair) parts.push(`Paired over the reads both answered, Majordomus minus BM25 is ${band(pair)}: ${reading(pair)}${pair.interval ? ` (${pair.interval})` : ''}.`);
@@ -373,7 +389,7 @@ export function story(full) {
   const h = headline(report);
   const swRow = e ? bySuite(report, 'splitwise').filter((r) => r.adapter.name === e.adapter.name && !wholeHistory(r))
     .sort((a, b) => byCodeUnit(newestRun(b), newestRun(a)))[0] ?? null : null;
-  const swCeil = ceilingOf(report, 'splitwise');
+  const swCeil = swRow ? ceilingOf(report, 'splitwise', swRow) : null;
   const whole = bySuite(report, 'splitwise').find((r) => r.adapter.kind === 'majordomus' && wholeHistory(r)) ?? null;
   if (!h.splitwise || !swRow) {
     out.push({ id: 'splitwise', title: 'Splitwise', text: 'Majordomus has no recorded Splitwise run under the headline adapter: not measured.', data: [] });
@@ -413,8 +429,13 @@ export function story(full) {
       .filter((x) => x.adapter.name === `majordomus-recall-${r.budget?.tokens}` && (!r.build || x.build === r.build))
       .sort((a, b) => byCodeUnit(newestRun(b), newestRun(a)))[0] ?? null;
     const said = structured.map((r) => { const rc = recallAt(r); return `${pct(r.accuracy_all_reads.mean)} at ${r.budget?.tokens ? `${r.budget.tokens} tokens` : 'an unrecorded budget'}${rc ? ` (recall: ${pct(rc.accuracy_all_reads.mean)})` : ''}`; });
+    // by question form, the largest budget that has both breakdowns, beside recall at it
+    const formed = structured.filter((r) => r.by_form && recallAt(r)?.by_form).at(-1) ?? null;
+    const fr = formed ? recallAt(formed) : null;
+    const byForm = formed ? FORM_ORDER.filter((f) => formed.by_form[f] && fr.by_form[f])
+      .map((f) => `${FORM_WORDS[f]} ${pct(formed.by_form[f].accuracy_all_reads)} (recall: ${pct(fr.by_form[f].accuracy_all_reads)})`) : [];
     out.push({ id: 'structured', title: 'Majordomus as a structured store',
-      text: `When a model folds each write into typed objects and Majordomus keeps every object as a record, the same budgeted recall answers ${said.join('; ')} of the Splitwise reads. The fold's model calls are charged to the writes${structured[0].cost?.per_correct_answer_usd != null ? `: ${usd(structured[0].cost.per_correct_answer_usd)} per correct answer at ${structured[0].budget?.tokens} tokens` : ''}.`,
+      text: `When a model folds each write into typed objects and Majordomus keeps every object as a record, the same budgeted recall answers ${said.join('; ')} of the Splitwise reads.${byForm.length ? ` By the form of the question at ${formed.budget.tokens} tokens: ${byForm.join(', ')}.` : ''} The fold's model calls are charged to the writes${structured[0].cost?.per_correct_answer_usd != null ? `: ${usd(structured[0].cost.per_correct_answer_usd)} per correct answer at ${structured[0].budget?.tokens} tokens` : ''}.`,
       data: structured.map((r) => [labelOf(r), pct(r.accuracy_all_reads.mean)]) });
   }
 
@@ -978,7 +999,7 @@ let opener = null;
 function openDrawer(f) {
   opener = document.activeElement;
   $('#drawer-title').textContent = st.adapter + ' · ' + f.read;
-  const items = [['Question', f.query], ['Label', f.label], ['Answer', f.prediction || 'empty'], ['Class', f.class.replace(/_/g, ' ')], ['Categories', (f.categories || []).join(', ')], ['Writes handed over', (f.memories || []).length ? f.memories.join(', ') : 'none'], ['Hallucinated', f.hallucinated ? 'yes' : 'no'], ['Exact in runs', Math.round(f.exact_rate * 100) + ' %'], ['Error', f.error || 'none'], ['Replay', 'scripts/memory-bench.mjs run --suite ' + st.suite + ' --adapter ' + st.adapter + ' --only ' + f.read.split('#')[0]]];
+  const items = [['Question', f.query], ['Label', f.label], ['Answer', f.prediction || 'empty'], ['Class', f.class.replace(/_/g, ' ')], ['Categories', (f.categories || []).join(', ')], ['Writes handed over', (f.memories || []).length ? f.memories.join(', ') : 'none'], ['Hallucinated', f.hallucinated ? 'yes' : 'no'], ['Exact in runs', Math.round(f.exact_rate * 100) + ' %'], ['Error', f.error || 'none'], ['Replay', 'scripts/memory-bench.mjs run --suite ' + st.suite + ' --adapter ' + ((rows().find((r) => r.adapter.name === st.adapter) || { adapter: {} }).adapter.id || st.adapter) + ' --only ' + f.read.split('#')[0] + ' --runs 1 --out "$TMPDIR/memory-bench-replay"']];
   $('#drawer-body').innerHTML = items.map(([k, v]) => '<div><dt class="text-[var(--mj-muted)]">' + esc(k) + '</dt><dd class="font-medium"><code>' + esc(v) + '</code></dd></div>').join('');
   if (window.Drawer && !drawer) drawer = new window.Drawer($('#drawer'), { placement: 'right', backdrop: true, onHide: () => opener && opener.focus() });
   if (drawer) drawer.show(); else $('#drawer').classList.remove('translate-x-full');

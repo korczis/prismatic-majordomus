@@ -23,7 +23,7 @@ import { runSuite } from './run.mjs';
 import { adapterLabel, budgetSummary, buildReport, classify, renderMarkdown } from './report.mjs';
 import { executableIdentity, portablePath, portableText } from './identity.mjs';
 import {
-  atVersion, bestMajordomus, budgetCurves, designOf, GLOSSARY, headline, measuredWorse, pageData, pairedOf, renderPage,
+  atVersion, bestMajordomus, sameSetup, versusCeiling, budgetCurves, designOf, GLOSSARY, headline, measuredWorse, pageData, pairedOf, renderPage,
   reproduce, splitwiseHeadline, story, wholeHistory,
 } from './page.mjs';
 
@@ -552,8 +552,8 @@ test('the page states only what the report derives, and escapes what it embeds',
   const cpair = ceilPair(report);
   const e2eText = (r) => story(r).find((x) => x.id === 'end-to-end').text;
   if (!cpair.f1.excludes_zero) {
-    assert.match(h.finding, /, which is no measured loss \(the paired interval covers zero\)\. \d+.% of its reads fit the budget whole\.$/);
-    assert.match(e2eText(report), /points more: not a measured loss, paired /);
+    assert.match(h.finding, /points higher, which is no measured difference \(the paired interval covers zero\)\. \d+.% of its reads fit the budget whole\.$/);
+    assert.match(e2eText(report), /points more: no measured difference, paired /);
   }
   const lossy = structuredClone(report);
   const lp = ceilPair(lossy);
@@ -562,8 +562,26 @@ test('the page states only what the report derives, and escapes what it embeds',
   assert.match(headline(lossy).finding, /: a measured loss \(the paired interval excludes zero\), in what retrieval hands over\./);
   assert.match(e2eText(lossy), /points more: a measured loss, paired \u2212/);
   const unpaired = { ...report, paired: { comparisons: report.paired.comparisons.filter((c) => c !== cpair) } };
-  assert.match(headline(unpaired).finding, /, which is no measured loss \(no paired comparison\)\./);
-  assert.match(e2eText(unpaired), /points more: not a measured loss, no paired comparison\./);
+  assert.match(headline(unpaired).finding, /, which is no measured difference \(no paired comparison\)\./);
+  assert.match(e2eText(unpaired), /points more: no measured difference, no paired comparison\./);
+  // above its ceiling, with a measured gain: the direction is said, never a loss
+  const above = structuredClone(report);
+  const ab = bestMajordomus(above, 'end_to_end');
+  const abCeil = above.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === 'full-history'
+    && r.methodology_version === ab.methodology_version);
+  abCeil.f1.mean = ab.f1.mean - 0.02;
+  const ap = ceilPair(above);
+  const s2 = ap.a === ab.label ? 1 : -1;
+  ap.f1 = { ...ap.f1, difference: 0.02 * s2, ci: s2 > 0 ? [0.01, 0.03] : [-0.03, -0.01], excludes_zero: true };
+  assert.match(headline(above).finding, /2\.00 points lower: the adapter is measurably above it \(the paired interval excludes zero\)\./);
+  assert.match(e2eText(above), /2\.00 points less: a measured gain for the adapter, paired \+2\.00/);
+  assert.equal(versusCeiling(above, ab, abCeil).verdict, 'gain');
+  // a ceiling under another synthesis or judge is no ceiling of this result
+  const otherJudge = structuredClone(report);
+  otherJudge.results.filter((r) => r.adapter.name === 'full-history').forEach((r) => { r.llm = { ...r.llm, judge_model: 'another' }; });
+  assert.doesNotMatch(headline(otherJudge).finding, /ceiling/);
+  assert.doesNotMatch(e2eText(otherJudge), /Handing over the whole history/);
+  assert.ok(sameSetup(best, best) && !sameSetup(best, { ...best, dataset_commit: 'x' }));
   const uncapped = { ...report, results: report.results.filter((r) => !(r.adapter.name === 'full-history'
     && r.methodology_version === best.methodology_version)) };
   assert.doesNotMatch(headline(uncapped).finding, /ceiling/);
@@ -907,6 +925,18 @@ test('the page keeps versions, builds and kinds apart where the review found the
   const st = story(fx).find((x) => x.id === 'structured');
   assert.ok(st.text.includes(`(recall: ${(sw('majordomus-recall-1024').accuracy_all_reads.mean * 100).toFixed(2)} %)`), st.text);
   assert.ok(renderPage(fx).includes('kind === \'majordomus-assisted\' ? t.pal[6]'));
+  // by question form, the largest structured budget beside recall at the same budget and build
+  const rc1024 = sw('majordomus-recall-1024');
+  const st1024 = fx.results.find((r) => r.adapter.name === 'majordomus-structured-1024');
+  st1024.by_form = { count: { reads: 100, accuracy_all_reads: 0.9 }, aggregate: { reads: 50, accuracy_all_reads: 0.8 } };
+  const stf = story(fx).find((x) => x.id === 'structured').text;
+  assert.ok(rc1024.by_form.count && rc1024.by_form.aggregate);
+  assert.match(stf, /By the form of the question at 1024 tokens: counts 90\.00.%/);
+  assert.ok(stf.includes(`aggregates such as balances 80.00`), stf);
+  assert.ok(stf.includes(`(recall: ${(rc1024.by_form.aggregate.accuracy_all_reads * 100).toFixed(2)}`), stf);
+  delete st1024.by_form;
+  fx.results.filter((r) => /^majordomus-structured/.test(r.adapter.name)).forEach((r) => { delete r.by_form; });
+  assert.doesNotMatch(story(fx).find((x) => x.id === 'structured').text, /By the form of the question/);
 });
 
 const PRIMARY_OF = (suite) => (suite === 'end_to_end' ? 'f1' : 'accuracy');

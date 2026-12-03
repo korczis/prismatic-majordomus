@@ -98,6 +98,10 @@ try {
   await page.locator('#f-rows tr').first().click();
   await page.waitForFunction(() => !document.getElementById('drawer').classList.contains('translate-x-full'));
   if (!/#/.test(await page.textContent('#drawer-title'))) fail('the drawer does not name the read');
+  // the replay command names the adapter as run accepts it, one run, outside the counted runs
+  const replay = await page.evaluate(() => [...document.querySelectorAll('#drawer-body div')]
+    .find((d) => d.querySelector('dt').textContent === 'Replay')?.querySelector('dd').textContent ?? '');
+  if (!/ --adapter [^\s@()]+ --only \S+ --runs 1 --out "\$TMPDIR\/memory-bench-replay"$/.test(replay)) fail(`the replay command is not runnable as is: ${replay}`);
   await page.click('#drawer-close');
 
   await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
