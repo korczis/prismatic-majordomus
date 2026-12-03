@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "b530d300edcc426361dcf711e5f06346f93eed2684eb2d6fd73a835d473660ad",
+    "fingerprint": "c02f23567838a625b3e828743e8473e5353ed2948bb56fd1bde01e196da20e52",
     "summary": {
-      "total": 4252,
+      "total": 4253,
       "builtin": 235,
-      "declarative": 4017,
+      "declarative": 4018,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 4017
+        "resource": 4018
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 4027
+        "implemented": 4028
       },
       "mcp_tools": 219,
-      "mcp_resources": 4075,
+      "mcp_resources": 4076,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1407,
+        "capabilities": 1408,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "a3b615ba24134c88e78f98b3e55b48059e5880171ed5f8b7c856ff5e054b37dc",
+    "fingerprint": "ffc61b58f784d8fa775029b7006c2f21aab4a46275c3da0d331ccff7053ee530",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1407,
+      "issue": 1408,
       "knowledge": 241,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -108563,7 +108563,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 155219
+        "bytes": 155375
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -128086,6 +128086,17 @@
         "bytes": 2296
       },
       {
+        "uri": "majordomus://issue/I4976",
+        "kind": "issue",
+        "identity": "I4976",
+        "title": "430_economics finishes within its 600 s bound on CI while running alone, because its own work is what costs",
+        "description": "Find what 430_economics spends 500-600 s on when it runs alone on a CI runner, and remove that cost at its source, so the case finishes well within its declared 600 s bound without the bound being raised.",
+        "path": ".ai/repo/project/issues/I4976.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2618
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -145254,7 +145265,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1407
+      "objects": 1408
     },
     {
       "name": "knowledge",
