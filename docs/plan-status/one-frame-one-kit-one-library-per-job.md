@@ -49,4 +49,3 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4534` | shares .github/workflows/validate.yml with I4958; they may not run concurrently |
 | WARN | `scope_conflict` | `I4534` | shares .ai/repo/policy.yaml with I4963; they may not run concurrently |
 | WARN | `scope_conflict` | `I4534` | shares .ai/repo/ci/gates.yaml with I4967; they may not run concurrently |
-| WARN | `scope_conflict` | `I4534` | shares .ai/repo/ci/gates.yaml with I4972; they may not run concurrently |

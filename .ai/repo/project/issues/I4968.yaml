@@ -14,7 +14,7 @@ scope:
   - ".ai/repo/project/issues/I4968.yaml"
   - "apps/majordomus-cli/src/design/kit.rs"
   - "share/design/kits/flowbite-pro.yaml"
-  - "test/cases"
+  - "test/cases/4968_the_kit_judge_reads_pages_a_script_writes.sh"
 non_scope:
   - "scripts/lib/memory-bench/page.mjs and pull request 3401, which belong to the memory-benchmark work"
   - "Vendored third-party bundles under a declared vendor directory, which the profile already leaves out"

@@ -10,9 +10,15 @@ why: "Landing train 28c (#3225, ee6581a1e02, 2026-12-03 13:14Z) needed a hand-wr
 current_state: "The executor reads the newest ci check run of a head and lands on success; a red run waits for a person. The classification lives only in a landing seat's private carrier script."
 desired_state: "A landing never waits on a person for a red that is not the head's: the executor classifies, reruns or restarts within declared bounds, records each act with its class and evidence, and leaves a real red red."
 scope:
-  - "apps/majordomus-cli/src/integration"
-  - "apps/majordomus-cli/src/capability/builtin"
-  - ".ai/repo/ci"
+  - "apps/majordomus-cli/src/integration/classify.rs"
+  - "apps/majordomus-cli/src/integration/retry.rs"
+  - "apps/majordomus-cli/src/integration/drain.rs"
+  - "apps/majordomus-cli/src/integration/forge.rs"
+  - "apps/majordomus-cli/src/integration/model.rs"
+  - "apps/majordomus-cli/src/integration/mod.rs"
+  - "apps/majordomus-cli/src/integration/tests.rs"
+  - "apps/majordomus-cli/src/capability/builtin/integration.rs"
+  - ".ai/repo/ci/queue.yaml"
   - "docs/INTEGRATION.md"
   - ".ai/repo/project/issues/I4972.yaml"
 non_scope:

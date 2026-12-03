@@ -13,7 +13,7 @@ scope:
   - "apps/majordomus-cli/src/delivery"
   - "scripts/release-probe"
   - "docs/DELIVERY.md"
-  - "test/cases"
+  - "test/cases/4974_publicly_verified_is_seen_in_a_real_browser.sh"
   - ".ai/repo/project/issues/I4974.yaml"
 non_scope:
   - "required_tests_current, test_evidence_published and ui_linked (I3119)"

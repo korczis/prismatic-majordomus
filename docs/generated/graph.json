@@ -91043,7 +91043,9 @@
             "test/cases/4959_a_remote_cargo_job_holds_the_hosts_disk_floor.sh",
             ".ai/repo/project/issues/I4959.yaml"
           ],
-          "serves": [],
+          "serves": [
+            "a-session-proceeds-through-the-mesh#heavy-work-shares-the-machine"
+          ],
           "slug": "a-remote-cargo-job-holds-the-hosts-disk-floor",
           "updated_at": "2026-12-02",
           "validation": [
@@ -91080,7 +91082,9 @@
             "test/cases/4960_an_untrusted_count_names_its_copy_and_cause.sh",
             ".ai/repo/project/issues/I4960.yaml"
           ],
-          "serves": [],
+          "serves": [
+            "a-change-is-judged-in-minutes#pr-verdict-within-five-minutes"
+          ],
           "slug": "an-untrusted-count-names-its-copy-and-cause",
           "updated_at": "2026-12-02",
           "validation": [
@@ -91234,7 +91238,7 @@
             ".ai/repo/project/issues/I4967.yaml",
             "scripts/ci/run-plan",
             ".ai/repo/ci/gates.yaml",
-            "test/cases"
+            "test/cases/4967_the_push_runs_intent_check.sh"
           ],
           "serves": [],
           "slug": "the-push-runs-intent-check",
@@ -91275,7 +91279,7 @@
             ".ai/repo/project/issues/I4968.yaml",
             "apps/majordomus-cli/src/design/kit.rs",
             "share/design/kits/flowbite-pro.yaml",
-            "test/cases"
+            "test/cases/4968_the_kit_judge_reads_pages_a_script_writes.sh"
           ],
           "serves": [],
           "slug": "the-kit-judge-reads-pages-a-script-writes",
@@ -91431,9 +91435,15 @@
           "priority": "p1",
           "profile": "implementation",
           "scope": [
-            "apps/majordomus-cli/src/integration",
-            "apps/majordomus-cli/src/capability/builtin",
-            ".ai/repo/ci",
+            "apps/majordomus-cli/src/integration/classify.rs",
+            "apps/majordomus-cli/src/integration/retry.rs",
+            "apps/majordomus-cli/src/integration/drain.rs",
+            "apps/majordomus-cli/src/integration/forge.rs",
+            "apps/majordomus-cli/src/integration/model.rs",
+            "apps/majordomus-cli/src/integration/mod.rs",
+            "apps/majordomus-cli/src/integration/tests.rs",
+            "apps/majordomus-cli/src/capability/builtin/integration.rs",
+            ".ai/repo/ci/queue.yaml",
             "docs/INTEGRATION.md",
             ".ai/repo/project/issues/I4972.yaml"
           ],
@@ -91471,8 +91481,15 @@
           "priority": "p1",
           "profile": "implementation",
           "scope": [
-            "apps/majordomus-cli/src/integration",
-            "apps/majordomus-cli/src/monitor",
+            "apps/majordomus-cli/src/integration/drain.rs",
+            "apps/majordomus-cli/src/integration/train.rs",
+            "apps/majordomus-cli/src/integration/relation.rs",
+            "apps/majordomus-cli/src/integration/model.rs",
+            "apps/majordomus-cli/src/integration/mod.rs",
+            "apps/majordomus-cli/src/integration/tests.rs",
+            "apps/majordomus-cli/src/monitor/executor.rs",
+            "apps/majordomus-cli/src/monitor/github.rs",
+            "apps/majordomus-cli/src/monitor/mod.rs",
             "docs/INTEGRATION.md",
             ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md",
             ".ai/repo/project/issues/I4973.yaml"
@@ -91514,7 +91531,7 @@
             "apps/majordomus-cli/src/delivery",
             "scripts/release-probe",
             "docs/DELIVERY.md",
-            "test/cases",
+            "test/cases/4974_publicly_verified_is_seen_in_a_real_browser.sh",
             ".ai/repo/project/issues/I4974.yaml"
           ],
           "serves": [

@@ -56,9 +56,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3911` | shares apps/majordomus-cli/src/integration/drain.rs with I4973; they may not run concurrently |
 | WARN | `scope_conflict` | `I4523` | shares docs/INTEGRATION.md with I4790; they may not run concurrently |
 | WARN | `scope_conflict` | `I4918` | shares apps/majordomus-cli/src/integration/train.rs with I4923; they may not run concurrently |
-| WARN | `scope_conflict` | `I4918` | shares test/cases/4915_a_derived_only_dirty_member_is_train_ready.sh with I4967; they may not run concurrently |
-| WARN | `scope_conflict` | `I4918` | shares test/cases/4915_a_derived_only_dirty_member_is_train_ready.sh with I4968; they may not run concurrently |
 | WARN | `scope_conflict` | `I4918` | shares apps/majordomus-cli/src/integration/model.rs with I4972; they may not run concurrently |
 | WARN | `scope_conflict` | `I4918` | shares apps/majordomus-cli/src/integration/model.rs with I4973; they may not run concurrently |
-| WARN | `scope_conflict` | `I4918` | shares test/cases/4915_a_derived_only_dirty_member_is_train_ready.sh with I4974; they may not run concurrently |
-| WARN | `scope_conflict` | `I4972` | shares apps/majordomus-cli/src/integration with I4973; they may not run concurrently |
+| WARN | `scope_conflict` | `I4972` | shares apps/majordomus-cli/src/integration/drain.rs with I4973; they may not run concurrently |

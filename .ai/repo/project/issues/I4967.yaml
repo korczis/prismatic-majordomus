@@ -14,7 +14,7 @@ scope:
   - ".ai/repo/project/issues/I4967.yaml"
   - "scripts/ci/run-plan"
   - ".ai/repo/ci/gates.yaml"
-  - "test/cases"
+  - "test/cases/4967_the_push_runs_intent_check.sh"
 non_scope:
   - "Stopping the rust lane at its first failed gate on a pull request, which would save the ~45 runner-minutes a red intent-check waits for plan-record-cases; that is a change to the CI lane, not to the push."
   - "clippy, the crate's tests and plan-record-cases, which stay CI's"

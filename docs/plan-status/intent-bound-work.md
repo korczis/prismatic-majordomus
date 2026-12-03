@@ -29,9 +29,3 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|
 | WARN | `scope_conflict` | `I4848` | shares apps/majordomus-cli/src/release/version.rs with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I4848` | shares lib/rust_bin.sh with I4914; they may not run concurrently |
-| WARN | `scope_conflict` | `I4848` | shares test/cases/103_release_projection.sh with I4967; they may not run concurrently |
-| WARN | `scope_conflict` | `I4848` | shares test/cases/103_release_projection.sh with I4968; they may not run concurrently |
-| WARN | `scope_conflict` | `I4848` | shares test/cases/103_release_projection.sh with I4974; they may not run concurrently |
-| WARN | `scope_conflict` | `I4904` | shares test/cases/4904_a_binding_refusal_carries_the_executables_reason.sh with I4967; they may not run concurrently |
-| WARN | `scope_conflict` | `I4904` | shares test/cases/4904_a_binding_refusal_carries_the_executables_reason.sh with I4968; they may not run concurrently |
-| WARN | `scope_conflict` | `I4904` | shares test/cases/4904_a_binding_refusal_carries_the_executables_reason.sh with I4974; they may not run concurrently |

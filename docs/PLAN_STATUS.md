@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `0c677e11678a`.
+Generated from canonical inputs `0ed817bdbd38`.
 
 ## Milestones
 
@@ -612,89 +612,88 @@ Generated from canonical inputs `0c677e11678a`.
 
 ## Findings
 
-14291 finding(s), each on the page of the milestone its subject is or belongs to:
+13627 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
-| [`M002`](plan-status/M002.md) | 48 |
+| [`M002`](plan-status/M002.md) | 41 |
 | [`M003`](plan-status/M003.md) | 11 |
-| [`M004`](plan-status/M004.md) | 390 |
-| [`a-bounded-task-is-carried-to-accepted-work`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) | 332 |
-| [`a-change-is-judged-in-minutes`](plan-status/a-change-is-judged-in-minutes.md) | 169 |
-| [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 300 |
+| [`M004`](plan-status/M004.md) | 385 |
+| [`a-bounded-task-is-carried-to-accepted-work`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) | 288 |
+| [`a-change-is-judged-in-minutes`](plan-status/a-change-is-judged-in-minutes.md) | 151 |
+| [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 280 |
 | [`a-derive-does-only-the-work-its-inputs-changed`](plan-status/a-derive-does-only-the-work-its-inputs-changed.md) | 70 |
-| [`a-downstream-adopters-findings-are-fixed-in-the-tool`](plan-status/a-downstream-adopters-findings-are-fixed-in-the-tool.md) | 67 |
+| [`a-downstream-adopters-findings-are-fixed-in-the-tool`](plan-status/a-downstream-adopters-findings-are-fixed-in-the-tool.md) | 36 |
 | [`a-finding-is-tracked-to-its-issue`](plan-status/a-finding-is-tracked-to-its-issue.md) | 4 |
 | [`a-newcomer-reaches-a-first-verified-intent`](plan-status/a-newcomer-reaches-a-first-verified-intent.md) | 3 |
-| [`a-paste-is-decomposed-by-a-skill`](plan-status/a-paste-is-decomposed-by-a-skill.md) | 23 |
+| [`a-paste-is-decomposed-by-a-skill`](plan-status/a-paste-is-decomposed-by-a-skill.md) | 20 |
 | [`a-profile-is-resolved-once-and-enforced`](plan-status/a-profile-is-resolved-once-and-enforced.md) | 3 |
-| [`a-promoted-record-opens-its-message`](plan-status/a-promoted-record-opens-its-message.md) | 26 |
-| [`a-provider-carries-the-contract-natively`](plan-status/a-provider-carries-the-contract-natively.md) | 100 |
+| [`a-promoted-record-opens-its-message`](plan-status/a-promoted-record-opens-its-message.md) | 23 |
+| [`a-provider-carries-the-contract-natively`](plan-status/a-provider-carries-the-contract-natively.md) | 92 |
 | [`a-registered-corpus-judges-majordomus`](plan-status/a-registered-corpus-judges-majordomus.md) | 200 |
-| [`a-review-is-published-at-its-commit`](plan-status/a-review-is-published-at-its-commit.md) | 80 |
-| [`a-screen-is-fast-bounded-and-says-why`](plan-status/a-screen-is-fast-bounded-and-says-why.md) | 11 |
-| [`a-second-adopter-is-served`](plan-status/a-second-adopter-is-served.md) | 602 |
-| [`a-session-proceeds`](plan-status/a-session-proceeds.md) | 96 |
-| [`a-session-proceeds-through-the-mesh`](plan-status/a-session-proceeds-through-the-mesh.md) | 245 |
-| [`a-test-fails-when-the-code-is-wrong`](plan-status/a-test-fails-when-the-code-is-wrong.md) | 67 |
-| [`a-version-follows-the-work`](plan-status/a-version-follows-the-work.md) | 38 |
-| [`a-visitor-understands-and-checks-majordomus`](plan-status/a-visitor-understands-and-checks-majordomus.md) | 21 |
-| [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 851 |
+| [`a-review-is-published-at-its-commit`](plan-status/a-review-is-published-at-its-commit.md) | 79 |
+| [`a-screen-is-fast-bounded-and-says-why`](plan-status/a-screen-is-fast-bounded-and-says-why.md) | 8 |
+| [`a-second-adopter-is-served`](plan-status/a-second-adopter-is-served.md) | 481 |
+| [`a-session-proceeds`](plan-status/a-session-proceeds.md) | 89 |
+| [`a-session-proceeds-through-the-mesh`](plan-status/a-session-proceeds-through-the-mesh.md) | 213 |
+| [`a-test-fails-when-the-code-is-wrong`](plan-status/a-test-fails-when-the-code-is-wrong.md) | 63 |
+| [`a-version-follows-the-work`](plan-status/a-version-follows-the-work.md) | 34 |
+| [`a-visitor-understands-and-checks-majordomus`](plan-status/a-visitor-understands-and-checks-majordomus.md) | 9 |
+| [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 847 |
 | [`an-authorised-node-connects-from-anywhere`](plan-status/an-authorised-node-connects-from-anywhere.md) | 11 |
-| [`an-outcome-becomes-a-reviewed-plan`](plan-status/an-outcome-becomes-a-reviewed-plan.md) | 20 |
+| [`an-outcome-becomes-a-reviewed-plan`](plan-status/an-outcome-becomes-a-reviewed-plan.md) | 19 |
 | [`an-unmet-criterion-is-drafted-into-work`](plan-status/an-unmet-criterion-is-drafted-into-work.md) | 211 |
 | [`architecture-is-enforced`](plan-status/architecture-is-enforced.md) | 2 |
-| [`automation`](plan-status/automation.md) | 129 |
-| [`campaigns-are-read-as-provenance`](plan-status/campaigns-are-read-as-provenance.md) | 36 |
-| [`capability-graph`](plan-status/capability-graph.md) | 18 |
-| [`ci-critical-path`](plan-status/ci-critical-path.md) | 595 |
+| [`automation`](plan-status/automation.md) | 121 |
+| [`campaigns-are-read-as-provenance`](plan-status/campaigns-are-read-as-provenance.md) | 33 |
+| [`capability-graph`](plan-status/capability-graph.md) | 17 |
+| [`ci-critical-path`](plan-status/ci-critical-path.md) | 551 |
 | [`command-and-deployment-criteria-are-judged`](plan-status/command-and-deployment-criteria-are-judged.md) | 8 |
 | [`delivery-economics-are-measured-over-declared-windows`](plan-status/delivery-economics-are-measured-over-declared-windows.md) | 1 |
-| [`derived-data-integrity`](plan-status/derived-data-integrity.md) | 58 |
-| [`development-runtime`](plan-status/development-runtime.md) | 990 |
-| [`every-session-joins-the-mesh`](plan-status/every-session-joins-the-mesh.md) | 62 |
-| [`every-sessions-usage-is-observed`](plan-status/every-sessions-usage-is-observed.md) | 66 |
+| [`derived-data-integrity`](plan-status/derived-data-integrity.md) | 45 |
+| [`development-runtime`](plan-status/development-runtime.md) | 976 |
+| [`every-session-joins-the-mesh`](plan-status/every-session-joins-the-mesh.md) | 51 |
+| [`every-sessions-usage-is-observed`](plan-status/every-sessions-usage-is-observed.md) | 63 |
 | [`every-surface-follows-what-changed`](plan-status/every-surface-follows-what-changed.md) | 24 |
 | [`every-task-states-its-delivery-economics`](plan-status/every-task-states-its-delivery-economics.md) | 8 |
 | [`everything-is-followed-in-one-stream`](plan-status/everything-is-followed-in-one-stream.md) | 6 |
 | [`external-workspaces`](plan-status/external-workspaces.md) | 40 |
-| [`failure-is-visible`](plan-status/failure-is-visible.md) | 80 |
-| [`finished-work-reaches-a-verified-release`](plan-status/finished-work-reaches-a-verified-release.md) | 9 |
+| [`failure-is-visible`](plan-status/failure-is-visible.md) | 74 |
+| [`finished-work-reaches-a-verified-release`](plan-status/finished-work-reaches-a-verified-release.md) | 1 |
 | [`fly-deployment`](plan-status/fly-deployment.md) | 29 |
-| [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4668 |
-| [`intent-bound-work`](plan-status/intent-bound-work.md) | 8 |
-| [`intent-lifecycle`](plan-status/intent-lifecycle.md) | 35 |
-| [`intent-planning`](plan-status/intent-planning.md) | 17 |
-| [`knowledge-acts-on-what-it-learns`](plan-status/knowledge-acts-on-what-it-learns.md) | 145 |
-| [`landing-survives-any-session`](plan-status/landing-survives-any-session.md) | 31 |
-| [`mcp-transports-are-reliable`](plan-status/mcp-transports-are-reliable.md) | 282 |
-| [`measurements-are-tracked-over-time`](plan-status/measurements-are-tracked-over-time.md) | 23 |
-| [`merging-and-referencing-are-enforced`](plan-status/merging-and-referencing-are-enforced.md) | 106 |
-| [`mesh-journal-converges`](plan-status/mesh-journal-converges.md) | 265 |
-| [`one-frame-one-kit-one-library-per-job`](plan-status/one-frame-one-kit-one-library-per-job.md) | 16 |
-| [`one-kit-on-every-surface`](plan-status/one-kit-on-every-surface.md) | 14 |
-| [`ordinary-commands-never-build`](plan-status/ordinary-commands-never-build.md) | 3 |
+| [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4665 |
+| [`intent-bound-work`](plan-status/intent-bound-work.md) | 2 |
+| [`intent-lifecycle`](plan-status/intent-lifecycle.md) | 29 |
+| [`intent-planning`](plan-status/intent-planning.md) | 14 |
+| [`knowledge-acts-on-what-it-learns`](plan-status/knowledge-acts-on-what-it-learns.md) | 137 |
+| [`landing-survives-any-session`](plan-status/landing-survives-any-session.md) | 28 |
+| [`mcp-transports-are-reliable`](plan-status/mcp-transports-are-reliable.md) | 277 |
+| [`measurements-are-tracked-over-time`](plan-status/measurements-are-tracked-over-time.md) | 21 |
+| [`merging-and-referencing-are-enforced`](plan-status/merging-and-referencing-are-enforced.md) | 87 |
+| [`mesh-journal-converges`](plan-status/mesh-journal-converges.md) | 254 |
+| [`one-frame-one-kit-one-library-per-job`](plan-status/one-frame-one-kit-one-library-per-job.md) | 15 |
+| [`one-kit-on-every-surface`](plan-status/one-kit-on-every-surface.md) | 10 |
 | [`peer-blackboard`](plan-status/peer-blackboard.md) | 9 |
 | [`prismatic-lumen`](plan-status/prismatic-lumen.md) | 13 |
-| [`public-proof`](plan-status/public-proof.md) | 164 |
+| [`public-proof`](plan-status/public-proof.md) | 140 |
 | [`recovery-from-injected-faults-is-proven`](plan-status/recovery-from-injected-faults-is-proven.md) | 2 |
-| [`repository-automation-is-typed`](plan-status/repository-automation-is-typed.md) | 40 |
+| [`repository-automation-is-typed`](plan-status/repository-automation-is-typed.md) | 36 |
 | [`runtime-adapters`](plan-status/runtime-adapters.md) | 9 |
 | [`runtime-lifecycle`](plan-status/runtime-lifecycle.md) | 55 |
-| [`runtime-trust`](plan-status/runtime-trust.md) | 68 |
-| [`safe-self-update`](plan-status/safe-self-update.md) | 723 |
-| [`surfaces-never-disagree`](plan-status/surfaces-never-disagree.md) | 544 |
-| [`test-evidence`](plan-status/test-evidence.md) | 32 |
+| [`runtime-trust`](plan-status/runtime-trust.md) | 64 |
+| [`safe-self-update`](plan-status/safe-self-update.md) | 711 |
+| [`surfaces-never-disagree`](plan-status/surfaces-never-disagree.md) | 520 |
+| [`test-evidence`](plan-status/test-evidence.md) | 27 |
 | [`the-corpus-is-registered-before-it-runs`](plan-status/the-corpus-is-registered-before-it-runs.md) | 4 |
-| [`the-mesh-is-operated-from-any-device`](plan-status/the-mesh-is-operated-from-any-device.md) | 5 |
-| [`the-mesh-works-out-of-the-box`](plan-status/the-mesh-works-out-of-the-box.md) | 281 |
-| [`the-plan-says-what-a-fix-unblocks`](plan-status/the-plan-says-what-a-fix-unblocks.md) | 42 |
+| [`the-mesh-is-operated-from-any-device`](plan-status/the-mesh-is-operated-from-any-device.md) | 2 |
+| [`the-mesh-works-out-of-the-box`](plan-status/the-mesh-works-out-of-the-box.md) | 260 |
+| [`the-plan-says-what-a-fix-unblocks`](plan-status/the-plan-says-what-a-fix-unblocks.md) | 40 |
 | [`the-proof-scorecard-is-published`](plan-status/the-proof-scorecard-is-published.md) | 2 |
 | [`the-proof-tests-are-registered-before-they-run`](plan-status/the-proof-tests-are-registered-before-they-run.md) | 11 |
-| [`the-session-domain-is-written-once`](plan-status/the-session-domain-is-written-once.md) | 13 |
-| [`the-ui-implements-through-the-mesh`](plan-status/the-ui-implements-through-the-mesh.md) | 4 |
-| [`the-ui-runs-and-explains`](plan-status/the-ui-runs-and-explains.md) | 28 |
+| [`the-session-domain-is-written-once`](plan-status/the-session-domain-is-written-once.md) | 9 |
+| [`the-ui-implements-through-the-mesh`](plan-status/the-ui-implements-through-the-mesh.md) | 3 |
+| [`the-ui-runs-and-explains`](plan-status/the-ui-runs-and-explains.md) | 24 |
 | [`the-ui-works-on-a-phone`](plan-status/the-ui-works-on-a-phone.md) | 19 |
-| [`truthful-plan-surfaces`](plan-status/truthful-plan-surfaces.md) | 379 |
+| [`truthful-plan-surfaces`](plan-status/truthful-plan-surfaces.md) | 336 |
 | [`two-folder-integration`](plan-status/two-folder-integration.md) | 14 |
 | [`web-sign-in`](plan-status/web-sign-in.md) | 57 |
