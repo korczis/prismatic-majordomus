@@ -8,6 +8,7 @@
 //                                   [--only SCENARIO[,..]] [--majordomus BIN] [--out DIR]
 //   scripts/memory-bench.mjs report [--runs-dir DIR] [--check]   (report beside DIR)
 //   scripts/memory-bench.mjs page   --out FILE [--runs-dir DIR]
+//   scripts/memory-bench.mjs page   --site DIR [--runs-dir DIR]   (as majordomus.dev serves it)
 //
 // fetch clones the dataset at the commit methodology.json pins and verifies it; run
 // replays a suite through one adapter and writes one raw record per run under
@@ -28,6 +29,7 @@ import { loadPrompts } from './lib/memory-bench/prompts.mjs';
 import { executableIdentity, portablePath } from './lib/memory-bench/identity.mjs';
 import { renderPage } from './lib/memory-bench/page.mjs';
 import { compileCss, inlineCss } from './lib/memory-bench/css.mjs';
+import { copyLibraries, selfHosted, siteGroups } from './lib/memory-bench/site.mjs';
 import { buildReport, renderMarkdown } from './lib/memory-bench/report.mjs';
 import { runSuite } from './lib/memory-bench/run.mjs';
 
@@ -58,7 +60,7 @@ function parse(argv) {
     else if (a === '--concurrency') opts.concurrency = Number(next());
     else if (a === '--only') opts.only = next().split(',');
     else if (a === '--majordomus') opts.majordomus = next();
-    else if (a === '--out' || a === '--runs-dir') opts[a.slice(2)] = path.resolve(next());
+    else if (a === '--out' || a === '--runs-dir' || a === '--site') opts[a.slice(2)] = path.resolve(next());
     else if (a === '--check') opts.check = true;
     else usage(`unknown argument ${a}`);
   }
@@ -205,10 +207,23 @@ function reportCommand(opts) {
 }
 
 function pageCommand(opts) {
-  if (!opts.out) usage('page needs --out FILE');
+  // --site DIR writes the page as majordomus.dev serves it, under DIR/benchmarks/memory/, with
+  // its libraries copied beside it and nothing loaded from another origin
+  if (opts.site) opts.out = path.join(opts.site, 'benchmarks', 'memory', 'index.html');
+  if (!opts.out) usage('page needs --out FILE or --site DIR');
   const report = buildReport(readRuns(opts['runs-dir'] || path.join(HOME, 'runs')), methodology());
   fs.mkdirSync(path.dirname(opts.out), { recursive: true });
-  const html = renderPage(report);
+  let html = renderPage(report);
+  // on the site: its libraries from its own origin and its bar above the page, before the
+  // stylesheet is compiled, so that the bar's classes are compiled with the page's
+  if (opts.site) {
+    try {
+      html = selfHosted(html, siteGroups(fs.readFileSync(path.join(ROOT, 'site', 'data', 'nav.toml'), 'utf8')));
+    } catch (e) {
+      process.stderr.write(`memory-bench: ${e.message}\n`);
+      process.exit(5);
+    }
+  }
   // compiled Tailwind, inlined; MEMORY_BENCH_NODE_MODULES names another installed node_modules
   const modules = process.env.MEMORY_BENCH_NODE_MODULES || path.join(ROOT, 'node_modules');
   let css;
@@ -218,7 +233,16 @@ function pageCommand(opts) {
     process.stderr.write(`memory-bench: ${e.message}\n`);
     process.exit(5);
   }
-  fs.writeFileSync(opts.out, inlineCss(html, css));
+  const page = inlineCss(html, css);
+  if (opts.site) {
+    try {
+      copyLibraries(modules, opts.site);
+    } catch (e) {
+      process.stderr.write(`memory-bench: ${e.message}\n`);
+      process.exit(5);
+    }
+  }
+  fs.writeFileSync(opts.out, page);
   process.stdout.write(`memory-bench: wrote ${opts.out}\n`);
 }
 

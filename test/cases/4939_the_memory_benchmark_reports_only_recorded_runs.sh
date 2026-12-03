@@ -82,6 +82,15 @@ node "$bench" page --out "$work/page/index.html" >/dev/null 2>&1 || { echo "    
 if grep -q 'tailwindcss/browser' "$work/page/index.html" || ! grep -q '<style data-tailwind>/\*! tailwindcss v4' "$work/page/index.html"; then
   echo "    the page does not carry its compiled Tailwind stylesheet"; exit 1
 fi
+# as majordomus.dev serves it: every library from the site's own origin, copied beside the page
+node "$bench" page --site "$work/site" >/dev/null 2>&1 || { echo "    page --site did not render"; exit 1; }
+[ -f "$work/site/benchmarks/memory/index.html" ] || { echo "    page --site wrote no benchmarks/memory/index.html"; exit 1; }
+if grep -Eq '<(script|link)[^>]+(src|href)="https?://' "$work/site/benchmarks/memory/index.html"; then
+  echo "    the page the site serves loads from another origin"; exit 1
+fi
+for lib in echarts flowbite alpine; do
+  [ -s "$work/site/js/bench/$lib.min.js" ] || { echo "    page --site did not copy js/bench/$lib.min.js"; exit 1; }
+done
 if [ -d "$ROOT/node_modules/playwright" ] && curl -fsI --max-time 10 https://cdn.jsdelivr.net/npm/echarts@6.0.0/dist/echarts.min.js >/dev/null 2>&1; then
   out="$(node "$ROOT/scripts/lib/memory-bench/page.e2e.mjs" "$work/page/index.html" 2>&1)" \
     || { printf '%s\n' "$out"; echo "    the benchmark page failed in the browser"; exit 1; }

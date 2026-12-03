@@ -40,6 +40,7 @@ trigger:
     - apps/majordomus-cli/build.rs
     - apps/majordomus-cli/src/**
     - rust-toolchain.toml
+    - scripts/memory-bench.mjs
     - scripts/pages
     - scripts/rust-check
     - scripts/site-deploy

@@ -580,7 +580,7 @@ html{scroll-padding-top:72px}
 </style>
 </head>
 <body>
-<main class="mx-auto max-w-[1240px] px-4 sm:px-6 py-8 space-y-8">
+<main class="mx-auto max-w-screen-xl px-4 sm:px-6 py-8 space-y-8">
 ${landing(report, { lang: 'en', sections: SECTIONS, h })}
 
 <section id="sec-summary" class="space-y-4">

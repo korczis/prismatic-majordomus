@@ -13,7 +13,11 @@ import path from 'node:path';
 import { launch } from '../browser.mjs';
 import { renderPage } from './page.mjs';
 
-const file = path.resolve(process.argv[2] ?? '');
+// a file, or the address the page is served at (the deployment's check drives the public page)
+const arg = process.argv[2] ?? '';
+const served = /^https?:\/\//.test(arg);
+const file = served ? arg : path.resolve(arg);
+const address = (query = '') => (served ? arg : `file://${file}`) + query;
 const fail = (why) => { process.stderr.write(`page.e2e: ${why}\n`); process.exit(1); };
 
 const browser = await launch();
@@ -23,7 +27,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto(`file://${file}`);
+  await page.goto(address());
   await page.waitForFunction(() => window.echarts && window.Alpine && window.Alpine.store('bench')
     && document.querySelector('#f-rows tr'), null, { timeout: 60000 });
   const story = await page.locator('#sec-summary article').count();
@@ -61,11 +65,11 @@ try {
   if (!await page.evaluate(() => document.activeElement && document.activeElement.hasAttribute('data-tour-start'))) fail('focus does not return to the tour button');
   if (await page.evaluate(() => document.querySelectorAll('.toured').length)) fail('the closed tour leaves a section marked');
   const deep = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await deep.goto(`file://${file}?tour=3`);
+  await deep.goto(address('?tour=3'));
   await deep.waitForSelector('[role=dialog][aria-labelledby=tour-title]', { state: 'visible', timeout: 10000 })
     .catch(() => fail('an address with ?tour=3 does not open the tour'));
   const deepTitle = await deep.textContent('#tour-title');
-  const third = await deep.evaluate(() => document.querySelectorAll('nav[aria-label] ul a')[2].textContent);
+  const third = await deep.evaluate(() => document.querySelectorAll('nav[aria-label] ul a[href^="#"]')[2].textContent);
   if (deepTitle !== third) fail(`?tour=3 opens "${deepTitle}", not "${third}"`);
   const wide = await deep.evaluate(() => document.documentElement.scrollWidth);
   if (wide > 390) fail(`the landing is ${wide} px wide at 390`);

@@ -219,6 +219,16 @@ is compiled Tailwind (`scripts/lib/memory-bench/css.mjs`): the pinned Tailwind 4
 Flowbite plugin compiles exactly the classes the rendered page holds and the page carries the
 result inline, so no Tailwind runtime runs in the reader's browser. Without an installed
 `node_modules` (`npm ci`) `page` refuses with exit 5 rather than write an unstyled page.
+`page --site DIR` writes the page as majordomus.dev serves it, at
+`DIR/benchmarks/memory/index.html` (`scripts/lib/memory-bench/site.mjs`): its three libraries
+copied from `node_modules` to `DIR/js/bench/` at the versions the page pins, the web font left
+out for the site's system fonts, the site's icon, a description from the headline, and the
+site's bar (its sections from `site/data/nav.toml`, opened on a phone by `site/nav.js`) above
+the page; a page that still loads anything from another origin is refused with exit 5.
+`scripts/site-build` runs it, so the site publishes the page at `/benchmarks/memory/` from
+the recorded runs of the commit it builds, and the deployment drives `page.e2e.mjs` against
+the public address once the site serves that commit (the step "the memory benchmark it
+publishes" in `.github/workflows/pages.yml`).
 `--only` writes a partial run; record it with `--out` outside the runs directory, because the
 report refuses a result whose runs read different scenarios.
 

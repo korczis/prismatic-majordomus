@@ -20,6 +20,8 @@ const num = (lang, x, digits) => x.toLocaleString(NUM[lang],
 
 // The kinds of adapter, in the colours the charts draw them in.
 const KINDS = [['majordomus', 1], ['majordomus-assisted', 4], ['baseline', 3]];
+// written out whole, so that the compiled stylesheet finds each class in the page source
+const SWATCH = { 1: 'bg-[var(--mj-series-1)]', 3: 'bg-[var(--mj-series-3)]', 4: 'bg-[var(--mj-series-4)]' };
 
 export const WORDS = {
   en: {
@@ -267,10 +269,10 @@ export function landing(report, { lang = 'en', sections = [], h, controls = '' }
     ...(hf.fits != null && hf.budget ? [w.badgeFit(w.pct(hf.fits, 0), hf.budget)] : [])] : [];
   const asked = sections.filter(([id]) => w.ask[id]);
   const steps = sections.map(([id, label]) => ({ id, title: label, text: w.ask[id] ?? '' }));
-  const navLink = ([id, name]) => `<li><a href="#${esc(id)}" @click.prevent="document.getElementById('${esc(id)}').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })" class="block rounded-lg px-3 py-1.5 hover:bg-[var(--mj-sunken)]" :class="$store.bench.section === '${esc(id)}' ? 'bg-[var(--mj-sunken)] font-semibold' : ''" :aria-current="$store.bench.section === '${esc(id)}' ? 'true' : null">${esc(name)}</a></li>`;
+  const navLink = ([id, name]) => `<li class="shrink-0"><a href="#${esc(id)}" @click.prevent="document.getElementById('${esc(id)}').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })" class="block rounded-lg px-3 py-1.5 hover:bg-[var(--mj-sunken)]" :class="$store.bench.section === '${esc(id)}' ? 'bg-[var(--mj-sunken)] font-semibold' : ''" :aria-current="$store.bench.section === '${esc(id)}' ? 'true' : null">${esc(name)}</a></li>`;
   const suiteButton = (s, edge) => `<button type="button" data-suite="${s}" @click="$store.bench.setSuite('${s}')" :aria-pressed="$store.bench.suite === '${s}'" :class="$store.bench.suite === '${s}' ? 'bg-[var(--mj-accent-fill)] border-[var(--mj-accent-fill)] text-[var(--mj-on-accent)]' : 'border-[var(--mj-line)]'" class="suite ${edge} border px-4 py-2 text-sm font-medium">${esc(w.suites[s])}</button>`;
   const chip = (k) => `<li class="flex items-start gap-3 rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-3">
-<span aria-hidden="true" class="mt-1 inline-block h-3 w-3 shrink-0 rounded-sm" style="background:var(--mj-series-${k.slot})"></span>
+<span aria-hidden="true" class="mt-1 inline-block h-3 w-3 shrink-0 rounded-sm ${SWATCH[k.slot]}"></span>
 <div><p class="text-sm font-semibold">${esc(w.kinds[k.kind])} <span class="font-normal text-[var(--mj-muted)]">(${k.adapters.length})</span></p>
 <p class="mt-1 text-xs text-[var(--mj-muted)]">${k.adapters.map((a) => `<code>${esc(a)}</code>`).join(', ')}</p></div></li>`;
   return `<header id="sec-top" x-data class="space-y-4">
@@ -316,7 +318,8 @@ ${card(w.counts, w.countsText(f.worse), sections.some(([id]) => id === 'sec-diff
 ${asked.length ? `<div><h3 class="text-base font-semibold">${esc(w.questions)}</h3>
 <ol class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">${asked.map(([id, label], i) => `<li><a href="#${esc(id)}" class="flex h-full items-start gap-3 rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-3 hover:bg-[var(--mj-sunken)]"><span class="num text-sm font-semibold text-[var(--mj-muted)]">${i + 1}</span><span><span class="block text-sm font-medium">${esc(w.ask[id])}</span><span class="block text-xs text-[var(--mj-muted)]">${esc(label)}</span></span></a></li>`).join('')}</ol></div>` : ''}
 </section>
-<div x-data="benchTour(${esc(JSON.stringify(steps))})" @bench-tour.window="start($event.detail.from)" @keydown.escape.window="open && close()" x-show="open" x-cloak role="dialog" aria-modal="false" aria-labelledby="tour-title" class="fixed bottom-4 right-4 z-50 w-[min(26rem,calc(100vw-2rem))] rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-4 shadow-lg">
+<div x-data="benchTour(${esc(JSON.stringify(steps))})" @bench-tour.window="start($event.detail.from)" @keydown.escape.window="open && close()">
+<template x-if="open"><div role="dialog" aria-modal="false" aria-labelledby="tour-title" class="fixed bottom-4 right-4 z-50 w-[min(26rem,calc(100vw-2rem))] rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-4 shadow-lg">
 <div class="flex items-start justify-between gap-3">
 <p id="tour-title" class="font-semibold" x-text="steps[i] && steps[i].title"></p>
 <button type="button" @click="close()" class="rounded-lg px-2 text-[var(--mj-muted)] hover:bg-[var(--mj-sunken)]" aria-label="${esc(w.close)}">×</button>
@@ -327,7 +330,7 @@ ${asked.length ? `<div><h3 class="text-base font-semibold">${esc(w.questions)}</
 <div class="flex gap-2">
 <button type="button" @click="go(i - 1)" :disabled="i === 0" class="rounded-lg border border-[var(--mj-line)] px-3 py-1.5 text-sm disabled:opacity-50">${esc(w.prev)}</button>
 <button type="button" x-ref="next" @click="i + 1 < steps.length ? go(i + 1) : close()" class="rounded-lg bg-[var(--mj-accent-fill)] px-3 py-1.5 text-sm font-medium text-[var(--mj-on-accent)]" x-text="i + 1 < steps.length ? '${esc(w.next)}' : '${esc(w.done)}'"></button>
-</div></div></div>
+</div></div></div></template></div>
 <script>${TOUR}</script>
-<style>[x-cloak]{display:none!important}.toured{outline:3px solid var(--mj-accent);outline-offset:6px;border-radius:.5rem}</style>`;
+<style>.toured{outline:3px solid var(--mj-accent);outline-offset:6px;border-radius:.5rem}</style>`;
 }

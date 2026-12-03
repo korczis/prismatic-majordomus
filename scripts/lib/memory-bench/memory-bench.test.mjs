@@ -1785,3 +1785,71 @@ test('the landing explains the benchmark in both languages from the report alone
   assert.equal(headlineText(h, 'de').title, h.title);
   assert.ok(landing(report, { lang: 'de', sections, h }).includes('In thirty seconds'));
 });
+
+test('the site serves the page with every library from its own origin, at the pinned version', async () => {
+  const { LIBRARIES, cdnOf, copyLibraries, selfHosted } = await import('./site.mjs');
+  const { renderPage, VERSIONS } = await import('./page.mjs');
+  const report = JSON.parse(fs.readFileSync(new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url), 'utf8'));
+  const html = renderPage(report);
+  // the page as rendered loads each library from the CDN at its pinned version
+  for (const lib of LIBRARIES) assert.ok(html.includes(`"${cdnOf(lib)}"`), lib.name);
+  assert.equal(cdnOf(LIBRARIES[0]), `https://cdn.jsdelivr.net/npm/echarts@${VERSIONS.echarts}/dist/echarts.min.js`);
+  // served from the site: no other origin remains, each library at its own path
+  const served = selfHosted(html);
+  for (const lib of LIBRARIES) {
+    assert.ok(served.includes(`src="${lib.served}"`), lib.served);
+    assert.ok(!served.includes(cdnOf(lib)));
+  }
+  assert.doesNotMatch(served, /<(script|link)\b[^>]*\b(src|href)="https?:\/\//);
+  // the artifact's web font is left out; the stack falls back to the site's system fonts
+  assert.ok(html.includes('href="https://fonts.googleapis.com'));
+  assert.ok(!served.includes('fonts.googleapis.com'));
+  assert.ok(served.includes('ui-sans-serif,system-ui'));
+  // a description from its headline where the page states none, and never a second one
+  assert.match(served, /<meta name="description" content="Majordomus scores [^"]+ F1 on the xmemory end-to-end memory benchmark">/);
+  const described = html.replace('</head>', '<meta name="description" content="x"></head>');
+  assert.equal(selfHosted(described).split('<meta name="description"').length, 2);
+  assert.ok(!selfHosted(html.replace(/<h1[^>]*>[\s\S]*?<\/h1>/, '')).includes('<meta name="description"'));
+  // and it carries the site's own icon, once
+  assert.equal(served.split('<link rel="icon" type="image/svg+xml" href="/favicon.svg">').length, 2);
+  assert.throws(() => selfHosted(html.replace('</head>', '')), /no <\/head> to carry the site icon/);
+  // the site's sections, from its own navbar declaration, in order
+  const { siteBar, siteGroups } = await import('./site.mjs');
+  const nav = fs.readFileSync(new URL('../../../site/data/nav.toml', import.meta.url), 'utf8');
+  const groups = siteGroups(nav);
+  assert.ok(groups.length >= 3);
+  assert.deepEqual(groups[0], { label: nav.match(/^\[\[groups\]\]\nlabel = "([^"]+)"/m)[1], href: nav.match(/^\[\[groups\]\]\nlabel = "[^"]+"\nhref = "([^"]+)"/m)[1] });
+  assert.ok(groups.some((g) => g.href === '/challenge/'));
+  assert.throws(() => siteGroups('# nothing'), /names no section/);
+  assert.deepEqual(siteGroups('[[groups]]\nlabel = "A & B"\nhref = "/a/"\n[[groups]]\nhref = "/b/"\n'), [{ label: 'A & B', href: '/a/' }]);
+  assert.ok(siteBar([{ label: 'A & B', href: '/a/' }]).includes('href="/a/">A &amp; B</a>'));
+  // with the bar: above the page, its menu toggled by the site's own navbar script, loaded once
+  const barred = selfHosted(html, groups);
+  assert.ok(barred.indexOf('aria-label="majordomus.dev"') < barred.indexOf('<main'));
+  assert.ok(barred.includes('data-collapse-toggle="navbar-main"') && barred.includes('id="navbar-main"'));
+  assert.equal(barred.split('src="/js/nav.js"').length, 2);
+  for (const g of groups) assert.ok(barred.includes(`href="${g.href}"`), g.href);
+  assert.throws(() => selfHosted(html.replace(/<body[^>]*>/, ''), groups), /no <body> to carry the site bar/);
+  // a page that does not load a library, or loads anything else from another origin, is refused
+  assert.throws(() => selfHosted(html.replace(`"${cdnOf(LIBRARIES[1])}"`, '"/x.js"')), /does not load flowbite from/);
+  assert.throws(() => selfHosted(html.replace('</head>', '<link rel="stylesheet" href="https://example.org/a.css"></head>')),
+    /still loads https:\/\/example\.org\/a\.css from another origin/);
+  // copied from node_modules at the pinned version; another version or none is refused
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mb-site-'));
+  const mods = path.join(tmp, 'node_modules');
+  const install = (name, version) => {
+    const lib = LIBRARIES.find((l) => l.name === name);
+    fs.mkdirSync(path.join(mods, path.dirname(lib.file)), { recursive: true });
+    fs.writeFileSync(path.join(mods, name, 'package.json'), JSON.stringify({ version }));
+    fs.writeFileSync(path.join(mods, lib.file), `/* ${name} */`);
+  };
+  assert.throws(() => copyLibraries(mods, path.join(tmp, 'static')), /no echarts at .*; run: npm ci/);
+  for (const lib of LIBRARIES) install(lib.name, VERSIONS[lib.name]);
+  copyLibraries(mods, path.join(tmp, 'static'));
+  for (const lib of LIBRARIES) {
+    assert.equal(fs.readFileSync(path.join(tmp, 'static', lib.served), 'utf8'), `/* ${lib.name} */`);
+  }
+  install('alpinejs', '0.0.1');
+  assert.throws(() => copyLibraries(mods, path.join(tmp, 'static')), /alpinejs 0\.0\.1 is installed and the page pins/);
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
