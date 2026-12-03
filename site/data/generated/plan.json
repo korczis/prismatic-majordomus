@@ -90663,6 +90663,12 @@
         "apps/majordomus-cli/src/mcp/bridge.rs",
         "apps/majordomus-cli/src/mesh/link.rs",
         "apps/majordomus-cli/tests/hub_outbound.rs",
+        "apps/majordomus-cli/src/mesh/identity.rs",
+        "apps/majordomus-cli/src/mesh/cooperation.rs",
+        "apps/majordomus-cli/src/mesh/rendezvous.rs",
+        "apps/majordomus-cli/src/mesh/tailscale.rs",
+        "apps/majordomus-cli/tests/mesh.rs",
+        "docs/MESH.md",
         ".ai/repo/project/issues/I4933.yaml"
       ],
       "non_scope": [],
@@ -163301,6 +163307,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I3842",
+      "message": "shares docs/MESH.md with I4933; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I3861",
       "message": "shares .ai/repo/adrs/0082-token-economics-are-measured-from-matched-runs-and-published-only-past-a-declared-rule.md with I4307; they may not run concurrently"
     },
@@ -174461,6 +174473,18 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I4927",
+      "message": "shares apps/majordomus-cli/src/mesh/cooperation.rs with I4933; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I4931",
+      "message": "shares docs/MESH.md with I4933; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I4931",
       "message": "shares apps/majordomus-cli/src/shared.rs with I4935; they may not run concurrently"
     }
@@ -174469,7 +174493,7 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "count": 12894,
+      "count": 12897,
       "examples": [
         {
           "level": "WARN",

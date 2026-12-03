@@ -41,4 +41,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3176` | shares apps/majordomus-cli/src/mesh/config.rs with I4004; they may not run concurrently |
 | WARN | `scope_conflict` | `I3842` | shares test/cases/3861_a_remote_caller_never_sees_the_executions.sh with I4493; they may not run concurrently |
 | WARN | `scope_conflict` | `I3842` | shares docs/MESH.md with I4931; they may not run concurrently |
+| WARN | `scope_conflict` | `I3842` | shares docs/MESH.md with I4933; they may not run concurrently |
+| WARN | `scope_conflict` | `I4927` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I4933; they may not run concurrently |
+| WARN | `scope_conflict` | `I4931` | shares docs/MESH.md with I4933; they may not run concurrently |
 | WARN | `scope_conflict` | `I4931` | shares apps/majordomus-cli/src/shared.rs with I4935; they may not run concurrently |

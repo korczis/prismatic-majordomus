@@ -126,6 +126,104 @@ fn v4_cleartext_allowed(v4: Ipv4Addr) -> bool {
         || (a == 100 && (b & 0xc0) == 64)
 }
 
+/// Which addresses an outbound dial may reach once its endpoint is resolved. A node on a
+/// person's machine or network reaches [`Reach::Anywhere`] — its peers are on a LAN or a
+/// tailnet. A hosted hub reaches [`Reach::PublicOnly`]: the endpoints it dials come from
+/// advertisements, and a signed advertisement is a claim, not an authorisation, so a
+/// trusted key that names 169.254.169.254 must not make the hub post inside its provider
+/// (I4933).
+///
+/// ```
+/// use majordomus_cli::mcp::bridge::Reach;
+/// assert_eq!(Reach::Anywhere.refuses("127.0.0.1".parse().unwrap()), None);
+/// assert_eq!(
+///     Reach::PublicOnly.refuses("169.254.169.254".parse().unwrap()),
+///     Some("the cloud metadata address")
+/// );
+/// assert_eq!(Reach::PublicOnly.refuses("203.0.113.5".parse().unwrap()), None);
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Reach {
+    /// Every address: the reach of a node that is not a hosted hub.
+    #[default]
+    Anywhere,
+    /// Public addresses only: the reach of a hosted hub.
+    PublicOnly,
+}
+
+impl Reach {
+    /// The rule that keeps a dial within this reach from `ip`, or `None` when it may go.
+    ///
+    /// ```
+    /// use majordomus_cli::mcp::bridge::Reach;
+    /// let loopback = "127.0.0.1".parse().unwrap();
+    /// assert_eq!(Reach::PublicOnly.refuses(loopback), Some("a loopback address"));
+    /// assert_eq!(Reach::Anywhere.refuses(loopback), None, "a node's own reach is unchanged");
+    /// ```
+    pub fn refuses(self, ip: IpAddr) -> Option<&'static str> {
+        match self {
+            Reach::Anywhere => None,
+            Reach::PublicOnly => hub_refuses(ip),
+        }
+    }
+}
+
+/// The rule by which a hosted hub refuses to dial `ip`, or `None` for a public address:
+/// loopback, the unspecified range, the cloud metadata addresses, link-local, RFC 1918,
+/// the shared 100.64.0.0/10 range, IPv6 unique-local, and IPv4 carried in IPv6 (mapped
+/// and NAT64), which is refused whole rather than read for the address it carries.
+///
+/// ```
+/// use majordomus_cli::mcp::bridge::hub_refuses;
+/// assert_eq!(hub_refuses("10.0.0.1".parse().unwrap()), Some("a private address (RFC 1918)"));
+/// assert_eq!(hub_refuses("fd00::1".parse().unwrap()), Some("a unique-local address (fc00::/7)"));
+/// assert_eq!(hub_refuses("2001:db8::1".parse().unwrap()), None);
+/// ```
+pub fn hub_refuses(ip: IpAddr) -> Option<&'static str> {
+    match ip {
+        IpAddr::V4(v4) => v4_hub_refuses(v4),
+        IpAddr::V6(v6) => {
+            let s = v6.segments();
+            if v6.is_loopback() {
+                Some("a loopback address")
+            } else if v6.is_unspecified() {
+                Some("the unspecified address")
+            } else if s == [0xfd00, 0xec2, 0, 0, 0, 0, 0, 0x254] {
+                Some("the cloud metadata address")
+            } else if (s[0] & 0xffc0) == 0xfe80 {
+                Some("a link-local address")
+            } else if (s[0] & 0xfe00) == 0xfc00 {
+                Some("a unique-local address (fc00::/7)")
+            } else if s[..6] == [0, 0, 0, 0, 0, 0xffff] {
+                Some("an IPv4-mapped address (::ffff:0:0/96)")
+            } else if s[..6] == [0x64, 0xff9b, 0, 0, 0, 0] {
+                Some("a NAT64 address (64:ff9b::/96)")
+            } else {
+                None
+            }
+        }
+    }
+}
+
+fn v4_hub_refuses(v4: Ipv4Addr) -> Option<&'static str> {
+    let [a, b, _, _] = v4.octets();
+    if v4.is_loopback() {
+        Some("a loopback address")
+    } else if a == 0 {
+        Some("the unspecified range (0.0.0.0/8)")
+    } else if v4 == Ipv4Addr::new(169, 254, 169, 254) {
+        Some("the cloud metadata address")
+    } else if v4.is_link_local() {
+        Some("a link-local address")
+    } else if v4.is_private() {
+        Some("a private address (RFC 1918)")
+    } else if a == 100 && (b & 0xc0) == 64 {
+        Some("a shared address (100.64.0.0/10)")
+    } else {
+        None
+    }
+}
+
 /// An endpoint as written: whether it is reached over TLS, the host to resolve and to name
 /// to the certificate, the port, and the authority the `Host` header carries.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -248,6 +346,26 @@ fn cleartext_refusal(endpoint: &Endpoint, addrs: &[SocketAddr]) -> Option<std::i
     ))
 }
 
+/// The refusal of a dial to `endpoint` that `reach` does not allow: every address it
+/// resolves to must be within the reach, because the resolver picks which one is reached.
+fn reach_refusal(
+    endpoint: &Endpoint,
+    addrs: &[SocketAddr],
+    reach: Reach,
+) -> Option<std::io::Error> {
+    let (addr, rule) = addrs
+        .iter()
+        .find_map(|a| reach.refuses(a.ip()).map(|rule| (a, rule)))?;
+    Some(std::io::Error::new(
+        std::io::ErrorKind::PermissionDenied,
+        format!(
+            "{} was not dialed: {} is {rule}, and a hosted hub dials public addresses only, whatever a trusted advertisement names (I4933)",
+            endpoint.url(),
+            addr.ip()
+        ),
+    ))
+}
+
 /// How `base_url` would be reached, or why it would not be: [`Transport::Tls`] for an
 /// `https://` endpoint (nothing is resolved), [`Transport::Cleartext`] for an `http://` one
 /// whose every address is not public, and an error otherwise — `PermissionDenied` naming the
@@ -353,14 +471,14 @@ pub fn request(
     body: Option<&str>,
     timeout: Duration,
 ) -> std::io::Result<Reply> {
-    let (stream, host) = connect(base_url, timeout)?;
+    let (stream, host) = connect(base_url, timeout, Reach::Anywhere)?;
     exchange(stream, &host, method, path, headers, body, timeout)
 }
 
 /// Open a connection to `base_url`. Nothing of the request has been sent when this fails,
 /// which is what lets a caller send the same message again elsewhere.
-fn connect(base_url: &str, timeout: Duration) -> std::io::Result<(Stream, String)> {
-    connect_with(base_url, timeout, default_tls)
+fn connect(base_url: &str, timeout: Duration, reach: Reach) -> std::io::Result<(Stream, String)> {
+    connect_with(base_url, timeout, reach, default_tls)
 }
 
 /// [`connect`] with the TLS configuration `tls` returns, asked for only when the endpoint is
@@ -368,6 +486,7 @@ fn connect(base_url: &str, timeout: Duration) -> std::io::Result<(Stream, String
 fn connect_with(
     base_url: &str,
     timeout: Duration,
+    reach: Reach,
     tls: impl FnOnce() -> std::io::Result<Arc<ClientConfig>>,
 ) -> std::io::Result<(Stream, String)> {
     let endpoint = parse_endpoint(base_url)?;
@@ -377,6 +496,11 @@ fn connect_with(
         false => None,
     };
     let addrs = resolve(&endpoint)?;
+    // decided on the one resolution the socket is opened to, so a name cannot answer a
+    // public address here and a private one to the connection
+    if let Some(refusal) = reach_refusal(&endpoint, &addrs, reach) {
+        return Err(refusal);
+    }
     if !endpoint.tls {
         if let Some(refusal) = cleartext_refusal(&endpoint, &addrs) {
             return Err(refusal);
@@ -665,11 +789,45 @@ pub fn request_json_within(
     body: Option<&str>,
     bound: ReplyBound,
 ) -> std::io::Result<Reply> {
+    request_json_reaching(
+        base_url,
+        method,
+        path,
+        headers,
+        body,
+        bound,
+        Reach::Anywhere,
+    )
+}
+
+/// [`request_json_within`] to an endpoint whose resolved addresses must be within `reach`:
+/// one outside it is refused — `PermissionDenied`, naming the endpoint, the address and the
+/// rule — before any socket is opened, over TLS and in cleartext alike.
+///
+/// ```
+/// use std::time::Duration;
+/// use majordomus_cli::mcp::bridge::{request_json_reaching, Reach, ReplyBound};
+///
+/// let bound = ReplyBound { bytes: 1024, idle: Duration::from_secs(1), within: Duration::from_secs(2) };
+/// let refused = request_json_reaching("https://10.0.0.1", "GET", "/", &[], None, bound, Reach::PublicOnly)
+///     .unwrap_err();
+/// assert_eq!(refused.kind(), std::io::ErrorKind::PermissionDenied);
+/// assert!(refused.to_string().contains("10.0.0.1 is a private address (RFC 1918)"), "{refused}");
+/// ```
+pub fn request_json_reaching(
+    base_url: &str,
+    method: &str,
+    path: &str,
+    headers: &[(&str, &str)],
+    body: Option<&str>,
+    bound: ReplyBound,
+    reach: Reach,
+) -> std::io::Result<Reply> {
     let deadline = std::time::Instant::now() + bound.within;
     let first = bound.idle.min(bound.within);
     // connected and bounded in one step: a socket that cannot take its bound fails as a
     // connection that could not be made
-    let (mut stream, host) = connect(base_url, first)
+    let (mut stream, host) = connect(base_url, first, reach)
         .and_then(|(stream, host)| self::bound(stream.socket(), first).map(|()| (stream, host)))?;
     write_request(&mut stream, &host, method, path, headers, body)?;
     let late = || {
@@ -1187,11 +1345,12 @@ impl Bridge {
                 ),
             });
         }
-        let (stream, host) =
-            connect(&self.url, self.timeout).map_err(|e| BridgeError::Unreachable {
+        let (stream, host) = connect(&self.url, self.timeout, Reach::Anywhere).map_err(|e| {
+            BridgeError::Unreachable {
                 url: self.url.clone(),
                 reason: e.to_string(),
-            })?;
+            }
+        })?;
         let reply = exchange(
             stream,
             &host,
@@ -1560,6 +1719,125 @@ mod tests {
     // ------------------------------------------------------------ transport (ADR 0220)
 
     #[test]
+    fn a_hosted_hub_names_the_rule_of_every_range_it_refuses() {
+        for (ip, rule) in [
+            ("127.0.0.1", "a loopback address"),
+            ("127.8.9.10", "a loopback address"),
+            ("::1", "a loopback address"),
+            ("0.0.0.0", "the unspecified range (0.0.0.0/8)"),
+            ("0.1.2.3", "the unspecified range (0.0.0.0/8)"),
+            ("::", "the unspecified address"),
+            ("169.254.169.254", "the cloud metadata address"),
+            ("fd00:ec2::254", "the cloud metadata address"),
+            ("169.254.1.1", "a link-local address"),
+            ("fe80::1", "a link-local address"),
+            ("febf::1", "a link-local address"),
+            ("10.0.0.1", "a private address (RFC 1918)"),
+            ("172.16.0.1", "a private address (RFC 1918)"),
+            ("172.31.255.255", "a private address (RFC 1918)"),
+            ("192.168.100.30", "a private address (RFC 1918)"),
+            ("100.64.0.1", "a shared address (100.64.0.0/10)"),
+            ("100.127.255.255", "a shared address (100.64.0.0/10)"),
+            ("fc00::1", "a unique-local address (fc00::/7)"),
+            ("fd00::1", "a unique-local address (fc00::/7)"),
+            (
+                "::ffff:203.0.113.5",
+                "an IPv4-mapped address (::ffff:0:0/96)",
+            ),
+            ("::ffff:127.0.0.1", "an IPv4-mapped address (::ffff:0:0/96)"),
+            ("64:ff9b::a00:1", "a NAT64 address (64:ff9b::/96)"),
+        ] {
+            let ip: IpAddr = ip.parse().unwrap();
+            assert_eq!(hub_refuses(ip), Some(rule), "{ip}");
+            assert_eq!(Reach::PublicOnly.refuses(ip), Some(rule), "{ip}");
+            assert_eq!(Reach::Anywhere.refuses(ip), None, "{ip}");
+        }
+        for public in [
+            "203.0.113.5",
+            "8.8.8.8",
+            "100.63.255.255",
+            "100.128.0.0",
+            "172.32.0.1",
+            "169.255.0.1",
+            "1.0.0.0",
+            "2001:db8::1",
+            "2606:4700::1111",
+            "fec0::1",
+            "64:ff9b:1::1",
+        ] {
+            assert_eq!(hub_refuses(public.parse().unwrap()), None, "{public}");
+        }
+        assert_eq!(
+            Reach::default(),
+            Reach::Anywhere,
+            "what every caller had before"
+        );
+    }
+
+    /// The reach is judged on what the name resolves to, not on how it is spelled, and a
+    /// refused address is never connected to, over TLS or in cleartext.
+    #[test]
+    fn a_hosted_hub_refuses_a_name_that_resolves_to_loopback_without_opening_a_socket() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let bound = ReplyBound {
+            bytes: 1024,
+            idle: Duration::from_secs(1),
+            within: Duration::from_secs(2),
+        };
+        for url in [
+            format!("http://localhost:{port}"),
+            format!("https://localhost:{port}"),
+            format!("http://127.0.0.1:{port}"),
+        ] {
+            let refused = request_json_reaching(
+                &url,
+                "POST",
+                "/x",
+                &[],
+                Some("{}"),
+                bound,
+                Reach::PublicOnly,
+            )
+            .unwrap_err();
+            assert_eq!(
+                refused.kind(),
+                std::io::ErrorKind::PermissionDenied,
+                "{url}"
+            );
+            let said = refused.to_string();
+            assert!(
+                said.starts_with(&format!("{url} was not dialed: ")),
+                "{said}"
+            );
+            assert!(said.contains("is a loopback address"), "{said}");
+            assert!(said.contains("(I4933)"), "{said}");
+        }
+        assert_eq!(
+            listener.accept().unwrap_err().kind(),
+            std::io::ErrorKind::WouldBlock,
+            "no connection reached the listener"
+        );
+        // the same endpoint within reach of a node that is not a hosted hub is dialed
+        let open = request_json_reaching(
+            &format!("http://127.0.0.1:{port}"),
+            "GET",
+            "/",
+            &[],
+            None,
+            ReplyBound {
+                bytes: 1024,
+                idle: Duration::from_millis(200),
+                within: Duration::from_millis(200),
+            },
+            Reach::Anywhere,
+        );
+        assert!(open.is_err(), "nobody answers, but the socket was opened");
+        assert!(listener.accept().is_ok(), "the listener saw the connection");
+    }
+
+    #[test]
     fn cleartext_is_allowed_to_loopback_private_link_local_and_overlay_addresses_only() {
         for allowed in [
             "127.0.0.1",
@@ -1908,7 +2186,7 @@ mod tests {
         tls: impl FnOnce() -> std::io::Result<Arc<ClientConfig>>,
     ) -> std::io::Result<Reply> {
         let timeout = Duration::from_secs(30);
-        let (stream, host) = connect_with(url, timeout, tls)?;
+        let (stream, host) = connect_with(url, timeout, Reach::Anywhere, tls)?;
         exchange(
             stream,
             &host,
@@ -2070,7 +2348,7 @@ mod tests {
     #[test]
     fn a_connection_that_cannot_be_made_fails_before_its_first_byte() {
         let never = || -> std::io::Result<Arc<ClientConfig>> { panic!("no TLS is asked for") };
-        let scheme = connect_with("ftp://h", Duration::from_secs(1), never)
+        let scheme = connect_with("ftp://h", Duration::from_secs(1), Reach::Anywhere, never)
             .err()
             .unwrap();
         assert!(
@@ -2082,9 +2360,12 @@ mod tests {
         assert_eq!(none.to_string(), "nowhere:1: no address");
 
         let (listener, _, endpoint) = connected();
-        let err = connect_with(&endpoint.url(), Duration::from_secs(5), || {
-            Err(std::io::Error::other("no configuration"))
-        })
+        let err = connect_with(
+            &endpoint.url(),
+            Duration::from_secs(5),
+            Reach::Anywhere,
+            || Err(std::io::Error::other("no configuration")),
+        )
         .err()
         .expect("no configuration");
         assert_eq!(err.to_string(), "no configuration");
