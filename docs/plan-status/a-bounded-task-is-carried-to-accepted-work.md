@@ -43,6 +43,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4460` | shares lib/gates.sh with I4615; they may not run concurrently |
 | WARN | `scope_conflict` | `I4460` | shares apps/majordomus-cli/src/capability/builtin/gates.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I4460` | shares lib/gates.sh with I4628; they may not run concurrently |
+| WARN | `scope_conflict` | `I4460` | shares docs/CI.md with I4911; they may not run concurrently |
+| WARN | `scope_conflict` | `I4460` | shares docs/CI.md with I4958; they may not run concurrently |
 | WARN | `scope_conflict` | `I4461` | shares docs/CLI.md with I4462; they may not run concurrently |
 | WARN | `scope_conflict` | `I4461` | shares docs/CLI.md with I4463; they may not run concurrently |
 | WARN | `scope_conflict` | `I4461` | shares docs/CLI.md with I4464; they may not run concurrently |
@@ -273,12 +275,16 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4468` | shares .ai/repo/automation/inventory.jsonl with I4899; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares lib with I4904; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares scripts/ci with I4905; they may not run concurrently |
+| WARN | `scope_conflict` | `I4468` | shares scripts/ci with I4911; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares lib with I4914; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares .ai/repo/ci with I4919; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares .ai/repo/ci with I4921; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares .ai/repo/ci with I4922; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares scripts/ci with I4949; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares share/allow with I4950; they may not run concurrently |
+| WARN | `scope_conflict` | `I4468` | shares scripts/ci with I4958; they may not run concurrently |
+| WARN | `scope_conflict` | `I4468` | shares scripts/ci with I4960; they may not run concurrently |
+| WARN | `scope_conflict` | `I4468` | shares .ai/repo/policy.yaml with I4963; they may not run concurrently |
 | WARN | `scope_conflict` | `I4522` | shares apps/majordomus-cli/src/commands/distribution.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I4522` | shares docs/RELEASE.md with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I4522` | shares docs/DISTRIBUTION.md with I4892; they may not run concurrently |

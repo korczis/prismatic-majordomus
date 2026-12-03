@@ -39,6 +39,10 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|
 | WARN | `scope_conflict` | `I4869` | shares .ai/repo/project/intents/a-visitor-understands-and-checks-majordomus.yaml with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I4869` | shares scripts/lib/site-i18n.mjs with I4905; they may not run concurrently |
+| WARN | `scope_conflict` | `I4869` | shares scripts/site-check with I4961; they may not run concurrently |
+| WARN | `scope_conflict` | `I4869` | shares site/templates/base.html with I4962; they may not run concurrently |
 | WARN | `scope_conflict` | `I4873` | shares site/data/marketing.toml with I4895; they may not run concurrently |
+| WARN | `scope_conflict` | `I4873` | shares site/templates/index.html with I4962; they may not run concurrently |
 | WARN | `scope_conflict` | `I4896` | shares docs/UI.md with I4903; they may not run concurrently |
 | WARN | `scope_conflict` | `I4949` | shares .ai/repo/project/issues/I4950.yaml with I4950; they may not run concurrently |
+| WARN | `scope_conflict` | `I4949` | shares site/content-src/an-auditor-reads-what-the-agents-did.md with I4962; they may not run concurrently |

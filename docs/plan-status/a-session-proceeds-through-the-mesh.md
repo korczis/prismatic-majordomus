@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-session-proceeds-through-the-mesh](https://majordomus.dev/plan/a-session-proceeds-through-the-mesh/) | ACTIVE | 2/21 | 13 | 6 | 0 | 0 | 0 | A session asks /proceed what to do, receives one idempotent work order derived from intent_realization and the claim-aware plan, takes it under a mesh claim held by the run, starts it once, reports it and schedules its own next step until the intent is met; /watchdog wakes, hands over and reaps a stalled loop from deadlines; heavy work shares the machine through one slot. |
+| [a-session-proceeds-through-the-mesh](https://majordomus.dev/plan/a-session-proceeds-through-the-mesh/) | ACTIVE | 2/22 | 13 | 7 | 0 | 0 | 0 | A session asks /proceed what to do, receives one idempotent work order derived from intent_realization and the claim-aware plan, takes it under a mesh claim held by the run, starts it once, reports it and schedules its own next step until the intent is met; /watchdog wakes, hands over and reaps a stalled loop from deadlines; heavy work shares the machine through one slot. |
 
 ## Issues
 
@@ -36,6 +36,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4864](https://majordomus.dev/plan/i4864/) | READY | 0 | — | A build host's Rust slots have one owner: every cargo job on a declared offload host holds an exclusive mesh claim on one of the host's slots, a waiter is queued, and offload probe shows the holders |
 | [I4878](https://majordomus.dev/plan/i4878/) | BLOCKED | 3 | I4003 | A repeated devtask.implement request never starts a second run, also concurrently and under load, and case 4003 reports the count it read |
 | [I4902](https://majordomus.dev/plan/i4902/) | READY | 0 | — | The cooperation rule says a checkout another session works in, and the server its sessions attach to, move only after the board is told, so 'brought current without asking' is no licence to move the primary checkout under its workers |
+| [I4959](https://majordomus.dev/plan/i4959/) | BLOCKED | 1 | I4864 | A cargo job on a declared build host is admitted above the host's disk floor, its private build directory counts against that floor, and the job is stopped before it fills the disk |
 
 ## Findings
 
@@ -93,6 +94,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/capability/builtin with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/capability/builtin with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I4002` | shares docs/WORKTREES.md with I4899; they may not run concurrently |
+| WARN | `scope_conflict` | `I4002` | shares apps/majordomus-cli/src/worktree with I4963; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/commands with I4007; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/capability/builtin with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/capability/builtin with I4291; they may not run concurrently |
@@ -150,6 +152,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4006` | shares .ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md with I4902; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares lib/rust_bin.sh with I4914; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/commands with I4923; they may not run concurrently |
+| WARN | `scope_conflict` | `I4006` | shares .ai/repo/policy.yaml with I4963; they may not run concurrently |
 | WARN | `scope_conflict` | `I4007` | shares docs/MCP.md with I4306; they may not run concurrently |
 | WARN | `scope_conflict` | `I4007` | shares docs/MCP.md with I4323; they may not run concurrently |
 | WARN | `scope_conflict` | `I4007` | shares apps/majordomus-cli/src/commands/serve.rs with I4418; they may not run concurrently |
@@ -186,6 +189,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4668` | shares docs/generated/cli.md with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I4668` | shares docs/generated/cli.md with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I4668` | shares lib/doctor.sh with I4950; they may not run concurrently |
+| WARN | `scope_conflict` | `I4668` | shares site/content/plan/I4668.md with I4962; they may not run concurrently |
+| WARN | `scope_conflict` | `I4668` | shares share/skeleton/policy.yaml with I4963; they may not run concurrently |
 | WARN | `scope_conflict` | `I4674` | shares apps/majordomus-cli/src/commands/mesh.rs with I4675; they may not run concurrently |
 | WARN | `scope_conflict` | `I4674` | shares docs/MESH.md with I4677; they may not run concurrently |
 | WARN | `scope_conflict` | `I4674` | shares docs/MESH.md with I4678; they may not run concurrently |
@@ -213,6 +218,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4674` | shares docs/generated/cli.md with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I4674` | shares docs/generated/cli.md with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I4674` | shares lib/doctor.sh with I4950; they may not run concurrently |
+| WARN | `scope_conflict` | `I4674` | shares share/skeleton/policy.yaml with I4963; they may not run concurrently |
 | WARN | `scope_conflict` | `I4740` | shares docs/MESH.md with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I4740` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I4754; they may not run concurrently |
 | WARN | `scope_conflict` | `I4740` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4816; they may not run concurrently |
@@ -223,6 +229,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4741` | shares lib/common.sh with I4789; they may not run concurrently |
 | WARN | `scope_conflict` | `I4741` | shares lib/handover.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4741` | shares lib/common.sh with I4914; they may not run concurrently |
+| WARN | `scope_conflict` | `I4741` | shares .ai/repo/policy.yaml with I4963; they may not run concurrently |
 | WARN | `scope_conflict` | `I4753` | shares lib/plan.sh with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I4753` | shares lib/common.sh with I4789; they may not run concurrently |
 | WARN | `scope_conflict` | `I4753` | shares lib/plan.sh with I4792; they may not run concurrently |
@@ -233,7 +240,10 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4753` | shares docs/MESH.md with I4876; they may not run concurrently |
 | WARN | `scope_conflict` | `I4753` | shares docs/MESH.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I4753` | shares apps/majordomus-cli/src/capability/builtin/plan.rs with I4894; they may not run concurrently |
+| WARN | `scope_conflict` | `I4753` | shares docs/PLANNING.md with I4911; they may not run concurrently |
 | WARN | `scope_conflict` | `I4753` | shares lib/common.sh with I4914; they may not run concurrently |
+| WARN | `scope_conflict` | `I4753` | shares site/content/plan/I4753.md with I4962; they may not run concurrently |
 | WARN | `scope_conflict` | `I4754` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I4876; they may not run concurrently |
 | WARN | `scope_conflict` | `I4754` | shares apps/majordomus-cli/src/integration/classify.rs with I4918; they may not run concurrently |
 | WARN | `scope_conflict` | `I4754` | shares docs/INTEGRATION.md with I4923; they may not run concurrently |
+| WARN | `scope_conflict` | `I4754` | shares site/content/plan/I4754.md with I4962; they may not run concurrently |

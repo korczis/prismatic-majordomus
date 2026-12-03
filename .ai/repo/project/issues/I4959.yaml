@@ -1,0 +1,37 @@
+id: I4959
+milestone: a-session-proceeds-through-the-mesh
+title: "A cargo job on a declared build host is admitted above the host's disk floor, its private build directory counts against that floor, and the job is stopped before it fills the disk"
+slug: a-remote-cargo-job-holds-the-hosts-disk-floor
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Every cargo job a majordomus command starts on a declared offload host (an offload derive, a remote test or coverage run, a remote build) is admitted only while the host's free space, less the job's declared estimate, stays above the host's min_free_gib. A debug test build and an llvm-cov build are estimated separately. While the job runs, the host's free space is read on an interval. When it falls below the floor, the job's own process group is stopped, and the stop is recorded with the host, the free space and the directory that grew. A CARGO_TARGET_DIR outside the host's declared target is named in the run record, and its size counts in `offload probe`. When the job exits, that directory is removed or bounded."
+why: "On 2026-12-01 a private CARGO_TARGET_DIR on lundra grew to 65G: a debug build of 34G and an llvm-cov build of 35G. It filled / to 0 bytes from 12:30Z to 13:10Z. About five results that ran on lundra in that window were tainted, and lundra later became unreachable (from 22:50Z its CI runner pool was offline too, I4958). The session that started the job gated it on memory and on the number of rustc processes only. Nothing read the host's disk before the job or during it. This was reported by the /evolve run of session sonic-playground-12."
+current_state: "Measured at origin/master 2e99e676e5e. .ai/repo/offload/derive.yaml declares min_free_gib: 10 for every host, and remote.target .cache/majordomus-offload-target. apps/majordomus-cli/src/offload/host.rs reads the floor (:64) only when it chooses a host for `offload derive`, once, before the bundle is sent. Nothing reads free space while a derive runs. A remote cargo test, coverage run or build started over ssh enters no queue and is checked by nothing (I4864's current_state); each session's gate on memory and rustc count is shell text in its prompt. A target directory other than the declared one is not counted by `offload probe` and not removed by anything. Adjacent records cover neither: I4864 gives every remote cargo job a slot claim but no disk floor, I4343 observes lundra's disk-guard timer and ballast, I4622 stops a local long-running process below the local floor, and I3825 and I4354 hold the local Mac's 35 GiB build floor."
+desired_state: "No cargo job that a majordomus command starts can take a declared build host below its floor. It is refused before it starts or stopped as a group while it runs, and the refusal or stop names the host, the free space, the floor, the job and the directory. `offload probe` shows each host's free space beside its floor and the size of every build directory it holds."
+scope:
+  - ".ai/repo/offload/derive.yaml"
+  - "apps/majordomus-cli/src/offload/"
+  - "docs/OFFLOAD.md"
+  - ".ai/repo/rules/project/a-derive-offload-waits-its-turn.v1.md"
+  - "test/cases/4959_a_remote_cargo_job_holds_the_hosts_disk_floor.sh"
+  - ".ai/repo/project/issues/I4959.yaml"
+non_scope:
+  - "A cargo started over ssh by a session outside every majordomus command: refusing that is I3956's hook, and the host-side refusal it now names"
+  - "The host's own disk guard and ballast (I4343) and the local Mac's floors (I3825, I4354)"
+  - "Slot ownership on a host (I4864)"
+depends_on:
+  - "I4864"
+acceptance_criteria:
+  - "Over a stand-in ssh (MAJORDOMUS_OFFLOAD_SSH) whose host reports free space below min_free_gib plus the job's estimate, the job is refused before it starts, with the host, the free space, the floor and the estimate"
+  - "Over the same stand-in, free space that falls below the floor mid-run stops the job's process group and writes a run record naming the directory that grew; a sibling process outside the group is left running"
+  - "A job run with CARGO_TARGET_DIR outside remote.target is named in the run record, its size is shown by `offload probe`, and it is removed or bounded on exit"
+  - "derive.yaml declares the estimates (debug, coverage) with the date and the host they were measured on"
+validation:
+  - "bin/majordomus plan validate"
+  - "MJ_TEST_JOBS=2 bash test/run.sh 4959_a_remote_cargo_job_holds_the_hosts_disk_floor"
+evidence_required:
+  - "a_remote_cargo_job_holds_the_hosts_disk_floor"
+serves: []
+created_at: 2026-12-02
+updated_at: 2026-12-02

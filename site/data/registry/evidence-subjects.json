@@ -3909,6 +3909,11 @@
     },
     {
       "kind": "feature",
+      "subject": "feature:landing",
+      "path": "/evidence/features/landing/"
+    },
+    {
+      "kind": "feature",
       "subject": "feature:mesh",
       "path": "/evidence/features/mesh/"
     },
@@ -3941,6 +3946,11 @@
       "kind": "feature",
       "subject": "feature:reasoning",
       "path": "/evidence/features/reasoning/"
+    },
+    {
+      "kind": "feature",
+      "subject": "feature:releases",
+      "path": "/evidence/features/releases/"
     },
     {
       "kind": "feature",
@@ -21196,6 +21206,22 @@
       "mechanisms": [],
       "findings": []
     },
+    "feature:landing": {
+      "kind": "feature",
+      "id": "landing",
+      "status": "draft",
+      "page": "/evidence/features/landing/",
+      "programs": [],
+      "members": [
+        "rule:project.a-push-runs-what-ci-would-find-first",
+        "rule:project.integration-follows-the-current-master",
+        "rule:project.the-cooperation-model-is-the-owners-word",
+        "rule:project.the-projection-is-applied-at-landing"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "feature:mesh": {
       "kind": "feature",
       "id": "mesh",
@@ -21370,6 +21396,23 @@
         "claim:review-is-never-fabricated",
         "rule:project.advisors-are-optional",
         "rule:project.review-is-recorded-not-claimed"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "feature:releases": {
+      "kind": "feature",
+      "id": "releases",
+      "status": "draft",
+      "page": "/evidence/features/releases/",
+      "programs": [],
+      "members": [
+        "claim:release-is-complete-or-absent",
+        "claim:release-prerelease-channel",
+        "rule:project.release-is-a-projection",
+        "rule:project.the-site-offers-the-release-it-published",
+        "rule:project.the-version-is-measured"
       ],
       "routes": [],
       "mechanisms": [],
