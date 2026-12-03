@@ -165,8 +165,8 @@ knowledge layer that hold independently of any score, each checkable in a scratc
     version 2). End-to-end at 256 tokens is therefore mostly whole history. Its paired lead over
     bm25@256 (18.0 points of accuracy, interval excluding zero) is partly the `fill` rung, which
     the bm25@N baselines do not have: they hand over only writes with a positive score (96 of 256
-    tokens used on average). Splitwise has no store that fits at 256 tokens and 6% at 512:
-    accuracy with errors counted wrong is 55.2% and 61.2% against 10.4% and 44.4% for bm25 at the
+    tokens used on average). On Splitwise no store fits the 256 budget, and the 512 budget fits
+    the whole store on 6% of reads. Accuracy with errors counted wrong is 55.2% and 61.2% against 10.4% and 44.4% for bm25 at the
     same budgets, every interval excluding zero; the design half reads 54.4% and 60.8%, the weakly
     held-out half 56.0% and 61.6%. By question form, read after the runs, a lookup is right 95% of
     the time at both budgets, a count 42% and 55%, and a balance 2% and 6%: a balance still needs

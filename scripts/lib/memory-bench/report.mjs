@@ -20,9 +20,10 @@ const usd = (x) => (x === null || x === undefined ? 'n/a' : `$${x.toFixed(4)}`);
 // The measured build of a Majordomus adapter's runs (identity.mjs: the commit of the tree
 // the executable lives in, with a digest of uncommitted changes, else the executable's
 // sha256), shortened to twelve characters plus any dirty digest; '' for runs recorded before
-// the runner took it and for baselines, whose answer does not depend on the executable.
+// the runner took it and for baselines, whose answer does not depend on the executable. Every
+// kind the executable answers for (majordomus, majordomus-assisted) carries its build.
 export function buildOf(run) {
-  if (run.adapter.kind !== 'majordomus' || !run.source) return '';
+  if (!(run.adapter.kind ?? '').startsWith('majordomus') || !run.source) return '';
   const build = run.source.majordomus_build || run.source.majordomus_sha256;
   if (!build) return '';
   const [base, dirty] = build.split('+');
@@ -191,7 +192,8 @@ export function budgetSummary(reads) {
 export function partitionSummaries(runs, partitions = {}) {
   const declared = partitions[runs[0].suite];
   if (!declared || !((runs[0].methodology_version ?? 0) >= declared.since_version)) return null;
-  return declared.parts.map((part) => {
+  // a part no read of these runs falls in is left out, never reported as 0 %
+  const parts = declared.parts.map((part) => {
     const inPart = (r) => byCodeUnit(r.scenario, part.first) >= 0 && byCodeUnit(r.scenario, part.last) <= 0;
     const perRun = runs.map((run) => aggregate(run.reads.filter(inPart)));
     const reads = runs.flatMap((run) => run.reads.filter(inPart));
@@ -209,7 +211,13 @@ export function partitionSummaries(runs, partitions = {}) {
       accuracy: stat(perRun.map((a) => a.accuracy)),
       accuracy_all_reads: stat(perRun.map((a) => a.accuracy_all_reads)),
     };
-  });
+  }).filter((part) => part.reads > 0);
+  return parts.length ? parts : null;
+}
+
+// The scenarios a run read, as one key: runs of one result must have read the same ones.
+function scenarioSet(run) {
+  return [...new Set(run.reads.map((r) => r.scenario))].sort(byCodeUnit).join(',');
 }
 
 export function buildReport(runs, methodology) {
@@ -221,6 +229,12 @@ export function buildReport(runs, methodology) {
   }
   const results = [];
   for (const [, rs] of [...groups.entries()].sort(([a], [b]) => byCodeUnit(a, b))) {
+    // a run of a few scenarios (run --only) would weigh as much as a full one in the per-run
+    // mean: a result whose runs read different scenarios is refused, not averaged
+    if (new Set(rs.map(scenarioSet)).size > 1) {
+      throw new Error(`the runs of ${adapterLabel(rs[0])} (${rs[0].suite}) read different scenarios; `
+        + 'record a partial run with --out outside the runs directory');
+    }
     const base = methodology.taxonomy_baseline;
     // the baseline is the one of the same cohort, whatever build the adapter measured
     const baselineRuns = rs[0].adapter.name === base ? null : real.filter((r) =>

@@ -1118,6 +1118,11 @@ test('a budgeted baseline is charged what recall charges, and keeps to its budge
   assert.equal(recallCost('---\ntitle: \'q\'\nid: x\n---\nab', 'title-and-body'), 2, 'quotes and other keys dropped');
   // a body that does not begin with its title is charged both, blank lines before it skipped
   assert.equal(recallCost('---\ntitle: abc\n---\n\nxyz\n', 'title-once'), 3);
+  // the title is free only at the start of the body, not anywhere in it
+  const inside = '---\ntitle: abcdefgh\n---\nxyz abcdefgh\n';
+  assert.equal(recallCost(inside, 'title-once'), recallCost(inside, 'title-and-body'));
+  const atStart = '---\ntitle: abcdefgh\n---\nabcdefgh xyz\n';
+  assert.ok(recallCost(atStart, 'title-once') < recallCost(atStart, 'title-and-body'));
   assert.equal(recallCost('---\ntitle: abc\n---\n\nabc and more\n', 'title-once'), 4);
   // an empty title or one with no body is charged as before
   assert.equal(recallCost('---\ntitle: ""\n---\nabc\n', 'title-once'), 2);
@@ -1292,6 +1297,12 @@ test('a declared held-out half is reported apart, and headlines Splitwise', asyn
   assert.equal(partitionSummaries([run('c', 2)], partitions), null);
   assert.equal(partitionSummaries([{ ...run('d', 3), suite: 'end_to_end' }], partitions), null);
   assert.equal(partitionSummaries([run('e', 3)]), null);
+  // a part no read falls in is left out, never reported as 0 %; no part left means none
+  const designOnly = run('f', 3);
+  designOnly.reads = designOnly.reads.filter((x) => x.scenario <= 'sw_002');
+  assert.deepEqual(partitionSummaries([designOnly], partitions).map((p) => p.name), ['design']);
+  designOnly.reads = [];
+  assert.equal(partitionSummaries([designOnly], partitions), null);
 
   const methodology = { version: 3, taxonomy_baseline: 'full-history', partitions,
     dataset: { repository: 'r', url: 'u', commit: 'c' }, published: [] };
@@ -1348,22 +1359,64 @@ test('a question form is read from its text, first pattern wins, and the report 
   assert.equal(questionForm('Is Frank in the group?'), 'yes-no');
   assert.equal(questionForm('Who paid for pizza?'), 'lookup');
   assert.equal(questionForm('List the members.'), 'other');
+  // every alternative of every pattern, and each anchor where it is anchored
+  for (const q of ['What are the totals?', 'What is the total?', 'What is the sum?', 'Who owes Ann?',
+    'What is owed to Ann?', 'What is the net?', 'What is her standing?', 'What is the average?',
+    'What was spent?', 'What are the balances?']) assert.equal(questionForm(q), 'aggregate', q);
+  for (const q of ['Are they here?', 'Was it paid?', 'Were they here?', 'Do they know?', 'Did Ann pay?',
+    'Has Ann paid?', 'Have they paid?', 'Had Ann paid?', 'Can Ann pay?', 'Could Ann pay?',
+    'Will Ann pay?', 'Would Ann pay?', 'Should Ann pay?']) assert.equal(questionForm(q), 'yes-no', q);
+  for (const q of ['Which day?', 'Whom did Ann meet?', 'Whose idea?', 'Where is Ann?', 'When was it?'])
+    assert.equal(questionForm(q), 'lookup', q);
+  assert.equal(questionForm("What is Bob's email?"), 'lookup', 'yes-no is anchored at the start');
+  assert.equal(questionForm('Who knows how many came?'), 'lookup', 'how many is anchored at the start');
+  assert.equal(questionForm('List what Bob paid.'), 'other', 'lookup is anchored at the start');
   assert.equal(questionForm(undefined), 'other');
   const run = pairedRun('a', (k, s) => s === 0, { scenarios: 2, perScenario: 2 });
   run.reads[0].query = 'Who paid?';
   run.reads[1].query = 'How many outings?';
   run.reads[2].query = 'Who paid?';
   run.reads[3].query = 'Name them.';
+  // a partly right read: its F1 is not its exact score, and the form column reads accuracy
+  run.reads[2].counts = { label_facts: 2, prediction_facts: 1, false_positives: 0, false_negatives: 1,
+    precision: 1, recall: 0.5, f1: 2 / 3, exact: false };
   const report = buildReport([run], { version: 1, taxonomy_baseline: 'x',
     dataset: { repository: 'r', url: 'u', commit: 'c' }, published: [] });
   const bf = report.results[0].by_form;
   assert.deepEqual(Object.keys(bf).sort(), ['count', 'lookup', 'other']);
   assert.deepEqual([bf.lookup.reads, bf.lookup.accuracy_all_reads], [2, 0.5]);
+  assert.notEqual(bf.lookup.micro.f1, bf.lookup.accuracy_all_reads, 'the fixture tells F1 from accuracy');
   const md = renderMarkdown(report);
   assert.match(md, /### By question form \(accuracy, errors wrong; read from the question text after the runs\)/);
   assert.match(md, /\| `a` \| 100\.00% \(1\) \| 50\.00% \(2\) \| 0\.00% \(1\) \|/);
+  // the form columns are in code-unit order, whatever order the reads came in
+  assert.match(md, /\| adapter \| count \| lookup \| other \|/);
+  const noneAtAll = structuredClone(report);
+  noneAtAll.results[0].by_form = {};
+  assert.doesNotMatch(renderMarkdown(noneAtAll), /By question form/);
   const noForms = structuredClone(report);
   noForms.results[0].by_form = { lookup: bf.lookup };
   noForms.results.push({ ...noForms.results[0], label: 'b', by_form: undefined });
   assert.match(renderMarkdown(noForms), /\| `b` \| n\/a \|/);
+});
+
+test('runs of one result read the same scenarios, and every executable kind carries its build', async () => {
+  const { buildOf } = await import('./report.mjs');
+  const m = { version: 1, taxonomy_baseline: 'x', dataset: { repository: 'r', url: 'u', commit: 'c' }, published: [] };
+  const full = pairedRun('a', () => true);
+  const partial = { ...pairedRun('a', () => true, { scenarios: 1 }), run_id: 'a-partial' };
+  // a replay of one scenario must not weigh as much as a full run in the per-run mean
+  assert.throws(() => buildReport([full, partial], m), /the runs of a \(end_to_end\) read different scenarios; record a partial run with --out/);
+  assert.equal(buildReport([full, { ...full, run_id: 'again' }], m).results[0].run_count, 2);
+  // a methodology without a version labels nothing with one
+  assert.equal(buildReport([full], { ...m, version: undefined }).results[0].label, 'a');
+  // a label carries the version of any run that is not of the current one, newer ones too
+  assert.equal(adapterLabel({ adapter: { name: 'x' }, methodology_version: 4 }, 3), 'x (v4)');
+  assert.equal(adapterLabel({ adapter: { name: 'x' }, methodology_version: 2 }, 3), 'x (v2)');
+  assert.equal(adapterLabel({ adapter: { name: 'x' }, methodology_version: 3 }, 3), 'x');
+  const source = { majordomus_build: 'abcdef0123456789' };
+  assert.equal(buildOf({ adapter: { name: 's', kind: 'majordomus-assisted' }, source }), 'abcdef012345');
+  assert.equal(buildOf({ adapter: { name: 'r', kind: 'majordomus' }, source }), 'abcdef012345');
+  assert.equal(buildOf({ adapter: { name: 'b', kind: 'baseline' }, source }), '');
+  assert.equal(buildOf({ adapter: { name: 'b' }, source }), '');
 });
