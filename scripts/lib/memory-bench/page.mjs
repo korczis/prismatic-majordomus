@@ -370,7 +370,10 @@ export function story(full) {
     const parts = [`On Splitwise, a ledger of shared expenses questioned on balances, counts and dates, the same adapter answers ${pct(sw.accuracy)} of the ${scope} correctly${sw.errors ? `, ${sw.errors} errored reads counted as wrong` : ''}.`];
     if (sw.held_out) parts.push(`The design half, which the change was studied on, scores ${pct(sw.design)}.`);
     if (whole && swRow.budget) parts.push(`A whole ledger costs about ${Math.round(whole.budget.mean_used)} tokens, against a budget of ${swRow.budget.tokens}; ${pct(swRow.budget.fits_budget_share, 0)} of the questions fit whole, so ${swRow.budget.fits_budget_share ? 'the other answers' : 'every answer'} must come from part of the ledger.`);
-    if (swCeil) parts.push(`With the whole ledger in hand, the same synthesis answers ${pct(swCeil.accuracy.mean)}.`);
+    // the ceiling of the same half the figure is stated for, never of a different set of reads
+    const ceilHalf = sw.held_out ? swCeil?.partitions?.find((x) => x.name === 'held_out') ?? null : null;
+    if (ceilHalf) parts.push(`With the whole ledger in hand, the same synthesis answers ${pct(ceilHalf.accuracy_all_reads.mean)} of the same half (${pct(swCeil.accuracy_all_reads.mean)} of every read).`);
+    else if (swCeil) parts.push(`With the whole ledger in hand, the same synthesis answers ${pct(swCeil.accuracy.mean)}${sw.held_out ? ' of every read; its halves are not measured' : ''}.`);
     if (h.xmemory.accuracy != null) parts.push(`xmemory published ${pct(h.xmemory.accuracy, 1)} for its own system; that figure is quoted, not reproduced here.`);
     out.push({ id: 'splitwise', title: 'Splitwise', text: parts.join(' '),
       data: [[labelOf(swRow), pct(sw.accuracy)],

@@ -685,8 +685,22 @@ test('the story states the report\'s figures, and names where Majordomus is meas
   if (fh.length) assert.ok(fh.some((r) => r.accuracy.mean === cv.ceiling));
   else assert.equal(cv.ceiling, null);
   const swFull = report.results.find((r) => r.suite === 'splitwise' && r.adapter.name === 'full-history');
-  const withFull = { ...cur, results: [...cur.results, { ...swFull, methodology_version: report.methodology_version }] };
+  const withFull = { ...cur, results: [...cur.results.filter((r) => r.adapter.name !== 'full-history'),
+    { ...swFull, methodology_version: report.methodology_version }] };
   assert.equal(budgetCurves(withFull, 'splitwise').ceiling, swFull.accuracy.mean);
+  // the Splitwise ceiling is stated for the same half as the figure beside it
+  const swText = (r) => story(r).find((x) => x.id === 'splitwise').text;
+  const v3fh = cur.results.find((r) => r.suite === 'splitwise' && r.adapter.name === 'full-history');
+  if (v3fh?.partitions?.length) {
+    const hh = v3fh.partitions.find((x) => x.name === 'held_out').accuracy_all_reads.mean;
+    assert.ok(swText(report).includes(`answers ${p100(hh)} of the same half (${p100(v3fh.accuracy_all_reads.mean)} of every read)`), swText(report));
+  }
+  const noHalves = structuredClone(report);
+  noHalves.results.filter((r) => r.adapter.name === 'full-history').forEach((r) => { delete r.partitions; });
+  assert.match(swText(noHalves), /of every read; its halves are not measured\./);
+  const noHeld = structuredClone(report);
+  noHeld.results.forEach((r) => { delete r.partitions; });
+  assert.doesNotMatch(swText(noHeld), /of the same half|halves are not measured/);
   const bare = budgetCurves({ ...report, results: [], published: [] }, 'end_to_end');
   assert.deepEqual([bare.budgets, bare.series, bare.ceiling, bare.published], [[], [], null, null]);
   const unbuilt = structuredClone(cur);
