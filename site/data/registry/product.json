@@ -3,9 +3,9 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.4.0"
+    "version": "1.5.0"
   },
-  "fingerprint": "20aef99cd3c10c25057a0fbf56737849f494e9ac6df53a62c28a99cf30992aee",
+  "fingerprint": "25c83fa6b9861c4ca36246e1d5197b2c4397441484b7055c62f934b2e2669c47",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -13,7 +13,7 @@
     "features_all": 29,
     "featured": 16,
     "providers": 6,
-    "modules": 62,
+    "modules": 63,
     "modules_covered": 59,
     "commands": 31,
     "commands_covered": 31,
@@ -1162,7 +1162,7 @@
         "use_cases": 6,
         "rules": 13,
         "enforced_rules": 11,
-        "capabilities": 93,
+        "capabilities": 97,
         "moments": 17
       },
       "evidence": {
@@ -3234,7 +3234,7 @@
         "use_cases": 10,
         "rules": 15,
         "enforced_rules": 14,
-        "capabilities": 156,
+        "capabilities": 160,
         "moments": 38
       },
       "evidence": {
@@ -5739,6 +5739,36 @@
               "route": "POST /api/v1/mesh/handovers"
             },
             {
+              "id": "mesh.hub",
+              "title": "The hub as a service of this host",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_hub",
+              "route": "GET /api/v1/mesh/hub",
+              "cli": "majordomus mesh hub"
+            },
+            {
+              "id": "mesh.hub.install",
+              "title": "Install the hub as a service of this host",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh hub install"
+            },
+            {
+              "id": "mesh.hub.uninstall",
+              "title": "Remove the hub's service from this host",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh hub uninstall"
+            },
+            {
+              "id": "mesh.hub.update",
+              "title": "Bring the hub to the published release",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh hub update"
+            },
+            {
               "id": "mesh.identity",
               "title": "This machine's node identity",
               "kind": "query",
@@ -6010,11 +6040,11 @@
         "reasoning"
       ],
       "counts": {
-        "capabilities": 33,
-        "mcp_tools": 28,
+        "capabilities": 37,
+        "mcp_tools": 29,
         "mcp_resources": 2,
-        "http_routes": 30,
-        "cli_paths": 10,
+        "http_routes": 31,
+        "cli_paths": 14,
         "commands": 0,
         "objects": 1,
         "rules": 2,
@@ -7594,11 +7624,11 @@
       "kind_refs": [
         {
           "name": "adr",
-          "objects": 170
+          "objects": 172
         },
         {
           "name": "knowledge",
-          "objects": 241
+          "objects": 242
         },
         {
           "name": "document",
@@ -7875,11 +7905,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 777,
+        "mcp_resources": 780,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 774,
+        "objects": 777,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -9858,6 +9888,36 @@
               "route": "POST /api/v1/mesh/handovers"
             },
             {
+              "id": "mesh.hub",
+              "title": "The hub as a service of this host",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_hub",
+              "route": "GET /api/v1/mesh/hub",
+              "cli": "majordomus mesh hub"
+            },
+            {
+              "id": "mesh.hub.install",
+              "title": "Install the hub as a service of this host",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh hub install"
+            },
+            {
+              "id": "mesh.hub.uninstall",
+              "title": "Remove the hub's service from this host",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh hub uninstall"
+            },
+            {
+              "id": "mesh.hub.update",
+              "title": "Bring the hub to the published release",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh hub update"
+            },
+            {
               "id": "mesh.identity",
               "title": "This machine's node identity",
               "kind": "query",
@@ -10570,11 +10630,11 @@
       ],
       "backlinks": [],
       "counts": {
-        "capabilities": 73,
-        "mcp_tools": 64,
+        "capabilities": 77,
+        "mcp_tools": 65,
         "mcp_resources": 9,
-        "http_routes": 68,
-        "cli_paths": 26,
+        "http_routes": 69,
+        "cli_paths": 30,
         "commands": 0,
         "objects": 1,
         "rules": 2,
@@ -11155,6 +11215,36 @@
               "stability": "experimental",
               "tool": "majordomus_mesh_handover_publish",
               "route": "POST /api/v1/mesh/handovers"
+            },
+            {
+              "id": "mesh.hub",
+              "title": "The hub as a service of this host",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_hub",
+              "route": "GET /api/v1/mesh/hub",
+              "cli": "majordomus mesh hub"
+            },
+            {
+              "id": "mesh.hub.install",
+              "title": "Install the hub as a service of this host",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh hub install"
+            },
+            {
+              "id": "mesh.hub.uninstall",
+              "title": "Remove the hub's service from this host",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh hub uninstall"
+            },
+            {
+              "id": "mesh.hub.update",
+              "title": "Bring the hub to the published release",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh hub update"
             },
             {
               "id": "mesh.identity",
@@ -12083,11 +12173,11 @@
         "observatory"
       ],
       "counts": {
-        "capabilities": 115,
-        "mcp_tools": 103,
+        "capabilities": 119,
+        "mcp_tools": 104,
         "mcp_resources": 18,
-        "http_routes": 109,
-        "cli_paths": 50,
+        "http_routes": 110,
+        "cli_paths": 54,
         "commands": 0,
         "objects": 0,
         "rules": 3,
@@ -13704,7 +13794,7 @@
         },
         {
           "name": "issue",
-          "objects": 1407
+          "objects": 1415
         },
         {
           "name": "intent",
@@ -13914,11 +14004,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1630,
+        "mcp_resources": 1638,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1627,
+        "objects": 1635,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -17463,6 +17553,11 @@
         ]
       },
       {
+        "id": "self",
+        "title": "Self-update",
+        "features": []
+      },
+      {
         "id": "served",
         "title": "Served deployments",
         "features": [
@@ -17766,7 +17861,7 @@
     "kinds": [
       {
         "id": "adr",
-        "title": "adr (170)",
+        "title": "adr (172)",
         "features": [
           "knowledge"
         ]
@@ -17871,14 +17966,14 @@
       },
       {
         "id": "issue",
-        "title": "issue (1407)",
+        "title": "issue (1415)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "knowledge",
-        "title": "knowledge (241)",
+        "title": "knowledge (242)",
         "features": [
           "knowledge"
         ]
@@ -18931,19 +19026,19 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4253,
-    "builtin": 235,
-    "declarative": 4018,
-    "modules": 62,
-    "mcp_tools": 219,
-    "mcp_resources": 4076,
-    "http_routes": 223,
-    "cli_commands": 231,
+    "capabilities": 4275,
+    "builtin": 240,
+    "declarative": 4035,
+    "modules": 63,
+    "mcp_tools": 220,
+    "mcp_resources": 4093,
+    "http_routes": 224,
+    "cli_commands": 236,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4018,
+    "objects": 4035,
     "by_kind": {
-      "adr": 170,
+      "adr": 172,
       "application": 5,
       "area": 9,
       "audience": 8,
@@ -18960,8 +19055,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1407,
-      "knowledge": 241,
+      "issue": 1415,
+      "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
       "moment": 38,
@@ -18974,7 +19069,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 723,
+      "test": 729,
       "use-case": 50,
       "workspace": 1
     },
