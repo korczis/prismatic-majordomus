@@ -91981,7 +91981,17 @@
         "lib/session.sh",
         "lib/recover.sh",
         "lib/capture.sh",
-        "lib/doctor.sh"
+        "lib/doctor.sh",
+        "test/lib.sh",
+        "test/cases/4935_a_closed_episodes_record_reaches_master.sh",
+        "test/cases/62_session_divergence.sh",
+        "test/cases/63_session_records.sh",
+        "share/commands.yaml",
+        "share/skeleton/ai/repo/sessions/README.md",
+        ".ai/repo/sessions/README.md",
+        ".ai/repo/automation/inventory.jsonl",
+        "docs/CLI.md",
+        "docs/KNOWLEDGE.md"
       ],
       "non_scope": [
         "Committing anything under .ai/local/; the outbox stays checkout-local and only the records it holds are carried",

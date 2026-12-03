@@ -204,6 +204,17 @@ mj_session_find_record() {
     grep -rl --exclude='.tmp.*' "^session_id: $sid\$" "$d" 2>/dev/null | head -n 1
   done | head -n 1
 }
+# The session_id of an outbox file that is a session record — session/v1 front matter that
+# names one — and nothing for any other file. The drain, the carry and doctor ask the same
+# question of the same files, so it is answered in one place.
+mj_session_outbox_record_sid() {
+  local f="$1" sid
+  sid="$(awk 'NR == 1 && !/^---[ \t]*$/ { exit } NR > 1 && /^---[ \t]*$/ { exit }
+              /^session_id: / { sub(/^session_id: /, ""); print; exit }' "$f" 2>/dev/null)"
+  [ -n "$sid" ] || return 0
+  grep -q '^schema: session/v1$' "$f" 2>/dev/null || return 0
+  printf '%s' "$sid"
+}
 # The other half of the outbox (ADR 0091, amendment of 2026-10-15, slice 2): an episode
 # boundary off the trunk moves what a trunk episode staged into the tracked sections, where
 # this branch's pull request carries it to the trunk. Each file moves unchanged under its
@@ -226,9 +237,8 @@ mj_session_outbox_drain() {
   store="$(mj_session_store)"
   for f in "$sbox"/*.md; do
     [ -f "$f" ] || continue
-    sid="$(awk 'NR == 1 && !/^---[ \t]*$/ { exit } NR > 1 && /^---[ \t]*$/ { exit }
-                /^session_id: / { sub(/^session_id: /, ""); print; exit }' "$f" 2>/dev/null)"
-    if [ -z "$sid" ] || ! grep -q '^schema: session/v1$' "$f"; then
+    sid="$(mj_session_outbox_record_sid "$f")"
+    if [ -z "$sid" ]; then
       mj_err "outbox: $(mj_rel "$f") is not a session record (no session/v1 front matter with a session_id); left in the outbox"
       kept=$((kept + 1)); continue
     fi
@@ -282,6 +292,499 @@ mj_session_outbox_drain() {
   [ "$kept" = 0 ] || mj_err "outbox: $kept file(s) stay in $(mj_rel "$(mj_outbox_dir)")/ (run: majordomus doctor)"
   return 0
 }
+
+# ---------------------------------------------------------------- the record reaches a reader
+# A record nobody committed reaches nobody. Every surface that reads session records — the
+# site's /sessions/ pages, the Rust index, the registry, `session list` in another clone —
+# reads the *tracked* tree, so a record left in the working tree is written, validated,
+# counted healthy, and invisible everywhere a reader would look. Two routes take it there,
+# chosen by where the close happened (mj_session_record_publish): off the trunk the record is
+# committed onto the branch it closed on, and that branch's pull request carries it; on the
+# trunk, which changes only through pull requests, the outbox is carried to a branch of its
+# own and a pull request of its own (mj_session_outbox_carry).
+#
+# The commit is called by the end hook and by a hand `session close` alike, so a record does
+# not depend on which of the two ended the episode. The carry is not: it pushes, a push runs
+# the repository's pre-push, and in this repository that takes minutes, which no end hook and
+# no person closing a window should wait on. So on the trunk a close only says where the
+# record waits, and `majordomus recover outbox` (or `recover all`) carries it when asked. Neither may make a failure the last thing
+# that happens to somebody closing a window: every path returns 0 and reports on stderr,
+# because a close's stdout is the path of its record.
+
+# A git operation the worker has left half-done, named by the file git keeps for it, or
+# nothing. A commit made while one is in progress lands inside it: a record committed during
+# a merge becomes part of whatever the worker resolves, one committed during a rebase or a
+# multi-commit cherry-pick (the sequencer) is replayed or dropped with the commits around it,
+# and one committed during a bisect moves the commit being judged.
+mj_session_git_midway() {
+  local p g
+  for p in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD BISECT_LOG sequencer rebase-merge rebase-apply; do
+    g="$(mj_git rev-parse --git-path "$p" 2>/dev/null)" || continue
+    case "$g" in /*) ;; *) g="$MJ_ROOT/$g" ;; esac
+    if [ -e "$g" ]; then printf '%s' "$p"; return 0; fi
+  done
+  return 0
+}
+
+# Off the trunk: commit one record onto the branch it closed on.
+#
+# It must not run the commit hooks. `.githooks/pre-commit` runs `doctor`, the worktree guard
+# and the pages freshness check — together far longer than a provider allows an end hook,
+# which would kill the commit halfway. So the commit is made with plumbing: a tree composed
+# from HEAD plus this one path in a temporary index, a commit object on top of HEAD, and a
+# compare-and-swap of the ref. No hook has anything to run, because no porcelain runs.
+#
+# It must not commit anything else. Composing the tree from HEAD rather than from the index
+# means whatever the worker had staged stays staged and uncommitted — the record is the only
+# path in the commit, always, whatever state the tree was in when the window closed.
+#
+# It never writes the trunk (a close there leaves the record in the outbox, and this refuses
+# on its own as well), never commits onto a detached HEAD, where the commit would belong to no
+# branch and be lost at the next checkout, never into a merge, cherry-pick, revert, bisect or
+# rebase in progress, and adds no commit whose tree is its parent's: a second close of an
+# episode whose record is already committed has nothing to add. The label names the caller in every line it prints.
+mj_session_commit_record() {
+  local abs="$1" label="${2:-session}" rel idx tree parent new msg midway
+  case "$abs" in ''|/*) ;; *) abs="$MJ_ROOT/$abs" ;; esac
+  [ -n "$abs" ] && [ -f "$abs" ] || return 0
+  [ "$(mj_pol session.commit_record_on_end)" != false ] || return 0
+  # A personal layer's record is one person's: committing it would put a file of the layer
+  # on a branch other people share (ADR 0145). It stays where it was written.
+  mj_personal_active && return 0
+  mj_on_trunk && return 0
+  mj_git symbolic-ref -q HEAD >/dev/null 2>&1 || return 0   # detached: no branch to hold it
+  rel="$(mj_rel "$abs")"
+  case "$rel" in /*) return 0 ;; esac          # outside the repository: not ours to commit
+  midway="$(mj_session_git_midway)"
+  if [ -n "$midway" ]; then
+    mj_err "$label: the record is not committed while a ${midway} is in progress; it stays in the working tree for the worker to commit"
+    return 0
+  fi
+
+  # The publisher writes records 0600; a committed file in this repository is 0644, and the
+  # mode is part of the tree, so a record committed as 0600 would differ from the same
+  # record written by anybody else.
+  chmod 644 "$abs" 2>/dev/null || true
+
+  parent="$(mj_git rev-parse HEAD 2>/dev/null)" || return 0
+  [ -n "$parent" ] || return 0
+
+  # The real index gets the path too, so that after the ref moves the index still matches
+  # HEAD for it. Without this the record is in HEAD and not in the index, and `git status`
+  # reports the record this function just published as a staged deletion.
+  mj_git add -- "$rel" 2>/dev/null || return 0
+
+  idx="$(mktemp "${TMPDIR:-/tmp}/mj.cidx.XXXXXX")"; rm -f "$idx"
+  GIT_INDEX_FILE="$idx" mj_git read-tree "$parent" 2>/dev/null || { rm -f "$idx"; return 0; }
+  GIT_INDEX_FILE="$idx" mj_git add -- "$rel" 2>/dev/null || { rm -f "$idx"; return 0; }
+  tree="$(GIT_INDEX_FILE="$idx" mj_git write-tree 2>/dev/null)" || { rm -f "$idx"; return 0; }
+  rm -f "$idx"
+  [ -n "$tree" ] || return 0
+  [ "$tree" != "$(mj_git rev-parse -q --verify "$parent^{tree}" 2>/dev/null || true)" ] || return 0
+
+  msg="chore(session): record $(basename "$abs" .md)
+
+The episode's own record, committed by the lifecycle that wrote it: a record left in
+the working tree reaches no surface that reads session records.
+"
+  new="$(printf '%s' "$msg" | mj_git commit-tree "$tree" -p "$parent" 2>/dev/null)" || return 0
+  [ -n "$new" ] || return 0
+  mj_git update-ref -m "session record" HEAD "$new" "$parent" 2>/dev/null || return 0
+  mj_err "$label: record committed as ${new:0:7}"
+
+  mj_session_push_record "$new" "$label"
+  return 0
+}
+
+# A git or gh call that talks to a remote, run so that it can never stop to ask: no terminal
+# prompt for a password and no ssh prompt for a passphrase or a host key. A lifecycle step that
+# blocks on a prompt nobody sees hangs until something kills it.
+mj_session_net() {
+  GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh} -o BatchMode=yes" "$@"
+}
+
+# Publishing the commit. A branch whose commits reach no remote is invisible to every other
+# worker and one disk away from being lost, and an episode record is precisely the thing
+# another worker reads. But a push is the one step here that can affect somebody else, so it
+# is the most conservative one available: only the current branch, only when the remote is
+# strictly behind it, never forced, never a hook, and never a failure that surfaces.
+mj_session_push_record() {
+  local new="$1" label="${2:-session}" branch remote upstream
+  [ "$(mj_pol session.push_record_on_end)" != false ] || return 0
+  mj_personal_active && return 0               # nothing of a personal layer is pushed
+  branch="$(mj_git branch --show-current 2>/dev/null)" || return 0
+  [ -n "$branch" ] || return 0                 # detached: nothing to publish onto
+  remote="$(mj_git config "branch.$branch.remote" 2>/dev/null)" || remote=""
+  [ -n "$remote" ] || remote=origin
+  mj_session_net mj_git ls-remote --exit-code --heads "$remote" "$branch" >/dev/null 2>&1 || return 0
+  mj_session_net mj_git fetch -q "$remote" "$branch" 2>/dev/null || return 0
+  upstream="$(mj_git rev-parse "$remote/$branch" 2>/dev/null)" || return 0
+  # Only a fast-forward, decided here rather than left to the remote: a push that the remote
+  # rejects prints a wall of text at somebody who is closing a window, and a push that the
+  # remote *accepts* after a local merge would publish work this function never looked at.
+  mj_git merge-base --is-ancestor "$upstream" "$new" 2>/dev/null || {
+    mj_err "$label: the record is committed but $remote/$branch has moved; it will go out with the next push"
+    return 0; }
+  # The push runs through `.githooks/pre-push` like any other, deliberately. That hook asks
+  # `majordomus finish --check` — whether the task may be published — and for most of a
+  # task's life the answer is no. So this push often will not go out, and that is the
+  # correct outcome rather than a limitation to engineer around: the record is already
+  # committed, it is already on the branch, and it travels with the worker's next push.
+  # Bypassing the hook to publish a record sooner would mean this path, alone in the tool,
+  # decides that a repository's own push contract does not apply to it.
+  if mj_session_net mj_git push -q --no-follow-tags "$remote" "HEAD:refs/heads/$branch" 2>/dev/null; then
+    mj_err "$label: record pushed to $remote/$branch"
+  else
+    mj_err "$label: the record is committed; the push contract did not admit it now, so it goes out with the next push"
+  fi
+  return 0
+}
+
+# The branch that carries this checkout's trunk outbox: one per checkout, so two clones on
+# the same trunk never push onto each other's branch, and stable, so every close refreshes
+# the same pull request instead of opening another.
+mj_session_records_branch() { printf 'chore/session-records-%s' "$(mj_worktree_id)"; }
+
+# What a carry did, for a caller that reports it (recover): records a push delivered to the
+# branch (or, under --check, would deliver) and outbox copies it retired (or would retire).
+MJ_OUTBOX_CARRIED=0; MJ_OUTBOX_RETIRED=0
+
+# On the trunk: carry the outbox to master by the route the trunk allows, a pull request. Only
+# `recover outbox` and `recover all` call this; no lifecycle step does (see above).
+#
+# The outbox was drained only by a later episode boundary off the trunk in the same clone, and
+# a primary checkout lives on the trunk, so its outbox never emptied: on 2026-12-02 no tracked
+# record in this repository was newer than 2026-11-05. This carries it from where it is.
+#
+# The branch is built by plumbing and never by checking anything out: the parent is the
+# remote records branch while it is still unmerged, else the trunk's tip; the tree is the
+# parent's plus each outbox record the parent does not hold by session_id, composed in a
+# temporary index; the commit is pushed to the branch with a plain push, so only a fast-
+# forward or a creation is accepted and a refusal changes nothing. HEAD, the index, the
+# working tree and every local branch are left exactly as they were, which is what lets this
+# run on the trunk at all. Each record goes unchanged, under its own name and as 0644, so it
+# is the same object a branch episode's drain would have committed.
+#
+# An outbox copy is retired only once HEAD's tracked section holds its session_id, that is
+# once the pull request has landed and the trunk has been pulled — never because a push
+# succeeded: a branch nobody merges is not the trunk, and the copy is the record's only local
+# trace until it is. A file of the same identity sitting untracked in the working tree is not
+# that: it can still be deleted or never committed. Doctor fails when a copy has waited past
+# the stale threshold on no remote ref.
+#
+# The derived data (site/data/generated/sessions.json, site/content/sessions/) is not
+# regenerated here: deriving inside a close is far too slow for an end hook, and the landing
+# seat derives the pull request before it lands it.
+#
+# --check writes nothing and asks no remote and no forge: it reads the remote-tracking refs
+# the last fetch left and says what a carry would do.
+mj_session_outbox_carry() {
+  local check=0
+  [ "${1:-}" = --check ] && check=1
+  MJ_OUTBOX_CARRIED=0; MJ_OUTBOX_RETIRED=0
+  [ -n "${MJ_SESSIONS_DIR:-}" ] || return 0     # no tracked section: nothing to carry to
+  local sbox store rel
+  sbox="$(mj_session_outbox_dir)"; store="$(mj_session_store)"; rel="$(mj_rel "$store")"
+  [ -d "$sbox" ] || return 0
+  case "$rel" in /*) return 0 ;; esac
+  [ -n "${MJ_POL_FLAT:-}" ] || mj_load_policy 2>/dev/null || true
+  local f sid n=0
+  for f in "$sbox"/*.md; do [ -f "$f" ] && n=$((n + 1)); done
+  [ "$n" -gt 0 ] || return 0
+  if [ "$(mj_pol session.commit_record_on_end)" = false ] || [ "$(mj_pol session.push_record_on_end)" = false ]; then
+    mj_err "outbox: session.commit_record_on_end or push_record_on_end is false, so nothing carries the $n staged record(s); they stay in $(mj_rel "$sbox")/"
+    return 0
+  fi
+  mj_personal_active && return 0               # nothing of a personal layer is pushed
+  # One carry at a time per checkout: two racing would each build a commit on the same parent,
+  # and the second push would be refused as a non-fast-forward. A check writes nothing, so it
+  # takes no lock and cannot hold one up.
+  if [ "$check" = 1 ]; then
+    mj_session_outbox_carry_run "$check" "$sbox" "$store" "$rel"
+    return 0
+  fi
+  local lock="$MJ_STATE_DIR/locks/outbox-carry"
+  if ! mj_session_carry_lock "$lock"; then
+    mj_err "outbox: another carry holds $(mj_rel "$lock") (process ${MJ_CARRY_HOLDER:-unknown}); this one refuses rather than race it, and the $n staged record(s) wait for it"
+    return 0
+  fi
+  mj_session_outbox_carry_run "$check" "$sbox" "$store" "$rel"
+  mj_session_carry_unlock "$lock"
+  return 0
+}
+
+# The carry's lock, held by a process id and not by an age. `mj_lock_take` calls a lock older
+# than MJ_LOCK_STALE (60 s by default) abandoned and takes it, and a carry's push runs the
+# repository's pre-push, which can take minutes: an age-judged lock would be broken while the
+# push it guards is still running. So the holder writes its pid into the lock, and the lock is
+# abandoned only once that process is gone, asked with `ps`, which also answers for a process
+# of another user where `kill -0` is refused. A carry that finds the lock held refuses at once
+# and never waits behind a push. A lock with no pid is a holder between its mkdir and its
+# write; it is abandoned only past MJ_LOCK_STALE, which no live holder takes to write one line.
+MJ_CARRY_HOLDER=""
+mj_session_carry_lock() {
+  local lock="$1" pid age
+  mkdir -p "$(dirname "$lock")" 2>/dev/null || true
+  if ! mkdir "$lock" 2>/dev/null; then
+    pid="$(cat "$lock/pid" 2>/dev/null || true)"
+    if [ -n "$pid" ]; then
+      if ps -p "$pid" >/dev/null 2>&1; then MJ_CARRY_HOLDER="$pid"; return 1; fi
+    else
+      age="$(mj_file_age_secs "$lock")"
+      if [ -z "$age" ] || [ "$age" -le "${MJ_LOCK_STALE:-60}" ]; then MJ_CARRY_HOLDER="starting"; return 1; fi
+    fi
+    rm -f "$lock/pid"; rmdir "$lock" 2>/dev/null || true
+    if ! mkdir "$lock" 2>/dev/null; then MJ_CARRY_HOLDER="another process"; return 1; fi
+  fi
+  printf '%s\n' "$$" > "$lock/pid"
+  return 0
+}
+mj_session_carry_unlock() { rm -f "$1/pid"; rmdir "$1" 2>/dev/null || true; }
+mj_session_outbox_carry_run() {
+  local check="$1" sbox="$2" store="$3" rel="$4" f sid n
+  local waits; waits="the outbox keeps them (run: majordomus recover outbox)"
+  local list tracked; list="$(mktemp "${TMPDIR:-/tmp}/mj.ocl.XXXXXX")"
+  tracked="$(mktemp "${TMPDIR:-/tmp}/mj.oct.XXXXXX")"
+  mj_git grep -h -e '^session_id: ' HEAD -- "$rel" 2>/dev/null | sed 's/^session_id: //' > "$tracked" || true
+  for f in "$sbox"/*.md; do
+    [ -f "$f" ] || continue
+    sid="$(mj_session_outbox_record_sid "$f")"
+    [ -n "$sid" ] || continue                  # the drain and doctor name a file that is not a record
+    if grep -qxF -- "$sid" "$tracked"; then
+      MJ_OUTBOX_RETIRED=$((MJ_OUTBOX_RETIRED + 1))
+      if [ "$check" = 1 ]; then
+        mj_err "outbox: $sid is tracked in this checkout; its staged copy would be retired"
+      else
+        rm -f "$f"; mj_err "outbox: $sid is already tracked; the staged copy is retired"
+      fi
+      continue
+    fi
+    printf '%s\t%s\n' "$sid" "$f" >> "$list"
+  done
+  rm -f "$tracked"
+  n="$(grep -c . "$list" 2>/dev/null || true)"
+  if [ "${n:-0}" = 0 ]; then rm -f "$list"; return 0; fi
+
+  local tref remote trunk branch
+  tref="$(mj_git_trunk_ref)"
+  if [ -z "$tref" ]; then
+    mj_err "outbox: no remote default branch is known here (git remote set-head <remote> --auto), so nothing carries the $n staged record(s); $waits"
+    rm -f "$list"; return 0
+  fi
+  tref="${tref#refs/remotes/}"; remote="${tref%%/*}"; trunk="${tref#*/}"
+  branch="$(mj_session_records_branch)"
+
+  if [ "$check" = 0 ]; then
+    local rc=0
+    if ! mj_session_net mj_git fetch -q "$remote" "+refs/heads/$trunk:refs/remotes/$remote/$trunk" 2>/dev/null; then
+      mj_err "outbox: $remote/$trunk could not be fetched; $waits"
+      rm -f "$list"; return 0
+    fi
+    mj_session_net mj_git ls-remote --exit-code --heads "$remote" "refs/heads/$branch" >/dev/null 2>&1 || rc=$?
+    case "$rc" in
+      0) mj_session_net mj_git fetch -q "$remote" "+refs/heads/$branch:refs/remotes/$remote/$branch" 2>/dev/null || rc=1 ;;
+      2) mj_git update-ref -d "refs/remotes/$remote/$branch" 2>/dev/null || true ;;
+    esac
+    if [ "$rc" != 0 ] && [ "$rc" != 2 ]; then
+      mj_err "outbox: $remote/$branch could not be read; $waits"
+      rm -f "$list"; return 0
+    fi
+  fi
+
+  local ttip tip parent open=0
+  ttip="$(mj_git rev-parse -q --verify "refs/remotes/$remote/$trunk^{commit}" 2>/dev/null)" || ttip=""
+  if [ -z "$ttip" ]; then
+    mj_err "outbox: $remote/$trunk is not known here; $waits"
+    rm -f "$list"; return 0
+  fi
+  tip="$(mj_git rev-parse -q --verify "refs/remotes/$remote/$branch^{commit}" 2>/dev/null)" || tip=""
+  # A records branch the trunk already contains has landed; the next carry starts again from
+  # the trunk, which is still a fast-forward of that branch, so the same branch name serves.
+  if [ -n "$tip" ] && ! mj_git merge-base --is-ancestor "$tip" "$ttip" 2>/dev/null; then
+    parent="$tip"; open=1
+  else
+    parent="$ttip"
+  fi
+
+  # What the parent already holds, by identity, in one pass over its tree.
+  local have new_list base
+  have="$(mktemp "${TMPDIR:-/tmp}/mj.och.XXXXXX")"; new_list="$(mktemp "${TMPDIR:-/tmp}/mj.ocn.XXXXXX")"
+  mj_git grep -h -e '^session_id: ' "$parent" -- "$rel" 2>/dev/null | sed 's/^session_id: //' > "$have" || true
+  while IFS="$(printf '\t')" read -r sid f; do
+    [ -n "$sid" ] || continue
+    grep -qxF -- "$sid" "$have" && continue
+    base="$(basename "$f")"
+    if mj_git cat-file -e "$parent:$rel/$base" 2>/dev/null; then
+      mj_err "outbox: $rel/$base on $remote is another episode's; $(mj_rel "$f") is left in the outbox"
+      continue
+    fi
+    printf '%s\t%s\n' "$sid" "$f" >> "$new_list"
+  done < "$list"
+  rm -f "$list" "$have"
+  n="$(grep -c . "$new_list" 2>/dev/null || true)"; n="${n:-0}"
+
+  if [ "$check" = 1 ]; then
+    # shellcheck disable=SC2034  # read by lib/recover.sh, which reports what a check would do
+    MJ_OUTBOX_CARRIED="$n"
+    if [ "$n" -gt 0 ]; then
+      mj_err "outbox: would carry $n record(s) to $remote/$branch on ${parent:0:7} and open or refresh its pull request against $trunk"
+    elif [ "$open" = 1 ]; then
+      mj_err "outbox: every staged record is on $remote/$branch already; its pull request against $trunk would be refreshed"
+    else
+      mj_err "outbox: every staged record is on $remote/$trunk already; each copy is retired once this checkout holds it (git pull --ff-only)"
+    fi
+    rm -f "$new_list"; return 0
+  fi
+
+  if [ "$n" -gt 0 ]; then
+    local idx tree new blob msg sids
+    idx="$(mktemp "${TMPDIR:-/tmp}/mj.ocidx.XXXXXX")"; rm -f "$idx"
+    sids="$(cut -f1 "$new_list" | sed 's/^/- /')"
+    if ! GIT_INDEX_FILE="$idx" mj_git read-tree "$parent" 2>/dev/null; then
+      mj_err "outbox: could not read $remote/$trunk's tree; $waits"
+      rm -f "$idx" "$new_list"; return 0
+    fi
+    local unstaged=""
+    while IFS="$(printf '\t')" read -r sid f; do
+      [ -n "$sid" ] || continue
+      blob="$(mj_git hash-object -w -- "$f" 2>/dev/null)" || blob=""
+      if [ -z "$blob" ] || ! GIT_INDEX_FILE="$idx" mj_git update-index --add \
+          --cacheinfo "100644,$blob,$rel/$(basename "$f")" 2>/dev/null; then
+        unstaged="$f"; break
+      fi
+    done < "$new_list"
+    if [ -n "$unstaged" ]; then
+      mj_err "outbox: could not stage $(mj_rel "$unstaged"); $waits"
+      rm -f "$idx" "$new_list"; return 0
+    fi
+    # The section carries its contract wherever it is created (mj_session_store_ready); a
+    # trunk without the section yet gets it from the distribution in the same commit.
+    if ! mj_git cat-file -e "$parent:$rel/README.md" 2>/dev/null \
+        && [ -f "$MJ_SKELETON_DIR/ai/repo/sessions/README.md" ]; then
+      blob="$(mj_git hash-object -w -- "$MJ_SKELETON_DIR/ai/repo/sessions/README.md" 2>/dev/null)" || blob=""
+      [ -z "$blob" ] || GIT_INDEX_FILE="$idx" mj_git update-index --add \
+        --cacheinfo "100644,$blob,$rel/README.md" 2>/dev/null || true
+    fi
+    tree="$(GIT_INDEX_FILE="$idx" mj_git write-tree 2>/dev/null)" || tree=""
+    rm -f "$idx"
+    msg="chore(session): the records of $n episode(s) closed on the trunk
+
+Carried from the checkout-local outbox by the lifecycle: on the trunk a closed
+episode's record waits there, and only a pull request may bring it to $trunk.
+
+$sids
+"
+    new=""
+    [ -z "$tree" ] || new="$(printf '%s' "$msg" | mj_git commit-tree "$tree" -p "$parent" 2>/dev/null)" || new=""
+    if [ -z "$new" ]; then
+      mj_err "outbox: could not compose the records commit; $waits"
+      rm -f "$new_list"; return 0
+    fi
+    local out
+    if ! out="$(mj_session_net mj_git push -q --no-follow-tags "$remote" "$new:refs/heads/$branch" 2>&1)"; then
+      mj_err "outbox: $remote refused $branch ($(printf '%s\n' "$out" | grep -v '^ *$' | tail -n 1)); the $n record(s) are not carried and $waits"
+      rm -f "$new_list"; return 0
+    fi
+    # shellcheck disable=SC2034  # read by lib/recover.sh, which reports what a carry did
+    MJ_OUTBOX_CARRIED="$n"
+    mj_err "outbox: carried $n record(s) to $remote/$branch as ${new:0:7}"
+    tip="$new"; open=1
+  fi
+  rm -f "$new_list"
+
+  if [ "$open" = 1 ]; then
+    # The pull request lists every record the branch adds to the trunk, not only this run's.
+    local p ids=""
+    while IFS= read -r p; do
+      [ -n "$p" ] || continue
+      sid="$(mj_git show "$tip:$p" 2>/dev/null | sed -n 's/^session_id: //p' | head -n 1)" || sid=""
+      [ -z "$sid" ] || ids="$ids $sid"
+    done <<EOF
+$(mj_git diff --name-only --diff-filter=A "$ttip" "$tip" -- "$rel" 2>/dev/null || true)
+EOF
+    # shellcheck disable=SC2086  # the ids are one word each, split on purpose
+    mj_session_records_pr "$remote" "$trunk" "$branch" $ids
+  elif [ "$n" = 0 ]; then
+    mj_err "outbox: every staged record is on $remote/$trunk already; each copy is retired once this checkout holds it (git pull --ff-only)"
+  fi
+  return 0
+}
+
+# Open the records branch's pull request, or say it is already open. The forge is reached
+# only through `gh`, and a machine without it, or without a login, gets the one command that
+# opens it instead of a failure: the branch is pushed either way, and the pull request is a
+# step a person can take. MJ_GH_BIN names another executable, which is how a test reaches a
+# stub instead of a real forge.
+mj_session_records_pr() {
+  local remote="$1" trunk="$2" branch="$3"; shift 3
+  local gh="${MJ_GH_BIN:-gh}" n=$# num body title out sid repo
+  # The forge repository, named rather than left to gh's own guess between remotes: the owner
+  # and name of the remote's configured URL when it is GitHub's, nothing otherwise.
+  repo="$(mj_session_github_repo "$remote")"
+  local open_it="gh pr create${repo:+ --repo $repo} --base $trunk --head $branch"
+  if ! command -v "$gh" >/dev/null 2>&1 \
+      || ! (cd "$MJ_ROOT" && GH_PROMPT_DISABLED=1 mj_session_net "$gh" auth status) >/dev/null 2>&1; then
+    mj_err "outbox: pushed to $remote/$branch; open the pull request: $open_it"
+    return 0
+  fi
+  if ! num="$(cd "$MJ_ROOT" && GH_PROMPT_DISABLED=1 mj_session_net "$gh" pr list ${repo:+--repo "$repo"} --head "$branch" --base "$trunk" \
+      --state open --json number --jq '.[0].number // empty' 2>/dev/null)"; then
+    mj_err "outbox: pushed to $remote/$branch; the forge could not be asked for its pull request: $open_it"
+    return 0
+  fi
+  if [ -n "$num" ]; then
+    mj_err "outbox: refreshed #$num, which carries $n record(s) from $remote/$branch to $trunk"
+    return 0
+  fi
+  title="chore(session): the records of episodes closed on $trunk"
+  body="$(mktemp "${TMPDIR:-/tmp}/mj.ocpr.XXXXXX")"
+  # shellcheck disable=SC2016  # the backticks are Markdown, not a substitution
+  {
+    printf 'The records of %s episode(s) closed on `%s` in one checkout, carried from its outbox.\n\n' "$n" "$trunk"
+    for sid in "$@"; do printf -- '- `%s`\n' "$sid"; done
+    printf '\nEach record is unchanged and under its own name in `%s/`. A later close in\n' \
+      "$(mj_rel "$(mj_session_store)")"
+    printf 'the same checkout adds its record to this branch, so this pull request is refreshed in place.\n\n'
+    printf 'The derived data (`site/data/generated/sessions.json`, `site/content/sessions/`) is not\n'
+    printf 'regenerated here: the landing seat derives this pull request before it lands it, so its own\n'
+    printf 'CI is red on core-check until then.\n'
+  } > "$body"
+  if out="$(cd "$MJ_ROOT" && GH_PROMPT_DISABLED=1 mj_session_net "$gh" pr create ${repo:+--repo "$repo"} --base "$trunk" --head "$branch" \
+      --title "$title" --body-file "$body" 2>&1)"; then
+    mj_err "outbox: opened $(printf '%s\n' "$out" | tail -n 1)"
+  else
+    mj_err "outbox: pushed to $remote/$branch; gh did not open the pull request ($(printf '%s\n' "$out" | tail -n 1)): $open_it"
+  fi
+  rm -f "$body"
+  return 0
+}
+
+# The owner/name of a remote whose configured URL is GitHub's, or nothing. The URL is the one
+# written in the configuration, before any `url.<base>.insteadOf` rewrite, because that is the
+# name the forge knows the repository by.
+mj_session_github_repo() {
+  local url path
+  url="$(mj_git config --get "remote.$1.url" 2>/dev/null || true)"
+  case "$url" in
+    git@github.com:*)            path="${url#git@github.com:}" ;;
+    ssh://git@github.com/*)      path="${url#ssh://git@github.com/}" ;;
+    https://github.com/*)        path="${url#https://github.com/}" ;;
+    *) return 0 ;;
+  esac
+  path="${path%/}"; path="${path%.git}"
+  case "$path" in */*/*|/*|*/|'') return 0 ;; */*) printf '%s' "$path" ;; esac
+  return 0
+}
+
+# Where a closed record goes next, by where it was closed. Off the trunk it is committed onto
+# the branch. On the trunk it stays in the outbox and the close says so: carrying it means a
+# push through the repository's pre-push, which is not a step a close may wait on.
+mj_session_record_publish() {
+  if ! mj_on_trunk; then mj_session_commit_record "$1" "$2"; return 0; fi
+  [ -n "${MJ_SESSIONS_DIR:-}" ] || return 0
+  mj_err "$2: the record waits in the outbox (run: majordomus recover outbox)"
+  return 0
+}
 # One line naming the work, for a listing: the task's title when the episode had a task.
 mj_session_title() {
   local task="$1" sid="$2"
@@ -330,7 +833,10 @@ mj_cmd_session() {
   case "$sub" in
     start)  mj_session_start "$@" ;;
     status) mj_session_status "$@" ;;
-    close)  mj_session_close "$@" ;;
+    # A close a person runs publishes its record (mj_session_record_publish) as the end hook's
+    # does; the hook runs the close in a subshell and publishes after it, so the close itself
+    # publishes only when this dispatcher asked it to.
+    close)  MJ_SESSION_PUBLISH=1; mj_session_close "$@" ;;
     list)   mj_session_list "$@" ;;
     show)   mj_session_show "$@" ;;
     latest) mj_session_latest "$@" ;;
@@ -801,6 +1307,9 @@ EOF
   # The working context of the episode learns how it ended. It is appended to, never
   # rewritten, so nothing the worker typed into it between the two events is lost.
   mj_session_context_close "$sid" "$outcome" "${final#"$MJ_ROOT/"}" >/dev/null
+  # The record reaches master by the route the branch allows, and says so on stderr only:
+  # stdout is the path of the record and nothing else.
+  [ "${MJ_SESSION_PUBLISH:-0}" != 1 ] || mj_session_record_publish "$final" "session close"
   printf '%s\n' "${final#"$MJ_ROOT/"}"
 }
 

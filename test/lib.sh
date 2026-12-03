@@ -71,6 +71,14 @@ fi
 
 LAST_OUT=""
 
+# No case reaches a real forge. A session close on a fixture's trunk carries its outbox to a
+# pull request through `gh` (lib/session.sh, mj_session_records_pr), and a machine where gh is
+# installed and logged in would open one against whatever repository gh resolves. The tool
+# reads its gh from MJ_GH_BIN, so every case starts with one that does not exist, which the
+# tool reports as "open the pull request: gh pr create ..."; a case that means to talk to a
+# forge sets MJ_GH_BIN to a stub of its own.
+MJ_GH_BIN=/nonexistent/gh; export MJ_GH_BIN
+
 # The exit status a case uses to say it declined to run. It is not 0 and it is not 1: the
 # runner maps it to SKIP, and every other non-zero status stays a failure.
 #
