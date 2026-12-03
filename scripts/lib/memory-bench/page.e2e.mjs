@@ -120,7 +120,7 @@ try {
   const breakdown = { lookup: { reads: 10, accuracy_all_reads: 0.9, micro: { f1: 0.9 } },
     count: { reads: 10, accuracy_all_reads: 0.4, micro: { f1: 0.5 } } };
   report.results.forEach((r) => { if (r.methodology_version === report.methodology_version) r.by_form = breakdown; });
-  if (!report.results.some((r) => r.by_form)) {
+  if (!report.results.some((r) => r.methodology_version === report.methodology_version)) {
     const r = report.results.find((x) => x.suite === 'end_to_end');
     r.methodology_version = report.methodology_version;
     r.by_form = breakdown;

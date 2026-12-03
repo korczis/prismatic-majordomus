@@ -20,7 +20,7 @@ import {
 import { EMPTY_ANSWER, judgeMessage, loadPrompts, synthesisMessage } from './prompts.mjs';
 import { claudeArgs, fakeTransport, pool, usageOf, claudeTransport } from './llm.mjs';
 import { runSuite } from './run.mjs';
-import { budgetSummary, buildReport, classify, renderMarkdown } from './report.mjs';
+import { adapterLabel, budgetSummary, buildReport, classify, renderMarkdown } from './report.mjs';
 import { executableIdentity, portablePath, portableText } from './identity.mjs';
 import {
   atVersion, bestMajordomus, budgetCurves, designOf, GLOSSARY, headline, measuredWorse, pageData, pairedOf, renderPage,
@@ -600,7 +600,7 @@ test('the story states the report\'s figures, and names where Majordomus is meas
   const report = JSON.parse(fs.readFileSync(file, 'utf8'));
   const p100 = (x) => `${(x * 100).toFixed(2)} %`;
   const s = story(report);
-  assert.deepEqual(s.map((x) => x.id), ['method', 'end-to-end', 'splitwise', 'worse', 'failures', 'cost']);
+  assert.deepEqual(s.map((x) => x.id), ['method', 'end-to-end', 'splitwise', 'forms', 'worse', 'failures', 'cost']);
   const best = bestMajordomus(report, 'end_to_end');
   const e2e = s.find((x) => x.id === 'end-to-end');
   assert.ok(e2e.text.includes(`scores ${p100(best.f1.mean)} micro F1`));
@@ -703,16 +703,20 @@ test('the story never mixes two methodology versions', () => {
   assert.deepEqual(e2e.data.find(([k]) => k === 'full-history'), ['full-history', `${(fh.f1.mean * 100).toFixed(2)} %`]);
   // a comparison that names another version is left out; one that names none is kept
   const tagged = structuredClone(report);
-  tagged.paired.comparisons[0].methodology_version = lead.methodology_version + 1;
-  tagged.paired.comparisons[1].methodology_version = lead.methodology_version;
+  const own = (c) => c.methodology_version === lead.methodology_version;
+  const i = report.paired.comparisons.findIndex(own);
+  const j = report.paired.comparisons.findIndex((c) => !own(c));
+  tagged.paired.comparisons[i].methodology_version = lead.methodology_version + 1;
+  delete tagged.paired.comparisons[j].methodology_version;
   const kept = atVersion(tagged, lead.methodology_version).paired.comparisons;
-  assert.equal(kept.length, report.paired.comparisons.length - 1);
+  assert.equal(kept.length, report.paired.comparisons.filter(own).length);
+  assert.ok(kept.includes(tagged.paired.comparisons[j]) && !kept.includes(tagged.paired.comparisons[i]));
   assert.equal(atVersion({ ...report, paired: undefined }, 2).paired, undefined);
   // the methodology line says when the story's version is not the report's current one
   const later = { ...report, methodology_version: lead.methodology_version + 1 };
   const same = { ...report, methodology_version: lead.methodology_version };
-  assert.equal(story(later)[0].data[0][1], `measured under version ${lead.methodology_version}; version ${lead.methodology_version + 1} has no run yet`);
-  assert.match(headline(later).finding, new RegExp(`\\(measured under version ${lead.methodology_version}; version ${lead.methodology_version + 1} has no run yet\\)`));
+  assert.equal(story(later)[0].data[0][1], `measured under version ${lead.methodology_version}; version ${lead.methodology_version + 1} has no Majordomus result eligible for the headline yet`);
+  assert.match(headline(later).finding, new RegExp(`\\(measured under version ${lead.methodology_version}; version ${lead.methodology_version + 1} has no Majordomus result eligible for the headline yet\\)`));
   assert.equal(headline(same).older, null);
   assert.equal(story(same)[0].data[0][1], `version ${lead.methodology_version}`);
   // budget curves split a family that spans versions
@@ -754,7 +758,7 @@ test('the headline is the current methodology\'s, even when an older one scored 
   // the current version without a Majordomus run: the newest older version, and the page says so
   const pending = { ...report, methodology_version: v + 1 };
   assert.equal(bestMajordomus(pending, 'end_to_end').methodology_version, v);
-  assert.match(headline(pending).finding, new RegExp(`version ${v + 1} has no run yet`));
+  assert.match(headline(pending).finding, new RegExp(`version ${v + 1} has no Majordomus result eligible for the headline yet`));
   // a headline result with no full-history beside it states its runs and its version
   const lone = { ...pending, results: [old] };
   assert.match(headline(lone).finding, new RegExp(`^${old.adapter.name}, ${old.run_count} run\\(s\\) \\(measured under version ${v}`));
@@ -764,7 +768,9 @@ test('the story reads the Splitwise row by question form and names the structure
   const file = new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url);
   const report = JSON.parse(fs.readFileSync(file, 'utf8'));
   // without the breakdown or a structured run, neither paragraph is written
-  assert.ok(!story(report).some((x) => x.id === 'forms' || x.id === 'structured'));
+  const bare = structuredClone(report);
+  bare.results.forEach((r) => { delete r.by_form; });
+  assert.ok(!story(bare).some((x) => x.id === 'forms' || x.id === 'structured'));
   const fx = structuredClone(report);
   const lead = bestMajordomus(fx, 'end_to_end');
   const sw = fx.results.filter((r) => r.suite === 'splitwise' && r.adapter.name === lead.adapter.name
@@ -793,6 +799,46 @@ test('the story reads the Splitwise row by question form and names the structure
   fx.results.push({ ...mk(9, 0.4, null), budget: null, adapter: { name: 'majordomus-structured-9', kind: 'majordomus' } });
   assert.match(story(fx).find((x) => x.id === 'structured').text, /40\.00.% at an unrecorded budget of/);
   assert.ok(renderPage(fx).includes('id="chart-forms"'));
+});
+
+test('the page keeps versions, builds and kinds apart where the review found them mixed', () => {
+  const file = new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url);
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const lead = bestMajordomus(report, 'end_to_end');
+  const v = lead.methodology_version;
+  // the budget curves' ceiling is the full history of the curves' own version
+  const own = report.results.filter((r) => r.suite === 'end_to_end' && r.adapter.name === 'full-history'
+    && r.methodology_version === v).sort((a, b) => b.run_count - a.run_count)[0];
+  assert.equal(budgetCurves(report, 'end_to_end').ceiling, own.f1.mean);
+  assert.equal(budgetCurves({ ...report, results: [] }, 'end_to_end').ceiling, null);
+  // one run measures no spread, and the page says so instead of writing 0.00
+  const one = structuredClone(report);
+  const l1 = bestMajordomus(one, 'end_to_end');
+  l1.f1.stddev = null;
+  assert.match(story(one).find((x) => x.id === 'end-to-end').data[0][1], /, spread not measured$/);
+  assert.ok(renderPage(one).includes('spread not measured over'));
+  // the headline states how many of its questions fit the budget whole, when it has a budget
+  const lb = bestMajordomus(report, 'end_to_end');
+  assert.match(renderPage(report), new RegExp(`${(lb.budget.fits_budget_share * 100).toFixed(0)}.% of the questions fit ${lb.budget.tokens} tokens whole`));
+  const nob = structuredClone(report);
+  bestMajordomus(nob, 'end_to_end').budget = null;
+  assert.equal(headline(nob).e2e.budget, null);
+  assert.ok(!renderPage(nob).includes('tokens whole;'));
+  // model-assisted Majordomus is one family over the budgets, drawn as Majordomus is
+  const fx = structuredClone(report);
+  const sw = (n) => fx.results.find((r) => r.suite === 'splitwise' && r.adapter.name === n && r.methodology_version === v
+    && r.build === '62b02e884355');
+  for (const b of [256, 512, 1024]) {
+    fx.results.push({ ...structuredClone(sw(`majordomus-recall-${b}`)), adapter: { name: `majordomus-structured-${b}`, kind: 'majordomus-assisted' },
+      label: `majordomus-structured-${b}@62b02e884355`, accuracy_all_reads: { mean: 0.5 + b / 4096 } });
+  }
+  const fam = budgetCurves(fx, 'splitwise').series.find((x) => x.kind === 'majordomus-assisted');
+  assert.equal(fam.name, 'majordomus-structured@62b02e884355');
+  assert.deepEqual(fam.points.map((p) => p.budget), [256, 512, 1024]);
+  // beside a structured row, the recall row of the same build
+  const st = story(fx).find((x) => x.id === 'structured');
+  assert.ok(st.text.includes(`(recall: ${(sw('majordomus-recall-1024').accuracy_all_reads.mean * 100).toFixed(2)} %)`), st.text);
+  assert.ok(renderPage(fx).includes('kind === \'majordomus-assisted\' ? t.pal[6]'));
 });
 
 const PRIMARY_OF = (suite) => (suite === 'end_to_end' ? 'f1' : 'accuracy');
@@ -911,6 +957,18 @@ test('the report compares every adapter pair inside one cohort and never across 
   const report = buildReport(runs.slice(0, 2), methodology);
   assert.deepEqual(report.paired.comparisons.map((c) => `${c.a}-${c.b}`), ['a-b']);
   assert.match(renderMarkdown(report), /### Paired differences \(95% interval\)[\s\S]*`a` \| `b` \| 4 \/ 12/);
+  // a report over two versions names the older version's rows and comparisons, never merges them
+  const v2 = (r) => ({ ...r, methodology_version: 2, run_id: `${r.run_id}-v2` });
+  const mixed = buildReport([...runs.slice(0, 2), v2(runs[0]), v2(runs[1])],
+    { ...methodology, version: 2 });
+  assert.deepEqual(mixed.results.map((r) => r.label).sort(), ['a', 'a (v1)', 'b', 'b (v1)']);
+  assert.deepEqual(mixed.paired.comparisons.map((c) => `${c.a}-${c.b}@${c.methodology_version}`),
+    ['a (v1)-b (v1)@1', 'a-b@2']);
+  assert.equal(adapterLabel({ adapter: { name: 'x' } }, 3), 'x (v?)');
+  assert.equal(adapterLabel({ adapter: { name: 'x' }, methodology_version: 3 }, 3), 'x');
+  assert.equal(adapterLabel({ adapter: { name: 'x' }, methodology_version: 2 }), 'x');
+  assert.equal(pairedComparisons([{ ...runs[0], methodology_version: undefined }, { ...runs[1], methodology_version: undefined }], { iterations: 5 })
+    .comparisons[0].methodology_version, null);
 });
 
 test('the seeded generator is reproducible and uniform enough to resample', async () => {
@@ -1024,7 +1082,7 @@ if (a[0] === 'knowledge' && a[1] === 'recall') {
     run.reads.forEach((x) => { x.trace = { budget: { tokens: 64, used: 10, fits }, rungs }; });
     return run;
   };
-  const methodology = { version: 2, taxonomy_baseline: 'x', dataset: { repository: 'r', url: 'u', commit: 'c' }, published: [] };
+  const methodology = { version: 1, taxonomy_baseline: 'x', dataset: { repository: 'r', url: 'u', commit: 'c' }, published: [] };
   const md = renderMarkdown(buildReport([traced('recall', true, { 'fits-budget': 2 }),
     traced('plain', undefined, undefined)], methodology));
   assert.match(md, /### Token budget/);
@@ -1177,4 +1235,37 @@ test('a declared held-out half is reported apart, and headlines Splitwise', asyn
   assert.match(sh, /2 scenarios the design did not study; design half/);
   assert.doesNotMatch(renderPage({ ...report, results: [e2e, { ...sw, partitions: undefined }] }),
     /held-out half/);
+});
+
+// ---------------------------------------------------------------- question forms
+
+test('a question form is read from its text, first pattern wins, and the report breaks down by it', async () => {
+  const { questionForm, QUESTION_FORMS } = await import('./forms.mjs');
+  assert.deepEqual(QUESTION_FORMS.map(([f]) => f), ['count', 'aggregate', 'yes-no', 'lookup']);
+  assert.equal(questionForm('How many outings did Bob join?'), 'count');
+  assert.equal(questionForm('What is the number of members?'), 'count');
+  assert.equal(questionForm('What is the balance of Carol?'), 'aggregate', 'aggregate before lookup');
+  assert.equal(questionForm('How much did Dave spend?'), 'aggregate');
+  assert.equal(questionForm('Does Erin owe anything?'), 'aggregate', 'aggregate before yes-no');
+  assert.equal(questionForm('Is Frank in the group?'), 'yes-no');
+  assert.equal(questionForm('Who paid for pizza?'), 'lookup');
+  assert.equal(questionForm('List the members.'), 'other');
+  assert.equal(questionForm(undefined), 'other');
+  const run = pairedRun('a', (k, s) => s === 0, { scenarios: 2, perScenario: 2 });
+  run.reads[0].query = 'Who paid?';
+  run.reads[1].query = 'How many outings?';
+  run.reads[2].query = 'Who paid?';
+  run.reads[3].query = 'Name them.';
+  const report = buildReport([run], { version: 1, taxonomy_baseline: 'x',
+    dataset: { repository: 'r', url: 'u', commit: 'c' }, published: [] });
+  const bf = report.results[0].by_form;
+  assert.deepEqual(Object.keys(bf).sort(), ['count', 'lookup', 'other']);
+  assert.deepEqual([bf.lookup.reads, bf.lookup.accuracy_all_reads], [2, 0.5]);
+  const md = renderMarkdown(report);
+  assert.match(md, /### By question form \(accuracy, errors wrong; read from the question text after the runs\)/);
+  assert.match(md, /\| `a` \| 100\.00% \(1\) \| 50\.00% \(2\) \| 0\.00% \(1\) \|/);
+  const noForms = structuredClone(report);
+  noForms.results[0].by_form = { lookup: bf.lookup };
+  noForms.results.push({ ...noForms.results[0], label: 'b', by_form: undefined });
+  assert.match(renderMarkdown(noForms), /\| `b` \| n\/a \|/);
 });

@@ -91,7 +91,7 @@ export function headline(report) {
   const ceiling = bySuite(report, 'end_to_end').filter((r) => r.adapter.name === 'full-history'
     && r.methodology_version === v).sort((a, b) => b.run_count - a.run_count)[0] ?? null;
   const older = e2e && v !== report.methodology_version
-    ? ` (measured under version ${v}; version ${report.methodology_version} has no run yet)` : '';
+    ? ` (measured under version ${v}; version ${report.methodology_version} has no Majordomus result eligible for the headline yet)` : '';
   const f1 = e2e?.f1.mean ?? null;
   const title = e2e
     ? `Majordomus scores ${pct(f1)} F1 on the xmemory end-to-end memory benchmark`
@@ -107,7 +107,8 @@ export function headline(report) {
     older: older || null,
     title,
     finding,
-    e2e: e2e && { f1, sd: e2e.f1.stddev, runs: e2e.run_count, accuracy: e2e.accuracy.mean },
+    e2e: e2e && { f1, sd: e2e.f1.stddev, runs: e2e.run_count, accuracy: e2e.accuracy.mean,
+      budget: e2e.budget?.tokens ?? null, fits: e2e.budget?.fits_budget_share ?? null },
     splitwise: sw && splitwiseHeadline(sw),
     cost: e2e?.cost.per_correct_answer_usd ?? null,
     p95: e2e?.latency.read_end_to_end.p95_ms ?? null,
@@ -138,7 +139,7 @@ function tiles(h) {
   const ms = (x) => (x == null ? 'not measured' : `${Math.round(x).toLocaleString('en-US')} ms`);
   return [
     tile('End-to-end F1', h.e2e ? `${(h.e2e.f1 * 100).toFixed(2)} %` : 'not measured',
-      h.e2e ? `± ${(h.e2e.sd * 100).toFixed(2)} pt over ${h.e2e.runs} runs; xmemory published ${pct(h.xmemory.f1)}` : '', true),
+      h.e2e ? `${h.e2e.sd == null ? 'spread not measured' : `± ${(h.e2e.sd * 100).toFixed(2)} pt`} over ${h.e2e.runs} run(s)${h.e2e.budget && h.e2e.fits != null ? `; ${pct(h.e2e.fits, 0)} of the questions fit ${h.e2e.budget} tokens whole` : ''}; xmemory published ${pct(h.xmemory.f1)}` : '', true),
     tile(h.splitwise?.held_out
       ? `Splitwise accuracy, ${h.splitwise.strength === 'weak' ? 'weakly ' : ''}held-out half`
       : 'Splitwise accuracy',
@@ -272,7 +273,7 @@ export function budgetCurves(report, suite) {
   const key = PRIMARY[suite];
   const rows = bySuite(report, suite).filter((r) => r.budget?.tokens);
   const versions = new Set(rows.map(versionOf));
-  const family = (r) => (r.adapter.kind === 'majordomus'
+  const family = (r) => (r.adapter.kind.startsWith('majordomus')
     ? `${r.adapter.name.replace(/-\d+$/, '')}${r.build ? `@${r.build}` : ''}`
     : r.adapter.name.replace(/@\d+$/, '')) + (versions.size > 1 ? ` (v${versionOf(r)})` : '');
   const series = new Map();
@@ -284,7 +285,9 @@ export function budgetCurves(report, suite) {
       label: labelOf(r) });
   }
   for (const v of series.values()) v.points.sort((a, b) => a.budget - b.budget);
-  const ceiling = ceilingOf(report, suite);
+  // the ceiling of the newest version the curves draw, never another version's full history
+  const newest = rows.length ? Math.max(...rows.map((r) => versionOf(r) ?? -Infinity)) : null;
+  const ceiling = ceilingOf(rows.length ? atVersion(report, newest) : report, suite);
   return {
     metric: key,
     budgets: [...new Set(rows.map((r) => r.budget.tokens))].sort((a, b) => a - b),
@@ -329,7 +332,7 @@ export function story(full) {
   out.push({ id: 'method', title: 'What is compared',
     text: `Every adapter receives the same writes and answers the same questions. One synthesis model (${llm.synthesis_model ?? 'not recorded'}) answers from what the adapter hands over, and one judge (${llm.judge_model ?? 'not recorded'}) scores each answer against the dataset's label. Only what is handed over differs, so a difference between two adapters is a difference in retrieval. "Full history" hands over every write: no retrieval, the ceiling any retrieval can reach under the same synthesis.`,
     data: [['methodology', lead && versionOf(lead) !== full.methodology_version
-      ? `measured under version ${versionOf(lead)}; version ${full.methodology_version} has no run yet`
+      ? `measured under version ${versionOf(lead)}; version ${full.methodology_version} has no Majordomus result eligible for the headline yet`
       : `version ${full.methodology_version}`],
       ['runs counted', String(report.results.reduce((n, r) => n + r.run_count, 0))],
       ['dataset', `${report.dataset.repository} at ${String(report.dataset.commit).slice(0, 12)}`]] });
@@ -348,7 +351,7 @@ export function story(full) {
     if (bm) parts.push(`Plain BM25 held to the same ${b} tokens scores ${pct(bm.f1.mean)}.`);
     if (pair) parts.push(`Paired over the reads both answered, Majordomus minus BM25 is ${band(pair)}: ${reading(pair)}${pair.interval ? ` (${pair.interval})` : ''}.`);
     out.push({ id: 'end-to-end', title: 'End-to-end', text: parts.join(' '),
-      data: [[labelOf(e), `${pct(e.f1.mean)} ± ${(e.f1.stddev * 100).toFixed(2)} pt`],
+      data: [[labelOf(e), e.f1.stddev == null ? `${pct(e.f1.mean)}, spread not measured` : `${pct(e.f1.mean)} ± ${(e.f1.stddev * 100).toFixed(2)} pt`],
         ...(ceil ? [['full-history', pct(ceil.f1.mean)]] : []),
         ...(bm ? [[labelOf(bm), pct(bm.f1.mean)]] : []),
         ...(pair ? [['paired difference', `${band(pair)} over ${pair.scenarios} scenarios / ${pair.reads} reads`]] : [])] });
@@ -390,7 +393,9 @@ export function story(full) {
   const structured = bySuite(report, 'splitwise').filter((r) => /^majordomus-structured-\d+$/.test(r.adapter.name))
     .sort((a, b) => a.budget?.tokens - b.budget?.tokens || byCodeUnit(labelOf(a), labelOf(b)));
   if (structured.length) {
-    const recallAt = (r) => bySuite(report, 'splitwise').find((x) => x.adapter.name === `majordomus-recall-${r.budget?.tokens}`) ?? null;
+    const recallAt = (r) => bySuite(report, 'splitwise')
+      .filter((x) => x.adapter.name === `majordomus-recall-${r.budget?.tokens}` && (!r.build || x.build === r.build))
+      .sort((a, b) => byCodeUnit(newestRun(b), newestRun(a)))[0] ?? null;
     const said = structured.map((r) => { const rc = recallAt(r); return `${pct(r.accuracy_all_reads.mean)} at ${r.budget?.tokens ? `${r.budget.tokens} tokens` : 'an unrecorded budget'}${rc ? ` (recall: ${pct(rc.accuracy_all_reads.mean)})` : ''}`; });
     out.push({ id: 'structured', title: 'Majordomus as a structured store',
       text: `When a model folds each write into typed objects and Majordomus keeps every object as a record, the same budgeted recall answers ${said.join('; ')} of the Splitwise reads. The fold's model calls are charged to the writes${structured[0].cost?.per_correct_answer_usd != null ? `: ${usd(structured[0].cost.per_correct_answer_usd)} per correct answer at ${structured[0].budget?.tokens} tokens` : ''}.`,
@@ -608,10 +613,10 @@ ${chartFrame({ id: 'tokens', title: 'What the model read per question', aria: 'S
 <section id="sec-failures" class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-4">
 <div class="flex flex-wrap items-end gap-3 pb-3">
 <h2 class="mr-auto text-xl font-semibold">Failed reads, replayable</h2>
-<div><label for="f-adapter" class="block text-sm text-[var(--mj-muted)]">Adapter</label>
-<select id="f-adapter" class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base"></select></div>
-<div><label for="f-class" class="block text-sm text-[var(--mj-muted)]">Class</label>
-<select id="f-class" class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base"></select></div>
+<div class="min-w-0 max-w-full"><label for="f-adapter" class="block text-sm text-[var(--mj-muted)]">Adapter</label>
+<select id="f-adapter" class="max-w-full rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base"></select></div>
+<div class="min-w-0 max-w-full"><label for="f-class" class="block text-sm text-[var(--mj-muted)]">Class</label>
+<select id="f-class" class="max-w-full rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base"></select></div>
 <div><label for="f-q" class="block text-sm text-[var(--mj-muted)]">Search</label>
 <input id="f-q" type="search" class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base" placeholder="query, label, answer"></div>
 </div>
@@ -680,6 +685,7 @@ const probe = document.createElement('i');
 probe.hidden = true;
 document.body.appendChild(probe);
 const css = (v) => { probe.style.color = 'var(' + v + ')'; return getComputedStyle(probe).color; };
+const kindColour = (t, kind) => (kind === 'majordomus' ? t.pal[0] : kind === 'majordomus-assisted' ? t.pal[6] : t.pal[2]);
 const theme = () => ({ ink: css('--mj-fg'), muted: css('--mj-muted'), grid: css('--mj-line'), bg: css('--mj-bg'),
   sunken: css('--mj-sunken'), pal: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => css('--mj-series-' + n)) });
 const METRIC = { f1: 'Compatible micro F1', accuracy: 'Accuracy', strict_accuracy: 'Strict accuracy', hallucination_rate: 'Hallucination rate' };
@@ -728,7 +734,7 @@ function renderScore() {
   const measured = rows().map((r) => ({ name: r.adapter.name, v: value(r, st.metric), sd: spread(r, st.metric), kind: r.adapter.kind, runs: r.run_count }));
   const all = measured.map((m) => Object.assign({ pub: false }, m)).concat(publishedRows().map((p) => Object.assign({ pub: true }, p)));
   all.sort((a, b) => a.v - b.v);
-  const colour = (d) => (d.pub ? t.muted : d.kind === 'majordomus' ? t.pal[0] : t.pal[2]);
+  const colour = (d) => (d.pub ? t.muted : kindColour(t, d.kind));
   c.setOption({
     grid: { left: 8, right: 120, top: 8, bottom: 28, containLabel: true },
     xAxis: { type: 'value', min: 0, max: 1, axisLabel: { color: t.muted, formatter: (v) => Math.round(v * 100) + ' %' }, splitLine: { lineStyle: { color: t.grid } } },
@@ -791,7 +797,7 @@ function renderTradeoff() {
     yAxis: { type: 'value', name: 'USD per correct answer', nameTextStyle: { color: t.muted }, axisLabel: { color: t.muted, formatter: (v) => '$' + v.toFixed(3) }, splitLine: { lineStyle: { color: t.grid } } },
     tooltip: { formatter: (p) => { const r = rs[p.dataIndex]; return esc(r.adapter.name) + '<br>' + METRIC[D.primary[st.suite]] + ' ' + fmt(value(r, D.primary[st.suite])) + '<br>p95 ' + Math.round(r.latency.read_end_to_end.p95_ms) + ' ms<br>$' + r.cost.per_correct_answer_usd.toFixed(4) + ' per correct answer'; } },
     series: [{ type: 'scatter',
-      data: rs.map((r) => ({ value: [Math.max(1, r.latency.read_end_to_end.p95_ms), r.cost.per_correct_answer_usd], symbolSize: 10 + 30 * value(r, D.primary[st.suite]), itemStyle: { color: r.adapter.kind === 'majordomus' ? t.pal[0] : t.pal[2] } })),
+      data: rs.map((r) => ({ value: [Math.max(1, r.latency.read_end_to_end.p95_ms), r.cost.per_correct_answer_usd], symbolSize: 10 + 30 * value(r, D.primary[st.suite]), itemStyle: { color: kindColour(t, r.adapter.kind) } })),
       label: { show: true, position: 'right', color: t.ink, formatter: (p) => rs[p.dataIndex].adapter.name } }],
   });
 }
@@ -801,14 +807,14 @@ function renderBudget() {
   const c = ecInit('chart-budget'); if (!c) return;
   const t = theme();
   const cv = D.curves[st.suite];
-  const order = cv.series.map((s) => s.kind === 'majordomus');
+  const order = cv.series.map((s) => s.kind.startsWith('majordomus'));
   let mi = 0, bi = 0;
   const colours = order.map((m) => (m ? t.pal[[0, 6, 4, 7][mi++ % 4]] : t.pal[[2, 3, 5][bi++ % 3]]));
   const marks = [];
   if (cv.ceiling != null) marks.push({ yAxis: cv.ceiling, name: 'full history', lineStyle: { type: 'dashed', color: t.ink }, label: { formatter: 'full history ' + fmt(cv.ceiling), color: t.ink, position: 'insideEndTop' } });
   if (cv.published != null) marks.push({ yAxis: cv.published, name: 'xmemory (published)', lineStyle: { type: 'dotted', color: t.muted }, label: { formatter: 'xmemory, published ' + fmt(cv.published), color: t.muted, position: 'insideStartTop' } });
   const series = cv.series.map((s, i) => ({ name: s.name, type: 'line', symbolSize: 10,
-    lineStyle: { width: s.kind === 'majordomus' ? 3 : 2, type: s.kind === 'majordomus' ? 'solid' : 'dashed', color: colours[i] },
+    lineStyle: { width: order[i] ? 3 : 2, type: order[i] ? 'solid' : 'dashed', color: colours[i] },
     itemStyle: { color: colours[i] },
     data: s.points.map((p) => ({ value: [String(p.budget), p.value], symbol: isWhole(p) ? 'emptyCircle' : 'circle', p })),
     markLine: i === 0 ? { symbol: 'none', silent: true, data: marks } : undefined }));
@@ -828,7 +834,7 @@ const RUNGS = ['fits-budget', 'bm25', 'expansion', 'fill'];
 function renderRungs() {
   const c = ecInit('chart-rungs'); if (!c) return;
   const t = theme();
-  const rs = rows().filter((r) => r.adapter.kind === 'majordomus' && r.budget && Object.keys(r.budget.rungs || {}).length)
+  const rs = rows().filter((r) => r.adapter.kind.startsWith('majordomus') && r.budget && Object.keys(r.budget.rungs || {}).length)
     .sort((a, b) => a.budget.tokens - b.budget.tokens || (a.adapter.name < b.adapter.name ? -1 : 1));
   const total = (r) => RUNGS.reduce((n, k) => n + (r.budget.rungs[k] || 0), 0);
   c.setOption({
@@ -895,7 +901,7 @@ function renderTokens() {
     xAxis: { type: 'value', axisLabel: { color: t.muted }, splitLine: { lineStyle: { color: t.grid } } },
     yAxis: { type: 'category', data: rs.map((r) => r.adapter.name), axisLabel: { color: t.ink } },
     tooltip: { trigger: 'item', formatter: (q) => { const r = rs[q.dataIndex]; return esc(r.adapter.name) + '<br>' + Math.round(r.tokens.synthesis_input_per_read) + ' input tokens per read, ' + r.tokens.memories_per_read.toFixed(1) + ' memories<br>' + METRIC[key] + ' ' + fmt(value(r, key)); } },
-    series: [{ type: 'bar', barMaxWidth: 18, data: rs.map((r) => ({ value: r.tokens.synthesis_input_per_read, itemStyle: { color: r.adapter.kind === 'majordomus' ? t.pal[0] : t.pal[2] } })),
+    series: [{ type: 'bar', barMaxWidth: 18, data: rs.map((r) => ({ value: r.tokens.synthesis_input_per_read, itemStyle: { color: kindColour(t, r.adapter.kind) } })),
       label: { show: true, position: 'right', color: t.ink, formatter: (q) => Math.round(q.value) + ' · ' + fmt(value(rs[q.dataIndex], key)) } }],
   });
 }
@@ -904,7 +910,8 @@ function renderForest() {
   const c = ecInit('chart-forest'); if (!c) return;
   const t = theme();
   const key = D.primary[st.suite];
-  const maj = (n) => kindOf.get(n) === 'majordomus' || kindOf.get(n.replace(/ \(v[\d?]+\)$/, '')) === 'majordomus';
+  // native and model-assisted Majordomus are one side; a comparison between them is not against a baseline
+  const maj = (n) => String(kindOf.get(n) ?? kindOf.get(n.replace(/ \(v[\d?]+\)$/, '')) ?? '').startsWith('majordomus');
   const cs = D.paired.filter((x) => x.suite === st.suite && x[key] && (st.forest === 'all' || maj(x.a) !== maj(x.b)))
     .map((x) => { const tag = (l) => (/ \(v[\d?]+\)$/.test(l) ? l : l + ' (v' + x.methodology_version + ')'); return x.methodology_version != null && x.methodology_version !== D.version ? Object.assign({}, x, { a: tag(x.a), b: tag(x.b) }) : x; })
     .map((x) => (maj(x.b) && !maj(x.a) ? { a: x.b, b: x.a, m: { difference: -x[key].difference, ci: x[key].ci && [-x[key].ci[1], -x[key].ci[0]], excludes_zero: x[key].excludes_zero }, n: x.reads } : { a: x.a, b: x.b, m: x[key], n: x.reads }))

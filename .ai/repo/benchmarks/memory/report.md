@@ -7,19 +7,19 @@ Methodology version 3; runs recorded under version 1, 2; dataset [xmemory-ai/dat
 
 | adapter | runs | micro F1 (mean ± sd) | precision | recall | accuracy | errored reads | accuracy, errors wrong | strict accuracy | hallucination | p50 / p95 read | cost / correct |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `bm25@1024` | 3 | 79.65% ± 0.92 | 86.25% | 73.98% | 73.70% ± 0.53 | 0 / 327 | 73.70% ± 0.53 | 65.14% | 11.93% | 2309 ms / 4976 ms | $0.0040 |
-| `bm25@256` | 3 | 78.73% ± 0.74 | 85.85% | 72.70% | 72.78% ± 1.06 | 0 / 327 | 72.78% ± 1.06 | 63.30% | 13.76% | 2245 ms / 4728 ms | $0.0040 |
-| `bm25@512` | 3 | 80.43% ± 1.25 | 86.96% | 74.80% | 73.70% ± 1.91 | 0 / 327 | 73.70% ± 1.91 | 64.53% | 12.54% | 2274 ms / 4616 ms | $0.0040 |
-| `bm25` | 3 | 80.21% ± 0.65 | 86.73% | 74.59% | 73.70% ± 1.91 | 0 / 327 | 73.70% ± 1.91 | 64.22% | 12.84% | 2582 ms / 5237 ms | $0.0040 |
-| `full-history` | 3 | 96.64% ± 0.22 | 96.53% | 96.75% | 94.19% ± 0.53 | 0 / 327 | 94.19% ± 0.53 | 83.49% | 3.36% | 2591 ms / 5984 ms | $0.0033 |
-| `full-history` | 1 | 96.77% | 96.80% | 96.75% | 94.50% | 0 / 109 | 94.50% | 83.49% | 3.67% | 2320 ms / 5137 ms | $0.0035 |
-| `majordomus-literal` | 3 | 17.87% ± 1.57 | 82.22% | 10.03% | 11.31% ± 1.06 | 0 / 327 | 11.31% ± 1.06 | 0.92% | 2.45% | 6632 ms / 7512 ms | $0.0485 |
-| `majordomus-literal@62b02e884355` | 3 | 88.62% ± 0.41 | 88.89% | 88.35% | 84.10% ± 0.53 | 0 / 327 | 84.10% ± 0.53 | 74.92% | 11.62% | 3458 ms / 6693 ms | $0.0037 |
-| `majordomus-recall-1024@62b02e884355` | 3 | 97.02% ± 0.23 | 97.57% | 96.48% | 94.50% ± 0.00 | 0 / 327 | 94.50% ± 0.00 | 83.49% | 2.75% | 4010 ms / 6964 ms | $0.0033 |
-| `majordomus-recall-256@62b02e884355` | 3 | 89.14% ± 0.25 | 89.40% | 88.89% | 84.71% ± 0.53 | 0 / 327 | 84.71% ± 0.53 | 76.15% | 11.93% | 3337 ms / 5763 ms | $0.0034 |
-| `majordomus-recall-512@62b02e884355` | 3 | 93.70% ± 0.87 | 93.37% | 94.04% | 90.52% ± 1.40 | 0 / 327 | 90.52% ± 1.40 | 79.20% | 6.73% | 3456 ms / 6523 ms | $0.0035 |
-| `majordomus-terms` | 3 | 79.98% ± 1.56 | 85.93% | 74.80% | 74.92% ± 1.06 | 0 / 327 | 74.92% ± 1.06 | 64.83% | 13.15% | 6519 ms / 10445 ms | $0.0039 |
-| `structured-store` | 3 | 92.46% ± 1.19 | 96.80% | 88.47% | 90.21% ± 2.31 | 0 / 327 | 90.21% ± 2.31 | 72.78% | 3.36% | 2449 ms / 6207 ms | $0.0103 |
+| `bm25@1024 (v2)` | 3 | 79.65% ± 0.92 | 86.25% | 73.98% | 73.70% ± 0.53 | 0 / 327 | 73.70% ± 0.53 | 65.14% | 11.93% | 2309 ms / 4976 ms | $0.0040 |
+| `bm25@256 (v2)` | 3 | 78.73% ± 0.74 | 85.85% | 72.70% | 72.78% ± 1.06 | 0 / 327 | 72.78% ± 1.06 | 63.30% | 13.76% | 2245 ms / 4728 ms | $0.0040 |
+| `bm25@512 (v2)` | 3 | 80.43% ± 1.25 | 86.96% | 74.80% | 73.70% ± 1.91 | 0 / 327 | 73.70% ± 1.91 | 64.53% | 12.54% | 2274 ms / 4616 ms | $0.0040 |
+| `bm25 (v1)` | 3 | 80.21% ± 0.65 | 86.73% | 74.59% | 73.70% ± 1.91 | 0 / 327 | 73.70% ± 1.91 | 64.22% | 12.84% | 2582 ms / 5237 ms | $0.0040 |
+| `full-history (v1)` | 3 | 96.64% ± 0.22 | 96.53% | 96.75% | 94.19% ± 0.53 | 0 / 327 | 94.19% ± 0.53 | 83.49% | 3.36% | 2591 ms / 5984 ms | $0.0033 |
+| `full-history (v2)` | 1 | 96.77% | 96.80% | 96.75% | 94.50% | 0 / 109 | 94.50% | 83.49% | 3.67% | 2320 ms / 5137 ms | $0.0035 |
+| `majordomus-literal (v1)` | 3 | 17.87% ± 1.57 | 82.22% | 10.03% | 11.31% ± 1.06 | 0 / 327 | 11.31% ± 1.06 | 0.92% | 2.45% | 6632 ms / 7512 ms | $0.0485 |
+| `majordomus-literal@62b02e884355 (v2)` | 3 | 88.62% ± 0.41 | 88.89% | 88.35% | 84.10% ± 0.53 | 0 / 327 | 84.10% ± 0.53 | 74.92% | 11.62% | 3458 ms / 6693 ms | $0.0037 |
+| `majordomus-recall-1024@62b02e884355 (v2)` | 3 | 97.02% ± 0.23 | 97.57% | 96.48% | 94.50% ± 0.00 | 0 / 327 | 94.50% ± 0.00 | 83.49% | 2.75% | 4010 ms / 6964 ms | $0.0033 |
+| `majordomus-recall-256@62b02e884355 (v2)` | 3 | 89.14% ± 0.25 | 89.40% | 88.89% | 84.71% ± 0.53 | 0 / 327 | 84.71% ± 0.53 | 76.15% | 11.93% | 3337 ms / 5763 ms | $0.0034 |
+| `majordomus-recall-512@62b02e884355 (v2)` | 3 | 93.70% ± 0.87 | 93.37% | 94.04% | 90.52% ± 1.40 | 0 / 327 | 90.52% ± 1.40 | 79.20% | 6.73% | 3456 ms / 6523 ms | $0.0035 |
+| `majordomus-terms (v1)` | 3 | 79.98% ± 1.56 | 85.93% | 74.80% | 74.92% ± 1.06 | 0 / 327 | 74.92% ± 1.06 | 64.83% | 13.15% | 6519 ms / 10445 ms | $0.0039 |
+| `structured-store (v1)` | 3 | 92.46% ± 1.19 | 96.80% | 88.47% | 90.21% ± 2.31 | 0 / 327 | 90.21% ± 2.31 | 72.78% | 3.36% | 2449 ms / 6207 ms | $0.0103 |
 
 Synthesis `claude-sonnet-4-6`, judge `claude-haiku-4-5`. Precision, recall, strict accuracy and hallucination are pooled over every run; accuracy is the share of scored reads the judge scored exactly right (precision and recall 1). A read whose retrieval, synthesis or judge failed is not scored: every figure but the last accuracy leaves it out, and "accuracy, errors wrong" counts it as a wrong answer, which is what a user of the system would have got.
 
@@ -27,55 +27,73 @@ Synthesis `claude-sonnet-4-6`, judge `claude-haiku-4-5`. Precision, recall, stri
 
 | adapter | corporate | education | finance | medical |
 |---|---|---|---|---|
-| `bm25@1024` | 87.14% / 63.54% / 73.49% | 80.00% / 72.41% / 76.02% | 84.52% / 82.14% / 83.32% | 93.02% / 78.43% / 85.11% |
-| `bm25@256` | 84.51% / 62.50% / 71.86% | 83.54% / 70.45% / 76.44% | 83.33% / 77.38% / 80.25% | 91.11% / 80.39% / 85.42% |
-| `bm25@512` | 86.96% / 62.50% / 72.73% | 81.71% / 72.41% / 76.78% | 85.71% / 85.71% / 85.71% | 93.10% / 79.41% / 85.71% |
-| `bm25` | 85.71% / 62.50% / 72.29% | 80.49% / 71.59% / 75.78% | 87.95% / 84.52% / 86.20% | 92.13% / 80.39% / 85.86% |
-| `full-history` | 95.60% / 90.63% / 93.05% | 100.00% / 97.70% / 98.84% | 90.72% / 100.00% / 95.14% | 100.00% / 99.02% / 99.51% |
-| `full-history` | 93.55% / 90.63% / 92.06% | 100.00% / 100.00% / 100.00% | 93.75% / 100.00% / 96.77% | 100.00% / 97.06% / 98.51% |
-| `majordomus-literal` | 87.50% / 7.29% / 13.46% | 100.00% / 18.39% / 31.07% | 62.50% / 5.95% / 10.87% | 69.23% / 8.82% / 15.65% |
-| `majordomus-literal@62b02e884355` | 84.85% / 87.50% / 86.15% | 85.00% / 78.16% / 81.44% | 91.30% / 97.62% / 94.36% | 93.88% / 90.20% / 92.00% |
-| `majordomus-recall-1024@62b02e884355` | 95.60% / 90.63% / 93.05% | 100.00% / 98.85% / 99.42% | 94.68% / 100.00% / 97.27% | 100.00% / 97.06% / 98.51% |
-| `majordomus-recall-256@62b02e884355` | 87.10% / 84.38% / 85.71% | 85.71% / 82.76% / 84.21% | 83.52% / 89.29% / 86.30% | 100.00% / 98.04% / 99.01% |
-| `majordomus-recall-512@62b02e884355` | 96.77% / 93.75% / 95.24% | 86.21% / 86.21% / 86.21% | 89.80% / 98.81% / 94.09% | 100.00% / 97.06% / 98.51% |
-| `majordomus-terms` | 85.92% / 63.54% / 73.05% | 80.95% / 75.86% / 78.32% | 83.33% / 80.95% / 82.13% | 93.18% / 79.41% / 85.75% |
-| `structured-store` | 92.41% / 76.04% / 83.43% | 96.10% / 82.22% / 88.62% | 97.73% / 98.81% / 98.27% | 100.00% / 97.09% / 98.52% |
+| `bm25@1024 (v2)` | 87.14% / 63.54% / 73.49% | 80.00% / 72.41% / 76.02% | 84.52% / 82.14% / 83.32% | 93.02% / 78.43% / 85.11% |
+| `bm25@256 (v2)` | 84.51% / 62.50% / 71.86% | 83.54% / 70.45% / 76.44% | 83.33% / 77.38% / 80.25% | 91.11% / 80.39% / 85.42% |
+| `bm25@512 (v2)` | 86.96% / 62.50% / 72.73% | 81.71% / 72.41% / 76.78% | 85.71% / 85.71% / 85.71% | 93.10% / 79.41% / 85.71% |
+| `bm25 (v1)` | 85.71% / 62.50% / 72.29% | 80.49% / 71.59% / 75.78% | 87.95% / 84.52% / 86.20% | 92.13% / 80.39% / 85.86% |
+| `full-history (v1)` | 95.60% / 90.63% / 93.05% | 100.00% / 97.70% / 98.84% | 90.72% / 100.00% / 95.14% | 100.00% / 99.02% / 99.51% |
+| `full-history (v2)` | 93.55% / 90.63% / 92.06% | 100.00% / 100.00% / 100.00% | 93.75% / 100.00% / 96.77% | 100.00% / 97.06% / 98.51% |
+| `majordomus-literal (v1)` | 87.50% / 7.29% / 13.46% | 100.00% / 18.39% / 31.07% | 62.50% / 5.95% / 10.87% | 69.23% / 8.82% / 15.65% |
+| `majordomus-literal@62b02e884355 (v2)` | 84.85% / 87.50% / 86.15% | 85.00% / 78.16% / 81.44% | 91.30% / 97.62% / 94.36% | 93.88% / 90.20% / 92.00% |
+| `majordomus-recall-1024@62b02e884355 (v2)` | 95.60% / 90.63% / 93.05% | 100.00% / 98.85% / 99.42% | 94.68% / 100.00% / 97.27% | 100.00% / 97.06% / 98.51% |
+| `majordomus-recall-256@62b02e884355 (v2)` | 87.10% / 84.38% / 85.71% | 85.71% / 82.76% / 84.21% | 83.52% / 89.29% / 86.30% | 100.00% / 98.04% / 99.01% |
+| `majordomus-recall-512@62b02e884355 (v2)` | 96.77% / 93.75% / 95.24% | 86.21% / 86.21% / 86.21% | 89.80% / 98.81% / 94.09% | 100.00% / 97.06% / 98.51% |
+| `majordomus-terms (v1)` | 85.92% / 63.54% / 73.05% | 80.95% / 75.86% / 78.32% | 83.33% / 80.95% / 82.13% | 93.18% / 79.41% / 85.75% |
+| `structured-store (v1)` | 92.41% / 76.04% / 83.43% | 96.10% / 82.22% / 88.62% | 97.73% / 98.81% / 98.27% | 100.00% / 97.09% / 98.52% |
 
 ### By category (micro F1, pooled)
 
 | adapter | aggregation | negative_exclusion | relational | single_fact_lookup | state |
 |---|---|---|---|---|---|
-| `bm25@1024` | 75.84% | 62.00% | 80.94% | 83.20% | 72.10% |
-| `bm25@256` | 73.72% | 62.75% | 78.16% | 83.20% | 70.65% |
-| `bm25@512` | 73.95% | 64.71% | 80.96% | 85.79% | 73.48% |
-| `bm25` | 73.84% | 64.08% | 81.32% | 85.57% | 73.53% |
-| `full-history` | 97.46% | 97.55% | 96.79% | 95.67% | 94.13% |
-| `full-history` | 97.14% | 97.56% | 97.26% | 96.17% | 94.37% |
-| `majordomus-literal` | 11.76% | 25.71% | 15.97% | 24.00% | 25.10% |
-| `majordomus-literal@62b02e884355` | 83.28% | 89.90% | 89.48% | 91.82% | 83.10% |
-| `majordomus-recall-1024@62b02e884355` | 97.13% | 96.69% | 97.45% | 96.64% | 94.76% |
-| `majordomus-recall-256@62b02e884355` | 89.84% | 94.94% | 85.92% | 88.43% | 80.91% |
-| `majordomus-recall-512@62b02e884355` | 92.45% | 96.72% | 93.24% | 94.12% | 89.03% |
-| `majordomus-terms` | 75.71% | 67.31% | 82.68% | 83.93% | 71.79% |
-| `structured-store` | 88.02% | 99.16% | 91.13% | 95.09% | 89.09% |
+| `bm25@1024 (v2)` | 75.84% | 62.00% | 80.94% | 83.20% | 72.10% |
+| `bm25@256 (v2)` | 73.72% | 62.75% | 78.16% | 83.20% | 70.65% |
+| `bm25@512 (v2)` | 73.95% | 64.71% | 80.96% | 85.79% | 73.48% |
+| `bm25 (v1)` | 73.84% | 64.08% | 81.32% | 85.57% | 73.53% |
+| `full-history (v1)` | 97.46% | 97.55% | 96.79% | 95.67% | 94.13% |
+| `full-history (v2)` | 97.14% | 97.56% | 97.26% | 96.17% | 94.37% |
+| `majordomus-literal (v1)` | 11.76% | 25.71% | 15.97% | 24.00% | 25.10% |
+| `majordomus-literal@62b02e884355 (v2)` | 83.28% | 89.90% | 89.48% | 91.82% | 83.10% |
+| `majordomus-recall-1024@62b02e884355 (v2)` | 97.13% | 96.69% | 97.45% | 96.64% | 94.76% |
+| `majordomus-recall-256@62b02e884355 (v2)` | 89.84% | 94.94% | 85.92% | 88.43% | 80.91% |
+| `majordomus-recall-512@62b02e884355 (v2)` | 92.45% | 96.72% | 93.24% | 94.12% | 89.03% |
+| `majordomus-terms (v1)` | 75.71% | 67.31% | 82.68% | 83.93% | 71.79% |
+| `structured-store (v1)` | 88.02% | 99.16% | 91.13% | 95.09% | 89.09% |
+
+### By question form (accuracy, errors wrong; read from the question text after the runs)
+
+| adapter | count | lookup | other | yes-no |
+|---|---|---|---|---|
+| `bm25@1024 (v2)` | 72.73% (33) | 73.56% (261) | 70.37% (27) | 100.00% (6) |
+| `bm25@256 (v2)` | 72.73% (33) | 73.95% (261) | 55.56% (27) | 100.00% (6) |
+| `bm25@512 (v2)` | 72.73% (33) | 73.56% (261) | 70.37% (27) | 100.00% (6) |
+| `bm25 (v1)` | 72.73% (33) | 73.56% (261) | 70.37% (27) | 100.00% (6) |
+| `full-history (v1)` | 100.00% (33) | 93.10% (261) | 96.30% (27) | 100.00% (6) |
+| `full-history (v2)` | 100.00% (11) | 93.10% (87) | 100.00% (9) | 100.00% (2) |
+| `majordomus-literal (v1)` | 3.03% (33) | 11.88% (261) | 7.41% (27) | 50.00% (6) |
+| `majordomus-literal@62b02e884355 (v2)` | 84.85% (33) | 81.99% (261) | 100.00% (27) | 100.00% (6) |
+| `majordomus-recall-1024@62b02e884355 (v2)` | 100.00% (33) | 93.10% (261) | 100.00% (27) | 100.00% (6) |
+| `majordomus-recall-256@62b02e884355 (v2)` | 100.00% (33) | 83.14% (261) | 77.78% (27) | 100.00% (6) |
+| `majordomus-recall-512@62b02e884355 (v2)` | 100.00% (33) | 88.12% (261) | 100.00% (27) | 100.00% (6) |
+| `majordomus-terms (v1)` | 72.73% (33) | 75.86% (261) | 74.07% (27) | 50.00% (6) |
+| `structured-store (v1)` | 90.91% (33) | 89.27% (261) | 96.30% (27) | 100.00% (6) |
 
 ### Latency and cost
 
 | adapter | write p50 / p95 | retrieval p50 / p95 | synthesis p50 / p95 | memories / read | synthesis tokens in / out per read | synthesis cost | write cost | lost writes | judge cost |
 |---|---|---|---|---|---|---|---|---|---|
-| `bm25@1024` | <1 ms / <1 ms | <1 ms / <1 ms | 2309 ms / 4976 ms | 3.2 | 849 / 27 | $0.9635 | $0.0000 | 0 | $2.1283 |
-| `bm25@256` | <1 ms / <1 ms | <1 ms / <1 ms | 2245 ms / 4728 ms | 2.9 | 847 / 25 | $0.9543 | $0.0000 | 0 | $2.2231 |
-| `bm25@512` | <1 ms / <1 ms | <1 ms / <1 ms | 2274 ms / 4616 ms | 3.2 | 853 / 26 | $0.9626 | $0.0000 | 0 | $2.3304 |
-| `bm25` | <1 ms / <1 ms | <1 ms / <1 ms | 2582 ms / 5237 ms | 3.2 | 851 / 26 | $0.9626 | $0.0000 | 0 | $2.3104 |
-| `full-history` | <1 ms / <1 ms | <1 ms / <1 ms | 2591 ms / 5984 ms | 7.7 | 908 / 28 | $1.0216 | $0.0000 | 0 | $2.2380 |
-| `full-history` | <1 ms / <1 ms | <1 ms / <1 ms | 2320 ms / 5137 ms | 7.7 | 922 / 30 | $0.3602 | $0.0000 | 0 | $0.6483 |
-| `majordomus-literal` | 16 ms / 32 ms | 1839 ms / 2272 ms | 4752 ms / 5554 ms | 0.0 | 1291 / 108 | $1.7956 | $0.0000 | 0 | $3.3763 |
-| `majordomus-literal@62b02e884355` | 10 ms / 16 ms | 1139 ms / 1387 ms | 2292 ms / 5421 ms | 4.1 | 832 / 43 | $1.0258 | $0.0000 | 0 | $2.3836 |
-| `majordomus-recall-1024@62b02e884355` | 12 ms / 18 ms | 1444 ms / 2079 ms | 2323 ms / 5193 ms | 7.7 | 914 / 29 | $1.0154 | $0.0000 | 0 | $1.8542 |
-| `majordomus-recall-256@62b02e884355` | 9 ms / 12 ms | 1091 ms / 1162 ms | 2242 ms / 4663 ms | 4.6 | 830 / 24 | $0.9341 | $0.0000 | 0 | $1.8983 |
-| `majordomus-recall-512@62b02e884355` | 10 ms / 15 ms | 1154 ms / 1922 ms | 2303 ms / 5090 ms | 7.1 | 903 / 33 | $1.0497 | $0.0000 | 0 | $1.9474 |
-| `majordomus-terms` | 24 ms / 50 ms | 3374 ms / 4994 ms | 2660 ms / 5993 ms | 3.7 | 850 / 24 | $0.9502 | $0.0000 | 0 | $2.4207 |
-| `structured-store` | 5293 ms / 8702 ms | <1 ms / <1 ms | 2449 ms / 6207 ms | 1.0 | 1095 / 52 | $1.2813 | $1.7519 | 1 | $2.2757 |
+| `bm25@1024 (v2)` | <1 ms / <1 ms | <1 ms / <1 ms | 2309 ms / 4976 ms | 3.2 | 849 / 27 | $0.9635 | $0.0000 | 0 | $2.1283 |
+| `bm25@256 (v2)` | <1 ms / <1 ms | <1 ms / <1 ms | 2245 ms / 4728 ms | 2.9 | 847 / 25 | $0.9543 | $0.0000 | 0 | $2.2231 |
+| `bm25@512 (v2)` | <1 ms / <1 ms | <1 ms / <1 ms | 2274 ms / 4616 ms | 3.2 | 853 / 26 | $0.9626 | $0.0000 | 0 | $2.3304 |
+| `bm25 (v1)` | <1 ms / <1 ms | <1 ms / <1 ms | 2582 ms / 5237 ms | 3.2 | 851 / 26 | $0.9626 | $0.0000 | 0 | $2.3104 |
+| `full-history (v1)` | <1 ms / <1 ms | <1 ms / <1 ms | 2591 ms / 5984 ms | 7.7 | 908 / 28 | $1.0216 | $0.0000 | 0 | $2.2380 |
+| `full-history (v2)` | <1 ms / <1 ms | <1 ms / <1 ms | 2320 ms / 5137 ms | 7.7 | 922 / 30 | $0.3602 | $0.0000 | 0 | $0.6483 |
+| `majordomus-literal (v1)` | 16 ms / 32 ms | 1839 ms / 2272 ms | 4752 ms / 5554 ms | 0.0 | 1291 / 108 | $1.7956 | $0.0000 | 0 | $3.3763 |
+| `majordomus-literal@62b02e884355 (v2)` | 10 ms / 16 ms | 1139 ms / 1387 ms | 2292 ms / 5421 ms | 4.1 | 832 / 43 | $1.0258 | $0.0000 | 0 | $2.3836 |
+| `majordomus-recall-1024@62b02e884355 (v2)` | 12 ms / 18 ms | 1444 ms / 2079 ms | 2323 ms / 5193 ms | 7.7 | 914 / 29 | $1.0154 | $0.0000 | 0 | $1.8542 |
+| `majordomus-recall-256@62b02e884355 (v2)` | 9 ms / 12 ms | 1091 ms / 1162 ms | 2242 ms / 4663 ms | 4.6 | 830 / 24 | $0.9341 | $0.0000 | 0 | $1.8983 |
+| `majordomus-recall-512@62b02e884355 (v2)` | 10 ms / 15 ms | 1154 ms / 1922 ms | 2303 ms / 5090 ms | 7.1 | 903 / 33 | $1.0497 | $0.0000 | 0 | $1.9474 |
+| `majordomus-terms (v1)` | 24 ms / 50 ms | 3374 ms / 4994 ms | 2660 ms / 5993 ms | 3.7 | 850 / 24 | $0.9502 | $0.0000 | 0 | $2.4207 |
+| `structured-store (v1)` | 5293 ms / 8702 ms | <1 ms / <1 ms | 2449 ms / 6207 ms | 1.0 | 1095 / 52 | $1.2813 | $1.7519 | 1 | $2.2757 |
 
 ### Token budget
 
@@ -83,30 +101,30 @@ What each budgeted adapter was allowed and used per read (bytes / 4), and the sh
 
 | adapter | budget | mean used | fits-budget reads | records by rung |
 |---|---|---|---|---|
-| `bm25@1024` | 1024 | 153 | n/a | n/a |
-| `bm25@256` | 256 | 140 | n/a | n/a |
-| `bm25@512` | 512 | 153 | n/a | n/a |
-| `majordomus-recall-1024@62b02e884355` | 1024 | 345 | 100.00% | fits-budget 2514 |
-| `majordomus-recall-256@62b02e884355` | 256 | 216 | 34.86% | bm25 888, expansion 147, fits-budget 465 |
-| `majordomus-recall-512@62b02e884355` | 512 | 318 | 86.24% | bm25 306, expansion 96, fits-budget 1911 |
+| `bm25@1024 (v2)` | 1024 | 153 | n/a | n/a |
+| `bm25@256 (v2)` | 256 | 140 | n/a | n/a |
+| `bm25@512 (v2)` | 512 | 153 | n/a | n/a |
+| `majordomus-recall-1024@62b02e884355 (v2)` | 1024 | 345 | 100.00% | fits-budget 2514 |
+| `majordomus-recall-256@62b02e884355 (v2)` | 256 | 216 | 34.86% | bm25 888, expansion 147, fits-budget 465 |
+| `majordomus-recall-512@62b02e884355 (v2)` | 512 | 318 | 86.24% | bm25 306, expansion 96, fits-budget 1911 |
 
 ### Failure taxonomy (reads failed in at least half the runs)
 
 | adapter | aggregation | ingestion_or_schema_mapping | negative_query | retrieval_empty | retrieval_incomplete | state_update |
 |---|---|---|---|---|---|---|
-| `bm25@1024` | 2 | 0 | 1 | 4 | 19 | 3 |
-| `bm25@256` | 2 | 0 | 1 | 4 | 19 | 2 |
-| `bm25@512` | 2 | 0 | 1 | 4 | 18 | 3 |
-| `bm25` | 2 | 0 | 1 | 4 | 18 | 3 |
-| `full-history` | 2 | 0 | 1 | 0 | 0 | 3 |
-| `full-history` | 2 | 0 | 1 | 0 | 0 | 3 |
-| `majordomus-literal` | 2 | 0 | 1 | 92 | 0 | 2 |
-| `majordomus-literal@62b02e884355` | 2 | 0 | 1 | 0 | 11 | 3 |
-| `majordomus-recall-1024@62b02e884355` | 2 | 0 | 1 | 0 | 1 | 2 |
-| `majordomus-recall-256@62b02e884355` | 2 | 0 | 1 | 0 | 11 | 2 |
-| `majordomus-recall-512@62b02e884355` | 2 | 0 | 1 | 0 | 5 | 2 |
-| `majordomus-terms` | 2 | 0 | 1 | 4 | 16 | 3 |
-| `structured-store` | 1 | 7 | 0 | 0 | 0 | 0 |
+| `bm25@1024 (v2)` | 2 | 0 | 1 | 4 | 19 | 3 |
+| `bm25@256 (v2)` | 2 | 0 | 1 | 4 | 19 | 2 |
+| `bm25@512 (v2)` | 2 | 0 | 1 | 4 | 18 | 3 |
+| `bm25 (v1)` | 2 | 0 | 1 | 4 | 18 | 3 |
+| `full-history (v1)` | 2 | 0 | 1 | 0 | 0 | 3 |
+| `full-history (v2)` | 2 | 0 | 1 | 0 | 0 | 3 |
+| `majordomus-literal (v1)` | 2 | 0 | 1 | 92 | 0 | 2 |
+| `majordomus-literal@62b02e884355 (v2)` | 2 | 0 | 1 | 0 | 11 | 3 |
+| `majordomus-recall-1024@62b02e884355 (v2)` | 2 | 0 | 1 | 0 | 1 | 2 |
+| `majordomus-recall-256@62b02e884355 (v2)` | 2 | 0 | 1 | 0 | 11 | 2 |
+| `majordomus-recall-512@62b02e884355 (v2)` | 2 | 0 | 1 | 0 | 5 | 2 |
+| `majordomus-terms (v1)` | 2 | 0 | 1 | 4 | 16 | 3 |
+| `structured-store (v1)` | 1 | 7 | 0 | 0 | 0 | 0 |
 
 ### Paired differences (95% interval)
 
@@ -114,90 +132,112 @@ A minus B on the reads both adapters answered: a read either side never answered
 
 | A | B | scenarios / reads | runs A / B | micro F1 A − B | accuracy A − B | reading |
 |---|---|---|---|---|---|---|
-| `bm25` | `full-history` | 4 / 109 | 3 / 3 | -16.44 pp [-21.81 pp, -11.42 pp] | -20.49 pp [-26.42 pp, -12.38 pp] | full-history higher F1; coarse: only 4 scenarios to resample |
-| `bm25` | `majordomus-literal` | 4 / 109 | 3 / 3 | +62.33 pp [+51.64 pp, +72.48 pp] | +62.39 pp [+52.20 pp, +72.02 pp] | bm25 higher F1; coarse: only 4 scenarios to resample |
-| `bm25` | `majordomus-terms` | 4 / 109 | 3 / 3 | +0.23 pp [-1.80 pp, +2.87 pp] | -1.22 pp [-4.36 pp, +1.19 pp] | no measured F1 difference; coarse: only 4 scenarios to resample |
-| `bm25` | `structured-store` | 4 / 109 | 3 / 3 | -12.24 pp [-12.94 pp, -11.51 pp] | -16.51 pp [-19.64 pp, -13.21 pp] | structured-store higher F1; coarse: only 4 scenarios to resample |
-| `full-history` | `majordomus-literal` | 4 / 109 | 3 / 3 | +78.77 pp [+71.42 pp, +83.90 pp] | +82.87 pp [+78.62 pp, +86.90 pp] | full-history higher F1; coarse: only 4 scenarios to resample |
-| `full-history` | `majordomus-terms` | 4 / 109 | 3 / 3 | +16.66 pp [+13.39 pp, +20.14 pp] | +19.27 pp [+12.65 pp, +24.13 pp] | full-history higher F1; coarse: only 4 scenarios to resample |
-| `full-history` | `structured-store` | 4 / 109 | 3 / 3 | +4.19 pp [-0.97 pp, +9.86 pp] | +3.98 pp [-3.21 pp, +10.51 pp] | no measured F1 difference; coarse: only 4 scenarios to resample |
-| `majordomus-literal` | `majordomus-terms` | 4 / 109 | 3 / 3 | -62.10 pp [-70.51 pp, -52.83 pp] | -63.61 pp [-71.11 pp, -55.97 pp] | majordomus-terms higher F1; coarse: only 4 scenarios to resample |
-| `majordomus-literal` | `structured-store` | 4 / 109 | 3 / 3 | -74.58 pp [-84.87 pp, -63.74 pp] | -78.90 pp [-88.69 pp, -68.55 pp] | structured-store higher F1; coarse: only 4 scenarios to resample |
-| `majordomus-terms` | `structured-store` | 4 / 109 | 3 / 3 | -12.47 pp [-14.72 pp, -10.28 pp] | -15.29 pp [-19.64 pp, -9.35 pp] | structured-store higher F1; coarse: only 4 scenarios to resample |
-| `bm25@1024` | `bm25@256` | 4 / 109 | 3 / 3 | +0.92 pp [-0.43 pp, +2.40 pp] | +0.92 pp [-1.44 pp, +3.81 pp] | no measured F1 difference; coarse: only 4 scenarios to resample |
-| `bm25@1024` | `bm25@512` | 4 / 109 | 3 / 3 | -0.77 pp [-1.93 pp, +0.36 pp] | +0.00 pp [-1.17 pp, +1.28 pp] | no measured F1 difference; coarse: only 4 scenarios to resample |
-| `bm25@1024` | `full-history` | 4 / 109 | 3 / 1 | -17.13 pp [-21.31 pp, -13.41 pp] | -20.80 pp [-27.04 pp, -12.18 pp] | full-history higher F1; coarse: only 4 scenarios to resample |
-| `bm25@1024` | `majordomus-literal@62b02e884355` | 4 / 109 | 3 / 3 | -8.97 pp [-11.65 pp, -6.37 pp] | -10.40 pp [-15.48 pp, -5.03 pp] | majordomus-literal@62b02e884355 higher F1; coarse: only 4 scenarios to resample |
-| `bm25@1024` | `majordomus-recall-1024@62b02e884355` | 4 / 109 | 3 / 3 | -17.37 pp [-21.37 pp, -13.66 pp] | -20.80 pp [-26.42 pp, -13.14 pp] | majordomus-recall-1024@62b02e884355 higher F1; coarse: only 4 scenarios to resample |
-| `bm25@1024` | `majordomus-recall-256@62b02e884355` | 4 / 109 | 3 / 3 | -9.50 pp [-12.92 pp, -5.29 pp] | -11.01 pp [-19.37 pp, -0.64 pp] | majordomus-recall-256@62b02e884355 higher F1; coarse: only 4 scenarios to resample |
-| `bm25@1024` | `majordomus-recall-512@62b02e884355` | 4 / 109 | 3 / 3 | -14.05 pp [-19.00 pp, -10.53 pp] | -16.82 pp [-25.40 pp, -7.72 pp] | majordomus-recall-512@62b02e884355 higher F1; coarse: only 4 scenarios to resample |
-| `bm25@256` | `bm25@512` | 4 / 109 | 3 / 3 | -1.69 pp [-4.20 pp, -0.25 pp] | -0.92 pp [-2.88 pp, +0.60 pp] | bm25@512 higher F1; coarse: only 4 scenarios to resample |
-| `bm25@256` | `full-history` | 4 / 109 | 3 / 1 | -18.04 pp [-21.76 pp, -14.60 pp] | -21.71 pp [-27.67 pp, -16.07 pp] | full-history higher F1; coarse: only 4 scenarios to resample |
-| `bm25@256` | `majordomus-literal@62b02e884355` | 4 / 109 | 3 / 3 | -9.89 pp [-14.05 pp, -5.94 pp] | -11.31 pp [-16.98 pp, -6.61 pp] | majordomus-literal@62b02e884355 higher F1; coarse: only 4 scenarios to resample |
-| `bm25@256` | `majordomus-recall-1024@62b02e884355` | 4 / 109 | 3 / 3 | -18.29 pp [-22.00 pp, -14.84 pp] | -21.71 pp [-27.04 pp, -16.67 pp] | majordomus-recall-1024@62b02e884355 higher F1; coarse: only 4 scenarios to resample |
-| `bm25@256` | `majordomus-recall-256@62b02e884355` | 4 / 109 | 3 / 3 | -10.41 pp [-13.48 pp, -6.92 pp] | -11.93 pp [-17.86 pp, -4.81 pp] | majordomus-recall-256@62b02e884355 higher F1; coarse: only 4 scenarios to resample |
-| `bm25@256` | `majordomus-recall-512@62b02e884355` | 4 / 109 | 3 / 3 | -14.97 pp [-20.48 pp, -10.82 pp] | -17.74 pp [-26.35 pp, -10.69 pp] | majordomus-recall-512@62b02e884355 higher F1; coarse: only 4 scenarios to resample |
-| `bm25@512` | `full-history` | 4 / 109 | 3 / 1 | -16.35 pp [-21.15 pp, -11.94 pp] | -20.80 pp [-27.04 pp, -13.46 pp] | full-history higher F1; coarse: only 4 scenarios to resample |
-| `bm25@512` | `majordomus-literal@62b02e884355` | 4 / 109 | 3 / 3 | -8.20 pp [-11.39 pp, -5.71 pp] | -10.40 pp [-16.03 pp, -5.03 pp] | majordomus-literal@62b02e884355 higher F1; coarse: only 4 scenarios to resample |
-| `bm25@512` | `majordomus-recall-1024@62b02e884355` | 4 / 109 | 3 / 3 | -16.60 pp [-21.39 pp, -12.18 pp] | -20.80 pp [-26.42 pp, -14.29 pp] | majordomus-recall-1024@62b02e884355 higher F1; coarse: only 4 scenarios to resample |
-| `bm25@512` | `majordomus-recall-256@62b02e884355` | 4 / 109 | 3 / 3 | -8.73 pp [-12.92 pp, -3.63 pp] | -11.01 pp [-18.45 pp, -1.92 pp] | majordomus-recall-256@62b02e884355 higher F1; coarse: only 4 scenarios to resample |
-| `bm25@512` | `majordomus-recall-512@62b02e884355` | 4 / 109 | 3 / 3 | -13.28 pp [-19.41 pp, -8.93 pp] | -16.82 pp [-26.03 pp, -8.18 pp] | majordomus-recall-512@62b02e884355 higher F1; coarse: only 4 scenarios to resample |
-| `full-history` | `majordomus-literal@62b02e884355` | 4 / 109 | 1 / 3 | +8.16 pp [+3.52 pp, +15.13 pp] | +10.40 pp [+4.01 pp, +19.22 pp] | full-history higher F1; coarse: only 4 scenarios to resample |
-| `full-history` | `majordomus-recall-1024@62b02e884355` | 4 / 109 | 1 / 3 | -0.25 pp [-0.75 pp, +0.30 pp] | +0.00 pp [-0.93 pp, +0.90 pp] | no measured F1 difference; coarse: only 4 scenarios to resample |
-| `full-history` | `majordomus-recall-256@62b02e884355` | 4 / 109 | 1 / 3 | +7.63 pp [+1.92 pp, +13.27 pp] | +9.79 pp [+1.72 pp, +16.82 pp] | full-history higher F1; coarse: only 4 scenarios to resample |
-| `full-history` | `majordomus-recall-512@62b02e884355` | 4 / 109 | 1 / 3 | +3.07 pp [-1.76 pp, +9.96 pp] | +3.98 pp [-1.79 pp, +10.81 pp] | no measured F1 difference; coarse: only 4 scenarios to resample |
-| `majordomus-literal@62b02e884355` | `majordomus-recall-1024@62b02e884355` | 4 / 109 | 3 / 3 | -8.40 pp [-14.72 pp, -4.00 pp] | -10.40 pp [-18.32 pp, -4.94 pp] | majordomus-recall-1024@62b02e884355 higher F1; coarse: only 4 scenarios to resample |
-| `majordomus-literal@62b02e884355` | `majordomus-recall-256@62b02e884355` | 4 / 109 | 3 / 3 | -0.53 pp [-5.28 pp, +5.45 pp] | -0.61 pp [-7.02 pp, +6.41 pp] | no measured F1 difference; coarse: only 4 scenarios to resample |
-| `majordomus-literal@62b02e884355` | `majordomus-recall-512@62b02e884355` | 4 / 109 | 3 / 3 | -5.09 pp [-8.01 pp, -1.55 pp] | -6.42 pp [-10.49 pp, -0.32 pp] | majordomus-recall-512@62b02e884355 higher F1; coarse: only 4 scenarios to resample |
-| `majordomus-recall-1024@62b02e884355` | `majordomus-recall-256@62b02e884355` | 4 / 109 | 3 / 3 | +7.87 pp [+2.05 pp, +13.12 pp] | +9.79 pp [+2.01 pp, +15.89 pp] | majordomus-recall-1024@62b02e884355 higher F1; coarse: only 4 scenarios to resample |
-| `majordomus-recall-1024@62b02e884355` | `majordomus-recall-512@62b02e884355` | 4 / 109 | 3 / 3 | +3.32 pp [-1.05 pp, +9.54 pp] | +3.98 pp [-1.79 pp, +10.06 pp] | no measured F1 difference; coarse: only 4 scenarios to resample |
-| `majordomus-recall-256@62b02e884355` | `majordomus-recall-512@62b02e884355` | 4 / 109 | 3 / 3 | -4.56 pp [-8.64 pp, -0.57 pp] | -5.81 pp [-12.38 pp, -0.57 pp] | majordomus-recall-512@62b02e884355 higher F1; coarse: only 4 scenarios to resample |
+| `bm25 (v1)` | `full-history (v1)` | 4 / 109 | 3 / 3 | -16.44 pp [-21.81 pp, -11.42 pp] | -20.49 pp [-26.42 pp, -12.38 pp] | full-history (v1) higher F1; coarse: only 4 scenarios to resample |
+| `bm25 (v1)` | `majordomus-literal (v1)` | 4 / 109 | 3 / 3 | +62.33 pp [+51.64 pp, +72.48 pp] | +62.39 pp [+52.20 pp, +72.02 pp] | bm25 (v1) higher F1; coarse: only 4 scenarios to resample |
+| `bm25 (v1)` | `majordomus-terms (v1)` | 4 / 109 | 3 / 3 | +0.23 pp [-1.80 pp, +2.87 pp] | -1.22 pp [-4.36 pp, +1.19 pp] | no measured F1 difference; coarse: only 4 scenarios to resample |
+| `bm25 (v1)` | `structured-store (v1)` | 4 / 109 | 3 / 3 | -12.24 pp [-12.94 pp, -11.51 pp] | -16.51 pp [-19.64 pp, -13.21 pp] | structured-store (v1) higher F1; coarse: only 4 scenarios to resample |
+| `full-history (v1)` | `majordomus-literal (v1)` | 4 / 109 | 3 / 3 | +78.77 pp [+71.42 pp, +83.90 pp] | +82.87 pp [+78.62 pp, +86.90 pp] | full-history (v1) higher F1; coarse: only 4 scenarios to resample |
+| `full-history (v1)` | `majordomus-terms (v1)` | 4 / 109 | 3 / 3 | +16.66 pp [+13.39 pp, +20.14 pp] | +19.27 pp [+12.65 pp, +24.13 pp] | full-history (v1) higher F1; coarse: only 4 scenarios to resample |
+| `full-history (v1)` | `structured-store (v1)` | 4 / 109 | 3 / 3 | +4.19 pp [-0.97 pp, +9.86 pp] | +3.98 pp [-3.21 pp, +10.51 pp] | no measured F1 difference; coarse: only 4 scenarios to resample |
+| `majordomus-literal (v1)` | `majordomus-terms (v1)` | 4 / 109 | 3 / 3 | -62.10 pp [-70.51 pp, -52.83 pp] | -63.61 pp [-71.11 pp, -55.97 pp] | majordomus-terms (v1) higher F1; coarse: only 4 scenarios to resample |
+| `majordomus-literal (v1)` | `structured-store (v1)` | 4 / 109 | 3 / 3 | -74.58 pp [-84.87 pp, -63.74 pp] | -78.90 pp [-88.69 pp, -68.55 pp] | structured-store (v1) higher F1; coarse: only 4 scenarios to resample |
+| `majordomus-terms (v1)` | `structured-store (v1)` | 4 / 109 | 3 / 3 | -12.47 pp [-14.72 pp, -10.28 pp] | -15.29 pp [-19.64 pp, -9.35 pp] | structured-store (v1) higher F1; coarse: only 4 scenarios to resample |
+| `bm25@1024 (v2)` | `bm25@256 (v2)` | 4 / 109 | 3 / 3 | +0.92 pp [-0.43 pp, +2.40 pp] | +0.92 pp [-1.44 pp, +3.81 pp] | no measured F1 difference; coarse: only 4 scenarios to resample |
+| `bm25@1024 (v2)` | `bm25@512 (v2)` | 4 / 109 | 3 / 3 | -0.77 pp [-1.93 pp, +0.36 pp] | +0.00 pp [-1.17 pp, +1.28 pp] | no measured F1 difference; coarse: only 4 scenarios to resample |
+| `bm25@1024 (v2)` | `full-history (v2)` | 4 / 109 | 3 / 1 | -17.13 pp [-21.31 pp, -13.41 pp] | -20.80 pp [-27.04 pp, -12.18 pp] | full-history (v2) higher F1; coarse: only 4 scenarios to resample |
+| `bm25@1024 (v2)` | `majordomus-literal@62b02e884355 (v2)` | 4 / 109 | 3 / 3 | -8.97 pp [-11.65 pp, -6.37 pp] | -10.40 pp [-15.48 pp, -5.03 pp] | majordomus-literal@62b02e884355 (v2) higher F1; coarse: only 4 scenarios to resample |
+| `bm25@1024 (v2)` | `majordomus-recall-1024@62b02e884355 (v2)` | 4 / 109 | 3 / 3 | -17.37 pp [-21.37 pp, -13.66 pp] | -20.80 pp [-26.42 pp, -13.14 pp] | majordomus-recall-1024@62b02e884355 (v2) higher F1; coarse: only 4 scenarios to resample |
+| `bm25@1024 (v2)` | `majordomus-recall-256@62b02e884355 (v2)` | 4 / 109 | 3 / 3 | -9.50 pp [-12.92 pp, -5.29 pp] | -11.01 pp [-19.37 pp, -0.64 pp] | majordomus-recall-256@62b02e884355 (v2) higher F1; coarse: only 4 scenarios to resample |
+| `bm25@1024 (v2)` | `majordomus-recall-512@62b02e884355 (v2)` | 4 / 109 | 3 / 3 | -14.05 pp [-19.00 pp, -10.53 pp] | -16.82 pp [-25.40 pp, -7.72 pp] | majordomus-recall-512@62b02e884355 (v2) higher F1; coarse: only 4 scenarios to resample |
+| `bm25@256 (v2)` | `bm25@512 (v2)` | 4 / 109 | 3 / 3 | -1.69 pp [-4.20 pp, -0.25 pp] | -0.92 pp [-2.88 pp, +0.60 pp] | bm25@512 (v2) higher F1; coarse: only 4 scenarios to resample |
+| `bm25@256 (v2)` | `full-history (v2)` | 4 / 109 | 3 / 1 | -18.04 pp [-21.76 pp, -14.60 pp] | -21.71 pp [-27.67 pp, -16.07 pp] | full-history (v2) higher F1; coarse: only 4 scenarios to resample |
+| `bm25@256 (v2)` | `majordomus-literal@62b02e884355 (v2)` | 4 / 109 | 3 / 3 | -9.89 pp [-14.05 pp, -5.94 pp] | -11.31 pp [-16.98 pp, -6.61 pp] | majordomus-literal@62b02e884355 (v2) higher F1; coarse: only 4 scenarios to resample |
+| `bm25@256 (v2)` | `majordomus-recall-1024@62b02e884355 (v2)` | 4 / 109 | 3 / 3 | -18.29 pp [-22.00 pp, -14.84 pp] | -21.71 pp [-27.04 pp, -16.67 pp] | majordomus-recall-1024@62b02e884355 (v2) higher F1; coarse: only 4 scenarios to resample |
+| `bm25@256 (v2)` | `majordomus-recall-256@62b02e884355 (v2)` | 4 / 109 | 3 / 3 | -10.41 pp [-13.48 pp, -6.92 pp] | -11.93 pp [-17.86 pp, -4.81 pp] | majordomus-recall-256@62b02e884355 (v2) higher F1; coarse: only 4 scenarios to resample |
+| `bm25@256 (v2)` | `majordomus-recall-512@62b02e884355 (v2)` | 4 / 109 | 3 / 3 | -14.97 pp [-20.48 pp, -10.82 pp] | -17.74 pp [-26.35 pp, -10.69 pp] | majordomus-recall-512@62b02e884355 (v2) higher F1; coarse: only 4 scenarios to resample |
+| `bm25@512 (v2)` | `full-history (v2)` | 4 / 109 | 3 / 1 | -16.35 pp [-21.15 pp, -11.94 pp] | -20.80 pp [-27.04 pp, -13.46 pp] | full-history (v2) higher F1; coarse: only 4 scenarios to resample |
+| `bm25@512 (v2)` | `majordomus-literal@62b02e884355 (v2)` | 4 / 109 | 3 / 3 | -8.20 pp [-11.39 pp, -5.71 pp] | -10.40 pp [-16.03 pp, -5.03 pp] | majordomus-literal@62b02e884355 (v2) higher F1; coarse: only 4 scenarios to resample |
+| `bm25@512 (v2)` | `majordomus-recall-1024@62b02e884355 (v2)` | 4 / 109 | 3 / 3 | -16.60 pp [-21.39 pp, -12.18 pp] | -20.80 pp [-26.42 pp, -14.29 pp] | majordomus-recall-1024@62b02e884355 (v2) higher F1; coarse: only 4 scenarios to resample |
+| `bm25@512 (v2)` | `majordomus-recall-256@62b02e884355 (v2)` | 4 / 109 | 3 / 3 | -8.73 pp [-12.92 pp, -3.63 pp] | -11.01 pp [-18.45 pp, -1.92 pp] | majordomus-recall-256@62b02e884355 (v2) higher F1; coarse: only 4 scenarios to resample |
+| `bm25@512 (v2)` | `majordomus-recall-512@62b02e884355 (v2)` | 4 / 109 | 3 / 3 | -13.28 pp [-19.41 pp, -8.93 pp] | -16.82 pp [-26.03 pp, -8.18 pp] | majordomus-recall-512@62b02e884355 (v2) higher F1; coarse: only 4 scenarios to resample |
+| `full-history (v2)` | `majordomus-literal@62b02e884355 (v2)` | 4 / 109 | 1 / 3 | +8.16 pp [+3.52 pp, +15.13 pp] | +10.40 pp [+4.01 pp, +19.22 pp] | full-history (v2) higher F1; coarse: only 4 scenarios to resample |
+| `full-history (v2)` | `majordomus-recall-1024@62b02e884355 (v2)` | 4 / 109 | 1 / 3 | -0.25 pp [-0.75 pp, +0.30 pp] | +0.00 pp [-0.93 pp, +0.90 pp] | no measured F1 difference; coarse: only 4 scenarios to resample |
+| `full-history (v2)` | `majordomus-recall-256@62b02e884355 (v2)` | 4 / 109 | 1 / 3 | +7.63 pp [+1.92 pp, +13.27 pp] | +9.79 pp [+1.72 pp, +16.82 pp] | full-history (v2) higher F1; coarse: only 4 scenarios to resample |
+| `full-history (v2)` | `majordomus-recall-512@62b02e884355 (v2)` | 4 / 109 | 1 / 3 | +3.07 pp [-1.76 pp, +9.96 pp] | +3.98 pp [-1.79 pp, +10.81 pp] | no measured F1 difference; coarse: only 4 scenarios to resample |
+| `majordomus-literal@62b02e884355 (v2)` | `majordomus-recall-1024@62b02e884355 (v2)` | 4 / 109 | 3 / 3 | -8.40 pp [-14.72 pp, -4.00 pp] | -10.40 pp [-18.32 pp, -4.94 pp] | majordomus-recall-1024@62b02e884355 (v2) higher F1; coarse: only 4 scenarios to resample |
+| `majordomus-literal@62b02e884355 (v2)` | `majordomus-recall-256@62b02e884355 (v2)` | 4 / 109 | 3 / 3 | -0.53 pp [-5.28 pp, +5.45 pp] | -0.61 pp [-7.02 pp, +6.41 pp] | no measured F1 difference; coarse: only 4 scenarios to resample |
+| `majordomus-literal@62b02e884355 (v2)` | `majordomus-recall-512@62b02e884355 (v2)` | 4 / 109 | 3 / 3 | -5.09 pp [-8.01 pp, -1.55 pp] | -6.42 pp [-10.49 pp, -0.32 pp] | majordomus-recall-512@62b02e884355 (v2) higher F1; coarse: only 4 scenarios to resample |
+| `majordomus-recall-1024@62b02e884355 (v2)` | `majordomus-recall-256@62b02e884355 (v2)` | 4 / 109 | 3 / 3 | +7.87 pp [+2.05 pp, +13.12 pp] | +9.79 pp [+2.01 pp, +15.89 pp] | majordomus-recall-1024@62b02e884355 (v2) higher F1; coarse: only 4 scenarios to resample |
+| `majordomus-recall-1024@62b02e884355 (v2)` | `majordomus-recall-512@62b02e884355 (v2)` | 4 / 109 | 3 / 3 | +3.32 pp [-1.05 pp, +9.54 pp] | +3.98 pp [-1.79 pp, +10.06 pp] | no measured F1 difference; coarse: only 4 scenarios to resample |
+| `majordomus-recall-256@62b02e884355 (v2)` | `majordomus-recall-512@62b02e884355 (v2)` | 4 / 109 | 3 / 3 | -4.56 pp [-8.64 pp, -0.57 pp] | -5.81 pp [-12.38 pp, -0.57 pp] | majordomus-recall-512@62b02e884355 (v2) higher F1; coarse: only 4 scenarios to resample |
 
 ## Splitwise ledger (measured here)
 
 | adapter | runs | micro F1 (mean ± sd) | precision | recall | accuracy | errored reads | accuracy, errors wrong | strict accuracy | hallucination | p50 / p95 read | cost / correct |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `bm25@1024` | 1 | 76.43% | 81.36% | 72.06% | 64.80% | 0 / 250 | 64.80% | 64.40% | 20.80% | 2323 ms / 13399 ms | $0.0145 |
-| `bm25@256` | 1 | 38.60% | 43.14% | 34.92% | 22.80% | 0 / 250 | 22.80% | 22.80% | 58.00% | 2509 ms / 6657 ms | $0.0202 |
-| `bm25@512` | 1 | 44.52% | 47.48% | 41.90% | 26.80% | 0 / 250 | 26.80% | 26.40% | 58.40% | 2506 ms / 7150 ms | $0.0238 |
-| `bm25` | 1 | 59.26% | 63.08% | 55.87% | 44.40% | 0 / 250 | 44.40% | 44.00% | 41.20% | 2700 ms / 12703 ms | $0.0237 |
-| `full-history` | 1 | 94.45% | 94.30% | 94.60% | 92.80% | 0 / 250 | 92.80% | 83.60% | 7.20% | 3888 ms / 13990 ms | $0.0138 |
-| `full-history` | 1 | 93.50% | 93.35% | 93.65% | 91.60% | 0 / 250 | 91.60% | 82.40% | 8.40% | 2240 ms / 13073 ms | $0.0055 |
-| `majordomus-literal` | 1 | 0.00% | 0.00% | 0.00% | 0.00% | 50 / 250 | 0.00% | 0.00% | 50.50% | 7346 ms / 9478 ms | n/a |
-| `majordomus-literal@5cca28dc1ccc` | 1 | 66.35% | 66.67% | 66.03% | 57.20% | 0 / 250 | 57.20% | 51.20% | 41.60% | 3541 ms / 13707 ms | $0.0180 |
-| `majordomus-literal@62b02e884355` | 1 | 79.70% | 80.15% | 79.25% | 72.50% | 50 / 250 | 58.00% | 65.00% | 26.00% | 3804 ms / 5566 ms | $0.0094 |
-| `majordomus-recall-1024@5cca28dc1ccc` | 1 | 93.82% | 93.67% | 93.97% | 92.00% | 0 / 250 | 92.00% | 82.80% | 8.00% | 3455 ms / 14350 ms | $0.0140 |
-| `majordomus-recall-1024@62b02e884355` | 1 | 93.96% | 93.96% | 93.96% | 92.00% | 50 / 250 | 73.60% | 80.50% | 8.00% | 3831 ms / 6069 ms | $0.0101 |
-| `majordomus-recall-256@5cca28dc1ccc` | 1 | 39.51% | 43.97% | 35.87% | 24.00% | 0 / 250 | 24.00% | 23.60% | 57.60% | 3363 ms / 7856 ms | $0.0196 |
-| `majordomus-recall-256@62b02e884355` | 1 | 47.88% | 54.59% | 42.64% | 30.00% | 50 / 250 | 24.00% | 29.50% | 47.00% | 3500 ms / 7020 ms | $0.0123 |
-| `majordomus-recall-512@5cca28dc1ccc` | 1 | 45.90% | 48.58% | 43.49% | 28.80% | 0 / 250 | 28.80% | 27.60% | 58.00% | 3330 ms / 8215 ms | $0.0300 |
-| `majordomus-recall-512@62b02e884355` | 1 | 54.73% | 58.62% | 51.32% | 35.50% | 50 / 250 | 28.40% | 34.00% | 48.00% | 3418 ms / 6681 ms | $0.0207 |
-| `majordomus-terms` | 1 | 61.62% | 65.59% | 58.10% | 47.20% | 0 / 250 | 47.20% | 46.80% | 38.40% | 6267 ms / 16591 ms | $0.0153 |
-| `structured-store` | 1 | 89.21% | 89.21% | 89.21% | 86.40% | 0 / 250 | 86.40% | 77.20% | 13.60% | 2414 ms / 8322 ms | $0.0813 |
+| `bm25@1024 (v2)` | 1 | 76.43% | 81.36% | 72.06% | 64.80% | 0 / 250 | 64.80% | 64.40% | 20.80% | 2323 ms / 13399 ms | $0.0145 |
+| `bm25@256 (v2)` | 1 | 38.60% | 43.14% | 34.92% | 22.80% | 0 / 250 | 22.80% | 22.80% | 58.00% | 2509 ms / 6657 ms | $0.0202 |
+| `bm25@512 (v2)` | 1 | 44.52% | 47.48% | 41.90% | 26.80% | 0 / 250 | 26.80% | 26.40% | 58.40% | 2506 ms / 7150 ms | $0.0238 |
+| `bm25 (v1)` | 1 | 59.26% | 63.08% | 55.87% | 44.40% | 0 / 250 | 44.40% | 44.00% | 41.20% | 2700 ms / 12703 ms | $0.0237 |
+| `full-history (v1)` | 1 | 94.45% | 94.30% | 94.60% | 92.80% | 0 / 250 | 92.80% | 83.60% | 7.20% | 3888 ms / 13990 ms | $0.0138 |
+| `full-history (v2)` | 1 | 93.50% | 93.35% | 93.65% | 91.60% | 0 / 250 | 91.60% | 82.40% | 8.40% | 2240 ms / 13073 ms | $0.0055 |
+| `majordomus-literal (v1)` | 1 | 0.00% | 0.00% | 0.00% | 0.00% | 50 / 250 | 0.00% | 0.00% | 50.50% | 7346 ms / 9478 ms | n/a |
+| `majordomus-literal@5cca28dc1ccc (v2)` | 1 | 66.35% | 66.67% | 66.03% | 57.20% | 0 / 250 | 57.20% | 51.20% | 41.60% | 3541 ms / 13707 ms | $0.0180 |
+| `majordomus-literal@62b02e884355 (v2)` | 1 | 79.70% | 80.15% | 79.25% | 72.50% | 50 / 250 | 58.00% | 65.00% | 26.00% | 3804 ms / 5566 ms | $0.0094 |
+| `majordomus-recall-1024@5cca28dc1ccc (v2)` | 1 | 93.82% | 93.67% | 93.97% | 92.00% | 0 / 250 | 92.00% | 82.80% | 8.00% | 3455 ms / 14350 ms | $0.0140 |
+| `majordomus-recall-1024@62b02e884355 (v2)` | 1 | 93.96% | 93.96% | 93.96% | 92.00% | 50 / 250 | 73.60% | 80.50% | 8.00% | 3831 ms / 6069 ms | $0.0101 |
+| `majordomus-recall-256@5cca28dc1ccc (v2)` | 1 | 39.51% | 43.97% | 35.87% | 24.00% | 0 / 250 | 24.00% | 23.60% | 57.60% | 3363 ms / 7856 ms | $0.0196 |
+| `majordomus-recall-256@62b02e884355 (v2)` | 1 | 47.88% | 54.59% | 42.64% | 30.00% | 50 / 250 | 24.00% | 29.50% | 47.00% | 3500 ms / 7020 ms | $0.0123 |
+| `majordomus-recall-512@5cca28dc1ccc (v2)` | 1 | 45.90% | 48.58% | 43.49% | 28.80% | 0 / 250 | 28.80% | 27.60% | 58.00% | 3330 ms / 8215 ms | $0.0300 |
+| `majordomus-recall-512@62b02e884355 (v2)` | 1 | 54.73% | 58.62% | 51.32% | 35.50% | 50 / 250 | 28.40% | 34.00% | 48.00% | 3418 ms / 6681 ms | $0.0207 |
+| `majordomus-terms (v1)` | 1 | 61.62% | 65.59% | 58.10% | 47.20% | 0 / 250 | 47.20% | 46.80% | 38.40% | 6267 ms / 16591 ms | $0.0153 |
+| `structured-store (v1)` | 1 | 89.21% | 89.21% | 89.21% | 86.40% | 0 / 250 | 86.40% | 77.20% | 13.60% | 2414 ms / 8322 ms | $0.0813 |
 
 Synthesis `claude-sonnet-4-6`, judge `claude-haiku-4-5`. Precision, recall, strict accuracy and hallucination are pooled over every run; accuracy is the share of scored reads the judge scored exactly right (precision and recall 1). A read whose retrieval, synthesis or judge failed is not scored: every figure but the last accuracy leaves it out, and "accuracy, errors wrong" counts it as a wrong answer, which is what a user of the system would have got.
+
+### By question form (accuracy, errors wrong; read from the question text after the runs)
+
+| adapter | aggregate | count | lookup |
+|---|---|---|---|
+| `bm25@1024 (v2)` | 98.00% (50) | 51.00% (100) | 62.00% (100) |
+| `bm25@256 (v2)` | 0.00% (50) | 7.00% (100) | 50.00% (100) |
+| `bm25@512 (v2)` | 0.00% (50) | 6.00% (100) | 61.00% (100) |
+| `bm25 (v1)` | 0.00% (50) | 49.00% (100) | 62.00% (100) |
+| `full-history (v1)` | 98.00% (50) | 84.00% (100) | 99.00% (100) |
+| `full-history (v2)` | 96.00% (50) | 82.00% (100) | 99.00% (100) |
+| `majordomus-literal (v1)` | 0.00% (50) | 0.00% (100) | 0.00% (100) |
+| `majordomus-literal@5cca28dc1ccc (v2)` | 0.00% (50) | 47.00% (100) | 96.00% (100) |
+| `majordomus-literal@62b02e884355 (v2)` | 0.00% (50) | 49.00% (100) | 96.00% (100) |
+| `majordomus-recall-1024@5cca28dc1ccc (v2)` | 98.00% (50) | 82.00% (100) | 99.00% (100) |
+| `majordomus-recall-1024@62b02e884355 (v2)` | 0.00% (50) | 84.00% (100) | 100.00% (100) |
+| `majordomus-recall-256@5cca28dc1ccc (v2)` | 0.00% (50) | 7.00% (100) | 53.00% (100) |
+| `majordomus-recall-256@62b02e884355 (v2)` | 0.00% (50) | 7.00% (100) | 53.00% (100) |
+| `majordomus-recall-512@5cca28dc1ccc (v2)` | 0.00% (50) | 7.00% (100) | 65.00% (100) |
+| `majordomus-recall-512@62b02e884355 (v2)` | 0.00% (50) | 6.00% (100) | 65.00% (100) |
+| `majordomus-terms (v1)` | 4.00% (50) | 54.00% (100) | 62.00% (100) |
+| `structured-store (v1)` | 96.00% (50) | 68.00% (100) | 100.00% (100) |
 
 ### Latency and cost
 
 | adapter | write p50 / p95 | retrieval p50 / p95 | synthesis p50 / p95 | memories / read | synthesis tokens in / out per read | synthesis cost | write cost | lost writes | judge cost |
 |---|---|---|---|---|---|---|---|---|---|
-| `bm25@1024` | <1 ms / <1 ms | <1 ms / <1 ms | 2323 ms / 13399 ms | 5.9 | 1283 / 289 | $2.3419 | $0.0000 | 0 | $1.5740 |
-| `bm25@256` | <1 ms / <1 ms | <1 ms / <1 ms | 2509 ms / 6657 ms | 2.7 | 968 / 114 | $1.1518 | $0.0000 | 0 | $1.9048 |
-| `bm25@512` | <1 ms / <1 ms | <1 ms / <1 ms | 2506 ms / 7150 ms | 4.0 | 1186 / 127 | $1.5977 | $0.0000 | 0 | $1.7350 |
-| `bm25` | <1 ms / <1 ms | <1 ms / <1 ms | 2700 ms / 12703 ms | 5.7 | 1276 / 259 | $2.6300 | $0.0000 | 0 | $2.0553 |
-| `full-history` | <1 ms / <1 ms | <1 ms / <1 ms | 3888 ms / 13990 ms | 11.0 | 1371 / 308 | $3.2082 | $0.0000 | 0 | $2.2062 |
-| `full-history` | <1 ms / <1 ms | <1 ms / <1 ms | 2240 ms / 13073 ms | 11.0 | 1371 / 310 | $1.2672 | $0.0000 | 0 | $1.4980 |
-| `majordomus-literal` | 22 ms / 48 ms | 2772 ms / 4508 ms | 4520 ms / 6000 ms | 0.0 | 1005 / 63 | $0.7906 | $0.0000 | 0 | $1.9048 |
-| `majordomus-literal@5cca28dc1ccc` | 11 ms / 14 ms | 1325 ms / 1565 ms | 2221 ms / 12447 ms | 7.2 | 1207 / 250 | $2.5748 | $0.0000 | 0 | $1.9265 |
-| `majordomus-literal@62b02e884355` | 12 ms / 16 ms | 1561 ms / 2011 ms | 2226 ms / 3930 ms | 5.2 | 1177 / 31 | $1.3666 | $0.0000 | 0 | $1.7214 |
-| `majordomus-recall-1024@5cca28dc1ccc` | 9 ms / 14 ms | 1197 ms / 1279 ms | 2251 ms / 13119 ms | 11.0 | 1371 / 309 | $3.2135 | $0.0000 | 0 | $1.7822 |
-| `majordomus-recall-1024@62b02e884355` | 10 ms / 14 ms | 1373 ms / 1605 ms | 2433 ms / 4843 ms | 8.8 | 1367 / 74 | $1.8624 | $0.0000 | 0 | $1.3963 |
-| `majordomus-recall-256@5cca28dc1ccc` | 9 ms / 11 ms | 1058 ms / 1111 ms | 2297 ms / 6785 ms | 3.2 | 982 / 116 | $1.1731 | $0.0000 | 0 | $2.1330 |
-| `majordomus-recall-256@62b02e884355` | 10 ms / 13 ms | 1117 ms / 1265 ms | 2372 ms / 5892 ms | 2.5 | 1004 / 44 | $0.7357 | $0.0000 | 0 | $1.6202 |
-| `majordomus-recall-512@5cca28dc1ccc` | 9 ms / 11 ms | 1142 ms / 1218 ms | 2182 ms / 7021 ms | 4.5 | 1192 / 128 | $2.1614 | $0.0000 | 0 | $1.8909 |
-| `majordomus-recall-512@62b02e884355` | 9 ms / 12 ms | 1139 ms / 1205 ms | 2275 ms / 5543 ms | 3.5 | 1218 / 38 | $1.4721 | $0.0000 | 0 | $1.3806 |
-| `majordomus-terms` | 20 ms / 33 ms | 3213 ms / 4462 ms | 2818 ms / 13218 ms | 6.0 | 1290 / 265 | $1.8053 | $0.0000 | 0 | $1.7885 |
-| `structured-store` | 8645 ms / 15105 ms | <1 ms / <1 ms | 2414 ms / 8322 ms | 2.0 | 2551 / 139 | $4.3448 | $13.2210 | 1 | $1.6022 |
+| `bm25@1024 (v2)` | <1 ms / <1 ms | <1 ms / <1 ms | 2323 ms / 13399 ms | 5.9 | 1283 / 289 | $2.3419 | $0.0000 | 0 | $1.5740 |
+| `bm25@256 (v2)` | <1 ms / <1 ms | <1 ms / <1 ms | 2509 ms / 6657 ms | 2.7 | 968 / 114 | $1.1518 | $0.0000 | 0 | $1.9048 |
+| `bm25@512 (v2)` | <1 ms / <1 ms | <1 ms / <1 ms | 2506 ms / 7150 ms | 4.0 | 1186 / 127 | $1.5977 | $0.0000 | 0 | $1.7350 |
+| `bm25 (v1)` | <1 ms / <1 ms | <1 ms / <1 ms | 2700 ms / 12703 ms | 5.7 | 1276 / 259 | $2.6300 | $0.0000 | 0 | $2.0553 |
+| `full-history (v1)` | <1 ms / <1 ms | <1 ms / <1 ms | 3888 ms / 13990 ms | 11.0 | 1371 / 308 | $3.2082 | $0.0000 | 0 | $2.2062 |
+| `full-history (v2)` | <1 ms / <1 ms | <1 ms / <1 ms | 2240 ms / 13073 ms | 11.0 | 1371 / 310 | $1.2672 | $0.0000 | 0 | $1.4980 |
+| `majordomus-literal (v1)` | 22 ms / 48 ms | 2772 ms / 4508 ms | 4520 ms / 6000 ms | 0.0 | 1005 / 63 | $0.7906 | $0.0000 | 0 | $1.9048 |
+| `majordomus-literal@5cca28dc1ccc (v2)` | 11 ms / 14 ms | 1325 ms / 1565 ms | 2221 ms / 12447 ms | 7.2 | 1207 / 250 | $2.5748 | $0.0000 | 0 | $1.9265 |
+| `majordomus-literal@62b02e884355 (v2)` | 12 ms / 16 ms | 1561 ms / 2011 ms | 2226 ms / 3930 ms | 5.2 | 1177 / 31 | $1.3666 | $0.0000 | 0 | $1.7214 |
+| `majordomus-recall-1024@5cca28dc1ccc (v2)` | 9 ms / 14 ms | 1197 ms / 1279 ms | 2251 ms / 13119 ms | 11.0 | 1371 / 309 | $3.2135 | $0.0000 | 0 | $1.7822 |
+| `majordomus-recall-1024@62b02e884355 (v2)` | 10 ms / 14 ms | 1373 ms / 1605 ms | 2433 ms / 4843 ms | 8.8 | 1367 / 74 | $1.8624 | $0.0000 | 0 | $1.3963 |
+| `majordomus-recall-256@5cca28dc1ccc (v2)` | 9 ms / 11 ms | 1058 ms / 1111 ms | 2297 ms / 6785 ms | 3.2 | 982 / 116 | $1.1731 | $0.0000 | 0 | $2.1330 |
+| `majordomus-recall-256@62b02e884355 (v2)` | 10 ms / 13 ms | 1117 ms / 1265 ms | 2372 ms / 5892 ms | 2.5 | 1004 / 44 | $0.7357 | $0.0000 | 0 | $1.6202 |
+| `majordomus-recall-512@5cca28dc1ccc (v2)` | 9 ms / 11 ms | 1142 ms / 1218 ms | 2182 ms / 7021 ms | 4.5 | 1192 / 128 | $2.1614 | $0.0000 | 0 | $1.8909 |
+| `majordomus-recall-512@62b02e884355 (v2)` | 9 ms / 12 ms | 1139 ms / 1205 ms | 2275 ms / 5543 ms | 3.5 | 1218 / 38 | $1.4721 | $0.0000 | 0 | $1.3806 |
+| `majordomus-terms (v1)` | 20 ms / 33 ms | 3213 ms / 4462 ms | 2818 ms / 13218 ms | 6.0 | 1290 / 265 | $1.8053 | $0.0000 | 0 | $1.7885 |
+| `structured-store (v1)` | 8645 ms / 15105 ms | <1 ms / <1 ms | 2414 ms / 8322 ms | 2.0 | 2551 / 139 | $4.3448 | $13.2210 | 1 | $1.6022 |
 
 ### Token budget
 
@@ -205,37 +245,37 @@ What each budgeted adapter was allowed and used per read (bytes / 4), and the sh
 
 | adapter | budget | mean used | fits-budget reads | records by rung |
 |---|---|---|---|---|
-| `bm25@1024` | 1024 | 586 | n/a | n/a |
-| `bm25@256` | 256 | 204 | n/a | n/a |
-| `bm25@512` | 512 | 456 | n/a | n/a |
-| `majordomus-recall-1024@5cca28dc1ccc` | 1024 | 904 | 100.00% | fits-budget 2750 |
-| `majordomus-recall-1024@62b02e884355` | 1024 | 904 | 100.00% | fits-budget 2200 |
-| `majordomus-recall-256@5cca28dc1ccc` | 256 | 230 | 0.00% | bm25 746, expansion 51 |
-| `majordomus-recall-256@62b02e884355` | 256 | 229 | 0.00% | bm25 576, expansion 51 |
-| `majordomus-recall-512@5cca28dc1ccc` | 512 | 485 | 0.00% | bm25 1051, expansion 66 |
-| `majordomus-recall-512@62b02e884355` | 512 | 485 | 0.00% | bm25 821, expansion 66 |
+| `bm25@1024 (v2)` | 1024 | 586 | n/a | n/a |
+| `bm25@256 (v2)` | 256 | 204 | n/a | n/a |
+| `bm25@512 (v2)` | 512 | 456 | n/a | n/a |
+| `majordomus-recall-1024@5cca28dc1ccc (v2)` | 1024 | 904 | 100.00% | fits-budget 2750 |
+| `majordomus-recall-1024@62b02e884355 (v2)` | 1024 | 904 | 100.00% | fits-budget 2200 |
+| `majordomus-recall-256@5cca28dc1ccc (v2)` | 256 | 230 | 0.00% | bm25 746, expansion 51 |
+| `majordomus-recall-256@62b02e884355 (v2)` | 256 | 229 | 0.00% | bm25 576, expansion 51 |
+| `majordomus-recall-512@5cca28dc1ccc (v2)` | 512 | 485 | 0.00% | bm25 1051, expansion 66 |
+| `majordomus-recall-512@62b02e884355 (v2)` | 512 | 485 | 0.00% | bm25 821, expansion 66 |
 
 ### Failure taxonomy (reads failed in at least half the runs)
 
 | adapter | answer_synthesis | ingestion_or_schema_mapping | retrieval_empty | retrieval_incomplete | unsupported_or_error |
 |---|---|---|---|---|---|
-| `bm25@1024` | 4 | 0 | 0 | 84 | 0 |
-| `bm25@256` | 20 | 0 | 1 | 172 | 0 |
-| `bm25@512` | 19 | 0 | 0 | 164 | 0 |
-| `bm25` | 4 | 0 | 0 | 135 | 0 |
-| `full-history` | 18 | 0 | 0 | 0 | 0 |
-| `full-history` | 21 | 0 | 0 | 0 | 0 |
-| `majordomus-literal` | 17 | 0 | 183 | 0 | 50 |
-| `majordomus-literal@5cca28dc1ccc` | 8 | 0 | 0 | 99 | 0 |
-| `majordomus-literal@62b02e884355` | 4 | 0 | 0 | 51 | 50 |
-| `majordomus-recall-1024@5cca28dc1ccc` | 18 | 0 | 0 | 2 | 0 |
-| `majordomus-recall-1024@62b02e884355` | 15 | 0 | 0 | 1 | 50 |
-| `majordomus-recall-256@5cca28dc1ccc` | 20 | 0 | 0 | 170 | 0 |
-| `majordomus-recall-256@62b02e884355` | 18 | 0 | 0 | 122 | 50 |
-| `majordomus-recall-512@5cca28dc1ccc` | 19 | 0 | 0 | 159 | 0 |
-| `majordomus-recall-512@62b02e884355` | 17 | 0 | 0 | 112 | 50 |
-| `majordomus-terms` | 4 | 0 | 0 | 128 | 0 |
-| `structured-store` | 9 | 25 | 0 | 0 | 0 |
+| `bm25@1024 (v2)` | 4 | 0 | 0 | 84 | 0 |
+| `bm25@256 (v2)` | 20 | 0 | 1 | 172 | 0 |
+| `bm25@512 (v2)` | 19 | 0 | 0 | 164 | 0 |
+| `bm25 (v1)` | 4 | 0 | 0 | 135 | 0 |
+| `full-history (v1)` | 18 | 0 | 0 | 0 | 0 |
+| `full-history (v2)` | 21 | 0 | 0 | 0 | 0 |
+| `majordomus-literal (v1)` | 17 | 0 | 183 | 0 | 50 |
+| `majordomus-literal@5cca28dc1ccc (v2)` | 8 | 0 | 0 | 99 | 0 |
+| `majordomus-literal@62b02e884355 (v2)` | 4 | 0 | 0 | 51 | 50 |
+| `majordomus-recall-1024@5cca28dc1ccc (v2)` | 18 | 0 | 0 | 2 | 0 |
+| `majordomus-recall-1024@62b02e884355 (v2)` | 15 | 0 | 0 | 1 | 50 |
+| `majordomus-recall-256@5cca28dc1ccc (v2)` | 20 | 0 | 0 | 170 | 0 |
+| `majordomus-recall-256@62b02e884355 (v2)` | 18 | 0 | 0 | 122 | 50 |
+| `majordomus-recall-512@5cca28dc1ccc (v2)` | 19 | 0 | 0 | 159 | 0 |
+| `majordomus-recall-512@62b02e884355 (v2)` | 17 | 0 | 0 | 112 | 50 |
+| `majordomus-terms (v1)` | 4 | 0 | 0 | 128 | 0 |
+| `structured-store (v1)` | 9 | 25 | 0 | 0 | 0 |
 
 ### Paired differences (95% interval)
 
@@ -243,82 +283,82 @@ A minus B on the reads both adapters answered: a read either side never answered
 
 | A | B | scenarios / reads | runs A / B | micro F1 A − B | accuracy A − B | reading |
 |---|---|---|---|---|---|---|
-| `bm25` | `full-history` | 50 / 250 | 1 / 1 | -35.19 pp [-38.03 pp, -32.38 pp] | -48.40 pp [-52.40 pp, -44.40 pp] | full-history higher F1 |
-| `bm25` | `majordomus-literal` | 50 / 200 | 1 / 1 | +71.26 pp [+68.85 pp, +73.44 pp] | +55.50 pp [+52.00 pp, +59.00 pp] | bm25 higher F1 |
-| `bm25` | `majordomus-terms` | 50 / 250 | 1 / 1 | -2.36 pp [-4.38 pp, -0.68 pp] | -2.80 pp [-5.20 pp, -0.80 pp] | majordomus-terms higher F1 |
-| `bm25` | `structured-store` | 50 / 250 | 1 / 1 | -29.95 pp [-33.76 pp, -26.23 pp] | -42.00 pp [-46.80 pp, -37.20 pp] | structured-store higher F1 |
-| `full-history` | `majordomus-literal` | 50 / 200 | 1 / 1 | +93.79 pp [+90.91 pp, +96.32 pp] | +91.50 pp [+88.00 pp, +95.00 pp] | full-history higher F1 |
-| `full-history` | `majordomus-terms` | 50 / 250 | 1 / 1 | +32.84 pp [+30.11 pp, +35.57 pp] | +45.60 pp [+41.60 pp, +49.20 pp] | full-history higher F1 |
-| `full-history` | `structured-store` | 50 / 250 | 1 / 1 | +5.25 pp [+1.91 pp, +8.57 pp] | +6.40 pp [+2.00 pp, +10.80 pp] | full-history higher F1 |
-| `majordomus-literal` | `majordomus-terms` | 50 / 200 | 1 / 1 | -73.28 pp [-76.04 pp, -70.54 pp] | -58.00 pp [-62.00 pp, -54.00 pp] | majordomus-terms higher F1 |
-| `majordomus-literal` | `structured-store` | 50 / 200 | 1 / 1 | -87.92 pp [-91.29 pp, -84.64 pp] | -84.00 pp [-88.50 pp, -79.50 pp] | structured-store higher F1 |
-| `majordomus-terms` | `structured-store` | 50 / 250 | 1 / 1 | -27.59 pp [-31.18 pp, -24.16 pp] | -39.20 pp [-44.00 pp, -34.80 pp] | structured-store higher F1 |
-| `bm25@1024` | `bm25@256` | 50 / 250 | 1 / 1 | +37.83 pp [+33.54 pp, +42.61 pp] | +42.00 pp [+38.40 pp, +45.60 pp] | bm25@1024 higher F1 |
-| `bm25@1024` | `bm25@512` | 50 / 250 | 1 / 1 | +31.91 pp [+30.10 pp, +33.58 pp] | +38.00 pp [+36.00 pp, +40.00 pp] | bm25@1024 higher F1 |
-| `bm25@1024` | `full-history` | 50 / 250 | 1 / 1 | -17.07 pp [-19.59 pp, -14.44 pp] | -26.80 pp [-30.40 pp, -22.80 pp] | full-history higher F1 |
-| `bm25@1024` | `majordomus-literal@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +10.08 pp [+7.67 pp, +12.53 pp] | +7.60 pp [+4.00 pp, +11.20 pp] | bm25@1024 higher F1 |
-| `bm25@1024` | `majordomus-literal@62b02e884355` | 50 / 200 | 1 / 1 | -7.63 pp [-10.24 pp, -5.05 pp] | -16.00 pp [-20.00 pp, -12.00 pp] | majordomus-literal@62b02e884355 higher F1 |
-| `bm25@1024` | `majordomus-recall-1024@5cca28dc1ccc` | 50 / 250 | 1 / 1 | -17.39 pp [-19.76 pp, -14.94 pp] | -27.20 pp [-30.80 pp, -23.60 pp] | majordomus-recall-1024@5cca28dc1ccc higher F1 |
-| `bm25@1024` | `majordomus-recall-1024@62b02e884355` | 50 / 200 | 1 / 1 | -21.90 pp [-24.70 pp, -18.99 pp] | -35.50 pp [-39.50 pp, -31.50 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
-| `bm25@1024` | `majordomus-recall-256@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +36.92 pp [+32.54 pp, +41.86 pp] | +40.80 pp [+36.80 pp, +44.80 pp] | bm25@1024 higher F1 |
-| `bm25@1024` | `majordomus-recall-256@62b02e884355` | 50 / 200 | 1 / 1 | +24.18 pp [+19.23 pp, +29.79 pp] | +26.50 pp [+21.50 pp, +31.50 pp] | bm25@1024 higher F1 |
-| `bm25@1024` | `majordomus-recall-512@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +30.53 pp [+28.28 pp, +32.74 pp] | +36.00 pp [+33.20 pp, +38.80 pp] | bm25@1024 higher F1 |
-| `bm25@1024` | `majordomus-recall-512@62b02e884355` | 50 / 200 | 1 / 1 | +17.34 pp [+14.88 pp, +19.71 pp] | +21.00 pp [+17.50 pp, +24.50 pp] | bm25@1024 higher F1 |
-| `bm25@256` | `bm25@512` | 50 / 250 | 1 / 1 | -5.92 pp [-10.77 pp, -1.78 pp] | -4.00 pp [-7.60 pp, -0.80 pp] | bm25@512 higher F1 |
-| `bm25@256` | `full-history` | 50 / 250 | 1 / 1 | -54.91 pp [-60.95 pp, -49.16 pp] | -68.80 pp [-74.40 pp, -62.80 pp] | full-history higher F1 |
-| `bm25@256` | `majordomus-literal@5cca28dc1ccc` | 50 / 250 | 1 / 1 | -27.75 pp [-33.02 pp, -23.05 pp] | -34.40 pp [-39.20 pp, -29.60 pp] | majordomus-literal@5cca28dc1ccc higher F1 |
-| `bm25@256` | `majordomus-literal@62b02e884355` | 50 / 200 | 1 / 1 | -32.89 pp [-39.04 pp, -27.47 pp] | -44.00 pp [-50.00 pp, -38.00 pp] | majordomus-literal@62b02e884355 higher F1 |
-| `bm25@256` | `majordomus-recall-1024@5cca28dc1ccc` | 50 / 250 | 1 / 1 | -55.22 pp [-61.10 pp, -49.67 pp] | -69.20 pp [-74.40 pp, -63.60 pp] | majordomus-recall-1024@5cca28dc1ccc higher F1 |
-| `bm25@256` | `majordomus-recall-1024@62b02e884355` | 50 / 200 | 1 / 1 | -47.15 pp [-54.18 pp, -40.66 pp] | -63.50 pp [-70.50 pp, -56.50 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
-| `bm25@256` | `majordomus-recall-256@5cca28dc1ccc` | 50 / 250 | 1 / 1 | -0.91 pp [-2.30 pp, +0.37 pp] | -1.20 pp [-2.80 pp, +0.40 pp] | no measured F1 difference |
-| `bm25@256` | `majordomus-recall-256@62b02e884355` | 50 / 200 | 1 / 1 | -1.07 pp [-2.72 pp, +0.45 pp] | -1.50 pp [-3.50 pp, +0.50 pp] | no measured F1 difference |
-| `bm25@256` | `majordomus-recall-512@5cca28dc1ccc` | 50 / 250 | 1 / 1 | -7.30 pp [-12.49 pp, -2.65 pp] | -6.00 pp [-10.40 pp, -1.60 pp] | majordomus-recall-512@5cca28dc1ccc higher F1 |
-| `bm25@256` | `majordomus-recall-512@62b02e884355` | 50 / 200 | 1 / 1 | -7.92 pp [-13.68 pp, -2.75 pp] | -7.00 pp [-12.50 pp, -2.00 pp] | majordomus-recall-512@62b02e884355 higher F1 |
-| `bm25@512` | `full-history` | 50 / 250 | 1 / 1 | -48.98 pp [-52.27 pp, -45.48 pp] | -64.80 pp [-69.20 pp, -60.00 pp] | full-history higher F1 |
-| `bm25@512` | `majordomus-literal@5cca28dc1ccc` | 50 / 250 | 1 / 1 | -21.83 pp [-24.69 pp, -18.87 pp] | -30.40 pp [-34.40 pp, -26.40 pp] | majordomus-literal@5cca28dc1ccc higher F1 |
-| `bm25@512` | `majordomus-literal@62b02e884355` | 50 / 200 | 1 / 1 | -26.15 pp [-29.42 pp, -22.77 pp] | -39.00 pp [-44.00 pp, -34.00 pp] | majordomus-literal@62b02e884355 higher F1 |
-| `bm25@512` | `majordomus-recall-1024@5cca28dc1ccc` | 50 / 250 | 1 / 1 | -49.30 pp [-52.39 pp, -46.02 pp] | -65.20 pp [-69.20 pp, -61.20 pp] | majordomus-recall-1024@5cca28dc1ccc higher F1 |
-| `bm25@512` | `majordomus-recall-1024@62b02e884355` | 50 / 200 | 1 / 1 | -40.41 pp [-44.01 pp, -36.46 pp] | -58.50 pp [-63.50 pp, -53.00 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
-| `bm25@512` | `majordomus-recall-256@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +5.01 pp [+0.63 pp, +10.07 pp] | +2.80 pp [-0.80 pp, +6.80 pp] | bm25@512 higher F1 |
-| `bm25@512` | `majordomus-recall-256@62b02e884355` | 50 / 200 | 1 / 1 | +5.67 pp [+0.60 pp, +11.57 pp] | +3.50 pp [-1.00 pp, +8.50 pp] | bm25@512 higher F1 |
-| `bm25@512` | `majordomus-recall-512@5cca28dc1ccc` | 50 / 250 | 1 / 1 | -1.38 pp [-3.09 pp, +0.25 pp] | -2.00 pp [-4.40 pp, +0.40 pp] | no measured F1 difference |
-| `bm25@512` | `majordomus-recall-512@62b02e884355` | 50 / 200 | 1 / 1 | -1.18 pp [-3.33 pp, +0.92 pp] | -2.00 pp [-5.00 pp, +1.00 pp] | no measured F1 difference |
-| `full-history` | `majordomus-literal@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +27.15 pp [+23.96 pp, +30.35 pp] | +34.40 pp [+30.00 pp, +38.40 pp] | full-history higher F1 |
-| `full-history` | `majordomus-literal@62b02e884355` | 50 / 200 | 1 / 1 | +13.34 pp [+10.03 pp, +16.79 pp] | +18.00 pp [+13.50 pp, +23.00 pp] | full-history higher F1 |
-| `full-history` | `majordomus-recall-1024@5cca28dc1ccc` | 50 / 250 | 1 / 1 | -0.32 pp [-1.85 pp, +0.96 pp] | -0.40 pp [-2.40 pp, +1.20 pp] | no measured F1 difference |
-| `full-history` | `majordomus-recall-1024@62b02e884355` | 50 / 200 | 1 / 1 | -0.93 pp [-2.47 pp, +0.40 pp] | -1.50 pp [-3.50 pp, +0.50 pp] | no measured F1 difference |
-| `full-history` | `majordomus-recall-256@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +53.99 pp [+48.13 pp, +60.23 pp] | +67.60 pp [+61.60 pp, +73.60 pp] | full-history higher F1 |
-| `full-history` | `majordomus-recall-256@62b02e884355` | 50 / 200 | 1 / 1 | +45.15 pp [+38.32 pp, +52.41 pp] | +60.50 pp [+52.50 pp, +68.00 pp] | full-history higher F1 |
-| `full-history` | `majordomus-recall-512@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +47.61 pp [+43.87 pp, +51.12 pp] | +62.80 pp [+57.60 pp, +67.60 pp] | full-history higher F1 |
-| `full-history` | `majordomus-recall-512@62b02e884355` | 50 / 200 | 1 / 1 | +38.30 pp [+34.16 pp, +42.18 pp] | +55.00 pp [+49.00 pp, +61.00 pp] | full-history higher F1 |
-| `majordomus-literal@5cca28dc1ccc` | `majordomus-literal@62b02e884355` | 50 / 200 | 1 / 1 | -0.76 pp [-1.92 pp, +0.00 pp] | -1.00 pp [-2.50 pp, +0.00 pp] | no measured F1 difference |
-| `majordomus-literal@5cca28dc1ccc` | `majordomus-recall-1024@5cca28dc1ccc` | 50 / 250 | 1 / 1 | -27.47 pp [-30.25 pp, -24.83 pp] | -34.80 pp [-38.40 pp, -31.20 pp] | majordomus-recall-1024@5cca28dc1ccc higher F1 |
-| `majordomus-literal@5cca28dc1ccc` | `majordomus-recall-1024@62b02e884355` | 50 / 200 | 1 / 1 | -15.02 pp [-18.27 pp, -11.91 pp] | -20.50 pp [-25.00 pp, -16.50 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
-| `majordomus-literal@5cca28dc1ccc` | `majordomus-recall-256@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +26.84 pp [+21.90 pp, +32.32 pp] | +33.20 pp [+28.00 pp, +38.40 pp] | majordomus-literal@5cca28dc1ccc higher F1 |
-| `majordomus-literal@5cca28dc1ccc` | `majordomus-recall-256@62b02e884355` | 50 / 200 | 1 / 1 | +31.06 pp [+25.33 pp, +37.46 pp] | +41.50 pp [+35.00 pp, +48.00 pp] | majordomus-literal@5cca28dc1ccc higher F1 |
-| `majordomus-literal@5cca28dc1ccc` | `majordomus-recall-512@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +20.45 pp [+17.35 pp, +23.53 pp] | +28.40 pp [+24.00 pp, +32.80 pp] | majordomus-literal@5cca28dc1ccc higher F1 |
-| `majordomus-literal@5cca28dc1ccc` | `majordomus-recall-512@62b02e884355` | 50 / 200 | 1 / 1 | +24.21 pp [+20.57 pp, +27.78 pp] | +36.00 pp [+30.50 pp, +41.00 pp] | majordomus-literal@5cca28dc1ccc higher F1 |
-| `majordomus-literal@62b02e884355` | `majordomus-recall-1024@5cca28dc1ccc` | 50 / 200 | 1 / 1 | -13.34 pp [-16.79 pp, -10.02 pp] | -18.00 pp [-23.00 pp, -13.50 pp] | majordomus-recall-1024@5cca28dc1ccc higher F1 |
-| `majordomus-literal@62b02e884355` | `majordomus-recall-1024@62b02e884355` | 50 / 200 | 1 / 1 | -14.27 pp [-17.64 pp, -11.04 pp] | -19.50 pp [-24.00 pp, -15.00 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
-| `majordomus-literal@62b02e884355` | `majordomus-recall-256@5cca28dc1ccc` | 50 / 200 | 1 / 1 | +31.82 pp [+26.17 pp, +38.24 pp] | +42.50 pp [+36.00 pp, +49.00 pp] | majordomus-literal@62b02e884355 higher F1 |
-| `majordomus-literal@62b02e884355` | `majordomus-recall-256@62b02e884355` | 50 / 200 | 1 / 1 | +31.82 pp [+26.17 pp, +38.24 pp] | +42.50 pp [+36.00 pp, +49.00 pp] | majordomus-literal@62b02e884355 higher F1 |
-| `majordomus-literal@62b02e884355` | `majordomus-recall-512@5cca28dc1ccc` | 50 / 200 | 1 / 1 | +24.57 pp [+20.94 pp, +28.20 pp] | +36.50 pp [+31.00 pp, +42.00 pp] | majordomus-literal@62b02e884355 higher F1 |
-| `majordomus-literal@62b02e884355` | `majordomus-recall-512@62b02e884355` | 50 / 200 | 1 / 1 | +24.97 pp [+21.32 pp, +28.53 pp] | +37.00 pp [+31.50 pp, +42.00 pp] | majordomus-literal@62b02e884355 higher F1 |
-| `majordomus-recall-1024@5cca28dc1ccc` | `majordomus-recall-1024@62b02e884355` | 50 / 200 | 1 / 1 | -0.93 pp [-2.10 pp, +0.00 pp] | -1.50 pp [-3.50 pp, +0.00 pp] | no measured F1 difference |
-| `majordomus-recall-1024@5cca28dc1ccc` | `majordomus-recall-256@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +54.31 pp [+48.60 pp, +60.36 pp] | +68.00 pp [+62.00 pp, +73.60 pp] | majordomus-recall-1024@5cca28dc1ccc higher F1 |
-| `majordomus-recall-1024@5cca28dc1ccc` | `majordomus-recall-256@62b02e884355` | 50 / 200 | 1 / 1 | +45.15 pp [+38.34 pp, +52.38 pp] | +60.50 pp [+53.00 pp, +67.50 pp] | majordomus-recall-1024@5cca28dc1ccc higher F1 |
-| `majordomus-recall-1024@5cca28dc1ccc` | `majordomus-recall-512@5cca28dc1ccc` | 50 / 250 | 1 / 1 | +47.92 pp [+44.42 pp, +51.22 pp] | +63.20 pp [+58.40 pp, +67.60 pp] | majordomus-recall-1024@5cca28dc1ccc higher F1 |
-| `majordomus-recall-1024@5cca28dc1ccc` | `majordomus-recall-512@62b02e884355` | 50 / 200 | 1 / 1 | +38.30 pp [+34.11 pp, +42.17 pp] | +55.00 pp [+49.00 pp, +60.50 pp] | majordomus-recall-1024@5cca28dc1ccc higher F1 |
-| `majordomus-recall-1024@62b02e884355` | `majordomus-recall-256@5cca28dc1ccc` | 50 / 200 | 1 / 1 | +46.08 pp [+39.30 pp, +53.29 pp] | +62.00 pp [+54.50 pp, +69.50 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
-| `majordomus-recall-1024@62b02e884355` | `majordomus-recall-256@62b02e884355` | 50 / 200 | 1 / 1 | +46.08 pp [+39.30 pp, +53.29 pp] | +62.00 pp [+54.50 pp, +69.50 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
-| `majordomus-recall-1024@62b02e884355` | `majordomus-recall-512@5cca28dc1ccc` | 50 / 200 | 1 / 1 | +38.83 pp [+34.63 pp, +42.77 pp] | +56.00 pp [+50.00 pp, +61.50 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
-| `majordomus-recall-1024@62b02e884355` | `majordomus-recall-512@62b02e884355` | 50 / 200 | 1 / 1 | +39.23 pp [+35.05 pp, +43.15 pp] | +56.50 pp [+50.50 pp, +62.00 pp] | majordomus-recall-1024@62b02e884355 higher F1 |
-| `majordomus-recall-256@5cca28dc1ccc` | `majordomus-recall-256@62b02e884355` | 50 / 200 | 1 / 1 | +0.00 pp [+0.00 pp, +0.00 pp] | +0.00 pp [+0.00 pp, +0.00 pp] | no measured F1 difference |
-| `majordomus-recall-256@5cca28dc1ccc` | `majordomus-recall-512@5cca28dc1ccc` | 50 / 250 | 1 / 1 | -6.39 pp [-11.57 pp, -1.90 pp] | -4.80 pp [-9.20 pp, -0.80 pp] | majordomus-recall-512@5cca28dc1ccc higher F1 |
-| `majordomus-recall-256@5cca28dc1ccc` | `majordomus-recall-512@62b02e884355` | 50 / 200 | 1 / 1 | -6.85 pp [-12.51 pp, -1.92 pp] | -5.50 pp [-10.50 pp, -1.00 pp] | majordomus-recall-512@62b02e884355 higher F1 |
-| `majordomus-recall-256@62b02e884355` | `majordomus-recall-512@5cca28dc1ccc` | 50 / 200 | 1 / 1 | -7.25 pp [-13.29 pp, -2.04 pp] | -6.00 pp [-11.50 pp, -1.00 pp] | majordomus-recall-512@5cca28dc1ccc higher F1 |
-| `majordomus-recall-256@62b02e884355` | `majordomus-recall-512@62b02e884355` | 50 / 200 | 1 / 1 | -6.85 pp [-12.51 pp, -1.92 pp] | -5.50 pp [-10.50 pp, -1.00 pp] | majordomus-recall-512@62b02e884355 higher F1 |
-| `majordomus-recall-512@5cca28dc1ccc` | `majordomus-recall-512@62b02e884355` | 50 / 200 | 1 / 1 | +0.40 pp [+0.00 pp, +1.22 pp] | +0.50 pp [+0.00 pp, +1.50 pp] | no measured F1 difference |
+| `bm25 (v1)` | `full-history (v1)` | 50 / 250 | 1 / 1 | -35.19 pp [-38.03 pp, -32.38 pp] | -48.40 pp [-52.40 pp, -44.40 pp] | full-history (v1) higher F1 |
+| `bm25 (v1)` | `majordomus-literal (v1)` | 50 / 200 | 1 / 1 | +71.26 pp [+68.85 pp, +73.44 pp] | +55.50 pp [+52.00 pp, +59.00 pp] | bm25 (v1) higher F1 |
+| `bm25 (v1)` | `majordomus-terms (v1)` | 50 / 250 | 1 / 1 | -2.36 pp [-4.38 pp, -0.68 pp] | -2.80 pp [-5.20 pp, -0.80 pp] | majordomus-terms (v1) higher F1 |
+| `bm25 (v1)` | `structured-store (v1)` | 50 / 250 | 1 / 1 | -29.95 pp [-33.76 pp, -26.23 pp] | -42.00 pp [-46.80 pp, -37.20 pp] | structured-store (v1) higher F1 |
+| `full-history (v1)` | `majordomus-literal (v1)` | 50 / 200 | 1 / 1 | +93.79 pp [+90.91 pp, +96.32 pp] | +91.50 pp [+88.00 pp, +95.00 pp] | full-history (v1) higher F1 |
+| `full-history (v1)` | `majordomus-terms (v1)` | 50 / 250 | 1 / 1 | +32.84 pp [+30.11 pp, +35.57 pp] | +45.60 pp [+41.60 pp, +49.20 pp] | full-history (v1) higher F1 |
+| `full-history (v1)` | `structured-store (v1)` | 50 / 250 | 1 / 1 | +5.25 pp [+1.91 pp, +8.57 pp] | +6.40 pp [+2.00 pp, +10.80 pp] | full-history (v1) higher F1 |
+| `majordomus-literal (v1)` | `majordomus-terms (v1)` | 50 / 200 | 1 / 1 | -73.28 pp [-76.04 pp, -70.54 pp] | -58.00 pp [-62.00 pp, -54.00 pp] | majordomus-terms (v1) higher F1 |
+| `majordomus-literal (v1)` | `structured-store (v1)` | 50 / 200 | 1 / 1 | -87.92 pp [-91.29 pp, -84.64 pp] | -84.00 pp [-88.50 pp, -79.50 pp] | structured-store (v1) higher F1 |
+| `majordomus-terms (v1)` | `structured-store (v1)` | 50 / 250 | 1 / 1 | -27.59 pp [-31.18 pp, -24.16 pp] | -39.20 pp [-44.00 pp, -34.80 pp] | structured-store (v1) higher F1 |
+| `bm25@1024 (v2)` | `bm25@256 (v2)` | 50 / 250 | 1 / 1 | +37.83 pp [+33.54 pp, +42.61 pp] | +42.00 pp [+38.40 pp, +45.60 pp] | bm25@1024 (v2) higher F1 |
+| `bm25@1024 (v2)` | `bm25@512 (v2)` | 50 / 250 | 1 / 1 | +31.91 pp [+30.10 pp, +33.58 pp] | +38.00 pp [+36.00 pp, +40.00 pp] | bm25@1024 (v2) higher F1 |
+| `bm25@1024 (v2)` | `full-history (v2)` | 50 / 250 | 1 / 1 | -17.07 pp [-19.59 pp, -14.44 pp] | -26.80 pp [-30.40 pp, -22.80 pp] | full-history (v2) higher F1 |
+| `bm25@1024 (v2)` | `majordomus-literal@5cca28dc1ccc (v2)` | 50 / 250 | 1 / 1 | +10.08 pp [+7.67 pp, +12.53 pp] | +7.60 pp [+4.00 pp, +11.20 pp] | bm25@1024 (v2) higher F1 |
+| `bm25@1024 (v2)` | `majordomus-literal@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | -7.63 pp [-10.24 pp, -5.05 pp] | -16.00 pp [-20.00 pp, -12.00 pp] | majordomus-literal@62b02e884355 (v2) higher F1 |
+| `bm25@1024 (v2)` | `majordomus-recall-1024@5cca28dc1ccc (v2)` | 50 / 250 | 1 / 1 | -17.39 pp [-19.76 pp, -14.94 pp] | -27.20 pp [-30.80 pp, -23.60 pp] | majordomus-recall-1024@5cca28dc1ccc (v2) higher F1 |
+| `bm25@1024 (v2)` | `majordomus-recall-1024@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | -21.90 pp [-24.70 pp, -18.99 pp] | -35.50 pp [-39.50 pp, -31.50 pp] | majordomus-recall-1024@62b02e884355 (v2) higher F1 |
+| `bm25@1024 (v2)` | `majordomus-recall-256@5cca28dc1ccc (v2)` | 50 / 250 | 1 / 1 | +36.92 pp [+32.54 pp, +41.86 pp] | +40.80 pp [+36.80 pp, +44.80 pp] | bm25@1024 (v2) higher F1 |
+| `bm25@1024 (v2)` | `majordomus-recall-256@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | +24.18 pp [+19.23 pp, +29.79 pp] | +26.50 pp [+21.50 pp, +31.50 pp] | bm25@1024 (v2) higher F1 |
+| `bm25@1024 (v2)` | `majordomus-recall-512@5cca28dc1ccc (v2)` | 50 / 250 | 1 / 1 | +30.53 pp [+28.28 pp, +32.74 pp] | +36.00 pp [+33.20 pp, +38.80 pp] | bm25@1024 (v2) higher F1 |
+| `bm25@1024 (v2)` | `majordomus-recall-512@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | +17.34 pp [+14.88 pp, +19.71 pp] | +21.00 pp [+17.50 pp, +24.50 pp] | bm25@1024 (v2) higher F1 |
+| `bm25@256 (v2)` | `bm25@512 (v2)` | 50 / 250 | 1 / 1 | -5.92 pp [-10.77 pp, -1.78 pp] | -4.00 pp [-7.60 pp, -0.80 pp] | bm25@512 (v2) higher F1 |
+| `bm25@256 (v2)` | `full-history (v2)` | 50 / 250 | 1 / 1 | -54.91 pp [-60.95 pp, -49.16 pp] | -68.80 pp [-74.40 pp, -62.80 pp] | full-history (v2) higher F1 |
+| `bm25@256 (v2)` | `majordomus-literal@5cca28dc1ccc (v2)` | 50 / 250 | 1 / 1 | -27.75 pp [-33.02 pp, -23.05 pp] | -34.40 pp [-39.20 pp, -29.60 pp] | majordomus-literal@5cca28dc1ccc (v2) higher F1 |
+| `bm25@256 (v2)` | `majordomus-literal@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | -32.89 pp [-39.04 pp, -27.47 pp] | -44.00 pp [-50.00 pp, -38.00 pp] | majordomus-literal@62b02e884355 (v2) higher F1 |
+| `bm25@256 (v2)` | `majordomus-recall-1024@5cca28dc1ccc (v2)` | 50 / 250 | 1 / 1 | -55.22 pp [-61.10 pp, -49.67 pp] | -69.20 pp [-74.40 pp, -63.60 pp] | majordomus-recall-1024@5cca28dc1ccc (v2) higher F1 |
+| `bm25@256 (v2)` | `majordomus-recall-1024@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | -47.15 pp [-54.18 pp, -40.66 pp] | -63.50 pp [-70.50 pp, -56.50 pp] | majordomus-recall-1024@62b02e884355 (v2) higher F1 |
+| `bm25@256 (v2)` | `majordomus-recall-256@5cca28dc1ccc (v2)` | 50 / 250 | 1 / 1 | -0.91 pp [-2.30 pp, +0.37 pp] | -1.20 pp [-2.80 pp, +0.40 pp] | no measured F1 difference |
+| `bm25@256 (v2)` | `majordomus-recall-256@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | -1.07 pp [-2.72 pp, +0.45 pp] | -1.50 pp [-3.50 pp, +0.50 pp] | no measured F1 difference |
+| `bm25@256 (v2)` | `majordomus-recall-512@5cca28dc1ccc (v2)` | 50 / 250 | 1 / 1 | -7.30 pp [-12.49 pp, -2.65 pp] | -6.00 pp [-10.40 pp, -1.60 pp] | majordomus-recall-512@5cca28dc1ccc (v2) higher F1 |
+| `bm25@256 (v2)` | `majordomus-recall-512@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | -7.92 pp [-13.68 pp, -2.75 pp] | -7.00 pp [-12.50 pp, -2.00 pp] | majordomus-recall-512@62b02e884355 (v2) higher F1 |
+| `bm25@512 (v2)` | `full-history (v2)` | 50 / 250 | 1 / 1 | -48.98 pp [-52.27 pp, -45.48 pp] | -64.80 pp [-69.20 pp, -60.00 pp] | full-history (v2) higher F1 |
+| `bm25@512 (v2)` | `majordomus-literal@5cca28dc1ccc (v2)` | 50 / 250 | 1 / 1 | -21.83 pp [-24.69 pp, -18.87 pp] | -30.40 pp [-34.40 pp, -26.40 pp] | majordomus-literal@5cca28dc1ccc (v2) higher F1 |
+| `bm25@512 (v2)` | `majordomus-literal@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | -26.15 pp [-29.42 pp, -22.77 pp] | -39.00 pp [-44.00 pp, -34.00 pp] | majordomus-literal@62b02e884355 (v2) higher F1 |
+| `bm25@512 (v2)` | `majordomus-recall-1024@5cca28dc1ccc (v2)` | 50 / 250 | 1 / 1 | -49.30 pp [-52.39 pp, -46.02 pp] | -65.20 pp [-69.20 pp, -61.20 pp] | majordomus-recall-1024@5cca28dc1ccc (v2) higher F1 |
+| `bm25@512 (v2)` | `majordomus-recall-1024@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | -40.41 pp [-44.01 pp, -36.46 pp] | -58.50 pp [-63.50 pp, -53.00 pp] | majordomus-recall-1024@62b02e884355 (v2) higher F1 |
+| `bm25@512 (v2)` | `majordomus-recall-256@5cca28dc1ccc (v2)` | 50 / 250 | 1 / 1 | +5.01 pp [+0.63 pp, +10.07 pp] | +2.80 pp [-0.80 pp, +6.80 pp] | bm25@512 (v2) higher F1 |
+| `bm25@512 (v2)` | `majordomus-recall-256@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | +5.67 pp [+0.60 pp, +11.57 pp] | +3.50 pp [-1.00 pp, +8.50 pp] | bm25@512 (v2) higher F1 |
+| `bm25@512 (v2)` | `majordomus-recall-512@5cca28dc1ccc (v2)` | 50 / 250 | 1 / 1 | -1.38 pp [-3.09 pp, +0.25 pp] | -2.00 pp [-4.40 pp, +0.40 pp] | no measured F1 difference |
+| `bm25@512 (v2)` | `majordomus-recall-512@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | -1.18 pp [-3.33 pp, +0.92 pp] | -2.00 pp [-5.00 pp, +1.00 pp] | no measured F1 difference |
+| `full-history (v2)` | `majordomus-literal@5cca28dc1ccc (v2)` | 50 / 250 | 1 / 1 | +27.15 pp [+23.96 pp, +30.35 pp] | +34.40 pp [+30.00 pp, +38.40 pp] | full-history (v2) higher F1 |
+| `full-history (v2)` | `majordomus-literal@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | +13.34 pp [+10.03 pp, +16.79 pp] | +18.00 pp [+13.50 pp, +23.00 pp] | full-history (v2) higher F1 |
+| `full-history (v2)` | `majordomus-recall-1024@5cca28dc1ccc (v2)` | 50 / 250 | 1 / 1 | -0.32 pp [-1.85 pp, +0.96 pp] | -0.40 pp [-2.40 pp, +1.20 pp] | no measured F1 difference |
+| `full-history (v2)` | `majordomus-recall-1024@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | -0.93 pp [-2.47 pp, +0.40 pp] | -1.50 pp [-3.50 pp, +0.50 pp] | no measured F1 difference |
+| `full-history (v2)` | `majordomus-recall-256@5cca28dc1ccc (v2)` | 50 / 250 | 1 / 1 | +53.99 pp [+48.13 pp, +60.23 pp] | +67.60 pp [+61.60 pp, +73.60 pp] | full-history (v2) higher F1 |
+| `full-history (v2)` | `majordomus-recall-256@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | +45.15 pp [+38.32 pp, +52.41 pp] | +60.50 pp [+52.50 pp, +68.00 pp] | full-history (v2) higher F1 |
+| `full-history (v2)` | `majordomus-recall-512@5cca28dc1ccc (v2)` | 50 / 250 | 1 / 1 | +47.61 pp [+43.87 pp, +51.12 pp] | +62.80 pp [+57.60 pp, +67.60 pp] | full-history (v2) higher F1 |
+| `full-history (v2)` | `majordomus-recall-512@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | +38.30 pp [+34.16 pp, +42.18 pp] | +55.00 pp [+49.00 pp, +61.00 pp] | full-history (v2) higher F1 |
+| `majordomus-literal@5cca28dc1ccc (v2)` | `majordomus-literal@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | -0.76 pp [-1.92 pp, +0.00 pp] | -1.00 pp [-2.50 pp, +0.00 pp] | no measured F1 difference |
+| `majordomus-literal@5cca28dc1ccc (v2)` | `majordomus-recall-1024@5cca28dc1ccc (v2)` | 50 / 250 | 1 / 1 | -27.47 pp [-30.25 pp, -24.83 pp] | -34.80 pp [-38.40 pp, -31.20 pp] | majordomus-recall-1024@5cca28dc1ccc (v2) higher F1 |
+| `majordomus-literal@5cca28dc1ccc (v2)` | `majordomus-recall-1024@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | -15.02 pp [-18.27 pp, -11.91 pp] | -20.50 pp [-25.00 pp, -16.50 pp] | majordomus-recall-1024@62b02e884355 (v2) higher F1 |
+| `majordomus-literal@5cca28dc1ccc (v2)` | `majordomus-recall-256@5cca28dc1ccc (v2)` | 50 / 250 | 1 / 1 | +26.84 pp [+21.90 pp, +32.32 pp] | +33.20 pp [+28.00 pp, +38.40 pp] | majordomus-literal@5cca28dc1ccc (v2) higher F1 |
+| `majordomus-literal@5cca28dc1ccc (v2)` | `majordomus-recall-256@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | +31.06 pp [+25.33 pp, +37.46 pp] | +41.50 pp [+35.00 pp, +48.00 pp] | majordomus-literal@5cca28dc1ccc (v2) higher F1 |
+| `majordomus-literal@5cca28dc1ccc (v2)` | `majordomus-recall-512@5cca28dc1ccc (v2)` | 50 / 250 | 1 / 1 | +20.45 pp [+17.35 pp, +23.53 pp] | +28.40 pp [+24.00 pp, +32.80 pp] | majordomus-literal@5cca28dc1ccc (v2) higher F1 |
+| `majordomus-literal@5cca28dc1ccc (v2)` | `majordomus-recall-512@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | +24.21 pp [+20.57 pp, +27.78 pp] | +36.00 pp [+30.50 pp, +41.00 pp] | majordomus-literal@5cca28dc1ccc (v2) higher F1 |
+| `majordomus-literal@62b02e884355 (v2)` | `majordomus-recall-1024@5cca28dc1ccc (v2)` | 50 / 200 | 1 / 1 | -13.34 pp [-16.79 pp, -10.02 pp] | -18.00 pp [-23.00 pp, -13.50 pp] | majordomus-recall-1024@5cca28dc1ccc (v2) higher F1 |
+| `majordomus-literal@62b02e884355 (v2)` | `majordomus-recall-1024@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | -14.27 pp [-17.64 pp, -11.04 pp] | -19.50 pp [-24.00 pp, -15.00 pp] | majordomus-recall-1024@62b02e884355 (v2) higher F1 |
+| `majordomus-literal@62b02e884355 (v2)` | `majordomus-recall-256@5cca28dc1ccc (v2)` | 50 / 200 | 1 / 1 | +31.82 pp [+26.17 pp, +38.24 pp] | +42.50 pp [+36.00 pp, +49.00 pp] | majordomus-literal@62b02e884355 (v2) higher F1 |
+| `majordomus-literal@62b02e884355 (v2)` | `majordomus-recall-256@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | +31.82 pp [+26.17 pp, +38.24 pp] | +42.50 pp [+36.00 pp, +49.00 pp] | majordomus-literal@62b02e884355 (v2) higher F1 |
+| `majordomus-literal@62b02e884355 (v2)` | `majordomus-recall-512@5cca28dc1ccc (v2)` | 50 / 200 | 1 / 1 | +24.57 pp [+20.94 pp, +28.20 pp] | +36.50 pp [+31.00 pp, +42.00 pp] | majordomus-literal@62b02e884355 (v2) higher F1 |
+| `majordomus-literal@62b02e884355 (v2)` | `majordomus-recall-512@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | +24.97 pp [+21.32 pp, +28.53 pp] | +37.00 pp [+31.50 pp, +42.00 pp] | majordomus-literal@62b02e884355 (v2) higher F1 |
+| `majordomus-recall-1024@5cca28dc1ccc (v2)` | `majordomus-recall-1024@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | -0.93 pp [-2.10 pp, +0.00 pp] | -1.50 pp [-3.50 pp, +0.00 pp] | no measured F1 difference |
+| `majordomus-recall-1024@5cca28dc1ccc (v2)` | `majordomus-recall-256@5cca28dc1ccc (v2)` | 50 / 250 | 1 / 1 | +54.31 pp [+48.60 pp, +60.36 pp] | +68.00 pp [+62.00 pp, +73.60 pp] | majordomus-recall-1024@5cca28dc1ccc (v2) higher F1 |
+| `majordomus-recall-1024@5cca28dc1ccc (v2)` | `majordomus-recall-256@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | +45.15 pp [+38.34 pp, +52.38 pp] | +60.50 pp [+53.00 pp, +67.50 pp] | majordomus-recall-1024@5cca28dc1ccc (v2) higher F1 |
+| `majordomus-recall-1024@5cca28dc1ccc (v2)` | `majordomus-recall-512@5cca28dc1ccc (v2)` | 50 / 250 | 1 / 1 | +47.92 pp [+44.42 pp, +51.22 pp] | +63.20 pp [+58.40 pp, +67.60 pp] | majordomus-recall-1024@5cca28dc1ccc (v2) higher F1 |
+| `majordomus-recall-1024@5cca28dc1ccc (v2)` | `majordomus-recall-512@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | +38.30 pp [+34.11 pp, +42.17 pp] | +55.00 pp [+49.00 pp, +60.50 pp] | majordomus-recall-1024@5cca28dc1ccc (v2) higher F1 |
+| `majordomus-recall-1024@62b02e884355 (v2)` | `majordomus-recall-256@5cca28dc1ccc (v2)` | 50 / 200 | 1 / 1 | +46.08 pp [+39.30 pp, +53.29 pp] | +62.00 pp [+54.50 pp, +69.50 pp] | majordomus-recall-1024@62b02e884355 (v2) higher F1 |
+| `majordomus-recall-1024@62b02e884355 (v2)` | `majordomus-recall-256@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | +46.08 pp [+39.30 pp, +53.29 pp] | +62.00 pp [+54.50 pp, +69.50 pp] | majordomus-recall-1024@62b02e884355 (v2) higher F1 |
+| `majordomus-recall-1024@62b02e884355 (v2)` | `majordomus-recall-512@5cca28dc1ccc (v2)` | 50 / 200 | 1 / 1 | +38.83 pp [+34.63 pp, +42.77 pp] | +56.00 pp [+50.00 pp, +61.50 pp] | majordomus-recall-1024@62b02e884355 (v2) higher F1 |
+| `majordomus-recall-1024@62b02e884355 (v2)` | `majordomus-recall-512@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | +39.23 pp [+35.05 pp, +43.15 pp] | +56.50 pp [+50.50 pp, +62.00 pp] | majordomus-recall-1024@62b02e884355 (v2) higher F1 |
+| `majordomus-recall-256@5cca28dc1ccc (v2)` | `majordomus-recall-256@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | +0.00 pp [+0.00 pp, +0.00 pp] | +0.00 pp [+0.00 pp, +0.00 pp] | no measured F1 difference |
+| `majordomus-recall-256@5cca28dc1ccc (v2)` | `majordomus-recall-512@5cca28dc1ccc (v2)` | 50 / 250 | 1 / 1 | -6.39 pp [-11.57 pp, -1.90 pp] | -4.80 pp [-9.20 pp, -0.80 pp] | majordomus-recall-512@5cca28dc1ccc (v2) higher F1 |
+| `majordomus-recall-256@5cca28dc1ccc (v2)` | `majordomus-recall-512@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | -6.85 pp [-12.51 pp, -1.92 pp] | -5.50 pp [-10.50 pp, -1.00 pp] | majordomus-recall-512@62b02e884355 (v2) higher F1 |
+| `majordomus-recall-256@62b02e884355 (v2)` | `majordomus-recall-512@5cca28dc1ccc (v2)` | 50 / 200 | 1 / 1 | -7.25 pp [-13.29 pp, -2.04 pp] | -6.00 pp [-11.50 pp, -1.00 pp] | majordomus-recall-512@5cca28dc1ccc (v2) higher F1 |
+| `majordomus-recall-256@62b02e884355 (v2)` | `majordomus-recall-512@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | -6.85 pp [-12.51 pp, -1.92 pp] | -5.50 pp [-10.50 pp, -1.00 pp] | majordomus-recall-512@62b02e884355 (v2) higher F1 |
+| `majordomus-recall-512@5cca28dc1ccc (v2)` | `majordomus-recall-512@62b02e884355 (v2)` | 50 / 200 | 1 / 1 | +0.40 pp [+0.00 pp, +1.22 pp] | +0.50 pp [+0.00 pp, +1.50 pp] | no measured F1 difference |
 
 ## Published results (reported by xmemory, not reproduced here)
 

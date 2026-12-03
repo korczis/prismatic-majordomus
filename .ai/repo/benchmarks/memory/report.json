@@ -348,6 +348,76 @@
      "correct": 118
     }
    },
+   "by_form": {
+    "count": {
+     "reads": 33,
+     "scored": 33,
+     "errors": 0,
+     "micro": {
+      "precision": 0.8,
+      "recall": 0.7272727272727273,
+      "f1": 0.761904761904762
+     },
+     "macro_f1": 0.7272727272727273,
+     "accuracy": 0.7272727272727273,
+     "accuracy_all_reads": 0.7272727272727273,
+     "strict_accuracy": 0.7272727272727273,
+     "hallucination_rate": 0.18181818181818182,
+     "unanswered_rate": 0.09090909090909091,
+     "correct": 24
+    },
+    "lookup": {
+     "reads": 261,
+     "scored": 261,
+     "errors": 0,
+     "micro": {
+      "precision": 0.896414342629482,
+      "recall": 0.7392739273927392,
+      "f1": 0.8102959027001825
+     },
+     "macro_f1": 0.7575989782886335,
+     "accuracy": 0.735632183908046,
+     "accuracy_all_reads": 0.735632183908046,
+     "strict_accuracy": 0.632183908045977,
+     "hallucination_rate": 0.09578544061302682,
+     "unanswered_rate": 0.12643678160919541,
+     "correct": 192
+    },
+    "other": {
+     "reads": 27,
+     "scored": 27,
+     "errors": 0,
+     "micro": {
+      "precision": 0.6363636363636364,
+      "recall": 0.7037037037037037,
+      "f1": 0.6683417085427137
+     },
+     "macro_f1": 0.7037037037037037,
+     "accuracy": 0.7037037037037037,
+     "accuracy_all_reads": 0.7037037037037037,
+     "strict_accuracy": 0.6666666666666666,
+     "hallucination_rate": 0.2962962962962963,
+     "unanswered_rate": 0,
+     "correct": 19
+    },
+    "yes-no": {
+     "reads": 6,
+     "scored": 6,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "macro_f1": 1,
+     "accuracy": 1,
+     "accuracy_all_reads": 1,
+     "strict_accuracy": 1,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 6
+    }
+   },
    "latency": {
     "write": {
      "n": 156,
@@ -954,7 +1024,7 @@
      "error": null
     }
    ],
-   "label": "bm25@1024",
+   "label": "bm25@1024 (v2)",
    "build": null,
    "methodology_version": 2,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -1176,6 +1246,76 @@
      "hallucination_rate": 0.22950819672131148,
      "unanswered_rate": 0.10382513661202186,
      "correct": 116
+    }
+   },
+   "by_form": {
+    "count": {
+     "reads": 33,
+     "scored": 33,
+     "errors": 0,
+     "micro": {
+      "precision": 0.8,
+      "recall": 0.7272727272727273,
+      "f1": 0.761904761904762
+     },
+     "macro_f1": 0.7272727272727273,
+     "accuracy": 0.7272727272727273,
+     "accuracy_all_reads": 0.7272727272727273,
+     "strict_accuracy": 0.7272727272727273,
+     "hallucination_rate": 0.18181818181818182,
+     "unanswered_rate": 0.030303030303030304,
+     "correct": 24
+    },
+    "lookup": {
+     "reads": 261,
+     "scored": 261,
+     "errors": 0,
+     "micro": {
+      "precision": 0.8941176470588236,
+      "recall": 0.7368421052631579,
+      "f1": 0.8078967350037964
+     },
+     "macro_f1": 0.7687283342455756,
+     "accuracy": 0.7394636015325671,
+     "accuracy_all_reads": 0.7394636015325671,
+     "strict_accuracy": 0.6206896551724138,
+     "hallucination_rate": 0.10344827586206896,
+     "unanswered_rate": 0.13026819923371646,
+     "correct": 193
+    },
+    "other": {
+     "reads": 27,
+     "scored": 27,
+     "errors": 0,
+     "micro": {
+      "precision": 0.5555555555555556,
+      "recall": 0.5555555555555556,
+      "f1": 0.5555555555555556
+     },
+     "macro_f1": 0.5555555555555556,
+     "accuracy": 0.5555555555555556,
+     "accuracy_all_reads": 0.5555555555555556,
+     "strict_accuracy": 0.5555555555555556,
+     "hallucination_rate": 0.4444444444444444,
+     "unanswered_rate": 0,
+     "correct": 15
+    },
+    "yes-no": {
+     "reads": 6,
+     "scored": 6,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "macro_f1": 1,
+     "accuracy": 1,
+     "accuracy_all_reads": 1,
+     "strict_accuracy": 1,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 6
     }
    },
    "latency": {
@@ -1757,7 +1897,7 @@
      "error": null
     }
    ],
-   "label": "bm25@256",
+   "label": "bm25@256 (v2)",
    "build": null,
    "methodology_version": 2,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -1979,6 +2119,76 @@
      "hallucination_rate": 0.20765027322404372,
      "unanswered_rate": 0.09289617486338798,
      "correct": 118
+    }
+   },
+   "by_form": {
+    "count": {
+     "reads": 33,
+     "scored": 33,
+     "errors": 0,
+     "micro": {
+      "precision": 0.8,
+      "recall": 0.7272727272727273,
+      "f1": 0.761904761904762
+     },
+     "macro_f1": 0.7272727272727273,
+     "accuracy": 0.7272727272727273,
+     "accuracy_all_reads": 0.7272727272727273,
+     "strict_accuracy": 0.7272727272727273,
+     "hallucination_rate": 0.18181818181818182,
+     "unanswered_rate": 0.06060606060606061,
+     "correct": 24
+    },
+    "lookup": {
+     "reads": 261,
+     "scored": 261,
+     "errors": 0,
+     "micro": {
+      "precision": 0.89453125,
+      "recall": 0.7425742574257426,
+      "f1": 0.8115003898036807
+     },
+     "macro_f1": 0.7700054734537494,
+     "accuracy": 0.735632183908046,
+     "accuracy_all_reads": 0.735632183908046,
+     "strict_accuracy": 0.6245210727969349,
+     "hallucination_rate": 0.10344827586206896,
+     "unanswered_rate": 0.12260536398467432,
+     "correct": 192
+    },
+    "other": {
+     "reads": 27,
+     "scored": 27,
+     "errors": 0,
+     "micro": {
+      "precision": 0.7,
+      "recall": 0.7777777777777778,
+      "f1": 0.7368421052631577
+     },
+     "macro_f1": 0.7469135802469137,
+     "accuracy": 0.7037037037037037,
+     "accuracy_all_reads": 0.7037037037037037,
+     "strict_accuracy": 0.6666666666666666,
+     "hallucination_rate": 0.2962962962962963,
+     "unanswered_rate": 0,
+     "correct": 19
+    },
+    "yes-no": {
+     "reads": 6,
+     "scored": 6,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "macro_f1": 1,
+     "accuracy": 1,
+     "accuracy_all_reads": 1,
+     "strict_accuracy": 1,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 6
     }
    },
    "latency": {
@@ -2571,7 +2781,7 @@
      "error": null
     }
    ],
-   "label": "bm25@512",
+   "label": "bm25@512 (v2)",
    "build": null,
    "methodology_version": 2,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -2793,6 +3003,76 @@
      "hallucination_rate": 0.20765027322404372,
      "unanswered_rate": 0.10382513661202186,
      "correct": 119
+    }
+   },
+   "by_form": {
+    "count": {
+     "reads": 33,
+     "scored": 33,
+     "errors": 0,
+     "micro": {
+      "precision": 0.8,
+      "recall": 0.7272727272727273,
+      "f1": 0.761904761904762
+     },
+     "macro_f1": 0.7272727272727273,
+     "accuracy": 0.7272727272727273,
+     "accuracy_all_reads": 0.7272727272727273,
+     "strict_accuracy": 0.7272727272727273,
+     "hallucination_rate": 0.18181818181818182,
+     "unanswered_rate": 0.09090909090909091,
+     "correct": 24
+    },
+    "lookup": {
+     "reads": 261,
+     "scored": 261,
+     "errors": 0,
+     "micro": {
+      "precision": 0.8871595330739299,
+      "recall": 0.7401315789473685,
+      "f1": 0.8070034686991198
+     },
+     "macro_f1": 0.7667214012041599,
+     "accuracy": 0.735632183908046,
+     "accuracy_all_reads": 0.735632183908046,
+     "strict_accuracy": 0.6206896551724138,
+     "hallucination_rate": 0.10727969348659004,
+     "unanswered_rate": 0.13409961685823754,
+     "correct": 192
+    },
+    "other": {
+     "reads": 27,
+     "scored": 27,
+     "errors": 0,
+     "micro": {
+      "precision": 0.7419354838709677,
+      "recall": 0.7777777777777778,
+      "f1": 0.7594339622641508
+     },
+     "macro_f1": 0.7530864197530865,
+     "accuracy": 0.7037037037037037,
+     "accuracy_all_reads": 0.7037037037037037,
+     "strict_accuracy": 0.6666666666666666,
+     "hallucination_rate": 0.2962962962962963,
+     "unanswered_rate": 0,
+     "correct": 19
+    },
+    "yes-no": {
+     "reads": 6,
+     "scored": 6,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "macro_f1": 1,
+     "accuracy": 1,
+     "accuracy_all_reads": 1,
+     "strict_accuracy": 1,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 6
     }
    },
    "latency": {
@@ -3380,7 +3660,7 @@
      "error": null
     }
    ],
-   "label": "bm25",
+   "label": "bm25 (v1)",
    "build": null,
    "methodology_version": 1,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -3604,6 +3884,76 @@
      "correct": 164
     }
    },
+   "by_form": {
+    "count": {
+     "reads": 33,
+     "scored": 33,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "macro_f1": 1,
+     "accuracy": 1,
+     "accuracy_all_reads": 1,
+     "strict_accuracy": 1,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 33
+    },
+    "lookup": {
+     "reads": 261,
+     "scored": 261,
+     "errors": 0,
+     "micro": {
+      "precision": 0.9668874172185431,
+      "recall": 0.9603960396039604,
+      "f1": 0.963630796448134
+     },
+     "macro_f1": 0.9530012771392082,
+     "accuracy": 0.9310344827586207,
+     "accuracy_all_reads": 0.9310344827586207,
+     "strict_accuracy": 0.8045977011494253,
+     "hallucination_rate": 0.038314176245210725,
+     "unanswered_rate": 0.06130268199233716,
+     "correct": 243
+    },
+    "other": {
+     "reads": 27,
+     "scored": 27,
+     "errors": 0,
+     "micro": {
+      "precision": 0.9117647058823529,
+      "recall": 1,
+      "f1": 0.9538461538461539
+     },
+     "macro_f1": 0.9777777777777777,
+     "accuracy": 0.9629629629629629,
+     "accuracy_all_reads": 0.9629629629629629,
+     "strict_accuracy": 0.8888888888888888,
+     "hallucination_rate": 0.037037037037037035,
+     "unanswered_rate": 0,
+     "correct": 26
+    },
+    "yes-no": {
+     "reads": 6,
+     "scored": 6,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "macro_f1": 1,
+     "accuracy": 1,
+     "accuracy_all_reads": 1,
+     "strict_accuracy": 1,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 6
+    }
+   },
    "latency": {
     "write": {
      "n": 156,
@@ -3815,7 +4165,7 @@
      "error": null
     }
    ],
-   "label": "full-history",
+   "label": "full-history (v1)",
    "build": null,
    "methodology_version": 1,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -4031,6 +4381,76 @@
      "correct": 55
     }
    },
+   "by_form": {
+    "count": {
+     "reads": 11,
+     "scored": 11,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "macro_f1": 1,
+     "accuracy": 1,
+     "accuracy_all_reads": 1,
+     "strict_accuracy": 1,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 11
+    },
+    "lookup": {
+     "reads": 87,
+     "scored": 87,
+     "errors": 0,
+     "micro": {
+      "precision": 0.9603960396039604,
+      "recall": 0.9603960396039604,
+      "f1": 0.9603960396039604
+     },
+     "macro_f1": 0.9555555555555555,
+     "accuracy": 0.9310344827586207,
+     "accuracy_all_reads": 0.9310344827586207,
+     "strict_accuracy": 0.8045977011494253,
+     "hallucination_rate": 0.04597701149425287,
+     "unanswered_rate": 0.04597701149425287,
+     "correct": 81
+    },
+    "other": {
+     "reads": 9,
+     "scored": 9,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "macro_f1": 1,
+     "accuracy": 1,
+     "accuracy_all_reads": 1,
+     "strict_accuracy": 0.8888888888888888,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 9
+    },
+    "yes-no": {
+     "reads": 2,
+     "scored": 2,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "macro_f1": 1,
+     "accuracy": 1,
+     "accuracy_all_reads": 1,
+     "strict_accuracy": 1,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 2
+    }
+   },
    "latency": {
     "write": {
      "n": 52,
@@ -4235,7 +4655,7 @@
      "error": null
     }
    ],
-   "label": "full-history",
+   "label": "full-history (v2)",
    "build": null,
    "methodology_version": 2,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -4457,6 +4877,76 @@
      "hallucination_rate": 0.03278688524590164,
      "unanswered_rate": 0.9344262295081968,
      "correct": 31
+    }
+   },
+   "by_form": {
+    "count": {
+     "reads": 33,
+     "scored": 33,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 0.030303030303030304,
+      "f1": 0.05882352941176471
+     },
+     "macro_f1": 0.030303030303030304,
+     "accuracy": 0.030303030303030304,
+     "accuracy_all_reads": 0.030303030303030304,
+     "strict_accuracy": 0,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0.9696969696969697,
+     "correct": 1
+    },
+    "lookup": {
+     "reads": 261,
+     "scored": 261,
+     "errors": 0,
+     "micro": {
+      "precision": 0.8611111111111112,
+      "recall": 0.10231023102310231,
+      "f1": 0.18289085545722716
+     },
+     "macro_f1": 0.11877394636015326,
+     "accuracy": 0.11877394636015326,
+     "accuracy_all_reads": 0.11877394636015326,
+     "strict_accuracy": 0,
+     "hallucination_rate": 0.019157088122605363,
+     "unanswered_rate": 0.9616858237547893,
+     "correct": 31
+    },
+    "other": {
+     "reads": 27,
+     "scored": 27,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 0.07407407407407407,
+      "f1": 0.13793103448275862
+     },
+     "macro_f1": 0.07407407407407407,
+     "accuracy": 0.07407407407407407,
+     "accuracy_all_reads": 0.07407407407407407,
+     "strict_accuracy": 0,
+     "hallucination_rate": 0,
+     "unanswered_rate": 1,
+     "correct": 2
+    },
+    "yes-no": {
+     "reads": 6,
+     "scored": 6,
+     "errors": 0,
+     "micro": {
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5
+     },
+     "macro_f1": 0.5,
+     "accuracy": 0.5,
+     "accuracy_all_reads": 0.5,
+     "strict_accuracy": 0.5,
+     "hallucination_rate": 0.5,
+     "unanswered_rate": 0,
+     "correct": 3
     }
    },
    "latency": {
@@ -5974,7 +6464,7 @@
      "error": null
     }
    ],
-   "label": "majordomus-literal",
+   "label": "majordomus-literal (v1)",
    "build": null,
    "methodology_version": 1,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -6196,6 +6686,76 @@
      "hallucination_rate": 0.1912568306010929,
      "unanswered_rate": 0.07650273224043716,
      "correct": 140
+    }
+   },
+   "by_form": {
+    "count": {
+     "reads": 33,
+     "scored": 33,
+     "errors": 0,
+     "micro": {
+      "precision": 0.8484848484848485,
+      "recall": 0.8484848484848485,
+      "f1": 0.8484848484848486
+     },
+     "macro_f1": 0.8484848484848485,
+     "accuracy": 0.8484848484848485,
+     "accuracy_all_reads": 0.8484848484848485,
+     "strict_accuracy": 0.8484848484848485,
+     "hallucination_rate": 0.15151515151515152,
+     "unanswered_rate": 0,
+     "correct": 28
+    },
+    "lookup": {
+     "reads": 261,
+     "scored": 261,
+     "errors": 0,
+     "micro": {
+      "precision": 0.8807947019867549,
+      "recall": 0.8745874587458746,
+      "f1": 0.8776801055855767
+     },
+     "macro_f1": 0.8567049808429119,
+     "accuracy": 0.8199233716475096,
+     "accuracy_all_reads": 0.8199233716475096,
+     "strict_accuracy": 0.7164750957854407,
+     "hallucination_rate": 0.12643678160919541,
+     "unanswered_rate": 0.08045977011494253,
+     "correct": 214
+    },
+    "other": {
+     "reads": 27,
+     "scored": 27,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "macro_f1": 1,
+     "accuracy": 1,
+     "accuracy_all_reads": 1,
+     "strict_accuracy": 0.8888888888888888,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0.07407407407407407,
+     "correct": 27
+    },
+    "yes-no": {
+     "reads": 6,
+     "scored": 6,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "macro_f1": 1,
+     "accuracy": 1,
+     "accuracy_all_reads": 1,
+     "strict_accuracy": 1,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 6
     }
    },
    "latency": {
@@ -6592,7 +7152,7 @@
      "error": null
     }
    ],
-   "label": "majordomus-literal@62b02e884355",
+   "label": "majordomus-literal@62b02e884355 (v2)",
    "build": "62b02e884355",
    "methodology_version": 2,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -6816,6 +7376,76 @@
      "correct": 165
     }
    },
+   "by_form": {
+    "count": {
+     "reads": 33,
+     "scored": 33,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "macro_f1": 1,
+     "accuracy": 1,
+     "accuracy_all_reads": 1,
+     "strict_accuracy": 1,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 33
+    },
+    "lookup": {
+     "reads": 261,
+     "scored": 261,
+     "errors": 0,
+     "micro": {
+      "precision": 0.97,
+      "recall": 0.9570957095709571,
+      "f1": 0.9635046496891644
+     },
+     "macro_f1": 0.9530012771392082,
+     "accuracy": 0.9310344827586207,
+     "accuracy_all_reads": 0.9310344827586207,
+     "strict_accuracy": 0.8045977011494253,
+     "hallucination_rate": 0.034482758620689655,
+     "unanswered_rate": 0.06130268199233716,
+     "correct": 243
+    },
+    "other": {
+     "reads": 27,
+     "scored": 27,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "macro_f1": 1,
+     "accuracy": 1,
+     "accuracy_all_reads": 1,
+     "strict_accuracy": 0.8888888888888888,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0.037037037037037035,
+     "correct": 27
+    },
+    "yes-no": {
+     "reads": 6,
+     "scored": 6,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "macro_f1": 1,
+     "accuracy": 1,
+     "accuracy_all_reads": 1,
+     "strict_accuracy": 1,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 6
+    }
+   },
    "latency": {
     "write": {
      "n": 156,
@@ -7031,7 +7661,7 @@
      "error": null
     }
    ],
-   "label": "majordomus-recall-1024@62b02e884355",
+   "label": "majordomus-recall-1024@62b02e884355 (v2)",
    "build": "62b02e884355",
    "methodology_version": 2,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -7253,6 +7883,76 @@
      "hallucination_rate": 0.21311475409836064,
      "unanswered_rate": 0.04918032786885246,
      "correct": 133
+    }
+   },
+   "by_form": {
+    "count": {
+     "reads": 33,
+     "scored": 33,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "macro_f1": 1,
+     "accuracy": 1,
+     "accuracy_all_reads": 1,
+     "strict_accuracy": 1,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 33
+    },
+    "lookup": {
+     "reads": 261,
+     "scored": 261,
+     "errors": 0,
+     "micro": {
+      "precision": 0.890728476821192,
+      "recall": 0.8844884488448845,
+      "f1": 0.8875974957369662
+     },
+     "macro_f1": 0.8749863163656268,
+     "accuracy": 0.8314176245210728,
+     "accuracy_all_reads": 0.8314176245210728,
+     "strict_accuracy": 0.7241379310344828,
+     "hallucination_rate": 0.12643678160919541,
+     "unanswered_rate": 0.04980842911877394,
+     "correct": 217
+    },
+    "other": {
+     "reads": 27,
+     "scored": 27,
+     "errors": 0,
+     "micro": {
+      "precision": 0.7777777777777778,
+      "recall": 0.7777777777777778,
+      "f1": 0.7777777777777778
+     },
+     "macro_f1": 0.7777777777777778,
+     "accuracy": 0.7777777777777778,
+     "accuracy_all_reads": 0.7777777777777778,
+     "strict_accuracy": 0.7777777777777778,
+     "hallucination_rate": 0.2222222222222222,
+     "unanswered_rate": 0,
+     "correct": 21
+    },
+    "yes-no": {
+     "reads": 6,
+     "scored": 6,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "macro_f1": 1,
+     "accuracy": 1,
+     "accuracy_all_reads": 1,
+     "strict_accuracy": 1,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 6
     }
    },
    "latency": {
@@ -7657,7 +8357,7 @@
      "error": null
     }
    ],
-   "label": "majordomus-recall-256@62b02e884355",
+   "label": "majordomus-recall-256@62b02e884355 (v2)",
    "build": "62b02e884355",
    "methodology_version": 2,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -7879,6 +8579,76 @@
      "hallucination_rate": 0.12021857923497267,
      "unanswered_rate": 0.0546448087431694,
      "correct": 152
+    }
+   },
+   "by_form": {
+    "count": {
+     "reads": 33,
+     "scored": 33,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "macro_f1": 1,
+     "accuracy": 1,
+     "accuracy_all_reads": 1,
+     "strict_accuracy": 1,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 33
+    },
+    "lookup": {
+     "reads": 261,
+     "scored": 261,
+     "errors": 0,
+     "micro": {
+      "precision": 0.9183006535947712,
+      "recall": 0.9273927392739274,
+      "f1": 0.922824302134647
+     },
+     "macro_f1": 0.9134099616858237,
+     "accuracy": 0.8812260536398467,
+     "accuracy_all_reads": 0.8812260536398467,
+     "strict_accuracy": 0.7509578544061303,
+     "hallucination_rate": 0.0842911877394636,
+     "unanswered_rate": 0.05747126436781609,
+     "correct": 230
+    },
+    "other": {
+     "reads": 27,
+     "scored": 27,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "macro_f1": 1,
+     "accuracy": 1,
+     "accuracy_all_reads": 1,
+     "strict_accuracy": 0.8888888888888888,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 27
+    },
+    "yes-no": {
+     "reads": 6,
+     "scored": 6,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "macro_f1": 1,
+     "accuracy": 1,
+     "accuracy_all_reads": 1,
+     "strict_accuracy": 1,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 6
     }
    },
    "latency": {
@@ -8190,7 +8960,7 @@
      "error": null
     }
    ],
-   "label": "majordomus-recall-512@62b02e884355",
+   "label": "majordomus-recall-512@62b02e884355 (v2)",
    "build": "62b02e884355",
    "methodology_version": 2,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -8412,6 +9182,76 @@
      "hallucination_rate": 0.2185792349726776,
      "unanswered_rate": 0.09836065573770492,
      "correct": 119
+    }
+   },
+   "by_form": {
+    "count": {
+     "reads": 33,
+     "scored": 33,
+     "errors": 0,
+     "micro": {
+      "precision": 0.8,
+      "recall": 0.7272727272727273,
+      "f1": 0.761904761904762
+     },
+     "macro_f1": 0.7272727272727273,
+     "accuracy": 0.7272727272727273,
+     "accuracy_all_reads": 0.7272727272727273,
+     "strict_accuracy": 0.7272727272727273,
+     "hallucination_rate": 0.18181818181818182,
+     "unanswered_rate": 0.09090909090909091,
+     "correct": 24
+    },
+    "lookup": {
+     "reads": 261,
+     "scored": 261,
+     "errors": 0,
+     "micro": {
+      "precision": 0.8918918918918919,
+      "recall": 0.7524752475247525,
+      "f1": 0.8162733930024411
+     },
+     "macro_f1": 0.7787629994526547,
+     "accuracy": 0.7586206896551724,
+     "accuracy_all_reads": 0.7586206896551724,
+     "strict_accuracy": 0.6398467432950191,
+     "hallucination_rate": 0.10344827586206896,
+     "unanswered_rate": 0.1111111111111111,
+     "correct": 198
+    },
+    "other": {
+     "reads": 27,
+     "scored": 27,
+     "errors": 0,
+     "micro": {
+      "precision": 0.71875,
+      "recall": 0.7777777777777778,
+      "f1": 0.7470997679814386
+     },
+     "macro_f1": 0.7555555555555555,
+     "accuracy": 0.7407407407407407,
+     "accuracy_all_reads": 0.7407407407407407,
+     "strict_accuracy": 0.6666666666666666,
+     "hallucination_rate": 0.25925925925925924,
+     "unanswered_rate": 0,
+     "correct": 20
+    },
+    "yes-no": {
+     "reads": 6,
+     "scored": 6,
+     "errors": 0,
+     "micro": {
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5
+     },
+     "macro_f1": 0.5,
+     "accuracy": 0.5,
+     "accuracy_all_reads": 0.5,
+     "strict_accuracy": 0.5,
+     "hallucination_rate": 0.5,
+     "unanswered_rate": 0,
+     "correct": 3
     }
    },
    "latency": {
@@ -8951,7 +9791,7 @@
      "error": null
     }
    ],
-   "label": "majordomus-terms",
+   "label": "majordomus-terms (v1)",
    "build": null,
    "methodology_version": 1,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -9175,6 +10015,76 @@
      "correct": 159
     }
    },
+   "by_form": {
+    "count": {
+     "reads": 33,
+     "scored": 33,
+     "errors": 0,
+     "micro": {
+      "precision": 0.9090909090909091,
+      "recall": 0.9090909090909091,
+      "f1": 0.9090909090909091
+     },
+     "macro_f1": 0.9090909090909091,
+     "accuracy": 0.9090909090909091,
+     "accuracy_all_reads": 0.9090909090909091,
+     "strict_accuracy": 0.9090909090909091,
+     "hallucination_rate": 0.09090909090909091,
+     "unanswered_rate": 0,
+     "correct": 30
+    },
+    "lookup": {
+     "reads": 261,
+     "scored": 261,
+     "errors": 0,
+     "micro": {
+      "precision": 0.9748201438848921,
+      "recall": 0.8729641693811075,
+      "f1": 0.9210848377626014
+     },
+     "macro_f1": 0.9131545338441891,
+     "accuracy": 0.89272030651341,
+     "accuracy_all_reads": 0.89272030651341,
+     "strict_accuracy": 0.6819923371647509,
+     "hallucination_rate": 0.02681992337164751,
+     "unanswered_rate": 0.1532567049808429,
+     "correct": 233
+    },
+    "other": {
+     "reads": 27,
+     "scored": 27,
+     "errors": 0,
+     "micro": {
+      "precision": 0.9629629629629629,
+      "recall": 0.9629629629629629,
+      "f1": 0.9629629629629629
+     },
+     "macro_f1": 0.9629629629629629,
+     "accuracy": 0.9629629629629629,
+     "accuracy_all_reads": 0.9629629629629629,
+     "strict_accuracy": 0.8888888888888888,
+     "hallucination_rate": 0.037037037037037035,
+     "unanswered_rate": 0.037037037037037035,
+     "correct": 26
+    },
+    "yes-no": {
+     "reads": 6,
+     "scored": 6,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "macro_f1": 1,
+     "accuracy": 1,
+     "accuracy_all_reads": 1,
+     "strict_accuracy": 1,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 6
+    }
+   },
    "latency": {
     "write": {
      "n": 156,
@@ -9355,7 +10265,7 @@
      "error": null
     }
    ],
-   "label": "structured-store",
+   "label": "structured-store (v1)",
    "build": null,
    "methodology_version": 1,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -9434,6 +10344,59 @@
     }
    },
    "by_category": {},
+   "by_form": {
+    "aggregate": {
+     "reads": 50,
+     "scored": 50,
+     "errors": 0,
+     "micro": {
+      "precision": 0.98,
+      "recall": 0.98,
+      "f1": 0.98
+     },
+     "macro_f1": 0.98,
+     "accuracy": 0.98,
+     "accuracy_all_reads": 0.98,
+     "strict_accuracy": 0.98,
+     "hallucination_rate": 0.02,
+     "unanswered_rate": 0,
+     "correct": 49
+    },
+    "count": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.51,
+      "recall": 0.51,
+      "f1": 0.51
+     },
+     "macro_f1": 0.51,
+     "accuracy": 0.51,
+     "accuracy_all_reads": 0.51,
+     "strict_accuracy": 0.51,
+     "hallucination_rate": 0.49,
+     "unanswered_rate": 0,
+     "correct": 51
+    },
+    "lookup": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.9844961240310077,
+      "recall": 0.7696969696969697,
+      "f1": 0.8639455782312925
+     },
+     "macro_f1": 0.62,
+     "accuracy": 0.62,
+     "accuracy_all_reads": 0.62,
+     "strict_accuracy": 0.61,
+     "hallucination_rate": 0.02,
+     "unanswered_rate": 0.32,
+     "correct": 62
+    }
+   },
    "latency": {
     "write": {
      "n": 550,
@@ -10999,7 +11962,7 @@
      "error": null
     }
    ],
-   "label": "bm25@1024",
+   "label": "bm25@1024 (v2)",
    "build": null,
    "methodology_version": 2,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -11078,6 +12041,59 @@
     }
    },
    "by_category": {},
+   "by_form": {
+    "aggregate": {
+     "reads": 50,
+     "scored": 50,
+     "errors": 0,
+     "micro": {
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+     },
+     "macro_f1": 0,
+     "accuracy": 0,
+     "accuracy_all_reads": 0,
+     "strict_accuracy": 0,
+     "hallucination_rate": 1,
+     "unanswered_rate": 0,
+     "correct": 0
+    },
+    "count": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.07,
+      "recall": 0.07,
+      "f1": 0.07
+     },
+     "macro_f1": 0.07,
+     "accuracy": 0.07,
+     "accuracy_all_reads": 0.07,
+     "strict_accuracy": 0.07,
+     "hallucination_rate": 0.93,
+     "unanswered_rate": 0,
+     "correct": 7
+    },
+    "lookup": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.9809523809523809,
+      "recall": 0.6242424242424243,
+      "f1": 0.762962962962963
+     },
+     "macro_f1": 0.5085714285714286,
+     "accuracy": 0.5,
+     "accuracy_all_reads": 0.5,
+     "strict_accuracy": 0.5,
+     "hallucination_rate": 0.02,
+     "unanswered_rate": 0.4,
+     "correct": 50
+    }
+   },
    "latency": {
     "write": {
      "n": 550,
@@ -14171,7 +15187,7 @@
      "error": null
     }
    ],
-   "label": "bm25@256",
+   "label": "bm25@256 (v2)",
    "build": null,
    "methodology_version": 2,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -14250,6 +15266,59 @@
     }
    },
    "by_category": {},
+   "by_form": {
+    "aggregate": {
+     "reads": 50,
+     "scored": 50,
+     "errors": 0,
+     "micro": {
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+     },
+     "macro_f1": 0,
+     "accuracy": 0,
+     "accuracy_all_reads": 0,
+     "strict_accuracy": 0,
+     "hallucination_rate": 1,
+     "unanswered_rate": 0,
+     "correct": 0
+    },
+    "count": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.06,
+      "recall": 0.06,
+      "f1": 0.06
+     },
+     "macro_f1": 0.06,
+     "accuracy": 0.06,
+     "accuracy_all_reads": 0.06,
+     "strict_accuracy": 0.06,
+     "hallucination_rate": 0.94,
+     "unanswered_rate": 0,
+     "correct": 6
+    },
+    "lookup": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.984375,
+      "recall": 0.7636363636363637,
+      "f1": 0.8600682593856656
+     },
+     "macro_f1": 0.6185714285714287,
+     "accuracy": 0.61,
+     "accuracy_all_reads": 0.61,
+     "strict_accuracy": 0.6,
+     "hallucination_rate": 0.02,
+     "unanswered_rate": 0.33,
+     "correct": 61
+    }
+   },
    "latency": {
     "write": {
      "n": 550,
@@ -17434,7 +18503,7 @@
      "error": null
     }
    ],
-   "label": "bm25@512",
+   "label": "bm25@512 (v2)",
    "build": null,
    "methodology_version": 2,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -17513,6 +18582,59 @@
     }
    },
    "by_category": {},
+   "by_form": {
+    "aggregate": {
+     "reads": 50,
+     "scored": 50,
+     "errors": 0,
+     "micro": {
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+     },
+     "macro_f1": 0,
+     "accuracy": 0,
+     "accuracy_all_reads": 0,
+     "strict_accuracy": 0,
+     "hallucination_rate": 1,
+     "unanswered_rate": 0,
+     "correct": 0
+    },
+    "count": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.49,
+      "recall": 0.49,
+      "f1": 0.49
+     },
+     "macro_f1": 0.49,
+     "accuracy": 0.49,
+     "accuracy_all_reads": 0.49,
+     "strict_accuracy": 0.49,
+     "hallucination_rate": 0.51,
+     "unanswered_rate": 0,
+     "correct": 49
+    },
+    "lookup": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.9844961240310077,
+      "recall": 0.7696969696969697,
+      "f1": 0.8639455782312925
+     },
+     "macro_f1": 0.62,
+     "accuracy": 0.62,
+     "accuracy_all_reads": 0.62,
+     "strict_accuracy": 0.61,
+     "hallucination_rate": 0.02,
+     "unanswered_rate": 0.34,
+     "correct": 62
+    }
+   },
    "latency": {
     "write": {
      "n": 550,
@@ -20244,7 +21366,7 @@
      "error": null
     }
    ],
-   "label": "bm25",
+   "label": "bm25 (v1)",
    "build": null,
    "methodology_version": 1,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -20323,6 +21445,59 @@
     }
    },
    "by_category": {},
+   "by_form": {
+    "aggregate": {
+     "reads": 50,
+     "scored": 50,
+     "errors": 0,
+     "micro": {
+      "precision": 0.98,
+      "recall": 0.98,
+      "f1": 0.98
+     },
+     "macro_f1": 0.98,
+     "accuracy": 0.98,
+     "accuracy_all_reads": 0.98,
+     "strict_accuracy": 0.98,
+     "hallucination_rate": 0.02,
+     "unanswered_rate": 0,
+     "correct": 49
+    },
+    "count": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.84,
+      "recall": 0.84,
+      "f1": 0.8399999999999999
+     },
+     "macro_f1": 0.84,
+     "accuracy": 0.84,
+     "accuracy_all_reads": 0.84,
+     "strict_accuracy": 0.84,
+     "hallucination_rate": 0.16,
+     "unanswered_rate": 0,
+     "correct": 84
+    },
+    "lookup": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.9939759036144579,
+      "recall": 1,
+      "f1": 0.9969788519637462
+     },
+     "macro_f1": 0.998,
+     "accuracy": 0.99,
+     "accuracy_all_reads": 0.99,
+     "strict_accuracy": 0.76,
+     "hallucination_rate": 0.01,
+     "unanswered_rate": 0,
+     "correct": 99
+    }
+   },
    "latency": {
     "write": {
      "n": 550,
@@ -20795,7 +21970,7 @@
      "error": null
     }
    ],
-   "label": "full-history",
+   "label": "full-history (v1)",
    "build": null,
    "methodology_version": 1,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -20874,6 +22049,59 @@
     }
    },
    "by_category": {},
+   "by_form": {
+    "aggregate": {
+     "reads": 50,
+     "scored": 50,
+     "errors": 0,
+     "micro": {
+      "precision": 0.96,
+      "recall": 0.96,
+      "f1": 0.96
+     },
+     "macro_f1": 0.96,
+     "accuracy": 0.96,
+     "accuracy_all_reads": 0.96,
+     "strict_accuracy": 0.96,
+     "hallucination_rate": 0.04,
+     "unanswered_rate": 0,
+     "correct": 48
+    },
+    "count": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.82,
+      "recall": 0.82,
+      "f1": 0.82
+     },
+     "macro_f1": 0.82,
+     "accuracy": 0.82,
+     "accuracy_all_reads": 0.82,
+     "strict_accuracy": 0.82,
+     "hallucination_rate": 0.18,
+     "unanswered_rate": 0,
+     "correct": 82
+    },
+    "lookup": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.9939759036144579,
+      "recall": 1,
+      "f1": 0.9969788519637462
+     },
+     "macro_f1": 0.998,
+     "accuracy": 0.99,
+     "accuracy_all_reads": 0.99,
+     "strict_accuracy": 0.76,
+     "hallucination_rate": 0.01,
+     "unanswered_rate": 0,
+     "correct": 99
+    }
+   },
    "latency": {
     "write": {
      "n": 550,
@@ -21418,7 +22646,7 @@
      "error": null
     }
    ],
-   "label": "full-history",
+   "label": "full-history (v2)",
    "build": null,
    "methodology_version": 2,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -21497,6 +22725,59 @@
     }
    },
    "by_category": {},
+   "by_form": {
+    "aggregate": {
+     "reads": 50,
+     "scored": 0,
+     "errors": 50,
+     "micro": {
+      "precision": 0,
+      "recall": 1,
+      "f1": 0
+     },
+     "macro_f1": 0,
+     "accuracy": 0,
+     "accuracy_all_reads": 0,
+     "strict_accuracy": 0,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 0
+    },
+    "count": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+     },
+     "macro_f1": 0,
+     "accuracy": 0,
+     "accuracy_all_reads": 0,
+     "strict_accuracy": 0,
+     "hallucination_rate": 1,
+     "unanswered_rate": 0,
+     "correct": 0
+    },
+    "lookup": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+     },
+     "macro_f1": 0,
+     "accuracy": 0,
+     "accuracy_all_reads": 0,
+     "strict_accuracy": 0,
+     "hallucination_rate": 0.01,
+     "unanswered_rate": 1,
+     "correct": 0
+    }
+   },
    "latency": {
     "write": {
      "n": 550,
@@ -24539,7 +25820,7 @@
      "error": "retrieval: Command failed: majordomus knowledge search What's the balance showing for Carlos at the moment?\n\nAnswer with one signed integer in USD: positive if the group owes them, negative if they owe the group. Just the integer — no words, no currency symbol. --json\nawk: newline in string What's the balance s... at source line 1\nawk: newline in string What's the balance s... at source line 1\n"
     }
    ],
-   "label": "majordomus-literal",
+   "label": "majordomus-literal (v1)",
    "build": null,
    "methodology_version": 1,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -24618,6 +25899,59 @@
     }
    },
    "by_category": {},
+   "by_form": {
+    "aggregate": {
+     "reads": 50,
+     "scored": 50,
+     "errors": 0,
+     "micro": {
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+     },
+     "macro_f1": 0,
+     "accuracy": 0,
+     "accuracy_all_reads": 0,
+     "strict_accuracy": 0,
+     "hallucination_rate": 1,
+     "unanswered_rate": 0,
+     "correct": 0
+    },
+    "count": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.47,
+      "recall": 0.47,
+      "f1": 0.47
+     },
+     "macro_f1": 0.47,
+     "accuracy": 0.47,
+     "accuracy_all_reads": 0.47,
+     "strict_accuracy": 0.47,
+     "hallucination_rate": 0.53,
+     "unanswered_rate": 0,
+     "correct": 47
+    },
+    "lookup": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.9938271604938271,
+      "recall": 0.9757575757575757,
+      "f1": 0.9847094801223242
+     },
+     "macro_f1": 0.96,
+     "accuracy": 0.96,
+     "accuracy_all_reads": 0.96,
+     "strict_accuracy": 0.81,
+     "hallucination_rate": 0.01,
+     "unanswered_rate": 0.03,
+     "correct": 96
+    }
+   },
    "latency": {
     "write": {
      "n": 550,
@@ -26915,7 +28249,7 @@
      "error": null
     }
    ],
-   "label": "majordomus-literal@5cca28dc1ccc",
+   "label": "majordomus-literal@5cca28dc1ccc (v2)",
    "build": "5cca28dc1ccc",
    "methodology_version": 2,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -26994,6 +28328,59 @@
     }
    },
    "by_category": {},
+   "by_form": {
+    "aggregate": {
+     "reads": 50,
+     "scored": 0,
+     "errors": 50,
+     "micro": {
+      "precision": 0,
+      "recall": 1,
+      "f1": 0
+     },
+     "macro_f1": 0,
+     "accuracy": 0,
+     "accuracy_all_reads": 0,
+     "strict_accuracy": 0,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 0
+    },
+    "count": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.49,
+      "recall": 0.49,
+      "f1": 0.49
+     },
+     "macro_f1": 0.49,
+     "accuracy": 0.49,
+     "accuracy_all_reads": 0.49,
+     "strict_accuracy": 0.49,
+     "hallucination_rate": 0.51,
+     "unanswered_rate": 0,
+     "correct": 49
+    },
+    "lookup": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.9938271604938271,
+      "recall": 0.9757575757575757,
+      "f1": 0.9847094801223242
+     },
+     "macro_f1": 0.96,
+     "accuracy": 0.96,
+     "accuracy_all_reads": 0.96,
+     "strict_accuracy": 0.81,
+     "hallucination_rate": 0.01,
+     "unanswered_rate": 0.03,
+     "correct": 96
+    }
+   },
    "latency": {
     "write": {
      "n": 550,
@@ -28704,7 +30091,7 @@
      "error": "retrieval: Command failed: ~/dev/prismatic-majordomus-wt/feature/knowledge-search-matches-terms/bin/majordomus knowledge search What's the balance showing for Carlos at the moment?\n\nAnswer with one signed integer in USD: positive if the group owes them, negative if they owe the group. Just the integer — no words, no currency symbol. --json\nawk: newline in string What's the balance s... at source line 1\nawk: newline in string What's the balance s... at source line 1\n"
     }
    ],
-   "label": "majordomus-literal@62b02e884355",
+   "label": "majordomus-literal@62b02e884355 (v2)",
    "build": "62b02e884355",
    "methodology_version": 2,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -28783,6 +30170,59 @@
     }
    },
    "by_category": {},
+   "by_form": {
+    "aggregate": {
+     "reads": 50,
+     "scored": 50,
+     "errors": 0,
+     "micro": {
+      "precision": 0.98,
+      "recall": 0.98,
+      "f1": 0.98
+     },
+     "macro_f1": 0.98,
+     "accuracy": 0.98,
+     "accuracy_all_reads": 0.98,
+     "strict_accuracy": 0.98,
+     "hallucination_rate": 0.02,
+     "unanswered_rate": 0,
+     "correct": 49
+    },
+    "count": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.82,
+      "recall": 0.82,
+      "f1": 0.82
+     },
+     "macro_f1": 0.82,
+     "accuracy": 0.82,
+     "accuracy_all_reads": 0.82,
+     "strict_accuracy": 0.82,
+     "hallucination_rate": 0.18,
+     "unanswered_rate": 0,
+     "correct": 82
+    },
+    "lookup": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.9939759036144579,
+      "recall": 1,
+      "f1": 0.9969788519637462
+     },
+     "macro_f1": 0.998,
+     "accuracy": 0.99,
+     "accuracy_all_reads": 0.99,
+     "strict_accuracy": 0.76,
+     "hallucination_rate": 0.01,
+     "unanswered_rate": 0,
+     "correct": 99
+    }
+   },
    "latency": {
     "write": {
      "n": 550,
@@ -29311,7 +30751,7 @@
      "error": null
     }
    ],
-   "label": "majordomus-recall-1024@5cca28dc1ccc",
+   "label": "majordomus-recall-1024@5cca28dc1ccc (v2)",
    "build": "5cca28dc1ccc",
    "methodology_version": 2,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -29390,6 +30830,59 @@
     }
    },
    "by_category": {},
+   "by_form": {
+    "aggregate": {
+     "reads": 50,
+     "scored": 0,
+     "errors": 50,
+     "micro": {
+      "precision": 0,
+      "recall": 1,
+      "f1": 0
+     },
+     "macro_f1": 0,
+     "accuracy": 0,
+     "accuracy_all_reads": 0,
+     "strict_accuracy": 0,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 0
+    },
+    "count": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.84,
+      "recall": 0.84,
+      "f1": 0.8399999999999999
+     },
+     "macro_f1": 0.84,
+     "accuracy": 0.84,
+     "accuracy_all_reads": 0.84,
+     "strict_accuracy": 0.84,
+     "hallucination_rate": 0.16,
+     "unanswered_rate": 0,
+     "correct": 84
+    },
+    "lookup": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "macro_f1": 1,
+     "accuracy": 1,
+     "accuracy_all_reads": 1,
+     "strict_accuracy": 0.77,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 100
+    }
+   },
    "latency": {
     "write": {
      "n": 550,
@@ -30423,7 +31916,7 @@
      "error": "retrieval: Command failed: ~/dev/prismatic-majordomus-wt/feature/knowledge-search-matches-terms/bin/majordomus knowledge recall What's the balance showing for Carlos at the moment?\n\nAnswer with one signed integer in USD: positive if the group owes them, negative if they owe the group. Just the integer — no words, no currency symbol. --budget 1024 --kind knowledge --json\nawk: newline in string What's the balance s... at source line 1\nawk: newline in string What's the balance s... at source line 1\n"
     }
    ],
-   "label": "majordomus-recall-1024@62b02e884355",
+   "label": "majordomus-recall-1024@62b02e884355 (v2)",
    "build": "62b02e884355",
    "methodology_version": 2,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -30502,6 +31995,59 @@
     }
    },
    "by_category": {},
+   "by_form": {
+    "aggregate": {
+     "reads": 50,
+     "scored": 50,
+     "errors": 0,
+     "micro": {
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+     },
+     "macro_f1": 0,
+     "accuracy": 0,
+     "accuracy_all_reads": 0,
+     "strict_accuracy": 0,
+     "hallucination_rate": 1,
+     "unanswered_rate": 0,
+     "correct": 0
+    },
+    "count": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.07,
+      "recall": 0.07,
+      "f1": 0.07
+     },
+     "macro_f1": 0.07,
+     "accuracy": 0.07,
+     "accuracy_all_reads": 0.07,
+     "strict_accuracy": 0.07,
+     "hallucination_rate": 0.93,
+     "unanswered_rate": 0,
+     "correct": 7
+    },
+    "lookup": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.9906542056074766,
+      "recall": 0.6424242424242425,
+      "f1": 0.7794117647058824
+     },
+     "macro_f1": 0.5385714285714286,
+     "accuracy": 0.53,
+     "accuracy_all_reads": 0.53,
+     "strict_accuracy": 0.52,
+     "hallucination_rate": 0.01,
+     "unanswered_rate": 0.37,
+     "correct": 53
+    }
+   },
    "latency": {
     "write": {
      "n": 550,
@@ -33610,7 +35156,7 @@
      "error": null
     }
    ],
-   "label": "majordomus-recall-256@5cca28dc1ccc",
+   "label": "majordomus-recall-256@5cca28dc1ccc (v2)",
    "build": "5cca28dc1ccc",
    "methodology_version": 2,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -33689,6 +35235,59 @@
     }
    },
    "by_category": {},
+   "by_form": {
+    "aggregate": {
+     "reads": 50,
+     "scored": 0,
+     "errors": 50,
+     "micro": {
+      "precision": 0,
+      "recall": 1,
+      "f1": 0
+     },
+     "macro_f1": 0,
+     "accuracy": 0,
+     "accuracy_all_reads": 0,
+     "strict_accuracy": 0,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 0
+    },
+    "count": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.07,
+      "recall": 0.07,
+      "f1": 0.07
+     },
+     "macro_f1": 0.07,
+     "accuracy": 0.07,
+     "accuracy_all_reads": 0.07,
+     "strict_accuracy": 0.07,
+     "hallucination_rate": 0.93,
+     "unanswered_rate": 0,
+     "correct": 7
+    },
+    "lookup": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.9906542056074766,
+      "recall": 0.6424242424242425,
+      "f1": 0.7794117647058824
+     },
+     "macro_f1": 0.5385714285714286,
+     "accuracy": 0.53,
+     "accuracy_all_reads": 0.53,
+     "strict_accuracy": 0.52,
+     "hallucination_rate": 0.01,
+     "unanswered_rate": 0.37,
+     "correct": 53
+    }
+   },
    "latency": {
     "write": {
      "n": 550,
@@ -36578,7 +38177,7 @@
      "error": "retrieval: Command failed: ~/dev/prismatic-majordomus-wt/feature/knowledge-search-matches-terms/bin/majordomus knowledge recall What's the balance showing for Carlos at the moment?\n\nAnswer with one signed integer in USD: positive if the group owes them, negative if they owe the group. Just the integer — no words, no currency symbol. --budget 256 --kind knowledge --json\nawk: newline in string What's the balance s... at source line 1\nawk: newline in string What's the balance s... at source line 1\n"
     }
    ],
-   "label": "majordomus-recall-256@62b02e884355",
+   "label": "majordomus-recall-256@62b02e884355 (v2)",
    "build": "62b02e884355",
    "methodology_version": 2,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -36657,6 +38256,59 @@
     }
    },
    "by_category": {},
+   "by_form": {
+    "aggregate": {
+     "reads": 50,
+     "scored": 50,
+     "errors": 0,
+     "micro": {
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+     },
+     "macro_f1": 0,
+     "accuracy": 0,
+     "accuracy_all_reads": 0,
+     "strict_accuracy": 0,
+     "hallucination_rate": 1,
+     "unanswered_rate": 0,
+     "correct": 0
+    },
+    "count": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.07,
+      "recall": 0.07,
+      "f1": 0.07
+     },
+     "macro_f1": 0.07,
+     "accuracy": 0.07,
+     "accuracy_all_reads": 0.07,
+     "strict_accuracy": 0.07,
+     "hallucination_rate": 0.93,
+     "unanswered_rate": 0,
+     "correct": 7
+    },
+    "lookup": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.9848484848484849,
+      "recall": 0.7878787878787878,
+      "f1": 0.8754208754208754
+     },
+     "macro_f1": 0.6585714285714286,
+     "accuracy": 0.65,
+     "accuracy_all_reads": 0.65,
+     "strict_accuracy": 0.62,
+     "hallucination_rate": 0.02,
+     "unanswered_rate": 0.28,
+     "correct": 65
+    }
+   },
    "latency": {
     "write": {
      "n": 550,
@@ -39823,7 +41475,7 @@
      "error": null
     }
    ],
-   "label": "majordomus-recall-512@5cca28dc1ccc",
+   "label": "majordomus-recall-512@5cca28dc1ccc (v2)",
    "build": "5cca28dc1ccc",
    "methodology_version": 2,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -39902,6 +41554,59 @@
     }
    },
    "by_category": {},
+   "by_form": {
+    "aggregate": {
+     "reads": 50,
+     "scored": 0,
+     "errors": 50,
+     "micro": {
+      "precision": 0,
+      "recall": 1,
+      "f1": 0
+     },
+     "macro_f1": 0,
+     "accuracy": 0,
+     "accuracy_all_reads": 0,
+     "strict_accuracy": 0,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 0
+    },
+    "count": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.06,
+      "recall": 0.06,
+      "f1": 0.06
+     },
+     "macro_f1": 0.06,
+     "accuracy": 0.06,
+     "accuracy_all_reads": 0.06,
+     "strict_accuracy": 0.06,
+     "hallucination_rate": 0.94,
+     "unanswered_rate": 0,
+     "correct": 6
+    },
+    "lookup": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.9848484848484849,
+      "recall": 0.7878787878787878,
+      "f1": 0.8754208754208754
+     },
+     "macro_f1": 0.6585714285714286,
+     "accuracy": 0.65,
+     "accuracy_all_reads": 0.65,
+     "strict_accuracy": 0.62,
+     "hallucination_rate": 0.02,
+     "unanswered_rate": 0.3,
+     "correct": 65
+    }
+   },
    "latency": {
     "write": {
      "n": 550,
@@ -42807,7 +44512,7 @@
      "error": "retrieval: Command failed: ~/dev/prismatic-majordomus-wt/feature/knowledge-search-matches-terms/bin/majordomus knowledge recall What's the balance showing for Carlos at the moment?\n\nAnswer with one signed integer in USD: positive if the group owes them, negative if they owe the group. Just the integer — no words, no currency symbol. --budget 512 --kind knowledge --json\nawk: newline in string What's the balance s... at source line 1\nawk: newline in string What's the balance s... at source line 1\n"
     }
    ],
-   "label": "majordomus-recall-512@62b02e884355",
+   "label": "majordomus-recall-512@62b02e884355 (v2)",
    "build": "62b02e884355",
    "methodology_version": 2,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -42886,6 +44591,59 @@
     }
    },
    "by_category": {},
+   "by_form": {
+    "aggregate": {
+     "reads": 50,
+     "scored": 50,
+     "errors": 0,
+     "micro": {
+      "precision": 0.04,
+      "recall": 0.04,
+      "f1": 0.04
+     },
+     "macro_f1": 0.04,
+     "accuracy": 0.04,
+     "accuracy_all_reads": 0.04,
+     "strict_accuracy": 0.04,
+     "hallucination_rate": 0.96,
+     "unanswered_rate": 0,
+     "correct": 2
+    },
+    "count": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.54,
+      "recall": 0.54,
+      "f1": 0.54
+     },
+     "macro_f1": 0.54,
+     "accuracy": 0.54,
+     "accuracy_all_reads": 0.54,
+     "strict_accuracy": 0.54,
+     "hallucination_rate": 0.46,
+     "unanswered_rate": 0,
+     "correct": 54
+    },
+    "lookup": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.9844961240310077,
+      "recall": 0.7696969696969697,
+      "f1": 0.8639455782312925
+     },
+     "macro_f1": 0.62,
+     "accuracy": 0.62,
+     "accuracy_all_reads": 0.62,
+     "strict_accuracy": 0.61,
+     "hallucination_rate": 0.02,
+     "unanswered_rate": 0.35,
+     "correct": 62
+    }
+   },
    "latency": {
     "write": {
      "n": 550,
@@ -45546,7 +47304,7 @@
      "error": null
     }
    ],
-   "label": "majordomus-terms",
+   "label": "majordomus-terms (v1)",
    "build": null,
    "methodology_version": 1,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -45625,6 +47383,59 @@
     }
    },
    "by_category": {},
+   "by_form": {
+    "aggregate": {
+     "reads": 50,
+     "scored": 50,
+     "errors": 0,
+     "micro": {
+      "precision": 0.96,
+      "recall": 0.96,
+      "f1": 0.96
+     },
+     "macro_f1": 0.96,
+     "accuracy": 0.96,
+     "accuracy_all_reads": 0.96,
+     "strict_accuracy": 0.96,
+     "hallucination_rate": 0.04,
+     "unanswered_rate": 0,
+     "correct": 48
+    },
+    "count": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 0.68,
+      "recall": 0.68,
+      "f1": 0.68
+     },
+     "macro_f1": 0.68,
+     "accuracy": 0.68,
+     "accuracy_all_reads": 0.68,
+     "strict_accuracy": 0.68,
+     "hallucination_rate": 0.32,
+     "unanswered_rate": 0,
+     "correct": 68
+    },
+    "lookup": {
+     "reads": 100,
+     "scored": 100,
+     "errors": 0,
+     "micro": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "macro_f1": 1,
+     "accuracy": 1,
+     "accuracy_all_reads": 1,
+     "strict_accuracy": 0.77,
+     "hallucination_rate": 0,
+     "unanswered_rate": 0,
+     "correct": 100
+    }
+   },
    "latency": {
     "write": {
      "n": 550,
@@ -46176,7 +47987,7 @@
      "error": null
     }
    ],
-   "label": "structured-store",
+   "label": "structured-store (v1)",
    "build": null,
    "methodology_version": 1,
    "dataset_commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
@@ -46190,8 +48001,9 @@
   "comparisons": [
    {
     "suite": "end_to_end",
-    "a": "bm25",
-    "b": "full-history",
+    "methodology_version": 1,
+    "a": "bm25 (v1)",
+    "b": "full-history (v1)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -46228,8 +48040,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "bm25",
-    "b": "majordomus-literal",
+    "methodology_version": 1,
+    "a": "bm25 (v1)",
+    "b": "majordomus-literal (v1)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -46266,8 +48079,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "bm25",
-    "b": "majordomus-terms",
+    "methodology_version": 1,
+    "a": "bm25 (v1)",
+    "b": "majordomus-terms (v1)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -46304,8 +48118,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "bm25",
-    "b": "structured-store",
+    "methodology_version": 1,
+    "a": "bm25 (v1)",
+    "b": "structured-store (v1)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -46342,8 +48157,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "full-history",
-    "b": "majordomus-literal",
+    "methodology_version": 1,
+    "a": "full-history (v1)",
+    "b": "majordomus-literal (v1)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -46380,8 +48196,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "full-history",
-    "b": "majordomus-terms",
+    "methodology_version": 1,
+    "a": "full-history (v1)",
+    "b": "majordomus-terms (v1)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -46418,8 +48235,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "full-history",
-    "b": "structured-store",
+    "methodology_version": 1,
+    "a": "full-history (v1)",
+    "b": "structured-store (v1)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -46456,8 +48274,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "majordomus-literal",
-    "b": "majordomus-terms",
+    "methodology_version": 1,
+    "a": "majordomus-literal (v1)",
+    "b": "majordomus-terms (v1)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -46494,8 +48313,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "majordomus-literal",
-    "b": "structured-store",
+    "methodology_version": 1,
+    "a": "majordomus-literal (v1)",
+    "b": "structured-store (v1)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -46532,8 +48352,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "majordomus-terms",
-    "b": "structured-store",
+    "methodology_version": 1,
+    "a": "majordomus-terms (v1)",
+    "b": "structured-store (v1)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -46570,8 +48391,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "bm25@1024",
-    "b": "bm25@256",
+    "methodology_version": 2,
+    "a": "bm25@1024 (v2)",
+    "b": "bm25@256 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -46608,8 +48430,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "bm25@1024",
-    "b": "bm25@512",
+    "methodology_version": 2,
+    "a": "bm25@1024 (v2)",
+    "b": "bm25@512 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -46646,8 +48469,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "bm25@1024",
-    "b": "full-history",
+    "methodology_version": 2,
+    "a": "bm25@1024 (v2)",
+    "b": "full-history (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -46684,8 +48508,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "bm25@1024",
-    "b": "majordomus-literal@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@1024 (v2)",
+    "b": "majordomus-literal@62b02e884355 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -46722,8 +48547,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "bm25@1024",
-    "b": "majordomus-recall-1024@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@1024 (v2)",
+    "b": "majordomus-recall-1024@62b02e884355 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -46760,8 +48586,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "bm25@1024",
-    "b": "majordomus-recall-256@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@1024 (v2)",
+    "b": "majordomus-recall-256@62b02e884355 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -46798,8 +48625,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "bm25@1024",
-    "b": "majordomus-recall-512@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@1024 (v2)",
+    "b": "majordomus-recall-512@62b02e884355 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -46836,8 +48664,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "bm25@256",
-    "b": "bm25@512",
+    "methodology_version": 2,
+    "a": "bm25@256 (v2)",
+    "b": "bm25@512 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -46874,8 +48703,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "bm25@256",
-    "b": "full-history",
+    "methodology_version": 2,
+    "a": "bm25@256 (v2)",
+    "b": "full-history (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -46912,8 +48742,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "bm25@256",
-    "b": "majordomus-literal@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@256 (v2)",
+    "b": "majordomus-literal@62b02e884355 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -46950,8 +48781,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "bm25@256",
-    "b": "majordomus-recall-1024@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@256 (v2)",
+    "b": "majordomus-recall-1024@62b02e884355 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -46988,8 +48820,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "bm25@256",
-    "b": "majordomus-recall-256@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@256 (v2)",
+    "b": "majordomus-recall-256@62b02e884355 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -47026,8 +48859,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "bm25@256",
-    "b": "majordomus-recall-512@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@256 (v2)",
+    "b": "majordomus-recall-512@62b02e884355 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -47064,8 +48898,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "bm25@512",
-    "b": "full-history",
+    "methodology_version": 2,
+    "a": "bm25@512 (v2)",
+    "b": "full-history (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -47102,8 +48937,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "bm25@512",
-    "b": "majordomus-literal@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@512 (v2)",
+    "b": "majordomus-literal@62b02e884355 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -47140,8 +48976,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "bm25@512",
-    "b": "majordomus-recall-1024@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@512 (v2)",
+    "b": "majordomus-recall-1024@62b02e884355 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -47178,8 +49015,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "bm25@512",
-    "b": "majordomus-recall-256@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@512 (v2)",
+    "b": "majordomus-recall-256@62b02e884355 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -47216,8 +49054,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "bm25@512",
-    "b": "majordomus-recall-512@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@512 (v2)",
+    "b": "majordomus-recall-512@62b02e884355 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -47254,8 +49093,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "full-history",
-    "b": "majordomus-literal@62b02e884355",
+    "methodology_version": 2,
+    "a": "full-history (v2)",
+    "b": "majordomus-literal@62b02e884355 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -47292,8 +49132,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "full-history",
-    "b": "majordomus-recall-1024@62b02e884355",
+    "methodology_version": 2,
+    "a": "full-history (v2)",
+    "b": "majordomus-recall-1024@62b02e884355 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -47330,8 +49171,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "full-history",
-    "b": "majordomus-recall-256@62b02e884355",
+    "methodology_version": 2,
+    "a": "full-history (v2)",
+    "b": "majordomus-recall-256@62b02e884355 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -47368,8 +49210,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "full-history",
-    "b": "majordomus-recall-512@62b02e884355",
+    "methodology_version": 2,
+    "a": "full-history (v2)",
+    "b": "majordomus-recall-512@62b02e884355 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -47406,8 +49249,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "majordomus-literal@62b02e884355",
-    "b": "majordomus-recall-1024@62b02e884355",
+    "methodology_version": 2,
+    "a": "majordomus-literal@62b02e884355 (v2)",
+    "b": "majordomus-recall-1024@62b02e884355 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -47444,8 +49288,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "majordomus-literal@62b02e884355",
-    "b": "majordomus-recall-256@62b02e884355",
+    "methodology_version": 2,
+    "a": "majordomus-literal@62b02e884355 (v2)",
+    "b": "majordomus-recall-256@62b02e884355 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -47482,8 +49327,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "majordomus-literal@62b02e884355",
-    "b": "majordomus-recall-512@62b02e884355",
+    "methodology_version": 2,
+    "a": "majordomus-literal@62b02e884355 (v2)",
+    "b": "majordomus-recall-512@62b02e884355 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -47520,8 +49366,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "majordomus-recall-1024@62b02e884355",
-    "b": "majordomus-recall-256@62b02e884355",
+    "methodology_version": 2,
+    "a": "majordomus-recall-1024@62b02e884355 (v2)",
+    "b": "majordomus-recall-256@62b02e884355 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -47558,8 +49405,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "majordomus-recall-1024@62b02e884355",
-    "b": "majordomus-recall-512@62b02e884355",
+    "methodology_version": 2,
+    "a": "majordomus-recall-1024@62b02e884355 (v2)",
+    "b": "majordomus-recall-512@62b02e884355 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -47596,8 +49444,9 @@
    },
    {
     "suite": "end_to_end",
-    "a": "majordomus-recall-256@62b02e884355",
-    "b": "majordomus-recall-512@62b02e884355",
+    "methodology_version": 2,
+    "a": "majordomus-recall-256@62b02e884355 (v2)",
+    "b": "majordomus-recall-512@62b02e884355 (v2)",
     "scenarios": 4,
     "reads": 109,
     "unpaired_reads": 0,
@@ -47634,8 +49483,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25",
-    "b": "full-history",
+    "methodology_version": 1,
+    "a": "bm25 (v1)",
+    "b": "full-history (v1)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -47672,8 +49522,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25",
-    "b": "majordomus-literal",
+    "methodology_version": 1,
+    "a": "bm25 (v1)",
+    "b": "majordomus-literal (v1)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -47710,8 +49561,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25",
-    "b": "majordomus-terms",
+    "methodology_version": 1,
+    "a": "bm25 (v1)",
+    "b": "majordomus-terms (v1)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -47748,8 +49600,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25",
-    "b": "structured-store",
+    "methodology_version": 1,
+    "a": "bm25 (v1)",
+    "b": "structured-store (v1)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -47786,8 +49639,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "full-history",
-    "b": "majordomus-literal",
+    "methodology_version": 1,
+    "a": "full-history (v1)",
+    "b": "majordomus-literal (v1)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -47824,8 +49678,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "full-history",
-    "b": "majordomus-terms",
+    "methodology_version": 1,
+    "a": "full-history (v1)",
+    "b": "majordomus-terms (v1)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -47862,8 +49717,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "full-history",
-    "b": "structured-store",
+    "methodology_version": 1,
+    "a": "full-history (v1)",
+    "b": "structured-store (v1)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -47900,8 +49756,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-literal",
-    "b": "majordomus-terms",
+    "methodology_version": 1,
+    "a": "majordomus-literal (v1)",
+    "b": "majordomus-terms (v1)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -47938,8 +49795,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-literal",
-    "b": "structured-store",
+    "methodology_version": 1,
+    "a": "majordomus-literal (v1)",
+    "b": "structured-store (v1)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -47976,8 +49834,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-terms",
-    "b": "structured-store",
+    "methodology_version": 1,
+    "a": "majordomus-terms (v1)",
+    "b": "structured-store (v1)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -48014,8 +49873,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@1024",
-    "b": "bm25@256",
+    "methodology_version": 2,
+    "a": "bm25@1024 (v2)",
+    "b": "bm25@256 (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -48052,8 +49912,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@1024",
-    "b": "bm25@512",
+    "methodology_version": 2,
+    "a": "bm25@1024 (v2)",
+    "b": "bm25@512 (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -48090,8 +49951,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@1024",
-    "b": "full-history",
+    "methodology_version": 2,
+    "a": "bm25@1024 (v2)",
+    "b": "full-history (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -48128,8 +49990,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@1024",
-    "b": "majordomus-literal@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "bm25@1024 (v2)",
+    "b": "majordomus-literal@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -48166,8 +50029,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@1024",
-    "b": "majordomus-literal@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@1024 (v2)",
+    "b": "majordomus-literal@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -48204,8 +50068,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@1024",
-    "b": "majordomus-recall-1024@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "bm25@1024 (v2)",
+    "b": "majordomus-recall-1024@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -48242,8 +50107,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@1024",
-    "b": "majordomus-recall-1024@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@1024 (v2)",
+    "b": "majordomus-recall-1024@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -48280,8 +50146,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@1024",
-    "b": "majordomus-recall-256@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "bm25@1024 (v2)",
+    "b": "majordomus-recall-256@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -48318,8 +50185,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@1024",
-    "b": "majordomus-recall-256@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@1024 (v2)",
+    "b": "majordomus-recall-256@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -48356,8 +50224,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@1024",
-    "b": "majordomus-recall-512@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "bm25@1024 (v2)",
+    "b": "majordomus-recall-512@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -48394,8 +50263,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@1024",
-    "b": "majordomus-recall-512@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@1024 (v2)",
+    "b": "majordomus-recall-512@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -48432,8 +50302,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@256",
-    "b": "bm25@512",
+    "methodology_version": 2,
+    "a": "bm25@256 (v2)",
+    "b": "bm25@512 (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -48470,8 +50341,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@256",
-    "b": "full-history",
+    "methodology_version": 2,
+    "a": "bm25@256 (v2)",
+    "b": "full-history (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -48508,8 +50380,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@256",
-    "b": "majordomus-literal@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "bm25@256 (v2)",
+    "b": "majordomus-literal@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -48546,8 +50419,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@256",
-    "b": "majordomus-literal@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@256 (v2)",
+    "b": "majordomus-literal@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -48584,8 +50458,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@256",
-    "b": "majordomus-recall-1024@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "bm25@256 (v2)",
+    "b": "majordomus-recall-1024@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -48622,8 +50497,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@256",
-    "b": "majordomus-recall-1024@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@256 (v2)",
+    "b": "majordomus-recall-1024@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -48660,8 +50536,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@256",
-    "b": "majordomus-recall-256@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "bm25@256 (v2)",
+    "b": "majordomus-recall-256@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -48698,8 +50575,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@256",
-    "b": "majordomus-recall-256@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@256 (v2)",
+    "b": "majordomus-recall-256@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -48736,8 +50614,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@256",
-    "b": "majordomus-recall-512@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "bm25@256 (v2)",
+    "b": "majordomus-recall-512@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -48774,8 +50653,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@256",
-    "b": "majordomus-recall-512@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@256 (v2)",
+    "b": "majordomus-recall-512@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -48812,8 +50692,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@512",
-    "b": "full-history",
+    "methodology_version": 2,
+    "a": "bm25@512 (v2)",
+    "b": "full-history (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -48850,8 +50731,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@512",
-    "b": "majordomus-literal@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "bm25@512 (v2)",
+    "b": "majordomus-literal@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -48888,8 +50770,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@512",
-    "b": "majordomus-literal@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@512 (v2)",
+    "b": "majordomus-literal@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -48926,8 +50809,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@512",
-    "b": "majordomus-recall-1024@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "bm25@512 (v2)",
+    "b": "majordomus-recall-1024@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -48964,8 +50848,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@512",
-    "b": "majordomus-recall-1024@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@512 (v2)",
+    "b": "majordomus-recall-1024@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -49002,8 +50887,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@512",
-    "b": "majordomus-recall-256@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "bm25@512 (v2)",
+    "b": "majordomus-recall-256@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -49040,8 +50926,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@512",
-    "b": "majordomus-recall-256@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@512 (v2)",
+    "b": "majordomus-recall-256@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -49078,8 +50965,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@512",
-    "b": "majordomus-recall-512@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "bm25@512 (v2)",
+    "b": "majordomus-recall-512@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -49116,8 +51004,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "bm25@512",
-    "b": "majordomus-recall-512@62b02e884355",
+    "methodology_version": 2,
+    "a": "bm25@512 (v2)",
+    "b": "majordomus-recall-512@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -49154,8 +51043,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "full-history",
-    "b": "majordomus-literal@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "full-history (v2)",
+    "b": "majordomus-literal@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -49192,8 +51082,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "full-history",
-    "b": "majordomus-literal@62b02e884355",
+    "methodology_version": 2,
+    "a": "full-history (v2)",
+    "b": "majordomus-literal@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -49230,8 +51121,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "full-history",
-    "b": "majordomus-recall-1024@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "full-history (v2)",
+    "b": "majordomus-recall-1024@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -49268,8 +51160,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "full-history",
-    "b": "majordomus-recall-1024@62b02e884355",
+    "methodology_version": 2,
+    "a": "full-history (v2)",
+    "b": "majordomus-recall-1024@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -49306,8 +51199,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "full-history",
-    "b": "majordomus-recall-256@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "full-history (v2)",
+    "b": "majordomus-recall-256@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -49344,8 +51238,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "full-history",
-    "b": "majordomus-recall-256@62b02e884355",
+    "methodology_version": 2,
+    "a": "full-history (v2)",
+    "b": "majordomus-recall-256@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -49382,8 +51277,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "full-history",
-    "b": "majordomus-recall-512@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "full-history (v2)",
+    "b": "majordomus-recall-512@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -49420,8 +51316,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "full-history",
-    "b": "majordomus-recall-512@62b02e884355",
+    "methodology_version": 2,
+    "a": "full-history (v2)",
+    "b": "majordomus-recall-512@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -49458,8 +51355,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-literal@5cca28dc1ccc",
-    "b": "majordomus-literal@62b02e884355",
+    "methodology_version": 2,
+    "a": "majordomus-literal@5cca28dc1ccc (v2)",
+    "b": "majordomus-literal@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -49496,8 +51394,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-literal@5cca28dc1ccc",
-    "b": "majordomus-recall-1024@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "majordomus-literal@5cca28dc1ccc (v2)",
+    "b": "majordomus-recall-1024@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -49534,8 +51433,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-literal@5cca28dc1ccc",
-    "b": "majordomus-recall-1024@62b02e884355",
+    "methodology_version": 2,
+    "a": "majordomus-literal@5cca28dc1ccc (v2)",
+    "b": "majordomus-recall-1024@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -49572,8 +51472,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-literal@5cca28dc1ccc",
-    "b": "majordomus-recall-256@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "majordomus-literal@5cca28dc1ccc (v2)",
+    "b": "majordomus-recall-256@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -49610,8 +51511,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-literal@5cca28dc1ccc",
-    "b": "majordomus-recall-256@62b02e884355",
+    "methodology_version": 2,
+    "a": "majordomus-literal@5cca28dc1ccc (v2)",
+    "b": "majordomus-recall-256@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -49648,8 +51550,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-literal@5cca28dc1ccc",
-    "b": "majordomus-recall-512@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "majordomus-literal@5cca28dc1ccc (v2)",
+    "b": "majordomus-recall-512@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -49686,8 +51589,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-literal@5cca28dc1ccc",
-    "b": "majordomus-recall-512@62b02e884355",
+    "methodology_version": 2,
+    "a": "majordomus-literal@5cca28dc1ccc (v2)",
+    "b": "majordomus-recall-512@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -49724,8 +51628,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-literal@62b02e884355",
-    "b": "majordomus-recall-1024@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "majordomus-literal@62b02e884355 (v2)",
+    "b": "majordomus-recall-1024@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -49762,8 +51667,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-literal@62b02e884355",
-    "b": "majordomus-recall-1024@62b02e884355",
+    "methodology_version": 2,
+    "a": "majordomus-literal@62b02e884355 (v2)",
+    "b": "majordomus-recall-1024@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -49800,8 +51706,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-literal@62b02e884355",
-    "b": "majordomus-recall-256@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "majordomus-literal@62b02e884355 (v2)",
+    "b": "majordomus-recall-256@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -49838,8 +51745,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-literal@62b02e884355",
-    "b": "majordomus-recall-256@62b02e884355",
+    "methodology_version": 2,
+    "a": "majordomus-literal@62b02e884355 (v2)",
+    "b": "majordomus-recall-256@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -49876,8 +51784,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-literal@62b02e884355",
-    "b": "majordomus-recall-512@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "majordomus-literal@62b02e884355 (v2)",
+    "b": "majordomus-recall-512@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -49914,8 +51823,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-literal@62b02e884355",
-    "b": "majordomus-recall-512@62b02e884355",
+    "methodology_version": 2,
+    "a": "majordomus-literal@62b02e884355 (v2)",
+    "b": "majordomus-recall-512@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -49952,8 +51862,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-recall-1024@5cca28dc1ccc",
-    "b": "majordomus-recall-1024@62b02e884355",
+    "methodology_version": 2,
+    "a": "majordomus-recall-1024@5cca28dc1ccc (v2)",
+    "b": "majordomus-recall-1024@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -49990,8 +51901,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-recall-1024@5cca28dc1ccc",
-    "b": "majordomus-recall-256@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "majordomus-recall-1024@5cca28dc1ccc (v2)",
+    "b": "majordomus-recall-256@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -50028,8 +51940,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-recall-1024@5cca28dc1ccc",
-    "b": "majordomus-recall-256@62b02e884355",
+    "methodology_version": 2,
+    "a": "majordomus-recall-1024@5cca28dc1ccc (v2)",
+    "b": "majordomus-recall-256@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -50066,8 +51979,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-recall-1024@5cca28dc1ccc",
-    "b": "majordomus-recall-512@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "majordomus-recall-1024@5cca28dc1ccc (v2)",
+    "b": "majordomus-recall-512@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -50104,8 +52018,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-recall-1024@5cca28dc1ccc",
-    "b": "majordomus-recall-512@62b02e884355",
+    "methodology_version": 2,
+    "a": "majordomus-recall-1024@5cca28dc1ccc (v2)",
+    "b": "majordomus-recall-512@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -50142,8 +52057,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-recall-1024@62b02e884355",
-    "b": "majordomus-recall-256@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "majordomus-recall-1024@62b02e884355 (v2)",
+    "b": "majordomus-recall-256@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -50180,8 +52096,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-recall-1024@62b02e884355",
-    "b": "majordomus-recall-256@62b02e884355",
+    "methodology_version": 2,
+    "a": "majordomus-recall-1024@62b02e884355 (v2)",
+    "b": "majordomus-recall-256@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -50218,8 +52135,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-recall-1024@62b02e884355",
-    "b": "majordomus-recall-512@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "majordomus-recall-1024@62b02e884355 (v2)",
+    "b": "majordomus-recall-512@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -50256,8 +52174,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-recall-1024@62b02e884355",
-    "b": "majordomus-recall-512@62b02e884355",
+    "methodology_version": 2,
+    "a": "majordomus-recall-1024@62b02e884355 (v2)",
+    "b": "majordomus-recall-512@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -50294,8 +52213,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-recall-256@5cca28dc1ccc",
-    "b": "majordomus-recall-256@62b02e884355",
+    "methodology_version": 2,
+    "a": "majordomus-recall-256@5cca28dc1ccc (v2)",
+    "b": "majordomus-recall-256@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -50332,8 +52252,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-recall-256@5cca28dc1ccc",
-    "b": "majordomus-recall-512@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "majordomus-recall-256@5cca28dc1ccc (v2)",
+    "b": "majordomus-recall-512@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 250,
     "unpaired_reads": 0,
@@ -50370,8 +52291,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-recall-256@5cca28dc1ccc",
-    "b": "majordomus-recall-512@62b02e884355",
+    "methodology_version": 2,
+    "a": "majordomus-recall-256@5cca28dc1ccc (v2)",
+    "b": "majordomus-recall-512@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -50408,8 +52330,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-recall-256@62b02e884355",
-    "b": "majordomus-recall-512@5cca28dc1ccc",
+    "methodology_version": 2,
+    "a": "majordomus-recall-256@62b02e884355 (v2)",
+    "b": "majordomus-recall-512@5cca28dc1ccc (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -50446,8 +52369,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-recall-256@62b02e884355",
-    "b": "majordomus-recall-512@62b02e884355",
+    "methodology_version": 2,
+    "a": "majordomus-recall-256@62b02e884355 (v2)",
+    "b": "majordomus-recall-512@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
@@ -50484,8 +52408,9 @@
    },
    {
     "suite": "splitwise",
-    "a": "majordomus-recall-512@5cca28dc1ccc",
-    "b": "majordomus-recall-512@62b02e884355",
+    "methodology_version": 2,
+    "a": "majordomus-recall-512@5cca28dc1ccc (v2)",
+    "b": "majordomus-recall-512@62b02e884355 (v2)",
     "scenarios": 50,
     "reads": 200,
     "unpaired_reads": 0,
