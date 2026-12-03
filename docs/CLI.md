@@ -171,17 +171,25 @@ dry run: nothing written
 ## `majordomus recover`
 
 Bring this checkout's record stores back to what the contract describes: close episodes
-nobody ended, fold duplicate records of one episode into one, and classify the stray files
-the stores accumulate. Recurring, idempotent maintenance — unlike `migrate`, which is the
+nobody ended, fold duplicate records of one episode into one, classify the stray files the
+stores accumulate, and carry the session records a trunk episode staged in the outbox to
+master. Recurring, idempotent maintenance — unlike `migrate`, which is the
 one-time move off the pre-`.ai` layout and refuses to run twice.
 
-**Subjects:** `status` (the default, read-only), `episodes`, `records`, `orphans`, `all`.
+**Subjects:** `status` (the default, read-only), `episodes`, `records`, `orphans`, `outbox`,
+`all` (in the order orphans, episodes, records, outbox).
 
 **Reads:** `.ai/local/state/sessions-open/`, `.ai/local/state/ledger.jsonl`, the closed
 record store, and the checkpoint and handover stores.
 **Writes:** a closed record per recovered episode under `.ai/repo/sessions/`, the folded
 record where duplicates existed, a `session.recovered` ledger line per action, and the
-removal of the open records and stray temps it acted on.
+removal of the open records and stray temps it acted on. On the trunk a recovered record goes
+to `.ai/local/state/outbox/sessions/`, and `outbox` pushes the records branch
+`chore/session-records-<worktree id>` and opens or refreshes its pull request. `outbox`, alone
+or last in `all`, is the only step that pushes them: no `session close`, no end hook and no
+`recover episodes` does, because a push runs the repository's pre-push, which can take
+minutes; on the trunk each of those says `the record waits in the outbox (run: majordomus
+recover outbox)`.
 
 **Behaviour:**
 - `--check` prints the plan and the evidence behind it and writes nothing. The same
@@ -212,6 +220,22 @@ removal of the open records and stray temps it acted on.
   only copy of a record is *published*; one whose episode is already published, or which is empty, is
   removed; one holding content this version cannot classify is left exactly where it is and
   counted. A directory somebody put in the checkpoint store is named, measured and left.
+- `outbox` carries the session records waiting in `.ai/local/state/outbox/sessions/` without
+  touching `HEAD`, the index, the working tree or any local branch. The records branch is
+  built by plumbing on the remote records branch while it is unmerged, else on the remote
+  trunk's tip; each record the parent does not hold by `session_id` is added unchanged, as
+  0644, and the commit is pushed with a plain push, so only a fast-forward or a creation is
+  accepted, with `--no-follow-tags`. Every fetch, push and `gh` call runs with
+  `GIT_TERMINAL_PROMPT=0` and ssh in batch mode, so none stops to ask. One pull request
+  against the trunk is opened through `gh` (with `--repo <owner>/<name>` when the remote's
+  configured URL is GitHub's), or refreshed when it is open; without `gh` or a login the
+  branch is still pushed and the command that opens it is printed. An outbox copy is retired
+  only once `HEAD`'s `.ai/repo/sessions/` holds its `session_id`, that is after the pull
+  request landed and the trunk was pulled. The derived data is not regenerated: the landing
+  seat derives the pull request before it lands it. `--check` reads the remote-tracking refs,
+  asks no remote and no forge, and writes nothing. One carry runs at a time per checkout: its
+  lock holds the carrying process's id and is abandoned only once that process is gone, so a
+  push still running is never raced, and a second `recover outbox` refuses at once.
 - Idempotent. Running a subject twice takes its actions once, and running it after a crash
   mid-run takes the ones that did not happen: the record is written before the open file is
   removed, so an interruption between them costs nothing.

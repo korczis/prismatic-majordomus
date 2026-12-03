@@ -600,9 +600,9 @@ commands:
     requires_installed: true
     requires_task: none
     json: false
-    syntax: majordomus recover [status|episodes|records|orphans|all] [--check] [--older-than <duration>]
-    reads: [.ai/repo/policy.yaml, .ai/local/state/sessions-open/, .ai/local/state/ledger.jsonl, .ai/repo/sessions/, .ai/local/state/checkpoints/, .ai/local/state/handovers/]
-    writes: [.ai/repo/sessions/, .ai/local/state/sessions-open/, .ai/local/state/ledger.jsonl]
+    syntax: majordomus recover [status|episodes|records|orphans|outbox|all] [--check] [--older-than <duration>]
+    reads: [.ai/repo/policy.yaml, .ai/local/state/sessions-open/, .ai/local/state/ledger.jsonl, .ai/repo/sessions/, .ai/local/state/checkpoints/, .ai/local/state/handovers/, .ai/local/state/outbox/sessions/]
+    writes: [.ai/repo/sessions/, .ai/local/state/sessions-open/, .ai/local/state/ledger.jsonl, .ai/local/state/outbox/sessions/]
     exit_codes: [0, 2, 10, 12]
     demo: recovery-evidence
     note: Recurring maintenance, unlike migrate, which is the one-time move off the pre-.ai layout. Every subject is idempotent and every one has a --check that writes nothing. Nothing is deleted for being unknown - a candidate whose evidence cannot be read is reported, counted and left alone.

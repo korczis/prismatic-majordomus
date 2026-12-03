@@ -84,6 +84,22 @@ is retired from the outbox, not written again. Each move is one line on standard
 (`outbox: carried <path>`, `outbox: <id> is already tracked; the staged copy is retired`),
 because the close's standard output is the path of its own record.
 
+**When the clone stays on the trunk.** A primary checkout lives on the trunk and never reaches
+that boundary, so its outbox only grew: on 2026-12-02 no tracked session record was newer than
+2026-11-05. `majordomus recover outbox` (and `recover all`, last) therefore carries the
+outbox's session records (`mj_session_outbox_carry`, I4953); no close, end hook or `recover
+episodes` does, because the push runs the repository's pre-push, and on the trunk each of
+them says `the record waits in the outbox (run: majordomus recover outbox)`. Each record the
+remote trunk's `.ai/repo/sessions/` does not hold by `session_id` goes, unchanged and under
+its own name, onto the branch `chore/session-records-<worktree id>`, built by plumbing on that
+branch while it is unmerged and on the remote trunk otherwise, pushed as a fast-forward, and
+offered as one pull request through `gh` (opened once, then refreshed; without `gh` the branch
+is still pushed and the command that opens the pull request is printed). Nothing touches
+`HEAD`, the index or the working tree. An outbox copy is retired only once `HEAD`'s tracked
+section holds its `session_id`. `--check` says what a carry would do without a network call.
+Candidates are not carried this way: their route is the review, and they still wait for a
+branch episode.
+
 **What says so meanwhile.** Until a branch carries them, staged candidates are not in the
 review queue: `knowledge candidates`, the index and the surfaces read `candidates/`, and
 `majordomus.candidates-reviewed` neither counts them nor reports them as untracked. So a
@@ -92,7 +108,13 @@ non-empty outbox is named where a person looks first. `context` prints one line,
 waiting for a branch episode to carry them`; `doctor` reports an `INFO` finding `outbox`
 under the category `clone` with the same counts and `ls .ai/local/state/outbox/*/` as its
 reproduce. Neither is a failure: the outbox is where a trunk episode's records belong, and a
-clone that never branches again still says what it holds. An empty outbox says nothing.
+clone that never branches again still says what it holds. An empty outbox says nothing. A
+session record that a remote records branch carries
+(`refs/remotes/<remote>/chore/session-records-*`, as the last fetch left it) is named in the
+`INFO` with that branch: it waits for its pull request to land. One that has waited past the policy's stale threshold on no remote
+ref, held neither by the working tree's section nor by the remote trunk's tree, is a failure:
+the `doctor` finding `outbox` becomes `FAIL`, naming the oldest, with `majordomus recover
+outbox` as its remedy.
 
 **A file that is not a record.** A session file without `session/v1` front matter naming a
 `session_id`, or a candidate without `knowledge/v1` front matter whose `id` is its file name,

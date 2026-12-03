@@ -64,7 +64,7 @@ mj_cmd_recover() {
   local sub="${1:-status}"
   case "$sub" in
     --help|-h|help) mj_recover_usage; return 0 ;;
-    status|episodes|records|orphans|all) shift || true ;;
+    status|episodes|records|orphans|outbox|all) shift || true ;;
     --*) sub=status ;;
     *) mj_die "$MJ_EX_USAGE" "recover: unknown subject '$sub' (see: majordomus recover --help)" ;;
   esac
@@ -104,6 +104,7 @@ mj_cmd_recover() {
     episodes) MJ_RECOVER_CHECK="$check"; mj_recover_episodes ;;
     records)  MJ_RECOVER_CHECK="$check"; mj_recover_records ;;
     orphans)  MJ_RECOVER_CHECK="$check"; mj_recover_orphans ;;
+    outbox)   MJ_RECOVER_CHECK="$check"; mj_recover_outbox ;;
   esac
   mj_recover_epilogue
 }
@@ -118,10 +119,15 @@ mj_cmd_recover() {
 # one. So orphans runs first: a record that already exists is always better evidence than one
 # reconstructed after the fact, and `recover episodes` then finds it and only finishes the
 # teardown. Records folds last, because the two subjects before it can each publish.
+#
+# The outbox goes last, once, so that every record the subjects before it wrote on the trunk
+# travels in the one carry: `recover episodes` carries on its own only when it runs alone.
 mj_recover_all() {
+  MJ_RECOVER_IN_ALL=1
   mj_recover_orphans;  printf '\n'
   mj_recover_episodes; printf '\n'
-  mj_recover_records
+  mj_recover_records;  printf '\n'
+  mj_recover_outbox
   mj_recover_epilogue
 }
 
@@ -152,9 +158,15 @@ usage: majordomus recover [<subject>] [--check] [--older-than <duration>]
   orphans                   classify the stray files of the record stores
   episodes                  close every open episode whose client is demonstrably gone
   records                   fold duplicate records of one episode into one canonical record
-  all                       every subject above, in that order — and the order matters: a
-                            record an interrupted publish left in a temp is better evidence
-                            than one synthesised for the same episode a moment later
+  outbox                    carry the session records a trunk episode staged to the records
+                            branch and its pull request; retire the copies already tracked.
+                            The only step that pushes them: no close and no other subject
+                            does, because the push runs the repository's pre-push
+  all                       every subject above, in the order orphans, episodes, records,
+                            outbox — and the order matters: a record an interrupted publish
+                            left in a temp is better evidence than one synthesised for the
+                            same episode a moment later, and the outbox carries what the
+                            others wrote
 
   --check                   print the plan and the evidence behind it; write nothing
   --older-than <duration>   the staleness threshold (90s, 30m, 12h): how long an episode
@@ -298,6 +310,32 @@ $(mj_session_open_list)
 EOF
   rm -f "$seen"
   [ "$n" = 0 ] && printf '  (none open)\n'
+  # A record recovered on the trunk waits in the outbox like a close's, and like a close this
+  # does not carry it: the carry is a push through the repository's pre-push. It says where the
+  # record waits. Under `recover all` the outbox subject carries it, once, after the others.
+  if [ "$acted" -gt 0 ] && [ "$MJ_RECOVER_CHECK" != 1 ] && [ -z "${MJ_RECOVER_IN_ALL:-}" ] \
+      && [ -n "${MJ_SESSIONS_DIR:-}" ] && mj_on_trunk; then
+    mj_err "recover: the record(s) wait in the outbox (run: majordomus recover outbox)"
+  fi
+  return 0
+}
+
+# ---------------------------------------------------------------- outbox
+# The session records a trunk episode staged in the checkout-local outbox, carried to master
+# by the route the trunk allows: a branch built from the remote trunk by plumbing, pushed, and
+# one pull request (mj_session_outbox_carry). Nothing here moves HEAD or touches the working
+# tree, so it is safe on the trunk, which is where the outbox fills. An outbox copy is retired
+# only once this checkout's tracked section holds its session_id. --check asks no remote and
+# no forge and writes nothing.
+mj_recover_outbox() {
+  local sbox f n=0
+  sbox="$(mj_session_outbox_dir)"
+  printf 'outbox — session records staged in %s\n' "$(mj_rel "$sbox")"
+  for f in "$sbox"/*.md; do [ -f "$f" ] && n=$((n + 1)); done
+  if [ "$n" = 0 ]; then printf '  (none staged)\n'; return 0; fi
+  printf '  %s record(s) staged\n' "$n"
+  if [ "$MJ_RECOVER_CHECK" = 1 ]; then mj_session_outbox_carry --check; else mj_session_outbox_carry; fi
+  MJ_RECOVER_ACTS=$((${MJ_RECOVER_ACTS:-0} + MJ_OUTBOX_CARRIED + MJ_OUTBOX_RETIRED))
   return 0
 }
 
