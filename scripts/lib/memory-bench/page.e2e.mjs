@@ -7,8 +7,11 @@
 //
 // Prints NO-BROWSER and exits 0 when no browser starts (the caller decides what that means);
 // exits 1 naming the first expectation that failed.
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { launch } from '../browser.mjs';
+import { renderPage } from './page.mjs';
 
 const file = path.resolve(process.argv[2] ?? '');
 const fail = (why) => { process.stderr.write(`page.e2e: ${why}\n`); process.exit(1); };
@@ -27,7 +30,9 @@ try {
   if (story < 5) fail(`the summary holds ${story} paragraphs`);
   const charts = () => page.evaluate(() => [...document.querySelectorAll('.chart')].map((el) => {
     const c = window.echarts.getInstanceByDom(el);
-    return { id: el.id, ok: Boolean(c) && el.clientWidth > 0 && c.getOption().series.length > 0 };
+    // a chart with nothing to draw says so in its note instead of drawing an empty frame
+    const said = /^Not measured/.test(document.getElementById(el.id.replace(/^chart-/, '') + '-note')?.textContent ?? '');
+    return { id: el.id, ok: Boolean(c) && el.clientWidth > 0 && (c.getOption().series.length > 0 || said) };
   }));
   const bad = (await charts()).filter((c) => !c.ok).map((c) => c.id);
   if (bad.length) fail(`chart(s) without an instance, a width or a series: ${bad.join(', ')}`);
@@ -110,7 +115,30 @@ try {
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   if (width > 390) fail(`the page is ${width} px wide at 390 px`);
   if (errors.length) fail(`the page raised: ${errors.join(' | ')}`);
-  process.stdout.write(`page.e2e: ok (${before} failure rows, ${classes - 1} classes, ${story} paragraphs, ${every} comparisons)\n`);
+  // the question forms, on a copy of the report whose current-version rows carry the breakdown
+  const report = JSON.parse(fs.readFileSync(new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url), 'utf8'));
+  const breakdown = { lookup: { reads: 10, accuracy_all_reads: 0.9, micro: { f1: 0.9 } },
+    count: { reads: 10, accuracy_all_reads: 0.4, micro: { f1: 0.5 } } };
+  report.results.forEach((r) => { if (r.methodology_version === report.methodology_version) r.by_form = breakdown; });
+  if (!report.results.some((r) => r.by_form)) {
+    const r = report.results.find((x) => x.suite === 'end_to_end');
+    r.methodology_version = report.methodology_version;
+    r.by_form = breakdown;
+  }
+  const fixture = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'page-e2e-')), 'forms.html');
+  fs.writeFileSync(fixture, renderPage(report));
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`file://${fixture}`);
+  await page.waitForFunction(() => window.echarts && window.Alpine && window.echarts.getInstanceByDom(document.getElementById('chart-forms')),
+    null, { timeout: 60000 });
+  await page.waitForTimeout(400);
+  const forms = await page.evaluate(() => window.echarts.getInstanceByDom(document.getElementById('chart-forms'))
+    .getOption().series.map((x) => x.name).join(','));
+  if (forms !== 'lookup,count') fail(`the question-form chart draws ${forms || 'nothing'}`);
+  if (await page.textContent('#forms-note') !== '') fail('the question-form chart says not measured over a breakdown');
+  fs.rmSync(path.dirname(fixture), { recursive: true, force: true });
+  if (errors.length) fail(`the page raised: ${errors.join(' | ')}`);
+  process.stdout.write(`page.e2e: ok (${before} failure rows, ${classes - 1} classes, ${story} paragraphs, ${every} comparisons, forms ${forms})\n`);
 } finally {
   await browser.close();
 }

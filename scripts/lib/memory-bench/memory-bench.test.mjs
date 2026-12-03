@@ -760,6 +760,41 @@ test('the headline is the current methodology\'s, even when an older one scored 
   assert.match(headline(lone).finding, new RegExp(`^${old.adapter.name}, ${old.run_count} run\\(s\\) \\(measured under version ${v}`));
 });
 
+test('the story reads the Splitwise row by question form and names the structured store', () => {
+  const file = new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url);
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  // without the breakdown or a structured run, neither paragraph is written
+  assert.ok(!story(report).some((x) => x.id === 'forms' || x.id === 'structured'));
+  const fx = structuredClone(report);
+  const lead = bestMajordomus(fx, 'end_to_end');
+  const sw = fx.results.filter((r) => r.suite === 'splitwise' && r.adapter.name === lead.adapter.name
+    && r.methodology_version === lead.methodology_version && !wholeHistory(r))
+    .sort((a, b) => (a.runs.at(-1) < b.runs.at(-1) ? 1 : -1))[0];
+  sw.by_form = { count: { reads: 100, accuracy_all_reads: 0.42 }, lookup: { reads: 100, accuracy_all_reads: 0.95 },
+    aggregate: { reads: 50, accuracy_all_reads: 0.02 } };
+  const forms = story(fx).find((x) => x.id === 'forms');
+  assert.match(forms.text, /answers 95\.00.% of 100 lookups, 42\.00.% of 100 counts, 2\.00.% of 50 aggregates such as balances on Splitwise/);
+  assert.deepEqual(forms.data.map(([k]) => k), ['lookup (100 reads)', 'count (100 reads)', 'aggregate (50 reads)']);
+  // a structured run at a budget recall also ran, and one at a budget it did not
+  const mk = (b, acc, cost) => ({ ...structuredClone(sw), adapter: { name: `majordomus-structured-${b}`, kind: 'majordomus' },
+    label: `majordomus-structured-${b}`, budget: { ...sw.budget, tokens: b },
+    accuracy_all_reads: { ...sw.accuracy_all_reads, mean: acc }, cost: { ...sw.cost, per_correct_answer_usd: cost } });
+  fx.results.push(mk(512, 0.9, 0.01), mk(256, 0.8, null), mk(77, 0.5, null));
+  const st = story(fx).find((x) => x.id === 'structured');
+  const recall256 = fx.results.find((r) => r.suite === 'splitwise' && r.adapter.name === 'majordomus-recall-256'
+    && r.methodology_version === lead.methodology_version);
+  assert.match(st.text, new RegExp(`answers 50\\.00.% at 77 tokens; 80\\.00.% at 256 tokens \\(recall: ${(recall256.accuracy_all_reads.mean * 100).toFixed(2)}.%\\); 90\\.00.% at 512 tokens`));
+  assert.match(st.text, /charged to the writes\.$/);
+  assert.deepEqual(st.data.map(([k]) => k), ['majordomus-structured-77', 'majordomus-structured-256', 'majordomus-structured-512']);
+  fx.results.find((r) => r.adapter.name === 'majordomus-structured-77').cost.per_correct_answer_usd = 0.02;
+  assert.match(story(fx).find((x) => x.id === 'structured').text, /: \$0\.0200 per correct answer at 77 tokens\.$/);
+  // a structured run without a recorded budget says so
+  fx.results = fx.results.filter((r) => !/structured-(77|256|512)/.test(r.adapter.name));
+  fx.results.push({ ...mk(9, 0.4, null), budget: null, adapter: { name: 'majordomus-structured-9', kind: 'majordomus' } });
+  assert.match(story(fx).find((x) => x.id === 'structured').text, /40\.00.% at an unrecorded budget of/);
+  assert.ok(renderPage(fx).includes('id="chart-forms"'));
+});
+
 const PRIMARY_OF = (suite) => (suite === 'end_to_end' ? 'f1' : 'accuracy');
 
 // ---------------------------------------------------------------- paired differences

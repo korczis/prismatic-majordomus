@@ -211,6 +211,9 @@ export function reproduce(report) {
 }
 
 // ---------------------------------------------------------------- the story in plain words
+const FORM_ORDER = ['lookup', 'count', 'aggregate', 'yes-no', 'other'];
+const FORM_WORDS = { lookup: 'lookups', count: 'counts', aggregate: 'aggregates such as balances',
+  'yes-no': 'yes-or-no questions', other: 'other questions' };
 // Every sentence below is assembled from report.json: a figure the report lacks is written
 // "not measured", never estimated, and each paragraph carries the figures it rests on.
 
@@ -372,6 +375,26 @@ export function story(full) {
         ...(whole ? [['whole ledger, tokens', String(Math.round(whole.budget.mean_used))]] : []),
         ...(swCeil ? [['full-history', pct(swCeil.accuracy.mean)]] : []),
         ['xmemory (published)', pct(h.xmemory.accuracy, 1)]] });
+  }
+
+  // the Splitwise row by question form, when the report carries the breakdown
+  const forms = swRow?.by_form ? FORM_ORDER.filter((f) => swRow.by_form[f]) : [];
+  if (forms.length) {
+    const said = forms.map((f) => `${pct(swRow.by_form[f].accuracy_all_reads)} of ${swRow.by_form[f].reads} ${FORM_WORDS[f]}`);
+    out.push({ id: 'forms', title: 'Which questions fail',
+      text: `By the form of the question, ${labelOf(swRow)} answers ${said.join(', ')} on Splitwise. A lookup needs one recorded outing; a count or a balance needs every outing it covers, which is where a budget that holds only part of the ledger loses. The form is read from the question text after the runs; it describes the reads and chooses nothing.`,
+      data: forms.map((f) => [`${f} (${swRow.by_form[f].reads} reads)`, pct(swRow.by_form[f].accuracy_all_reads)]) });
+  }
+
+  // Majordomus as a structured store beside recall at the same budget
+  const structured = bySuite(report, 'splitwise').filter((r) => /^majordomus-structured-\d+$/.test(r.adapter.name))
+    .sort((a, b) => a.budget?.tokens - b.budget?.tokens || byCodeUnit(labelOf(a), labelOf(b)));
+  if (structured.length) {
+    const recallAt = (r) => bySuite(report, 'splitwise').find((x) => x.adapter.name === `majordomus-recall-${r.budget?.tokens}`) ?? null;
+    const said = structured.map((r) => { const rc = recallAt(r); return `${pct(r.accuracy_all_reads.mean)} at ${r.budget?.tokens ? `${r.budget.tokens} tokens` : 'an unrecorded budget'}${rc ? ` (recall: ${pct(rc.accuracy_all_reads.mean)})` : ''}`; });
+    out.push({ id: 'structured', title: 'Majordomus as a structured store',
+      text: `When a model folds each write into typed objects and Majordomus keeps every object as a record, the same budgeted recall answers ${said.join('; ')} of the Splitwise reads. The fold's model calls are charged to the writes${structured[0].cost?.per_correct_answer_usd != null ? `: ${usd(structured[0].cost.per_correct_answer_usd)} per correct answer at ${structured[0].budget?.tokens} tokens` : ''}.`,
+      data: structured.map((r) => [labelOf(r), pct(r.accuracy_all_reads.mean)]) });
   }
 
   const worse = measuredWorse(report);
@@ -544,6 +567,7 @@ ${storyHtml(report)}
 ${chartFrame({ id: 'budget', title: 'Score by budget', aria: 'Score of Majordomus recall and plain BM25 at each token budget, with the full-history ceiling and the published figure', intro: 'Each line is one adapter at budgets of 256, 512 and 1024 tokens. An open marker is a budget where every question fit whole. The dashed line is the full history, the dotted one the figure xmemory published.' })}
 ${chartFrame({ id: 'rungs', title: 'Why recall picked each record', aria: 'Share of the records Majordomus recall handed over, by the rung that picked them, for each budgeted adapter', intro: 'The records each budgeted Majordomus adapter handed over, by the rung that picked them: fits-budget, bm25, expansion or fill.' })}
 ${chartFrame({ id: 'halves', title: 'Design and held-out halves', aria: 'Score of every adapter on the design scenarios, the held-out scenarios and every read', intro: 'Where the methodology holds scenarios out of the design, each adapter is drawn on both halves; where it does not, on every read.' })}
+${chartFrame({ id: 'forms', title: 'Score by question form', aria: 'Score of every adapter of the current methodology on lookups, counts, aggregates and other question forms', intro: 'The same reads split by the form of the question: a lookup of one recorded fact, a count, an aggregate such as a balance, a yes-or-no question. The form is read from the question text by fixed patterns after the runs; it is a description, not a category of the dataset, and nothing is chosen by it.' })}
 ${chartFrame({ id: 'tokens', title: 'What the model read per question', aria: 'Synthesis input tokens per read for every adapter, with its score', intro: 'Input tokens the synthesis model read per question: what the adapter handed over, plus the question and the prompt.' })}
 </div>
 
@@ -839,6 +863,27 @@ function renderHalves() {
   $('#halves-note').textContent = split ? '' : 'No half is held out on this suite under the recorded methodology: every read is one bar.';
 }
 
+const FORMS = ['lookup', 'count', 'aggregate', 'yes-no', 'other'];
+function renderForms() {
+  const c = ecInit('chart-forms'); if (!c) return;
+  const t = theme();
+  const key = D.primary[st.suite];
+  const score = (a) => (key === 'f1' ? a.micro.f1 : a.accuracy_all_reads);
+  const rs = rows().filter((r) => r.by_form && Object.keys(r.by_form).length && r.methodology_version === D.version)
+    .sort((a, b) => value(a, key) - value(b, key));
+  const forms = FORMS.filter((f) => rs.some((r) => r.by_form[f]));
+  c.setOption({
+    grid: { left: 8, right: 16, top: 40, bottom: 28, containLabel: true },
+    legend: { top: 0, textStyle: { color: t.ink } },
+    xAxis: { type: 'value', min: 0, max: 1, axisLabel: { color: t.muted, formatter: (v) => Math.round(v * 100) + ' %' }, splitLine: { lineStyle: { color: t.grid } } },
+    yAxis: { type: 'category', data: rs.map((r) => r.adapter.name), axisLabel: { color: t.ink } },
+    tooltip: { trigger: 'item', formatter: (p) => p.seriesName + ' · ' + p.name + ': ' + (p.value == null ? 'not measured' : fmt(p.value)) + (p.data && p.data.reads ? ' over ' + p.data.reads + ' reads' : '') },
+    series: forms.map((f, i) => ({ name: f, type: 'bar', barMaxWidth: 12, itemStyle: { color: t.pal[[0, 1, 7, 2, 6][FORMS.indexOf(f)]] },
+      data: rs.map((r) => (r.by_form[f] ? { value: score(r.by_form[f]), reads: r.by_form[f].reads } : { value: null })) })),
+  });
+  $('#forms-note').textContent = rs.length ? '' : 'Not measured: no result of methodology version ' + D.version + ' on this suite carries a question-form breakdown.';
+}
+
 function renderTokens() {
   const c = ecInit('chart-tokens'); if (!c) return;
   const t = theme();
@@ -918,7 +963,7 @@ function openDrawer(f) {
 }
 $('#drawer-close').onclick = () => { if (drawer) drawer.hide(); else { $('#drawer').classList.add('translate-x-full'); if (opener) opener.focus(); } };
 
-const CHARTS = [renderScore, renderSlice, renderTaxonomy, renderTradeoff, renderBudget, renderRungs, renderHalves, renderTokens, renderForest];
+const CHARTS = [renderScore, renderSlice, renderTaxonomy, renderTradeoff, renderBudget, renderRungs, renderHalves, renderForms, renderTokens, renderForest];
 function renderCharts() { CHARTS.forEach((f) => f()); }
 function renderAll() { renderCharts(); renderFailures(); }
 let pending = null;

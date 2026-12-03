@@ -179,7 +179,8 @@ where Majordomus is measured worse, why reads fail, what it costs), each with th
 states, and "not measured" wherever no run measured a figure. Then the score of every adapter
 beside the published systems (hatched, labelled as published); the score by budget for recall
 and BM25 with the full-history ceiling; why recall picked each record (its rungs); the score
-on the design scenarios beside the held-out ones; the synthesis model's input per question;
+on the design scenarios beside the held-out ones; the score by question form (lookup, count, aggregate, yes or no), read from the question text
+by fixed patterns after the runs and choosing nothing; the synthesis model's input per question;
 the breakdown by
 category and domain; the failure classes; every paired difference with its interval, as a
 chart and a table; cost against latency; every failed read with its question, label, answer
