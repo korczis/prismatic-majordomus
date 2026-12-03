@@ -448,12 +448,15 @@ fn working_directories_from(pids: &[u32], proc: &Path, lsof: &str) -> BTreeMap<u
         .map(u32::to_string)
         .collect::<Vec<_>>()
         .join(",");
-    let Ok(out) = Command::new(lsof)
-        .args(["-a", "-d", "cwd", "-Fn", "-p", &list])
-        .stdin(Stdio::null())
-        .stderr(Stdio::null())
-        .output()
-    else {
+    // started through the busy retry like every other program here: an `lsof` written a
+    // moment ago is waited for while a forked child still holds it open (ETXTBSY)
+    let Ok(out) = crate::process::retrying_busy(|| {
+        Command::new(lsof)
+            .args(["-a", "-d", "cwd", "-Fn", "-p", &list])
+            .stdin(Stdio::null())
+            .stderr(Stdio::null())
+            .output()
+    }) else {
         return BTreeMap::new();
     };
     parse_lsof_cwds(&String::from_utf8_lossy(&out.stdout))

@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "830f2a1236a80098e7ae05f193065f03dd50ce1fce00a93d67f69b59e0a53ca9",
+    "fingerprint": "24ecbddf471607f012a270a7d2c1cc21bc3ba8c9006b74ea2864f618219ba74b",
     "summary": {
-      "total": 4272,
+      "total": 4273,
       "builtin": 240,
-      "declarative": 4032,
+      "declarative": 4033,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4032
+        "resource": 4033
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4042
+        "implemented": 4043
       },
       "mcp_tools": 220,
-      "mcp_resources": 4090,
+      "mcp_resources": 4091,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -101535,7 +101535,7 @@
         "title": "context",
         "description": "Declarative objects of kind 'context' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 39,
+        "capabilities": 40,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "1733471c7647e989f8345d07f2a0c48124886b8b32aa7ee1dc408317d6ac32eb",
+    "fingerprint": "5628f4fd71308cc57d4a5dbf5ab6b1f50b283d927899efd824ef847d644fcf47",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102798,7 +102798,7 @@
       "audience": 8,
       "claim": 251,
       "command": 32,
-      "context": 39,
+      "context": 40,
       "critique": 44,
       "deployment": 1,
       "derive-offload": 1,
@@ -108777,7 +108777,7 @@
         "description": "The tracked half of the layer and what each section under it is for.",
         "path": ".ai/repo/README.md",
         "source_class": "context",
-        "bytes": 2462
+        "bytes": 2624
       },
       {
         "uri": "majordomus://context/ai.repo.adrs",
@@ -109107,6 +109107,16 @@
         "section": "rules",
         "source_class": "context",
         "bytes": 2516
+      },
+      {
+        "uri": "majordomus://context/ai.repo.scripts",
+        "kind": "context",
+        "identity": "ai.repo.scripts",
+        "title": "Tracked scripts",
+        "description": "The Rhai scripts a capability may run, each compiled only from its tracked file here and reaching the repository only through capabilities.",
+        "path": ".ai/repo/scripts/README.md",
+        "source_class": "context",
+        "bytes": 2083
       },
       {
         "uri": "majordomus://context/ai.repo.sessions",
@@ -147238,7 +147248,7 @@
       "identity": [
         "id"
       ],
-      "objects": 39
+      "objects": 40
     },
     {
       "name": "critique",
