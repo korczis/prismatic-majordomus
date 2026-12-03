@@ -33,16 +33,20 @@ export function structuredMajordomusSystem() {
   ].join('\n');
 }
 
-// a list of plain values reads as one, joined by commas; any other structure as JSON
+// A list of plain values reads as one, joined by commas, when that is unambiguous (no empty
+// value, no comma inside one); any other value or structure as JSON.
 const plain = (v) => v === null || typeof v !== 'object';
-const scalar = (v) => (Array.isArray(v) && v.every(plain) ? v.join(', ')
+const joinable = (v) => (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean')
+  && String(v) !== '' && !String(v).includes(',');
+const scalar = (v) => (Array.isArray(v) && v.length && v.every(joinable) ? v.join(', ')
   : plain(v) ? String(v) : JSON.stringify(v));
 
 // The field that names the objects of a list: the first identifying field (id, key, name,
-// title, date, then any other field named like one, such as full_name) that every element
-// holds as a plain non-empty value and no two elements share. None: position.
+// title, date, then any other field named like a name, such as full_name) that every element
+// holds as a plain non-empty value and no two elements share. None: position. A field that
+// points at another object (payer_id) never names this one.
 const NAMING = ['id', 'key', 'name', 'title', 'date'];
-const NAMING_LIKE = /(^|_)(id|key|name|title|date|code)$/i;
+const NAMING_LIKE = /(^|_)(name|title|code)$/i;
 function namingField(list) {
   const objs = list.filter((v) => v !== null && typeof v === 'object' && !Array.isArray(v));
   if (objs.length !== list.length || !objs.length) return null;
@@ -54,16 +58,22 @@ function namingField(list) {
   }) ?? null;
 }
 
-// A state the model wrapped in groups of types ({ objects: { Employee: [...] } }) is read as
-// the types themselves.
+// The groups of types a published schema declares at its top level (objects:, relations:),
+// read from the schema text: a top-level key that opens a block. A scenario without a schema
+// has none, and nothing is unwrapped.
+export function schemaGroups(schema) {
+  return [...String(schema ?? '').matchAll(/^([A-Za-z_][\w-]*):[ \t]*(?:#.*)?$/gm)].map((m) => m[1]);
+}
+
+// A state the model wrapped in a group the schema declares ({ objects: { Employee: [...] } })
+// is read as the types of that group; any other key is a type of its own.
 const isType = (v) => Array.isArray(v) || (v !== null && typeof v === 'object');
-function typesOf(state) {
+function typesOf(state, groups) {
   const out = [];
   for (const [name, value] of Object.entries(state || {})) {
-    const inner = value !== null && typeof value === 'object' && !Array.isArray(value)
-      ? Object.values(value) : [];
-    if (inner.length && inner.every(Array.isArray)) out.push(...Object.entries(value));
-    else out.push([name, value]);
+    if (groups.includes(name) && value !== null && typeof value === 'object' && !Array.isArray(value)) {
+      out.push(...Object.entries(value));
+    } else out.push([name, value]);
   }
   return out;
 }
@@ -72,10 +82,10 @@ function typesOf(state) {
 // gives one object per element, named by its naming field (left out of the fields) or its
 // position; a type that is a map gives one per entry; anything else is one object of its own.
 // No two objects share an id: a repeated one is numbered.
-export function objectsOf(state) {
+export function objectsOf(state, groups = []) {
   const out = [];
   const seen = new Map();
-  for (const [type, value] of typesOf(state)) {
+  for (const [type, value] of typesOf(state, groups)) {
     let entries;
     let naming = null;
     if (Array.isArray(value)) {
@@ -88,10 +98,10 @@ export function objectsOf(state) {
           .map(([f, x]) => `${f} ${scalar(x)}`).join('; ')
         : scalar(v);
       const head = key ? `${type} ${key}` : type;
-      const base = `${type}\u0000${key}`;
+      const base = JSON.stringify([type, key]);
       const n = (seen.get(base) ?? 0) + 1;
       seen.set(base, n);
-      out.push({ id: n === 1 ? base : `${base}\u0000${n}`, text: fields ? `${head}: ${fields}` : head });
+      out.push({ id: JSON.stringify([type, key, n]), text: fields ? `${head}: ${fields}` : head });
     }
   }
   return out;
@@ -105,7 +115,7 @@ export function factRecord(n, text, date) {
     `id: ${id}`,
     'kind: knowledge',
     'class: memory',
-    `title: ${JSON.stringify(text.slice(0, 160))}`,
+    `title: ${JSON.stringify(Array.from(text).slice(0, 160).join(''))}`,
     `description: ${JSON.stringify('One object of the structured store, as the fold left it.')}`,
     'status: verified',
     'epistemics: observed',
@@ -145,26 +155,30 @@ export function structuredMajordomusAdapter({ transport, model, budget, majordom
       const byRecord = new Map();
       let number = 1;
 
-      // the records follow the state: a new object is a new record, a changed one is
-      // rewritten, a gone one is removed
-      // The maps change only after the file does, so they always describe the files.
+      const groups = schemaGroups(scenario.schema);
+      // The records follow the state: a new object is a new record, a changed one is
+      // rewritten, a gone one is removed. New and changed records are written first, each
+      // whole into a scratch file renamed over its record, and only then are gone ones
+      // removed; the maps change only after their file has, so they always describe the files.
+      const scratch = path.join(dir, '.record.tmp');
       const store = async (next) => {
-        const now = new Map(objectsOf(next).map((o) => [o.id, o.text]));
-        for (const [id, h] of held) {
-          if (now.has(id)) continue;
-          fs.rmSync(path.join(curated, `o${String(h.n).padStart(4, '0')}.md`), { force: true });
-          byRecord.delete(`knowledge:o${String(h.n).padStart(4, '0')}`);
-          held.delete(id);
-        }
+        const now = new Map(objectsOf(next, groups).map((o) => [o.id, o.text]));
         for (const [id, text] of now) {
           const old = held.get(id);
           if (old?.text === text) continue;
           const n = old ? old.n : number++;
           const rec = factRecord(n, text, date);
-          fs.writeFileSync(path.join(curated, rec.name), rec.content);
+          fs.writeFileSync(scratch, rec.content);
+          fs.renameSync(scratch, path.join(curated, rec.name));
           const h = { n, text };
           held.set(id, h);
           byRecord.set(`knowledge:${rec.id}`, h);
+        }
+        for (const [id, h] of held) {
+          if (now.has(id)) continue;
+          fs.rmSync(path.join(curated, `o${String(h.n).padStart(4, '0')}.md`), { force: true });
+          byRecord.delete(`knowledge:o${String(h.n).padStart(4, '0')}`);
+          held.delete(id);
         }
         await run('git', ['add', '-A', curated], { cwd: dir, env });
       };

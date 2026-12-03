@@ -18,7 +18,7 @@ import {
   aggregate, aggregateBy, byCodeUnit, f1, latencySummary, mean, normalise, readCounts, stddev, strictMatch,
 } from './metrics.mjs';
 import { EMPTY_ANSWER, judgeMessage, loadPrompts, synthesisMessage } from './prompts.mjs';
-import { factRecord, objectsOf, structuredMajordomusSystem } from './structured.mjs';
+import { factRecord, objectsOf, schemaGroups, structuredMajordomusSystem } from './structured.mjs';
 import { claudeArgs, fakeTransport, pool, usageOf, claudeTransport } from './llm.mjs';
 import { runSuite } from './run.mjs';
 import { adapterLabel, budgetSummary, buildReport, classify, renderMarkdown } from './report.mjs';
@@ -865,7 +865,9 @@ test('the structured store keeps one Majordomus record per object and recalls th
   // a naming field must be unique: two outings on one date are two objects, by position
   assert.deepEqual(texts({ outings: [{ date: 'd', type: 'Pizza' }, { date: 'd', type: 'Sushi' }] }),
     ['outings 1: date d; type Pizza', 'outings 2: date d; type Sushi']);
-  // a field named like an identifier, when the usual ones repeat
+  // a field named like a name, when the usual ones repeat; a field pointing elsewhere never names
+  assert.deepEqual(texts({ Payment: [{ payer_id: 'Ann', amount: 5 }, { payer_id: 'Bo', amount: 7 }] }),
+    ['Payment 1: payer_id Ann; amount 5', 'Payment 2: payer_id Bo; amount 7']);
   assert.deepEqual(texts({ Teacher: [{ full_name: 'Ann Lee', title: 'lecturer' }, { full_name: 'Bo Ng', title: 'lecturer' }] }),
     ['Teacher Ann Lee: title lecturer', 'Teacher Bo Ng: title lecturer']);
   // a value equal to the key is kept; a field not named like an identifier never names
@@ -873,10 +875,24 @@ test('the structured store keeps one Majordomus record per object and recalls th
     ['items 3: qty 3', 'scores 1: points 1', 'people Ann: team Ann']);
   assert.deepEqual(texts({ items: [{ id: 2, qty: 1 }, { qty: 7 }], mixed: [1, { a: 1 }] }),
     ['items 1: id 2; qty 1', 'items 2: qty 7', 'mixed 1: 1', 'mixed 2: a 1']);
-  // a state wrapped in groups of types is read as the types; a repeated id is numbered
-  const wrapped = objectsOf({ objects: { Employee: [{ full_name: 'Ann' }, { full_name: 'Bo' }] }, Employee: { Ann: 1 } });
-  assert.deepEqual(wrapped.map((o) => o.text), ['Employee Ann', 'Employee Bo', 'Employee Ann: 1']);
-  assert.equal(new Set(wrapped.map((o) => o.id)).size, 3);
+  // a state wrapped in a group the schema declares is read as the group's types, whatever
+  // their shape; a repeated id is numbered; nothing else is unwrapped
+  const groups = schemaGroups('xmd_version: 1\nobjects:  # the types\n  Employee:\n    key: full_name\nrelations:\n  works: {}\n');
+  assert.deepEqual(groups, ['objects', 'relations']);
+  assert.deepEqual(schemaGroups(null), []);
+  const wrapped = objectsOf({ objects: { Employee: [{ full_name: 'Ann' }, { full_name: 'Bo' }], Company: { Acme: { size: 3 } } },
+    relations: [{ from: 'Ann', to: 'Acme' }], Employee: { Ann: 1 } }, groups);
+  assert.deepEqual(wrapped.map((o) => o.text), ['Employee Ann', 'Employee Bo', 'Company Acme: size 3',
+    'relations 1: from Ann; to Acme', 'Employee Ann: 1']);
+  assert.equal(new Set(wrapped.map((o) => o.id)).size, 5);
+  assert.deepEqual(texts({ balances: { Ann: [1, 2], Bo: [] } }), ['balances Ann: 1, 2', 'balances Bo: []']);
+  assert.deepEqual(texts({ objects: { T: [{ name: 'x' }] } }), ['objects T: [{"name":"x"}]']);
+  // a plain list joins only when that is unambiguous
+  assert.deepEqual(texts({ l: { a: ['a, b'], b: [null, 'b'], c: ['', 'b'], d: [true, 2] } }),
+    ['l a: ["a, b"]', 'l b: [null,"b"]', 'l c: ["","b"]', 'l d: true, 2']);
+  // a title is cut at a character, never inside one
+  const long = `${'a'.repeat(159)}\u{1F600}tail`;
+  assert.match(factRecord(1, long, 'd').content, new RegExp(`title: "a{159}\u{1F600}"`, 'u'));
   const rec = factRecord(7, 'balances Ann: net -5', '2026-12-03');
   assert.equal(rec.name, 'o0007.md');
   assert.match(rec.content, /^---\nschema: knowledge\/v1\nid: o0007\n[\s\S]*title: "balances Ann: net -5"[\s\S]*---\n\nbalances Ann: net -5\n$/);
