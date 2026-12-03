@@ -68028,7 +68028,6 @@
             "Two nodes on different networks exchange a claim through the hub"
           ],
           "created_at": "2026-10-21",
-          "current_state": "The declaration lists six private and tailnet hubs on port 8791; the hosted application's mesh is closed (its key is not in trust.allow).",
           "depends_on": [
             "I3823",
             "I3826",
@@ -68045,13 +68044,18 @@
             ".ai/repo/mesh/majordomus.yaml",
             "test/cases/491_the_mesh_is_on_here.sh",
             "docs/MESH.md",
+            "site/content/docs/mesh.md",
+            ".ai/repo/features/mesh.md",
+            "site/content/features/mesh.md",
+            "README.md",
+            ".ai/repo/knowledge/curated/the-hosted-hub-key-is-provisioned-and-trusted.md",
             ".ai/repo/project/issues/I3827.yaml"
           ],
           "serves": [
             "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
           ],
           "slug": "the-hosted-hub-is-the-default-rendezvous",
-          "updated_at": "2026-10-21",
+          "updated_at": "2026-12-01",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 491_the_mesh_is_on_here"
           ],
@@ -94235,6 +94239,26 @@
             "delivery",
             "pages",
             "plan"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/the-hosted-hub-key-is-provisioned-and-trusted",
+        "kind": "knowledge",
+        "label": "the-hosted-hub-key-is-provisioned-and-trusted",
+        "summary": "Owner decision 2026-12-01: the Gigalixir hub's node key is minted, held there as MAJORDOMUS_MESH_NODE_SEED, and its public key and https URL are committed to the mesh declaration",
+        "route": "/cockpit/objects/knowledge/the-hosted-hub-key-is-provisioned-and-trusted",
+        "source": ".ai/repo/knowledge/curated/the-hosted-hub-key-is-provisioned-and-trusted.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-01",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "mesh",
+            "deployment",
+            "owner-answer"
           ]
         }
       },
@@ -163908,6 +163932,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/the-hosted-hub-key-is-provisioned-and-trusted",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/the-intent-loop-was-built-on-branches-that-never-landed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -175934,8 +175963,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4736,
-      "edges": 10683,
+      "nodes": 4737,
+      "edges": 10684,
       "acyclic": false,
       "truncated": false
     }
