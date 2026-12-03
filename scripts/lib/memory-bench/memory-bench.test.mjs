@@ -710,8 +710,10 @@ test('the story never mixes two methodology versions', () => {
   assert.equal(atVersion({ ...report, paired: undefined }, 2).paired, undefined);
   // the methodology line says when the story's version is not the report's current one
   const later = { ...report, methodology_version: lead.methodology_version + 1 };
-  assert.equal(story(later)[0].data[0][1], `version ${lead.methodology_version} (the report's current version is ${lead.methodology_version + 1})`);
   const same = { ...report, methodology_version: lead.methodology_version };
+  assert.equal(story(later)[0].data[0][1], `measured under version ${lead.methodology_version}; version ${lead.methodology_version + 1} has no run yet`);
+  assert.match(headline(later).finding, new RegExp(`\\(measured under version ${lead.methodology_version}; version ${lead.methodology_version + 1} has no run yet\\)`));
+  assert.equal(headline(same).older, null);
   assert.equal(story(same)[0].data[0][1], `version ${lead.methodology_version}`);
   // budget curves split a family that spans versions
   const mixed = structuredClone(report);
@@ -720,6 +722,42 @@ test('the story never mixes two methodology versions', () => {
   assert.ok(names.includes('bm25 (v9)') && names.some((n) => /^bm25 \(v\d\)$/.test(n) && n !== 'bm25 (v9)'), names.join(', '));
   assert.ok(budgetCurves(report, 'end_to_end').series.every((x) => !/\(v\d+\)$/.test(x.name)));
   assert.equal(JSON.parse(pageData(report)).version, report.methodology_version);
+});
+
+test('the headline is the current methodology\'s, even when an older one scored higher', () => {
+  const file = new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url);
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const old = bestMajordomus(report, 'end_to_end');
+  const v = old.methodology_version;
+  // a newer version's run of the same adapter that scores lower still takes the headline
+  const fixture = structuredClone(report);
+  fixture.methodology_version = v + 1;
+  const newer = { ...structuredClone(old), methodology_version: v + 1, label: `${old.adapter.name}@new`,
+    f1: { ...old.f1, mean: old.f1.mean - 0.2 } };
+  const newerSw = { ...structuredClone(report.results.find((r) => r.suite === 'splitwise' && r.adapter.name === old.adapter.name && !wholeHistory(r))),
+    methodology_version: v + 1, label: `${old.adapter.name}@new` };
+  newerSw.accuracy_all_reads = { ...newerSw.accuracy_all_reads, mean: 0.5 };
+  const ceiling = { ...structuredClone(report.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === 'full-history')),
+    methodology_version: v + 1 };
+  ceiling.f1 = { ...ceiling.f1, mean: 0.99 };
+  fixture.results.push(newer, newerSw, ceiling);
+  const best = bestMajordomus(fixture, 'end_to_end');
+  assert.equal(best.methodology_version, v + 1);
+  assert.ok(best.f1.mean < old.f1.mean);
+  const h = headline(fixture);
+  assert.equal(h.e2e.f1, newer.f1.mean);
+  assert.equal(h.version, v + 1);
+  assert.equal(h.older, null);
+  assert.equal(h.splitwise.accuracy, 0.5);
+  assert.match(h.finding, /reaches 99\.00.%/);
+  assert.ok(renderPage(fixture).includes(`<h1>${h.title}</h1>`));
+  // the current version without a Majordomus run: the newest older version, and the page says so
+  const pending = { ...report, methodology_version: v + 1 };
+  assert.equal(bestMajordomus(pending, 'end_to_end').methodology_version, v);
+  assert.match(headline(pending).finding, new RegExp(`version ${v + 1} has no run yet`));
+  // a headline result with no full-history beside it states its runs and its version
+  const lone = { ...pending, results: [old] };
+  assert.match(headline(lone).finding, new RegExp(`^${old.adapter.name}, ${old.run_count} run\\(s\\) \\(measured under version ${v}`));
 });
 
 const PRIMARY_OF = (suite) => (suite === 'end_to_end' ? 'f1' : 'accuracy');

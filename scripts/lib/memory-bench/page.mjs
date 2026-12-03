@@ -41,10 +41,16 @@ function bySuite(report, suite) {
 export const wholeHistory = (r) => (r.budget?.fits_budget_share ?? 0) >= 0.99;
 
 // The best Majordomus adapter of a suite by its primary metric, or null when none ran; never
-// a result that handed over the whole history.
+// a result that handed over the whole history. Only the report's current methodology competes
+// when it holds a Majordomus result in the suite: picking the best across versions after both
+// are seen would be choosing after the fact, and would hide a regression. Otherwise the newest
+// version that has one.
 export function bestMajordomus(report, suite) {
   const key = PRIMARY[suite];
-  const rows = bySuite(report, suite).filter((r) => r.adapter.kind === 'majordomus' && !wholeHistory(r));
+  const all = bySuite(report, suite).filter((r) => r.adapter.kind === 'majordomus' && !wholeHistory(r));
+  const current = all.filter((r) => r.methodology_version === report.methodology_version);
+  const newest = Math.max(...all.map((r) => r.methodology_version ?? -Infinity));
+  const rows = current.length ? current : all.filter((r) => (r.methodology_version ?? -Infinity) === newest);
   rows.sort((a, b) => b[key].mean - a[key].mean || byCodeUnit(a.adapter.name, b.adapter.name));
   return rows[0] ?? null;
 }
@@ -79,9 +85,13 @@ export function headline(report) {
   const adapter = e2e?.adapter.name ?? null;
   // the newest Splitwise measurement of the same adapter, held to the same rule
   const latest = (r) => [...r.runs].sort(byCodeUnit).at(-1);
-  const sw = bySuite(report, 'splitwise').filter((r) => r.adapter.name === adapter && !wholeHistory(r))
-    .sort((a, b) => byCodeUnit(latest(b), latest(a)))[0] ?? null;
-  const ceiling = bySuite(report, 'end_to_end').find((r) => r.adapter.name === 'full-history');
+  const v = e2e?.methodology_version;
+  const sw = bySuite(report, 'splitwise').filter((r) => r.adapter.name === adapter && !wholeHistory(r)
+    && r.methodology_version === v).sort((a, b) => byCodeUnit(latest(b), latest(a)))[0] ?? null;
+  const ceiling = bySuite(report, 'end_to_end').filter((r) => r.adapter.name === 'full-history'
+    && r.methodology_version === v).sort((a, b) => b.run_count - a.run_count)[0] ?? null;
+  const older = e2e && v !== report.methodology_version
+    ? ` (measured under version ${v}; version ${report.methodology_version} has no run yet)` : '';
   const f1 = e2e?.f1.mean ?? null;
   const title = e2e
     ? `Majordomus scores ${pct(f1)} F1 on the xmemory end-to-end memory benchmark`
@@ -89,10 +99,12 @@ export function headline(report) {
   const gap = e2e && ceiling ? (ceiling.f1.mean - f1) * 100 : null;
   let finding = 'Run the suite to measure it.';
   if (e2e && ceiling) {
-    finding = `${adapter}, ${e2e.run_count} run(s). The full-history ceiling under the same synthesis and judge reaches ${pct(ceiling.f1.mean)}, ${gap.toFixed(2)} points higher: the loss is in what retrieval hands over.`;
-  }
+    finding = `${adapter}, ${e2e.run_count} run(s)${older}. The full-history ceiling under the same synthesis and judge reaches ${pct(ceiling.f1.mean)}, ${gap.toFixed(2)} points higher: the loss is in what retrieval hands over.`;
+  } else if (e2e) finding = `${adapter}, ${e2e.run_count} run(s)${older}.`;
   return {
     adapter,
+    version: v ?? null,
+    older: older || null,
     title,
     finding,
     e2e: e2e && { f1, sd: e2e.f1.stddev, runs: e2e.run_count, accuracy: e2e.accuracy.mean },
@@ -314,7 +326,7 @@ export function story(full) {
   out.push({ id: 'method', title: 'What is compared',
     text: `Every adapter receives the same writes and answers the same questions. One synthesis model (${llm.synthesis_model ?? 'not recorded'}) answers from what the adapter hands over, and one judge (${llm.judge_model ?? 'not recorded'}) scores each answer against the dataset's label. Only what is handed over differs, so a difference between two adapters is a difference in retrieval. "Full history" hands over every write: no retrieval, the ceiling any retrieval can reach under the same synthesis.`,
     data: [['methodology', lead && versionOf(lead) !== full.methodology_version
-      ? `version ${versionOf(lead)} (the report's current version is ${full.methodology_version})`
+      ? `measured under version ${versionOf(lead)}; version ${full.methodology_version} has no run yet`
       : `version ${full.methodology_version}`],
       ['runs counted', String(report.results.reduce((n, r) => n + r.run_count, 0))],
       ['dataset', `${report.dataset.repository} at ${String(report.dataset.commit).slice(0, 12)}`]] });
