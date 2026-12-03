@@ -2,8 +2,10 @@
 //! trusted envelope advertises (I4933). A signed advertisement is a claim, not an
 //! authorisation: a compromised trusted key must not make the hub post inside its provider.
 //!
-//! No test here opens a connection to a public or a metadata address: the refused dials are
-//! refused before a socket opens, and the public address is judged without being dialed.
+//! No test here opens a connection to a public or a metadata address, and none names a
+//! real host: the refused dials go to loopback or to reserved and unused addresses and are
+//! refused before a socket opens, so a regression could send no real host a signed post;
+//! the metadata and public addresses are judged without being dialed.
 
 use std::net::TcpListener;
 use std::sync::Arc;
@@ -57,12 +59,16 @@ fn outbound_private_refused() {
     let advertised = [
         (local.clone(), "127.0.0.1 is a loopback address"),
         (
-            "169.254.169.254:80".to_string(),
-            "169.254.169.254 is the cloud metadata address",
+            "169.254.0.1:80".to_string(),
+            "169.254.0.1 is a link-local address",
         ),
         (
-            "10.0.0.1:8742".to_string(),
-            "10.0.0.1 is a private address (RFC 1918)",
+            "10.255.255.254:8742".to_string(),
+            "10.255.255.254 is a private address (RFC 1918)",
+        ),
+        (
+            "100.64.0.1:8742".to_string(),
+            "100.64.0.1 is a shared address (100.64.0.0/10)",
         ),
         (
             "[fd00::1]:8742".to_string(),
@@ -120,6 +126,13 @@ fn outbound_private_refused() {
         listener.accept().unwrap_err().kind(),
         std::io::ErrorKind::WouldBlock,
         "the listener saw no connection"
+    );
+
+    // the metadata address, judged without dialing it: a regression must not post there
+    let metadata = "169.254.169.254".parse().unwrap();
+    assert_eq!(
+        hub_reach().refuses(metadata),
+        Some("the cloud metadata address")
     );
 
     // control: the hub's reach admits a public address, judged without dialing it
