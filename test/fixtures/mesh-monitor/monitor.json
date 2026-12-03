@@ -1,5 +1,13 @@
 {
+ "for_you": 2,
  "signals": [
+  {
+   "at": 1796320300,
+   "source": "mesh",
+   "kind": "review_requested",
+   "severity": "action",
+   "summary": "a review is asked of you"
+  },
   {
    "at": 1796320000,
    "source": "github",
@@ -13,6 +21,20 @@
    "kind": "session_changed",
    "severity": "info",
    "summary": "board-p1 now: Write the release notes"
+  },
+  {
+   "at": 1796320601,
+   "source": "mesh",
+   "kind": "session_left",
+   "severity": "info",
+   "summary": "board-p8 (codex) left"
+  },
+  {
+   "at": 1796320602,
+   "source": "mesh",
+   "kind": "session_left",
+   "severity": "info",
+   "summary": "board-p9 (codex) left"
   }
  ],
  "sources": [

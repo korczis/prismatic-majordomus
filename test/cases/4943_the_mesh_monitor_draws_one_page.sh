@@ -26,6 +26,7 @@ export F
 cat > "$S/home/.local/bin/majordomus" <<'EOF'
 #!/bin/sh
 case " $* " in *" ${STUB_FAIL:-none} "*) echo "not json"; exit 1;; esac
+case "${STUB_ODD:-no} $1 $2" in "yes mesh peers") echo "[]"; exit 0;; esac
 case "$1 $2" in
   "mesh peers") cat "$F/peers.json";;
   "mesh nodes") cat "$F/nodes.json";;
@@ -37,6 +38,7 @@ EOF
 cat > "$S/bin/gh" <<'EOF'
 #!/bin/sh
 case " $* " in *" ${STUB_FAIL:-none} "*) exit 1;; esac
+case "${STUB_ODD:-no} $1 $2" in "yes pr list") echo "[{}]"; exit 0;; esac
 case "$1 $2" in "pr list") cat "$F/prs.json";; "run list") cat "$F/runs.json";; esac
 EOF
 cat > "$S/bin/tailscale" <<'EOF'
@@ -65,18 +67,20 @@ chmod +x "$S/bin/"* "$S/home/.local/bin/majordomus"
 
 # --- a repository with a release tag behind origin/master ---------------------------------
 ( cd "$S/repo" && git init -q . && git config user.email t@example.com && git config user.name t \
-  && git commit -q --allow-empty -m one && git tag v0.1.0 \
+  && git commit -q --allow-empty -m one && git tag v1.4.0 \
   && git commit -q --allow-empty -m "two: the newest commit" \
   && git update-ref refs/remotes/origin/master HEAD )
 
-# --- history: three earlier minutes, so trends, rates and sparklines have something to draw -
+# --- history: three earlier minutes, so trends, rates and sparklines have something to draw;
+# a line a writer left half written and a line that is not a sample are passed over -------
 python3 - "$S/home/.local/state/mesh-monitor/history.jsonl" <<'EOF'
 import json, sys, time
 now = int(time.time())
 rows = [{"t": now - 60 * k, "sessions": 4 + k, "rt_live": 4, "claims": 8, "accepted": 50000 - 900 * k,
          "prs": 5, "runs_active": 1, "load": {"bravo": 20.0 + k, "alpha": 3.0},
          "rtt": {"bravo": 40 + k, "c3": None}} for k in (4, 3, 2)]
-open(sys.argv[1], "w").write("".join(json.dumps(r) + "\n" for r in rows))
+open(sys.argv[1], "w").write('{"t": 1, "sess\n[1, 2]\n'
+                             + "".join(json.dumps(r) + "\n" for r in rows))
 EOF
 
 # the interpreter by its real path: a version manager's shim reads its pin from HOME, which
@@ -85,13 +89,16 @@ PY="$(python3 -c 'import sys; print(sys.executable)')"
 STDLIB="$("$PY" -c 'import sysconfig; print(sysconfig.get_paths()["stdlib"])')"
 mm() {
   env -u XDG_STATE_HOME -u MESHMON_STATE -u MESHMON_MAJORDOMUS HOME="$S/home" \
-    PATH="$S/bin:$PATH" MESHMON_REPO="${REPO_DIR:-$S/repo}" MESHMON_SSH=bravo MESHMON_ALIASES=charlie=c3 \
+    ${STATE_DIR:+MESHMON_STATE="$STATE_DIR"} PATH="$S/bin:$PATH" MESHMON_REPO="${REPO_DIR:-$S/repo}" MESHMON_SSH=bravo MESHMON_ALIASES=charlie=c3 \
     MESHMON_PROC="${PROC_DIR:-$F/proc}" \
     "$PY" -m trace --count -C "$S/runs" --file "$S/counts" --ignore-dir "$STDLIB" \
     "$ROOT/scripts/mesh-monitor" "$@"
 }
-# characters, not bytes: the frame is drawn with box-drawing characters
-widths() { "$PY" -c 'import sys; print(" ".join(sorted({str(len(x)) for x in open(sys.argv[1], encoding="utf-8").read().splitlines()})))' "$1"; }
+# terminal cells, not bytes or characters: box drawing is one cell, a CJK character two and a
+# combining accent none
+widths() { "$PY" -c 'import sys, unicodedata as u
+w = lambda s: sum(0 if u.combining(c) else 2 if u.east_asian_width(c) in "WF" else 1 for c in s)
+print(" ".join(sorted({str(w(x)) for x in open(sys.argv[1], encoding="utf-8").read().splitlines()})))' "$1"; }
 "$PY" -c 'import pickle, sys; pickle.dump(({}, {}, {}), open(sys.argv[1], "wb"))' "$S/counts"
 
 # --- one page, every size: exactly height lines, every line exactly width characters ------
@@ -105,14 +112,20 @@ P="$S/page-182.txt"
 # the grid: header, machines beside health, four columns, work beside signals
 for want in 'MAJORDOMUS MESH MONITOR' '■ CRITICAL' '\[1\] MACHINES' '\[2\] HEALTH' '\[4\] TRENDS' \
             '\[7\] GITHUB' '\[8\] WORK IN FLIGHT' '\[9\] SIGNALS' '★ alpha' ' bravo ' ' c3 ' \
-            'tailnet offline 1: foxtrot' 'RELEASE v0.1.0\+1' 'Write the release notes'; do
+            'tailnet offline 1: foxtrot' 'RELEASE v1.4.0\+1' 'Write the release notes' \
+            'FOR YOU 2' 'Translate 日本語 cafe' '^│ ! alpha'; do
   expect_grep "$want" "$P"
 done
+# a peer's text never reaches the terminal as a control sequence
+expect_no_grep "$(printf '\033')" "$P"
 # the health findings, each derived from the fixture
 mm --zoom 2 --width 182 --height 43 > "$S/health.txt"
 for want in 'ci     master failed: ci' 'claims 1 conflicted' 'load   bravo: 25.0 on 8 cores' \
-            'disk   bravo: 5 GiB free' 'memory bravo: 94% used' 'absent bravo runtime' \
-            'stale  1 expired runtimes' 'old    present runtimes on 1.3.0' 'claims 3 suspended'; do
+            'disk   bravo: 5 GiB free' 'memory bravo: 94% used' 'absent golf runtime' \
+            'stale  1 expired runtimes' 'stale  1 superseded runtimes' \
+            'old    present runtimes on 1.3.0' 'claims 3 suspended' \
+            'blocked alpha/board-p3: asks the owner a question' \
+            'blocked alpha/board-p4: waits on a person' 'stalled 1 sessions hold 3 claims'; do
   expect_grep "$want" "$S/health.txt"
 done
 # the stacked layout keeps the most important panels when the page is small
@@ -127,6 +140,27 @@ done
 expect_grep 'review   feature/example → bravo' "$S/zoom-6.txt"
 expect_grep 'handover feature/handed I0001 from c3' "$S/zoom-6.txt"
 expect_grep 'load bravo' "$S/zoom-0.txt"
+expect_grep '» mesh +review_requested' "$S/zoom-9.txt"
+expect_grep 'session_left +×2 board-p9, board-p8' "$S/zoom-9.txt"
+expect_grep '… [0-9]+ more · key [0-9] shows all' "$S/page-100.txt"
+
+# --- rates: a counter set back is no rate, and large rates are shortened (k, M) -------------
+mkdir -p "$S/state3"
+python3 - "$S/state3/history.jsonl" <<'EOF'
+import json, sys, time
+now = int(time.time())
+rows = [{"t": now - 60 * k, "accepted": a} for k, a in ((4, 0), (3, 30000000), (2, 10000), (1, 20000))]
+open(sys.argv[1], "w").write("".join(json.dumps(r) + "\n" for r in rows))
+EOF
+STATE_DIR="$S/state3" mm --zoom 4 --width 160 --height 40 > "$S/rates.txt"
+expect_grep 'events / min · now 30k' "$S/rates.txt"
+expect_grep '30M ┤' "$S/rates.txt"
+
+# --- a chat transcript's only colour: a ```diff block's - (red) and + (green) lines -----------
+mm --diff-colour --width 182 --height 43 > "$S/diff.txt"
+[ "$(widths "$S/diff.txt")" = 182 ] || { echo "    the diff page is not 182 columns"; exit 1; }
+expect_grep '^-║ ◆ MAJORDOMUS MESH MONITOR +■ CRITICAL' "$S/diff.txt"
+expect_no_grep '^[^ +-]' "$S/diff.txt"
 
 # --- record one collection, replay it, and replay one with no time --------------------------
 mm --record "$S/rec.json"
@@ -167,6 +201,18 @@ env -u MESHMON_MAJORDOMUS HOME="$S/nohome" PATH="$S/bin:$(dirname "$(command -v 
   "$ROOT/scripts/mesh-monitor" --zoom 0 --width 150 --height 40 > "$S/down-sparks.txt"
 expect_grep 'mesh DOWN' "$S/down.txt"
 expect_grep 'source peers did not answer' "$S/down.txt"
+# a source that answers with the wrong shape counts as silent, and a field a panel needs and
+# does not get costs that panel, never the page
+STUB_ODD=yes mm --zoom 7 --width 160 --height 40 > "$S/odd.txt"
+expect_grep 'this panel failed: KeyError' "$S/odd.txt"
+# nowhere to keep the history: the page is drawn and nothing is remembered
+: > "$S/afile"
+STATE_DIR="$S/afile/state" mm --width 160 --height 40 > "$S/nostate.txt"
+expect_grep '\[1\] MACHINES' "$S/nostate.txt"
+# a collection no model can be made of: one line that names it, on stderr
+printf '{"peers": {"machines": [{}]}}' > "$S/broken.json"
+MESHMON_REPLAY="$S/broken.json" mm --width 160 --height 40 > /dev/null 2> "$S/broken.err"
+expect_grep 'the page could not be drawn: KeyError' "$S/broken.err"
 
 # --- one page with no size given and no terminal anywhere above it: the fallback size --------
 # Two forks leave the program's parent orphaned, so the walk up its ancestors meets no terminal.
@@ -186,6 +232,7 @@ keys, argv = sys.argv[1], sys.argv[2:]
 pid, fd = pty.fork()
 if pid == 0:
     os.execvp(argv[0], argv)
+import signal
 fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("hhhh", 50, 190, 0, 0))
 buf = b""
 def pump(t):
@@ -200,7 +247,22 @@ def pump(t):
 pump(4)
 for k in [k for k in keys.split(",") if k]:
     try:
-        os.write(fd, (k.replace("ESC", "\x1b")).encode())
+        if k[0] == "W" and k[1:].isdigit():  # W6: let six seconds pass
+            pump(int(k[1:]))
+            continue
+        if k == "TSTP":  # Ctrl-Z as the shell sends it, then wait until the program stops
+            os.kill(pid, signal.SIGTSTP)
+            end = time.time() + 30
+            while time.time() < end:
+                got, st = os.waitpid(pid, os.WNOHANG | os.WUNTRACED)
+                if got and os.WIFSTOPPED(st):
+                    break
+                pump(0.2)
+            continue
+        if k == "CONT":  # fg: only now, so that the stop and the resume cannot cross
+            os.kill(pid, signal.SIGCONT)
+        else:
+            os.write(fd, (k.replace("ESC", "\x1b")).encode())
     except OSError:
         break  # the program ended: its exit status says why
     pump(0.8)
@@ -212,7 +274,7 @@ if code:
     sys.stderr.write("    the program exited %d; its last output:\n%s\n" % (code, buf.decode(errors="ignore")[-1500:]))
 sys.exit(code)
 EOF
-WATCH_KEYS="1,1,2,?,?,g,ESC,f,f,f,f,f,f,s,s,s,p,p,r,c,x,c,q"
+WATCH_KEYS="1,1,2,?,?,g,ESC,f,f,f,f,f,f,s,s,s,s,p,W6,p,TSTP,CONT,r,c,x,c,q"
 # an array, so that a PATH with spaces in it stays one word
 MMCMD=(env -u XDG_STATE_HOME -u MESHMON_STATE -u MESHMON_MAJORDOMUS "HOME=$S/home"
   "PATH=$S/bin:$PATH" "MESHMON_REPO=$S/repo" MESHMON_SSH=bravo "MESHMON_PROC=$F/proc"
@@ -220,7 +282,8 @@ MMCMD=(env -u XDG_STATE_HOME -u MESHMON_STATE -u MESHMON_MAJORDOMUS "HOME=$S/hom
   "$ROOT/scripts/mesh-monitor")
 python3 "$S/drive.py" "$WATCH_KEYS" "${MMCMD[@]}" --watch --interval 2 > "$S/watch.txt"
 for want in '\[\?1049h' 'collecting from the mesh' '\[1\] MACHINES' '\[\?\] HELP' \
-            'PAUSED' 'host=alpha' 'sort host' '1-9 0 zoom' '\[\?1049l'; do
+            'PAUSED' 'STALE ' 'host=alpha' 'sort fresh' 'sort host' 'sort client' \
+            'sort attention' '1-9/0 zoom' '\[\?1049l'; do
   expect_grep "$want" "$S/watch.txt"
 done
 # one page sized by the pseudo-terminal it runs in, found through the process's ancestors
@@ -233,6 +296,17 @@ python3 -c 'import time; time.sleep(4)'
 kill -TERM "$W"
 wait "$W" || true
 expect_grep '\[1\] MACHINES' "$S/watch-notty.txt"
+# a collector that fails says so on the page and keeps trying; a frame that cannot be drawn
+# says so and the monitor keeps running
+for replay in missing broken; do
+  MESHMON_REPLAY="$S/$replay.json" "${MMCMD[@]}" --watch --interval 2 < /dev/null > "$S/watch-$replay.txt" 2>&1 &
+  W=$!
+  python3 -c 'import time; time.sleep(4)'
+  kill -TERM "$W"
+  wait "$W" || true
+done
+expect_grep 'collector FileNotFoundError' "$S/watch-missing.txt"
+expect_grep 'this frame failed: KeyError' "$S/watch-broken.txt"
 
 # --- every line ran ------------------------------------------------------------------------
 "$PY" -m trace --report --missing --file "$S/counts" -C "$S/cover" > /dev/null

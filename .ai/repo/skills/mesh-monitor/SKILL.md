@@ -53,10 +53,12 @@ monitor restarts itself into the new version.
 
 ## 2. In a chat transcript, once a minute
 
-Run the one-shot form every minute and reply with its output only, in one `text` block:
+Run the one-shot form every minute and reply with its output only, in one `diff` block, so
+that critical lines show red and lines of only good news green (a chat shows no other
+colour); without `--diff-colour`, use a `text` block:
 
 ```console
-$ scripts/mesh-monitor                          # sized to the terminal above it, less margins
+$ scripts/mesh-monitor --diff-colour            # sized to the terminal above it, less margins
 $ scripts/mesh-monitor --width 160 --height 45  # a fixed size
 $ scripts/mesh-monitor --zoom 8                 # one panel as the whole page
 ```
@@ -66,15 +68,19 @@ terminal of the session that called it and leaves room for the prompt and status
 
 ## 3. Read the page
 
-- **Header**: the health verdict (`● HEALTHY`, `▲ DEGRADED`, `■ CRITICAL`), the time, the
-  collection's duration, the discovery providers, then one row of counters: machines,
-  runtimes, linked runtimes, sessions, claims, open reviews, untaken handovers, open pull
-  requests, active CI runs, mesh events per minute, master's head and age, and the last
-  release with the commits since it.
+- **Header**: the health verdict (`● HEALTHY`, `▲ DEGRADED`, `■ CRITICAL`), the mesh's
+  state, the time, the collection's duration, the discovery providers, then one row of
+  counters, most important first: machines, sessions, claims, signals for you, active CI
+  runs, open pull requests, master's head and age, the last release with the commits since
+  it, runtimes, linked runtimes, open reviews, untaken handovers and events per minute.
+  `STALE` or `collector …` there means the numbers below are old.
 - **Panels** carry their number in the title; that number zooms them:
   `1` machines, `2` health, `3` network, `4` trends, `5` sessions, `6` cooperation,
   `7` GitHub, `8` work in flight, `9` signals, `0` sparklines.
 - A host marked `★` is this machine; a disk shown as `!NG` is below the 35 GiB a builder needs.
+- In work in flight, `!` is a blocked session and `~` one that holds claims with no progress
+  for 30 minutes; they sort first. In signals, `»` is addressed to you.
+- `… N more · key K shows all` closes a list longer than its box.
 
 ## 4. Act on what it shows, elsewhere
 

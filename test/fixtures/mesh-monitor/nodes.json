@@ -1,5 +1,5 @@
 {
- "count": 6,
+ "count": 7,
  "nodes": [
   {
    "node_id": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -104,6 +104,24 @@
     {
      "source": "udp_multicast",
      "path": "100.64.0.2:5353",
+     "at": "2026-12-03T20:00:00Z"
+    }
+   ],
+   "last_seen": "2026-12-03T19:58:00Z"
+  },
+  {
+   "node_id": "f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7",
+   "runtime": "f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7-0000000000000001",
+   "presence": "absent",
+   "version": "1.4.0",
+   "display_name": "golf",
+   "endpoints": [
+    "100.64.0.7:8791"
+   ],
+   "sources": [
+    {
+     "source": "udp_multicast",
+     "path": "100.64.0.7:5353",
      "at": "2026-12-03T20:00:00Z"
     }
    ],

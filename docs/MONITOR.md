@@ -195,9 +195,12 @@ $ scripts/mesh-monitor --zoom 2           # one panel as the whole page
 $ scripts/mesh-monitor --record now.json  # one collection, for MESHMON_REPLAY=now.json
 ```
 
-**What is on the page.** The header holds the verdict, the time, the collection's duration,
-the discovery providers and a row of counters, from machines to the last release. Below it
-are ten panels, each numbered in its title:
+**What is on the page.** The header holds the verdict, the mesh's state, the time, the
+collection's duration, the discovery providers and a row of counters, most important first:
+machines, sessions, claims, signals addressed to you, CI, pull requests, master and the last
+release, then runtimes, links, reviews, handovers and events per minute, as many as the width
+holds. Below it are ten panels, each numbered in its title; a list longer than its box ends
+with how many more there are and the key that shows them all:
 
 | key | panel | drawn from |
 |---|---|---|
@@ -208,8 +211,8 @@ are ten panels, each numbered in its title:
 | `5` | sessions by machine and by client | `mesh peers` |
 | `6` | cooperation: sessions, claims, overlaps, open reviews, untaken handovers | `mesh state` |
 | `7` | GitHub: open pull requests by merge state, master's last runs, run outcomes | `gh` |
-| `8` | work in flight: what each session says it does, freshest first | `mesh peers` |
-| `9` | signals of the last hour, newest first | `monitor` |
+| `8` | work in flight: what each session says it does; blocked (`!`) and stalled on claims (`~`) first | `mesh peers` |
+| `9` | signals of the last hour, newest first, one line per kind and minute; `»` is addressed to you | `monitor` |
 | `0` | sparklines: load and round trip per host, claims, pull requests, linked runtimes | the history |
 
 **Layout.** A page at least 150 columns wide and 32 rows tall is a grid. Machines sit beside
@@ -220,32 +223,41 @@ character.
 
 **Health.** The verdict is the worst finding:
 
-- `■` critical: a failed master run, a conflicted claim, less than 10 GiB free, or a load
-  above 2.5 times the cores.
+- `■` critical: a workflow whose newest master run failed, a conflicted claim, less than
+  10 GiB free, or a load above 2.5 times the cores.
 - `▲` degraded: less than the 35 GiB a builder needs, a load above 1.2 times the cores,
-  memory at 90 % or more, an absent runtime, or a source that did not answer.
-- `·` information: expired runtimes still in the journal, present runtimes on an older
-  release, and suspended claims.
+  memory at 90 % or more, a node with no present runtime, a blocked session, sessions that
+  hold claims with no progress for 30 minutes, or a source that did not answer.
+- `·` information: expired runtimes still in the journal, superseded runtimes of a node that
+  restarted, present runtimes on a release older than the last tag, and suspended claims.
 
 **Keys in watch mode.**
 
 - `1`–`9` and `0` zoom a panel; `g` or Esc returns to the grid.
 - `r` refreshes now and `p` pauses.
 - `c` turns colour off and on.
-- `f` filters work in flight by machine, and `s` sorts it by freshness, machine or client.
-- `?` shows help, and `q` quits.
+- `f` filters work in flight by machine, and `s` sorts it by attention, freshness, machine
+  or client.
+- `?` shows help, `q` quits, and Ctrl-Z gives the shell its screen back until `fg`.
 
-When the file changes on disk, the running monitor starts the new version in its place.
+When the file changes on disk, the running monitor starts the new version in its place. A
+collection that fails, a frame that cannot be drawn and data older than two intervals are
+said in the header or on the page; none of them ends the monitor, and whatever ends it gives
+the terminal back as it was found. Text a peer published is drawn without its control
+characters, and wide characters are measured in terminal cells.
 
 **In a transcript.** A chat cannot be cleared, so the one-shot form prints exactly one page.
 It finds the terminal of the session that called it through its ancestor processes, and
-leaves room for the prompt and the status line. The skill `mesh-monitor`
+leaves room for the prompt and the status line. A transcript carries one colour code only:
+`--diff-colour` starts every line with `-` when it holds something critical and `+` when it
+holds only good news, so a ```` ```diff ```` block shows them red and green. The skill `mesh-monitor`
 (`.ai/repo/skills/mesh-monitor/SKILL.md`) says how to keep that page every minute.
 
 **Proof.** Case `4943_the_mesh_monitor_draws_one_page` runs the program against stubs that
-print an invented fixture (`test/fixtures/mesh-monitor`). It checks the exact size at five
-page sizes, every health finding, every zoom, colour that moves nothing, record and replay,
-failing and absent sources, and every key in a pseudo-terminal. The standard library's
+print an invented fixture (`test/fixtures/mesh-monitor`). It checks the exact size in terminal cells at five page sizes, every health finding, every
+zoom, colour that moves nothing, the transcript's diff marks, record and replay, shortened
+rates, failing, absent and malformed sources, a peer's control characters, and every key,
+a pause long enough to go stale, and Ctrl-Z in a pseudo-terminal. The standard library's
 `trace` counts every run, and the case fails on any line that none of them reached, unless
 the line itself says why it cannot be reached.
 

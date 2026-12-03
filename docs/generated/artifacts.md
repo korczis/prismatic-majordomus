@@ -305,8 +305,8 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `.claude/skills/report-verification-state/SKILL.md` | `editors/skill` | markdown | 995 | `0cfa803d8f7a5815` |
 | `.dockerignore` | `deployment` | text | 595 | `84919926eadd46cd` |
 | `.zed/tasks.json` | `editors/zed-tasks` | json | 5646 | `7407084c3e66c6b7` |
-| `AGENTS.md` | `providers/agents` | markdown | 8709 | `893dcdb5bd6e0653` |
-| `CLAUDE.md` | `providers/claude-code` | markdown | 7998 | `835562a51a2b7bdb` |
+| `AGENTS.md` | `providers/agents` | markdown | 9181 | `e656224eca3327c0` |
+| `CLAUDE.md` | `providers/claude-code` | markdown | 8470 | `02a2ab2c90b54a2a` |
 | `GEMINI.md` | `providers/gemini` | markdown | 8216 | `62b042961512aba6` |
 | `apps/majordomus-cli/src/cockpit/logo-mark.svg` | `design-mark` | text | 903 | `b994e39b5c565e7d` |
 | `apps/majordomus-cli/src/design/tokens.yaml` | `design-declaration` | yaml | 21257 | `0a38cd3253195fc5` |
@@ -471,7 +471,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 893463 | `ba57b626e35e0f19` |
 | `site/data/registry/product-graph.json` | `site-product-graph` | json | 113274 | `1371719696fca838` |
 | `site/data/registry/product.json` | `site-product` | json | 790196 | `ad93dc9e375c34e2` |
-| `site/data/registry/registry.json` | `site-registry` | json | 9453496 | `b439084ffca82cec` |
+| `site/data/registry/registry.json` | `site-registry` | json | 9453496 | `2429926f1a53719c` |
 | `site/data/registry/why-graph.json` | `site-why-graph` | json | 180162 | `0e114c4c23dea371` |
 | `site/data/registry/why.json` | `site-why` | json | 349923 | `39f8685c9b896c75` |
 | `site/static/favicon.svg` | `design-mark` | text | 903 | `b994e39b5c565e7d` |

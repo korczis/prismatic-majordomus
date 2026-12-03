@@ -475,6 +475,13 @@ The same stream is `majordomus_monitor` over MCP, `GET /api/v1/monitor`, and the
 `/cockpit/monitor`. Every session-start briefing prints a line of it. `docs/MONITOR.md` is
 the manual, and ADR 0133 is the decision.
 
+To see all of it at once, `scripts/mesh-monitor` draws the whole mesh on one page: every
+machine with its load, memory and disk, every runtime, session and claim, open reviews and
+handovers, pull requests and CI runs, and a health verdict over them. `--watch` makes it a
+full-screen view with keys, `just mesh-monitor` runs the same program, and the skill
+`mesh-monitor` keeps the page in a chat every minute. Its manual is the section "One page of
+the whole mesh" in `docs/MONITOR.md`.
+
 Beside it, `share/models.yaml` declares the AI models this tool's world can name —
 vendors, canonical ids, capabilities, context windows, provenance stated and pricing
 deliberately absent — and `majordomus models route` answers which model a stated need

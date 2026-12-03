@@ -61,6 +61,47 @@
        "phase": ""
       },
       {
+       "key": "board-p3",
+       "info": {
+        "session": "board-p3",
+        "client": "claude-code",
+        "intent": "Wait for the owner",
+        "branch": "feature/example"
+       },
+       "state": "active",
+       "claims_held": 0,
+       "progress_ms": 60000,
+       "phase": "",
+       "blocked": "asks the owner a question"
+      },
+      {
+       "key": "board-p4",
+       "info": {
+        "session": "board-p4",
+        "client": "codex",
+        "intent": "Wait for anyone",
+        "branch": "feature/example"
+       },
+       "state": "active",
+       "claims_held": 0,
+       "progress_ms": 60000,
+       "phase": "",
+       "blocked": true
+      },
+      {
+       "key": "board-p5",
+       "info": {
+        "session": "board-p5",
+        "client": "cli",
+        "intent": "Translate \u65e5\u672c\u8a9e cafe\u0301 \u001b]0;title\u0007 done",
+        "branch": "feature/example"
+       },
+       "state": "active",
+       "claims_held": 0,
+       "progress_ms": 60000,
+       "phase": ""
+      },
+      {
        "key": "old-1",
        "info": {
         "session": "old-1",

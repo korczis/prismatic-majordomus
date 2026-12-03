@@ -21,6 +21,7 @@ import shutil
 import subprocess
 import sys
 import time
+import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.environ.get("MESHMON_REPO") or os.path.dirname(HERE)
@@ -37,8 +38,11 @@ PROC = os.environ.get("MESHMON_PROC", "/proc")
 # long host names read better short: "long-name=short,other=o"
 ALIASES = dict(kv.split("=", 1) for kv in os.environ.get("MESHMON_ALIASES", "").split(",")
                if "=" in kv)
-STABLE = ("1.4.0", "1.5.0")
 DISK_FLOOR_G = 35
+LOAD_WARN, LOAD_CRIT = 1.2, 2.5      # load per core
+MEM_WARN = 90                        # percent used
+STALL_MS = 30 * 60 * 1000            # a session holding claims with no progress this long
+CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
 SPARK = "▁▂▃▄▅▆▇█"
 # a launcher (an editor, iTerm, cron) may start us with a bare PATH: add the usual homes last
 os.environ["PATH"] = ":".join([os.environ.get("PATH", ""), os.path.expanduser("~/.local/bin"),
@@ -190,7 +194,7 @@ def gauge(pct, width=8):
     return bar(pct, 100, width) + f" {pct:3.0f}%"
 
 
-def chart(series, height, width, fmt="{:.0f}"):
+def chart(series, height, width):
     vals = [v if v is not None else 0 for v in series][-width:]  # history holds this frame
     hi = max(vals) or 1
     blocks = " ▁▂▃▄▅▆▇█"
@@ -205,7 +209,7 @@ def chart(series, height, width, fmt="{:.0f}"):
                 line += blocks[max(1, int((v - bot) / (top - bot) * 8))]
             else:
                 line += " "
-        lab = fmt.format(top) if r in (height, (height + 1) // 2) else ""
+        lab = short(top) if r in (height, (height + 1) // 2) else ""
         rows.append(f"{lab:>5} ┤{line}")
     rows.append("      └" + "─" * len(vals))
     return rows
@@ -219,16 +223,38 @@ def ago(ms):
     return f"{s / 86400:.0f}d"
 
 
+def cells(s):
+    """Terminal cells a string takes: wide characters two, combining marks none."""
+    return sum(0 if unicodedata.combining(c) else 2 if unicodedata.east_asian_width(c) in "WF"
+               else 1 for c in s)
+
+
+def fit(s, n):
+    """s cut or padded to exactly n terminal cells."""
+    out, used = [], 0
+    for c in s:
+        if used + cells(c) > n:
+            break
+        out.append(c)
+        used += cells(c)
+    return "".join(out) + " " * (n - used)
+
+
 def clip(s, n):
-    s = re.sub(r"\s*[\r\n\t]\s*", " ", str(s or ""))  # keep runs of spaces: they align
-    return s if len(s) <= n else s[: max(0, n - 1)] + "…"
+    """One line of at most n cells; control characters a peer sent never reach the terminal."""
+    s = CTRL.sub("?", re.sub(r"\s*[\r\n\t]\s*", " ", str(s or "")))  # runs of spaces align
+    return s if cells(s) <= n else fit(s, max(0, n - 1)).rstrip(" ") + "…"
+
+
+def short(v):
+    return f"{v:.0f}" if v < 1e4 else f"{v / 1e3:.0f}k" if v < 1e7 else f"{v / 1e6:.0f}M"
 
 
 def box(title, lines, width):
     title = clip(title, width - 6)
-    out = ["┌─ " + title + " " + "─" * max(0, width - len(title) - 5) + "┐"]
+    out = ["┌─ " + title + " " + "─" * max(0, width - cells(title) - 5) + "┐"]
     for ln in lines:
-        out.append("│ " + ln.ljust(width - 4)[: width - 4] + " │")
+        out.append("│ " + fit(clip(ln, width - 4), width - 4) + " │")
     out.append("└" + "─" * (width - 2) + "┘")
     return out
 
@@ -237,7 +263,9 @@ def boxh(title, lines, width, h):
     inner = max(0, h - 2)
     body = list(lines[:inner])
     if len(lines) > inner and inner > 0:
-        body[-1] = clip(f"… {len(lines) - inner + 1} more (zoom with its number)", width - 4)
+        key = re.match(r"\[(\w)\]", title)
+        body[-1] = clip(f"… {len(lines) - inner + 1} more"
+                        + (f" · key {key[1]} shows all" if key else ""), width - 4)
     body += [""] * (inner - len(body))
     return box(title, body, width)
 
@@ -248,17 +276,25 @@ def hjoin(cols, gap=1):
             for i in range(n)]
 
 
-def vstack(parts, width, h):
-    """Boxes stacked in one column of exactly h rows, rows shared by need."""
+def vstack(parts, width, h, greedy=False):
+    """Boxes stacked in one column of exactly h rows. Greedy: the first takes what it needs
+    and the others four rows each at least; even: rows are shared out one at a time."""
     need = [len(ls) + 2 for _, ls in parts]
-    alloc = [min(3, n) for n in need]
-    spare = h - sum(alloc)
-    while spare > 0 and any(a < n for a, n in zip(alloc, need)):
-        for i in range(len(parts)):
-            if spare and alloc[i] < need[i]:
-                alloc[i] += 1
-                spare -= 1
-    alloc[-1] += max(0, spare)
+    if greedy:
+        alloc, left = [], h
+        for i, n in enumerate(need):
+            a = left if i == len(need) - 1 else max(0, min(n, left - 4 * (len(need) - i - 1)))
+            alloc.append(a)
+            left -= a
+    else:
+        alloc = [min(3, n) for n in need]
+        spare = h - sum(alloc)
+        while spare > 0 and any(a < n for a, n in zip(alloc, need)):
+            for i in range(len(parts)):
+                if spare and alloc[i] < need[i]:
+                    alloc[i] += 1
+                    spare -= 1
+        alloc[-1] += max(0, spare)
     out = []
     for (t, ls), a in zip(parts, alloc):
         if a >= 2:
@@ -268,24 +304,31 @@ def vstack(parts, width, h):
 
 # ------------------------------------------------------------------------------ model
 
+def vtuple(v):
+    return tuple(int(x) for x in re.findall(r"\d+", v or "")[:3])
+
+
 class Model:
     """Everything the panels show, derived once per frame from one collection."""
 
-    def __init__(self, d, record=True, host_filter=None, work_sort="fresh"):
+    def __init__(self, d, record=True, host_filter=None, work_sort="attention"):
+        def obj(key, kind=dict):  # a source that answered with something else answered nothing
+            v = d.get(key)
+            return v if isinstance(v, kind) else kind()
         self.d = d
         self.host_filter = host_filter
         self.work_sort = work_sort
         self.now = d.get("at") or dt.datetime.now()
-        self.peers = d.get("peers") or {}
-        self.nodes = d.get("nodes") or {}
-        self.status = d.get("status") or {}
-        self.state = (d.get("state") or {}).get("summary") or {}
-        self.tail = d.get("tail") or {}
-        self.mon = d.get("monitor") or {}
-        self.prs = d.get("prs") or []
-        self.runs = d.get("runs") or []
+        self.peers = obj("peers")
+        self.nodes = obj("nodes")
+        self.status = obj("status")
+        self.state = obj("state").get("summary") or {}
+        self.tail = obj("tail")
+        self.mon = obj("monitor")
+        self.prs = obj("prs", list)
+        self.runs = obj("runs", list)
         self.git = d.get("git")
-        self.tallies = self.status.get("tallies", {})
+        self.tallies = self.status.get("tallies") or {}
         self._names()
         self._machines()
         self._hoststats()
@@ -295,17 +338,24 @@ class Model:
     def _names(self):
         """node id -> host name, derived from endpoint and multicast addresses."""
         names = {}
-        for n in self.nodes.get("nodes", []):
-            ips = {e.rsplit(":", 1)[0] for e in n.get("endpoints", [])}
-            ips |= {s["path"].rsplit(":", 1)[0] for s in n.get("sources", [])
-                    if s["source"] == "udp_multicast"}
+        for n in self.nodes.get("nodes") or []:
+            ips = {e.rsplit(":", 1)[0] for e in n.get("endpoints") or []}
+            ips |= {(s.get("path") or "").rsplit(":", 1)[0] for s in n.get("sources") or []
+                    if s.get("source") == "udp_multicast"}
             for ip in ips:
                 if ip in self.tail and not ip.startswith("127."):
                     names.setdefault(n["node_id"], self.tail[ip][0])
-        self.local_node = next((m["node"] for m in self.peers.get("machines", [])
+        self.local_node = next((m["node"] for m in self.peers.get("machines") or []
                                 if m.get("local")), None)
         if self.local_node:
             names.setdefault(self.local_node, os.uname().nodename.split(".")[0].lower())
+        # without the tailnet, the names the mesh itself carries
+        for m in self.peers.get("machines") or []:
+            if m.get("name"):
+                names.setdefault(m["node"], m["name"])
+        for n in self.nodes.get("nodes") or []:
+            if n.get("display_name"):
+                names.setdefault(n["node_id"], n["display_name"])
         self.names = names
 
     def hn(self, node):
@@ -314,11 +364,12 @@ class Model:
 
     def _machines(self):
         claims_by_node = collections.Counter()
-        for r in self.state.get("runtimes", []):
-            claims_by_node[r["runtime"].split("-")[0]] += (r.get("claims") or {}).get("held", 0)
+        for r in self.state.get("runtimes") or []:
+            claims_by_node[(r.get("runtime") or "").split("-")[0]] += \
+                (r.get("claims") or {}).get("held") or 0
         self.machines, self.sessions = [], []
-        for m in self.peers.get("machines", []):
-            rts = m.get("runtimes", [])
+        for m in self.peers.get("machines") or []:
+            rts = m.get("runtimes") or []
             live = [r for r in rts if r.get("liveness") in ("live", "own")]
             rtts, vers = [], collections.Counter()
             for r in live:
@@ -331,12 +382,15 @@ class Model:
                 for s in r.get("sessions") or []:
                     if s.get("state") != "active":
                         continue
-                    info = s.get("info", {})
+                    info = s.get("info") or {}
+                    progress, claims = s.get("progress_ms"), s.get("claims_held") or 0
                     self.sessions.append({
-                        "host": self.hn(m["node"]), "client": info.get("client", "?"),
-                        "id": info.get("session", "?"), "intent": info.get("intent", ""),
-                        "phase": s.get("phase") or "", "branch": info.get("branch", ""),
-                        "progress_ms": s.get("progress_ms"), "claims": s.get("claims_held", 0)})
+                        "host": self.hn(m["node"]), "client": info.get("client") or "?",
+                        "id": info.get("session") or "?", "intent": info.get("intent") or "",
+                        "phase": s.get("phase") or "", "branch": info.get("branch") or "",
+                        "progress_ms": progress, "claims": claims,
+                        "blocked": s.get("blocked"),
+                        "stalled": bool(claims and (progress or 0) > STALL_MS)})
             self.machines.append({
                 "node": m["node"], "host": self.hn(m["node"]), "local": m.get("local"),
                 "rt_total": len(rts), "rt_live": len(live), "rtt": rtts, "versions": vers,
@@ -344,7 +398,7 @@ class Model:
                 "claims": claims_by_node.get(m["node"], 0)})
         self.present = collections.defaultdict(set)
         self.nodevers = collections.defaultdict(collections.Counter)
-        for n in self.nodes.get("nodes", []):
+        for n in self.nodes.get("nodes") or []:
             if n.get("presence") == "present":
                 self.present[n["node_id"]].add(n["runtime"])
                 self.nodevers[n["node_id"]][n.get("version", "?")] += 1
@@ -385,23 +439,35 @@ class Model:
             "rtt": {m["host"]: (max(m["rtt"]) if m["rtt"] else None) for m in self.machines},
         }
         hist = []
-        os.makedirs(STATE, exist_ok=True)
+        try:
+            os.makedirs(STATE, exist_ok=True)
+        except OSError:
+            record = False  # nowhere to keep it: draw the page, keep no history
         if os.path.exists(HIST):
             with open(HIST) as fh:
-                hist = [json.loads(x) for x in fh.read().splitlines()[-240:] if x.strip()]
+                for x in fh.read().splitlines()[-240:]:
+                    try:
+                        row = json.loads(x)
+                    except ValueError:
+                        continue  # a line a writer left half written
+                    if isinstance(row, dict) and isinstance(row.get("t"), int):
+                        hist.append(row)
         prev = hist[-1] if hist else None
         if record and prev and snap["t"] - prev["t"] < 50:
             record = False  # another writer (the watcher or a chat tick) sampled this minute
         if record and (not self.d.get("peers") or len(self.names) < len(self.machines) - 1):
             record = False  # host names unresolved: never store node ids as host names
         hist.append(snap)
-        if record:
-            with open(HIST, "w") as fh:
+        if record:  # whole or not at all: a reader never sees a file half written
+            tmp = f"{HIST}.{os.getpid()}.tmp"
+            with open(tmp, "w") as fh:
                 fh.write("\n".join(json.dumps(x) for x in hist[-240:]) + "\n")
+            os.replace(tmp, HIST)
         for i in range(1, len(hist)):
             a, b = hist[i - 1], hist[i]
             if a.get("accepted") is not None and b.get("accepted") is not None:
-                b["_rate"] = (b["accepted"] - a["accepted"]) / max(1, b["t"] - a["t"]) * 60
+                r = (b["accepted"] - a["accepted"]) / max(1, b["t"] - a["t"]) * 60
+                b["_rate"] = r if r >= 0 else None  # a counter a restart set back
         if not record and prev and snap["t"] - prev["t"] < 50:
             hist[-1]["_rate"] = prev.get("_rate")  # too close to the last sample to rate
         self.hist = hist
@@ -415,30 +481,52 @@ class Model:
                 sev = 2 if st["disk_free_g"] < 10 else 1
                 al.append((sev, f"disk   {self.hn(nid)}: {st['disk_free_g']:.0f} GiB free "
                                 f"(builders need {DISK_FLOOR_G})"))
-            if st.get("load") and st.get("ncpu") and st["load"] > st["ncpu"] * 1.2:
-                sev = 2 if st["load"] > st["ncpu"] * 2.5 else 1
+            if st.get("load") and st.get("ncpu") and st["load"] > st["ncpu"] * LOAD_WARN:
+                sev = 2 if st["load"] > st["ncpu"] * LOAD_CRIT else 1
                 al.append((sev, f"load   {self.hn(nid)}: {st['load']:.1f} on {st['ncpu']} "
                                 f"cores"))
-            if st.get("mem_used_pct") and st["mem_used_pct"] >= 90:
+            if st.get("mem_used_pct") and st["mem_used_pct"] >= MEM_WARN:
                 al.append((1, f"memory {self.hn(nid)}: {st['mem_used_pct']}% used"))
-        fails = sorted({r["name"] for r in self.runs
-                        if r["headBranch"] == "master" and r["conclusion"] == "failure"})
+        self.master_runs = {}  # each workflow's newest finished run on master (gh lists newest first)
+        for r in self.runs:
+            if r.get("headBranch") == "master" and r.get("status") == "completed":
+                self.master_runs.setdefault(r.get("name"), r)
+        fails = sorted(n for n, r in self.master_runs.items() if r.get("conclusion") == "failure")
         if fails:
             al.append((2, "ci     master failed: " + ", ".join(fails)))
         cl = self.state.get("claims") or {}
         if cl.get("conflicted"):
             al.append((2, f"claims {cl['conflicted']} conflicted"))
-        for n in self.nodes.get("nodes", []):
-            if n.get("presence") != "present":
-                al.append((1, f"absent {self.hn(n['node_id'])} runtime {n['runtime'][:8]} "
-                              f"v{n.get('version')} since {n.get('last_seen', '?')[11:16]}Z"))
+        superseded = 0
+        for n in self.nodes.get("nodes") or []:
+            if n.get("presence") == "present":
+                continue
+            if n["node_id"] in self.present:
+                superseded += 1  # the node restarted: its new runtime is here
+                continue
+            al.append((1, f"absent {self.hn(n['node_id'])} runtime "
+                          f"{(n.get('runtime') or '?').rsplit('-', 1)[-1][:8]} "
+                          f"v{n.get('version')} since {(n.get('last_seen') or '?')[11:16]}Z"))
+        for s in self.sessions:
+            if s["blocked"]:
+                why = s["blocked"] if isinstance(s["blocked"], str) else "waits on a person"
+                al.append((1, f"blocked {s['host']}/{s['id']}: {why}"))
+        stalled = [s for s in self.sessions if s["stalled"]]
+        if stalled:
+            al.append((1, f"stalled {len(stalled)} sessions hold "
+                          f"{sum(s['claims'] for s in stalled)} claims, no progress for "
+                          f"{STALL_MS // 60000} min: "
+                          + ", ".join(f"{s['host']}/{s['id']}" for s in stalled[:4])))
         for k in ("peers", "nodes", "status", "state", "monitor", "prs", "runs"):
             if self.d.get(k) is None:
                 al.append((1, f"source {k} did not answer"))
         stale = sum(m["rt_total"] - m["rt_live"] for m in self.machines)
         if stale:
             al.append((0, f"stale  {stale} expired runtimes still in the journal"))
-        oldv = sorted({v for c in self.nodevers.values() for v in c if v not in STABLE})
+        if superseded:
+            al.append((0, f"stale  {superseded} superseded runtimes of present nodes"))
+        cur = vtuple((self.git or {}).get("tag"))  # the last release is the current one
+        oldv = sorted({v for c in self.nodevers.values() for v in c if cur and vtuple(v) < cur})
         if oldv:
             al.append((0, f"old    present runtimes on {', '.join(oldv)}"))
         if cl.get("suspended"):
@@ -453,41 +541,50 @@ class Model:
 SEV = {2: "■ CRIT", 1: "▲ WARN", 0: "· info"}
 
 
-def p_header(m, w, next_in=None, paused=False):
+def p_header(m, w, next_in=None, paused=False, extra=()):
     tags = []
     if next_in is not None:
         tags.append("PAUSED" if paused else f"next {next_in:>2}s")
     if m.host_filter:
         tags.append("host=" + m.host_filter)
-    provs = "  ".join(f"{p['id']} {'●' if p['state'] == 'running' else '○'}"
-                      for p in m.status.get("providers", []))
-    l1 = (f" ◆ MAJORDOMUS MESH MONITOR   {m.health}   {m.now:%Y-%m-%d %H:%M:%S}   "
+    tags += list(extra)
+    provs = "  ".join(f"{p.get('id', '?')} {'●' if p.get('state') == 'running' else '○'}"
+                      for p in m.status.get("providers") or [])
+    l1 = (f" ◆ MAJORDOMUS MESH MONITOR   {m.health}   "
+          f"mesh {'ACTIVE' if m.peers.get('active') else 'DOWN'}   {m.now:%Y-%m-%d %H:%M:%S}   "
           f"frame {len(m.hist)}   collect {m.d.get('elapsed', 0):.1f}s"
           + ("   " + "  ".join(tags) if tags else ""))
-    l1r = f"mesh {'ACTIVE' if m.peers.get('active') else 'DOWN'}   {provs} "
+    l1r = provs + " "
     nrt = sum(len(v) for v in m.present.values())
     cl = m.state.get("claims") or {}
     g = m.git or {}
-    tiles = [
+    more = (m.state.get("open_reviews_not_listed") or 0, m.state.get("untaken_handovers_not_listed") or 0)
+    tiles = [  # most important first: the row keeps as many as fit
         ("MACHINES", str(len(m.machines))),
-        ("RUNTIMES", f"{nrt}/{m.tallies.get('nodes', '?')}"),
-        ("LINKED", str(m.snap["rt_live"])),
         ("SESSIONS", str(len(m.sessions))),
         ("CLAIMS", str(cl.get("held", "—"))),
-        ("REVIEWS", str(len(m.state.get("open_reviews") or []))),
-        ("HANDOVERS", str(len(m.state.get("untaken_handovers") or []))),
-        ("PRs", str(len(m.prs))),
+        ("FOR YOU", str(m.mon.get("for_you") or 0)),
         ("CI", f"{m.snap['runs_active']}"),
-        ("EVENTS/min", "—" if m.rate is None else f"{m.rate:,.0f}"),
+        ("PRs", str(len(m.prs))),
         ("MASTER", f"{g.get('sha', '?')}·{ago((time.time() - g['at']) * 1000) if g else '?'}"),
         ("RELEASE", f"{g.get('tag', '?')}+{g.get('since_tag', '?')}"),
+        ("RUNTIMES", f"{nrt}/{m.tallies.get('nodes', '?')}"),
+        ("LINKED", str(m.snap["rt_live"])),
+        ("REVIEWS", str(len(m.state.get("open_reviews") or []) + more[0])),
+        ("HANDOVERS", str(len(m.state.get("untaken_handovers") or []) + more[1])),
+        ("EVENTS/min", "—" if m.rate is None else short(m.rate)),
     ]
-    l2 = " " + " │ ".join(f"{k} {v}" for k, v in tiles)
     inner = w - 2
+    l2 = ""
+    for k, v in tiles:
+        part = (" │ " if l2 else " ") + f"{k} {v}"
+        if len(l2) + len(part) > inner:
+            break
+        l2 += part
     if len(l1) + len(l1r) <= inner:
         l1 = l1 + " " * (inner - len(l1) - len(l1r)) + l1r
-    return (["╔" + "═" * inner + "╗", "║" + l1.ljust(inner)[:inner] + "║",
-             "║" + l2.ljust(inner)[:inner] + "║", "╚" + "═" * inner + "╝"])
+    return (["╔" + "═" * inner + "╗", "║" + fit(clip(l1, inner), inner) + "║",
+             "║" + fit(l2, inner) + "║", "╚" + "═" * inner + "╝"])
 
 
 def p_machines(m, iw):
@@ -526,14 +623,14 @@ def p_alerts(m, iw):
 
 def p_network(m, iw):
     lines = []
-    for p in m.status.get("providers", []):
-        lines.append(clip(f"{'●' if p['state'] == 'running' else '○'} {p['id']:<14} "
-                          f"tx {p.get('sent', 0):>7,}  rx {p.get('received', 0):>8,}  "
-                          f"{p.get('detail', '')}", iw))
+    for p in m.status.get("providers") or []:
+        lines.append(clip(f"{'●' if p.get('state') == 'running' else '○'} {p.get('id', '?'):<14} "
+                          f"tx {p.get('sent') or 0:>7,}  rx {p.get('received') or 0:>8,}  "
+                          f"{p.get('detail') or ''}", iw))
     t = m.tallies
     lines.append(clip(f"nodes {t.get('nodes', '?')} · trusted {t.get('trusted', '?')} · present "
-                      f"{t.get('present', '?')} · accepted {t.get('accepted', 0):,} · replayed "
-                      f"{t.get('replayed', 0):,}", iw))
+                      f"{t.get('present', '?')} · accepted {t.get('accepted') or 0:,} · replayed "
+                      f"{t.get('replayed') or 0:,}", iw))
     ref = {k: v for k, v in (m.status.get("refusals") or {}).items() if v}
     if ref:
         lines.append(clip("refused " + " · ".join(f"{k} {v:,}" for k, v in ref.items()), iw))
@@ -545,8 +642,8 @@ def p_trends(m, iw, ch=3):
     sess = [h.get("sessions") for h in m.hist]
     rate = [h.get("_rate") for h in m.hist]
     lines = [f"sessions active · now {len(m.sessions)}"] + chart(sess, ch, cw)
-    lines += ["events / min · now " + ("—" if m.rate is None else f"{m.rate:,.0f}")]
-    lines += chart(rate, ch, cw, "{:,.0f}")
+    lines += ["events / min · now " + ("—" if m.rate is None else short(m.rate))]
+    lines += chart(rate, ch, cw)
     return f"TRENDS  {len(m.hist)} samples · 1 col = 1 min", lines
 
 
@@ -591,8 +688,7 @@ def p_github(m, iw):
     lines = [f"open PRs {len(m.prs)} · drafts {sum(p['isDraft'] for p in m.prs)}"]
     lines += [f"{k.lower():<11} {bar(ms[k], mx, bw)} {ms[k]:>4}"
               for k in sorted(ms, key=lambda x: order.index(x) if x in order else 99)]
-    masters = [r for r in m.runs if r["headBranch"] == "master" and r["status"] == "completed"
-               and r["name"] != "telemetry"][:5]
+    masters = [r for n, r in m.master_runs.items() if n != "telemetry"][:6]
     lines.append(clip("master " + " ".join(
         ("✓" if r["conclusion"] == "success" else "✗" if r["conclusion"] == "failure" else "·")
         + r["name"] for r in masters), iw))
@@ -604,30 +700,44 @@ def p_work(m, iw):
     rows = [s for s in m.sessions if s["intent"] or s["phase"]]
     if m.host_filter:
         rows = [s for s in rows if s["host"] == m.host_filter]
-    if m.work_sort == "host":
+    if m.work_sort == "attention":  # who waits on a person, then who sits on claims, then fresh
+        rows.sort(key=lambda s: (not s["blocked"], not s["stalled"], s["progress_ms"] is None,
+                                 s["progress_ms"] or 0))
+    elif m.work_sort == "host":
         rows.sort(key=lambda s: (s["host"], s["progress_ms"] is None, s["progress_ms"] or 0))
     elif m.work_sort == "client":
         rows.sort(key=lambda s: (s["client"], s["progress_ms"] is None, s["progress_ms"] or 0))
     else:
         rows.sort(key=lambda s: (s["progress_ms"] is None, s["progress_ms"] or 0))
-    lines = [f"{'HOST':<11} {'CLIENT':<11} {'SESSION':<15} {'AGE':>4} {'CLM':>3}  DOING"]
+    lines = [f"  {'HOST':<11} {'CLIENT':<11} {'SESSION':<15} {'AGE':>4} {'CLM':>3}  DOING"]
     for s in rows:
         age = ago(s["progress_ms"]) if s["progress_ms"] is not None else "—"
         text = (f"[{s['phase']}] " if s["phase"] else "") + s["intent"]
-        lines.append(f"{clip(s['host'], 11):<11} {clip(s['client'], 11):<11} "
-                     f"{clip(s['id'], 15):<15} {age:>4} {s['claims']:>3}  {clip(text, iw - 50)}")
-    return (f"WORK IN FLIGHT  {len(rows)} sessions · sort {m.work_sort}"
+        mark = "!" if s["blocked"] else "~" if s["stalled"] else " "
+        lines.append(f"{mark} {clip(s['host'], 11):<11} {clip(s['client'], 11):<11} "
+                     f"{clip(s['id'], 15):<15} {age:>4} {s['claims']:>3}  {clip(text, iw - 52)}")
+    return (f"WORK IN FLIGHT  {len(rows)} sessions · ! blocked ~ stalled · sort {m.work_sort}"
             + (f" · host {m.host_filter}" if m.host_filter else "")), lines
 
 
 def p_signals(m, iw):
     lines = []
-    for s in reversed((m.mon.get("signals") or [])[-40:]):
+    groups = []  # the same kind in the same minute is one line: "left ×3", not three lines
+    for s in reversed((m.mon.get("signals") or [])[-80:]):
         t = dt.datetime.fromtimestamp(s["at"]).strftime("%H:%M")
-        mark = "!" if s.get("severity") == "attention" else "·"
-        lines.append(clip(f"{t} {mark} {s['source'][:6]:<6} {s['kind']:<16} {s['summary']}", iw))
+        key = (t, s.get("source", "?"), s.get("kind", "?"), s.get("severity"))
+        if groups and groups[-1][0] == key:
+            groups[-1][1].append(s)
+        else:
+            groups.append((key, [s]))
+    for (t, src, kind, sev), ss in groups:
+        mark = {"action": "»", "attention": "!"}.get(sev, "·")
+        what = (ss[0].get("summary") or "") if len(ss) == 1 else \
+            f"×{len(ss)} " + ", ".join((x.get("summary") or "").split(" ")[0] for x in ss)
+        lines.append(clip(f"{t} {mark} {src[:6]:<6} {kind:<16} {what}", iw))
     srcs = " ".join(f"{x['source']} {x['state']}" for x in m.mon.get("sources", []))
-    return f"SIGNALS  last 60 min · {srcs}", lines or ["quiet"]
+    return (f"SIGNALS  last 60 min · {m.mon.get('for_you') or 0} for you · {srcs}",
+            lines or ["quiet"])
 
 
 def p_sparks(m, iw):
@@ -656,14 +766,17 @@ PANELS = [("1", "machines", p_machines), ("2", "health", p_alerts), ("3", "netwo
 
 
 def panel(m, key, iw, **kw):
-    t, ls = {k: f for k, _, f in PANELS}[key](m, iw, **kw)
+    try:
+        t, ls = {k: f for k, _, f in PANELS}[key](m, iw, **kw)
+    except Exception as exc:  # noqa: BLE001 - one malformed field costs its panel, not the page
+        t, ls = "?", [clip(f"this panel failed: {type(exc).__name__}: {exc}", iw)]
     return f"[{key}] {t}", ls
 
 
 # ------------------------------------------------------------------------------ layouts
 
-def layout(m, width, height, next_in=None, paused=False, zoom=None, footer=None):
-    out = p_header(m, width, next_in, paused)
+def layout(m, width, height, next_in=None, paused=False, zoom=None, footer=None, extra=()):
+    out = p_header(m, width, next_in, paused, extra)
     body_h = height - len(out) - (1 if footer else 0)
     if zoom:
         t, ls = panel(m, zoom, width - 4)
@@ -686,9 +799,9 @@ def grid(m, width, h):
     tm, lm = panel(m, "1", 200)
     wa = min(width - 46, len(lm[0]) + 4)
     tm, lm = panel(m, "1", wa - 4)
-    ha = len(lm) + 2
+    ha = min(len(lm) + 2, max(6, h // 2))
     wb = width - wa - gap
-    right = vstack([panel(m, "2", wb - 4), panel(m, "3", wb - 4)], wb, ha)
+    right = vstack([panel(m, "2", wb - 4), panel(m, "3", wb - 4)], wb, ha, greedy=True)
     out += hjoin([boxh(tm, lm, wa, ha), right], gap)
     # row B: trends | sessions | cooperation | github
     rest = h - len(out)
@@ -726,9 +839,9 @@ def stacked(m, width, h):
             sizes[k] = 0
     out = []
     for k, t, ls in parts:
-        if sizes[k] >= 3:
+        if sizes[k] >= 3 and len(out) + sizes[k] <= h:  # a box is drawn whole or not at all
             out += boxh(t, ls, width, sizes[k])
-    return out[:h]
+    return out
 
 
 # ------------------------------------------------------------------------------ colour
@@ -742,9 +855,10 @@ BLOCKS = "█▉▊▋▌▍▎▏"
 
 
 def _paint(text, spans):
-    """Wrap non-overlapping (start, end, colour) spans of plain text in ANSI codes."""
+    """Wrap (start, end, colour, priority) spans of plain text in ANSI codes; where two start
+    together the lower priority number wins, and a span inside a painted one is skipped."""
     out, pos = [], 0
-    for s, e, c in sorted(spans):
+    for s, e, c, _ in sorted(spans, key=lambda x: (x[0], x[3])):
         if s < pos:
             continue
         out.append(text[pos:s])
@@ -757,32 +871,33 @@ def _paint(text, spans):
 def colour_line(line, head=False):
     spans = []
 
-    def add(pat, c, group=0):
+    def add(pat, c, prio=1):
         for mm in re.finditer(pat, line):
-            spans.append((mm.start(group), mm.end(group), c))
+            spans.append((mm.start(), mm.end(), c, prio))
 
     def level(v, warn, crit):
         return "crit" if v >= crit else "warn" if v >= warn else "ok"
 
     for mm in re.finditer("([" + BLOCKS + "]+)·* +(\\d+)%", line):
-        spans.append((mm.start(1), mm.end(1), level(int(mm.group(2)), 75, 90)))
+        spans.append((mm.start(1), mm.end(1), level(int(mm.group(2)), 75, MEM_WARN), 0))
     for mm in re.finditer("([" + BLOCKS + "]+)·* +([\\d.]+)/(\\d+)", line):
         spans.append((mm.start(1), mm.end(1),
-                      level(float(mm.group(2)) / int(mm.group(3)), 1.0, 2.0)))
+                      level(float(mm.group(2)) / int(mm.group(3)), LOAD_WARN, LOAD_CRIT), 0))
+    add("(?=[▁-█]{3,})[▁-█]*[▁▂▃▄▅▆▇][▁-█]*", "chart", 0.5)  # a sparkline or a chart row
     add("[" + BLOCKS + "]+", "bar")
-    add("[▁▂▃▄▅▆▇][▁▂▃▄▅▆▇█]{2,}", "chart")
     add("·{2,}", "dim")
     add("[┌┐└┘│─╔╗╚╝║═┤]+", "dim")
     add(r"\[\d\] [^─]+?(?= ─)", "title")
-    add(r"■ CRIT(ICAL)?|!\d+G|✗\S*|(?<= )○(?= )|(?<=\d\d:\d\d )!", "crit")
-    add(r"▲ (WARN|DEGRADED)|★|PAUSED|host=\S+", "warn")
+    add(r"■ CRIT(ICAL)?|!\d+G|✗\S*|(?<= )○(?= )|(?<=\d\d:\d\d )[!»]|(?<=│ )! |STALE \S+|"
+        r"collector \S+|mesh DOWN", "crit")
+    add(r"▲ (WARN|DEGRADED)|★|PAUSED|host=\S+|(?<=│ )~ ", "warn")
     add(r"● (HEALTHY|all clear)|✓\S*|(?<= )●(?= )", "ok")
     add(r"· info", "lab")
     if head:
         add("◆ MAJORDOMUS MESH MONITOR", "title")
         for mm in re.finditer(r"([A-Za-z/]+) (\S+)(?= │|\s*║)", line):
-            spans.append((mm.start(1), mm.end(1), "lab"))
-            spans.append((mm.start(2), mm.end(2), "num"))
+            spans.append((mm.start(1), mm.end(1), "lab", 1))
+            spans.append((mm.start(2), mm.end(2), "num", 1))
     return _paint(line, spans)
 
 
@@ -828,13 +943,15 @@ HELP = [
     "p        pause / resume the automatic refresh",
     "c        colours on / off",
     "f        filter WORK by host, cycling through the machines and back to all",
-    "s        sort WORK by freshness, host or client",
+    "s        sort WORK: attention (! blocked, ~ stalled on claims), freshness, host, client",
     "?        this help",
     "q        quit",
     "",
-    "Health: ■ critical (master CI red, conflicted claims, disk < 10 GiB, load > 2.5x cores),",
-    "▲ degraded (disk < 35 GiB, load > 1.2x cores, memory >= 90%, an absent runtime, a silent",
-    "source), · info (expired runtimes in the journal, old releases, suspended claims).",
+    "Health: ■ critical (a workflow's newest master run failed, conflicted claims, disk < 10 GiB,",
+    "load > 2.5x cores), ▲ degraded (disk < 35 GiB, load > 1.2x cores, memory >= 90%, a node",
+    "with no present runtime, a blocked session, sessions sitting on claims for 30 min, a silent",
+    "source), · info (expired or superseded runtimes, releases older than the last tag,",
+    "suspended claims).",
     "",
     "Sources: majordomus mesh peers/nodes/status/state and monitor, gh, git, tailscale, sysctl",
     "and df here, ssh BatchMode to " + ", ".join(SSH_HOSTS) + ", and host-* sessions' mesh phase.",
@@ -848,14 +965,19 @@ def watch(interval):
     import threading
     import tty
 
-    st = {"d": None, "at": 0.0, "fresh": False, "kick": threading.Event(), "paused": False}
-    ui = {"zoom": None, "colour": True, "host": None, "sort": "fresh", "help": False}
+    st = {"d": None, "at": 0.0, "seq": 0, "err": None, "kick": threading.Event(),
+          "paused": False, "redraw": False}
+    ui = {"zoom": None, "colour": True, "host": None, "sort": "attention", "help": False,
+          "recorded": 0}
 
     def collector():
         while True:
-            d = collect()
-            st.update(d=d, at=time.time(), fresh=True)
-            st["kick"].wait(timeout=max(1, interval - d["elapsed"]))
+            try:
+                d = collect()
+                st.update(d=d, at=time.time(), seq=st["seq"] + 1, err=None)
+            except Exception as exc:  # noqa: BLE001 - said on the page, tried again next time
+                st["err"] = f"{type(exc).__name__}: {exc}"
+            st["kick"].wait(timeout=interval)
             st["kick"].clear()
             while st["paused"] and not st["kick"].is_set():
                 time.sleep(0.5)
@@ -864,84 +986,127 @@ def watch(interval):
     fd = sys.stdin.fileno()
     old = termios.tcgetattr(fd) if sys.stdin.isatty() else None
 
-    def restore(*_):
+    def enter():
+        if old:
+            tty.setcbreak(fd)
+        sys.stdout.write("\x1b[?1049h\x1b[?25l\x1b[2J")
+        sys.stdout.flush()
+
+    def leave():
         if old:
             termios.tcsetattr(fd, termios.TCSADRAIN, old)
         sys.stdout.write("\x1b[?25h\x1b[?1049l")
         sys.stdout.flush()
+
+    def stop(*_):
         raise SystemExit(0)
 
-    signal.signal(signal.SIGINT, restore)
-    signal.signal(signal.SIGTERM, restore)
-    if old:
-        tty.setcbreak(fd)
-    sys.stdout.write("\x1b[?1049h\x1b[?25l\x1b[2J")
-    threading.Thread(target=collector, daemon=True).start()
+    def suspend(*_):  # Ctrl-Z: give the shell its screen back, stop, and wait for fg
+        leave()
+        signal.signal(signal.SIGTSTP, signal.SIG_DFL)
+        os.kill(os.getpid(), signal.SIGTSTP)
+
+    def resume(*_):
+        signal.signal(signal.SIGTSTP, suspend)
+        enter()
+        st["redraw"] = True
+
+    signal.signal(signal.SIGINT, stop)
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGTSTP, suspend)
+    signal.signal(signal.SIGCONT, resume)
     me = os.path.abspath(__file__)
     stamp = os.path.getmtime(me)
     last = None
     keys = "".join(k for k, _, _ in PANELS)
-    footer = "1-9 0 zoom  g grid  r refresh  p pause  c colour  f host  s sort  ? help  q quit"
-    while True:
-        if os.path.getmtime(me) != stamp:  # the program changed: run the new one in place
-            if old:  # untested: execv ends the traced process before it writes its counts
-                termios.tcsetattr(fd, termios.TCSADRAIN, old)  # untested: as above
-            sys.stdout.write("\x1b[?25h\x1b[?1049l")  # untested: as above
-            sys.stdout.flush()  # untested: as above
-            os.execv(sys.executable, [sys.executable, me] + sys.argv[1:])  # untested: as above
-        cols, rows = shutil.get_terminal_size((120, 50))
-        w, h = cols - 2, rows - 1
-        hosts = []
-        if st["d"] is None:
-            body = [" collecting from the mesh, GitHub and every machine…"] + [""] * (h - 1)
-            foot = False
-        else:
-            record = st["fresh"]
-            st["fresh"] = False
-            m = Model(st["d"], record=record, host_filter=ui["host"], work_sort=ui["sort"])
-            hosts = sorted({s["host"] for s in m.sessions})
-            nxt = max(0, int(interval - (time.time() - st["at"])))
-            if ui["help"]:
-                body = p_header(m, w, nxt, st["paused"]) + box("[?] HELP", HELP, w)
-                body = (body + [" " * w] * h)[: h - 1] + [footer.ljust(w)]
+    sorts = ["attention", "fresh", "host", "client"]
+    footer = "1-9/0 zoom  g grid  r refresh  p pause  c colour  f host  s sort  ? help  q quit"
+    enter()
+    threading.Thread(target=collector, daemon=True).start()
+    try:  # whatever ends the loop, the terminal is given back as it was found
+        while True:
+            try:
+                changed = os.path.getmtime(me) != stamp
+            except OSError:  # untested: the file is gone only while git rewrites it
+                changed = False  # untested: as above; look again in a second
+            if changed:  # the program changed: run the new one in its place
+                leave()  # untested: execv ends the traced process before it writes counts
+                os.execv(sys.executable, [sys.executable, me] + sys.argv[1:])  # untested: as above
+            cols, rows = shutil.get_terminal_size((120, 50))
+            w, h = cols - 2, rows - 1
+            hosts = []
+            d, seq = st["d"], st["seq"]
+            extra = [f"collector {st['err']}"] if st["err"] else []
+            if d is None:
+                body = [clip(" collecting from the mesh, GitHub and every machine…", w)]
+                body += [clip(" " + x, w) for x in extra] + [""] * h
+                foot = False
             else:
-                body = layout(m, w, h, next_in=nxt, paused=st["paused"], zoom=ui["zoom"],
-                              footer=footer)
-            foot = True
-        shown = colourise(body, footer=foot) if ui["colour"] else body
-        if shown != last:
-            sys.stdout.write("\x1b[H" + "\n".join(" " + ln + "\x1b[K" for ln in shown)
-                             + "\x1b[J")
-            sys.stdout.flush()
-            last = shown
-        if old and select.select([sys.stdin], [], [], 1.0)[0]:
-            ch = os.read(fd, 8).decode(errors="ignore")
-            k = ch[:1]
-            if k == "q":
-                restore()
-            elif ch == "\x1b" or k == "g":
-                ui["zoom"], ui["help"] = None, False
-            elif k and k in keys:
-                ui["zoom"], ui["help"] = (None if ui["zoom"] == k else k), False
-            elif k == "r":
-                st["kick"].set()
-            elif k == "p":
-                st["paused"] = not st["paused"]
-                st["kick"].set()
-            elif k == "c":
-                ui["colour"] = not ui["colour"]
-            elif k == "f":
-                seq = [None] + hosts
-                i = seq.index(ui["host"]) if ui["host"] in seq else 0
-                ui["host"] = seq[(i + 1) % len(seq)]
-            elif k == "s":
-                order = ["fresh", "host", "client"]
-                ui["sort"] = order[(order.index(ui["sort"]) + 1) % len(order)]
-            elif k == "?":
-                ui["help"] = not ui["help"]
-            last = None
-        elif not old:
-            time.sleep(1)
+                try:
+                    m = Model(d, record=seq != ui["recorded"], host_filter=ui["host"],
+                              work_sort=ui["sort"])
+                    ui["recorded"] = seq
+                    hosts = sorted({s["host"] for s in m.sessions})
+                    age = time.time() - st["at"]
+                    nxt = max(0, int(interval - age))
+                    if age > 2 * interval:
+                        extra.append(f"STALE {ago(age * 1000)}")
+                    if ui["help"]:
+                        body = p_header(m, w, nxt, st["paused"], extra) + box("[?] HELP", HELP, w)
+                        body = (body + [" " * w] * h)[: h - 1] + [fit(footer, w)]
+                    else:
+                        body = layout(m, w, h, next_in=nxt, paused=st["paused"],
+                                      zoom=ui["zoom"], footer=footer, extra=extra)
+                except Exception as exc:  # noqa: BLE001 - the page says so and keeps running
+                    body = [clip(f" this frame failed: {type(exc).__name__}: {exc}", w)]
+                    body += [""] * (h - 2) + [fit(footer, w)]
+                foot = True
+            body = [fit(x, w) for x in body[:h]]
+            shown = colourise(body, footer=foot) if ui["colour"] else body
+            if shown != last or st["redraw"]:
+                sys.stdout.write("\x1b[H" + "\n".join(" " + ln + "\x1b[K" for ln in shown)
+                                 + "\x1b[J")
+                sys.stdout.flush()
+                last, st["redraw"] = shown, False
+            if old and select.select([sys.stdin], [], [], 1.0)[0]:
+                ch = os.read(fd, 8).decode(errors="ignore")
+                k = ch[:1]
+                if k == "q":
+                    stop()
+                elif ch == "\x1b" or k == "g":
+                    ui["zoom"], ui["help"] = None, False
+                elif k and k in keys:
+                    ui["zoom"], ui["help"] = (None if ui["zoom"] == k else k), False
+                elif k == "r":
+                    st["kick"].set()
+                elif k == "p":
+                    st["paused"] = not st["paused"]
+                    st["kick"].set()
+                elif k == "c":
+                    ui["colour"] = not ui["colour"]
+                elif k == "f":
+                    seq_h = [None] + hosts
+                    i = seq_h.index(ui["host"]) if ui["host"] in seq_h else 0
+                    ui["host"] = seq_h[(i + 1) % len(seq_h)]
+                elif k == "s":
+                    ui["sort"] = sorts[(sorts.index(ui["sort"]) + 1) % len(sorts)]
+                elif k == "?":
+                    ui["help"] = not ui["help"]
+                last = None
+            elif not old:
+                time.sleep(1)
+    finally:
+        leave()
+
+
+DIFF_RED = re.compile(r"■ CRIT|✗|!\d+G|(?<=│ )! |mesh DOWN")
+DIFF_GREEN = re.compile(r"● HEALTHY|● all clear|✓")
+
+
+def diff_mark(line):
+    """A transcript shows a ```diff block's '-' lines red and '+' lines green: the only colour
+    a chat can carry. A line with anything critical is red, a line with only good news green."""
+    return "-" if DIFF_RED.search(line) else "+" if DIFF_GREEN.search(line) else " "
 
 
 def main():
@@ -954,6 +1119,8 @@ def main():
     ap.add_argument("--height", type=int, default=0, help="0 = the calling terminal, less margins")
     ap.add_argument("--zoom", choices=[k for k, _, _ in PANELS], help="one panel, whole page")
     ap.add_argument("--colour", action="store_true", help="ANSI colours in one-shot mode")
+    ap.add_argument("--diff-colour", action="store_true",
+                    help="mark each line for a ```diff block: - red, + green (chat transcripts)")
     ap.add_argument("--record", metavar="FILE", help="write one collection as JSON and exit")
     a = ap.parse_args()
     if a.record:
@@ -967,11 +1134,18 @@ def main():
     size = ancestor_tty_size() or (187, 53)
     # safe margins in a chat transcript: the reply marker and right edge, the prompt box,
     # the status line and the gap above them
-    w = a.width or max(100, size[0] - 5)
+    w = (a.width or max(100, size[0] - 5)) - (1 if a.diff_colour else 0)
     h = a.height or max(30, size[1] - 10)
-    m = Model(collect())
-    page = layout(m, w, h, zoom=a.zoom)
-    print("\n".join(colourise(page) if a.colour else page).rstrip())
+    try:
+        page = layout(Model(collect()), w, h, zoom=a.zoom)
+    except Exception as exc:  # noqa: BLE001 - one line that names it, for a transcript
+        print(f"mesh-monitor: the page could not be drawn: {type(exc).__name__}: {exc}",
+              file=sys.stderr)
+        return 1
+    if a.diff_colour:
+        page = [diff_mark(x) + x for x in page]
+    print("\n".join(colourise(page) if a.colour else page))
+    return 0
 
 
 if __name__ == "__main__":
