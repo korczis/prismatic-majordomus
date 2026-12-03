@@ -431,7 +431,11 @@ claim plus a deterministic naming of the winner when two claims meet, not a lock
 machines: there is no fencing yet, and an expired claim can return when its runtime beats
 again (milestone `mesh-journal-converges`). The whole subsystem is **off until the
 repository commits an enabled `mesh` declaration** with the keys to trust, so the default
-posture — nothing leaves the machine — holds until a person decides otherwise.
+posture — nothing leaves the machine — holds until a person decides otherwise. This
+repository's declaration also lists one public hub over TLS: the server on Gigalixir at
+`https://prismatic-majordomus.gigalixirapp.com`, whose key is a platform secret. Two machines
+with no path between them meet through it. It is optional, and the mesh works without it
+([`docs/MESH.md`](docs/MESH.md), "The hosted hub").
 
 ```mermaid
 flowchart LR

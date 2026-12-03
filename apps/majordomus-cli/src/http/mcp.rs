@@ -32,10 +32,19 @@ pub const SESSION_HEADER: &str = "Mcp-Session-Id";
 /// the transport prescribes.
 pub const SESSION_IDLE_TIMEOUT: Duration = Duration::from_secs(90);
 
+/// The most sessions callers on other hosts may hold open at once. A remote caller reads
+/// and changes nothing (ADR 0126), but every session it opens is a board row and an MCP
+/// server held for [`SESSION_IDLE_TIMEOUT`]; on a server bound beyond loopback — a public
+/// hub above all — that caller is anyone, and an unbounded count is memory anyone can
+/// spend (I4927). Loopback sessions are this machine's and are not counted.
+pub const MAX_REMOTE_SESSIONS: usize = 64;
+
 struct Session {
     peer: PeerId,
     server: Mutex<Server>,
     last_seen: Mutex<Instant>,
+    /// Opened by a caller on another host.
+    remote: bool,
 }
 
 /// The endpoint: the sessions it holds and the surface they share.
@@ -137,7 +146,21 @@ impl McpEndpoint {
                      finds the current server.",
                 )
             }
-            None if is_initialize(&message) => self.open(),
+            None if is_initialize(&message) => match self.open(req.is_remote()) {
+                Some(opened) => opened,
+                None => {
+                    return Response::error(
+                        503,
+                        "too_many_sessions",
+                        &format!(
+                            "this server holds {MAX_REMOTE_SESSIONS} sessions opened from other \
+                             hosts, its bound; one is forgotten after {} s of silence, so try \
+                             again later",
+                            SESSION_IDLE_TIMEOUT.as_secs()
+                        ),
+                    )
+                }
+            },
             None => {
                 return Response::error(
                     400,
@@ -185,8 +208,16 @@ impl McpEndpoint {
         out
     }
 
-    fn open(&self) -> (String, Arc<Session>) {
-        let peer = self.surface.context().peers.attach(Transport::Http);
+    /// Open a session, or `None` when `remote` and the sessions other hosts hold are at
+    /// [`MAX_REMOTE_SESSIONS`]. Counted and inserted under one hold of the session map, so
+    /// that concurrent `initialize` requests cannot all pass the count and overshoot it.
+    fn open(&self, remote: bool) -> Option<(String, Arc<Session>)> {
+        let context = self.surface.context();
+        let peer = if remote {
+            context.peers.attach_remote(Transport::Http)
+        } else {
+            context.peers.attach(Transport::Http)
+        };
         // the session id is the client's only credential to its session: 128 bits from the
         // operating system's random source, never a pid, a counter and a clock (I2147)
         let id = crate::mesh::link::fresh_token();
@@ -196,10 +227,23 @@ impl McpEndpoint {
             peer: peer.clone(),
             server: Mutex::new(server),
             last_seen: Mutex::new(Instant::now()),
+            remote,
         });
-        self.sessions().insert(id.clone(), Arc::clone(&session));
-        tracing::info!(session = %id, peer = %peer, "http session opened");
-        (id, session)
+        {
+            let mut sessions = self.sessions();
+            if remote && sessions.values().filter(|s| s.remote).count() >= MAX_REMOTE_SESSIONS {
+                drop(sessions);
+                context.peers.detach(&peer);
+                tracing::warn!(
+                    bound = MAX_REMOTE_SESSIONS,
+                    "remote session refused: at its bound"
+                );
+                return None;
+            }
+            sessions.insert(id.clone(), Arc::clone(&session));
+        }
+        tracing::info!(session = %id, peer = %peer, remote, "http session opened");
+        Some((id, session))
     }
 
     fn delete(&self, req: &Request) -> Response {
