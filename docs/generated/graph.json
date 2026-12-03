@@ -89381,6 +89381,59 @@
         }
       },
       {
+        "id": "majordomus://issue/I4997",
+        "kind": "issue",
+        "label": "I4997",
+        "summary": "The mesh page shows how fast work moves: seats, landings per day and the oldest waiting CI run",
+        "route": "/cockpit/objects/issue/i4997",
+        "source": ".ai/repo/project/issues/I4997.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The section names each seat's holder, or says the seat is free",
+            "Landings per day for the last seven days are drawn by I4542's chart module, with a table of the same values on the page",
+            "Open pull requests are counted by the reason the integration engine gives, and each count links to that list",
+            "The age of the oldest waiting CI run is shown with the time it was read; a source that does not answer reads as not observed and never as zero",
+            "The section declares no threshold and no health rule of its own",
+            "The case's browser test covers a change of a seat on an open page, a source that does not answer, a phone's width and the dark theme; it is numbered by `scripts/case-numbers next` at start"
+          ],
+          "created_at": "2026-12-03",
+          "current_state": "/ui/mesh draws the seats. Merges per day and CI durations are read by other screens. I3138 and I3181 are planned and not built; ECharts is loaded on the site and not on /ui (I4542).",
+          "depends_on": [
+            "I3138",
+            "I4542"
+          ],
+          "evidence_required": [
+            "case_mesh_page_flow_of_work"
+          ],
+          "milestone": "prismatic-lumen",
+          "non_scope": [
+            "The live page itself, its reconnect and its liveness words (I3138)",
+            "Pushing a remote change to an open page (I3181)",
+            "Constructing ECharts on /ui (I4542)",
+            "A new route, capability, store, channel or join of mesh.peers and mesh.state",
+            "The terminal page of pull request 3427"
+          ],
+          "parallel_safe": false,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/ui/mesh.rs",
+            "docs/MAJORDOMUS_UI.md",
+            "docs/MONITOR.md"
+          ],
+          "serves": [
+            "the-owner-oversees-the-mesh-from-one-page#the-mesh-is-overseen-from-one-page"
+          ],
+          "slug": "the-mesh-page-shows-the-flow-of-work",
+          "updated_at": "2026-12-04",
+          "validation": [
+            "node scripts/ui audit",
+            "bash test/run.sh <n>_the_mesh_page_shows_the_flow_of_work (n from scripts/case-numbers next)",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -93870,6 +93923,46 @@
           "date": "2026-11-29",
           "epistemics": "observed",
           "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261203224854-723e-c781b1f16227",
+        "kind": "knowledge",
+        "label": "s-20261203224854-723e-c781b1f16227",
+        "summary": "On 2026-12-03 about twenty CI runs had jobs queued for ubuntu-latest, the oldest run eighteen hours old, while both lundra runners were idle: only the ci job may use them, and the labels of a queued job name its pool. MJ_AGGREGATE_RUNNER moves that one job, not the backlog, and a ci job queued before the change kept ubuntu-latest.",
+        "route": "/cockpit/objects/knowledge/s-20261203224854-723e-c781b1f16227",
+        "source": ".ai/repo/knowledge/curated/s-20261203224854-723e-c781b1f16227.md",
+        "status": "verified",
+        "facts": {
+          "about": ".github/workflows/validate.yml",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261203224854-723e-d944fe0a48e8",
+        "kind": "knowledge",
+        "label": "s-20261203224854-723e-d944fe0a48e8",
+        "summary": "On 2026-12-03 a live mesh monitor was built as a Python terminal page although /ui/mesh and the live channel /events?follow=blackboard already existed; the owner asked why it was not a Flowbite Pro screen of /ui. An operator's live view starts as a screen of /ui over one model, and a terminal page is a second view of that model; the screen was already planned (I3138).",
+        "route": "/cockpit/objects/knowledge/s-20261203224854-723e-d944fe0a48e8",
+        "source": ".ai/repo/knowledge/curated/s-20261203224854-723e-d944fe0a48e8.md",
+        "status": "verified",
+        "facts": {
+          "about": "rule:project.ui-uses-flowbite-pro",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "enforcement",
           "tags": [
             "derived",
             "observation"
@@ -162366,6 +162459,26 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4997",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4997",
+        "target": "majordomus://issue/I3138",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4997",
+        "target": "majordomus://issue/I4542",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4997",
+        "target": "majordomus://milestone/prismatic-lumen",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -163512,6 +163625,16 @@
       },
       {
         "source": "majordomus://knowledge/s-20261129095652-996e-b7cd2dfb1fc1",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261203224854-723e-c781b1f16227",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261203224854-723e-d944fe0a48e8",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -175567,8 +175690,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4729,
-      "edges": 10663,
+      "nodes": 4732,
+      "edges": 10669,
       "acyclic": false,
       "truncated": false
     }

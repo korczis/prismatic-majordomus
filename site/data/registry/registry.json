@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "64e92b02fe5c342cacb8f3b88ad240398b9965765546c237801cbaf20295fcdd",
+    "fingerprint": "6a10f0cbb0ca2553e470a913eb02b8d5f98af8d9520fa0d2539769d27eb817f3",
     "summary": {
-      "total": 4250,
+      "total": 4253,
       "builtin": 235,
-      "declarative": 4015,
+      "declarative": 4018,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 4015
+        "resource": 4018
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 4025
+        "implemented": 4028
       },
       "mcp_tools": 219,
-      "mcp_resources": 4073,
+      "mcp_resources": 4076,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1405,
+        "capabilities": 1406,
         "capability_ids": []
       },
       {
@@ -100144,7 +100144,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 241,
+        "capabilities": 243,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "ac62549e589909c702b6d9633cd745b0f421948751a4fcbed5fd061ff0a6a401",
+    "fingerprint": "d96b350f73c33c6d6c6defd529763d6f90741af468f6399ae654554b89ababf6",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,8 +100886,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1405,
-      "knowledge": 241,
+      "issue": 1406,
+      "knowledge": 243,
       "mesh-declaration": 1,
       "milestone": 122,
       "moment": 38,
@@ -108563,7 +108563,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 155191
+        "bytes": 155198
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -128064,6 +128064,17 @@
         "bytes": 3295
       },
       {
+        "uri": "majordomus://issue/I4997",
+        "kind": "issue",
+        "identity": "I4997",
+        "title": "The mesh page shows how fast work moves: seats, landings per day and the oldest waiting CI run",
+        "description": "Add one section to /ui/mesh, the page I3138 makes the owner's one mesh page: who holds each seat, how many merges landed per day, how many pull requests wait and why, and how long the oldest CI run has waited. It reads capabilities that exist and follows the channel the page already follows; it adds no route, no capability and no channel.",
+        "path": ".ai/repo/project/issues/I4997.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3123
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -131526,6 +131537,36 @@
         "section": "knowledge",
         "source_class": "curated",
         "bytes": 2155,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203224854-723e-c781b1f16227",
+        "kind": "knowledge",
+        "identity": "s-20261203224854-723e-c781b1f16227",
+        "title": "On 2026-12-03 about twenty CI runs had jobs queued for ubuntu-latest, the oldest run eighteen hours old, while both lundra runners were idle: only the ci job may use them, and the labels of a queued job name its pool. MJ_AGGREGATE_RUNNER moves that one job, not the backlog, and a ci job queued before the change kept ubuntu-latest.",
+        "description": "Observed as friction about .github/workflows/validate.yml in episode s-20261203224854-723e.",
+        "path": ".ai/repo/knowledge/curated/s-20261203224854-723e-c781b1f16227.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1851,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203224854-723e-d944fe0a48e8",
+        "kind": "knowledge",
+        "identity": "s-20261203224854-723e-d944fe0a48e8",
+        "title": "On 2026-12-03 a live mesh monitor was built as a Python terminal page although /ui/mesh and the live channel /events?follow=blackboard already existed; the owner asked why it was not a Flowbite Pro screen of /ui. An operator's live view starts as a screen of /ui over one model, and a terminal page is a second view of that model; the screen was already planned (I3138).",
+        "description": "Observed as drift about rule:project.ui-uses-flowbite-pro in episode s-20261203224854-723e.",
+        "path": ".ai/repo/knowledge/curated/s-20261203224854-723e-d944fe0a48e8.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1872,
         "tags": [
           "derived",
           "observation"
@@ -145232,7 +145273,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1405
+      "objects": 1406
     },
     {
       "name": "knowledge",
@@ -145242,7 +145283,7 @@
       "identity": [
         "id"
       ],
-      "objects": 241
+      "objects": 243
     },
     {
       "name": "mesh-declaration",
