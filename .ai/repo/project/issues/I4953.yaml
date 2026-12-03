@@ -1,0 +1,36 @@
+id: I4953
+milestone: the-session-domain-is-written-once
+title: "A closed episode's record reaches master: the trunk's outbox is carried by a pull request, a hand close off the trunk commits its record, and the stranded backlog is recovered"
+slug: a-closed-episodes-record-reaches-master
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Make every closed episode's tracked record reach master by the route the repository already allows, a pull request. On the trunk, where `session close` and `recover` write the record to `.ai/local/state/outbox/sessions/` and the drain returns at once, carry the outbox to a branch ref built from origin/master by plumbing (never HEAD, never master), push it and open or refresh one pull request, and retire the outbox copies only once they are tracked. Off the trunk, let a hand `session close` commit its record as the hook path already does. Then recover the stranded episodes of the primary checkout so their records travel in that pull request."
+why: "Found on 2026-12-02 while closing I4950. Three faults stack between a closed episode and master. The first, the end hook stopped by the provider before it closes, is I4950's. The other two remain once episodes close again. On the trunk a close goes to an outbox that only a later off-trunk boundary in the same checkout drains (lib/session.sh around mj_session_write_store and the drain), and the primary checkout is always on master, so its outbox never empties; the knowledge candidates waiting in that outbox are the same failure. Off the trunk only the hook path commits a record (mj_capture_publish_record); a hand `session close` leaves it untracked, as one evolve worktree showed on 2026-12-01. Measured on 2026-12-02: no tracked record newer than 2026-11-05, 125 episodes open in the primary checkout, and `recover episodes --check` there names 119 it would close."
+current_state: "Trunk close and recovery write to the outbox (lib/session.sh mj_session_write_store, lib/recover.sh); the drain returns on the trunk. mj_capture_publish_record commits a record only from the end hook. doctor reports outbox records as INFO. No gate says that tracked records stopped arriving."
+desired_state: "A close or a recovery on the trunk leaves its record on one open pull request against master, refreshed in place and never on HEAD; a hand close off the trunk commits its record like the hook path; outbox copies are retired once tracked; doctor fails when outbox records outlive the stale threshold; and the primary checkout's stranded episodes are recovered into that pull request."
+scope:
+  - ".ai/repo/project/issues/I4953.yaml"
+  - "lib/session.sh"
+  - "lib/recover.sh"
+  - "lib/capture.sh"
+  - "lib/doctor.sh"
+non_scope:
+  - "Committing anything under .ai/local/; the outbox stays checkout-local and only the records it holds are carried"
+  - "Writing to master or to HEAD from a lifecycle step; the route is a pull request the landing seat lands"
+  - "The end hook's budget, which is I4950's"
+depends_on:
+  - I4950
+serves:
+  - "a-session-record-says-what-it-served#record-states-completeness"
+acceptance_criteria:
+  - "In a fixture with a remote, a close on the trunk leaves the record on a pushed branch ref built from origin/master and on one open pull request, HEAD and master unchanged; a second close refreshes the same branch"
+  - "A hand `session close` on a feature branch commits its record, as the end hook does"
+  - "doctor fails when a record has stayed in the outbox longer than the stale threshold, and passes once it is tracked"
+  - "The primary checkout's stranded episodes are recovered and their records reach master through that pull request"
+validation:
+  - "bin/majordomus plan validate"
+  - "bin/majordomus shell check"
+evidence_required:
+  - "a_closed_episodes_record_reaches_master"
+created_at: 2026-12-02

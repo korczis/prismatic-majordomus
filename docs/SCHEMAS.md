@@ -428,6 +428,8 @@ handovers: []
 decisions: []
 questions: []
 evidence: []
+refusals: []                      # every refused finish: task, outcome claimed, unmet, doctrines
+finishes: []                      # every accepted finish: task, outcome, verification, exit, tree
 ---
 
 The body: a summary of the work, given on standard input at close.
@@ -446,6 +448,7 @@ The body: a summary of the work, given on standard input at close.
 | `start_working_tree`, `working_tree` | no | `clean` or `dirty` |
 | `commits`, `changed_files` | no | from git |
 | `tasks`, `issues`, `milestones`, `checkpoints`, `handovers`, `decisions`, `questions`, `evidence` | no | from the ledger's events for this episode |
+| `refusals`, `finishes` | no | what `finish` judged in this episode, from its `task.refused` and `task.finished` events (I4950) |
 
 Unknown keys are errors, and no value may be an absolute path: a shared record carries what
 the repository can prove, never a fact about the machine that ran it. There is no field for
@@ -1017,10 +1020,14 @@ checkpoints:
   - .ai/local/state/checkpoints/20260904T161122Z--master--2c4dc6f--a1b2c3d4e5f60718.md
 handovers: []
 decisions:
-  - "2026-09-04 — The session envelope is derived from the ledger, not accumulated"
+  - "The session envelope is derived from the ledger, not accumulated"
 questions: []
 evidence:
   - I0801:boundary_rewritten
+refusals:
+  - "t-20260904153733-fc51: claimed completed, 1 unmet, refused by majordomus.verification-integrity"
+finishes:
+  - "t-20260904153733-fc51: completed, verified by `bash test/run.sh 61_session_envelope` (exit 0, tree 4b825dc642cb)"
 ---
 
 Optional. Free text, written by whoever closed the session, or absent.
@@ -1043,9 +1050,11 @@ The reference lists carry the identity each kind actually has, and nothing inven
 | `tasks` | task id | It exists and is stable. |
 | `issues`, `milestones` | canonical id | Same. |
 | `checkpoints`, `handovers` | repository-relative path | The files are immutable, so the path is the identity. |
-| `decisions` | the dated title | `decisions.md` has no id field; the dated title is the heading it already uses, and it is what the ledger records. |
+| `decisions` | the title | `decisions.md` has no id field; the ledger's `decision.recorded` line records the title as it was given, without the date the heading in `decisions.md` adds. |
 | `questions` | the question text | `open-questions.md` has no id field either; the text is what its line format keys on. |
 | `evidence` | `<issue>:<token>` | The pair an evidence record is attached to. |
+| `refusals` | one line per `task.refused` | `<task>: claimed <outcome>, <n> unmet, refused by <doctrine>…`, with the verification and its exit when one ran. Not de-duplicated: a task refused twice was refused twice. |
+| `finishes` | one line per `task.finished` | `<task>: <outcome>, verified by` the command in backticks, then `(exit <n>, tree <12 hex>)`; or `<task>: <outcome>, no verification`. The command is the worker's text: a path under the checkout's root becomes relative, the root alone becomes `.`, and the home directory is written `~`, each only where it stands as a whole path, because a shared record names no absolute path. |
 
 Two of those are weaker identities than the rest, and that is recorded rather than
 papered over: a decision or a question is referenced by text, so editing that text breaks

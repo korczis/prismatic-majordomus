@@ -271,3 +271,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3810` | shares docs/MESH.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I3810` | shares docs/generated with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I3810` | shares docs/generated with I4895; they may not run concurrently |
+| WARN | `scope_conflict` | `I3810` | shares lib/capture.sh with I4950; they may not run concurrently |
