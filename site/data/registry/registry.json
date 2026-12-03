@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "0d329718e67f040371357b730bb778c913639c6d52b4b8881d8dd8f0b2d9fb2c",
+    "fingerprint": "c762c651b0df47ca72b574392bc1a181d7409edae24b6f0e4ae4d0873f1c247e",
     "summary": {
-      "total": 4325,
+      "total": 4327,
       "builtin": 240,
-      "declarative": 4085,
+      "declarative": 4087,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4085
+        "resource": 4087
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4095
+        "implemented": 4097
       },
       "mcp_tools": 220,
-      "mcp_resources": 4143,
+      "mcp_resources": 4145,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1433,
+        "capabilities": 1434,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 733,
+        "capabilities": 734,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "5471f536f1843d782faf64c841279f51e7437e056679d1e6f393552c750f6b3b",
+    "fingerprint": "fc6e3bd9ea8a7edf89b8d5cac4d9d8497ba7821b3369cbf1d79f29f91467f4fb",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1433,
+      "issue": 1434,
       "knowledge": 269,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -102823,7 +102823,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 733,
+      "test": 734,
       "use-case": 51,
       "workspace": 1
     },
@@ -110519,7 +110519,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 158538
+        "bytes": 158545
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -110618,7 +110618,7 @@
         "title": "File schemas — every file Majordomus reads or writes",
         "path": "docs/SCHEMAS.md",
         "source_class": "document",
-        "bytes": 91121
+        "bytes": 92358
       },
       {
         "uri": "majordomus://document/docs/SCOPE.md",
@@ -113658,7 +113658,7 @@
         "identity": "lib/capture.sh",
         "path": "lib/capture.sh",
         "source_class": "library",
-        "bytes": 170507
+        "bytes": 171416
       },
       {
         "uri": "majordomus://implementation/lib/changed.sh",
@@ -113746,7 +113746,7 @@
         "identity": "lib/doctor.sh",
         "path": "lib/doctor.sh",
         "source_class": "library",
-        "bytes": 121666
+        "bytes": 125179
       },
       {
         "uri": "majordomus://implementation/lib/doctrine.sh",
@@ -113978,7 +113978,7 @@
         "identity": "lib/session.sh",
         "path": "lib/session.sh",
         "source_class": "library",
-        "bytes": 78117
+        "bytes": 83394
       },
       {
         "uri": "majordomus://implementation/lib/session_context.sh",
@@ -130303,7 +130303,7 @@
         "path": ".ai/repo/project/issues/I4950.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4189
+        "bytes": 5429
       },
       {
         "uri": "majordomus://issue/I4951",
@@ -130326,6 +130326,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2324
+      },
+      {
+        "uri": "majordomus://issue/I4953",
+        "kind": "issue",
+        "identity": "I4953",
+        "title": "A closed episode's record reaches master: the trunk's outbox is carried by a pull request, a hand close off the trunk commits its record, and the stranded backlog is recovered",
+        "description": "Make every closed episode's tracked record reach master by the route the repository already allows, a pull request. On the trunk, where `session close` and `recover` write the record to `.ai/local/state/outbox/sessions/` and the drain returns at once, carry the outbox to a branch ref built from origin/master by plumbing (never HEAD, never master), push it and open or refresh one pull request, and retire the outbox copies only once they are tracked. Off the trunk, let a hand `session close` commit its record as the hook path already does. Then recover the stranded episodes of the primary checkout so their records travel in that pull request.",
+        "path": ".ai/repo/project/issues/I4953.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3847
       },
       {
         "uri": "majordomus://knowledge/a-background-watcher-is-a-bounded-bash-script",
@@ -145572,6 +145583,14 @@
         "bytes": 12504
       },
       {
+        "uri": "majordomus://test/test/cases/4933_the_shared_session_record_carries_the_audit_trail.sh",
+        "kind": "test",
+        "identity": "test/cases/4933_the_shared_session_record_carries_the_audit_trail.sh",
+        "path": "test/cases/4933_the_shared_session_record_carries_the_audit_trail.sh",
+        "source_class": "case",
+        "bytes": 7701
+      },
+      {
         "uri": "majordomus://test/test/cases/493_mesh_compaction_keeps_what_is_live.sh",
         "kind": "test",
         "identity": "test/cases/493_mesh_compaction_keeps_what_is_live.sh",
@@ -148020,7 +148039,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1433
+      "objects": 1434
     },
     {
       "name": "knowledge",
@@ -148182,7 +148201,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 733
+      "objects": 734
     },
     {
       "name": "use-case",

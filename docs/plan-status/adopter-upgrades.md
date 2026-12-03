@@ -533,6 +533,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I4921; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I4922; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I4949; they may not run concurrently |
+| WARN | `scope_conflict` | `I1990` | shares test/cases with I4950; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares lib with I2114; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares test/cases with I2115; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares lib with I2148; they may not run concurrently |
@@ -856,3 +857,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4336` | shares lib/doctor.sh with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I4336` | shares lib/init.sh with I4852; they may not run concurrently |
 | WARN | `scope_conflict` | `I4336` | shares share/skeleton/policy.yaml with I4892; they may not run concurrently |
+| WARN | `scope_conflict` | `I4336` | shares lib/doctor.sh with I4950; they may not run concurrently |

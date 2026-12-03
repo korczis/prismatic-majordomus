@@ -1305,6 +1305,59 @@ mj_validate_lifecycle() {
     mj_doctrine_ok lifecycle "receipts" "$got lifecycle event(s) received, none failed"
   fi
 
+  # An end event that arrived and left nothing after it: no close, no recovery, no typed
+  # failure for its episode. Only one thing produces that shape — the provider stopped the
+  # hook between the receipt and the close — because every other way out of the end handler
+  # writes a failure. Counting failures alone read this as "none failed": measured on
+  # 2026-12-02 in this repository's primary checkout, 116 end events had arrived since the
+  # last close on 2026-09-11 and not one had closed its episode, because the checkout's own
+  # hook configuration carried no timeout and Claude Code gives a SessionEnd hook without one
+  # 1.5 seconds (I4950). The episodes stayed open, so no record reached the tracked tree.
+  local unfinished
+  # A recovery names the episode it closed in its payload's `session_id`; its envelope's
+  # `session` is the episode that ran the recovery, or nobody (lib/recover.sh).
+  unfinished="$(awk "$MJ_LEDGER_FIELD_AWK"'
+      { e = mjfield($0, "event"); s = mjfield($0, "session") }
+      e == "provider.event.received" && s != "" && mjfield($0, "provider_event") == "end" { ended[s] = 1 }
+      e == "session.closed" && s != "" { done[s] = 1 }
+      e == "session.recovered" { r = mjfield($0, "session_id"); if (r != "") done[r] = 1 }
+      e == "provider.event.failed" && s != "" && mjfield($0, "provider_event") == "end" { done[s] = 1 }
+      END { n = 0; for (s in ended) if (!(s in done)) n++; print n }' "$ledger" 2>/dev/null)"
+  : "${unfinished:=0}"
+  if [ "$unfinished" -gt 0 ]; then
+    mj_doctrine_fail lifecycle "end events" \
+      "$unfinished episode(s) received an end event and neither closed nor reported a failure: the provider stopped the end hook before it finished, so their records were never written; give the hook the timeout its event declares" \
+      "majordomus capture install"
+  elif [ "$got" -gt 0 ]; then
+    mj_doctrine_ok lifecycle "end events" "every episode that received an end event closed or said why not"
+  fi
+
+  # The cause of the shape above, read before it happens: a hook configuration whose handlers
+  # carry no timeout gets the provider's default, which for Claude Code's SessionEnd is 1.5
+  # seconds, and the end handler needs several. `capture install` writes the timeouts and
+  # names them in a configuration it did not write, but nobody runs install on a repository
+  # that already has hooks — this one's own file was hand-edited on 2026-10-10, nine days
+  # before the timeouts existed, and stayed without them (I4950).
+  local p cfg lacking first
+  for p in $(mj_lifecycle_providers 2>/dev/null); do
+    mj_lifecycle_adapter "$p" >/dev/null 2>&1 || continue
+    cfg="$(mj_lifecycle_field "$p" 2)"
+    [ -f "$MJ_ROOT/$cfg" ] || continue
+    if ! mj_has jq; then
+      mj_doctrine_skip lifecycle "hook timeouts" "$cfg not read: jq is not installed"
+      continue
+    fi
+    lacking="$(mj_capture_lacking_timeouts "$p" "$MJ_ROOT/$cfg" | wc -l | tr -d ' ')"
+    if [ "$lacking" -gt 0 ]; then
+      first="$(mj_capture_lacking_timeouts "$p" "$MJ_ROOT/$cfg" | head -n 1 | awk -F'\t' '{ print $1 " wants " $3 " s" }')"
+      mj_doctrine_fail lifecycle "hook timeouts" \
+        "$cfg: $lacking hook handler(s) carry no timeout ($first), so $p's default budget applies and an end event can be stopped before it closes its episode" \
+        "majordomus capture install --provider $p"
+    else
+      mj_doctrine_ok lifecycle "hook timeouts" "$cfg: every hook handler carries the timeout its event declares"
+    fi
+  done
+
   # Episodes that opened and were never closed. An episode is a conversation boundary; one
   # that outlives every threshold the policy has is a client that went away without saying
   # so, and it is not closed here — a diagnostic that silently mutated state would be the

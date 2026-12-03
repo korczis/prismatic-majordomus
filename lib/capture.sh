@@ -2505,16 +2505,15 @@ mj_capture_config() {
   printf '\n  }\n}\n'
 }
 
-# Names every generated hook whose handler in an existing configuration carries no timeout,
-# with the line to add. It reads, and never writes: the configuration is not this tool's. The
-# handler is found by its command, which is the one thing this tool put in it; without jq the
-# file cannot be read as JSON, and that is said rather than guessed (I3060).
-mj_capture_report_timeouts() {
-  local p="$1" cfg="$2" one event rel secs have lacking=0
-  if ! mj_has jq; then
-    mj_info capture "$(mj_capture_field "$p" 2)" "the hooks' timeouts were not checked: jq is not installed"
-    return 0
-  fi
+# The generated hooks whose handler in a configuration carries no timeout, one line each:
+# the provider's event, the shim and the seconds its event declares. Reads, never writes;
+# prints nothing without jq, because the file cannot then be read as JSON. `capture install`
+# and `doctor` both ask it (I3060, I4950): the first when it is run, the second every time,
+# because a configuration somebody edited by hand is exactly the one install will not touch.
+mj_capture_lacking_timeouts() {
+  local p="$1" cfg="$2" one event rel secs have
+  mj_has jq || return 0
+  [ -f "$cfg" ] || return 0
   for one in $(mj_capture_events "$p"); do
     event="${one%%=*}"; rel="${one#*=}"
     secs="$(mj_capture_timeout "$p" "$(mj_capture_event_kind "$p" "$event")")"
@@ -2523,9 +2522,29 @@ mj_capture_report_timeouts() {
       '[.hooks[]?[]?.hooks[]? | select(.command == $c) | .timeout // empty] | first // empty' \
       "$cfg" 2>/dev/null)" || continue
     [ -n "$have" ] && continue
+    # a handler this configuration does not run at all is the wiring check's to name
+    grep -qF "$rel" "$cfg" || continue
+    printf '%s\t%s\t%s\n' "$event" "$rel" "$secs"
+  done
+}
+
+# Names every generated hook whose handler in an existing configuration carries no timeout,
+# with the line to add. It reads, and never writes: the configuration is not this tool's. The
+# handler is found by its command, which is the one thing this tool put in it; without jq the
+# file cannot be read as JSON, and that is said rather than guessed (I3060).
+mj_capture_report_timeouts() {
+  local p="$1" cfg="$2" event rel secs lacking=0
+  if ! mj_has jq; then
+    mj_info capture "$(mj_capture_field "$p" 2)" "the hooks' timeouts were not checked: jq is not installed"
+    return 0
+  fi
+  while IFS='	' read -r event rel secs; do
+    [ -n "$event" ] || continue
     lacking=$((lacking + 1))
     mj_err "capture install: the $event handler running \${CLAUDE_PROJECT_DIR}/$rel carries no timeout; add \"timeout\": $secs beside its \"command\""
-  done
+  done <<EOF_LACKING
+$(mj_capture_lacking_timeouts "$p" "$cfg")
+EOF_LACKING
   [ "$lacking" = 0 ] || mj_warn capture "$(mj_capture_field "$p" 2)" \
     "$lacking hook(s) carry no timeout, so the provider's default applies; it is not this tool's to rewrite (listed above)" \
     "majordomus capture install --provider $p"

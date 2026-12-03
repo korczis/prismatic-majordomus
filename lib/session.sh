@@ -887,7 +887,107 @@ mj_session_refs() {
         if (i != "" && c != "" && !((i ":" c) in seen)) { seen[i ":" c] = 1; print i ":" c } }' "$win" > "$tmp"
   mj_session_emit_list evidence "$tmp"
 
+  # What `finish` judged, both ways (I4950). A refusal and an acceptance are the two facts an
+  # auditor asks of an episode: "done" was claimed and the contract said no, naming the
+  # doctrines; "done" was claimed and accepted, with the verification that ran, its exit and
+  # the tree it ran over. Until these were here the tracked record named the task and nothing
+  # it was judged by, so the evidence never left the checkout whose ledger held it.
+  mj_session_judgements "$win" task.refused > "$tmp"
+  mj_session_emit_list refusals "$tmp"
+  mj_session_judgements "$win" task.finished > "$tmp"
+  mj_session_emit_list finishes "$tmp"
+
   rm -f "$tmp"
+}
+
+# One line per refused or accepted finish in the window, in ledger order and not
+# de-duplicated: each line is an event, and a task refused twice was refused twice.
+#
+#   refused:  t-…: claimed completed, 1 unmet, refused by majordomus.verification-integrity
+#   accepted: t-…: completed, verified by `bash test/run.sh 61` (exit 0, tree 4b825dc642cb)
+#             t-…: partial, no verification
+#
+# The verification command is the worker's text, so it is the one value here that can name
+# the machine: the checkout's own root becomes a relative path (`<root>/lib/a` is `lib/a`,
+# `cd <root>` is `cd .`) and the home directory is written `~`, because a shared record names
+# no absolute path (ADR 0014). A path is replaced only where it stands as a whole path, so a
+# home of `/home/al` leaves `/home/alice` alone and a home of `/` is not a home at all.
+# The paths reach awk through the environment, joined by a byte no path holds, because
+# `awk -v` would read a backslash in them as an escape.
+mj_session_judgements() {
+  local win="$1" ev="$2" phys logical=""
+  # The root as the worker may have typed it: the path this process resolved, its physical
+  # form, and the logical one the shell showed (/var and /private/var are one directory).
+  phys="$(cd "$MJ_ROOT" 2>/dev/null && pwd -P)" || phys="$MJ_ROOT"
+  [ "$(pwd -P 2>/dev/null)" = "$phys" ] && logical="$PWD"
+  MJ_SCRUB_ROOTS="$(printf '%s\034%s\034%s' "$MJ_ROOT" "$phys" "$logical")" \
+  MJ_SCRUB_HOME="${HOME:-}" \
+  awk -v ev="$ev" '
+    # a byte that can continue a path: a match next to one is part of a longer path
+    function pathch(c) { return c ~ /[A-Za-z0-9._~+@%-]/ || c == "/" }
+    # Replace every whole-path occurrence of p in s. p followed by "/" loses itself and the
+    # slash (as_sub), and standing alone becomes as_whole; inside a longer name it stays.
+    function repl(s, p, as_sub, as_whole,   out, i, pre, nxt) {
+      out = ""
+      while ((i = index(s, p)) > 0) {
+        pre = (i > 1) ? substr(s, i - 1, 1) : substr(out, length(out), 1)
+        nxt = substr(s, i + length(p), 1)
+        if (pathch(pre)) { out = out substr(s, 1, i - 1 + length(p)); s = substr(s, i + length(p)); continue }
+        if (nxt == "/") { out = out substr(s, 1, i - 1) as_sub; s = substr(s, i + length(p) + 1) }
+        else if (!pathch(nxt)) { out = out substr(s, 1, i - 1) as_whole; s = substr(s, i + length(p)) }
+        else { out = out substr(s, 1, i - 1 + length(p)); s = substr(s, i + length(p)) }
+      }
+      return out s
+    }
+    BEGIN {
+      n = split(ENVIRON["MJ_SCRUB_ROOTS"], cand, "\034"); nroots = 0
+      for (k = 1; k <= n; k++) {
+        p = cand[k]; sub(/\/+$/, "", p)
+        if (p == "" || (p in seenroot)) continue
+        seenroot[p] = 1; roots[++nroots] = p
+      }
+      # longest first, so /private/var/x is taken whole before /var/x can take part of it
+      for (a = 1; a <= nroots; a++) for (b = a + 1; b <= nroots; b++)
+        if (length(roots[b]) > length(roots[a])) { t = roots[a]; roots[a] = roots[b]; roots[b] = t }
+      home = ENVIRON["MJ_SCRUB_HOME"]; sub(/\/+$/, "", home)
+    }
+    function jstr(s, key,   i, j, n, c, r) {
+      i = index(s, "\"" key "\":\""); if (!i) return ""
+      s = substr(s, i + length(key) + 4); n = length(s); r = ""
+      for (j = 1; j <= n; j++) {
+        c = substr(s, j, 1)
+        if (c == "\\") { j++; c = substr(s, j, 1); if (c == "n" || c == "t" || c == "r") c = " "; r = r c; continue }
+        if (c == "\"") break
+        r = r c
+      }
+      return r
+    }
+    function jnum(s, key,   i) {
+      i = index(s, "\"" key "\":"); if (!i) return ""
+      s = substr(s, i + length(key) + 3); sub(/[,}\]].*/, "", s); return s
+    }
+    function scrub(s,   k) {
+      for (k = 1; k <= nroots; k++) s = repl(s, roots[k], "", ".")
+      if (home != "") s = repl(s, home, "~/", "~")
+      return s
+    }
+    index($0, "\"event\":\"" ev "\"") {
+      t = jstr($0, "task_id"); o = jstr($0, "outcome")
+      if (t == "") next
+      v = ""; i = index($0, "\"verify\":{")
+      if (i) {
+        vs = substr($0, i + 9)
+        tree = jstr(vs, "tree")
+        v = "verified by `" scrub(jstr(vs, "command")) "` (exit " jnum(vs, "exit") (tree == "" ? "" : ", tree " substr(tree, 1, 12)) ")"
+      }
+      if (ev == "task.refused") {
+        r = ""; i = index($0, "\"refused\":[")
+        if (i) { r = substr($0, i + 11); sub(/\].*/, "", r); gsub(/"/, "", r); gsub(/,/, " ", r) }
+        print t ": claimed " o ", " jnum($0, "unmet") " unmet" (r == "" ? "" : ", refused by " r) (v == "" ? "" : ", " v)
+      } else {
+        print t ": " o ", " (v == "" ? "no verification" : v)
+      }
+    }' "$win"
 }
 
 # Values of one JSON field on the window's lines whose event matches a pattern, in ledger

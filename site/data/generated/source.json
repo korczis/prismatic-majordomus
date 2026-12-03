@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.0",
-  "source_hash": "974cc8b4bf4498981488a0e72e967ef281e135802646c000ad0e4f1771da5256",
+  "source_hash": "ceb3db96d42c8122dc09c5eaa750a2377cafae8be14e2469a2f640a17e687623",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -979,6 +979,7 @@
     "test/cases/4922_a_records_pr_is_judged_by_every_check_that_reads_records.sh",
     "test/cases/492_rustdoc_module_links.sh",
     "test/cases/4931_an_auditor_sees_what_the_agents_did.sh",
+    "test/cases/4933_the_shared_session_record_carries_the_audit_trail.sh",
     "test/cases/493_mesh_compaction_keeps_what_is_live.sh",
     "test/cases/494_the_mesh_is_declared_and_held.sh",
     "test/cases/495_the_firewall_admits_the_mesh.sh",
@@ -3076,6 +3077,7 @@
     ".ai/repo/project/issues/I4949.yaml",
     ".ai/repo/project/issues/I4950.yaml",
     ".ai/repo/project/issues/I4951.yaml",
-    ".ai/repo/project/issues/I4952.yaml"
+    ".ai/repo/project/issues/I4952.yaml",
+    ".ai/repo/project/issues/I4953.yaml"
   ]
 }
