@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `90d71f5d8830`.
+Generated from canonical inputs `ca418a8038cd`.
 
 ## Milestones
 
