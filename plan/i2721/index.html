@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>I2721 — An enrolled mesh node follows the stable pointer by itself — Prismatic Majordomus</title>
-<meta name="description" content="Make every node the mesh declaration enrolls keep its installation at the version releases/latest.json names, checking at server start, every 15 minutes with jitter and when the mesh announces a release, and applying through self update."><link rel="canonical" href="https://majordomus.dev/plan/i2721/"><meta property="og:type" content="website">
+<meta name="description" content="Make every node the mesh declaration enrolls keep its installation at the version releases/latest.json names, checking shortly after server start, every five minutes by default with jitter (ADR 0235) and when the mesh announces a release, and applying through self update."><link rel="canonical" href="https://majordomus.dev/plan/i2721/"><meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Majordomus">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="cs_CZ">
 <meta property="og:title" content="I2721 — An enrolled mesh node follows the stable pointer by itself — Prismatic Majordomus">
-<meta property="og:description" content="Make every node the mesh declaration enrolls keep its installation at the version releases/latest.json names, checking at server start, every 15 minutes with jitter and when the mesh announces a release, and applying through self update.">
+<meta property="og:description" content="Make every node the mesh declaration enrolls keep its installation at the version releases/latest.json names, checking shortly after server start, every five minutes by default with jitter (ADR 0235) and when the mesh announces a release, and applying through self update.">
 <meta property="og:url" content="https://majordomus.dev/plan/i2721/">
 <meta property="og:image" content="https://majordomus.dev/images/social-card.png">
 <meta property="og:image:type" content="image/png">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Prismatic Majordomus — Your AI agents say the work is done. Majordomus makes them prove it.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="I2721 — An enrolled mesh node follows the stable pointer by itself — Prismatic Majordomus">
-<meta name="twitter:description" content="Make every node the mesh declaration enrolls keep its installation at the version releases/latest.json names, checking at server start, every 15 minutes with jitter and when the mesh announces a release, and applying through self update.">
+<meta name="twitter:description" content="Make every node the mesh declaration enrolls keep its installation at the version releases/latest.json names, checking shortly after server start, every five minutes by default with jitter (ADR 0235) and when the mesh announces a release, and applying through self update.">
 <meta name="twitter:image" content="https://majordomus.dev/images/social-card.png">
 <meta name="twitter:image:alt" content="Prismatic Majordomus — Your AI agents say the work is done. Majordomus makes them prove it.">
 <link rel="icon" href="https://majordomus.dev/images/logo-mark.svg" type="image/svg+xml">
@@ -45,7 +45,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
     <a href="https://majordomus.dev/" class="flex min-w-0 items-center gap-1.5 sm:gap-2.5 rtl:space-x-reverse">
       <span class="inline-flex h-6 w-6 shrink-0 text-heading sm:h-7 sm:w-7 [&>svg]:h-full [&>svg]:w-full" aria-hidden="true"><!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: share/design/brand/logo-mark.svg, the canonical mark; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.4.0 -->
+     Generator: majordomus-cli 1.5.0 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Prismatic Majordomus">
   <title>Prismatic Majordomus</title>
   <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
@@ -186,7 +186,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </nav>
 
     <h1 class="mt-4 break-words text-3xl font-bold tracking-tight text-heading sm:text-4xl">I2721 — An enrolled mesh node follows the stable pointer by itself</h1>
-    <p class="mt-3 max-w-3xl break-words text-lg text-body">Make every node the mesh declaration enrolls keep its installation at the version releases/latest.json names, checking at server start, every 15 minutes with jitter and when the mesh announces a release, and applying through self update.</p>
+    <p class="mt-3 max-w-3xl break-words text-lg text-body">Make every node the mesh declaration enrolls keep its installation at the version releases/latest.json names, checking shortly after server start, every five minutes by default with jitter (ADR 0235) and when the mesh announces a release, and applying through self update.</p>
   </div>
 </div>
 <div class="mx-auto max-w-screen-xl px-4 py-10 sm:px-6 lg:px-8">
@@ -199,7 +199,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
   </div>
 
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Objective</h2>
-  <p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">Make every node the mesh declaration enrolls keep its installation at the version releases/latest.json names, checking at server start, every 15 minutes with jitter and when the mesh announces a release, and applying through self update.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Why</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">ADR 0161. On 2026-10-14 v0.25.0 reached the five mesh nodes only after one session upgraded each by hand, and v0.26.0 sat on the stable pointer while every node ran 0.25.0.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Current state</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">No process reads releases/latest.json except install.sh run by a person.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Desired state</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">The mesh declaration carries follow: stable | pinned &lt;version&gt; | off per node, defaulting to stable for an enrolled node of the owner&#39;s mesh. A following node&#39;s server checks the pointer as above, never while blocking a request, and applies a forward, stable, listed version through self update --apply. A mesh release announcement only triggers a check; nothing a peer sends is trusted as a version or digest.</p>
+  <p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">Make every node the mesh declaration enrolls keep its installation at the version releases/latest.json names, checking shortly after server start, every five minutes by default with jitter (ADR 0235) and when the mesh announces a release, and applying through self update.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Why</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">ADR 0161. On 2026-10-14 v0.25.0 reached the five mesh nodes only after one session upgraded each by hand, and v0.26.0 sat on the stable pointer while every node ran 0.25.0.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Current state</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">A checkout server of an enrolled node runs the follower (ADR 0235, PR #3110): it checks releases/latest.json every self_update.check_interval_seconds (300 by default), applies through self update --apply --require-provenance only on an installed executable over a clean checkout or with consent, records each round in &lt;prefix&gt;/self-update.json, and hands over through serve ensure. A linked runtime whose card names a newer version starts a round early, and the round still reads the pointer itself (peer_announcement_not_trusted_test). mesh doctor&#39;s self-update check says a pinned node or follow: off is left alone. Cases 2720 and 2721.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Desired state</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">The mesh declaration carries follow: stable | pinned &lt;version&gt; | off per node, defaulting to stable for an enrolled node of the owner&#39;s mesh. A following node&#39;s server checks the pointer as above, never while blocking a request, and applies a forward, stable, listed version through self update --apply. A mesh release announcement only triggers a check; nothing a peer sends is trusted as a version or digest.</p>
 
   
 <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Scope</h2>
@@ -235,7 +235,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
   </dl>
   <p class="mt-3 max-w-3xl text-sm text-body">Those three fields, the evidence above and the state of the dependencies are all the status is made of. There is no status field to disagree with them.</p>
 
-  <p class="mt-8 text-sm text-body">Canonical record: <a href="https://github.com/korczis/prismatic-majordomus/blob/c18a071e44b378ab05ff20a330b6275ac499b47a/.ai/repo/project/issues/I2721.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/issues/I2721.yaml</a>. Read it back with <code class="font-mono text-heading">majordomus plan show I2721</code>.</p>
+  <p class="mt-8 text-sm text-body">Canonical record: <a href="https://github.com/korczis/prismatic-majordomus/blob/ee6581a1e02b11011d2f6f7e400c110eef6a09ae/.ai/repo/project/issues/I2721.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/issues/I2721.yaml</a>. Read it back with <code class="font-mono text-heading">majordomus plan show I2721</code>.</p>
 </div>
 
 </div>
@@ -285,16 +285,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/c18a071e44b378ab05ff20a330b6275ac499b47a/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/c18a071e44b378ab05ff20a330b6275ac499b47a/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/c18a071e44b378ab05ff20a330b6275ac499b47a/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/ee6581a1e02b11011d2f6f7e400c110eef6a09ae/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/ee6581a1e02b11011d2f6f7e400c110eef6a09ae/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/ee6581a1e02b11011d2f6f7e400c110eef6a09ae/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.4.0">v1.4.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/c18a071e44b378ab05ff20a330b6275ac499b47a" class="font-mono underline">c18a071</a> · inputs <span class="font-mono">392df870eaa5</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/ee6581a1e02b11011d2f6f7e400c110eef6a09ae" class="font-mono underline">ee6581a</a> · inputs <span class="font-mono">25ae3fd0a176</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

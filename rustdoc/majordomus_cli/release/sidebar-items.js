@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"mod":["changelog","commits","compat","currency","landing","model","surface","version"]};
+window.SIDEBAR_ITEMS = {"mod":["changelog","commits","compat","currency","follow","landing","model","self_update","surface","version"]};

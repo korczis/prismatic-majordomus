@@ -511,6 +511,22 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
               <span class="font-mono text-xs text-body-subtle">command</span>
             </li>
             <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2">
+              <a href="https://majordomus.dev/cs/registry/capabilities/mesh-hub/" class="text-sm font-medium text-heading hover:text-fg-brand hover:underline">The hub as a service of this host</a>
+              <span class="font-mono text-xs text-body-subtle">query</span>
+            </li>
+            <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2">
+              <a href="https://majordomus.dev/cs/registry/capabilities/mesh-hub-install/" class="text-sm font-medium text-heading hover:text-fg-brand hover:underline">Install the hub as a service of this host</a>
+              <span class="font-mono text-xs text-body-subtle">command</span>
+            </li>
+            <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2">
+              <a href="https://majordomus.dev/cs/registry/capabilities/mesh-hub-uninstall/" class="text-sm font-medium text-heading hover:text-fg-brand hover:underline">Remove the hub&#39;s service from this host</a>
+              <span class="font-mono text-xs text-body-subtle">command</span>
+            </li>
+            <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2">
+              <a href="https://majordomus.dev/cs/registry/capabilities/mesh-hub-update/" class="text-sm font-medium text-heading hover:text-fg-brand hover:underline">Bring the hub to the published release</a>
+              <span class="font-mono text-xs text-body-subtle">command</span>
+            </li>
+            <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2">
               <a href="https://majordomus.dev/cs/registry/capabilities/mesh-identity/" class="text-sm font-medium text-heading hover:text-fg-brand hover:underline">Identita uzlu tohoto stroje</a>
               <span class="font-mono text-xs text-body-subtle">query</span>
             </li>
@@ -1223,6 +1239,30 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
               <td class="px-3 py-2 font-mono text-xs"><span class="text-body">majordomus_mesh_handover_publish</span></td>
             </tr>
             <tr class="align-baseline">
+              <th scope="row" class="px-3 py-2 font-normal"><a href="https://majordomus.dev/cs/registry/capabilities/mesh-hub/" class="font-mono text-xs text-heading hover:text-fg-brand hover:underline">mesh.hub</a></th>
+              <td class="px-3 py-2 font-mono text-xs"><a href="https://majordomus.dev/cs/docs/cli/mesh/hub/" class="text-fg-brand hover:underline">majordomus mesh hub</a></td>
+              <td class="px-3 py-2 font-mono text-xs"><a href="https://majordomus.dev/cs/docs/api/mesh/#op-mesh-hub" class="text-fg-brand hover:underline">GET /api/v1/mesh/hub</a></td>
+              <td class="px-3 py-2 font-mono text-xs"><span class="text-body">majordomus_mesh_hub</span></td>
+            </tr>
+            <tr class="align-baseline">
+              <th scope="row" class="px-3 py-2 font-normal"><a href="https://majordomus.dev/cs/registry/capabilities/mesh-hub-install/" class="font-mono text-xs text-heading hover:text-fg-brand hover:underline">mesh.hub.install</a></th>
+              <td class="px-3 py-2 font-mono text-xs"><a href="https://majordomus.dev/cs/docs/cli/mesh/hub/install/" class="text-fg-brand hover:underline">majordomus mesh hub install</a></td>
+              <td class="px-3 py-2 font-mono text-xs"><span class="text-body-subtle">—<span class="sr-only">žádné</span></span></td>
+              <td class="px-3 py-2 font-mono text-xs"><span class="text-body-subtle">—<span class="sr-only">žádné</span></span></td>
+            </tr>
+            <tr class="align-baseline">
+              <th scope="row" class="px-3 py-2 font-normal"><a href="https://majordomus.dev/cs/registry/capabilities/mesh-hub-uninstall/" class="font-mono text-xs text-heading hover:text-fg-brand hover:underline">mesh.hub.uninstall</a></th>
+              <td class="px-3 py-2 font-mono text-xs"><a href="https://majordomus.dev/cs/docs/cli/mesh/hub/uninstall/" class="text-fg-brand hover:underline">majordomus mesh hub uninstall</a></td>
+              <td class="px-3 py-2 font-mono text-xs"><span class="text-body-subtle">—<span class="sr-only">žádné</span></span></td>
+              <td class="px-3 py-2 font-mono text-xs"><span class="text-body-subtle">—<span class="sr-only">žádné</span></span></td>
+            </tr>
+            <tr class="align-baseline">
+              <th scope="row" class="px-3 py-2 font-normal"><a href="https://majordomus.dev/cs/registry/capabilities/mesh-hub-update/" class="font-mono text-xs text-heading hover:text-fg-brand hover:underline">mesh.hub.update</a></th>
+              <td class="px-3 py-2 font-mono text-xs"><a href="https://majordomus.dev/cs/docs/cli/mesh/hub/update/" class="text-fg-brand hover:underline">majordomus mesh hub update</a></td>
+              <td class="px-3 py-2 font-mono text-xs"><span class="text-body-subtle">—<span class="sr-only">žádné</span></span></td>
+              <td class="px-3 py-2 font-mono text-xs"><span class="text-body-subtle">—<span class="sr-only">žádné</span></span></td>
+            </tr>
+            <tr class="align-baseline">
               <th scope="row" class="px-3 py-2 font-normal"><a href="https://majordomus.dev/cs/registry/capabilities/mesh-identity/" class="font-mono text-xs text-heading hover:text-fg-brand hover:underline">mesh.identity</a></th>
               <td class="px-3 py-2 font-mono text-xs"><a href="https://majordomus.dev/cs/docs/cli/mesh/identity/" class="text-fg-brand hover:underline">majordomus mesh identity</a></td>
               <td class="px-3 py-2 font-mono text-xs"><a href="https://majordomus.dev/cs/docs/api/mesh/#op-mesh-identity" class="text-fg-brand hover:underline">GET /api/v1/mesh/identity</a></td>
@@ -1729,6 +1769,18 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <a href="https://majordomus.dev/cs/docs/cli/mesh/firewall/apply/" class="break-words font-mono text-sm text-heading hover:text-fg-brand hover:underline">majordomus mesh firewall apply [OPTIONS]</a><p class="mt-1 text-sm text-body">Spustí příkazy, které povolí plán ve firewallu tohoto hosta; vyžaduje root a skončí s kódem 10, když odmítne nebo když firewall mesh stále nepovoluje</p>
         </li>
         <li class="p-3">
+          <a href="https://majordomus.dev/cs/docs/cli/mesh/hub/" class="break-words font-mono text-sm text-heading hover:text-fg-brand hover:underline">majordomus mesh hub [OPTIONS] [COMMAND]</a><p class="mt-1 text-sm text-body">The hub as a service of this host: its units, its manager, its answer, its versions and its update; `install`, `uninstall` and `update` change it</p>
+        </li>
+        <li class="p-3">
+          <a href="https://majordomus.dev/cs/docs/cli/mesh/hub/install/" class="break-words font-mono text-sm text-heading hover:text-fg-brand hover:underline">majordomus mesh hub install [OPTIONS]</a><p class="mt-1 text-sm text-body">Write the hub&#39;s launchd agent or systemd user unit and its hourly update from the declaration, and load them; a second install does nothing; exits 10 when it refuses</p>
+        </li>
+        <li class="p-3">
+          <a href="https://majordomus.dev/cs/docs/cli/mesh/hub/uninstall/" class="break-words font-mono text-sm text-heading hover:text-fg-brand hover:underline">majordomus mesh hub uninstall [OPTIONS]</a><p class="mt-1 text-sm text-body">Stop the hub and its update and remove their units</p>
+        </li>
+        <li class="p-3">
+          <a href="https://majordomus.dev/cs/docs/cli/mesh/hub/update/" class="break-words font-mono text-sm text-heading hover:text-fg-brand hover:underline">majordomus mesh hub update [OPTIONS]</a><p class="mt-1 text-sm text-body">Bring the hub to the published release: install it, move the hub checkout to its tag, restart, and roll back when the hub does not answer</p>
+        </li>
+        <li class="p-3">
           <a href="https://majordomus.dev/cs/docs/cli/mesh/build-cache/key/" class="break-words font-mono text-sm text-heading hover:text-fg-brand hover:underline">majordomus mesh build-cache key [OPTIONS]</a><p class="mt-1 text-sm text-body">Every lockfile the repository tracks, with the key its install or build directory is cached under: schema version, platform, toolchain and input digest</p>
         </li>
         <li class="p-3">
@@ -1896,10 +1948,10 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
     </nav>
     <h2 class="text-sm font-semibold uppercase tracking-wide text-body-subtle lg:mt-8">Spočítáno při sestavení</h2>
     <dl class="mt-3 divide-y divide-default rounded-base border border-default bg-neutral-primary-soft">
-      <div class="flex items-baseline justify-between gap-3 px-3 py-2"><dt class="text-xs text-body">capabilities</dt><dd class="font-mono text-sm text-heading">115</dd></div>
-      <div class="flex items-baseline justify-between gap-3 px-3 py-2"><dt class="text-xs text-body">nástroje MCP</dt><dd class="font-mono text-sm text-heading">103</dd></div>
-      <div class="flex items-baseline justify-between gap-3 px-3 py-2"><dt class="text-xs text-body">HTTP routy</dt><dd class="font-mono text-sm text-heading">109</dd></div>
-      <div class="flex items-baseline justify-between gap-3 px-3 py-2"><dt class="text-xs text-body">cesty v příkazové řádce</dt><dd class="font-mono text-sm text-heading">50</dd></div>
+      <div class="flex items-baseline justify-between gap-3 px-3 py-2"><dt class="text-xs text-body">capabilities</dt><dd class="font-mono text-sm text-heading">119</dd></div>
+      <div class="flex items-baseline justify-between gap-3 px-3 py-2"><dt class="text-xs text-body">nástroje MCP</dt><dd class="font-mono text-sm text-heading">104</dd></div>
+      <div class="flex items-baseline justify-between gap-3 px-3 py-2"><dt class="text-xs text-body">HTTP routy</dt><dd class="font-mono text-sm text-heading">110</dd></div>
+      <div class="flex items-baseline justify-between gap-3 px-3 py-2"><dt class="text-xs text-body">cesty v příkazové řádce</dt><dd class="font-mono text-sm text-heading">54</dd></div>
       <div class="flex items-baseline justify-between gap-3 px-3 py-2"><dt class="text-xs text-body">rules</dt><dd class="font-mono text-sm text-heading">3</dd></div>
       <div class="flex items-baseline justify-between gap-3 px-3 py-2"><dt class="text-xs text-body">tvrzení</dt><dd class="font-mono text-sm text-heading">1</dd></div>
       <div class="flex items-baseline justify-between gap-3 px-3 py-2"><dt class="text-xs text-body">zodpovězené okamžiky</dt><dd class="font-mono text-sm text-heading">35</dd></div>
@@ -1953,16 +2005,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/c18a071e44b378ab05ff20a330b6275ac499b47a/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/c18a071e44b378ab05ff20a330b6275ac499b47a/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/c18a071e44b378ab05ff20a330b6275ac499b47a/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/ee6581a1e02b11011d2f6f7e400c110eef6a09ae/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/ee6581a1e02b11011d2f6f7e400c110eef6a09ae/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/ee6581a1e02b11011d2f6f7e400c110eef6a09ae/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.4.0">v1.4.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/c18a071e44b378ab05ff20a330b6275ac499b47a" class="font-mono underline">c18a071</a> · inputs <span class="font-mono">392df870eaa5</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/ee6581a1e02b11011d2f6f7e400c110eef6a09ae" class="font-mono underline">ee6581a</a> · inputs <span class="font-mono">25ae3fd0a176</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

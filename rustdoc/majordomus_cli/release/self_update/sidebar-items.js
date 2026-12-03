@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["PROVENANCE_REFUSED"],"enum":["Refusal","Verdict"],"fn":["apply","checksum_only","decide","read_back","stated_version","verified_of"],"struct":["Applied","Decision","Installation"]};

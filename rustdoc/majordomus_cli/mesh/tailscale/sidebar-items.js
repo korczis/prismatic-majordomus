@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["endpoints","peers_of"],"struct":["TailscaleProvider"]};
+window.SIDEBAR_ITEMS = {"fn":["endpoints","peers_of","ports"],"struct":["TailscaleProvider"]};
