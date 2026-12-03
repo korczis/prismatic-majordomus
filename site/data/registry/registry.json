@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "0f6434ab2ac2f8247e124b662a1bb8de85f7ed6feb599f9834ea4cfadb99af30",
+    "fingerprint": "58380016e48b34bc5b4464c48edcb05192115bb807327dc3399cce992a0ae485",
     "summary": {
-      "total": 4254,
+      "total": 4255,
       "builtin": 235,
-      "declarative": 4019,
+      "declarative": 4020,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 4019
+        "resource": 4020
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 4029
+        "implemented": 4030
       },
       "mcp_tools": 219,
-      "mcp_resources": 4077,
+      "mcp_resources": 4078,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100144,7 +100144,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 245,
+        "capabilities": 246,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "dce5d90ba87d3a409eee9a52ea63f2b726607c982fc4fe70bcfb86bd887a9f5d",
+    "fingerprint": "14f21fcff0c32c5afa8fabc012f04bbc71e86c2d0632985cea281f04d144f092",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100887,7 +100887,7 @@
       "implementation": 55,
       "intent": 48,
       "issue": 1405,
-      "knowledge": 245,
+      "knowledge": 246,
       "mesh-declaration": 1,
       "milestone": 122,
       "moment": 38,
@@ -128279,6 +128279,22 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/a-standalone-page-under-site-static-owes-the-per-page-contract",
+        "kind": "knowledge",
+        "identity": "a-standalone-page-under-site-static-owes-the-per-page-contract",
+        "title": "A page that scripts/site-build writes into site/static is judged by site-check's per-page contract and by the same-origin check, like every page the site serves",
+        "description": "When a generated, standalone HTML page (a report, a benchmark, a dashboard) is published on majordomus.dev without going through Zola templates or the composed mounts.",
+        "path": ".ai/repo/knowledge/curated/a-standalone-page-under-site-static-owes-the-per-page-contract.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2530,
+        "tags": [
+          "site",
+          "pages",
+          "memory-benchmark"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/a-system-that-measures-itself-looks-worse-first",
         "kind": "knowledge",
         "identity": "a-system-that-measures-itself-looks-worse-first",
@@ -145303,7 +145319,7 @@
       "identity": [
         "id"
       ],
-      "objects": 245
+      "objects": 246
     },
     {
       "name": "mesh-declaration",

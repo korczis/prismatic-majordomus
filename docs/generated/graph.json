@@ -89638,6 +89638,25 @@
         }
       },
       {
+        "id": "majordomus://knowledge/a-standalone-page-under-site-static-owes-the-per-page-contract",
+        "kind": "knowledge",
+        "label": "a-standalone-page-under-site-static-owes-the-per-page-contract",
+        "summary": "A page that scripts/site-build writes into site/static is judged by site-check's per-page contract and by the same-origin check, like every page the site serves",
+        "route": "/cockpit/objects/knowledge/a-standalone-page-under-site-static-owes-the-per-page-contract",
+        "source": ".ai/repo/knowledge/curated/a-standalone-page-under-site-static-owes-the-per-page-contract.md",
+        "status": "verified",
+        "facts": {
+          "class": "constraint",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "tags": [
+            "site",
+            "pages",
+            "memory-benchmark"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-system-that-measures-itself-looks-worse-first",
         "kind": "knowledge",
         "label": "a-system-that-measures-itself-looks-worse-first",
@@ -162515,6 +162534,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/a-standalone-page-under-site-static-owes-the-per-page-contract",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/a-system-that-measures-itself-looks-worse-first",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -175666,8 +175690,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4733,
-      "edges": 10667,
+      "nodes": 4734,
+      "edges": 10668,
       "acyclic": false,
       "truncated": false
     }
