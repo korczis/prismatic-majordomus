@@ -211,6 +211,34 @@ the metric, the breakdown and the comparisons filter live in an Alpine store tha
 bind to, so the suite is in the address. It is what is published as the benchmark's
 artifact; `scripts/lib/memory-bench/page.e2e.mjs` drives it in a real browser.
 
+### How the page explains itself
+
+The page is written in English and Czech (`--out` gets English, `cs/<file>` beside it Czech;
+on the site `/benchmarks/memory/` and `/cs/benchmarks/memory/`), each with its canonical
+address, `hreflang` alternates, a description, Open Graph tags and schema.org `Dataset` data.
+Every word it shows comes from `scripts/lib/memory-bench/i18n.mjs`, which holds the same keys
+and placeholders in both languages and refuses a missing one.
+
+Every section and every chart opens an explainer with three parts: the question it answers, how
+to read its marks, and what lies under them, with links to the glossary entries of the terms it
+uses and to the part of this document that defines it (`explain.mjs`). Where an explanation
+names data, it is computed from the report: the halves' scenario ranges, for instance, come from
+the partitions the report records. Every heading has a permalink; a light, dark or system
+theme is remembered.
+
+The sections run from the answer to the evidence: summary, scores, which differences are
+measured, what the budget buys, breakdown, cost, failures, every number, method, glossary. A
+mark leads to its evidence: a bar or a point lists that adapter's failed reads, a pair in the
+forest plot highlights its row in the comparisons table, and a row of the table of every number
+(one row per result, every measure, raw values) lists its failures. That table and the
+comparisons table follow a version scope (the current methodology, or every version), so no
+count pools versions; the comparisons table shows fifteen rows until asked for all, with a
+search. Suite, metric, scope, breakdown and comparison filter are in the address's query, so a
+view is a link. The table downloads what it shows as CSV, through the viewer's `downloads`
+capability when the page is a Claude artifact. The rule
+`project.the-memory-benchmark-page-explains-itself` holds all of it, through the unit suite and
+`page.e2e.mjs`.
+
 `run` refuses a dataset that is not a clean checkout of the pinned commit. `--llm fake` runs
 the whole pipeline with no model, for testing; its records are marked and never reported.
 `--only corporate` restricts a run to named scenarios. Each `claude -p` call loads none of the

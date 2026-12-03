@@ -107543,6 +107543,30 @@
         }
       },
       {
+        "id": "majordomus://rule/project.the-memory-benchmark-page-explains-itself@1",
+        "kind": "rule",
+        "label": "project.the-memory-benchmark-page-explains-itself@1",
+        "summary": "The memory benchmark page explains every section, in every language, from the report alone",
+        "route": "/cockpit/objects/rule/project-the-memory-benchmark-page-explains-itself-1",
+        "source": ".ai/repo/rules/project/the-memory-benchmark-page-explains-itself.v1.md",
+        "status": "active",
+        "facts": {
+          "class": "blocking",
+          "depends_on": [
+            "project.derived-once@1",
+            "project.every-link-and-control-is-tested@1",
+            "project.the-site-is-offered-in-every-language@1"
+          ],
+          "tags": [
+            "benchmark",
+            "site",
+            "language",
+            "testing",
+            "explanation"
+          ]
+        }
+      },
+      {
         "id": "majordomus://rule/project.the-projection-is-applied-at-landing@2",
         "kind": "rule",
         "label": "project.the-projection-is-applied-at-landing@2",
@@ -166905,6 +166929,26 @@
         "kind": "depends_on"
       },
       {
+        "source": "majordomus://rule/project.the-memory-benchmark-page-explains-itself@1",
+        "target": "kind:rule",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://rule/project.the-memory-benchmark-page-explains-itself@1",
+        "target": "majordomus://rule/project.derived-once@1",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.the-memory-benchmark-page-explains-itself@1",
+        "target": "majordomus://rule/project.every-link-and-control-is-tested@1",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.the-memory-benchmark-page-explains-itself@1",
+        "target": "majordomus://rule/project.the-site-is-offered-in-every-language@1",
+        "kind": "depends_on"
+      },
+      {
         "source": "majordomus://rule/project.the-projection-is-applied-at-landing@2",
         "target": "kind:rule",
         "kind": "is_a"
@@ -175611,8 +175655,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4734,
-      "edges": 10669,
+      "nodes": 4735,
+      "edges": 10673,
       "acyclic": false,
       "truncated": false
     }

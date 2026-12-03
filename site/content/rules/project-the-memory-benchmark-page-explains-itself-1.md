@@ -1,0 +1,53 @@
++++
+title = "The memory benchmark page explains every section, in every language, from the report alone"
+description = "The memory benchmark page explains every section, in every language, from the report alone"
+weight = 175
+[extra]
+kind = "rule"
+slug = "project-the-memory-benchmark-page-explains-itself-1"
+identity = "project.the-memory-benchmark-page-explains-itself@1"
+status = "active"
+source = ".ai/repo/rules/project/the-memory-benchmark-page-explains-itself.v1.md"
++++
+{% raw %}
+
+## Rationale
+
+On 2026-12-03 the owner asked for the memory benchmark page to be explained section by section,
+bilingual, interactive, readable by anyone and still technical, with every number visible and
+every statement derived, generic and enforced. Two defects found while doing it show why a check
+and not a review holds this: the explanation of the held-out halves had the scenario ranges typed
+by hand (001 to 025, 026 to 050), so a new partition would have been described wrongly with no
+test failing; and the table of paired comparisons held every comparison of every version, 176 000
+pixels tall on a phone, because nothing measured what a reader of one version and one suite sees.
+
+## Required behaviour
+
+- Every `frame-*` chart and every `sec-*` section has an entry in `EXPLAIN`
+  (`scripts/lib/memory-bench/explain.mjs`) and shows it; an explanation that names data (scenario
+  ranges, versions, counts) is computed from the report, as `halvesUnder` is, never typed.
+- Every term an explainer names is a `TERMS` entry and its link lands on the page's glossary.
+- `DICT` and `CLIENT_WORDS` (`i18n.mjs`) hold the same keys, shapes and placeholders in English
+  and Czech, and a missing key is refused at render time, never shown as a key.
+- Each language page has its canonical address, the `hreflang` alternates of both and
+  `x-default`, a description, Open Graph and schema.org `Dataset` data, and a switch to the other.
+- The table of every number holds one row per result, raw values in its data attributes, and
+  sorts, filters, follows the version scope and downloads what it shows as CSV; in a Claude
+  artifact the CSV goes through the viewer's `downloads` capability.
+- A chart mark, a data row and a forest pair lead to the reads or the comparison behind them.
+- The suite, metric, version scope, breakdown and comparison filter round-trip through the address.
+
+## Failure behaviour
+
+`node --test scripts/lib/memory-bench/memory-bench.test.mjs` fails and names the chart, term,
+key or header that is missing; `page.e2e.mjs` fails in a real browser and names the control that
+did not do what it says. Case 4939 runs both. A finding is fixed in the page or the dictionary,
+never by removing the chart or the language from the check.
+
+## Verification
+
+The unit tests render both languages from the committed report and from fixtures, and hold the
+dictionaries, explainers, glossary links, head and data table; the end-to-end test drives the
+explainers, glossary, theme, data table (sort, filter, scope, CSV both ways), paired table, a
+chart click, the address round trip after a reload, and the Czech page, at 1280 and 390 px.
+{% endraw %}

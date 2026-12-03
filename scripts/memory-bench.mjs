@@ -27,6 +27,7 @@ import { claudeTransport, fakeTransport } from './lib/memory-bench/llm.mjs';
 import { loadPrompts } from './lib/memory-bench/prompts.mjs';
 import { executableIdentity, portablePath } from './lib/memory-bench/identity.mjs';
 import { renderPage } from './lib/memory-bench/page.mjs';
+import { LANGS } from './lib/memory-bench/i18n.mjs';
 import { buildReport, renderMarkdown } from './lib/memory-bench/report.mjs';
 import { runSuite } from './lib/memory-bench/run.mjs';
 
@@ -206,9 +207,15 @@ function reportCommand(opts) {
 function pageCommand(opts) {
   if (!opts.out) usage('page needs --out FILE');
   const report = buildReport(readRuns(opts['runs-dir'] || path.join(HOME, 'runs')), methodology());
-  fs.mkdirSync(path.dirname(opts.out), { recursive: true });
-  fs.writeFileSync(opts.out, renderPage(report));
-  process.stdout.write(`memory-bench: wrote ${opts.out}\n`);
+  // one page per language: English at --out, each other language in a folder of its name beside
+  // it, so the pages' relative language links hold wherever the pair is put
+  const file = path.basename(opts.out);
+  for (const lang of LANGS) {
+    const out = lang === 'en' ? opts.out : path.join(path.dirname(opts.out), lang, file);
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    fs.writeFileSync(out, renderPage(report, undefined, lang, file));
+    process.stdout.write(`memory-bench: wrote ${out}\n`);
+  }
 }
 
 const opts = parse(process.argv.slice(2));

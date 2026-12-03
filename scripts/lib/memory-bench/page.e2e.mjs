@@ -118,6 +118,113 @@ try {
     fail('data-theme=dark does not reach the page');
   }
   if (await page.locator('#f-rows tr').count() !== before) fail('returning to end-to-end lost rows');
+  // explained: every term link lands on the page, and one opens its glossary entry
+  const dangling = await page.evaluate(() => [...document.querySelectorAll('a.term')]
+    .filter((a) => !document.getElementById(a.getAttribute('href').slice(1))).length);
+  if (dangling) fail(`${dangling} term link(s) lead nowhere`);
+  if (await page.locator('details.explain').count() < 10) fail('the charts are not explained');
+  await page.locator('#frame-score details.explain summary').click();
+  await page.locator('#frame-score details.explain a.term').first().click();
+  await page.waitForFunction(() => document.querySelectorAll('#glossary-accordion button[aria-expanded="true"]').length > 0,
+    null, { timeout: 5000 }).catch(() => fail('a term link does not open its glossary entry'));
+
+  // the theme: dark and back to the system's choice, remembered across a reload
+  await page.click('[data-theme-set="dark"]');
+  if (!await page.evaluate(() => document.documentElement.classList.contains(document.documentElement.dataset.themeClass))) fail('the dark switch does not darken the page');
+  if (await page.getAttribute('[data-theme-set="dark"]', 'aria-pressed') !== 'true') fail('the dark switch is not pressed');
+
+  // the table of every number: sort, filter, the version scope, and a row leads to its failures
+  await page.click('button[data-suite=end_to_end]');
+  await page.waitForFunction(() => new URLSearchParams(location.search).get('suite') === 'end_to_end', null, { timeout: 5000 })
+    .catch(() => fail('the suite is not in the address\'s query'));
+  const visible = () => page.evaluate(() => [...document.querySelectorAll('#data-table tbody tr')].filter((r) => !r.hidden).map((r) => r.dataset));
+  const scoped = await visible();
+  if (!scoped.length || scoped.some((d) => d.version !== String(scoped[0].version))) fail('the data table mixes versions in the current scope');
+  await page.click('#data-table .sort[data-key="f1"]');
+  const f1s = (await visible()).map((d) => (d.f1 === '' ? -1 : Number(d.f1)));
+  if (f1s.some((v, i) => i && v > f1s[i - 1])) fail('sorting by F1 does not order the rows from highest');
+  if (await page.getAttribute('#data-table th:has(.sort[data-key="f1"])', 'aria-sort') !== 'descending') fail('the sorted column does not say so');
+  await page.selectOption('#versions', 'all');
+  await page.waitForFunction(() => new URLSearchParams(location.search).get('versions') === 'all', null, { timeout: 5000 })
+    .catch(() => fail('the version scope is not in the address'));
+  const all = await visible();
+  if (all.length <= scoped.length) fail(`every version shows ${all.length} rows, the current one ${scoped.length}`);
+  await page.fill('#d-q', 'bm25');
+  const bm = await visible();
+  if (!bm.length || bm.some((d) => !/bm25/.test(d.adapter))) fail('the filter does not keep only matching rows');
+  if (!/^\d+ of \d+/.test(await page.textContent('#d-count'))) fail('the data table does not count what it shows');
+  // the CSV holds exactly the rows shown, with raw values
+  const [download] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }), page.click('#d-csv')])
+    .catch(() => fail('the CSV button downloads nothing'));
+  const csv = fs.readFileSync(await download.path(), 'utf8').trim().split('\n');
+  if (!csv[0].startsWith('suite,adapter,version,runs')) fail(`the CSV header reads ${csv[0]}`);
+  if (csv.length - 1 !== bm.length) fail(`the CSV holds ${csv.length - 1} rows, the table shows ${bm.length}`);
+  await page.fill('#d-q', '');
+  const row = page.locator('#data-table tbody tr[data-suite="end_to_end"]:not([hidden])').first();
+  const rowAdapter = await row.getAttribute('data-adapter');
+  await row.click();
+  await page.waitForFunction((a) => document.getElementById('f-adapter').value === a, rowAdapter, { timeout: 5000 })
+    .catch(() => fail('a data row does not list its failed reads'));
+
+  // the paired comparisons: fifteen until asked, then all, and filtered by a search
+  const pshown = () => page.locator('#paired-table tbody tr:not([hidden])').count();
+  const pfirst = await pshown();
+  if (pfirst > 15 || pfirst === 0) fail(`the paired table opens on ${pfirst} rows`);
+  if (await page.isVisible('#p-more')) {
+    await page.click('#p-more');
+    if (await pshown() <= pfirst) fail('show all does not show more comparisons');
+    await page.click('#p-more');
+  }
+  await page.fill('#p-q', 'zzzz-no-such-adapter');
+  if (await pshown() !== 0) fail('the comparison search does not filter');
+  await page.fill('#p-q', '');
+  await page.selectOption('#versions', 'current');
+  await page.waitForTimeout(400);
+
+  // a chart mark leads somewhere: a bar to its failed reads
+  await page.evaluate(() => {
+    const c = window.echarts.getInstanceByDom(document.getElementById('chart-tradeoff'));
+    const s = c.getOption().series.find((x) => (x.data || []).some((d) => d && d.name));
+    const d = s.data.find((x) => x && x.name);
+    c.trigger('click', { componentType: 'series', seriesName: s.name, name: d.name, data: d, value: d.value });
+    window.__clicked = d.name;
+    return d.name;
+  }).then((n) => { if (!n) fail('the cost chart names no point'); });
+  await page.waitForFunction(() => document.getElementById('f-adapter').value === window.__clicked, null, { timeout: 5000 })
+    .catch(() => fail('a cost chart point does not list its failed reads'));
+
+  // the view is a link: the address restores the suite, the metric and the scope after a reload
+  await page.selectOption('#metric', 'strict_accuracy');
+  await page.waitForFunction(() => new URLSearchParams(location.search).get('metric') === 'strict_accuracy', null, { timeout: 5000 });
+  // inside a Claude artifact the CSV goes through the viewer's downloads capability
+  await page.addInitScript(() => { window.claude = { use: async (n) => (n === 'downloads' ? { save: async (r) => { window.__saved = r; return { status: 'saved' }; } } : null) }; });
+  await page.reload();
+  await page.waitForFunction(() => window.Alpine && window.Alpine.store('bench'), null, { timeout: 60000 });
+  if (await page.inputValue('#metric') !== 'strict_accuracy') fail('a reload does not restore the metric from the address');
+  await page.waitForTimeout(200);
+  await page.click('#d-csv');
+  await page.waitForFunction(() => window.__saved, null, { timeout: 5000 }).catch(() => fail('the CSV does not use the artifact\'s downloads'));
+  const saved = await page.evaluate(() => window.__saved);
+  if (saved.filename !== 'memory-benchmark.csv' || !saved.data.startsWith('suite,adapter')) fail('the artifact save carries the wrong file');
+  if (await page.evaluate(() => document.documentElement.classList.contains(document.documentElement.dataset.themeClass)) !== true) fail('the theme is not remembered');
+  await page.click('[data-theme-set="system"]');
+
+  // the Czech page: its own words, a decimal comma, and the switch back
+  const csFile = path.join(path.dirname(file), 'cs', path.basename(file));
+  if (fs.existsSync(csFile)) {
+    await page.goto(`file://${csFile}`);
+    await page.waitForFunction(() => window.echarts && window.Alpine && document.querySelector('#f-rows tr'), null, { timeout: 60000 });
+    if (await page.getAttribute('html', 'lang') !== 'cs') fail('the Czech page is not marked cs');
+    if (!/,\d/.test(await page.textContent('#data-table tbody'))) fail('the Czech page does not use a decimal comma');
+    const back = await page.getAttribute('a[hreflang="en"]', 'href');
+    if (back !== `../${path.basename(file)}`) fail(`the Czech page links English as ${back}`);
+    await page.goto(`file://${file}`);
+    await page.waitForFunction(() => window.echarts && window.Alpine && document.querySelector('#f-rows tr'), null, { timeout: 60000 });
+  }
+  await page.click('button[data-suite=splitwise]');
+  await page.click('button[data-suite=end_to_end]');
+  await page.waitForTimeout(300);
+
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(400);
   const width = await page.evaluate(() => document.documentElement.scrollWidth);

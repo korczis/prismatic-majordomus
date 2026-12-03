@@ -602,7 +602,7 @@ test('the page states only what the report derives, and escapes what it embeds',
   }
   const html = renderPage(report);
   assert.match(html, /^<!DOCTYPE html>/);
-  assert.ok(html.includes('<td class="py-2 pr-3">end-to-end</td>'));
+  assert.match(html, /<td class="(whitespace-nowrap )?py-2 pr-3">End-to-end( <span[^>]*>v\d+<\/span>)?<\/td>/);
   assert.doesNotMatch(html, /end-to_end/);
   const design = designOf();
   assert.equal(design.themeClass, 'dark');
@@ -1501,4 +1501,129 @@ test('the structured chart offers the budgets the structured store ran at, under
   const html = renderPage(some);
   assert.match(html, /<select id="sbudget"[^>]*><option value="256">256 tokens<\/option><option value="512">512 tokens<\/option><\/select>/);
   assert.match(html, /id="chart-structured" role="img"/);
+});
+
+// The page in two languages, explained: every word the page or its script shows exists in both,
+// every chart and section has its explainer, the head is complete for search engines, and the
+// table of every number holds what the report holds and nothing else.
+test('every page word exists in English and Czech, and a missing one is refused', async () => {
+  const { DICT, CLIENT_WORDS, t, plural, locale, LANGS } = await import('./i18n.mjs');
+  assert.deepEqual(LANGS, ['en', 'cs']);
+  assert.deepEqual(Object.keys(DICT.cs).sort(), Object.keys(DICT.en).sort());
+  assert.deepEqual(Object.keys(CLIENT_WORDS.cs).sort(), Object.keys(CLIENT_WORDS.en).sort());
+  for (const [k, v] of Object.entries(DICT.en)) {
+    assert.equal(typeof DICT.cs[k], typeof v, `${k} has the same shape in both`);
+  }
+  for (const [k, v] of Object.entries(CLIENT_WORDS.en)) {
+    if (typeof v !== 'string') continue;
+    const holes = (s) => (s.match(/\{\w+\}/g) || []).sort();
+    assert.deepEqual(holes(CLIENT_WORDS.cs[k]), holes(v), `${k} fills the same placeholders`);
+  }
+  assert.throws(() => t('en', 'no.such.key'), /no\.such\.key/);
+  assert.equal(plural('cs', 1, ['běh', 'běhy', 'běhů']), 'běh');
+  assert.equal(plural('cs', 3, ['běh', 'běhy', 'běhů']), 'běhy');
+  assert.equal(plural('cs', 5, ['běh', 'běhy', 'běhů']), 'běhů');
+  assert.equal(plural('en', 2, ['run', 'runs', 'runs']), 'runs');
+  assert.equal((0.5).toLocaleString(locale('cs')), '0,5');
+});
+
+test('every chart and section is explained, and every explainer term is defined', async () => {
+  const { EXPLAIN, TERMS, termId, explainer, glossary, halvesUnder } = await import('./explain.mjs');
+  const file = new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url);
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  for (const lang of ['en', 'cs']) {
+    const html = renderPage(report, designOf(), lang);
+    const frames = [...html.matchAll(/id="frame-([\w-]+)"/g)].map((m) => m[1]);
+    assert.ok(frames.length >= 10, `${lang}: ${frames.length} chart frames`);
+    for (const id of frames) assert.ok(EXPLAIN[id], `${lang}: chart ${id} has an explainer`);
+    const shown = [...html.matchAll(/data-explain="([\w-]+)"/g)].map((m) => m[1]);
+    for (const id of frames) assert.ok(shown.includes(id), `${lang}: chart ${id} shows its explainer`);
+    // every term link lands on a glossary entry of the same page
+    const ids = new Set([...html.matchAll(/ id="(g-[\w-]+)"/g)].map((m) => m[1]).filter((x) => !/^g-b-\d+$/.test(x)));
+    for (const m of html.matchAll(/href="#(g-[\w-]+)"/g)) assert.ok(ids.has(m[1]), `${lang}: #${m[1]} resolves`);
+    assert.equal(ids.size, Object.keys(TERMS).length);
+    for (const s of ['summary', 'scores', 'differences', 'budget', 'breakdown', 'cost', 'failures', 'data', 'method', 'glossary']) {
+      assert.ok(html.includes(`id="sec-${s}"`), `${lang}: section ${s}`);
+      assert.ok(html.includes(`href="#sec-${s}"`), `${lang}: the nav links section ${s}`);
+    }
+  }
+  for (const e of Object.values(EXPLAIN)) for (const term of e.terms) assert.ok(TERMS[term], term);
+  assert.equal(termId('Latency p50 and p95'), 'g-latency-p50-and-p95');
+  assert.throws(() => explainer('no-such-chart'), /no explainer/);
+  assert.match(explainer('halves', 'en', 'derived text'), /derived text/);
+  assert.match(glossary('cs'), /aria-controls="g-b-0"/);
+  // the halves are stated from the report, in both languages, and not at all when none exist
+  assert.match(halvesUnder(report, 'en'), /design studied scenarios 001 to 025 \(25\); 026 to 050 \(25\) are held out, only weakly/);
+  assert.match(halvesUnder(report, 'cs'), /studoval scénáře 001 až 025 \(25\); 026 až 050 \(25\) jsou odložené, jen slabě/);
+  const strong = { results: [{ suite: 'end_to_end', methodology_version: 9, partitions: [
+    { name: 'design', first: 'a', last: 'b', scenarios: 2 }, { name: 'held_out', first: 'c', last: 'd', scenarios: 2 }] }] };
+  assert.doesNotMatch(halvesUnder(strong, 'en'), /weakly/);
+  assert.match(halvesUnder(strong, 'en'), /On end-to-end, the version 9 design studied scenarios a to b/);
+  assert.equal(halvesUnder({ results: [{ partitions: [{ name: 'design' }] }] }), null);
+  assert.equal(halvesUnder({ results: [] }), null);
+});
+
+test('each language has its own address, alternates, structured data and switch', async () => {
+  const file = new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url);
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const en = renderPage(report, designOf(), 'en');
+  const cs = renderPage(report, designOf(), 'cs');
+  assert.match(en, /<html lang="en"/);
+  assert.match(cs, /<html lang="cs"/);
+  assert.match(en, /<link rel="canonical" href="https:\/\/majordomus\.dev\/benchmarks\/memory\/">/);
+  assert.match(cs, /<link rel="canonical" href="https:\/\/majordomus\.dev\/cs\/benchmarks\/memory\/">/);
+  for (const html of [en, cs]) {
+    assert.match(html, /hreflang="en" href="https:\/\/majordomus\.dev\/benchmarks\/memory\/"/);
+    assert.match(html, /hreflang="cs" href="https:\/\/majordomus\.dev\/cs\/benchmarks\/memory\/"/);
+    assert.match(html, /hreflang="x-default"/);
+    assert.match(html, /<meta name="description" content="[^"]{40,200}">/);
+    assert.match(html, /<meta property="og:title"/);
+    assert.match(html, /<meta name="twitter:card"/);
+    assert.match(html, /<meta name="color-scheme" content="light dark">/);
+    const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1]);
+    assert.equal(ld['@type'], 'Dataset');
+    assert.match(html, /data-theme-set="dark"/);
+    assert.match(html, /id="versions"/);
+    assert.match(html, /id="paired-table"/);
+    assert.match(html, /id="data-table"/);
+  }
+  assert.match(en, /href="cs\/index\.html"[^>]*hreflang="cs"|hreflang="cs"[^>]*href="cs\/index\.html"/);
+  assert.match(cs, /href="\.\.\/index\.html"[^>]*hreflang="en"|hreflang="en"[^>]*href="\.\.\/index\.html"/);
+  assert.match(cs, /Jak to číst/);
+  assert.doesNotMatch(cs, />How to read this</);
+  // a Czech page shows its figures with a decimal comma
+  assert.match(cs, /\d,\d{1,2}\s?%/);
+  // the page carries its words for the script in its own language
+  const data = (lang) => JSON.parse(pageData(report, lang));
+  assert.equal(data('cs').lang, 'cs');
+  assert.equal(data('cs').locale, 'cs-CZ');
+  assert.notEqual(data('cs').words.show_fewer, data('en').words.show_fewer);
+});
+
+test('the table of every number holds one row per result, as the report holds it', async () => {
+  const { cells, shown, dataTable } = await import('./datatable.mjs');
+  const file = new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url);
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const html = dataTable(report, 'en');
+  assert.equal((html.match(/<tr class="border-b/g) || []).length, report.results.length);
+  const r = report.results.find((x) => x.f1 && x.cost);
+  const c = cells(r);
+  assert.equal(c.f1, r.f1.mean);
+  assert.equal(c.accuracy, r.accuracy_all_reads.mean);
+  assert.ok(html.includes(`data-f1="${c.f1}"`), 'the raw value is in the row, for sort and CSV');
+  const bare = cells({ suite: 'splitwise', adapter: { name: 'x' }, run_count: 1 });
+  assert.equal(bare.adapter, 'x');
+  for (const k of ['version', 'reads', 'errors', 'f1', 'accuracy', 'strict', 'halluc', 'budget', 'fits', 'tokens', 'p50', 'p95', 'cost']) {
+    assert.equal(bare[k], null, `${k} is null where the report holds none`);
+  }
+  assert.equal(shown('f1', null), '—');
+  assert.equal(shown('f1', 0.9568), '95.7 %');
+  assert.equal(shown('f1', 0.9568, 'cs'), '95,7 %');
+  assert.equal(shown('cost', 0.0035), '$0.0035');
+  assert.equal(shown('p50', 23135.4), '23,135');
+  assert.equal(shown('version', 3), 'v3');
+  assert.equal(shown('suite', 'end_to_end'), 'end-to-end');
+  assert.equal(shown('runs', 3), '3');
+  assert.equal(shown('adapter', 'bm25'), 'bm25');
+  assert.match(dataTable(report, 'cs'), /Stáhnout CSV|CSV/);
 });
