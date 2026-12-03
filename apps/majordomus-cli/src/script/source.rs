@@ -56,15 +56,16 @@ pub(crate) fn resolve(root: &Path, name: &str) -> Result<Source, String> {
         }
     }
     let relative = format!("{SCRIPTS}/{stem}{EXTENSION}");
-    let path = root
-        .join(&relative)
-        .canonicalize()
-        .map_err(|e| format!("{relative} cannot be read: {e}"))?;
-    // the scripts directory exists, or the file in it could not have been canonicalised
+    // the directory first: a repository without one names it, and the file's own error
+    // below is then about the file
     let scripts = root
         .join(SCRIPTS)
         .canonicalize()
         .map_err(|e| format!("{SCRIPTS} cannot be read: {e}"))?;
+    let path = root
+        .join(&relative)
+        .canonicalize()
+        .map_err(|e| format!("{relative} cannot be read: {e}"))?;
     if !path.starts_with(&scripts) {
         return Err(format!(
             "{relative} is a link to {}, outside {SCRIPTS}",
@@ -149,7 +150,18 @@ pub(crate) mod tests {
     fn a_missing_or_untracked_script_is_refused() {
         let dir = tempfile::tempdir().unwrap();
         tracked(dir.path(), &[("a.rhai", "1")]);
-        assert!(refused(dir.path(), "absent").contains("cannot be read"));
+        let absent = refused(dir.path(), "absent");
+        assert!(
+            absent.contains(".ai/repo/scripts/absent.rhai cannot be read"),
+            "{absent}"
+        );
+        // a repository with no scripts directory names the directory, not the file
+        let bare = tempfile::tempdir().unwrap();
+        let none = refused(bare.path(), "a");
+        assert!(
+            none.starts_with(".ai/repo/scripts cannot be read"),
+            "{none}"
+        );
         std::fs::write(dir.path().join(SCRIPTS).join("new.rhai"), "1").unwrap();
         let why = refused(dir.path(), "new");
         assert!(why.contains("not tracked by git"), "{why}");

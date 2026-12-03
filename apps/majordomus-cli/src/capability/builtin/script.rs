@@ -361,6 +361,15 @@ mod tests {
             )
         );
         assert!(probe["digest"].as_str().unwrap().starts_with("sha256:"));
+
+        // a file git tracks and the working tree no longer has cannot be listed with a digest
+        std::fs::remove_file(_repo.root().join(".ai/repo/scripts/probe.rhai")).unwrap();
+        let gone = ctx.execute("script.list", json!({})).unwrap_err();
+        assert_eq!(gone.code(), "internal", "{gone}");
+        assert!(
+            gone.to_string().contains(".ai/repo/scripts/probe.rhai"),
+            "{gone}"
+        );
     }
 
     #[test]
@@ -415,6 +424,19 @@ mod tests {
         });
         assert_eq!(cancelled.code(), "refused");
         assert!(cancelled.to_string().contains("x.rhai:1:2"), "{cancelled}");
+    }
+
+    #[test]
+    fn outside_a_git_repository_nothing_is_listed_and_that_is_an_error() {
+        let repo = SyntheticRepository::small().expect("a repository");
+        assert!(
+            !repo.root().join(".git").exists(),
+            "the fixture is not a git work tree"
+        );
+        let ctx = repo.context().expect("a context");
+        let e = ctx.execute("script.list", json!({})).unwrap_err();
+        assert_eq!(e.code(), "internal", "{e}");
+        assert!(e.to_string().contains("git ls-files"), "{e}");
     }
 
     #[test]
