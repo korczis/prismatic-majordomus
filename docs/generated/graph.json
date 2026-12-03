@@ -94205,6 +94205,66 @@
         }
       },
       {
+        "id": "majordomus://knowledge/s-20261203153533-4938-24030a765d1f",
+        "kind": "knowledge",
+        "label": "s-20261203153533-4938-24030a765d1f",
+        "summary": "a validate run that a branch's own red gate cancels (I2664) reads as cancelled on the PR; read the rust job's log for 'failed:' before calling a branch's CI a cancellation",
+        "route": "/cockpit/objects/knowledge/s-20261203153533-4938-24030a765d1f",
+        "source": ".ai/repo/knowledge/candidates/s-20261203153533-4938-24030a765d1f.md",
+        "status": "candidate",
+        "facts": {
+          "about": ".ai/repo/skills/evolve/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261203153533-4938-5c8faa10fa6b",
+        "kind": "knowledge",
+        "label": "s-20261203153533-4938-5c8faa10fa6b",
+        "summary": "play_cdn is matched only against the markup extensions, so a .mjs page generator that writes a @tailwindcss/browser script tag is not a kit finding",
+        "route": "/cockpit/objects/knowledge/s-20261203153533-4938-5c8faa10fa6b",
+        "source": ".ai/repo/knowledge/candidates/s-20261203153533-4938-5c8faa10fa6b.md",
+        "status": "candidate",
+        "facts": {
+          "about": "share/design/kits/flowbite-pro.yaml",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "platform",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261203153533-4938-bd582fc847ef",
+        "kind": "knowledge",
+        "label": "s-20261203153533-4938-bd582fc847ef",
+        "summary": "run-plan --before-push reads only structure and structure-b gates, so a selected intent-check (rust job) is neither run nor named as left out, and a record CI refuses in seconds is pushed as 'nothing CI would find here first' (PR 3395, I4955 without serves)",
+        "route": "/cockpit/objects/knowledge/s-20261203153533-4938-bd582fc847ef",
+        "source": ".ai/repo/knowledge/candidates/s-20261203153533-4938-bd582fc847ef.md",
+        "status": "candidate",
+        "facts": {
+          "about": "scripts/ci/run-plan",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "kind": "knowledge",
         "label": "six-open-design-questions-reasoned-2026-11-28",
@@ -114571,6 +114631,42 @@
           "tasks": [],
           "working_tree": "dirty",
           "worktree_id": "abda64540eaed1f1"
+        }
+      },
+      {
+        "id": "majordomus://session/s-20261203153533-4938",
+        "kind": "session",
+        "label": "s-20261203153533-4938",
+        "summary": "Session s-20261203153533-4938 on plan/the-push-and-the-kit-judge-see-what-ci-refuses",
+        "route": "/cockpit/objects/session/s-20261203153533-4938",
+        "source": ".ai/repo/sessions/20261203T161411Z--s-20261203153533-4938--plan-the-push-and-the-kit-judge-see-what-ci-refuses--e182fab--15c35ac5f0e1e506.md",
+        "facts": {
+          "branch": "plan/the-push-and-the-kit-judge-see-what-ci-refuses",
+          "checkpoints": [],
+          "closed_at": "2026-12-03T16:14:08Z",
+          "commits": [
+            "2f4eeb6",
+            "e182fab"
+          ],
+          "created_at": "2026-12-03T16:14:08Z",
+          "decisions": [],
+          "evidence": [],
+          "handovers": [],
+          "head": "e182fab5c93cbc310d28c6509d33c70d3b5908cf",
+          "issues": [],
+          "milestones": [],
+          "outcome": "closed",
+          "profile": "none",
+          "questions": [],
+          "repository_id": "git@github.com:korczis/prismatic-majordomus.git",
+          "session_id": "s-20261203153533-4938",
+          "start_head": "c18a071e44b378ab05ff20a330b6275ac499b47a",
+          "start_working_tree": "dirty",
+          "started_at": "2026-12-03T15:35:33Z",
+          "task_id": "none",
+          "tasks": [],
+          "working_tree": "clean",
+          "worktree_id": "51b0093af34fc840"
         }
       },
       {
@@ -163979,6 +164075,21 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/s-20261203153533-4938-24030a765d1f",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261203153533-4938-5c8faa10fa6b",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261203153533-4938-bd582fc847ef",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -168135,6 +168246,11 @@
       },
       {
         "source": "majordomus://session/s-20261105133225-40b8",
+        "target": "kind:session",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://session/s-20261203153533-4938",
         "target": "kind:session",
         "kind": "is_a"
       },
@@ -176035,8 +176151,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4738,
-      "edges": 10687,
+      "nodes": 4742,
+      "edges": 10691,
       "acyclic": false,
       "truncated": false
     }

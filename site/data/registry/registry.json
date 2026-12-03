@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "0ec2d4832a22ff6d5a9693d48b0772c4cc8c7092f324dbc557168f3041d0e1d5",
+    "fingerprint": "0e4a231984a33e96d0eae6cc7f77c6a591c360abaf78761173b6cdb0046cea02",
     "summary": {
-      "total": 4259,
+      "total": 4263,
       "builtin": 235,
-      "declarative": 4024,
+      "declarative": 4028,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 4024
+        "resource": 4028
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 4034
+        "implemented": 4038
       },
       "mcp_tools": 219,
-      "mcp_resources": 4082,
+      "mcp_resources": 4086,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100144,7 +100144,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 242,
+        "capabilities": 245,
         "capability_ids": []
       },
       {
@@ -100679,7 +100679,7 @@
         "title": "session",
         "description": "Declarative objects of kind 'session' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 95,
+        "capabilities": 96,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "5949666503a060e5a665be30b86a29b2d6a139be13f3bba5869c3f0f6f667d87",
+    "fingerprint": "3c3d341ad6c7f1e6da7ade5a192493fae7bdde5ac8e4272cc3777dc421c4f7b4",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100887,7 +100887,7 @@
       "implementation": 55,
       "intent": 48,
       "issue": 1413,
-      "knowledge": 242,
+      "knowledge": 245,
       "mesh-declaration": 1,
       "milestone": 122,
       "moment": 38,
@@ -100897,7 +100897,7 @@
       "release-record": 46,
       "rule": 194,
       "scope": 1,
-      "session": 95,
+      "session": 96,
       "skill": 11,
       "taxonomy": 10,
       "test": 722,
@@ -131620,6 +131620,51 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/s-20261203153533-4938-24030a765d1f",
+        "kind": "knowledge",
+        "identity": "s-20261203153533-4938-24030a765d1f",
+        "title": "a validate run that a branch's own red gate cancels (I2664) reads as cancelled on the PR; read the rust job's log for 'failed:' before calling a branch's CI a cancellation",
+        "description": "Observed as friction about .ai/repo/skills/evolve/SKILL.md in episode s-20261203153533-4938.",
+        "path": ".ai/repo/knowledge/candidates/s-20261203153533-4938-24030a765d1f.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1043,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203153533-4938-5c8faa10fa6b",
+        "kind": "knowledge",
+        "identity": "s-20261203153533-4938-5c8faa10fa6b",
+        "title": "play_cdn is matched only against the markup extensions, so a .mjs page generator that writes a @tailwindcss/browser script tag is not a kit finding",
+        "description": "Observed as defect about share/design/kits/flowbite-pro.yaml in episode s-20261203153533-4938.",
+        "path": ".ai/repo/knowledge/candidates/s-20261203153533-4938-5c8faa10fa6b.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1004,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203153533-4938-bd582fc847ef",
+        "kind": "knowledge",
+        "identity": "s-20261203153533-4938-bd582fc847ef",
+        "title": "run-plan --before-push reads only structure and structure-b gates, so a selected intent-check (rust job) is neither run nor named as left out, and a record CI refuses in seconds is pushed as 'nothing CI would find here first' (PR 3395, I4955 without serves)",
+        "description": "Observed as defect about scripts/ci/run-plan in episode s-20261203153533-4938.",
+        "path": ".ai/repo/knowledge/candidates/s-20261203153533-4938-bd582fc847ef.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1175,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "kind": "knowledge",
         "identity": "six-open-design-questions-reasoned-2026-11-28",
@@ -138530,6 +138575,17 @@
         "bytes": 4959
       },
       {
+        "uri": "majordomus://session/s-20261203153533-4938",
+        "kind": "session",
+        "identity": "s-20261203153533-4938",
+        "title": "Session s-20261203153533-4938 on plan/the-push-and-the-kit-judge-see-what-ci-refuses",
+        "description": "Session s-20261203153533-4938 on plan/the-push-and-the-kit-judge-see-what-ci-refuses",
+        "path": ".ai/repo/sessions/20261203T161411Z--s-20261203153533-4938--plan-the-push-and-the-kit-judge-see-what-ci-refuses--e182fab--15c35ac5f0e1e506.md",
+        "section": "sessions",
+        "source_class": "session",
+        "bytes": 2182
+      },
+      {
         "uri": "majordomus://skill/assess-before-deleting",
         "kind": "skill",
         "identity": "assess-before-deleting",
@@ -145347,7 +145403,7 @@
       "identity": [
         "id"
       ],
-      "objects": 242
+      "objects": 245
     },
     {
       "name": "mesh-declaration",
@@ -145452,7 +145508,7 @@
       "identity": [
         "session_id"
       ],
-      "objects": 95
+      "objects": 96
     },
     {
       "name": "session-context",
