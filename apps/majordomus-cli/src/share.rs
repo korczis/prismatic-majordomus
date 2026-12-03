@@ -68,6 +68,11 @@ pub const SCHEMA_SUFFIX: &str = ".schema.json";
 /// The share directory a repository carries for itself, `<repository root>/share`: the one
 /// [`Share::locate`] finds by convention, and the one a share of another worktree is
 /// refused in favour of.
+///
+/// ```
+/// use majordomus_cli::share::own;
+/// assert_eq!(own(std::path::Path::new("/r")), std::path::Path::new("/r/share"));
+/// ```
 pub fn own(repo_root: &Path) -> PathBuf {
     repo_root.join("share")
 }
@@ -169,6 +174,27 @@ impl Share {
     /// of one repository are told apart from two repositories by the git common directory,
     /// which they share and no two repositories do — the rule `lib/common.sh` keeps for the
     /// shell (`mj_require_share_is_ours`).
+    ///
+    /// ```
+    /// use majordomus_cli::share::{own, Share};
+    /// use std::process::Command;
+    /// let dir = tempfile::tempdir().unwrap();
+    /// let root = dir.path().canonicalize().unwrap().join("repo");
+    /// std::fs::create_dir_all(own(&root)).unwrap();
+    /// std::fs::write(own(&root).join("kinds.yaml"), "version: 1\nkinds: []\n").unwrap();
+    /// let git = |args: &[&str]| assert!(Command::new("git").arg("-C").arg(&root).args(args)
+    ///     .env_remove("GIT_DIR").env_remove("GIT_WORK_TREE").env_remove("GIT_INDEX_FILE")
+    ///     .status().unwrap().success());
+    /// git(&["init", "-q", "."]);
+    /// git(&["add", "-A"]);
+    /// git(&["-c", "user.email=t@example.com", "-c", "user.name=t", "commit", "-qm", "init"]);
+    /// let linked = root.with_file_name("repo-wt");
+    /// git(&["worktree", "add", "-q", "-b", "x", linked.to_str().unwrap()]);
+    ///
+    /// let primary = Share::locate(Some(&own(&root)), &root).unwrap();
+    /// assert_eq!(primary.foreign_worktree(&root), None, "its own share");
+    /// assert_eq!(primary.foreign_worktree(&linked), Some(root.clone()), "a sibling's");
+    /// ```
     pub fn foreign_worktree(&self, repo_root: &Path) -> Option<PathBuf> {
         let root = repo_root.canonicalize().ok()?;
         if self.dir.starts_with(&root) {
