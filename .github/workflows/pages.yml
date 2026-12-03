@@ -83,6 +83,7 @@ on:
       - scripts/lib/ui-*.mjs
       - scripts/lib/ui-routes.mjs
       - scripts/lib/site-i18n*.mjs
+      - scripts/memory-bench.mjs
       - scripts/pages
       - scripts/rules-package
       - scripts/rust-check
@@ -813,6 +814,22 @@ jobs:
         if: steps.public.outcome == 'success'
         timeout-minutes: 3
         run: scripts/pages verify-ui --surface cockpit --commit "$GITHUB_SHA" --timeout 120
+
+      # The memory benchmark it publishes, as served (I4975): the page site-build derived from
+      # the recorded runs, driven in a real browser at its public address by the same check
+      # that holds it before the merge (scripts/lib/memory-bench/page.e2e.mjs): every chart
+      # renders, every control does what it says, the guided tour walks it, nothing widens a
+      # phone, and no error is raised; then every term page, in every language, by
+      # terms.e2e.mjs: each draws its charts, its models answer, its links hold. Runs once the
+      # site serves this commit, so a failure is a broken publication of this build, and it
+      # fails the deployment.
+      - name: the memory benchmark it publishes
+        if: steps.public.outcome == 'success'
+        timeout-minutes: 12
+        run: |
+          base="$(sed -n 's/^base_url = "\(.*\)"/\1/p' site/config.toml | sed 's#/$##')"
+          node scripts/lib/memory-bench/page.e2e.mjs "$base/benchmarks/memory/"
+          node scripts/lib/memory-bench/terms.e2e.mjs "$base/benchmarks/memory/"
 
       # The release it offers, as served: the homepage's offered release, /releases/latest.json
       # and GitHub's newest release name one version, or GitHub published it less than

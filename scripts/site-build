@@ -455,6 +455,10 @@ if [ "$NOCSS" = 0 ]; then
   # the `common` build, which holds the bar and line series the component draws and is two
   # thirds the size of the full one. Fetched by charts.js when a chart nears the viewport.
   cp "$ROOT/node_modules/echarts/dist/echarts.common.min.js" "$SITE/static/js/echarts.min.js"
+  # the memory benchmark page (docs/MEMORY-BENCHMARK.md, I4975), derived from the recorded runs
+  # under .ai/repo/benchmarks/memory/ and served at /benchmarks/memory/ with its libraries
+  # beside it under /js/bench/: it refuses a page that loads anything from another origin
+  node "$ROOT/scripts/memory-bench.mjs" page --site "$SITE/static" >/dev/null
 fi
 # the OpenAPI document the executable generated, served raw at /openapi.json: byte for byte the
 # committed file, so what the site offers is what `majordomus generate --check` verified

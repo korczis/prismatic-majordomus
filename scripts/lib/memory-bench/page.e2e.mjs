@@ -13,7 +13,11 @@ import path from 'node:path';
 import { launch } from '../browser.mjs';
 import { renderPage } from './page.mjs';
 
-const file = path.resolve(process.argv[2] ?? '');
+// a file, or the address the page is served at (the deployment's check drives the public page)
+const arg = process.argv[2] ?? '';
+const served = /^https?:\/\//.test(arg);
+const file = served ? arg : path.resolve(arg);
+const address = (query = '') => (served ? arg : `file://${file}`) + query;
 const fail = (why) => { process.stderr.write(`page.e2e: ${why}\n`); process.exit(1); };
 
 const browser = await launch();
@@ -23,7 +27,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto(`file://${file}`);
+  await page.goto(address());
   await page.waitForFunction(() => window.echarts && window.Alpine && window.Alpine.store('bench')
     && document.querySelector('#f-rows tr'), null, { timeout: 60000 });
   const story = await page.locator('#sec-summary article').count();
@@ -34,6 +38,42 @@ try {
     const said = /^Not measured/.test(document.getElementById(el.id.replace(/^chart-/, '') + '-note')?.textContent ?? '');
     return { id: el.id, ok: Boolean(c) && el.clientWidth > 0 && (c.getOption().series.length > 0 || said) };
   }));
+  // styled by its own compiled stylesheet: no Tailwind runtime, and a utility takes effect
+  const styled = await page.evaluate(() => ({
+    runtime: [...document.scripts].some((x) => /tailwindcss/.test(x.src)),
+    compiled: Boolean(document.querySelector('style[data-tailwind]')),
+    weight: getComputedStyle(document.querySelector('.font-semibold')).fontWeight,
+  }));
+  if (styled.runtime) fail('the page loads a Tailwind runtime');
+  if (!styled.compiled || styled.weight !== '600') fail(`the compiled stylesheet does not style the page (font-semibold weighs ${styled.weight})`);
+  // the landing's tour: opens on its button, walks the sections with its step in the address,
+  // never in the hash, closes on Escape and gives focus back; an address with ?tour=N opens it
+  const tourStep = () => page.evaluate(() => new URLSearchParams(location.search).get('tour'));
+  await page.click('[data-tour-start]');
+  await page.waitForSelector('[role=dialog][aria-labelledby=tour-title]', { state: 'visible', timeout: 5000 })
+    .catch(() => fail('the tour does not open'));
+  if (await tourStep() !== '1') fail(`the tour's first step is ${await tourStep()} in the address`);
+  const first = await page.textContent('#tour-title');
+  await page.click('[role=dialog] [x-ref=next]');
+  if (await tourStep() !== '2' || await page.textContent('#tour-title') === first) fail('Next does not move the tour on');
+  const marked = await page.evaluate(() => document.querySelectorAll('.toured').length);
+  if (marked !== 1) fail(`the tour marks ${marked} sections`);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('[role=dialog][aria-labelledby=tour-title]', { state: 'hidden', timeout: 5000 })
+    .catch(() => fail('Escape does not close the tour'));
+  if (await tourStep() !== null) fail('the closed tour stays in the address');
+  if (!await page.evaluate(() => document.activeElement && document.activeElement.hasAttribute('data-tour-start'))) fail('focus does not return to the tour button');
+  if (await page.evaluate(() => document.querySelectorAll('.toured').length)) fail('the closed tour leaves a section marked');
+  const deep = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await deep.goto(address('?tour=3'));
+  await deep.waitForSelector('[role=dialog][aria-labelledby=tour-title]', { state: 'visible', timeout: 10000 })
+    .catch(() => fail('an address with ?tour=3 does not open the tour'));
+  const deepTitle = await deep.textContent('#tour-title');
+  const third = await deep.evaluate(() => document.querySelectorAll('nav[aria-label] ul a[href^="#"]')[2].textContent);
+  if (deepTitle !== third) fail(`?tour=3 opens "${deepTitle}", not "${third}"`);
+  const wide = await deep.evaluate(() => document.documentElement.scrollWidth);
+  if (wide > 390) fail(`the landing is ${wide} px wide at 390`);
+  await deep.close();
   const bad = (await charts()).filter((c) => !c.ok).map((c) => c.id);
   if (bad.length) fail(`chart(s) without an instance, a width or a series: ${bad.join(', ')}`);
 
@@ -46,6 +86,19 @@ try {
   }
   await page.waitForFunction(() => document.getElementById('metric').value === 'accuracy', null, { timeout: 5000 })
     .catch(() => fail('Splitwise does not open on accuracy'));
+  // the score chart draws accuracy with errored reads counted wrong, as every figure states it
+  await page.waitForTimeout(300);
+  const drawn = await page.evaluate(() => {
+    const D = JSON.parse(document.getElementById('bench-data').textContent);
+    const c = window.echarts.getInstanceByDom(document.getElementById('chart-score'));
+    const values = c.getOption().series.flatMap((x) => x.data.map((d) => (typeof d === 'object' && d !== null ? d.value : d)));
+    const rows = D.results.filter((r) => r.suite === 'splitwise' && r.pooled.errors > 0);
+    return rows.map((r) => ({ all: r.accuracy_all_reads.mean, scored: r.accuracy.mean,
+      drawnAll: values.some((v) => Math.abs(v - r.accuracy_all_reads.mean) < 1e-9 || Math.abs(v - 100 * r.accuracy_all_reads.mean) < 1e-6),
+      drawnScored: values.some((v) => Math.abs(v - r.accuracy.mean) < 1e-9 || Math.abs(v - 100 * r.accuracy.mean) < 1e-6) }))
+      .filter((x) => x.all !== x.scored);
+  });
+  if (drawn.some((x) => x.drawnScored && !x.drawnAll)) fail('a Splitwise bar leaves its errored reads out of accuracy');
   await page.selectOption('#metric', 'hallucination_rate');
   await page.waitForFunction(() => /measured here only/.test(document.getElementById('score-note').textContent),
     null, { timeout: 5000 }).catch(() => fail('a metric xmemory did not publish still draws published bars'));
@@ -225,6 +278,49 @@ try {
   await page.click('button[data-suite=end_to_end]');
   await page.waitForTimeout(300);
 
+  // the method's flowchart is drawn, every node is a link, and a node leads to its section
+  await page.waitForSelector('#method-diagram[data-drawn]', { timeout: 30000 }).catch(() => fail('the method diagram is not drawn'));
+  const diagram = await page.evaluate(() => ({ drawn: document.getElementById('method-diagram').dataset.drawn,
+    nodes: document.querySelectorAll('#method-diagram g.node').length,
+    links: document.querySelectorAll('#method-diagram g.node[role=link]').length }));
+  if (diagram.drawn !== 'true' || diagram.nodes < 6 || diagram.links !== diagram.nodes) fail(`the method diagram: ${JSON.stringify(diagram)}`);
+  await page.evaluate(() => [...document.querySelectorAll('#method-diagram g.node')].find((g) => /flowchart-P-/.test(g.id)).dispatchEvent(new MouseEvent('click', { bubbles: true })));
+  await page.waitForFunction(() => Math.abs(document.getElementById('sec-differences').getBoundingClientRect().top) < 200, null, { timeout: 8000 })
+    .catch(() => fail('the bootstrap node does not lead to the differences'));
+  // the method document is rendered Markdown: no raw syntax, highlighted code
+  const doc = await page.evaluate(() => ({ parts: document.querySelectorAll('details.doc-part').length,
+    raw: [...document.querySelectorAll('details.doc-part')].some((d) => /(^|\s)(#{2,} |```|\*\*\w)/.test(d.textContent)),
+    hl: document.querySelectorAll('pre.code .hl-cmd, pre.code .hl-flag').length }));
+  if (doc.parts < 5 || doc.raw || doc.hl < 3) fail(`the method document: ${JSON.stringify(doc)}`);
+  // a matrix cell leads to its row of the paired table
+  const matrix = await page.evaluate(() => { const c = window.echarts.getInstanceByDom(document.getElementById('chart-matrix')); return c ? c.getOption().series[0].data.length : 0; });
+  if (matrix < 1) fail('the matrix draws no pair');
+  await page.evaluate(() => { const c = window.echarts.getInstanceByDom(document.getElementById('chart-matrix'));
+    const d = c.getOption().series[0].data[0]; c.trigger('click', { componentType: 'series', seriesType: 'heatmap', data: d, value: d.value, dataIndex: 0 }); });
+  await page.waitForTimeout(700);
+  const picked = await page.evaluate(() => { const r = document.querySelector('#paired-table tr[data-picked]');
+    const d = window.echarts.getInstanceByDom(document.getElementById('chart-matrix')).getOption().series[0].data[0];
+    return r && !r.hidden && r.dataset.picked === d.pair.join(' \u2212 ') && r.getBoundingClientRect().top < innerHeight; });
+  if (!picked) fail('a matrix cell does not lead to its row of the paired table');
+  // the depth of the explanations: plain hides the technical part, scientific shows the formal
+  // one and opens the explainers; the choice is in the address and survives a reload
+  const levels = () => page.evaluate(() => {
+    const vis = (sel) => [...document.querySelectorAll(sel)].filter((e) => e.offsetParent !== null || e.closest('details:not([open])')).filter((e) => getComputedStyle(e).display !== 'none').length;
+    return { technical: vis('details.explain [data-level=technical]'), scientific: vis('details.explain [data-level=scientific]'),
+      open: document.querySelectorAll('details.explain[open]').length, depth: document.documentElement.dataset.depth,
+      q: new URLSearchParams(location.search).get('depth') };
+  });
+  await page.click('[data-depth-set=plain]');
+  let lv = await levels();
+  if (lv.depth !== 'plain' || lv.technical !== 0 || lv.scientific !== 0 || lv.q !== 'plain') fail(`plain depth: ${JSON.stringify(lv)}`);
+  await page.click('[data-depth-set=scientific]');
+  lv = await levels();
+  if (lv.scientific < 10 || lv.technical < 10 || lv.open < 10 || lv.q !== 'scientific') fail(`scientific depth: ${JSON.stringify(lv)}`);
+  await page.reload();
+  await page.waitForFunction(() => window.echarts && window.Alpine && document.querySelector('#f-rows tr'), null, { timeout: 60000 });
+  if ((await levels()).depth !== 'scientific') fail('the depth does not survive a reload');
+  await page.click('[data-depth-set=technical]');
+
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(400);
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -242,6 +338,10 @@ try {
   }
   // the structured store beside recall of the same build, on end-to-end only: one budget paired
   // with an interval (recall named first), one paired without an interval, one not paired
+  // the recorded structured runs are set aside, so that the fixture alone decides what is drawn
+  const recorded = (l) => /^majordomus-structured-/.test(String(l));
+  report.results = report.results.filter((r) => !recorded(r.adapter.name));
+  report.paired.comparisons = report.paired.comparisons.filter((c) => !recorded(c.a) && !recorded(c.b));
   const recalls = report.results.filter((r) => r.suite === 'end_to_end' && r.methodology_version === report.methodology_version
     && /^majordomus-recall-\d+$/.test(r.adapter.name) && r.build);
   const built = recalls.map((r) => {

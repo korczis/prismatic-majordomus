@@ -6,10 +6,15 @@
 // published as the benchmark's artifact.
 
 import fs from 'node:fs';
+import { CSS_SLOT } from './css.mjs';
+import { landing } from './landing.mjs';
 import { byCodeUnit } from './metrics.mjs';
 import { t, plural, CLIENT_WORDS, locale } from './i18n.mjs';
 import { explainer, glossary, headMeta, themeToggle, languageSwitch, pageFooter, EXPLAIN_CLIENT,
-  explainUi, TERMS, halvesUnder } from './explain.mjs';
+  explainUi, TERMS, halvesUnder, depthSwitch } from './explain.mjs';
+import { sections as docSections, highlight } from './markdown.mjs';
+import { methodDiagram, MERMAID_CLIENT } from './diagram.mjs';
+import { formsJson, LINKER, TERM_DIR } from './terms.mjs';
 import { dataTable, DATA_CLIENT } from './datatable.mjs';
 
 // The design is declared once (share/design/tokens.yaml); the page carries its generated
@@ -24,11 +29,38 @@ export function designOf(dir = DESIGN) {
   return { surface, themeClass: field('class'), themeKey: field('storage-key') };
 }
 
-export const VERSIONS = { tailwind: '4.1.14', flowbite: '4.0.2', echarts: '6.0.0', alpinejs: '3.17.1' };
+export const VERSIONS = { tailwind: '4.1.14', flowbite: '4.0.2', echarts: '6.0.0', alpinejs: '3.17.1', mermaid: '11.12.0' };
+// the method document the page renders: the one source of the method's words
+export const METHOD_DOC = new URL('../../../docs/MEMORY-BENCHMARK.md', import.meta.url);
+const DOC_BLOB = 'https://github.com/korczis/prismatic-majordomus/blob/master/docs/';
+
+// The method section's flowchart and the document, section by section, each in a Flowbite
+// accordion item whose heading links to the same text on GitHub.
+function methodBlock(report, lang) {
+  const T = (k, ...a) => t(lang, k, ...a);
+  const { src, links } = methodDiagram(report, lang);
+  const doc = docSections(fs.readFileSync(METHOD_DOC, 'utf8'), { base: DOC_BLOB });
+  const items = doc.map(([anchor, title, html], i) => `<details class="doc-part border-b border-[var(--mj-line)] last:border-0" id="doc-${anchor}"${i === 0 ? ' open' : ''}>
+<summary class="flex cursor-pointer items-center justify-between gap-3 py-3 font-semibold hover:text-[var(--mj-accent)]">${esc(title)}<a class="text-sm font-normal text-[var(--mj-muted)] underline" href="${DOC_BLOB}MEMORY-BENCHMARK.md#${anchor}" rel="noopener">${esc(T('doc.source'))}</a></summary>
+<div class="doc pb-4">${html}</div>
+</details>`).join('\n');
+  return `<section class="frame rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-4 shadow-xs lg:col-span-2" id="frame-diagram">
+<h3 class="text-lg font-semibold">${esc(T('diagram.h'))}</h3>
+${explainer('diagram', lang)}
+<div class="scroll"><div id="method-diagram" class="mermaid min-w-[44rem] text-center" role="img" aria-label="${esc(T('diagram.aria'))}">${esc(src)}</div></div>
+<script type="application/json" id="method-links">${JSON.stringify(links).replace(/</g, '\\u003c')}</script>
+</section>
+<section class="frame rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-4 shadow-xs lg:col-span-2" id="frame-doc">
+<h3 class="text-lg font-semibold">${esc(T('doc.h'))}</h3>
+${explainer('doc', lang)}
+${T('doc.lang') ? `<p class="pb-2 text-sm text-[var(--mj-muted)]">${esc(T('doc.lang'))}</p>` : ''}
+<div lang="en">${items}</div>
+</section>`;
+}
 
 const PRIMARY = { end_to_end: 'f1', splitwise: 'accuracy' };
 
-function esc(value) {
+export function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   })[c]);
@@ -104,14 +136,14 @@ export function headline(report) {
     : 'Majordomus has no recorded run on the xmemory end-to-end benchmark';
   const gap = e2e && ceiling ? (ceiling.f1.mean - f1) * 100 : null;
   let finding = 'Run the suite to measure it.';
+  // a loss or a gain is named only when the paired test against the ceiling of the same
+  // version and setup measures one, on the metric the gap is stated in
+  const vs = e2e && ceiling ? versusCeiling(report, e2e, ceiling) : null;
   if (e2e && ceiling) {
-    // a loss or a gain is named only when the paired test against the ceiling of the same
-    // version and setup measures one, on the metric the gap is stated in
-    const vs = versusCeiling(report, e2e, ceiling);
     const fits = e2e.budget?.fits_budget_share;
     const whole = fits != null && e2e.budget?.tokens ? ` ${pct(fits, 0)} of its reads fit the budget whole.` : '';
     const budgetSaid = e2e.budget?.tokens ? `, which hands over the whole history where the adapter hands at most ${e2e.budget.tokens} tokens,` : '';
-    finding = `${adapter}, ${e2e.run_count} run(s)${older}. The full-history ceiling${budgetSaid} under the same synthesis and judge reaches ${pct(ceiling.f1.mean)}, ${Math.abs(gap).toFixed(2)} points ${gap >= 0 ? 'higher' : 'lower'}`
+    finding = `${adapter}, ${e2e.run_count} run(s)${older}. The full-history ceiling (${ceiling.run_count} run(s))${budgetSaid} under the same synthesis and judge reaches ${pct(ceiling.f1.mean)}, ${Math.abs(gap).toFixed(2)} points ${gap >= 0 ? 'higher' : 'lower'}`
       + (vs.verdict === 'loss' ? ': a measured loss (the paired interval excludes zero), in what retrieval hands over.'
         : vs.verdict === 'gain' ? ': the adapter is measurably above it (the paired interval excludes zero).'
           : `, which is no measured difference (${vs.pair ? 'the paired interval covers zero' : 'no paired comparison'}).`)
@@ -123,6 +155,12 @@ export function headline(report) {
     older: older || null,
     title,
     finding,
+    // what the finding states, for its wording in another language
+    facts: e2e && { f1, runs: e2e.run_count, older_version: older ? v : null,
+      current_version: report.methodology_version, ceiling: ceiling?.f1.mean ?? null,
+      ceiling_runs: ceiling?.run_count ?? null, gap, verdict: vs?.verdict ?? null,
+      paired: Boolean(vs?.pair), fits: e2e.budget?.fits_budget_share ?? null,
+      budget: e2e.budget?.tokens ?? null },
     e2e: e2e && { f1, sd: e2e.f1.stddev, runs: e2e.run_count, accuracy: e2e.accuracy.mean,
       budget: e2e.budget?.tokens ?? null, fits: e2e.budget?.fits_budget_share ?? null },
     splitwise: sw && splitwiseHeadline(sw),
@@ -132,38 +170,6 @@ export function headline(report) {
     xmemory: { f1: published(report, 'end_to_end', 'xmemory'),
       accuracy: published(report, 'splitwise', 'xmemory') },
   };
-}
-
-function tile(label, value, note, key = false) {
-  return `<div class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-4${key ? ' key' : ''}">
-<dt class="text-sm text-[var(--mj-muted)]">${esc(label)}</dt>
-<dd class="mt-1 text-3xl font-bold tracking-tight num">${esc(value)}</dd>
-<p class="mt-1 text-sm text-[var(--mj-muted)]">${esc(note)}</p></div>`;
-}
-
-function splitwiseNote(h) {
-  const sw = h.splitwise;
-  const errored = sw.errors ? `, ${sw.errors} of ${sw.reads} reads errored and count as wrong` : '';
-  const halves = sw.held_out
-    ? `; ${sw.scenarios} scenarios the design did not study${sw.strength === 'weak'
-      ? ' (their earlier failures were seen, so only weakly held out)' : ''}; design half ${pct(sw.design)}, all ${pct(sw.all)}`
-    : '';
-  return `${sw.runs} run(s)${errored}${halves}; xmemory reported ${pct(h.xmemory.accuracy, 1)}, not reproduced here`;
-}
-
-function tiles(h) {
-  const ms = (x) => (x == null ? 'not measured' : `${Math.round(x).toLocaleString('en-US')} ms`);
-  return [
-    tile('End-to-end F1', h.e2e ? `${(h.e2e.f1 * 100).toFixed(2)} %` : 'not measured',
-      h.e2e ? `${h.e2e.sd == null ? 'spread not measured' : `± ${(h.e2e.sd * 100).toFixed(2)} pt`} over ${h.e2e.runs} run(s)${h.e2e.budget && h.e2e.fits != null ? `; ${pct(h.e2e.fits, 0)} of the questions fit ${h.e2e.budget} tokens whole` : ''}; xmemory reported ${pct(h.xmemory.f1)}, not reproduced here` : '', true),
-    tile(h.splitwise?.held_out
-      ? `Splitwise accuracy, ${h.splitwise.strength === 'weak' ? 'weakly ' : ''}held-out half`
-      : 'Splitwise accuracy',
-      h.splitwise ? pct(h.splitwise.accuracy) : 'not measured', h.splitwise ? splitwiseNote(h) : ''),
-    tile('Cost per correct answer', h.cost == null ? 'not measured' : `$${h.cost.toFixed(4)}`,
-      'synthesis and model-assisted writes; the judge excluded'),
-    tile('Read latency p95', ms(h.p95), `p50 ${ms(h.p50)}, retrieval plus synthesis`),
-  ].join('\n');
 }
 
 function publishedTables(report, lang = 'en') {
@@ -268,7 +274,7 @@ const FORM_WORDS = { lookup: 'lookups', count: 'counts', aggregate: 'aggregates 
 // Every sentence below is assembled from report.json: a figure the report lacks is written
 // "not measured", never estimated, and each paragraph carries the figures it rests on.
 
-const labelOf = (r) => r.label || r.adapter.name;
+export const labelOf = (r) => r.label || r.adapter.name;
 // reads per run when every run read as many, else the pooled count said as such
 const readsPerRun = (r) => (r.pooled.reads % r.run_count === 0
   ? `${r.pooled.reads / r.run_count} reads each` : `${r.pooled.reads} reads pooled`);
@@ -293,7 +299,7 @@ function ceilingOf(report, suite, like = null) {
 
 // Results recorded under different methodologies are never compared: the report holds them
 // side by side, and a label alone does not tell them apart.
-const versionOf = (r) => r.methodology_version ?? null;
+export const versionOf = (r) => r.methodology_version ?? null;
 
 // The report narrowed to one methodology version: its results, and the comparisons that say
 // they were drawn under it (a comparison that states no version is kept).
@@ -759,7 +765,7 @@ const sync=()=>{const t=root.dataset.theme;root.classList.toggle(cls,t?t==='dark
 sync();mq.addEventListener('change',sync);
 new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-theme']});}
 </script>
-<script src="${cdn}/@tailwindcss/browser@${VERSIONS.tailwind}/dist/index.global.js"></script>
+${CSS_SLOT}
 <style>${design.surface}</style>
 <style>
 /* VOICE work: a graphics-desk report of one measurement, finding first
@@ -788,6 +794,22 @@ html{scroll-padding-top:72px;scroll-behavior:smooth}
 .explain>summary::marker{color:var(--mj-accent)}
 .permalink{text-decoration:none}
 :target{scroll-margin-top:72px}
+html[data-depth=plain] [data-level=technical],html[data-depth=plain] [data-level=scientific],html[data-depth=technical] [data-level=scientific]{display:none}
+[data-level=scientific] dd{font-family:ui-serif,Georgia,serif;font-size:.95em}
+.doc p,.doc ul,.doc ol,.doc pre,.doc .scroll,.doc blockquote{margin:.6rem 0}
+.doc ul{list-style:disc;padding-left:1.25rem}.doc ol{list-style:decimal;padding-left:1.25rem}
+.doc li{margin:.2rem 0}.doc h4,.doc h5{font-weight:600;margin:1rem 0 .4rem}
+.doc table{width:100%;font-size:.875rem;border-collapse:collapse}.doc th,.doc td{border-bottom:1px solid var(--mj-line);padding:.35rem .5rem;vertical-align:top}
+.doc blockquote{border-left:3px solid var(--mj-line);padding-left:.75rem;color:var(--mj-body)}
+.doc code,.explain code{font-size:.85em;background:var(--mj-sunken);border-radius:.25rem;padding:.05rem .25rem}
+pre.code{background:var(--mj-sunken);border-radius:.5rem;padding:.75rem;font-size:.8125rem;line-height:1.5}
+pre.code code{background:none;padding:0;white-space:pre}
+a.term-auto{text-decoration:underline dotted;text-underline-offset:3px}
+.hl-cmd{color:var(--mj-accent);font-weight:600}.hl-flag{color:#b45309}.hl-str,.hl-str{color:#047857}
+.hl-com{color:var(--mj-muted);font-style:italic}.hl-var,.hl-key{color:#7c3aed}.hl-num,.hl-lit{color:#be123c}
+.dark .hl-flag{color:#fbbf24}.dark .hl-str{color:#34d399}.dark .hl-var,.dark .hl-key{color:#c4b5fd}.dark .hl-num,.dark .hl-lit{color:#fb7185}
+#method-diagram svg{max-width:100%;height:auto;margin:0 auto}
+#method-diagram g.node:focus-visible{outline:2px solid var(--mj-accent);outline-offset:2px}
 @media(max-width:600px){table{font-size:13px}.fig{min-height:320px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{nav,.maximize,.permalink,#drawer,.explain>summary{display:none}.explain{display:block}.explain>dl{display:grid}}
@@ -795,30 +817,13 @@ html{scroll-padding-top:72px;scroll-behavior:smooth}
 </head>
 <body id="top">
 <a href="#sec-summary" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-80 focus:rounded-lg focus:bg-[var(--mj-raised)] focus:p-2">${lang === 'cs' ? 'Přeskočit na obsah' : 'Skip to the content'}</a>
-<main class="mx-auto max-w-[1240px] px-4 sm:px-6 py-8 space-y-10">
-<header class="space-y-3">
-<p class="text-sm text-[var(--mj-muted)]">Memory benchmark on <a class="underline" href="${esc(report.dataset.url)}">${esc(report.dataset.repository)}</a>, methodology ${esc(report.methodology_version)}</p>
-<h1>${esc(h.title)}</h1>
-<p class="max-w-3xl text-[var(--mj-body)]">${esc(h.finding)}</p>
-</header>
-<nav x-data class="sticky top-0 z-40 -mx-4 border-b border-[var(--mj-line)] bg-[var(--mj-bg)]/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6" aria-label="${esc(T('nav.aria'))}">
-<div class="flex flex-wrap items-center gap-2">
-<ul class="mr-auto flex flex-wrap gap-1 text-sm">${SECTIONS.map((k) => `<li><a href="#sec-${k}" @click.prevent="document.getElementById('sec-${k}').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })" class="block rounded-lg px-3 py-1.5 hover:bg-[var(--mj-sunken)]" :class="$store.bench.section === 'sec-${k}' ? 'bg-[var(--mj-sunken)] font-semibold text-[var(--mj-accent)]' : ''" :aria-current="$store.bench.section === 'sec-${k}' ? 'true' : null">${esc(T(`nav.${k}`))}</a></li>`).join('')}</ul>
-<div class="inline-flex rounded-lg shadow-xs" role="group" aria-label="${esc(T('suite.aria'))}">
-<button type="button" data-suite="end_to_end" @click="$store.bench.setSuite('end_to_end')" :aria-pressed="$store.bench.suite === 'end_to_end'" :class="$store.bench.suite === 'end_to_end' ? 'bg-[var(--mj-accent-fill)] border-[var(--mj-accent-fill)] text-[var(--mj-on-accent)]' : 'border-[var(--mj-line)]'" class="suite rounded-s-lg border px-4 py-2 text-sm font-medium">${esc(T('suite.end_to_end'))}</button>
-<button type="button" data-suite="splitwise" @click="$store.bench.setSuite('splitwise')" :aria-pressed="$store.bench.suite === 'splitwise'" :class="$store.bench.suite === 'splitwise' ? 'bg-[var(--mj-accent-fill)] border-[var(--mj-accent-fill)] text-[var(--mj-on-accent)]' : 'border-[var(--mj-line)]'" class="suite rounded-e-lg border px-4 py-2 text-sm font-medium">${esc(T('suite.splitwise'))}</button>
-</div>
-<label class="sr-only" for="versions">${esc(T('versions.label'))}</label>
+<main class="mx-auto max-w-screen-xl px-4 sm:px-6 py-8 space-y-10">
+${landing(report, { lang, sections: SECTIONS.map((k) => [`sec-${k}`, T(`nav.${k}`)]), h, controls: `<label class="sr-only" for="versions">${esc(T('versions.label'))}</label>
 <select id="versions" x-model="$store.bench.versions" class="${select} py-1.5 text-sm">
 <option value="current">${esc(T('versions.current', report.methodology_version))}</option>
 <option value="all">${esc(T('versions.all'))}</option>
 </select>
-${languageSwitch(lang, file)}
-</div>
-</nav>
-<dl class="grid gap-4 grid-cols-[repeat(auto-fit,minmax(14em,1fr))]">
-${tiles(h)}
-</dl>
+${depthSwitch(lang)}${themeToggle(lang)}${languageSwitch(lang, file)}` })}
 
 <section id="sec-summary" class="space-y-4">
 ${sectionHead(lang, 'summary', 'summary')}
@@ -847,6 +852,7 @@ ${explainer('score', lang)}
 <section id="sec-differences" class="space-y-4">
 ${sectionHead(lang, 'differences')}
 ${chartFrame({ id: 'forest', lang, tall: true, controls: `<label class="sr-only" for="forest">${esc(T('forest.label'))}</label><select id="forest" x-data x-model="$store.bench.forest" class="${select}">${option('forest', 'rivals')}${option('forest', 'all')}</select>` })}
+${chartFrame({ id: 'matrix', lang })}
 <section class="${card}">
 <h3 class="pb-1 text-lg font-semibold">${esc(T('paired.h'))}</h3>
 ${explainer('paired', lang)}
@@ -924,6 +930,7 @@ ${dataTable(report, lang)}
 </section>
 
 <section id="sec-method" class="grid gap-6 lg:grid-cols-2">
+${methodBlock(report, lang)}
 <div class="${card} space-y-4">
 <h2 class="text-xl font-semibold">${esc(T('published.h'))}</h2>
 ${explainer('published', lang)}
@@ -935,7 +942,7 @@ ${explainer('method', lang)}
 <div class="scroll"><table class="w-full text-sm"><tbody>${provenance(report, lang)}</tbody></table></div>
 <div class="flex items-center justify-between"><h3 class="font-semibold">${esc(T('reproduce.h'))}</h3>
 <button type="button" id="copy" data-copied="${esc(T('copied'))}" data-fail="${esc(T('copy.fail'))}" class="rounded-lg bg-[var(--mj-accent-fill)] px-3 py-2 text-sm font-medium text-[var(--mj-on-accent)] hover:bg-[var(--mj-accent-strong)]">${esc(T('copy'))}</button></div>
-<pre class="rounded-lg bg-[var(--mj-sunken)] p-3 text-sm"><code id="repro">${esc(reproduce(report))}</code></pre>
+<pre class="code rounded-lg bg-[var(--mj-sunken)] p-3 text-sm" data-lang="shell"><code id="repro">${highlight(reproduce(report), 'shell')}</code></pre>
 <p class="text-sm text-[var(--mj-muted)]">${esc(T('method.judge', report.results[0]?.llm.judge_model ?? T('not.recorded')))}</p>
 </div>
 </section>
@@ -957,9 +964,13 @@ ${pageFooter(report, lang, file)}
 <script type="application/json" id="explain-ui">${explainUi(lang)}</script>
 <script src="${cdn}/echarts@${VERSIONS.echarts}/dist/echarts.min.js"></script>
 <script src="${cdn}/flowbite@${VERSIONS.flowbite}/dist/flowbite.min.js"></script>
+<script src="${cdn}/mermaid@${VERSIONS.mermaid}/dist/mermaid.min.js"></script>
 <script>${EXPLAIN_CLIENT}</script>
 <script>${CLIENT}</script>
 <script>${DATA_CLIENT}</script>
+<script>${MERMAID_CLIENT}</script>
+<script type="application/json" id="term-forms">${JSON.stringify(formsJson(lang, `${TERM_DIR}/`)).replace(/</g, '\\u003c')}</script>
+<script>${LINKER}</script>
 <script defer src="${cdn}/alpinejs@${VERSIONS.alpinejs}/dist/cdn.min.js"></script>
 </body>
 </html>
@@ -1036,8 +1047,9 @@ function ecInit(id) {
 const rows = () => D.results.filter((r) => r.suite === st.suite && inScope(r.methodology_version));
 // accuracy over every read, an errored read counted wrong, as the glossary defines it
 const value = (r, m) => (m === 'f1' ? r.f1.mean : m === 'accuracy' ? r.accuracy_all_reads.mean : r.pooled[m]);
-const spread = (r, m) => (m === 'f1' ? r.f1.stddev : m === 'accuracy' ? r.accuracy.stddev : null);
-const sliceValue = (s, m) => (m === 'f1' ? s.micro.f1 : s[m]);
+const spread = (r, m) => (m === 'f1' ? r.f1.stddev : m === 'accuracy' ? r.accuracy_all_reads.stddev : null);
+// accuracy counts an errored read as wrong, in every chart as in every figure
+const sliceValue = (s, m) => (m === 'f1' ? s.micro.f1 : m === 'accuracy' ? s.accuracy_all_reads : s[m]);
 const fmt = (x) => loc(x * 100, 2) + '\u00a0%';
 function publishedRows() {
   if (st.metric !== D.primary[st.suite]) return [];
@@ -1302,6 +1314,51 @@ function renderForest() {
   $('#forest-note').textContent = cs.length ? say(W.forest_note, { m: metric, tally: versions.map(tally).join('; '), u: cs.filter((p) => p.u).length }) : W.forest_empty;
 }
 
+// every Majordomus adapter against every baseline, at the stated version: a cell per pair,
+// coloured by the sign and by whether the interval excludes zero
+function renderMatrix() {
+  const c = ecInit('chart-matrix'); if (!c) return;
+  const t = theme();
+  const key = D.primary[st.suite];
+  const maj = (n) => String(kindOf.get(n) ?? '').startsWith('majordomus');
+  const tokensOf = (l) => { const r = D.results.find((x) => x.adapter.name === l); return r && r.budget ? r.budget.tokens : null; };
+  const ps = D.paired.filter((x) => x.suite === st.suite && x[key] && x.methodology_version === D.version && maj(x.a) !== maj(x.b))
+    .map((x) => (maj(x.a) ? { a: x.a, b: x.b, m: x[key] } : { a: x.b, b: x.a, m: { difference: -x[key].difference, ci: x[key].ci && [-x[key].ci[1], -x[key].ci[0]], excludes_zero: x[key].excludes_zero } }));
+  const order = (side) => [...new Set(ps.map((p) => p[side]))].sort((x, y) => {
+    const v = (n) => { const r = rows().find((q) => q.adapter.name === n); return r ? value(r, key) : 0; };
+    return v(y) - v(x);
+  });
+  const ys = order('a').reverse(), xs = order('b');
+  const fig = document.getElementById('chart-matrix').parentElement;
+  fig.style.minHeight = Math.max(320, ys.length * 56 + 120) + 'px';
+  const metric = key === 'f1' ? W.micro_f1 : W.accuracy;
+  if (!ps.length) { c.clear(); $('#matrix-note').textContent = say(W.matrix_empty, { v: D.version }); return; }
+  const lim = Math.max(0.01, ...ps.map((p) => Math.abs(p.m.difference)));
+  const hex = (h, a) => { const n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
+  const pp = (v) => (v >= 0 ? '+' : '\u2212') + loc(Math.abs(v * 100), 1);
+  const data = ps.map((p) => {
+    const measured = Boolean(p.m.ci && p.m.excludes_zero);
+    const a = measured ? 0.35 + 0.6 * Math.min(1, Math.abs(p.m.difference) / lim) : 0.12;
+    const colour = measured ? hex(p.m.difference > 0 ? t.pal[0] : t.pal[7], a) : hex(t.pal[0], 0.0).replace(/,0\)$/, ',0)');
+    return { value: [xs.indexOf(p.b), ys.indexOf(p.a), p.m.difference * 100], pair: [p.a, p.b], m: p.m, unequal: tokensOf(p.a) !== tokensOf(p.b),
+      itemStyle: { color: measured ? colour : t.bg, borderColor: t.grid, borderWidth: 1 }, label: { color: measured && a > 0.6 ? '#fff' : t.ink } };
+  });
+  c.resize();
+  c.setOption({
+    grid: { left: 8, right: 8, top: 8, bottom: 8, containLabel: true },
+    xAxis: { type: 'category', position: 'top', data: xs, axisLabel: { color: t.ink, interval: 0, rotate: xs.length > 4 ? 30 : 0 }, splitArea: { show: false } },
+    yAxis: { type: 'category', data: ys, axisLabel: { color: t.ink } },
+    tooltip: { trigger: 'item', formatter: (q) => { const d = q.data; const m = d.m; return esc(d.pair[0]) + ' \u2212 ' + esc(d.pair[1]) + '<br>' + pp(m.difference) + ' pp' + (m.ci ? ' [' + pp(m.ci[0]) + ', ' + pp(m.ci[1]) + ']' : '') + '<br>' + (m.ci && m.excludes_zero ? W.measured_word : W.noise_word) + (d.unequal ? '<br>\u25c6 ' + W.unequal_word : ''); } },
+    series: [{ type: 'heatmap', data, label: { show: true, fontSize: 12, lineHeight: 15, formatter: (q) => { const m = q.data.m; return pp(m.difference) + (q.data.unequal ? ' \u25c6' : '') + (m.ci ? '\n[' + pp(m.ci[0]) + ', ' + pp(m.ci[1]) + ']' : ''); } },
+      emphasis: { itemStyle: { borderColor: t.ink, borderWidth: 2 } } }],
+  });
+  const measured = ps.filter((p) => p.m.ci && p.m.excludes_zero);
+  const best = measured.filter((p) => p.m.difference > 0).sort((p, q) => q.m.difference - p.m.difference)[0];
+  $('#matrix-note').textContent = say(W.matrix_note, { v: D.version, m: metric, n: ps.length, k: measured.length,
+    hi: measured.filter((p) => p.m.difference > 0).length, lo: measured.filter((p) => p.m.difference < 0).length,
+    best: best ? best.a + ' \u2212 ' + best.b + ' ' + pp(best.m.difference) + ' pp' : W.none });
+}
+
 function renderFailures() {
   const rs = rows();
   if (!st.adapter || !rs.some((r) => r.adapter.name === st.adapter)) {
@@ -1335,7 +1392,7 @@ function openDrawer(f) {
 }
 $('#drawer-close').onclick = () => { if (drawer) drawer.hide(); else { $('#drawer').classList.add('translate-x-full'); if (opener) opener.focus(); } };
 
-const CHARTS = [renderScore, renderSlice, renderTaxonomy, renderTradeoff, renderBudget, renderRungs, renderHalves, renderForms, renderStructured, renderTokens, renderForest];
+const CHARTS = [renderMatrix, renderScore, renderSlice, renderTaxonomy, renderTradeoff, renderBudget, renderRungs, renderHalves, renderForms, renderStructured, renderTokens, renderForest];
 function renderCharts() { CHARTS.forEach((f) => f()); }
 function renderPaired() {
   const table = document.getElementById('paired-table');
@@ -1367,8 +1424,10 @@ document.addEventListener('alpine:init', () => {
     const hash = suite !== st.suite ? (suite === 'splitwise' ? '#splitwise' : '#end-to-end') : location.hash;
     if (suite !== st.suite) { st.adapter = null; st.cls = ''; }
     Object.assign(st, { suite, metric, slice, forest, sbudget, versions });
-    // the view is a link: everything a reader set is in the address's query
-    const q = new URLSearchParams({ suite, metric, versions, slice, forest });
+    // the view is a link: everything a reader set is in the address's query, beside what other
+    // parts of the page keep there (the tour's step, the depth of the explanations)
+    const q = new URLSearchParams(location.search);
+    for (const [k, v] of Object.entries({ suite, metric, versions, slice, forest })) q.set(k, v);
     history.replaceState(null, '', '?' + q + hash);
     document.dispatchEvent(new CustomEvent('bench:scope', { detail: { suite, versions, version: D.version } }));
     schedule();

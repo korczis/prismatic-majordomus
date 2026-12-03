@@ -35,13 +35,21 @@ pixels tall on a phone, because nothing measured what a reader of one version an
   sorts, filters, follows the version scope and downloads what it shows as CSV; in a Claude
   artifact the CSV goes through the viewer's `downloads` capability.
 - A chart mark, a data row and a forest pair lead to the reads or the comparison behind them.
-- The suite, metric, version scope, breakdown and comparison filter round-trip through the address.
+- The suite, metric, version scope, breakdown, comparison filter and explanation depth
+  round-trip through the address, and one part of the page writing it keeps what another wrote.
+- Every `TERMS` entry has its own page in every language (`terms.mjs`), whose links to the
+  benchmark page are anchors read from the rendered page, never typed; every term has the surface
+  forms (`FORMS`) by which the prose of every page links to it, and the glossary links each page.
+- The method diagram's labels and the method document shown on the page are derived (the report;
+  `docs/MEMORY-BENCHMARK.md` rendered whole, nothing raw left).
 
 ## Failure behaviour
 
 `node --test scripts/lib/memory-bench/memory-bench.test.mjs` fails and names the chart, term,
 key or header that is missing; `page.e2e.mjs` fails in a real browser and names the control that
-did not do what it says. Case 4939 runs both. A finding is fixed in the page or the dictionary,
+did not do what it says; `terms.e2e.mjs` fails naming the term page, the chart not drawn, the
+model that did not answer or the link that leads nowhere. Case 4939 runs all three, and the
+pages workflow runs both browser checks against the public address after each deployment. A finding is fixed in the page or the dictionary,
 never by removing the chart or the language from the check.
 
 ## Verification

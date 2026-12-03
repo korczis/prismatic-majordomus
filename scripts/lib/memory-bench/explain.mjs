@@ -15,7 +15,7 @@ const RUNS = `${REPO}/tree/master/.ai/repo/benchmarks/memory`;
 
 // The address of the page in a language; English is the site's default and has no prefix.
 export const pathOf = (lang) => (lang === 'en' ? '/benchmarks/memory/' : `/${lang}/benchmarks/memory/`);
-export const canonicalOf = (lang) => `${SITE}${pathOf(lang)}`;
+export const canonicalOf = (lang, path = '') => `${SITE}${pathOf(lang)}${path.replace(/(^|\/)index\.html$/, '$1')}`;
 
 export function esc(value) {
   return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -267,6 +267,33 @@ export const EXPLAIN = {
       'Jsou to čísla citovaná z publikace xmemory se zdrojem. Zde nebyla spuštěna a nikdy se nekreslí jako naměřená.',
       'Pipeline xmemory není veřejná a model soudce za jeho balíčky není jmenován, takže se vedle nich staví jen kompatibilní F1, a to jen jako citace.'],
   },
+  diagram: {
+    terms: ['Adapter', 'Budget', 'Synthesis model and judge', 'Paired difference'], doc: 'measured',
+    en: ['How does one figure of this page come to be?',
+      'Left to right: the dataset at its pinned commit, the writes replayed into each adapter, retrieval within the adapter\u2019s budget, the synthesis model answering from what was retrieved, the judge scoring the answer, the metric over every read and the paired bootstrap that says which differences are measured. Each box leads to the section or the source that shows it.',
+      'The chart is drawn from report.json when the page is built: the commit, the suites, the number of results by kind, the budgets, both models and the bootstrap\u2019s resamples, seed and confidence are the report\u2019s own values.'],
+    cs: ['Jak vznikne jedno číslo na této stránce?',
+      'Zleva doprava: dataset na připnutém commitu, zápisy přehrané do každého adaptéru, vyhledání v rozpočtu adaptéru, syntézní model, který odpovídá z vyhledaného, soudce, který odpověď hodnotí, metrika přes všechny dotazy a párový bootstrap, který říká, které rozdíly jsou naměřené. Každý blok vede na sekci nebo zdroj, který ho ukazuje.',
+      'Diagram se kreslí z report.json při sestavení stránky: commit, sady, počty výsledků podle druhu, rozpočty, oba modely a počet převzorkování, seed a spolehlivost bootstrapu jsou hodnoty samotného reportu.'],
+  },
+  doc: {
+    terms: ['Scenario and read', 'Micro F1 and accuracy', 'Failure class', 'Published'], doc: 'measured',
+    en: ['What exactly does the method say?',
+      'The method document itself, section by section: what is measured, the adapters, how a read is scored, what this is not, what the failures point at and how to reproduce it. Open a section to read it; its heading links to the same text on GitHub.',
+      'Rendered at build time from docs/MEMORY-BENCHMARK.md, the one source of the method, so the page and the document cannot disagree; code is highlighted when the page is built, and no Markdown is left unrendered (the test refuses it).'],
+    cs: ['Co přesně říká metodika?',
+      'Samotný dokument metodiky po oddílech: co se měří, adaptéry, jak se dotaz hodnotí, co to není, na co ukazují selhání a jak to zopakovat. Oddíl otevřete kliknutím; jeho nadpis vede na stejný text na GitHubu. Dokument je psán anglicky.',
+      'Vykresleno při sestavení z docs/MEMORY-BENCHMARK.md, jediného zdroje metodiky, takže stránka a dokument se nemohou rozcházet; kód je zvýrazněn při sestavení a žádný Markdown nezůstane nevykreslený (test to odmítne).'],
+  },
+  matrix: {
+    terms: ['Paired difference', 'Budget', 'Methodology version'], doc: 'scored',
+    en: ['Which Majordomus adapter beats which baseline, and by how much?',
+      'Rows are Majordomus adapters, columns the baselines measured here; a cell is the row minus the column in percentage points. Blue: Majordomus measured higher; red: measured lower; pale: the interval crosses zero. The number is the difference, the bracket under it the 95 % interval.',
+      'Only the stated methodology version is drawn, so no cell mixes versions; each cell is one paired comparison of report.json, resampled over scenarios (the bootstrap of the method). A pair whose budgets differ is marked, because more context, not better retrieval, may explain it.'],
+    cs: ['Který adaptér Majordomu poráží kterou baseline a o kolik?',
+      'Řádky jsou adaptéry Majordomu, sloupce baseline naměřené zde; buňka je řádek minus sloupec v procentních bodech. Modrá: Majordomus naměřeně výš; červená: naměřeně níž; bledá: interval protíná nulu. Číslo je rozdíl, závorka pod ním 95% interval.',
+      'Kreslí se jen uvedená verze metodiky, takže žádná buňka nemíchá verze; každá buňka je jedno párové srovnání z report.json, převzorkované přes scénáře (bootstrap metodiky). Dvojice s různými rozpočty je označena, protože rozdíl může vysvětlit víc kontextu, ne lepší vyhledání.'],
+  },
   method: {
     terms: ['Methodology version', 'Synthesis model and judge'], doc: 'reproduce',
     en: ['Under what exactly was this measured, and how do I repeat it?',
@@ -278,19 +305,24 @@ export const EXPLAIN = {
   },
 };
 
+import { FORMAL } from './formal.mjs';
+export { FORMAL };
+
 const UI = {
   en: { how: 'How to read this', question: 'The question', read: 'How to read it', under: 'Under the hood',
     terms: 'Terms', method: 'Method', theme: 'Colour theme', system: 'System', light: 'Light', dark: 'Dark',
     language: 'Language', other: 'Česky', about: 'About this benchmark', doc: 'The method in full',
     runs: 'Every raw run and report.json', dataset: 'Dataset', top: 'Back to the top',
     foot: (v) => `Methodology version ${v}. Figures xmemory published are quoted, not reproduced. Every figure on this page is derived from the recorded runs.`,
-    link: 'Link to', copied: 'copied', siteName: 'Majordomus memory benchmark' },
+    link: 'Link to', copied: 'copied', siteName: 'Majordomus memory benchmark',
+    termPage: 'Its own page: data, formula, where it is used', formal: 'Formally', depth: 'Explanations', plain: 'Plain', technical: 'Technical', scientific: 'Scientific' },
   cs: { how: 'Jak to číst', question: 'Otázka', read: 'Jak to číst', under: 'Pod kapotou',
     terms: 'Pojmy', method: 'Metodika', theme: 'Barevný motiv', system: 'Systém', light: 'Světlý', dark: 'Tmavý',
     language: 'Jazyk', other: 'English', about: 'O tomto benchmarku', doc: 'Celá metodika',
     runs: 'Všechny surové běhy a report.json', dataset: 'Dataset', top: 'Zpět nahoru',
     foot: (v) => `Verze metodiky ${v}. Čísla publikovaná xmemory jsou citovaná, ne zopakovaná. Každé číslo na stránce je odvozené ze zaznamenaných běhů.`,
-    link: 'Odkaz na', copied: 'zkopírováno', siteName: 'Paměťový benchmark Majordomu' },
+    link: 'Odkaz na', copied: 'zkopírováno', siteName: 'Paměťový benchmark Majordomu',
+    termPage: 'Vlastní stránka: data, vzorec, kde se používá', formal: 'Formálně', depth: 'Vysvětlení', plain: 'Populárně', technical: 'Technicky', scientific: 'Vědecky' },
 };
 export const ui = (lang) => pick(lang, UI);
 
@@ -324,14 +356,16 @@ export function explainer(key, lang = 'en', derived = null) {
   if (!e) throw new Error(`no explainer for ${key}`);
   const [question, read, fixed] = pick(lang, e);
   const under = derived ?? fixed;
+  const formal = FORMAL[key] ? pick(lang, FORMAL[key]) : null;
   const u = ui(lang);
-  const part = (label, text) => `<div><dt class="text-xs font-semibold uppercase tracking-wide text-[var(--mj-muted)]">${esc(label)}</dt><dd class="mt-1 text-[var(--mj-body)]">${esc(text)}</dd></div>`;
+  const part = (label, text, level = 'plain') => `<div data-level="${level}"><dt class="text-xs font-semibold uppercase tracking-wide text-[var(--mj-muted)]">${esc(label)}</dt><dd class="mt-1 text-[var(--mj-body)]">${esc(text)}</dd></div>`;
   return `<details class="explain mt-1 mb-3 rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] px-3 py-2 text-sm" data-explain="${esc(key)}">
 <summary class="cursor-pointer select-none font-medium text-[var(--mj-accent)]">${esc(u.how)}</summary>
-<dl class="mt-3 grid gap-3 md:grid-cols-3">
+<dl class="mt-3 grid gap-3 md:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]">
 ${part(u.question, question)}
 ${part(u.read, read)}
-${part(u.under, under)}
+${part(u.under, under, 'technical')}
+${formal ? part(u.formal, formal, 'scientific') : ''}
 </dl>
 <p class="mt-3 border-t border-[var(--mj-line)] pt-2 text-[var(--mj-muted)]">${esc(u.terms)}: ${e.terms.map((t) => termLink(t, lang)).join(', ')}. ${esc(u.method)}: ${docLink(e.doc, lang)}.</p>
 </details>`;
@@ -342,7 +376,7 @@ export function glossary(lang = 'en') {
   return `<div id="glossary-accordion" data-accordion="collapse">${Object.keys(TERMS).map((key, i) => {
     const [name, text] = pick(lang, TERMS[key]);
     return `<h3 id="${termId(key)}" class="rounded-lg"><button type="button" class="flex w-full items-center justify-between gap-3 border-b border-[var(--mj-line)] py-3 text-left font-medium" data-accordion-target="#g-b-${i}" aria-expanded="false" aria-controls="g-b-${i}"><span>${esc(name)}</span><span aria-hidden="true">+</span></button></h3>
-<div id="g-b-${i}" class="hidden" aria-labelledby="${termId(key)}"><p class="py-3 text-sm text-[var(--mj-body)]">${esc(text)}</p></div>`;
+<div id="g-b-${i}" class="hidden" aria-labelledby="${termId(key)}"><p class="py-3 text-sm text-[var(--mj-body)]">${esc(text)}</p><p class="pb-3 text-sm"><a class="term-page font-medium text-[var(--mj-accent)] underline underline-offset-2" href="terms/${termId(key).replace(/^g-/, '')}.html">${esc(pick(lang, UI).termPage)} \u2192</a></p></div>`;
   }).join('\n')}</div>`;
 }
 
@@ -354,9 +388,9 @@ function clip(text, n) {
 // The head a reader from a search or a shared link sees first: description, canonical address
 // and its language alternates, previews and a schema.org Dataset, plus the remembered theme
 // applied before the first paint.
-export function headMeta(report, { title, description, lang = 'en', themeKey = 'color-theme' }) {
+export function headMeta(report, { title, description, lang = 'en', themeKey = 'color-theme', path = '' }) {
   const said = clip(description, 200);
-  const canonical = canonicalOf(lang);
+  const canonical = canonicalOf(lang, path);
   const ld = {
     '@context': 'https://schema.org',
     '@type': 'Dataset',
@@ -379,8 +413,8 @@ export function headMeta(report, { title, description, lang = 'en', themeKey = '
     meta('description', said),
     meta('robots', 'index, follow'),
     `<link rel="canonical" href="${canonical}">`,
-    ...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${canonicalOf(l)}">`),
-    `<link rel="alternate" hreflang="x-default" href="${canonicalOf('en')}">`,
+    ...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${canonicalOf(l, path)}">`),
+    `<link rel="alternate" hreflang="x-default" href="${canonicalOf('en', path)}">`,
     meta('og:type', 'article', 'property'),
     meta('og:site_name', 'Majordomus', 'property'),
     meta('og:locale', lang === 'cs' ? 'cs_CZ' : 'en_US', 'property'),
@@ -399,6 +433,13 @@ export function headMeta(report, { title, description, lang = 'en', themeKey = '
 }
 
 // System, light or dark; the choice is remembered where the browser allows it.
+// How deep the explanations go: plain (the question and how to read it), technical (what is
+// under the hood) or scientific (the definitions); remembered, and in the address.
+export function depthSwitch(lang = 'en') {
+  const u = ui(lang);
+  return `<div class="inline-flex rounded-lg border border-[var(--mj-line)] text-sm" role="group" aria-label="${esc(u.depth)}">${['plain', 'technical', 'scientific'].map((d) => `<button type="button" data-depth-set="${d}" class="px-2.5 py-1.5 first:rounded-s-lg last:rounded-e-lg hover:bg-[var(--mj-sunken)] aria-pressed:bg-[var(--mj-accent-soft)] aria-pressed:font-semibold" aria-pressed="false">${esc(u[d])}</button>`).join('')}</div>`;
+}
+
 export function themeToggle(lang = 'en') {
   const u = ui(lang);
   const b = (mode, label, edge) => `<button type="button" data-theme-set="${mode}" class="theme-set border border-[var(--mj-line)] px-3 py-1.5 text-sm font-medium hover:bg-[var(--mj-sunken)]${edge}" aria-pressed="false">${esc(label)}</button>`;
@@ -514,7 +555,7 @@ function toFailures(names) {
 window.benchToFailures = toFailures;
 function toPair(chart, p) {
   const labels = (chart.getOption().yAxis || [{}])[0].data || [];
-  const label = labels[Array.isArray(p.value) ? p.value[1] : p.dataIndex];
+  const label = p.data && p.data.pair ? p.data.pair.join(' \u2212 ') : labels[Array.isArray(p.value) ? p.value[1] : p.dataIndex];
   if (!label) return;
   const [a, b] = String(label).split(' \u2212 ').map(strip);
   const row = [...document.querySelectorAll('#paired-table tbody tr')].find((tr) => {
@@ -522,16 +563,35 @@ function toPair(chart, p) {
     return codes.length === 2 && ((codes[0] === a && codes[1] === b) || (codes[0] === b && codes[1] === a));
   });
   if (!row) return;
+  // a row past the first fifteen is shown before it is scrolled to
+  if (row.hidden) { const more = document.getElementById('p-more'); if (more && !more.hidden) more.click(); }
   go(row);
+  document.querySelectorAll('#paired-table tr[data-picked]').forEach((r) => r.removeAttribute('data-picked'));
+  row.dataset.picked = label;
   row.classList.add('bg-[var(--mj-accent-soft)]');
   setTimeout(() => row.classList.remove('bg-[var(--mj-accent-soft)]'), 2400);
+}
+{
+  const DEPTHS = ['plain', 'technical', 'scientific'];
+  const q = new URLSearchParams(location.search).get('depth');
+  let stored = null; try { stored = localStorage.getItem('bench-depth'); } catch (e) {}
+  const set = (d, save) => {
+    document.documentElement.dataset.depth = d;
+    document.querySelectorAll('[data-depth-set]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.depthSet === d)));
+    if (save) { try { localStorage.setItem('bench-depth', d); } catch (e) {}
+      const u = new URL(location.href); u.searchParams.set('depth', d); history.replaceState(null, '', u); }
+    // a deeper reading opens the explainers, so the reader sees what they asked for
+    if (save && d !== 'plain') document.querySelectorAll('details.explain').forEach((x) => { x.open = d === 'scientific' || x.open; });
+  };
+  set(DEPTHS.includes(q) ? q : DEPTHS.includes(stored) ? stored : 'technical', false);
+  document.querySelectorAll('[data-depth-set]').forEach((b) => b.addEventListener('click', () => set(b.dataset.depthSet, true)));
 }
 const OWN = new Set(['chart-score', 'chart-taxonomy']);
 document.addEventListener('bench:chart', (e) => {
   const { id, chart } = e.detail;
   if (OWN.has(id)) return;
   chart.on('click', (p) => {
-    if (id === 'chart-forest') return toPair(chart, p);
+    if (id === 'chart-forest' || id === 'chart-matrix') return toPair(chart, p);
     const ys = (chart.getOption().yAxis || [{}])[0].data || [];
     const y = Array.isArray(p.value) ? ys[p.value[1]] : null;
     toFailures([p.seriesName, p.name, p.data && p.data.name, p.data && p.data.p && p.data.p.label, y]);

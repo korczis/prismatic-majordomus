@@ -66,12 +66,44 @@ fi
 
 # the page is derived from the same runs and holds in a real browser: every chart renders, every
 # control does what it says, nothing widens a phone, and the page raises no error
-node "$bench" page --out "$work/page/index.html" >/dev/null 2>&1 || { echo "    page did not render"; exit 1; }
 st=0; node "$bench" page >/dev/null 2>&1 || st=$?
 [ "$st" -eq 2 ] || { echo "    page without --out: exit $st, expected 2"; exit 1; }
+# its stylesheet is compiled Tailwind, inlined: without the CLI the page is refused, never
+# handed to a runtime in the reader's browser
+st=0; MEMORY_BENCH_NODE_MODULES="$work/no-modules" node "$bench" page --out "$work/unstyled.html" >"$work/unstyled.out" 2>&1 || st=$?
+[ "$st" -eq 5 ] && grep -q 'no Tailwind CLI' "$work/unstyled.out" && [ ! -e "$work/unstyled.html" ] \
+  || { cat "$work/unstyled.out"; echo "    a page without its compiled stylesheet was not refused (exit $st)"; exit 1; }
+if [ ! -x "$ROOT/node_modules/.bin/tailwindcss" ]; then
+  [ -z "${CI:-}" ] || { echo "    no Tailwind CLI on CI: the page was not compiled"; exit 1; }
+  echo "    note: node_modules is not installed; the page was not compiled or driven"
+  exit 0
+fi
+node "$bench" page --out "$work/page/index.html" >/dev/null 2>&1 || { echo "    page did not render"; exit 1; }
+# one page per term and their index, in every language, beside the benchmark page
+for t in terms/index.html terms/paired-difference.html cs/terms/index.html cs/terms/micro-f1-and-accuracy.html; do
+  [ -s "$work/page/$t" ] || { echo "    $t was not written"; exit 1; }
+done
+if grep -q 'tailwindcss/browser' "$work/page/index.html" || ! grep -q '<style data-tailwind>/\*! tailwindcss v4' "$work/page/index.html"; then
+  echo "    the page does not carry its compiled Tailwind stylesheet"; exit 1
+fi
+# as majordomus.dev serves it: every library from the site's own origin, copied beside the page
+node "$bench" page --site "$work/site" >/dev/null 2>&1 || { echo "    page --site did not render"; exit 1; }
+[ -f "$work/site/benchmarks/memory/index.html" ] || { echo "    page --site wrote no benchmarks/memory/index.html"; exit 1; }
+# (a canonical or alternate address names the site itself and loads nothing), and so do the
+# term pages beside it
+if grep -rEho '<(script|link)[^>]+(src|href)="https?://[^>]*>' "$work/site/benchmarks/memory" \
+  | grep -Ev '^<link rel="(canonical|alternate)"' | grep -q .; then
+  echo "    a page the site serves loads from another origin"; exit 1
+fi
+for lib in echarts flowbite alpine; do
+  [ -s "$work/site/js/bench/$lib.min.js" ] || { echo "    page --site did not copy js/bench/$lib.min.js"; exit 1; }
+done
 if [ -d "$ROOT/node_modules/playwright" ] && curl -fsI --max-time 10 https://cdn.jsdelivr.net/npm/echarts@6.0.0/dist/echarts.min.js >/dev/null 2>&1; then
   out="$(node "$ROOT/scripts/lib/memory-bench/page.e2e.mjs" "$work/page/index.html" 2>&1)" \
     || { printf '%s\n' "$out"; echo "    the benchmark page failed in the browser"; exit 1; }
+  # every term page, in every language, beside it
+  terms="$(node "$ROOT/scripts/lib/memory-bench/terms.e2e.mjs" "$work/page" 2>&1)" \
+    || { printf '%s\n' "$terms"; echo "    a term page failed in the browser"; exit 1; }
   case "$out" in
     NO-BROWSER*) [ -z "${CI:-}" ] || { echo "    no browser on CI: the page was not driven"; exit 1; }
                  echo "    note: no browser started; the page was not driven" ;;
