@@ -36848,11 +36848,18 @@
           "type": "array of string"
         },
         {
-          "description": "The methodology version the runs followed.",
+          "description": "The current methodology version, which a new run follows; recorded runs may have\nfollowed earlier ones (`run_methodology_versions`).",
           "name": "methodology_version",
           "refs": [],
           "required": false,
           "type": "integer | null"
+        },
+        {
+          "description": "The methodology versions the recorded runs followed, ascending; `null` for a run that\nstated none.",
+          "name": "run_methodology_versions",
+          "refs": [],
+          "required": true,
+          "type": "array of integer | null"
         },
         {
           "description": "Every selected result.",
@@ -36989,6 +36996,20 @@
           "refs": [],
           "required": true,
           "type": "map of integer (uint64)"
+        },
+        {
+          "description": "The methodology version this result's runs followed; runs of different versions are\nnever pooled into one result.",
+          "name": "methodology_version",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "The parts of the suite the methodology reports apart (a design half and a held-out\nhalf), as the report states them; empty when the runs' version declares none.",
+          "name": "partitions",
+          "refs": [],
+          "required": true,
+          "type": "array of any"
         }
       ],
       "type": "object",

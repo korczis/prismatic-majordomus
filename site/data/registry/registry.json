@@ -6,7 +6,7 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "ca5a2880135c62ff57bd4939d09fbcb0a675ea25262359964431e007f144f824",
+    "fingerprint": "f2a0bd9e55a06f6d727e43712798aeeeb5cb57a5a9255e460cba553ea081736b",
     "summary": {
       "total": 4256,
       "builtin": 236,
@@ -51948,7 +51948,19 @@
                 ],
                 "format": "uint64",
                 "minimum": 0,
-                "description": "The methodology version the runs followed."
+                "description": "The current methodology version, which a new run follows; recorded runs may have\nfollowed earlier ones (`run_methodology_versions`)."
+              },
+              "run_methodology_versions": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "uint64",
+                  "minimum": 0
+                },
+                "description": "The methodology versions the recorded runs followed, ascending; `null` for a run that\nstated none."
               },
               "results": {
                 "type": "array",
@@ -51973,6 +51985,7 @@
               "statement",
               "path",
               "source_commits",
+              "run_methodology_versions",
               "results",
               "published",
               "failures"
@@ -52079,6 +52092,20 @@
                       "minimum": 0
                     },
                     "description": "Those failures by class."
+                  },
+                  "methodology_version": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "The methodology version this result's runs followed; runs of different versions are\nnever pooled into one result."
+                  },
+                  "partitions": {
+                    "type": "array",
+                    "items": true,
+                    "description": "The parts of the suite the methodology reports apart (a design half and a held-out\nhalf), as the report states them; empty when the runs' version declares none."
                   }
                 },
                 "required": [
@@ -52087,7 +52114,8 @@
                   "kind",
                   "runs",
                   "failed_reads",
-                  "taxonomy"
+                  "taxonomy",
+                  "partitions"
                 ],
                 "description": "One adapter on one suite, as the report states it."
               }
@@ -101117,7 +101145,7 @@
     ]
   },
   "index": {
-    "fingerprint": "dfa1bcb5c959361e18bbbf2ec504b1f67f3bd9f4b967556e8350c8cb756bd92c",
+    "fingerprint": "473acd52c8cc5a53958682e88bbd4d4b65e8854d3611984be896ff1b8af9c67a",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {

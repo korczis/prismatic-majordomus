@@ -91,6 +91,12 @@ struct MemoryBenchmarkResult {
     failed_reads: u64,
     /// Those failures by class.
     taxonomy: BTreeMap<String, u64>,
+    /// The methodology version this result's runs followed; runs of different versions are
+    /// never pooled into one result.
+    methodology_version: Option<u64>,
+    /// The parts of the suite the methodology reports apart (a design half and a held-out
+    /// half), as the report states them; empty when the runs' version declares none.
+    partitions: Vec<Value>,
 }
 
 /// The memory benchmark, as its derived report states it.
@@ -106,8 +112,12 @@ struct MemoryBenchmarkReport {
     dataset_commit: Option<String>,
     /// The commits the runner ran at.
     source_commits: Vec<String>,
-    /// The methodology version the runs followed.
+    /// The current methodology version, which a new run follows; recorded runs may have
+    /// followed earlier ones (`run_methodology_versions`).
     methodology_version: Option<u64>,
+    /// The methodology versions the recorded runs followed, ascending; `null` for a run that
+    /// stated none.
+    run_methodology_versions: Vec<Option<u64>>,
     /// Every selected result.
     results: Vec<MemoryBenchmarkResult>,
     /// The results xmemory published, carried with their source and never as measured here.
@@ -125,6 +135,7 @@ fn absent(statement: String) -> MemoryBenchmarkReport {
         dataset_commit: None,
         source_commits: Vec::new(),
         methodology_version: None,
+        run_methodology_versions: Vec::new(),
         results: Vec::new(),
         published: Vec::new(),
         failures: Vec::new(),
@@ -170,6 +181,12 @@ fn result(r: &Value) -> MemoryBenchmarkResult {
             .and_then(Value::as_array)
             .map_or(0, |f| f.len() as u64),
         taxonomy,
+        methodology_version: r.get("methodology_version").and_then(Value::as_u64),
+        partitions: r
+            .get("partitions")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default(),
     }
 }
 
@@ -253,6 +270,11 @@ fn summarise(root: &Path, q: &MemoryBenchmarkQuery) -> MemoryBenchmarkReport {
             .map(String::from),
         source_commits: strings("source_commits"),
         methodology_version: report.get("methodology_version").and_then(Value::as_u64),
+        run_methodology_versions: report
+            .get("run_methodology_versions")
+            .and_then(Value::as_array)
+            .map(|a| a.iter().map(Value::as_u64).collect())
+            .unwrap_or_default(),
         results: selected.into_iter().map(result).collect(),
         published: report
             .get("published")
@@ -312,13 +334,15 @@ mod tests {
     }
 
     const FIXTURE: &str = r#"{
-      "methodology_version": 1,
+      "methodology_version": 3,
+      "run_methodology_versions": [1, 2],
       "dataset": { "commit": "372866e" },
       "source_commits": ["2e99e67"],
       "published": [{ "benchmark": "B", "rows": [{ "system": "xmemory", "f1": 97.1 }] }],
       "results": [
         { "suite": "end_to_end", "adapter": { "name": "majordomus-terms", "kind": "majordomus" },
-          "run_count": 3, "f1": { "mean": 0.7998, "stddev": 0.0156 },
+          "run_count": 3, "methodology_version": 1,
+          "f1": { "mean": 0.7998, "stddev": 0.0156 },
           "accuracy": { "mean": 0.7492 },
           "pooled": { "strict_accuracy": 0.6483, "hallucination_rate": 0.1315 },
           "latency": { "read_end_to_end": { "p50_ms": 6519.0, "p95_ms": 10445.0 } },
@@ -326,7 +350,9 @@ mod tests {
           "taxonomy": { "retrieval_incomplete": 16, "retrieval_empty": 4 },
           "failures": [{ "read": "corporate#5", "class": "retrieval_empty" }] },
         { "suite": "splitwise", "adapter": { "name": "bm25", "kind": "baseline" },
-          "run_count": 1, "f1": { "mean": 0.5 }, "failures": [] }
+          "run_count": 1, "methodology_version": 2, "f1": { "mean": 0.5 }, "failures": [],
+          "partitions": [{ "name": "design", "first": "splitwise_001", "last": "splitwise_025" },
+                         { "name": "held_out", "first": "splitwise_026", "last": "splitwise_050" }] }
       ]
     }"#;
 
@@ -339,7 +365,12 @@ mod tests {
         assert_eq!(all.results.len(), 2);
         assert_eq!(all.dataset_commit.as_deref(), Some("372866e"));
         assert_eq!(all.source_commits, ["2e99e67"]);
-        assert_eq!(all.methodology_version, Some(1));
+        assert_eq!(all.methodology_version, Some(3), "the current methodology");
+        assert_eq!(
+            all.run_methodology_versions,
+            [Some(1), Some(2)],
+            "the versions the recorded runs followed, which are not the current one"
+        );
         assert_eq!(all.published.len(), 1);
         assert!(all.failures.is_empty(), "failures only when asked for");
         let terms = &all.results[0];
@@ -353,6 +384,11 @@ mod tests {
         assert_eq!(terms.cost_per_correct_usd, Some(0.0039));
         assert_eq!(terms.failed_reads, 1);
         assert_eq!(terms.taxonomy["retrieval_incomplete"], 16);
+        assert_eq!(terms.methodology_version, Some(1));
+        assert!(terms.partitions.is_empty(), "no partition for its version");
+        assert_eq!(all.results[1].methodology_version, Some(2));
+        assert_eq!(all.results[1].partitions.len(), 2);
+        assert_eq!(all.results[1].partitions[1]["name"], "held_out");
         assert_eq!(
             all.results[1].accuracy_mean, None,
             "a figure the report lacks stays absent"

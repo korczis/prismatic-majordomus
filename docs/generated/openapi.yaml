@@ -33803,7 +33803,16 @@ components:
             - "null"
           format: uint64
           minimum: 0
-          description: The methodology version the runs followed.
+          description: "The current methodology version, which a new run follows; recorded runs may have\nfollowed earlier ones (`run_methodology_versions`)."
+        run_methodology_versions:
+          type: array
+          items:
+            type:
+              - integer
+              - "null"
+            format: uint64
+            minimum: 0
+          description: "The methodology versions the recorded runs followed, ascending; `null` for a run that\nstated none."
         results:
           type: array
           items:
@@ -33822,6 +33831,7 @@ components:
         - statement
         - path
         - source_commits
+        - run_methodology_versions
         - results
         - published
         - failures
@@ -33903,6 +33913,17 @@ components:
             format: uint64
             minimum: 0
           description: Those failures by class.
+        methodology_version:
+          type:
+            - integer
+            - "null"
+          format: uint64
+          minimum: 0
+          description: "The methodology version this result's runs followed; runs of different versions are\nnever pooled into one result."
+        partitions:
+          type: array
+          items: true
+          description: "The parts of the suite the methodology reports apart (a design half and a held-out\nhalf), as the report states them; empty when the runs' version declares none."
       required:
         - suite
         - adapter
@@ -33910,6 +33931,7 @@ components:
         - runs
         - failed_reads
         - taxonomy
+        - partitions
       description: "One adapter on one suite, as the report states it."
     MeshAuthorState:
       oneOf:
