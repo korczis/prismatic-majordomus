@@ -3,6 +3,7 @@
 // other systems come from the methodology, each with its source, and are labelled as
 // reported by their authors, never as measured here.
 
+import { questionForm } from './forms.mjs';
 import { aggregate, aggregateBy, f1, latencySummary, mean, stddev, byCodeUnit } from './metrics.mjs';
 
 const pct = (x) => (x === null || x === undefined ? 'n/a' : `${(100 * x).toFixed(2)}%`);
@@ -29,9 +30,13 @@ export function buildOf(run) {
 }
 
 // An adapter as a report names it: with its build when one was recorded.
-export function adapterLabel(run) {
+// A run of another methodology version than the report's current one says which, so a baseline
+// measured under two versions is two rows with two names, never one.
+export function adapterLabel(run, current = null) {
   const build = buildOf(run);
-  return build ? `${run.adapter.name}@${build}` : run.adapter.name;
+  const name = build ? `${run.adapter.name}@${build}` : run.adapter.name;
+  const version = run.methodology_version ?? null;
+  return current !== null && version !== current ? `${name} (v${version ?? '?'})` : name;
 }
 
 export function groupKey(run) {
@@ -134,6 +139,8 @@ export function summariseGroup(runs, baselineRuns) {
     pooled,
     by_domain: aggregateBy(reads, (r) => [r.domain]),
     by_category: aggregateBy(reads, (r) => r.categories || []),
+    // descriptive, read from the question text after the runs (forms.mjs); nothing is chosen by it
+    by_form: aggregateBy(reads, (r) => [questionForm(r.query)]),
     latency: {
       write: latencySummary(writeLat),
       retrieval: latencySummary(retrievalLat),
@@ -193,6 +200,8 @@ export function partitionSummaries(runs, partitions = {}) {
       name: part.name,
       first: part.first,
       last: part.last,
+      what: part.what ?? null,
+      strength: part.strength ?? null,
       scenarios: new Set(reads.map((r) => r.scenario)).size,
       reads: reads.length,
       errors: sum(perRun.map((a) => a.errors)),
@@ -217,7 +226,7 @@ export function buildReport(runs, methodology) {
     const baselineRuns = rs[0].adapter.name === base ? null : real.filter((r) =>
       r.adapter.name === base && comparableKey(r) === comparableKey(rs[0]));
     const summary = summariseGroup(rs, baselineRuns && baselineRuns.length ? baselineRuns : null);
-    summary.label = adapterLabel(rs[0]);
+    summary.label = adapterLabel(rs[0], methodology.version ?? null);
     summary.build = buildOf(rs[0]) || null;
     summary.methodology_version = rs[0].methodology_version ?? null;
     summary.dataset_commit = (rs[0].dataset && rs[0].dataset.commit) || null;
@@ -237,7 +246,7 @@ export function buildReport(runs, methodology) {
     excluded_fake_runs: runs.length - real.length,
     published: methodology.published,
     results,
-    paired: pairedComparisons(real, methodology.paired),
+    paired: pairedComparisons(real, methodology.paired, methodology.version ?? null),
   };
 }
 
@@ -298,11 +307,13 @@ export function renderMarkdown(report) {
       out.push('');
       out.push('The scenarios the methodology reports apart: the half a change was designed on and '
         + 'the half it was not. Pooled over runs; the held-out half is the result that says how the '
-        + 'change generalises.');
+        + 'change generalises. A part marked weak was seen before the change was designed (its '
+        + 'failed reads were read, not analysed), so it is only weakly held out.');
       out.push('');
       out.push(table(['adapter', 'part', 'scenarios', 'errored reads', 'accuracy',
         'accuracy, errors wrong', 'micro F1'],
-      parted.flatMap((r) => r.partitions.map((p) => [`\`${r.label}\``, p.name.replace(/_/g, '-'),
+      parted.flatMap((r) => r.partitions.map((p) => [`\`${r.label}\``,
+        `${p.name.replace(/_/g, '-')}${p.strength ? ` (${p.strength})` : ''}`,
         `${p.first.replace(/^.*_/, '')}..${p.last.replace(/^.*_/, '')} (${p.scenarios})`,
         `${p.errors} / ${p.reads}`,
         `${pct(p.accuracy.mean)}${sd(p.accuracy.stddev)}`,
@@ -327,6 +338,15 @@ export function renderMarkdown(report) {
       out.push('');
       out.push(table(['adapter', ...cats], rs.map((r) => [`\`${r.label}\``,
         ...cats.map((c) => (r.by_category[c] ? pct(r.by_category[c].micro.f1) : 'n/a'))])));
+      out.push('');
+    }
+    const forms = [...new Set(rs.flatMap((r) => Object.keys(r.by_form || {})))].sort(byCodeUnit);
+    if (forms.length) {
+      out.push('### By question form (accuracy, errors wrong; read from the question text after the runs)');
+      out.push('');
+      out.push(table(['adapter', ...forms], rs.map((r) => [`\`${r.label}\``,
+        ...forms.map((f) => (r.by_form?.[f]
+          ? `${pct(r.by_form[f].accuracy_all_reads)} (${r.by_form[f].reads})` : 'n/a'))])));
       out.push('');
     }
     out.push('### Latency and cost');
@@ -532,14 +552,14 @@ export function pairedDifference(runsA, runsB, options = {}) {
 
 // Every pair of adapters that ran the same suite under the same models, methodology and
 // dataset commit, in name order; nothing is compared across those boundaries.
-export function pairedComparisons(runs, options = {}) {
+export function pairedComparisons(runs, options = {}, current = null) {
   const params = { ...PAIRED_DEFAULTS, ...options };
   const cohorts = new Map();
   for (const run of runs.filter((r) => !r.fake)) {
     const key = comparableKey(run);
     if (!cohorts.has(key)) cohorts.set(key, new Map());
     const byAdapter = cohorts.get(key);
-    const label = adapterLabel(run);
+    const label = adapterLabel(run, current);
     if (!byAdapter.has(label)) byAdapter.set(label, []);
     byAdapter.get(label).push(run);
   }
@@ -552,6 +572,7 @@ export function pairedComparisons(runs, options = {}) {
         const [first] = byAdapter.get(names[i]);
         comparisons.push({
           suite: first.suite,
+          methodology_version: first.methodology_version ?? null,
           a: names[i],
           b: names[j],
           ...pairedDifference(byAdapter.get(names[i]), byAdapter.get(names[j]), params),
