@@ -89631,6 +89631,84 @@
         }
       },
       {
+        "id": "majordomus://issue/I4967",
+        "kind": "issue",
+        "label": "I4967",
+        "summary": "The before-push plan runs intent-check and names every selected gate it leaves out, whatever its job, so a record CI refuses in seconds is never pushed as 'nothing CI would find here first'",
+        "route": "/cockpit/objects/issue/i4967",
+        "source": ".ai/repo/project/issues/I4967.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A case gives an issue under an intent-realised milestone no serves entry, and the before-push plan fails intent-check naming the issue, where master's plan exits 0",
+            "A case selects a gate of the rust job that the push does not run, and the before-push plan prints a left-out line naming that gate and its job",
+            "With every selected gate judged and passing, the verdict line is unchanged; with any left out, it names the jobs CI still judges"
+          ],
+          "created_at": "2026-12-03",
+          "depends_on": [],
+          "evidence_required": [
+            "test"
+          ],
+          "milestone": "ci-critical-path",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4967.yaml",
+            "scripts/ci/run-plan",
+            ".ai/repo/ci/gates.yaml",
+            "test/cases"
+          ],
+          "serves": [],
+          "slug": "the-push-runs-intent-check",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "bash test/run.sh <the new cases>",
+            "bash test/run.sh 4570_a_push_owes_the_crates_formatter_and_version_gate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4968",
+        "kind": "issue",
+        "label": "I4968",
+        "summary": "The kit judge reads the pages a script writes: Tailwind compiled in the browser by a .mjs or .js page generator is a play_cdn finding",
+        "route": "/cockpit/objects/issue/i4968",
+        "source": ".ai/repo/project/issues/I4968.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A case writes a .mjs page generator whose template literal loads @tailwindcss/browser, and design kit --check reports a play_cdn finding at that file and line, where master's reports none",
+            "The same case with the script tag removed and a compiled stylesheet referenced reports no play_cdn finding",
+            "design kit --check on origin/master reports no new finding from the wider read"
+          ],
+          "created_at": "2026-12-03",
+          "depends_on": [],
+          "evidence_required": [
+            "test"
+          ],
+          "milestone": "one-kit-on-every-surface",
+          "non_scope": [
+            "scripts/lib/memory-bench/page.mjs and pull request 3401, which belong to the memory-benchmark work",
+            "Vendored third-party bundles under a declared vendor directory, which the profile already leaves out"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4968.yaml",
+            "apps/majordomus-cli/src/design/kit.rs",
+            "share/design/kits/flowbite-pro.yaml",
+            "test/cases"
+          ],
+          "serves": [],
+          "slug": "the-kit-judge-reads-pages-a-script-writes",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib design::kit",
+            "bash test/run.sh <the new case>"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -162731,6 +162809,26 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4967",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4967",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4968",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4968",
+        "target": "majordomus://milestone/one-kit-on-every-surface",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -175937,8 +176035,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4736,
-      "edges": 10683,
+      "nodes": 4738,
+      "edges": 10687,
       "acyclic": false,
       "truncated": false
     }

@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [one-kit-on-every-surface](https://majordomus.dev/plan/one-kit-on-every-surface/) | ACTIVE | 2/11 | 3 | 6 | 0 | 0 | 0 | A reader meets one code block, one chart, one copy control, one tab control and one shell block, whichever surface they are on: the site, /ui, the Cockpit or the docs. Each is declared once in the design book with its tokens, and a gate fails the change that renders one another way, so the kit stays one as the surfaces grow. |
+| [one-kit-on-every-surface](https://majordomus.dev/plan/one-kit-on-every-surface/) | ACTIVE | 2/12 | 4 | 6 | 0 | 0 | 0 | A reader meets one code block, one chart, one copy control, one tab control and one shell block, whichever surface they are on: the site, /ui, the Cockpit or the docs. Each is declared once in the design book with its tokens, and a gate fails the change that renders one another way, so the kit stays one as the surfaces grow. |
 
 ## Issues
 
@@ -26,6 +26,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4334](https://majordomus.dev/plan/i4334/) | DONE | 0 | — | The UI kit is checked by one capability: design kit judges a repository's interface against the Flowbite Pro profile, and design kit adopt declares it |
 | [I4377](https://majordomus.dev/plan/i4377/) | DONE | 0 | — | Every graph and chart reads at a glance and answers the hand, in one visual and interaction language |
 | [I4594](https://majordomus.dev/plan/i4594/) | READY | 0 | — | design.kit S5 accepts a localised landmark when the Flowbite Pro structure is present |
+| [I4968](https://majordomus.dev/plan/i4968/) | READY | 0 | — | The kit judge reads the pages a script writes: Tailwind compiled in the browser by a .mjs or .js page generator is a play_cdn finding |
 
 ## Findings
 
@@ -39,3 +40,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3793` | shares share/cockpit with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I3795` | shares docs/DESIGN_SYSTEM.md with I4594; they may not run concurrently |
 | WARN | `scope_conflict` | `I3795` | shares scripts/lib/ui-audit.mjs with I4853; they may not run concurrently |
+| WARN | `scope_conflict` | `I4594` | shares apps/majordomus-cli/src/design/kit.rs with I4968; they may not run concurrently |

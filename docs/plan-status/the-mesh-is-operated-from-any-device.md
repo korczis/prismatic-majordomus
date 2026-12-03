@@ -23,3 +23,5 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | level | code | subject | message |
 |---|---|---|---|
 | WARN | `scope_conflict` | `I4893` | shares docs/UI.md with I4896; they may not run concurrently |
+| WARN | `scope_conflict` | `I4893` | shares test/cases/4893_a_refused_mesh_page_names_its_loopback_url.sh with I4967; they may not run concurrently |
+| WARN | `scope_conflict` | `I4893` | shares test/cases/4893_a_refused_mesh_page_names_its_loopback_url.sh with I4968; they may not run concurrently |

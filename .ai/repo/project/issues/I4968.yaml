@@ -1,0 +1,32 @@
+id: I4968
+milestone: one-kit-on-every-surface
+title: "The kit judge reads the pages a script writes: Tailwind compiled in the browser by a .mjs or .js page generator is a play_cdn finding"
+slug: the-kit-judge-reads-pages-a-script-writes
+priority: p2
+profile: implementation
+parallel_safe: true
+serves: []
+objective: "`majordomus design kit` applies the play_cdn and cdn_flowbite signals to the profile's `scripts` files as well as its `markup` files. A page generator that writes `<script src=.../@tailwindcss/browser...>` into a template literal is then refused like the same line in an HTML file."
+why: "On 2026-12-03 the owner asked for 'the compiled Tailwind'. A read of origin/master found every first-party surface already compiled: scripts/site-build compiles site/tailwind.css and site/kit.tailwind.css, and scripts/cockpit-assets compiles share/cockpit and share/ui with a --check in validate. The one page still compiling Tailwind in the browser was the memory-benchmark report. On the branch feature/memory-benchmark-xmemory (pull request 3401), scripts/lib/memory-bench/page.mjs writes a script tag for @tailwindcss/browser from jsdelivr into the HTML it builds. The kit judge did not see it. play_cdn (share/design/kits/flowbite-pro.yaml, wiring.plugin.play_cdn) is matched only against the profile's `markup` extensions (apps/majordomus-cli/src/design/kit.rs, the `self.owned(i, &self.profile.markup)` loop), and `markup` lists html, heex, tsx and others but not js or mjs, so HTML assembled in a script escapes it."
+current_state: "At origin/master c18a071e44b, play_cdn and cdn_flowbite read the `markup` extensions only. The profile's `scripts: [js, mjs, cjs, ts, tsx, jsx, vue, svelte]` are read for imports, never for these two signals."
+desired_state: "A first-party page generator that loads Tailwind compiled in the browser, or Flowbite from a CDN with no package behind it, is a finding with its file and line, whatever extension writes the page. The memory-benchmark page is fixed by its own branch's owner: compile with the Tailwind CLI and inline the stylesheet. This issue does not edit it."
+scope:
+  - ".ai/repo/project/issues/I4968.yaml"
+  - "apps/majordomus-cli/src/design/kit.rs"
+  - "share/design/kits/flowbite-pro.yaml"
+  - "test/cases"
+non_scope:
+  - "scripts/lib/memory-bench/page.mjs and pull request 3401, which belong to the memory-benchmark work"
+  - "Vendored third-party bundles under a declared vendor directory, which the profile already leaves out"
+depends_on: []
+acceptance_criteria:
+  - "A case writes a .mjs page generator whose template literal loads @tailwindcss/browser, and design kit --check reports a play_cdn finding at that file and line, where master's reports none"
+  - "The same case with the script tag removed and a compiled stylesheet referenced reports no play_cdn finding"
+  - "design kit --check on origin/master reports no new finding from the wider read"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib design::kit"
+  - "bash test/run.sh <the new case>"
+evidence_required:
+  - test
+created_at: 2026-12-03
+updated_at: 2026-12-03

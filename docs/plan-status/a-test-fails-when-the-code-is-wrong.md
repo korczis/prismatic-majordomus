@@ -58,6 +58,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/project/intents with I4869; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4888; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/project/intents with I4895; they may not run concurrently |
+| WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4967; they may not run concurrently |
 | WARN | `scope_conflict` | `I3121` | shares apps/majordomus-cli/src/release/compat.rs with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I3121` | shares apps/majordomus-cli/src/release/compat.rs with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares test/cases/16_profiles.sh with I3318; they may not run concurrently |
@@ -84,3 +85,5 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3309` | shares lib/finish.sh with I4789; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares lib/finish.sh with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares lib/finish.sh with I4849; they may not run concurrently |
+| WARN | `scope_conflict` | `I3309` | shares test/cases/16_profiles.sh with I4967; they may not run concurrently |
+| WARN | `scope_conflict` | `I3309` | shares test/cases/16_profiles.sh with I4968; they may not run concurrently |

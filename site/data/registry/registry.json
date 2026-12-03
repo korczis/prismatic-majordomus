@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "2c05beadbb13685bf3a86b45ff6192d92c32ce50c0e6d029c596acb16692e0c6",
+    "fingerprint": "0ec2d4832a22ff6d5a9693d48b0772c4cc8c7092f324dbc557168f3041d0e1d5",
     "summary": {
-      "total": 4257,
+      "total": 4259,
       "builtin": 235,
-      "declarative": 4022,
+      "declarative": 4024,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 4022
+        "resource": 4024
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 4032
+        "implemented": 4034
       },
       "mcp_tools": 219,
-      "mcp_resources": 4080,
+      "mcp_resources": 4082,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1411,
+        "capabilities": 1413,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "b3209eb3c745ef85dd01fb874dcd878740594439f1bb9a84fa6ce179be4509fe",
+    "fingerprint": "5949666503a060e5a665be30b86a29b2d6a139be13f3bba5869c3f0f6f667d87",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1411,
+      "issue": 1413,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -108563,7 +108563,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156054
+        "bytes": 156669
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -128130,6 +128130,28 @@
         "bytes": 2172
       },
       {
+        "uri": "majordomus://issue/I4967",
+        "kind": "issue",
+        "identity": "I4967",
+        "title": "The before-push plan runs intent-check and names every selected gate it leaves out, whatever its job, so a record CI refuses in seconds is never pushed as 'nothing CI would find here first'",
+        "description": "`scripts/ci/run-plan --before-push` runs intent-check whenever the plan selects it, as it already runs the rust job's formatter and version-surface (I4570), and prints one `left out` line for every selected gate it does not run, including the gates of the rust jobs, so its closing verdict never claims more than it judged.",
+        "path": ".ai/repo/project/issues/I4967.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3530
+      },
+      {
+        "uri": "majordomus://issue/I4968",
+        "kind": "issue",
+        "identity": "I4968",
+        "title": "The kit judge reads the pages a script writes: Tailwind compiled in the browser by a .mjs or .js page generator is a play_cdn finding",
+        "description": "`majordomus design kit` applies the play_cdn and cdn_flowbite signals to the profile's `scripts` files as well as its `markup` files. A page generator that writes `<script src=.../@tailwindcss/browser...>` into a template literal is then refused like the same line in an HTML file.",
+        "path": ".ai/repo/project/issues/I4968.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3127
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -145315,7 +145337,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1411
+      "objects": 1413
     },
     {
       "name": "knowledge",
