@@ -1,6 +1,10 @@
 {
  "schema": "memory-bench-report/v1",
- "methodology_version": 2,
+ "methodology_version": 3,
+ "run_methodology_versions": [
+  1,
+  2
+ ],
  "dataset": {
   "repository": "xmemory-ai/datasets",
   "url": "https://github.com/xmemory-ai/datasets",

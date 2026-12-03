@@ -56,6 +56,23 @@ function published(report, suite, system) {
   return row ? row[PRIMARY[suite]] / 100 : null;
 }
 
+// A Splitwise result as the first screen states it: where the methodology holds a half out of
+// the design, that half is the figure, with the design half beside it; otherwise every read.
+// Errored reads count as wrong either way.
+export function splitwiseHeadline(sw) {
+  const part = (name) => sw.partitions?.find((p) => p.name === name) ?? null;
+  const held = part('held_out');
+  const design = part('design');
+  const base = held
+    ? { accuracy: held.accuracy_all_reads.mean, errors: held.errors, reads: held.reads,
+      scenarios: held.scenarios }
+    : { accuracy: sw.accuracy_all_reads.mean, errors: sw.pooled.errors, reads: sw.pooled.reads,
+      scenarios: null };
+  return { ...base, runs: sw.run_count, held_out: Boolean(held),
+    design: design ? design.accuracy_all_reads.mean : null,
+    all: held ? sw.accuracy_all_reads.mean : null };
+}
+
 // The figures the first screen states, every one read from the report.
 export function headline(report) {
   const e2e = bestMajordomus(report, 'end_to_end');
@@ -79,8 +96,7 @@ export function headline(report) {
     title,
     finding,
     e2e: e2e && { f1, sd: e2e.f1.stddev, runs: e2e.run_count, accuracy: e2e.accuracy.mean },
-    splitwise: sw && { accuracy: sw.accuracy_all_reads.mean, runs: sw.run_count,
-      errors: sw.pooled.errors, reads: sw.pooled.reads },
+    splitwise: sw && splitwiseHeadline(sw),
     cost: e2e?.cost.per_correct_answer_usd ?? null,
     p95: e2e?.latency.read_end_to_end.p95_ms ?? null,
     p50: e2e?.latency.read_end_to_end.p50_ms ?? null,
@@ -96,13 +112,22 @@ function tile(label, value, note, key = false) {
 <p class="mt-1 text-sm text-[var(--mj-muted)]">${esc(note)}</p></div>`;
 }
 
+function splitwiseNote(h) {
+  const sw = h.splitwise;
+  const errored = sw.errors ? `, ${sw.errors} of ${sw.reads} reads errored and count as wrong` : '';
+  const halves = sw.held_out
+    ? `; ${sw.scenarios} scenarios the design never looked at; design half ${pct(sw.design)}, all ${pct(sw.all)}`
+    : '';
+  return `${sw.runs} run(s)${errored}${halves}; xmemory published ${pct(h.xmemory.accuracy, 1)}`;
+}
+
 function tiles(h) {
   const ms = (x) => (x == null ? 'not measured' : `${Math.round(x).toLocaleString('en-US')} ms`);
   return [
     tile('End-to-end F1', h.e2e ? `${(h.e2e.f1 * 100).toFixed(2)} %` : 'not measured',
       h.e2e ? `± ${(h.e2e.sd * 100).toFixed(2)} pt over ${h.e2e.runs} runs; xmemory published ${pct(h.xmemory.f1)}` : '', true),
-    tile('Splitwise accuracy', h.splitwise ? pct(h.splitwise.accuracy) : 'not measured',
-      h.splitwise ? `${h.splitwise.runs} run(s)${h.splitwise.errors ? `, ${h.splitwise.errors} of ${h.splitwise.reads} reads errored and count as wrong` : ''}; xmemory published ${pct(h.xmemory.accuracy, 1)}` : ''),
+    tile(h.splitwise?.held_out ? 'Splitwise accuracy, held-out half' : 'Splitwise accuracy',
+      h.splitwise ? pct(h.splitwise.accuracy) : 'not measured', h.splitwise ? splitwiseNote(h) : ''),
     tile('Cost per correct answer', h.cost == null ? 'not measured' : `$${h.cost.toFixed(4)}`,
       'synthesis and model-assisted writes; the judge excluded'),
     tile('Read latency p95', ms(h.p95), `p50 ${ms(h.p50)}, retrieval plus synthesis`),

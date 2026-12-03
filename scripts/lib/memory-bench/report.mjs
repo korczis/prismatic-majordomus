@@ -178,6 +178,31 @@ export function budgetSummary(reads) {
   };
 }
 
+// The parts of a suite the methodology reports apart (a design half and a held-out half), for
+// runs of the version that declared them or later: each part's accuracy and F1 over the reads
+// of its scenarios, by run. Null when the suite has no partition for the runs' version.
+export function partitionSummaries(runs, partitions = {}) {
+  const declared = partitions[runs[0].suite];
+  if (!declared || !((runs[0].methodology_version ?? 0) >= declared.since_version)) return null;
+  return declared.parts.map((part) => {
+    const inPart = (r) => byCodeUnit(r.scenario, part.first) >= 0 && byCodeUnit(r.scenario, part.last) <= 0;
+    const perRun = runs.map((run) => aggregate(run.reads.filter(inPart)));
+    const reads = runs.flatMap((run) => run.reads.filter(inPart));
+    const stat = (xs) => ({ mean: mean(xs), stddev: stddev(xs), per_run: xs });
+    return {
+      name: part.name,
+      first: part.first,
+      last: part.last,
+      scenarios: new Set(reads.map((r) => r.scenario)).size,
+      reads: reads.length,
+      errors: sum(perRun.map((a) => a.errors)),
+      f1: stat(perRun.map((a) => a.micro.f1)),
+      accuracy: stat(perRun.map((a) => a.accuracy)),
+      accuracy_all_reads: stat(perRun.map((a) => a.accuracy_all_reads)),
+    };
+  });
+}
+
 export function buildReport(runs, methodology) {
   const real = runs.filter((r) => !r.fake);
   const groups = new Map();
@@ -196,11 +221,15 @@ export function buildReport(runs, methodology) {
     summary.build = buildOf(rs[0]) || null;
     summary.methodology_version = rs[0].methodology_version ?? null;
     summary.dataset_commit = (rs[0].dataset && rs[0].dataset.commit) || null;
+    const parts = partitionSummaries(rs, methodology.partitions);
+    if (parts) summary.partitions = parts;
     results.push(summary);
   }
   return {
     schema: 'memory-bench-report/v1',
     methodology_version: methodology.version,
+    run_methodology_versions: [...new Set(real.map((r) => r.methodology_version ?? null))]
+      .sort((a, b) => (a ?? 0) - (b ?? 0)),
     dataset: methodology.dataset,
     source_commits: [...new Set(real.map((r) => r.source && r.source.commit).filter(Boolean))],
     majordomus_versions: [...new Set(real.map((r) => r.source && r.source.majordomus_version)
@@ -227,7 +256,9 @@ export function renderMarkdown(report) {
     + 'Do not edit: run the report again. -->');
   out.push('# Memory benchmark report');
   out.push('');
-  out.push(`Methodology version ${report.methodology_version}; dataset `
+  const under = (report.run_methodology_versions || []).map((v) => v ?? 'unstated').join(', ');
+  out.push(`Methodology version ${report.methodology_version}; runs recorded under version `
+    + `${under || 'none'}; dataset `
     + `[${report.dataset.repository}](${report.dataset.url}) at \`${report.dataset.commit}\`; `
     + `measured with ${report.majordomus_versions.join(', ') || 'n/a'}; runner at `
     + `${report.source_commits.map((c) => `\`${c.slice(0, 12)}\``).join(', ') || 'n/a'}. `
@@ -261,6 +292,24 @@ export function renderMarkdown(report) {
       + 'figure but the last accuracy leaves it out, and "accuracy, errors wrong" counts it as a '
       + 'wrong answer, which is what a user of the system would have got.');
     out.push('');
+    const parted = rs.filter((r) => r.partitions);
+    if (parted.length) {
+      out.push('### Design and held-out halves');
+      out.push('');
+      out.push('The scenarios the methodology reports apart: the half a change was designed on and '
+        + 'the half it was not. Pooled over runs; the held-out half is the result that says how the '
+        + 'change generalises.');
+      out.push('');
+      out.push(table(['adapter', 'part', 'scenarios', 'errored reads', 'accuracy',
+        'accuracy, errors wrong', 'micro F1'],
+      parted.flatMap((r) => r.partitions.map((p) => [`\`${r.label}\``, p.name.replace(/_/g, '-'),
+        `${p.first.replace(/^.*_/, '')}..${p.last.replace(/^.*_/, '')} (${p.scenarios})`,
+        `${p.errors} / ${p.reads}`,
+        `${pct(p.accuracy.mean)}${sd(p.accuracy.stddev)}`,
+        `${pct(p.accuracy_all_reads.mean)}${sd(p.accuracy_all_reads.stddev)}`,
+        `${pct(p.f1.mean)}${sd(p.f1.stddev)}`]))));
+      out.push('');
+    }
     if (suite === 'end_to_end') {
       const domains = [...new Set(rs.flatMap((r) => Object.keys(r.by_domain)))];
       out.push('### By domain (micro P / R / F1, pooled)');

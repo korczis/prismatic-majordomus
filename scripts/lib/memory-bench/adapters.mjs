@@ -119,15 +119,28 @@ export class Bm25 {
 
 // What `majordomus knowledge recall` charges for a record, by its own rule (lib/knowledge-
 // bm25.awk): the bytes of the title and the body, front matter otherwise dropped, divided by
-// four and rounded up. A baseline held to a token budget is charged the same, so two adapters
-// at one budget hand synthesis the same allowance.
-export function recallCost(content) {
+// four and rounded up. Under rule `title-once` (methodology 3) the title is not charged again
+// when the first non-blank line of the body begins with it: a record whose title is its first
+// sentence hands that sentence over once. Rule `title-and-body` (methodology 1 and 2) charges
+// it twice. A baseline held to a token budget is charged the same, so two adapters at one
+// budget hand synthesis the same allowance.
+export const COST_RULES = ['title-and-body', 'title-once'];
+
+export function recallCost(content, rule) {
+  if (!COST_RULES.includes(rule)) throw new Error(`recallCost: unknown cost rule ${rule}`);
   const lines = content.split('\n');
   if (lines[lines.length - 1] === '') lines.pop();
   let txt = '';
+  let title = null;
+  let pending = false;
   let front = false;
-  lines.forEach((raw, i) => {
-    let line = raw;
+  const charge = (line) => {
+    // an empty title never begins a line, as awk's index() finds no empty string
+    const once = rule === 'title-once' && title !== '' && line !== null && line.startsWith(title);
+    if (!once) txt = `${title}\n${txt}`;
+    pending = false;
+  };
+  lines.forEach((line, i) => {
     if (i === 0 && line === '---') {
       front = true;
       return;
@@ -138,22 +151,27 @@ export function recallCost(content) {
         return;
       }
       if (!/^title:[ \t]/.test(line)) return;
-      line = line.replace(/^title:[ \t]+/, '').replace(/^["']|["']$/g, '');
+      title = line.replace(/^title:[ \t]+/, '').replace(/^["']|["']$/g, '');
+      pending = true;
+      return;
     }
+    if (pending && line !== '') charge(line);
     txt += `${line}\n`;
   });
+  if (pending) charge(null);
   return Math.floor((Buffer.byteLength(txt) + 3) / 4);
 }
 
 // BM25 held to a token budget: the best-scoring writes while they fit, each charged what
 // recall charges for its record, handed over in write order.
-export function bm25Budget(budget) {
+export function bm25Budget(budget, costRule) {
+  if (!COST_RULES.includes(costRule)) throw new Error(`bm25Budget: unknown cost rule ${costRule}`);
   return {
     name: `bm25@${budget}`,
     kind: 'baseline',
     description: `Okapi BM25 (k1 1.2, b 0.75) over the raw writes, the best-scoring writes while `
-      + `they fit ${budget} tokens (each charged as \`knowledge recall\` charges its record), `
-      + 'in write order.',
+      + `they fit ${budget} tokens (each charged as \`knowledge recall\` charges its record, `
+      + `cost rule ${costRule}), in write order.`,
     open() {
       const index = new Bm25();
       const costs = new Map();
@@ -161,7 +179,7 @@ export function bm25Budget(budget) {
         async write(seq, text) {
           const { ms } = timed(() => {
             index.add(seq, text);
-            costs.set(seq, recallCost(recordFile(seq, text, '2000-01-01').content));
+            costs.set(seq, recallCost(recordFile(seq, text, '2000-01-01').content, costRule));
           });
           return { latency_ms: ms };
         },
@@ -474,7 +492,7 @@ export function adapters(opts = {}) {
     'full-history': fullHistory,
     ...Object.fromEntries(RECALL_BUDGETS.flatMap((b) => [
       [`majordomus-recall-${b}`, nativeAdapter({ ...opts, name: `majordomus-recall-${b}`, budget: b })],
-      [`bm25@${b}`, bm25Budget(b)],
+      [`bm25@${b}`, bm25Budget(b, opts.costRule || 'title-once')],
     ])),
   };
 }
