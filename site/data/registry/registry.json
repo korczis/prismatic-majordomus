@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "2c05beadbb13685bf3a86b45ff6192d92c32ce50c0e6d029c596acb16692e0c6",
+    "fingerprint": "8016be977eec4e471ad17c3f7306a4620d7af190cff04cdfd3c55f41dbe947e8",
     "summary": {
-      "total": 4257,
+      "total": 4258,
       "builtin": 235,
-      "declarative": 4022,
+      "declarative": 4023,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 4022
+        "resource": 4023
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 4032
+        "implemented": 4033
       },
       "mcp_tools": 219,
-      "mcp_resources": 4080,
+      "mcp_resources": 4081,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1411,
+        "capabilities": 1412,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "b3209eb3c745ef85dd01fb874dcd878740594439f1bb9a84fa6ce179be4509fe",
+    "fingerprint": "11c38e2309127f1e910dce63c2e0c8019fd3b2d84cc6bcbac72264b32d494b41",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1411,
+      "issue": 1412,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -108563,7 +108563,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156054
+        "bytes": 156284
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -128130,6 +128130,17 @@
         "bytes": 2172
       },
       {
+        "uri": "majordomus://issue/I4955",
+        "kind": "issue",
+        "identity": "I4955",
+        "title": "An offloaded derive that finished on its host returns what it derived, or says which step after the derive it lost, instead of an ssh reset after ten idle minutes",
+        "description": "`majordomus offload derive` brings back the derived commit of every derive that finished on its host. Each step after the derive (the run's cleanup, the bundle back, the stage) is bounded and named: a step that fails or exceeds its bound exits with that step's name, the host, the elapsed time and the `refs/offload/<tag>-derived` ref still on the host, so the caller can fetch it. A host whose free space is under what the round trip needs is refused before the upload, not after the derive.",
+        "path": ".ai/repo/project/issues/I4955.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4172
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -145315,7 +145326,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1411
+      "objects": 1412
     },
     {
       "name": "knowledge",

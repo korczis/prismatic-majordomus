@@ -89631,6 +89631,49 @@
         }
       },
       {
+        "id": "majordomus://issue/I4955",
+        "kind": "issue",
+        "label": "I4955",
+        "summary": "An offloaded derive that finished on its host returns what it derived, or says which step after the derive it lost, instead of an ssh reset after ten idle minutes",
+        "route": "/cockpit/objects/issue/i4955",
+        "source": ".ai/repo/project/issues/I4955.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A derive that finishes on the host while a later step fails exits with the step's name, the host and the refs/offload/<tag>-derived ref, and that ref is fetchable by the command it prints",
+            "Every step after the derive has a time bound, and exceeding it is reported as that step, never as an ssh reset",
+            "A worktree or private build directory a dead round trip left on a host is listed by offload probe and removed by the next offload to that host",
+            "A host whose free space is under the round trip's need is refused before the upload, with the need and the free space named"
+          ],
+          "created_at": "2026-12-02",
+          "depends_on": [],
+          "evidence_required": [
+            "finished_derive_is_returned_or_named"
+          ],
+          "milestone": "a-session-proceeds-through-the-mesh",
+          "non_scope": [
+            "Freeing disk on macbook-2 or imac by hand; that is the hosts' owner's call.",
+            "The rule that a derive on a cluster host goes through `majordomus offload` (project.a-derive-offload-waits-its-turn)."
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/offload/run.rs",
+            "apps/majordomus-cli/src/offload/remote.rs",
+            "apps/majordomus-cli/src/offload/host.rs",
+            "apps/majordomus-cli/src/commands/offload.rs",
+            ".ai/repo/offload/derive.yaml",
+            ".ai/repo/offload/README.md"
+          ],
+          "slug": "an-offloaded-derive-returns-what-it-derived",
+          "updated_at": "2026-12-02",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload",
+            "majordomus offload probe"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -162731,6 +162774,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4955",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4955",
+        "target": "majordomus://milestone/a-session-proceeds-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -175937,8 +175990,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4736,
-      "edges": 10683,
+      "nodes": 4737,
+      "edges": 10685,
       "acyclic": false,
       "truncated": false
     }
