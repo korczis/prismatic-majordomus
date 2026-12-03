@@ -428,6 +428,12 @@ pub fn carry_decisions(
 /// says it holds a credential, with a value long enough to be one. A publication refuses a
 /// record carrying any of them, whatever shape they have.
 pub fn secret_environment() -> Vec<String> {
+    secret_values(std::env::vars())
+}
+
+/// The values of the variables in `vars` whose name says they hold a credential, a node's
+/// seed among them (`MAJORDOMUS_MESH_NODE_SEED`, I4935), with a value long enough to be one.
+fn secret_values(vars: impl IntoIterator<Item = (String, String)>) -> Vec<String> {
     const MARKS: &[&str] = &[
         "TOKEN",
         "SECRET",
@@ -439,8 +445,9 @@ pub fn secret_environment() -> Vec<String> {
         "CREDENTIAL",
         "ACCESS_KEY",
         "AUTH",
+        "SEED",
     ];
-    std::env::vars()
+    vars.into_iter()
         .filter(|(k, v)| {
             let k = k.to_ascii_uppercase();
             v.len() >= 8 && MARKS.iter().any(|m| k.contains(m))
@@ -452,6 +459,21 @@ pub fn secret_environment() -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A node's seed is a secret by its name, as a token is: a hub's mesh key never rides a
+    /// published record (I4935). A short value is not one, and an ordinary name is not.
+    #[test]
+    fn a_node_seed_is_classified_as_a_secret() {
+        let seed = "5e".repeat(32);
+        let vars = [
+            ("MAJORDOMUS_MESH_NODE_SEED", seed.as_str()),
+            ("github_token", "ghp_abcdefgh"),
+            ("SEED", "short"),
+            ("MAJORDOMUS_MESH_NODE_COLOUR", "a long plain value"),
+        ]
+        .map(|(k, v)| (k.to_string(), v.to_string()));
+        assert_eq!(secret_values(vars), [seed, "ghp_abcdefgh".to_string()]);
+    }
 
     #[test]
     fn the_templates_commented_example_is_not_a_decision() {

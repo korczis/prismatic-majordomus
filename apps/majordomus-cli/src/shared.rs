@@ -87,9 +87,27 @@ fn node_identity(
     }
 }
 
-/// The value of the environment variable `name`, when it is set and is text.
-fn environment_variable(name: &str) -> Option<String> {
-    std::env::var(name).ok()
+/// The node seeds this process has taken out of its environment, by the variable that held
+/// each: read once, removed, and held in memory for every activation that asks again (the
+/// trust list reopening a closed runtime, I4571), so that no child this process starts
+/// inherits one (I4935).
+static TAKEN_SEEDS: std::sync::Mutex<std::collections::BTreeMap<String, String>> =
+    std::sync::Mutex::new(std::collections::BTreeMap::new());
+
+/// The node seed the environment variable `name` held, taken out of the process environment
+/// and held in memory from then on. `serve` calls it first, before it starts a thread or a
+/// child, so that the removal races nothing and no git, tailscale or hook it runs later sees
+/// the seed (I4935); every later call answers the seed held. The variable is removed whatever
+/// it holds, text or not; an unset variable leaves nothing to hold.
+pub(crate) fn take_node_seed(name: &str) -> Option<String> {
+    let mut held = TAKEN_SEEDS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Ok(seed) = std::env::var(name) {
+        held.insert(name.to_string(), seed);
+    }
+    std::env::remove_var(name);
+    held.get(name).cloned()
 }
 
 /// Where peers can reach a server bound at `bound`: the URL a hosted hub advertises, else the
@@ -137,11 +155,8 @@ fn activate_mesh(ctx: &Arc<Context>, version: &str, url: &str, hosting: &MeshHos
         ctx.mesh.decline("the mesh declaration is disabled");
         return;
     }
-    let identity = match node_identity(
-        hosting,
-        environment_variable,
-        crate::mesh::default_identity_path,
-    ) {
+    let identity = match node_identity(hosting, take_node_seed, crate::mesh::default_identity_path)
+    {
         Ok(identity) => identity,
         Err(reason) => {
             tracing::warn!(reason = %reason, "the node identity did not load; the mesh stays off");
@@ -790,6 +805,29 @@ mod tests {
         assert!(node_identity(&checkout, no_var, || Some(dir.path().to_path_buf())).is_err());
     }
 
+    /// A hub's seed is read once and leaves the environment: the variable is gone after the
+    /// first take, so no child started later inherits it, and every later take answers the
+    /// seed held in memory, as the trust list's reopening asks again (I4935).
+    #[test]
+    fn a_taken_seed_leaves_the_environment_and_stays_held() {
+        // a variable no other test reads
+        let var = "MAJORDOMUS_TEST_I4935_TAKEN_NODE_SEED";
+        let seed = "35".repeat(32);
+        std::env::set_var(var, &seed);
+        assert_eq!(take_node_seed(var).as_deref(), Some(seed.as_str()));
+        assert!(
+            std::env::var_os(var).is_none(),
+            "the seed left the environment"
+        );
+        assert_eq!(
+            take_node_seed(var).as_deref(),
+            Some(seed.as_str()),
+            "held for every later read"
+        );
+        let child = std::process::Command::new("env").output().unwrap();
+        assert!(!String::from_utf8_lossy(&child.stdout).contains(&seed));
+    }
+
     /// A hosted hub advertises its public URL alone; a checkout's server, its bound address.
     #[test]
     fn a_hosted_hub_advertises_its_public_url_alone() {
@@ -837,7 +875,7 @@ mod tests {
         .unwrap();
         let ctx = Arc::new(app.context);
         let var = "MAJORDOMUS_TEST_SEED_THAT_IS_NEVER_SET";
-        assert!(environment_variable(var).is_none());
+        assert!(take_node_seed(var).is_none());
         let hosted = MeshHosting {
             node_seed_env: Some(var.into()),
             advertise: None,

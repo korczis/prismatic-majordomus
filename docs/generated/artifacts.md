@@ -338,7 +338,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/economics.md` | `economics` | markdown | 15763 | `798bf43d9296ba17` |
 | `docs/generated/economics.yaml` | `economics` | yaml | 46587 | `ab868aad2d24a8f5` |
 | `docs/generated/entities.json` | `entities` | json | 746070 | `789b00162bf4aedf` |
-| `docs/generated/graph.json` | `graph` | json | 7130891 | `5f44e967e24703d4` |
+| `docs/generated/graph.json` | `graph` | json | 7130826 | `917f8e1f0202aca6` |
 | `docs/generated/graph.schema.json` | `graph-schema` | json | 7616 | `8367e5ccbc4651f9` |
 | `docs/generated/modules/artifacts.md` | `modules/artifacts` | markdown | 1741 | `5b5b82a026034be4` |
 | `docs/generated/modules/blackboard.md` | `modules/blackboard` | markdown | 2710 | `31442f42345b9d0e` |
@@ -468,10 +468,10 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `share/version.txt` | `version` | text | 229 | `25940dc11ce75c83` |
 | `site/data/registry/design.json` | `site-design` | json | 11586 | `17629081a372c5e6` |
 | `site/data/registry/distribution.json` | `site-distribution` | json | 3001 | `8c39b26c985419e7` |
-| `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 899508 | `8d0fc8e30cbe2a15` |
+| `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 899538 | `221cab2d5a5e0d7b` |
 | `site/data/registry/product-graph.json` | `site-product-graph` | json | 113274 | `96831d2f52c0cc69` |
 | `site/data/registry/product.json` | `site-product` | json | 793647 | `76c6c3c3898e8c54` |
-| `site/data/registry/registry.json` | `site-registry` | json | 9586375 | `c2683928bbeaeede` |
+| `site/data/registry/registry.json` | `site-registry` | json | 9586375 | `ea75bf4564711128` |
 | `site/data/registry/why-graph.json` | `site-why-graph` | json | 180162 | `e189cd1565b92f4f` |
 | `site/data/registry/why.json` | `site-why` | json | 349923 | `091847e07e778259` |
 | `site/static/favicon.svg` | `design-mark` | text | 903 | `e6cff50a50a1af16` |

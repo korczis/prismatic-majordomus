@@ -71,6 +71,12 @@ pub(crate) fn discover(args: &RepoArgs) -> Result<Repository> {
 
 /// Run `majordomus serve`.
 pub fn run(args: ServeArgs) -> Result<u8> {
+    // A hosted hub's seed leaves the process environment first, before this process starts a
+    // thread or a child: every git, tailscale and hook it runs from here on is started
+    // without it, and the mesh reads the seed held in memory (I4935).
+    if let Some(name) = &args.node_seed_env {
+        crate::shared::take_node_seed(name);
+    }
     let repo = discover(&args.repo)?;
     let layer = layer_args(&args.repo)?;
     match &args.command {
