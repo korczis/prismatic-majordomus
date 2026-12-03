@@ -32161,6 +32161,24 @@ components:
           minimum: 0
           description: "Bytes of the journal file the last reload left unread because they lie beyond\n`MAX_RELOAD_BYTES`: on disk and kept by compaction, and not in memory. Nonzero fails\n`mesh doctor`."
           default: 0
+        held_bytes:
+          type: integer
+          format: uint
+          minimum: 0
+          description: "Bytes held in memory right now: the serialized size of every event held or pending.\nNever more than `byte_budget` (I4934)."
+          default: 0
+        byte_budget:
+          type: integer
+          format: uint
+          minimum: 0
+          description: "The journal's byte budget: what it may hold, derived from the instance's declared\nmemory (`byte_budget_of_this_instance`)."
+          default: 0
+        over_budget:
+          type: integer
+          format: uint64
+          minimum: 0
+          description: "Events refused since start because holding them would pass the byte budget: a\nreceived event is refused `Rejection::Capacity` and stays with its sender, an own\nappend is an error. Compaction is due while the journal holds three quarters of its\nbudget, and frees the dead streams nothing needs."
+          default: 0
       required:
         - streams
         - events
