@@ -5,16 +5,16 @@
     "id": "majordomus-cli",
     "version": "1.5.0"
   },
-  "fingerprint": "47440f74595214ae61dbe60cecf1842803e197432f4c1bfbfbee8e791b901c9b",
+  "fingerprint": "7f6b6642a7935acd16370b9ab4a7f1adb12252ca06c0d43cb72f410498bbf739",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
-    "features": 28,
-    "features_all": 29,
+    "features": 29,
+    "features_all": 30,
     "featured": 16,
     "providers": 6,
-    "modules": 63,
-    "modules_covered": 59,
+    "modules": 64,
+    "modules_covered": 60,
     "commands": 31,
     "commands_covered": 31,
     "kinds": 31,
@@ -31,25 +31,25 @@
       "id": "api",
       "title": "HTTP API",
       "route": "/docs/api/",
-      "features": 24
+      "features": 25
     },
     {
       "id": "mcp",
       "title": "MCP",
       "route": "/registry/mcp/",
-      "features": 28
+      "features": 29
     },
     {
       "id": "cockpit",
       "title": "Cockpit",
       "route": "/docs/cockpit/",
-      "features": 25
+      "features": 26
     },
     {
       "id": "docs",
       "title": "Documentation",
       "route": "/docs/",
-      "features": 28
+      "features": 29
     }
   ],
   "domains": [
@@ -1720,6 +1720,24 @@
           "use_cases": 0
         },
         {
+          "id": "memory-benchmark",
+          "label": "Memory benchmark",
+          "title": "Majordomus measured as agent memory, on public data, against published systems",
+          "headline": "How Majordomus scores on xmemory's public memory datasets, beside independent baselines and the results xmemory published, every figure derived from recorded runs.",
+          "route": "/features/memory-benchmark/",
+          "featured": false,
+          "surfaces": {
+            "cli": false,
+            "api": true,
+            "mcp": true,
+            "cockpit": true,
+            "docs": true
+          },
+          "claims": 1,
+          "tested": 1,
+          "use_cases": 0
+        },
+        {
           "id": "provenance",
           "label": "Provenance",
           "title": "Every record names the commit, the branch and the episode that made it",
@@ -2054,6 +2072,12 @@
           "test": "test/cases/22_history.sh"
         },
         {
+          "id": "memory-benchmark-reports-only-recorded-runs",
+          "claim": "The memory benchmark publishes no number a recorded run did not produce — its report is derived from the raw runs on the public xmemory datasets, a run made without a model is never counted, and a dataset not at the pinned commit is refused",
+          "status": "guaranteed",
+          "test": "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh"
+        },
+        {
           "id": "record-retention",
           "claim": "Rotating the ledger archives the oldest lines and never deletes them",
           "status": "guaranteed",
@@ -2140,18 +2164,18 @@
         }
       ],
       "counts": {
-        "features": 5,
-        "claims": 34,
-        "tested": 30,
+        "features": 6,
+        "claims": 35,
+        "tested": 31,
         "use_cases": 4,
         "rules": 13,
         "enforced_rules": 10,
-        "capabilities": 11,
+        "capabilities": 12,
         "moments": 19
       },
       "evidence": {
         "claims": {
-          "guaranteed": 30,
+          "guaranteed": 31,
           "planned": 4
         },
         "modules": {}
@@ -3502,7 +3526,7 @@
       "kind_refs": [
         {
           "name": "feature",
-          "objects": 29
+          "objects": 30
         },
         {
           "name": "domain",
@@ -3787,11 +3811,11 @@
       "counts": {
         "capabilities": 12,
         "mcp_tools": 12,
-        "mcp_resources": 326,
+        "mcp_resources": 327,
         "http_routes": 12,
         "cli_paths": 11,
         "commands": 2,
-        "objects": 319,
+        "objects": 320,
         "rules": 5,
         "enforced_rules": 4,
         "docs": 3,
@@ -6392,7 +6416,9 @@
       ],
       "web_refs": [],
       "moments": [],
-      "backlinks": [],
+      "backlinks": [
+        "memory-benchmark"
+      ],
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
@@ -6669,6 +6695,128 @@
         "id": "coordination",
         "title": "Coordination",
         "route": "/domains/coordination/"
+      }
+    },
+    {
+      "id": "memory-benchmark",
+      "title": "Majordomus measured as agent memory, on public data, against published systems",
+      "short_title": "Memory benchmark",
+      "headline": "How Majordomus scores on xmemory's public memory datasets, beside independent baselines and the results xmemory published, every figure derived from recorded runs.",
+      "summary": "scripts/memory-bench.mjs replays the pinned xmemory datasets (end-to-end memory, Splitwise ledger) through Majordomus's knowledge layer and through independent baselines, answers with the published synthesis prompt and scores with the published judge; the report, the interactive page and the memory_benchmark capability (MCP, HTTP, OpenAPI) read only what the recorded runs produced, and published results are carried as published, never as measured.",
+      "status": "stable",
+      "weight": 48,
+      "featured": false,
+      "domain": "evidence",
+      "areas": [
+        "verification"
+      ],
+      "audiences": [],
+      "modules": [
+        "memory_benchmark"
+      ],
+      "commands": [],
+      "kinds": [],
+      "rules": [],
+      "docs": [
+        "docs/MEMORY-BENCHMARK.md"
+      ],
+      "adrs": [],
+      "claims": [
+        "memory-benchmark-reports-only-recorded-runs"
+      ],
+      "use_cases": [],
+      "cockpit": [],
+      "web": [],
+      "related": [
+        "economics",
+        "benchmarks",
+        "knowledge"
+      ],
+      "tags": [
+        "benchmark",
+        "memory",
+        "evidence"
+      ],
+      "route": "/features/memory-benchmark/",
+      "source": ".ai/repo/features/memory-benchmark.md",
+      "surfaces": {
+        "cli": false,
+        "api": true,
+        "mcp": true,
+        "cockpit": true,
+        "docs": true
+      },
+      "module_refs": [
+        {
+          "id": "memory_benchmark",
+          "title": "Memory benchmark",
+          "description": "How Majordomus scores on the public xmemory memory datasets (end-to-end memory, Splitwise ledger), beside independent baselines and the results xmemory published: every figure read from the report scripts/memory-bench.mjs derives from its recorded runs, none computed here, and published results carried as published, never as measured.",
+          "stability": "behaviorally_verified",
+          "source_path": "apps/majordomus-cli/src/capability/builtin/memory_benchmark.rs",
+          "capabilities": [
+            {
+              "id": "memory_benchmark.report",
+              "title": "The memory benchmark",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_memory_benchmark",
+              "resource": "majordomus://memory-benchmark",
+              "route": "GET /api/v1/memory-benchmark"
+            }
+          ]
+        }
+      ],
+      "command_refs": [],
+      "kind_refs": [],
+      "rule_refs": [],
+      "doc_refs": [
+        {
+          "path": "docs/MEMORY-BENCHMARK.md",
+          "title": "Memory benchmark"
+        }
+      ],
+      "adr_refs": [],
+      "claim_refs": [
+        {
+          "id": "memory-benchmark-reports-only-recorded-runs",
+          "claim": "The memory benchmark publishes no number a recorded run did not produce — its report is derived from the raw runs on the public xmemory datasets, a run made without a model is never counted, and a dataset not at the pinned commit is refused",
+          "status": "guaranteed",
+          "test": "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh"
+        }
+      ],
+      "use_case_refs": [],
+      "cockpit_refs": [],
+      "web_refs": [],
+      "moments": [],
+      "backlinks": [],
+      "counts": {
+        "capabilities": 1,
+        "mcp_tools": 1,
+        "mcp_resources": 1,
+        "http_routes": 1,
+        "cli_paths": 0,
+        "commands": 0,
+        "objects": 0,
+        "rules": 0,
+        "enforced_rules": 0,
+        "docs": 1,
+        "adrs": 0,
+        "claims": 1,
+        "use_cases": 0,
+        "moments": 0
+      },
+      "evidence": {
+        "claims": {
+          "guaranteed": 1
+        },
+        "modules": {
+          "behaviorally_verified": 1
+        }
+      },
+      "domain_ref": {
+        "id": "evidence",
+        "title": "Evidence",
+        "route": "/domains/evidence/"
       }
     },
     {
@@ -7900,6 +8048,7 @@
       ],
       "backlinks": [
         "continuity",
+        "memory-benchmark",
         "provenance"
       ],
       "counts": {
@@ -15708,7 +15857,8 @@
       ],
       "backlinks": [
         "ci",
-        "evidence"
+        "evidence",
+        "memory-benchmark"
       ],
       "counts": {
         "capabilities": 1,
@@ -16707,6 +16857,27 @@
         "claims": 7
       },
       {
+        "id": "memory-benchmark",
+        "label": "Memory benchmark",
+        "route": "/features/memory-benchmark/",
+        "status": "stable",
+        "surfaces": {
+          "cli": false,
+          "api": true,
+          "mcp": true,
+          "cockpit": true,
+          "docs": true
+        },
+        "exposed": [
+          "api",
+          "mcp",
+          "cockpit",
+          "docs"
+        ],
+        "proven": 1,
+        "claims": 1
+      },
+      {
         "id": "continuity",
         "label": "Continuity",
         "route": "/features/continuity/",
@@ -17418,6 +17589,13 @@
         ]
       },
       {
+        "id": "memory_benchmark",
+        "title": "Memory benchmark",
+        "features": [
+          "memory-benchmark"
+        ]
+      },
+      {
         "id": "mesh",
         "title": "Mesh",
         "features": [
@@ -17945,7 +18123,7 @@
       },
       {
         "id": "feature",
-        "title": "feature (29)",
+        "title": "feature (30)",
         "features": [
           "declare-once"
         ]
@@ -19026,17 +19204,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4277,
-    "builtin": 240,
-    "declarative": 4037,
-    "modules": 63,
-    "mcp_tools": 220,
-    "mcp_resources": 4095,
-    "http_routes": 224,
+    "capabilities": 4280,
+    "builtin": 241,
+    "declarative": 4039,
+    "modules": 64,
+    "mcp_tools": 221,
+    "mcp_resources": 4098,
+    "http_routes": 225,
     "cli_commands": 236,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4037,
+    "objects": 4039,
     "by_kind": {
       "adr": 172,
       "application": 5,
@@ -19051,7 +19229,7 @@
       "distribution-model": 1,
       "document": 365,
       "domain": 6,
-      "feature": 29,
+      "feature": 30,
       "gap": 6,
       "implementation": 55,
       "intent": 48,
@@ -19069,12 +19247,12 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 729,
+      "test": 730,
       "use-case": 50,
       "workspace": 1
     },
     "providers": 6,
-    "features": 28,
+    "features": 29,
     "domains": 6,
     "web_surfaces": 11
   },

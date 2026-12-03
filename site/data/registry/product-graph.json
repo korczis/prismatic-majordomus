@@ -440,6 +440,15 @@
       "status": "featured"
     },
     {
+      "id": "feature:memory-benchmark",
+      "kind": "feature",
+      "label": "Memory benchmark",
+      "summary": "scripts/memory-bench.mjs replays the pinned xmemory datasets (end-to-end memory, Splitwise ledger) through Majordomus's knowledge layer and through independent baselines, answers with the published synthesis prompt and scores with the published judge; the report, the interactive page and the memory_benchmark capability (MCP, HTTP, OpenAPI) read only what the recorded runs produced, and published results are carried as published, never as measured.",
+      "route": "/features/memory-benchmark/",
+      "source": ".ai/repo/features/memory-benchmark.md",
+      "status": "stable"
+    },
+    {
       "id": "feature:mesh",
       "kind": "feature",
       "label": "Mesh",
@@ -642,7 +651,7 @@
       "id": "kind:feature",
       "kind": "kind",
       "label": "feature",
-      "summary": "29 object(s) of the layer",
+      "summary": "30 object(s) of the layer",
       "source": "share/kinds.yaml"
     },
     {
@@ -1067,6 +1076,15 @@
       "route": "/registry/modules/mcp/",
       "source": "apps/majordomus-cli/src/capability/builtin/mcp.rs",
       "status": "experimental"
+    },
+    {
+      "id": "module:memory_benchmark",
+      "kind": "module",
+      "label": "memory_benchmark",
+      "summary": "Memory benchmark",
+      "route": "/registry/modules/memory-benchmark/",
+      "source": "apps/majordomus-cli/src/capability/builtin/memory_benchmark.rs",
+      "status": "behaviorally_verified"
     },
     {
       "id": "module:mesh",
@@ -2231,6 +2249,31 @@
     },
     {
       "source": "feature:knowledge",
+      "target": "surface:docs",
+      "kind": "exposed_through"
+    },
+    {
+      "source": "feature:memory-benchmark",
+      "target": "feature:benchmarks",
+      "kind": "related_to"
+    },
+    {
+      "source": "feature:memory-benchmark",
+      "target": "feature:economics",
+      "kind": "related_to"
+    },
+    {
+      "source": "feature:memory-benchmark",
+      "target": "feature:knowledge",
+      "kind": "related_to"
+    },
+    {
+      "source": "feature:memory-benchmark",
+      "target": "module:memory_benchmark",
+      "kind": "made_of"
+    },
+    {
+      "source": "feature:memory-benchmark",
       "target": "surface:docs",
       "kind": "exposed_through"
     },
@@ -3660,6 +3703,21 @@
       "kind": "exposed_through"
     },
     {
+      "source": "module:memory_benchmark",
+      "target": "surface:api",
+      "kind": "exposed_through"
+    },
+    {
+      "source": "module:memory_benchmark",
+      "target": "surface:cockpit",
+      "kind": "exposed_through"
+    },
+    {
+      "source": "module:memory_benchmark",
+      "target": "surface:mcp",
+      "kind": "exposed_through"
+    },
+    {
       "source": "module:mesh",
       "target": "surface:api",
       "kind": "exposed_through"
@@ -4126,8 +4184,8 @@
     }
   ],
   "metadata": {
-    "nodes": 155,
-    "edges": 558,
+    "nodes": 157,
+    "edges": 566,
     "acyclic": false,
     "truncated": false
   },

@@ -849,6 +849,13 @@
       "description": "Majordomus mcp: The MCP projection of this registry."
     },
     {
+      "name": "mj-memory-benchmark",
+      "path": ".claude/skills/mj-memory-benchmark/SKILL.md",
+      "kind": "domain",
+      "source": "module:memory_benchmark",
+      "description": "Majordomus memory benchmark: The memory benchmark."
+    },
+    {
       "name": "mj-mesh",
       "path": ".claude/skills/mj-mesh/SKILL.md",
       "kind": "domain",
@@ -1110,7 +1117,7 @@
   ],
   "claude_by_kind": {
     "command": 2,
-    "domain": 62,
+    "domain": 63,
     "skill": 10
   }
 }

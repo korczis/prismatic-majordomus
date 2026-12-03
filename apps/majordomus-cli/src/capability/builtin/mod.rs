@@ -69,6 +69,7 @@ pub mod knowledge_base;
 pub mod layout;
 pub mod lifecycle;
 pub mod mcp;
+pub(crate) mod memory_benchmark;
 pub(crate) mod mesh;
 pub(crate) mod models;
 pub(crate) mod monitor;
@@ -231,6 +232,7 @@ pub fn modules() -> Vec<ModuleDescriptor> {
         devcontext,
         artifacts,
         economics,
+        memory_benchmark,
         editors,
         environment,
         quality,

@@ -381,6 +381,13 @@
     {
       "document": "editors/domain",
       "format": "markdown",
+      "path": ".claude/skills/mj-memory-benchmark/SKILL.md",
+      "schema": null,
+      "source": "module:memory_benchmark"
+    },
+    {
+      "document": "editors/domain",
+      "format": "markdown",
       "path": ".claude/skills/mj-mesh/SKILL.md",
       "schema": null,
       "source": "module:mesh"
@@ -1119,6 +1126,13 @@
       "path": "docs/generated/modules/mcp.md",
       "schema": null,
       "source": "the `mcp` module of the canonical Majordomus capability registry"
+    },
+    {
+      "document": "modules/memory_benchmark",
+      "format": "markdown",
+      "path": "docs/generated/modules/memory_benchmark.md",
+      "schema": null,
+      "source": "the `memory_benchmark` module of the canonical Majordomus capability registry"
     },
     {
       "document": "modules/mesh",
@@ -2827,6 +2841,13 @@
       ],
       "id": "modules/mcp",
       "source": "the `mcp` module of the canonical Majordomus capability registry"
+    },
+    {
+      "formats": [
+        "markdown"
+      ],
+      "id": "modules/memory_benchmark",
+      "source": "the `memory_benchmark` module of the canonical Majordomus capability registry"
     },
     {
       "formats": [

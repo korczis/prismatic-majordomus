@@ -37,6 +37,8 @@ scripts/memory-bench.mjs report --check
 `test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh` runs both, then refuses an
 edited report, a directory that is not the dataset and an edited dataset, shows a fake run
 excluded, and drives the derived page in a real browser.
+`test/cases/4940_the_memory_benchmark_answers_over_mcp_from_its_report.sh` asks
+`majordomus_memory_benchmark` over MCP and holds its figures to the committed report.
 
 ## What it does not cover
 

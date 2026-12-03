@@ -108,6 +108,7 @@
     "op-lifecycle-recovery": "docs/api/lifecycle/",
     "op-lifecycle-runtime": "docs/api/lifecycle/",
     "op-mcp-projection": "docs/api/mcp/",
+    "op-memory_benchmark-report": "docs/api/memory-benchmark/",
     "op-mesh-beat": "docs/api/mesh/",
     "op-mesh-build_cache-env": "docs/api/mesh/",
     "op-mesh-build_cache-key": "docs/api/mesh/",
@@ -839,6 +840,8 @@
     "schema-McpToolEntry": "docs/api/mcp/",
     "schema-McpTransportEntry": "docs/api/mcp/",
     "schema-Measured": "docs/api/design/",
+    "schema-MemoryBenchmarkReport": "docs/api/memory-benchmark/",
+    "schema-MemoryBenchmarkResult": "docs/api/memory-benchmark/",
     "schema-MeshAuthorState": "docs/api/mesh/",
     "schema-MeshClaimBrief": "docs/api/mesh/",
     "schema-MeshClaimCounts": "docs/api/mesh/",
@@ -1423,6 +1426,7 @@
     "tag-layout": "docs/api/layout/",
     "tag-lifecycle": "docs/api/lifecycle/",
     "tag-mcp": "docs/api/mcp/",
+    "tag-memory_benchmark": "docs/api/memory-benchmark/",
     "tag-mesh": "docs/api/mesh/",
     "tag-models": "docs/api/models/",
     "tag-monitor": "docs/api/monitor/",
@@ -1453,9 +1457,9 @@
   },
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
-    "operations": 224,
-    "schemas": 1164,
-    "tags": 62
+    "operations": 225,
+    "schemas": 1166,
+    "tags": 63
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
   "errors": [
@@ -1659,6 +1663,7 @@
     "lifecycle.recovery": "lifecycle",
     "lifecycle.runtime": "lifecycle",
     "mcp.projection": "mcp",
+    "memory_benchmark.report": "memory-benchmark",
     "mesh.beat": "mesh",
     "mesh.build_cache.env": "mesh",
     "mesh.build_cache.key": "mesh",
@@ -2394,6 +2399,8 @@
     "McpToolEntry": "mcp",
     "McpTransportEntry": "mcp",
     "Measured": "design",
+    "MemoryBenchmarkReport": "memory-benchmark",
+    "MemoryBenchmarkResult": "memory-benchmark",
     "MeshAuthorState": "mesh",
     "MeshClaimBrief": "mesh",
     "MeshClaimCounts": "mesh",
@@ -22555,6 +22562,7 @@
         "lifecycle.runtime",
         "health.live",
         "mcp.projection",
+        "memory_benchmark.report",
         "mesh.status",
         "mesh.beat",
         "mesh.build_cache.env",
@@ -37121,6 +37129,220 @@
       "used_by": [],
       "used_by_schemas": [
         "ContrastReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The memory benchmark, as its derived report states it.",
+      "home": "memory-benchmark",
+      "is_enum": false,
+      "name": "MemoryBenchmarkReport",
+      "properties": [
+        {
+          "description": "Whether a report is recorded here.",
+          "name": "present",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "What the answer rests on, or why there is none.",
+          "name": "statement",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The report read, relative to the repository root.",
+          "name": "path",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The dataset commit the runs replayed.",
+          "name": "dataset_commit",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The commits the runner ran at.",
+          "name": "source_commits",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "The current methodology version, which a new run follows; recorded runs may have\nfollowed earlier ones (`run_methodology_versions`).",
+          "name": "methodology_version",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "The methodology versions the recorded runs followed, ascending; `null` for a run that\nstated none.",
+          "name": "run_methodology_versions",
+          "refs": [],
+          "required": true,
+          "type": "array of integer | null"
+        },
+        {
+          "description": "Every selected result.",
+          "name": "results",
+          "refs": [
+            "MemoryBenchmarkResult"
+          ],
+          "required": true,
+          "type": "array of MemoryBenchmarkResult"
+        },
+        {
+          "description": "The results xmemory published, carried with their source and never as measured here.",
+          "name": "published",
+          "refs": [],
+          "required": true,
+          "type": "array of any"
+        },
+        {
+          "description": "The failed reads of the selected results, when asked for; each names its suite and\nadapter.",
+          "name": "failures",
+          "refs": [],
+          "required": true,
+          "type": "array of any"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "memory_benchmark.report"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One adapter on one suite, as the report states it.",
+      "home": "memory-benchmark",
+      "is_enum": false,
+      "name": "MemoryBenchmarkResult",
+      "properties": [
+        {
+          "description": "The suite: `end_to_end` or `splitwise`.",
+          "name": "suite",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The adapter's name.",
+          "name": "adapter",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "`majordomus` for Majordomus's own adapters, `baseline` for the others.",
+          "name": "kind",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "How many recorded runs the figures pool.",
+          "name": "runs",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "The compatible micro F1, mean over runs.",
+          "name": "f1_mean",
+          "refs": [],
+          "required": false,
+          "type": "number | null"
+        },
+        {
+          "description": "Its standard deviation over runs.",
+          "name": "f1_stddev",
+          "refs": [],
+          "required": false,
+          "type": "number | null"
+        },
+        {
+          "description": "Reads the judge scored with precision and recall 1, mean over runs.",
+          "name": "accuracy_mean",
+          "refs": [],
+          "required": false,
+          "type": "number | null"
+        },
+        {
+          "description": "Normalised literal equality over every pooled read.",
+          "name": "strict_accuracy",
+          "refs": [],
+          "required": false,
+          "type": "number | null"
+        },
+        {
+          "description": "Reads with at least one false positive over every pooled read.",
+          "name": "hallucination_rate",
+          "refs": [],
+          "required": false,
+          "type": "number | null"
+        },
+        {
+          "description": "Read latency (retrieval plus synthesis), median, in milliseconds.",
+          "name": "read_p50_ms",
+          "refs": [],
+          "required": false,
+          "type": "number | null"
+        },
+        {
+          "description": "Read latency, 95th percentile, in milliseconds.",
+          "name": "read_p95_ms",
+          "refs": [],
+          "required": false,
+          "type": "number | null"
+        },
+        {
+          "description": "What the system under test spent per correct answer, in US dollars.",
+          "name": "cost_per_correct_usd",
+          "refs": [],
+          "required": false,
+          "type": "number | null"
+        },
+        {
+          "description": "Reads failed in at least half the runs.",
+          "name": "failed_reads",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "Those failures by class.",
+          "name": "taxonomy",
+          "refs": [],
+          "required": true,
+          "type": "map of integer (uint64)"
+        },
+        {
+          "description": "The methodology version this result's runs followed; runs of different versions are\nnever pooled into one result.",
+          "name": "methodology_version",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "The parts of the suite the methodology reports apart (a design half and a held-out\nhalf), as the report states them; empty when the runs' version declares none.",
+          "name": "partitions",
+          "refs": [],
+          "required": true,
+          "type": "array of any"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "MemoryBenchmarkReport"
       ],
       "values": [],
       "variants": []
@@ -75928,6 +76150,107 @@
         }
       ],
       "slug": "mcp"
+    },
+    {
+      "description": "How Majordomus scores on the public xmemory memory datasets (end-to-end memory, Splitwise ledger), beside independent baselines and the results xmemory published: every figure read from the report scripts/memory-bench.mjs derives from its recorded runs, none computed here, and published results carried as published, never as measured.",
+      "name": "memory_benchmark",
+      "operations": [
+        {
+          "benchmark": "required",
+          "benchmark_reason": "",
+          "body_examples": [],
+          "body_schema": "",
+          "cache": "process",
+          "cache_detail": "max_entries=8, ttl_seconds=5",
+          "cli": "",
+          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/memory-benchmark?suite=end_to_end&adapter=majordomus-terms&failures=true\"",
+          "description": "Every measured adapter on every suite with its compatible micro F1 (mean and deviation over runs), accuracy, strict accuracy, hallucination rate, read latency p50 and p95, cost per correct answer and failure classes; the dataset and runner commits; the results xmemory published, labelled as such; and, when asked, every failed read with its question, label, answer and the writes retrieval handed over. A repository with no recorded report is answered with `present: false` and the reason.",
+          "home": "memory-benchmark",
+          "id": "memory_benchmark.report",
+          "kind": "query",
+          "mcp_resource": {
+            "name": "memory-benchmark",
+            "uri": "majordomus://memory-benchmark"
+          },
+          "mcp_tool": "majordomus_memory_benchmark",
+          "method": "GET",
+          "parameters": [
+            {
+              "description": "Only this suite (`end_to_end`, `splitwise`).",
+              "examples": [
+                {
+                  "case": "narrowed",
+                  "value": "\"end_to_end\""
+                }
+              ],
+              "name": "suite",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "description": "Only this adapter (`majordomus-terms`, `bm25`, `full-history`, ...).",
+              "examples": [
+                {
+                  "case": "narrowed",
+                  "value": "\"majordomus-terms\""
+                }
+              ],
+              "name": "adapter",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "description": "Include every failed read of the selected results.",
+              "examples": [
+                {
+                  "case": "narrowed",
+                  "value": "true"
+                }
+              ],
+              "name": "failures",
+              "required": false,
+              "type": "boolean"
+            }
+          ],
+          "path": "/api/v1/memory-benchmark",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::memory_benchmark",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "The memory benchmark: the result.",
+              "schema": "MemoryBenchmarkReport",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "MemoryBenchmarkReport",
+          "stability": "behaviorally_verified",
+          "summary": "The memory benchmark"
+        }
+      ],
+      "slug": "memory-benchmark"
     },
     {
       "description": "The mesh of this process: discovery — authenticated observations of other running Majordomus instances in one registry — and cooperation — authenticated links to trusted runtimes of the same repository, replicating sessions, claims, handovers and reviews through one journal every runtime folds into the same state. Discovery grants nothing; a link is admitted per peer, and nothing a peer sends executes anything here.",

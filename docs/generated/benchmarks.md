@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 240 | 189 | 0 | 51 |
-| http | 224 | 187 | 0 | 37 |
-| mcp | 220 | 184 | 0 | 36 |
+| direct | 241 | 190 | 0 | 51 |
+| http | 225 | 188 | 0 | 37 |
+| mcp | 221 | 185 | 0 | 36 |
 | system | 14 | 14 | 0 | 0 |
-| total | 698 | 574 | 0 | 124 |
+| total | 701 | 577 | 0 | 124 |
 
 ## Capabilities
 
@@ -134,6 +134,7 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `lifecycle.recovery` | lifecycle | query | process, 2 entries, 2s | covered | covered | covered | `default` |
 | `lifecycle.runtime` | lifecycle | query | process, 2 entries, 2s | covered | covered | covered | `default` |
 | `mcp.projection` | mcp | query | — | covered | covered | covered | `every-tool`, `writers` |
+| `memory_benchmark.report` | memory_benchmark | query | process, 8 entries, 5s | covered | covered | covered | `default`, `narrowed` |
 | `mesh.beat` | mesh | command | — | waived | waived | waived | — |
 | `mesh.build_cache.ensure` | mesh | command | — | waived | — | — | — |
 | `mesh.build_cache.env` | mesh | query | — | waived | waived | waived | — |

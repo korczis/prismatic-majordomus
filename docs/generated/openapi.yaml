@@ -91,6 +91,8 @@ tags:
     description: "The episode lifecycle as an operator sees it: every open episode of this checkout's store rather than only the one the pointer follows, the episodes that can no longer close themselves, the commit this process is answering about against the commit the repository is on, what each provider's adapter declares it can do, and the tracked records a clone receives. Read from the local half of the layer and from the index; written by nothing here."
   - name: mcp
     description: "The MCP projection of this registry, described as one typed value: who answers `initialize` and with which protocol versions, the transports and how many sessions each holds, what of the protocol is served and what is not, every tool with the effect and the hints its annotations are derived from, the tools that write the repository, the resources, and where each declared client's configuration stands in this repository. Nothing in it is a list of its own: the tools are the registry's, the effect is the capability's classification, the clients are the distribution's providers."
+  - name: memory_benchmark
+    description: "How Majordomus scores on the public xmemory memory datasets (end-to-end memory, Splitwise ledger), beside independent baselines and the results xmemory published: every figure read from the report scripts/memory-bench.mjs derives from its recorded runs, none computed here, and published results carried as published, never as measured."
   - name: mesh
     description: "The mesh of this process: discovery — authenticated observations of other running Majordomus instances in one registry — and cooperation — authenticated links to trusted runtimes of the same repository, replicating sessions, claims, handovers and reviews through one journal every runtime folds into the same state. Discovery grants nothing; a link is admitted per peer, and nothing a peer sends executes anything here."
   - name: models
@@ -6812,6 +6814,90 @@ paths:
         resource:
           uri: majordomus://mcp
           name: mcp
+  "/api/v1/memory-benchmark":
+    get:
+      operationId: memory_benchmark.report
+      summary: The memory benchmark
+      description: "Every measured adapter on every suite with its compatible micro F1 (mean and deviation over runs), accuracy, strict accuracy, hallucination rate, read latency p50 and p95, cost per correct answer and failure classes; the dataset and runner commits; the results xmemory published, labelled as such; and, when asked, every failed read with its question, label, answer and the writes retrieval handed over. A repository with no recorded report is answered with `present: false` and the reason."
+      tags:
+        - memory_benchmark
+      parameters:
+        - name: suite
+          in: query
+          required: false
+          schema:
+            type: string
+          description: "Only this suite (`end_to_end`, `splitwise`)."
+          examples:
+            narrowed:
+              value: end_to_end
+        - name: adapter
+          in: query
+          required: false
+          schema:
+            type: string
+          description: "Only this adapter (`majordomus-terms`, `bm25`, `full-history`, ...)."
+          examples:
+            narrowed:
+              value: majordomus-terms
+        - name: failures
+          in: query
+          required: false
+          schema:
+            type: boolean
+          description: Include every failed read of the selected results.
+          examples:
+            narrowed:
+              value: true
+      responses:
+        "200":
+          description: "The memory benchmark: the result."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/MemoryBenchmarkReport"
+        "400":
+          description: "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "404":
+          description: "`not_found`: The input names something the repository does not hold."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "500":
+          description: "`internal`: The capability failed for a reason of its own; the message names it."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        default:
+          description: "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+      x-majordomus-id: memory_benchmark.report
+      x-majordomus-kind: query
+      x-majordomus-stability: behaviorally_verified
+      x-majordomus-provenance:
+        source: builtin
+        module: majordomus_cli::capability::builtin::memory_benchmark
+      x-majordomus-benchmark:
+        policy: required
+      x-majordomus-cache:
+        policy: process
+        max_entries: 8
+        ttl_seconds: 5
+      x-majordomus-effect: read
+      x-majordomus-mcp:
+        tool: majordomus_memory_benchmark
+        resource:
+          uri: majordomus://memory-benchmark
+          name: memory-benchmark
   "/api/v1/mesh":
     get:
       operationId: mesh.status
@@ -33913,6 +33999,164 @@ components:
         - enforced
         - seen
       description: "One measured pair: a foreground on a ground, in one theme."
+    MemoryBenchmarkReport:
+      type: object
+      properties:
+        present:
+          type: boolean
+          description: Whether a report is recorded here.
+        statement:
+          type: string
+          description: "What the answer rests on, or why there is none."
+        path:
+          type: string
+          description: "The report read, relative to the repository root."
+        dataset_commit:
+          type:
+            - string
+            - "null"
+          description: The dataset commit the runs replayed.
+        source_commits:
+          type: array
+          items:
+            type: string
+          description: The commits the runner ran at.
+        methodology_version:
+          type:
+            - integer
+            - "null"
+          format: uint64
+          minimum: 0
+          description: "The current methodology version, which a new run follows; recorded runs may have\nfollowed earlier ones (`run_methodology_versions`)."
+        run_methodology_versions:
+          type: array
+          items:
+            type:
+              - integer
+              - "null"
+            format: uint64
+            minimum: 0
+          description: "The methodology versions the recorded runs followed, ascending; `null` for a run that\nstated none."
+        results:
+          type: array
+          items:
+            "$ref": "#/components/schemas/MemoryBenchmarkResult"
+          description: Every selected result.
+        published:
+          type: array
+          items: true
+          description: "The results xmemory published, carried with their source and never as measured here."
+        failures:
+          type: array
+          items: true
+          description: "The failed reads of the selected results, when asked for; each names its suite and\nadapter."
+      required:
+        - present
+        - statement
+        - path
+        - source_commits
+        - run_methodology_versions
+        - results
+        - published
+        - failures
+      description: "The memory benchmark, as its derived report states it."
+    MemoryBenchmarkResult:
+      type: object
+      properties:
+        suite:
+          type: string
+          description: "The suite: `end_to_end` or `splitwise`."
+        adapter:
+          type: string
+          description: "The adapter's name."
+        kind:
+          type: string
+          description: "`majordomus` for Majordomus's own adapters, `baseline` for the others."
+        runs:
+          type: integer
+          format: uint64
+          minimum: 0
+          description: How many recorded runs the figures pool.
+        f1_mean:
+          type:
+            - number
+            - "null"
+          format: double
+          description: "The compatible micro F1, mean over runs."
+        f1_stddev:
+          type:
+            - number
+            - "null"
+          format: double
+          description: Its standard deviation over runs.
+        accuracy_mean:
+          type:
+            - number
+            - "null"
+          format: double
+          description: "Reads the judge scored with precision and recall 1, mean over runs."
+        strict_accuracy:
+          type:
+            - number
+            - "null"
+          format: double
+          description: Normalised literal equality over every pooled read.
+        hallucination_rate:
+          type:
+            - number
+            - "null"
+          format: double
+          description: Reads with at least one false positive over every pooled read.
+        read_p50_ms:
+          type:
+            - number
+            - "null"
+          format: double
+          description: "Read latency (retrieval plus synthesis), median, in milliseconds."
+        read_p95_ms:
+          type:
+            - number
+            - "null"
+          format: double
+          description: "Read latency, 95th percentile, in milliseconds."
+        cost_per_correct_usd:
+          type:
+            - number
+            - "null"
+          format: double
+          description: "What the system under test spent per correct answer, in US dollars."
+        failed_reads:
+          type: integer
+          format: uint64
+          minimum: 0
+          description: Reads failed in at least half the runs.
+        taxonomy:
+          type: object
+          additionalProperties:
+            type: integer
+            format: uint64
+            minimum: 0
+          description: Those failures by class.
+        methodology_version:
+          type:
+            - integer
+            - "null"
+          format: uint64
+          minimum: 0
+          description: "The methodology version this result's runs followed; runs of different versions are\nnever pooled into one result."
+        partitions:
+          type: array
+          items: true
+          description: "The parts of the suite the methodology reports apart (a design half and a held-out\nhalf), as the report states them; empty when the runs' version declares none."
+      required:
+        - suite
+        - adapter
+        - kind
+        - runs
+        - failed_reads
+        - taxonomy
+        - partitions
+      description: "One adapter on one suite, as the report states it."
     MeshAuthorState:
       oneOf:
         - type: string

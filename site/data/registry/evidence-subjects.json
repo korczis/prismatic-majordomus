@@ -619,6 +619,11 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:memory_benchmark.report",
+      "path": "/evidence/capabilities/memory-benchmark-report/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:mesh.beat",
       "path": "/evidence/capabilities/mesh-beat/"
     },
@@ -3914,6 +3919,11 @@
     },
     {
       "kind": "feature",
+      "subject": "feature:memory-benchmark",
+      "path": "/evidence/features/memory-benchmark/"
+    },
+    {
+      "kind": "feature",
       "subject": "feature:mesh",
       "path": "/evidence/features/mesh/"
     },
@@ -5590,6 +5600,16 @@
       "kind": "capability",
       "id": "mcp.projection",
       "page": "/evidence/capabilities/mcp-projection/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:memory_benchmark.report": {
+      "kind": "capability",
+      "id": "memory_benchmark.report",
+      "page": "/evidence/capabilities/memory-benchmark-report/",
       "programs": [],
       "members": [],
       "routes": [],
@@ -21189,6 +21209,19 @@
       "mechanisms": [],
       "findings": []
     },
+    "feature:memory-benchmark": {
+      "kind": "feature",
+      "id": "memory-benchmark",
+      "status": "stable",
+      "page": "/evidence/features/memory-benchmark/",
+      "programs": [],
+      "members": [
+        "claim:memory-benchmark-reports-only-recorded-runs"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "feature:mesh": {
       "kind": "feature",
       "id": "mesh",
@@ -22677,6 +22710,18 @@
       "programs": [],
       "members": [
         "capability:mcp.projection"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_memory_benchmark": {
+      "kind": "mcp",
+      "id": "majordomus_memory_benchmark",
+      "alias_of": "capability:memory_benchmark.report",
+      "programs": [],
+      "members": [
+        "capability:memory_benchmark.report"
       ],
       "routes": [],
       "mechanisms": [],
@@ -31229,6 +31274,7 @@
     "suite:47_mutation",
     "suite:48_roadmap_graph",
     "suite:491_the_mesh_is_on_here",
+    "suite:4940_the_memory_benchmark_answers_over_mcp_from_its_report",
     "suite:501_verdict_words_are_status_words",
     "suite:503_every_use_case_has_a_feature",
     "suite:504_public_text_is_redacted_once",

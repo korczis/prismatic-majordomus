@@ -6,20 +6,20 @@ generated: "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the benchmark proje
 generator: majordomus-cli 1.5.0
 coverage:
   - scope: direct
-    required: 240
-    covered: 189
+    required: 241
+    covered: 190
     missing: 0
     waived: 51
     inapplicable: 0
   - scope: http
-    required: 224
-    covered: 187
+    required: 225
+    covered: 188
     missing: 0
     waived: 37
     inapplicable: 0
   - scope: mcp
-    required: 220
-    covered: 184
+    required: 221
+    covered: 185
     missing: 0
     waived: 36
     inapplicable: 0
@@ -30,8 +30,8 @@ coverage:
     waived: 0
     inapplicable: 0
   - scope: total
-    required: 698
-    covered: 574
+    required: 701
+    covered: 577
     missing: 0
     waived: 124
     inapplicable: 0
@@ -1091,6 +1091,16 @@ capabilities:
     cases:
       - every-tool
       - writers
+  - id: memory_benchmark.report
+    module: memory_benchmark
+    kind: query
+    cache: "process, 8 entries, 5s"
+    direct: covered
+    mcp: covered
+    http: covered
+    cases:
+      - default
+      - narrowed
   - id: mesh.beat
     module: mesh
     kind: command
