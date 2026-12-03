@@ -196,7 +196,30 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </ul>
 <p>Každý propojený runtime skládá stejné události do stejného stavu a vypisuje stejný digest. Runtime, který přestane tlouct — zabitý, spadlý, odříznutý — vyprší na svých peerech v rámci deklarované expirace, jeho claimy přestanou vylučovat, a když se vrátí, znovu se připojí jako tentýž runtime. <code>majordomus mesh peers</code>, <code>mesh state</code>, <code>mesh verify</code>, <code>/api/v1/mesh/*</code>, nástroje MCP a stránka Mesh v Cockpitu ukazují stroje, runtimy, relace, claimy, spojení a proč bylo cokoli odmítnuto.</p>
 <h2 id="what-it-does-not-do"><a class="zola-anchor" href="#what-it-does-not-do" aria-label="Odkaz na kotvu: what-it-does-not-do">Co nedělá</a></h2>
-<p>Nevěří síti: zjišťování nachází kandidáty a nic nepřiznává, spojení vyžaduje stejný repozitář, kompatibilní protokol a důvěryhodný klíč a nic, co peer pošle, nic nespouští. Není to silně konzistentní zámková služba — při rozdělení sítě si obě strany mohou nárokovat stejný rozsah a konflikt se po opětovném spojení pojmenuje s jedním vítězem. Nešifruje: spojení patří do privátní sítě nebo overlaye jako tailnet. Nepřekračuje WAN, neprochází NAT a nekopíruje zdrojové soubory — kód vlastní git; mesh nese to, co lidé a agenti říkají o své práci. A nic neodesílá, dokud osoba necommitne <code>enabled: true</code> a nevypíše klíče, kterým důvěřuje.</p>
+<p>It does not trust the network: discovery finds candidates and grants nothing, a link needs
+the same repository, a compatible protocol and a trusted key, and nothing a peer sends
+executes anything. It is not a strongly consistent lock service — during a partition both
+sides may claim the same scope, and the conflict is named with one winner after healing.
+It encrypts only what goes to an <code>https://</code> endpoint: a hub or seed declared that way is
+reached over TLS with its certificate verified, and cleartext to a public address is
+refused, so every other link belongs on a private network or an overlay such as a tailnet.
+It does not traverse NAT by itself and does not copy source files — git owns the code; the
+mesh carries what people and agents say about their work. And it sends nothing until a
+person commits <code>enabled: true</code> and lists the keys to trust.</p>
+<h2 id="the-hosted-hub"><a class="zola-anchor" href="#the-hosted-hub" aria-label="Anchor link for: the-hosted-hub">The hosted hub</a></h2>
+<p>One hub is public: <code>https://prismatic-majordomus.gigalixirapp.com</code>, a server of this
+repository on one free Gigalixir instance (ADR 0220). Its node key comes from a platform
+secret, so it is the same key across restarts and deploys, and the mesh declaration lists
+that key and that URL. A node that can reach nothing else on another network registers
+with it and links to it over TLS. Linked runtimes relay the signed journal, so two machines
+with no path between them see each other's sessions and claims through the hub. The hub
+cannot forge or alter those events, because each one is signed by the machine that wrote it.</p>
+<p>It is optional and never a dependency. It is one instance on a free tier that can restart
+it, so a node that cannot reach it backs off as from any hub and keeps every other path. A
+caller the mesh does not trust reads the hub's liveness and its repository, never the mesh.
+An MCP session such a caller opens is never signed into the journal. Its remaining limits
+(connection caps, a hub-only role, no dials to private or metadata addresses, a journal
+byte budget) are tracked work, not guarantees.</p>
 </article>
     <section id="how" class="mt-12 scroll-mt-24" aria-labelledby="how-h">
       <h2 id="how-h" class="text-xl font-semibold tracking-tight text-heading">Princip</h2>
@@ -779,7 +802,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
   </div><aside class="min-w-0 lg:sticky lg:top-24 lg:self-start">
     <nav aria-label="Na této stránce" class="hidden lg:block">
       <h2 class="text-sm font-semibold uppercase tracking-wide text-body-subtle">Na této stránce</h2>
-      <ul class="mt-3 space-y-1 border-s border-default text-sm"><li><a href="#what-it-does" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">Co dělá</a></li><li><a href="#what-it-does-not-do" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">Co nedělá</a></li><li><a href="#how" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">Princip</a></li>
+      <ul class="mt-3 space-y-1 border-s border-default text-sm"><li><a href="#what-it-does" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">Co dělá</a></li><li><a href="#what-it-does-not-do" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">Co nedělá</a></li><li><a href="#the-hosted-hub" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">The hosted hub</a></li><li><a href="#how" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">Princip</a></li>
         <li><a href="#relationships" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">Kde se nachází</a></li><li><a href="#interfaces" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">Rozhraní</a></li>
         <li><a href="#evidence" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">Důkazy</a></li><li><a href="#usage" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">Použití</a></li>
         <li><a href="#provenance" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">Odkud tato stránka pochází</a></li><li><a href="#related" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">Související funkce</a></li>
@@ -844,16 +867,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/c3906241b2f3eb2c663a8c1747a85d62f84381f3/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/c3906241b2f3eb2c663a8c1747a85d62f84381f3/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/c3906241b2f3eb2c663a8c1747a85d62f84381f3/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/c18a071e44b378ab05ff20a330b6275ac499b47a/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/c18a071e44b378ab05ff20a330b6275ac499b47a/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/c18a071e44b378ab05ff20a330b6275ac499b47a/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.4.0">v1.4.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/c3906241b2f3eb2c663a8c1747a85d62f84381f3" class="font-mono underline">c390624</a> · inputs <span class="font-mono">abfd2821a2b9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.4.0">v1.4.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/c18a071e44b378ab05ff20a330b6275ac499b47a" class="font-mono underline">c18a071</a> · inputs <span class="font-mono">392df870eaa5</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>
