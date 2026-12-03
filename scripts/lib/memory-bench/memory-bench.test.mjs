@@ -553,10 +553,12 @@ test('the page states only what the report derives, and escapes what it embeds',
     && [c.a, c.b].includes(bestMajordomus(rep, 'end_to_end').label)
     && [c.a, c.b].some((l) => l.startsWith('full-history')));
   const shown = pairOf(report, h);
-  assert.equal(shown.accuracy.excludes_zero, false, 'the recorded report covers zero');
+  assert.equal(shown.f1.excludes_zero, false, 'the recorded report covers zero');
   assert.match(h.finding, /which is no measured loss \(the paired interval covers zero\)\. 64.% of its reads fit the budget whole\./);
   const lossy = structuredClone(report);
   pairOf(lossy, h).accuracy.excludes_zero = true;
+  assert.doesNotMatch(headline(lossy).finding, /a measured loss/, 'accuracy does not judge an F1 gap');
+  pairOf(lossy, h).f1.excludes_zero = true;
   assert.match(headline(lossy).finding, /a measured loss \(paired interval excludes zero\), in what retrieval hands over\./);
   const unpaired = structuredClone(report);
   unpaired.paired.comparisons = unpaired.paired.comparisons.filter((c) => c !== pairOf(unpaired, h));
@@ -566,6 +568,11 @@ test('the page states only what the report derives, and escapes what it embeds',
   const noPaired = structuredClone(report);
   delete noPaired.paired;
   assert.match(headline(noPaired).finding, /no paired comparison/);
+  // no ceiling of the headline's own version: no ceiling sentence, never another version's
+  const noCeiling = structuredClone(report);
+  noCeiling.results = noCeiling.results.filter((r) => !(r.suite === 'end_to_end'
+    && r.adapter.name === 'full-history' && r.methodology_version === bestMajordomus(noCeiling, 'end_to_end').methodology_version));
+  assert.equal(headline(noCeiling).finding, 'Run the suite to measure it.');
   // the headline result itself (the same adapter may also have an older version's row)
   const eb = bestMajordomus(errored, 'end_to_end');
   eb.budget = { tokens: 1, mean_used: 1, fits_budget_share: 1, rungs: {} };

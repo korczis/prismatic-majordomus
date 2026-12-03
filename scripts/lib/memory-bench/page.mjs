@@ -82,8 +82,8 @@ export function headline(report) {
   const sw = bySuite(report, 'splitwise').filter((r) => r.adapter.name === adapter && !wholeHistory(r))
     .sort((a, b) => byCodeUnit(latest(b), latest(a)))[0] ?? null;
   const ceilings = bySuite(report, 'end_to_end').filter((r) => r.adapter.name === 'full-history');
-  const ceiling = ceilings.find((r) => r.methodology_version === e2e?.methodology_version)
-    ?? ceilings[0];
+  // the ceiling of the same version only: no ceiling means no ceiling sentence
+  const ceiling = ceilings.find((r) => r.methodology_version === e2e?.methodology_version);
   const f1 = e2e?.f1.mean ?? null;
   const title = e2e
     ? `Majordomus scores ${pct(f1)} F1 on the xmemory end-to-end memory benchmark`
@@ -93,7 +93,8 @@ export function headline(report) {
   if (e2e && ceiling) {
     const pair = (report.paired?.comparisons ?? []).find((c) => c.suite === 'end_to_end'
       && [c.a, c.b].includes(e2e.label) && [c.a, c.b].includes(ceiling.label));
-    const measured = pair?.accuracy?.excludes_zero === true;
+    // the gap is stated in F1, so the paired F1 difference judges it
+    const measured = pair?.f1?.excludes_zero === true;
     const fits = e2e.budget?.fits_budget_share;
     const whole = fits ? ` ${pct(fits, 0)} of its reads fit the budget whole.` : '';
     finding = `${adapter}, ${e2e.run_count} run(s). The full-history ceiling under the same synthesis and judge reaches ${pct(ceiling.f1.mean)}, ${gap.toFixed(2)} points higher`
