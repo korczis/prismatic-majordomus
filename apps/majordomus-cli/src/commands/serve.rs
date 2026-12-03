@@ -71,6 +71,11 @@ pub(crate) fn discover(args: &RepoArgs) -> Result<Repository> {
 
 /// Run `majordomus serve`.
 pub fn run(args: ServeArgs) -> Result<u8> {
+    // the hub's seed leaves the environment before anything else runs: before discovery spawns
+    // git and before any thread starts, so that no child of this process inherits it (I4935)
+    if let Some(name) = args.node_seed_env.as_deref() {
+        let _ = crate::shared::take_node_seed(name);
+    }
     let repo = discover(&args.repo)?;
     let layer = layer_args(&args.repo)?;
     match &args.command {

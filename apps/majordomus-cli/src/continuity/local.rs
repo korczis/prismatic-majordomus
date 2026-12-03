@@ -428,6 +428,15 @@ pub fn carry_decisions(
 /// says it holds a credential, with a value long enough to be one. A publication refuses a
 /// record carrying any of them, whatever shape they have.
 pub fn secret_environment() -> Vec<String> {
+    std::env::vars()
+        .filter(|(k, v)| is_secret_variable(k, v))
+        .map(|(_, v)| v)
+        .collect()
+}
+
+/// Whether the variable `name` holding `value` holds a credential: its name carries a mark of
+/// one, a node seed among them (I4935), and its value is long enough to be one.
+pub fn is_secret_variable(name: &str, value: &str) -> bool {
     const MARKS: &[&str] = &[
         "TOKEN",
         "SECRET",
@@ -439,19 +448,27 @@ pub fn secret_environment() -> Vec<String> {
         "CREDENTIAL",
         "ACCESS_KEY",
         "AUTH",
+        "SEED",
     ];
-    std::env::vars()
-        .filter(|(k, v)| {
-            let k = k.to_ascii_uppercase();
-            v.len() >= 8 && MARKS.iter().any(|m| k.contains(m))
-        })
-        .map(|(_, v)| v)
-        .collect()
+    let name = name.to_ascii_uppercase();
+    value.len() >= 8 && MARKS.iter().any(|m| name.contains(m))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A node seed is a secret by its variable's name, as every credential is; a short value
+    /// and an unmarked name are not (I4935).
+    #[test]
+    fn a_seed_variable_is_a_secret() {
+        let seed = "ab".repeat(32);
+        assert!(is_secret_variable("MAJORDOMUS_MESH_NODE_SEED", &seed));
+        assert!(is_secret_variable("node_seed", &seed), "whatever its case");
+        assert!(is_secret_variable("GITHUB_TOKEN", &seed));
+        assert!(!is_secret_variable("MAJORDOMUS_MESH_NODE_SEED", "short"));
+        assert!(!is_secret_variable("MAJORDOMUS_MESH_NODE", &seed));
+    }
 
     #[test]
     fn the_templates_commented_example_is_not_a_decision() {
