@@ -159,6 +159,26 @@ knowledge layer that hold independently of any score, each checkable in a scratc
     with no errored read, against 22.8% and 26.8% for bm25 at the
     same budget and 92.8% for full history: a balance needs every expense of the ledger, and no
     selection by words returns all of them.
+13. **Under methodology 3 a cheaper record makes small stores fit.** At build 25d38ef03537 a
+    title is charged once, so the end-to-end stores shrink: `majordomus-recall-512` fit the whole
+    store on every read (97.02% F1 is the full-history ceiling by size and never the headline)
+    and `majordomus-recall-256` on 64% of reads (95.68% ± 0.91 F1, against 89.14% with 35% under
+    version 2). End-to-end at 256 tokens is therefore mostly whole history. Its paired lead over
+    bm25@256 (18.0 points of accuracy, interval excluding zero) is partly the `fill` rung, which
+    the bm25@N baselines do not have: they hand over only writes with a positive score (96 of 256
+    tokens used on average). On Splitwise no store fits the 256 budget, and the 512 budget fits
+    the whole store on 6% of reads. Accuracy with errors counted wrong is 55.2% and 61.2% against 10.4% and 44.4% for bm25 at the
+    same budgets, every interval excluding zero; the design half reads 54.4% and 60.8%, the weakly
+    held-out half 56.0% and 61.6%. By question form, read after the runs, a lookup is right 95% of
+    the time at both budgets, a count 42% and 55%, and a balance 2% and 6%: a balance still needs
+    the whole ledger, which only the 1024 budget holds (98%). The full-history ceiling of version 3
+    is 96.74% F1 end-to-end and 91.6% accuracy on Splitwise: end-to-end, recall-256 is not
+    measurably below it (1.5 points, interval covering zero); on Splitwise recall-256 and
+    recall-512 stay 36.4 and 30.4 points below it, and bm25@1024 (65.2%) is not measurably apart
+    from recall-512, though it is allowed twice the budget. The one comparison in which a native
+    adapter is measurably worse, recall-256 against bm25@1024 on Splitwise (10.0 points, interval
+    6.0 to 14.4), is at unequal budgets: a real loss of the 256 budget, not a like-for-like
+    comparison of retrieval.
 
 ## Reproduce it
 
@@ -178,7 +198,13 @@ scripts/memory-bench.mjs page --out report.html      # the same report as one in
 beside the published systems (hatched, labelled as published), the breakdown by category and
 domain, the failure classes, cost against latency, and every failed read with its question,
 label, answer and the command that replays it. It is what is published as the benchmark's
-artifact; `scripts/lib/memory-bench/page.e2e.mjs` drives it in a real browser.
+artifact; `scripts/lib/memory-bench/page.e2e.mjs` drives it in a real browser. Its stylesheet
+is compiled Tailwind (`scripts/lib/memory-bench/css.mjs`): the pinned Tailwind 4 CLI with the
+Flowbite plugin compiles exactly the classes the rendered page holds and the page carries the
+result inline, so no Tailwind runtime runs in the reader's browser. Without an installed
+`node_modules` (`npm ci`) `page` refuses with exit 5 rather than write an unstyled page.
+`--only` writes a partial run; record it with `--out` outside the runs directory, because the
+report refuses a result whose runs read different scenarios.
 
 `run` refuses a dataset that is not a clean checkout of the pinned commit. `--llm fake` runs
 the whole pipeline with no model, for testing; its records are marked and never reported.

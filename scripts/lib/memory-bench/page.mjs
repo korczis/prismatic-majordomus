@@ -6,6 +6,7 @@
 // published as the benchmark's artifact.
 
 import fs from 'node:fs';
+import { CSS_SLOT } from './css.mjs';
 import { byCodeUnit } from './metrics.mjs';
 
 // The design is declared once (share/design/tokens.yaml); the page carries its generated
@@ -44,7 +45,11 @@ export const wholeHistory = (r) => (r.budget?.fits_budget_share ?? 0) >= 0.99;
 // a result that handed over the whole history.
 export function bestMajordomus(report, suite) {
   const key = PRIMARY[suite];
-  const rows = bySuite(report, suite).filter((r) => r.adapter.kind === 'majordomus' && !wholeHistory(r));
+  const all = bySuite(report, suite).filter((r) => r.adapter.kind === 'majordomus' && !wholeHistory(r));
+  // the methodology the page states comes first; an older version's result, labelled with it,
+  // stands only where the current version has none
+  const current = all.filter((r) => r.methodology_version === report.methodology_version);
+  const rows = current.length ? current : all;
   rows.sort((a, b) => b[key].mean - a[key].mean || byCodeUnit(a.adapter.name, b.adapter.name));
   return rows[0] ?? null;
 }
@@ -79,9 +84,15 @@ export function headline(report) {
   const adapter = e2e?.adapter.name ?? null;
   // the newest Splitwise measurement of the same adapter, held to the same rule
   const latest = (r) => [...r.runs].sort(byCodeUnit).at(-1);
-  const sw = bySuite(report, 'splitwise').filter((r) => r.adapter.name === adapter && !wholeHistory(r))
+  const sw = bySuite(report, 'splitwise').filter((r) => r.adapter.name === adapter && !wholeHistory(r)
+    && r.methodology_version === e2e.methodology_version)
     .sort((a, b) => byCodeUnit(latest(b), latest(a)))[0] ?? null;
-  const ceiling = bySuite(report, 'end_to_end').find((r) => r.adapter.name === 'full-history');
+  const ceilings = bySuite(report, 'end_to_end').filter((r) => r.adapter.name === 'full-history');
+  // the ceiling of the same cohort only (version, synthesis, judge, dataset): no ceiling means
+  // no ceiling sentence
+  const ceiling = e2e && ceilings.find((r) => r.methodology_version === e2e.methodology_version
+    && r.dataset_commit === e2e.dataset_commit && r.llm.synthesis_model === e2e.llm.synthesis_model
+    && r.llm.judge_model === e2e.llm.judge_model);
   const f1 = e2e?.f1.mean ?? null;
   const title = e2e
     ? `Majordomus scores ${pct(f1)} F1 on the xmemory end-to-end memory benchmark`
@@ -89,7 +100,20 @@ export function headline(report) {
   const gap = e2e && ceiling ? (ceiling.f1.mean - f1) * 100 : null;
   let finding = 'Run the suite to measure it.';
   if (e2e && ceiling) {
-    finding = `${adapter}, ${e2e.run_count} run(s). The full-history ceiling under the same synthesis and judge reaches ${pct(ceiling.f1.mean)}, ${gap.toFixed(2)} points higher: the loss is in what retrieval hands over.`;
+    const pair = (report.paired?.comparisons ?? []).find((c) => c.suite === 'end_to_end'
+      && [c.a, c.b].includes(e2e.label) && [c.a, c.b].includes(ceiling.label));
+    // the gap is stated in F1, so the paired F1 difference judges it, ceiling minus adapter
+    const measured = pair?.f1?.excludes_zero === true;
+    const d = pair && (pair.a === ceiling.label ? pair.f1.difference : -pair.f1.difference);
+    let verdict = `, which is no measured difference (${pair ? 'the paired interval covers zero' : 'no paired comparison'}).`;
+    if (measured) {
+      verdict = d > 0 ? ': a measured loss (paired interval excludes zero), in what retrieval hands over.'
+        : ': a measured gain over the ceiling (paired interval excludes zero).';
+    }
+    const fits = e2e.budget?.fits_budget_share;
+    const whole = fits ? ` ${pct(fits, 0)} of its reads fit the budget whole.` : '';
+    finding = `${adapter}, ${e2e.run_count} run(s). The full-history ceiling under the same synthesis and judge reaches ${pct(ceiling.f1.mean)}, ${Math.abs(gap).toFixed(2)} points ${gap >= 0 ? 'higher' : 'lower'}`
+      + verdict + whole;
   }
   return {
     adapter,
@@ -119,14 +143,14 @@ function splitwiseNote(h) {
     ? `; ${sw.scenarios} scenarios the design did not study${sw.strength === 'weak'
       ? ' (their earlier failures were seen, so only weakly held out)' : ''}; design half ${pct(sw.design)}, all ${pct(sw.all)}`
     : '';
-  return `${sw.runs} run(s)${errored}${halves}; xmemory published ${pct(h.xmemory.accuracy, 1)}`;
+  return `${sw.runs} run(s)${errored}${halves}; xmemory reported ${pct(h.xmemory.accuracy, 1)}, not reproduced here`;
 }
 
 function tiles(h) {
   const ms = (x) => (x == null ? 'not measured' : `${Math.round(x).toLocaleString('en-US')} ms`);
   return [
     tile('End-to-end F1', h.e2e ? `${(h.e2e.f1 * 100).toFixed(2)} %` : 'not measured',
-      h.e2e ? `± ${(h.e2e.sd * 100).toFixed(2)} pt over ${h.e2e.runs} runs; xmemory published ${pct(h.xmemory.f1)}` : '', true),
+      h.e2e ? `± ${(h.e2e.sd * 100).toFixed(2)} pt over ${h.e2e.runs} runs; xmemory reported ${pct(h.xmemory.f1)}, not reproduced here` : '', true),
     tile(h.splitwise?.held_out
       ? `Splitwise accuracy, ${h.splitwise.strength === 'weak' ? 'weakly ' : ''}held-out half`
       : 'Splitwise accuracy',
@@ -152,9 +176,21 @@ function pairedTable(report) {
   const p = report.paired;
   if (!p || !p.comparisons.length) return '<p class="text-sm">No paired comparison: no two adapters ran one cohort.</p>';
   const band = (m) => (m.ci ? `${pp(m.difference)} [${pp(m.ci[0])}, ${pp(m.ci[1])}]` : `${pp(m.difference)}`);
-  const reading = (c) => (!c.f1.ci ? c.interval : !c.f1.excludes_zero ? 'no measured difference'
-    : `${c.f1.difference > 0 ? c.a : c.b} higher`);
-  const rows = p.comparisons.map((c) => `<tr class="border-b border-[var(--mj-line)]"><td class="py-2 pr-3">${esc(c.suite.replace(/_/g, '-'))}</td><td class="py-2 pr-3"><code>${esc(c.a)}</code> − <code>${esc(c.b)}</code></td><td class="py-2 pr-3 text-right num">${c.scenarios} / ${c.reads}</td><td class="py-2 pr-3 text-right num">${esc(band(c.f1))}</td><td class="py-2 pr-3 text-right num">${esc(band(c.accuracy))}</td><td class="py-2">${esc(reading(c))}${c.interval && c.interval.startsWith('coarse') ? ` <span class="text-[var(--mj-muted)]">(${esc(c.interval)})</span>` : ''}</td></tr>`).join('');
+  // the reading is the suite's primary metric (F1 end-to-end, accuracy on Splitwise), and says so
+  const reading = (c) => {
+    const key = PRIMARY[c.suite];
+    const m = c[key];
+    const name = key === 'f1' ? 'F1' : 'accuracy';
+    if (!m.ci) return c.interval;
+    return !m.excludes_zero ? `no measured difference in ${name}` : `${m.difference > 0 ? c.a : c.b} higher in ${name}`;
+  };
+  // two adapters held to different budgets are no like-for-like comparison: the row says so
+  const budgetOf = (suite, label) => report.results.find((r) => r.suite === suite && r.label === label)?.budget?.tokens ?? null;
+  const unequal = (c) => {
+    const [a, b] = [budgetOf(c.suite, c.a), budgetOf(c.suite, c.b)];
+    return a !== null && b !== null && a !== b ? `unequal budgets, ${a} and ${b} tokens` : null;
+  };
+  const rows = p.comparisons.map((c) => `<tr class="border-b border-[var(--mj-line)]"><td class="py-2 pr-3">${esc(c.suite.replace(/_/g, '-'))}</td><td class="py-2 pr-3"><code>${esc(c.a)}</code> − <code>${esc(c.b)}</code></td><td class="py-2 pr-3 text-right num">${c.scenarios} / ${c.reads}</td><td class="py-2 pr-3 text-right num">${esc(band(c.f1))}</td><td class="py-2 pr-3 text-right num">${esc(band(c.accuracy))}</td><td class="py-2">${esc(reading(c))}${c.interval && c.interval.startsWith('coarse') ? ` <span class="text-[var(--mj-muted)]">(${esc(c.interval)})</span>` : ''}${unequal(c) ? ` <span class="text-[var(--mj-muted)]">(${esc(unequal(c))})</span>` : ''}</td></tr>`).join('');
   return `<p class="pb-2 text-sm text-[var(--mj-muted)]">A minus B on the reads both answered (a read either side never answered is left out of both, and not counted); each read averaged over its runs, then a percentile bootstrap over scenarios (${esc(p.iterations)} resamples, seed ${esc(p.seed)}, ${Math.round(100 * p.confidence)}% interval). An interval that covers zero is no measured difference.</p>
 <div class="scroll"><table class="w-full text-sm"><thead><tr class="border-b border-[var(--mj-line)] text-left"><th class="py-2 pr-3">suite</th><th class="py-2 pr-3">A − B</th><th class="py-2 pr-3 text-right">scenarios / reads</th><th class="py-2 pr-3 text-right">micro F1</th><th class="py-2 pr-3 text-right">accuracy</th><th class="py-2">reading</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
@@ -170,7 +206,14 @@ function provenance(report) {
     ['Synthesis model', llm.synthesis_model],
     ['Judge model', llm.judge_model],
     ['Methodology', `version ${report.methodology_version}`],
-    ['Runs counted', String(report.results.reduce((n, r) => n + r.run_count, 0))],
+    // runs of the version the row beside it names; any other version's runs are counted apart
+    ['Runs counted', (() => {
+      const runs = (pick) => report.results.filter(pick).reduce((n, r) => n + r.run_count, 0);
+      const current = runs((r) => r.methodology_version === report.methodology_version);
+      const older = runs((r) => r.methodology_version !== report.methodology_version);
+      return `${current} under version ${report.methodology_version}`
+        + (older ? `, ${older} under other versions, reported apart` : '');
+    })()],
     ['Fake runs excluded', String(report.excluded_fake_runs)],
   ];
   return rows.map(([k, v]) => `<tr class="border-b border-[var(--mj-line)]"><th class="py-2 pr-4 text-left font-medium align-top">${esc(k)}</th><td class="py-2"><code>${esc(v)}</code></td></tr>`).join('');
@@ -181,7 +224,8 @@ export function pageData(report) {
   return JSON.stringify({
     published: report.published,
     // a result is named with its build when one was recorded, so two builds never share a row
-    results: report.results.map((r) => ({ ...r, adapter: { ...r.adapter, name: r.label || r.adapter.name } })),
+    // id keeps the adapter's own name, which is what run --adapter takes
+    results: report.results.map((r) => ({ ...r, adapter: { ...r.adapter, id: r.adapter.name, name: r.label || r.adapter.name } })),
     primary: PRIMARY,
   }).replace(/</g, '\\u003c');
 }
@@ -213,7 +257,7 @@ const sync=()=>{const t=root.dataset.theme;root.classList.toggle(cls,t?t==='dark
 sync();mq.addEventListener('change',sync);
 new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-theme']});}
 </script>
-<script src="${cdn}/@tailwindcss/browser@${VERSIONS.tailwind}/dist/index.global.js"></script>
+${CSS_SLOT}
 <style>${design.surface}</style>
 <style>
 /* VOICE work: a graphics-desk report of one measurement, finding first
@@ -303,7 +347,7 @@ ${tiles(h)}
 <div class="flex flex-wrap items-end gap-3 pb-3">
 <h2 class="mr-auto text-xl font-semibold">Failed reads, replayable</h2>
 <div><label for="f-adapter" class="block text-sm text-[var(--mj-muted)]">Adapter</label>
-<select id="f-adapter" class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base"></select></div>
+<select id="f-adapter" class="max-w-full rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base"></select></div>
 <div><label for="f-class" class="block text-sm text-[var(--mj-muted)]">Class</label>
 <select id="f-class" class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base"></select></div>
 <div><label for="f-q" class="block text-sm text-[var(--mj-muted)]">Search</label>
@@ -365,7 +409,7 @@ document.body.appendChild(probe);
 const css = (v) => { probe.style.color = 'var(' + v + ')'; return getComputedStyle(probe).color; };
 const theme = () => ({ ink: css('--mj-fg'), muted: css('--mj-muted'), grid: css('--mj-line'), bg: css('--mj-bg'),
   sunken: css('--mj-sunken'), pal: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => css('--mj-series-' + n)) });
-const METRIC = { f1: 'Compatible micro F1', accuracy: 'Accuracy', strict_accuracy: 'Strict accuracy', hallucination_rate: 'Hallucination rate' };
+const METRIC = { f1: 'Compatible micro F1', accuracy: 'Accuracy (errored reads count as wrong)', strict_accuracy: 'Strict accuracy', hallucination_rate: 'Hallucination rate' };
 const st = { suite: location.hash === '#splitwise' ? 'splitwise' : 'end_to_end', metric: null, slice: 'by_category', adapter: null, cls: '', q: '' };
 st.metric = D.primary[st.suite];
 
@@ -392,9 +436,10 @@ function ecInit(id) {
 }
 
 const rows = () => D.results.filter((r) => r.suite === st.suite);
-const value = (r, m) => (m === 'f1' ? r.f1.mean : m === 'accuracy' ? r.accuracy.mean : r.pooled[m]);
-const spread = (r, m) => (m === 'f1' ? r.f1.stddev : m === 'accuracy' ? r.accuracy.stddev : null);
-const sliceValue = (s, m) => (m === 'f1' ? s.micro.f1 : s[m]);
+const value = (r, m) => (m === 'f1' ? r.f1.mean : m === 'accuracy' ? r.accuracy_all_reads.mean : r.pooled[m]);
+const spread = (r, m) => (m === 'f1' ? r.f1.stddev : m === 'accuracy' ? r.accuracy_all_reads.stddev : null);
+// accuracy counts an errored read as wrong, in every chart as in every figure
+const sliceValue = (s, m) => (m === 'f1' ? s.micro.f1 : m === 'accuracy' ? s.accuracy_all_reads : s[m]);
 const fmt = (x) => (x * 100).toFixed(2) + '\u00a0%';
 function publishedRows() {
   if (st.metric !== D.primary[st.suite]) return [];
@@ -491,6 +536,7 @@ function renderFailures() {
   const list = (r ? r.failures : []).filter((f) => (!st.cls || f.class === st.cls) && (!q || [f.query, f.label, f.prediction].join(' ').toLowerCase().includes(q)));
   $('#f-count').textContent = list.length + ' of ' + (r ? r.failures.length : 0) + ' failed reads (failed in at least half the runs) for ' + st.adapter;
   $('#f-rows').innerHTML = list.slice(0, 300).map((f, i) => '<tr class="border-b border-[var(--mj-line)] cursor-pointer hover:bg-[var(--mj-sunken)]" data-i="' + i + '" tabindex="0"><td class="py-2 pr-3 num">' + esc(f.read) + '</td><td class="py-2 pr-3">' + esc(f.class.replace(/_/g, ' ')) + '</td><td class="py-2 pr-3">' + esc(f.query) + '</td><td class="py-2 pr-3">' + esc(f.label) + '</td><td class="py-2 pr-3">' + (f.prediction ? esc(f.prediction) : '<em>empty</em>') + '</td><td class="py-2 text-right num">' + Math.round(f.exact_rate * 100) + ' %</td></tr>').join('');
+  list.forEach((f) => { f.adapter_id = r.adapter.id; });
   $('#f-rows').onclick = (e) => { const tr = e.target.closest('tr'); if (tr) openDrawer(list[+tr.dataset.i]); };
   $('#f-rows').onkeydown = (e) => { const tr = e.target.closest('tr'); if (tr && e.key === 'Enter') openDrawer(list[+tr.dataset.i]); };
 }
@@ -500,7 +546,7 @@ let opener = null;
 function openDrawer(f) {
   opener = document.activeElement;
   $('#drawer-title').textContent = st.adapter + ' · ' + f.read;
-  const items = [['Question', f.query], ['Label', f.label], ['Answer', f.prediction || 'empty'], ['Class', f.class.replace(/_/g, ' ')], ['Categories', (f.categories || []).join(', ')], ['Writes handed over', (f.memories || []).length ? f.memories.join(', ') : 'none'], ['Hallucinated', f.hallucinated ? 'yes' : 'no'], ['Exact in runs', Math.round(f.exact_rate * 100) + ' %'], ['Error', f.error || 'none'], ['Replay', 'scripts/memory-bench.mjs run --suite ' + st.suite + ' --adapter ' + st.adapter + ' --only ' + f.read.split('#')[0]]];
+  const items = [['Question', f.query], ['Label', f.label], ['Answer', f.prediction || 'empty'], ['Class', f.class.replace(/_/g, ' ')], ['Categories', (f.categories || []).join(', ')], ['Writes handed over', (f.memories || []).length ? f.memories.join(', ') : 'none'], ['Hallucinated', f.hallucinated ? 'yes' : 'no'], ['Exact in runs', Math.round(f.exact_rate * 100) + ' %'], ['Error', f.error || 'none'], ['Replay', 'scripts/memory-bench.mjs run --suite ' + st.suite + ' --adapter ' + f.adapter_id + ' --runs 1 --only ' + f.read.split('#')[0] + ' --out "$TMPDIR/memory-bench-replay"']];
   $('#drawer-body').innerHTML = items.map(([k, v]) => '<div><dt class="text-[var(--mj-muted)]">' + esc(k) + '</dt><dd class="font-medium"><code>' + esc(v) + '</code></dd></div>').join('');
   if (window.Drawer && !drawer) drawer = new window.Drawer($('#drawer'), { placement: 'right', backdrop: true, onHide: () => opener && opener.focus() });
   if (drawer) drawer.show(); else $('#drawer').classList.remove('translate-x-full');

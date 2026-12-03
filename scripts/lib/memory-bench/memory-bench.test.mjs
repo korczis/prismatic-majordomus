@@ -526,14 +526,20 @@ test('the page states only what the report derives, and escapes what it embeds',
   }
   assert.ok(Math.abs(h.xmemory.f1 - 0.971) < 1e-9);
   assert.ok(Math.abs(h.xmemory.accuracy - 0.952) < 1e-9);
-  const sw = report.results.find((r) => r.suite === 'splitwise' && r.adapter.name === h.adapter);
-  assert.equal(h.splitwise.accuracy, sw.accuracy_all_reads.mean);
-  assert.equal(h.splitwise.errors, sw.pooled.errors);
+  // the Splitwise tile is the newest result of the headline adapter that is not whole history
+  const newest = (r) => [...r.runs].sort().at(-1);
+  const chosenSw = (rep) => rep.results.filter((r) => r.suite === 'splitwise'
+    && r.adapter.name === h.adapter && !wholeHistory(r))
+    .sort((a, b) => (newest(a) < newest(b) ? 1 : -1))[0];
+  const sw = chosenSw(report);
+  assert.deepEqual(h.splitwise, splitwiseHeadline(sw));
+  assert.equal(h.splitwise.held_out, Boolean(sw.partitions), 'a v3 result headlines its held-out half');
   const errored = structuredClone(report);
-  const ew = errored.results.find((r) => r.suite === 'splitwise' && r.adapter.name === h.adapter);
-  ew.pooled.errors = 3;
+  const ew = chosenSw(errored);
+  const errTarget = ew.partitions ? ew.partitions.find((p) => p.name === 'held_out') : ew.pooled;
+  errTarget.errors = 3;
   assert.match(renderPage(errored), /3 of \d+ reads errored and count as wrong/);
-  ew.pooled.errors = 0;
+  errTarget.errors = 0;
   assert.doesNotMatch(renderPage(errored), /reads errored/);
   // a result that handed over the whole history is never the headline, in either suite
   for (const suite of ['end_to_end', 'splitwise']) {
@@ -543,13 +549,110 @@ test('the page states only what the report derives, and escapes what it embeds',
   }
   assert.ok(report.results.some(wholeHistory), 'the recorded runs hold a whole-history result');
   assert.equal(wholeHistory(best), false);
-  assert.match(h.finding, /the loss is in what retrieval hands over/);
-  const eb = errored.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === h.adapter);
+  // the finding names a loss only when the paired interval against the ceiling excludes zero
+  const pairOf = (rep, hh) => rep.paired.comparisons.find((c) => c.suite === 'end_to_end'
+    && [c.a, c.b].includes(bestMajordomus(rep, 'end_to_end').label)
+    && [c.a, c.b].some((l) => l.startsWith('full-history')));
+  const shown = pairOf(report, h);
+  assert.equal(shown.f1.excludes_zero, false, 'the recorded report covers zero');
+  assert.match(h.finding, /points higher, which is no measured difference \(the paired interval covers zero\)\. 64.% of its reads fit the budget whole\./);
+  const lossy = structuredClone(report);
+  pairOf(lossy, h).accuracy.excludes_zero = true;
+  assert.doesNotMatch(headline(lossy).finding, /a measured loss/, 'accuracy does not judge an F1 gap');
+  pairOf(lossy, h).f1.excludes_zero = true;
+  assert.match(headline(lossy).finding, /a measured loss \(paired interval excludes zero\), in what retrieval hands over\./);
+  // the direction comes from the paired difference, whichever side the pair names first
+  const lp = pairOf(lossy, h);
+  [lp.a, lp.b] = [lp.b, lp.a];
+  assert.match(headline(lossy).finding, /a measured gain over the ceiling/);
+  [lp.a, lp.b] = [lp.b, lp.a];
+  lp.f1.difference = -lp.f1.difference;
+  assert.match(headline(lossy).finding, /a measured gain over the ceiling/);
+  // an adapter above its ceiling is stated as lower, never as negative points higher
+  const above = structuredClone(report);
+  const ceil = above.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === 'full-history'
+    && r.methodology_version === bestMajordomus(above, 'end_to_end').methodology_version);
+  ceil.f1.mean = bestMajordomus(above, 'end_to_end').f1.mean - 0.02;
+  assert.match(headline(above).finding, /reaches [\d.]+.%, 2\.00 points lower, which/);
+  const unpaired = structuredClone(report);
+  unpaired.paired.comparisons = unpaired.paired.comparisons.filter((c) => c !== pairOf(unpaired, h));
+  const bu = bestMajordomus(unpaired, 'end_to_end');
+  bu.budget = { ...bu.budget, fits_budget_share: 0 };
+  assert.doesNotMatch(headline(unpaired).finding, /of its reads fit the budget whole/, 'none fit: nothing to say');
+  bu.budget = null;
+  assert.match(headline(unpaired).finding, /no measured difference \(no paired comparison\)\.$/);
+  const noPaired = structuredClone(report);
+  delete noPaired.paired;
+  assert.match(headline(noPaired).finding, /no paired comparison/);
+  // no ceiling of the headline's own version: no ceiling sentence, never another version's
+  const noCeiling = structuredClone(report);
+  noCeiling.results = noCeiling.results.filter((r) => !(r.suite === 'end_to_end'
+    && r.adapter.name === 'full-history' && r.methodology_version === bestMajordomus(noCeiling, 'end_to_end').methodology_version));
+  assert.equal(headline(noCeiling).finding, 'Run the suite to measure it.');
+  // nor a ceiling of another synthesis model, judge or dataset under the same version
+  for (const change of [(r) => { r.llm = { ...r.llm, synthesis_model: 'other' }; },
+    (r) => { r.llm = { ...r.llm, judge_model: 'other' }; }, (r) => { r.dataset_commit = 'other'; }]) {
+    const other = structuredClone(report);
+    other.results.filter((r) => r.suite === 'end_to_end' && r.adapter.name === 'full-history').forEach(change);
+    assert.equal(headline(other).finding, 'Run the suite to measure it.');
+  }
+  // the page's methodology version comes first; an older version stands only when it is alone
+  const older = structuredClone(report);
+  const v3 = bestMajordomus(older, 'end_to_end');
+  const v2best = older.results.filter((r) => r.suite === 'end_to_end' && r.adapter.kind === 'majordomus'
+    && r.methodology_version !== older.methodology_version && !wholeHistory(r));
+  assert.ok(v2best.length, 'the recorded runs hold an older version\'s result');
+  v2best[0].f1.mean = 0.999;
+  assert.equal(bestMajordomus(older, 'end_to_end'), v3, 'a higher older-version score is not the headline');
+  older.results = older.results.filter((r) => !(r.suite === 'end_to_end' && r.methodology_version === older.methodology_version));
+  assert.equal(bestMajordomus(older, 'end_to_end').methodology_version, v2best[0].methodology_version);
+  // the Splitwise tile is of the headline's version, never another version's newest run
+  const swOther = structuredClone(report);
+  swOther.results.filter((r) => r.suite === 'splitwise').forEach((r) => { r.methodology_version = 99; });
+  assert.equal(headline(swOther).splitwise, null);
+  // the headline result itself (the same adapter may also have an older version's row)
+  const eb = bestMajordomus(errored, 'end_to_end');
   eb.budget = { tokens: 1, mean_used: 1, fits_budget_share: 1, rungs: {} };
   assert.notEqual(headline(errored).adapter === h.adapter && headline(errored).e2e.f1 === h.e2e.f1, true);
   const swAll = errored.results.filter((r) => r.suite === 'splitwise');
   swAll.forEach((r) => { r.budget = { tokens: 1, mean_used: 1, fits_budget_share: 1, rungs: {} }; });
   assert.equal(headline(errored).splitwise, null);
+  // the paired table reads each suite by its primary metric and names it, and marks a
+  // comparison between budgets that differ
+  const pairedHtml = renderPage(report);
+  const row = (c) => {
+    const html = pairedHtml;
+    const cell = `>${esc(c.suite.replace(/_/g, '-'))}</td><td class="py-2 pr-3"><code>${esc(c.a)}</code> − <code>${esc(c.b)}</code>`;
+    const i = html.indexOf(cell);
+    assert.ok(i >= 0 && html.indexOf(cell, i + 1) < 0, `one row for ${c.suite} ${c.a} − ${c.b}`);
+    return html.slice(i, html.indexOf('</tr>', i));
+  };
+  const esc = (v) => String(v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+  const swSplit = report.paired.comparisons.find((c) => c.suite === 'splitwise' && c.f1.excludes_zero && !c.accuracy.excludes_zero);
+  assert.ok(swSplit, 'the recorded report holds a Splitwise pair whose F1 and accuracy disagree');
+  assert.match(row(swSplit), /no measured difference in accuracy/);
+  const e2eSplit = report.paired.comparisons.find((c) => c.suite === 'end_to_end' && !c.f1.excludes_zero && c.accuracy.excludes_zero);
+  if (e2eSplit) assert.match(row(e2eSplit), /no measured difference in F1/);
+  const higher = report.paired.comparisons.find((c) => c.suite === 'splitwise' && c.accuracy.excludes_zero && c.accuracy.difference < 0);
+  assert.match(row(higher), new RegExp(`<code>${esc(higher.b).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</code>`));
+  assert.match(row(higher), / higher in accuracy/);
+  const tokensOf = (suite, label) => report.results.find((r) => r.suite === suite && r.label === label)?.budget?.tokens ?? null;
+  const uneven = report.paired.comparisons.find((c) => tokensOf(c.suite, c.a) && tokensOf(c.suite, c.b) && tokensOf(c.suite, c.a) !== tokensOf(c.suite, c.b));
+  const even = report.paired.comparisons.find((c) => tokensOf(c.suite, c.a) && tokensOf(c.suite, c.a) === tokensOf(c.suite, c.b));
+  assert.match(row(uneven), new RegExp(`unequal budgets, ${tokensOf(uneven.suite, uneven.a)} and ${tokensOf(uneven.suite, uneven.b)} tokens`));
+  assert.doesNotMatch(row(even), /unequal budgets/);
+  // xmemory's figures are named as reported, not reproduced; runs are counted by version
+  const shownPage = renderPage(report);
+  assert.match(shownPage, /xmemory reported [\d.]+.%, not reproduced here/);
+  assert.doesNotMatch(shownPage, /xmemory published [\d]/);
+  const byVersion = (pick) => report.results.filter(pick).reduce((n, r) => n + r.run_count, 0);
+  const cur = byVersion((r) => r.methodology_version === report.methodology_version);
+  const old = byVersion((r) => r.methodology_version !== report.methodology_version);
+  assert.ok(old > 0, 'the recorded runs hold older versions');
+  assert.ok(shownPage.includes(`<code>${cur} under version ${report.methodology_version}, ${old} under other versions, reported apart</code>`));
+  const onlyCurrent = structuredClone(report);
+  onlyCurrent.results = onlyCurrent.results.filter((r) => r.methodology_version === report.methodology_version);
+  assert.ok(renderPage(onlyCurrent).includes(`<code>${cur} under version ${report.methodology_version}</code>`));
   const steps = reproduce(report).split('\n');
   assert.equal(steps[0], 'scripts/memory-bench.mjs fetch');
   for (const r of report.results) {
@@ -772,6 +875,11 @@ test('a budgeted baseline is charged what recall charges, and keeps to its budge
   assert.equal(recallCost('---\ntitle: \'q\'\nid: x\n---\nab', 'title-and-body'), 2, 'quotes and other keys dropped');
   // a body that does not begin with its title is charged both, blank lines before it skipped
   assert.equal(recallCost('---\ntitle: abc\n---\n\nxyz\n', 'title-once'), 3);
+  // the title is free only at the start of the body, not anywhere in it
+  const inside = '---\ntitle: abcdefgh\n---\nxyz abcdefgh\n';
+  assert.equal(recallCost(inside, 'title-once'), recallCost(inside, 'title-and-body'));
+  const atStart = '---\ntitle: abcdefgh\n---\nabcdefgh xyz\n';
+  assert.ok(recallCost(atStart, 'title-once') < recallCost(atStart, 'title-and-body'));
   assert.equal(recallCost('---\ntitle: abc\n---\n\nabc and more\n', 'title-once'), 4);
   // an empty title or one with no body is charged as before
   assert.equal(recallCost('---\ntitle: ""\n---\nabc\n', 'title-once'), 2);
@@ -1076,6 +1184,12 @@ test('a declared held-out half is reported apart, and headlines Splitwise', asyn
   assert.equal(partitionSummaries([run('c', 2)], partitions), null);
   assert.equal(partitionSummaries([{ ...run('d', 3), suite: 'end_to_end' }], partitions), null);
   assert.equal(partitionSummaries([run('e', 3)]), null);
+  // a part no read falls in is left out, never reported as 0 %; no part left means none
+  const designOnly = run('f', 3);
+  designOnly.reads = designOnly.reads.filter((x) => x.scenario <= 'sw_002');
+  assert.deepEqual(partitionSummaries([designOnly], partitions).map((p) => p.name), ['design']);
+  designOnly.reads = [];
+  assert.equal(partitionSummaries([designOnly], partitions), null);
 
   const methodology = { version: 3, taxonomy_baseline: 'full-history', partitions,
     dataset: { repository: 'r', url: 'u', commit: 'c' }, published: [] };
@@ -1132,22 +1246,125 @@ test('a question form is read from its text, first pattern wins, and the report 
   assert.equal(questionForm('Is Frank in the group?'), 'yes-no');
   assert.equal(questionForm('Who paid for pizza?'), 'lookup');
   assert.equal(questionForm('List the members.'), 'other');
+  // every alternative of every pattern, and each anchor where it is anchored
+  for (const q of ['What are the totals?', 'What is the total?', 'What is the sum?', 'Who owes Ann?',
+    'What is owed to Ann?', 'What is the net?', 'What is her standing?', 'What is the average?',
+    'What was spent?', 'What are the balances?']) assert.equal(questionForm(q), 'aggregate', q);
+  for (const q of ['Are they here?', 'Was it paid?', 'Were they here?', 'Do they know?', 'Did Ann pay?',
+    'Has Ann paid?', 'Have they paid?', 'Had Ann paid?', 'Can Ann pay?', 'Could Ann pay?',
+    'Will Ann pay?', 'Would Ann pay?', 'Should Ann pay?']) assert.equal(questionForm(q), 'yes-no', q);
+  for (const q of ['Which day?', 'Whom did Ann meet?', 'Whose idea?', 'Where is Ann?', 'When was it?'])
+    assert.equal(questionForm(q), 'lookup', q);
+  assert.equal(questionForm("What is Bob's email?"), 'lookup', 'yes-no is anchored at the start');
+  assert.equal(questionForm('Who knows how many came?'), 'lookup', 'how many is anchored at the start');
+  assert.equal(questionForm('List what Bob paid.'), 'other', 'lookup is anchored at the start');
   assert.equal(questionForm(undefined), 'other');
   const run = pairedRun('a', (k, s) => s === 0, { scenarios: 2, perScenario: 2 });
   run.reads[0].query = 'Who paid?';
   run.reads[1].query = 'How many outings?';
   run.reads[2].query = 'Who paid?';
   run.reads[3].query = 'Name them.';
+  // a partly right read: its F1 is not its exact score, and the form column reads accuracy
+  run.reads[2].counts = { label_facts: 2, prediction_facts: 1, false_positives: 0, false_negatives: 1,
+    precision: 1, recall: 0.5, f1: 2 / 3, exact: false };
   const report = buildReport([run], { version: 1, taxonomy_baseline: 'x',
     dataset: { repository: 'r', url: 'u', commit: 'c' }, published: [] });
   const bf = report.results[0].by_form;
   assert.deepEqual(Object.keys(bf).sort(), ['count', 'lookup', 'other']);
   assert.deepEqual([bf.lookup.reads, bf.lookup.accuracy_all_reads], [2, 0.5]);
+  assert.notEqual(bf.lookup.micro.f1, bf.lookup.accuracy_all_reads, 'the fixture tells F1 from accuracy');
   const md = renderMarkdown(report);
   assert.match(md, /### By question form \(accuracy, errors wrong; read from the question text after the runs\)/);
   assert.match(md, /\| `a` \| 100\.00% \(1\) \| 50\.00% \(2\) \| 0\.00% \(1\) \|/);
+  // the form columns are in code-unit order, whatever order the reads came in
+  assert.match(md, /\| adapter \| count \| lookup \| other \|/);
+  const noneAtAll = structuredClone(report);
+  noneAtAll.results[0].by_form = {};
+  assert.doesNotMatch(renderMarkdown(noneAtAll), /By question form/);
   const noForms = structuredClone(report);
   noForms.results[0].by_form = { lookup: bf.lookup };
   noForms.results.push({ ...noForms.results[0], label: 'b', by_form: undefined });
   assert.match(renderMarkdown(noForms), /\| `b` \| n\/a \|/);
+});
+
+test('runs of one result read the same scenarios, and every executable kind carries its build', async () => {
+  const { buildOf } = await import('./report.mjs');
+  const m = { version: 1, taxonomy_baseline: 'x', dataset: { repository: 'r', url: 'u', commit: 'c' }, published: [] };
+  const full = pairedRun('a', () => true);
+  const partial = { ...pairedRun('a', () => true, { scenarios: 1 }), run_id: 'a-partial' };
+  // a replay of one scenario must not weigh as much as a full run in the per-run mean
+  assert.throws(() => buildReport([full, partial], m), /the runs of a \(end_to_end\) read different scenarios; record a partial run with --out/);
+  assert.equal(buildReport([full, { ...full, run_id: 'again' }], m).results[0].run_count, 2);
+  // a methodology without a version labels nothing with one
+  assert.equal(buildReport([full], { ...m, version: undefined }).results[0].label, 'a');
+  // a label carries the version of any run that is not of the current one, newer ones too
+  assert.equal(adapterLabel({ adapter: { name: 'x' }, methodology_version: 4 }, 3), 'x (v4)');
+  assert.equal(adapterLabel({ adapter: { name: 'x' }, methodology_version: 2 }, 3), 'x (v2)');
+  assert.equal(adapterLabel({ adapter: { name: 'x' }, methodology_version: 3 }, 3), 'x');
+  const source = { majordomus_build: 'abcdef0123456789' };
+  assert.equal(buildOf({ adapter: { name: 's', kind: 'majordomus-assisted' }, source }), 'abcdef012345');
+  assert.equal(buildOf({ adapter: { name: 'r', kind: 'majordomus' }, source }), 'abcdef012345');
+  assert.equal(buildOf({ adapter: { name: 'b', kind: 'baseline' }, source }), '');
+  assert.equal(buildOf({ adapter: { name: 'b' }, source }), '');
+});
+
+test('the page carries compiled Tailwind, never a runtime, and refuses to go out without it', async () => {
+  const { CSS_SLOT, compileCss, entryCss, inlineCss } = await import('./css.mjs');
+  const { renderPage } = await import('./page.mjs');
+  const report = JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname),
+    '..', '..', '..', '.ai', 'repo', 'benchmarks', 'memory', 'report.json'), 'utf8'));
+  const html = renderPage(report);
+  assert.ok(html.includes(CSS_SLOT), 'the page leaves one slot for its stylesheet');
+  assert.doesNotMatch(html, /tailwindcss\/browser|cdn\.tailwindcss/, 'no Tailwind runtime');
+  // the entry point: the framework, the Flowbite plugin, and the page as the only source
+  assert.equal(entryCss('/m', '/t/page.html'), '@import "/m/tailwindcss/index.css" source(none);\n'
+    + '@plugin "/m/flowbite/plugin.js";\n@source "/t/page.html";\n');
+  // the stylesheet replaces the slot, and nothing in it can close the element
+  const done = inlineCss(html, '.a{b:c}</style><script>x</script>');
+  assert.ok(done.includes('<style data-tailwind>.a{b:c}<\\/style><script>x</script></style>'));
+  assert.ok(!done.includes(CSS_SLOT));
+  assert.ok(inlineCss(html, '.x{content:"$&"}').includes('.x{content:"$&"}'), 'no replacement pattern is expanded');
+  assert.throws(() => inlineCss('<html></html>', '.a{}'), /no stylesheet slot/);
+  assert.throws(() => inlineCss(html, '  \n'), /stylesheet is empty/);
+  // no CLI: refused, with the remedy
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mb-css-'));
+  assert.throws(() => compileCss(html, { modules: path.join(tmp, 'none') }), /no Tailwind CLI at .*; run: npm ci/);
+  // the CLI is handed the entry point and the page, and its scratch folder is removed after
+  fs.mkdirSync(path.join(tmp, 'mods', '.bin'), { recursive: true });
+  fs.writeFileSync(path.join(tmp, 'mods', '.bin', 'tailwindcss'), '');
+  let seen = null;
+  const css = compileCss('<p class="x">', { modules: path.join(tmp, 'mods'), tmp, run: (bin, args) => {
+    seen = { bin, args, entry: fs.readFileSync(args[1], 'utf8'), page: fs.readFileSync(path.join(path.dirname(args[1]), 'page.html'), 'utf8') };
+    fs.writeFileSync(args[3], '.x{y:z}');
+  } });
+  assert.equal(css, '.x{y:z}');
+  assert.equal(seen.bin, path.join(tmp, 'mods', '.bin', 'tailwindcss'));
+  assert.deepEqual([seen.args[0], seen.args[2], seen.args[4]], ['-i', '-o', '--minify']);
+  assert.equal(seen.page, '<p class="x">');
+  assert.match(seen.entry, /@source ".*page\.html";/);
+  assert.deepEqual(fs.readdirSync(tmp).filter((f) => f.startsWith('memory-bench-css-')), [], 'scratch removed');
+  assert.throws(() => compileCss('<p>', { modules: path.join(tmp, 'mods'), tmp, run: () => { throw new Error('cli failed'); } }), /cli failed/);
+  assert.deepEqual(fs.readdirSync(tmp).filter((f) => f.startsWith('memory-bench-css-')), [], 'scratch removed after a failure');
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+const tailwindModules = process.env.MEMORY_BENCH_NODE_MODULES
+  || path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..', '..', 'node_modules');
+test('the compiled stylesheet styles every Tailwind class the page uses', {
+  skip: fs.existsSync(path.join(tailwindModules, '.bin', 'tailwindcss')) ? false : 'node_modules holds no Tailwind CLI',
+}, async () => {
+  const { compileCss, inlineCss } = await import('./css.mjs');
+  const { renderPage } = await import('./page.mjs');
+  const report = JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname),
+    '..', '..', '..', '.ai', 'repo', 'benchmarks', 'memory', 'report.json'), 'utf8'));
+  const html = renderPage(report);
+  const css = compileCss(html, { modules: tailwindModules });
+  assert.match(css, /^\/\*! tailwindcss v4\.1\.14/);
+  // every class in the markup, the page's own hooks aside, has a rule in the compiled sheet
+  const own = new Set(['num', 'key', 'scroll', 'fig', 'chart', 'frame', 'suite', 'maximize']);
+  const classes = new Set([...html.matchAll(/class="([^"$+]+)"/g)].flatMap((m) => m[1].split(/\s+/)).filter(Boolean));
+  const escaped = (c) => c.replace(/[^a-zA-Z0-9_-]/g, (ch) => `\\${ch}`);
+  assert.ok(classes.size > 50);
+  assert.deepEqual([...classes].filter((c) => !own.has(c) && !css.includes(`.${escaped(c)}`)), []);
+  assert.match(inlineCss(html, css), /<style data-tailwind>\/\*! tailwindcss/);
 });
