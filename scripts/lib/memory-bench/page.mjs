@@ -540,8 +540,17 @@ const SECTIONS = [['sec-summary', 'Summary'], ['sec-scores', 'Scores'], ['sec-bu
   ['sec-breakdown', 'Breakdown'], ['sec-differences', 'Differences'], ['sec-cost', 'Cost'],
   ['sec-failures', 'Failures'], ['sec-method', 'Method']];
 
+// The budgets at which the structured store ran under the stated version, on any suite: the
+// options of the chart that sets it beside recall of the same build.
+export function structuredBudgets(report) {
+  return [...new Set(report.results.filter((r) => r.methodology_version === report.methodology_version
+    && /^majordomus-structured-\d+$/.test(r.adapter.name) && r.budget?.tokens).map((r) => r.budget.tokens))]
+    .sort((a, b) => a - b);
+}
+
 export function renderPage(report, design = designOf()) {
   const h = headline(report);
+  const sb = structuredBudgets(report);
   const cdn = 'https://cdn.jsdelivr.net/npm';
   return `<!DOCTYPE html>
 <html lang="en" data-theme-class="${esc(design.themeClass)}" data-theme-key="${esc(design.themeKey)}">
@@ -615,7 +624,7 @@ ${storyHtml(report)}
 
 <div id="sec-scores" class="space-y-2">
 <h2 class="text-2xl font-semibold">Scores</h2>
-<p class="max-w-prose text-[var(--mj-muted)]">The suite switch at the top applies to every chart below. Blue is Majordomus, green a baseline measured here, grey and hatched a figure xmemory published.</p>
+<p class="max-w-prose text-[var(--mj-muted)]">The suite switch at the top applies to every chart below. Blue is Majordomus, violet Majordomus with model-assisted writes (the structured store), green a baseline measured here, grey and hatched a figure xmemory published.</p>
 </div>
 <section class="frame rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-4" id="frame-score" x-data>
 <div class="flex flex-wrap items-center gap-3 pb-3">
@@ -642,6 +651,7 @@ ${chartFrame({ id: 'budget', title: 'Score by budget', aria: 'Score of Majordomu
 ${chartFrame({ id: 'rungs', title: 'Why recall picked each record', aria: 'Share of the records Majordomus recall handed over, by the rung that picked them, for each budgeted adapter', intro: 'The records each budgeted Majordomus adapter handed over, by the rung that picked them: fits-budget, bm25, expansion or fill.' })}
 ${chartFrame({ id: 'halves', title: 'Design and held-out halves', aria: 'Score of every adapter on the design scenarios, the held-out scenarios and every read', intro: 'Where the methodology holds scenarios out of the design, each adapter is drawn on both halves; where it does not, on every read.' })}
 ${chartFrame({ id: 'forms', title: 'Score by question form', aria: 'Score of every adapter of the current methodology on lookups, counts, aggregates and other question forms', intro: 'The same reads split by the form of the question: a lookup of one recorded fact, a count, an aggregate such as a balance, a yes-or-no question. The form is read from the question text by fixed patterns after the runs; it is a description, not a category of the dataset, and nothing is chosen by it.' })}
+${chartFrame({ id: 'structured', title: 'Structured store against recall, by question form', aria: 'Score of the Majordomus structured store and of Majordomus recall of the same build and budget, on each question form and on every read', intro: 'The structured store folds each write into typed records; recall reads the writes as they came. Both run on the same build and hand the model the same budget, so each pair of bars differs only in what was stored. Every form is drawn, losses included.', controls: sb.length ? `<label class="sr-only" for="sbudget">Budget</label><select id="sbudget" x-data x-model.number="$store.bench.sbudget" class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base">${sb.map((b) => `<option value="${b}">${b} tokens</option>`).join('')}</select>` : '' })}
 ${chartFrame({ id: 'tokens', title: 'What the model read per question', aria: 'Synthesis input tokens per read for every adapter, with its score', intro: 'Input tokens the synthesis model read per question: what the adapter handed over, plus the question and the prompt.' })}
 </div>
 
@@ -754,13 +764,13 @@ const probe = document.createElement('i');
 probe.hidden = true;
 document.body.appendChild(probe);
 const css = (v) => { probe.style.color = 'var(' + v + ')'; return getComputedStyle(probe).color; };
-const kindColour = (t, kind) => (kind === 'majordomus' ? t.pal[0] : kind === 'majordomus-assisted' ? t.pal[6] : t.pal[2]);
+const kindColour = (t, kind) => (kind === 'majordomus' ? t.pal[0] : kind === 'majordomus-assisted' ? t.pal[3] : t.pal[2]);
 const theme = () => ({ ink: css('--mj-fg'), muted: css('--mj-muted'), grid: css('--mj-line'), bg: css('--mj-bg'),
   sunken: css('--mj-sunken'), pal: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => css('--mj-series-' + n)) });
 const METRIC = { f1: 'Compatible micro F1', accuracy: 'Accuracy', strict_accuracy: 'Strict accuracy', hallucination_rate: 'Hallucination rate' };
 // the view's state: suite, metric, breakdown and comparisons live in an Alpine store that the
 // controls bind to; the failure filters are this script's own
-const st = { suite: location.hash === '#splitwise' ? 'splitwise' : 'end_to_end', metric: null, slice: 'by_category', forest: 'rivals', adapter: null, cls: '', q: '' };
+const st = { suite: location.hash === '#splitwise' ? 'splitwise' : 'end_to_end', metric: null, slice: 'by_category', forest: 'rivals', sbudget: null, adapter: null, cls: '', q: '' };
 st.metric = D.primary[st.suite];
 const kindOf = new Map(D.results.map((r) => [r.adapter.name, r.adapter.kind]));
 
@@ -816,7 +826,7 @@ function renderScore() {
   c.off('click');
   c.on('click', (p) => { const d = all[p.dataIndex]; if (!d.pub) { st.adapter = d.name; renderFailures(); $('#f-rows').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }); } });
   $('#score-note').textContent = st.metric === D.primary[st.suite]
-    ? 'Blue: Majordomus adapters. Green: baselines measured here. Grey, hatched: results xmemory published, not reproduced here. Click a measured bar to list its failed reads.'
+    ? 'Blue: Majordomus adapters. Violet: Majordomus with model-assisted writes. Green: baselines measured here. Grey, hatched: results xmemory published, not reproduced here. Click a measured bar to list its failed reads.'
     : METRIC[st.metric] + ' is measured here only; xmemory published no comparable figure, so no published bar is drawn.';
 }
 
@@ -959,6 +969,48 @@ function renderForms() {
   $('#forms-note').textContent = rs.length ? '' : 'Not measured: no result of methodology version ' + D.version + ' on this suite carries a question-form breakdown.';
 }
 
+// each structured-store result of the stated version beside recall of the same build and budget
+function structuredPairs() {
+  const rs = rows().filter((r) => r.methodology_version === D.version && r.budget && r.budget.tokens);
+  return rs.filter((r) => /^majordomus-structured-\d+$/.test(r.adapter.id))
+    .map((s) => ({ s, r: rs.find((x) => x.adapter.id === 'majordomus-recall-' + s.budget.tokens && x.build === s.build) || null }))
+    .filter((p) => p.r).sort((a, b) => a.s.budget.tokens - b.s.budget.tokens);
+}
+function renderStructured() {
+  const c = ecInit('chart-structured'); if (!c) return;
+  const t = theme();
+  const key = D.primary[st.suite];
+  const pairs = structuredPairs();
+  const pair = pairs.find((p) => p.s.budget.tokens === st.sbudget) || pairs[0] || null;
+  if (!pair) {
+    c.clear();
+    $('#structured-note').textContent = 'Not measured: no structured-store result of methodology version ' + D.version + ' on this suite has recall of the same build and budget beside it.';
+    return;
+  }
+  const score = (a) => (key === 'f1' ? a.micro.f1 : a.accuracy_all_reads);
+  const forms = FORMS.filter((f) => pair.s.by_form && pair.r.by_form && pair.s.by_form[f] && pair.r.by_form[f]);
+  const cats = forms.concat(['every read']);
+  const at = (r) => forms.map((f) => ({ value: score(r.by_form[f]), reads: r.by_form[f].reads })).concat([{ value: value(r, key), reads: r.pooled.reads }]);
+  const bar = (r, name, colour) => ({ name, type: 'bar', barMaxWidth: 18, itemStyle: { color: colour },
+    label: { show: true, position: 'right', color: t.ink, formatter: (p) => (p.value == null ? '' : Math.round(p.value * 100) + ' %') }, data: at(r) });
+  c.setOption({
+    grid: { left: 8, right: 48, top: 40, bottom: 28, containLabel: true },
+    legend: { top: 0, textStyle: { color: t.ink } },
+    xAxis: { type: 'value', min: 0, max: 1, axisLabel: { color: t.muted, formatter: (v) => Math.round(v * 100) + ' %' }, splitLine: { lineStyle: { color: t.grid } } },
+    yAxis: { type: 'category', inverse: true, data: cats, axisLabel: { color: t.ink } },
+    tooltip: { trigger: 'item', formatter: (p) => esc(p.seriesName) + ' · ' + esc(p.name) + ': ' + fmt(p.value) + ' over ' + p.data.reads + ' reads' },
+    series: [bar(pair.s, pair.s.adapter.name, kindColour(t, pair.s.adapter.kind)), bar(pair.r, pair.r.adapter.name, kindColour(t, pair.r.adapter.kind))],
+  }, true);
+  const m = D.paired.find((x) => x.suite === st.suite && [x.a, x.b].includes(pair.s.adapter.name) && [x.a, x.b].includes(pair.r.adapter.name));
+  const d = m && m[key];
+  const sign = d && m.a === pair.s.adapter.name ? 1 : -1;
+  const pp = (v) => (v >= 0 ? '+' : '\u2212') + Math.abs(v * 100).toFixed(2) + ' pp';
+  const paired = !d ? 'No paired comparison of the two was recorded.'
+    : !d.ci ? 'Paired, structured minus recall: ' + pp(sign * d.difference) + ', no interval could be drawn.'
+    : 'Paired, structured minus recall: ' + pp(sign * d.difference) + ' [' + pp(sign * (sign > 0 ? d.ci[0] : d.ci[1])) + ', ' + pp(sign * (sign > 0 ? d.ci[1] : d.ci[0])) + ']: ' + (d.excludes_zero ? (sign * d.difference > 0 ? 'the structured store measurably higher.' : 'the structured store measurably lower.') : 'no measured difference.');
+  $('#structured-note').textContent = pair.s.budget.tokens + ' tokens, build ' + (pair.s.build || 'not recorded') + '. ' + forms.map((f) => f + ': ' + fmt(score(pair.s.by_form[f])) + ' against ' + fmt(score(pair.r.by_form[f]))).join('; ') + (forms.length ? '. ' : '') + paired;
+}
+
 function renderTokens() {
   const c = ecInit('chart-tokens'); if (!c) return;
   const t = theme();
@@ -1039,7 +1091,7 @@ function openDrawer(f) {
 }
 $('#drawer-close').onclick = () => { if (drawer) drawer.hide(); else { $('#drawer').classList.add('translate-x-full'); if (opener) opener.focus(); } };
 
-const CHARTS = [renderScore, renderSlice, renderTaxonomy, renderTradeoff, renderBudget, renderRungs, renderHalves, renderForms, renderTokens, renderForest];
+const CHARTS = [renderScore, renderSlice, renderTaxonomy, renderTradeoff, renderBudget, renderRungs, renderHalves, renderForms, renderStructured, renderTokens, renderForest];
 function renderCharts() { CHARTS.forEach((f) => f()); }
 function renderAll() { renderCharts(); renderFailures(); }
 let pending = null;
@@ -1048,17 +1100,17 @@ const schedule = () => { clearTimeout(pending); pending = setTimeout(renderAll, 
 // the store the controls bind to; every change of it redraws, and the suite is in the address
 document.addEventListener('alpine:init', () => {
   window.Alpine.store('bench', {
-    suite: st.suite, metric: st.metric, slice: st.slice, forest: st.forest, section: 'sec-summary',
+    suite: st.suite, metric: st.metric, slice: st.slice, forest: st.forest, sbudget: st.sbudget, section: 'sec-summary',
     setSuite(s) { this.suite = s; this.metric = D.primary[s]; },
   });
   const B = window.Alpine.store('bench');
   window.Alpine.effect(() => {
-    const suite = B.suite, metric = B.metric, slice = B.slice, forest = B.forest;
+    const suite = B.suite, metric = B.metric, slice = B.slice, forest = B.forest, sbudget = B.sbudget;
     if (suite !== st.suite) {
       st.adapter = null; st.cls = '';
       history.replaceState(null, '', suite === 'splitwise' ? '#splitwise' : '#end-to-end');
     }
-    Object.assign(st, { suite, metric, slice, forest });
+    Object.assign(st, { suite, metric, slice, forest, sbudget });
     schedule();
   });
 });

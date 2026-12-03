@@ -23,7 +23,7 @@ import { runSuite } from './run.mjs';
 import { adapterLabel, budgetSummary, buildReport, classify, renderMarkdown } from './report.mjs';
 import { executableIdentity, portablePath, portableText } from './identity.mjs';
 import {
-  atVersion, bestMajordomus, sameSetup, versusCeiling, budgetCurves, designOf, GLOSSARY, headline, measuredWorse, pageData, pairedOf, renderPage, runsByVersion, unequalBudgets,
+  atVersion, bestMajordomus, sameSetup, versusCeiling, budgetCurves, designOf, GLOSSARY, headline, measuredWorse, pageData, pairedOf, renderPage, runsByVersion, structuredBudgets, unequalBudgets,
   reproduce, splitwiseHeadline, story, wholeHistory,
 } from './page.mjs';
 
@@ -969,7 +969,7 @@ test('the page keeps versions, builds and kinds apart where the review found the
   // beside a structured row, the recall row of the same build
   const st = story(fx).find((x) => x.id === 'structured');
   assert.ok(st.text.includes(`(recall: ${(sw('majordomus-recall-1024').accuracy_all_reads.mean * 100).toFixed(2)} %)`), st.text);
-  assert.ok(renderPage(fx).includes('kind === \'majordomus-assisted\' ? t.pal[6]'));
+  assert.ok(renderPage(fx).includes('kind === \'majordomus-assisted\' ? t.pal[3]'));
   // by question form, the largest structured budget beside recall at the same budget and build
   const rc1024 = sw('majordomus-recall-1024');
   const st1024 = fx.results.find((r) => r.adapter.name === 'majordomus-structured-1024');
@@ -1464,4 +1464,23 @@ test('runs of one result read the same scenarios, and every executable kind carr
   assert.equal(buildOf({ adapter: { name: 'r', kind: 'majordomus' }, source }), 'abcdef012345');
   assert.equal(buildOf({ adapter: { name: 'b', kind: 'baseline' }, source }), '');
   assert.equal(buildOf({ adapter: { name: 'b' }, source }), '');
+});
+
+test('the structured chart offers the budgets the structured store ran at, under the stated version', () => {
+  const file = new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url);
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const v = report.methodology_version;
+  const recall = report.results.filter((r) => r.methodology_version === v && /^majordomus-recall-\d+$/.test(r.adapter.name));
+  const none = { ...report, results: report.results.filter((r) => !/^majordomus-structured-/.test(r.adapter.name)) };
+  assert.deepEqual(structuredBudgets(none), []);
+  assert.doesNotMatch(renderPage(none), /id="sbudget"/, 'no structured result: no select');
+  const add = (r, version, tokens) => ({ ...r, methodology_version: version,
+    adapter: { ...r.adapter, name: `majordomus-structured-${tokens}`, kind: 'majordomus-assisted' },
+    budget: tokens == null ? null : { ...r.budget, tokens } });
+  const some = { ...none, results: [...none.results, add(recall[0], v, 512), add(recall[0], v, 256),
+    add(recall[0], v, 256), add(recall[0], v - 1, 1024), add(recall[0], v, null)] };
+  assert.deepEqual(structuredBudgets(some), [256, 512], 'each budget once, in order, of the stated version only');
+  const html = renderPage(some);
+  assert.match(html, /<select id="sbudget"[^>]*><option value="256">256 tokens<\/option><option value="512">512 tokens<\/option><\/select>/);
+  assert.match(html, /id="chart-structured" role="img"/);
 });

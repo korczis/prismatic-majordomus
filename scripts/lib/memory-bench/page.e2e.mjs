@@ -129,6 +129,24 @@ try {
     r.methodology_version = report.methodology_version;
     r.by_form = breakdown;
   }
+  // the structured store beside recall of the same build, on end-to-end only: one budget paired
+  // with an interval (recall named first), one paired without an interval, one not paired
+  const recalls = report.results.filter((r) => r.suite === 'end_to_end' && r.methodology_version === report.methodology_version
+    && /^majordomus-recall-\d+$/.test(r.adapter.name) && r.build);
+  const built = recalls.map((r) => {
+    const name = r.adapter.name.replace('recall', 'structured');
+    return { ...structuredClone(r), adapter: { ...r.adapter, name, kind: 'majordomus-assisted' }, label: `${name}@${r.build}`,
+      by_form: { lookup: { reads: 10, accuracy_all_reads: 0.8, micro: { f1: 0.8 } }, count: { reads: 10, accuracy_all_reads: 0.7, micro: { f1: 0.7 } } } };
+  }).sort((a, b) => a.budget.tokens - b.budget.tokens);
+  if (built.length < 3) fail(`the report holds ${built.length} recall budgets of the current version, not three`);
+  report.results.push(...built);
+  const labelOf = (r) => r.label || r.adapter.name;
+  const recallOf = (r) => recalls.find((x) => x.budget.tokens === r.budget.tokens);
+  report.paired.comparisons.push(
+    { suite: 'end_to_end', methodology_version: report.methodology_version, a: labelOf(recallOf(built[0])), b: labelOf(built[0]), scenarios: 3, reads: 30,
+      f1: { difference: 0.05, ci: [0.01, 0.09], excludes_zero: true }, accuracy: { difference: 0.05, ci: [0.01, 0.09], excludes_zero: true } },
+    { suite: 'end_to_end', methodology_version: report.methodology_version, a: labelOf(built[1]), b: labelOf(recallOf(built[1])), scenarios: 3, reads: 30,
+      f1: { difference: 0.02, ci: null, excludes_zero: false }, accuracy: { difference: 0.02, ci: null, excludes_zero: false } });
   const fixture = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'page-e2e-')), 'forms.html');
   fs.writeFileSync(fixture, renderPage(report));
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -140,9 +158,29 @@ try {
     .getOption().series.map((x) => x.name).join(','));
   if (forms !== 'lookup,count') fail(`the question-form chart draws ${forms || 'nothing'}`);
   if (await page.textContent('#forms-note') !== '') fail('the question-form chart says not measured over a breakdown');
+  const structured = () => page.evaluate(() => {
+    const o = window.echarts.getInstanceByDom(document.getElementById('chart-structured')).getOption();
+    return { series: (o.series || []).map((x) => x.name), cats: o.yAxis && o.yAxis[0] ? o.yAxis[0].data : [], note: document.getElementById('structured-note').textContent };
+  });
+  const s1 = await structured();
+  if (s1.series.length !== 2 || !/^majordomus-structured-\d+@/.test(s1.series[0]) || !/^majordomus-recall-\d+@/.test(s1.series[1])) fail(`the structured chart draws ${s1.series.join(', ') || 'nothing'}`);
+  if (s1.cats.join(',') !== 'lookup,count,every read') fail(`the structured chart's forms are ${s1.cats.join(',')}`);
+  if (!/^\d+ tokens, build \S+\. lookup: .* against .*; count: .*\. Paired, structured minus recall: −5\.00.pp \[−9\.00.pp, −1\.00.pp\]: the structured store measurably lower\.$/.test(s1.note)) fail(`the structured note reads: ${s1.note}`);
+  const budgetsOffered = await page.locator('#sbudget option').count();
+  if (budgetsOffered !== built.length) fail(`the budget select offers ${budgetsOffered} budgets`);
+  await page.selectOption('#sbudget', String(built[1].budget.tokens));
+  await page.waitForFunction(() => /no interval could be drawn/.test(document.getElementById('structured-note').textContent), null, { timeout: 5000 })
+    .catch(() => fail('the budget select does not redraw the structured chart'));
+  if (!/\+2\.00.pp, no interval/.test(await page.textContent('#structured-note'))) fail('the unordered pair is not turned to structured minus recall');
+  await page.selectOption('#sbudget', String(built[2].budget.tokens));
+  await page.waitForFunction(() => /No paired comparison of the two was recorded\.$/.test(document.getElementById('structured-note').textContent), null, { timeout: 5000 })
+    .catch(() => fail('an unpaired budget is not said so'));
+  await page.click('button[data-suite=splitwise]');
+  await page.waitForFunction(() => /^Not measured: no structured-store result/.test(document.getElementById('structured-note').textContent), null, { timeout: 5000 })
+    .catch(() => fail('a suite without the structured store does not say so'));
   fs.rmSync(path.dirname(fixture), { recursive: true, force: true });
   if (errors.length) fail(`the page raised: ${errors.join(' | ')}`);
-  process.stdout.write(`page.e2e: ok (${before} failure rows, ${classes - 1} classes, ${story} paragraphs, ${every} comparisons, forms ${forms})\n`);
+  process.stdout.write(`page.e2e: ok (${before} failure rows, ${classes - 1} classes, ${story} paragraphs, ${every} comparisons, forms ${forms}, structured ${built.length} budgets)\n`);
 } finally {
   await browser.close();
 }
