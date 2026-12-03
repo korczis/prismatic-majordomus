@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `abfd2821a2b9`.
+Generated from canonical inputs `392df870eaa5`.
 
 ## Milestones
 
@@ -587,7 +587,7 @@ Generated from canonical inputs `abfd2821a2b9`.
 
 ## Findings
 
-12939 finding(s), each on the page of the milestone its subject is or belongs to:
+12941 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
@@ -621,7 +621,7 @@ Generated from canonical inputs `abfd2821a2b9`.
 | [`architecture-is-enforced`](plan-status/architecture-is-enforced.md) | 2 |
 | [`automation`](plan-status/automation.md) | 110 |
 | [`campaigns-are-read-as-provenance`](plan-status/campaigns-are-read-as-provenance.md) | 33 |
-| [`capability-graph`](plan-status/capability-graph.md) | 16 |
+| [`capability-graph`](plan-status/capability-graph.md) | 17 |
 | [`ci-critical-path`](plan-status/ci-critical-path.md) | 495 |
 | [`command-and-deployment-criteria-are-judged`](plan-status/command-and-deployment-criteria-are-judged.md) | 8 |
 | [`delivery-economics-are-measured-over-declared-windows`](plan-status/delivery-economics-are-measured-over-declared-windows.md) | 1 |
@@ -634,7 +634,7 @@ Generated from canonical inputs `abfd2821a2b9`.
 | [`everything-is-followed-in-one-stream`](plan-status/everything-is-followed-in-one-stream.md) | 6 |
 | [`external-workspaces`](plan-status/external-workspaces.md) | 39 |
 | [`failure-is-visible`](plan-status/failure-is-visible.md) | 74 |
-| [`fly-deployment`](plan-status/fly-deployment.md) | 27 |
+| [`fly-deployment`](plan-status/fly-deployment.md) | 28 |
 | [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4281 |
 | [`intent-bound-work`](plan-status/intent-bound-work.md) | 2 |
 | [`intent-lifecycle`](plan-status/intent-lifecycle.md) | 20 |
