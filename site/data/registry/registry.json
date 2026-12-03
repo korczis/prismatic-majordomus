@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "2c05beadbb13685bf3a86b45ff6192d92c32ce50c0e6d029c596acb16692e0c6",
+    "fingerprint": "25e0f3e62ebf0f8e0aa09368c5f1c33ad0918100bfe01d87f3131b52137b7c94",
     "summary": {
-      "total": 4257,
+      "total": 4258,
       "builtin": 235,
-      "declarative": 4022,
+      "declarative": 4023,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 4022
+        "resource": 4023
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 4032
+        "implemented": 4033
       },
       "mcp_tools": 219,
-      "mcp_resources": 4080,
+      "mcp_resources": 4081,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1411,
+        "capabilities": 1412,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "b3209eb3c745ef85dd01fb874dcd878740594439f1bb9a84fa6ce179be4509fe",
+    "fingerprint": "63819ae06e5a5253137f9876d72942bb5bc1e482d7538892e51f759cfa29a9f3",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1411,
+      "issue": 1412,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -108563,7 +108563,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156054
+        "bytes": 156251
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -128130,6 +128130,17 @@
         "bytes": 2172
       },
       {
+        "uri": "majordomus://issue/I4964",
+        "kind": "issue",
+        "identity": "I4964",
+        "title": "pr-meta runs again: no pull_request_target run ends in startup_failure, and the daily sweep's checkout finishes inside its bound",
+        "description": "Find why every pull_request_target run of .github/workflows/pr-meta.yml has ended in startup_failure since 2026-12-02T22:54Z while the same file still starts from a schedule, and remove the cause; and bound the job's checkout so that the daily sweep's full-history fetch of every ref no longer exhausts its 20 minutes. When GitHub is the cause and nothing in the repository can change it, record the evidence, the reproduction and the fallback (`scripts/github-sync --prs --fields milestone,assignee,body --apply`) where .ai/repo/ci/pr-meta.yaml names who keeps the metadata, so a reader of a red pr-meta knows it is known and what carries the projection meanwhile.",
+        "path": ".ai/repo/project/issues/I4964.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4827
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -145315,7 +145326,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1411
+      "objects": 1412
     },
     {
       "name": "knowledge",
