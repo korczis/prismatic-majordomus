@@ -2,7 +2,7 @@
   "schema": 1,
   "name": "Prismatic Majordomus",
   "short_name": "Majordomus",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "tagline": "Your AI agents say the work is done. Majordomus makes them prove it.",
   "license": "MIT",
   "repository_url": "https://github.com/korczis/prismatic-majordomus",
@@ -21,6 +21,11 @@
       "name": "check",
       "summary": "is the current task consistent with policy, scope, state?",
       "read_only": true
+    },
+    {
+      "name": "scope",
+      "summary": "widen <paths>  add paths to the active task's scope, keeping its id (--because)",
+      "read_only": false
     },
     {
       "name": "finish",

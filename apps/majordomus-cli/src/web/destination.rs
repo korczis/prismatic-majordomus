@@ -204,6 +204,19 @@ mod tests {
         }
     }
 
+    /// A route is a destination of a mount only when it is the mount or below it: a route
+    /// elsewhere, and one that merely starts with the mount's letters, are not.
+    #[test]
+    fn an_id_is_the_route_below_its_mount_and_nothing_else_has_one() {
+        assert_eq!(id_below("/ui", "/ui").as_deref(), Some(OVERVIEW));
+        assert_eq!(id_below("/ui", "/ui/").as_deref(), Some(OVERVIEW));
+        assert_eq!(id_below("/ui", "/ui/roadmap").as_deref(), Some("roadmap"));
+        assert_eq!(id_below("/ui", "/ui/roadmap/").as_deref(), Some("roadmap"));
+        assert_eq!(id_below("/ui", "/ui/a/b").as_deref(), Some("a/b"));
+        assert_eq!(id_below("/ui", "/cockpit/plan"), None);
+        assert_eq!(id_below("/ui", "/uix/roadmap"), None);
+    }
+
     /// `<surface>/<id>` is unique across the topology.
     #[test]
     fn every_destination_key_is_unique() {
