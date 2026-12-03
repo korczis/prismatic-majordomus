@@ -63,6 +63,10 @@ try {
   const every = await count();
   if (!(every >= rivals && every > 0)) fail(`the comparisons filter drew ${rivals} then ${every}`);
   if (!/comparisons, \d+ measured/.test(await page.textContent('#forest-note'))) fail('the forest plot states no count');
+  const fnote = await page.textContent('#forest-note');
+  if (!/^In accuracy, the suite.s primary metric\. version \d+: \d+ comparisons/.test(fnote)) fail(`the forest note does not name its metric and version first: ${fnote}`);
+  const marks = await page.evaluate(() => JSON.stringify(window.echarts.getInstanceByDom(document.getElementById('chart-budget')).getOption().series.map((x) => x.markLine)));
+  if (/xmemory/.test(marks) && !/xmemory reported [^"]*, not reproduced/.test(marks)) fail('the budget chart quotes xmemory without saying it is not reproduced');
 
   // the budget curves: one line per budgeted adapter family, on the budgets the report holds
   const budgets = await page.evaluate(() => window.echarts.getInstanceByDom(document.getElementById('chart-budget'))

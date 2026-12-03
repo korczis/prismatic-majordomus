@@ -672,7 +672,7 @@ test('the story states the report\'s figures, and names where Majordomus is meas
   for (const w of worse) {
     assert.equal(kind.get(w.mine), 'majordomus');
     assert.equal(kind.get(w.other), 'baseline');
-    assert.notEqual(w.other, 'full-history');
+    assert.ok(!/^full-history( \(v\d+\))?$/.test(w.other), `${w.other} is the ceiling, not a rival`);
     assert.ok(w.ci[1] < 0, `${w.mine} - ${w.other}`);
   }
   assert.ok(worse.every((w, i) => i === 0 || worse[i - 1].difference <= w.difference));
@@ -688,15 +688,15 @@ test('the story states the report\'s figures, and names where Majordomus is meas
   lc.f1 = { ...lc.f1, difference: 0.1 * sign, ci: sign < 0 ? [-0.15, -0.05] : [0.05, 0.15], excludes_zero: true };
   const all = measuredWorse(atVersion(lost, best.methodology_version));
   assert.ok(all.length > 0);
-  assert.match(story(lost).find((x) => x.id === 'worse').text, new RegExp(`^Under each suite.s primary metric \\(micro F1 end-to-end, accuracy on Splitwise\\), ${all.length} paired comparisons? finds?`));
+  assert.match(story(lost).find((x) => x.id === 'worse').text, new RegExp(`^Under methodology version \\d+ and each suite.s primary metric \\(micro F1 end-to-end, accuracy on Splitwise\\), ${all.length} paired comparisons? finds?`));
   const none = { ...report, paired: { comparisons: [] } };
   assert.deepEqual(measuredWorse(none), []);
-  assert.match(story(none).find((x) => x.id === 'worse').text, /^Under each suite.s primary metric, no paired comparison finds/);
+  assert.match(story(none).find((x) => x.id === 'worse').text, /^Under methodology version \d+ and each suite.s primary metric, no paired comparison finds/);
   const w1 = structuredClone(report);
   const src = lc;
   w1.paired.comparisons = [src];
   w1.results = w1.results.map((r) => ({ ...r, methodology_version: best.methodology_version }));
-  assert.match(story(w1).find((x) => x.id === 'worse').text, /^Under each suite.s primary metric \(micro F1 end-to-end, accuracy on Splitwise\), 1 paired comparison finds/);
+  assert.match(story(w1).find((x) => x.id === 'worse').text, /^Under methodology version \d+ and each suite.s primary metric \(micro F1 end-to-end, accuracy on Splitwise\), 1 paired comparison finds/);
   // an interval the report could not draw is said so
   const coarse = structuredClone(src);
   coarse[PRIMARY_OF(coarse.suite)].ci = null;
@@ -722,7 +722,7 @@ test('the story states the report\'s figures, and names where Majordomus is meas
   // only F1 finds a loss: the card says none under the primary metric, then names it
   const onlyF1 = { ...here, paired: { ...here.paired, comparisons: [f1Loss] } };
   assert.match(story(onlyF1).find((x) => x.id === 'worse').text,
-    /^Under each suite.s primary metric, no paired comparison finds .*\. Under micro F1 on every suite, 1 do: .*F1 −7\.04.pp/);
+    /^Under methodology version \d+ and each suite.s primary metric, no paired comparison finds .*\. Under micro F1 on every suite, 1 do: .*F1 −7\.04.pp/);
   // equal budgets say nothing; a result without a budget is named so
   assert.equal(unequalBudgets(report, mine, mine), '');
   const fhRow = here.results.find((r) => r.adapter.name === 'full-history');
@@ -746,6 +746,24 @@ test('the story states the report\'s figures, and names where Majordomus is meas
   const uneven = structuredClone(report);
   bestMajordomus(uneven, 'end_to_end').pooled.reads += 1;
   assert.match(story(uneven).map((x) => x.text).join(' '), /over 3 runs of \d+ reads pooled\./);
+  // the card counts its own version, and says how many losses the other versions hold
+  const elsewhere = measuredWorse(report).length - measuredWorse(here).length;
+  assert.ok(elsewhere > 0, 'the recorded runs hold losses under other versions');
+  assert.ok(card.startsWith(`Under methodology version ${v} and each suite's primary metric`), card);
+  assert.match(card, /Earlier or other methodology versions hold \d+ more such loss(es)?, reported apart in the table\./);
+  assert.doesNotMatch(story(here).find((x) => x.id === 'worse').text, /Earlier or other methodology versions/);
+  // the ceiling's gap is said to be between unequal budgets, in the header and the story
+  assert.match(headline(report).finding, /The full-history ceiling, which hands over the whole history where the adapter hands at most \d+ tokens, under the same/);
+  assert.match(s.map((x) => x.text).join(' '), /Handing over the whole history, no budget against its \d+ tokens, scores/);
+  assert.match(s.map((x) => x.text).join(' '), /Majordomus minus BM25 in micro F1 is /);
+  // accuracy is drawn over every read: an errored read counts wrong in the curves too
+  const swCurves = budgetCurves(report, 'splitwise');
+  for (const line of swCurves.series) {
+    for (const p of line.points) {
+      const r = report.results.find((x) => (x.label || x.adapter.name) === p.label && x.suite === 'splitwise');
+      assert.equal(p.value, r.accuracy_all_reads.mean, p.label);
+    }
+  }
 
   // the budget curves: one line per Majordomus build and one for BM25, points in budget order
   const cur = { ...report, results: report.results.filter((r) => r.methodology_version === report.methodology_version) };
