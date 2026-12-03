@@ -1677,6 +1677,7 @@ Events and their extra fields:
 | event | extra fields |
 |---|---|
 | `task.started` | `profile`, `scope[]`, `owner` |
+| `task.scope_widened` | `task_id`, `scope` (the paths this widening added, space-separated), `widened_by`, `because` — written by `scope widen` (I2114); the task's whole scope is `task.started`'s plus every widening after it |
 | `task.checkpoint` | `checkpoint_path` when a body was written; absent when only `checkpoint_at` moved; `task_id` when a task was open, absent otherwise — a checkpoint is the episode's record and an episode need not have a task (ADR 0052) |
 | `task.evidence` | `task`, `covers` (the obligation token), `kind`, `inputs_hash` (over the obligation's declared inputs), and `command`, `artifact`, `result` when given |
 | `task.finished` | `outcome`, `contract` (object of doctrine id → `pass`/`fail`/`skipped`), `verify` (`command`, `exit`, `seconds`) or null, `checkpoints` (count) |
@@ -1703,7 +1704,7 @@ Events and their extra fields:
 | `use_cases.ran` | `ran`, `failed` (counts; the evidence under `.ai/local/evidence/use-cases/` carries the steps) |
 | `plan_start` | `issue` |
 | `plan_verify` | `issue` |
-| `plan_evidence` | `issue`, `covers` (the requirement it satisfies), `type` |
+| `plan_evidence` | `issue`, `covers` (the requirement it satisfies), `type`; since I4410 also `commit` (the commit the entry records) and `commit_source` (`named` by `--commit`, or `head`), absent from earlier lines |
 | `plan_done` | `issue` |
 | `layout.migrated` | `from`, `to`, `backup` (the copy of local state made before it moved, or empty) |
 | `rules.vendored` | `package` (the revision of the package now vendored) |

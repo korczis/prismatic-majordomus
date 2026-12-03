@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [fly-deployment](https://majordomus.dev/plan/fly-deployment/) | ACTIVE | 8/29 | 10 | 11 | 0 | 0 | 9 | One canonical deployment object under .ai/repo/deployments/ describes the image; a typed Rust model parses and validates it; the Dockerfile, its ignore file, the GHCR image that docker-image.yml and release.yml build, its smoke derived from the route registry, the doctor checks, the documentation and the cockpit view are projections of that object and of the capability registry, each checked for drift. The published image runs as a non-root user, carries no secret and no developer path, answers live and ready in its smoke, and has measured size, cold-start and memory baselines. Re-scoped 2026-10-14 from a Fly.io deployment, which the owner disconnected on 2026-10-12. |
+| [fly-deployment](https://majordomus.dev/plan/fly-deployment/) | ACTIVE | 8/30 | 11 | 11 | 0 | 0 | 9 | One canonical deployment object under .ai/repo/deployments/ describes the image; a typed Rust model parses and validates it; the Dockerfile, its ignore file, the GHCR image that docker-image.yml and release.yml build, its smoke derived from the route registry, the doctor checks, the documentation and the cockpit view are projections of that object and of the capability registry, each checked for drift. The published image runs as a non-root user, carries no secret and no developer path, answers live and ready in its smoke, and has measured size, cold-start and memory baselines. Re-scoped 2026-10-14 from a Fly.io deployment, which the owner disconnected on 2026-10-12. |
 
 ## Issues
 
@@ -53,6 +53,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3820](https://majordomus.dev/plan/i3820/) | DONE | 0 | — | A deployment names the provider that hosts it, and the provider's files are generated from it |
 | [I3821](https://majordomus.dev/plan/i3821/) | DONE | 1 | I3820 | The tree a provider receives is assembled from the deployment object, and master publishes it after green ci |
 | [I3822](https://majordomus.dev/plan/i3822/) | DONE | 2 | I3821 | A deployment that names a provider is observed at its own URL, and is active only while it serves master |
+| [I4936](https://majordomus.dev/plan/i4936/) | READY | 2 | I3821 | The deployment object says where and how large the hub really is, and the free tier's no-deploy scale-down is watched |
 
 ## Findings
 
@@ -75,10 +76,14 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I0925` | shares .ai/repo/rules/project with I4605; they may not run concurrently |
 | WARN | `scope_conflict` | `I0925` | shares .ai/repo/rules/project with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I0925` | shares .ai/repo/rules/project with I4862; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares .ai/repo/rules/project with I4869; they may not run concurrently |
 | WARN | `scope_conflict` | `I0926` | shares site with I1007; they may not run concurrently |
 | WARN | `scope_conflict` | `I0926` | shares site with I3754; they may not run concurrently |
+| WARN | `scope_conflict` | `I0926` | shares site with I3827; they may not run concurrently |
 | WARN | `scope_conflict` | `I0926` | shares site with I4701; they may not run concurrently |
 | WARN | `scope_conflict` | `I0927` | shares apps/majordomus-cli/src/cockpit/pages.rs with I1010; they may not run concurrently |
+| WARN | `scope_conflict` | `I3244` | shares apps/majordomus-cli/src/deploy/render.rs with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I3245` | shares .ai/repo/project/issues/I0911.yaml with I3246; they may not run concurrently |
 | WARN | `scope_conflict` | `I3245` | shares .ai/repo/project/issues/I0911.yaml with I3373; they may not run concurrently |
 | WARN | `scope_conflict` | `I3315` | shares docs/DISTRIBUTION.md with I4522; they may not run concurrently |
+| WARN | `scope_conflict` | `I3315` | shares docs/DISTRIBUTION.md with I4892; they may not run concurrently |

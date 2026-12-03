@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [architecture-is-enforced](https://majordomus.dev/plan/architecture-is-enforced/) | ACTIVE | 7/9 | 1 | 0 | 0 | 1 | 0 | A deliberate architectural violation fails a named gate; a red or cancelled full run is raised the day it happens; a rule is reported proven only when its proof ran; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one. |
+| [architecture-is-enforced](https://majordomus.dev/plan/architecture-is-enforced/) | ACTIVE | 8/9 | 1 | 0 | 0 | 0 | 0 | A deliberate architectural violation fails a named gate; a red or cancelled full run is raised the day it happens; a rule is reported proven only when its proof ran; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one. |
 
 ## Issues
 
@@ -19,7 +19,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I2162](https://majordomus.dev/plan/i2162/) | DONE | 0 | — | A released archive, installed, serves a foreign repository over the shared server in CI |
 | [I2708](https://majordomus.dev/plan/i2708/) | DONE | 1 | I2161 | A mesh event field nobody listed fails the mesh check, and no log field or review body carries a credential the redactor knows |
 | [I2841](https://majordomus.dev/plan/i2841/) | DONE | 0 | — | The site's browser probe is split, so the site job runs well inside its timeout |
-| [I3090](https://majordomus.dev/plan/i3090/) | VERIFY | 0 | — | The UI audit warms every surface and gives an unreachable page a second load |
+| [I3090](https://majordomus.dev/plan/i3090/) | DONE | 0 | — | The UI audit warms every surface and gives an unreachable page a second load |
 | [I3091](https://majordomus.dev/plan/i3091/) | DONE | 0 | — | A translated bar keeps the headroom of its English bar, whatever fonts the machine has |
 | [I3094](https://majordomus.dev/plan/i3094/) | DONE | 0 | — | The Pages build and check hold a site built in every language |
 | [I3602](https://majordomus.dev/plan/i3602/) | DONE | 1 | I2841 | The interaction probe is split, so every control of every page is driven inside its bound |

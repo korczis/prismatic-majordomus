@@ -1,0 +1,35 @@
+id: I4893
+milestone: the-mesh-is-operated-from-any-device
+title: "A mesh page refused to a LAN-address caller names the loopback URL that shows it"
+slug: a-refused-mesh-page-names-its-loopback-url
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "When the server refuses one of Router::LOCAL_ONLY_PAGES (or a local_only capability such as /api/v1/mesh/peers) to a caller that is this machine reached through one of its own non-loopback addresses, the 403 names the URL on this machine's loopback address that shows the same page (the server's own port, the path and query kept; the exact form is in the acceptance criteria) and says why the address it was asked on is refused. A caller from another host keeps today's refusal, with no loopback URL, because that URL would not reach this machine for it."
+why: "On 2026-11-30 /ui/mesh, /cockpit/mesh, /cockpit/peers, /cockpit/monitor and /api/v1/mesh/peers answered 403 to a browser on this machine that had opened the server on the host's own LAN IP. The refusal is right (ADR 0220 decision 4: the mesh's working state is answered to a caller on this machine only, and a LAN address is not loopback), but it reads as a dead end: it names ADR 0220 and 'your own trusted node' and not the URL on this same machine that shows the page."
+current_state: "Measured at origin/master ce920ad21fc. apps/majordomus-cli/src/http/router.rs:930-936 lists LOCAL_ONLY_PAGES (/ui/mesh, /cockpit/mesh, /cockpit/peers, /cockpit/monitor, /cockpit/executions); local_only_page (:954-971) answers 403 forbidden for any req.is_remote() caller with '{page} shows the mesh's working state, which this server answers to a caller on this machine only (ADR 0220): read the mesh through your own trusted node, whose journal this hub keeps current'. It does not distinguish a request whose peer address is one of this host's own interface addresses from one from another host, and it names no URL. The capabilities behind the API routes refuse through their local_only flag with the same lack of a pointer."
+desired_state: "A browser on this machine that reaches a mesh page through the host's LAN address is told, in the 403 page and JSON alike, the loopback URL that shows it; a caller from another host is refused exactly as today."
+scope:
+  - ".ai/repo/project/issues/I4893.yaml"
+  - "apps/majordomus-cli/src/http/router.rs"
+  - "apps/majordomus-cli/src/http"
+  - "docs/MESH.md"
+  - "docs/UI.md"
+  - "test/cases/4893_a_refused_mesh_page_names_its_loopback_url.sh"
+non_scope:
+  - "Admitting a LAN-address caller to a local-only page: ADR 0220 decision 4 stands"
+  - "Redirecting automatically: the refusal names the URL and the person follows it"
+  - "Which interfaces the server binds"
+depends_on: []
+acceptance_criteria:
+  - "A library test: a request for /ui/mesh?x=1 whose peer address is one of this host's own non-loopback addresses is refused 403 naming http://127.0.0.1:<port>/ui/mesh?x=1; the same request from 203.0.113.9 is refused 403 with no loopback URL; a loopback request is answered"
+  - "The same holds for every entry of LOCAL_ONLY_PAGES and for /api/v1/mesh/peers, the JSON refusal carrying the URL in a field of its own"
+  - "The router's doctest of local_only_page still passes unchanged for the remote and local cases it holds"
+validation:
+  - "bin/majordomus plan validate"
+  - "cargo test --lib http::router"
+evidence_required:
+  - "a_refused_mesh_page_names_its_loopback_url"
+serves:
+  - "the-mesh-is-operated-from-any-device#reachable-privately"
+created_at: 2026-11-30

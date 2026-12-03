@@ -113,19 +113,67 @@ impl ClientInfo {
         }
     }
 
-    /// Read `clientInfo` out of `initialize` params; `unknown` when it is missing.
+    /// Read `clientInfo` out of `initialize` params; `unknown` when it is missing or holds
+    /// nothing a row can show. Every string is cut to a board row at intake — 64 bytes of
+    /// name and version, 128 of title, no control or invisible formatting characters —
+    /// because on a server bound beyond loopback whoever sends `initialize` is anyone
+    /// (I4927).
+    ///
+    /// ```
+    /// use majordomus_cli::peers::{ClientInfo, CLIENT_NAME_MAX, CLIENT_TITLE_MAX};
+    /// let long = "é".repeat(4096);
+    /// let info = ClientInfo::from_initialize(&serde_json::json!({
+    ///     "clientInfo": { "name": long, "version": long, "title": format!("a\nb\u{202e}{long}") }
+    /// }));
+    /// assert!(info.name.len() <= CLIENT_NAME_MAX && info.version.len() <= CLIENT_NAME_MAX);
+    /// let title = info.title.unwrap();
+    /// assert!(title.len() <= CLIENT_TITLE_MAX && title.starts_with("abé"), "{title}");
+    /// // a name of nothing a row can show is no name
+    /// let blank = ClientInfo::from_initialize(&serde_json::json!({
+    ///     "clientInfo": { "name": "\u{7}\u{200b}", "version": "1" }
+    /// }));
+    /// assert_eq!(blank, ClientInfo::unknown());
+    /// ```
     pub fn from_initialize(params: &serde_json::Value) -> Self {
         let info = &params["clientInfo"];
-        let name = info["name"].as_str().unwrap_or("").trim();
+        let name = bounded(info["name"].as_str().unwrap_or(""), CLIENT_NAME_MAX);
+        let name = name.trim();
         if name.is_empty() {
             return Self::unknown();
         }
         ClientInfo {
             name: name.to_string(),
-            version: info["version"].as_str().unwrap_or("").to_string(),
-            title: info["title"].as_str().map(str::to_string),
+            version: bounded(info["version"].as_str().unwrap_or(""), CLIENT_NAME_MAX),
+            title: info["title"].as_str().map(|t| bounded(t, CLIENT_TITLE_MAX)),
         }
     }
+}
+
+/// The most bytes of `clientInfo.name` or `clientInfo.version` the board keeps. The text
+/// comes from whoever sent `initialize`, which on a server bound beyond loopback is anyone
+/// (I4927); the journal's own bound on a client name is the same 64.
+pub const CLIENT_NAME_MAX: usize = 64;
+
+/// The most bytes of `clientInfo.title` the board keeps; the journal's bound on a worker.
+pub const CLIENT_TITLE_MAX: usize = 128;
+
+/// `text` cut to at most `max` bytes on a character boundary, with control characters and
+/// the invisible formatting characters that reorder or hide text (bidirectional overrides
+/// and isolates, zero-width characters, the byte-order mark) removed: what one board row may
+/// hold of a string a caller chose. [`ClientInfo::from_initialize`] shows it working.
+fn bounded(text: &str, max: usize) -> String {
+    let mut out = String::new();
+    let invisible = |c: char| {
+        matches!(c, '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{2064}'
+            | '\u{2066}'..='\u{2069}' | '\u{feff}')
+    };
+    for c in text.chars().filter(|c| !c.is_control() && !invisible(*c)) {
+        if out.len() + c.len_utf8() > max {
+            break;
+        }
+        out.push(c);
+    }
+    out
 }
 
 /// How a peer reached the server.
@@ -556,6 +604,10 @@ struct Slot {
     /// announcing under a name a peer already used must replace that claim and not append
     /// a second one — idempotence is the map, not a search.
     claims: BTreeMap<String, Announcement>,
+    /// Whether the session was opened by a caller on another host: a stranger to this
+    /// machine, whose board row is never projected into the journal this node signs
+    /// (I4927).
+    remote: bool,
 }
 
 impl Slot {
@@ -609,6 +661,63 @@ impl PeerBoard {
     /// assert_eq!(board.list().len(), 1);
     /// ```
     pub fn attach(&self, transport: Transport) -> PeerId {
+        self.attach_from(transport, false)
+    }
+
+    /// A session opened by a caller on another host (ADR 0126): listed like any other, and
+    /// never projected into the journal this node signs, because nothing it says about
+    /// itself is something this node can vouch for (I4927).
+    ///
+    /// ```
+    /// use majordomus_cli::peers::{PeerBoard, Transport};
+    /// let board = PeerBoard::new();
+    /// let local = board.attach(Transport::Http);
+    /// let stranger = board.attach_remote(Transport::Http);
+    /// assert!(!board.is_remote(&local));
+    /// assert!(board.is_remote(&stranger));
+    /// assert_eq!(board.list().len(), 2, "both are listed");
+    /// board.detach(&stranger);
+    /// assert!(!board.is_remote(&stranger), "an id the board no longer holds is nobody");
+    /// ```
+    pub fn attach_remote(&self, transport: Transport) -> PeerId {
+        self.attach_from(transport, true)
+    }
+
+    /// Whether `id` was opened by a caller on another host; `false` for an id the board
+    /// does not hold.
+    ///
+    /// ```
+    /// use majordomus_cli::peers::{PeerBoard, Transport};
+    /// let board = PeerBoard::new();
+    /// let stdio = board.attach(Transport::Stdio);
+    /// let remote = board.attach_remote(Transport::Http);
+    /// assert!(!board.is_remote(&stdio) && board.is_remote(&remote));
+    /// let other = PeerBoard::new();
+    /// assert!(!other.is_remote(&remote), "another board does not hold it");
+    /// ```
+    pub fn is_remote(&self, id: &PeerId) -> bool {
+        self.lock().get(&id.seq()).is_some_and(|s| s.remote)
+    }
+
+    /// Whether `id` is a session this machine opened and the board still holds: the
+    /// fail-closed question a reader asks before it vouches for a row. An id the board no
+    /// longer holds is not local — a stranger's session that is closed while a reader walks
+    /// a snapshot of the board must not read as this machine's (I4927).
+    ///
+    /// ```
+    /// use majordomus_cli::peers::{PeerBoard, Transport};
+    /// let board = PeerBoard::new();
+    /// let mine = board.attach(Transport::Http);
+    /// let stranger = board.attach_remote(Transport::Http);
+    /// assert!(board.is_local(&mine) && !board.is_local(&stranger));
+    /// board.detach(&mine);
+    /// assert!(!board.is_local(&mine), "gone is not local");
+    /// ```
+    pub fn is_local(&self, id: &PeerId) -> bool {
+        self.lock().get(&id.seq()).is_some_and(|s| !s.remote)
+    }
+
+    fn attach_from(&self, transport: Transport, remote: bool) -> PeerId {
         let seq = self.next.fetch_add(1, Ordering::SeqCst) + 1;
         self.lock().insert(
             seq,
@@ -621,6 +730,7 @@ impl PeerBoard {
                 departed: false,
                 address: None,
                 claims: BTreeMap::new(),
+                remote,
             },
         );
         crate::change::BLACKBOARD.advance();
@@ -944,7 +1054,13 @@ impl PeerBoard {
     /// counted, and `majordomus_peers` carries every word of it.
     pub fn summary(&self) -> String {
         use crate::environment::text::truncate;
-        let peers = self.list();
+        // a stranger's row is not named to this machine's agents: its name is text a caller
+        // on another host chose, and the summary is read into their instructions (I4927)
+        let peers: Vec<Peer> = self
+            .list()
+            .into_iter()
+            .filter(|p| self.is_local(&p.id))
+            .collect();
         if peers.is_empty() {
             return "none".into();
         }

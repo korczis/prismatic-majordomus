@@ -2339,6 +2339,13 @@
         "external": true
       },
       {
+        "id": "command:scope",
+        "kind": "command",
+        "label": "scope",
+        "summary": "named by the layer; not an object of this index",
+        "external": true
+      },
+      {
         "id": "command:search",
         "kind": "command",
         "label": "search",
@@ -15354,6 +15361,42 @@
         }
       },
       {
+        "id": "majordomus://command/scope",
+        "kind": "command",
+        "label": "scope",
+        "summary": "scope widen",
+        "route": "/cockpit/objects/command/scope",
+        "source": "share/commands.yaml",
+        "facts": {
+          "category": "task",
+          "class": "state-mutating",
+          "demo": "scope-widen",
+          "exit_codes": [
+            "0",
+            "2",
+            "10",
+            "12"
+          ],
+          "json": false,
+          "reads": [
+            ".ai/repo/policy.yaml",
+            ".ai/local/state/current.yaml",
+            "git worktree list"
+          ],
+          "requires_installed": true,
+          "requires_repository": true,
+          "requires_task": "required",
+          "stage": "work",
+          "summary": "Add paths to the active task's scope, keeping its id, and say who widened it and why.",
+          "syntax": "majordomus scope widen <path>[,<path>...] --because \"<reason>\" [--by <who>]",
+          "visibility": "public",
+          "writes": [
+            ".ai/local/state/current.yaml",
+            ".ai/local/state/ledger.jsonl"
+          ]
+        }
+      },
+      {
         "id": "majordomus://command/search",
         "kind": "command",
         "label": "search",
@@ -16777,6 +16820,18 @@
         "facts": {
           "intent": "an-authorised-node-connects-from-anywhere",
           "reviewed_at": "707a04c7ce8"
+        }
+      },
+      {
+        "id": "majordomus://critique/any-work-is-implemented-from-the-ui-through-the-mesh",
+        "kind": "critique",
+        "label": "any-work-is-implemented-from-the-ui-through-the-mesh",
+        "summary": "any-work-is-implemented-from-the-ui-through-the-mesh",
+        "route": "/cockpit/objects/critique/any-work-is-implemented-from-the-ui-through-the-mesh",
+        "source": ".ai/repo/project/critiques/any-work-is-implemented-from-the-ui-through-the-mesh.yaml",
+        "facts": {
+          "intent": "any-work-is-implemented-from-the-ui-through-the-mesh",
+          "reviewed_at": "ce920ad21fc"
         }
       },
       {
@@ -20987,6 +21042,7 @@
           ],
           "commands": [
             "start",
+            "scope",
             "check",
             "finish",
             "question"
@@ -21026,7 +21082,8 @@
             "catch-an-agent-that-says-it-is-done",
             "know-whether-this-work-is-finished",
             "prove-what-a-task-owed-before-calling-it-done",
-            "say-what-reached-the-remote-and-what-did-not"
+            "say-what-reached-the-remote-and-what-did-not",
+            "widen-a-scope-the-work-outgrew"
           ],
           "weight": 80
         }
@@ -22413,6 +22470,13 @@
         "source": "lib/rust_bin.sh"
       },
       {
+        "id": "majordomus://implementation/lib/scope.sh",
+        "kind": "implementation",
+        "label": "lib/scope.sh",
+        "route": "/cockpit/objects/implementation/lib-scope-sh",
+        "source": "lib/scope.sh"
+      },
+      {
         "id": "majordomus://implementation/lib/search.sh",
         "kind": "implementation",
         "label": "lib/search.sh",
@@ -22961,7 +23025,7 @@
             "A second product catalogue for the site",
             "Audience-specific copies of facts"
           ],
-          "updated_at": "2026-10-18"
+          "updated_at": "2026-11-29"
         }
       },
       {
@@ -22990,6 +23054,34 @@
             "Browser-to-browser gossip"
           ],
           "updated_at": "2026-10-18"
+        }
+      },
+      {
+        "id": "majordomus://intent/any-work-is-implemented-from-the-ui-through-the-mesh",
+        "kind": "intent",
+        "label": "any-work-is-implemented-from-the-ui-through-the-mesh",
+        "summary": "From /ui the owner opens any issue, milestone or intent, clicks Implement, and the run is placed on the mesh, streamed live to every screen watching it, kept, and survives what fails",
+        "route": "/cockpit/objects/intent/any-work-is-implemented-from-the-ui-through-the-mesh",
+        "source": ".ai/repo/project/intents/any-work-is-implemented-from-the-ui-through-the-mesh.yaml",
+        "facts": {
+          "created_at": "2026-11-30",
+          "governance": [
+            "rule:project.work-serves-a-declared-intent",
+            "rule:project.execution-events-are-typed",
+            "rule:project.executions-carry-no-secret",
+            "rule:project.mesh-is-observation-not-authority",
+            "rule:project.new-code-is-covered"
+          ],
+          "milestones": [
+            "the-ui-implements-through-the-mesh"
+          ],
+          "non_goals": [
+            "A placement optimiser over cost history",
+            "Merging, landing or releasing from the UI outside the landing and release seats",
+            "A second planning engine, readiness rule or status vocabulary in the UI",
+            "Hand-written buttons as the end state: the first slice is written for one family of pages and then derived for every page"
+          ],
+          "updated_at": "2026-11-30"
         }
       },
       {
@@ -51121,6 +51213,8 @@
             "A refused connection is never retried: the run still stops and says the server stopped answering",
             "A full ui audit run on CI reports no page.unreachable on /docs/"
           ],
+          "completed_at": "2026-11-30T19:00:20Z",
+          "completed_event": "sha256:77bd72a36c0404e76f40dc12967ec2f7a0e8ca170a4b7d30c0a6c2643912d6a2",
           "created_at": "2026-10-20",
           "current_state": "The audit warms only the root, and a single timed-out goto is a finding.",
           "depends_on": [],
@@ -51140,7 +51234,7 @@
           "slug": "the-ui-audit-warms-every-surface",
           "started_at": "2026-10-28T17:12:53Z",
           "started_event": "sha256:af1e6ec092bfcfa57c9efa12313766a58401c992e0af0dfe116cda353198c464",
-          "updated_at": "2026-10-28T17:13:34Z",
+          "updated_at": "2026-11-30T19:00:20Z",
           "validation": [
             "majordomus plan validate",
             "node scripts/lib/ui.test.mjs",
@@ -54770,6 +54864,8 @@
         "route": "/cockpit/objects/issue/i3184",
         "source": ".ai/repo/project/issues/I3184.yaml",
         "facts": {
+          "completed_at": "2026-11-30T19:05:30Z",
+          "completed_event": "sha256:589a89c82d1cf38bd61078b2d46246dabb92e493482a66e488f83d833df2e69c",
           "created_at": "2026-10-18",
           "current_state": "Verified: majordomus server lists one repository's servers; leases are per checkout under .ai/local/state; no per-user index exists.",
           "desired_state": "majordomus runtimes --host answers in a directory outside every repository.",
@@ -54796,7 +54892,9 @@
             "nothing-in-the-mesh-waits-on-something-dead#host-lists-its-runtimes"
           ],
           "slug": "a-host-lists-its-runtimes",
-          "updated_at": "2026-10-18",
+          "started_at": "2026-11-30T19:03:45Z",
+          "started_event": "sha256:1e170aa98091437774e2783577ee97f5c698cecbf40fddee24e7180b1684e337",
+          "updated_at": "2026-11-30T19:05:30Z",
           "validation": [
             "majordomus plan validate",
             "cargo test --lib lease"
@@ -67914,7 +68012,6 @@
             "Two nodes on different networks exchange a claim through the hub"
           ],
           "created_at": "2026-10-21",
-          "current_state": "The declaration lists six private and tailnet hubs on port 8791; the hosted application's mesh is closed (its key is not in trust.allow).",
           "depends_on": [
             "I3823",
             "I3826",
@@ -67931,13 +68028,18 @@
             ".ai/repo/mesh/majordomus.yaml",
             "test/cases/491_the_mesh_is_on_here.sh",
             "docs/MESH.md",
+            "site/content/docs/mesh.md",
+            ".ai/repo/features/mesh.md",
+            "site/content/features/mesh.md",
+            "README.md",
+            ".ai/repo/knowledge/curated/the-hosted-hub-key-is-provisioned-and-trusted.md",
             ".ai/repo/project/issues/I3827.yaml"
           ],
           "serves": [
             "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
           ],
           "slug": "the-hosted-hub-is-the-default-rendezvous",
-          "updated_at": "2026-10-21",
+          "updated_at": "2026-12-01",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 491_the_mesh_is_on_here"
           ],
@@ -73467,14 +73569,16 @@
             "A path added to the scope stops failing check",
             "The ledger names the widening"
           ],
+          "completed_at": "2026-11-30T18:10:25Z",
+          "completed_event": "sha256:b4aeb98052872cbedc085517a2e2acc6742bc88e6d025aeb661c66e0f53d00c0",
           "created_at": "2026-10-27",
           "depends_on": [],
-          "desired_state": "`majordomus scope add <path>...` widens the active task's scope and appends a ledger line naming who widened it and why.",
+          "desired_state": "`majordomus scope widen <path>... --because <reason>` widens the active task's scope and appends a ledger line naming who widened it and why.",
           "evidence_required": [
             "case_a_task_scope_grows_on_the_record"
           ],
           "milestone": "a-second-adopter-is-served",
-          "objective": "`majordomus scope add <path>...` widens the active task's scope and appends a ledger line naming who widened it and why.",
+          "objective": "`majordomus scope widen <path>... --because <reason>` widens the active task's scope and appends a ledger line naming who widened it and why.",
           "parallel_safe": true,
           "priority": "p2",
           "profile": "implementation",
@@ -73483,12 +73587,14 @@
             "lib/start.sh",
             "lib/check.sh",
             "bin/majordomus",
-            "test/cases/4260_a_scope_widens_on_the_record.sh"
+            "test/cases/2114_a_task_scope_is_widened_in_place.sh"
           ],
           "slug": "a-task-scope-grows-on-the-record",
-          "updated_at": "2026-10-27",
+          "started_at": "2026-11-29T11:30:42Z",
+          "started_event": "sha256:6631746ec178ba1f973a9958c2dced978d667c854324b441a1883c49ba20b41f",
+          "updated_at": "2026-11-30T18:10:25Z",
           "validation": [
-            "bash test/run.sh 4260_a_scope_widens_on_the_record"
+            "bash test/run.sh 2114_a_task_scope_is_widened_in_place"
           ]
         }
       },
@@ -78009,16 +78115,21 @@
             "lib/common.sh",
             "docs/PLANNING.md",
             "docs/CLI.md",
-            "test/cases/4410_plan_evidence_records_a_named_trunk_commit.sh"
+            "docs/SCHEMAS.md",
+            "test/cases/4778_plan_evidence_records_a_named_trunk_commit.sh"
           ],
           "serves": [],
           "slug": "plan-evidence-records-a-named-trunk-commit",
-          "updated_at": "2026-10-29",
+          "started_at": "2026-11-25T10:47:31Z",
+          "started_event": "sha256:6053d20c093453aff4b5bd8ad34503e41d074071f1f65e45dbf9e22872ea8b90",
+          "updated_at": "2026-11-25T11:13:26Z",
           "validation": [
-            "bash test/run.sh 4410_plan_evidence_records_a_named_trunk_commit",
+            "bash test/run.sh 4778_plan_evidence_records_a_named_trunk_commit",
             "bin/majordomus shell check",
             "bin/majordomus plan validate"
-          ]
+          ],
+          "verified_at": "2026-11-25T11:13:26Z",
+          "verified_event": "sha256:eec9a994970411c66441790d40a41e7c0d57574db8516d51fb0711a739859411"
         }
       },
       {
@@ -81091,6 +81202,8 @@
         "route": "/cockpit/objects/issue/i4530",
         "source": ".ai/repo/project/issues/I4530.yaml",
         "facts": {
+          "completed_at": "2026-11-30T19:02:18Z",
+          "completed_event": "sha256:1e396fb1e54914574e792d15026186725aae106d2890cd519a2a34b57566c48b",
           "created_at": "2026-11-06",
           "depends_on": [],
           "evidence_required": [
@@ -81120,7 +81233,7 @@
           "slug": "the-live-site-is-probed-in-a-real-browser",
           "started_at": "2026-11-06T21:27:47Z",
           "started_event": "sha256:082b9de8ba8055b6859ca03d077bfce63538d0c50216918d4f988086afa825b9",
-          "updated_at": "2026-11-06T21:27:47Z",
+          "updated_at": "2026-11-30T19:02:18Z",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4563_the_live_site_is_probed_in_a_real_browser",
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 26_ci_wiring 08_no_forbidden_constructs",
@@ -82247,6 +82360,8 @@
           "acceptance_criteria": [
             "A case runs mesh doctor against a server started before its key was trusted and reads the runtime check failed, the verdict failed and the remedy named"
           ],
+          "completed_at": "2026-11-30T19:08:58Z",
+          "completed_event": "sha256:ab8cfb2a8b7f7a2e55476f3d9193e1cb043addfd98db51ef368f4a390b43727e",
           "created_at": "2026-11-10",
           "depends_on": [],
           "evidence_required": [
@@ -82266,6 +82381,9 @@
           ],
           "serves": [],
           "slug": "mesh-doctor-fails-a-stale-closed-runtime",
+          "started_at": "2026-11-30T19:07:11Z",
+          "started_event": "sha256:01f611c2921ace8de8cc29e3f0e567ecf2d93e418329522ea65aaec9a9933e0b",
+          "updated_at": "2026-11-30T19:08:58Z",
           "validation": [
             "bash test/run.sh <the new case>"
           ]
@@ -88099,6 +88217,1425 @@
         }
       },
       {
+        "id": "majordomus://issue/I4869",
+        "kind": "issue",
+        "label": "I4869",
+        "summary": "Every published page carries a complete share contract in its head, and site-check refuses a page that does not",
+        "route": "/cockpit/objects/issue/i4869",
+        "source": ".ai/repo/project/issues/I4869.yaml",
+        "facts": {
+          "created_at": "2026-11-29",
+          "depends_on": [],
+          "evidence_required": [
+            "share_contract_refuses_each_mutation",
+            "built_site_passes_share_check"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "A card per page or per section: the tiered renderer is its own issue (I4870)",
+            "JSON-LD structured data, which needs the i18n pass to carry its strings into each copy (I4871)",
+            "The heads of the mounts other generators write (/rustdoc/, the Cockpit and UI snapshots), classified here and migrated by I4872",
+            "The README and homepage copy of the product brief (I4873)",
+            "GitHub's repository social preview, a repository setting with no meta tag"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "site/templates/base.html",
+            "site/templates/404.html",
+            "site/i18n/languages.json",
+            "scripts/lib/site-i18n.mjs",
+            "scripts/lib/share-check.mjs",
+            "scripts/lib/share-check.test.mjs",
+            "scripts/site-check",
+            ".ai/repo/rules/project/every-page-carries-its-share-contract.v1.md",
+            "test/cases/4864_every_page_carries_its_share_contract.sh",
+            "docs/GITHUB_PAGES_ARCHITECTURE.md",
+            ".ai/repo/project/issues/I4869.yaml",
+            ".ai/repo/project/issues/I4870.yaml",
+            ".ai/repo/project/issues/I4871.yaml",
+            ".ai/repo/project/issues/I4872.yaml",
+            ".ai/repo/project/issues/I4873.yaml",
+            ".ai/repo/project/intents/a-visitor-understands-and-checks-majordomus.yaml"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#every-page-carries-its-share-contract"
+          ],
+          "slug": "every-page-carries-its-share-contract",
+          "updated_at": "2026-11-29",
+          "validation": [
+            "node --test scripts/lib/share-check.test.mjs",
+            "bash test/run.sh 4864_every_page_carries_its_share_contract",
+            "scripts/site-build && scripts/site-check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4870",
+        "kind": "issue",
+        "label": "I4870",
+        "summary": "Each sharable landing page has its own share card and every other page its section's, rendered deterministically at build time",
+        "route": "/cockpit/objects/issue/i4870",
+        "source": ".ai/repo/project/issues/I4870.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Two builds of one tree write byte-identical cards",
+            "A card's text overflowing its box, a missing glyph or an unloaded font fails the build",
+            "Added cards stay under 20 MB in total and each under 300 kB"
+          ],
+          "created_at": "2026-11-29",
+          "current_state": "Every page names /images/social-card.png, copied from share/design/brand/social-card.png, whose text lines are typed into share/design/brand/social-card.svg.",
+          "depends_on": [
+            "I4869"
+          ],
+          "evidence_required": [
+            "cards_are_deterministic_and_tiered"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "Cards for pages below the receipt sections (plan, registry, sessions), which keep their section's"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/lib/share-cards.mjs",
+            "scripts/site-build",
+            "site/templates/base.html",
+            "share/design/brand",
+            "site/data/nav.toml"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#every-page-carries-its-share-contract"
+          ],
+          "slug": "tiered-share-cards",
+          "updated_at": "2026-11-29",
+          "validation": [
+            "node --test scripts/lib/share-cards.test.mjs",
+            "scripts/site-build && scripts/site-check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4871",
+        "kind": "issue",
+        "label": "I4871",
+        "summary": "Content pages carry JSON-LD derived from their head, in the page's own language",
+        "route": "/cockpit/objects/issue/i4871",
+        "source": ".ai/repo/project/issues/I4871.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A copy's JSON-LD name and description are the copy's og:title and og:description",
+            "A string carrying </script> cannot end the element"
+          ],
+          "created_at": "2026-11-29",
+          "current_state": "No page carries JSON-LD.",
+          "depends_on": [
+            "I4869"
+          ],
+          "desired_state": "Every content page's JSON-LD parses, agrees with its head and is in its language.",
+          "evidence_required": [
+            "structured_data_agrees_with_the_head"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "Rich-result eligibility, which only Google decides"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "site/templates/base.html",
+            "scripts/lib/site-i18n.mjs",
+            "scripts/lib/share-check.mjs"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#every-page-carries-its-share-contract"
+          ],
+          "slug": "pages-carry-structured-data",
+          "updated_at": "2026-11-29",
+          "validation": [
+            "node --test scripts/lib/share-check.test.mjs"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4872",
+        "kind": "issue",
+        "label": "I4872",
+        "summary": "The mounts other generators write carry the site's share contract: rustdoc, the Cockpit and UI snapshots",
+        "route": "/cockpit/objects/issue/i4872",
+        "source": ".ai/repo/project/issues/I4872.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "share-check holds every /rustdoc/ page to the content contract"
+          ],
+          "created_at": "2026-11-29",
+          "current_state": "share-check reports the foreign pages by mount and holds them to nothing.",
+          "depends_on": [
+            "I4869"
+          ],
+          "desired_state": "No mount is foreign unless its generator offers no head hook.",
+          "evidence_required": [
+            "foreign_mounts_carry_the_contract"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "Indexing the snapshots"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".github/actions/rustdoc",
+            "apps/majordomus-cli/src/ui",
+            "scripts/lib/share-check.mjs"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#every-page-carries-its-share-contract"
+          ],
+          "slug": "foreign-mounts-carry-the-share-contract",
+          "updated_at": "2026-11-29",
+          "validation": [
+            "scripts/site-check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4873",
+        "kind": "issue",
+        "label": "I4873",
+        "summary": "The README and the homepage lead with the problem, the refusal and the first check, and say what Majordomus does not guarantee",
+        "route": "/cockpit/objects/issue/i4873",
+        "source": ".ai/repo/project/issues/I4873.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "homepage-check passes with the declared order and budget",
+            "Every command shown is run by a case"
+          ],
+          "created_at": "2026-11-29",
+          "current_state": "The homepage already declares eight sections, links a recorded challenge and the refusals of the use-case catalogue, and reads the product sentence once (I3134).",
+          "depends_on": [],
+          "desired_state": "A first-time reader of either surface can say what problem it solves, how, what it does not promise, and run the first check.",
+          "evidence_required": [
+            "readme_and_homepage_lead_with_the_problem"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "A new demo engine, a second product catalogue, or figures no measurement supports"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "README.md",
+            "site/data/marketing.toml",
+            "site/data/homepage.toml",
+            "site/templates/index.html"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
+          ],
+          "slug": "readme-and-homepage-lead-with-the-problem",
+          "updated_at": "2026-11-29",
+          "validation": [
+            "scripts/ci/homepage-check",
+            "bash test/run.sh 333_homepage_narrative"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4878",
+        "kind": "issue",
+        "label": "I4878",
+        "summary": "A repeated devtask.implement request never starts a second run, also concurrently and under load, and case 4003 reports the count it read",
+        "route": "/cockpit/objects/issue/i4878",
+        "source": ".ai/repo/project/issues/I4878.yaml",
+        "facts": {
+          "created_at": "2026-11-30",
+          "depends_on": [
+            "I4003"
+          ],
+          "evidence_required": [
+            "concurrent_implement_requests_start_one_run",
+            "case_4003_devtask_implement_claims_creates_and_starts_once"
+          ],
+          "milestone": "a-session-proceeds-through-the-mesh",
+          "non_scope": [
+            "The speed of case 4003 or of the before-push plan on a loaded machine",
+            "A delay, barrier or test hook in product code: the interleaving is forced by the test's own fixture",
+            "executions.start's own key admission, which ExecutionStore::create_once already decides under one lock (I4000)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/capability/builtin/devtask.rs",
+            "apps/majordomus-cli/src/execution/store.rs",
+            "test/cases/4003_devtask_implement_claims_creates_and_starts_once.sh",
+            ".ai/repo/project/issues/I4878.yaml"
+          ],
+          "serves": [
+            "a-session-proceeds-through-the-mesh#an-implement-request-runs-once"
+          ],
+          "slug": "a-repeated-devtask-request-starts-once",
+          "updated_at": "2026-11-30",
+          "validation": [
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4003_devtask_implement_claims_creates_and_starts_once"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4879",
+        "kind": "issue",
+        "label": "I4879",
+        "summary": "The share gate refuses what a review of I4869 found it let through",
+        "route": "/cockpit/objects/issue/i4879",
+        "source": ".ai/repo/project/issues/I4879.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Every finding of the review has a fixture that is refused, and the clean fixture tree still passes",
+            "case 4864 fails when validate.yml's site job stops running scripts/site-check"
+          ],
+          "created_at": "2026-11-30",
+          "depends_on": [
+            "I4869"
+          ],
+          "desired_state": "Each case above is refused with its own finding in scripts/lib/share-check.test.mjs, and the valid fixtures (escaped placeholders, '2 * 3', snake_case, a quoted title through shareTags) still pass.",
+          "evidence_required": [
+            "share_gate_refuses_the_review_findings"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "The emitters (base.html, site-i18n.mjs), unchanged: the review found no defect in what they write"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/lib/share-check.mjs",
+            "scripts/lib/share-check.test.mjs",
+            "scripts/site-check",
+            "test/cases/4864_every_page_carries_its_share_contract.sh",
+            ".ai/repo/rules/project/every-page-carries-its-share-contract.v1.md",
+            "docs/GITHUB_PAGES_ARCHITECTURE.md",
+            ".ai/repo/project/issues/I4879.yaml"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#every-page-carries-its-share-contract"
+          ],
+          "slug": "the-share-gate-has-no-holes",
+          "updated_at": "2026-11-30",
+          "validation": [
+            "node --test scripts/lib/share-check.test.mjs",
+            "bash test/run.sh 4864_every_page_carries_its_share_contract"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4880",
+        "kind": "issue",
+        "label": "I4880",
+        "summary": "The /ui issue, milestone and intent pages show their details and one Implement action, confirmed by the server on the owner's machine and started once",
+        "route": "/cockpit/objects/issue/i4880",
+        "source": ".ai/repo/project/issues/I4880.yaml",
+        "facts": {
+          "created_at": "2026-11-30",
+          "depends_on": [
+            "I4000"
+          ],
+          "evidence_required": [
+            "apps/majordomus-cli/tests/ui_implement_action.rs",
+            "case_4003_devtask_implement_claims_creates_and_starts_once"
+          ],
+          "milestone": "the-ui-implements-through-the-mesh",
+          "non_scope": [
+            "/ui/idd's move panel, which the idd-reads-at-a-glance lane owns",
+            "Placing the run and starting a worker (I4881)",
+            "Deriving the action for every kind from the registry (I4886)",
+            "Any start from another computer"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/ui/prs.rs",
+            "apps/majordomus-cli/src/ui/milestone.rs",
+            "apps/majordomus-cli/src/ui/intent.rs",
+            "apps/majordomus-cli/src/capability/builtin/devtask.rs",
+            "share/ui",
+            "share/cockpit/moves.js",
+            "apps/majordomus-cli/tests/ui_implement_action.rs",
+            "test/cases/4003_devtask_implement_claims_creates_and_starts_once.sh",
+            "test/cases/4005_proceed_step_is_one_idempotent_work_order.sh",
+            ".ai/repo/project/issues/I4880.yaml"
+          ],
+          "serves": [
+            "any-work-is-implemented-from-the-ui-through-the-mesh#a-work-page-offers-implement"
+          ],
+          "slug": "a-work-page-offers-implement",
+          "updated_at": "2026-11-30",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test ui_implement_action",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib capability::builtin::devtask",
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4003_devtask_implement_claims_creates_and_starts_once",
+            "scripts/ui audit",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4881",
+        "kind": "issue",
+        "label": "I4881",
+        "summary": "A confirmed Implement is placed on this node or on a peer that asked, with room under the floors and claims, and a worker adapter runs it within its bounds until its evidence and pushed branch",
+        "route": "/cockpit/objects/issue/i4881",
+        "source": ".ai/repo/project/issues/I4881.yaml",
+        "facts": {
+          "created_at": "2026-11-30",
+          "depends_on": [
+            "I4880",
+            "I4003",
+            "I4006",
+            "I3825"
+          ],
+          "evidence_required": [
+            "apps/majordomus-cli/tests/dispatch_place.rs"
+          ],
+          "milestone": "the-ui-implements-through-the-mesh",
+          "non_scope": [
+            "Placement on a remote node that did not ask for work (I4891)",
+            "A placement optimiser over cost history",
+            "Streaming the worker's output to the browser (I4882)",
+            "Defining the floors; they are read from I3825's and I4006's source"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "deep-work",
+          "scope": [
+            "apps/majordomus-cli/src/capability/builtin/devtask.rs",
+            "apps/majordomus-cli/src/execution/placement.rs",
+            "apps/majordomus-cli/src/worker",
+            "share/providers.yaml",
+            ".ai/repo/policy.yaml",
+            "test/fixtures/forge",
+            "apps/majordomus-cli/tests/dispatch_place.rs",
+            ".ai/repo/project/issues/I4881.yaml"
+          ],
+          "serves": [
+            "any-work-is-implemented-from-the-ui-through-the-mesh#the-click-is-placed-on-the-mesh"
+          ],
+          "slug": "the-click-is-placed-on-the-mesh",
+          "updated_at": "2026-11-30",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test dispatch_place",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib worker",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4882",
+        "kind": "issue",
+        "label": "I4882",
+        "summary": "A run's output and steps stream to the browser as typed execution events over /events, and Cancel on the live panel stops it",
+        "route": "/cockpit/objects/issue/i4882",
+        "source": ".ai/repo/project/issues/I4882.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A fixture worker's lines arrive as log events in order on /events, each bounded, and a planted secret is redacted",
+            "The page renders the output live from the WebSocket, and its network log shows no polling of the execution while the socket is open",
+            "Cancel on the panel ends the run as cancelled, the worker's process group is gone and the issue's claim is released; Cancel from another origin is refused",
+            "Every new line of Rust and browser JavaScript is run by a test, and the step this issue adds to I4888's walk passes"
+          ],
+          "created_at": "2026-11-30",
+          "depends_on": [
+            "I4881"
+          ],
+          "desired_state": "While a run lasts, its output lines and steps appear on its page within a second of the worker writing them, with no secret in them, and Cancel ends it with its claim released.",
+          "evidence_required": [
+            "apps/majordomus-cli/tests/execution_output_stream.rs"
+          ],
+          "milestone": "the-ui-implements-through-the-mesh",
+          "non_scope": [
+            "Reading events past the memory bound or a restart (I4883)",
+            "Viewers on other computers (I4884)",
+            "Output from a remote node (I4891)",
+            "A second stream, SSE or a polling fallback as the follow path"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/worker",
+            "apps/majordomus-cli/src/execution/event.rs",
+            "apps/majordomus-cli/src/ui/prs.rs",
+            "share/ui",
+            "apps/majordomus-cli/tests/execution_output_stream.rs",
+            ".ai/repo/project/issues/I4882.yaml"
+          ],
+          "serves": [
+            "any-work-is-implemented-from-the-ui-through-the-mesh#the-output-streams-to-the-browser"
+          ],
+          "slug": "the-output-streams-to-the-browser",
+          "updated_at": "2026-11-30",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test execution_output_stream",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4883",
+        "kind": "issue",
+        "label": "I4883",
+        "summary": "A reload or a late viewer replays a run's events from I4480's journal past the memory bound, then follows live, and a dropped range is named",
+        "route": "/cockpit/objects/issue/i4883",
+        "source": ".ai/repo/project/issues/I4883.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A run that emitted more events than the memory bound replays all kept events through /events?after=0, in order, with no duplicate at the seam with the live stream",
+            "After a server restart the run's page shows its kept events before its recovered state",
+            "The kept events are bounded per execution, and a dropped range is reported as truncated with its sequence numbers on the WebSocket and on the page",
+            "Every new line of Rust and browser JavaScript is run by a test, and the step this issue adds to I4888's walk passes"
+          ],
+          "created_at": "2026-11-30",
+          "current_state": "Verified on ce920ad21fc: retained events are memory-only; I4480 is planned behind I4001 in the-runtime-supervises-itself; /events replays only what memory holds.",
+          "depends_on": [
+            "I4480"
+          ],
+          "desired_state": "After a reload, a late join or a server restart, a run's page shows every kept event, then the live ones, and names any dropped range.",
+          "evidence_required": [
+            "apps/majordomus-cli/tests/execution_event_journal.rs"
+          ],
+          "milestone": "the-ui-implements-through-the-mesh",
+          "non_scope": [
+            "The journal itself and the unknown-outcome answer across a restart (I4480)",
+            "Shipping events off the machine"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/http/events.rs",
+            "apps/majordomus-cli/src/execution/store.rs",
+            "share/ui/socket.js",
+            "apps/majordomus-cli/tests/execution_event_journal.rs",
+            ".ai/repo/project/issues/I4883.yaml"
+          ],
+          "serves": [
+            "any-work-is-implemented-from-the-ui-through-the-mesh#the-output-is-persisted-and-replayed"
+          ],
+          "slug": "the-output-is-persisted-and-replayed",
+          "updated_at": "2026-11-30",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test execution_event_journal",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4884",
+        "kind": "issue",
+        "label": "I4884",
+        "summary": "Several computers follow one run live, each through its own trusted node relaying the run's /events; any other remote caller is refused by name",
+        "route": "/cockpit/objects/issue/i4884",
+        "source": ".ai/repo/project/issues/I4884.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A trusted node relays a run started on another node and its local page shows the same events in the same order as the starting node's page",
+            "A caller that is neither loopback nor a trusted node identity is refused on /events and on the executions reads with the router's named reason",
+            "A start, cancel or confirmation sent through a relay is refused",
+            "The number of subscribers per run is bounded and a refused subscriber is told why",
+            "The decision admitting trusted nodes' reads is recorded before the code admits them"
+          ],
+          "created_at": "2026-11-30",
+          "current_state": "Verified on ce920ad21fc: mesh nodes authenticate each other for claims, handovers and reviews (docs/MESH.md); no node relays another node's executions; I1205 (web sign-in) is planned and not built.",
+          "depends_on": [
+            "I4882",
+            "I4883"
+          ],
+          "evidence_required": [
+            "apps/majordomus-cli/tests/execution_remote_viewers.rs"
+          ],
+          "milestone": "the-ui-implements-through-the-mesh",
+          "non_scope": [
+            "Browser sign-in without a node (I1205, web-sign-in)",
+            "Starting, cancelling or confirming from another computer"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "deep-work",
+          "scope": [
+            "apps/majordomus-cli/src/http/router.rs",
+            "apps/majordomus-cli/src/http/events.rs",
+            "apps/majordomus-cli/src/capability/builtin/executions.rs",
+            "apps/majordomus-cli/src/mesh",
+            ".ai/repo/adrs",
+            "apps/majordomus-cli/tests/execution_remote_viewers.rs",
+            ".ai/repo/project/issues/I4884.yaml"
+          ],
+          "serves": [
+            "any-work-is-implemented-from-the-ui-through-the-mesh#several-computers-watch-one-run"
+          ],
+          "slug": "several-computers-watch-one-run",
+          "updated_at": "2026-11-30",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test execution_remote_viewers",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4885",
+        "kind": "issue",
+        "label": "I4885",
+        "summary": "Nothing of a run is lost silently: a viewer resumes from its last event, an interrupted run is shown with every kept event and never re-run by itself, and implementing it again is a new attempt",
+        "route": "/cockpit/objects/issue/i4885",
+        "source": ".ai/repo/project/issues/I4885.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A dropped socket resumes from the last rendered sequence with no gap and no duplicate",
+            "A worker killed mid-run ends the run as interrupted with its kept events, and its claim is released at the lease's end",
+            "A server restarted mid-run shows the run as UnknownOutcome with its kept events, and nothing is re-run",
+            "Implement again starts a new execution under the next attempt key, and the first attempt's record is unchanged",
+            "Any range of events that cannot be delivered is named with its sequence numbers",
+            "Every new line of Rust and browser JavaScript is run by a test, and the steps this issue adds to I4888's walk pass"
+          ],
+          "created_at": "2026-11-30",
+          "depends_on": [
+            "I4882",
+            "I4883"
+          ],
+          "evidence_required": [
+            "apps/majordomus-cli/tests/execution_resilience.rs"
+          ],
+          "milestone": "the-ui-implements-through-the-mesh",
+          "non_scope": [
+            "Re-running anything automatically",
+            "A remote node lost or partitioned, and fencing its stale pushes (I4891)",
+            "The /watchdog loop for sessions (I4009)"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/capability/builtin/devtask.rs",
+            "apps/majordomus-cli/src/execution/store.rs",
+            "share/ui/socket.js",
+            "share/ui/live.js",
+            "apps/majordomus-cli/tests/execution_resilience.rs",
+            ".ai/repo/project/issues/I4885.yaml"
+          ],
+          "serves": [
+            "any-work-is-implemented-from-the-ui-through-the-mesh#nothing-is-lost-silently"
+          ],
+          "slug": "nothing-is-lost-silently",
+          "updated_at": "2026-11-30",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test execution_resilience",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4886",
+        "kind": "issue",
+        "label": "I4886",
+        "summary": "A capability declares the entity kind it implements, and every page, API, tool and command of that kind gets its action and live panel from that declaration",
+        "route": "/cockpit/objects/issue/i4886",
+        "source": ".ai/repo/project/issues/I4886.yaml",
+        "facts": {
+          "created_at": "2026-11-30",
+          "depends_on": [
+            "I4880",
+            "I3225"
+          ],
+          "evidence_required": [
+            "apps/majordomus-cli/tests/entity_actions_are_derived.rs"
+          ],
+          "milestone": "the-ui-implements-through-the-mesh",
+          "non_scope": [
+            "New entity kinds",
+            "A second registry of actions"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "deep-work",
+          "scope": [
+            "apps/majordomus-cli/src/capability",
+            "apps/majordomus-cli/src/ui",
+            "apps/majordomus-cli/src/cockpit",
+            "share/ui",
+            "docs/CAPABILITIES.md",
+            "apps/majordomus-cli/tests/entity_actions_are_derived.rs",
+            ".ai/repo/project/issues/I4886.yaml"
+          ],
+          "serves": [
+            "any-work-is-implemented-from-the-ui-through-the-mesh#every-work-surface-is-derived"
+          ],
+          "slug": "every-work-surface-is-derived",
+          "updated_at": "2026-11-30",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test entity_actions_are_derived",
+            "majordomus generate --check",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4887",
+        "kind": "issue",
+        "label": "I4887",
+        "summary": "A project rule and a CI gate refuse an implementable kind without its derived action or live panel, a run screen that only polls, and an implementation started outside devtask.implement",
+        "route": "/cockpit/objects/issue/i4887",
+        "source": ".ai/repo/project/issues/I4887.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The rule names the case that proves it and majordomus-cli rules report reads it as proved",
+            "Each of the three refusals fails CI against its planted mutant and passes on the clean tree",
+            "The case number is allocated with plan.allocate, announced before it is written, and added to this record's scope"
+          ],
+          "created_at": "2026-11-30",
+          "current_state": "Verified on ce920ad21fc: no rule or gate covers UI-started implementation; rule project.every-link-and-control-is-tested covers controls generically.",
+          "depends_on": [
+            "I4886"
+          ],
+          "desired_state": "A change that removes an action, makes a run screen poll or adds a second start path fails CI with the rule named.",
+          "evidence_required": [
+            "a case under test/cases proving each refusal against a planted mutant"
+          ],
+          "milestone": "the-ui-implements-through-the-mesh",
+          "non_scope": [
+            "Rules for surfaces outside this intent"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/rules/project",
+            ".ai/repo/ci/gates.yaml",
+            "scripts/ci",
+            ".ai/repo/project/issues/I4887.yaml"
+          ],
+          "serves": [
+            "any-work-is-implemented-from-the-ui-through-the-mesh#the-order-is-enforced"
+          ],
+          "slug": "the-order-is-enforced",
+          "updated_at": "2026-11-30",
+          "validation": [
+            "majordomus-cli rules report",
+            "majordomus plan validate"
+          ],
+          "why": "The owner's refinement asks that it be enforced; an order kept only in prose decays (rule project.rule-is-a-doctrine)."
+        }
+      },
+      {
+        "id": "majordomus://issue/I4888",
+        "kind": "issue",
+        "label": "I4888",
+        "summary": "Browser JavaScript coverage is gated from the first line, and one real-browser walk of Implement grows a step with each issue of the milestone",
+        "route": "/cockpit/objects/issue/i4888",
+        "source": ".ai/repo/project/issues/I4888.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Browser JavaScript coverage is collected from the Playwright suite and merged with Rust coverage per file and line",
+            "The gate refuses a planted change whose line no test runs, passes the clean tree, and lists each written exemption on every run",
+            "The walk case opens a fixture issue's /ui page and reads its details, and its structure lets each later issue add one step",
+            "The case and gate numbers are allocated with plan.allocate, announced before they are written, and added to this record's scope"
+          ],
+          "created_at": "2026-11-30",
+          "depends_on": [],
+          "desired_state": "Every pull request of the milestone is refused when a changed line of browser JavaScript or Rust is run by no test, and the walk case passes with every step the landed issues added.",
+          "evidence_required": [
+            "a coverage gate run refusing a planted uncovered browser line",
+            "the walk case under test/cases passing on the milestone's tree"
+          ],
+          "milestone": "the-ui-implements-through-the-mesh",
+          "non_scope": [
+            "Rewriting the existing browser cases",
+            "Node loss in the mesh lab, asserted over HTTP by I4891"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/js-coverage",
+            "scripts/lib/browser.mjs",
+            "test/fixtures/ui-implement",
+            ".ai/repo/ci/gates.yaml",
+            ".github/workflows/validate.yml",
+            ".ai/repo/project/issues/I4888.yaml"
+          ],
+          "serves": [
+            "any-work-is-implemented-from-the-ui-through-the-mesh#it-is-proved-in-a-real-browser"
+          ],
+          "slug": "it-is-proved-in-a-real-browser",
+          "updated_at": "2026-11-30",
+          "validation": [
+            "scripts/js-coverage",
+            "scripts/ui test",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4889",
+        "kind": "issue",
+        "label": "I4889",
+        "summary": "UI-started implementation is documented, claimed, told on the landing page, reachable from the navigation and dashboard, released and deployed",
+        "route": "/cockpit/objects/issue/i4889",
+        "source": ".ai/repo/project/issues/I4889.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The documentation and the claim page describe start, placement, stream, persistence, viewers and failure, each linked to its proving test",
+            "The landing page tells the feature through the declared story and the homepage check passes",
+            "The navigation and the dashboard lead to live runs, and the UI audit finds nothing",
+            "majordomus-cli served shows the release carrying the milestone deployed with its pages"
+          ],
+          "created_at": "2026-11-30",
+          "current_state": "Verified on ce920ad21fc: docs/MESH.md says the mesh is not a remote execution facility (:26-28); the landing page and the dashboard say nothing of starting work from the UI.",
+          "depends_on": [
+            "I4887",
+            "I4888",
+            "I4884",
+            "I4885"
+          ],
+          "desired_state": "A reader of the docs and the landing page learns the feature and its limits, the dashboard leads to live runs, and the deployed site and the released executable carry it.",
+          "evidence_required": [
+            "the claim page for UI-started implementation",
+            "majordomus-cli served reading the release that carries the milestone"
+          ],
+          "milestone": "the-ui-implements-through-the-mesh",
+          "non_scope": [
+            "Translations beyond what the site derives",
+            "Remote placement's documentation, which I4891 writes into docs/MESH.md when it lands"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "docs/EXECUTIONS.md",
+            "docs/MESH.md",
+            "docs/CLI.md",
+            "docs/CLAIMS.yaml",
+            "docs/claims",
+            "site/content",
+            "apps/majordomus-cli/src/ui/navbar.html",
+            "apps/majordomus-cli/src/ui/dashboard.rs",
+            ".ai/repo/project/issues/I4889.yaml"
+          ],
+          "serves": [
+            "any-work-is-implemented-from-the-ui-through-the-mesh#it-is-documented-deployed-and-integrated"
+          ],
+          "slug": "it-is-documented-deployed-and-integrated",
+          "updated_at": "2026-11-30",
+          "validation": [
+            "scripts/ci/homepage-check",
+            "scripts/ui audit",
+            "majordomus-cli served",
+            "majordomus plan validate"
+          ],
+          "why": "The owner's refinement asks that it be deployed and documented, the landing page updated and the app integrated."
+        }
+      },
+      {
+        "id": "majordomus://issue/I4891",
+        "kind": "issue",
+        "label": "I4891",
+        "summary": "A run is placed on a remote node that consents, in that node's own checkout, reporting back under a signed process_state capability and fenced against a stale holder",
+        "route": "/cockpit/objects/issue/i4891",
+        "source": ".ai/repo/project/issues/I4891.yaml",
+        "facts": {
+          "created_at": "2026-11-30",
+          "current_state": "Verified on ce920ad21fc: no assignment kind, no peer envelope, no remote worktree creation and no fencing epoch exist; mesh-peers-execute-assigned-work is blocked.",
+          "depends_on": [
+            "I4881",
+            "I4885",
+            "I3198",
+            "I3174"
+          ],
+          "evidence_required": [
+            "apps/majordomus-cli/tests/remote_placement.rs",
+            "a mesh-lab scenario placing, losing and fencing a remote run"
+          ],
+          "milestone": "the-ui-implements-through-the-mesh",
+          "non_scope": [
+            "Browser sign-in",
+            "A placement optimiser over cost history"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "deep-work",
+          "scope": [
+            "apps/majordomus-cli/src/execution/placement.rs",
+            "apps/majordomus-cli/src/mesh/cooperation.rs",
+            "apps/majordomus-cli/src/capability/builtin/executions.rs",
+            ".ai/repo/adrs",
+            "docs/MESH.md",
+            "test/mesh-lab/run",
+            "apps/majordomus-cli/tests/remote_placement.rs",
+            ".ai/repo/project/issues/I4891.yaml"
+          ],
+          "serves": [
+            "any-work-is-implemented-from-the-ui-through-the-mesh#the-click-is-placed-on-the-mesh"
+          ],
+          "slug": "a-consenting-node-runs-placed-work",
+          "updated_at": "2026-11-30",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_placement",
+            "test/mesh-lab/run",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4892",
+        "kind": "issue",
+        "label": "I4892",
+        "summary": "An outdated runtime or a lagging checkout is told to every session and to the monitor",
+        "route": "/cockpit/objects/issue/i4892",
+        "source": ".ai/repo/project/issues/I4892.yaml",
+        "facts": {
+          "created_at": "2026-11-30",
+          "depends_on": [],
+          "evidence_required": [
+            "an_outdated_runtime_is_told_to_every_session"
+          ],
+          "milestone": "safe-self-update",
+          "non_scope": [
+            "Updating or restarting anything by itself: the node following the release is ADR 0161's self update, and a server's hand-off is I2127's session move",
+            "A network fetch on entering a repository (the milestone's non_scope): the published version is read on a bounded interval and cached",
+            "Changing the trunk_distance thresholds"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4892.yaml",
+            "apps/majordomus-cli/src/capability/builtin/server.rs",
+            "apps/majordomus-cli/src/lease.rs",
+            "apps/majordomus-cli/src/capability/builtin/brief.rs",
+            "apps/majordomus-cli/src/worktree/trunk.rs",
+            "apps/majordomus-cli/src/commands/monitor.rs",
+            "apps/majordomus-cli/src/release",
+            ".claude/hooks/majordomus-session-start",
+            "share/skeleton",
+            "docs/DISTRIBUTION.md",
+            "docs/MONITOR.md",
+            "docs/generated",
+            "test/cases/4892_an_outdated_runtime_is_told_to_every_session.sh"
+          ],
+          "serves": [],
+          "slug": "an-outdated-runtime-is-told-to-every-session",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bash test/run.sh <the new cases>"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4893",
+        "kind": "issue",
+        "label": "I4893",
+        "summary": "A mesh page refused to a LAN-address caller names the loopback URL that shows it",
+        "route": "/cockpit/objects/issue/i4893",
+        "source": ".ai/repo/project/issues/I4893.yaml",
+        "facts": {
+          "created_at": "2026-11-30",
+          "depends_on": [],
+          "evidence_required": [
+            "a_refused_mesh_page_names_its_loopback_url"
+          ],
+          "milestone": "the-mesh-is-operated-from-any-device",
+          "non_scope": [
+            "Admitting a LAN-address caller to a local-only page: ADR 0220 decision 4 stands",
+            "Redirecting automatically: the refusal names the URL and the person follows it",
+            "Which interfaces the server binds"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4893.yaml",
+            "apps/majordomus-cli/src/http/router.rs",
+            "apps/majordomus-cli/src/http",
+            "docs/MESH.md",
+            "docs/UI.md",
+            "test/cases/4893_a_refused_mesh_page_names_its_loopback_url.sh"
+          ],
+          "serves": [
+            "the-mesh-is-operated-from-any-device#reachable-privately"
+          ],
+          "slug": "a-refused-mesh-page-names-its-loopback-url",
+          "validation": [
+            "bin/majordomus plan validate",
+            "cargo test --lib http::router"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4894",
+        "kind": "issue",
+        "label": "I4894",
+        "summary": "plan drift reads what is published, not a stale local observation",
+        "route": "/cockpit/objects/issue/i4894",
+        "source": ".ai/repo/project/issues/I4894.yaml",
+        "facts": {
+          "created_at": "2026-11-30",
+          "depends_on": [],
+          "evidence_required": [
+            "plan_drift_reads_what_is_published"
+          ],
+          "milestone": "truthful-plan-surfaces",
+          "non_scope": [
+            "Fetching the forge on every drift run: refreshing stays `majordomus served forge`, and drift says when it is due",
+            "The merge-subject reading of I4366",
+            "plan delivery --at <rev>, which reads committed history only"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4894.yaml",
+            "apps/majordomus-cli/src/plan/delivery.rs",
+            "apps/majordomus-cli/src/plan/drift.rs",
+            "apps/majordomus-cli/src/deploy",
+            "apps/majordomus-cli/src/capability/builtin/plan.rs",
+            "docs/PLANNING.md",
+            "docs/generated",
+            "test/cases/4894_plan_drift_reads_what_is_published.sh"
+          ],
+          "serves": [],
+          "slug": "plan-drift-reads-what-is-published",
+          "validation": [
+            "bin/majordomus plan validate",
+            "cargo test --lib plan::delivery plan::drift"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4895",
+        "kind": "issue",
+        "label": "I4895",
+        "summary": "Intent criteria name the command or test that judges them",
+        "route": "/cockpit/objects/issue/i4895",
+        "source": ".ai/repo/project/issues/I4895.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "a-visitor-understands-and-checks-majordomus and operation-convergence carry no placeholder ref; each criterion names what judges it or is listed unproven in this record with its planned proof",
+            "Every other intent is worked through the same way, one reviewed change per intent or small group, each criterion judged against what master proves",
+            "intent validate warns on a criterion whose ref is `majordomus intent explain <its own intent>`, and a case proves the warning and its absence",
+            "`majordomus intent explain` for a-visitor-understands-and-checks-majordomus reads the-published-page-is-probed met by its test once its ref names the release probe's case"
+          ],
+          "created_at": "2026-11-30",
+          "depends_on": [],
+          "evidence_required": [
+            "intent_criteria_name_what_judges_them"
+          ],
+          "milestone": "intent-lifecycle",
+          "non_scope": [
+            "Choosing criteria the owner has not stated: a criterion's text and meaning stay as written, only its evidence and ref change",
+            "Recording an intent satisfied: that follows from the evidence by derivation",
+            "Changing what `command` evidence means in the engine"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4895.yaml",
+            ".ai/repo/project/intents",
+            "apps/majordomus-cli/src/intent.rs",
+            "docs/generated",
+            "site/data",
+            "test/cases/4895_intent_criteria_name_what_judges_them.sh"
+          ],
+          "serves": [
+            "intent-lifecycle#stage-is-derived"
+          ],
+          "slug": "intent-criteria-name-what-judges-them",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bin/majordomus intent validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4896",
+        "kind": "issue",
+        "label": "I4896",
+        "summary": "The published mesh snapshot leads to the live view",
+        "route": "/cockpit/objects/issue/i4896",
+        "source": ".ai/repo/project/issues/I4896.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A snapshot test: the banner of the mesh page links a route-specific live explanation naming the loopback URL and ADR 0220, while other pages keep the generic live page",
+            "A check over the built publication fails on a snapshot page that links a /ui/ route the publication does not carry, and passes on the built site (no /ui/peers/ link, or a /ui/peers/ page)",
+            "After a deploy, scripts/release-probe or pages-check reads https://majordomus.dev/ui/mesh/'s live link and the target answers 200"
+          ],
+          "created_at": "2026-11-30",
+          "depends_on": [],
+          "evidence_required": [
+            "the_published_mesh_snapshot_leads_to_the_live_view"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "Publishing the live mesh state: the mesh view stays local-only (ADR 0220)",
+            "The refusal a LAN-address caller reads (I4893)"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4896.yaml",
+            "apps/majordomus-cli/src/web/report/snapshot.rs",
+            "apps/majordomus-cli/src/ui",
+            "scripts/site-build",
+            "docs/UI.md",
+            "test/cases/4896_the_published_mesh_snapshot_leads_to_the_live_view.sh"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#the-published-page-is-probed"
+          ],
+          "slug": "the-published-mesh-snapshot-leads-to-the-live-view",
+          "validation": [
+            "bin/majordomus plan validate",
+            "cargo test --lib web::report::snapshot"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4914",
+        "kind": "issue",
+        "label": "I4914",
+        "summary": "A MAJORDOMUS_BIN that reaches a launcher is refused at once, on every path that runs it",
+        "route": "/cockpit/objects/issue/i4914",
+        "source": ".ai/repo/project/issues/I4914.yaml",
+        "facts": {
+          "created_at": "2026-11-30",
+          "depends_on": [],
+          "evidence_required": [
+            "a_launcher_named_as_the_executable_is_refused"
+          ],
+          "milestone": "ordinary-commands-never-build",
+          "non_scope": [
+            "Changing what the installer's launcher writes (share/install/install.sh.in): the refusal belongs to the paths that run MAJORDOMUS_BIN",
+            "MAJORDOMUS_URL and MAJORDOMUS_ROOT inheritance across checkouts (session-env work, not this refusal)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4914.yaml",
+            "lib/rust_bin.sh",
+            "lib/common.sh",
+            "test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh"
+          ],
+          "serves": [
+            "every-capability-has-one-owner-and-the-cli-never-builds#every-caller-declares-its-outcome"
+          ],
+          "slug": "a-launcher-named-as-the-executable-is-refused-on-every-path",
+          "validation": [
+            "bin/majordomus plan validate",
+            "MJ_TEST_JOBS=2 bash test/run.sh 4914_a_launcher_named_as_the_executable_is_refused 3958_no_entry_path_or_gate_builds"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4927",
+        "kind": "issue",
+        "label": "I4927",
+        "summary": "A public hub signs nothing a stranger wrote, and holds a bounded number of strangers' sessions",
+        "route": "/cockpit/objects/issue/i4927",
+        "source": ".ai/repo/project/issues/I4927.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A session opened from another host is marked as one and never reaches the signed journal",
+            "The sessions other hosts hold are bounded, and loopback is never refused for them",
+            "What a caller says about itself is clipped to a board row",
+            "A stranger is told nothing of the board and is named to no local agent"
+          ],
+          "created_at": "2026-12-01",
+          "depends_on": [
+            "I3826"
+          ],
+          "evidence_required": [
+            "stranger_not_projected",
+            "remote_sessions_bounded"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/peers.rs",
+            "apps/majordomus-cli/src/http/mcp.rs",
+            "apps/majordomus-cli/src/mesh/cooperation.rs",
+            "apps/majordomus-cli/src/mcp/protocol.rs",
+            "apps/majordomus-cli/tests/remote_callers.rs",
+            "docs/MCP.md",
+            ".ai/repo/knowledge/curated/owner-disk-answers-of-the-mothership-session.md",
+            ".ai/repo/project/issues/I4927.yaml"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+          ],
+          "slug": "a-hub-signs-nothing-a-stranger-wrote",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers sessions_from_other_hosts_are_bounded_marked_and_clipped",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --doc -- peers mesh::cooperation::Cooperation::project_board"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4929",
+        "kind": "issue",
+        "label": "I4929",
+        "summary": "A public hub keeps a handler for the mesh: connections are bounded and the signed routes have slots of their own",
+        "route": "/cockpit/objects/issue/i4929",
+        "source": ".ai/repo/project/issues/I4929.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Connections beyond the bound are refused before a thread is spawned",
+            "Signed mesh routes answer while remote reads saturate their slots",
+            "A header line over the bound is refused"
+          ],
+          "created_at": "2026-12-01",
+          "current_state": "http/server.rs: MAX_HANDLERS 64 for every route; tiny_http TaskPool unbounded; read_deadline_seconds 30 from policy; no per-route body limit (1 MiB for all).",
+          "depends_on": [
+            "I3826",
+            "I2488"
+          ],
+          "evidence_required": [
+            "connections_bounded",
+            "mesh_slots_reserved"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/http/server.rs",
+            "apps/majordomus-cli/src/http/deadline.rs",
+            "apps/majordomus-cli/tests/http_bounds.rs",
+            ".ai/repo/project/issues/I4929.yaml"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+          ],
+          "slug": "a-public-hub-keeps-a-handler-for-the-mesh",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test http_bounds"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4931",
+        "kind": "issue",
+        "label": "I4931",
+        "summary": "A hosted hub runs the hub's work only: no multicast, broadcast, tailnet probe, private rendezvous or board projection",
+        "route": "/cockpit/objects/issue/i4931",
+        "source": ".ai/repo/project/issues/I4931.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A hosted server starts no multicast, broadcast, tailscale or private-range rendezvous",
+            "mesh status names the role and every skipped provider with its reason"
+          ],
+          "created_at": "2026-12-01",
+          "current_state": "ServeArgs has host, port, fallback, idle, deployment, node_seed_env and advertise; no role (cli.rs); mesh providers start from the declaration alone.",
+          "depends_on": [
+            "I3826"
+          ],
+          "desired_state": "A unit test starts the hosted shape and lists exactly the providers and threads of the hub role; mesh status names the role and what it skipped and why.",
+          "evidence_required": [
+            "hub_role_providers"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/commands/serve.rs",
+            "apps/majordomus-cli/src/shared.rs",
+            "apps/majordomus-cli/src/mesh/manager.rs",
+            "apps/majordomus-cli/tests/hub_role.rs",
+            "docs/MESH.md",
+            ".ai/repo/project/issues/I4931.yaml"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+          ],
+          "slug": "a-hosted-hub-runs-the-hubs-work-only",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test hub_role"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4933",
+        "kind": "issue",
+        "label": "I4933",
+        "summary": "A hosted hub dials no loopback, link-local, private or metadata address, whatever a trusted envelope advertises",
+        "route": "/cockpit/objects/issue/i4933",
+        "source": ".ai/repo/project/issues/I4933.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A hosted hub refuses to dial a private, link-local or metadata address",
+            "The refusal names the endpoint and the rule"
+          ],
+          "created_at": "2026-12-01",
+          "current_state": "mcp/bridge.rs refuses cleartext to public addresses only; no hosted-mode outbound address policy.",
+          "depends_on": [
+            "I3826"
+          ],
+          "evidence_required": [
+            "outbound_private_refused"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/mcp/bridge.rs",
+            "apps/majordomus-cli/src/mesh/link.rs",
+            "apps/majordomus-cli/tests/hub_outbound.rs",
+            ".ai/repo/project/issues/I4933.yaml"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+          ],
+          "slug": "a-hosted-hub-dials-no-private-address",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test hub_outbound"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4934",
+        "kind": "issue",
+        "label": "I4934",
+        "summary": "The journal a hub holds in memory has a byte budget below its instance's memory",
+        "route": "/cockpit/objects/issue/i4934",
+        "source": ".ai/repo/project/issues/I4934.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The journal never holds more bytes than its budget",
+            "The budget follows the deployment's declared memory"
+          ],
+          "created_at": "2026-12-01",
+          "current_state": "journal.rs: MAX events 20 000, MAX event bytes 48 KiB; no byte budget; deployments/majordomus.yaml resources.memory_mb 256 is an unmeasured hypothesis.",
+          "depends_on": [
+            "I3826"
+          ],
+          "desired_state": "A test fills the journal past the byte budget and sees eviction keep it under; the deployment object's memory budget is written by a measured run.",
+          "evidence_required": [
+            "journal_byte_budget"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/mesh/journal.rs",
+            "apps/majordomus-cli/tests/journal_budget.rs",
+            ".ai/repo/project/issues/I4934.yaml"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+          ],
+          "slug": "the-hub-journal-has-a-byte-budget",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test journal_budget"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4935",
+        "kind": "issue",
+        "label": "I4935",
+        "summary": "A hub's seed leaves its process environment once read, and no child process inherits it",
+        "route": "/cockpit/objects/issue/i4935",
+        "source": ".ai/repo/project/issues/I4935.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "No child process of a hub sees its seed",
+            "The seed variable is classified as a secret"
+          ],
+          "created_at": "2026-12-01",
+          "current_state": "shared.rs reads the variable and leaves it set; continuity/local.rs secret list lacks SEED.",
+          "depends_on": [
+            "I3826"
+          ],
+          "desired_state": "A test starts the hosted identity, spawns a child through the server's own spawn helper and reads its environment: no seed; the classifier marks MAJORDOMUS_MESH_NODE_SEED secret.",
+          "evidence_required": [
+            "seed_not_inherited"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/shared.rs",
+            "apps/majordomus-cli/src/continuity/local.rs",
+            "apps/majordomus-cli/tests/seed_environment.rs",
+            ".ai/repo/project/issues/I4935.yaml"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+          ],
+          "slug": "a-hub-seed-leaves-the-environment",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test seed_environment"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4936",
+        "kind": "issue",
+        "label": "I4936",
+        "summary": "The deployment object says where and how large the hub really is, and the free tier's no-deploy scale-down is watched",
+        "route": "/cockpit/objects/issue/i4936",
+        "source": ".ai/repo/project/issues/I4936.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The declared region and size match the observed provider or the drift is reported",
+            "The days left before the free tier's no-deploy scale-down are reported"
+          ],
+          "created_at": "2026-12-01",
+          "current_state": "deployments/majordomus.yaml: region fra, resources.memory_mb 256 (a hypothesis), status declared; no observation of the provider's size, region or last deploy.",
+          "depends_on": [
+            "I3821"
+          ],
+          "desired_state": "served.observe (or its successor) records region, size and last deploy time for the Gigalixir provider; mj deploy check names drift and the days left before the no-deploy scale-down.",
+          "evidence_required": [
+            "provider_drift_reported"
+          ],
+          "milestone": "fly-deployment",
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/deployments/majordomus.yaml",
+            "apps/majordomus-cli/src/deploy/mod.rs",
+            "apps/majordomus-cli/tests/deployment_observed_drift.rs",
+            ".ai/repo/project/issues/I4936.yaml"
+          ],
+          "serves": [],
+          "slug": "the-deployment-says-where-the-hub-is",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test deployment_observed_drift"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I4949",
         "kind": "issue",
         "label": "I4949",
@@ -88997,6 +90534,25 @@
           "tags": [
             "ui-surfaces",
             "chatgpt-project"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/owner-disk-answers-of-the-mothership-session",
+        "kind": "knowledge",
+        "label": "owner-disk-answers-of-the-mothership-session",
+        "summary": "Owner answers 2026-12-01: reclaim idle worktree build output, and a one-off incremental build of the hub hardening below the 35 GiB floor",
+        "route": "/cockpit/objects/knowledge/owner-disk-answers-of-the-mothership-session",
+        "source": ".ai/repo/knowledge/curated/owner-disk-answers-of-the-mothership-session.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-01",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "disk",
+            "owner-answer"
           ]
         }
       },
@@ -92723,6 +94279,26 @@
         }
       },
       {
+        "id": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
+        "kind": "knowledge",
+        "label": "six-open-design-questions-reasoned-2026-11-28",
+        "summary": "Six open design questions of 2026-11-28, reasoned through majordomus reasoning before any reached the owner: five settled, three of them with an act for a lane, and one for the owner",
+        "route": "/cockpit/objects/knowledge/six-open-design-questions-reasoned-2026-11-28",
+        "source": ".ai/repo/knowledge/curated/six-open-design-questions-reasoned-2026-11-28.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-11-28",
+          "epistemics": "inferred",
+          "tags": [
+            "reasoning",
+            "release",
+            "intent",
+            "plan"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/start-here",
         "kind": "knowledge",
         "label": "start-here",
@@ -92798,6 +94374,26 @@
         }
       },
       {
+        "id": "majordomus://knowledge/the-hosted-hub-key-is-provisioned-and-trusted",
+        "kind": "knowledge",
+        "label": "the-hosted-hub-key-is-provisioned-and-trusted",
+        "summary": "Owner decision 2026-12-01: the Gigalixir hub's node key is minted, held there as MAJORDOMUS_MESH_NODE_SEED, and its public key and https URL are committed to the mesh declaration",
+        "route": "/cockpit/objects/knowledge/the-hosted-hub-key-is-provisioned-and-trusted",
+        "source": ".ai/repo/knowledge/curated/the-hosted-hub-key-is-provisioned-and-trusted.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-01",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "mesh",
+            "deployment",
+            "owner-answer"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/the-intent-loop-was-built-on-branches-that-never-landed",
         "kind": "knowledge",
         "label": "the-intent-loop-was-built-on-branches-that-never-landed",
@@ -92830,6 +94426,26 @@
           "tags": [
             "context-knowledge",
             "chatgpt-project"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/the-release-seat-allocates-not-bumps",
+        "kind": "knowledge",
+        "label": "the-release-seat-allocates-not-bumps",
+        "summary": "Owner decision 2026-11-30 (17:52Z): under release.allocation: landing nobody writes the version by hand; the release seat tags, records and verifies, a top carries its landing's allocation, and the lander refuses a head without it",
+        "route": "/cockpit/objects/knowledge/the-release-seat-allocates-not-bumps",
+        "source": ".ai/repo/knowledge/curated/the-release-seat-allocates-not-bumps.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-11-30",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "release",
+            "integration",
+            "owner-answer"
           ]
         }
       },
@@ -98424,6 +100040,55 @@
           ],
           "slug": "the-session-domain-is-written-once",
           "updated_at": "2026-10-18"
+        }
+      },
+      {
+        "id": "majordomus://milestone/the-ui-implements-through-the-mesh",
+        "kind": "milestone",
+        "label": "the-ui-implements-through-the-mesh",
+        "summary": "Implement on a /ui issue, milestone or intent page runs the work on the mesh, streamed, kept and watched from anywhere",
+        "route": "/cockpit/objects/milestone/the-ui-implements-through-the-mesh",
+        "source": ".ai/repo/project/milestones/the-ui-implements-through-the-mesh.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Each issue's evidence_required is recorded and its validation passes",
+            "majordomus intent explain any-work-is-implemented-from-the-ui-through-the-mesh reads every criterion satisfied"
+          ],
+          "created_at": "2026-11-30",
+          "desired_state": "Every criterion of the intent any-work-is-implemented-from-the-ui-through-the-mesh holds with its evidence recorded.",
+          "evidence_required": [],
+          "non_scope": [
+            "Landing, merging or releasing from the UI: a run ends at its pull request, which the landing seat lands",
+            "A placement optimiser over cost history",
+            "Building the assignment protocol (I3198) and the fencing epoch (I3174); I4891 uses them",
+            "Browser sign-in (I1205); another computer follows through its own trusted node",
+            "Running anything from the published site"
+          ],
+          "order": 570,
+          "priority": "p1",
+          "scope": [
+            "apps/majordomus-cli/src/ui",
+            "apps/majordomus-cli/src/cockpit",
+            "apps/majordomus-cli/src/capability/builtin/devtask.rs",
+            "apps/majordomus-cli/src/capability/builtin/executions.rs",
+            "apps/majordomus-cli/src/execution",
+            "apps/majordomus-cli/src/worker",
+            "apps/majordomus-cli/src/http",
+            "apps/majordomus-cli/src/mesh",
+            "share/ui",
+            "share/cockpit",
+            "share/providers.yaml",
+            "docs/EXECUTIONS.md",
+            "docs/MESH.md",
+            "test/cases",
+            "test/mesh-lab"
+          ],
+          "slug": "the-ui-implements-through-the-mesh",
+          "updated_at": "2026-11-30",
+          "validation": [
+            "majordomus plan validate",
+            "majordomus intent validate"
+          ]
         }
       },
       {
@@ -104227,7 +105892,7 @@
         "facts": {
           "class": "blocking",
           "depends_on": [
-            "project.the-cooperation-model-is-the-owners-word@3"
+            "project.the-cooperation-model-is-the-owners-word@4"
           ],
           "tags": [
             "ci",
@@ -104993,6 +106658,30 @@
             "links",
             "accessibility",
             "testing"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://rule/project.every-page-carries-its-share-contract@1",
+        "kind": "rule",
+        "label": "project.every-page-carries-its-share-contract@1",
+        "summary": "Every page the build publishes is classified, and every content page carries the full share contract in its head",
+        "route": "/cockpit/objects/rule/project-every-page-carries-its-share-contract-1",
+        "source": ".ai/repo/rules/project/every-page-carries-its-share-contract.v1.md",
+        "status": "active",
+        "facts": {
+          "class": "blocking",
+          "depends_on": [
+            "project.homepage-tells-a-declared-story@2",
+            "project.derived-once@1"
+          ],
+          "statement": "Hold the built site, not its templates, to one share contract on every page; a page added anywhere inherits it without being listed, and a page that breaks it stops the publication.",
+          "tags": [
+            "web",
+            "seo",
+            "social",
+            "projections",
+            "publication"
           ]
         }
       },
@@ -106173,11 +107862,11 @@
         }
       },
       {
-        "id": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@3",
+        "id": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@4",
         "kind": "rule",
-        "label": "project.the-cooperation-model-is-the-owners-word@3",
+        "label": "project.the-cooperation-model-is-the-owners-word@4",
         "summary": "Work moves through seats held as mesh claims, a worker lands its own green head, and every checkout is kept current",
-        "route": "/cockpit/objects/rule/project-the-cooperation-model-is-the-owners-word-3",
+        "route": "/cockpit/objects/rule/project-the-cooperation-model-is-the-owners-word-4",
         "source": ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md",
         "status": "active",
         "facts": {
@@ -114378,6 +116067,13 @@
         "source": "test/cases/210_session_context_is_derived.sh"
       },
       {
+        "id": "majordomus://test/test/cases/2114_a_task_scope_is_widened_in_place.sh",
+        "kind": "test",
+        "label": "test/cases/2114_a_task_scope_is_widened_in_place.sh",
+        "route": "/cockpit/objects/test/test-cases-2114-a-task-scope-is-widened-in-place-sh",
+        "source": "test/cases/2114_a_task_scope_is_widened_in_place.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/21_decision_question.sh",
         "kind": "test",
         "label": "test/cases/21_decision_question.sh",
@@ -116877,6 +118573,13 @@
         "source": "test/cases/46_cross_surface.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4778_plan_evidence_records_a_named_trunk_commit.sh",
+        "kind": "test",
+        "label": "test/cases/4778_plan_evidence_records_a_named_trunk_commit.sh",
+        "route": "/cockpit/objects/test/test-cases-4778-plan-evidence-records-a-named-trunk-commit-sh",
+        "source": "test/cases/4778_plan_evidence_records_a_named_trunk_commit.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh",
         "kind": "test",
         "label": "test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh",
@@ -116903,6 +118606,13 @@
         "label": "test/cases/484_the_version_is_authored_once.sh",
         "route": "/cockpit/objects/test/test-cases-484-the-version-is-authored-once-sh",
         "source": "test/cases/484_the_version_is_authored_once.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4864_every_page_carries_its_share_contract.sh",
+        "kind": "test",
+        "label": "test/cases/4864_every_page_carries_its_share_contract.sh",
+        "route": "/cockpit/objects/test/test-cases-4864-every-page-carries-its-share-contract-sh",
+        "source": "test/cases/4864_every_page_carries_its_share_contract.sh"
       },
       {
         "id": "majordomus://test/test/cases/486_rustdoc_composition.sh",
@@ -120533,6 +122243,42 @@
           ],
           "target": "guaranteed",
           "weight": 3
+        }
+      },
+      {
+        "id": "majordomus://use-case/widen-a-scope-the-work-outgrew",
+        "kind": "use-case",
+        "label": "widen-a-scope-the-work-outgrew",
+        "summary": "Widen a scope the work outgrew, and say why",
+        "route": "/cockpit/objects/use-case/widen-a-scope-the-work-outgrew",
+        "source": ".ai/repo/use-cases/widen-a-scope-the-work-outgrew.md",
+        "status": "active",
+        "facts": {
+          "actors": [
+            "agent",
+            "operator"
+          ],
+          "category": "completion",
+          "claims": [
+            "scoped-task",
+            "scope-enforcement"
+          ],
+          "commands": [
+            "scope",
+            "check"
+          ],
+          "difficulty": "basic",
+          "doctrines": [
+            "majordomus.scope-integrity",
+            "majordomus.state-consistency"
+          ],
+          "responsibilities": [
+            "scope",
+            "state"
+          ],
+          "summary": "A change lands outside the scope the task claimed; widen the scope with a reason instead of closing the task, and see check accept the change under the same task id.",
+          "target": "guaranteed",
+          "weight": 83
         }
       },
       {
@@ -129833,7 +131579,7 @@
       },
       {
         "source": "majordomus://adr/adr-0167",
-        "target": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@3",
+        "target": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@4",
         "kind": "put_in_force"
       },
       {
@@ -138097,6 +139843,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://command/scope",
+        "target": "kind:command",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://command/search",
         "target": "kind:command",
         "kind": "is_a"
@@ -138703,6 +140454,11 @@
       },
       {
         "source": "majordomus://critique/an-authorised-node-connects-from-anywhere",
+        "target": "kind:critique",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://critique/any-work-is-implemented-from-the-ui-through-the-mesh",
         "target": "kind:critique",
         "kind": "is_a"
       },
@@ -141092,6 +142848,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://implementation/lib/scope.sh",
+        "target": "kind:implementation",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://implementation/lib/search.sh",
         "target": "kind:implementation",
         "kind": "is_a"
@@ -141223,6 +142984,11 @@
       },
       {
         "source": "majordomus://intent/an-authorised-node-connects-from-anywhere",
+        "target": "kind:intent",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://intent/any-work-is-implemented-from-the-ui-through-the-mesh",
         "target": "kind:intent",
         "kind": "is_a"
       },
@@ -160707,6 +162473,491 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4869",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4869",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4870",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4870",
+        "target": "majordomus://issue/I4869",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4870",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4871",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4871",
+        "target": "majordomus://issue/I4869",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4871",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4872",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4872",
+        "target": "majordomus://issue/I4869",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4872",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4873",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4873",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4878",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4878",
+        "target": "majordomus://issue/I4003",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4878",
+        "target": "majordomus://milestone/a-session-proceeds-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4879",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4879",
+        "target": "majordomus://issue/I4869",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4879",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4880",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4880",
+        "target": "majordomus://issue/I4000",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4880",
+        "target": "majordomus://milestone/the-ui-implements-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4881",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4881",
+        "target": "majordomus://issue/I3825",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4881",
+        "target": "majordomus://issue/I4003",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4881",
+        "target": "majordomus://issue/I4006",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4881",
+        "target": "majordomus://issue/I4880",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4881",
+        "target": "majordomus://milestone/the-ui-implements-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4882",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4882",
+        "target": "majordomus://issue/I4881",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4882",
+        "target": "majordomus://milestone/the-ui-implements-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4883",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4883",
+        "target": "majordomus://issue/I4480",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4883",
+        "target": "majordomus://milestone/the-ui-implements-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4884",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4884",
+        "target": "majordomus://issue/I4882",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4884",
+        "target": "majordomus://issue/I4883",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4884",
+        "target": "majordomus://milestone/the-ui-implements-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4885",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4885",
+        "target": "majordomus://issue/I4882",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4885",
+        "target": "majordomus://issue/I4883",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4885",
+        "target": "majordomus://milestone/the-ui-implements-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4886",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4886",
+        "target": "majordomus://issue/I3225",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4886",
+        "target": "majordomus://issue/I4880",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4886",
+        "target": "majordomus://milestone/the-ui-implements-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4887",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4887",
+        "target": "majordomus://issue/I4886",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4887",
+        "target": "majordomus://milestone/the-ui-implements-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4888",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4888",
+        "target": "majordomus://milestone/the-ui-implements-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4889",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4889",
+        "target": "majordomus://issue/I4884",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4889",
+        "target": "majordomus://issue/I4885",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4889",
+        "target": "majordomus://issue/I4887",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4889",
+        "target": "majordomus://issue/I4888",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4889",
+        "target": "majordomus://milestone/the-ui-implements-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4891",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4891",
+        "target": "majordomus://issue/I3174",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4891",
+        "target": "majordomus://issue/I3198",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4891",
+        "target": "majordomus://issue/I4881",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4891",
+        "target": "majordomus://issue/I4885",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4891",
+        "target": "majordomus://milestone/the-ui-implements-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4892",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4892",
+        "target": "majordomus://milestone/safe-self-update",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4893",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4893",
+        "target": "majordomus://milestone/the-mesh-is-operated-from-any-device",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4894",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4894",
+        "target": "majordomus://milestone/truthful-plan-surfaces",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4895",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4895",
+        "target": "majordomus://milestone/intent-lifecycle",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4896",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4896",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4914",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4914",
+        "target": "majordomus://milestone/ordinary-commands-never-build",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4927",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4927",
+        "target": "majordomus://issue/I3826",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4927",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4929",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4929",
+        "target": "majordomus://issue/I2488",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4929",
+        "target": "majordomus://issue/I3826",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4929",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4931",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4931",
+        "target": "majordomus://issue/I3826",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4931",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4933",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4933",
+        "target": "majordomus://issue/I3826",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4933",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4934",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4934",
+        "target": "majordomus://issue/I3826",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4934",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4935",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4935",
+        "target": "majordomus://issue/I3826",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4935",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4936",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4936",
+        "target": "majordomus://issue/I3821",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4936",
+        "target": "majordomus://milestone/fly-deployment",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I4949",
         "target": "kind:issue",
         "kind": "is_a"
@@ -160943,6 +163194,11 @@
       },
       {
         "source": "majordomus://knowledge/overview-first-evidence-one-click-away",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/owner-disk-answers-of-the-mothership-session",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -161887,6 +164143,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/start-here",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -161907,12 +164168,22 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/the-hosted-hub-key-is-provisioned-and-trusted",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/the-intent-loop-was-built-on-branches-that-never-landed",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
       {
         "source": "majordomus://knowledge/the-owners-shorthand-names-contracts",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/the-release-seat-allocates-not-bumps",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -162703,6 +164974,11 @@
       },
       {
         "source": "majordomus://milestone/the-session-domain-is-written-once",
+        "target": "kind:milestone",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://milestone/the-ui-implements-through-the-mesh",
         "target": "kind:milestone",
         "kind": "is_a"
       },
@@ -164003,7 +166279,7 @@
       },
       {
         "source": "majordomus://rule/project.a-push-runs-what-ci-would-find-first@3",
-        "target": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@3",
+        "target": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@4",
         "kind": "depends_on"
       },
       {
@@ -164494,6 +166770,21 @@
       {
         "source": "majordomus://rule/project.every-link-and-control-is-tested@1",
         "target": "majordomus://rule/project.ui-conformance@1",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.every-page-carries-its-share-contract@1",
+        "target": "kind:rule",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://rule/project.every-page-carries-its-share-contract@1",
+        "target": "majordomus://rule/project.derived-once@1",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.every-page-carries-its-share-contract@1",
+        "target": "majordomus://rule/project.homepage-tells-a-declared-story@2",
         "kind": "depends_on"
       },
       {
@@ -165117,32 +167408,32 @@
         "kind": "depends_on"
       },
       {
-        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@3",
+        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@4",
         "target": "kind:rule",
         "kind": "is_a"
       },
       {
-        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@3",
+        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@4",
         "target": "majordomus://rule/project.an-exclusive-claim-lives-by-its-holders-progress@1",
         "kind": "depends_on"
       },
       {
-        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@3",
+        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@4",
         "target": "majordomus://rule/project.an-expedited-landing-is-the-owners-word@1",
         "kind": "depends_on"
       },
       {
-        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@3",
+        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@4",
         "target": "majordomus://rule/project.integration-follows-the-current-master@3",
         "kind": "depends_on"
       },
       {
-        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@3",
+        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@4",
         "target": "majordomus://rule/project.mesh-cooperation-is-authenticated@2",
         "kind": "depends_on"
       },
       {
-        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@3",
+        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@4",
         "target": "majordomus://rule/project.work-is-claimed-before-it-is-built@1",
         "kind": "depends_on"
       },
@@ -166923,6 +169214,11 @@
       },
       {
         "source": "majordomus://test/test/cases/210_session_context_is_derived.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/2114_a_task_scope_is_widened_in_place.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -168712,6 +171008,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4778_plan_evidence_records_a_named_trunk_commit.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4779_homepage_check_compares_the_delivery_the_page_renders.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -168728,6 +171029,11 @@
       },
       {
         "source": "majordomus://test/test/cases/484_the_version_is_authored_once.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4864_every_page_carries_its_share_contract.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -172737,6 +175043,41 @@
         "kind": "exercises"
       },
       {
+        "source": "majordomus://use-case/widen-a-scope-the-work-outgrew",
+        "target": "command:check",
+        "kind": "runs"
+      },
+      {
+        "source": "majordomus://use-case/widen-a-scope-the-work-outgrew",
+        "target": "command:scope",
+        "kind": "runs"
+      },
+      {
+        "source": "majordomus://use-case/widen-a-scope-the-work-outgrew",
+        "target": "kind:use-case",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://use-case/widen-a-scope-the-work-outgrew",
+        "target": "majordomus://claim/scope-enforcement",
+        "kind": "evidences"
+      },
+      {
+        "source": "majordomus://use-case/widen-a-scope-the-work-outgrew",
+        "target": "majordomus://claim/scoped-task",
+        "kind": "evidences"
+      },
+      {
+        "source": "majordomus://use-case/widen-a-scope-the-work-outgrew",
+        "target": "majordomus://rule/majordomus.scope-integrity@1",
+        "kind": "exercises"
+      },
+      {
+        "source": "majordomus://use-case/widen-a-scope-the-work-outgrew",
+        "target": "majordomus://rule/majordomus.state-consistency@1",
+        "kind": "exercises"
+      },
+      {
         "source": "majordomus://use-case/work-on-a-branch-in-its-canonical-worktree",
         "target": "capability:worktree.inspect",
         "kind": "exercises"
@@ -173988,8 +176329,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4697,
-      "edges": 10597,
+      "nodes": 4743,
+      "edges": 10716,
       "acyclic": false,
       "truncated": false
     }
