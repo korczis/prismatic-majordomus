@@ -18,6 +18,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
+import { structuredMajordomusAdapter } from './structured.mjs';
 
 const run = promisify(execFile);
 
@@ -493,6 +494,8 @@ export function adapters(opts = {}) {
     ...Object.fromEntries(RECALL_BUDGETS.flatMap((b) => [
       [`majordomus-recall-${b}`, nativeAdapter({ ...opts, name: `majordomus-recall-${b}`, budget: b })],
       [`bm25@${b}`, bm25Budget(b, opts.costRule || 'title-once')],
+      ...(opts.transport ? [[`majordomus-structured-${b}`, structuredMajordomusAdapter({ ...opts,
+        model: opts.structuredModel, budget: b })]] : []),
     ])),
   };
 }
