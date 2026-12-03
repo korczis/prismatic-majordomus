@@ -26,7 +26,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4321` | shares apps/majordomus-cli/src/intent.rs with I4322; they may not run concurrently |
 | WARN | `scope_conflict` | `I4321` | shares apps/majordomus-cli/src/intent.rs with I4325; they may not run concurrently |
 | WARN | `scope_conflict` | `I4321` | shares docs/PLANNING.md with I4330; they may not run concurrently |
-| WARN | `scope_conflict` | `I4321` | shares docs/PLANNING.md with I4410; they may not run concurrently |
 | WARN | `scope_conflict` | `I4321` | shares apps/majordomus-cli/src/index.rs with I4417; they may not run concurrently |
 | WARN | `scope_conflict` | `I4321` | shares apps/majordomus-cli/tests/intent_plan.rs with I4481; they may not run concurrently |
 | WARN | `scope_conflict` | `I4321` | shares docs/PLANNING.md with I4596; they may not run concurrently |
@@ -35,3 +34,5 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4321` | shares docs/PLANNING.md with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I4321` | shares docs/PLANNING.md with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I4321` | shares docs/PLANNING.md with I4792; they may not run concurrently |
+| WARN | `scope_conflict` | `I4321` | shares docs/PLANNING.md with I4894; they may not run concurrently |
+| WARN | `scope_conflict` | `I4321` | shares apps/majordomus-cli/src/intent.rs with I4895; they may not run concurrently |
