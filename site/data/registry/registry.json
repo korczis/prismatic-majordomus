@@ -6,23 +6,23 @@
     "version": "1.4.0"
   },
   "registry": {
-    "fingerprint": "b14df01c4320ac6b11fb5f298c32f1fbd4a6986a2bf6b92c5e1c9a73a1ae85c8",
+    "fingerprint": "50d6859753e59703c40bb81d0cde398804dc8f3aa436d66314ff428c928a706e",
     "summary": {
-      "total": 4257,
+      "total": 4260,
       "builtin": 235,
-      "declarative": 4022,
+      "declarative": 4025,
       "by_kind": {
         "command": 42,
         "query": 193,
-        "resource": 4022
+        "resource": 4025
       },
       "by_stability": {
         "behaviorally_verified": 155,
         "experimental": 70,
-        "implemented": 4032
+        "implemented": 4035
       },
       "mcp_tools": 219,
-      "mcp_resources": 4080,
+      "mcp_resources": 4083,
       "http_routes": 223,
       "cli_commands": 130,
       "modules": 96,
@@ -100136,7 +100136,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1411,
+        "capabilities": 1412,
         "capability_ids": []
       },
       {
@@ -100752,7 +100752,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 722,
+        "capabilities": 724,
         "capability_ids": []
       },
       {
@@ -100846,7 +100846,7 @@
     ]
   },
   "index": {
-    "fingerprint": "50f69012ae1fea6cb186f9b7ee618d8df65244f2536187dfb4e73b665e40d7a2",
+    "fingerprint": "83df813b2d26d2bdd2ef8a5066405a8a7330c5ef7ab471b0e4c882f0d66cf73e",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100886,7 +100886,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1411,
+      "issue": 1412,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -100900,7 +100900,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 722,
+      "test": 724,
       "use-case": 50,
       "workspace": 1
     },
@@ -108131,7 +108131,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 53256
+        "bytes": 57564
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -108563,7 +108563,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156054
+        "bytes": 156061
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -124245,6 +124245,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 3500
+      },
+      {
+        "uri": "majordomus://issue/I4242",
+        "kind": "issue",
+        "identity": "I4242",
+        "title": "Lundra is the first wave: the validate jobs of trusted events run on the repository's own runners",
+        "description": "The plan job of validate.yml chooses the runner of the first wave, the jobs that run once beside the critical path or are its cheap unions (the shards stay on GitHub-hosted runners, which take them twenty at once): the repository variable MJ_RUNNER (a label, or a JSON list of labels) for a push, the schedule, a dispatch and a pull request from a branch of this repository; GitHub-hosted ubuntu-latest for a pull request from a fork, for an unset or unreadable variable, and for the macOS jobs. A dispatch may name the runner for one run, so the self-hosted pool is proved on a branch before the variable sends every run to it.",
+        "path": ".ai/repo/project/issues/I4242.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4741
       },
       {
         "uri": "majordomus://issue/I4244",
@@ -141166,6 +141177,14 @@
         "bytes": 2323
       },
       {
+        "uri": "majordomus://test/test/cases/3345_a_fleet_job_checks_the_floor_first.sh",
+        "kind": "test",
+        "identity": "test/cases/3345_a_fleet_job_checks_the_floor_first.sh",
+        "path": "test/cases/3345_a_fleet_job_checks_the_floor_first.sh",
+        "source_class": "case",
+        "bytes": 6654
+      },
+      {
         "uri": "majordomus://test/test/cases/334_ui_audit_hears_uncaught_errors.sh",
         "kind": "test",
         "identity": "test/cases/334_ui_audit_hears_uncaught_errors.sh",
@@ -142420,6 +142439,14 @@
         "path": "test/cases/4235_an_evidence_token_is_matched_whole.sh",
         "source_class": "case",
         "bytes": 1546
+      },
+      {
+        "uri": "majordomus://test/test/cases/4242_the_runner_is_planned.sh",
+        "kind": "test",
+        "identity": "test/cases/4242_the_runner_is_planned.sh",
+        "path": "test/cases/4242_the_runner_is_planned.sh",
+        "source_class": "case",
+        "bytes": 6160
       },
       {
         "uri": "majordomus://test/test/cases/4251_a_mod_links_nothing_outside_the_repository.sh",
@@ -144315,7 +144342,7 @@
         "identity": "test/cases/94_ci_plan.sh",
         "path": "test/cases/94_ci_plan.sh",
         "source_class": "case",
-        "bytes": 53399
+        "bytes": 53504
       },
       {
         "uri": "majordomus://test/test/cases/94_use_cases.sh",
@@ -145315,7 +145342,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1411
+      "objects": 1412
     },
     {
       "name": "knowledge",
@@ -145477,7 +145504,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 722
+      "objects": 724
     },
     {
       "name": "use-case",
