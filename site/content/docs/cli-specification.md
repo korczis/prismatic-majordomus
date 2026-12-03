@@ -1645,7 +1645,11 @@ changes the other.
   three or more letters or digits, lower-cased, once, common English function words left out,
   at most twelve; plural and `-ing`/`-ed` endings are normalised the same way in the query
   and the index, and a word of a file counts when it begins with a query word), the text of
-  every source with its YAML front matter removed (its title kept), every source no earlier
+  every source with its YAML front matter removed (its title kept, once: not again when the
+  body's first non-blank line begins with it), a calendar date however it is written
+  (`2026-03-06`, `March 6th, 2026`, `6 March 2026`, `3/6/2026`) one more word, its ISO digits
+  (`20260306`), in the query (where it comes first) and in the index alike, and every
+  source no earlier
   rung placed scored by Okapi BM25 (k1 1.2, b 0.75,
   Lucene's idf) over an inverted index compiled on each call from every source in scope, so
   that a question finds the records that answer it though no file holds it verbatim, and no
@@ -1664,10 +1668,14 @@ changes the other.
   matter states, then its id), so a record that supersedes an earlier one reads after it.
   When every candidate fits the budget, all of them are the answer and each says
   `fits-budget`: under a budget that holds everything, leaving one out can only lose a fact.
-  Otherwise the nodes `search`'s BM25 scores highest go first while they fit (`bm25`, with
-  each word's share of the score), then the nodes sharing the most rare words with those
+  Otherwise the nodes `search`'s BM25 scores go first while they fit, the most score per
+  token first, so a long node must earn its length (`bm25`, with each word's share of the
+  score), then the nodes sharing the most rare words with those
   (`expansion`, naming the words; a rare word is held by two or more candidates and by no
-  more than a tenth of them). Without `--budget` the budget is the smallest context window
+  more than a tenth of them), then whatever still fits, newest first (`fill`): room left
+  unused can only lose a fact. A node costs the text it hands over, its title and body as
+  the `bm25` rung reads them, so a title that is the body's first sentence is paid for once.
+  Without `--budget` the budget is the smallest context window
   `share/models.yaml` declares divided by eight, and `budget.source` says so; the answer
   also states the candidates, their total cost, the tokens used and whether everything fit.
   Exits `2` with no question, two questions, or a budget that is not a positive number.

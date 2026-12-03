@@ -137,7 +137,7 @@ jq -e --argjson b "$((c1 + c2))" '.budget.fits == false and .budget.tokens == $b
 "$MJ" knowledge recall "What did Alice pay for the dinner?" --budget "$((c1 + c2))" --json > rb2.json
 cmp -s rb.json rb2.json || { echo "    two recalls disagreed"; exit 1; }
 "$MJ" knowledge recall "What did Alice pay for the dinner?" --budget "$((c1 + c2))" \
-  | grep -q "^knowledge recall: 2 of 4 knowledge record(s), $((c1 + c2)) of $((c1 + c2)) token(s) (bm25, then expansion)" \
+  | grep -q "^knowledge recall: 2 of 4 knowledge record(s), $((c1 + c2)) of $((c1 + c2)) token(s) (bm25, expansion, then fill)" \
   || { echo "    the text answer does not account for the budget"; exit 1; }
 "$MJ" knowledge recall "anything" --kind document --budget 100000 --json > rk.json
 jq -e '.kind == "document" and (.results | length) > 0 and all(.results[]; .id | startswith("document:"))' rk.json >/dev/null \
@@ -154,6 +154,51 @@ expect_exit 2 "$MJ" knowledge recall "q" --bogus
   || { echo "    a recall over several lines exited non-zero"; cat rb3.json; exit 1; }
 cmp -s rb.json rb3.json || { echo "    a recall over several lines was not the same question"; diff rb.json rb3.json | head; exit 1; }
 expect_exit 2 "$MJ" knowledge recall "$(printf ' \n\t ')"
+
+# ---------------------------------------------------------------- recall: cost, dates, fill
+# In a ledger of its own: a record's cost is the text it hands over, so a title that is the
+# body's first sentence is counted once; a date reads the same however it is written; and
+# the budget bm25 and expansion leave is filled with whatever still fits, newest first.
+mkdir ledger
+( cd ledger && git init -q && git commit -q --allow-empty -m scratch && "$MJ" init >/dev/null ) \
+  || { echo "    the ledger repository could not be made"; exit 1; }
+lrec() { mkdir -p ledger/.ai/repo/knowledge/curated
+  printf -- '---\nschema: knowledge/v1\nid: %s\nkind: knowledge\nclass: memory\ntitle: "%s"\ndescription: "A ledger line."\nstatus: verified\nepistemics: observed\ndate: %s\n---\n\n%s\n' \
+    "$1" "$2" "$3" "$4" > "ledger/.ai/repo/knowledge/curated/$1.md"; }
+lrec l1 "Carol paid 40 dollars for lunch on March 6th, 2026." 2026-01-01 "Carol paid 40 dollars for lunch on March 6th, 2026."
+lrec l2 "Dan paid 20 dollars for tea on 2/17/2026." 2026-01-02 "Dan paid 20 dollars for tea on 2/17/2026."
+lrec l3 "Erin paid 10 dollars for cake." 2026-01-03 "Erin paid 10 dollars for cake."
+lrec l4 "Station" 2026-01-04 "Frank paid 15 dollars for soup and bread at the old station cafe near the river."
+( cd ledger && git add -A && git commit -q -m ledger ) || { echo "    the ledger could not be committed"; exit 1; }
+body_cost() { awk 'f >= 2 { print } /^---$/ { f++ }' "ledger/.ai/repo/knowledge/curated/$1.md" | wc -c | awk -v t="$2" '{ print int(($1 + t + 3) / 4) }'; }
+( cd ledger && "$MJ" knowledge recall "What did Carol pay for lunch?" --budget 100000 --json ) > lr.json \
+  || { echo "    a ledger recall exited non-zero"; cat lr.json; exit 1; }
+[ "$(jq -r '[.results[] | "\(.id)=\(.cost)"] | join(" ")' lr.json)" \
+  = "knowledge:l1=$(body_cost l1 0) knowledge:l2=$(body_cost l2 0) knowledge:l3=$(body_cost l3 0) knowledge:l4=$(body_cost l4 8)" ] \
+  || { echo "    a record was not charged the text it hands over (title once):"; jq -c '[.results[] | [.id, .cost]]' lr.json; exit 1; }
+( cd ledger && "$MJ" knowledge search "What did the group buy on 2026-03-06?" --json ) > ld.json
+jq -e '.terms[0] == "20260306" and .results[0].id == "knowledge:l1"' ld.json >/dev/null \
+  || { echo "    an ISO date did not find the record that writes it as March 6th, 2026"; jq -c '[.terms, [.results[] | .id]]' ld.json; exit 1; }
+( cd ledger && "$MJ" knowledge search "Who paid on 17 February 2026?" --json ) > ld2.json
+jq -e '.terms[0] == "20260217" and .results[0].id == "knowledge:l2"' ld2.json >/dev/null \
+  || { echo "    a written-out date did not find the record that writes it as 2/17/2026"; jq -c '[.terms, [.results[] | .id]]' ld2.json; exit 1; }
+fb="$(( $(body_cost l1 0) + $(body_cost l3 0) ))"
+( cd ledger && "$MJ" knowledge recall "What did Carol pay for lunch?" --budget "$fb" --json ) > lf.json
+jq -e --argjson b "$fb" '.budget.fits == false and .budget.used == $b
+       and ([.results[] | "\(.id) \(.rung)"] == ["knowledge:l1 bm25","knowledge:l3 fill"])' lf.json >/dev/null \
+  || { echo "    the budget bm25 left was not filled newest first with what still fits"; jq -c . lf.json; exit 1; }
+# the bm25 rung spends the budget on score per token: the long record scores higher on three
+# words, the short one on one, and under a budget the long one would use up alone, the short
+# one goes first
+( cd ledger && "$MJ" knowledge search "Who had soup and bread with Frank, or cake with Erin?" --json ) > ls.json
+jq -e '[.results[] | .id] == ["knowledge:l4","knowledge:l3"]' ls.json >/dev/null \
+  || { echo "    the fixture no longer scores the long record above the short one"; jq -c '[.results[] | [.id, .bm25.score]]' ls.json; exit 1; }
+c4="$(body_cost l4 8)"
+( cd ledger && "$MJ" knowledge recall "Who had soup and bread with Frank, or cake with Erin?" --budget "$c4" --json ) > lp.json
+jq -e '([.results[] | select(.rung == "bm25") | .id] == ["knowledge:l3"]) and ([.results[].id] | index("knowledge:l4") == null)' lp.json >/dev/null \
+  || { echo "    the bm25 rung did not take the most score per token first"; jq -c '[.results[] | [.id, .rung, .cost]]' lp.json; exit 1; }
+( cd ledger && "$MJ" knowledge recall "What did Carol pay for lunch?" --budget "$fb" ) \
+  | grep -qE '^fill +knowledge:l3 ' || { echo "    the text answer does not name the fill rung"; exit 1; }
 
 # ---------------------------------------------------------------- show and related
 "$MJ" knowledge show "$exact" --json > show.json
@@ -173,6 +218,6 @@ expect_exit 2 "$MJ" knowledge search
 "$MJ" knowledge related "$exact" > /dev/null
 after="$(git status --porcelain --untracked-files=all)"
 # the case's own answer files are the only difference
-strip() { printf '%s\n' "$1" | grep -vE '^\?\? (nodes|s|s2|i|t|t2|t3|bs|l|z|f|r|rb|rb2|rb3|rk|rn|show|rel)\.json$' || true; }
+strip() { printf '%s\n' "$1" | grep -vE -e '^\?\? (nodes|s|s2|i|t|t2|t3|bs|l|z|f|r|rb|rb2|rb3|rk|rn|show|rel|lr|ld|ld2|lf|ls|lp)\.json$' -e '^\?\? ledger/$' || true; }
 [ "$(strip "$before")" = "$(strip "$after")" ] || {
   echo "    a read-only lookup changed the working tree:"; diff <(strip "$before") <(strip "$after"); exit 1; }

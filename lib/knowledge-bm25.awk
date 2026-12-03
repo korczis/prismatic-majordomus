@@ -18,11 +18,15 @@
 #                   "S<TAB>candidates<TAB>candidate_cost<TAB>used<TAB>budget<TAB>fits" line
 #
 # A document is the text of a source with its leading YAML front matter removed, the value of
-# its title kept: keys every record carries (schema, status, provenance) say nothing about
-# what one record knows. Words are runs of ASCII letters, digits and non-ASCII bytes, lower-
-# cased, normalised by norm(); a document word counts for a query word when it begins with
-# it. The cost of a document is its byte length divided by four, rounded up: the estimate
-# is stated, not a tokenizer's, and the same on every machine.
+# its title kept unless the body's first non-blank line begins with it, byte for byte (a
+# title that is the record's first sentence is one text, not two): keys every record carries (schema, status, provenance) say
+# nothing about what one record knows. Words are runs of ASCII letters, digits and non-ASCII
+# bytes, lower-cased, normalised by norm(); a document word counts for a query word when it
+# begins with it. A calendar date, however it is written (2026-03-06, March 6th, 2026,
+# 6 March 2026, 3/6/2026), adds one more word, its ISO digits (20260306), to the document and
+# to the query alike; a numeric date both of whose readings are dates adds both. The cost of
+# a document is the byte length of that text divided by four, rounded up: the estimate is
+# stated, not a tokenizer's, and the same on every machine.
 
 # Light suffix normalisation, the same for the index and the query: plural and the two most
 # regular verb endings, never below three characters. Deterministic and explainable; not a
@@ -37,22 +41,64 @@ function norm(w,   n) {
   return w
 }
 
+function pad2(n) { n += 0; return (n < 10 ? "0" n : "" n) }
+function isday(w) { return w ~ /^[0-9][0-9]?(st|nd|rd|th)?$/ && w + 0 >= 1 && w + 0 <= 31 }
+function isyear(w) { return w ~ /^[12][0-9][0-9][0-9]$/ }
+
+# The ISO digits of every calendar date in a text, space-separated: numeric dates by
+# pattern, dates with a month's name by reading its words.
+function isodates(s,   out, r, x, a, n, i, j, m, d, y) {
+  out = ""; s = tolower(s)
+  r = s
+  while (match(r, /[12][0-9][0-9][0-9][-\/.][0-9][0-9]?[-\/.][0-9][0-9]?/)) {
+    x = substr(r, RSTART, RLENGTH); r = substr(r, RSTART + RLENGTH)
+    split(x, a, /[-\/.]/)
+    if (a[2] + 0 >= 1 && a[2] + 0 <= 12 && a[3] + 0 >= 1 && a[3] + 0 <= 31) out = out " " a[1] pad2(a[2]) pad2(a[3])
+  }
+  r = s
+  while (match(r, /[0-9][0-9]?\/[0-9][0-9]?\/[12][0-9][0-9][0-9]/)) {
+    x = substr(r, RSTART, RLENGTH); r = substr(r, RSTART + RLENGTH)
+    split(x, a, "/")
+    if (a[1] + 0 >= 1 && a[1] + 0 <= 12 && a[2] + 0 >= 1 && a[2] + 0 <= 31) out = out " " a[3] pad2(a[1]) pad2(a[2])
+    if (a[1] != a[2] && a[2] + 0 >= 1 && a[2] + 0 <= 12 && a[1] + 0 >= 1 && a[1] + 0 <= 31) out = out " " a[3] pad2(a[2]) pad2(a[1])
+  }
+  gsub(/[^a-z0-9]+/, " ", s); n = split(s, a, " ")
+  for (i = 1; i <= n; i++) {
+    if (!(a[i] in MONTH)) continue
+    m = MONTH[a[i]]; d = ""; y = ""
+    # month day [of|in] year
+    j = i + 1
+    if (j <= n && isday(a[j])) { d = a[j]; j++; if (j <= n && (a[j] == "of" || a[j] == "in")) j++; if (j <= n && isyear(a[j])) y = a[j] }
+    # day [of] month [of|in] year
+    if (y == "") {
+      j = i - 1; if (j >= 1 && a[j] == "of") j--
+      if (j >= 1 && isday(a[j])) { d = a[j]; j = i + 1; if (j <= n && (a[j] == "of" || a[j] == "in")) j++; if (j <= n && isyear(a[j])) y = a[j] }
+    }
+    if (y != "") { sub(/[a-z]+$/, "", d); out = out " " y pad2(m) pad2(d) }
+  }
+  return out
+}
+
 # Read one source into body[d] (its words) and len[d] (its byte cost).
-function load(d, path,   line, front, first, n, k, i, t, txt) {
-  front = 0; first = 1; txt = ""
+function load(d, path,   line, front, first, n, k, i, t, txt, title, body, lead) {
+  front = 0; first = 1; title = ""; body = ""; lead = ""
   while ((getline line < path) > 0) {
     if (first && line == "---") { front = 1; first = 0; continue }
     first = 0
     if (front) {
       if (line == "---") { front = 0; continue }
-      if (line ~ /^title:[ \t]/) { sub(/^title:[ \t]+/, "", line); gsub(/^["']|["']$/, "", line) } else continue
+      if (line ~ /^title:[ \t]/) { sub(/^title:[ \t]+/, "", line); gsub(/^["']|["']$/, "", line); title = line }
+      continue
     }
-    txt = txt line "\n"
+    if (lead == "" && line != "") lead = line
+    body = body line "\n"
   }
   close(path)
+  # the title is counted once: not again when the body's first non-blank line begins with it
+  txt = (title == "" || index(lead, title) == 1) ? body : title "\n" body
   len[d] = int((length(txt) + 3) / 4)
   doc[d] = txt
-  t = tolower(txt); gsub(/[^a-z0-9\200-\377]+/, " ", t)
+  t = tolower(txt); t = t " " isodates(t); gsub(/[^a-z0-9\200-\377]+/, " ", t)
   k = split(t, tok, " "); dl[d] = k
   for (i = 1; i <= k; i++) {
     w = norm(tok[i])
@@ -84,9 +130,13 @@ function rank(n, by,   i, j, x) {
 }
 
 BEGIN {
+  nm = split("january february march april may june july august september october november december", mn, " ")
+  for (i = 1; i <= nm; i++) { MONTH[mn[i]] = i; MONTH[substr(mn[i], 1, 3)] = i }
+  MONTH["sept"] = 9
   ns = split(stop, sw, /[[:space:]]+/); for (i = 1; i <= ns; i++) if (sw[i] != "") isstop[sw[i]] = 1
   if (mode == "terms") {
-    t = tolower(ENVIRON["MJ_KNOWLEDGE_QUERY"]); gsub(/[^a-z0-9\200-\377]+/, " ", t); k = split(t, tok, " ")
+    # a date the question names is its most specific word: it goes first
+    t = tolower(ENVIRON["MJ_KNOWLEDGE_QUERY"]); t = isodates(t) " " t; gsub(/[^a-z0-9\200-\377]+/, " ", t); k = split(t, tok, " ")
     for (i = 1; i <= k; i++) {
       if (length(tok[i]) < 3 || (tok[i] in isstop)) continue
       w = norm(tok[i])
@@ -113,17 +163,21 @@ BEGIN {
 
   # recall: the whole candidate set when it fits the budget, in the order the sources were
   # given (the caller gives them in write order); otherwise the best-scoring sources that
-  # fit, then the sources sharing the most rare words with them, each named
+  # fit, then the sources sharing the most rare words with them, each named, then whatever
+  # still fits, newest first: under a budget, room left unused can only lose a fact
   if (cost <= budget) {
     for (d = 1; d <= docs; d++) printf "R\tfits-budget\t%d\t%s\t%s\t%d\t%.4f\t\n", d, name[d], id[d], len[d], score[d]
     printf "S\t%d\t%d\t%d\t%d\ttrue\n", docs, cost, cost, budget
     exit 0
   }
+  # the budget is the scarce thing: the bm25 rung takes the sources that add the most score
+  # per token first (a long source must earn its length), and still only those scoring at all
   used = 0
-  rank(docs, score)
+  for (d = 1; d <= docs; d++) dens[d] = (len[d] > 0 ? sprintf("%.6f", score[d] / len[d]) + 0 : 0)
+  rank(docs, dens)
   for (i = 1; i <= docs; i++) {
     d = order[i]
-    if (score[d] <= 0) break
+    if (dens[d] <= 0) break
     if (used + len[d] > budget) continue
     pick[d] = "bm25"; why[d] = parts[d]; used += len[d]; seeds = seeds " " d
   }
@@ -148,6 +202,10 @@ BEGIN {
     if (ex[d] <= 0) break
     if (used + len[d] > budget) continue
     pick[d] = "expansion"; why[d] = shared[d]; used += len[d]
+  }
+  for (d = docs; d >= 1; d--) {
+    if ((d in pick) || used + len[d] > budget) continue
+    pick[d] = "fill"; why[d] = ""; used += len[d]
   }
   for (d = 1; d <= docs; d++) if (d in pick)
     printf "R\t%s\t%d\t%s\t%s\t%d\t%.4f\t%s\n", pick[d], d, name[d], id[d], len[d], (pick[d] == "bm25" ? score[d] : ex[d]), why[d]

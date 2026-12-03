@@ -314,8 +314,9 @@ usage: majordomus knowledge <subcommand> [options]
   recall <question> [--budget <tokens>] [--kind <k>] [--scope ...] [--json]
         the records of one kind (default knowledge) to hand a model for the question,
         within a token budget, in write order: all of them when they fit (fits-budget),
-        else the best BM25 scores, then those sharing the most rare words (expansion);
-        each with its cost and why; the default budget is derived from share/models.yaml
+        else the most BM25 score per token, then those sharing the most rare words
+        (expansion), then whatever still fits, newest first (fill); each with its cost
+        and why; the default budget is derived from share/models.yaml
                                                                          (read-only)
   show <id> [--scope ...] [--json]
         one node with its kind, source path and content hash           (read-only)
@@ -945,11 +946,14 @@ mj_knowledge_terms() {
 # order they were written (their front matter's date, then their id). When the whole kind
 # fits the budget, all of it is the answer and every record says fits-budget: under a budget
 # that holds everything, leaving a record out can only lose a fact. Otherwise the records
-# BM25 scores highest go first while they fit, then the records sharing the most rare words
-# (held by at most a tenth of the records, and by two or more) with those, each naming the
-# words; the answer is still printed in write order, so a later record that supersedes an
-# earlier one reads after it. The scorer is lib/knowledge-bm25.awk, the same one search's bm25
-# rung uses. Without --budget the budget is the smallest context window share/models.yaml
+# BM25 scores go first while they fit, the most score per token first, then the records
+# sharing the most rare words (held by at most a tenth of the records, and by two or more)
+# with those, each naming the words, then whatever still fits, newest first (the fill rung:
+# room left unused can only lose a fact). A record costs the text it hands over: its title,
+# unless its body's first line begins with it, and its body. A date counts as one word
+# however it is written. The answer is still printed in write order, so a later record that
+# supersedes an earlier one reads after it. The scorer is lib/knowledge-bm25.awk, the same
+# one search's bm25 rung uses. Without --budget the budget is the smallest context window share/models.yaml
 # declares divided by MJ_KNOWLEDGE_RECALL_SHARE, and the answer says so.
 MJ_KNOWLEDGE_RECALL_SHARE=8
 
@@ -1032,7 +1036,7 @@ mj_knowledge_recall_cmd() {
     done < "$sel"
     printf 'knowledge recall: %s of %s %s record(s), %s of %s token(s) (%s); estimate bytes/4\n' \
       "$(grep -c '^R' "$sel" || true)" "$cands" "$kind" "$used" "$budget" \
-      "$([ "$fits" = true ] && echo "all fit: fits-budget" || echo "bm25, then expansion")"
+      "$([ "$fits" = true ] && echo "all fit: fits-budget" || echo "bm25, expansion, then fill")"
   fi
   rm -f "$out" "$words" "$list" "$sel"
   return 0
