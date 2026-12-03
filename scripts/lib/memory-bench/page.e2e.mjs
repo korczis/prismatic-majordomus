@@ -26,6 +26,14 @@ try {
     const c = window.echarts.getInstanceByDom(el);
     return { id: el.id, ok: Boolean(c) && el.clientWidth > 0 && c.getOption().series.length > 0 };
   }));
+  // styled by its own compiled stylesheet: no Tailwind runtime, and a utility takes effect
+  const styled = await page.evaluate(() => ({
+    runtime: [...document.scripts].some((x) => /tailwindcss/.test(x.src)),
+    compiled: Boolean(document.querySelector('style[data-tailwind]')),
+    weight: getComputedStyle(document.querySelector('.font-semibold')).fontWeight,
+  }));
+  if (styled.runtime) fail('the page loads a Tailwind runtime');
+  if (!styled.compiled || styled.weight !== '600') fail(`the compiled stylesheet does not style the page (font-semibold weighs ${styled.weight})`);
   const bad = (await charts()).filter((c) => !c.ok).map((c) => c.id);
   if (bad.length) fail(`chart(s) without an instance, a width or a series: ${bad.join(', ')}`);
 
@@ -33,6 +41,18 @@ try {
   await page.click('button[data-suite=splitwise]');
   if (await page.evaluate(() => location.hash) !== '#splitwise') fail('the suite is not in the address');
   if (await page.inputValue('#metric') !== 'accuracy') fail('Splitwise does not open on accuracy');
+  // the score chart draws accuracy with errored reads counted wrong, as every figure states it
+  const drawn = await page.evaluate(() => {
+    const D = JSON.parse(document.getElementById('bench-data').textContent);
+    const c = window.echarts.getInstanceByDom(document.getElementById('chart-score'));
+    const values = c.getOption().series.flatMap((s) => s.data.map((d) => (typeof d === 'object' && d !== null ? d.value : d)));
+    const rows = D.results.filter((r) => r.suite === 'splitwise' && r.pooled.errors > 0);
+    return rows.map((r) => ({ all: r.accuracy_all_reads.mean, scored: r.accuracy.mean,
+      drawnAll: values.some((v) => Math.abs(v - r.accuracy_all_reads.mean) < 1e-9 || Math.abs(v - 100 * r.accuracy_all_reads.mean) < 1e-6),
+      drawnScored: values.some((v) => Math.abs(v - r.accuracy.mean) < 1e-9 || Math.abs(v - 100 * r.accuracy.mean) < 1e-6) }))
+      .filter((x) => x.all !== x.scored);
+  });
+  if (drawn.some((x) => x.drawnScored && !x.drawnAll)) fail('a Splitwise bar leaves its errored reads out of accuracy');
   await page.selectOption('#metric', 'hallucination_rate');
   if (!/measured here only/.test(await page.textContent('#score-note'))) {
     fail('a metric xmemory did not publish still draws published bars');

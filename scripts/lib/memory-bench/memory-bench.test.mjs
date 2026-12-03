@@ -1176,3 +1176,64 @@ test('runs of one result read the same scenarios, and every executable kind carr
   assert.equal(buildOf({ adapter: { name: 'b', kind: 'baseline' }, source }), '');
   assert.equal(buildOf({ adapter: { name: 'b' }, source }), '');
 });
+
+test('the page carries compiled Tailwind, never a runtime, and refuses to go out without it', async () => {
+  const { CSS_SLOT, compileCss, entryCss, inlineCss } = await import('./css.mjs');
+  const { renderPage } = await import('./page.mjs');
+  const report = JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname),
+    '..', '..', '..', '.ai', 'repo', 'benchmarks', 'memory', 'report.json'), 'utf8'));
+  const html = renderPage(report);
+  assert.ok(html.includes(CSS_SLOT), 'the page leaves one slot for its stylesheet');
+  assert.doesNotMatch(html, /tailwindcss\/browser|cdn\.tailwindcss/, 'no Tailwind runtime');
+  // the entry point: the framework, the Flowbite plugin, and the page as the only source
+  assert.equal(entryCss('/m', '/t/page.html'), '@import "/m/tailwindcss/index.css" source(none);\n'
+    + '@plugin "/m/flowbite/plugin.js";\n@source "/t/page.html";\n');
+  // the stylesheet replaces the slot, and nothing in it can close the element
+  const done = inlineCss(html, '.a{b:c}</style><script>x</script>');
+  assert.ok(done.includes('<style data-tailwind>.a{b:c}<\\/style><script>x</script></style>'));
+  assert.ok(!done.includes(CSS_SLOT));
+  assert.ok(inlineCss(html, '.x{content:"$&"}').includes('.x{content:"$&"}'), 'no replacement pattern is expanded');
+  assert.throws(() => inlineCss('<html></html>', '.a{}'), /no stylesheet slot/);
+  assert.throws(() => inlineCss(html, '  \n'), /stylesheet is empty/);
+  // no CLI: refused, with the remedy
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mb-css-'));
+  assert.throws(() => compileCss(html, { modules: path.join(tmp, 'none') }), /no Tailwind CLI at .*; run: npm ci/);
+  // the CLI is handed the entry point and the page, and its scratch folder is removed after
+  fs.mkdirSync(path.join(tmp, 'mods', '.bin'), { recursive: true });
+  fs.writeFileSync(path.join(tmp, 'mods', '.bin', 'tailwindcss'), '');
+  let seen = null;
+  const css = compileCss('<p class="x">', { modules: path.join(tmp, 'mods'), tmp, run: (bin, args) => {
+    seen = { bin, args, entry: fs.readFileSync(args[1], 'utf8'), page: fs.readFileSync(path.join(path.dirname(args[1]), 'page.html'), 'utf8') };
+    fs.writeFileSync(args[3], '.x{y:z}');
+  } });
+  assert.equal(css, '.x{y:z}');
+  assert.equal(seen.bin, path.join(tmp, 'mods', '.bin', 'tailwindcss'));
+  assert.deepEqual([seen.args[0], seen.args[2], seen.args[4]], ['-i', '-o', '--minify']);
+  assert.equal(seen.page, '<p class="x">');
+  assert.match(seen.entry, /@source ".*page\.html";/);
+  assert.deepEqual(fs.readdirSync(tmp).filter((f) => f.startsWith('memory-bench-css-')), [], 'scratch removed');
+  assert.throws(() => compileCss('<p>', { modules: path.join(tmp, 'mods'), tmp, run: () => { throw new Error('cli failed'); } }), /cli failed/);
+  assert.deepEqual(fs.readdirSync(tmp).filter((f) => f.startsWith('memory-bench-css-')), [], 'scratch removed after a failure');
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+const tailwindModules = process.env.MEMORY_BENCH_NODE_MODULES
+  || path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..', '..', 'node_modules');
+test('the compiled stylesheet styles every Tailwind class the page uses', {
+  skip: fs.existsSync(path.join(tailwindModules, '.bin', 'tailwindcss')) ? false : 'node_modules holds no Tailwind CLI',
+}, async () => {
+  const { compileCss, inlineCss } = await import('./css.mjs');
+  const { renderPage } = await import('./page.mjs');
+  const report = JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname),
+    '..', '..', '..', '.ai', 'repo', 'benchmarks', 'memory', 'report.json'), 'utf8'));
+  const html = renderPage(report);
+  const css = compileCss(html, { modules: tailwindModules });
+  assert.match(css, /^\/\*! tailwindcss v4\.1\.14/);
+  // every class in the markup, the page's own hooks aside, has a rule in the compiled sheet
+  const own = new Set(['num', 'key', 'scroll', 'fig', 'chart', 'frame', 'suite', 'maximize']);
+  const classes = new Set([...html.matchAll(/class="([^"$+]+)"/g)].flatMap((m) => m[1].split(/\s+/)).filter(Boolean));
+  const escaped = (c) => c.replace(/[^a-zA-Z0-9_-]/g, (ch) => `\\${ch}`);
+  assert.ok(classes.size > 50);
+  assert.deepEqual([...classes].filter((c) => !own.has(c) && !css.includes(`.${escaped(c)}`)), []);
+  assert.match(inlineCss(html, css), /<style data-tailwind>\/\*! tailwindcss/);
+});

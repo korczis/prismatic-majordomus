@@ -197,7 +197,13 @@ scripts/memory-bench.mjs page --out report.html      # the same report as one in
 beside the published systems (hatched, labelled as published), the breakdown by category and
 domain, the failure classes, cost against latency, and every failed read with its question,
 label, answer and the command that replays it. It is what is published as the benchmark's
-artifact; `scripts/lib/memory-bench/page.e2e.mjs` drives it in a real browser.
+artifact; `scripts/lib/memory-bench/page.e2e.mjs` drives it in a real browser. Its stylesheet
+is compiled Tailwind (`scripts/lib/memory-bench/css.mjs`): the pinned Tailwind 4 CLI with the
+Flowbite plugin compiles exactly the classes the rendered page holds and the page carries the
+result inline, so no Tailwind runtime runs in the reader's browser. Without an installed
+`node_modules` (`npm ci`) `page` refuses with exit 5 rather than write an unstyled page.
+`--only` writes a partial run; record it with `--out` outside the runs directory, because the
+report refuses a result whose runs read different scenarios.
 
 `run` refuses a dataset that is not a clean checkout of the pinned commit. `--llm fake` runs
 the whole pipeline with no model, for testing; its records are marked and never reported.

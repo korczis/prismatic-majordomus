@@ -27,6 +27,7 @@ import { claudeTransport, fakeTransport } from './lib/memory-bench/llm.mjs';
 import { loadPrompts } from './lib/memory-bench/prompts.mjs';
 import { executableIdentity, portablePath } from './lib/memory-bench/identity.mjs';
 import { renderPage } from './lib/memory-bench/page.mjs';
+import { compileCss, inlineCss } from './lib/memory-bench/css.mjs';
 import { buildReport, renderMarkdown } from './lib/memory-bench/report.mjs';
 import { runSuite } from './lib/memory-bench/run.mjs';
 
@@ -207,7 +208,17 @@ function pageCommand(opts) {
   if (!opts.out) usage('page needs --out FILE');
   const report = buildReport(readRuns(opts['runs-dir'] || path.join(HOME, 'runs')), methodology());
   fs.mkdirSync(path.dirname(opts.out), { recursive: true });
-  fs.writeFileSync(opts.out, renderPage(report));
+  const html = renderPage(report);
+  // compiled Tailwind, inlined; MEMORY_BENCH_NODE_MODULES names another installed node_modules
+  const modules = process.env.MEMORY_BENCH_NODE_MODULES || path.join(ROOT, 'node_modules');
+  let css;
+  try {
+    css = compileCss(html, { modules });
+  } catch (e) {
+    process.stderr.write(`memory-bench: ${e.message}\n`);
+    process.exit(5);
+  }
+  fs.writeFileSync(opts.out, inlineCss(html, css));
   process.stdout.write(`memory-bench: wrote ${opts.out}\n`);
 }
 
