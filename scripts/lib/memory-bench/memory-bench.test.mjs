@@ -912,7 +912,7 @@ test('a declared held-out half is reported apart, and headlines Splitwise', asyn
   const { partitionSummaries } = await import('./report.mjs');
   const partitions = { splitwise: { since_version: 3, parts: [
     { name: 'design', first: 'sw_001', last: 'sw_002' },
-    { name: 'held_out', first: 'sw_003', last: 'sw_004' }] } };
+    { name: 'held_out', first: 'sw_003', last: 'sw_004', strength: 'weak', what: 'seen' }] } };
   // reads of scenarios s0..s3 renamed sw_001..sw_004: the design half right, the held-out half
   // right once in three, one held-out read errored
   const run = (id, version) => {
@@ -945,7 +945,11 @@ test('a declared held-out half is reported apart, and headlines Splitwise', asyn
     methodology);
   assert.match(renderMarkdown(unstated), /runs recorded under version unstated, 3;/);
   assert.match(renderMarkdown(buildReport([], methodology)), /runs recorded under version none;/);
-  assert.match(md, /\| `majordomus-recall-512` \| held-out \| 003\.\.004 \(2\) \| 2 \/ 12 \| 40\.00/);
+  assert.match(md, /\| `majordomus-recall-512` \| held-out \(weak\) \| 003\.\.004 \(2\) \| 2 \/ 12 \| 40\.00/);
+  assert.match(md, /\| `majordomus-recall-512` \| design \| 001\.\.002 \(2\) \|/);
+  assert.match(md, /only weakly held out/);
+  assert.deepEqual([parts[0].strength, parts[0].what, parts[1].strength, parts[1].what],
+    [null, null, 'weak', 'seen']);
   const sw = report.results[0];
   const h = splitwiseHeadline(sw);
   assert.equal(h.held_out, true);
@@ -960,8 +964,14 @@ test('a declared held-out half is reported apart, and headlines Splitwise', asyn
   // the page: the tile names the half and states both
   const e2e = { ...sw, suite: 'end_to_end', partitions: undefined, label: 'majordomus-recall-512' };
   const html = renderPage({ ...report, results: [e2e, sw] });
-  assert.match(html, /Splitwise accuracy, held-out half/);
-  assert.match(html, /2 of 12 reads errored and count as wrong; 2 scenarios the design never looked at; design half 100\.00.%, all /);
+  assert.match(html, /Splitwise accuracy, weakly held-out half/);
+  assert.match(html, /2 of 12 reads errored and count as wrong; 2 scenarios the design did not study \(their earlier failures were seen, so only weakly held out\); design half 100\.00.%, all /);
+  // a strongly held-out half says nothing of the kind
+  const strong = structuredClone(sw);
+  strong.partitions[1].strength = null;
+  const sh = renderPage({ ...report, results: [e2e, strong] });
+  assert.match(sh, /Splitwise accuracy, held-out half/);
+  assert.match(sh, /2 scenarios the design did not study; design half/);
   assert.doesNotMatch(renderPage({ ...report, results: [e2e, { ...sw, partitions: undefined }] }),
     /held-out half/);
 });

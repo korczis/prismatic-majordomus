@@ -30,7 +30,7 @@ run record.
 | `majordomus-terms` | The same store and the same search, with the adapter's query plan: one search per content word of the question (names first, at most eight), records ranked by how many words they matched, the best ten handed over in write order. |
 | `bm25` | An independent plain-text baseline: Okapi BM25 over the same writes, best ten. |
 | `structured-store` | Not Majordomus: an LLM-assisted structured reference store. The synthesis model folds each write into one JSON state of typed objects and relations under the dataset's published schema; a read hands that state to synthesis. Its writes cost model calls, and that cost counts toward its cost per correct answer. A write the model could not fold is recorded as lost. |
-| `majordomus-recall-<budget>` | Majordomus native through `majordomus knowledge recall --budget <budget>` (methodology version 2): the whole store when it fits the budget (rung `fits-budget`), otherwise the records BM25 scores highest, then records sharing rare words with them, while they fit, and from version 3 the remaining records newest first while they fit (rung `fill`); in write order. From version 3 a date written as ISO, "Month D[th], YYYY", "D Month YYYY" or M/D/YYYY is one word in the index and in the query. The report states the share of reads answered by `fits-budget`, where recall is full history. |
+| `majordomus-recall-<budget>` | Majordomus native through `majordomus knowledge recall --budget <budget>` (methodology version 2): the whole store when it fits the budget (rung `fits-budget`), otherwise the records BM25 scores highest (from version 3, most score per token first), then records sharing rare words with them, while they fit, and from version 3 the remaining records newest first while they fit (rung `fill`); in write order. From version 3 a date written as ISO, "Month D[th], YYYY", "D Month YYYY" or M/D/YYYY is one word in the index and in the query. The report states the share of reads answered by `fits-budget`, where recall is full history. |
 | `bm25@<budget>` | The independent baseline at the same budget: BM25 over the writes, the best-scoring while they fit, each charged what recall charges its record under the version's `cost_rule`: bytes of title and body over four (`title-and-body`, versions 1 and 2), and from version 3 the title left out when the body's first non-blank line begins with it (`title-once`). |
 | `full-history` | No retrieval: every write so far goes to synthesis. It never sees a label; it is the ceiling a retrieval layer can reach under the same synthesis and judge. |
 
@@ -41,12 +41,15 @@ adapter, with no change after it. Runs of methodology versions 1 and 2 are never
 paired, and `run` refuses an adapter that `methodology.json` does not declare.
 
 Version 3 was declared before any of its runs, after version 2's Splitwise results had been read:
-recall's cost rule, a `fill` rung and date words changed for the whole store, not for Splitwise.
-Splitwise is therefore no longer wholly held out. By its author's declaration the version 3
-design looked at `splitwise_benchmark_001` to `025` and at the template counts over all 250
-reads; `026` to `050` are the held-out half (`partitions` in `methodology.json`). The report gives
-both halves apart ("Design and held-out halves"), and the page's Splitwise figure is the held-out
-half's, with the design half beside it. End-to-end is run again under version 3 to show what the
+recall's cost rule, a BM25 rung that takes records by score per token (a greedy knapsack), a
+`fill` rung and date words changed for the whole store, not for Splitwise. Splitwise is therefore
+no longer held out. By its author's declaration the version 3 design studied
+`splitwise_benchmark_001` to `025` in detail; the author had also read the version 2 page data,
+which lists failed reads across `001` to `050`, and the per-template counts over all 250 reads.
+`026` to `050` are reported apart as the held-out half (`partitions` in `methodology.json`), and
+it is only weakly held out: its failures were seen, though not analysed. The report gives both
+halves apart ("Design and held-out halves", the held-out half marked weak), and the page's
+Splitwise figure is the weakly held-out half's, labelled so, with the design half beside it. End-to-end is run again under version 3 to show what the
 change cost there. Runs of version 3 are never pooled or paired with those of 1 or 2, and the
 report's first line says under which versions its runs were recorded.
 

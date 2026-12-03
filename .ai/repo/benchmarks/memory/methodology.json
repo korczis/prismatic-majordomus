@@ -3,7 +3,7 @@
   "versions": {
     "1": "2026-12-02: the published end-to-end and Splitwise suites through majordomus-literal, majordomus-terms, bm25 (top 10), structured-store and full-history.",
     "2": "2026-12-02: version 1 unchanged, plus the recall sweep declared before any of its runs: majordomus-recall-<budget> against bm25@<budget> at the budgets in recall_budgets, both charged as knowledge recall charges a record (bytes of title and body over four). The design of knowledge recall was frozen on the end-to-end suite; Splitwise is held out and run once per adapter, with no change after it. Every budget is reported; none is chosen after the fact. Runs of version 1 and 2 are never pooled or paired.",
-    "3": "2026-12-03, declared before any of its runs: version 2's adapters and budgets, with knowledge recall changed on the whole store, not on Splitwise alone: a record's cost no longer charges its title again when the body begins with it (cost_rule title-once, the budgeted baselines charged the same), a fill rung hands over the remaining records newest first while they fit, and a date written as ISO, \"Month D[th], YYYY\", \"D Month YYYY\" or M/D/YYYY is one word in the index and in the query. Version 2's Splitwise runs were read before this change was designed, so Splitwise is no longer wholly held out: by its author's declaration the design looked at splitwise_benchmark_001 to 025 and at the template counts over all 250 reads, and splitwise_benchmark_026 to 050 are reported apart as the held-out half (partitions). end_to_end is run again under version 3 to show whether the change cost anything there. Runs of version 3 are never pooled or paired with those of 1 or 2."
+    "3": "2026-12-03, declared before any of its runs: version 2's adapters and budgets, with knowledge recall changed on the whole store, not on Splitwise alone: a record's cost no longer charges its title again when the body begins with it (cost_rule title-once, the budgeted baselines charged the same), the BM25 rung takes records by score per token first (score over cost, a greedy knapsack) rather than by score, a fill rung hands over the remaining records newest first while they fit, and a date written as ISO, \"Month D[th], YYYY\", \"D Month YYYY\" or M/D/YYYY is one word in the index and in the query. Version 2's Splitwise runs were read before this change was designed, so Splitwise is no longer held out. By its author's declaration the design looked at splitwise_benchmark_001 to 025 in detail; the author had also read the version 2 page data, which lists failed reads across 001 to 050, and the per-template counts over all 250 reads. splitwise_benchmark_026 to 050 are reported apart as the held-out half (partitions), and it is only weakly held out: its failures were seen, though not analysed. end_to_end is run again under version 3 to show whether the change cost anything there. Runs of version 3 are never pooled or paired with those of 1 or 2."
   },
   "cost_rule": "title-once",
   "cost_rules": {
@@ -13,7 +13,7 @@
   "partitions": {
     "splitwise": {
       "since_version": 3,
-      "why": "Version 2's Splitwise results were read before version 3's recall change was designed; only the scenarios the design did not look at stay held out.",
+      "why": "Version 2's Splitwise results were read before version 3's recall change was designed. The design studied 001 to 025; the failed reads of 026 to 050 were seen in the version 2 page data but not analysed, so the held-out half is only weakly held out.",
       "parts": [
         {
           "name": "design",
@@ -25,7 +25,8 @@
           "name": "held_out",
           "first": "splitwise_benchmark_026",
           "last": "splitwise_benchmark_050",
-          "what": "The scenarios the version 3 design did not look at, beyond the template counts over all reads."
+          "what": "The scenarios the version 3 design did not study; their version 2 failed reads were seen, not analysed: weakly held out.",
+          "strength": "weak"
         }
       ]
     }
@@ -62,11 +63,11 @@
     "bm25": "Independent plain-text retrieval baseline over the same writes.",
     "full-history": "Every write handed to synthesis: no retrieval; the ceiling of a retrieval layer under the same synthesis and judge. Not an oracle: it never sees a label.",
     "structured-store": "LLM-assisted structured reference store, not Majordomus: the synthesis model folds each write into one JSON state of typed objects and relations under the published schema, and a read hands that state to synthesis. Its write cost counts toward its cost per correct answer.",
-    "majordomus-recall-256": "Majordomus native: one `majordomus knowledge recall --budget 256` per read. The whole store when it fits the budget (rung fits-budget, the share of such reads is reported), otherwise BM25 then records sharing rare words with the best ones, while they fit, then (from version 3) the remaining records newest first while they fit; in write order. Charged by the cost rule of the run's version.",
+    "majordomus-recall-256": "Majordomus native: one `majordomus knowledge recall --budget 256` per read. The whole store when it fits the budget (rung fits-budget, the share of such reads is reported), otherwise BM25 (from version 3 by score per token, a greedy knapsack) then records sharing rare words with the best ones, while they fit, then (from version 3) the remaining records newest first while they fit; in write order. Charged by the cost rule of the run's version.",
     "bm25@256": "Independent baseline at the same budget: BM25 over the raw writes, the best-scoring while they fit 256 tokens, each charged what recall charges its record under the run's cost rule; in write order.",
-    "majordomus-recall-512": "Majordomus native: one `majordomus knowledge recall --budget 512` per read. The whole store when it fits the budget (rung fits-budget, the share of such reads is reported), otherwise BM25 then records sharing rare words with the best ones, while they fit, then (from version 3) the remaining records newest first while they fit; in write order. Charged by the cost rule of the run's version.",
+    "majordomus-recall-512": "Majordomus native: one `majordomus knowledge recall --budget 512` per read. The whole store when it fits the budget (rung fits-budget, the share of such reads is reported), otherwise BM25 (from version 3 by score per token, a greedy knapsack) then records sharing rare words with the best ones, while they fit, then (from version 3) the remaining records newest first while they fit; in write order. Charged by the cost rule of the run's version.",
     "bm25@512": "Independent baseline at the same budget: BM25 over the raw writes, the best-scoring while they fit 512 tokens, each charged what recall charges its record under the run's cost rule; in write order.",
-    "majordomus-recall-1024": "Majordomus native: one `majordomus knowledge recall --budget 1024` per read. The whole store when it fits the budget (rung fits-budget, the share of such reads is reported), otherwise BM25 then records sharing rare words with the best ones, while they fit, then (from version 3) the remaining records newest first while they fit; in write order. Charged by the cost rule of the run's version.",
+    "majordomus-recall-1024": "Majordomus native: one `majordomus knowledge recall --budget 1024` per read. The whole store when it fits the budget (rung fits-budget, the share of such reads is reported), otherwise BM25 (from version 3 by score per token, a greedy knapsack) then records sharing rare words with the best ones, while they fit, then (from version 3) the remaining records newest first while they fit; in write order. Charged by the cost rule of the run's version.",
     "bm25@1024": "Independent baseline at the same budget: BM25 over the raw writes, the best-scoring while they fit 1024 tokens, each charged what recall charges its record under the run's cost rule; in write order."
   },
   "taxonomy_baseline": "full-history",

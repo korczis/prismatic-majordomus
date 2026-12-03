@@ -193,6 +193,8 @@ export function partitionSummaries(runs, partitions = {}) {
       name: part.name,
       first: part.first,
       last: part.last,
+      what: part.what ?? null,
+      strength: part.strength ?? null,
       scenarios: new Set(reads.map((r) => r.scenario)).size,
       reads: reads.length,
       errors: sum(perRun.map((a) => a.errors)),
@@ -298,11 +300,13 @@ export function renderMarkdown(report) {
       out.push('');
       out.push('The scenarios the methodology reports apart: the half a change was designed on and '
         + 'the half it was not. Pooled over runs; the held-out half is the result that says how the '
-        + 'change generalises.');
+        + 'change generalises. A part marked weak was seen before the change was designed (its '
+        + 'failed reads were read, not analysed), so it is only weakly held out.');
       out.push('');
       out.push(table(['adapter', 'part', 'scenarios', 'errored reads', 'accuracy',
         'accuracy, errors wrong', 'micro F1'],
-      parted.flatMap((r) => r.partitions.map((p) => [`\`${r.label}\``, p.name.replace(/_/g, '-'),
+      parted.flatMap((r) => r.partitions.map((p) => [`\`${r.label}\``,
+        `${p.name.replace(/_/g, '-')}${p.strength ? ` (${p.strength})` : ''}`,
         `${p.first.replace(/^.*_/, '')}..${p.last.replace(/^.*_/, '')} (${p.scenarios})`,
         `${p.errors} / ${p.reads}`,
         `${pct(p.accuracy.mean)}${sd(p.accuracy.stddev)}`,

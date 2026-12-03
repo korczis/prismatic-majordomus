@@ -65,9 +65,9 @@ export function splitwiseHeadline(sw) {
   const design = part('design');
   const base = held
     ? { accuracy: held.accuracy_all_reads.mean, errors: held.errors, reads: held.reads,
-      scenarios: held.scenarios }
+      scenarios: held.scenarios, strength: held.strength ?? null }
     : { accuracy: sw.accuracy_all_reads.mean, errors: sw.pooled.errors, reads: sw.pooled.reads,
-      scenarios: null };
+      scenarios: null, strength: null };
   return { ...base, runs: sw.run_count, held_out: Boolean(held),
     design: design ? design.accuracy_all_reads.mean : null,
     all: held ? sw.accuracy_all_reads.mean : null };
@@ -116,7 +116,8 @@ function splitwiseNote(h) {
   const sw = h.splitwise;
   const errored = sw.errors ? `, ${sw.errors} of ${sw.reads} reads errored and count as wrong` : '';
   const halves = sw.held_out
-    ? `; ${sw.scenarios} scenarios the design never looked at; design half ${pct(sw.design)}, all ${pct(sw.all)}`
+    ? `; ${sw.scenarios} scenarios the design did not study${sw.strength === 'weak'
+      ? ' (their earlier failures were seen, so only weakly held out)' : ''}; design half ${pct(sw.design)}, all ${pct(sw.all)}`
     : '';
   return `${sw.runs} run(s)${errored}${halves}; xmemory published ${pct(h.xmemory.accuracy, 1)}`;
 }
@@ -126,7 +127,9 @@ function tiles(h) {
   return [
     tile('End-to-end F1', h.e2e ? `${(h.e2e.f1 * 100).toFixed(2)} %` : 'not measured',
       h.e2e ? `± ${(h.e2e.sd * 100).toFixed(2)} pt over ${h.e2e.runs} runs; xmemory published ${pct(h.xmemory.f1)}` : '', true),
-    tile(h.splitwise?.held_out ? 'Splitwise accuracy, held-out half' : 'Splitwise accuracy',
+    tile(h.splitwise?.held_out
+      ? `Splitwise accuracy, ${h.splitwise.strength === 'weak' ? 'weakly ' : ''}held-out half`
+      : 'Splitwise accuracy',
       h.splitwise ? pct(h.splitwise.accuracy) : 'not measured', h.splitwise ? splitwiseNote(h) : ''),
     tile('Cost per correct answer', h.cost == null ? 'not measured' : `$${h.cost.toFixed(4)}`,
       'synthesis and model-assisted writes; the judge excluded'),
