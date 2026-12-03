@@ -99,7 +99,16 @@ export function headline(report) {
   const gap = e2e && ceiling ? (ceiling.f1.mean - f1) * 100 : null;
   let finding = 'Run the suite to measure it.';
   if (e2e && ceiling) {
-    finding = `${adapter}, ${e2e.run_count} run(s)${older}. The full-history ceiling under the same synthesis and judge reaches ${pct(ceiling.f1.mean)}, ${gap.toFixed(2)} points higher: the loss is in what retrieval hands over.`;
+    // a loss is named only when the paired test against the ceiling of the same version
+    // measures one, on the metric the gap is stated in
+    const pair = pairedOf(atVersion(report, v), 'end_to_end', labelOf(e2e), labelOf(ceiling), 'f1');
+    const measured = Boolean(pair?.ci && pair.excludes_zero && pair.difference < 0);
+    const fits = e2e.budget?.fits_budget_share;
+    const whole = fits != null && e2e.budget?.tokens ? ` ${pct(fits, 0)} of its reads fit the budget whole.` : '';
+    finding = `${adapter}, ${e2e.run_count} run(s)${older}. The full-history ceiling under the same synthesis and judge reaches ${pct(ceiling.f1.mean)}, ${gap.toFixed(2)} points higher`
+      + (measured ? ': a measured loss (the paired interval excludes zero), in what retrieval hands over.'
+        : `, which is no measured loss (${pair?.ci ? 'the paired interval covers zero' : 'no paired comparison'}).`)
+      + whole;
   } else if (e2e) finding = `${adapter}, ${e2e.run_count} run(s)${older}.`;
   return {
     adapter,
@@ -347,7 +356,11 @@ export function story(full) {
     const pair = bm ? pairedOf(report, 'end_to_end', labelOf(e), labelOf(bm), 'f1') : null;
     const parts = [`Majordomus (${labelOf(e)}) scores ${pct(e.f1.mean)} micro F1 on the end-to-end suite, over ${runsOf(e)} of ${e.pooled.reads} reads.`];
     if (b) parts.push(`It hands the model at most ${b} tokens per question; ${pct(e.budget.fits_budget_share, 0)} of the questions fit whole into that budget, because a scenario's history is small.`);
-    if (ceil) parts.push(`Handing over the whole history scores ${pct(ceil.f1.mean)}, ${((ceil.f1.mean - e.f1.mean) * 100).toFixed(2)} points more.`);
+    if (ceil) {
+      const cp = pairedOf(atVersion(report, e.methodology_version), 'end_to_end', labelOf(e), labelOf(ceil), 'f1');
+      const lossWord = cp?.ci && cp.excludes_zero && cp.difference < 0 ? 'a measured loss' : 'not a measured loss';
+      parts.push(`Handing over the whole history scores ${pct(ceil.f1.mean)}, ${((ceil.f1.mean - e.f1.mean) * 100).toFixed(2)} points more: ${lossWord}${cp?.ci ? `, paired ${pp(cp.difference)} [${pp(cp.ci[0])}, ${pp(cp.ci[1])}]` : ', no paired comparison'}.`);
+    }
     if (bm) parts.push(`Plain BM25 held to the same ${b} tokens scores ${pct(bm.f1.mean)}.`);
     if (pair) parts.push(`Paired over the reads both answered, Majordomus minus BM25 is ${band(pair)}: ${reading(pair)}${pair.interval ? ` (${pair.interval})` : ''}.`);
     out.push({ id: 'end-to-end', title: 'End-to-end', text: parts.join(' '),

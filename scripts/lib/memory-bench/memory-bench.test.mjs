@@ -546,15 +546,30 @@ test('the page states only what the report derives, and escapes what it embeds',
   }
   assert.ok(report.results.some(wholeHistory), 'the recorded runs hold a whole-history result');
   assert.equal(wholeHistory(best), false);
-  // against the full history of its own version, the finding says where the loss is
-  const capped = structuredClone(report);
-  const ofh = capped.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === 'full-history');
-  capped.results.push({ ...structuredClone(ofh), methodology_version: best.methodology_version,
-    f1: { ...ofh.f1, mean: Math.min(1, best.f1.mean + 0.02) } });
-  assert.match(headline(capped).finding, /the loss is in what retrieval hands over/);
+  // a loss to the ceiling is named only when the paired test of the same version measures one
+  const ceilPair = (r) => r.paired.comparisons.find((c) => c.suite === 'end_to_end'
+    && c.methodology_version === best.methodology_version && [c.a, c.b].includes(best.label) && [c.a, c.b].includes('full-history'));
+  const cpair = ceilPair(report);
+  const e2eText = (r) => story(r).find((x) => x.id === 'end-to-end').text;
+  if (!cpair.f1.excludes_zero) {
+    assert.match(h.finding, /, which is no measured loss \(the paired interval covers zero\)\. \d+.% of its reads fit the budget whole\.$/);
+    assert.match(e2eText(report), /points more: not a measured loss, paired /);
+  }
+  const lossy = structuredClone(report);
+  const lp = ceilPair(lossy);
+  const s1 = lp.a === best.label ? -1 : 1;
+  lp.f1 = { ...lp.f1, difference: 0.02 * s1, ci: s1 < 0 ? [-0.03, -0.01] : [0.01, 0.03], excludes_zero: true };
+  assert.match(headline(lossy).finding, /: a measured loss \(the paired interval excludes zero\), in what retrieval hands over\./);
+  assert.match(e2eText(lossy), /points more: a measured loss, paired \u2212/);
+  const unpaired = { ...report, paired: { comparisons: report.paired.comparisons.filter((c) => c !== cpair) } };
+  assert.match(headline(unpaired).finding, /, which is no measured loss \(no paired comparison\)\./);
+  assert.match(e2eText(unpaired), /points more: not a measured loss, no paired comparison\./);
   const uncapped = { ...report, results: report.results.filter((r) => !(r.adapter.name === 'full-history'
     && r.methodology_version === best.methodology_version)) };
-  assert.doesNotMatch(headline(uncapped).finding, /the loss is in what retrieval hands over/);
+  assert.doesNotMatch(headline(uncapped).finding, /ceiling/);
+  const nofit = structuredClone(report);
+  bestMajordomus(nofit, 'end_to_end').budget = null;
+  assert.doesNotMatch(headline(nofit).finding, /fit the budget whole/);
   const eb = errored.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === h.adapter
     && r.methodology_version === best.methodology_version && r.build === best.build);
   eb.budget = { tokens: 1, mean_used: 1, fits_budget_share: 1, rungs: {} };
