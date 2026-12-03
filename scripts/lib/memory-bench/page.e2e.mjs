@@ -68,7 +68,9 @@ try {
   await page.click('#glossary-accordion button >> nth=0');
   await page.waitForFunction(() => !document.getElementById('g-b-0').classList.contains('hidden'), null, { timeout: 5000 })
     .catch(() => fail('the glossary does not open'));
-  await page.evaluate(() => document.getElementById('sec-method').scrollIntoView());
+  // a section link scrolls and keeps the suite in the address
+  await page.click('nav a[href="#sec-method"]');
+  if (await page.evaluate(() => location.hash) !== '#splitwise') fail('a section link replaced the suite in the address');
   await page.waitForFunction(() => document.querySelector('nav a[href="#sec-method"]').getAttribute('aria-current') === 'true',
     null, { timeout: 5000 }).catch(() => fail('the navigation does not mark the section in view'));
   await page.evaluate(() => window.scrollTo(0, 0));
