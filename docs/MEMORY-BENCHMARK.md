@@ -170,7 +170,11 @@ knowledge layer that hold independently of any score, each checkable in a scratc
     same budgets, every interval excluding zero; the design half reads 54.4% and 60.8%, the weakly
     held-out half 56.0% and 61.6%. By question form, read after the runs, a lookup is right 95% of
     the time at both budgets, a count 42% and 55%, and a balance 2% and 6%: a balance still needs
-    the whole ledger, which only the 1024 budget holds (98%).
+    the whole ledger, which only the 1024 budget holds (98%). The full-history ceiling of version 3
+    is 96.74% F1 end-to-end and 91.6% accuracy on Splitwise: end-to-end, recall-256 is not
+    measurably below it (1.5 points, interval covering zero); on Splitwise recall-256 and
+    recall-512 stay 36.4 and 30.4 points below it, and bm25@1024 (65.2%) is not measurably apart
+    from recall-512, though it is allowed twice the budget.
 
 ## Read it from an agent
 
