@@ -189,6 +189,89 @@ pub const NODE_COMPACTION_EVENTS: usize = MAX_EVENTS_PER_NODE * 3 / 4;
 /// The most out-of-order events the whole journal holds at once.
 pub const MAX_PENDING_TOTAL: usize = 4096;
 
+/// The byte budget of a journal whose memory is not declared and not limited: a local node.
+/// [`MAX_EVENTS`] events of up to [`MAX_EVENT_BYTES`] each would be about 940 MiB, more than
+/// a small hosted instance has (I4934); the budget bounds what is held by its bytes as well.
+pub const DEFAULT_JOURNAL_BYTE_BUDGET: usize = 256 * 1024 * 1024;
+
+/// The smallest byte budget a declared memory can give: room for a few hundred events of the
+/// largest size, so that a tiny declaration still leaves a working journal.
+pub const MIN_JOURNAL_BYTE_BUDGET: usize = 256 * MAX_EVENT_BYTES;
+
+/// The share of an instance's memory the journal may hold: one part in this many. The rest
+/// is the executable, its server, its folds and copies of what the journal holds.
+pub const JOURNAL_MEMORY_SHARE: u64 = 4;
+
+/// The environment variable that declares the memory of the instance a runtime serves on,
+/// in MiB: what a deployment's `resources.memory_mb` declares. Without it the instance's
+/// cgroup memory limit is read, and without either the journal is a local node's.
+pub const MEMORY_MB_ENV: &str = "MAJORDOMUS_MEMORY_MB";
+
+/// The cgroup files that hold the memory limit the platform enforces on this process: v2,
+/// then v1. A limit of `max` (or a v1 limit as large as the machine) is no limit.
+const CGROUP_MEMORY_LIMITS: [&str; 2] = [
+    "/sys/fs/cgroup/memory.max",
+    "/sys/fs/cgroup/memory/memory.limit_in_bytes",
+];
+
+/// The memory in bytes an instance has, from its declaration (`declared`, MiB, the value of
+/// [`MEMORY_MB_ENV`]) or, when that is absent or not a positive number, from the cgroup
+/// limits read (`limits`, in the order of preference). `None` when nothing declares or
+/// limits it.
+///
+/// ```
+/// use majordomus_cli::mesh::journal::memory_bytes_from;
+/// assert_eq!(memory_bytes_from(Some("256"), &[]), Some(256 << 20));
+/// assert_eq!(memory_bytes_from(Some("x"), &[Some("1048576\n".into())]), Some(1 << 20));
+/// assert_eq!(memory_bytes_from(None, &[Some("max\n".into()), None]), None);
+/// ```
+pub fn memory_bytes_from(declared: Option<&str>, limits: &[Option<String>]) -> Option<u64> {
+    let declared = declared
+        .and_then(|mb| mb.trim().parse::<u64>().ok())
+        .filter(|mb| *mb > 0)
+        .map(|mb| mb.saturating_mul(1 << 20));
+    declared.or_else(|| {
+        limits
+            .iter()
+            .flatten()
+            .find_map(|limit| limit.trim().parse::<u64>().ok().filter(|b| *b > 0))
+    })
+}
+
+/// The byte budget a journal gets on an instance of `memory` bytes: a
+/// [`JOURNAL_MEMORY_SHARE`] part of it, no less than [`MIN_JOURNAL_BYTE_BUDGET`] and no more
+/// than [`DEFAULT_JOURNAL_BYTE_BUDGET`]; the default when the memory is unknown.
+///
+/// ```
+/// use majordomus_cli::mesh::journal::{byte_budget_for, DEFAULT_JOURNAL_BYTE_BUDGET};
+/// // the hosted hub's declaration: 256 MiB of memory, a 64 MiB journal
+/// assert_eq!(byte_budget_for(Some(256 << 20)), 64 << 20);
+/// assert_eq!(byte_budget_for(None), DEFAULT_JOURNAL_BYTE_BUDGET);
+/// ```
+pub fn byte_budget_for(memory: Option<u64>) -> usize {
+    match memory {
+        None => DEFAULT_JOURNAL_BYTE_BUDGET,
+        Some(bytes) => usize::try_from(bytes / JOURNAL_MEMORY_SHARE)
+            .unwrap_or(usize::MAX)
+            .clamp(MIN_JOURNAL_BYTE_BUDGET, DEFAULT_JOURNAL_BYTE_BUDGET),
+    }
+}
+
+/// The byte budget of a journal opened in this process: [`byte_budget_for`] the memory
+/// [`MEMORY_MB_ENV`] declares, or the cgroup limits.
+pub fn byte_budget_of_this_instance() -> usize {
+    let declared = std::env::var(MEMORY_MB_ENV).ok();
+    let limits = CGROUP_MEMORY_LIMITS.map(|path| std::fs::read_to_string(path).ok());
+    byte_budget_for(memory_bytes_from(declared.as_deref(), &limits))
+}
+
+/// The bytes one event occupies in the journal's budget: its serialized length.
+fn held_size(event: &MeshEvent) -> usize {
+    serde_json::to_vec(event)
+        .map(|b| b.len())
+        .unwrap_or(usize::MAX)
+}
+
 /// How far ahead of this runtime's Lamport clock a received event's stamp may be: 2^32.
 ///
 /// A Lamport stamp is what its writer says about itself, and every receiver raises its own
@@ -1526,7 +1609,9 @@ pub enum Rejection {
     Untrusted,
     /// A known kind whose body is out of bounds.
     Bounds,
-    /// The journal's stream or pending bound is full.
+    /// The journal's stream or pending bound is full, or its byte budget is: the event
+    /// stays with the peer that sent it, and [`JournalTallies::over_budget`] counts the
+    /// refusals the byte budget made.
     Capacity,
     /// The Lamport stamp is more than [`MAX_LAMPORT_LEAD`] ahead of this runtime's clock.
     ClockAhead,
@@ -1780,6 +1865,20 @@ pub struct JournalTallies {
     /// `mesh doctor`.
     #[serde(default)]
     pub unread_bytes: u64,
+    /// Bytes held in memory right now: the serialized size of every event held or pending.
+    /// Never more than `byte_budget` (I4934).
+    #[serde(default)]
+    pub held_bytes: usize,
+    /// The journal's byte budget: what it may hold, derived from the instance's declared
+    /// memory ([`byte_budget_of_this_instance`]).
+    #[serde(default)]
+    pub byte_budget: usize,
+    /// Events refused since start because holding them would pass the byte budget: a
+    /// received event is refused [`Rejection::Capacity`] and stays with its sender, an own
+    /// append is an error. Compaction is due while the journal holds three quarters of its
+    /// budget, and frees the dead streams nothing needs.
+    #[serde(default)]
+    pub over_budget: u64,
 }
 
 /// Whether an event this runtime wrote reached this machine's disk: what an append
@@ -1848,6 +1947,8 @@ pub struct Appended {
 struct StreamLog {
     events: BTreeMap<u64, MeshEvent>,
     pending: BTreeMap<u64, MeshEvent>,
+    /// The serialized bytes of `events` and `pending`: what the stream holds of the budget.
+    bytes: usize,
     beat: u64,
     beat_pk: Option<String>,
     beat_sig: Option<String>,
@@ -1867,6 +1968,7 @@ impl StreamLog {
         StreamLog {
             events: BTreeMap::new(),
             pending: BTreeMap::new(),
+            bytes: 0,
             beat: 0,
             beat_pk: None,
             beat_sig: None,
@@ -1955,9 +2057,25 @@ struct Inner {
     arrivals: BTreeMap<u64, (StreamId, u64)>,
     /// The last arrival number given; numbers are never reused within a run.
     arrived: u64,
+    /// The most bytes the streams may hold together (I4934).
+    byte_budget: usize,
 }
 
 impl Inner {
+    /// The bytes every stream holds, held and pending.
+    fn held_bytes(&self) -> usize {
+        self.streams.values().map(|l| l.bytes).sum()
+    }
+
+    /// Whether `size` more bytes stay within the budget; a refusal is counted.
+    fn admits(&mut self, size: usize) -> bool {
+        let fits = self.held_bytes().saturating_add(size) <= self.byte_budget;
+        if !fits {
+            self.tallies.over_budget += 1;
+        }
+        fits
+    }
+
     fn arrive(&mut self, stream: &StreamId, seq: u64) {
         self.arrived += 1;
         self.arrivals.insert(self.arrived, (stream.clone(), seq));
@@ -2101,11 +2219,56 @@ impl Journal {
         path: Option<PathBuf>,
         accept: &dyn Fn(&MeshEvent) -> Result<(), Rejection>,
     ) -> Result<Self, MeshError> {
-        Self::open_bounded(identity, runtime, repo, path, accept, MAX_RELOAD_BYTES)
+        let budget = byte_budget_of_this_instance();
+        Self::open_budgeted(identity, runtime, repo, path, accept, budget)
+    }
+
+    /// [`Journal::open_trusting`] with the byte budget given rather than derived from the
+    /// instance's memory ([`byte_budget_of_this_instance`]).
+    ///
+    /// The journal never holds more than `byte_budget` bytes of events (I4934): an event
+    /// that would pass it is refused on admission — received, [`Rejection::Capacity`],
+    /// counted in [`JournalTallies::over_budget`] and left with the peer that still holds
+    /// it; written by this runtime, an error — and a reload reads no more of the file than
+    /// the budget, leaving the rest on disk, counted and kept ([`MAX_RELOAD_BYTES`]).
+    /// Compaction is due while the journal holds three quarters of the budget
+    /// ([`Journal::compact`]), so the dead streams nothing needs make room in the order they
+    /// always have.
+    ///
+    /// ```
+    /// use std::sync::Arc;
+    /// use majordomus_cli::mesh::identity::NodeIdentity;
+    /// use majordomus_cli::mesh::journal::{EventBody, Journal};
+    ///
+    /// let j = Journal::open_budgeted(Arc::new(NodeIdentity::ephemeral().unwrap()),
+    ///     "0000000000000001", "repo".into(), None, &|_| Ok(()), 1024).unwrap();
+    /// while j.append_own(EventBody::SessionClosed { session: "s".into() }).is_ok() {}
+    /// let tallies = j.tallies();
+    /// assert!(tallies.held_bytes <= 1024 && tallies.over_budget == 1);
+    /// ```
+    pub fn open_budgeted(
+        identity: Arc<NodeIdentity>,
+        runtime: &str,
+        repo: String,
+        path: Option<PathBuf>,
+        accept: &dyn Fn(&MeshEvent) -> Result<(), Rejection>,
+        byte_budget: usize,
+    ) -> Result<Self, MeshError> {
+        let reload_limit = MAX_RELOAD_BYTES.min(byte_budget as u64);
+        Self::open_limited(
+            identity,
+            runtime,
+            repo,
+            path,
+            accept,
+            reload_limit,
+            byte_budget,
+        )
     }
 
     /// [`Journal::open_trusting`] with the reload bound given: what the tests use to prove
     /// the bound without writing [`MAX_RELOAD_BYTES`] to disk.
+    #[cfg(test)]
     pub(crate) fn open_bounded(
         identity: Arc<NodeIdentity>,
         runtime: &str,
@@ -2113,6 +2276,19 @@ impl Journal {
         path: Option<PathBuf>,
         accept: &dyn Fn(&MeshEvent) -> Result<(), Rejection>,
         reload_limit: u64,
+    ) -> Result<Self, MeshError> {
+        let budget = DEFAULT_JOURNAL_BYTE_BUDGET;
+        Self::open_limited(identity, runtime, repo, path, accept, reload_limit, budget)
+    }
+
+    fn open_limited(
+        identity: Arc<NodeIdentity>,
+        runtime: &str,
+        repo: String,
+        path: Option<PathBuf>,
+        accept: &dyn Fn(&MeshEvent) -> Result<(), Rejection>,
+        reload_limit: u64,
+        byte_budget: usize,
     ) -> Result<Self, MeshError> {
         let own = StreamId::new(
             identity.public.node_id.as_str(),
@@ -2137,6 +2313,7 @@ impl Journal {
                 tallies: JournalTallies::default(),
                 arrivals: BTreeMap::new(),
                 arrived: 0,
+                byte_budget,
             }),
             rotation: std::sync::atomic::AtomicUsize::new(0),
             reloaded: IngestReport::default(),
@@ -2330,8 +2507,16 @@ impl Journal {
                 "an event of {size} bytes exceeds the {MAX_EVENT_BYTES}-byte bound"
             )));
         }
+        if !inner.admits(size) {
+            return Err(MeshError::Protocol(format!(
+                "the journal holds {} of its {}-byte budget; an event of {size} bytes would pass it",
+                inner.held_bytes(),
+                inner.byte_budget
+            )));
+        }
         inner.lamport = lamport;
         let log = inner.streams.get_mut(&self.own).expect("own stream");
+        log.bytes += size;
         log.note_session_beat(&event);
         log.events.insert(seq, event.clone());
         inner.arrive(&self.own, seq);
@@ -2724,11 +2909,8 @@ impl Journal {
             }
             None
         };
-        if serde_json::to_vec(&event)
-            .map(|b| b.len())
-            .unwrap_or(usize::MAX)
-            > MAX_EVENT_BYTES
-        {
+        let size = held_size(&event);
+        if size > MAX_EVENT_BYTES {
             return refuse(inner, report, Rejection::Oversized);
         }
         if event.v != EVENT_VERSION {
@@ -2818,10 +3000,19 @@ impl Journal {
             }
             return None;
         }
+        if event.seq > high + 1
+            && (log.pending.len() >= MAX_PENDING || pending_total >= MAX_PENDING_TOTAL)
+        {
+            return refuse(inner, report, Rejection::Capacity);
+        }
+        // The byte budget, on admission: what is refused stays with the peer that sent it,
+        // which offers it again once compaction has made room (I4934).
+        if !inner.admits(size) {
+            return refuse(inner, report, Rejection::Capacity);
+        }
+        let log = inner.streams.get_mut(&event.stream).expect("entered above");
+        log.bytes += size;
         if event.seq > high + 1 {
-            if log.pending.len() >= MAX_PENDING || pending_total >= MAX_PENDING_TOTAL {
-                return refuse(inner, report, Rejection::Capacity);
-            }
             log.pending.insert(event.seq, event);
             report.pending += 1;
             return None;
@@ -3273,7 +3464,9 @@ impl Journal {
     }
 
     /// Drop every stream that has been expired for longer than `retention` and that nothing
-    /// still needs, when the journal is over its bound or `force` is set; the file is
+    /// still needs, when the journal is over its bound — [`MAX_EVENTS`] events, three
+    /// quarters of [`MAX_STREAMS`] streams or three quarters of its byte budget
+    /// ([`Journal::open_budgeted`]) — or `force` is set; the file is
     /// rewritten to what remains. Only dead streams go, so no live claim can lose its
     /// release to compaction.
     ///
@@ -3348,7 +3541,10 @@ impl Journal {
         let now = Instant::now();
         let mut inner = self.inner.lock().expect("journal lock");
         let total: usize = inner.streams.values().map(|l| l.events.len()).sum();
-        let over = force || total > MAX_EVENTS || inner.streams.len() > MAX_STREAMS * 3 / 4;
+        let over = force
+            || total > MAX_EVENTS
+            || inner.streams.len() > MAX_STREAMS * 3 / 4
+            || inner.held_bytes() > inner.byte_budget / 4 * 3;
         // streams and events (held and pending, as the quota counts them) per node
         let mut per_node: BTreeMap<&str, (usize, usize)> = BTreeMap::new();
         for (id, log) in &inner.streams {
@@ -3473,6 +3669,8 @@ impl Journal {
             .filter(|e| e.body().is_none())
             .count();
         tallies.lamport = inner.lamport;
+        tallies.held_bytes = inner.held_bytes();
+        tallies.byte_budget = inner.byte_budget;
         tallies.write_failures = self
             .write_failures
             .load(std::sync::atomic::Ordering::SeqCst);
@@ -5753,6 +5951,140 @@ mod tests {
             let r = b.ingest(&[event], &accept_all);
             proptest::prop_assert_eq!(r.accepted, 0);
         }
+    }
+
+    #[test]
+    fn the_byte_budget_follows_the_declared_memory_and_is_clamped() {
+        assert_eq!(memory_bytes_from(Some(" 512 "), &[]), Some(512 << 20));
+        assert_eq!(
+            memory_bytes_from(Some("0"), &[None, Some("2097152".into())]),
+            Some(2 << 20),
+            "a declaration of nothing is no declaration: the cgroup limit stands"
+        );
+        assert_eq!(memory_bytes_from(None, &[Some("0".into())]), None);
+        assert_eq!(byte_budget_for(Some(256 << 20)), 64 << 20);
+        assert_eq!(byte_budget_for(Some(1 << 20)), MIN_JOURNAL_BYTE_BUDGET);
+        assert_eq!(byte_budget_for(Some(u64::MAX)), DEFAULT_JOURNAL_BYTE_BUDGET);
+        assert_eq!(byte_budget_for(None), DEFAULT_JOURNAL_BYTE_BUDGET);
+        let here = byte_budget_of_this_instance();
+        assert!((MIN_JOURNAL_BYTE_BUDGET..=DEFAULT_JOURNAL_BYTE_BUDGET).contains(&here));
+        let j = journal("0000000000000001");
+        assert_eq!(
+            j.tallies().byte_budget,
+            here,
+            "a journal opened here gets it"
+        );
+    }
+
+    fn budgeted(runtime: &str, budget: usize) -> Journal {
+        Journal::open_budgeted(
+            Arc::new(NodeIdentity::ephemeral().unwrap()),
+            runtime,
+            "repo".into(),
+            None,
+            &accept_all,
+            budget,
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn an_own_append_past_the_budget_is_an_error_and_counted() {
+        let j = budgeted("0000000000000001", 2048);
+        let mut written = 0;
+        let error = loop {
+            match j.append_own(EventBody::SessionClosed {
+                session: "s".into(),
+            }) {
+                Ok(_) => written += 1,
+                Err(e) => break e.to_string(),
+            }
+        };
+        assert!(error.contains("2048-byte budget"), "{error}");
+        let tallies = j.tallies();
+        assert!(written > 0 && tallies.events == written);
+        assert!(tallies.held_bytes <= 2048 && tallies.held_bytes > 2048 / 2);
+        assert_eq!((tallies.over_budget, tallies.byte_budget), (1, 2048));
+    }
+
+    #[test]
+    fn a_received_event_past_the_budget_is_refused_and_arrives_after_compaction() {
+        let budget = 4096;
+        let writer = journal("0000000000000001");
+        let dead = journal("0000000000000003");
+        let observer = budgeted("0000000000000002", budget);
+        for i in 0..4 {
+            dead.append_own(EventBody::SessionClosed {
+                session: format!("d{i}"),
+            })
+            .unwrap();
+        }
+        observer.ingest(
+            &dead.missing_for(&observer.marks(), usize::MAX),
+            &accept_all,
+        );
+        for i in 0..40 {
+            writer
+                .append_own(EventBody::SessionClosed {
+                    session: format!("w{i}"),
+                })
+                .unwrap();
+        }
+        // out of order first: a pending event takes its share of the budget too
+        let all = writer.missing_for(&observer.marks(), usize::MAX);
+        let report = observer.ingest(&all[1..2], &accept_all);
+        assert_eq!(report.pending, 1);
+        let report = observer.ingest(&all, &accept_all);
+        let refused = report.rejected[&Rejection::Capacity];
+        let tallies = observer.tallies();
+        assert!(refused > 0 && tallies.over_budget >= refused);
+        assert!(tallies.held_bytes <= budget, "{tallies:?}");
+        // nothing was dropped: the writer still offers what was refused
+        assert!(!writer.missing_for(&observer.marks(), usize::MAX).is_empty());
+        // the journal is over three quarters of its budget, so compaction is due unforced
+        // and frees the stream silent past the expiry; the writer has just beaten
+        let expiry = Duration::from_millis(200);
+        std::thread::sleep(expiry * 2);
+        writer.beat_own();
+        observer.merge_marks(&writer.marks(), &|_| true, expiry);
+        let freed = observer.compact(expiry, Duration::ZERO, Duration::ZERO, false);
+        assert_eq!(freed, 4, "the dead stream's events, and only them");
+        let again = observer.ingest(
+            &writer.missing_for(&observer.marks(), usize::MAX),
+            &accept_all,
+        );
+        assert!(again.accepted > 0);
+        assert!(observer.tallies().held_bytes <= budget);
+    }
+
+    #[test]
+    fn a_reload_reads_no_more_than_the_budget_and_keeps_the_rest() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("journal.jsonl");
+        let writer = on_disk(&path, &dir.path().join("key"));
+        for i in 0..60 {
+            writer
+                .append_own(EventBody::SessionClosed {
+                    session: format!("s{i}"),
+                })
+                .unwrap();
+        }
+        let budget = 2048;
+        let reloaded = Journal::open_budgeted(
+            Arc::new(NodeIdentity::ephemeral().unwrap()),
+            "0000000000000004",
+            "repo".into(),
+            Some(path),
+            &accept_all,
+            budget,
+        )
+        .unwrap();
+        let tallies = reloaded.tallies();
+        assert!(
+            tallies.events > 0 && tallies.held_bytes <= budget,
+            "{tallies:?}"
+        );
+        assert!(tallies.unread_bytes > 0, "the rest is on disk and counted");
     }
 
     #[test]
