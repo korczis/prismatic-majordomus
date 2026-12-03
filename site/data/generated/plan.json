@@ -64171,12 +64171,17 @@
         ".ai/repo/mesh/majordomus.yaml",
         "test/cases/491_the_mesh_is_on_here.sh",
         "docs/MESH.md",
+        "site/content/docs/mesh.md",
+        ".ai/repo/features/mesh.md",
+        "site/content/features/mesh.md",
+        "README.md",
+        ".ai/repo/knowledge/curated/the-hosted-hub-key-is-provisioned-and-trusted.md",
         ".ai/repo/project/issues/I3827.yaml"
       ],
       "non_scope": [],
       "objective": "Once TLS (I3823) and the hub's closures (I3826) hold, the owner's trust.allow entry for the hub's key is committed and https://prismatic-majordomus.gigalixirapp.com is added to rendezvous.endpoints of .ai/repo/mesh/majordomus.yaml; case 491 accepts an https public hub and still refuses a public http one; /ui/mesh on the hub shows every trusted runtime heard through it to a trusted reader, and the live hub is observed to fold and relay the journal. ADR 0220 decision 6.",
       "why": "The owner asked on 2026-10-21 for the Gigalixir server to be an optional but default rendezvous that shows the whole mesh.",
-      "current_state": "The declaration lists six private and tailnet hubs on port 8791; the hosted application's mesh is closed (its key is not in trust.allow).",
+      "current_state": "Observed 2026-12-01: the declaration lists six private and tailnet hubs on port 8791; the hosted application serves ce920ad on Gigalixir's FREE tier, holds MAJORDOMUS_MESH_NODE_SEED since 2026-12-01 (key 99ccc362...ff3e, the same across a restart) and reports its mesh closed because that key is not in trust.allow. Lands only after I4927 (a stranger's MCP session is never signed into the journal): the key must not be trusted while that path is open.",
       "desired_state": "The declaration names the hosted hub, the hub's key is in trust.allow by the owner's recorded decision, two nodes on different networks see each other's claims through the hub, and a working tree can narrow the endpoint out.",
       "acceptance_criteria": [
         "The declaration names the hub over https and the hub's key by the owner's decision",
@@ -97423,6 +97428,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I0926",
+      "message": "shares site with I3827; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I0926",
       "message": "shares site with I4701; they may not run concurrently"
     },
     {
@@ -97436,6 +97447,12 @@
       "code": "scope_conflict",
       "subject": "I1007",
       "message": "shares site with I3754; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I1007",
+      "message": "shares site with I3827; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -174452,7 +174469,7 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "count": 12892,
+      "count": 12894,
       "examples": [
         {
           "level": "WARN",

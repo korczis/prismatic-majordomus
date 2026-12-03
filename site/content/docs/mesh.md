@@ -962,15 +962,18 @@ is committed (ADR 0137; the guarantee `mesh-off-by-default`).
 |---|---|
 | multicast | `239.255.77.77:7741`, TTL 1 — the local segment only; the sockets are bound with `SO_REUSEADDR` and `SO_REUSEPORT`, so every server on a machine hears the group |
 | broadcast | disabled |
-| rendezvous hubs | jetson (`192.168.100.30`, tailnet `100.92.246.32`), lundra (`192.168.100.10`, tailnet `100.65.22.118`) and the owner's two MacBook Pros (tailnet `100.120.245.51` and `100.108.237.68`), port 8791, every 30 s |
+| rendezvous hubs | jetson (`192.168.100.30`, tailnet `100.92.246.32`), lundra (`192.168.100.10`, tailnet `100.65.22.118`) and the owner's two MacBook Pros (tailnet `100.120.245.51` and `100.108.237.68`), port 8791; and the hosted hub `https://prismatic-majordomus.gigalixirapp.com` (ADR 0220, I3827); every 30 s |
 | seeds | none |
 | cooperation | the defaults: heartbeat 5 s, expiry 30 s |
-| trust | `deny_unknown` with five keys: `641bdb94` (the owner's MacBook Pro), `5d81b5c9` (the owner's second MacBook Pro), `aaba18ea` (the owner's iMac), `9d652b2c` (jetson), `25c9758f` (lundra) |
+| trust | `deny_unknown` with six keys: `641bdb94` (the owner's MacBook Pro), `5d81b5c9` (the owner's second MacBook Pro), `aaba18ea` (the owner's iMac), `9d652b2c` (jetson), `25c9758f` (lundra), and the hosted hub's key `99ccc362…ff3e`, held on Gigalixir as `MAJORDOMUS_MESH_NODE_SEED` |
 
 </div>
 
 
-**Who is trusted.** The owner's five machines and nothing else. The worktrees of one machine
+**Who is trusted.** The owner's five machines and the hosted hub, and nothing else. The hub's
+key was minted for it on 2026-12-01 and committed by the owner's decision
+(`.ai/repo/knowledge/curated/the-hosted-hub-key-is-provisioned-and-trusted.md`); a leaked hub
+seed is a key compromise, and rotation is a new seed, a new key here, and the old one removed. The worktrees of one machine
 share that machine's key and link as itself; two machines link only when both keys are listed,
 which is why the MacBook's own key is on the list. Any other key on the segment is observed,
 trusted for nothing, and refused `untrusted` if it dials.
@@ -988,12 +991,22 @@ server whose six hub addresses are all unreachable starts, discovers and links o
 answers requests, exactly as one with none (`mesh status` shows the `rendezvous` provider
 `running` with `sent 0`).
 
+**The hosted hub.** `https://prismatic-majordomus.gigalixirapp.com` is the one public hub: a
+server of this repository on Gigalixir's free tier, reached over TLS only, which every node
+registers with and links to, so that two nodes with no path between them see each other's
+sessions and claims through it (ADR 0220, I3827). It is optional and never a dependency: it
+is one instance on a platform that can restart it, so a node that cannot reach it backs off as
+from any hub and keeps every other path, and the mesh works without it. A caller it does not
+trust reads its liveness and its repository, never the mesh (ADR 0220 decision 4); an MCP
+session such a caller opens is never signed into the journal (I4927). A working tree that
+wants no public rendezvous removes the line from its copy of the declaration.
+
 **What travels.** What the security model above says: advertisements on the local segment and
 to the hubs; to linked runtimes of the owner's machines, session metadata, claim scopes, review
 subjects and published handover bodies. Nothing is encrypted but a request to an `https://`
-hub; every hub address is on the private network or the tailnet, the client refuses cleartext
-to a public one, and `test/cases/491_the_mesh_is_on_here.sh` refuses a declaration that names
-a public one.
+hub; every `http://` hub address is on the private network or the tailnet, the client refuses
+cleartext to a public one, and `test/cases/491_the_mesh_is_on_here.sh` refuses a declaration
+that names a public hub other than over `https://`.
 
 **Adding a machine.** Run `majordomus mesh identity` there, add the key under `trust.allow` with
 a comment naming the machine and its node id to the trust row of the table above, and commit

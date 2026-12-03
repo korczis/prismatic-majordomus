@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "cf3da329a492e510e82aadaaba2a3ec27c1cac7efc47dfca6cca18995db2f34d",
+    "fingerprint": "830f2a1236a80098e7ae05f193065f03dd50ce1fce00a93d67f69b59e0a53ca9",
     "summary": {
-      "total": 4271,
+      "total": 4272,
       "builtin": 240,
-      "declarative": 4031,
+      "declarative": 4032,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4031
+        "resource": 4032
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4041
+        "implemented": 4042
       },
       "mcp_tools": 220,
-      "mcp_resources": 4089,
+      "mcp_resources": 4090,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102046,7 +102046,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 241,
+        "capabilities": 242,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "fb8abdd0d2782886169166af764b0f451aee75657badc3b031fdab4ea7d171c2",
+    "fingerprint": "1733471c7647e989f8345d07f2a0c48124886b8b32aa7ee1dc408317d6ac32eb",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102810,7 +102810,7 @@
       "implementation": 55,
       "intent": 48,
       "issue": 1413,
-      "knowledge": 241,
+      "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
       "moment": 38,
@@ -109988,7 +109988,7 @@
         "title": "Prismatic Majordomus",
         "path": "README.md",
         "source_class": "readme",
-        "bytes": 50850
+        "bytes": 51178
       },
       {
         "uri": "majordomus://document/SECURITY.md",
@@ -110438,7 +110438,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 115364
+        "bytes": 116687
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -113350,7 +113350,7 @@
         "path": ".ai/repo/features/mesh.md",
         "section": "features",
         "source_class": "feature",
-        "bytes": 4031,
+        "bytes": 5358,
         "tags": [
           "mesh",
           "discovery",
@@ -124979,7 +124979,7 @@
         "path": ".ai/repo/project/issues/I3827.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2035
+        "bytes": 2548
       },
       {
         "uri": "majordomus://issue/I3829",
@@ -133656,6 +133656,23 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/the-hosted-hub-key-is-provisioned-and-trusted",
+        "kind": "knowledge",
+        "identity": "the-hosted-hub-key-is-provisioned-and-trusted",
+        "title": "Owner decision 2026-12-01: the Gigalixir hub's node key is minted, held there as MAJORDOMUS_MESH_NODE_SEED, and its public key and https URL are committed to the mesh declaration",
+        "description": "When a session asks who decided the hosted hub's key, how it was provisioned, or how to rotate it",
+        "path": ".ai/repo/knowledge/curated/the-hosted-hub-key-is-provisioned-and-trusted.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3376,
+        "tags": [
+          "decision",
+          "mesh",
+          "deployment",
+          "owner-answer"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/the-intent-loop-was-built-on-branches-that-never-landed",
         "kind": "knowledge",
         "identity": "the-intent-loop-was-built-on-branches-that-never-landed",
@@ -133753,7 +133770,7 @@
         "identity": "majordomus",
         "path": ".ai/repo/mesh/majordomus.yaml",
         "source_class": "mesh-declaration",
-        "bytes": 4936
+        "bytes": 5754
       },
       {
         "uri": "majordomus://milestone/M000",
@@ -144876,7 +144893,7 @@
         "identity": "test/cases/491_the_mesh_is_on_here.sh",
         "path": "test/cases/491_the_mesh_is_on_here.sh",
         "source_class": "case",
-        "bytes": 17550
+        "bytes": 18707
       },
       {
         "uri": "majordomus://test/test/cases/492_rustdoc_module_links.sh",
@@ -147334,7 +147351,7 @@
       "identity": [
         "id"
       ],
-      "objects": 241
+      "objects": 242
     },
     {
       "name": "mesh-declaration",
