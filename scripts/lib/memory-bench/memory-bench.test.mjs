@@ -18,6 +18,7 @@ import {
   aggregate, aggregateBy, byCodeUnit, f1, latencySummary, mean, normalise, readCounts, stddev, strictMatch,
 } from './metrics.mjs';
 import { EMPTY_ANSWER, judgeMessage, loadPrompts, synthesisMessage } from './prompts.mjs';
+import { factRecord, objectsOf, structuredMajordomusSystem } from './structured.mjs';
 import { claudeArgs, fakeTransport, pool, usageOf, claudeTransport } from './llm.mjs';
 import { runSuite } from './run.mjs';
 import { adapterLabel, budgetSummary, buildReport, classify, renderMarkdown } from './report.mjs';
@@ -839,6 +840,120 @@ if (a[0] === 'knowledge' && a[1] === 'recall') {
   assert.match(md, /### Token budget/);
   assert.match(md, /`recall` \| 64 \| 10 \| 100\.00% \| fits-budget 24/);
   assert.match(md, /`plain` \| 64 \| 10 \| n\/a \| n\/a/);
+});
+
+test('the structured store keeps one Majordomus record per object and recalls them', async () => {
+  // objects: a list by its identifying field or position, a map by its keys, a scalar alone;
+  // a plain list reads joined, a structure as JSON; an empty field is left out
+  assert.deepEqual(objectsOf({
+    outings: [{ date: '2026-01-20', type: 'Pizza', attendees: ['Ann', 'Bo'], note: null }, { total: 5 }],
+    balances: { Ann: { net: -5 }, Bo: 3 },
+    rule: 'split evenly',
+    meta: { by: { nested: { deep: 1 } }, name: 'x' },
+  }).map((o) => o.text), [
+    'outings 1: date 2026-01-20; type Pizza; attendees Ann, Bo',
+    'outings 2: total 5',
+    'balances Ann: net -5',
+    'balances Bo: 3',
+    'rule: split evenly',
+    'meta by: nested {"deep":1}',
+    'meta name: x',
+  ]);
+  const texts = (state) => objectsOf(state).map((o) => o.text);
+  assert.deepEqual(texts({ people: [{ name: 'Ann' }] }), ['people Ann']);
+  assert.deepEqual(objectsOf(null), []);
+  // a naming field must be unique: two outings on one date are two objects, by position
+  assert.deepEqual(texts({ outings: [{ date: 'd', type: 'Pizza' }, { date: 'd', type: 'Sushi' }] }),
+    ['outings 1: date d; type Pizza', 'outings 2: date d; type Sushi']);
+  // a field named like an identifier, when the usual ones repeat
+  assert.deepEqual(texts({ Teacher: [{ full_name: 'Ann Lee', title: 'lecturer' }, { full_name: 'Bo Ng', title: 'lecturer' }] }),
+    ['Teacher Ann Lee: title lecturer', 'Teacher Bo Ng: title lecturer']);
+  // a value equal to the key is kept; a field not named like an identifier never names
+  assert.deepEqual(texts({ items: [{ id: 3, qty: 3 }], scores: [{ points: 1 }], people: [{ name: 'Ann', team: ['Ann'] }] }),
+    ['items 3: qty 3', 'scores 1: points 1', 'people Ann: team Ann']);
+  assert.deepEqual(texts({ items: [{ id: 2, qty: 1 }, { qty: 7 }], mixed: [1, { a: 1 }] }),
+    ['items 1: id 2; qty 1', 'items 2: qty 7', 'mixed 1: 1', 'mixed 2: a 1']);
+  // a state wrapped in groups of types is read as the types; a repeated id is numbered
+  const wrapped = objectsOf({ objects: { Employee: [{ full_name: 'Ann' }, { full_name: 'Bo' }] }, Employee: { Ann: 1 } });
+  assert.deepEqual(wrapped.map((o) => o.text), ['Employee Ann', 'Employee Bo', 'Employee Ann: 1']);
+  assert.equal(new Set(wrapped.map((o) => o.id)).size, 3);
+  const rec = factRecord(7, 'balances Ann: net -5', '2026-12-03');
+  assert.equal(rec.name, 'o0007.md');
+  assert.match(rec.content, /^---\nschema: knowledge\/v1\nid: o0007\n[\s\S]*title: "balances Ann: net -5"[\s\S]*---\n\nbalances Ann: net -5\n$/);
+  assert.match(structuredMajordomusSystem(), /structured memory store[\s\S]*questions will be asked later/);
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mb-structured-'));
+  const bin = path.join(dir, 'majordomus');
+  // a stand-in for the executable: recall answers every record the store holds, and one foreign
+  fs.writeFileSync(bin, `#!/usr/bin/env node
+const fs = require('node:fs');
+const a = process.argv.slice(2);
+if (a[0] === 'knowledge' && a[1] === 'recall') {
+  if (a[a.indexOf('--budget') + 1] !== '256') process.exit(9);
+  const d = '.ai/repo/knowledge/curated';
+  const ids = fs.readdirSync(d).sort().map((f) => 'knowledge:' + f.replace(/\\.md$/, ''));
+  process.stdout.write(JSON.stringify({ terms: ['ann'], budget: { tokens: 256, used: 9, fits: true },
+    results: [...ids, 'knowledge:elsewhere'].map((id) => ({ id, rung: 'fits-budget' })) }));
+}
+`);
+  fs.chmodSync(bin, 0o755);
+  const states = [{ balances: { Ann: { net: 5 }, Bo: { net: -5 } } }, { balances: { Ann: { net: 0 } } }];
+  const seen = [];
+  let fail = false;
+  const transport = {
+    async call({ model, system, message }) {
+      seen.push({ model, system, message });
+      if (fail) return { text: 'not json', usage: { input_tokens: 1, output_tokens: 1, cost_usd: 0.5, models: ['m'] } };
+      return { text: JSON.stringify(states[seen.length - 1]), usage: { input_tokens: 2, output_tokens: 3, cost_usd: 0.25, models: ['m'] } };
+    },
+  };
+  const a = adapters({ transport, structuredModel: 'model-x', majordomus: bin, workRoot: dir })['majordomus-structured-256'];
+  assert.equal(adapters()['majordomus-structured-256'], undefined);
+  assert.equal(a.kind, 'majordomus-assisted');
+  assert.match(a.description, /model-x folds each write[\s\S]*knowledge recall --budget 256/);
+  const s = await a.open({ id: 'x', schema: null });
+  const curated = path.join(s.dir, '.ai', 'repo', 'knowledge', 'curated');
+  assert.deepEqual(await s.write(0, 'Split evenly.'), { latency_ms: 0 });
+  const w1 = await s.write(1, 'Ann paid 10 for Ann and Bo.');
+  assert.deepEqual(w1.usage, { input_tokens: 2, output_tokens: 3, cost_usd: 0.25, models: ['m'] });
+  assert.equal(seen[0].model, 'model-x');
+  assert.match(seen[0].message, /Instance setup:\nSplit evenly\.[\s\S]*Statement:\nAnn paid/);
+  assert.deepEqual(fs.readdirSync(curated).sort(), ['o0001.md', 'o0002.md']);
+  let r = await s.read('What is Ann owed?');
+  assert.deepEqual(r.memories, [{ seq: 1, text: 'balances Ann: net 5' }, { seq: 2, text: 'balances Bo: net -5' }]);
+  assert.deepEqual(r.trace.rungs, { 'fits-budget': 3 });
+  assert.equal(r.trace.foreign_results, 1);
+  assert.equal(r.trace.objects, 2);
+  // a changed object rewrites its record, a gone one removes it
+  await s.write(2, 'Bo paid Ann back.');
+  assert.deepEqual(fs.readdirSync(curated), ['o0001.md']);
+  r = await s.read('What is Ann owed?');
+  assert.deepEqual(r.memories, [{ seq: 1, text: 'balances Ann: net 0' }]);
+  // a store that cannot be written loses the write: the retry folds from the old state, and
+  // the store and its records stay as they were
+  // (the fold rewrites Ann, which a read-only folder allows, and adds Cy, which it refuses:
+  // Ann's rewritten record is put back)
+  const blockedState = { balances: { Ann: { net: 7 }, Cy: { net: 1 } } };
+  states.push(blockedState, blockedState, { balances: { Ann: { net: 9 } } });
+  fs.chmodSync(curated, 0o555);
+  const blocked = await s.write(3, 'Ann was paid 7.');
+  fs.chmodSync(curated, 0o755);
+  assert.match(blocked.error, /^ingest: /);
+  assert.match(seen[3].message, /Current state:\n\{"balances":\{"Ann":\{"net":0\}\}\}/);
+  assert.equal(seen[3].message, seen[2].message);
+  assert.deepEqual((await s.read('Ann')).memories, [{ seq: 1, text: 'balances Ann: net 0' }]);
+  await s.write(4, 'Ann was paid 9.');
+  assert.deepEqual((await s.read('Ann')).memories, [{ seq: 1, text: 'balances Ann: net 9' }]);
+  // a fold that fails twice loses the write, records it, and leaves the store as it was
+  fail = true;
+  const lost = await s.write(5, 'Cy joined.');
+  assert.match(lost.error, /^ingest: /);
+  assert.equal(lost.usage.cost_usd, 1);
+  assert.equal(seen.length, 7);
+  assert.deepEqual(fs.readdirSync(curated), ['o0001.md']);
+  await s.close();
+  assert.equal(fs.existsSync(s.dir), false);
+  fs.rmSync(dir, { recursive: true, force: true });
 });
 
 test('the methodology declares every adapter and the sweep before any run', () => {
