@@ -38,30 +38,60 @@ const plain = (v) => v === null || typeof v !== 'object';
 const scalar = (v) => (Array.isArray(v) && v.every(plain) ? v.join(', ')
   : plain(v) ? String(v) : JSON.stringify(v));
 
-// The key of an object of a type: its first identifying field, else its position.
-function keyOf(obj, i) {
-  for (const f of ['id', 'key', 'name', 'date', 'title']) {
-    if (obj && typeof obj === 'object' && obj[f] != null && typeof obj[f] !== 'object') return String(obj[f]);
+// The field that names the objects of a list: the first identifying field (id, key, name,
+// title, date, then any other field named like one, such as full_name) that every element
+// holds as a plain non-empty value and no two elements share. None: position.
+const NAMING = ['id', 'key', 'name', 'title', 'date'];
+const NAMING_LIKE = /(^|_)(id|key|name|title|date|code)$/i;
+function namingField(list) {
+  const objs = list.filter((v) => v !== null && typeof v === 'object' && !Array.isArray(v));
+  if (objs.length !== list.length || !objs.length) return null;
+  const fields = [...NAMING, ...Object.keys(objs[0]).filter((f) => !NAMING.includes(f) && NAMING_LIKE.test(f))];
+  return fields.find((f) => {
+    const vals = objs.map((o) => o[f]);
+    return vals.every((v) => v != null && plain(v) && String(v) !== '')
+      && new Set(vals.map(String)).size === vals.length;
+  }) ?? null;
+}
+
+// A state the model wrapped in groups of types ({ objects: { Employee: [...] } }) is read as
+// the types themselves.
+const isType = (v) => Array.isArray(v) || (v !== null && typeof v === 'object');
+function typesOf(state) {
+  const out = [];
+  for (const [name, value] of Object.entries(state || {})) {
+    const inner = value !== null && typeof value === 'object' && !Array.isArray(value)
+      ? Object.values(value) : [];
+    if (inner.length && inner.every(Array.isArray)) out.push(...Object.entries(value));
+    else out.push([name, value]);
   }
-  return String(i + 1);
+  return out;
 }
 
 // One line per object: "<type> <key>: field value; field value". A type that is a list
-// gives one object per element; a type that is a map gives one per entry; anything else is
-// one object of its own.
+// gives one object per element, named by its naming field (left out of the fields) or its
+// position; a type that is a map gives one per entry; anything else is one object of its own.
+// No two objects share an id: a repeated one is numbered.
 export function objectsOf(state) {
   const out = [];
-  for (const [type, value] of Object.entries(state || {})) {
-    const entries = Array.isArray(value)
-      ? value.map((v, i) => [keyOf(v, i), v])
-      : value !== null && typeof value === 'object' ? Object.entries(value) : [['', value]];
+  const seen = new Map();
+  for (const [type, value] of typesOf(state)) {
+    let entries;
+    let naming = null;
+    if (Array.isArray(value)) {
+      naming = namingField(value);
+      entries = value.map((v, i) => [naming ? String(v[naming]) : String(i + 1), v]);
+    } else entries = isType(value) ? Object.entries(value) : [['', value]];
     for (const [key, v] of entries) {
       const fields = v !== null && typeof v === 'object' && !Array.isArray(v)
-        ? Object.entries(v).filter(([, x]) => x != null && String(x) !== key)
+        ? Object.entries(v).filter(([f, x]) => x != null && f !== naming)
           .map(([f, x]) => `${f} ${scalar(x)}`).join('; ')
         : scalar(v);
       const head = key ? `${type} ${key}` : type;
-      out.push({ id: `${type}\u0000${key}`, text: fields ? `${head}: ${fields}` : head });
+      const base = `${type}\u0000${key}`;
+      const n = (seen.get(base) ?? 0) + 1;
+      seen.set(base, n);
+      out.push({ id: n === 1 ? base : `${base}\u0000${n}`, text: fields ? `${head}: ${fields}` : head });
     }
   }
   return out;
@@ -113,12 +143,13 @@ export function structuredMajordomusAdapter({ transport, model, budget, majordom
       // object id -> { n, text }; record id -> object, for what recall answers
       const held = new Map();
       const byRecord = new Map();
-      let next = 1;
+      let number = 1;
 
       // the records follow the state: a new object is a new record, a changed one is
       // rewritten, a gone one is removed
-      const store = async () => {
-        const now = new Map(objectsOf(state).map((o) => [o.id, o.text]));
+      // The maps change only after the file does, so they always describe the files.
+      const store = async (next) => {
+        const now = new Map(objectsOf(next).map((o) => [o.id, o.text]));
         for (const [id, h] of held) {
           if (now.has(id)) continue;
           fs.rmSync(path.join(curated, `o${String(h.n).padStart(4, '0')}.md`), { force: true });
@@ -126,12 +157,13 @@ export function structuredMajordomusAdapter({ transport, model, budget, majordom
           held.delete(id);
         }
         for (const [id, text] of now) {
-          const h = held.get(id) || { n: next++, text: null };
-          if (h.text === text) continue;
-          h.text = text;
-          held.set(id, h);
-          const rec = factRecord(h.n, text, date);
+          const old = held.get(id);
+          if (old?.text === text) continue;
+          const n = old ? old.n : number++;
+          const rec = factRecord(n, text, date);
           fs.writeFileSync(path.join(curated, rec.name), rec.content);
+          const h = { n, text };
+          held.set(id, h);
           byRecord.set(`knowledge:${rec.id}`, h);
         }
         await run('git', ['add', '-A', curated], { cwd: dir, env });
@@ -161,8 +193,15 @@ export function structuredMajordomusAdapter({ transport, model, budget, majordom
                 cost_usd: usage.cost_usd + reply.usage.cost_usd,
                 models: reply.usage.models,
               };
-              state = parseState(reply.text);
-              await store();
+              // the fold is applied only once the store holds it; a retry folds from the old state
+              const next = parseState(reply.text);
+              try {
+                await store(next);
+              } catch (e) {
+                await store(state).catch(() => {});
+                throw e;
+              }
+              state = next;
               return { latency_ms: Date.now() - t0, usage };
             } catch (e) {
               lastError = e;

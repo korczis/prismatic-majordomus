@@ -844,14 +844,14 @@ if (a[0] === 'knowledge' && a[1] === 'recall') {
 
 test('the structured store keeps one Majordomus record per object and recalls them', async () => {
   // objects: a list by its identifying field or position, a map by its keys, a scalar alone;
-  // a plain list reads joined, a structure as JSON; an empty field and the key itself are left out
+  // a plain list reads joined, a structure as JSON; an empty field is left out
   assert.deepEqual(objectsOf({
     outings: [{ date: '2026-01-20', type: 'Pizza', attendees: ['Ann', 'Bo'], note: null }, { total: 5 }],
     balances: { Ann: { net: -5 }, Bo: 3 },
     rule: 'split evenly',
     meta: { by: { nested: { deep: 1 } }, name: 'x' },
   }).map((o) => o.text), [
-    'outings 2026-01-20: type Pizza; attendees Ann, Bo',
+    'outings 1: date 2026-01-20; type Pizza; attendees Ann, Bo',
     'outings 2: total 5',
     'balances Ann: net -5',
     'balances Bo: 3',
@@ -859,8 +859,24 @@ test('the structured store keeps one Majordomus record per object and recalls th
     'meta by: nested {"deep":1}',
     'meta name: x',
   ]);
-  assert.deepEqual(objectsOf({ people: [{ name: 'Ann' }] }).map((o) => o.text), ['people Ann']);
+  const texts = (state) => objectsOf(state).map((o) => o.text);
+  assert.deepEqual(texts({ people: [{ name: 'Ann' }] }), ['people Ann']);
   assert.deepEqual(objectsOf(null), []);
+  // a naming field must be unique: two outings on one date are two objects, by position
+  assert.deepEqual(texts({ outings: [{ date: 'd', type: 'Pizza' }, { date: 'd', type: 'Sushi' }] }),
+    ['outings 1: date d; type Pizza', 'outings 2: date d; type Sushi']);
+  // a field named like an identifier, when the usual ones repeat
+  assert.deepEqual(texts({ Teacher: [{ full_name: 'Ann Lee', title: 'lecturer' }, { full_name: 'Bo Ng', title: 'lecturer' }] }),
+    ['Teacher Ann Lee: title lecturer', 'Teacher Bo Ng: title lecturer']);
+  // a value equal to the key is kept; a field not named like an identifier never names
+  assert.deepEqual(texts({ items: [{ id: 3, qty: 3 }], scores: [{ points: 1 }], people: [{ name: 'Ann', team: ['Ann'] }] }),
+    ['items 3: qty 3', 'scores 1: points 1', 'people Ann: team Ann']);
+  assert.deepEqual(texts({ items: [{ id: 2, qty: 1 }, { qty: 7 }], mixed: [1, { a: 1 }] }),
+    ['items 1: id 2; qty 1', 'items 2: qty 7', 'mixed 1: 1', 'mixed 2: a 1']);
+  // a state wrapped in groups of types is read as the types; a repeated id is numbered
+  const wrapped = objectsOf({ objects: { Employee: [{ full_name: 'Ann' }, { full_name: 'Bo' }] }, Employee: { Ann: 1 } });
+  assert.deepEqual(wrapped.map((o) => o.text), ['Employee Ann', 'Employee Bo', 'Employee Ann: 1']);
+  assert.equal(new Set(wrapped.map((o) => o.id)).size, 3);
   const rec = factRecord(7, 'balances Ann: net -5', '2026-12-03');
   assert.equal(rec.name, 'o0007.md');
   assert.match(rec.content, /^---\nschema: knowledge\/v1\nid: o0007\n[\s\S]*title: "balances Ann: net -5"[\s\S]*---\n\nbalances Ann: net -5\n$/);
@@ -913,12 +929,27 @@ if (a[0] === 'knowledge' && a[1] === 'recall') {
   assert.deepEqual(fs.readdirSync(curated), ['o0001.md']);
   r = await s.read('What is Ann owed?');
   assert.deepEqual(r.memories, [{ seq: 1, text: 'balances Ann: net 0' }]);
+  // a store that cannot be written loses the write: the retry folds from the old state, and
+  // the store and its records stay as they were
+  // (the fold rewrites Ann, which a read-only folder allows, and adds Cy, which it refuses:
+  // Ann's rewritten record is put back)
+  const blockedState = { balances: { Ann: { net: 7 }, Cy: { net: 1 } } };
+  states.push(blockedState, blockedState, { balances: { Ann: { net: 9 } } });
+  fs.chmodSync(curated, 0o555);
+  const blocked = await s.write(3, 'Ann was paid 7.');
+  fs.chmodSync(curated, 0o755);
+  assert.match(blocked.error, /^ingest: /);
+  assert.match(seen[3].message, /Current state:\n\{"balances":\{"Ann":\{"net":0\}\}\}/);
+  assert.equal(seen[3].message, seen[2].message);
+  assert.deepEqual((await s.read('Ann')).memories, [{ seq: 1, text: 'balances Ann: net 0' }]);
+  await s.write(4, 'Ann was paid 9.');
+  assert.deepEqual((await s.read('Ann')).memories, [{ seq: 1, text: 'balances Ann: net 9' }]);
   // a fold that fails twice loses the write, records it, and leaves the store as it was
   fail = true;
-  const lost = await s.write(3, 'Cy joined.');
+  const lost = await s.write(5, 'Cy joined.');
   assert.match(lost.error, /^ingest: /);
   assert.equal(lost.usage.cost_usd, 1);
-  assert.equal(seen.length, 4);
+  assert.equal(seen.length, 7);
   assert.deepEqual(fs.readdirSync(curated), ['o0001.md']);
   await s.close();
   assert.equal(fs.existsSync(s.dir), false);
