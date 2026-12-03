@@ -1,0 +1,29 @@
+id: I4966
+milestone: a-visitor-understands-and-checks-majordomus
+title: "A site heading's accessible name is its own text, not \"Anchor link for: <slug>\""
+slug: a-heading-is-named-by-its-text
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Every heading Zola renders on majordomus.dev is announced by assistive technology with its visible text: the anchor that insert_anchor_links adds no longer replaces the heading's accessible name, and a probe of the published copy decides it."
+why: "Found on 2026-12-03 by a Playwright probe of the published https://majordomus.dev/features/mesh/ (Mothership session 9c610518). getByRole('heading', { name: /hosted hub/i }) found no heading, although <h2 id=\"the-hosted-hub\"> is there with the visible text \"The hosted hub\". site/config.toml sets insert_anchor_links = \"heading\", so Zola wraps every heading's text in <a class=\"zola-anchor\" aria-label=\"Anchor link for: <slug>\">. The aria-label replaces the link's text as its name, so the heading's accessible name is \"Anchor link for: the-hosted-hub\". A screen reader's heading list therefore reads slugs, and a role-and-name query cannot find any heading on any page."
+current_state: "site/config.toml: insert_anchor_links = \"heading\"; every rendered h1-h6 of a Markdown page carries an aria-label of the form \"Anchor link for: <slug>\"."
+desired_state: "The accessible name of every heading of the published copy equals its visible text, and the anchor is still there to link to. A Playwright probe of the published copy asserts getByRole('heading', { name: <visible text> }) for the headings of a sample of pages, and fails on the current markup."
+scope:
+  - "site/config.toml"
+  - "site/templates"
+  - "scripts/pages"
+  - "test/cases/4942_a_heading_is_named_by_its_text.sh"
+  - ".ai/repo/project/issues/I4966.yaml"
+acceptance_criteria:
+  - "A heading of the published site is found by its role and visible text"
+  - "The heading still links to its own anchor"
+validation:
+  - "test/run.sh 4942_a_heading_is_named_by_its_text"
+  - "scripts/pages verify against the published copy"
+evidence_required:
+  - "heading_named_by_its_text"
+serves:
+  - "a-visitor-understands-and-checks-majordomus#the-published-page-is-probed"
+created_at: 2026-12-03
+updated_at: 2026-12-03

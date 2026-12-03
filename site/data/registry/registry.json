@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "830f2a1236a80098e7ae05f193065f03dd50ce1fce00a93d67f69b59e0a53ca9",
+    "fingerprint": "19d5edf6d97e2e67910c676d6b6d69cbe6781a299b9bdfbc6eee75197bf87c0f",
     "summary": {
-      "total": 4272,
+      "total": 4275,
       "builtin": 240,
-      "declarative": 4032,
+      "declarative": 4035,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4032
+        "resource": 4035
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4042
+        "implemented": 4045
       },
       "mcp_tools": 220,
-      "mcp_resources": 4090,
+      "mcp_resources": 4093,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1413,
+        "capabilities": 1415,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 728,
+        "capabilities": 729,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "1733471c7647e989f8345d07f2a0c48124886b8b32aa7ee1dc408317d6ac32eb",
+    "fingerprint": "0400cf02d09f08c357c6b5d6537f3fd635b5b553a915bc1aa0ec7207a898fbec",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1413,
+      "issue": 1415,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -102823,7 +102823,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 728,
+      "test": 729,
       "use-case": 50,
       "workspace": 1
     },
@@ -110519,7 +110519,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156445
+        "bytes": 156561
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -113698,7 +113698,7 @@
         "identity": "lib/common.sh",
         "path": "lib/common.sh",
         "source_class": "library",
-        "bytes": 124325
+        "bytes": 124370
       },
       {
         "uri": "majordomus://implementation/lib/context.sh",
@@ -125133,7 +125133,7 @@
         "path": ".ai/repo/project/issues/I3842.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2703
+        "bytes": 3438
       },
       {
         "uri": "majordomus://issue/I3843",
@@ -130039,7 +130039,7 @@
         "path": ".ai/repo/project/issues/I4927.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3295
+        "bytes": 4527
       },
       {
         "uri": "majordomus://issue/I4929",
@@ -130106,6 +130106,28 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2172
+      },
+      {
+        "uri": "majordomus://issue/I4965",
+        "kind": "issue",
+        "identity": "I4965",
+        "title": "generate and the pre-commit hook refuse a MAJORDOMUS_SHARE that names another worktree, as the pre-push already does",
+        "description": "majordomus generate, generate --check and the pre-commit generation gate refuse to run when MAJORDOMUS_SHARE names the share directory of another worktree of this repository, naming both paths, exactly as lib/common.sh already refuses for the shell callers (the pre-push), so a commit can never carry artifacts derived from another checkout's share.",
+        "path": ".ai/repo/project/issues/I4965.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2879
+      },
+      {
+        "uri": "majordomus://issue/I4966",
+        "kind": "issue",
+        "identity": "I4966",
+        "title": "A site heading's accessible name is its own text, not \\\"Anchor link for: <slug>\\\"",
+        "description": "Every heading Zola renders on majordomus.dev is announced by assistive technology with its visible text: the anchor that insert_anchor_links adds no longer replaces the heading's accessible name, and a probe of the published copy decides it.",
+        "path": ".ai/repo/project/issues/I4966.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2296
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -144037,7 +144059,7 @@
         "identity": "test/cases/3948_a_local_gate_reports_and_ci_decides.sh",
         "path": "test/cases/3948_a_local_gate_reports_and_ci_decides.sh",
         "source_class": "case",
-        "bytes": 12539
+        "bytes": 13083
       },
       {
         "uri": "majordomus://test/test/cases/3950_a_cache_key_is_a_derived_triplet.sh",
@@ -144910,6 +144932,14 @@
         "path": "test/cases/493_mesh_compaction_keeps_what_is_live.sh",
         "source_class": "case",
         "bytes": 2679
+      },
+      {
+        "uri": "majordomus://test/test/cases/4941_a_foreign_share_is_refused_at_commit.sh",
+        "kind": "test",
+        "identity": "test/cases/4941_a_foreign_share_is_refused_at_commit.sh",
+        "path": "test/cases/4941_a_foreign_share_is_refused_at_commit.sh",
+        "source_class": "case",
+        "bytes": 4295
       },
       {
         "uri": "majordomus://test/test/cases/494_the_mesh_is_declared_and_held.sh",
@@ -147341,7 +147371,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1413
+      "objects": 1415
     },
     {
       "name": "knowledge",
@@ -147503,7 +147533,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 728
+      "objects": 729
     },
     {
       "name": "use-case",

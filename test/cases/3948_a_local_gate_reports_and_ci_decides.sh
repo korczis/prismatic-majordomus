@@ -63,6 +63,11 @@ cat > fx/lib/rust_bin.sh <<'LIB'
 mj_rust_same_generation() { return 1; }
 mj_rust_resolve() { [ -n "${EXE:-}" ] && { printf '%s' "$EXE"; return 0; }; echo "${2}no executable" >&2; return 12; }
 LIB
+# the pre-commit's first check, the foreign share (I4965): lib/common.sh's definition, stubbed
+# like every other program a hook calls, refusing with SHARE_RC
+cat > fx/lib/common.sh <<'LIB'
+mj_require_share_is_ours() { return "${SHARE_RC:-0}"; }
+LIB
 stub test/run.sh 'echo "$*" > "$CASES_RAN"; [ -z "${CASES_FAIL:-}" ] || { echo "FAIL $1"; exit 1; }'
 export CASES_RAN="$T/cases.ran"
 printf '. "$ROOT/test/lib.sh"\nRB="$(rust_bin)" || rust_bin_exit $?\n' > fx/test/cases/9001_runs_the_executable.sh
@@ -191,6 +196,9 @@ echo "  pre-commit: pages current, the worktree guard and the SSH permissions re
 RAN="$T/ran" PAGES_RC=10 expect_exit 10 commit
 GUARD_RC=10 expect_exit 10 commit
 SSH_RC=1 expect_exit 1 commit
+echo "  pre-commit: a share of another worktree refuses before anything else runs"
+DOCTOR_RC=10 SHARE_RC=15 expect_exit 15 commit
+expect_no_grep 'doctor'
 
 echo "  each call is on a line doctor's wiring check matches"
 # the expression lib/doctor.sh applies: "<program>[[:space:]]+<first argument>([[:space:]]|$)"
@@ -206,6 +214,8 @@ for want in 'scripts/case-numbers check >/dev/null || { scripts/case-numbers che
   'bin/majordomus finish --check || exit $?'; do
   grep -qxF "$want" "$ROOT/.githooks/pre-push" || fail "pre-push no longer refuses with: $want"
 done
+grep -qF 'mj_require_share_is_ours'"'"' || exit $?' "$ROOT/.githooks/pre-commit" \
+  || fail "pre-commit no longer refuses a foreign share"
 for want in 'bin/majordomus-cli worktree guard --quiet || exit $?' 'scripts/pages current || exit $?' \
   'scripts/ci/providers-check --permissions-only || exit $?'; do
   grep -qxF "$want" "$ROOT/.githooks/pre-commit" || fail "pre-commit no longer refuses with: $want"
