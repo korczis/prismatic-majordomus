@@ -173,10 +173,20 @@ scripts/memory-bench.mjs report --check              # refuse a report its runs 
 scripts/memory-bench.mjs page --out report.html      # the same report as one interactive page
 ```
 
-`page` writes one self-contained HTML page derived from the same runs: the score of every adapter
-beside the published systems (hatched, labelled as published), the breakdown by category and
-domain, the failure classes, cost against latency, and every failed read with its question,
-label, answer and the command that replays it. It is what is published as the benchmark's
+`page` writes one self-contained HTML page derived from the same runs. It opens on the findings
+in plain words: paragraphs assembled from the report (what is compared, end-to-end, Splitwise,
+where Majordomus is measured worse, why reads fail, what it costs), each with the figures it
+states, and "not measured" wherever no run measured a figure. Then the score of every adapter
+beside the published systems (hatched, labelled as published); the score by budget for recall
+and BM25 with the full-history ceiling; why recall picked each record (its rungs); the design
+and held-out halves; the tokens the synthesis model read per question; the breakdown by
+category and domain; the failure classes; every paired difference with its interval, as a
+chart and a table; cost against latency; every failed read with its question, label, answer
+and the command that replays it; and a glossary of the page's terms. "Measured worse" lists
+each paired comparison in which a Majordomus adapter is below a retrieving baseline (not full
+history, not another Majordomus adapter) with an interval wholly under zero. One suite switch,
+the metric, the breakdown and the comparisons filter live in an Alpine store that the controls
+bind to, so the suite is in the address. It is what is published as the benchmark's
 artifact; `scripts/lib/memory-bench/page.e2e.mjs` drives it in a real browser.
 
 `run` refuses a dataset that is not a clean checkout of the pinned commit. `--llm fake` runs

@@ -20,7 +20,7 @@ export function designOf(dir = DESIGN) {
   return { surface, themeClass: field('class'), themeKey: field('storage-key') };
 }
 
-export const VERSIONS = { tailwind: '4.1.14', flowbite: '4.0.2', echarts: '6.0.0' };
+export const VERSIONS = { tailwind: '4.1.14', flowbite: '4.0.2', echarts: '6.0.0', alpinejs: '3.17.1' };
 
 const PRIMARY = { end_to_end: 'f1', splitwise: 'accuracy' };
 
@@ -183,6 +183,8 @@ export function pageData(report) {
     // a result is named with its build when one was recorded, so two builds never share a row
     results: report.results.map((r) => ({ ...r, adapter: { ...r.adapter, name: r.label || r.adapter.name } })),
     primary: PRIMARY,
+    curves: { end_to_end: budgetCurves(report, 'end_to_end'), splitwise: budgetCurves(report, 'splitwise') },
+    paired: report.paired?.comparisons ?? [],
   }).replace(/</g, '\\u003c');
 }
 
@@ -194,6 +196,218 @@ export function reproduce(report) {
   return ['scripts/memory-bench.mjs fetch', ...runs, 'scripts/memory-bench.mjs report --check',
     'scripts/memory-bench.mjs page --out report.html'].join('\n');
 }
+
+// ---------------------------------------------------------------- the story in plain words
+// Every sentence below is assembled from report.json: a figure the report lacks is written
+// "not measured", never estimated, and each paragraph carries the figures it rests on.
+
+const labelOf = (r) => r.label || r.adapter.name;
+const runsOf = (r) => `${r.run_count} run${r.run_count === 1 ? '' : 's'}`;
+const ms = (x) => (x == null ? 'not measured' : `${Math.round(x).toLocaleString('en-US')} ms`);
+const usd = (x) => (x == null ? 'not measured' : `$${x.toFixed(4)}`);
+const words = (k) => k.replace(/_/g, ' ');
+const newestRun = (r) => [...r.runs].sort(byCodeUnit).at(-1);
+
+// the full-history result of a suite: the one with the most runs, the newest among equals
+function ceilingOf(report, suite) {
+  return bySuite(report, suite).filter((r) => r.adapter.name === 'full-history')
+    .sort((a, b) => b.run_count - a.run_count || byCodeUnit(newestRun(b), newestRun(a)))[0] ?? null;
+}
+
+// a paired comparison of two labels, oriented as a minus b on one metric
+export function pairedOf(report, suite, a, b, key) {
+  const c = report.paired?.comparisons.find((x) => x.suite === suite
+    && ((x.a === a && x.b === b) || (x.a === b && x.b === a)));
+  if (!c) return null;
+  const m = c[key];
+  const flip = c.a !== a;
+  return {
+    difference: flip ? -m.difference : m.difference,
+    ci: m.ci ? (flip ? [-m.ci[1], -m.ci[0]] : [...m.ci]) : null,
+    excludes_zero: Boolean(m.excludes_zero),
+    scenarios: c.scenarios,
+    reads: c.reads,
+    interval: c.interval ?? null,
+  };
+}
+
+const reading = (m) => (!m.ci ? 'no interval could be drawn' : !m.excludes_zero ? 'no measured difference'
+  : m.difference > 0 ? 'a measured gain' : 'a measured loss');
+const band = (m) => (m.ci ? `${pp(m.difference)} [${pp(m.ci[0])}, ${pp(m.ci[1])}]` : pp(m.difference));
+
+// The budgeted adapters of a suite as curves over the budget: each Majordomus recall build and
+// the plain BM25 baseline, with the full-history ceiling and xmemory's published figure.
+export function budgetCurves(report, suite) {
+  const key = PRIMARY[suite];
+  const rows = bySuite(report, suite).filter((r) => r.budget?.tokens);
+  const family = (r) => (r.adapter.kind === 'majordomus'
+    ? `${r.adapter.name.replace(/-\d+$/, '')}${r.build ? `@${r.build}` : ''}`
+    : r.adapter.name.replace(/@\d+$/, ''));
+  const series = new Map();
+  for (const r of rows) {
+    const f = family(r);
+    if (!series.has(f)) series.set(f, { name: f, kind: r.adapter.kind, points: [] });
+    series.get(f).points.push({ budget: r.budget.tokens, value: r[key].mean, sd: r[key].stddev,
+      runs: r.run_count, fits: r.budget.fits_budget_share ?? null, used: r.budget.mean_used ?? null,
+      label: labelOf(r) });
+  }
+  for (const v of series.values()) v.points.sort((a, b) => a.budget - b.budget);
+  const ceiling = ceilingOf(report, suite);
+  return {
+    metric: key,
+    budgets: [...new Set(rows.map((r) => r.budget.tokens))].sort((a, b) => a - b),
+    series: [...series.values()].sort((a, b) => byCodeUnit(a.name, b.name)),
+    ceiling: ceiling ? ceiling[key].mean : null,
+    published: published(report, suite, 'xmemory'),
+  };
+}
+
+// Every paired comparison in which a Majordomus adapter is measured below a baseline that
+// retrieves (full history is the ceiling, not a rival; Majordomus against itself is a sweep):
+// the benchmark has to be able to say so, and the page says it in words.
+export function measuredWorse(report) {
+  const kind = new Map(report.results.map((r) => [labelOf(r), r.adapter.kind]));
+  const out = [];
+  for (const c of report.paired?.comparisons ?? []) {
+    const key = PRIMARY[c.suite];
+    for (const [mine, other] of [[c.a, c.b], [c.b, c.a]]) {
+      if (kind.get(mine) !== 'majordomus' || kind.get(other) !== 'baseline' || other === 'full-history') continue;
+      const m = pairedOf(report, c.suite, mine, other, key);
+      if (m.ci && m.excludes_zero && m.difference < 0) out.push({ suite: c.suite, mine, other, metric: key, ...m });
+    }
+  }
+  return out.sort((a, b) => a.difference - b.difference || byCodeUnit(a.mine + a.other, b.mine + b.other));
+}
+
+function failuresSentence(r) {
+  const entries = Object.entries(r.taxonomy || {}).sort((a, b) => b[1] - a[1] || byCodeUnit(a[0], b[0]));
+  const n = entries.reduce((t, [, v]) => t + v, 0);
+  if (!n) return `${labelOf(r)} fails no read in half its runs or more.`;
+  const list = entries.map(([k, v]) => `${v} ${words(k)}`).join(', ');
+  return `${labelOf(r)} fails ${n} read${n === 1 ? '' : 's'} in at least half its runs: ${list}.`;
+}
+
+// The findings as paragraphs, each { id, title, text, data: [[name, value], ...] }.
+export function story(report) {
+  const out = [];
+  const llm = report.results[0]?.llm ?? {};
+  out.push({ id: 'method', title: 'What is compared',
+    text: `Every adapter receives the same writes and answers the same questions. One synthesis model (${llm.synthesis_model ?? 'not recorded'}) answers from what the adapter hands over, and one judge (${llm.judge_model ?? 'not recorded'}) scores each answer against the dataset's label. Only what is handed over differs, so a difference between two adapters is a difference in retrieval. "Full history" hands over every write: no retrieval, the ceiling any retrieval can reach under the same synthesis.`,
+    data: [['methodology', `version ${report.methodology_version}`],
+      ['runs counted', String(report.results.reduce((n, r) => n + r.run_count, 0))],
+      ['dataset', `${report.dataset.repository} at ${String(report.dataset.commit).slice(0, 12)}`]] });
+
+  const e = bestMajordomus(report, 'end_to_end');
+  const ceil = ceilingOf(report, 'end_to_end');
+  if (!e) {
+    out.push({ id: 'end-to-end', title: 'End-to-end', text: 'Majordomus has no recorded end-to-end run: not measured.', data: [] });
+  } else {
+    const b = e.budget?.tokens ?? null;
+    const bm = b ? bySuite(report, 'end_to_end').find((r) => r.adapter.name === `bm25@${b}`) ?? null : null;
+    const pair = bm ? pairedOf(report, 'end_to_end', labelOf(e), labelOf(bm), 'f1') : null;
+    const parts = [`Majordomus (${labelOf(e)}) scores ${pct(e.f1.mean)} micro F1 on the end-to-end suite, over ${runsOf(e)} of ${e.pooled.reads} reads.`];
+    if (b) parts.push(`It hands the model at most ${b} tokens per question; ${pct(e.budget.fits_budget_share, 0)} of the questions fit whole into that budget, because a scenario's history is small.`);
+    if (ceil) parts.push(`Handing over the whole history scores ${pct(ceil.f1.mean)}, ${((ceil.f1.mean - e.f1.mean) * 100).toFixed(2)} points more.`);
+    if (bm) parts.push(`Plain BM25 held to the same ${b} tokens scores ${pct(bm.f1.mean)}.`);
+    if (pair) parts.push(`Paired over the reads both answered, Majordomus minus BM25 is ${band(pair)}: ${reading(pair)}${pair.interval ? ` (${pair.interval})` : ''}.`);
+    out.push({ id: 'end-to-end', title: 'End-to-end', text: parts.join(' '),
+      data: [[labelOf(e), `${pct(e.f1.mean)} ± ${(e.f1.stddev * 100).toFixed(2)} pt`],
+        ...(ceil ? [['full-history', pct(ceil.f1.mean)]] : []),
+        ...(bm ? [[labelOf(bm), pct(bm.f1.mean)]] : []),
+        ...(pair ? [['paired difference', `${band(pair)} over ${pair.scenarios} scenarios / ${pair.reads} reads`]] : [])] });
+  }
+
+  const h = headline(report);
+  const swRow = e ? bySuite(report, 'splitwise').filter((r) => r.adapter.name === e.adapter.name && !wholeHistory(r))
+    .sort((a, b) => byCodeUnit(newestRun(b), newestRun(a)))[0] ?? null : null;
+  const swCeil = ceilingOf(report, 'splitwise');
+  const whole = bySuite(report, 'splitwise').find((r) => r.adapter.kind === 'majordomus' && wholeHistory(r)) ?? null;
+  if (!h.splitwise || !swRow) {
+    out.push({ id: 'splitwise', title: 'Splitwise', text: 'Majordomus has no recorded Splitwise run under the headline adapter: not measured.', data: [] });
+  } else {
+    const sw = h.splitwise;
+    const scope = sw.held_out ? `${sw.strength === 'weak' ? 'weakly ' : ''}held-out half (${sw.scenarios} scenarios)` : 'reads';
+    const parts = [`On Splitwise, a ledger of shared expenses questioned on balances, counts and dates, the same adapter answers ${pct(sw.accuracy)} of the ${scope} correctly${sw.errors ? `, ${sw.errors} errored reads counted as wrong` : ''}.`];
+    if (sw.held_out) parts.push(`The design half, which the change was studied on, scores ${pct(sw.design)}.`);
+    if (whole && swRow.budget) parts.push(`A whole ledger costs about ${Math.round(whole.budget.mean_used)} tokens, against a budget of ${swRow.budget.tokens}; ${pct(swRow.budget.fits_budget_share, 0)} of the questions fit whole, so ${swRow.budget.fits_budget_share ? 'the other answers' : 'every answer'} must come from part of the ledger.`);
+    if (swCeil) parts.push(`With the whole ledger in hand, the same synthesis answers ${pct(swCeil.accuracy.mean)}.`);
+    if (h.xmemory.accuracy != null) parts.push(`xmemory published ${pct(h.xmemory.accuracy, 1)} for its own system; that figure is quoted, not reproduced here.`);
+    out.push({ id: 'splitwise', title: 'Splitwise', text: parts.join(' '),
+      data: [[labelOf(swRow), pct(sw.accuracy)],
+        ...(sw.held_out ? [['design half', pct(sw.design)]] : []),
+        ...(whole ? [['whole ledger, tokens', String(Math.round(whole.budget.mean_used))]] : []),
+        ...(swCeil ? [['full-history', pct(swCeil.accuracy.mean)]] : []),
+        ['xmemory (published)', pct(h.xmemory.accuracy, 1)]] });
+  }
+
+  const worse = measuredWorse(report);
+  out.push({ id: 'worse', title: 'Where Majordomus is measured worse',
+    text: worse.length
+      ? `${worse.length} paired comparison${worse.length === 1 ? ' finds' : 's find'} a Majordomus adapter below a retrieving baseline, with an interval that excludes zero. The largest: ${worse.slice(0, 3).map((w) => `${w.mine} against ${w.other} on ${words(w.suite)}, ${band(w)}`).join('; ')}. Every comparison, gains and losses alike, is in the table further down.`
+      : 'No paired comparison finds a Majordomus adapter below a retrieving baseline with an interval that excludes zero. Every comparison is in the table further down.',
+    data: worse.slice(0, 8).map((w) => [`${w.mine} − ${w.other} (${words(w.suite)})`, band(w)]) });
+
+  const fail = [e, swRow].filter(Boolean);
+  out.push({ id: 'failures', title: 'Why reads fail',
+    text: fail.length ? fail.map(failuresSentence).join(' ') : 'No Majordomus run: not measured.',
+    data: fail.map((r) => [`${labelOf(r)} (${words(r.suite)})`, `${r.failures.length} listed failures`]) });
+
+  if (e) {
+    const tok = e.tokens?.synthesis_input_per_read ?? null;
+    const ceilTok = ceil?.tokens?.synthesis_input_per_read ?? null;
+    const parts = [`A correct end-to-end answer costs ${usd(e.cost.per_correct_answer_usd)} in synthesis and model-assisted writes, the judge excluded.`,
+      `A read takes ${ms(e.latency.read_end_to_end.p50_ms)} at the median and ${ms(e.latency.read_end_to_end.p95_ms)} at the 95th percentile; retrieval alone is ${ms(e.latency.retrieval?.p50_ms)} at the median.`];
+    if (tok != null && ceilTok != null) parts.push(`It hands synthesis ${Math.round(tok)} input tokens per read, against ${Math.round(ceilTok)} for the whole history.`);
+    out.push({ id: 'cost', title: 'What it costs', text: parts.join(' '),
+      data: [['cost per correct answer', usd(e.cost.per_correct_answer_usd)],
+        ['read p50 / p95', `${ms(e.latency.read_end_to_end.p50_ms)} / ${ms(e.latency.read_end_to_end.p95_ms)}`],
+        ['retrieval p50', ms(e.latency.retrieval?.p50_ms)],
+        ...(tok != null ? [['synthesis input tokens per read', String(Math.round(tok))]] : [])] });
+  }
+  return out;
+}
+
+function storyHtml(report) {
+  return story(report).map((p) => `<article class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-5" id="story-${esc(p.id)}">
+<h3 class="text-lg font-semibold">${esc(p.title)}</h3>
+<p class="mt-2 max-w-prose text-[var(--mj-body)]">${esc(p.text)}</p>
+${p.data.length ? `<dl class="mt-3 grid gap-y-1 text-sm">${p.data.map(([k, v]) => `<div class="flex justify-between gap-3 border-b border-[var(--mj-line)] py-1"><dt class="text-[var(--mj-muted)] [overflow-wrap:break-word]">${esc(k)}</dt><dd class="text-right font-medium tabular-nums">${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+</article>`).join('\n');
+}
+
+// What each term on the page means. Definitions, not figures: every figure is in the data.
+export const GLOSSARY = [
+  ['Budget', 'The most tokens of memory an adapter may hand the model for one question. Majordomus recall and the budgeted BM25 baseline are held to the same budget and charged the same way: the bytes of what is handed over, divided by four.'],
+  ['fits-budget', 'A question whose whole history fits the budget. Recall then hands over everything, which scores like the full history: such a question measures the synthesis model, not retrieval, and a result where all questions fit never headlines this page.'],
+  ['Rungs', 'Why recall picked a record: fits-budget (everything fit), bm25 (it scored for the question’s words, most score per token first), expansion (it shares rare words with those) and fill (budget was left, newest first).'],
+  ['Full history', 'Every write handed to the model, no retrieval: the ceiling any retrieval can reach under the same synthesis and judge.'],
+  ['Micro F1 and accuracy', 'End-to-end answers are lists of facts, scored by precision and recall pooled over the reads (micro F1). A Splitwise answer is one value, right or wrong (accuracy). An errored read counts as wrong.'],
+  ['Paired difference', 'A minus B on the reads both answered, each read averaged over its runs, with a percentile bootstrap over scenarios. An interval that covers zero is no measured difference.'],
+  ['Held-out half', 'Scenarios the change was not designed on. "Weakly held out" means their earlier failures had been seen, though not studied.'],
+  ['Published', 'A figure xmemory reported for a system, quoted from its paper and drawn hatched: not reproduced here.'],
+];
+
+function glossaryHtml() {
+  return `<div id="glossary-accordion" data-accordion="collapse">${GLOSSARY.map(([k, v], i) => `<h3 id="g-h-${i}"><button type="button" class="flex w-full items-center justify-between gap-3 border-b border-[var(--mj-line)] py-3 text-left font-medium" data-accordion-target="#g-b-${i}" aria-expanded="false" aria-controls="g-b-${i}"><span>${esc(k)}</span><span aria-hidden="true">+</span></button></h3>
+<div id="g-b-${i}" class="hidden" aria-labelledby="g-h-${i}"><p class="py-3 text-sm text-[var(--mj-body)]">${esc(v)}</p></div>`).join('\n')}</div>`;
+}
+
+// One chart in its frame: title, what it shows in a sentence, its controls, maximize.
+function chartFrame({ id, title, aria, intro, controls = '', tall = false }) {
+  return `<section class="frame rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-4" id="frame-${id}">
+<div class="flex flex-wrap items-center gap-3 pb-1">
+<h3 class="mr-auto text-lg font-semibold">${esc(title)}</h3>
+${controls}<button type="button" class="maximize rounded-lg border border-[var(--mj-line)] px-3 py-2 text-sm" aria-label="Maximize the chart">Maximize</button>
+</div>
+<p class="pb-3 text-sm text-[var(--mj-muted)]">${esc(intro)}</p>
+<div class="fig${tall ? ' tall' : ''}"><div class="chart" id="chart-${id}" role="img" aria-label="${esc(aria)}"></div></div>
+<p class="pt-2 text-sm text-[var(--mj-muted)]" id="${id}-note"></p>
+</section>`;
+}
+
+const SECTIONS = [['sec-summary', 'Summary'], ['sec-scores', 'Scores'], ['sec-budget', 'Budget'],
+  ['sec-breakdown', 'Breakdown'], ['sec-differences', 'Differences'], ['sec-cost', 'Cost'],
+  ['sec-failures', 'Failures'], ['sec-method', 'Method']];
 
 export function renderPage(report, design = designOf()) {
   const h = headline(report);
@@ -231,6 +445,8 @@ h1{font-size:clamp(28px,4vw,44px);line-height:1.08;letter-spacing:-.02em;text-wr
 .scroll,pre{overflow-x:auto}
 code{overflow-wrap:anywhere}
 .fig{position:relative;min-height:380px}
+.fig.tall{min-height:520px}
+html{scroll-padding-top:72px}
 .fig>.chart{position:absolute;inset:0}
 .frame.max{position:fixed;inset:0;z-index:60;border-radius:0;display:flex;flex-direction:column}
 .frame.max .fig{flex:1}
@@ -245,19 +461,36 @@ code{overflow-wrap:anywhere}
 <h1>${esc(h.title)}</h1>
 <p class="max-w-3xl text-[var(--mj-body)]">${esc(h.finding)}</p>
 </header>
+<nav x-data class="sticky top-0 z-40 -mx-4 border-b border-[var(--mj-line)] bg-[var(--mj-bg)] px-4 py-2 sm:-mx-6 sm:px-6" aria-label="Sections and suite">
+<div class="flex flex-wrap items-center gap-2">
+<ul class="mr-auto flex flex-wrap gap-1 text-sm">${SECTIONS.map(([id, name]) => `<li><a href="#${id}" class="block rounded-lg px-3 py-1.5 hover:bg-[var(--mj-sunken)]" :class="$store.bench.section === '${id}' ? 'bg-[var(--mj-sunken)] font-semibold' : ''" :aria-current="$store.bench.section === '${id}' ? 'true' : null">${esc(name)}</a></li>`).join('')}</ul>
+<div class="inline-flex rounded-lg shadow-xs" role="group" aria-label="Suite">
+<button type="button" data-suite="end_to_end" @click="$store.bench.setSuite('end_to_end')" :aria-pressed="$store.bench.suite === 'end_to_end'" :class="$store.bench.suite === 'end_to_end' ? 'bg-[var(--mj-accent-fill)] border-[var(--mj-accent-fill)] text-[var(--mj-on-accent)]' : 'border-[var(--mj-line)]'" class="suite rounded-s-lg border px-4 py-2 text-sm font-medium">End-to-end</button>
+<button type="button" data-suite="splitwise" @click="$store.bench.setSuite('splitwise')" :aria-pressed="$store.bench.suite === 'splitwise'" :class="$store.bench.suite === 'splitwise' ? 'bg-[var(--mj-accent-fill)] border-[var(--mj-accent-fill)] text-[var(--mj-on-accent)]' : 'border-[var(--mj-line)]'" class="suite rounded-e-lg border px-4 py-2 text-sm font-medium">Splitwise</button>
+</div>
+</div>
+</nav>
 <dl class="grid gap-4 grid-cols-[repeat(auto-fit,minmax(14em,1fr))]">
 ${tiles(h)}
 </dl>
 
-<section class="frame rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-4" id="frame-score">
+<section id="sec-summary" class="space-y-4">
+<h2 class="text-2xl font-semibold">The findings in plain words</h2>
+<p class="max-w-prose text-[var(--mj-muted)]">Each paragraph is written from the recorded runs, and the figures under it are the ones it states. A figure no run measured reads "not measured".</p>
+<div class="grid gap-4 lg:grid-cols-2">
+${storyHtml(report)}
+</div>
+</section>
+
+<div id="sec-scores" class="space-y-2">
+<h2 class="text-2xl font-semibold">Scores</h2>
+<p class="max-w-prose text-[var(--mj-muted)]">The suite switch at the top applies to every chart below. Blue is Majordomus, green a baseline measured here, grey and hatched a figure xmemory published.</p>
+</div>
+<section class="frame rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-4" id="frame-score" x-data>
 <div class="flex flex-wrap items-center gap-3 pb-3">
 <h2 class="mr-auto text-xl font-semibold">Every adapter beside the published systems</h2>
-<div class="inline-flex rounded-lg shadow-xs" role="group" aria-label="Suite">
-<button type="button" data-suite="end_to_end" class="suite px-4 py-2 text-sm font-medium border border-[var(--mj-line)] rounded-s-lg">End-to-end</button>
-<button type="button" data-suite="splitwise" class="suite px-4 py-2 text-sm font-medium border border-[var(--mj-line)] rounded-e-lg">Splitwise</button>
-</div>
 <label class="sr-only" for="metric">Metric</label>
-<select id="metric" class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base">
+<select id="metric" x-model="$store.bench.metric" class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base">
 <option value="f1">Compatible micro F1</option>
 <option value="accuracy">Accuracy</option>
 <option value="strict_accuracy">Strict accuracy</option>
@@ -269,12 +502,27 @@ ${tiles(h)}
 <p class="pt-2 text-sm text-[var(--mj-muted)]" id="score-note"></p>
 </section>
 
+<div id="sec-budget" class="space-y-2">
+<h2 class="text-2xl font-semibold">What the budget buys</h2>
+<p class="max-w-prose text-[var(--mj-muted)]">Recall is held to a token budget. Where a scenario's whole history fits, recall hands over all of it and scores like the full history; where it does not, the score is retrieval's.</p>
+</div>
 <div class="grid gap-6 lg:grid-cols-2">
-<section class="frame rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-4">
+${chartFrame({ id: 'budget', title: 'Score by budget', aria: 'Score of Majordomus recall and plain BM25 at each token budget, with the full-history ceiling and the published figure', intro: 'Each line is one adapter at budgets of 256, 512 and 1024 tokens. An open marker is a budget where every question fit whole. The dashed line is the full history, the dotted one the figure xmemory published.' })}
+${chartFrame({ id: 'rungs', title: 'Why recall picked each record', aria: 'Share of the records Majordomus recall handed over, by the rung that picked them, for each budgeted adapter', intro: 'The records each budgeted Majordomus adapter handed over, by the rung that picked them: fits-budget, bm25, expansion or fill.' })}
+${chartFrame({ id: 'halves', title: 'Design and held-out halves', aria: 'Score of every adapter on the design scenarios, the held-out scenarios and every read', intro: 'Where the methodology holds scenarios out of the design, each adapter is drawn on both halves; where it does not, on every read.' })}
+${chartFrame({ id: 'tokens', title: 'What the model read per question', aria: 'Synthesis input tokens per read for every adapter, with its score', intro: 'Input tokens the synthesis model read per question: what the adapter handed over, plus the question and the prompt.' })}
+</div>
+
+<div id="sec-breakdown" class="space-y-2">
+<h2 class="text-2xl font-semibold">Where the score comes from</h2>
+<p class="max-w-prose text-[var(--mj-muted)]">The score split by question category or domain, and the failed reads by why they failed. Click a bar of failures to list them.</p>
+</div>
+<div class="grid gap-6 lg:grid-cols-2">
+<section class="frame rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-4" x-data>
 <div class="flex flex-wrap items-center gap-3 pb-3">
 <h2 class="mr-auto text-xl font-semibold">Where each adapter scores</h2>
 <label class="sr-only" for="slice">Breakdown</label>
-<select id="slice" class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base">
+<select id="slice" x-model="$store.bench.slice" class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base">
 <option value="by_category">By question category</option>
 <option value="by_domain">By domain</option>
 </select>
@@ -291,7 +539,7 @@ ${tiles(h)}
 </section>
 </div>
 
-<section class="frame rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-4">
+<section id="sec-cost" class="frame rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-4">
 <div class="flex flex-wrap items-center gap-3 pb-3">
 <h2 class="mr-auto text-xl font-semibold">What a correct answer costs, and how long a read takes</h2>
 <button type="button" class="maximize rounded-lg border border-[var(--mj-line)] px-3 py-2 text-sm" aria-label="Maximize the chart">Maximize</button>
@@ -299,7 +547,7 @@ ${tiles(h)}
 <div class="fig"><div class="chart" id="chart-tradeoff" role="img" aria-label="Cost per correct answer against p95 read latency, dot size by score"></div></div>
 </section>
 
-<section class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-4">
+<section id="sec-failures" class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-4">
 <div class="flex flex-wrap items-end gap-3 pb-3">
 <h2 class="mr-auto text-xl font-semibold">Failed reads, replayable</h2>
 <div><label for="f-adapter" class="block text-sm text-[var(--mj-muted)]">Adapter</label>
@@ -315,12 +563,17 @@ ${tiles(h)}
 <tbody id="f-rows"></tbody></table></div>
 </section>
 
+<div id="sec-differences" class="space-y-2">
+<h2 class="text-2xl font-semibold">Which differences are measured, and which are noise</h2>
+<p class="max-w-prose text-[var(--mj-muted)]">Two adapters differ only where the interval of their paired difference excludes zero. The chart draws every comparison of the suite; the table states them.</p>
+</div>
+${chartFrame({ id: 'forest', title: 'Paired differences with their intervals', aria: 'Every paired difference of the suite, A minus B, with its interval and the zero line', intro: 'A minus B on the reads both answered, with its interval. Blue: A measured higher; red: A measured lower; grey: the interval crosses zero, no measured difference. Against a baseline, A is always the Majordomus side.', tall: true, controls: '<label class="sr-only" for="forest">Comparisons</label><select id="forest" x-data x-model="$store.bench.forest" class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base"><option value="rivals">Majordomus against a baseline</option><option value="all">Every comparison</option></select>' })}
 <section class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-4">
-<h2 class="pb-2 text-xl font-semibold">Which differences are measured, and which are noise</h2>
+<h3 class="pb-2 text-lg font-semibold">Every paired comparison</h3>
 ${pairedTable(report)}
 </section>
 
-<section class="grid gap-6 lg:grid-cols-2">
+<section id="sec-method" class="grid gap-6 lg:grid-cols-2">
 <div class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-4 space-y-4">
 <h2 class="text-xl font-semibold">Published by xmemory, not reproduced here</h2>
 ${publishedTables(report)}
@@ -334,6 +587,11 @@ ${publishedTables(report)}
 <p class="text-sm text-[var(--mj-muted)]">The judge model behind xmemory's bundles is not published; the judge here is ${esc(report.results[0]?.llm.judge_model ?? 'not recorded')}. Extraction is not run: Majordomus has no capability that extracts a document into a schema.</p>
 </div>
 </section>
+
+<section class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-raised)] p-4" id="glossary">
+<h2 class="pb-2 text-xl font-semibold">What the words on this page mean</h2>
+${glossaryHtml()}
+</section>
 </main>
 
 <div id="drawer" class="fixed top-0 right-0 z-70 h-screen w-full max-w-xl overflow-y-auto bg-[var(--mj-raised)] p-5 shadow-lg transition-transform translate-x-full" tabindex="-1" aria-labelledby="drawer-title" role="dialog">
@@ -346,6 +604,7 @@ ${publishedTables(report)}
 <script src="${cdn}/echarts@${VERSIONS.echarts}/dist/echarts.min.js"></script>
 <script src="${cdn}/flowbite@${VERSIONS.flowbite}/dist/flowbite.min.js"></script>
 <script>${CLIENT}</script>
+<script defer src="${cdn}/alpinejs@${VERSIONS.alpinejs}/dist/cdn.min.js"></script>
 </body>
 </html>
 `;
@@ -366,8 +625,11 @@ const css = (v) => { probe.style.color = 'var(' + v + ')'; return getComputedSty
 const theme = () => ({ ink: css('--mj-fg'), muted: css('--mj-muted'), grid: css('--mj-line'), bg: css('--mj-bg'),
   sunken: css('--mj-sunken'), pal: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => css('--mj-series-' + n)) });
 const METRIC = { f1: 'Compatible micro F1', accuracy: 'Accuracy', strict_accuracy: 'Strict accuracy', hallucination_rate: 'Hallucination rate' };
-const st = { suite: location.hash === '#splitwise' ? 'splitwise' : 'end_to_end', metric: null, slice: 'by_category', adapter: null, cls: '', q: '' };
+// the view's state: suite, metric, breakdown and comparisons live in an Alpine store that the
+// controls bind to; the failure filters are this script's own
+const st = { suite: location.hash === '#splitwise' ? 'splitwise' : 'end_to_end', metric: null, slice: 'by_category', forest: 'rivals', adapter: null, cls: '', q: '' };
 st.metric = D.primary[st.suite];
+const kindOf = new Map(D.results.map((r) => [r.adapter.name, r.adapter.kind]));
 
 // one door: the only echarts.init on the page
 const charts = {};
@@ -476,6 +738,119 @@ function renderTradeoff() {
   });
 }
 
+const isWhole = (p) => p.fits != null && p.fits >= 0.99;
+function renderBudget() {
+  const c = ecInit('chart-budget'); if (!c) return;
+  const t = theme();
+  const cv = D.curves[st.suite];
+  const order = cv.series.map((s) => s.kind === 'majordomus');
+  let mi = 0, bi = 0;
+  const colours = order.map((m) => (m ? t.pal[[0, 6, 4, 7][mi++ % 4]] : t.pal[[2, 3, 5][bi++ % 3]]));
+  const marks = [];
+  if (cv.ceiling != null) marks.push({ yAxis: cv.ceiling, name: 'full history', lineStyle: { type: 'dashed', color: t.ink }, label: { formatter: 'full history ' + fmt(cv.ceiling), color: t.ink, position: 'insideEndTop' } });
+  if (cv.published != null) marks.push({ yAxis: cv.published, name: 'xmemory (published)', lineStyle: { type: 'dotted', color: t.muted }, label: { formatter: 'xmemory, published ' + fmt(cv.published), color: t.muted, position: 'insideStartTop' } });
+  const series = cv.series.map((s, i) => ({ name: s.name, type: 'line', symbolSize: 10,
+    lineStyle: { width: s.kind === 'majordomus' ? 3 : 2, type: s.kind === 'majordomus' ? 'solid' : 'dashed', color: colours[i] },
+    itemStyle: { color: colours[i] },
+    data: s.points.map((p) => ({ value: [String(p.budget), p.value], symbol: isWhole(p) ? 'emptyCircle' : 'circle', p })),
+    markLine: i === 0 ? { symbol: 'none', silent: true, data: marks } : undefined }));
+  if (!series.length) series.push({ name: 'no budgeted run', type: 'line', data: [], markLine: { symbol: 'none', silent: true, data: marks } });
+  c.setOption({
+    grid: { left: 8, right: 24, top: 48, bottom: 36, containLabel: true },
+    legend: { top: 0, type: 'scroll', textStyle: { color: t.ink } },
+    xAxis: { type: 'category', data: cv.budgets.map(String), name: 'budget (tokens)', nameLocation: 'middle', nameGap: 26, nameTextStyle: { color: t.muted }, axisLabel: { color: t.ink }, axisLine: { lineStyle: { color: t.grid } } },
+    yAxis: { type: 'value', min: 0, max: 1, axisLabel: { color: t.muted, formatter: (v) => Math.round(v * 100) + ' %' }, splitLine: { lineStyle: { color: t.grid } } },
+    tooltip: { trigger: 'item', formatter: (q) => { const p = q.data.p; return esc(p.label) + '<br>' + METRIC[cv.metric] + ' ' + fmt(p.value) + ' over ' + p.runs + ' run(s)' + (p.fits != null ? '<br>' + Math.round(p.fits * 100) + ' % of the questions fit whole' + (isWhole(p) ? ': the whole history, so this point measures synthesis' : '') : '') + (p.used != null ? '<br>' + Math.round(p.used) + ' tokens handed over on average' : ''); } },
+    series,
+  });
+  $('#budget-note').textContent = cv.series.length ? '' : 'Not measured: no budgeted adapter ran on this suite.';
+}
+
+const RUNGS = ['fits-budget', 'bm25', 'expansion', 'fill'];
+function renderRungs() {
+  const c = ecInit('chart-rungs'); if (!c) return;
+  const t = theme();
+  const rs = rows().filter((r) => r.adapter.kind === 'majordomus' && r.budget && Object.keys(r.budget.rungs || {}).length)
+    .sort((a, b) => a.budget.tokens - b.budget.tokens || (a.adapter.name < b.adapter.name ? -1 : 1));
+  const total = (r) => RUNGS.reduce((n, k) => n + (r.budget.rungs[k] || 0), 0);
+  c.setOption({
+    grid: { left: 8, right: 16, top: 40, bottom: 28, containLabel: true },
+    legend: { top: 0, textStyle: { color: t.ink } },
+    xAxis: { type: 'value', min: 0, max: 1, axisLabel: { color: t.muted, formatter: (v) => Math.round(v * 100) + ' %' }, splitLine: { lineStyle: { color: t.grid } } },
+    yAxis: { type: 'category', data: rs.map((r) => r.adapter.name), axisLabel: { color: t.ink } },
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: (v) => fmt(v) },
+    series: RUNGS.map((k, i) => ({ name: k, type: 'bar', stack: 'rungs', itemStyle: { color: t.pal[[1, 0, 4, 3][i]] }, data: rs.map((r) => (total(r) ? (r.budget.rungs[k] || 0) / total(r) : 0)) })),
+  });
+  $('#rungs-note').textContent = rs.length ? rs.map((r) => r.adapter.name + ': ' + total(r) + ' records over ' + r.pooled.reads + ' reads').join('; ') : 'Not measured: no budgeted Majordomus adapter ran on this suite.';
+}
+
+function renderHalves() {
+  const c = ecInit('chart-halves'); if (!c) return;
+  const t = theme();
+  const key = D.primary[st.suite];
+  const rs = rows().slice().sort((a, b) => value(a, key) - value(b, key));
+  const part = (r, n) => { const p = (r.partitions || []).find((x) => x.name === n); return p ? (key === 'f1' ? p.f1 && p.f1.mean : p.accuracy_all_reads.mean) : null; };
+  const split = rs.some((r) => (r.partitions || []).length);
+  const defs = split ? [['design', 'design', t.pal[6]], ['held_out', 'held out', t.pal[0]]] : [];
+  const series = defs.map(([n, name, colour]) => ({ name, type: 'bar', barMaxWidth: 14, itemStyle: { color: colour }, data: rs.map((r) => part(r, n)) }));
+  series.push({ name: 'every read', type: 'bar', barMaxWidth: 14, itemStyle: { color: t.pal[2] }, data: rs.map((r) => value(r, key)) });
+  c.setOption({
+    grid: { left: 8, right: 16, top: 40, bottom: 28, containLabel: true },
+    legend: { top: 0, textStyle: { color: t.ink } },
+    xAxis: { type: 'value', min: 0, max: 1, axisLabel: { color: t.muted, formatter: (v) => Math.round(v * 100) + ' %' }, splitLine: { lineStyle: { color: t.grid } } },
+    yAxis: { type: 'category', data: rs.map((r) => r.adapter.name), axisLabel: { color: t.ink } },
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: (v) => (v == null ? 'not measured' : fmt(v)) },
+    series,
+  });
+  $('#halves-note').textContent = split ? '' : 'No half is held out on this suite under the recorded methodology: every read is one bar.';
+}
+
+function renderTokens() {
+  const c = ecInit('chart-tokens'); if (!c) return;
+  const t = theme();
+  const key = D.primary[st.suite];
+  const rs = rows().filter((r) => r.tokens && r.tokens.synthesis_input_per_read != null)
+    .sort((a, b) => a.tokens.synthesis_input_per_read - b.tokens.synthesis_input_per_read);
+  c.setOption({
+    grid: { left: 8, right: 120, top: 8, bottom: 28, containLabel: true },
+    xAxis: { type: 'value', axisLabel: { color: t.muted }, splitLine: { lineStyle: { color: t.grid } } },
+    yAxis: { type: 'category', data: rs.map((r) => r.adapter.name), axisLabel: { color: t.ink } },
+    tooltip: { trigger: 'item', formatter: (q) => { const r = rs[q.dataIndex]; return esc(r.adapter.name) + '<br>' + Math.round(r.tokens.synthesis_input_per_read) + ' input tokens per read, ' + r.tokens.memories_per_read.toFixed(1) + ' memories<br>' + METRIC[key] + ' ' + fmt(value(r, key)); } },
+    series: [{ type: 'bar', barMaxWidth: 18, data: rs.map((r) => ({ value: r.tokens.synthesis_input_per_read, itemStyle: { color: r.adapter.kind === 'majordomus' ? t.pal[0] : t.pal[2] } })),
+      label: { show: true, position: 'right', color: t.ink, formatter: (q) => Math.round(q.value) + ' · ' + fmt(value(rs[q.dataIndex], key)) } }],
+  });
+}
+
+function renderForest() {
+  const c = ecInit('chart-forest'); if (!c) return;
+  const t = theme();
+  const key = D.primary[st.suite];
+  const maj = (n) => kindOf.get(n) === 'majordomus';
+  const cs = D.paired.filter((x) => x.suite === st.suite && x[key] && (st.forest === 'all' || maj(x.a) !== maj(x.b)))
+    .map((x) => (maj(x.b) && !maj(x.a) ? { a: x.b, b: x.a, m: { difference: -x[key].difference, ci: x[key].ci && [-x[key].ci[1], -x[key].ci[0]], excludes_zero: x[key].excludes_zero }, n: x.reads } : { a: x.a, b: x.b, m: x[key], n: x.reads }))
+    .sort((p, q) => p.m.difference - q.m.difference);
+  const fig = document.getElementById('chart-forest').parentElement;
+  fig.style.minHeight = Math.max(520, cs.length * 24 + 80) + 'px';
+  const colour = (p) => (!(p.m.ci && p.m.excludes_zero) ? t.muted : p.m.difference > 0 ? t.pal[0] : t.pal[7]);
+  const lim = Math.max(0.05, ...cs.map((p) => Math.max(Math.abs((p.m.ci || [p.m.difference])[0]), Math.abs((p.m.ci || [0, p.m.difference])[1] ?? p.m.difference))));
+  c.resize();
+  c.setOption({
+    grid: { left: 8, right: 24, top: 8, bottom: 32, containLabel: true },
+    xAxis: { type: 'value', min: -lim, max: lim, axisLabel: { color: t.muted, formatter: (v) => (v > 0 ? '+' : '') + Math.round(v * 100) + ' pp' }, splitLine: { lineStyle: { color: t.grid } } },
+    yAxis: { type: 'category', data: cs.map((p) => p.a + ' − ' + p.b), axisLabel: { color: t.ink, fontSize: 11 } },
+    tooltip: { trigger: 'item', formatter: (q) => { const p = cs[q.dataIndex]; const pp = (v) => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(2) + ' pp'; return esc(p.a) + ' − ' + esc(p.b) + '<br>' + pp(p.m.difference) + (p.m.ci ? ' [' + pp(p.m.ci[0]) + ', ' + pp(p.m.ci[1]) + ']' : '') + ' over ' + p.n + ' reads<br>' + (p.m.ci && p.m.excludes_zero ? 'a measured difference' : 'no measured difference'); } },
+    series: [
+      { type: 'custom', silent: true, data: cs.map((p, i) => [i, p.m.ci ? p.m.ci[0] : p.m.difference, p.m.ci ? p.m.ci[1] : p.m.difference]),
+        renderItem: (params, api) => { const y = api.coord([0, api.value(0)])[1]; const x0 = api.coord([api.value(1), 0])[0]; const x1 = api.coord([api.value(2), 0])[0]; const s = { stroke: colour(cs[params.dataIndex]), lineWidth: 2 };
+          return { type: 'group', children: [{ type: 'line', shape: { x1: x0, y1: y, x2: x1, y2: y }, style: s }, { type: 'line', shape: { x1: x0, y1: y - 5, x2: x0, y2: y + 5 }, style: s }, { type: 'line', shape: { x1: x1, y1: y - 5, x2: x1, y2: y + 5 }, style: s }] }; } },
+      { type: 'scatter', symbolSize: 9, data: cs.map((p, i) => ({ value: [p.m.difference, i], itemStyle: { color: colour(p) } })),
+        markLine: { symbol: 'none', silent: true, lineStyle: { color: t.ink }, label: { show: false }, data: [{ xAxis: 0 }] } },
+    ],
+  });
+  const measured = cs.filter((p) => p.m.ci && p.m.excludes_zero);
+  $('#forest-note').textContent = cs.length ? cs.length + ' comparisons, ' + measured.length + ' measured: ' + measured.filter((p) => p.m.difference > 0).length + ' with A higher, ' + measured.filter((p) => p.m.difference < 0).length + ' with A lower.' : 'No paired comparison on this suite.';
+}
+
 function renderFailures() {
   const rs = rows();
   if (!st.adapter || !rs.some((r) => r.adapter.name === st.adapter)) {
@@ -508,28 +883,41 @@ function openDrawer(f) {
 }
 $('#drawer-close').onclick = () => { if (drawer) drawer.hide(); else { $('#drawer').classList.add('translate-x-full'); if (opener) opener.focus(); } };
 
-function syncControls() {
-  document.querySelectorAll('.suite').forEach((b) => {
-    const on = b.dataset.suite === st.suite;
-    b.setAttribute('aria-pressed', on);
-    b.className = 'suite px-4 py-2 text-sm font-medium border ' + (b.dataset.suite === 'end_to_end' ? 'rounded-s-lg ' : 'rounded-e-lg ') + (on ? 'bg-[var(--mj-accent-fill)] border-[var(--mj-accent-fill)] text-[var(--mj-on-accent)]' : 'border-[var(--mj-line)]');
-  });
-  $('#metric').value = st.metric;
-  $('#slice').value = st.slice;
-}
-function renderAll() { syncControls(); renderScore(); renderSlice(); renderTaxonomy(); renderTradeoff(); renderFailures(); }
+const CHARTS = [renderScore, renderSlice, renderTaxonomy, renderTradeoff, renderBudget, renderRungs, renderHalves, renderTokens, renderForest];
+function renderCharts() { CHARTS.forEach((f) => f()); }
+function renderAll() { renderCharts(); renderFailures(); }
+let pending = null;
+const schedule = () => { clearTimeout(pending); pending = setTimeout(renderAll, 30); };
 
-document.querySelectorAll('.suite').forEach((b) => b.addEventListener('click', () => {
-  st.suite = b.dataset.suite; st.metric = D.primary[st.suite]; st.adapter = null; st.cls = '';
-  history.replaceState(null, '', st.suite === 'splitwise' ? '#splitwise' : '#end-to-end');
-  renderAll();
-}));
-$('#metric').addEventListener('change', (e) => { st.metric = e.target.value; renderScore(); renderSlice(); });
-$('#slice').addEventListener('change', (e) => { st.slice = e.target.value; renderSlice(); });
+// the store the controls bind to; every change of it redraws, and the suite is in the address
+document.addEventListener('alpine:init', () => {
+  window.Alpine.store('bench', {
+    suite: st.suite, metric: st.metric, slice: st.slice, forest: st.forest, section: 'sec-summary',
+    setSuite(s) { this.suite = s; this.metric = D.primary[s]; },
+  });
+  const B = window.Alpine.store('bench');
+  window.Alpine.effect(() => {
+    const suite = B.suite, metric = B.metric, slice = B.slice, forest = B.forest;
+    if (suite !== st.suite) {
+      st.adapter = null; st.cls = '';
+      history.replaceState(null, '', suite === 'splitwise' ? '#splitwise' : '#end-to-end');
+    }
+    Object.assign(st, { suite, metric, slice, forest });
+    schedule();
+  });
+});
+// without the store (its script did not load) the page still draws, in its opening state
+addEventListener('load', () => { if (!window.Alpine) schedule(); });
 $('#f-adapter').addEventListener('change', (e) => { st.adapter = e.target.value; st.cls = ''; renderFailures(); });
 $('#f-class').addEventListener('change', (e) => { st.cls = e.target.value; renderFailures(); });
 $('#f-q').addEventListener('input', (e) => { st.q = e.target.value; renderFailures(); });
-addEventListener('hashchange', () => { const s = location.hash === '#splitwise' ? 'splitwise' : 'end_to_end'; if (s !== st.suite) { st.suite = s; st.metric = D.primary[s]; st.adapter = null; renderAll(); } });
+addEventListener('hashchange', () => {
+  const s = location.hash === '#splitwise' ? 'splitwise' : location.hash === '#end-to-end' ? 'end_to_end' : null;
+  if (s && s !== st.suite && window.Alpine) window.Alpine.store('bench').setSuite(s);
+});
+// the section in view is the one the navigation marks
+const spy = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && window.Alpine) window.Alpine.store('bench').section = e.target.id; }), { rootMargin: '-80px 0px -70% 0px' });
+document.querySelectorAll('[id^="sec-"]').forEach((el) => spy.observe(el));
 
 let maxed = null;
 function setMax(frame, on) {
@@ -550,8 +938,7 @@ $('#copy').addEventListener('click', async () => {
   setTimeout(() => { $('#copy').textContent = 'Copy'; }, 1600);
 });
 
-new MutationObserver(() => { renderScore(); renderSlice(); renderTaxonomy(); renderTradeoff(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-setTimeout(renderAll, 30);
+new MutationObserver(renderCharts).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 setTimeout(() => Object.values(charts).forEach((c) => c.resize()), 300);
 }
 `;

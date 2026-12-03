@@ -1,6 +1,7 @@
 // The benchmark page in a real browser: every chart renders at a real width, every control does
-// what it says (suite, metric, breakdown, maximize and Escape, the failure filters and drawer,
-// the dark theme), nothing widens a 390 px screen, and the page raises no error.
+// what it says (suite, metric, breakdown, comparisons, maximize and Escape, the failure filters
+// and drawer, the glossary, the section navigation, the dark theme), nothing widens a 390 px
+// screen, and the page raises no error.
 //
 //   node scripts/lib/memory-bench/page.e2e.mjs PAGE.html
 //
@@ -20,8 +21,10 @@ try {
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(`file://${file}`);
-  await page.waitForFunction(() => window.echarts && document.querySelector('#f-rows tr'),
-    null, { timeout: 60000 });
+  await page.waitForFunction(() => window.echarts && window.Alpine && window.Alpine.store('bench')
+    && document.querySelector('#f-rows tr'), null, { timeout: 60000 });
+  const story = await page.locator('#sec-summary article').count();
+  if (story < 5) fail(`the summary holds ${story} paragraphs`);
   const charts = () => page.evaluate(() => [...document.querySelectorAll('.chart')].map((el) => {
     const c = window.echarts.getInstanceByDom(el);
     return { id: el.id, ok: Boolean(c) && el.clientWidth > 0 && c.getOption().series.length > 0 };
@@ -31,13 +34,44 @@ try {
 
   const before = await page.locator('#f-rows tr').count();
   await page.click('button[data-suite=splitwise]');
-  if (await page.evaluate(() => location.hash) !== '#splitwise') fail('the suite is not in the address');
-  if (await page.inputValue('#metric') !== 'accuracy') fail('Splitwise does not open on accuracy');
-  await page.selectOption('#metric', 'hallucination_rate');
-  if (!/measured here only/.test(await page.textContent('#score-note'))) {
-    fail('a metric xmemory did not publish still draws published bars');
+  await page.waitForFunction(() => location.hash === '#splitwise', null, { timeout: 5000 })
+    .catch(() => fail('the suite is not in the address'));
+  if (await page.getAttribute('button[data-suite=splitwise]', 'aria-pressed') !== 'true') {
+    fail('the Splitwise switch is not pressed');
   }
+  await page.waitForFunction(() => document.getElementById('metric').value === 'accuracy', null, { timeout: 5000 })
+    .catch(() => fail('Splitwise does not open on accuracy'));
+  await page.selectOption('#metric', 'hallucination_rate');
+  await page.waitForFunction(() => /measured here only/.test(document.getElementById('score-note').textContent),
+    null, { timeout: 5000 }).catch(() => fail('a metric xmemory did not publish still draws published bars'));
   await page.selectOption('#slice', 'by_domain');
+  await page.waitForFunction(() => window.Alpine.store('bench').slice === 'by_domain', null, { timeout: 5000 })
+    .catch(() => fail('the breakdown select does not reach the store'));
+
+  // the comparisons: every comparison of the suite is at least as many as Majordomus against a baseline
+  const count = () => page.evaluate(() => window.echarts.getInstanceByDom(document.getElementById('chart-forest'))
+    .getOption().yAxis[0].data.length);
+  await page.waitForTimeout(200);
+  const rivals = await count();
+  await page.selectOption('#forest', 'all');
+  await page.waitForTimeout(300);
+  const every = await count();
+  if (!(every >= rivals && every > 0)) fail(`the comparisons filter drew ${rivals} then ${every}`);
+  if (!/comparisons, \d+ measured/.test(await page.textContent('#forest-note'))) fail('the forest plot states no count');
+
+  // the budget curves: one line per budgeted adapter family, on the budgets the report holds
+  const budgets = await page.evaluate(() => window.echarts.getInstanceByDom(document.getElementById('chart-budget'))
+    .getOption().xAxis[0].data);
+  if (!budgets.length) fail('the budget chart has no budget');
+
+  // the glossary opens, and the navigation marks the section in view
+  await page.click('#glossary-accordion button >> nth=0');
+  await page.waitForFunction(() => !document.getElementById('g-b-0').classList.contains('hidden'), null, { timeout: 5000 })
+    .catch(() => fail('the glossary does not open'));
+  await page.evaluate(() => document.getElementById('sec-method').scrollIntoView());
+  await page.waitForFunction(() => document.querySelector('nav a[href="#sec-method"]').getAttribute('aria-current') === 'true',
+    null, { timeout: 5000 }).catch(() => fail('the navigation does not mark the section in view'));
+  await page.evaluate(() => window.scrollTo(0, 0));
 
   await page.click('#frame-score .maximize');
   const maxed = await page.evaluate(() => document.querySelector('#frame-score').classList.contains('max')
@@ -61,6 +95,9 @@ try {
 
   await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
   await page.click('button[data-suite=end_to_end]');
+  await page.waitForFunction(() => location.hash === '#end-to-end', null, { timeout: 5000 })
+    .catch(() => fail('returning to end-to-end did not reach the address'));
+  await page.waitForTimeout(300);
   if (!await page.evaluate(() => document.documentElement.classList.contains(
     document.documentElement.dataset.themeClass))) {
     fail('data-theme=dark does not reach the page');
@@ -71,7 +108,7 @@ try {
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   if (width > 390) fail(`the page is ${width} px wide at 390 px`);
   if (errors.length) fail(`the page raised: ${errors.join(' | ')}`);
-  process.stdout.write(`page.e2e: ok (${before} failure rows, ${classes - 1} classes)\n`);
+  process.stdout.write(`page.e2e: ok (${before} failure rows, ${classes - 1} classes, ${story} paragraphs, ${every} comparisons)\n`);
 } finally {
   await browser.close();
 }

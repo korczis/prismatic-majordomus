@@ -23,7 +23,8 @@ import { runSuite } from './run.mjs';
 import { budgetSummary, buildReport, classify, renderMarkdown } from './report.mjs';
 import { executableIdentity, portablePath, portableText } from './identity.mjs';
 import {
-  bestMajordomus, designOf, headline, pageData, renderPage, reproduce, splitwiseHeadline, wholeHistory,
+  bestMajordomus, budgetCurves, designOf, GLOSSARY, headline, measuredWorse, pageData, pairedOf, renderPage,
+  reproduce, splitwiseHeadline, story, wholeHistory,
 } from './page.mjs';
 
 const README = `# x
@@ -593,6 +594,97 @@ test('the page states only what the report derives, and escapes what it embeds',
   assert.match(page, /not measured/);
   assert.match(page, /the judge here is not recorded/);
 });
+
+test('the story states the report\'s figures, and names where Majordomus is measured worse', () => {
+  const file = new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url);
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const p100 = (x) => `${(x * 100).toFixed(2)} %`;
+  const s = story(report);
+  assert.deepEqual(s.map((x) => x.id), ['method', 'end-to-end', 'splitwise', 'worse', 'failures', 'cost']);
+  const best = bestMajordomus(report, 'end_to_end');
+  const e2e = s.find((x) => x.id === 'end-to-end');
+  assert.ok(e2e.text.includes(`scores ${p100(best.f1.mean)} micro F1`));
+  assert.ok(e2e.text.includes(`at most ${best.budget.tokens} tokens`));
+  const bm = report.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === `bm25@${best.budget.tokens}`);
+  assert.ok(e2e.text.includes(`scores ${p100(bm.f1.mean)}.`));
+  assert.deepEqual(e2e.data[0], [best.label, `${p100(best.f1.mean)} ± ${(best.f1.stddev * 100).toFixed(2)} pt`]);
+  // the Splitwise paragraph states the same figure the tile does
+  assert.ok(s.find((x) => x.id === 'splitwise').text.includes(p100(headline(report).splitwise.accuracy)));
+
+  // a paired difference turns with its sides; a pair the report lacks is null
+  const c = report.paired.comparisons.find((x) => x.f1?.ci);
+  const ab = pairedOf(report, c.suite, c.a, c.b, 'f1');
+  const ba = pairedOf(report, c.suite, c.b, c.a, 'f1');
+  assert.equal(ab.difference, -ba.difference);
+  assert.deepEqual(ab.ci, [-ba.ci[1], -ba.ci[0]]);
+  assert.equal(pairedOf(report, c.suite, c.a, 'no-such-adapter', 'f1'), null);
+
+  // worse means below a retrieving baseline, with an interval wholly under zero
+  const kind = new Map(report.results.map((r) => [r.label || r.adapter.name, r.adapter.kind]));
+  const worse = measuredWorse(report);
+  assert.ok(worse.length > 0, 'the recorded runs hold a measured loss');
+  for (const w of worse) {
+    assert.equal(kind.get(w.mine), 'majordomus');
+    assert.equal(kind.get(w.other), 'baseline');
+    assert.notEqual(w.other, 'full-history');
+    assert.ok(w.ci[1] < 0, `${w.mine} - ${w.other}`);
+  }
+  assert.ok(worse.every((w, i) => i === 0 || worse[i - 1].difference <= w.difference));
+  assert.match(s.find((x) => x.id === 'worse').text, new RegExp(`^${worse.length} paired comparisons find`));
+  const none = { ...report, paired: { comparisons: [] } };
+  assert.deepEqual(measuredWorse(none), []);
+  assert.match(story(none).find((x) => x.id === 'worse').text, /^No paired comparison finds/);
+  const w1 = structuredClone(report);
+  const src = report.paired.comparisons.find((x) => x.suite === worse[0].suite
+    && [x.a, x.b].includes(worse[0].mine) && [x.a, x.b].includes(worse[0].other));
+  w1.paired.comparisons = [src];
+  assert.match(story(w1).find((x) => x.id === 'worse').text, /^1 paired comparison finds/);
+  // an interval the report could not draw is said so
+  const coarse = structuredClone(src);
+  coarse[PRIMARY_OF(coarse.suite)].ci = null;
+  coarse.interval = null;
+  const nb = { ...report, paired: { comparisons: [coarse] } };
+  assert.deepEqual(measuredWorse(nb), []);
+
+  // the budget curves: one line per Majordomus build and one for BM25, points in budget order
+  const cv = budgetCurves(report, 'splitwise');
+  assert.deepEqual(cv.budgets, [256, 512, 1024]);
+  assert.ok(cv.series.some((x) => x.name === 'bm25' && x.kind === 'baseline'));
+  assert.ok(cv.series.every((x) => x.points.every((p, i) => i === 0 || x.points[i - 1].budget < p.budget)));
+  assert.ok(cv.series.filter((x) => x.kind === 'majordomus').every((x) => /^majordomus-recall@[0-9a-f]+$/.test(x.name)));
+  assert.equal(cv.metric, 'accuracy');
+  assert.ok(Math.abs(cv.published - 0.952) < 1e-9);
+  const fh = report.results.filter((r) => r.suite === 'splitwise' && r.adapter.name === 'full-history');
+  assert.ok(fh.some((r) => r.accuracy.mean === cv.ceiling));
+  const bare = budgetCurves({ ...report, results: [], published: [] }, 'end_to_end');
+  assert.deepEqual([bare.budgets, bare.series, bare.ceiling, bare.published], [[], [], null, null]);
+  const unbuilt = structuredClone(report);
+  unbuilt.results.filter((r) => r.adapter.kind === 'majordomus').forEach((r) => { r.build = null; });
+  assert.ok(budgetCurves(unbuilt, 'end_to_end').series.some((x) => x.name === 'majordomus-recall'));
+
+  // the page carries the story, the curves, the comparisons and the glossary
+  const html = renderPage(report);
+  for (const para of s) assert.ok(html.includes(`id="story-${para.id}"`), para.id);
+  for (const [term] of GLOSSARY) assert.ok(html.includes(`<span>${term}</span>`), term);
+  assert.match(html, /data-accordion="collapse"/);
+  assert.match(html, /alpinejs@3\.17\.1\/dist\/cdn\.min\.js/);
+  for (const id of ['budget', 'rungs', 'halves', 'tokens', 'forest']) assert.ok(html.includes(`id="chart-${id}"`), id);
+  const data = JSON.parse(pageData(report));
+  assert.equal(data.paired.length, report.paired.comparisons.length);
+  assert.deepEqual(data.curves.splitwise, cv);
+  assert.deepEqual(JSON.parse(pageData({ ...report, paired: undefined })).paired, []);
+
+  // a report without Majordomus runs says what is not measured, and states no cost
+  const bareStory = story({ ...report, results: report.results.filter((r) => r.adapter.kind !== 'majordomus') });
+  assert.match(bareStory.find((x) => x.id === 'end-to-end').text, /not measured/);
+  assert.match(bareStory.find((x) => x.id === 'splitwise').text, /not measured/);
+  assert.match(bareStory.find((x) => x.id === 'failures').text, /not measured/);
+  assert.equal(bareStory.find((x) => x.id === 'cost'), undefined);
+  const noLlm = story({ ...report, results: [] });
+  assert.match(noLlm[0].text, /synthesis model \(not recorded\)/);
+});
+
+const PRIMARY_OF = (suite) => (suite === 'end_to_end' ? 'f1' : 'accuracy');
 
 // ---------------------------------------------------------------- paired differences
 
