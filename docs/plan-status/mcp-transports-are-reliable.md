@@ -254,6 +254,11 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4961; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4962; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares share/skeleton with I4963; they may not run concurrently |
+| WARN | `scope_conflict` | `I2148` | shares test/cases with I4969; they may not run concurrently |
+| WARN | `scope_conflict` | `I2148` | shares test/cases with I4970; they may not run concurrently |
+| WARN | `scope_conflict` | `I2148` | shares test/cases with I4971; they may not run concurrently |
+| WARN | `scope_conflict` | `I2148` | shares apps/majordomus-cli/src/capability/builtin/mcp.rs with I4972; they may not run concurrently |
+| WARN | `scope_conflict` | `I2148` | shares test/cases with I4974; they may not run concurrently |
 | WARN | `scope_conflict` | `I2840` | shares docs/MCP.md with I2901; they may not run concurrently |
 | WARN | `scope_conflict` | `I2840` | shares docs/MCP.md with I2902; they may not run concurrently |
 | WARN | `scope_conflict` | `I2840` | shares docs/MCP.md with I2903; they may not run concurrently |
@@ -298,6 +303,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3961` | shares apps/majordomus-cli/src/capability/builtin/brief.rs with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I3961` | shares apps/majordomus-cli/src/capability/builtin/brief.rs with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I3961` | shares apps/majordomus-cli/src/capability/builtin/brief.rs with I4892; they may not run concurrently |
+| WARN | `scope_conflict` | `I3961` | shares apps/majordomus-cli/src/capability/builtin/peers.rs with I4972; they may not run concurrently |
+| WARN | `scope_conflict` | `I3961` | shares test/cases/250_the_board_is_repository_wide.sh with I4974; they may not run concurrently |
 | WARN | `scope_conflict` | `I3992` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3993; they may not run concurrently |
 | WARN | `scope_conflict` | `I3992` | shares apps/majordomus-cli/src/mesh/journal.rs with I3994; they may not run concurrently |
 | WARN | `scope_conflict` | `I3992` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I4004; they may not run concurrently |
