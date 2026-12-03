@@ -2,9 +2,9 @@
   "schema": 1,
   "observed": {
     "mode": "at",
-    "trunk": "a25cfb016c7e2084fde593eedcfa5ee1a2dfe0cd",
-    "commit": "a25cfb016c7e2084fde593eedcfa5ee1a2dfe0cd",
-    "observed_at": "2026-12-02T08:07:23Z"
+    "trunk": "7d61911d72ed98adf37eaaeacc0d093f4a6bfd4f",
+    "commit": "7d61911d72ed98adf37eaaeacc0d093f4a6bfd4f",
+    "observed_at": "2026-12-03T07:45:12Z"
   },
   "stages": [
     "none",
@@ -18,8 +18,8 @@
     {
       "name": "history",
       "state": "read",
-      "detail": "2327 merge commit(s) and 3834 other commit(s) in the history of a25cfb016c7e2084fde593eedcfa5ee1a2dfe0cd",
-      "observed_at": "2026-12-02T08:07:23Z"
+      "detail": "2336 merge commit(s) and 3845 other commit(s) in the history of 7d61911d72ed98adf37eaaeacc0d093f4a6bfd4f",
+      "observed_at": "2026-12-03T07:45:12Z"
     },
     {
       "name": "merged_titles",
@@ -29,14 +29,14 @@
     {
       "name": "planning",
       "state": "read",
-      "detail": "238 commit(s) naming an issue change only plan records and their projections, and prove no merge",
-      "observed_at": "2026-12-02T08:07:23Z"
+      "detail": "240 commit(s) naming an issue change only plan records and their projections, and prove no merge",
+      "observed_at": "2026-12-03T07:45:12Z"
     },
     {
       "name": "releases",
       "state": "read",
       "detail": "46 release record(s) under .ai/repo/releases",
-      "observed_at": "2026-12-02T08:07:23Z"
+      "observed_at": "2026-12-03T07:45:12Z"
     },
     {
       "name": "publication",
@@ -57,12 +57,12 @@
   "tallies": {
     "branch": 0,
     "deployed": 0,
-    "merged": 17,
-    "none": 1128,
+    "merged": 19,
+    "none": 1127,
     "pr_open": 0,
-    "released": 266
+    "released": 265
   },
-  "unsettled": 1394,
+  "unsettled": 1392,
   "issues": [
     {
       "issue": "I0001",
@@ -272,12 +272,12 @@
         "via": "subject",
         "merged_at": "2026-09-04T07:03:08Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.3.1",
         "commit": "45f921efb5f82c517f13467b0bf9903256349470",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -320,12 +320,12 @@
         "via": "subject",
         "merged_at": "2026-10-29T00:43:36Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -406,7 +406,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-22T21:23:13Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "2760d637c7c3def0d6092fa4c3ba1e2d056dbb1d",
@@ -414,12 +414,12 @@
         "via": "subject",
         "merged_at": "2026-10-22T19:28:04Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -642,12 +642,12 @@
         "via": "subject",
         "merged_at": "2026-10-15T01:48:04Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.28.0",
         "commit": "441c965549bd018c1b55d34fa66fa5ab16b47411",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -666,12 +666,12 @@
         "via": "subject",
         "merged_at": "2026-10-15T02:42:11Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.28.0",
         "commit": "441c965549bd018c1b55d34fa66fa5ab16b47411",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -692,7 +692,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-29T17:30:03Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "cb2aa8187e6d90babe67c7faf0bd4d40259182e6",
@@ -700,12 +700,12 @@
         "via": "subject",
         "merged_at": "2026-10-28T14:04:53Z",
         "merges": 4,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -722,7 +722,7 @@
         "via": "subject",
         "merged_at": "2026-11-28T12:12:33Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -803,7 +803,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-13T19:03:28Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "289cbbe4ddb463925dc704645764889748f6fa2b",
@@ -811,12 +811,12 @@
         "via": "subject",
         "merged_at": "2026-10-14T20:20:42Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.24.1",
         "commit": "92f11cda7c3362e02731e90d93768ffc90658bf5",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -895,12 +895,12 @@
         "via": "subject",
         "merged_at": "2026-10-16T07:57:32Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.28.0",
         "commit": "441c965549bd018c1b55d34fa66fa5ab16b47411",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -1015,12 +1015,12 @@
         "via": "subject",
         "merged_at": "2026-10-16T10:24:24Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -1159,12 +1159,12 @@
         "via": "subject",
         "merged_at": "2026-10-21T07:06:05Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.4",
         "commit": "97391192dbbc85ee34b1f35d9ddec55ba61832d3",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -1219,12 +1219,12 @@
         "via": "subject",
         "merged_at": "2026-10-15T07:45:45Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.28.0",
         "commit": "441c965549bd018c1b55d34fa66fa5ab16b47411",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -1255,12 +1255,12 @@
         "via": "subject",
         "merged_at": "2026-10-15T08:21:26Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -1388,7 +1388,7 @@
         "via": "subject",
         "merged_at": "2026-10-23T14:28:28Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -1479,12 +1479,12 @@
         "via": "subject",
         "merged_at": "2026-10-23T02:20:32Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -1638,7 +1638,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-14T08:53:34Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -1658,7 +1658,7 @@
         "via": "subject",
         "merged_at": "2026-11-28T19:41:49Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -1678,7 +1678,7 @@
         "via": "subject",
         "merged_at": "2026-11-28T19:41:49Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -1758,7 +1758,7 @@
         "via": "subject",
         "merged_at": "2026-11-28T19:41:49Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -1778,7 +1778,7 @@
         "via": "subject",
         "merged_at": "2026-09-06T15:53:35Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -1798,7 +1798,7 @@
         "via": "subject",
         "merged_at": "2026-09-06T16:23:55Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -1818,7 +1818,7 @@
         "via": "subject",
         "merged_at": "2026-09-06T17:22:19Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -1838,7 +1838,7 @@
         "via": "subject",
         "merged_at": "2026-09-06T17:00:41Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -1858,7 +1858,7 @@
         "via": "subject",
         "merged_at": "2026-09-06T18:19:28Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -2081,12 +2081,12 @@
         "via": "subject",
         "merged_at": "2026-10-15T01:05:42Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.28.0",
         "commit": "441c965549bd018c1b55d34fa66fa5ab16b47411",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -2118,7 +2118,7 @@
         "via": "subject",
         "merged_at": "2026-09-06T17:00:44Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -2197,12 +2197,12 @@
         "via": "subject",
         "merged_at": "2026-10-16T18:28:32Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.29.0",
         "commit": "4a4573690f861473fad383b4ecfd6f868065c13a",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -2221,7 +2221,7 @@
         "via": "subject",
         "merged_at": "2026-10-16T13:34:39Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "e3b0e747a635546a14b45c48e588a476341564ee",
@@ -2229,12 +2229,12 @@
         "via": "subject",
         "merged_at": "2026-10-16T12:27:09Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.29.0",
         "commit": "4a4573690f861473fad383b4ecfd6f868065c13a",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -2614,7 +2614,7 @@
         "via": "subject",
         "merged_at": "2026-09-09T18:39:15Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -2634,7 +2634,7 @@
         "via": "subject",
         "merged_at": "2026-09-09T18:39:15Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -2677,12 +2677,12 @@
         "via": "subject",
         "merged_at": "2026-09-09T19:47:24Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.5.0",
         "commit": "3a032c1e033ba437325f64f883356269d7a6c73e",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -2785,7 +2785,7 @@
         "via": "subject",
         "merged_at": "2026-10-14T20:16:36Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "fa049026eb1d5f8f1a643d400934cdd0500c9eff",
@@ -2793,12 +2793,12 @@
         "via": "subject",
         "merged_at": "2026-10-14T21:16:11Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.27.0",
         "commit": "c1a430dcfeb84c2ae24a10154eafa9ed745fe3f8",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -2877,7 +2877,7 @@
         "via": "subject",
         "merged_at": "2026-10-15T07:59:18Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "9910ad089aca72c48371109a4d17bbd384e27c71",
@@ -2885,12 +2885,12 @@
         "via": "subject",
         "merged_at": "2026-10-15T07:38:35Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.28.0",
         "commit": "441c965549bd018c1b55d34fa66fa5ab16b47411",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -2945,12 +2945,12 @@
         "via": "subject",
         "merged_at": "2026-10-23T17:10:51Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -3053,12 +3053,12 @@
         "via": "subject",
         "merged_at": "2026-10-15T10:28:01Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -3104,7 +3104,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-14T20:51:41Z",
         "merges": 4,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -3123,12 +3123,12 @@
         "via": "subject",
         "merged_at": "2026-10-14T22:11:41Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.27.0",
         "commit": "c1a430dcfeb84c2ae24a10154eafa9ed745fe3f8",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -3198,7 +3198,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-14T11:02:01Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -3289,12 +3289,12 @@
         "via": "slug",
         "merged_at": "2026-09-30T08:48:06Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.12.0",
         "commit": "a137c3fe144bd9eec284ed7aa4ddab88ce2de5cc",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -3313,12 +3313,12 @@
         "via": "slug",
         "merged_at": "2026-09-28T00:39:14Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.16.0",
         "commit": "f70c522d737cb1ede39f87ee0171cbc3721ead8b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -3362,12 +3362,12 @@
         "via": "slug",
         "merged_at": "2026-10-02T03:42:14Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.12.0",
         "commit": "a137c3fe144bd9eec284ed7aa4ddab88ce2de5cc",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -3495,7 +3495,7 @@
         "via": "subject",
         "merged_at": "2026-09-30T09:35:43Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -3562,12 +3562,12 @@
         "via": "slug",
         "merged_at": "2026-10-07T19:45:03Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.16.0",
         "commit": "f70c522d737cb1ede39f87ee0171cbc3721ead8b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -3587,7 +3587,7 @@
         "via": "subject",
         "merged_at": "2026-10-04T14:46:42Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -3608,7 +3608,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-11T23:15:29Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "ac95d3b328daa70a58fd22eda047ff06ac4da3ac",
@@ -3616,12 +3616,12 @@
         "via": "subject",
         "merged_at": "2026-10-11T21:30:09Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.21.0",
         "commit": "722228ef3c9d8db8af6039010f9bf88a106d6cc2",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -3664,12 +3664,12 @@
         "via": "subject",
         "merged_at": "2026-10-15T11:35:30Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.28.0",
         "commit": "441c965549bd018c1b55d34fa66fa5ab16b47411",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -3688,7 +3688,7 @@
         "via": "subject",
         "merged_at": "2026-10-17T10:31:54Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "35a559f3e4e1ba4d0ebff5de3de9af6f80b3b703",
@@ -3696,12 +3696,12 @@
         "via": "subject",
         "merged_at": "2026-10-20T23:51:53Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.0",
         "commit": "2dfff96988afe1c580e8e151cf504d1ea97ad0ad",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -3781,7 +3781,7 @@
         "via": "subject",
         "merged_at": "2026-10-04T14:46:42Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -3800,7 +3800,7 @@
         "via": "subject",
         "merged_at": "2026-10-07T01:09:00Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "2adf4445023e210b50278cf9065c3b86f7052f3e",
@@ -3808,12 +3808,12 @@
         "via": "subject",
         "merged_at": "2026-10-06T16:32:12Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.23.0",
         "commit": "e506c041a44ca9e5853500e10452c648b19ca858",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -3833,7 +3833,7 @@
         "via": "subject",
         "merged_at": "2026-11-29T09:34:22Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -3975,7 +3975,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-09T09:34:30Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -3994,12 +3994,12 @@
         "via": "subject",
         "merged_at": "2026-10-16T08:12:01Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.29.0",
         "commit": "4a4573690f861473fad383b4ecfd6f868065c13a",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4053,7 +4053,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-12-01T06:13:37Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4071,7 +4071,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-30T21:24:37Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "192ace8d0ae1f998bd5ad4c1077d7397a8041d6b",
@@ -4079,7 +4079,7 @@
         "via": "subject",
         "merged_at": "2026-10-10T13:00:38Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4098,7 +4098,7 @@
         "via": "subject",
         "merged_at": "2026-10-20T17:38:46Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "2937c955d2c615f3ef3fc73809433b8ebab49781",
@@ -4106,12 +4106,12 @@
         "via": "subject",
         "merged_at": "2026-10-20T17:52:38Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4131,7 +4131,7 @@
         "via": "subject",
         "merged_at": "2026-10-15T08:12:44Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4151,7 +4151,7 @@
         "via": "subject",
         "merged_at": "2026-10-15T07:57:09Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4183,7 +4183,7 @@
         "via": "subject",
         "merged_at": "2026-11-29T09:34:22Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4203,7 +4203,7 @@
         "via": "subject",
         "merged_at": "2026-10-15T04:39:29Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4247,7 +4247,7 @@
         "via": "subject",
         "merged_at": "2026-10-15T03:18:35Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4279,7 +4279,7 @@
         "via": "subject",
         "merged_at": "2026-10-15T00:12:47Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4298,12 +4298,12 @@
         "via": "subject",
         "merged_at": "2026-10-15T02:25:56Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.28.0",
         "commit": "441c965549bd018c1b55d34fa66fa5ab16b47411",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4325,7 +4325,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-14T11:44:36Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4393,7 +4393,7 @@
         "via": "subject",
         "merged_at": "2026-10-15T12:25:20Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4412,12 +4412,12 @@
         "via": "subject",
         "merged_at": "2026-10-14T23:12:58Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.28.0",
         "commit": "441c965549bd018c1b55d34fa66fa5ab16b47411",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4472,12 +4472,12 @@
         "via": "subject",
         "merged_at": "2026-10-10T06:15:36Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.21.0",
         "commit": "722228ef3c9d8db8af6039010f9bf88a106d6cc2",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4497,7 +4497,7 @@
         "via": "subject",
         "merged_at": "2026-10-15T00:05:46Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4518,12 +4518,12 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-10T09:55:18Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.20.0",
         "commit": "c8f0e4c5017cd2aefa434a12c6fa95c615a3f9a8",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4542,7 +4542,7 @@
         "via": "subject",
         "merged_at": "2026-10-16T08:49:13Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "35a559f3e4e1ba4d0ebff5de3de9af6f80b3b703",
@@ -4550,12 +4550,12 @@
         "via": "subject",
         "merged_at": "2026-10-20T23:51:53Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.28.0",
         "commit": "441c965549bd018c1b55d34fa66fa5ab16b47411",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4574,12 +4574,12 @@
         "via": "subject",
         "merged_at": "2026-10-16T10:51:37Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.29.0",
         "commit": "4a4573690f861473fad383b4ecfd6f868065c13a",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4610,12 +4610,12 @@
         "via": "slug",
         "merged_at": "2026-10-11T01:24:22Z",
         "merges": 4,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.21.0",
         "commit": "722228ef3c9d8db8af6039010f9bf88a106d6cc2",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4648,12 +4648,12 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-11T12:48:08Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.21.0",
         "commit": "722228ef3c9d8db8af6039010f9bf88a106d6cc2",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4673,7 +4673,7 @@
         "via": "subject",
         "merged_at": "2026-10-10T23:14:20Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4717,7 +4717,7 @@
         "via": "subject",
         "merged_at": "2026-10-20T17:52:38Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4772,12 +4772,12 @@
         "via": "subject",
         "merged_at": "2026-10-11T04:17:29Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.21.0",
         "commit": "722228ef3c9d8db8af6039010f9bf88a106d6cc2",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4892,7 +4892,7 @@
         "via": "subject",
         "merged_at": "2026-10-21T02:28:48Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "cb4741a60d9a1e6e57bb2c60c91ccf7f5806a847",
@@ -4900,12 +4900,12 @@
         "via": "subject",
         "merged_at": "2026-10-25T22:18:00Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4937,7 +4937,7 @@
         "via": "subject",
         "merged_at": "2026-10-25T22:18:00Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4957,7 +4957,7 @@
         "via": "subject",
         "merged_at": "2026-10-21T00:07:31Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -4977,7 +4977,7 @@
         "via": "subject",
         "merged_at": "2026-10-17T12:17:02Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5032,12 +5032,12 @@
         "via": "subject",
         "merged_at": "2026-10-11T01:57:34Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.21.0",
         "commit": "722228ef3c9d8db8af6039010f9bf88a106d6cc2",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5056,12 +5056,12 @@
         "via": "subject",
         "merged_at": "2026-10-11T11:50:35Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.21.0",
         "commit": "722228ef3c9d8db8af6039010f9bf88a106d6cc2",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5080,12 +5080,12 @@
         "via": "subject",
         "merged_at": "2026-10-11T11:50:35Z",
         "merges": 4,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.21.0",
         "commit": "722228ef3c9d8db8af6039010f9bf88a106d6cc2",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5116,12 +5116,12 @@
         "via": "slug",
         "merged_at": "2026-10-12T16:22:44Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.22.0",
         "commit": "61d44176758eca1ef3f63a82bdf24c2f32215809",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5140,12 +5140,12 @@
         "via": "subject",
         "merged_at": "2026-10-11T12:10:45Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.21.0",
         "commit": "722228ef3c9d8db8af6039010f9bf88a106d6cc2",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5164,12 +5164,12 @@
         "via": "subject",
         "merged_at": "2026-10-11T13:32:49Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.21.0",
         "commit": "722228ef3c9d8db8af6039010f9bf88a106d6cc2",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5188,12 +5188,12 @@
         "via": "subject",
         "merged_at": "2026-10-11T13:56:26Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.21.0",
         "commit": "722228ef3c9d8db8af6039010f9bf88a106d6cc2",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5212,12 +5212,12 @@
         "via": "subject",
         "merged_at": "2026-10-11T14:14:29Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.21.0",
         "commit": "722228ef3c9d8db8af6039010f9bf88a106d6cc2",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5236,12 +5236,12 @@
         "via": "subject",
         "merged_at": "2026-10-11T14:44:34Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.21.0",
         "commit": "722228ef3c9d8db8af6039010f9bf88a106d6cc2",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5260,12 +5260,12 @@
         "via": "subject",
         "merged_at": "2026-10-11T15:00:05Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.21.0",
         "commit": "722228ef3c9d8db8af6039010f9bf88a106d6cc2",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5284,12 +5284,12 @@
         "via": "subject",
         "merged_at": "2026-10-11T15:16:34Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.21.0",
         "commit": "722228ef3c9d8db8af6039010f9bf88a106d6cc2",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5320,12 +5320,12 @@
         "via": "subject",
         "merged_at": "2026-10-11T19:41:57Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.21.0",
         "commit": "722228ef3c9d8db8af6039010f9bf88a106d6cc2",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5344,12 +5344,12 @@
         "via": "subject",
         "merged_at": "2026-10-12T13:49:45Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.22.0",
         "commit": "61d44176758eca1ef3f63a82bdf24c2f32215809",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5368,12 +5368,12 @@
         "via": "subject",
         "merged_at": "2026-10-12T13:49:45Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.22.0",
         "commit": "61d44176758eca1ef3f63a82bdf24c2f32215809",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5392,12 +5392,12 @@
         "via": "subject",
         "merged_at": "2026-10-12T13:31:39Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.22.0",
         "commit": "61d44176758eca1ef3f63a82bdf24c2f32215809",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5416,12 +5416,12 @@
         "via": "subject",
         "merged_at": "2026-10-25T23:28:38Z",
         "merges": 4,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.9",
         "commit": "81ef931a3e156907f1784c64c509884f565c17f0",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5454,12 +5454,12 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-12T17:44:07Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.22.0",
         "commit": "61d44176758eca1ef3f63a82bdf24c2f32215809",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5504,12 +5504,12 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-13T05:51:39Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.23.0",
         "commit": "e506c041a44ca9e5853500e10452c648b19ca858",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5530,12 +5530,12 @@
         "via": "slug",
         "merged_at": "2026-10-12T22:15:22Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.22.0",
         "commit": "61d44176758eca1ef3f63a82bdf24c2f32215809",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5556,12 +5556,12 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-13T12:07:35Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.24.1",
         "commit": "92f11cda7c3362e02731e90d93768ffc90658bf5",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5736,7 +5736,7 @@
         "via": "subject",
         "merged_at": "2026-10-13T18:01:40Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "80bc2035e14e31965a4b7f9deee97666e8809c8a",
@@ -5744,12 +5744,12 @@
         "via": "subject",
         "merged_at": "2026-10-13T18:39:31Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5768,7 +5768,7 @@
         "via": "subject",
         "merged_at": "2026-10-13T14:13:28Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "58d522c1a34a82149130841b7c2bcd3a5af420b5",
@@ -5776,12 +5776,12 @@
         "via": "subject",
         "merged_at": "2026-10-17T08:03:29Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.27.0",
         "commit": "c1a430dcfeb84c2ae24a10154eafa9ed745fe3f8",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5802,12 +5802,12 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-13T17:20:08Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.24.1",
         "commit": "92f11cda7c3362e02731e90d93768ffc90658bf5",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5886,12 +5886,12 @@
         "via": "subject",
         "merged_at": "2026-10-16T10:59:47Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.0",
         "commit": "2dfff96988afe1c580e8e151cf504d1ea97ad0ad",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -5982,12 +5982,12 @@
         "via": "subject",
         "merged_at": "2026-10-13T21:43:57Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.28.0",
         "commit": "441c965549bd018c1b55d34fa66fa5ab16b47411",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -6006,12 +6006,12 @@
         "via": "subject",
         "merged_at": "2026-10-13T21:43:57Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.28.0",
         "commit": "441c965549bd018c1b55d34fa66fa5ab16b47411",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -6092,12 +6092,12 @@
         "via": "slug",
         "merged_at": "2026-10-14T12:10:33Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.26.0",
         "commit": "ff3829709616e638596315d6ca42be64b570b74f",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -6200,12 +6200,12 @@
         "via": "subject",
         "merged_at": "2026-10-14T10:29:21Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.27.0",
         "commit": "c1a430dcfeb84c2ae24a10154eafa9ed745fe3f8",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -6273,7 +6273,7 @@
         "via": "subject",
         "merged_at": "2026-10-15T10:35:37Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -6316,7 +6316,7 @@
         "via": "subject",
         "merged_at": "2026-10-15T03:11:13Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "90bf65b4abb0e050249c332a305dece1e79fd210",
@@ -6324,12 +6324,12 @@
         "via": "subject",
         "merged_at": "2026-10-17T18:35:36Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -6420,12 +6420,12 @@
         "via": "subject",
         "merged_at": "2026-10-17T10:25:12Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.0",
         "commit": "2dfff96988afe1c580e8e151cf504d1ea97ad0ad",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -6482,7 +6482,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-10T20:55:08Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "527e8c5d9eb7acdc8d65d0e94dba12f9cb7af0e9",
@@ -6490,12 +6490,12 @@
         "via": "subject",
         "merged_at": "2026-11-10T12:37:23Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.2",
         "commit": "d34f159439fbe7e8715408aa5dc72f3e194fe457",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -6514,12 +6514,12 @@
         "via": "subject",
         "merged_at": "2026-10-15T04:20:31Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.27.0",
         "commit": "c1a430dcfeb84c2ae24a10154eafa9ed745fe3f8",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -6610,7 +6610,7 @@
         "via": "subject",
         "merged_at": "2026-10-15T08:53:30Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "a84747b070b93863b99e72931320ac93900a3de3",
@@ -6618,12 +6618,12 @@
         "via": "subject",
         "merged_at": "2026-10-25T23:52:09Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -6643,7 +6643,7 @@
         "via": "subject",
         "merged_at": "2026-10-15T11:18:29Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -6663,7 +6663,7 @@
         "via": "slug",
         "merged_at": "2026-10-15T18:23:25Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -6684,12 +6684,12 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-16T03:16:34Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.27.0",
         "commit": "c1a430dcfeb84c2ae24a10154eafa9ed745fe3f8",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -6708,12 +6708,12 @@
         "via": "subject",
         "merged_at": "2026-10-16T14:11:07Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.0",
         "commit": "2dfff96988afe1c580e8e151cf504d1ea97ad0ad",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -6733,12 +6733,12 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-16T22:06:57Z",
         "merges": 4,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.0",
         "commit": "2dfff96988afe1c580e8e151cf504d1ea97ad0ad",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -6757,7 +6757,7 @@
         "via": "slug",
         "merged_at": "2026-10-16T23:21:06Z",
         "merges": 7,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "8642d74374bb89aa4c49c88f724a3412723f7106",
@@ -6765,12 +6765,12 @@
         "via": "subject",
         "merged_at": "2026-10-16T10:50:16Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.0",
         "commit": "2dfff96988afe1c580e8e151cf504d1ea97ad0ad",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -6790,7 +6790,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-17T01:11:35Z",
         "merges": 4,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "33cd3f9a0739f55ad394f73bfaa78135d2480b8c",
@@ -6798,12 +6798,12 @@
         "via": "subject",
         "merged_at": "2026-10-16T19:17:14Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.0",
         "commit": "2dfff96988afe1c580e8e151cf504d1ea97ad0ad",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -6822,7 +6822,7 @@
         "via": "subject",
         "merged_at": "2026-10-16T15:37:55Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "b4247f3121c46bdba6b87ec5e1b7f4e162acfef8",
@@ -6830,12 +6830,12 @@
         "via": "subject",
         "merged_at": "2026-10-16T15:57:20Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.0",
         "commit": "2dfff96988afe1c580e8e151cf504d1ea97ad0ad",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -6854,7 +6854,7 @@
         "via": "subject",
         "merged_at": "2026-10-16T10:12:45Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "58d522c1a34a82149130841b7c2bcd3a5af420b5",
@@ -6862,12 +6862,12 @@
         "via": "subject",
         "merged_at": "2026-10-17T08:03:29Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.28.0",
         "commit": "441c965549bd018c1b55d34fa66fa5ab16b47411",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -6886,7 +6886,7 @@
         "via": "subject",
         "merged_at": "2026-10-16T09:51:38Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "58d522c1a34a82149130841b7c2bcd3a5af420b5",
@@ -6894,12 +6894,12 @@
         "via": "subject",
         "merged_at": "2026-10-17T08:03:29Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.28.0",
         "commit": "441c965549bd018c1b55d34fa66fa5ab16b47411",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -6931,7 +6931,7 @@
         "via": "subject",
         "merged_at": "2026-10-16T19:21:24Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -6952,7 +6952,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-27T03:58:00Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "1619cdf3743864f95ae9bd1f7f9dc8d190694d09",
@@ -6960,12 +6960,12 @@
         "via": "subject",
         "merged_at": "2026-10-28T23:51:46Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.9",
         "commit": "81ef931a3e156907f1784c64c509884f565c17f0",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -6997,7 +6997,7 @@
         "via": "subject",
         "merged_at": "2026-10-16T11:27:11Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7028,12 +7028,12 @@
         "via": "subject",
         "merged_at": "2026-10-16T14:04:14Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.29.0",
         "commit": "4a4573690f861473fad383b4ecfd6f868065c13a",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7052,12 +7052,12 @@
         "via": "subject",
         "merged_at": "2026-10-16T22:33:20Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.29.0",
         "commit": "4a4573690f861473fad383b4ecfd6f868065c13a",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7076,12 +7076,12 @@
         "via": "subject",
         "merged_at": "2026-10-16T23:48:01Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.0",
         "commit": "2dfff96988afe1c580e8e151cf504d1ea97ad0ad",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7100,12 +7100,12 @@
         "via": "subject",
         "merged_at": "2026-10-17T03:03:10Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.0",
         "commit": "2dfff96988afe1c580e8e151cf504d1ea97ad0ad",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7124,7 +7124,7 @@
         "via": "subject",
         "merged_at": "2026-10-22T21:42:11Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "cb4741a60d9a1e6e57bb2c60c91ccf7f5806a847",
@@ -7132,12 +7132,12 @@
         "via": "subject",
         "merged_at": "2026-10-25T22:18:00Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7156,12 +7156,12 @@
         "via": "subject",
         "merged_at": "2026-10-16T22:51:56Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.29.0",
         "commit": "4a4573690f861473fad383b4ecfd6f868065c13a",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7181,7 +7181,7 @@
         "via": "subject",
         "merged_at": "2026-10-16T23:03:37Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7200,12 +7200,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T00:35:40Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.0",
         "commit": "2dfff96988afe1c580e8e151cf504d1ea97ad0ad",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7236,12 +7236,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T05:42:16Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.0",
         "commit": "2dfff96988afe1c580e8e151cf504d1ea97ad0ad",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7260,12 +7260,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T03:32:48Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.0",
         "commit": "2dfff96988afe1c580e8e151cf504d1ea97ad0ad",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7285,7 +7285,7 @@
         "via": "subject",
         "merged_at": "2026-10-17T15:04:24Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7305,7 +7305,7 @@
         "via": "subject",
         "merged_at": "2026-10-18T01:47:24Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7324,12 +7324,12 @@
         "via": "subject",
         "merged_at": "2026-10-17T17:29:24Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.0",
         "commit": "2dfff96988afe1c580e8e151cf504d1ea97ad0ad",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7348,7 +7348,7 @@
         "via": "subject",
         "merged_at": "2026-10-18T09:01:30Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "c554c08bc74591bfb2625686bae91670b0fe6747",
@@ -7356,12 +7356,12 @@
         "via": "subject",
         "merged_at": "2026-10-17T18:43:01Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.1",
         "commit": "9904000d2df5e88b24ea69defd453e5760dd7602",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7381,7 +7381,7 @@
         "via": "subject",
         "merged_at": "2026-10-17T18:12:32Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7400,7 +7400,7 @@
         "via": "slug",
         "merged_at": "2026-10-21T01:49:02Z",
         "merges": 6,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "b6be531113ec565de9a4807b1c16270e23bfa849",
@@ -7408,12 +7408,12 @@
         "via": "subject",
         "merged_at": "2026-10-17T18:32:21Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.4",
         "commit": "97391192dbbc85ee34b1f35d9ddec55ba61832d3",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7433,7 +7433,7 @@
         "via": "subject",
         "merged_at": "2026-10-17T20:31:47Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7512,12 +7512,12 @@
         "via": "subject",
         "merged_at": "2026-10-17T23:57:46Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.0",
         "commit": "2dfff96988afe1c580e8e151cf504d1ea97ad0ad",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7536,12 +7536,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T08:43:40Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.0",
         "commit": "2dfff96988afe1c580e8e151cf504d1ea97ad0ad",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7560,12 +7560,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T02:11:56Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.0",
         "commit": "2dfff96988afe1c580e8e151cf504d1ea97ad0ad",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7584,12 +7584,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T04:16:29Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.0",
         "commit": "2dfff96988afe1c580e8e151cf504d1ea97ad0ad",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7608,12 +7608,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T17:50:35Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.2",
         "commit": "dd4c0a87cba408222033c89f002ab2d63f48574c",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7631,7 +7631,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-29T09:34:28Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7770,12 +7770,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T14:42:56Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.1",
         "commit": "9904000d2df5e88b24ea69defd453e5760dd7602",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7794,7 +7794,7 @@
         "via": "subject",
         "merged_at": "2026-10-18T08:53:00Z",
         "merges": 5,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "a77d2a93be3ba678c781c3f8612f250a9153a987",
@@ -7802,12 +7802,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T06:14:53Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.0",
         "commit": "2dfff96988afe1c580e8e151cf504d1ea97ad0ad",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7886,12 +7886,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T11:41:53Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.1",
         "commit": "9904000d2df5e88b24ea69defd453e5760dd7602",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -7983,7 +7983,7 @@
         "via": "subject",
         "merged_at": "2026-10-18T04:28:48Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8014,12 +8014,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T21:35:31Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.2",
         "commit": "dd4c0a87cba408222033c89f002ab2d63f48574c",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8038,12 +8038,12 @@
         "via": "subject",
         "merged_at": "2026-10-19T02:45:50Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.2",
         "commit": "dd4c0a87cba408222033c89f002ab2d63f48574c",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8086,7 +8086,7 @@
         "via": "subject",
         "merged_at": "2026-10-17T20:24:03Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "65220a9e5d840a3c522cdf8433a2620267686e71",
@@ -8094,12 +8094,12 @@
         "via": "subject",
         "merged_at": "2026-10-17T20:47:45Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.0",
         "commit": "2dfff96988afe1c580e8e151cf504d1ea97ad0ad",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8118,7 +8118,7 @@
         "via": "subject",
         "merged_at": "2026-10-18T01:14:09Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "2b383cf28172620ae414c43ec569b3f4f3436e8b",
@@ -8126,12 +8126,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T04:07:30Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.0",
         "commit": "2dfff96988afe1c580e8e151cf504d1ea97ad0ad",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8150,7 +8150,7 @@
         "via": "subject",
         "merged_at": "2026-10-18T11:38:07Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "21b661513bedccc90a231a75c9389db16c1beb22",
@@ -8158,12 +8158,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T03:25:21Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.0",
         "commit": "2dfff96988afe1c580e8e151cf504d1ea97ad0ad",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8182,12 +8182,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T09:37:04Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.1",
         "commit": "9904000d2df5e88b24ea69defd453e5760dd7602",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8206,12 +8206,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T08:34:56Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.1",
         "commit": "9904000d2df5e88b24ea69defd453e5760dd7602",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8242,12 +8242,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T12:55:14Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.1",
         "commit": "9904000d2df5e88b24ea69defd453e5760dd7602",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8278,12 +8278,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T08:25:43Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.1",
         "commit": "9904000d2df5e88b24ea69defd453e5760dd7602",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8302,12 +8302,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T14:58:41Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8326,12 +8326,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T19:56:44Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8350,12 +8350,12 @@
         "via": "subject",
         "merged_at": "2026-10-19T21:17:49Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8374,12 +8374,12 @@
         "via": "subject",
         "merged_at": "2026-10-19T21:17:49Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8578,12 +8578,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T16:49:38Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.2",
         "commit": "dd4c0a87cba408222033c89f002ab2d63f48574c",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8602,12 +8602,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T19:29:49Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.2",
         "commit": "dd4c0a87cba408222033c89f002ab2d63f48574c",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8626,12 +8626,12 @@
         "via": "subject",
         "merged_at": "2026-10-28T18:51:11Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8686,7 +8686,7 @@
         "via": "subject",
         "merged_at": "2026-10-18T15:07:49Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "7a20e31fdd3f2bc02aced709d907caf9bf1f56ad",
@@ -8694,12 +8694,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T18:34:19Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.1",
         "commit": "9904000d2df5e88b24ea69defd453e5760dd7602",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8731,7 +8731,7 @@
         "via": "subject",
         "merged_at": "2026-10-19T10:45:28Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8762,7 +8762,7 @@
         "via": "subject",
         "merged_at": "2026-10-20T23:13:26Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "2937f3ebf5ff5ced2de174dad138011414879781",
@@ -8770,12 +8770,12 @@
         "via": "subject",
         "merged_at": "2026-10-20T20:47:51Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.4",
         "commit": "97391192dbbc85ee34b1f35d9ddec55ba61832d3",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8842,12 +8842,12 @@
         "via": "subject",
         "merged_at": "2026-10-21T01:21:14Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.2",
         "commit": "905159df7cc24f65c0455a16fc9ccbad37845571",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8866,12 +8866,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T08:31:07Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.0",
         "commit": "2dfff96988afe1c580e8e151cf504d1ea97ad0ad",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8890,12 +8890,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T13:09:40Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.1",
         "commit": "9904000d2df5e88b24ea69defd453e5760dd7602",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8914,12 +8914,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T21:45:31Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.1",
         "commit": "9904000d2df5e88b24ea69defd453e5760dd7602",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8938,12 +8938,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T21:45:31Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v0.30.1",
         "commit": "9904000d2df5e88b24ea69defd453e5760dd7602",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8962,12 +8962,12 @@
         "via": "subject",
         "merged_at": "2026-10-19T01:42:12Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.1",
         "commit": "9a5a9b77520bbe9504b04ff89235a6f232377788",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -8986,12 +8986,12 @@
         "via": "subject",
         "merged_at": "2026-10-19T03:05:17Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.1",
         "commit": "9a5a9b77520bbe9504b04ff89235a6f232377788",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -9010,12 +9010,12 @@
         "via": "subject",
         "merged_at": "2026-10-18T17:20:54Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -9034,7 +9034,7 @@
         "via": "subject",
         "merged_at": "2026-10-19T10:36:44Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "8bf9978f8cef98d059b08b9dcc7ddfd13d1549ba",
@@ -9042,12 +9042,12 @@
         "via": "subject",
         "merged_at": "2026-10-21T01:35:08Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.1",
         "commit": "9a5a9b77520bbe9504b04ff89235a6f232377788",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -9067,7 +9067,7 @@
         "via": "subject",
         "merged_at": "2026-10-21T01:35:08Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -9195,7 +9195,7 @@
         "via": "subject",
         "merged_at": "2026-10-20T18:36:16Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -9334,7 +9334,7 @@
         "via": "subject",
         "merged_at": "2026-10-28T18:36:35Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "1e7138af8de0e9efc70921257028e95533c17c66",
@@ -9342,12 +9342,12 @@
         "via": "subject",
         "merged_at": "2026-11-30T20:05:57Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -9366,12 +9366,12 @@
         "via": "subject",
         "merged_at": "2026-10-20T07:29:26Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.5",
         "commit": "76c578596631b290f9291691b388f359fbce97ae",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -9390,12 +9390,12 @@
         "via": "subject",
         "merged_at": "2026-10-21T06:18:31Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.5",
         "commit": "76c578596631b290f9291691b388f359fbce97ae",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -9415,7 +9415,7 @@
         "via": "subject",
         "merged_at": "2026-10-20T14:35:02Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -9434,12 +9434,12 @@
         "via": "subject",
         "merged_at": "2026-10-20T22:40:21Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.5",
         "commit": "76c578596631b290f9291691b388f359fbce97ae",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -9470,12 +9470,12 @@
         "via": "subject",
         "merged_at": "2026-10-21T04:12:28Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.4",
         "commit": "97391192dbbc85ee34b1f35d9ddec55ba61832d3",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -9673,7 +9673,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-29T10:18:01Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -10244,7 +10244,7 @@
         "via": "subject",
         "merged_at": "2026-10-22T22:28:32Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "e75d3c393588765d09eb5b2c1375cb8b6b5fb953",
@@ -10252,12 +10252,12 @@
         "via": "subject",
         "merged_at": "2026-10-25T15:28:21Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -10360,12 +10360,12 @@
         "via": "subject",
         "merged_at": "2026-10-25T17:00:40Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -10384,12 +10384,12 @@
         "via": "subject",
         "merged_at": "2026-10-22T23:14:47Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -10444,7 +10444,7 @@
         "via": "subject",
         "merged_at": "2026-11-28T09:45:54Z",
         "merges": 6,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "1e7138af8de0e9efc70921257028e95533c17c66",
@@ -10452,12 +10452,12 @@
         "via": "subject",
         "merged_at": "2026-11-30T20:05:57Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.4.0",
         "commit": "a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -11062,7 +11062,7 @@
         "via": "subject",
         "merged_at": "2026-12-02T08:07:23Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -11537,7 +11537,7 @@
         "via": "slug",
         "merged_at": "2026-10-22T22:35:38Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "7801f7e3d986368ee3148539b4386ea90073e4c4",
@@ -11545,12 +11545,12 @@
         "via": "subject",
         "merged_at": "2026-10-22T21:11:24Z",
         "merges": 4,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -11571,12 +11571,12 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-22T21:23:13Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -11969,12 +11969,12 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-27T10:14:24Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.9",
         "commit": "81ef931a3e156907f1784c64c509884f565c17f0",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -12006,7 +12006,7 @@
         "via": "subject",
         "merged_at": "2026-11-01T10:53:32Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -12062,7 +12062,7 @@
         "via": "subject",
         "merged_at": "2026-10-28T18:16:45Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -12165,12 +12165,12 @@
         "via": "subject",
         "merged_at": "2026-10-28T19:32:12Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -12382,7 +12382,7 @@
         "via": "subject",
         "merged_at": "2026-10-28T18:16:45Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -12618,12 +12618,12 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-28T05:48:29Z",
         "merges": 5,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.4.0",
         "commit": "a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -13243,7 +13243,7 @@
         "via": "subject",
         "merged_at": "2026-10-30T00:19:00Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -13263,7 +13263,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-17T09:18:16Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "a8b6a4852ce608ada3e2b854df9ff1f4cbcf1680",
@@ -13271,12 +13271,12 @@
         "via": "subject",
         "merged_at": "2026-11-07T19:48:12Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.2.0",
         "commit": "d02c59d447c2cc147eb5357ad4b2396ac54ffff8",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -13295,12 +13295,12 @@
         "via": "subject",
         "merged_at": "2026-10-19T23:00:20Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.4",
         "commit": "97391192dbbc85ee34b1f35d9ddec55ba61832d3",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -13367,12 +13367,12 @@
         "via": "subject",
         "merged_at": "2026-10-21T01:15:19Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -13417,7 +13417,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-22T19:20:51Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "7b64c2a0817042185181f106fa4de0ca9dd12510",
@@ -13425,12 +13425,12 @@
         "via": "subject",
         "merged_at": "2026-10-21T01:56:29Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -13497,12 +13497,12 @@
         "via": "subject",
         "merged_at": "2026-10-22T12:41:13Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -13749,12 +13749,12 @@
         "via": "subject",
         "merged_at": "2026-11-07T12:35:42Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.1",
         "commit": "426e98551fffde8613b77faedcd05de14f191317",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -13774,7 +13774,7 @@
         "via": "subject",
         "merged_at": "2026-11-29T09:34:22Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -13997,12 +13997,12 @@
         "via": "subject",
         "merged_at": "2026-10-29T01:35:59Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -14021,12 +14021,12 @@
         "via": "subject",
         "merged_at": "2026-10-21T10:05:29Z",
         "merges": 4,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -14045,12 +14045,12 @@
         "via": "subject",
         "merged_at": "2026-10-22T20:45:13Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -14069,7 +14069,7 @@
         "via": "subject",
         "merged_at": "2026-10-21T12:31:06Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "c6eda574264852b3dd7f3c63c7539332e9d25ff1",
@@ -14077,12 +14077,12 @@
         "via": "subject",
         "merged_at": "2026-10-21T17:55:30Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -14101,12 +14101,12 @@
         "via": "subject",
         "merged_at": "2026-10-21T00:07:01Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.4",
         "commit": "97391192dbbc85ee34b1f35d9ddec55ba61832d3",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -14126,12 +14126,12 @@
         "via": "slug",
         "merged_at": "2026-11-17T03:25:35Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.1.0",
         "commit": "5bc2ddb10ccc5f2e5528e03c08b0af8ed4e26a9e",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -14150,12 +14150,12 @@
         "via": "subject",
         "merged_at": "2026-10-21T17:40:14Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -14163,23 +14163,18 @@
       "title": "The hosted hub is this repository's default rendezvous, and every node shows it as the path from anywhere",
       "milestone": "an-authorised-node-connects-from-anywhere",
       "status": "READY",
-      "stage": "released",
-      "settled": false,
-      "unread": [
-        "publication"
-      ],
+      "stage": "merged",
+      "settled": true,
+      "unread": [],
       "merged": {
-        "commit": "9b6bc437615f0e388e6f686c6456c5bbd7da8906",
-        "title": "docs(adr): a hosted server is a rendezvous only over TLS, its key a secret (ADR 0220, I3821-I3827)",
-        "via": "subject",
-        "merged_at": "2026-10-21T01:41:02Z",
-        "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
-      },
-      "released": {
-        "tag": "v1.0.0-alpha.8",
-        "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "commit": "c18a071e44b378ab05ff20a330b6275ac499b47a",
+        "pull_request": 3344,
+        "branch": "feature/I3827-the-hosted-hub-is-the-default-rendezvous",
+        "title": "feat(mesh): the hosted hub is this repository's default rendezvous (I3827)",
+        "via": "title_or_branch",
+        "merged_at": "2026-12-03T04:59:34Z",
+        "merges": 3,
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -14198,7 +14193,7 @@
         "via": "subject",
         "merged_at": "2026-10-30T12:33:14Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "aad212a0602ca1742fe9a05bea64f704afcc7dc3",
@@ -14206,12 +14201,12 @@
         "via": "subject",
         "merged_at": "2026-10-29T07:52:37Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -14278,7 +14273,7 @@
         "via": "subject",
         "merged_at": "2026-10-21T02:10:33Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "42a1ce389ffaa4e9b7b24f23f24b64c88cd27a0f",
@@ -14286,12 +14281,12 @@
         "via": "subject",
         "merged_at": "2026-10-21T08:10:22Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.4",
         "commit": "97391192dbbc85ee34b1f35d9ddec55ba61832d3",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -14311,7 +14306,7 @@
         "via": "subject",
         "merged_at": "2026-10-21T01:52:00Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -14354,12 +14349,12 @@
         "via": "subject",
         "merged_at": "2026-10-21T08:47:07Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.4",
         "commit": "97391192dbbc85ee34b1f35d9ddec55ba61832d3",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -14390,7 +14385,7 @@
         "via": "subject",
         "merged_at": "2026-10-22T18:02:40Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "d9c2330a87cbc2bbce9fc44e2c45571cde830cd1",
@@ -14398,12 +14393,12 @@
         "via": "subject",
         "merged_at": "2026-10-21T03:02:17Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -14494,12 +14489,12 @@
         "via": "subject",
         "merged_at": "2026-10-22T22:13:27Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -14530,7 +14525,7 @@
         "via": "subject",
         "merged_at": "2026-10-22T18:50:56Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "b52038cfcdf0276b88ecb404f15644c4f86e65fc",
@@ -14538,12 +14533,12 @@
         "via": "subject",
         "merged_at": "2026-10-22T14:38:08Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -14611,7 +14606,7 @@
         "via": "subject",
         "merged_at": "2026-10-22T14:38:08Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -14630,7 +14625,7 @@
         "via": "subject",
         "merged_at": "2026-10-22T17:31:43Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "784a3727ac2d99001048194dcdfd6876763e599d",
@@ -14638,12 +14633,12 @@
         "via": "subject",
         "merged_at": "2026-10-22T15:13:03Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -14662,12 +14657,12 @@
         "via": "subject",
         "merged_at": "2026-10-22T17:31:43Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -14686,7 +14681,7 @@
         "via": "subject",
         "merged_at": "2026-10-22T17:43:34Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "82064dae472a3047225fb74ee6979f1e7a8359d5",
@@ -14694,12 +14689,12 @@
         "via": "subject",
         "merged_at": "2026-10-26T11:00:11Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -14720,7 +14715,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-22T19:30:26Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "784a3727ac2d99001048194dcdfd6876763e599d",
@@ -14728,12 +14723,12 @@
         "via": "subject",
         "merged_at": "2026-10-22T15:13:03Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -14753,7 +14748,7 @@
         "via": "subject",
         "merged_at": "2026-10-22T18:05:05Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -14880,12 +14875,12 @@
         "via": "subject",
         "merged_at": "2026-10-23T08:16:50Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15072,12 +15067,12 @@
         "via": "subject",
         "merged_at": "2026-10-26T17:12:05Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15108,12 +15103,12 @@
         "via": "subject",
         "merged_at": "2026-10-23T16:44:06Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15180,7 +15175,7 @@
         "via": "subject",
         "merged_at": "2026-10-22T23:09:01Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "e6deaf9e9d2fe73555b074adffa8e06365858747",
@@ -15188,12 +15183,12 @@
         "via": "subject",
         "merged_at": "2026-10-22T21:09:26Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15309,7 +15304,7 @@
         "via": "subject",
         "merged_at": "2026-10-22T21:09:26Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15328,12 +15323,12 @@
         "via": "subject",
         "merged_at": "2026-10-24T20:20:04Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.9",
         "commit": "81ef931a3e156907f1784c64c509884f565c17f0",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15352,7 +15347,7 @@
         "via": "subject",
         "merged_at": "2026-10-24T14:36:14Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "1b1f2d400f109d06025c34da96293b1c46e5914c",
@@ -15360,12 +15355,12 @@
         "via": "subject",
         "merged_at": "2026-10-23T06:23:07Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15409,7 +15404,7 @@
         "via": "subject",
         "merged_at": "2026-10-23T06:23:07Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15428,12 +15423,12 @@
         "via": "subject",
         "merged_at": "2026-10-23T02:31:39Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15452,12 +15447,12 @@
         "via": "subject",
         "merged_at": "2026-10-25T01:03:51Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.9",
         "commit": "81ef931a3e156907f1784c64c509884f565c17f0",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15476,7 +15471,7 @@
         "via": "subject",
         "merged_at": "2026-10-23T19:46:26Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "a84747b070b93863b99e72931320ac93900a3de3",
@@ -15484,12 +15479,12 @@
         "via": "subject",
         "merged_at": "2026-10-25T23:52:09Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15507,7 +15502,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-29T09:53:43Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "315af95a820bbc59efffdb3be06c9cde578dbaf8",
@@ -15515,7 +15510,7 @@
         "via": "subject",
         "merged_at": "2026-10-22T23:59:40Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15582,12 +15577,12 @@
         "via": "subject",
         "merged_at": "2026-10-23T17:54:49Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15643,7 +15638,7 @@
         "via": "subject",
         "merged_at": "2026-10-22T23:59:40Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15674,12 +15669,12 @@
         "via": "subject",
         "merged_at": "2026-10-23T04:43:11Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15722,12 +15717,12 @@
         "via": "subject",
         "merged_at": "2026-10-24T05:54:30Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15746,12 +15741,12 @@
         "via": "subject",
         "merged_at": "2026-10-24T06:00:48Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15796,12 +15791,12 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-24T18:07:06Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15820,12 +15815,12 @@
         "via": "subject",
         "merged_at": "2026-11-01T03:17:22Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15856,7 +15851,7 @@
         "via": "subject",
         "merged_at": "2026-10-24T15:51:17Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "f6d61ebea3122e048a6cd23b5bbaedfe9189a046",
@@ -15864,12 +15859,12 @@
         "via": "subject",
         "merged_at": "2026-10-24T20:42:51Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.8",
         "commit": "2efeacea03158615db2b497117a8da35b264909b",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15888,12 +15883,12 @@
         "via": "subject",
         "merged_at": "2026-10-31T12:48:37Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15912,7 +15907,7 @@
         "via": "subject",
         "merged_at": "2026-10-25T14:54:07Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "6261ffe546d4d65475fa271529cce3d80900e12f",
@@ -15920,12 +15915,12 @@
         "via": "subject",
         "merged_at": "2026-10-25T19:41:52Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15944,12 +15939,12 @@
         "via": "subject",
         "merged_at": "2026-10-25T12:41:08Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.9",
         "commit": "81ef931a3e156907f1784c64c509884f565c17f0",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15970,12 +15965,12 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-29T17:30:03Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -15994,7 +15989,7 @@
         "via": "subject",
         "merged_at": "2026-10-25T19:15:27Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "65d44688799c8d425c8f19013a0fb248f5f6b227",
@@ -16002,12 +15997,12 @@
         "via": "subject",
         "merged_at": "2026-10-25T19:36:03Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16026,7 +16021,7 @@
         "via": "subject",
         "merged_at": "2026-10-25T19:37:45Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "4e29088d0bda67bb8e381bd02ad19b3989dca00b",
@@ -16034,12 +16029,12 @@
         "via": "subject",
         "merged_at": "2026-10-29T19:10:00Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16058,7 +16053,7 @@
         "via": "subject",
         "merged_at": "2026-10-25T20:39:44Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "a031beec2cffa2b528941e33129ca58ae0f120f6",
@@ -16066,12 +16061,12 @@
         "via": "subject",
         "merged_at": "2026-10-25T20:44:45Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16090,7 +16085,7 @@
         "via": "subject",
         "merged_at": "2026-10-26T11:50:33Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "90a8c21d268635f2c9789ece82f0b084b64923c9",
@@ -16098,12 +16093,12 @@
         "via": "subject",
         "merged_at": "2026-10-26T14:13:06Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16122,7 +16117,7 @@
         "via": "subject",
         "merged_at": "2026-10-26T17:40:59Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "e2e4d3eac83bc43430ee9bae090422ff9d8004e6",
@@ -16130,12 +16125,12 @@
         "via": "subject",
         "merged_at": "2026-10-26T17:45:21Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.9",
         "commit": "81ef931a3e156907f1784c64c509884f565c17f0",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16154,12 +16149,12 @@
         "via": "subject",
         "merged_at": "2026-10-27T13:09:03Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.9",
         "commit": "81ef931a3e156907f1784c64c509884f565c17f0",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16178,12 +16173,12 @@
         "via": "subject",
         "merged_at": "2026-10-27T15:14:16Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16202,7 +16197,7 @@
         "via": "subject",
         "merged_at": "2026-10-27T12:03:54Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "1a7485fc589dfa78850f7b14b8af01e5ccf2064f",
@@ -16210,12 +16205,12 @@
         "via": "subject",
         "merged_at": "2026-11-01T02:46:29Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16234,12 +16229,12 @@
         "via": "subject",
         "merged_at": "2026-10-27T13:14:33Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16258,7 +16253,7 @@
         "via": "subject",
         "merged_at": "2026-10-27T14:11:22Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "1a7485fc589dfa78850f7b14b8af01e5ccf2064f",
@@ -16266,12 +16261,12 @@
         "via": "subject",
         "merged_at": "2026-11-01T02:46:29Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16291,7 +16286,7 @@
         "via": "subject",
         "merged_at": "2026-10-27T14:39:53Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16311,7 +16306,7 @@
         "via": "subject",
         "merged_at": "2026-10-27T23:54:33Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16330,12 +16325,12 @@
         "via": "subject",
         "merged_at": "2026-10-27T20:26:49Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16354,12 +16349,12 @@
         "via": "subject",
         "merged_at": "2026-10-28T00:22:21Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16378,7 +16373,7 @@
         "via": "subject",
         "merged_at": "2026-10-27T23:07:16Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "1a7485fc589dfa78850f7b14b8af01e5ccf2064f",
@@ -16386,12 +16381,12 @@
         "via": "subject",
         "merged_at": "2026-11-01T02:46:29Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16411,7 +16406,7 @@
         "via": "subject",
         "merged_at": "2026-10-27T22:13:28Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16428,7 +16423,7 @@
         "via": "subject",
         "merged_at": "2026-11-29T16:23:38Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "ba6e1e407cd13f61a5e4ebe4f59a41f6e9eb5943",
@@ -16436,7 +16431,7 @@
         "via": "subject",
         "merged_at": "2026-11-30T20:45:31Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16455,7 +16450,7 @@
         "via": "subject",
         "merged_at": "2026-10-27T23:36:36Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "a5106b6575374a30b085ae90d858177095f23ce6",
@@ -16463,12 +16458,12 @@
         "via": "subject",
         "merged_at": "2026-10-27T23:29:20Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16488,7 +16483,7 @@
         "via": "subject",
         "merged_at": "2026-10-27T22:35:19Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16519,12 +16514,12 @@
         "via": "subject",
         "merged_at": "2026-10-27T15:18:48Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16543,12 +16538,12 @@
         "via": "subject",
         "merged_at": "2026-10-27T22:02:54Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16567,12 +16562,12 @@
         "via": "subject",
         "merged_at": "2026-10-27T16:05:59Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.4.0",
         "commit": "a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16603,7 +16598,7 @@
         "via": "subject",
         "merged_at": "2026-10-27T22:08:00Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "74185a25679a6de96d4d42ae4319b614c6b4625e",
@@ -16611,12 +16606,12 @@
         "via": "subject",
         "merged_at": "2026-10-27T14:39:53Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16635,7 +16630,7 @@
         "via": "subject",
         "merged_at": "2026-11-02T21:52:16Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "cbcb3465f947c3dbcd410f7c345b04dfef308592",
@@ -16643,12 +16638,12 @@
         "via": "subject",
         "merged_at": "2026-10-28T16:02:31Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16668,7 +16663,7 @@
         "via": "subject",
         "merged_at": "2026-10-28T14:04:53Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16687,7 +16682,7 @@
         "via": "subject",
         "merged_at": "2026-10-30T05:59:52Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "cb2aa8187e6d90babe67c7faf0bd4d40259182e6",
@@ -16695,12 +16690,12 @@
         "via": "subject",
         "merged_at": "2026-10-28T14:04:53Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16719,12 +16714,12 @@
         "via": "subject",
         "merged_at": "2026-11-01T03:59:51Z",
         "merges": 4,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16743,12 +16738,12 @@
         "via": "subject",
         "merged_at": "2026-10-28T18:37:19Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16768,7 +16763,7 @@
         "via": "subject",
         "merged_at": "2026-10-28T20:26:45Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16884,7 +16879,7 @@
         "via": "subject",
         "merged_at": "2026-10-28T20:49:23Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -16988,7 +16983,7 @@
         "via": "subject",
         "merged_at": "2026-10-28T20:26:45Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17007,12 +17002,12 @@
         "via": "subject",
         "merged_at": "2026-10-29T09:35:11Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17032,7 +17027,7 @@
         "via": "subject",
         "merged_at": "2026-10-28T22:20:48Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17051,12 +17046,12 @@
         "via": "subject",
         "merged_at": "2026-10-28T23:07:45Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17075,12 +17070,12 @@
         "via": "subject",
         "merged_at": "2026-10-28T22:48:55Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17100,7 +17095,7 @@
         "via": "subject",
         "merged_at": "2026-10-28T21:01:04Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17157,12 +17152,12 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-17T19:41:34Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.1.0",
         "commit": "5bc2ddb10ccc5f2e5528e03c08b0af8ed4e26a9e",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17278,7 +17273,7 @@
         "via": "subject",
         "merged_at": "2026-10-28T21:01:04Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17297,12 +17292,12 @@
         "via": "subject",
         "merged_at": "2026-11-01T00:12:23Z",
         "merges": 10,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17321,12 +17316,12 @@
         "via": "subject",
         "merged_at": "2026-11-26T16:21:02Z",
         "merges": 8,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.3.0",
         "commit": "030d81974cb47826091a5c9e5c7793ed6384eb08",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17345,7 +17340,7 @@
         "via": "subject",
         "merged_at": "2026-10-30T10:41:11Z",
         "merges": 7,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "8a58a4ad8176b7f85bc6c406f4080fd7234de3e1",
@@ -17353,12 +17348,12 @@
         "via": "subject",
         "merged_at": "2026-11-27T08:06:03Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17377,12 +17372,12 @@
         "via": "subject",
         "merged_at": "2026-10-28T23:17:09Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17402,7 +17397,7 @@
         "via": "subject",
         "merged_at": "2026-10-30T06:55:02Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17421,12 +17416,12 @@
         "via": "subject",
         "merged_at": "2026-10-29T01:26:30Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17447,7 +17442,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-10T01:55:18Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "edce8d2e77b80a92a5322d7043da309613071236",
@@ -17455,12 +17450,12 @@
         "via": "subject",
         "merged_at": "2026-11-09T21:19:16Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.2",
         "commit": "d34f159439fbe7e8715408aa5dc72f3e194fe457",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17492,12 +17487,12 @@
         "via": "slug",
         "merged_at": "2026-11-28T05:57:08Z",
         "merges": 7,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.4.0",
         "commit": "a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17541,12 +17536,12 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-28T05:35:05Z",
         "merges": 5,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.4.0",
         "commit": "a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17565,12 +17560,12 @@
         "via": "subject",
         "merged_at": "2026-11-01T04:11:43Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17614,7 +17609,7 @@
         "via": "subject",
         "merged_at": "2026-10-29T07:32:26Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17645,12 +17640,12 @@
         "via": "subject",
         "merged_at": "2026-10-30T12:33:14Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17718,7 +17713,7 @@
         "via": "subject",
         "merged_at": "2026-11-25T09:18:39Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17798,7 +17793,7 @@
         "via": "subject",
         "merged_at": "2026-10-30T06:55:02Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17818,7 +17813,7 @@
         "via": "subject",
         "merged_at": "2026-10-29T02:52:05Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17837,12 +17832,12 @@
         "via": "subject",
         "merged_at": "2026-10-29T04:23:18Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17933,12 +17928,12 @@
         "via": "subject",
         "merged_at": "2026-10-30T05:34:34Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17958,7 +17953,7 @@
         "via": "subject",
         "merged_at": "2026-10-29T05:43:31Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -17989,12 +17984,12 @@
         "via": "subject",
         "merged_at": "2026-10-29T18:21:39Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -18014,12 +18009,12 @@
         "via": "title_or_branch",
         "merged_at": "2026-10-30T13:22:11Z",
         "merges": 9,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -18038,7 +18033,7 @@
         "via": "subject",
         "merged_at": "2026-10-29T13:00:07Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "065589cffd43ea791c300bedb9ca9b10c780ba31",
@@ -18046,12 +18041,12 @@
         "via": "subject",
         "merged_at": "2026-10-29T10:02:35Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -18070,12 +18065,12 @@
         "via": "subject",
         "merged_at": "2026-10-29T20:39:03Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -18093,7 +18088,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-30T21:32:23Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "58303c19af1d854205d49d7b8aed8bdbdf436889",
@@ -18101,7 +18096,7 @@
         "via": "subject",
         "merged_at": "2026-10-29T22:55:25Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -18133,7 +18128,7 @@
         "via": "subject",
         "merged_at": "2026-10-29T23:25:54Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -18177,7 +18172,7 @@
         "via": "subject",
         "merged_at": "2026-11-29T09:34:22Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -18209,7 +18204,7 @@
         "via": "subject",
         "merged_at": "2026-10-29T23:25:54Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -18229,7 +18224,7 @@
         "via": "subject",
         "merged_at": "2026-10-29T22:55:25Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -18249,7 +18244,7 @@
         "via": "subject",
         "merged_at": "2026-10-30T13:44:08Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -18341,7 +18336,7 @@
         "via": "subject",
         "merged_at": "2026-10-30T05:42:53Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -18360,12 +18355,12 @@
         "via": "subject",
         "merged_at": "2026-10-30T11:45:00Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -18384,12 +18379,12 @@
         "via": "subject",
         "merged_at": "2026-10-30T11:45:00Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -18421,7 +18416,7 @@
         "via": "subject",
         "merged_at": "2026-10-30T12:08:12Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -18489,7 +18484,7 @@
         "via": "subject",
         "merged_at": "2026-11-15T20:11:38Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -18521,7 +18516,7 @@
         "via": "subject",
         "merged_at": "2026-10-30T12:08:12Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -18672,12 +18667,12 @@
         "via": "subject",
         "merged_at": "2026-11-17T09:30:39Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.2.0",
         "commit": "d02c59d447c2cc147eb5357ad4b2396ac54ffff8",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -18828,7 +18823,7 @@
         "via": "subject",
         "merged_at": "2026-10-30T19:07:23Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "ea19701d9cd66af6d786ca338ed29eeb10c0348d",
@@ -18836,12 +18831,12 @@
         "via": "subject",
         "merged_at": "2026-10-30T13:06:01Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -18861,7 +18856,7 @@
         "via": "subject",
         "merged_at": "2026-11-23T00:27:50Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -18879,7 +18874,7 @@
         "via": "slug",
         "merged_at": "2026-12-01T05:31:54Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -18911,7 +18906,7 @@
         "via": "subject",
         "merged_at": "2026-10-30T14:13:35Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -18931,7 +18926,7 @@
         "via": "subject",
         "merged_at": "2026-10-30T19:21:20Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -18948,7 +18943,7 @@
         "via": "subject",
         "merged_at": "2026-11-29T11:31:00Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "0b013e59bcb1f32bb689a6caa51e08390b910e03",
@@ -18956,7 +18951,7 @@
         "via": "subject",
         "merged_at": "2026-11-26T15:43:03Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -18975,7 +18970,7 @@
         "via": "subject",
         "merged_at": "2026-11-01T03:17:10Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "a4aac8475287d54de3846b150b11d89ad311e320",
@@ -18983,12 +18978,12 @@
         "via": "subject",
         "merged_at": "2026-11-01T05:11:43Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19007,12 +19002,12 @@
         "via": "subject",
         "merged_at": "2026-11-01T08:27:16Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.0-alpha.10",
         "commit": "64d28e2d9c5065d72412616935e78211b24c0c73",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19031,12 +19026,12 @@
         "via": "subject",
         "merged_at": "2026-11-07T00:37:04Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.1",
         "commit": "426e98551fffde8613b77faedcd05de14f191317",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19055,7 +19050,7 @@
         "via": "subject",
         "merged_at": "2026-11-06T23:50:52Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "1e7138af8de0e9efc70921257028e95533c17c66",
@@ -19063,12 +19058,12 @@
         "via": "subject",
         "merged_at": "2026-11-30T20:05:57Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.1",
         "commit": "426e98551fffde8613b77faedcd05de14f191317",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19102,7 +19097,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-08T21:28:29Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19124,7 +19119,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-08T21:28:29Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19144,7 +19139,7 @@
         "via": "subject",
         "merged_at": "2026-12-01T06:43:07Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19309,12 +19304,12 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-14T21:20:07Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.1.0",
         "commit": "5bc2ddb10ccc5f2e5528e03c08b0af8ed4e26a9e",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19335,12 +19330,12 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-15T00:13:57Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.1.0",
         "commit": "5bc2ddb10ccc5f2e5528e03c08b0af8ed4e26a9e",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19361,7 +19356,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-10T12:10:17Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "cb86f6825a55f638dc5da00309dc15cfb6e852c3",
@@ -19369,12 +19364,12 @@
         "via": "subject",
         "merged_at": "2026-11-10T08:37:17Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.2",
         "commit": "d34f159439fbe7e8715408aa5dc72f3e194fe457",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19394,7 +19389,7 @@
         "via": "subject",
         "merged_at": "2026-11-10T07:40:12Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19414,7 +19409,7 @@
         "via": "subject",
         "merged_at": "2026-11-15T23:08:35Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19435,7 +19430,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-15T03:47:13Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "9c377c8886a6ba282f6c1c3acd1dcce5dc5ac4c9",
@@ -19443,12 +19438,12 @@
         "via": "subject",
         "merged_at": "2026-11-11T15:45:47Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.1.0",
         "commit": "5bc2ddb10ccc5f2e5528e03c08b0af8ed4e26a9e",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19469,7 +19464,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-11T05:13:05Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "4fb66e5547310f089c1633eac5ad473135c21c05",
@@ -19477,12 +19472,12 @@
         "via": "subject",
         "merged_at": "2026-11-11T02:30:09Z",
         "merges": 4,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.2",
         "commit": "d34f159439fbe7e8715408aa5dc72f3e194fe457",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19501,7 +19496,7 @@
         "via": "subject",
         "merged_at": "2026-11-10T19:20:19Z",
         "merges": 5,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "1e7138af8de0e9efc70921257028e95533c17c66",
@@ -19509,12 +19504,12 @@
         "via": "subject",
         "merged_at": "2026-11-30T20:05:57Z",
         "merges": 8,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.2",
         "commit": "d34f159439fbe7e8715408aa5dc72f3e194fe457",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19535,7 +19530,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-11T01:58:20Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "49c234ae02d1e86ae34a74a095ace4f387ff55aa",
@@ -19543,12 +19538,12 @@
         "via": "subject",
         "merged_at": "2026-11-10T22:25:10Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.0.2",
         "commit": "d34f159439fbe7e8715408aa5dc72f3e194fe457",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19569,7 +19564,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-15T08:50:10Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "eaa849ded32654155e986f4bb5c6af6e5a3dc6c7",
@@ -19577,12 +19572,12 @@
         "via": "subject",
         "merged_at": "2026-11-11T23:02:16Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.1.0",
         "commit": "5bc2ddb10ccc5f2e5528e03c08b0af8ed4e26a9e",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19603,7 +19598,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-14T18:22:24Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "790f8eff04553364e9786bb9c260dcb4e2c3e43a",
@@ -19611,12 +19606,12 @@
         "via": "subject",
         "merged_at": "2026-11-12T06:09:37Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.1.0",
         "commit": "5bc2ddb10ccc5f2e5528e03c08b0af8ed4e26a9e",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19684,7 +19679,7 @@
         "via": "subject",
         "merged_at": "2026-11-12T07:22:46Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19752,7 +19747,7 @@
         "via": "subject",
         "merged_at": "2026-11-12T07:13:58Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19773,7 +19768,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-14T18:22:24Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "790f8eff04553364e9786bb9c260dcb4e2c3e43a",
@@ -19781,12 +19776,12 @@
         "via": "subject",
         "merged_at": "2026-11-12T06:09:37Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.1.0",
         "commit": "5bc2ddb10ccc5f2e5528e03c08b0af8ed4e26a9e",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19807,7 +19802,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-13T00:33:43Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "e33ec2f58b70ee2246df2587152c49dbe95aa8cd",
@@ -19815,12 +19810,12 @@
         "via": "subject",
         "merged_at": "2026-11-12T18:34:56Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.1.0",
         "commit": "5bc2ddb10ccc5f2e5528e03c08b0af8ed4e26a9e",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19841,7 +19836,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-15T16:21:06Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "015473dabbb5ecfd385d20a754f4388bed41d30b",
@@ -19849,12 +19844,12 @@
         "via": "subject",
         "merged_at": "2026-11-15T10:18:12Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.1.0",
         "commit": "5bc2ddb10ccc5f2e5528e03c08b0af8ed4e26a9e",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19876,7 +19871,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-15T22:53:29Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19897,7 +19892,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-25T03:17:05Z",
         "merges": 6,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "95bf064c1ef8afca879060bc6522925261a43e74",
@@ -19907,12 +19902,12 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-15T22:53:29Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.3.0",
         "commit": "030d81974cb47826091a5c9e5c7793ed6384eb08",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19933,7 +19928,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-17T08:12:21Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19954,7 +19949,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-17T08:43:29Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -19975,7 +19970,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-16T20:35:23Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "e17b98a56a4d78759988790d8fe218f937e4a4e3",
@@ -19983,12 +19978,12 @@
         "via": "subject",
         "merged_at": "2026-11-15T20:11:38Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.1.0",
         "commit": "5bc2ddb10ccc5f2e5528e03c08b0af8ed4e26a9e",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20009,7 +20004,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-17T08:43:29Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20028,7 +20023,7 @@
         "via": "subject",
         "merged_at": "2026-11-15T21:35:50Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "7b99967e8107f6522cc9d61cf5385e2e44597935",
@@ -20036,12 +20031,12 @@
         "via": "subject",
         "merged_at": "2026-11-15T20:35:44Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.1.0",
         "commit": "5bc2ddb10ccc5f2e5528e03c08b0af8ed4e26a9e",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20063,7 +20058,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-16T07:42:30Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20084,7 +20079,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-17T08:28:50Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20106,7 +20101,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-16T23:05:50Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20128,7 +20123,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-16T09:41:08Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20146,7 +20141,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-29T10:23:25Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20168,7 +20163,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-16T09:41:08Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20190,7 +20185,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-16T09:41:08Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20212,7 +20207,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-16T09:41:08Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20231,12 +20226,12 @@
         "via": "subject",
         "merged_at": "2026-11-15T23:06:10Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.1.0",
         "commit": "5bc2ddb10ccc5f2e5528e03c08b0af8ed4e26a9e",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20257,7 +20252,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-17T08:43:29Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20278,12 +20273,12 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-17T19:41:34Z",
         "merges": 5,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.1.0",
         "commit": "5bc2ddb10ccc5f2e5528e03c08b0af8ed4e26a9e",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20304,7 +20299,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-17T19:41:34Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "54edbb51ac6e92188a86ba2aba3952ca996c7254",
@@ -20313,12 +20308,12 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-17T13:17:42Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.1.0",
         "commit": "5bc2ddb10ccc5f2e5528e03c08b0af8ed4e26a9e",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20338,7 +20333,7 @@
         "via": "subject",
         "merged_at": "2026-11-17T08:49:07Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20360,7 +20355,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-19T02:54:59Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20382,7 +20377,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-19T02:54:59Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20403,7 +20398,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-26T13:42:02Z",
         "merges": 5,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "5befc37a4c737850fb7b4f9c6773468e2fe54063",
@@ -20411,12 +20406,12 @@
         "via": "subject",
         "merged_at": "2026-11-28T05:45:27Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.3.0",
         "commit": "030d81974cb47826091a5c9e5c7793ed6384eb08",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20434,7 +20429,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-29T10:32:06Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20455,12 +20450,12 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-22T04:23:11Z",
         "merges": 7,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.2.0",
         "commit": "d02c59d447c2cc147eb5357ad4b2396ac54ffff8",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20481,7 +20476,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-25T03:17:05Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "e21b7cdf4fe3fa420d5efa3aa3147d735a9d1486",
@@ -20489,12 +20484,12 @@
         "via": "subject",
         "merged_at": "2026-11-23T00:13:49Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.3.0",
         "commit": "030d81974cb47826091a5c9e5c7793ed6384eb08",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20526,7 +20521,7 @@
         "via": "subject",
         "merged_at": "2026-11-23T00:13:49Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20547,7 +20542,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-25T03:17:05Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "e21b7cdf4fe3fa420d5efa3aa3147d735a9d1486",
@@ -20555,12 +20550,12 @@
         "via": "subject",
         "merged_at": "2026-11-23T00:13:49Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.3.0",
         "commit": "030d81974cb47826091a5c9e5c7793ed6384eb08",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20580,7 +20575,7 @@
         "via": "subject",
         "merged_at": "2026-11-26T16:55:00Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20708,7 +20703,7 @@
         "via": "subject",
         "merged_at": "2026-11-26T16:55:00Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20728,7 +20723,7 @@
         "via": "subject",
         "merged_at": "2026-11-29T09:34:22Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20749,7 +20744,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-23T00:13:52Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "43f9ddbf860f5944602a11a24e0b43d40955bef3",
@@ -20757,12 +20752,12 @@
         "via": "subject",
         "merged_at": "2026-11-22T18:37:51Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.3.0",
         "commit": "030d81974cb47826091a5c9e5c7793ed6384eb08",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20783,7 +20778,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-29T10:43:40Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20839,7 +20834,7 @@
         "via": "subject",
         "merged_at": "2026-11-26T17:27:13Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20860,7 +20855,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-29T10:43:40Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20879,7 +20874,7 @@
         "via": "subject",
         "merged_at": "2026-11-25T03:21:52Z",
         "merges": 5,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "b6ac92742e586ee53f896fccc4ffb5940f63370a",
@@ -20887,12 +20882,12 @@
         "via": "subject",
         "merged_at": "2026-11-25T11:05:23Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.3.0",
         "commit": "030d81974cb47826091a5c9e5c7793ed6384eb08",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20911,7 +20906,7 @@
         "via": "subject",
         "merged_at": "2026-11-25T08:30:51Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "b6ac92742e586ee53f896fccc4ffb5940f63370a",
@@ -20919,12 +20914,12 @@
         "via": "subject",
         "merged_at": "2026-11-25T11:05:23Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.3.0",
         "commit": "030d81974cb47826091a5c9e5c7793ed6384eb08",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20944,7 +20939,7 @@
         "via": "subject",
         "merged_at": "2026-11-25T04:02:44Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -20964,7 +20959,7 @@
         "via": "slug",
         "merged_at": "2026-11-27T07:59:26Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "5befc37a4c737850fb7b4f9c6773468e2fe54063",
@@ -20972,12 +20967,12 @@
         "via": "subject",
         "merged_at": "2026-11-28T05:45:27Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.3.0",
         "commit": "030d81974cb47826091a5c9e5c7793ed6384eb08",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21069,7 +21064,7 @@
         "via": "subject",
         "merged_at": "2026-11-25T05:45:14Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21089,7 +21084,7 @@
         "via": "subject",
         "merged_at": "2026-11-25T10:24:23Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21109,7 +21104,7 @@
         "via": "subject",
         "merged_at": "2026-11-25T10:24:23Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21129,7 +21124,7 @@
         "via": "subject",
         "merged_at": "2026-11-25T10:24:23Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21161,7 +21156,7 @@
         "via": "subject",
         "merged_at": "2026-11-26T14:10:54Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21181,7 +21176,7 @@
         "via": "subject",
         "merged_at": "2026-11-25T10:14:35Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21357,7 +21352,7 @@
         "via": "subject",
         "merged_at": "2026-11-25T10:14:35Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21377,7 +21372,7 @@
         "via": "subject",
         "merged_at": "2026-11-25T11:11:22Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21397,7 +21392,7 @@
         "via": "subject",
         "merged_at": "2026-11-25T11:11:22Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21417,7 +21412,7 @@
         "via": "subject",
         "merged_at": "2026-11-25T11:11:22Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21437,7 +21432,7 @@
         "via": "subject",
         "merged_at": "2026-11-25T11:11:22Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21457,7 +21452,7 @@
         "via": "subject",
         "merged_at": "2026-11-25T11:11:22Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21477,7 +21472,7 @@
         "via": "subject",
         "merged_at": "2026-11-25T11:11:22Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21496,7 +21491,7 @@
         "via": "subject",
         "merged_at": "2026-11-26T17:13:00Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "5befc37a4c737850fb7b4f9c6773468e2fe54063",
@@ -21504,12 +21499,12 @@
         "via": "subject",
         "merged_at": "2026-11-28T05:45:27Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "released": {
         "tag": "v1.3.0",
         "commit": "030d81974cb47826091a5c9e5c7793ed6384eb08",
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21529,7 +21524,7 @@
         "via": "subject",
         "merged_at": "2026-12-01T07:12:39Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21549,7 +21544,7 @@
         "via": "subject",
         "merged_at": "2026-12-01T07:12:39Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21593,7 +21588,7 @@
         "via": "subject",
         "merged_at": "2026-11-29T07:53:36Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21635,7 +21630,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-12-01T04:50:46Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "1b62ded3f34ebd43cea74181af52792b3ec58299",
@@ -21644,7 +21639,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-12-01T06:34:12Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21688,7 +21683,7 @@
         "via": "subject",
         "merged_at": "2026-11-29T07:53:36Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21720,7 +21715,7 @@
         "via": "subject",
         "merged_at": "2026-12-01T07:12:39Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21740,7 +21735,7 @@
         "via": "subject",
         "merged_at": "2026-12-01T06:43:07Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21760,7 +21755,7 @@
         "via": "subject",
         "merged_at": "2026-12-01T06:43:07Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21792,7 +21787,7 @@
         "via": "subject",
         "merged_at": "2026-12-01T06:43:07Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21812,7 +21807,7 @@
         "via": "subject",
         "merged_at": "2026-12-01T06:43:07Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21832,7 +21827,7 @@
         "via": "subject",
         "merged_at": "2026-12-01T06:43:07Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21864,7 +21859,7 @@
         "via": "subject",
         "merged_at": "2026-12-01T06:43:07Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21908,7 +21903,7 @@
         "via": "subject",
         "merged_at": "2026-12-01T06:43:07Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21928,7 +21923,7 @@
         "via": "subject",
         "merged_at": "2026-11-29T08:15:56Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21946,7 +21941,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-12-01T05:56:49Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21966,7 +21961,7 @@
         "via": "subject",
         "merged_at": "2026-11-29T09:34:22Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -21998,7 +21993,7 @@
         "via": "subject",
         "merged_at": "2026-12-01T06:43:07Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -22016,7 +22011,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-30T21:32:39Z",
         "merges": 5,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       },
       "planned": {
         "commit": "cd8f5324796fc762a0420577eddf405883a29079",
@@ -22024,7 +22019,7 @@
         "via": "subject",
         "merged_at": "2026-11-30T19:46:11Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -22093,7 +22088,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-30T21:23:54Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -22111,7 +22106,7 @@
         "via": "title_or_branch",
         "merged_at": "2026-11-30T22:48:50Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -22263,7 +22258,7 @@
         "via": "subject",
         "merged_at": "2026-11-30T20:05:57Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -22283,7 +22278,7 @@
         "via": "subject",
         "merged_at": "2026-12-01T04:27:47Z",
         "merges": 2,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -22327,7 +22322,7 @@
         "via": "subject",
         "merged_at": "2026-12-01T04:27:47Z",
         "merges": 3,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -22347,7 +22342,7 @@
         "via": "subject",
         "merged_at": "2026-11-30T22:58:17Z",
         "merges": 1,
-        "observed_at": "2026-12-02T08:07:23Z"
+        "observed_at": "2026-12-03T07:45:12Z"
       }
     },
     {
@@ -22355,12 +22350,19 @@
       "title": "A public hub signs nothing a stranger wrote, and holds a bounded number of strangers' sessions",
       "milestone": "an-authorised-node-connects-from-anywhere",
       "status": "READY",
-      "stage": "none",
-      "settled": false,
-      "unread": [
-        "branches",
-        "forge"
-      ]
+      "stage": "merged",
+      "settled": true,
+      "unread": [],
+      "merged": {
+        "commit": "97d6d97a26c185e312a0fc13cd2e4b5c8d93ee53",
+        "pull_request": 3347,
+        "branch": "fix/I4927-a-hub-signs-nothing-a-stranger-wrote",
+        "title": "fix(mesh): a public hub signs nothing a stranger wrote (I4927)",
+        "via": "title_or_branch",
+        "merged_at": "2026-12-02T18:49:57Z",
+        "merges": 4,
+        "observed_at": "2026-12-03T07:45:12Z"
+      }
     },
     {
       "issue": "I4929",
@@ -22372,7 +22374,17 @@
       "unread": [
         "branches",
         "forge"
-      ]
+      ],
+      "planned": {
+        "commit": "c3906241b2f3eb2c663a8c1747a85d62f84381f3",
+        "pull_request": 3343,
+        "branch": "plan/mothership-tracked-limits",
+        "title": "chore(plan): track the hosted hub's remaining limits (I4929 I4931 I4933 I4934 I4935 I4936)",
+        "via": "title_or_branch",
+        "merged_at": "2026-12-02T22:14:03Z",
+        "merges": 2,
+        "observed_at": "2026-12-03T07:45:12Z"
+      }
     },
     {
       "issue": "I4931",
@@ -22384,7 +22396,17 @@
       "unread": [
         "branches",
         "forge"
-      ]
+      ],
+      "planned": {
+        "commit": "c3906241b2f3eb2c663a8c1747a85d62f84381f3",
+        "pull_request": 3343,
+        "branch": "plan/mothership-tracked-limits",
+        "title": "chore(plan): track the hosted hub's remaining limits (I4929 I4931 I4933 I4934 I4935 I4936)",
+        "via": "title_or_branch",
+        "merged_at": "2026-12-02T22:14:03Z",
+        "merges": 2,
+        "observed_at": "2026-12-03T07:45:12Z"
+      }
     },
     {
       "issue": "I4933",
@@ -22396,7 +22418,17 @@
       "unread": [
         "branches",
         "forge"
-      ]
+      ],
+      "planned": {
+        "commit": "c3906241b2f3eb2c663a8c1747a85d62f84381f3",
+        "pull_request": 3343,
+        "branch": "plan/mothership-tracked-limits",
+        "title": "chore(plan): track the hosted hub's remaining limits (I4929 I4931 I4933 I4934 I4935 I4936)",
+        "via": "title_or_branch",
+        "merged_at": "2026-12-02T22:14:03Z",
+        "merges": 2,
+        "observed_at": "2026-12-03T07:45:12Z"
+      }
     },
     {
       "issue": "I4934",
@@ -22408,7 +22440,17 @@
       "unread": [
         "branches",
         "forge"
-      ]
+      ],
+      "planned": {
+        "commit": "c3906241b2f3eb2c663a8c1747a85d62f84381f3",
+        "pull_request": 3343,
+        "branch": "plan/mothership-tracked-limits",
+        "title": "chore(plan): track the hosted hub's remaining limits (I4929 I4931 I4933 I4934 I4935 I4936)",
+        "via": "title_or_branch",
+        "merged_at": "2026-12-02T22:14:03Z",
+        "merges": 2,
+        "observed_at": "2026-12-03T07:45:12Z"
+      }
     },
     {
       "issue": "I4935",
@@ -22420,7 +22462,17 @@
       "unread": [
         "branches",
         "forge"
-      ]
+      ],
+      "planned": {
+        "commit": "c3906241b2f3eb2c663a8c1747a85d62f84381f3",
+        "pull_request": 3343,
+        "branch": "plan/mothership-tracked-limits",
+        "title": "chore(plan): track the hosted hub's remaining limits (I4929 I4931 I4933 I4934 I4935 I4936)",
+        "via": "title_or_branch",
+        "merged_at": "2026-12-02T22:14:03Z",
+        "merges": 2,
+        "observed_at": "2026-12-03T07:45:12Z"
+      }
     },
     {
       "issue": "I4936",
@@ -22432,7 +22484,17 @@
       "unread": [
         "branches",
         "forge"
-      ]
+      ],
+      "planned": {
+        "commit": "c3906241b2f3eb2c663a8c1747a85d62f84381f3",
+        "pull_request": 3343,
+        "branch": "plan/mothership-tracked-limits",
+        "title": "chore(plan): track the hosted hub's remaining limits (I4929 I4931 I4933 I4934 I4935 I4936)",
+        "via": "title_or_branch",
+        "merged_at": "2026-12-02T22:14:03Z",
+        "merges": 2,
+        "observed_at": "2026-12-03T07:45:12Z"
+      }
     }
   ]
 }
