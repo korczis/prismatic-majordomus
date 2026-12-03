@@ -94,20 +94,91 @@ static TAKEN_SEEDS: std::sync::Mutex<std::collections::BTreeMap<String, String>>
 
 /// The node seed the environment variable `name` holds, taken out of the process environment
 /// the first time it is read and held in memory from then on, so that no child process this
-/// one spawns — git, tailscale, a hook — inherits it (I4935). Every later call answers the
-/// held value; an unset variable is read again, because nothing was taken.
+/// one spawns — git, tailscale, a hook — inherits it (I4935). The variable's bytes are
+/// overwritten where they lie before it is removed, so the environment block the process was
+/// started with (`/proc/<pid>/environ`, `ps eww`) no longer shows its name or its value either.
+/// Every later call answers the held value; an unset variable is read again, because nothing
+/// was taken. A value that is not text is taken all the same and held as read, so that it is
+/// refused as a malformed seed rather than left behind.
 ///
-/// `serve` calls this before it starts any thread or child, where removing a variable is
-/// sound.
+/// `serve` calls this before it starts any thread or child, where rewriting the environment
+/// is sound.
 pub fn take_node_seed(name: &str) -> Option<String> {
     let mut taken = TAKEN_SEEDS.lock().unwrap_or_else(|e| e.into_inner());
     if let Some(seed) = taken.get(name) {
         return Some(seed.clone());
     }
-    let seed = std::env::var(name).ok()?;
-    std::env::remove_var(name);
+    let seed = std::env::var_os(name)?.to_string_lossy().into_owned();
+    scrub_environment_entry(name);
     taken.insert(name.to_string(), seed.clone());
     Some(seed)
+}
+
+/// Every seed [`take_node_seed`] holds, by the name of the variable it was taken from: what
+/// the environment no longer shows and a publication must still refuse to carry.
+pub fn taken_seeds() -> Vec<(String, String)> {
+    TAKEN_SEEDS
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .iter()
+        .map(|(name, seed)| (name.clone(), seed.clone()))
+        .collect()
+}
+
+/// The name an environment entry is renamed to once its bytes are overwritten, before it is
+/// removed: a variable nobody reads.
+const SCRUBBED: &str = "MAJORDOMUS_SCRUBBED";
+
+/// Overwrite in place the entry `name=value` of the process environment, then remove it. The
+/// entry is rewritten as `MAJORDOMUS_SCRUBBED=---…` of the same length, so that the bytes the
+/// process was started with no longer hold the name or the value, and that rewritten entry is
+/// then removed by its new name: no pointer is used after the C library may have released
+/// it. An entry too short to hold the new name is overwritten with dashes behind its `=`
+/// alone and removed by its own name.
+fn scrub_environment_entry(name: &str) {
+    // a name holding a NUL is one no variable has: the empty key, which `getenv` never finds
+    let key = std::ffi::CString::new(name).unwrap_or_default();
+    // SAFETY: `getenv` answers a pointer to the value of the entry `name=value` inside the
+    // environment block, or null. The entry starts `name.len() + 1` bytes before it, and the
+    // whole entry is `name.len() + 1 + strlen(value)` writable bytes: the block the kernel
+    // laid out at exec, or what `setenv` allocated. Its length is kept, so the block stays a
+    // valid sequence of NUL-terminated strings. `serve` calls this before any thread starts,
+    // so nothing reads the environment while it is rewritten.
+    unsafe {
+        let value = libc::getenv(key.as_ptr());
+        if value.is_null() {
+            return;
+        }
+        let entry = value.sub(name.len() + 1).cast::<u8>();
+        let length = name.len() + 1 + libc::strlen(value);
+        let renamed = format!("{SCRUBBED}=");
+        if length > renamed.len() {
+            for (i, byte) in renamed
+                .bytes()
+                .chain(std::iter::repeat(b'-'))
+                .take(length)
+                .enumerate()
+            {
+                std::ptr::write_volatile(entry.add(i), byte);
+            }
+            std::env::remove_var(SCRUBBED);
+        } else {
+            for i in name.len() + 1..length {
+                std::ptr::write_volatile(entry.add(i), b'-');
+            }
+            std::env::remove_var(name);
+        }
+    }
+}
+
+/// Forbid every other process of this user to read this one: its environment block, its
+/// memory, a core dump of it. A hub calls it once its seed is taken (I4935).
+pub fn forbid_inspection() {
+    #[cfg(target_os = "linux")]
+    // SAFETY: PR_SET_DUMPABLE takes an integer and touches no memory of this process.
+    unsafe {
+        libc::prctl(libc::PR_SET_DUMPABLE, 0, 0, 0, 0);
+    }
 }
 
 /// Where peers can reach a server bound at `bound`: the URL a hosted hub advertises, else the
@@ -845,7 +916,34 @@ mod tests {
             "held in memory for the next activation"
         );
         let child = std::process::Command::new("env").output().unwrap();
-        assert!(!String::from_utf8_lossy(&child.stdout).contains(&seed));
+        let inherited = String::from_utf8_lossy(&child.stdout).into_owned();
+        assert!(!inherited.contains(&seed));
+        assert!(!inherited.contains(var));
+        assert!(taken_seeds().contains(&(var.to_string(), seed.clone())));
+    }
+
+    /// A seed too short to hold the renamed entry, and one that is not text, are taken all
+    /// the same and leave the environment (I4935).
+    #[test]
+    fn a_short_or_binary_seed_leaves_the_environment_too() {
+        // shorter than the renamed entry: `T4935SEED=x`
+        let short = "T4935SEED";
+        std::env::set_var(short, "x");
+        assert_eq!(take_node_seed(short).as_deref(), Some("x"));
+        assert!(std::env::var_os(short).is_none());
+        #[cfg(unix)]
+        {
+            use std::os::unix::ffi::OsStrExt;
+            let binary = "MAJORDOMUS_TEST_I4935_BINARY_SEED";
+            std::env::set_var(binary, std::ffi::OsStr::from_bytes(b"\xff\xfe0a0a0a0a"));
+            assert!(take_node_seed(binary).is_some());
+            assert!(
+                std::env::var_os(binary).is_none(),
+                "a value that is not text is taken"
+            );
+        }
+        let nul = "MAJORDOMUS_TEST\0I4935";
+        assert_eq!(take_node_seed(nul), None, "a name no variable can have");
     }
 
     /// A hosted hub whose seed variable is unset activates no mesh: `mesh.status` says why,

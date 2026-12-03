@@ -90748,13 +90748,14 @@
         "apps/majordomus-cli/src/shared.rs",
         "apps/majordomus-cli/src/continuity/local.rs",
         "apps/majordomus-cli/src/commands/serve.rs",
+        "apps/majordomus-cli/src/continuity/record.rs",
         "apps/majordomus-cli/tests/seed_environment.rs",
         ".ai/repo/project/issues/I4935.yaml"
       ],
       "non_scope": [],
       "objective": "The node seed named by --node-seed-env is read once before any thread starts and removed from the process environment, every subprocess the server spawns (git, tailscale, hooks) is started without it, and the secret-environment classifier names *_SEED variables so that no diagnostic lists one.",
       "why": "Read-only audit of 2026-12-01 (Mothership campaign, session 9c610518) of the executable the Gigalixir hub runs: the seed is read with std::env::var (shared.rs) and never removed, so git spawned by project_board and the tailscale probe inherit it; continuity/local.rs secret_environment does not list SEED.",
-      "current_state": "shared.rs reads the variable and leaves it set; continuity/local.rs secret list lacks SEED. The scope adds commands/serve.rs because the seed must be taken as serve's first statement, before repository discovery spawns git and before any thread starts, which only serve's run can do.",
+      "current_state": "shared.rs reads the variable and leaves it set; continuity/local.rs secret list lacks SEED. The scope adds commands/serve.rs because the seed must be taken as serve's first statement, before repository discovery spawns git and before any thread starts, which only serve's run can do. It adds continuity/record.rs because the review of PR #3423 asked that a refusal name the secret variable, so the secret environment is passed by name and value.",
       "desired_state": "A test starts the hosted identity, spawns a child through the server's own spawn helper and reads its environment: no seed; the classifier marks MAJORDOMUS_MESH_NODE_SEED secret.",
       "acceptance_criteria": [
         "No child process of a hub sees its seed",

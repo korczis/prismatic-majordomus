@@ -75,6 +75,7 @@ pub fn run(args: ServeArgs) -> Result<u8> {
     // git and before any thread starts, so that no child of this process inherits it (I4935)
     if let Some(name) = args.node_seed_env.as_deref() {
         let _ = crate::shared::take_node_seed(name);
+        crate::shared::forbid_inspection();
     }
     let repo = discover(&args.repo)?;
     let layer = layer_args(&args.repo)?;

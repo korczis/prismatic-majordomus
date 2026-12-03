@@ -73,6 +73,22 @@ fn path_with(first: &Path) -> String {
         .into_owned()
 }
 
+/// The environment block process `pid` was started with, as another process reads it: empty
+/// when the system refuses to show it, which a hub that forbids inspection may.
+fn environment_block(pid: u32) -> String {
+    if cfg!(target_os = "linux") {
+        std::fs::read(format!("/proc/{pid}/environ"))
+            .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+            .unwrap_or_default()
+    } else {
+        let out = Command::new("ps")
+            .args(["eww", "-p", &pid.to_string()])
+            .output()
+            .unwrap();
+        String::from_utf8_lossy(&out.stdout).into_owned()
+    }
+}
+
 /// A hub started with its seed in the environment activates the mesh as that seed's node,
 /// and none of the git processes it spawns is given the variable or the seed's value.
 #[test]
@@ -141,6 +157,18 @@ fn seed_not_inherited() {
     assert_eq!(mesh["identity"]["public_key"].as_str(), Some(key.as_str()));
     // the board spawns git as well: ask for it, so that a child of a request is recorded too
     let _ = s.request("GET", "/api/v1/peers", None);
+    // nor does the environment block the hub was started with still show it: what
+    // `/proc/<pid>/environ` and `ps eww` read, and what any process of the user, a child of
+    // the hub among them, could read until the seed was overwritten where it lay
+    let started_with = environment_block(s.child.id());
+    assert!(
+        !started_with.contains(VAR),
+        "the hub's own environment block names {VAR}"
+    );
+    assert!(
+        !started_with.contains(&seed),
+        "the hub's own environment block holds the seed"
+    );
     drop(s);
 
     let children = recorded(&log);
@@ -193,6 +221,7 @@ fn a_handover_carrying_the_seed_is_not_published() {
     let err = String::from_utf8_lossy(&refused.stderr);
     assert_ne!(refused.status.code(), Some(0), "{err}");
     assert!(err.contains("the handover is not published"), "{err}");
+    assert!(err.contains(VAR), "the refusal names the variable: {err}");
     assert!(!err.contains(&seed), "the refusal does not repeat the seed");
 
     let published = publish("MAJORDOMUS_TEST_PLAIN_VALUE");
