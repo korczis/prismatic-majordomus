@@ -61,11 +61,11 @@ pub(crate) fn resolve(root: &Path, name: &str) -> Result<Source, String> {
         .canonicalize()
         .map_err(|e| format!("{relative} cannot be read: {e}"))?;
     // the scripts directory exists, or the file in it could not have been canonicalised
-    let scripts = root
+    let inside = root
         .join(SCRIPTS)
         .canonicalize()
-        .map_err(|e| format!("{SCRIPTS} cannot be read: {e}"))?;
-    if !path.starts_with(&scripts) {
+        .is_ok_and(|scripts| path.starts_with(scripts));
+    if !inside {
         return Err(format!(
             "{relative} is a link to {}, outside {SCRIPTS}",
             path.display()

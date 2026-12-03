@@ -104,14 +104,12 @@ impl At {
 
 impl std::fmt::Display for At {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(&self.file)?;
-        if let Some(line) = self.line {
-            write!(f, ":{line}")?;
-            if let Some(column) = self.column {
-                write!(f, ":{column}")?;
-            }
+        // a column means nothing without its line
+        match (self.line, self.column) {
+            (Some(line), Some(column)) => write!(f, "{}:{line}:{column}", self.file),
+            (Some(line), None) => write!(f, "{}:{line}", self.file),
+            (None, _) => f.write_str(&self.file),
         }
-        Ok(())
     }
 }
 
@@ -652,5 +650,6 @@ mod tests {
         assert_eq!(at(None, None), "f.rhai");
         assert_eq!(at(Some(3), None), "f.rhai:3");
         assert_eq!(at(Some(3), Some(4)), "f.rhai:3:4");
+        assert_eq!(at(None, Some(4)), "f.rhai");
     }
 }
