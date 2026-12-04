@@ -1914,6 +1914,11 @@
     },
     {
       "kind": "claim",
+      "subject": "claim:memory-benchmark-reports-only-recorded-runs",
+      "path": "/evidence/claims/memory-benchmark-reports-only-recorded-runs/"
+    },
+    {
+      "kind": "claim",
       "subject": "claim:mesh-claims-cross-runtime",
       "path": "/evidence/claims/mesh-claims-cross-runtime/"
     },
@@ -10149,6 +10154,29 @@
             "docs/MCP.md",
             "apps/majordomus-cli/src/capability/builtin/objects.rs",
             "apps/majordomus-cli/tests/http_serve.rs"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:memory-benchmark-reports-only-recorded-runs": {
+      "kind": "claim",
+      "id": "memory-benchmark-reports-only-recorded-runs",
+      "status": "guaranteed",
+      "page": "/evidence/claims/memory-benchmark-reports-only-recorded-runs/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "test": "suite:4939_the_memory_benchmark_reports_only_recorded_runs",
+          "path": "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh",
+          "category": "e2e",
+          "inputs": [
+            "docs/MEMORY-BENCHMARK.md",
+            "scripts/memory-bench.mjs",
+            "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh"
           ]
         }
       ],

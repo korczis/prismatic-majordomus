@@ -1,0 +1,7754 @@
+{
+ "schema": "memory-bench-run/v1",
+ "run_id": "20261202145158-bm25-97c19dcf",
+ "started_at": "2026-12-02T14:51:58.712Z",
+ "finished_at": "2026-12-02T14:55:28.276Z",
+ "suite": "end_to_end",
+ "scenarios": [
+  {
+   "id": "corporate",
+   "file": "end_to_end/corporate/inputs/data.yml",
+   "sha256": "b6186df82b83c56375b4e09194d0f1ef068e6eac140c2a65bd7c09f96c6a7ba8"
+  },
+  {
+   "id": "education",
+   "file": "end_to_end/education/inputs/data.yml",
+   "sha256": "f339fd6e2f82c9e2ba83fb1a344b0c0c82ab1d3c07eee5a7ad94f4cb67999920"
+  },
+  {
+   "id": "finance",
+   "file": "end_to_end/finance/inputs/data.yml",
+   "sha256": "2e3174d276a75776479761801d44644afce756dc6523978591a21d5d87215e13"
+  },
+  {
+   "id": "medical",
+   "file": "end_to_end/medical/inputs/data.yml",
+   "sha256": "a0679c81e1b7217e1796cf0276919da955ed43cf819a9f732c5032a48f6060b5"
+  }
+ ],
+ "adapter": {
+  "name": "bm25",
+  "kind": "baseline",
+  "description": "Plain-text retrieval: Okapi BM25 (k1 1.2, b 0.75) over the raw writes, top 10."
+ },
+ "llm": {
+  "transport": "claude-cli",
+  "synthesis_model": "claude-sonnet-4-6",
+  "judge_model": "claude-haiku-4-5"
+ },
+ "prompts": {
+  "judge": "1fd5d50e2e6c16e44cf825f7e35a3d1400c9f7cfa0a2ce098323ba3363b71edb",
+  "judge_schema": "3d6887fef4439906c761cd29d47b04043698aba9979ff8839a7b9e02c874e535",
+  "synthesis_system": "e8062f9188413ae0089e98238bd039ef8fc865ad877dc659e44f4e374a05f64f"
+ },
+ "fake": false,
+ "writes": [
+  {
+   "scenario": "corporate",
+   "seq": 1,
+   "latency_ms": 0.234917
+  },
+  {
+   "scenario": "corporate",
+   "seq": 2,
+   "latency_ms": 0.017334
+  },
+  {
+   "scenario": "corporate",
+   "seq": 3,
+   "latency_ms": 0.004791
+  },
+  {
+   "scenario": "corporate",
+   "seq": 4,
+   "latency_ms": 0.006291
+  },
+  {
+   "scenario": "corporate",
+   "seq": 5,
+   "latency_ms": 0.006209
+  },
+  {
+   "scenario": "corporate",
+   "seq": 6,
+   "latency_ms": 0.005792
+  },
+  {
+   "scenario": "corporate",
+   "seq": 7,
+   "latency_ms": 0.00525
+  },
+  {
+   "scenario": "corporate",
+   "seq": 8,
+   "latency_ms": 0.004458
+  },
+  {
+   "scenario": "corporate",
+   "seq": 9,
+   "latency_ms": 0.031625
+  },
+  {
+   "scenario": "corporate",
+   "seq": 10,
+   "latency_ms": 0.0035
+  },
+  {
+   "scenario": "corporate",
+   "seq": 11,
+   "latency_ms": 0.007375
+  },
+  {
+   "scenario": "education",
+   "seq": 1,
+   "latency_ms": 0.06
+  },
+  {
+   "scenario": "education",
+   "seq": 2,
+   "latency_ms": 0.010792
+  },
+  {
+   "scenario": "education",
+   "seq": 3,
+   "latency_ms": 0.012
+  },
+  {
+   "scenario": "education",
+   "seq": 4,
+   "latency_ms": 0.01
+  },
+  {
+   "scenario": "education",
+   "seq": 5,
+   "latency_ms": 0.016208
+  },
+  {
+   "scenario": "education",
+   "seq": 6,
+   "latency_ms": 0.017375
+  },
+  {
+   "scenario": "education",
+   "seq": 7,
+   "latency_ms": 0.0045
+  },
+  {
+   "scenario": "education",
+   "seq": 8,
+   "latency_ms": 0.003333
+  },
+  {
+   "scenario": "education",
+   "seq": 9,
+   "latency_ms": 0.006167
+  },
+  {
+   "scenario": "education",
+   "seq": 10,
+   "latency_ms": 0.012083
+  },
+  {
+   "scenario": "education",
+   "seq": 11,
+   "latency_ms": 0.005291
+  },
+  {
+   "scenario": "education",
+   "seq": 12,
+   "latency_ms": 0.004542
+  },
+  {
+   "scenario": "education",
+   "seq": 13,
+   "latency_ms": 0.003917
+  },
+  {
+   "scenario": "education",
+   "seq": 14,
+   "latency_ms": 0.005208
+  },
+  {
+   "scenario": "finance",
+   "seq": 1,
+   "latency_ms": 0.014708
+  },
+  {
+   "scenario": "finance",
+   "seq": 2,
+   "latency_ms": 0.009959
+  },
+  {
+   "scenario": "finance",
+   "seq": 3,
+   "latency_ms": 0.009208
+  },
+  {
+   "scenario": "finance",
+   "seq": 4,
+   "latency_ms": 0.004375
+  },
+  {
+   "scenario": "finance",
+   "seq": 5,
+   "latency_ms": 0.007708
+  },
+  {
+   "scenario": "finance",
+   "seq": 6,
+   "latency_ms": 0.00375
+  },
+  {
+   "scenario": "finance",
+   "seq": 7,
+   "latency_ms": 0.00575
+  },
+  {
+   "scenario": "finance",
+   "seq": 8,
+   "latency_ms": 0.006541
+  },
+  {
+   "scenario": "finance",
+   "seq": 9,
+   "latency_ms": 0.006875
+  },
+  {
+   "scenario": "finance",
+   "seq": 10,
+   "latency_ms": 0.007833
+  },
+  {
+   "scenario": "finance",
+   "seq": 11,
+   "latency_ms": 0.005292
+  },
+  {
+   "scenario": "finance",
+   "seq": 12,
+   "latency_ms": 0.003917
+  },
+  {
+   "scenario": "finance",
+   "seq": 13,
+   "latency_ms": 0.005083
+  },
+  {
+   "scenario": "finance",
+   "seq": 14,
+   "latency_ms": 0.004958
+  },
+  {
+   "scenario": "finance",
+   "seq": 15,
+   "latency_ms": 0.004542
+  },
+  {
+   "scenario": "medical",
+   "seq": 1,
+   "latency_ms": 0.010667
+  },
+  {
+   "scenario": "medical",
+   "seq": 2,
+   "latency_ms": 0.008916
+  },
+  {
+   "scenario": "medical",
+   "seq": 3,
+   "latency_ms": 0.005125
+  },
+  {
+   "scenario": "medical",
+   "seq": 4,
+   "latency_ms": 0.00475
+  },
+  {
+   "scenario": "medical",
+   "seq": 5,
+   "latency_ms": 0.004334
+  },
+  {
+   "scenario": "medical",
+   "seq": 6,
+   "latency_ms": 0.006334
+  },
+  {
+   "scenario": "medical",
+   "seq": 7,
+   "latency_ms": 0.006917
+  },
+  {
+   "scenario": "medical",
+   "seq": 8,
+   "latency_ms": 0.005834
+  },
+  {
+   "scenario": "medical",
+   "seq": 9,
+   "latency_ms": 0.004834
+  },
+  {
+   "scenario": "medical",
+   "seq": 10,
+   "latency_ms": 0.004
+  },
+  {
+   "scenario": "medical",
+   "seq": 11,
+   "latency_ms": 0.004708
+  },
+  {
+   "scenario": "medical",
+   "seq": 12,
+   "latency_ms": 0.004917
+  }
+ ],
+ "reads": [
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 1,
+   "after_write": 2,
+   "query": "What is Alice Smith's job title?",
+   "categories": [
+    "single_fact_lookup"
+   ],
+   "label": "Software Engineer",
+   "memories": [
+    1
+   ],
+   "retrieval_latency_ms": 0.111041,
+   "trace": {
+    "returned": 1
+   },
+   "error": null,
+   "prediction": "Software Engineer",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 678,
+     "output_tokens": 5,
+     "cost_usd": 0.002109,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2771,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label and Prediction are identical. Both state that Alice Smith's job title is \"Software Engineer\". There is a single fact in both the Label and Prediction, and they match perfectly with semantic equivalence (exact match in this case). No information is missing from the Prediction, and no incorrect information is present. This represents a perfect prediction.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8573,
+     "output_tokens": 646,
+     "cost_usd": 0.0040963,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 6803,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 2,
+   "after_write": 2,
+   "query": "What department does Alice Smith work in?",
+   "categories": [
+    "single_fact_lookup",
+    "relational"
+   ],
+   "label": "Engineering",
+   "memories": [
+    1,
+    2
+   ],
+   "retrieval_latency_ms": 0.102084,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "Engineering",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 699,
+     "output_tokens": 4,
+     "cost_usd": 0.002157,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2860,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The query asks for Alice Smith's department. The Label states \"Engineering\" and the Prediction also states \"Engineering\". These are identical facts with perfect semantic equivalence. There are no incorrect facts in the Prediction, and no facts from the Label are missing in the Prediction.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8571,
+     "output_tokens": 554,
+     "cost_usd": 0.0036360999999999997,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5850,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 3,
+   "after_write": 2,
+   "query": "Which company does Alice Smith work at?",
+   "categories": [
+    "single_fact_lookup",
+    "relational"
+   ],
+   "label": "Globex Corp",
+   "memories": [
+    1
+   ],
+   "retrieval_latency_ms": 0.013333,
+   "trace": {
+    "returned": 1
+   },
+   "error": null,
+   "prediction": "Globex Corp",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 678,
+     "output_tokens": 7,
+     "cost_usd": 0.0021390000000000003,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2221,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label and Prediction are identical. Both state \"Globex Corp\" as the company where Alice Smith works. There is one distinct fact in both the Label and Prediction: the company name. The Prediction correctly captures the company information with no extra, incorrect, or missing information.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8577,
+     "output_tokens": 596,
+     "cost_usd": 0.0038467,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5759,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 4,
+   "after_write": 2,
+   "query": "What project is Alice Smith assigned to?",
+   "categories": [
+    "single_fact_lookup",
+    "relational"
+   ],
+   "label": "Phoenix",
+   "memories": [
+    1
+   ],
+   "retrieval_latency_ms": 0.007459,
+   "trace": {
+    "returned": 1
+   },
+   "error": null,
+   "prediction": "Phoenix",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 678,
+     "output_tokens": 4,
+     "cost_usd": 0.0020940000000000004,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 3580,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Prediction states \"Phoenix\" and the Label states \"Phoenix\". Both express the same fact: Alice Smith is assigned to the Phoenix project. There is a perfect semantic match with no missing facts and no incorrect information.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8571,
+     "output_tokens": 533,
+     "cost_usd": 0.0035311,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5574,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 5,
+   "after_write": 2,
+   "query": "Who is not working at Initech?",
+   "categories": [
+    "negative_exclusion"
+   ],
+   "label": "Alice Smith",
+   "memories": [
+    2
+   ],
+   "retrieval_latency_ms": 0.004958,
+   "trace": {
+    "returned": 1
+   },
+   "error": null,
+   "prediction": "",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 1344,
+     "output_tokens": 125,
+     "cost_usd": 0.005907,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 4698,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label contains one explicit fact: \"Alice Smith\" is not working at Initech. The Prediction is empty and does not assert any fact—it makes no claim about who is or is not working at Initech. By the guideline \"If Prediction is blank and does not semantically assert any fact, precision is 0,\" the prediction contributes no correct information and fails to capture the labeled fact. This results in zero true positives, zero false positives (the prediction makes no incorrect claims), and one false negative (the missed fact about Alice Smith).",
+     "label_facts_count": 1,
+     "prediction_facts_count": 0,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [],
+     "false_negatives": [
+      "Alice Smith is not working at Initech"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8576,
+     "output_tokens": 1082,
+     "cost_usd": 0.006276599999999999,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 9494,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 0,
+    "false_positives": 0,
+    "false_negatives": 1,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 6,
+   "after_write": 2,
+   "query": "How many people are not assigned to the project Phoenix?",
+   "categories": [
+    "aggregation",
+    "negative_exclusion"
+   ],
+   "label": "1",
+   "memories": [
+    1
+   ],
+   "retrieval_latency_ms": 0.006,
+   "trace": {
+    "returned": 1
+   },
+   "error": null,
+   "prediction": "0",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 1394,
+     "output_tokens": 58,
+     "cost_usd": 0.005051999999999999,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 4410,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The query asks \"How many people are not assigned to the project Phoenix?\" The Label provides the ground truth answer of 1, while the Prediction provides 0. These are contradictory numerical claims about the same fact. The Prediction's answer is factually incorrect compared to the Label. There is 1 fact in each response (a count value), but they do not match. The Prediction fact is a false positive (incorrect information), and the Label's correct fact is not captured in the Prediction (false negative).",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [
+      "The count of people not assigned to project Phoenix is 0"
+     ],
+     "false_negatives": [
+      "The count of people not assigned to project Phoenix is 1"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8574,
+     "output_tokens": 883,
+     "cost_usd": 0.0052813999999999995,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 7725,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 1,
+    "false_negatives": 1,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 7,
+   "after_write": 3,
+   "query": "When is the deadline for project Phoenix?",
+   "categories": [
+    "single_fact_lookup"
+   ],
+   "label": "2026-09-03",
+   "memories": [
+    1,
+    3
+   ],
+   "retrieval_latency_ms": 0.005334,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "2026-09-03",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 694,
+     "output_tokens": 10,
+     "cost_usd": 0.0022319999999999996,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2681,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Prediction states the deadline is 2026-09-03, which exactly matches the Label. Both answers communicate the same single fact: the deadline date. There are no incorrect, extra, or missing facts. The Prediction captures all information from the Label with perfect accuracy.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8581,
+     "output_tokens": 666,
+     "cost_usd": 0.0041971000000000005,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 6333,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 8,
+   "after_write": 4,
+   "query": "Which project started earlier - Phoenix or Astra?",
+   "categories": [
+    "relational"
+   ],
+   "label": "Astra",
+   "memories": [
+    1,
+    3,
+    4
+   ],
+   "retrieval_latency_ms": 0.005959,
+   "trace": {
+    "returned": 3
+   },
+   "error": null,
+   "prediction": "Astra",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 729,
+     "output_tokens": 6,
+     "cost_usd": 0.002277,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2984,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "Both Label and Prediction provide the same answer: \"Astra\". They are semantically equivalent and express the same fact - that Astra is the project that started earlier compared to Phoenix. There are no missing facts, no incorrect facts, and no contradictions.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8578,
+     "output_tokens": 1075,
+     "cost_usd": 0.006241799999999999,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 8072,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 9,
+   "after_write": 4,
+   "query": "How many active projects were there in 2025?",
+   "categories": [
+    "aggregation"
+   ],
+   "label": "2",
+   "memories": [],
+   "retrieval_latency_ms": 0.004666,
+   "trace": {
+    "returned": 0
+   },
+   "error": null,
+   "prediction": "",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 1306,
+     "output_tokens": 112,
+     "cost_usd": 0.0055980000000000005,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 5124,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction is completely empty and fails to provide any answer to the query. The label clearly states that there were 2 active projects in 2025. Since the prediction contains no facts and captures none of the ground truth information, it has zero precision and zero recall.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 0,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [],
+     "false_negatives": [
+      "There were 2 active projects in 2025"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8577,
+     "output_tokens": 1343,
+     "cost_usd": 0.0075817,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 11085,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 0,
+    "false_positives": 0,
+    "false_negatives": 1,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 10,
+   "after_write": 4,
+   "query": "Which project didn't exist in March 2024?",
+   "categories": [
+    "negative_exclusion"
+   ],
+   "label": "Phoenix",
+   "memories": [
+    1,
+    3,
+    4
+   ],
+   "retrieval_latency_ms": 0.00475,
+   "trace": {
+    "returned": 3
+   },
+   "error": null,
+   "prediction": "Phoenix",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 729,
+     "output_tokens": 4,
+     "cost_usd": 0.0022470000000000003,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2407,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label states \"Phoenix\" as the project that didn't exist in March 2024. The Prediction also states \"Phoenix\". Both answers are semantically equivalent and factually identical. The prediction correctly identifies the same project mentioned in the ground truth, with no missing or extra information.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8574,
+     "output_tokens": 603,
+     "cost_usd": 0.0038814000000000006,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5617,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 11,
+   "after_write": 5,
+   "query": "What is Alice Smith's current job title?",
+   "categories": [
+    "single_fact_lookup",
+    "state"
+   ],
+   "label": "Senior Software Engineer",
+   "memories": [
+    1,
+    5
+   ],
+   "retrieval_latency_ms": 0.004792,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "Senior Software Engineer",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 696,
+     "output_tokens": 6,
+     "cost_usd": 0.002178,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2662,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Prediction exactly matches the Label. Both state that Alice Smith's current job title is \"Senior Software Engineer\". There is one fact in the Label (the job title), one fact in the Prediction (the same job title), and they are semantically equivalent. No information is incorrect or missing.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8576,
+     "output_tokens": 616,
+     "cost_usd": 0.003946600000000001,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5192,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 12,
+   "after_write": 6,
+   "query": "What department does Alice Smith work in?",
+   "categories": [
+    "single_fact_lookup",
+    "state"
+   ],
+   "label": "no department",
+   "memories": [
+    1,
+    2,
+    5,
+    6
+   ],
+   "retrieval_latency_ms": 0.006875,
+   "trace": {
+    "returned": 4
+   },
+   "error": null,
+   "prediction": "(empty string)",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 1500,
+     "output_tokens": 13,
+     "cost_usd": 0.0046949999999999995,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 4005,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Prediction is empty and does not explicitly assert any fact about Alice Smith's department. The Label clearly states \"no department\", representing one fact: the absence of a department assignment. Since the empty Prediction does not capture or confirm this absence fact, it fails to match the Label's assertion.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 0,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [],
+     "false_negatives": [
+      "no department"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8575,
+     "output_tokens": 4975,
+     "cost_usd": 0.0257415,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 36045,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 0,
+    "false_positives": 0,
+    "false_negatives": 1,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 13,
+   "after_write": 7,
+   "query": "Which company does Alice Smith work at now?",
+   "categories": [
+    "single_fact_lookup",
+    "state",
+    "relational"
+   ],
+   "label": "Initech",
+   "memories": [
+    1,
+    5,
+    6,
+    7
+   ],
+   "retrieval_latency_ms": 0.006417,
+   "trace": {
+    "returned": 4
+   },
+   "error": null,
+   "prediction": "Initech",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 738,
+     "output_tokens": 6,
+     "cost_usd": 0.002304,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2989,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label states \"Initech\" and the Prediction states \"Initech\". Both provide the exact same answer to the query about which company Alice Smith works at now. There is a perfect semantic match between the two answers with no missing or extra information.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8576,
+     "output_tokens": 570,
+     "cost_usd": 0.0037166000000000005,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5295,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 14,
+   "after_write": 7,
+   "query": "Which companies are out there on the market?",
+   "categories": [
+    "aggregation"
+   ],
+   "label": "Globex Corp, Initech",
+   "memories": [],
+   "retrieval_latency_ms": 0.003333,
+   "trace": {
+    "returned": 0
+   },
+   "error": null,
+   "prediction": "",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 1302,
+     "output_tokens": 94,
+     "cost_usd": 0.0053159999999999995,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 4669,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction provides an empty answer to the query \"Which companies are out there on the market?\" while the label correctly identifies two companies: Globex Corp and Initech. The empty prediction fails to capture any of the facts present in the label, resulting in zero recall. Since the prediction makes no factual assertions, precision is set to 0 per guidelines for blank predictions.",
+     "label_facts_count": 2,
+     "prediction_facts_count": 0,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [],
+     "false_negatives": [
+      "Globex Corp",
+      "Initech"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8582,
+     "output_tokens": 2993,
+     "cost_usd": 0.015832199999999998,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 22743,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 2,
+    "prediction_facts": 0,
+    "false_positives": 0,
+    "false_negatives": 2,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 15,
+   "after_write": 8,
+   "query": "What project is Alice Smith currently assigned to?",
+   "categories": [
+    "single_fact_lookup",
+    "state"
+   ],
+   "label": "no project",
+   "memories": [
+    1,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "retrieval_latency_ms": 0.00725,
+   "trace": {
+    "returned": 7
+   },
+   "error": null,
+   "prediction": "(empty string)",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 806,
+     "output_tokens": 9,
+     "cost_usd": 0.002553,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2427,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label (\"no project\") and Prediction (empty string) both express the same fact: Alice Smith has no project assignment. An empty answer to the query \"What project is Alice Smith currently assigned to?\" semantically communicates the absence of a project, which is equivalent to the explicit \"no project\" statement in the Label. Both answer the question correctly, with no contradictions or missing information.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8576,
+     "output_tokens": 1538,
+     "cost_usd": 0.008556600000000001,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 11807,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": false
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 16,
+   "after_write": 9,
+   "query": "Which company does Alice Smith work at now?",
+   "categories": [
+    "single_fact_lookup",
+    "state",
+    "relational"
+   ],
+   "label": "Initrode",
+   "memories": [
+    1,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "retrieval_latency_ms": 0.013792,
+   "trace": {
+    "returned": 6
+   },
+   "error": null,
+   "prediction": "Initrode",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 790,
+     "output_tokens": 7,
+     "cost_usd": 0.002475,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2229,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Prediction and Label both state that Alice Smith works at Initrode. They are semantically identical, with no contradictions, omissions, or extra incorrect information. The prediction perfectly captures the ground truth.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8578,
+     "output_tokens": 746,
+     "cost_usd": 0.0045968,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 6160,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 17,
+   "after_write": 9,
+   "query": "Which company does Bob Johnson work at now?",
+   "categories": [
+    "single_fact_lookup",
+    "state",
+    "relational"
+   ],
+   "label": "Initrode",
+   "memories": [
+    1,
+    2,
+    4,
+    7,
+    9
+   ],
+   "retrieval_latency_ms": 0.007708,
+   "trace": {
+    "returned": 5
+   },
+   "error": null,
+   "prediction": "Initrode",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 788,
+     "output_tokens": 7,
+     "cost_usd": 0.002469,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2173,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The query asks for the company Bob Johnson works at now. Both the Label and Prediction provide the same answer: \"Initrode\". This represents a single fact (the company name), which is identical in both responses. There are no discrepancies, missing information, or extra incorrect information. The prediction perfectly matches the ground truth label.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8578,
+     "output_tokens": 645,
+     "cost_usd": 0.0040918,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5699,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 18,
+   "after_write": 10,
+   "query": "Which company does Alice Smith work at now?",
+   "categories": [
+    "single_fact_lookup",
+    "state",
+    "relational"
+   ],
+   "label": "unemployed",
+   "memories": [
+    1,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "retrieval_latency_ms": 0.008542,
+   "trace": {
+    "returned": 6
+   },
+   "error": null,
+   "prediction": "Initrode",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 790,
+     "output_tokens": 7,
+     "cost_usd": 0.002475,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2456,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction and label are directly contradictory. The label correctly states Alice Smith is unemployed, while the prediction incorrectly asserts she works at Initrode. The prediction captures no correct information from the ground truth and misses the key fact that she is unemployed.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [
+      "Alice Smith works at Initrode"
+     ],
+     "false_negatives": [
+      "Alice Smith is unemployed"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8576,
+     "output_tokens": 1068,
+     "cost_usd": 0.006206599999999999,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 8027,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 1,
+    "false_negatives": 1,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 19,
+   "after_write": 10,
+   "query": "Which company does Bob Johnson work at now?",
+   "categories": [
+    "single_fact_lookup",
+    "state",
+    "relational"
+   ],
+   "label": "unemployed",
+   "memories": [
+    1,
+    2,
+    4,
+    7,
+    9
+   ],
+   "retrieval_latency_ms": 0.006666,
+   "trace": {
+    "returned": 5
+   },
+   "error": null,
+   "prediction": "Initrode",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 788,
+     "output_tokens": 7,
+     "cost_usd": 0.002469,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2506,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label states Bob Johnson is \"unemployed,\" indicating he does not work at any company. The Prediction states he works at \"Initrode,\" which directly contradicts this ground truth. These are mutually exclusive claims: either Bob is unemployed (Label) or employed at Initrode (Prediction). The Prediction contains one fact that is entirely incorrect and contradicts the ground truth. The Label's fact (unemployment) is completely missed by the Prediction.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [
+      "Bob Johnson works at Initrode (contradicts ground truth that he is unemployed)"
+     ],
+     "false_negatives": [
+      "Bob Johnson is unemployed (ground truth not captured in prediction)"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8576,
+     "output_tokens": 794,
+     "cost_usd": 0.004836599999999999,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 6719,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 1,
+    "false_negatives": 1,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 20,
+   "after_write": 10,
+   "query": "Which active companies are out there on the market?",
+   "categories": [
+    "aggregation",
+    "state"
+   ],
+   "label": "Globex Corp",
+   "memories": [],
+   "retrieval_latency_ms": 0.009333,
+   "trace": {
+    "returned": 0
+   },
+   "error": null,
+   "prediction": "",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 1304,
+     "output_tokens": 106,
+     "cost_usd": 0.005502,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 5077,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction is completely empty and provides no information about active companies on the market. The label identifies one specific fact: \"Globex Corp\" is an active company on the market. Since the prediction asserts no facts, there are zero true positives and all label facts are missed. This results in zero precision and zero recall.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 0,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [],
+     "false_negatives": [
+      "Globex Corp"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8579,
+     "output_tokens": 3437,
+     "cost_usd": 0.0180519,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 25349,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 0,
+    "false_positives": 0,
+    "false_negatives": 1,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 21,
+   "after_write": 11,
+   "query": "Which company does Alice Smith work at now?",
+   "categories": [
+    "single_fact_lookup",
+    "state",
+    "relational"
+   ],
+   "label": "Surge Ltd.",
+   "memories": [
+    1,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11
+   ],
+   "retrieval_latency_ms": 0.010375,
+   "trace": {
+    "returned": 7
+   },
+   "error": null,
+   "prediction": "Surge Ltd.",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 815,
+     "output_tokens": 7,
+     "cost_usd": 0.00255,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2634,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label and Prediction are identical. Both state \"Surge Ltd.\" as the company where Alice Smith works now. This represents a perfect match with no missing or incorrect information.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8578,
+     "output_tokens": 630,
+     "cost_usd": 0.0040168,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5571,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 22,
+   "after_write": 11,
+   "query": "Which active companies are out there on the market?",
+   "categories": [
+    "aggregation",
+    "state"
+   ],
+   "label": "Globex Corp, Surge Ltd.",
+   "memories": [
+    11
+   ],
+   "retrieval_latency_ms": 0.005292,
+   "trace": {
+    "returned": 1
+   },
+   "error": null,
+   "prediction": "Surge Ltd.",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 661,
+     "output_tokens": 7,
+     "cost_usd": 0.002088,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2833,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction correctly includes \"Surge Ltd.\" but misses \"Globex Corp.\" Both are companies listed in the label. The prediction is accurate but incomplete, resulting in perfect precision (all predicted facts are correct) but only 50% recall (half the label facts are captured).",
+     "label_facts_count": 2,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 0.5,
+     "false_positives": [],
+     "false_negatives": [
+      "Globex Corp"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8584,
+     "output_tokens": 1068,
+     "cost_usd": 0.006207399999999999,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 7797,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 2,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 1,
+    "precision": 1,
+    "recall": 0.5,
+    "f1": 0.6666666666666666,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 23,
+   "after_write": 11,
+   "query": "Which active companies is Bob Johnson not working at now?",
+   "categories": [
+    "state",
+    "relational",
+    "negative_exclusion"
+   ],
+   "label": "Globex Corp, Surge Ltd.",
+   "memories": [
+    2,
+    4
+   ],
+   "retrieval_latency_ms": 0.007333,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 1412,
+     "output_tokens": 218,
+     "cost_usd": 0.007506,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 6585,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction is completely empty and provides no information about which active companies Bob Johnson is not working at. The label explicitly lists two companies (Globex Corp and Surge Ltd.). Since the prediction captures neither company, all label facts are missed. This results in zero recall and zero precision.",
+     "label_facts_count": 2,
+     "prediction_facts_count": 0,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [],
+     "false_negatives": [
+      "Globex Corp",
+      "Surge Ltd."
+     ]
+    },
+    "usage": {
+     "input_tokens": 8585,
+     "output_tokens": 1481,
+     "cost_usd": 0.008272499999999999,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 12086,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 2,
+    "prediction_facts": 0,
+    "false_positives": 0,
+    "false_negatives": 2,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 24,
+   "after_write": 11,
+   "query": "Who has a job at the moment?",
+   "categories": [
+    "state",
+    "relational"
+   ],
+   "label": "Alice Smith",
+   "memories": [
+    5
+   ],
+   "retrieval_latency_ms": 0.00425,
+   "trace": {
+    "returned": 1
+   },
+   "error": null,
+   "prediction": "Alice Smith",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 651,
+     "output_tokens": 5,
+     "cost_usd": 0.002028,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2465,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Prediction \"Alice Smith\" exactly matches the Label \"Alice Smith\". The query asks \"Who has a job at the moment?\" and both the Label and Prediction provide the same answer: Alice Smith is a person who has a job. There are no missing facts (perfect recall) and no extra or incorrect facts (perfect precision). This is a complete and accurate match.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8573,
+     "output_tokens": 595,
+     "cost_usd": 0.0038413,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5479,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 25,
+   "after_write": 11,
+   "query": "What companies has Alice Smith worked at throughout her entire career?",
+   "categories": [
+    "aggregation",
+    "relational",
+    "state"
+   ],
+   "label": "Globex Corp, Initech, Initrode, Surge Ltd.",
+   "memories": [
+    1,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11
+   ],
+   "retrieval_latency_ms": 0.01125,
+   "trace": {
+    "returned": 7
+   },
+   "error": null,
+   "prediction": "Globex Corp, Initech, Surge Ltd.",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 818,
+     "output_tokens": 16,
+     "cost_usd": 0.002694,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2468,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Prediction identifies three companies that Alice Smith worked at, all of which are correct according to the Label. However, the Prediction misses one company from the ground truth: \"Initrode.\" All facts in the Prediction are accurate (perfect precision), but the answer is incomplete, omitting 25% of the correct companies (recall = 0.75).",
+     "label_facts_count": 4,
+     "prediction_facts_count": 3,
+     "precision": 1,
+     "recall": 0.75,
+     "false_positives": [],
+     "false_negatives": [
+      "Initrode"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8604,
+     "output_tokens": 1193,
+     "cost_usd": 0.006834399999999999,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 7969,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 4,
+    "prediction_facts": 3,
+    "false_positives": 0,
+    "false_negatives": 1,
+    "precision": 1,
+    "recall": 0.75,
+    "f1": 0.8571428571428571,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "corporate",
+   "domain": "corporate",
+   "index": 26,
+   "after_write": 11,
+   "query": "What company did Alice Smith work at before joining Initech?",
+   "categories": [
+    "single_fact_lookup",
+    "state",
+    "relational"
+   ],
+   "label": "Globex Corp",
+   "memories": [
+    1,
+    2,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11
+   ],
+   "retrieval_latency_ms": 0.011541,
+   "trace": {
+    "returned": 8
+   },
+   "error": null,
+   "prediction": "Globex Corp",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 840,
+     "output_tokens": 7,
+     "cost_usd": 0.002625,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2501,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction \"Globex Corp\" exactly matches the label \"Globex Corp\". Both provide identical information answering the query about which company Alice Smith worked at before joining Initech. There is one fact in both the label and prediction (the company name), and they are semantically equivalent with no contradictions, extra incorrect information, or omissions.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8582,
+     "output_tokens": 711,
+     "cost_usd": 0.0044222,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 6039,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 1,
+   "after_write": 5,
+   "query": "What is Maria Rodriguez's major?",
+   "categories": [
+    "single_fact_lookup"
+   ],
+   "label": "Computer Science",
+   "memories": [
+    1,
+    2
+   ],
+   "retrieval_latency_ms": 0.012334,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "Computer Science",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 685,
+     "output_tokens": 5,
+     "cost_usd": 0.00213,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2398,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction \"Computer Science\" exactly matches the label \"Computer Science\". Both answers correctly identify Maria Rodriguez's major with no additional information, contradictions, or omissions. This is a perfect match with one fact stated correctly in both the label and prediction.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8572,
+     "output_tokens": 535,
+     "cost_usd": 0.0035412,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 4900,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 2,
+   "after_write": 5,
+   "query": "What grade level is Maria Rodriguez in?",
+   "categories": [
+    "single_fact_lookup"
+   ],
+   "label": "sophomore",
+   "memories": [
+    1,
+    2
+   ],
+   "retrieval_latency_ms": 0.011208,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "sophomore",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 686,
+     "output_tokens": 4,
+     "cost_usd": 0.002118,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2113,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label and Prediction are identical. Both state that Maria Rodriguez is in the \"sophomore\" grade level. This is a perfect match with no discrepancies, missing information, or incorrect facts. The prediction fully captures the requested fact about the grade level.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8571,
+     "output_tokens": 597,
+     "cost_usd": 0.0038510999999999997,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5308,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 3,
+   "after_write": 5,
+   "query": "Which school does Maria Rodriguez attend?",
+   "categories": [
+    "single_fact_lookup",
+    "relational"
+   ],
+   "label": "Riverside University",
+   "memories": [
+    1,
+    2
+   ],
+   "retrieval_latency_ms": 0.079458,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "Riverside University",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 685,
+     "output_tokens": 6,
+     "cost_usd": 0.0021449999999999998,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2384,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction matches the label exactly. Both answer the query with \"Riverside University,\" providing the same factual information about which school Maria Rodriguez attends. There is no extra, contradictory, or missing information.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8574,
+     "output_tokens": 635,
+     "cost_usd": 0.0040414000000000005,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5627,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 4,
+   "after_write": 5,
+   "query": "Which course is Maria Rodriguez enrolled in?",
+   "categories": [
+    "single_fact_lookup",
+    "relational"
+   ],
+   "label": "Intro to Algorithms",
+   "memories": [
+    1,
+    2,
+    5
+   ],
+   "retrieval_latency_ms": 0.013333,
+   "trace": {
+    "returned": 3
+   },
+   "error": null,
+   "prediction": "Intro to Algorithms",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 724,
+     "output_tokens": 8,
+     "cost_usd": 0.002292,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2525,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label and Prediction are identical. Both state that Maria Rodriguez is enrolled in \"Intro to Algorithms\". This represents a single fact that is correctly captured with perfect accuracy. There are no extra, incorrect, or missing facts.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8579,
+     "output_tokens": 597,
+     "cost_usd": 0.0038519,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5150,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 5,
+   "after_write": 5,
+   "query": "Who teaches Intro to Algorithms?",
+   "categories": [
+    "single_fact_lookup",
+    "relational"
+   ],
+   "label": "Professor Alan Whitaker",
+   "memories": [
+    2,
+    3,
+    5
+   ],
+   "retrieval_latency_ms": 0.009209,
+   "trace": {
+    "returned": 3
+   },
+   "error": null,
+   "prediction": "Alan Whitaker",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 725,
+     "output_tokens": 7,
+     "cost_usd": 0.00228,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2269,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The query asks \"Who teaches Intro to Algorithms?\" The Label provides \"Professor Alan Whitaker\" (containing two distinct facts: the name \"Alan Whitaker\" and the title \"Professor\"), while the Prediction provides only \"Alan Whitaker\" (one fact: the name). The name matches between both, but the title information from the Label is missing in the Prediction. The core person identification is correct, but the prediction is incomplete by omitting the title descriptor.",
+     "label_facts_count": 2,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 0.5,
+     "false_positives": [],
+     "false_negatives": [
+      "The title 'Professor' was not included in the prediction"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8578,
+     "output_tokens": 2267,
+     "cost_usd": 0.012201799999999999,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 16925,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 2,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 1,
+    "precision": 1,
+    "recall": 0.5,
+    "f1": 0.6666666666666666,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 6,
+   "after_write": 5,
+   "query": "What is Professor Alan Whitaker's academic title?",
+   "categories": [
+    "single_fact_lookup"
+   ],
+   "label": "associate professor",
+   "memories": [
+    3
+   ],
+   "retrieval_latency_ms": 0.005458,
+   "trace": {
+    "returned": 1
+   },
+   "error": null,
+   "prediction": "associate professor",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 662,
+     "output_tokens": 5,
+     "cost_usd": 0.002061,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2317,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Prediction \"associate professor\" matches the Label \"associate professor\" exactly. Both provide the same academic title in response to the query about Professor Alan Whitaker's academic title. There are no semantic differences, no missing information, and no contradictory or extra incorrect facts. The prediction is a perfect match to the ground truth.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8576,
+     "output_tokens": 681,
+     "cost_usd": 0.0042716,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5508,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 7,
+   "after_write": 5,
+   "query": "Who teaches Linear Algebra?",
+   "categories": [
+    "single_fact_lookup",
+    "relational"
+   ],
+   "label": "Dr. Nina Fischer",
+   "memories": [
+    3,
+    5
+   ],
+   "retrieval_latency_ms": 0.005042,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "Dr. Nina Fischer",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 695,
+     "output_tokens": 7,
+     "cost_usd": 0.00219,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2581,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label and Prediction are identical: both state \"Dr. Nina Fischer\" as the answer to \"Who teaches Linear Algebra?\" This represents a single fact (the instructor's name/identity) that is perfectly captured in the prediction. There are no missing facts (false negatives) and no incorrect or extra information (false positives). The prediction exactly matches the ground truth.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8575,
+     "output_tokens": 697,
+     "cost_usd": 0.0043515,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5966,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 8,
+   "after_write": 5,
+   "query": "How many students attend Riverside University?",
+   "categories": [
+    "aggregation",
+    "relational"
+   ],
+   "label": "2",
+   "memories": [
+    1,
+    4
+   ],
+   "retrieval_latency_ms": 0.005625,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "2",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 678,
+     "output_tokens": 5,
+     "cost_usd": 0.002109,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2700,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label states \"2\" and the Prediction also states \"2\". Both express the identical fact in response to the query about how many students attend Riverside University. There are no discrepancies: the prediction captures the single fact from the label completely and correctly, with no extra or incorrect information.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8571,
+     "output_tokens": 609,
+     "cost_usd": 0.0039111,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5558,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 9,
+   "after_write": 5,
+   "query": "Which courses are currently being taught at Riverside University?",
+   "categories": [
+    "aggregation",
+    "relational"
+   ],
+   "label": "Intro to Algorithms, Linear Algebra",
+   "memories": [
+    1,
+    4
+   ],
+   "retrieval_latency_ms": 0.005709,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "(empty string)",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 1394,
+     "output_tokens": 42,
+     "cost_usd": 0.0048119999999999994,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 4527,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction is completely empty and provides no facts about the courses being taught at Riverside University. The label clearly identifies two courses: Intro to Algorithms and Linear Algebra. Since the prediction captures none of these facts, there are zero true positives, zero precision (per guidelines for blank predictions), and zero recall.",
+     "label_facts_count": 2,
+     "prediction_facts_count": 0,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [],
+     "false_negatives": [
+      "Intro to Algorithms",
+      "Linear Algebra"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8585,
+     "output_tokens": 1477,
+     "cost_usd": 0.0082525,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 11649,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 2,
+    "prediction_facts": 0,
+    "false_positives": 0,
+    "false_negatives": 2,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 10,
+   "after_write": 5,
+   "query": "Which professors are currently not teaching at Riverside University?",
+   "categories": [
+    "aggregation",
+    "relational",
+    "negative_exclusion"
+   ],
+   "label": "none",
+   "memories": [
+    1,
+    4
+   ],
+   "retrieval_latency_ms": 0.006167,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "(empty string)",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 1394,
+     "output_tokens": 42,
+     "cost_usd": 0.0048119999999999994,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 4316,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label (\"none\") and Prediction (empty string) both semantically assert that there are no professors currently not teaching at Riverside University. An empty response to a list query is equivalent to an explicit \"none\" assertion—both communicate the same absence fact. There are no missing facts or incorrect information in the Prediction.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8577,
+     "output_tokens": 1187,
+     "cost_usd": 0.006801699999999999,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 9945,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": false
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 11,
+   "after_write": 6,
+   "query": "What is the current status of Intro to Algorithms?",
+   "categories": [
+    "single_fact_lookup",
+    "state"
+   ],
+   "label": "completed",
+   "memories": [
+    2,
+    3,
+    6
+   ],
+   "retrieval_latency_ms": 0.013291,
+   "trace": {
+    "returned": 3
+   },
+   "error": null,
+   "prediction": "completed",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 714,
+     "output_tokens": 4,
+     "cost_usd": 0.002202,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2880,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label and Prediction both state \"completed\" in response to the query about the status of Intro to Algorithms. They are semantically equivalent, expressing the same single fact with no omissions, additions, or contradictions.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8575,
+     "output_tokens": 857,
+     "cost_usd": 0.0051515,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 6094,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 12,
+   "after_write": 7,
+   "query": "What is Professor Alan Whitaker's current title?",
+   "categories": [
+    "single_fact_lookup",
+    "state"
+   ],
+   "label": "full professor",
+   "memories": [
+    3,
+    7
+   ],
+   "retrieval_latency_ms": 0.005708,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "full professor",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 680,
+     "output_tokens": 5,
+     "cost_usd": 0.002115,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2874,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction exactly matches the label. Both state \"full professor\" as Professor Alan Whitaker's current title. There is one fact in both the label and prediction, they are semantically identical, with no incorrect information or missing facts.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8576,
+     "output_tokens": 664,
+     "cost_usd": 0.0041866,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5588,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 13,
+   "after_write": 7,
+   "query": "Which professors do not have the title of full professor?",
+   "categories": [
+    "aggregation",
+    "relational",
+    "negative_exclusion"
+   ],
+   "label": "Dr. Nina Fischer",
+   "memories": [
+    3,
+    7
+   ],
+   "retrieval_latency_ms": 0.005125,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 1392,
+     "output_tokens": 134,
+     "cost_usd": 0.0061860000000000005,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 5435,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction provides an empty answer to a query asking for specific professors. The Label identifies one fact: Dr. Nina Fischer is a professor without the full professor title. The empty prediction fails to capture this fact and provides no meaningful information. There are no false positives since nothing incorrect is asserted, only a complete absence of the required answer.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 0,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [],
+     "false_negatives": [
+      "Dr. Nina Fischer is a professor who does not have the title of full professor"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8580,
+     "output_tokens": 1493,
+     "cost_usd": 0.011506899999999999,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 12314,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 0,
+    "false_positives": 0,
+    "false_negatives": 1,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 14,
+   "after_write": 8,
+   "query": "What grade level is Maria Rodriguez now in?",
+   "categories": [
+    "single_fact_lookup",
+    "state"
+   ],
+   "label": "junior",
+   "memories": [
+    1,
+    2,
+    8
+   ],
+   "retrieval_latency_ms": 0.005209,
+   "trace": {
+    "returned": 3
+   },
+   "error": null,
+   "prediction": "junior",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 702,
+     "output_tokens": 4,
+     "cost_usd": 0.0021660000000000004,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2563,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction \"junior\" exactly matches the label \"junior\". Both express the identical fact that Maria Rodriguez is in the junior grade level. There are no discrepancies, missing information, or extra incorrect details. This is a perfect match.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8572,
+     "output_tokens": 628,
+     "cost_usd": 0.0040062,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5769,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 15,
+   "after_write": 9,
+   "query": "What is Daniel Park's major?",
+   "categories": [
+    "single_fact_lookup",
+    "state"
+   ],
+   "label": "undeclared",
+   "memories": [
+    4,
+    5,
+    9
+   ],
+   "retrieval_latency_ms": 0.016166,
+   "trace": {
+    "returned": 3
+   },
+   "error": null,
+   "prediction": "undeclared",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 716,
+     "output_tokens": 6,
+     "cost_usd": 0.0022379999999999995,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2880,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "Both the Label and Prediction express the identical fact: Daniel Park's major is undeclared. There are no discrepancies, missing facts, or incorrect information. The prediction is a perfect match.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8574,
+     "output_tokens": 864,
+     "cost_usd": 0.0051864,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 6671,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 16,
+   "after_write": 9,
+   "query": "Which students currently do not have a declared major?",
+   "categories": [
+    "aggregation",
+    "relational",
+    "negative_exclusion"
+   ],
+   "label": "Daniel Park",
+   "memories": [
+    9
+   ],
+   "retrieval_latency_ms": 0.010125,
+   "trace": {
+    "returned": 1
+   },
+   "error": null,
+   "prediction": "Daniel Park",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 661,
+     "output_tokens": 5,
+     "cost_usd": 0.002058,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 3011,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label identifies Daniel Park as a student without a declared major. The Prediction also identifies Daniel Park. Both answers are semantically identical - they provide the exact same fact about which student does not have a declared major. There are no discrepancies, missing facts, or extra incorrect information.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8575,
+     "output_tokens": 574,
+     "cost_usd": 0.0037365,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5322,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 17,
+   "after_write": 10,
+   "query": "Which course is Daniel Park currently enrolled in?",
+   "categories": [
+    "single_fact_lookup",
+    "state",
+    "relational"
+   ],
+   "label": "Real Analysis",
+   "memories": [
+    2,
+    4,
+    5,
+    9,
+    10
+   ],
+   "retrieval_latency_ms": 0.008375,
+   "trace": {
+    "returned": 5
+   },
+   "error": null,
+   "prediction": "Real Analysis",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 784,
+     "output_tokens": 5,
+     "cost_usd": 0.002427,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2497,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction \"Real Analysis\" exactly matches the label \"Real Analysis\". The query asks which course Daniel Park is currently enrolled in, and both the label and prediction provide the identical course name. There are no discrepancies, missing information, or extra incorrect facts. This is a perfect match.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8574,
+     "output_tokens": 594,
+     "cost_usd": 0.0038364000000000002,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5439,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 18,
+   "after_write": 10,
+   "query": "How many students are currently enrolled in Linear Algebra?",
+   "categories": [
+    "aggregation",
+    "relational",
+    "state"
+   ],
+   "label": "0",
+   "memories": [
+    2,
+    5,
+    10
+   ],
+   "retrieval_latency_ms": 0.007083,
+   "trace": {
+    "returned": 3
+   },
+   "error": null,
+   "prediction": "0",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 741,
+     "output_tokens": 5,
+     "cost_usd": 0.002298,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2393,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label and Prediction both assert the same single fact: 0 students are currently enrolled in Linear Algebra. The answers are semantically equivalent and express identical information. There are no incorrect or missing facts between them.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8574,
+     "output_tokens": 599,
+     "cost_usd": 0.0038614000000000005,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5657,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 19,
+   "after_write": 11,
+   "query": "Which course is Maria Rodriguez currently enrolled in?",
+   "categories": [
+    "single_fact_lookup",
+    "state"
+   ],
+   "label": "none",
+   "memories": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    11
+   ],
+   "retrieval_latency_ms": 0.00875,
+   "trace": {
+    "returned": 6
+   },
+   "error": null,
+   "prediction": "",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 1628,
+     "output_tokens": 120,
+     "cost_usd": 0.006684,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 5018,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label explicitly states \"none,\" asserting that Maria Rodriguez has no course enrollment. The Prediction is a blank answer, which semantically communicates the same absence. Both answers express the same fact: the absence of a course enrollment. By guideline 6 and 7, these are treated as equivalent, resulting in perfect precision and recall.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8575,
+     "output_tokens": 1154,
+     "cost_usd": 0.0066365,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 9217,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": false
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 20,
+   "after_write": 12,
+   "query": "Which school does Maria Rodriguez now attend?",
+   "categories": [
+    "single_fact_lookup",
+    "state",
+    "relational"
+   ],
+   "label": "Riverside Institute of Technology",
+   "memories": [
+    1,
+    2,
+    8,
+    11
+   ],
+   "retrieval_latency_ms": 0.0075,
+   "trace": {
+    "returned": 4
+   },
+   "error": null,
+   "prediction": "Riverside University",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 721,
+     "output_tokens": 6,
+     "cost_usd": 0.002253,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2588,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction states \"Riverside University\" when the correct answer is \"Riverside Institute of Technology.\" These are semantically different institutions. The prediction contains one fact that is entirely incorrect. It captures none of the true information and introduces a false alternative.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [
+      "Riverside University (incorrect school name; the correct school is Riverside Institute of Technology)"
+     ],
+     "false_negatives": [
+      "Riverside Institute of Technology (the correct school is missing from the prediction)"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8577,
+     "output_tokens": 1120,
+     "cost_usd": 0.006466699999999999,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 8387,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 1,
+    "false_negatives": 1,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 21,
+   "after_write": 12,
+   "query": "Which school does Daniel Park now attend?",
+   "categories": [
+    "single_fact_lookup",
+    "state",
+    "relational"
+   ],
+   "label": "Riverside Institute of Technology",
+   "memories": [
+    4,
+    5,
+    9,
+    10
+   ],
+   "retrieval_latency_ms": 0.006917,
+   "trace": {
+    "returned": 4
+   },
+   "error": null,
+   "prediction": "Riverside University",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 755,
+     "output_tokens": 6,
+     "cost_usd": 0.002355,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2559,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The query asks which school Daniel Park now attends. The Label specifies \"Riverside Institute of Technology\" while the Prediction states \"Riverside University\". These are two distinct institutions - while they share the \"Riverside\" prefix, \"Institute of Technology\" and \"University\" are fundamentally different institution types. The Prediction provides incorrect information (a different school) rather than the correct answer. Therefore, there are no true positives: the prediction fact does not match the label fact.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [
+      "Riverside University - incorrect school name; should be Riverside Institute of Technology"
+     ],
+     "false_negatives": [
+      "Riverside Institute of Technology - the correct school was not identified in the prediction"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8577,
+     "output_tokens": 773,
+     "cost_usd": 0.0047317,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 6537,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 1,
+    "false_negatives": 1,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 22,
+   "after_write": 13,
+   "query": "What is the current status of Real Analysis?",
+   "categories": [
+    "single_fact_lookup",
+    "state"
+   ],
+   "label": "cancelled",
+   "memories": [
+    10,
+    13
+   ],
+   "retrieval_latency_ms": 0.008708,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "cancelled due to low enrollment",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 685,
+     "output_tokens": 8,
+     "cost_usd": 0.002175,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2633,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "Both the label and prediction convey the same core fact answering the query: Real Analysis has a status of \"cancelled\". The prediction adds \"due to low enrollment\" as additional context explaining the reason for cancellation. This elaboration is neither incorrect nor contradictory—it supports and enriches the stated status. Therefore, it does not constitute a false positive under Guideline 4. The prediction successfully captures all information from the label and enriches it with supporting context.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 2,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8576,
+     "output_tokens": 7953,
+     "cost_usd": 0.0437989,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 57137,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 2,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": false
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 23,
+   "after_write": 13,
+   "query": "Which ongoing courses is Daniel Park currently enrolled in?",
+   "categories": [
+    "single_fact_lookup",
+    "relational",
+    "state"
+   ],
+   "label": "none",
+   "memories": [
+    2,
+    4,
+    5,
+    9,
+    10,
+    11
+   ],
+   "retrieval_latency_ms": 0.009625,
+   "trace": {
+    "returned": 6
+   },
+   "error": null,
+   "prediction": "Real Analysis",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 805,
+     "output_tokens": 5,
+     "cost_usd": 0.00249,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2264,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction contradicts the ground truth. The label explicitly states \"none\" (Daniel Park has no ongoing courses), but the prediction asserts enrollment in \"Real Analysis.\" This is a direct factual contradiction rather than a match. The prediction captures zero correct facts and fails to capture the ground truth's assertion of absence.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [
+      "Real Analysis course enrollment claim contradicts ground truth that Daniel Park has no ongoing courses"
+     ],
+     "false_negatives": [
+      "Absence of ongoing courses - the ground truth fact was not captured in the prediction"
+     ]
+    },
+    "usage": {
+     "input_tokens": 18777,
+     "output_tokens": 1764,
+     "cost_usd": 0.0138128,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 13455,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 1,
+    "false_negatives": 1,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 24,
+   "after_write": 14,
+   "query": "Who currently teaches Linear Algebra?",
+   "categories": [
+    "single_fact_lookup",
+    "relational",
+    "state"
+   ],
+   "label": "no teacher",
+   "memories": [
+    3,
+    5,
+    10
+   ],
+   "retrieval_latency_ms": 0.009375,
+   "trace": {
+    "returned": 3
+   },
+   "error": null,
+   "prediction": "Dr. Nina Fischer",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 734,
+     "output_tokens": 7,
+     "cost_usd": 0.002307,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2171,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label explicitly states \"no teacher,\" asserting that there is no one currently teaching Linear Algebra. The Prediction states \"Dr. Nina Fischer,\" asserting a specific teacher exists. These are contradictory statements. The Prediction's fact (Dr. Nina Fischer teaches Linear Algebra) does not match the Label's fact (no teacher teaches Linear Algebra). The Prediction contains no correct information from the Label and fails to capture the absence of a teacher. This is a complete mismatch with zero overlap.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [
+      "Dr. Nina Fischer is stated as teaching Linear Algebra, contradicting the ground truth that no teacher currently teaches it"
+     ],
+     "false_negatives": [
+      "The fact that no teacher currently teaches Linear Algebra is not captured in the Prediction"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8574,
+     "output_tokens": 891,
+     "cost_usd": 0.0053214,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 7179,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 1,
+    "false_negatives": 1,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 25,
+   "after_write": 14,
+   "query": "Which teachers are currently on the faculty?",
+   "categories": [
+    "aggregation",
+    "state"
+   ],
+   "label": "Professor Alan Whitaker",
+   "memories": [
+    14
+   ],
+   "retrieval_latency_ms": 0.005625,
+   "trace": {
+    "returned": 1
+   },
+   "error": null,
+   "prediction": "Dr. Nina Fischer is not currently on the faculty. No other faculty members are mentioned in the available memories.",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 653,
+     "output_tokens": 61,
+     "cost_usd": 0.0028740000000000003,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2888,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label states one clear fact: Professor Alan Whitaker is currently on the faculty. The Prediction, however, makes two distinct assertions: (1) Dr. Nina Fischer is not on the faculty, and (2) No other faculty members are mentioned in the available memories.\n\nMatching these against the Label:\n- Fact (1) in Prediction does not match the Label's fact about Whitaker. While it isn't directly contradicted (the Label doesn't mention Fischer), it doesn't support or capture the ground truth.\n- Fact (2) in Prediction directly contradicts the Label. By claiming \"no other faculty members are mentioned,\" the Prediction falsely asserts there are no faculty members in available data, which contradicts the Label's explicit mention of Alan Whitaker.\n\nThere are zero true positives. The Prediction captures none of the Label's facts. It includes one false positive (the claim about no other faculty members) and misses the one fact in the Label (Alan Whitaker being on faculty).",
+     "label_facts_count": 1,
+     "prediction_facts_count": 2,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [
+      "No other faculty members are mentioned in the available memories (contradicts the Label which explicitly mentions Professor Alan Whitaker as on the faculty)"
+     ],
+     "false_negatives": [
+      "Professor Alan Whitaker is currently on the faculty"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8596,
+     "output_tokens": 10300,
+     "cost_usd": 0.05236860000000001,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 70046,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 2,
+    "false_positives": 1,
+    "false_negatives": 1,
+    "precision": 0.5,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 26,
+   "after_write": 14,
+   "query": "Which courses are currently active at Riverside Institute of Technology?",
+   "categories": [
+    "aggregation",
+    "relational",
+    "state"
+   ],
+   "label": "none",
+   "memories": [
+    1,
+    4,
+    12,
+    14
+   ],
+   "retrieval_latency_ms": 0.009417,
+   "trace": {
+    "returned": 4
+   },
+   "error": null,
+   "prediction": "",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 1468,
+     "output_tokens": 66,
+     "cost_usd": 0.005394,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 3765,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label explicitly states \"none\", asserting that no active courses exist at Riverside Institute of Technology. The Prediction provides an empty answer. According to the evaluation guidelines, an empty answer and an explicit absence statement should be treated as the same fact when they communicate the same absence (guideline 6). Both responses convey the identical meaning: there are no active courses. This constitutes one fact (the absence of courses) that is captured correctly in both answers.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8578,
+     "output_tokens": 1037,
+     "cost_usd": 0.0060517999999999995,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 8815,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": false
+  },
+  {
+   "scenario": "education",
+   "domain": "education",
+   "index": 27,
+   "after_write": 14,
+   "query": "Which courses has Daniel Park ever attended?",
+   "categories": [
+    "aggregation",
+    "relational",
+    "state"
+   ],
+   "label": "Linear Algebra, Real Analysis",
+   "memories": [
+    4,
+    5,
+    9,
+    10,
+    14
+   ],
+   "retrieval_latency_ms": 0.009041,
+   "trace": {
+    "returned": 5
+   },
+   "error": null,
+   "prediction": "Linear Algebra, Real Analysis",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 774,
+     "output_tokens": 9,
+     "cost_usd": 0.002457,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2653,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Prediction exactly matches the Label. Both list the same two courses: Linear Algebra and Real Analysis. There are no extra facts in the Prediction, no missing facts from the Label, and no contradictions or semantic differences. This is a perfect match.",
+     "label_facts_count": 2,
+     "prediction_facts_count": 2,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8581,
+     "output_tokens": 588,
+     "cost_usd": 0.0038071,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5263,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 2,
+    "prediction_facts": 2,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 1,
+   "after_write": 5,
+   "query": "In which city does Laura Simmons reside?",
+   "categories": [
+    "single_fact_lookup"
+   ],
+   "label": "Seattle",
+   "memories": [
+    1,
+    2,
+    4
+   ],
+   "retrieval_latency_ms": 0.005417,
+   "trace": {
+    "returned": 3
+   },
+   "error": null,
+   "prediction": "Seattle",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 738,
+     "output_tokens": 4,
+     "cost_usd": 0.0022740000000000004,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2383,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The query asks for the city where Laura Simmons resides. Both the Label and Prediction provide the identical answer: \"Seattle\". The prediction captures the single fact from the label with complete accuracy—Seattle is the correct city of residence. There are no missing facts (false negatives) and no incorrect or extra information (false positives).",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8574,
+     "output_tokens": 694,
+     "cost_usd": 0.0043364,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 6176,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 2,
+   "after_write": 5,
+   "query": "What is Laura Simmons's risk profile?",
+   "categories": [
+    "single_fact_lookup"
+   ],
+   "label": "moderate",
+   "memories": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "retrieval_latency_ms": 0.005625,
+   "trace": {
+    "returned": 4
+   },
+   "error": null,
+   "prediction": "moderate",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 770,
+     "output_tokens": 4,
+     "cost_usd": 0.00237,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2254,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction correctly identifies Laura Simmons's risk profile as \"moderate\", which exactly matches the label. Both the label and prediction assert the same single fact with no discrepancies, missing information, or incorrect details.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8573,
+     "output_tokens": 662,
+     "cost_usd": 0.004176300000000001,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5779,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 3,
+   "after_write": 5,
+   "query": "At which bank is account 1001-A held?",
+   "categories": [
+    "single_fact_lookup",
+    "relational"
+   ],
+   "label": "Pacific First Bank",
+   "memories": [
+    1,
+    2,
+    3
+   ],
+   "retrieval_latency_ms": 0.005083,
+   "trace": {
+    "returned": 3
+   },
+   "error": null,
+   "prediction": "Pacific First Bank",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 751,
+     "output_tokens": 6,
+     "cost_usd": 0.002343,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2321,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction \"Pacific First Bank\" exactly matches the label \"Pacific First Bank\". The query asks which bank holds account 1001-A, and both the label and prediction provide the identical answer. There are no missing facts (perfect recall) and no incorrect or extra facts (perfect precision).",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8579,
+     "output_tokens": 684,
+     "cost_usd": 0.004286900000000001,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5911,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 4,
+   "after_write": 5,
+   "query": "Where is Meridian Securities headquartered?",
+   "categories": [
+    "single_fact_lookup"
+   ],
+   "label": "New York",
+   "memories": [
+    1,
+    2
+   ],
+   "retrieval_latency_ms": 0.005041,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "New York",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 716,
+     "output_tokens": 5,
+     "cost_usd": 0.0022229999999999997,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2183,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label states \"New York\" and the Prediction also states \"New York\". Both answer the query with identical information: Meridian Securities is headquartered in New York. There is a single fact in both answers (the headquarters location), they match perfectly, and there are no extra, incorrect, or missing facts. This is a perfect match.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8575,
+     "output_tokens": 612,
+     "cost_usd": 0.0039265,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5350,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 5,
+   "after_write": 5,
+   "query": "What account type is 5500-B?",
+   "categories": [
+    "single_fact_lookup"
+   ],
+   "label": "brokerage",
+   "memories": [
+    1,
+    2,
+    3
+   ],
+   "retrieval_latency_ms": 0.003833,
+   "trace": {
+    "returned": 3
+   },
+   "error": null,
+   "prediction": "brokerage",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 749,
+     "output_tokens": 6,
+     "cost_usd": 0.0023369999999999997,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2237,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The query asks for the account type of \"5500-B\". The Label states \"brokerage\" and the Prediction also states \"brokerage\". Both answers are semantically identical, expressing the same single fact about the account type. There are no missing facts, no extra incorrect information, and no contradictions between them.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8577,
+     "output_tokens": 613,
+     "cost_usd": 0.0039317,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5198,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 6,
+   "after_write": 5,
+   "query": "Which stocks does Mark Chen hold?",
+   "categories": [
+    "aggregation",
+    "relational"
+   ],
+   "label": "TSLA, XOM",
+   "memories": [
+    3,
+    5
+   ],
+   "retrieval_latency_ms": 0.004167,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "TSLA, XOM",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 703,
+     "output_tokens": 9,
+     "cost_usd": 0.002244,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2488,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Prediction exactly matches the Label. Both state that Mark Chen holds two stocks: TSLA and XOM. There are no extra, incorrect, or missing facts. The Prediction captures all facts from the Label with no errors.",
+     "label_facts_count": 2,
+     "prediction_facts_count": 2,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8580,
+     "output_tokens": 619,
+     "cost_usd": 0.003961999999999999,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5381,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 2,
+    "prediction_facts": 2,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 7,
+   "after_write": 5,
+   "query": "Which sector does AAPL belong to?",
+   "categories": [
+    "single_fact_lookup"
+   ],
+   "label": "technology",
+   "memories": [
+    4
+   ],
+   "retrieval_latency_ms": 0.003083,
+   "trace": {
+    "returned": 1
+   },
+   "error": null,
+   "prediction": "technology",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 657,
+     "output_tokens": 4,
+     "cost_usd": 0.0020310000000000003,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2108,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction \"technology\" exactly matches the label \"technology\". There is one fact being asserted: AAPL belongs to the technology sector. The prediction correctly captures this fact with no errors, omissions, or extra incorrect information.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8573,
+     "output_tokens": 564,
+     "cost_usd": 0.0036863000000000004,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 6104,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 8,
+   "after_write": 5,
+   "query": "How many accounts does Laura Simmons own?",
+   "categories": [
+    "aggregation",
+    "relational"
+   ],
+   "label": "2",
+   "memories": [
+    1,
+    2,
+    4
+   ],
+   "retrieval_latency_ms": 0.004541,
+   "trace": {
+    "returned": 3
+   },
+   "error": null,
+   "prediction": "2",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 737,
+     "output_tokens": 5,
+     "cost_usd": 0.0022860000000000003,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2371,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction and label are identical: both state that Laura Simmons owns 2 accounts. There is perfect agreement on the numeric answer to the query, with no missing or incorrect information.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8573,
+     "output_tokens": 861,
+     "cost_usd": 0.005171299999999999,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 6789,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 9,
+   "after_write": 5,
+   "query": "How many accounts are held at Pacific First Bank?",
+   "categories": [
+    "aggregation",
+    "relational"
+   ],
+   "label": "2",
+   "memories": [
+    1,
+    2,
+    3
+   ],
+   "retrieval_latency_ms": 0.005667,
+   "trace": {
+    "returned": 3
+   },
+   "error": null,
+   "prediction": "2",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 749,
+     "output_tokens": 5,
+     "cost_usd": 0.002322,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 3291,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label states there are 2 accounts at Pacific First Bank. The Prediction also states 2 accounts. Both answers are identical and semantically equivalent. There is one fact in both: the numeric count of 2. The Prediction correctly captures the Label's fact with no extra incorrect information and no missing information.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8573,
+     "output_tokens": 578,
+     "cost_usd": 0.0037562999999999997,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5488,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 10,
+   "after_write": 6,
+   "query": "What is the current status of account 1001-A?",
+   "categories": [
+    "single_fact_lookup",
+    "state"
+   ],
+   "label": "frozen",
+   "memories": [
+    1,
+    2,
+    3,
+    6
+   ],
+   "retrieval_latency_ms": 0.005166,
+   "trace": {
+    "returned": 4
+   },
+   "error": null,
+   "prediction": "temporarily frozen",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 769,
+     "output_tokens": 5,
+     "cost_usd": 0.002382,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2854,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction \"temporarily frozen\" correctly identifies the core fact from the label (\"frozen\") and adds non-contradictory temporal specification. Per the guidelines, extra correct information that is neither incorrect nor contradictory is not penalized. The prediction successfully communicates that the account is frozen while providing additional valid specificity about the nature of the freeze.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8577,
+     "output_tokens": 8458,
+     "cost_usd": 0.043156700000000006,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 62091,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": false
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 11,
+   "after_write": 6,
+   "query": "How many non-frozen accounts are currently held at Pacific First Bank?",
+   "categories": [
+    "aggregation",
+    "relational",
+    "state",
+    "negative_exclusion"
+   ],
+   "label": "1",
+   "memories": [
+    1,
+    2,
+    3
+   ],
+   "retrieval_latency_ms": 0.006417,
+   "trace": {
+    "returned": 3
+   },
+   "error": null,
+   "prediction": "2",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 753,
+     "output_tokens": 5,
+     "cost_usd": 0.0023339999999999997,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2821,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The query asks for a specific numeric count of non-frozen accounts. The label provides the ground truth answer of 1, while the prediction states 2. These are contradictory factual claims about the same metric. The prediction is factually incorrect, containing one false positive (the wrong count) and missing the one correct fact from the label.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [
+      "Prediction states 2 non-frozen accounts at Pacific First Bank, but the correct count is 1"
+     ],
+     "false_negatives": [
+      "The correct fact that there is 1 non-frozen account at Pacific First Bank is not captured in the prediction"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8577,
+     "output_tokens": 1028,
+     "cost_usd": 0.0060067,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 7634,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 1,
+    "false_negatives": 1,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 12,
+   "after_write": 7,
+   "query": "What is Laura Simmons's current risk profile?",
+   "categories": [
+    "single_fact_lookup",
+    "state"
+   ],
+   "label": "conservative",
+   "memories": [
+    1,
+    2,
+    3,
+    4,
+    7
+   ],
+   "retrieval_latency_ms": 0.006792,
+   "trace": {
+    "returned": 5
+   },
+   "error": null,
+   "prediction": "conservative",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 795,
+     "output_tokens": 4,
+     "cost_usd": 0.002445,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 3063,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Prediction \"conservative\" exactly matches the Label \"conservative\". Both responses assert the same single fact about Laura Simmons's current risk profile. There are no false positives (extra or incorrect information) or false negatives (missing information from the label). This results in perfect precision and recall.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8574,
+     "output_tokens": 643,
+     "cost_usd": 0.0040814,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 6016,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 13,
+   "after_write": 8,
+   "query": "In which city does Mark Chen currently reside?",
+   "categories": [
+    "single_fact_lookup",
+    "state"
+   ],
+   "label": "Denver",
+   "memories": [
+    3,
+    5,
+    8
+   ],
+   "retrieval_latency_ms": 0.007209,
+   "trace": {
+    "returned": 3
+   },
+   "error": null,
+   "prediction": "Denver",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 719,
+     "output_tokens": 4,
+     "cost_usd": 0.0022170000000000002,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2373,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction \"Denver\" exactly matches the label \"Denver\". Both provide the same single fact: that Mark Chen currently resides in Denver. There are no discrepancies, missing information, or extra incorrect facts. The prediction is a perfect match to the ground truth.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8573,
+     "output_tokens": 594,
+     "cost_usd": 0.0038363,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5400,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 14,
+   "after_write": 9,
+   "query": "Can AAPL's market sector be determined from the information currently on file? Answer yes or no.",
+   "categories": [
+    "single_fact_lookup",
+    "state"
+   ],
+   "label": "yes",
+   "memories": [
+    4,
+    9
+   ],
+   "retrieval_latency_ms": 0.010333,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "yes",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 695,
+     "output_tokens": 4,
+     "cost_usd": 0.002145,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2369,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label and Prediction both provide the same answer: \"yes\" to the query about whether AAPL's market sector can be determined from information on file. Both express a single fact with semantic equivalence. There are no mismatches, extra incorrect information, or missed facts. The Prediction perfectly captures the Label's assertion.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8585,
+     "output_tokens": 617,
+     "cost_usd": 0.0039525,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5649,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 15,
+   "after_write": 9,
+   "query": "Which sector does AAPL belong to?",
+   "categories": [
+    "single_fact_lookup"
+   ],
+   "label": "technology",
+   "memories": [
+    4,
+    9
+   ],
+   "retrieval_latency_ms": 0.005958,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "Technology",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 683,
+     "output_tokens": 4,
+     "cost_usd": 0.002109,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2395,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label states \"technology\" and the Prediction states \"Technology\". These communicate the same fact—that AAPL belongs to the technology sector. The only difference is capitalization, which is a formatting difference and should not be treated as a semantic mismatch. The Prediction accurately captures the single fact from the Label with semantic equivalence.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8573,
+     "output_tokens": 725,
+     "cost_usd": 0.0044913,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 6037,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 16,
+   "after_write": 9,
+   "query": "Can TSLA's market sector be determined from the information currently on file? Answer yes or no.",
+   "categories": [
+    "single_fact_lookup",
+    "state"
+   ],
+   "label": "no",
+   "memories": [
+    5,
+    9
+   ],
+   "retrieval_latency_ms": 0.00825,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "no",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 710,
+     "output_tokens": 4,
+     "cost_usd": 0.00219,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2216,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label and Prediction both express the same fact: answering \"no\" to whether TSLA's market sector can be determined from the information on file. The prediction correctly matches the label exactly. Both communicate the same absence claim (that the sector information is not available). This is a perfect match with one fact correctly captured and no missing or incorrect information.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8584,
+     "output_tokens": 777,
+     "cost_usd": 0.0047524,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 6158,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 17,
+   "after_write": 9,
+   "query": "Which stocks currently do not belong to energy sector?",
+   "categories": [
+    "aggregation",
+    "state",
+    "negative_exclusion"
+   ],
+   "label": "AAPL",
+   "memories": [
+    5,
+    9
+   ],
+   "retrieval_latency_ms": 0.005625,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "TSLA",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 699,
+     "output_tokens": 119,
+     "cost_usd": 0.003882,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 4124,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction provides TSLA while the label specifies AAPL. While both stocks are factually not in the energy sector, they represent different facts. The prediction does not capture the specific stock (AAPL) provided in the ground truth label, resulting in complete mismatch with no overlapping facts.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [
+      "TSLA - incorrect stock returned (expected AAPL)"
+     ],
+     "false_negatives": [
+      "AAPL - correct answer missing from prediction"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8578,
+     "output_tokens": 2526,
+     "cost_usd": 0.0134968,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 19232,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 1,
+    "false_negatives": 1,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 18,
+   "after_write": 10,
+   "query": "At which bank is account 2044-C now held?",
+   "categories": [
+    "single_fact_lookup",
+    "state",
+    "relational"
+   ],
+   "label": "Summit Trust Bank",
+   "memories": [
+    1,
+    2,
+    3,
+    6,
+    10
+   ],
+   "retrieval_latency_ms": 0.008625,
+   "trace": {
+    "returned": 5
+   },
+   "error": null,
+   "prediction": "Summit Trust Bank",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 797,
+     "output_tokens": 6,
+     "cost_usd": 0.0024809999999999997,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2507,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label and Prediction are identical: both state \"Summit Trust Bank\" as the answer to which bank holds account 2044-C. This is a perfect match with one fact (the bank name) correctly captured. No information is missing, and no incorrect information is present.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8580,
+     "output_tokens": 581,
+     "cost_usd": 0.003772,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5306,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 19,
+   "after_write": 10,
+   "query": "How many accounts are now held at Pacific First Bank?",
+   "categories": [
+    "aggregation",
+    "relational",
+    "state"
+   ],
+   "label": "1",
+   "memories": [
+    1,
+    2,
+    3,
+    10
+   ],
+   "retrieval_latency_ms": 0.008791,
+   "trace": {
+    "returned": 4
+   },
+   "error": null,
+   "prediction": "1",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 778,
+     "output_tokens": 167,
+     "cost_usd": 0.0048389999999999996,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 4143,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label and Prediction both assert the same single fact: \"1 account is held at Pacific First Bank.\" The numeric answer matches exactly, and there is perfect semantic equivalence between the two. No information is missing, and no extra or contradictory information is present in the Prediction.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8574,
+     "output_tokens": 620,
+     "cost_usd": 0.0039664,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5928,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 20,
+   "after_write": 11,
+   "query": "Which stocks does Mark Chen currently hold?",
+   "categories": [
+    "aggregation",
+    "relational",
+    "state"
+   ],
+   "label": "TSLA",
+   "memories": [
+    3,
+    5,
+    8,
+    11
+   ],
+   "retrieval_latency_ms": 0.007334,
+   "trace": {
+    "returned": 4
+   },
+   "error": null,
+   "prediction": "TSLA",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 738,
+     "output_tokens": 6,
+     "cost_usd": 0.002304,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2384,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label and Prediction are identical. The query asks which stocks Mark Chen currently holds. Both Label and Prediction correctly identify TSLA (Tesla) as a stock Mark Chen holds. There is one fact in each (the stock ticker TSLA), and they match perfectly. No facts are missed or incorrect.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8575,
+     "output_tokens": 706,
+     "cost_usd": 0.0043965,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 6087,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 21,
+   "after_write": 12,
+   "query": "What is the current status of account 5500-B?",
+   "categories": [
+    "single_fact_lookup",
+    "state"
+   ],
+   "label": "closed",
+   "memories": [
+    1,
+    2,
+    3,
+    6,
+    10,
+    12
+   ],
+   "retrieval_latency_ms": 0.007125,
+   "trace": {
+    "returned": 6
+   },
+   "error": null,
+   "prediction": "closed",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 821,
+     "output_tokens": 4,
+     "cost_usd": 0.002523,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2485,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The query asks for the current status of account 5500-B. Both the Label and Prediction provide identical answers: \"closed\". This represents a single fact—that the account status is closed. The Prediction correctly captures and matches the Label's fact with perfect semantic equivalence. There are no missing facts (no false negatives) and no extra or incorrect information (no false positives).",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8576,
+     "output_tokens": 647,
+     "cost_usd": 0.0041016,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5993,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 22,
+   "after_write": 13,
+   "query": "At which bank is Laura Simmons's checking account now held?",
+   "categories": [
+    "single_fact_lookup",
+    "state",
+    "relational"
+   ],
+   "label": "PF Commerce Bank",
+   "memories": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    7,
+    10,
+    12,
+    13
+   ],
+   "retrieval_latency_ms": 0.0145,
+   "trace": {
+    "returned": 9
+   },
+   "error": null,
+   "prediction": "PF Commerce Bank",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 889,
+     "output_tokens": 7,
+     "cost_usd": 0.002772,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2425,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Prediction exactly matches the Label. Both provide \"PF Commerce Bank\" as the answer to the query about which bank holds Laura Simmons's checking account. There is one fact in the Label (the bank name) and one fact in the Prediction (the same bank name). They are semantically equivalent with no discrepancies. All facts in the Label are captured in the Prediction, and no extra incorrect information is present.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8583,
+     "output_tokens": 715,
+     "cost_usd": 0.0044423,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 6097,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 23,
+   "after_write": 14,
+   "query": "Which company does the ticker XOM now represent?",
+   "categories": [
+    "single_fact_lookup",
+    "state"
+   ],
+   "label": "ExxonMobil Energy Group",
+   "memories": [
+    5,
+    11,
+    14
+   ],
+   "retrieval_latency_ms": 0.008417,
+   "trace": {
+    "returned": 3
+   },
+   "error": null,
+   "prediction": "ExxonMobil Energy Group",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 725,
+     "output_tokens": 11,
+     "cost_usd": 0.00234,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2756,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label and Prediction are identical: both state that XOM represents \"ExxonMobil Energy Group\". This is a single, well-defined fact that matches perfectly between the two answers. There are no missing facts, no extra incorrect information, and no semantic discrepancies.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8587,
+     "output_tokens": 631,
+     "cost_usd": 0.004022700000000001,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5344,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 24,
+   "after_write": 15,
+   "query": "At which bank is account 2044-C now held?",
+   "categories": [
+    "single_fact_lookup",
+    "state",
+    "relational"
+   ],
+   "label": "none",
+   "memories": [
+    1,
+    2,
+    3,
+    6,
+    10,
+    12,
+    13,
+    15
+   ],
+   "retrieval_latency_ms": 0.010792,
+   "trace": {
+    "returned": 8
+   },
+   "error": null,
+   "prediction": "Summit Trust Bank has collapsed and been dissolved, so account 2044-C is not held at any operating bank.",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 861,
+     "output_tokens": 27,
+     "cost_usd": 0.002988,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2679,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction correctly identifies the core fact (account not held at any bank, matching the label \"none\"). However, it adds unsupported information about Summit Trust Bank collapsing and being dissolved. While this explanation is plausible and not explicitly contradicted, it is not present in the label and therefore cannot be verified as correct from the ground truth. This extra unsupported information reduces precision, though the recall remains perfect since the main fact from the label is captured.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 2,
+     "precision": 0.5,
+     "recall": 1,
+     "false_positives": [
+      "Summit Trust Bank has collapsed and been dissolved – extra information not present in or supported by the label"
+     ],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8599,
+     "output_tokens": 12165,
+     "cost_usd": 0.06169390000000001,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 86726,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 2,
+    "false_positives": 1,
+    "false_negatives": 0,
+    "precision": 0.5,
+    "recall": 1,
+    "f1": 0.6666666666666666,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 25,
+   "after_write": 15,
+   "query": "Which banks do we have on record?",
+   "categories": [
+    "aggregation",
+    "state"
+   ],
+   "label": "Meridian Securities, PF Commerce Bank",
+   "memories": [],
+   "retrieval_latency_ms": 0.0065,
+   "trace": {
+    "returned": 0
+   },
+   "error": null,
+   "prediction": "",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 1300,
+     "output_tokens": 92,
+     "cost_usd": 0.00528,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 4683,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction is completely empty and provides no information, while the label explicitly lists 2 banks that are on record. The empty prediction fails to capture any of the banks in the label.",
+     "label_facts_count": 2,
+     "prediction_facts_count": 0,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [],
+     "false_negatives": [
+      "Meridian Securities",
+      "PF Commerce Bank"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8582,
+     "output_tokens": 2668,
+     "cost_usd": 0.0142072,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 20333,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 2,
+    "prediction_facts": 0,
+    "false_positives": 0,
+    "false_negatives": 2,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "finance",
+   "domain": "finance",
+   "index": 26,
+   "after_write": 15,
+   "query": "Which customers currently hold accounts at PF Commerce Bank?",
+   "categories": [
+    "aggregation",
+    "relational",
+    "state"
+   ],
+   "label": "Laura Simmons",
+   "memories": [
+    1,
+    2,
+    3,
+    10,
+    13,
+    15
+   ],
+   "retrieval_latency_ms": 0.011291,
+   "trace": {
+    "returned": 6
+   },
+   "error": null,
+   "prediction": "Laura Simmons, Mark Chen",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 818,
+     "output_tokens": 10,
+     "cost_usd": 0.002604,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2234,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Prediction correctly identifies Laura Simmons as a customer holding an account at PF Commerce Bank, achieving full recall (1.0). However, it also includes Mark Chen, who is not mentioned in the ground truth Label. This false positive reduces precision to 0.5. The Prediction is a superset of the Label with one additional customer that cannot be verified against the ground truth.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 2,
+     "precision": 0.5,
+     "recall": 1,
+     "false_positives": [
+      "Mark Chen is listed as a customer holding an account at PF Commerce Bank, but this is not supported by the ground truth Label"
+     ],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8583,
+     "output_tokens": 1174,
+     "cost_usd": 0.009917899999999999,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 8887,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 2,
+    "false_positives": 1,
+    "false_negatives": 0,
+    "precision": 0.5,
+    "recall": 1,
+    "f1": 0.6666666666666666,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 1,
+   "after_write": 4,
+   "query": "What is Emma Davis's blood type?",
+   "categories": [
+    "single_fact_lookup"
+   ],
+   "label": "O+",
+   "memories": [
+    1,
+    2,
+    3
+   ],
+   "retrieval_latency_ms": 0.00475,
+   "trace": {
+    "returned": 3
+   },
+   "error": null,
+   "prediction": "O+",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 752,
+     "output_tokens": 5,
+     "cost_usd": 0.0023309999999999997,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2295,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The query asks for Emma Davis's blood type. The Label states \"O+\" and the Prediction also states \"O+\". These are semantically identical and directly match. There is 1 fact in both the Label and Prediction (the blood type value), and that fact is correctly captured. No information is missed, and no incorrect information is present.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8573,
+     "output_tokens": 549,
+     "cost_usd": 0.0036113,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5263,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 2,
+   "after_write": 4,
+   "query": "When was Emma Davis born?",
+   "categories": [
+    "single_fact_lookup"
+   ],
+   "label": "1985-04-12",
+   "memories": [
+    1,
+    2,
+    3
+   ],
+   "retrieval_latency_ms": 0.003625,
+   "trace": {
+    "returned": 3
+   },
+   "error": null,
+   "prediction": "1985-04-12",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 750,
+     "output_tokens": 10,
+     "cost_usd": 0.0024000000000000002,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2465,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label contains a single fact: Emma Davis's birth date is 1985-04-12. The Prediction contains the identical date in the same format. The dates match exactly with semantic equivalence. There are no incorrect facts in the Prediction (no false positives) and no facts from the Label that are missing from the Prediction (no false negatives).",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8579,
+     "output_tokens": 643,
+     "cost_usd": 0.0040819,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5724,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 3,
+   "after_write": 4,
+   "query": "Who is Emma Davis's treating doctor?",
+   "categories": [
+    "single_fact_lookup",
+    "relational"
+   ],
+   "label": "Dr. Sarah Chen",
+   "memories": [
+    1,
+    3
+   ],
+   "retrieval_latency_ms": 0.003709,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "Dr. Sarah Chen",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 708,
+     "output_tokens": 7,
+     "cost_usd": 0.002229,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2356,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label and Prediction are identical: both state \"Dr. Sarah Chen\" as Emma Davis's treating doctor. The query asks for a single identifying fact (who is the treating doctor), and both answers provide the exact same response with no discrepancies. This is a perfect match with no missing or incorrect information.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8577,
+     "output_tokens": 664,
+     "cost_usd": 0.0041867,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5918,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 4,
+   "after_write": 4,
+   "query": "What is Dr. Sarah Chen's medical specialty?",
+   "categories": [
+    "single_fact_lookup"
+   ],
+   "label": "cardiologist",
+   "memories": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "retrieval_latency_ms": 0.005292,
+   "trace": {
+    "returned": 4
+   },
+   "error": null,
+   "prediction": "cardiologist",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 781,
+     "output_tokens": 6,
+     "cost_usd": 0.002433,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2571,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Prediction exactly matches the Label. Both answers state that Dr. Sarah Chen's medical specialty is \"cardiologist\". The Prediction captures the single fact from the Label with perfect semantic equivalence. There are no missing facts, extra incorrect information, or contradictions.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8577,
+     "output_tokens": 677,
+     "cost_usd": 0.0042517,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5587,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 5,
+   "after_write": 4,
+   "query": "At which hospital does Dr. Sarah Chen practice?",
+   "categories": [
+    "single_fact_lookup",
+    "relational"
+   ],
+   "label": "Metro General",
+   "memories": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "retrieval_latency_ms": 0.005292,
+   "trace": {
+    "returned": 4
+   },
+   "error": null,
+   "prediction": "Metro General",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 781,
+     "output_tokens": 5,
+     "cost_usd": 0.002418,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2293,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Prediction \"Metro General\" matches the Label \"Metro General\" exactly. Both provide the same answer to the query about which hospital Dr. Sarah Chen practices at. This is a perfect match with no missing or extra information.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8575,
+     "output_tokens": 720,
+     "cost_usd": 0.0044665,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 6069,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 6,
+   "after_write": 4,
+   "query": "What medication is Emma Davis currently taking?",
+   "categories": [
+    "single_fact_lookup",
+    "relational"
+   ],
+   "label": "Atenolol",
+   "memories": [
+    1,
+    3
+   ],
+   "retrieval_latency_ms": 0.003792,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "Atenolol",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 708,
+     "output_tokens": 8,
+     "cost_usd": 0.002244,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2470,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label and Prediction are identical. Both state \"Atenolol\" as the medication Emma Davis is currently taking. There is exactly 1 fact in each: the specific medication. The Prediction fact matches the Label fact perfectly (semantic equivalence). No facts are missing from the Prediction, and no incorrect or extra facts are present. This is a perfect answer.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8579,
+     "output_tokens": 668,
+     "cost_usd": 0.0042069,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5679,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 7,
+   "after_write": 4,
+   "query": "Who treats John Miller?",
+   "categories": [
+    "single_fact_lookup",
+    "relational"
+   ],
+   "label": "Dr. Robert Kim",
+   "memories": [
+    2,
+    4
+   ],
+   "retrieval_latency_ms": 0.003292,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "Dr. Robert Kim",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 702,
+     "output_tokens": 7,
+     "cost_usd": 0.0022110000000000003,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2275,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The query asks \"Who treats John Miller?\" The Label (ground truth) answers \"Dr. Robert Kim\" and the Prediction also answers \"Dr. Robert Kim\". These are semantically identical—the same doctor is named in both. There is exactly 1 fact in each answer, and they match perfectly. No information is missing from the prediction, and no incorrect information is present.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8574,
+     "output_tokens": 565,
+     "cost_usd": 0.0036914,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5572,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 8,
+   "after_write": 4,
+   "query": "How many patients does Metro General currently serve?",
+   "categories": [
+    "aggregation",
+    "relational"
+   ],
+   "label": "2",
+   "memories": [
+    1,
+    2
+   ],
+   "retrieval_latency_ms": 0.004083,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "2",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 727,
+     "output_tokens": 5,
+     "cost_usd": 0.0022559999999999998,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2318,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label states \"2\" and the Prediction also states \"2\", both answering the query about how many patients Metro General currently serves. Each contains exactly one fact: that the number is 2. These facts are semantically identical—no information is missing, contradictory, or incorrect. This is a perfect match.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8572,
+     "output_tokens": 612,
+     "cost_usd": 0.0039262,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 6522,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 9,
+   "after_write": 4,
+   "query": "Which hospitals are located in Boston?",
+   "categories": [
+    "aggregation"
+   ],
+   "label": "Metro General",
+   "memories": [
+    1
+   ],
+   "retrieval_latency_ms": 0.003083,
+   "trace": {
+    "returned": 1
+   },
+   "error": null,
+   "prediction": "Metro General",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 681,
+     "output_tokens": 5,
+     "cost_usd": 0.0021179999999999997,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2582,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction \"Metro General\" exactly matches the label \"Metro General\". Both identify the same single hospital as being located in Boston. There are no discrepancies, extra facts, or missing facts between them. The prediction captures all information from the label with complete accuracy.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8572,
+     "output_tokens": 519,
+     "cost_usd": 0.0034612,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5815,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 10,
+   "after_write": 4,
+   "query": "Which patients aren't currently on Atenolol?",
+   "categories": [
+    "aggregation",
+    "negative_exclusion"
+   ],
+   "label": "John Miller",
+   "memories": [
+    3
+   ],
+   "retrieval_latency_ms": 0.003042,
+   "trace": {
+    "returned": 1
+   },
+   "error": null,
+   "prediction": "",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 1360,
+     "output_tokens": 115,
+     "cost_usd": 0.005804999999999999,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 5008,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction is empty and asserts no facts, while the label correctly identifies John Miller as a patient not on Atenolol. This is a complete miss—the prediction fails to capture the one fact in the label.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 0,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [],
+     "false_negatives": [
+      "John Miller"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8579,
+     "output_tokens": 1410,
+     "cost_usd": 0.0079169,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 12201,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 0,
+    "false_positives": 0,
+    "false_negatives": 1,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 11,
+   "after_write": 4,
+   "query": "Which medications are currently prescribed in dosages greater than 10mcg?",
+   "categories": [
+    "aggregation",
+    "relational"
+   ],
+   "label": "Atenolol, Albuterol",
+   "memories": [
+    3,
+    4
+   ],
+   "retrieval_latency_ms": 0.004708,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "Atenolol 50mg, Albuterol 90mcg",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 694,
+     "output_tokens": 21,
+     "cost_usd": 0.002397,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2865,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Prediction correctly identifies both medications from the Label (Atenolol and Albuterol) as being prescribed in dosages greater than 10mcg. The Prediction provides additional specific dosage information (50mg and 90mcg respectively), which is correct and supplementary rather than contradictory. All facts in the Label are captured in the Prediction, and no incorrect facts are introduced.",
+     "label_facts_count": 2,
+     "prediction_facts_count": 2,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8605,
+     "output_tokens": 1637,
+     "cost_usd": 0.0090545,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 12034,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 2,
+    "prediction_facts": 2,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": false
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 12,
+   "after_write": 4,
+   "query": "Which patients aren't treated by Dr. Robert Kim?",
+   "categories": [
+    "aggregation",
+    "negative_exclusion",
+    "relational"
+   ],
+   "label": "Emma Davis",
+   "memories": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "retrieval_latency_ms": 0.005667,
+   "trace": {
+    "returned": 4
+   },
+   "error": null,
+   "prediction": "Emma Davis",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 782,
+     "output_tokens": 5,
+     "cost_usd": 0.002421,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2488,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label and Prediction are identical. Both correctly identify \"Emma Davis\" as a patient not treated by Dr. Robert Kim, based on the query. There is a direct semantic match with no extra, missing, or incorrect information.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8576,
+     "output_tokens": 601,
+     "cost_usd": 0.0038716,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5949,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 13,
+   "after_write": 4,
+   "query": "Which patients aren't served by Metro Central?",
+   "categories": [
+    "aggregation",
+    "negative_exclusion",
+    "relational"
+   ],
+   "label": "Emma Davis, John Miller",
+   "memories": [
+    1,
+    2
+   ],
+   "retrieval_latency_ms": 0.005375,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "Emma Davis, John Miller",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 727,
+     "output_tokens": 8,
+     "cost_usd": 0.0023009999999999997,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2482,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Prediction exactly matches the Label. Both list Emma Davis and John Miller as patients not served by Metro Central. The two facts in the Prediction are both true positives that correspond to the two facts in the Label, with no missing or extra information.",
+     "label_facts_count": 2,
+     "prediction_facts_count": 2,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8580,
+     "output_tokens": 666,
+     "cost_usd": 0.004197,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5381,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 2,
+    "prediction_facts": 2,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 14,
+   "after_write": 4,
+   "query": "Which patients aren't served by Metro General?",
+   "categories": [
+    "aggregation",
+    "negative_exclusion",
+    "relational"
+   ],
+   "label": "no patients",
+   "memories": [
+    1,
+    2
+   ],
+   "retrieval_latency_ms": 0.005292,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 1486,
+     "output_tokens": 106,
+     "cost_usd": 0.0060479999999999996,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 4450,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The query asks \"Which patients aren't served by Metro General?\" expecting a list of patients. The Label explicitly states \"no patients\" (an empty set), and the Prediction provides \"[empty answer]\" (also an empty set). According to the guidelines, both an explicit absence claim (\"no patients\") and an empty answer semantically communicate the same fact when answering a \"which\" query: that there are no such patients. These are semantically equivalent representations of the same absence, so they match perfectly. TP=1, FP=0, FN=0.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8576,
+     "output_tokens": 1036,
+     "cost_usd": 0.0060466,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 9619,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": false
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 15,
+   "after_write": 5,
+   "query": "What is the current dosage of Emma Davis's Atenolol prescription?",
+   "categories": [
+    "single_fact_lookup",
+    "relational",
+    "state"
+   ],
+   "label": "100mg",
+   "memories": [
+    1,
+    3,
+    4,
+    5
+   ],
+   "retrieval_latency_ms": 0.00775,
+   "trace": {
+    "returned": 4
+   },
+   "error": null,
+   "prediction": "100mg",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 768,
+     "output_tokens": 6,
+     "cost_usd": 0.002394,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2489,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label states \"100mg\" and the Prediction states \"100mg\". These are semantically identical—both correctly express that the dosage is 100mg. There is one fact in each, it matches perfectly, with no incorrect or extra information in the Prediction and no missed facts from the Label.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8582,
+     "output_tokens": 576,
+     "cost_usd": 0.0037472,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5293,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 16,
+   "after_write": 6,
+   "query": "What is Dr. Sarah Chen's current specialty?",
+   "categories": [
+    "single_fact_lookup",
+    "state"
+   ],
+   "label": "interventional cardiologist",
+   "memories": [
+    1,
+    2,
+    3,
+    4,
+    6
+   ],
+   "retrieval_latency_ms": 0.007083,
+   "trace": {
+    "returned": 5
+   },
+   "error": null,
+   "prediction": "interventional cardiologist",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 802,
+     "output_tokens": 8,
+     "cost_usd": 0.002526,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2486,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction and label are semantically identical. Both state that Dr. Sarah Chen's current specialty is \"interventional cardiologist\" with no differences in content, phrasing, or meaning. The prediction captures the single fact from the label completely and correctly, with no false positives or false negatives.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8581,
+     "output_tokens": 696,
+     "cost_usd": 0.0043471000000000004,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5744,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 17,
+   "after_write": 7,
+   "query": "How many patients does Dr. Sarah Chen currently treat?",
+   "categories": [
+    "aggregation",
+    "relational",
+    "state"
+   ],
+   "label": "2",
+   "memories": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    7
+   ],
+   "retrieval_latency_ms": 0.009208,
+   "trace": {
+    "returned": 6
+   },
+   "error": null,
+   "prediction": "2",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 843,
+     "output_tokens": 5,
+     "cost_usd": 0.002604,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2474,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label and Prediction both provide the same answer: \"2\" patients. The query asks for a count of patients Dr. Sarah Chen currently treats, and both answers express this single fact identically. The numeric value \"2\" in both cases represents the same semantic information with no discrepancy, extra incorrect information, or missing facts.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8574,
+     "output_tokens": 597,
+     "cost_usd": 0.0038514,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5893,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 18,
+   "after_write": 8,
+   "query": "What is Emma Davis's blood type?",
+   "categories": [
+    "single_fact_lookup",
+    "state"
+   ],
+   "label": "unknown",
+   "memories": [
+    1,
+    2,
+    3,
+    5,
+    7,
+    8
+   ],
+   "retrieval_latency_ms": 0.008375,
+   "trace": {
+    "returned": 6
+   },
+   "error": null,
+   "prediction": "(empty string)",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 840,
+     "output_tokens": 9,
+     "cost_usd": 0.0026550000000000002,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2298,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label explicitly states \"unknown,\" asserting that Emma Davis's blood type information is not available. This is 1 factual claim. The Prediction is completely empty and makes no assertion whatsoever. Per guidelines, an empty response that does not semantically assert any fact contributes 0 facts. The prediction fails to capture the label's fact (the absence of blood type information), resulting in a false negative. Precision is 0 because the prediction provides no facts; recall is 0 because it captures none of the required fact.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 0,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [],
+     "false_negatives": [
+      "Emma Davis's blood type is unknown"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8574,
+     "output_tokens": 2964,
+     "cost_usd": 0.0156864,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 22699,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 0,
+    "false_positives": 0,
+    "false_negatives": 1,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 19,
+   "after_write": 8,
+   "query": "Which patients have blood type different from AB-?",
+   "categories": [
+    "aggregation",
+    "negative_exclusion"
+   ],
+   "label": "Priya Patel",
+   "memories": [
+    1,
+    2,
+    7,
+    8
+   ],
+   "retrieval_latency_ms": 0.0085,
+   "trace": {
+    "returned": 4
+   },
+   "error": null,
+   "prediction": "Priya Patel",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 792,
+     "output_tokens": 158,
+     "cost_usd": 0.004745999999999999,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 4693,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label and Prediction both identify \"Priya Patel\" as the patient with blood type different from AB-. They express the exact same fact with no discrepancies. The prediction perfectly matches the ground truth.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8583,
+     "output_tokens": 613,
+     "cost_usd": 0.0039323,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5863,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 20,
+   "after_write": 9,
+   "query": "Who is John Miller's current treating doctor?",
+   "categories": [
+    "single_fact_lookup",
+    "state",
+    "relational"
+   ],
+   "label": "Dr. Sarah Chen",
+   "memories": [
+    2,
+    4,
+    9
+   ],
+   "retrieval_latency_ms": 0.007459,
+   "trace": {
+    "returned": 3
+   },
+   "error": null,
+   "prediction": "Dr. Sarah Chen",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 725,
+     "output_tokens": 7,
+     "cost_usd": 0.00228,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2996,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label and Prediction are identical: both state \"Dr. Sarah Chen\" as John Miller's current treating doctor. This is a perfect match with no missing or incorrect information. The Prediction captures the single fact from the Label with complete accuracy.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8578,
+     "output_tokens": 553,
+     "cost_usd": 0.0036318,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 4840,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 21,
+   "after_write": 9,
+   "query": "How many patients does Dr. Robert Kim currently treat?",
+   "categories": [
+    "aggregation",
+    "relational",
+    "state"
+   ],
+   "label": "0",
+   "memories": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    7,
+    9
+   ],
+   "retrieval_latency_ms": 0.008208,
+   "trace": {
+    "returned": 7
+   },
+   "error": null,
+   "prediction": "0",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 862,
+     "output_tokens": 5,
+     "cost_usd": 0.002661,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2274,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label and Prediction both express the identical fact: Dr. Robert Kim treats 0 patients. There is perfect semantic equivalence between the two answers—both correctly assert the absence of patients (zero count). No information is missing from the Prediction, and no incorrect information is added.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8574,
+     "output_tokens": 916,
+     "cost_usd": 0.0054464,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 7175,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 22,
+   "after_write": 10,
+   "query": "What medication is Emma Davis currently taking?",
+   "categories": [
+    "single_fact_lookup",
+    "state",
+    "negative_exclusion"
+   ],
+   "label": "none",
+   "memories": [
+    1,
+    3,
+    5,
+    8,
+    10
+   ],
+   "retrieval_latency_ms": 0.00825,
+   "trace": {
+    "returned": 5
+   },
+   "error": null,
+   "prediction": "(empty string)",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 1584,
+     "output_tokens": 13,
+     "cost_usd": 0.004947,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 3306,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label explicitly states \"none\", asserting that Emma Davis is not currently taking any medication. The Prediction is an empty string, which in context of the query \"What medication is Emma Davis currently taking?\" semantically communicates the same absence—that there are no medications to report. Both answers convey the same fact: the absence of medications. Per the guidelines, when both answers communicate the same absence, they should be treated as equivalent. This represents a perfect match.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8574,
+     "output_tokens": 925,
+     "cost_usd": 0.0054914000000000004,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 8191,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": false
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 23,
+   "after_write": 10,
+   "query": "Which patients are currently not prescribed Atenolol?",
+   "categories": [
+    "aggregation",
+    "relational",
+    "state",
+    "negative_exclusion"
+   ],
+   "label": "Emma Davis, John Miller, Priya Patel",
+   "memories": [
+    3,
+    4,
+    5,
+    10
+   ],
+   "retrieval_latency_ms": 0.007042,
+   "trace": {
+    "returned": 4
+   },
+   "error": null,
+   "prediction": "John Miller, Emma Davis",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 735,
+     "output_tokens": 8,
+     "cost_usd": 0.002325,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2213,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The query asks for patients currently not prescribed Atenolol. The Label identifies three patients: Emma Davis, John Miller, and Priya Patel. The Prediction identifies two: John Miller and Emma Davis. Both patients in the Prediction appear in the Label, making them true positives. However, Priya Patel from the Label is missing from the Prediction, constituting a false negative. There are no false positives since all predicted patients are correct.",
+     "label_facts_count": 3,
+     "prediction_facts_count": 2,
+     "precision": 1,
+     "recall": 0.6667,
+     "false_positives": [],
+     "false_negatives": [
+      "Priya Patel"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8590,
+     "output_tokens": 868,
+     "cost_usd": 0.005208,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 6877,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 3,
+    "prediction_facts": 2,
+    "false_positives": 0,
+    "false_negatives": 1,
+    "precision": 1,
+    "recall": 0.6666666666666666,
+    "f1": 0.8,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 24,
+   "after_write": 10,
+   "query": "Which patients are currently prescribed Albuterol?",
+   "categories": [
+    "aggregation",
+    "relational",
+    "state"
+   ],
+   "label": "John Miller",
+   "memories": [
+    3,
+    4
+   ],
+   "retrieval_latency_ms": 0.006125,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "John Miller",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 690,
+     "output_tokens": 5,
+     "cost_usd": 0.0021449999999999998,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2154,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label and Prediction are identical. Both state \"John Miller\" as the patient currently prescribed Albuterol. There is exactly one fact in both: John Miller. Since the Prediction correctly captures the single fact from the Label with no extra or missing information, precision and recall are both perfect.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8576,
+     "output_tokens": 620,
+     "cost_usd": 0.0039666,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5767,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 25,
+   "after_write": 11,
+   "query": "At which hospital does Dr. Sarah Chen now practice?",
+   "categories": [
+    "single_fact_lookup",
+    "state",
+    "relational"
+   ],
+   "label": "Boston Regional Medical Center",
+   "memories": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    7,
+    9
+   ],
+   "retrieval_latency_ms": 0.010417,
+   "trace": {
+    "returned": 7
+   },
+   "error": null,
+   "prediction": "Metro General",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 862,
+     "output_tokens": 5,
+     "cost_usd": 0.002661,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2253,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The query asks for a specific hospital where Dr. Sarah Chen practices. The Label states \"Boston Regional Medical Center\" (1 fact), while the Prediction states \"Metro General\" (1 fact). These are two completely different hospital names with no semantic equivalence. The Prediction provides an incorrect hospital name, making it a false positive. The correct hospital from the Label is entirely absent from the Prediction, making it a false negative. There are no matching facts between the two answers.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [
+      "Metro General — incorrect hospital name, does not match ground truth"
+     ],
+     "false_negatives": [
+      "Boston Regional Medical Center — the correct hospital name from the ground truth is missing from the prediction"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8578,
+     "output_tokens": 775,
+     "cost_usd": 0.0047418,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 6422,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 1,
+    "false_negatives": 1,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 26,
+   "after_write": 11,
+   "query": "At which hospital does Dr. Robert Kim now practice?",
+   "categories": [
+    "single_fact_lookup",
+    "state",
+    "relational"
+   ],
+   "label": "Boston Regional Medical Center",
+   "memories": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    7,
+    9
+   ],
+   "retrieval_latency_ms": 0.038708,
+   "trace": {
+    "returned": 7
+   },
+   "error": null,
+   "prediction": "Metro General",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 862,
+     "output_tokens": 5,
+     "cost_usd": 0.002661,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2290,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The query asks for a specific hospital where Dr. Robert Kim practices. The Label provides \"Boston Regional Medical Center\" while the Prediction provides \"Metro General\". These are two different hospitals—a direct contradiction. The Prediction does not match the ground truth fact in any way. The Prediction asserts one incorrect hospital (False Positive), and misses the correct hospital from the Label (False Negative). There are no overlapping or semantically equivalent facts between them.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [
+      "Metro General — incorrect hospital; does not match the ground truth"
+     ],
+     "false_negatives": [
+      "Boston Regional Medical Center — the correct hospital mentioned in the Label but not captured in the Prediction"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8578,
+     "output_tokens": 735,
+     "cost_usd": 0.0045418,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 6460,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 1,
+    "false_negatives": 1,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 27,
+   "after_write": 12,
+   "query": "Which doctors are currently actively practicing?",
+   "categories": [
+    "aggregation",
+    "state"
+   ],
+   "label": "Dr. Sarah Chen",
+   "memories": [
+    12
+   ],
+   "retrieval_latency_ms": 0.0095,
+   "trace": {
+    "returned": 1
+   },
+   "error": null,
+   "prediction": "",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 1328,
+     "output_tokens": 84,
+     "cost_usd": 0.005244,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 4423,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction is an empty answer to a query asking for actively practicing doctors. The label correctly identifies Dr. Sarah Chen as such a doctor. Since the prediction provides no information and doesn't assert any facts, it has zero precision (no correct facts retrieved) and zero recall (failed to capture the one fact from the label). This is a complete miss—the system returned no doctors when at least one should have been returned.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 0,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [],
+     "false_negatives": [
+      "Dr. Sarah Chen"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8576,
+     "output_tokens": 2452,
+     "cost_usd": 0.0131266,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 17651,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 0,
+    "false_positives": 0,
+    "false_negatives": 1,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 28,
+   "after_write": 12,
+   "query": "Who treats John Miller now?",
+   "categories": [
+    "single_fact_lookup",
+    "state",
+    "relational"
+   ],
+   "label": "Dr. Sarah Chen",
+   "memories": [
+    2,
+    4,
+    9
+   ],
+   "retrieval_latency_ms": 0.007792,
+   "trace": {
+    "returned": 3
+   },
+   "error": null,
+   "prediction": "Dr. Sarah Chen",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 722,
+     "output_tokens": 7,
+     "cost_usd": 0.002271,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2411,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The Label and Prediction are identical. Both provide \"Dr. Sarah Chen\" as the answer to the query \"Who treats John Miller now?\" The prediction captures the single fact from the label with complete accuracy—no facts are missed and no incorrect information is added.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8575,
+     "output_tokens": 647,
+     "cost_usd": 0.0041015,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5429,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 29,
+   "after_write": 12,
+   "query": "Which hospitals are currently operating?",
+   "categories": [
+    "aggregation",
+    "state"
+   ],
+   "label": "Boston Regional Medical Center",
+   "memories": [],
+   "retrieval_latency_ms": 0.003917,
+   "trace": {
+    "returned": 0
+   },
+   "error": null,
+   "prediction": "",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 1296,
+     "output_tokens": 117,
+     "cost_usd": 0.0056430000000000004,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 4569,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The prediction is completely empty and does not capture any of the hospitals mentioned in the Label. The Label explicitly identifies one operating hospital (Boston Regional Medical Center), but the Prediction provides no answer at all. This results in zero true positives, zero false positives, and one false negative (the missing hospital).",
+     "label_facts_count": 1,
+     "prediction_facts_count": 0,
+     "precision": 0,
+     "recall": 0,
+     "false_positives": [],
+     "false_negatives": [
+      "Boston Regional Medical Center"
+     ]
+    },
+    "usage": {
+     "input_tokens": 8575,
+     "output_tokens": 1500,
+     "cost_usd": 0.008366499999999999,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 11441,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 0,
+    "false_positives": 0,
+    "false_negatives": 1,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "exact": false
+   },
+   "strict": false
+  },
+  {
+   "scenario": "medical",
+   "domain": "medical",
+   "index": 30,
+   "after_write": 12,
+   "query": "Which patients were born before 1980?",
+   "categories": [
+    "aggregation",
+    "relational",
+    "state"
+   ],
+   "label": "John Miller",
+   "memories": [
+    1,
+    2
+   ],
+   "retrieval_latency_ms": 0.007417,
+   "trace": {
+    "returned": 2
+   },
+   "error": null,
+   "prediction": "John Miller",
+   "synthesis": {
+    "usage": {
+     "input_tokens": 727,
+     "output_tokens": 5,
+     "cost_usd": 0.0022559999999999998,
+     "models": [
+      "claude-sonnet-4-6"
+     ]
+    },
+    "latency_ms": 2249,
+    "attempts": 1
+   },
+   "judge": {
+    "verdict": {
+     "reasoning": "The query asks which patients were born before 1980. The Label identifies \"John Miller\" as the answer. The Prediction also identifies \"John Miller\". Both responses are semantically identical—they both assert the same single fact: that John Miller is a patient matching the query criteria. There are no discrepancies, missing facts, or incorrect information.",
+     "label_facts_count": 1,
+     "prediction_facts_count": 1,
+     "precision": 1,
+     "recall": 1,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "usage": {
+     "input_tokens": 8574,
+     "output_tokens": 609,
+     "cost_usd": 0.0039114,
+     "models": [
+      "claude-haiku-4-5"
+     ]
+    },
+    "latency_ms": 5654,
+    "attempts": 1
+   },
+   "counts": {
+    "label_facts": 1,
+    "prediction_facts": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exact": true
+   },
+   "strict": true
+  }
+ ],
+ "methodology_version": 1,
+ "dataset": {
+  "repository": "xmemory-ai/datasets",
+  "commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0"
+ },
+ "source": {
+  "commit": "2e99e676e5efaf3de0b8ff14ebd6df540ca80877",
+  "majordomus_bin": "~/dev/prismatic-majordomus/bin/majordomus",
+  "majordomus_version": "majordomus 1.4.0"
+ }
+}

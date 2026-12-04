@@ -1,0 +1,190 @@
+{
+  "version": 3,
+  "versions": {
+    "1": "2026-12-02: the published end-to-end and Splitwise suites through majordomus-literal, majordomus-terms, bm25 (top 10), structured-store and full-history.",
+    "2": "2026-12-02: version 1 unchanged, plus the recall sweep declared before any of its runs: majordomus-recall-<budget> against bm25@<budget> at the budgets in recall_budgets, both charged as knowledge recall charges a record (bytes of title and body over four). The design of knowledge recall was frozen on the end-to-end suite; Splitwise is held out and run once per adapter, with no change after it. Every budget is reported; none is chosen after the fact. Runs of version 1 and 2 are never pooled or paired.",
+    "3": "2026-12-03, declared before any of its runs: version 2's adapters and budgets, with knowledge recall changed on the whole store, not on Splitwise alone: a record's cost no longer charges its title again when the body begins with it (cost_rule title-once, the budgeted baselines charged the same), the BM25 rung takes records by score per token first (score over cost, a greedy knapsack) rather than by score, a fill rung hands over the remaining records newest first while they fit, and a date written as ISO, \"Month D[th], YYYY\", \"D Month YYYY\" or M/D/YYYY is one word in the index and in the query. Version 2's Splitwise runs were read before this change was designed, so Splitwise is no longer held out. By its author's declaration the design looked at splitwise_benchmark_001 to 025 in detail; the author had also read the version 2 page data, which lists failed reads across 001 to 050, and the per-template counts over all 250 reads. splitwise_benchmark_026 to 050 are reported apart as the held-out half (partitions), and it is only weakly held out: its failures were seen, though not analysed. end_to_end is run again under version 3 to show whether the change cost anything there. Runs of version 3 are never pooled or paired with those of 1 or 2. Amended 2026-12-03, before any of their runs and with no scoring or cost rule changed: the adapters majordomus-structured-<budget> at the same recall_budgets, Majordomus knowledge recall over records a model folds the writes into (kind majordomus-assisted, reported beside native Majordomus and never its headline). Their design was informed by version 3 Splitwise runs over all 50 scenarios (the failure counts by question form) and by a model-run pilot of the fold on splitwise_benchmark_001 with no judge (it kept one object per debtor, creditor and outing, 56 objects, one without its amount, which the second sentence of the fold instruction answers), so for them the held-out half is not held out at all. The question-form breakdown (by_form) is a descriptive reading derived after the fact from the question text; nothing is chosen or scored by it. Two independent reviews of the structured adapter's code found defects in how objects were named, unwrapped and written, fixed before any of its runs; the runs measure the code at commit 7c4a3bbbf2d of feature/memory-benchmark-structured-majordomus."
+  },
+  "cost_rule": "title-once",
+  "cost_rules": {
+    "title-and-body": "Versions 1 and 2: the bytes of the title and of the body over four, rounded up; a title that is the body's first sentence is charged twice.",
+    "title-once": "Version 3: as title-and-body, except that the title is not charged when the first non-blank line of the body begins with it."
+  },
+  "partitions": {
+    "splitwise": {
+      "since_version": 3,
+      "why": "Version 2's Splitwise results were read before version 3's recall change was designed. The design studied 001 to 025; the failed reads of 026 to 050 were seen in the version 2 page data but not analysed, so the held-out half is only weakly held out.",
+      "parts": [
+        {
+          "name": "design",
+          "first": "splitwise_benchmark_001",
+          "last": "splitwise_benchmark_025",
+          "what": "The scenarios the version 3 design looked at."
+        },
+        {
+          "name": "held_out",
+          "first": "splitwise_benchmark_026",
+          "last": "splitwise_benchmark_050",
+          "what": "The scenarios the version 3 design did not study; their version 2 failed reads were seen, not analysed: weakly held out.",
+          "strength": "weak"
+        }
+      ]
+    }
+  },
+  "recall_budgets": [
+    256,
+    512,
+    1024
+  ],
+  "question": "How well does Majordomus answer questions over facts it was told, on the public xmemory datasets, scored the way xmemory scored the systems it published?",
+  "dataset": {
+    "repository": "xmemory-ai/datasets",
+    "url": "https://github.com/xmemory-ai/datasets",
+    "commit": "372866e895e7d9a0ec94c48defbad8e90fdc35b0",
+    "licence": "MIT (end_to_end, splitwise); Apache-2.0 (extraction)",
+    "prompts": "end_to_end/README.md, Appendix A (judge) and Appendix B (synthesis), read verbatim at run time"
+  },
+  "models": {
+    "synthesis": "claude-sonnet-4-6",
+    "judge": "claude-haiku-4-5",
+    "structured_store": "claude-sonnet-4-6",
+    "why": "The paper names Anthropic Sonnet 4.6 as the synthesis model for every third-party backend; the bundles name the judge BEDROCK_ANTHROPIC_MINI without a model id, read here as the Anthropic small model of the same generation. The structured-store baseline folds writes with the synthesis model."
+  },
+  "scoring": {
+    "compatible": "Per read: the judge's fact counts and false positive/negative lists through the published formulas. Aggregate: micro-averaged, true and false positives and false negatives pooled over every read (arXiv 2604.27906, section 8.3).",
+    "accuracy": "A read is correct when the judge scores precision 1 and recall 1. The Splitwise bundles name single_answer_accuracy_llm, whose prompt is not published; this is the approximation.",
+    "strict": "Normalised literal equality of label and prediction, list order ignored, no semantic latitude and no credit for a superset. Reported beside the compatible score, never folded into it.",
+    "hallucination": "Share of reads in which the judge found at least one false positive.",
+    "cost": "Cost per correct answer: what the system under test spent (synthesis, and model-assisted writes where an adapter makes them) over the reads the judge scored exactly right. The judge is evaluation and is reported apart."
+  },
+  "adapters": {
+    "majordomus-terms": "Majordomus native, with the adapter's query plan: one knowledge search per content term of the question.",
+    "majordomus-literal": "Majordomus native as shipped: one knowledge search for the question verbatim.",
+    "bm25": "Independent plain-text retrieval baseline over the same writes.",
+    "full-history": "Every write handed to synthesis: no retrieval; the ceiling of a retrieval layer under the same synthesis and judge. Not an oracle: it never sees a label.",
+    "structured-store": "LLM-assisted structured reference store, not Majordomus: the synthesis model folds each write into one JSON state of typed objects and relations under the published schema, and a read hands that state to synthesis. Its write cost counts toward its cost per correct answer.",
+    "majordomus-recall-256": "Majordomus native: one `majordomus knowledge recall --budget 256` per read. The whole store when it fits the budget (rung fits-budget, the share of such reads is reported), otherwise BM25 (from version 3 by score per token, a greedy knapsack) then records sharing rare words with the best ones, while they fit, then (from version 3) the remaining records newest first while they fit; in write order. Charged by the cost rule of the run's version.",
+    "bm25@256": "Independent baseline at the same budget: BM25 over the raw writes, the best-scoring while they fit 256 tokens, each charged what recall charges its record under the run's cost rule; in write order.",
+    "majordomus-recall-512": "Majordomus native: one `majordomus knowledge recall --budget 512` per read. The whole store when it fits the budget (rung fits-budget, the share of such reads is reported), otherwise BM25 (from version 3 by score per token, a greedy knapsack) then records sharing rare words with the best ones, while they fit, then (from version 3) the remaining records newest first while they fit; in write order. Charged by the cost rule of the run's version.",
+    "bm25@512": "Independent baseline at the same budget: BM25 over the raw writes, the best-scoring while they fit 512 tokens, each charged what recall charges its record under the run's cost rule; in write order.",
+    "majordomus-recall-1024": "Majordomus native: one `majordomus knowledge recall --budget 1024` per read. The whole store when it fits the budget (rung fits-budget, the share of such reads is reported), otherwise BM25 (from version 3 by score per token, a greedy knapsack) then records sharing rare words with the best ones, while they fit, then (from version 3) the remaining records newest first while they fit; in write order. Charged by the cost rule of the run's version.",
+    "bm25@1024": "Independent baseline at the same budget: BM25 over the raw writes, the best-scoring while they fit 1024 tokens, each charged what recall charges its record under the run's cost rule; in write order.",
+    "majordomus-structured-256": "Majordomus with model-assisted writes (kind majordomus-assisted): the synthesis model folds each write into a typed state as structured-store does, with this instruction added, which reads only the setup and the statement, never a question: \"Where the instance setup says which questions will be asked later, keep the quantities those questions need up to date in the state, computed by the setup's rules. Keep the state compact: a quantity that accumulates over many statements is one running value on the object it belongs to (one object per entity), never one object per contribution or per pair.\"; each object of the state is one Majordomus knowledge record, rewritten when it changes and removed when it is deleted; the schema is the configure step, not a memory. A read is one `majordomus knowledge recall --budget 256`, as majordomus-recall-256. The fold's model cost counts as write cost.",
+    "majordomus-structured-512": "Majordomus with model-assisted writes (kind majordomus-assisted): the synthesis model folds each write into a typed state as structured-store does, with this instruction added, which reads only the setup and the statement, never a question: \"Where the instance setup says which questions will be asked later, keep the quantities those questions need up to date in the state, computed by the setup's rules. Keep the state compact: a quantity that accumulates over many statements is one running value on the object it belongs to (one object per entity), never one object per contribution or per pair.\"; each object of the state is one Majordomus knowledge record, rewritten when it changes and removed when it is deleted; the schema is the configure step, not a memory. A read is one `majordomus knowledge recall --budget 512`, as majordomus-recall-512. The fold's model cost counts as write cost.",
+    "majordomus-structured-1024": "Majordomus with model-assisted writes (kind majordomus-assisted): the synthesis model folds each write into a typed state as structured-store does, with this instruction added, which reads only the setup and the statement, never a question: \"Where the instance setup says which questions will be asked later, keep the quantities those questions need up to date in the state, computed by the setup's rules. Keep the state compact: a quantity that accumulates over many statements is one running value on the object it belongs to (one object per entity), never one object per contribution or per pair.\"; each object of the state is one Majordomus knowledge record, rewritten when it changes and removed when it is deleted; the schema is the configure step, not a memory. A read is one `majordomus knowledge recall --budget 1024`, as majordomus-recall-1024. The fold's model cost counts as write cost."
+  },
+  "taxonomy_baseline": "full-history",
+  "known_gaps": [
+    "xmemory's own pipeline (schema-driven extraction into typed objects) is not public and is not run; its numbers below are as published.",
+    "The judge model behind BEDROCK_ANTHROPIC_MINI and the temperatures are not published; claude -p uses the provider's defaults.",
+    "The structured extraction dataset is not run: Majordomus has no capability that extracts a document into a schema, and running a model alone would measure the model, not Majordomus.",
+    "The published end-to-end run count is not stated; runs here are repeated to report variance."
+  ],
+  "published": [
+    {
+      "benchmark": "End-to-end memory (four domains, LLM judge)",
+      "source": "arXiv 2604.27906 v3, table 8",
+      "columns": [
+        "precision",
+        "recall",
+        "f1"
+      ],
+      "rows": [
+        {
+          "system": "xmemory",
+          "precision": 99.15,
+          "recall": 95.12,
+          "f1": 97.1
+        },
+        {
+          "system": "Mem0 (no graph)",
+          "precision": 89.08,
+          "recall": 85.48,
+          "f1": 87.24
+        },
+        {
+          "system": "Mem0 (graph)",
+          "precision": 88.24,
+          "recall": 84.0,
+          "f1": 86.07
+        },
+        {
+          "system": "Cognee",
+          "precision": 86.18,
+          "recall": 86.18,
+          "f1": 86.18
+        },
+        {
+          "system": "Supermemory",
+          "precision": 80.49,
+          "recall": 80.49,
+          "f1": 80.49
+        },
+        {
+          "system": "Zep",
+          "precision": 77.44,
+          "recall": 83.06,
+          "f1": 80.16
+        }
+      ]
+    },
+    {
+      "benchmark": "Splitwise ledger (single answer, LLM judge)",
+      "source": "arXiv 2604.27906 v3, table 9",
+      "columns": [
+        "accuracy"
+      ],
+      "rows": [
+        {
+          "system": "xmemory",
+          "accuracy": 95.2
+        },
+        {
+          "system": "Supermemory",
+          "accuracy": 73.75
+        },
+        {
+          "system": "Cognee",
+          "accuracy": 68.0
+        },
+        {
+          "system": "Mem0 (graph)",
+          "accuracy": 59.1
+        },
+        {
+          "system": "Mem0 (no graph)",
+          "accuracy": 54.9
+        },
+        {
+          "system": "Zep",
+          "accuracy": 25.7
+        }
+      ]
+    },
+    {
+      "benchmark": "Structured extraction (insurance claims, 10 runs)",
+      "source": "arXiv 2604.27906 v3, tables 5 and 6",
+      "columns": [
+        "field_f1",
+        "object_accuracy"
+      ],
+      "rows": [
+        {
+          "system": "xmemory with LLM judge in the loop",
+          "field_f1": 97.53,
+          "object_accuracy": 90.42
+        },
+        {
+          "system": "xmemory",
+          "field_f1": 96.97,
+          "object_accuracy": 86.61
+        },
+        {
+          "system": "Sonnet 4.6 alone",
+          "field_f1": 96.4,
+          "object_accuracy": 83.56
+        }
+      ]
+    }
+  ]
+}
