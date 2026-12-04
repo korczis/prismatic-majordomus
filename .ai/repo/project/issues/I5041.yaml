@@ -1,0 +1,30 @@
+id: I5041
+milestone: development-runtime
+title: "Two concurrent adr proposers are never inside the identity lock at once, so case 99_adr does not fail on a loaded runner"
+slug: concurrent-adr-proposers-never-share-the-identity-lock
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Under CI load, 16 concurrent `adr propose` all succeed in case 99_adr. Each holder keeps the identity lock .ai/repo/adrs/.id.lock until its record is written, and a live holder's lock is never broken as dead."
+why: "On 2026-12-04, master 1bec8ef9f83's validate run 47363743162 failed in suite-shard (4) (job 145165610383) with: `concurrent proposer 7 of 16 exited 13; it said: adr propose: adr-0013 was taken while this proposer held the identity lock .ai/repo/adrs/.id.lock, which the lock exists to prevent; nothing was written`. The refusal did its job, since nothing was written twice. But it means a second proposer was inside the lock, which is the defect of issue #715 that 610c3fd297a was meant to close. A red master blocks every landing behind it."
+current_state: "lib/adr.sh on master 1bec8ef9f83. mj_adr_lock_take creates the lock directory and then writes the owner. mj_adr_lock_break_dead breaks a lock when mj_adr_lock_owner_dead says its owner is dead. mj_adr_lock_owner_dead treats `! ps -p \"$pid\"` as proof that the owner is gone, and it checks only that `ps -p \"$$\"` worked a moment earlier. On a saturated runner, a `ps` that fails (a fork refused, /proc unreadable) cannot be told apart from a `ps` that found no process. A failed read is taken as an empty answer, so a live holder's lock would be broken. This is a hypothesis to prove or refute first. The other candidate is the window in which a lock directory exists but its owner file has not been written yet."
+desired_state: "A holder's lock is broken only when it is proven dead: `ps` answered and named no such process. A `ps` that could not run leaves the lock standing and the waiter waits. Case 99_adr reproduces the old failure deterministically, by making `ps` fail for the waiter, before the fix and not after it."
+scope:
+  - ".ai/repo/project/issues/I5041.yaml"
+  - "lib/adr.sh"
+  - "test/cases/99_adr.sh"
+non_scope:
+  - "Allocating ADR numbers across worktrees or machines (mesh allocate, I4675)"
+depends_on: []
+acceptance_criteria:
+  - "Case 99_adr: with `ps` made to fail for a waiter while a live proposer holds the lock, the waiter does not break the lock and both proposers write distinct records"
+  - "Case 99_adr: 16 concurrent proposers pass 20 consecutive rounds under `stress` or an equivalent CPU load on a 4-vCPU machine"
+  - "The cause, whether it is the ps hypothesis or the owner-file window, is named in the commit with the run that reproduced it"
+validation:
+  - "MJ_TEST_JOBS=1 bash test/run.sh 99_adr"
+  - "scripts/ci/shell-lint"
+evidence_required:
+  - "test"
+serves: []
+created_at: 2026-12-04
+updated_at: 2026-12-04

@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "15c4ae72af841791bfce1126976fe0fdd584f665deee05efd446de1184d3c46b",
+    "fingerprint": "2688e585bb6cfea5929635450677d662d160dd9c0f4236b841e368272126065b",
     "summary": {
-      "total": 4277,
+      "total": 4278,
       "builtin": 240,
-      "declarative": 4037,
+      "declarative": 4038,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4037
+        "resource": 4038
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4047
+        "implemented": 4048
       },
       "mcp_tools": 220,
-      "mcp_resources": 4095,
+      "mcp_resources": 4096,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1416,
+        "capabilities": 1417,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "3492075c0c489307aa8d0f2c3003570a6252a58d6c363156f4803e376f0e5550",
+    "fingerprint": "174964c375facf7d0021f78635566b80d528fe073d85b8f2eafc6b4a8c222ab8",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1416,
+      "issue": 1417,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -110519,7 +110519,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156628
+        "bytes": 156800
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130141,6 +130141,17 @@
         "bytes": 2618
       },
       {
+        "uri": "majordomus://issue/I5041",
+        "kind": "issue",
+        "identity": "I5041",
+        "title": "Two concurrent adr proposers are never inside the identity lock at once, so case 99_adr does not fail on a loaded runner",
+        "description": "Under CI load, 16 concurrent `adr propose` all succeed in case 99_adr. Each holder keeps the identity lock .ai/repo/adrs/.id.lock until its record is written, and a live holder's lock is never broken as dead.",
+        "path": ".ai/repo/project/issues/I5041.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2928
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -147392,7 +147403,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1416
+      "objects": 1417
     },
     {
       "name": "knowledge",
