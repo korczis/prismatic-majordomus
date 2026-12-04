@@ -190,6 +190,7 @@ Every command below is declared once, in [`apps/majordomus-cli/src/cli.rs`](../.
 | [`majordomus mesh build-cache ensure`](#majordomus-mesh-build-cache-ensure) | `/docs/cli/mesh/build-cache/ensure/` | Restore a dependency install or a cold cargo build directory from the local level or this node's store, verified by its digest; on a miss run the command and save what it left. MAJORDOMUS_BUILD_CACHE=off bypasses every level |
 | [`majordomus mesh build-cache env`](#majordomus-mesh-build-cache-env) | `/docs/cli/mesh/build-cache/env/` | The sccache client configuration for the store this node selected, as a script `eval` reads: local disk first, the store second only when it is healthy now, the credential by file path only |
 | [`majordomus mesh build-cache provision`](#majordomus-mesh-build-cache-provision) | `/docs/cli/mesh/build-cache/provision/` | Plan what this host still owes as a cache provider, or with --apply bring it there as root; idempotent, no secret reported |
+| [`majordomus mesh top`](#majordomus-mesh-top) | `/docs/cli/mesh/top/` | The whole mesh on one page: every machine with its load, memory and disk, runtimes, sessions, claims, pull requests and CI runs, findings ranked by severity, trends and what changed; --watch for the full screen (I4993) |
 | [`majordomus mesh who`](#majordomus-mesh-who) | `/docs/cli/mesh/who/` | Who runs this: the session, board peer, issue and address behind a pid, host:pid, run tag, issue or path; exits 10 when no evidence names one |
 | [`majordomus monitor`](#majordomus-monitor) | `/docs/cli/monitor/` | Everything that happens around this repository, followed in one stream: mesh sessions, claims, handovers and reviews on every linked machine, the executor's merges and failures, and GitHub's pull requests and runs, with what is addressed to you marked |
 | [`majordomus models`](#majordomus-models) | `/docs/cli/models/` | The model catalogue the distribution declares, and the explainable routing over it: vendors, canonical model references, typed capabilities, and which model a stated need selects — with why, for every candidate |
@@ -4507,7 +4508,7 @@ Examples:
 
 The mesh: the nodes this repository's running server has discovered on the network, this machine's node identity, and the self-check that proves the prerequisites on this machine alone
 
-Subcommands: [`majordomus mesh status`](#majordomus-mesh-status), [`majordomus mesh nodes`](#majordomus-mesh-nodes), [`majordomus mesh identity`](#majordomus-mesh-identity), [`majordomus mesh enrol`](#majordomus-mesh-enrol), [`majordomus mesh doctor`](#majordomus-mesh-doctor), [`majordomus mesh firewall`](#majordomus-mesh-firewall), [`majordomus mesh hub`](#majordomus-mesh-hub), [`majordomus mesh peers`](#majordomus-mesh-peers), [`majordomus mesh peer`](#majordomus-mesh-peer), [`majordomus mesh state`](#majordomus-mesh-state), [`majordomus mesh events`](#majordomus-mesh-events), [`majordomus mesh verify`](#majordomus-mesh-verify), [`majordomus mesh claim`](#majordomus-mesh-claim), [`majordomus mesh allocate`](#majordomus-mesh-allocate), [`majordomus mesh release`](#majordomus-mesh-release), [`majordomus mesh beat`](#majordomus-mesh-beat), [`majordomus mesh session`](#majordomus-mesh-session), [`majordomus mesh handover`](#majordomus-mesh-handover), [`majordomus mesh review`](#majordomus-mesh-review), [`majordomus mesh build-cache`](#majordomus-mesh-build-cache), [`majordomus mesh who`](#majordomus-mesh-who).
+Subcommands: [`majordomus mesh status`](#majordomus-mesh-status), [`majordomus mesh nodes`](#majordomus-mesh-nodes), [`majordomus mesh identity`](#majordomus-mesh-identity), [`majordomus mesh enrol`](#majordomus-mesh-enrol), [`majordomus mesh doctor`](#majordomus-mesh-doctor), [`majordomus mesh firewall`](#majordomus-mesh-firewall), [`majordomus mesh hub`](#majordomus-mesh-hub), [`majordomus mesh peers`](#majordomus-mesh-peers), [`majordomus mesh peer`](#majordomus-mesh-peer), [`majordomus mesh state`](#majordomus-mesh-state), [`majordomus mesh events`](#majordomus-mesh-events), [`majordomus mesh verify`](#majordomus-mesh-verify), [`majordomus mesh claim`](#majordomus-mesh-claim), [`majordomus mesh allocate`](#majordomus-mesh-allocate), [`majordomus mesh release`](#majordomus-mesh-release), [`majordomus mesh beat`](#majordomus-mesh-beat), [`majordomus mesh session`](#majordomus-mesh-session), [`majordomus mesh handover`](#majordomus-mesh-handover), [`majordomus mesh review`](#majordomus-mesh-review), [`majordomus mesh build-cache`](#majordomus-mesh-build-cache), [`majordomus mesh top`](#majordomus-mesh-top), [`majordomus mesh who`](#majordomus-mesh-who).
 
 ```text
 majordomus mesh <COMMAND>
@@ -5512,6 +5513,36 @@ Examples:
   ```
 
   Verified: exits 0; prints disk-guard, plan.
+
+<a id="majordomus-mesh-top"></a>
+## `majordomus mesh top`
+
+The whole mesh on one page: every machine with its load, memory and disk, runtimes, sessions, claims, pull requests and CI runs, findings ranked by severity, trends and what changed; --watch for the full screen (I4993)
+
+```text
+majordomus mesh top [OPTIONS]
+```
+
+| argument | value | default | description |
+|---|---|---|---|
+| `--watch` | flag | — | Take the full screen: colours, keys, and a redraw in place every second |
+| `--interval` | `<S>` | `60` | Seconds between collections when watching |
+| `--width` | `<W>` | `0` | Columns of the page (0: the calling terminal's, less the margins of a chat transcript) |
+| `--height` | `<H>` | `0` | Rows of the page (0: the calling terminal's, less the margins of a chat transcript) |
+| `--zoom` | `1` \| `2` \| `3` \| `4` \| `5` \| `6` \| `7` \| `8` \| `9` \| `0` \| `k` \| `n` \| `h` \| `b` | — | One panel on the whole page, by the key in its title — `1`: Machines: runtimes, versions, round trip, sessions, claims, load, memory, disk, uptime; `2`: Health: every finding, the most serious first; `3`: Network: the discovery providers, trust tallies and refusals; `4`: Trends: mesh events and changes a minute; `5`: Sessions by machine and by client; `6`: Cooperation: sessions, claims, overlaps, open reviews, untaken handovers; `7`: GitHub: pull requests by merge state, master's runs, run outcomes; `8`: Work in flight: what each session does, blocked and stalled first, idle ones folded; `9`: Signals of the last hour; `0`: Sparklines: load and round trip per machine, and the counts; `k`: Coordination: how fast work lands, where it waits, what the coordinator did; `n`: Now: what is critical, the warnings, the newest changes; `h`: Changes: every recorded change, newest first; `b`: Blackboard: who works on what, every checkout and machine |
+| `--colour` | flag | — | ANSI colours on the one-shot page: 24-bit where COLORTERM says so, else 256 |
+| `--diff-colour` | flag | — | Mark each line for a ```diff block of a chat transcript: - red, + green, and only a line one box wide |
+| `--record` | `<FILE>` | — | Write one collection as JSON to FILE and exit; MESHMON_REPLAY=FILE draws it again |
+
+Examples:
+
+- **Every finding about the mesh, on one page of a fixed size** — One collection of every source — the installed release's mesh reads, gh, git, tailscale, this machine's counters and a batch-mode ssh probe of every online machine of the mesh — made into the model of `mesh.overview` and drawn as exactly 100 × 30 cells, here with the health panel zoomed to the whole page. A source that cannot answer, as on a machine with no mesh, is a finding on the page and never an error. Without `--zoom` the page is the grid of every panel; `--watch` takes the full screen with keys.
+
+  ```console
+  $ majordomus mesh top --zoom 2 --width 100 --height 30
+  ```
+
+  Verified: exits 0; prints [2] HEALTH.
 
 <a id="majordomus-mesh-who"></a>
 ## `majordomus mesh who`

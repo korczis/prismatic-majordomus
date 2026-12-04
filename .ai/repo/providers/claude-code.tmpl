@@ -99,8 +99,8 @@ merged --match '#<pr>'` waits for one event and exits. The manual is `docs/MONIT
 
 To see the whole mesh at once — every machine's load, memory and disk, every runtime, session
 and claim, open reviews and handovers, pull requests and CI runs, under one health verdict —
-run `scripts/mesh-monitor` (one page sized to your terminal) or `scripts/mesh-monitor --watch`
-(full screen, with keys). When the owner asks to watch the mesh, its nodes or the fleet, follow
+run `majordomus mesh top` (one page sized to your terminal) or `majordomus mesh top --watch`
+(full screen, with keys); its model is the capability `mesh.overview`. When the owner asks to watch the mesh, its nodes or the fleet, follow
 the skill `mesh-monitor`; the manual is `docs/MONITOR.md`, "One page of the whole mesh".
 
 Work moves through seats, and a seat is an exclusive mesh claim, never a name: one landing

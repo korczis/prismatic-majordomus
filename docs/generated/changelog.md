@@ -9,6 +9,11 @@ Current version: **1.5.0**
 
 ## v1.5.0 — 2026-12-04
 
+### Decisions
+
+- **ADR-0235** A node follows the release only by consent, and hands its server over in order _(proposed)_
+- **ADR-0234** An enrolled machine is a mesh node out of the box — its servers bind every interface, the tailnet asks the checkout port, and a mesh read never waits on a build _(proposed)_
+
 ### Added
 
 - **mesh**: the hosted hub is this repository's default rendezvous (I3827) (`4c5d8fb41`)

@@ -2460,6 +2460,23 @@
       "tool": "majordomus_mesh_nodes"
     },
     {
+      "api_anchor": "/docs/api/mesh/#op-mesh-overview",
+      "claims": [],
+      "cli": "majordomus mesh top",
+      "id": "mesh.overview",
+      "kind": "query",
+      "module": "mesh",
+      "module_route": "/registry/modules/mesh/",
+      "resource": null,
+      "route": "/registry/capabilities/mesh-overview/",
+      "slug": "mesh-overview",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/mesh.rs",
+      "tests": [],
+      "title": "The whole mesh, at a glance",
+      "tool": "majordomus_mesh_overview"
+    },
+    {
       "api_anchor": "/docs/api/mesh/#op-mesh-peer",
       "claims": [],
       "cli": null,
@@ -4887,7 +4904,7 @@
     ]
   },
   "counts": {
-    "capabilities": 240,
+    "capabilities": 241,
     "claims": 93,
     "modules": 63
   },
@@ -5988,6 +6005,11 @@
           "id": "mesh.nodes",
           "route": "/registry/capabilities/mesh-nodes/",
           "slug": "mesh-nodes"
+        },
+        {
+          "id": "mesh.overview",
+          "route": "/registry/capabilities/mesh-overview/",
+          "slug": "mesh-overview"
         },
         {
           "id": "mesh.peer",

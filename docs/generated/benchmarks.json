@@ -5,26 +5,26 @@
   "coverage": [
     {
       "scope": "direct",
-      "required": 240,
+      "required": 241,
       "covered": 189,
       "missing": 0,
-      "waived": 51,
+      "waived": 52,
       "inapplicable": 0
     },
     {
       "scope": "http",
-      "required": 224,
+      "required": 225,
       "covered": 187,
       "missing": 0,
-      "waived": 37,
+      "waived": 38,
       "inapplicable": 0
     },
     {
       "scope": "mcp",
-      "required": 220,
+      "required": 221,
       "covered": 184,
       "missing": 0,
-      "waived": 36,
+      "waived": 37,
       "inapplicable": 0
     },
     {
@@ -37,10 +37,10 @@
     },
     {
       "scope": "total",
-      "required": 698,
+      "required": 701,
       "covered": 574,
       "missing": 0,
-      "waived": 124,
+      "waived": 127,
       "inapplicable": 0
     }
   ],
@@ -1659,6 +1659,16 @@
       "cases": [
         "default"
       ]
+    },
+    {
+      "id": "mesh.overview",
+      "module": "mesh",
+      "kind": "query",
+      "cache": "—",
+      "direct": "waived",
+      "mcp": "waived",
+      "http": "waived",
+      "cases": []
     },
     {
       "id": "mesh.peer",

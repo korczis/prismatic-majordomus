@@ -1161,8 +1161,126 @@ pub enum MeshCommand {
     Review(MeshReviewArgs),
     /// The mesh build cache: what each dependency install and build directory is cached under
     BuildCache(MeshBuildCacheArgs),
+    /// The whole mesh on one page: every machine with its load, memory and disk, runtimes, sessions, claims, pull requests and CI runs, findings ranked by severity, trends and what changed; --watch for the full screen (I4993)
+    Top(MeshTopArgs),
     /// Who runs this: the session, board peer, issue and address behind a pid, host:pid, run tag, issue or path; exits 10 when no evidence names one
     Who(MeshWhoArgs),
+}
+
+#[derive(Debug, Args)]
+/// `mesh top`: the model of the capability `mesh.overview` drawn on one page of the terminal
+/// (I4993). Without `--watch` it prints one plain page sized to the calling terminal; with it,
+/// it takes the full screen and redraws every second. Its sources and history are configured
+/// by the `MESHMON_*` environment (docs/MONITOR.md).
+///
+/// ```
+/// use clap::Parser;
+/// use majordomus_cli::cli::{Cli, Command, MeshCommand, MeshTopArgs};
+///
+/// let cli = Cli::try_parse_from(["majordomus", "mesh", "top", "--zoom", "k", "--width", "160"]).unwrap();
+/// let Command::Mesh(mesh) = cli.command else { panic!("expected `mesh`") };
+/// let MeshCommand::Top(top) = mesh.command else { panic!("expected `top`") };
+/// let top: MeshTopArgs = top;
+/// assert_eq!((top.zoom.map(|z| z.key()), top.width, top.height, top.interval), (Some('k'), 160, 0, 60));
+/// assert!(!top.watch && !top.colour && !top.diff_colour && top.record.is_none());
+///
+/// // a key that names no panel is refused
+/// assert!(Cli::try_parse_from(["majordomus", "mesh", "top", "--zoom", "z"]).is_err());
+/// ```
+pub struct MeshTopArgs {
+    /// Take the full screen: colours, keys, and a redraw in place every second
+    #[arg(long)]
+    pub watch: bool,
+    /// Seconds between collections when watching
+    #[arg(long, default_value_t = 60, value_name = "S")]
+    pub interval: u64,
+    /// Columns of the page (0: the calling terminal's, less the margins of a chat transcript)
+    #[arg(long, default_value_t = 0, value_name = "W")]
+    pub width: usize,
+    /// Rows of the page (0: the calling terminal's, less the margins of a chat transcript)
+    #[arg(long, default_value_t = 0, value_name = "H")]
+    pub height: usize,
+    /// One panel on the whole page, by the key in its title
+    #[arg(long, value_name = "K")]
+    pub zoom: Option<MeshTopPanel>,
+    /// ANSI colours on the one-shot page: 24-bit where COLORTERM says so, else 256
+    #[arg(long, alias = "color")]
+    pub colour: bool,
+    /// Mark each line for a ```diff block of a chat transcript: - red, + green, and only a line one box wide
+    #[arg(long, alias = "diff-color")]
+    pub diff_colour: bool,
+    /// Write one collection as JSON to FILE and exit; MESHMON_REPLAY=FILE draws it again
+    #[arg(long, value_name = "FILE")]
+    pub record: Option<PathBuf>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+/// A panel of `mesh top`, named by the key in its title.
+pub enum MeshTopPanel {
+    /// Machines: runtimes, versions, round trip, sessions, claims, load, memory, disk, uptime
+    #[value(name = "1")]
+    Machines,
+    /// Health: every finding, the most serious first
+    #[value(name = "2")]
+    Health,
+    /// Network: the discovery providers, trust tallies and refusals
+    #[value(name = "3")]
+    Network,
+    /// Trends: mesh events and changes a minute
+    #[value(name = "4")]
+    Trends,
+    /// Sessions by machine and by client
+    #[value(name = "5")]
+    Sessions,
+    /// Cooperation: sessions, claims, overlaps, open reviews, untaken handovers
+    #[value(name = "6")]
+    Cooperation,
+    /// GitHub: pull requests by merge state, master's runs, run outcomes
+    #[value(name = "7")]
+    Github,
+    /// Work in flight: what each session does, blocked and stalled first, idle ones folded
+    #[value(name = "8")]
+    Work,
+    /// Signals of the last hour
+    #[value(name = "9")]
+    Signals,
+    /// Sparklines: load and round trip per machine, and the counts
+    #[value(name = "0")]
+    Sparklines,
+    /// Coordination: how fast work lands, where it waits, what the coordinator did
+    #[value(name = "k")]
+    Coordination,
+    /// Now: what is critical, the warnings, the newest changes
+    #[value(name = "n")]
+    Now,
+    /// Changes: every recorded change, newest first
+    #[value(name = "h")]
+    Changes,
+    /// Blackboard: who works on what, every checkout and machine
+    #[value(name = "b")]
+    Blackboard,
+}
+
+impl MeshTopPanel {
+    /// The key in the panel's title.
+    pub fn key(self) -> char {
+        match self {
+            MeshTopPanel::Machines => '1',
+            MeshTopPanel::Health => '2',
+            MeshTopPanel::Network => '3',
+            MeshTopPanel::Trends => '4',
+            MeshTopPanel::Sessions => '5',
+            MeshTopPanel::Cooperation => '6',
+            MeshTopPanel::Github => '7',
+            MeshTopPanel::Work => '8',
+            MeshTopPanel::Signals => '9',
+            MeshTopPanel::Sparklines => '0',
+            MeshTopPanel::Coordination => 'k',
+            MeshTopPanel::Now => 'n',
+            MeshTopPanel::Changes => 'h',
+            MeshTopPanel::Blackboard => 'b',
+        }
+    }
 }
 
 #[derive(Debug, Args)]
@@ -8772,6 +8890,17 @@ pub const EXAMPLES: &[CommandExamples] = &[
             argv: &["mesh", "who", "I1"],
             setup: &[],
             expect: Expect::ExitCode(10),
+        }],
+    },
+    CommandExamples {
+        command: "mesh top",
+        examples: &[ExampleDoc {
+            id: "mesh-top-health",
+            title: "Every finding about the mesh, on one page of a fixed size",
+            description: "One collection of every source — the installed release's mesh reads, gh, git, tailscale, this machine's counters and a batch-mode ssh probe of every online machine of the mesh — made into the model of `mesh.overview` and drawn as exactly 100 × 30 cells, here with the health panel zoomed to the whole page. A source that cannot answer, as on a machine with no mesh, is a finding on the page and never an error. Without `--zoom` the page is the grid of every panel; `--watch` takes the full screen with keys.",
+            argv: &["mesh", "top", "--zoom", "2", "--width", "100", "--height", "30"],
+            setup: &[],
+            expect: Expect::StdoutContains(&["[2] HEALTH"]),
         }],
     },
     CommandExamples {

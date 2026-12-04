@@ -54,7 +54,7 @@ cockpit-assets-check:
 cockpit-probe *args:
     scripts/cockpit-probe {{args}}
 
-# Watch the whole mesh on one page: machines, runtimes, sessions, claims, pull requests and CI runs (see .ai/repo/skills/mesh-monitor/SKILL.md). `just mesh-monitor --watch` is full screen with keys.
+# Watch the whole mesh on one page with `majordomus mesh top`: machines, runtimes, sessions, claims, pull requests and CI runs (see .ai/repo/skills/mesh-monitor/SKILL.md). `just mesh-monitor --watch` is full screen with keys.
 [group('serve')]
 mesh-monitor *args:
-    scripts/mesh-monitor {{args}}
+    bin/majordomus-cli mesh top {{args}}

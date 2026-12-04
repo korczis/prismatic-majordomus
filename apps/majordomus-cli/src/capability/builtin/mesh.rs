@@ -427,6 +427,37 @@ impl BenchmarkCases for WhoInput {
     }
 }
 
+#[derive(Debug, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+/// The input of `mesh.overview`.
+pub struct OverviewInput {
+    /// Record this minute in the state directory, as the page does: its sample for the trends
+    /// and what changed since the last recorded minute (default false: read only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub record: Option<bool>,
+}
+
+impl BenchmarkCases for OverviewInput {
+    fn benchmark_cases(_: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
+        vec![NamedCase::new(
+            "read-only",
+            OverviewInput {
+                record: Some(false),
+            },
+        )]
+    }
+}
+
+/// `mesh.overview`: the model `mesh top` draws, from one collection of every source.
+fn mesh_overview(
+    ctx: &Context,
+    input: OverviewInput,
+) -> Result<crate::mesh::top::model::Overview, CapabilityError> {
+    let cfg = crate::mesh::top::config(std::path::Path::new(&ctx.index.repository.root));
+    crate::mesh::top::overview(&cfg, input.record.unwrap_or(false))
+        .map_err(CapabilityError::Internal)
+}
+
 fn mesh_who(
     ctx: &Context,
     input: WhoInput,
@@ -2221,6 +2252,25 @@ pub fn module() -> ModuleDescriptor {
             // the machine's processes and the board, not the repository's: a loopback caller only
             .reads_only_locally(),
             capability! {
+                id: "mesh.overview",
+                title: "The whole mesh, at a glance",
+                description: "One collection of every source the mesh monitor reads, made into the model `majordomus mesh top` draws and the `/ui` screen shows (I4993, I4997): every machine with its runtimes, versions, link delay, sessions and claims and its load, memory, disk and uptime (here, over batch-mode ssh from every online machine of the mesh, or from a session's phase), with the reason when a probe fails; every active session with its age (from its last progress, or for a task session from its start), idle task sessions folded; findings ranked critical, warning and info (master's failed runs with their age and run id, conflicted claims, disk, load, memory, absent machines once each, failed probes, blocked and stalled sessions, a silent source, an incomplete blackboard, a master still for three hours, expired and superseded runtimes, old versions, suspended claims); master and the last release from GitHub; the pull requests, CI runs and queue; the blackboard; and the trends and change log kept in the monitor's state directory (MESHMON_STATE). `record` writes this minute there, as the page does. Sources are the installed release, gh, git, tailscale and ssh, each through the bounded runner with its argument vector, configured by the MESHMON_* environment; a source that cannot answer is a finding, never an error. Reads only, apart from its own state directory.",
+                input: OverviewInput,
+                output: crate::mesh::top::model::Overview,
+                stability: Stability::Experimental,
+                exposure: Exposure {
+                    mcp: mcp("majordomus_mesh_overview"),
+                    http: get("/api/v1/mesh/overview"),
+                    cli: Some(CliExposure { path: vec!["mesh".into(), "top".into()] }),
+                },
+                tags: ["mesh", "monitor", "observability", "coordination"],
+                cache: CachePolicy::Disabled,
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::ExternalDependency },
+                handler: mesh_overview,
+            }
+            // every machine's counters and the forge: a loopback caller only
+            .reads_only_locally(),
+            capability! {
                 id: "mesh.build_cache.ensure",
                 kind: CapabilityKind::Command,
                 title: "Restore an install before its command, and save it after",
@@ -2690,6 +2740,11 @@ mod tests {
                 "/api/v1/mesh/build-cache/key",
             ),
             ("mesh.who", Some("majordomus_mesh_who"), "/api/v1/mesh/who"),
+            (
+                "mesh.overview",
+                Some("majordomus_mesh_overview"),
+                "/api/v1/mesh/overview",
+            ),
             // a command served nowhere over HTTP or MCP: it runs the caller's install command
             ("mesh.build_cache.ensure", None, ""),
             (
@@ -2841,6 +2896,7 @@ mod tests {
             "mesh.build_cache.env",
             "mesh.build_cache.key",
             "mesh.who",
+            "mesh.overview",
             "mesh.firewall",
             "mesh.hub",
             "mesh.cooperation",

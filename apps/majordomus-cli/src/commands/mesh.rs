@@ -118,6 +118,9 @@ pub fn run(args: MeshArgs) -> Result<u8> {
         },
         // A process is a fact of the machine it runs on, the board is gathered from every
         // checkout's server: answered in this process, like the identity.
+        // the page draws the model of `mesh.overview` in this process: it reads the
+        // installed release, GitHub and every machine, not this checkout's server
+        MeshCommand::Top(a) => crate::commands::mesh_top::run(a),
         MeshCommand::Who(a) => in_process(
             a.query,
             &["mesh", "who"],

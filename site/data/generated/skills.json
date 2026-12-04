@@ -220,7 +220,7 @@
       "title": "Watch the whole mesh on one page",
       "description": "Keep one page in front of a person that shows every machine, runtime, session, claim, pull request and CI run of the mesh, refreshed every minute, either full screen with keys and colours or as a plain page sized to a transcript.",
       "status": "active",
-      "version": 1,
+      "version": 2,
       "tags": [
         "mesh",
         "monitor",
@@ -233,18 +233,18 @@
         "integrator"
       ],
       "inputs": [
-        "the installed majordomus release on PATH (or MESHMON_MAJORDOMUS), whose server is enrolled in the mesh",
+        "majordomus (the command is `majordomus mesh top`), and the installed release (or MESHMON_MAJORDOMUS), whose server is enrolled in the mesh, to answer the mesh reads",
         "gh signed in to the repository, git, and tailscale when machines are named by the tailnet",
-        "optionally MESHMON_SSH, a comma-separated list of hosts that answer ssh in batch mode, for their load, memory and disk",
+        "ssh in batch mode to the machines of the mesh, for their load, memory and disk; MESHMON_SSH names more hosts to probe",
         "optionally MESHMON_ALIASES (long=short,...) to shorten host names on the page"
       ],
       "outputs": [
-        "one page, exactly the size of the terminal less its margins, with numbered panels and a health verdict",
-        "a minute-by-minute history under the user's state directory, which the trends and sparklines draw from",
+        "one page, exactly the size of the terminal less its margins, with keyed panels and a health verdict",
+        "a minute-by-minute history and change log under the user's state directory, which the trends, NOW and CHANGES draw from",
         "in a transcript, the page itself and nothing else, every minute"
       ],
       "path": ".ai/repo/skills/mesh-monitor/SKILL.md",
-      "sha256": "94835dd2b0114db3557c15f996eae6c9a219d92836a017d757f689acbbc98eed",
+      "sha256": "51c3b55e0c906f5d2902d613bed64b855f16164e7ce98c0db82ac28031d65bdc",
       "examples": [],
       "valid": true,
       "route": "/skills/mesh-monitor/"

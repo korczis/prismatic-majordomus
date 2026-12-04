@@ -15,7 +15,7 @@ tags:
 provenance:
   origin: extracted
   derived_from:
-    - file:scripts/mesh-monitor
+    - file:apps/majordomus-cli/src/mesh/top/mod.rs
     - file:docs/MONITOR.md
 relations:
   - type: relates_to
@@ -26,8 +26,9 @@ relations:
 
 # The whole mesh fits on one page drawn from what the mesh already publishes
 
-On 2026-12-03 a session built `scripts/mesh-monitor`, a page that shows every machine of the
-mesh. It used no new endpoint and no new record. Five things made that possible, and a later
+On 2026-12-03 a session built a page that shows every machine of the mesh, first as a
+Python script and, from 2026-12-04, as `majordomus mesh top` (I4993), whose model is the
+capability `mesh.overview`. It used no new endpoint and no new record. Five things made that possible, and a later
 view can reuse them:
 
 - **The installed release answers every mesh read.** `mesh peers`, `nodes`, `status`,
@@ -46,6 +47,7 @@ view can reuse them:
 - **Two writers sample one history.** A full-screen watcher and a minute tick both append
   to it. A guard that skips a sample within 50 s of the last one keeps one row per minute.
 
-The case that proves the program found one more trap: a version manager's `python3` shim
-reads its pin from `HOME`, so a test that replaces `HOME` must call the interpreter by its
-real path.
+The case that proved the Python version found one more trap: a version manager's `python3`
+shim reads its pin from `HOME`, so a test that replaces `HOME` must call the interpreter by
+its real path. The Rust port added one: a transcript colours a whole line, so only a line
+one box wide may carry a `-` or `+` mark.

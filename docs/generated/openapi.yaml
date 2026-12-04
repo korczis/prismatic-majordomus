@@ -8048,6 +8048,69 @@ paths:
       x-majordomus-effect: read
       x-majordomus-mcp:
         tool: majordomus_mesh_nodes
+  "/api/v1/mesh/overview":
+    get:
+      operationId: mesh.overview
+      summary: "The whole mesh, at a glance"
+      description: "One collection of every source the mesh monitor reads, made into the model `majordomus mesh top` draws and the `/ui` screen shows (I4993, I4997): every machine with its runtimes, versions, link delay, sessions and claims and its load, memory, disk and uptime (here, over batch-mode ssh from every online machine of the mesh, or from a session's phase), with the reason when a probe fails; every active session with its age (from its last progress, or for a task session from its start), idle task sessions folded; findings ranked critical, warning and info (master's failed runs with their age and run id, conflicted claims, disk, load, memory, absent machines once each, failed probes, blocked and stalled sessions, a silent source, an incomplete blackboard, a master still for three hours, expired and superseded runtimes, old versions, suspended claims); master and the last release from GitHub; the pull requests, CI runs and queue; the blackboard; and the trends and change log kept in the monitor's state directory (MESHMON_STATE). `record` writes this minute there, as the page does. Sources are the installed release, gh, git, tailscale and ssh, each through the bounded runner with its argument vector, configured by the MESHMON_* environment; a source that cannot answer is a finding, never an error. Reads only, apart from its own state directory."
+      tags:
+        - mesh
+      parameters:
+        - name: record
+          in: query
+          required: false
+          schema:
+            type: boolean
+          description: "Record this minute in the state directory, as the page does: its sample for the trends\nand what changed since the last recorded minute (default false: read only)."
+          examples:
+            read-only:
+              value: false
+      responses:
+        "200":
+          description: "The whole mesh, at a glance: the result."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/MeshTopOverview"
+        "400":
+          description: "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "404":
+          description: "`not_found`: The input names something the repository does not hold."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "500":
+          description: "`internal`: The capability failed for a reason of its own; the message names it."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        default:
+          description: "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+      x-majordomus-id: mesh.overview
+      x-majordomus-kind: query
+      x-majordomus-stability: experimental
+      x-majordomus-provenance:
+        source: builtin
+        module: majordomus_cli::capability::builtin::mesh
+      x-majordomus-benchmark:
+        policy: waived
+        reason: external_dependency
+      x-majordomus-cache:
+        policy: disabled
+      x-majordomus-effect: read
+      x-majordomus-mcp:
+        tool: majordomus_mesh_overview
+      x-majordomus-cli: mesh top
   "/api/v1/mesh/peer":
     get:
       operationId: mesh.peer
@@ -34982,6 +35045,590 @@ components:
         - untaken_handovers
         - untaken_handovers_not_listed
       description: "The mesh in an answer a worker reads whole: counts, each runtime, the open reviews and\nthe untaken handovers, every list bounded by `SUMMARY_LIST` with the rest counted.\n\n```\nuse std::sync::Arc;\nuse majordomus_cli::mesh::identity::NodeIdentity;\nuse majordomus_cli::mesh::journal::{ClaimMode, EventBody, Journal, SessionInfo, StreamLiveness};\nuse majordomus_cli::mesh::state::fold;\n\nlet j = Journal::open(Arc::new(NodeIdentity::ephemeral().unwrap()), \"0000000000000001\",\n    \"repo\".into(), None).unwrap();\nj.append_own(EventBody::SessionOpened { info: SessionInfo::named(\"s1\", \"claude-code\") })\n    .unwrap();\nfor (claim, path) in [(\"c1\", \"apps/a\"), (\"c2\", \"apps/b\")] {\n    j.append_own(EventBody::ClaimAcquired { claim: claim.into(), session: \"s1\".into(),\n        scope: vec![path.into()], intent: Some(\"work\".into()), mode: ClaimMode::Exclusive,\n        issue: Some(\"#1\".into()) }).unwrap();\n}\nj.append_own(EventBody::ClaimReleased { claim: \"c1\".into(), reason: None }).unwrap();\nlet state = fold(&j.events(), &|_| StreamLiveness::Own);\nuse majordomus_cli::mesh::page::{summarize, Summary};\n\nlet summary: Summary = summarize(&state, &[]);\nassert_eq!((summary.claims.held, summary.claims.released), (1, 1));\nassert_eq!(summary.digest, state.digest);\n```"
+    MeshTopAlert:
+      type: object
+      properties:
+        severity:
+          "$ref": "#/components/schemas/MeshTopSeverity"
+          description: How serious it is.
+        text:
+          type: string
+          description: "What it says, its area first."
+      required:
+        - severity
+        - text
+      description: One finding.
+    MeshTopCollection:
+      type: object
+      properties:
+        at:
+          type:
+            - integer
+            - "null"
+          format: uint64
+          minimum: 0
+          description: "When it was collected, in Unix seconds; a replay without it is drawn as of now."
+          default: null
+        elapsed:
+          type: number
+          format: double
+          description: "How long the collection took, in seconds."
+          default: 0.0
+        hostname:
+          type: string
+          description: "This machine's host name, short and lower case."
+          default: ""
+        peers:
+          description: "`majordomus mesh peers --format json`."
+          default: null
+        nodes:
+          description: "`majordomus mesh nodes --format json`."
+          default: null
+        status:
+          description: "`majordomus mesh status --format json`."
+          default: null
+        state:
+          description: "`majordomus mesh state --format json`."
+          default: null
+        monitor:
+          description: "`majordomus monitor --since 60m --format json`."
+          default: null
+        prs:
+          description: "The open pull requests, from `gh pr list`."
+          default: null
+        runs:
+          description: "The newest workflow runs, from `gh run list`."
+          default: null
+        queued:
+          description: The queued workflow runs.
+          default: null
+        blackboard:
+          description: "`majordomus blackboard --format json`."
+          default: null
+        merges:
+          type: array
+          items:
+            type: integer
+            format: uint64
+            minimum: 0
+          description: "The commit times of master's first-parent history over the last seven days."
+          default: []
+        coordination:
+          type: array
+          items:
+            type: string
+          description: "The coordinator's own acts, oldest first, one `HH:MM text` line each."
+          default: []
+        tailnet:
+          type: object
+          additionalProperties:
+            "$ref": "#/components/schemas/MeshTopTailnetNode"
+          description: "The tailnet: address to machine name and whether it is online."
+          default: {}
+        local:
+          anyOf:
+            - "$ref": "#/components/schemas/MeshTopHostStats"
+            - type: "null"
+          description: "This machine's counters."
+          default: null
+        git:
+          anyOf:
+            - "$ref": "#/components/schemas/MeshTopGitFacts"
+            - type: "null"
+          description: master and the last release.
+          default: null
+        probes:
+          type: object
+          additionalProperties:
+            "$ref": "#/components/schemas/MeshTopProbe"
+          description: "Each probed machine's counters, or why there are none, by tailnet name."
+          default: {}
+      description: "The answers of one collection, each `None` when its source did not answer."
+    MeshTopGitFacts:
+      type: object
+      properties:
+        sha:
+          type: string
+          description: "master's head, abbreviated."
+          default: ""
+        at:
+          type: integer
+          format: uint64
+          minimum: 0
+          description: "When it was committed, in Unix seconds."
+          default: 0
+        subject:
+          type: string
+          description: Its subject.
+          default: ""
+        tag:
+          type: string
+          description: "The last release's tag."
+          default: ""
+        since_tag:
+          type:
+            - integer
+            - "null"
+          format: uint64
+          minimum: 0
+          description: Commits on master since that tag.
+          default: null
+        worktrees:
+          type: integer
+          format: uint64
+          minimum: 0
+          description: The worktrees of the repository.
+          default: 0
+        via:
+          type: string
+          description: "`github`, or `git` when GitHub did not answer and the local `origin/master` did."
+          default: ""
+      description: master and the last release.
+    MeshTopHostStats:
+      type: object
+      properties:
+        load:
+          type:
+            - number
+            - "null"
+          format: double
+          description: The one-minute load average.
+          default: null
+        ncpu:
+          type:
+            - integer
+            - "null"
+          format: uint64
+          minimum: 0
+          description: Its cores.
+          default: null
+        mem_used_pct:
+          type:
+            - number
+            - "null"
+          format: double
+          description: "Memory used, in percent."
+          default: null
+        disk_free_g:
+          type:
+            - number
+            - "null"
+          format: double
+          description: "Free disk, in GiB."
+          default: null
+        up_s:
+          type:
+            - number
+            - "null"
+          format: double
+          description: Seconds since it booted.
+          default: null
+        via:
+          type: string
+          description: "Where the numbers came from: `local`, `ssh` or `mesh` (a session's phase)."
+          default: ""
+      description: "A machine's load, memory, disk and uptime."
+    MeshTopMachine:
+      type: object
+      properties:
+        node:
+          type: string
+          description: Its node id.
+        host:
+          type: string
+          description: Its name as shown.
+        local:
+          type: boolean
+          description: Whether it is this machine.
+        rt_total:
+          type: integer
+          format: uint64
+          minimum: 0
+          description: Its runtimes in the journal.
+        rt_live:
+          type: integer
+          format: uint64
+          minimum: 0
+          description: Those that are live (or this one).
+        rtt:
+          type: array
+          items:
+            type: number
+            format: double
+          description: "The round trip of each live link, in milliseconds."
+        versions:
+          type: array
+          items:
+            type: array
+            prefixItems:
+              - type: string
+              - type: integer
+                format: uint64
+                minimum: 0
+            minItems: 2
+            maxItems: 2
+          description: "The versions its live runtimes run, the most common first, with their counts."
+        sessions:
+          type: integer
+          format: uint64
+          minimum: 0
+          description: Its active sessions.
+        claims:
+          type: integer
+          format: uint64
+          minimum: 0
+          description: The claims its runtimes hold.
+      required:
+        - node
+        - host
+        - local
+        - rt_total
+        - rt_live
+        - rtt
+        - versions
+        - sessions
+        - claims
+      description: One machine of the mesh.
+    MeshTopMasterRun:
+      type: object
+      properties:
+        name:
+          type: string
+          description: The workflow.
+        conclusion:
+          type: string
+          description: How it ended.
+        id:
+          type: integer
+          format: uint64
+          minimum: 0
+          description: Its run id.
+        at:
+          type:
+            - integer
+            - "null"
+          format: uint64
+          minimum: 0
+          description: "When it started, in Unix seconds."
+      required:
+        - name
+        - conclusion
+        - id
+      description: The newest finished run of one workflow on master.
+    MeshTopOverview:
+      type: object
+      properties:
+        at:
+          type: integer
+          format: uint64
+          minimum: 0
+          description: "When the collection was made, in Unix seconds."
+        health:
+          "$ref": "#/components/schemas/MeshTopSeverity"
+          description: "The worst finding's verdict."
+        alerts:
+          type: array
+          items:
+            "$ref": "#/components/schemas/MeshTopAlert"
+          description: "Every finding, the most serious first."
+        machines:
+          type: array
+          items:
+            "$ref": "#/components/schemas/MeshTopMachine"
+          description: "Every machine, this one first."
+        sessions:
+          type: array
+          items:
+            "$ref": "#/components/schemas/MeshTopSession"
+          description: Every active session.
+        names:
+          type: object
+          additionalProperties:
+            type: string
+          description: "Each node's machine name."
+        aliases:
+          type: object
+          additionalProperties:
+            type: string
+          description: "Long machine names shown short (`MESHMON_ALIASES`)."
+        local_node:
+          type:
+            - string
+            - "null"
+          description: "This machine's node."
+        host_stats:
+          type: object
+          additionalProperties:
+            "$ref": "#/components/schemas/MeshTopHostStats"
+          description: "Each node's counters."
+        probe_errors:
+          type: object
+          additionalProperties:
+            type: string
+          description: "Each node whose probe failed, and why."
+        present:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          description: "Each node's present runtimes."
+        node_versions:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: array
+              prefixItems:
+                - type: string
+                - type: integer
+                  format: uint64
+                  minimum: 0
+              minItems: 2
+              maxItems: 2
+          description: "The versions each node's present runtimes run."
+        master_runs:
+          type: array
+          items:
+            "$ref": "#/components/schemas/MeshTopMasterRun"
+          description: The newest finished run of each workflow on master.
+        history:
+          type: array
+          items:
+            "$ref": "#/components/schemas/MeshTopSample"
+          description: "The samples of the last minutes, this one last."
+        rates:
+          type: array
+          items:
+            type:
+              - number
+              - "null"
+            format: double
+          description: "Envelopes accepted a minute, for each sample."
+        changes:
+          type: array
+          items:
+            type: string
+          description: "The change log, oldest first, one dated line each."
+        change_rate:
+          type: array
+          items:
+            type: integer
+            format: uint64
+            minimum: 0
+          description: "Changes a minute over the last two hours, the newest last."
+        changes_10m:
+          type: integer
+          format: uint64
+          minimum: 0
+          description: Changes in the last ten minutes.
+        sources:
+          "$ref": "#/components/schemas/MeshTopCollection"
+          description: What was collected.
+      required:
+        - at
+        - health
+        - alerts
+        - machines
+        - sessions
+        - names
+        - aliases
+        - host_stats
+        - probe_errors
+        - present
+        - node_versions
+        - master_runs
+        - history
+        - rates
+        - changes
+        - change_rate
+        - changes_10m
+        - sources
+      description: "Everything the page shows, derived once a frame from one collection."
+    MeshTopProbe:
+      type: object
+      properties:
+        stats:
+          anyOf:
+            - "$ref": "#/components/schemas/MeshTopHostStats"
+            - type: "null"
+          description: "The counters, when the probe answered."
+          default: null
+        err:
+          type:
+            - string
+            - "null"
+          description: "Why there are none: `host key unknown`, `key refused`, `timeout`, `unreachable`,\n`unreadable answer`."
+          default: null
+      description: "What probing one machine answered: its counters, or why there are none."
+    MeshTopSample:
+      type: object
+      properties:
+        t:
+          type: integer
+          format: uint64
+          minimum: 0
+          description: "When, in Unix seconds."
+          default: 0
+        sessions:
+          type:
+            - integer
+            - "null"
+          format: uint64
+          minimum: 0
+          description: Active sessions.
+          default: null
+        rt_live:
+          type:
+            - integer
+            - "null"
+          format: uint64
+          minimum: 0
+          description: Live runtimes.
+          default: null
+        claims:
+          type:
+            - integer
+            - "null"
+          format: uint64
+          minimum: 0
+          description: Claims held.
+          default: null
+        accepted:
+          type:
+            - integer
+            - "null"
+          format: uint64
+          minimum: 0
+          description: Mesh envelopes accepted since the server started.
+          default: null
+        prs:
+          type:
+            - integer
+            - "null"
+          format: uint64
+          minimum: 0
+          description: Open pull requests.
+          default: null
+        runs_active:
+          type:
+            - integer
+            - "null"
+          format: uint64
+          minimum: 0
+          description: Workflow runs not finished.
+          default: null
+        load:
+          type: object
+          additionalProperties:
+            type:
+              - number
+              - "null"
+            format: double
+          description: "Each machine's load."
+          default: {}
+        rtt:
+          type: object
+          additionalProperties:
+            type:
+              - number
+              - "null"
+            format: double
+          description: "Each machine's slowest link, in milliseconds."
+          default: {}
+      description: "One minute's sample of the counts the trends draw."
+    MeshTopSession:
+      type: object
+      properties:
+        host:
+          type: string
+          description: "The machine it runs on, as shown."
+        client:
+          type: string
+          description: "Its client (`claude-code`, `codex`, `cli`)."
+        id:
+          type: string
+          description: Its session id.
+        intent:
+          type: string
+          description: What it says it does.
+        phase:
+          type: string
+          description: Its phase.
+        branch:
+          type: string
+          description: Its branch.
+        progress_ms:
+          type:
+            - number
+            - "null"
+          format: double
+          description: Milliseconds since its last progress.
+        started:
+          type:
+            - integer
+            - "null"
+          format: uint64
+          minimum: 0
+          description: "When a task session (`task-t-YYYYMMDDhhmmss`) was opened, in Unix seconds."
+        age_ms:
+          type:
+            - number
+            - "null"
+          format: double
+          description: "Its age: since its last progress, or since it was opened when it reports none."
+        claims:
+          type: integer
+          format: uint64
+          minimum: 0
+          description: The claims it holds.
+        blocked:
+          type:
+            - string
+            - "null"
+          description: "What it waits on, when it waits on a person."
+        idle:
+          type: boolean
+          description: A task session opened over a day ago that reports no progress.
+        stalled:
+          type: boolean
+          description: "It holds claims and has not moved for `STALL_MS`."
+      required:
+        - host
+        - client
+        - id
+        - intent
+        - phase
+        - branch
+        - claims
+        - idle
+        - stalled
+      description: One active session.
+    MeshTopSeverity:
+      oneOf:
+        - type: string
+          const: info
+          description: Worth knowing.
+        - type: string
+          const: warning
+          description: Degrades the mesh.
+        - type: string
+          const: critical
+          description: Needs somebody now.
+      description: How serious a finding is.
+    MeshTopTailnetNode:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Its name on the tailnet.
+        online:
+          type: boolean
+          description: Whether the tailnet sees it online.
+      required:
+        - name
+        - online
+      description: One machine of the tailnet.
     MeshVerifyCheck:
       type: object
       properties:

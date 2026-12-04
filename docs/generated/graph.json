@@ -1303,6 +1303,15 @@
         "status": "query"
       },
       {
+        "id": "capability:mesh.overview",
+        "kind": "capability",
+        "label": "mesh.overview",
+        "summary": "The whole mesh, at a glance",
+        "route": "/cockpit/capabilities/mesh.overview",
+        "source": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+        "status": "query"
+      },
+      {
         "id": "capability:mesh.peer",
         "kind": "capability",
         "label": "mesh.peer",
@@ -89982,6 +89991,144 @@
         }
       },
       {
+        "id": "majordomus://issue/I4993",
+        "kind": "issue",
+        "label": "I4993",
+        "summary": "The whole mesh is drawn on one page by majordomus mesh top, from the model the capability mesh.overview serves",
+        "route": "/cockpit/objects/issue/i4993",
+        "source": ".ai/repo/project/issues/I4993.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "majordomus mesh top prints exactly the page size asked, every line the same number of terminal cells, at every size and zoom",
+            "mesh.overview answers the model on the command line, over MCP and over HTTP from one declaration",
+            "Every health rule of the tuning notes and the revamp is a finding the fixture proves",
+            "Colour moves no character, and --diff-colour marks only lines one box wide",
+            "Every key of the watching page is a state transition with a test, and the terminal is given back on q, SIGINT, SIGTERM, SIGHUP and Ctrl-Z",
+            "scripts/mesh-monitor no longer exists and nothing names it"
+          ],
+          "created_at": "2026-12-04",
+          "current_state": "scripts/mesh-monitor, a Python program of 1152 lines, draws the page; nothing in the executable or its registry knows the model.",
+          "depends_on": [],
+          "evidence_required": [
+            "mesh_top_draws_one_page",
+            "mesh_overview_is_one_capability"
+          ],
+          "milestone": "the-runtime-supervises-itself",
+          "non_scope": [
+            "The /ui screen built with Flowbite Pro, Alpine and ECharts over /events; that is I4997",
+            "A panel layout written as a Rhai script; that is I4994"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/mesh/top",
+            "apps/majordomus-cli/src/mesh/mod.rs",
+            "apps/majordomus-cli/src/commands/mesh_top.rs",
+            "apps/majordomus-cli/src/commands/mesh.rs",
+            "apps/majordomus-cli/src/commands/mod.rs",
+            "apps/majordomus-cli/src/cli.rs",
+            "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+            "apps/majordomus-cli/tests/mesh_top.rs",
+            "test/cases/4943_the_mesh_monitor_draws_one_page.sh",
+            "test/fixtures/mesh-monitor",
+            "scripts/mesh-monitor",
+            ".just/serve.just",
+            ".ai/repo/skills/mesh-monitor/SKILL.md",
+            ".ai/repo/providers",
+            ".ai/repo/knowledge/curated/the-mesh-is-read-on-one-page.md",
+            "docs/MONITOR.md",
+            "README.md"
+          ],
+          "serves": [],
+          "slug": "the-whole-mesh-is-drawn-by-mesh-top",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- mesh::top commands::mesh_top",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test mesh_top",
+            "bash test/run.sh 4943_the_mesh_monitor_draws_one_page"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4994",
+        "kind": "issue",
+        "label": "I4994",
+        "summary": "The panel layout of mesh top is a Rhai script a repository can change, once scripted layouts exist",
+        "route": "/cockpit/objects/issue/i4994",
+        "source": ".ai/repo/project/issues/I4994.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A layout script changes which panels the grid shows and where, with no build",
+            "A layout script that fails or asks for more than the page holds leaves the page exactly its size and says why"
+          ],
+          "created_at": "2026-12-04",
+          "current_state": "The layout of mesh top (I4993) is Rust code in apps/majordomus-cli/src/mesh/top/layout.rs; no scripted capability exists yet.",
+          "depends_on": [
+            "I1801",
+            "I4993"
+          ],
+          "evidence_required": [
+            "mesh_top_layout_is_scripted"
+          ],
+          "milestone": "automation",
+          "non_scope": [
+            "Any Rhai integration before I1801 has landed",
+            "The model, the sources or the drawing kit"
+          ],
+          "parallel_safe": true,
+          "priority": "p3",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/mesh/top/layout.rs",
+            ".ai/repo",
+            "docs/MONITOR.md"
+          ],
+          "serves": [],
+          "slug": "the-mesh-top-layout-is-a-script",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- mesh::top::layout"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4995",
+        "kind": "issue",
+        "label": "I4995",
+        "summary": "The landing page and the README lead to majordomus mesh top, and its skill, manual and CLI reference link each other",
+        "route": "/cockpit/objects/issue/i4995",
+        "source": ".ai/repo/project/issues/I4995.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The landing page links majordomus mesh top, and the site build keeps the page contract",
+            "The skill, the manual, the CLI reference, the landing page and README.md reach each other"
+          ],
+          "created_at": "2026-12-04",
+          "current_state": "The landing page does not name the monitor; README.md names scripts/mesh-monitor.",
+          "depends_on": [
+            "I4993"
+          ],
+          "evidence_required": [
+            "mesh_top_is_linked_from_the_front"
+          ],
+          "milestone": "the-runtime-supervises-itself",
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "site/templates/index.html",
+            "README.md",
+            "docs/MONITOR.md",
+            ".ai/repo/skills/mesh-monitor/SKILL.md"
+          ],
+          "serves": [],
+          "slug": "the-landing-page-links-mesh-top",
+          "validation": [
+            "bash test/run.sh 4943_the_mesh_monitor_draws_one_page"
+          ],
+          "why": "Owner's brief for PR #3427 (2026-12-04): a command nobody can find from the front page is not delivered; the monitor was named only in docs/MONITOR.md and the bootstraps."
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -115055,14 +115202,14 @@
         "status": "active",
         "facts": {
           "inputs": [
-            "the installed majordomus release on PATH (or MESHMON_MAJORDOMUS), whose server is enrolled in the mesh",
+            "majordomus (the command is `majordomus mesh top`), and the installed release (or MESHMON_MAJORDOMUS), whose server is enrolled in the mesh, to answer the mesh reads",
             "gh signed in to the repository, git, and tailscale when machines are named by the tailnet",
-            "optionally MESHMON_SSH, a comma-separated list of hosts that answer ssh in batch mode, for their load, memory and disk",
+            "ssh in batch mode to the machines of the mesh, for their load, memory and disk; MESHMON_SSH names more hosts to probe",
             "optionally MESHMON_ALIASES (long=short,...) to shorten host names on the page"
           ],
           "outputs": [
-            "one page, exactly the size of the terminal less its margins, with numbered panels and a health verdict",
-            "a minute-by-minute history under the user's state directory, which the trends and sparklines draw from",
+            "one page, exactly the size of the terminal less its margins, with keyed panels and a health verdict",
+            "a minute-by-minute history and change log under the user's state directory, which the trends, NOW and CHANGES draw from",
             "in a transcript, the page itself and nothing else, every minute"
           ],
           "related": [
@@ -125322,6 +125469,26 @@
       },
       {
         "source": "capability:mesh.nodes",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.overview",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.overview",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.overview",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.overview",
         "target": "projection:mcp",
         "kind": "projects"
       },
@@ -163431,6 +163598,51 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4993",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4993",
+        "target": "majordomus://milestone/the-runtime-supervises-itself",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4994",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4994",
+        "target": "majordomus://issue/I1801",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4994",
+        "target": "majordomus://issue/I4993",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4994",
+        "target": "majordomus://milestone/automation",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4995",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4995",
+        "target": "majordomus://issue/I4993",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4995",
+        "target": "majordomus://milestone/the-runtime-supervises-itself",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -176207,6 +176419,11 @@
       },
       {
         "source": "module:mesh",
+        "target": "capability:mesh.overview",
+        "kind": "composes"
+      },
+      {
+        "source": "module:mesh",
         "target": "capability:mesh.peer",
         "kind": "composes"
       },
@@ -176722,8 +176939,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4762,
-      "edges": 10744,
+      "nodes": 4766,
+      "edges": 10758,
       "acyclic": false,
       "truncated": false
     }

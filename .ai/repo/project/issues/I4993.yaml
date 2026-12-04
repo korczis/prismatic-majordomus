@@ -1,0 +1,49 @@
+id: I4993
+milestone: the-runtime-supervises-itself
+title: "The whole mesh is drawn on one page by majordomus mesh top, from the model the capability mesh.overview serves"
+slug: the-whole-mesh-is-drawn-by-mesh-top
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Port the mesh monitor (scripts/mesh-monitor, PR #3427) into the Rust executable as majordomus mesh top: one collection of every source made into one model, served as the capability mesh.overview (CLI, MCP, HTTP) so that the /ui screen (I4997) draws the same model, and drawn by the command as one page or a full screen with keys, with the tuning, drawing and revamp notes of PR #3427 carried in."
+why: "The owner's order of 2026-12-03 on PR #3427: the monitor belongs in the executable, its model built once as a capability, the Python retired. The revamp of 2026-12-04 (NOW strip, CHANGES, BLACKBOARD, column charts, idle task sessions, every online node probed with the reason when it fails, master from GitHub, diff marks only on one-box lines) is the newest behaviour."
+current_state: "scripts/mesh-monitor, a Python program of 1152 lines, draws the page; nothing in the executable or its registry knows the model."
+desired_state: "apps/majordomus-cli/src/mesh/top/ (collection, model, store, panels, layout, colour, keys, terminal) and src/commands/mesh_top.rs implement majordomus mesh top [--watch] [--interval S] [--width W] [--height H] [--zoom K] [--colour] [--diff-colour] [--record FILE] with the MESHMON_* environment; mesh.overview is declared in the mesh module and projected by majordomus generate; external programs run only through the bounded process runner with argument vectors; the terminal uses libc termios, TIOCGWINSZ and the alternate screen and is restored on every exit path and signal; scripts/mesh-monitor is deleted and the just recipe, the skill, docs/MONITOR.md, README.md, the provider templates and the curated fact name the command."
+scope:
+  - apps/majordomus-cli/src/mesh/top
+  - apps/majordomus-cli/src/mesh/mod.rs
+  - apps/majordomus-cli/src/commands/mesh_top.rs
+  - apps/majordomus-cli/src/commands/mesh.rs
+  - apps/majordomus-cli/src/commands/mod.rs
+  - apps/majordomus-cli/src/cli.rs
+  - apps/majordomus-cli/src/capability/builtin/mesh.rs
+  - apps/majordomus-cli/tests/mesh_top.rs
+  - test/cases/4943_the_mesh_monitor_draws_one_page.sh
+  - test/fixtures/mesh-monitor
+  - scripts/mesh-monitor
+  - .just/serve.just
+  - .ai/repo/skills/mesh-monitor/SKILL.md
+  - .ai/repo/providers
+  - .ai/repo/knowledge/curated/the-mesh-is-read-on-one-page.md
+  - docs/MONITOR.md
+  - README.md
+non_scope:
+  - "The /ui screen built with Flowbite Pro, Alpine and ECharts over /events; that is I4997"
+  - "A panel layout written as a Rhai script; that is I4994"
+acceptance_criteria:
+  - "majordomus mesh top prints exactly the page size asked, every line the same number of terminal cells, at every size and zoom"
+  - "mesh.overview answers the model on the command line, over MCP and over HTTP from one declaration"
+  - "Every health rule of the tuning notes and the revamp is a finding the fixture proves"
+  - "Colour moves no character, and --diff-colour marks only lines one box wide"
+  - "Every key of the watching page is a state transition with a test, and the terminal is given back on q, SIGINT, SIGTERM, SIGHUP and Ctrl-Z"
+  - "scripts/mesh-monitor no longer exists and nothing names it"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- mesh::top commands::mesh_top"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test mesh_top"
+  - "bash test/run.sh 4943_the_mesh_monitor_draws_one_page"
+evidence_required:
+  - mesh_top_draws_one_page
+  - mesh_overview_is_one_capability
+depends_on: []
+serves: []
+created_at: 2026-12-04

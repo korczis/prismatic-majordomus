@@ -29,6 +29,7 @@ $ARGUMENTS
 | `mesh.hub` | The hub as a service of this host | `majordomus_mesh_hub` | `majordomus mesh hub` | reads |
 | `mesh.identity` | This machine's node identity | `majordomus_mesh_identity` | `majordomus mesh identity` | reads |
 | `mesh.nodes` | The discovered nodes | `majordomus_mesh_nodes` | — | reads |
+| `mesh.overview` | The whole mesh, at a glance | `majordomus_mesh_overview` | `majordomus mesh top` | reads |
 | `mesh.peer` | One runtime | `majordomus_mesh_peer` | — | reads |
 | `mesh.peers` | Who cooperates, machine by machine | `majordomus_mesh_peers` | — | reads |
 | `mesh.record.write` | Write a typed coordination record to the mesh | `majordomus_mesh_record_write` | — | changes |

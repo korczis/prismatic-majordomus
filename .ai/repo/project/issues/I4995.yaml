@@ -1,0 +1,27 @@
+id: I4995
+milestone: the-runtime-supervises-itself
+title: "The landing page and the README lead to majordomus mesh top, and its skill, manual and CLI reference link each other"
+slug: the-landing-page-links-mesh-top
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Make majordomus mesh top findable from where a newcomer and an operator start: the landing page and README.md link the command, and the skill mesh-monitor, docs/MONITOR.md, the generated CLI reference and the landing page link each other."
+why: "Owner's brief for PR #3427 (2026-12-04): a command nobody can find from the front page is not delivered; the monitor was named only in docs/MONITOR.md and the bootstraps."
+current_state: "The landing page does not name the monitor; README.md names scripts/mesh-monitor."
+desired_state: "site/templates/index.html carries a link to the manual's section on mesh top beside the blackboard; README.md links the command, its manual, its skill and the CLI reference; the skill and docs/MONITOR.md link each other and the CLI reference."
+scope:
+  - site/templates/index.html
+  - README.md
+  - docs/MONITOR.md
+  - .ai/repo/skills/mesh-monitor/SKILL.md
+acceptance_criteria:
+  - "The landing page links majordomus mesh top, and the site build keeps the page contract"
+  - "The skill, the manual, the CLI reference, the landing page and README.md reach each other"
+validation:
+  - "bash test/run.sh 4943_the_mesh_monitor_draws_one_page"
+evidence_required:
+  - mesh_top_is_linked_from_the_front
+depends_on:
+  - I4993
+serves: []
+created_at: 2026-12-04

@@ -23412,6 +23412,12 @@
           "route": "/docs/cli/mesh/build-cache/"
         },
         {
+          "about": "The whole mesh on one page: every machine with its load, memory and disk, runtimes, sessions, claims, pull requests and CI runs, findings ranked by severity, trends and what changed; --watch for the full screen (I4993)",
+          "command": "majordomus mesh top",
+          "name": "top",
+          "route": "/docs/cli/mesh/top/"
+        },
+        {
           "about": "Who runs this: the session, board peer, issue and address behind a pid, host:pid, run tag, issue or path; exits 10 when no evidence names one",
           "command": "majordomus mesh who",
           "name": "who",
@@ -29064,6 +29070,222 @@
       ],
       "route": "/docs/cli/mesh/build-cache/provision/",
       "usage": "majordomus mesh build-cache provision [OPTIONS]"
+    },
+    {
+      "about": "The whole mesh on one page: every machine with its load, memory and disk, runtimes, sessions, claims, pull requests and CI runs, findings ranked by severity, trends and what changed; --watch for the full screen (I4993)",
+      "ancestors": [
+        {
+          "command": "majordomus",
+          "name": "majordomus",
+          "route": "/docs/cli/"
+        },
+        {
+          "command": "majordomus mesh",
+          "name": "mesh",
+          "route": "/docs/cli/mesh/"
+        }
+      ],
+      "args": [
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": false,
+          "help": "Take the full screen: colours, keys, and a redraw in place every second",
+          "long": "watch",
+          "name": "watch",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "WATCH"
+        },
+        {
+          "defaults": [
+            "60"
+          ],
+          "global": false,
+          "help": "Seconds between collections when watching",
+          "long": "interval",
+          "name": "interval",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "S"
+        },
+        {
+          "defaults": [
+            "0"
+          ],
+          "global": false,
+          "help": "Columns of the page (0: the calling terminal's, less the margins of a chat transcript)",
+          "long": "width",
+          "name": "width",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "W"
+        },
+        {
+          "defaults": [
+            "0"
+          ],
+          "global": false,
+          "help": "Rows of the page (0: the calling terminal's, less the margins of a chat transcript)",
+          "long": "height",
+          "name": "height",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "H"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "One panel on the whole page, by the key in its title",
+          "long": "zoom",
+          "name": "zoom",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Machines: runtimes, versions, round trip, sessions, claims, load, memory, disk, uptime",
+              "name": "1"
+            },
+            {
+              "help": "Health: every finding, the most serious first",
+              "name": "2"
+            },
+            {
+              "help": "Network: the discovery providers, trust tallies and refusals",
+              "name": "3"
+            },
+            {
+              "help": "Trends: mesh events and changes a minute",
+              "name": "4"
+            },
+            {
+              "help": "Sessions by machine and by client",
+              "name": "5"
+            },
+            {
+              "help": "Cooperation: sessions, claims, overlaps, open reviews, untaken handovers",
+              "name": "6"
+            },
+            {
+              "help": "GitHub: pull requests by merge state, master's runs, run outcomes",
+              "name": "7"
+            },
+            {
+              "help": "Work in flight: what each session does, blocked and stalled first, idle ones folded",
+              "name": "8"
+            },
+            {
+              "help": "Signals of the last hour",
+              "name": "9"
+            },
+            {
+              "help": "Sparklines: load and round trip per machine, and the counts",
+              "name": "0"
+            },
+            {
+              "help": "Coordination: how fast work lands, where it waits, what the coordinator did",
+              "name": "k"
+            },
+            {
+              "help": "Now: what is critical, the warnings, the newest changes",
+              "name": "n"
+            },
+            {
+              "help": "Changes: every recorded change, newest first",
+              "name": "h"
+            },
+            {
+              "help": "Blackboard: who works on what, every checkout and machine",
+              "name": "b"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "K"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": false,
+          "help": "ANSI colours on the one-shot page: 24-bit where COLORTERM says so, else 256",
+          "long": "colour",
+          "name": "colour",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "COLOUR"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": false,
+          "help": "Mark each line for a ```diff block of a chat transcript: - red, + green, and only a line one box wide",
+          "long": "diff-colour",
+          "name": "diff_colour",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "DIFF_COLOUR"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "Write one collection as JSON to FILE and exit; MESHMON_REPLAY=FILE draws it again",
+          "long": "record",
+          "name": "record",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "FILE"
+        }
+      ],
+      "children": [],
+      "command": "majordomus mesh top",
+      "depth": 2,
+      "examples": [
+        {
+          "argv": [
+            "mesh",
+            "top",
+            "--zoom",
+            "2",
+            "--width",
+            "100",
+            "--height",
+            "30"
+          ],
+          "command": "majordomus mesh top --zoom 2 --width 100 --height 30",
+          "description": "One collection of every source — the installed release's mesh reads, gh, git, tailscale, this machine's counters and a batch-mode ssh probe of every online machine of the mesh — made into the model of `mesh.overview` and drawn as exactly 100 × 30 cells, here with the health panel zoomed to the whole page. A source that cannot answer, as on a machine with no mesh, is a finding on the page and never an error. Without `--zoom` the page is the grid of every panel; `--watch` takes the full screen with keys.",
+          "expectation": "exits 0; prints [2] HEALTH",
+          "id": "mesh-top-health",
+          "setup": [],
+          "title": "Every finding about the mesh, on one page of a fixed size"
+        }
+      ],
+      "executable": true,
+      "long_about": null,
+      "name": "top",
+      "parent_route": "/docs/cli/mesh/",
+      "path": [
+        "majordomus",
+        "mesh",
+        "top"
+      ],
+      "route": "/docs/cli/mesh/top/",
+      "usage": "majordomus mesh top [OPTIONS]"
     },
     {
       "about": "Who runs this: the session, board peer, issue and address behind a pid, host:pid, run tag, issue or path; exits 10 when no evidence names one",
@@ -43415,10 +43637,10 @@
     }
   ],
   "counts": {
-    "arguments": 1888,
-    "commands": 272,
-    "examples": 270,
-    "runnable": 236
+    "arguments": 1896,
+    "commands": 273,
+    "examples": 271,
+    "runnable": 237
   },
   "declaration": "apps/majordomus-cli/src/cli.rs",
   "generator_version": "1.5.0",
