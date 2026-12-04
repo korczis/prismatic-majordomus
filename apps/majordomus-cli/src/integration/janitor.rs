@@ -760,6 +760,41 @@ mod tests {
         assert!(kept(&d, 1).unwrap().contains("current head"));
     }
 
+    /// Two waiting runs of one commit created in the same second: the higher id is the newer
+    /// and is kept, whichever order the forge listed them in.
+    #[test]
+    fn a_tie_in_creation_is_broken_by_the_run_id() {
+        for (a, b) in [(1, 2), (2, 1)] {
+            let d = decide(&snapshot(
+                vec![
+                    run(
+                        a,
+                        V,
+                        "pull_request",
+                        "f",
+                        "s",
+                        "queued",
+                        "10:00:00",
+                        Some(7),
+                    ),
+                    run(
+                        b,
+                        V,
+                        "pull_request",
+                        "f",
+                        "s",
+                        "queued",
+                        "10:00:00",
+                        Some(7),
+                    ),
+                ],
+                vec![pull(7, "s", "f", &[])],
+            ));
+            assert_eq!(act(&d, 1), Some(JanitorActKind::Cancel));
+            assert_eq!(act(&d, 2), None);
+        }
+    }
+
     /// A run the forge names no pull request for is matched by its branch, when exactly one
     /// open pull request has that branch.
     #[test]

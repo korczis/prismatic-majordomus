@@ -501,6 +501,46 @@ mod tests {
         }
     }
 
+    /// The janitor's handler reads its snapshot file and answers the decision; a file it
+    /// cannot read or parse is invalid input, never an empty decision.
+    #[test]
+    fn the_janitor_decides_over_its_snapshot_or_refuses_it() {
+        let repo = crate::synthetic::SyntheticRepository::small().expect("a repository");
+        let ctx = repo.context().expect("a context");
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("snapshot.json");
+        std::fs::write(
+            &file,
+            r#"{"observed_at": "2026-12-03T19:30:00Z",
+                "policy": {"trunk": "master", "verdict": "v", "release": "r",
+                           "record_branch_prefix": "release/record-", "exempt_label": "train",
+                           "workflows": ["v"], "master_wait_minutes": 30},
+                "runs": [{"id": 1, "path": "v", "event": "pull_request", "head_branch": "a",
+                          "head_sha": "old", "status": "queued", "created_at": "2026-12-03T18:00:00Z", "pr": 7}],
+                "pulls": [{"number": 7, "head_sha": "new"}]}"#,
+        )
+        .unwrap();
+        let input = |p: &std::path::Path| CiJanitorInput {
+            snapshot: p.display().to_string(),
+        };
+        let d = integration_ci_janitor(&ctx, input(&file)).unwrap();
+        assert_eq!(d.acts.len(), 1);
+        assert!(CiJanitorInput::benchmark_cases(&CaseContext::of(&ctx)).is_empty());
+
+        let missing = dir.path().join("none.json");
+        let e = integration_ci_janitor(&ctx, input(&missing)).unwrap_err();
+        assert!(
+            matches!(e, CapabilityError::InvalidInput(ref m) if m.contains("cannot be read")),
+            "{e:?}"
+        );
+        std::fs::write(&file, "{}").unwrap();
+        let e = integration_ci_janitor(&ctx, input(&file)).unwrap_err();
+        assert!(
+            matches!(e, CapabilityError::InvalidInput(ref m) if m.contains("is not one")),
+            "{e:?}"
+        );
+    }
+
     /// The timings are measured from the recorded observation when there is one, and an
     /// observation that cannot be read is said as the reason, never as no observation.
     #[test]
