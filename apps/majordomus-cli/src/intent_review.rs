@@ -528,20 +528,14 @@ impl CritiqueRecord {
 /// review names the file, rather than read its absence as no gap or no critique at all.
 ///
 /// ```
-/// use majordomus_cli::intent_review::{InvalidRecord, CRITIQUE};
-/// let r = InvalidRecord::from_diagnostic(
-///     ".ai/repo/project/critiques/ui-current.yaml",
-///     Some("intent: ui\n"),
-///     "schema 'majordomus.critique/v1': findings.5.class: not in enum",
-/// )
-/// .unwrap();
-/// assert_eq!((r.kind, r.intent.as_str()), (CRITIQUE, "ui"));
-/// // a file that could not be read is attributed to its stem
-/// let r = InvalidRecord::from_diagnostic(
-///     ".ai/repo/project/critiques/ui-current.yaml", None, "malformed").unwrap();
-/// assert_eq!(r.intent, "ui-current");
-/// // a diagnostic of any other file is not one
-/// assert!(InvalidRecord::from_diagnostic("docs/x.md", None, "m").is_none());
+/// use majordomus_cli::intent_review::{InvalidRecord, GAP};
+/// let r = InvalidRecord {
+///     kind: GAP,
+///     intent: "x".into(),
+///     source: ".ai/repo/project/gaps/x.yaml".into(),
+///     message: "schema 'majordomus.gap/v1': conditions.0.state: not in enum".into(),
+/// };
+/// assert_eq!(r.kind, "gap");
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InvalidRecord {
@@ -558,6 +552,23 @@ pub struct InvalidRecord {
 impl InvalidRecord {
     /// The invalid record a diagnostic on `path` names, given the file's text when it could
     /// be read; `None` when the path lies under neither the gap nor the critique directory.
+    ///
+    /// ```
+    /// use majordomus_cli::intent_review::{InvalidRecord, CRITIQUE};
+    /// let r = InvalidRecord::from_diagnostic(
+    ///     ".ai/repo/project/critiques/ui-current.yaml",
+    ///     Some("intent: ui\n"),
+    ///     "schema 'majordomus.critique/v1': findings.5.class: not in enum",
+    /// )
+    /// .unwrap();
+    /// assert_eq!((r.kind, r.intent.as_str()), (CRITIQUE, "ui"));
+    /// // a file that could not be read is attributed to its stem
+    /// let r = InvalidRecord::from_diagnostic(
+    ///     ".ai/repo/project/critiques/ui-current.yaml", None, "malformed").unwrap();
+    /// assert_eq!(r.intent, "ui-current");
+    /// // a diagnostic of any other file is not one
+    /// assert!(InvalidRecord::from_diagnostic("docs/x.md", None, "m").is_none());
+    /// ```
     pub fn from_diagnostic(
         path: &str,
         content: Option<&str>,
@@ -602,7 +613,8 @@ impl InvalidRecord {
     /// ```
     pub fn all(index: &Index) -> Vec<InvalidRecord> {
         let root = std::path::Path::new(&index.repository.root);
-        let mut out: Vec<InvalidRecord> = index
+        // keyed by file and message: path order, and one finding for a diagnostic repeated
+        let by_file: BTreeMap<(String, String), InvalidRecord> = index
             .diagnostics
             .iter()
             .filter(|d| d.severity == crate::Severity::Error)
@@ -611,10 +623,9 @@ impl InvalidRecord {
                 let content = std::fs::read_to_string(root.join(path)).ok();
                 InvalidRecord::from_diagnostic(path, content.as_deref(), &d.message)
             })
+            .map(|r| ((r.source.clone(), r.message.clone()), r))
             .collect();
-        out.sort_by(|a, b| (&a.source, &a.message).cmp(&(&b.source, &b.message)));
-        out.dedup();
-        out
+        by_file.into_values().collect()
     }
 }
 
