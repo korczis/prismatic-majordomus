@@ -119141,6 +119141,13 @@
         "source": "test/cases/493_mesh_compaction_keeps_what_is_live.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4942_a_heading_is_named_by_its_text.sh",
+        "kind": "test",
+        "label": "test/cases/4942_a_heading_is_named_by_its_text.sh",
+        "route": "/cockpit/objects/test/test-cases-4942-a-heading-is-named-by-its-text-sh",
+        "source": "test/cases/4942_a_heading_is_named_by_its_text.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/4943_the_mesh_monitor_draws_one_page.sh",
         "kind": "test",
         "label": "test/cases/4943_the_mesh_monitor_draws_one_page.sh",
@@ -171788,6 +171795,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4942_a_heading_is_named_by_its_text.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4943_the_mesh_monitor_draws_one_page.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -176939,8 +176951,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4766,
-      "edges": 10758,
+      "nodes": 4767,
+      "edges": 10759,
       "acyclic": false,
       "truncated": false
     }
