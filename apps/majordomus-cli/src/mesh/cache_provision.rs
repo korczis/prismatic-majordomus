@@ -2080,6 +2080,26 @@ mod tests {
     }
 
     #[test]
+    fn a_copy_the_process_may_not_read_is_unobservable_though_its_source_is_readable() {
+        let (root, p) = staged("copy-not-read");
+        let key = format!("{}/.config/mesh-build-cache/credentials", p.home);
+        let copy = physical(&root, &key);
+        std::fs::set_permissions(&copy, std::fs::Permissions::from_mode(0o000)).unwrap();
+        let seen = observe(&p, &root);
+        std::fs::set_permissions(&copy, std::fs::Permissions::from_mode(0o600)).unwrap();
+        if is_root() {
+            return;
+        }
+        assert!(seen[&key].unreadable, "{:?}", seen[&key]);
+        assert_eq!(seen[&key].same_as_source, None);
+        let planned = plan(&p, &seen);
+        assert!(planned
+            .files
+            .iter()
+            .any(|f| f.path == key && f.state == FileState::Unobservable));
+    }
+
+    #[test]
     fn a_cargo_config_without_the_old_wrapper_is_left_alone() {
         let (root, p) = staged("cargo");
         let cfg = physical(&root, &p.cargo_config());
