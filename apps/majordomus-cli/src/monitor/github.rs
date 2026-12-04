@@ -516,11 +516,17 @@ mod tests {
         assert_eq!(read.signals.len(), 1, "{:?}", read.signals);
         let (at, s) = &read.signals[0];
         assert_eq!(s.kind, "run_overdue");
-        assert_eq!(*at, parse_rfc3339("2026-12-03T12:50:00Z").unwrap(), "dated at the deadline");
+        assert_eq!(
+            *at,
+            parse_rfc3339("2026-12-03T12:50:00Z").unwrap(),
+            "dated at the deadline"
+        );
         assert_eq!(s.severity, MonitorSeverity::Attention);
         assert!(s.for_you, "the trunk's stall is everybody's");
         let early = parse_rfc3339("2026-12-03T12:49:00Z").unwrap();
-        assert!(fold_at(&fetched, Some(0), 0, &Reader::named(None), early).signals.is_empty());
+        assert!(fold_at(&fetched, Some(0), 0, &Reader::named(None), early)
+            .signals
+            .is_empty());
     }
 
     #[test]

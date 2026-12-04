@@ -160,7 +160,10 @@ pub(crate) fn act(
                     continue;
                 }
                 if dry_run {
-                    acts.push(planned(f, format!("would rerun the failed jobs of run {run}")));
+                    acts.push(planned(
+                        f,
+                        format!("would rerun the failed jobs of run {run}"),
+                    ));
                     continue;
                 }
                 match channel.rerun_failed(*run) {
@@ -204,7 +207,12 @@ pub(crate) fn act(
     let anything_stalled = findings.iter().any(|f| f.standing != Standing::Waiting);
 
     if dry_run {
-        acts.extend(fresh.iter().map(|f| planned(f, "would escalate on the watchdog issue and the mesh".into())));
+        acts.extend(fresh.iter().map(|f| {
+            planned(
+                f,
+                "would escalate on the watchdog issue and the mesh".into(),
+            )
+        }));
         return acts;
     }
 
@@ -312,7 +320,10 @@ pub(crate) fn comment_body(findings: &[&Finding], mention: Option<&str>) -> Stri
             human(f.age_seconds),
             deadline,
             f.evidence,
-            f.link.as_deref().map(|l| format!(" ({l})")).unwrap_or_default(),
+            f.link
+                .as_deref()
+                .map(|l| format!(" ({l})"))
+                .unwrap_or_default(),
             f.reproduce,
             marker(&f.key),
         ));
@@ -339,7 +350,8 @@ impl Channel for GithubChannel<'_> {
     }
 
     fn issue(&mut self, open: bool) -> Result<Option<(u64, Vec<String>)>, String> {
-        let list = format!("repos/{{owner}}/{{repo}}/issues?labels={ISSUE_LABEL}&state=open&per_page=10");
+        let list =
+            format!("repos/{{owner}}/{{repo}}/issues?labels={ISSUE_LABEL}&state=open&per_page=10");
         let v = gh(&self.program, self.root, &[&list])?;
         let found = v
             .as_array()
@@ -373,7 +385,9 @@ impl Channel for GithubChannel<'_> {
         };
         let mut said = Vec::new();
         for page in 1..=10 {
-            let path = format!("repos/{{owner}}/{{repo}}/issues/{number}/comments?per_page=100&page={page}");
+            let path = format!(
+                "repos/{{owner}}/{{repo}}/issues/{number}/comments?per_page=100&page={page}"
+            );
             let v = gh(&self.program, self.root, &[&path])?;
             let comments = v.as_array().cloned().unwrap_or_default();
             for c in &comments {
@@ -388,14 +402,29 @@ impl Channel for GithubChannel<'_> {
 
     fn comment(&mut self, number: u64, body: &str) -> Result<String, String> {
         let path = format!("repos/{{owner}}/{{repo}}/issues/{number}/comments");
-        let v: Value = gh(&self.program, self.root, &["-X", "POST", &path, "-f", &format!("body={body}")])?;
+        let v: Value = gh(
+            &self.program,
+            self.root,
+            &["-X", "POST", &path, "-f", &format!("body={body}")],
+        )?;
         Ok(v["html_url"].as_str().unwrap_or("commented").to_string())
     }
 
     fn stalled(&mut self, number: u64, on: bool) -> Result<(), String> {
         if on {
             let path = format!("repos/{{owner}}/{{repo}}/issues/{number}/labels");
-            gh(&self.program, self.root, &["-X", "POST", &path, "-f", &format!("labels[]={STALLED_LABEL}")]).map(|_| ())
+            gh(
+                &self.program,
+                self.root,
+                &[
+                    "-X",
+                    "POST",
+                    &path,
+                    "-f",
+                    &format!("labels[]={STALLED_LABEL}"),
+                ],
+            )
+            .map(|_| ())
         } else {
             let path = format!("repos/{{owner}}/{{repo}}/issues/{number}/labels/{STALLED_LABEL}");
             // a label that is not on the issue answers 404: nothing to take off
@@ -412,7 +441,12 @@ impl Channel for GithubChannel<'_> {
         };
         c.request_review(
             "watchdog",
-            format!("watchdog: {} {} — {}", f.standing.as_str(), f.subject, f.state),
+            format!(
+                "watchdog: {} {} — {}",
+                f.standing.as_str(),
+                f.subject,
+                f.state
+            ),
             Vec::new(),
             None,
             None,
@@ -473,7 +507,11 @@ pub(crate) mod tests {
             kind: StallKind::TrunkRun,
             subject: "validate on master".into(),
             state: "queued".into(),
-            standing: if action == Action::Nothing { Standing::Waiting } else { Standing::Overdue },
+            standing: if action == Action::Nothing {
+                Standing::Waiting
+            } else {
+                Standing::Overdue
+            },
             age_seconds: 72_000,
             deadline_seconds: Some(7_200),
             action,
@@ -503,19 +541,35 @@ pub(crate) mod tests {
         assert_eq!(ch.comments.len(), 1);
 
         // nothing stalled: the label comes off, and no issue is opened for nothing
-        act(&[finding("trunk_run:2:queued", Action::Nothing)], &mut ch, &mut ledger, 300, false, None);
+        act(
+            &[finding("trunk_run:2:queued", Action::Nothing)],
+            &mut ch,
+            &mut ledger,
+            300,
+            false,
+            None,
+        );
         assert_eq!(ch.stalled, Some(false));
         let mut quiet = Recorded::default();
         act(&[], &mut quiet, &mut Ledger::default(), 0, false, None);
-        assert_eq!(quiet.issue, None, "no issue is opened when there is nothing to say");
+        assert_eq!(
+            quiet.issue, None,
+            "no issue is opened when there is nothing to say"
+        );
     }
 
     #[test]
     fn a_failed_run_is_rerun_once_and_then_escalated() {
-        let f = [finding("trunk_run:5:failed:1", Action::RerunFailed { run: 5 })];
+        let f = [finding(
+            "trunk_run:5:failed:1",
+            Action::RerunFailed { run: 5 },
+        )];
         let mut ch = Recorded::default();
         let mut ledger = Ledger::default();
-        assert_eq!(act(&f, &mut ch, &mut ledger, 1, false, None)[0].did, "rerun");
+        assert_eq!(
+            act(&f, &mut ch, &mut ledger, 1, false, None)[0].did,
+            "rerun"
+        );
         // GitHub has not caught up and still says attempt 1: the ledger keeps it to one
         let second = act(&f, &mut ch, &mut ledger, 2, false, None);
         assert_eq!(ch.reruns, vec![5]);
@@ -524,8 +578,14 @@ pub(crate) mod tests {
 
     #[test]
     fn a_refused_rerun_is_escalated_and_a_dry_run_touches_nothing() {
-        let f = [finding("trunk_run:6:failed:1", Action::RerunFailed { run: 6 })];
-        let mut ch = Recorded { refuse_rerun: true, ..Recorded::default() };
+        let f = [finding(
+            "trunk_run:6:failed:1",
+            Action::RerunFailed { run: 6 },
+        )];
+        let mut ch = Recorded {
+            refuse_rerun: true,
+            ..Recorded::default()
+        };
         let acts = act(&f, &mut ch, &mut Ledger::default(), 1, false, None);
         let did: Vec<&str> = acts.iter().map(|a| a.did.as_str()).collect();
         assert_eq!(did, vec!["failed", "escalated"]);
@@ -540,7 +600,13 @@ pub(crate) mod tests {
 
     #[test]
     fn markers_are_read_back_from_a_body() {
-        let body = comment_body(&[&finding("a:1", Action::Escalate), &finding("b:2", Action::Escalate)], None);
+        let body = comment_body(
+            &[
+                &finding("a:1", Action::Escalate),
+                &finding("b:2", Action::Escalate),
+            ],
+            None,
+        );
         assert_eq!(markers(&body), vec!["a:1", "b:2"]);
     }
 }

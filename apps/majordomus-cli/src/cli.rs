@@ -620,10 +620,11 @@ pub enum ShellCommand {
 /// # Example
 ///
 /// ```
-/// use majordomus_cli::cli::{Cli, Command, WatchdogCommand};
+/// use majordomus_cli::cli::{Cli, Command, WatchdogArgs, WatchdogCommand};
 /// use clap::Parser;
 /// let cli = Cli::try_parse_from(["majordomus", "watchdog", "act", "--dry-run"]).unwrap();
 /// let Command::Watchdog(args) = cli.command else { panic!("not the watchdog command") };
+/// let args: WatchdogArgs = args;
 /// assert!(matches!(args.command, WatchdogCommand::Act { dry_run: true, .. }));
 /// ```
 pub struct WatchdogArgs {

@@ -72,7 +72,6 @@ pub mod mcp;
 pub(crate) mod mesh;
 pub(crate) mod models;
 pub(crate) mod monitor;
-pub(crate) mod watchdog;
 pub mod objects;
 pub mod obligations;
 pub mod observatory;
@@ -97,6 +96,7 @@ pub(crate) mod shell;
 pub mod skills;
 pub mod trace;
 mod views;
+pub(crate) mod watchdog;
 pub mod web;
 pub(crate) mod worktree;
 

@@ -80,7 +80,9 @@ pub(crate) fn snapshot(root: &Path, path: &str) -> Result<Observed, String> {
             .components()
             .any(|c| matches!(c, std::path::Component::ParentDir))
     {
-        return Err(format!("{path:?}: a snapshot is named relative to the repository, inside it"));
+        return Err(format!(
+            "{path:?}: a snapshot is named relative to the repository, inside it"
+        ));
     }
     let text = std::fs::read_to_string(root.join(relative)).map_err(|e| format!("{path}: {e}"))?;
     serde_json::from_str(&text).map_err(|e| format!("{path} is not a watchdog snapshot: {e}"))

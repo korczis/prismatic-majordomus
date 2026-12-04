@@ -42,7 +42,11 @@ pub fn run(args: WatchdogArgs) -> Result<u8> {
     let format = args.format;
     match args.command {
         WatchdogCommand::Status { observed } => {
-            let v = execute(&app, &["watchdog", "status"], json!({ "observed": observed }))?;
+            let v = execute(
+                &app,
+                &["watchdog", "status"],
+                json!({ "observed": observed }),
+            )?;
             let report = read_report(&v)?;
             emit(format, &v, || render(&report))?;
             Ok(if report.stalled > 0 {
@@ -53,7 +57,11 @@ pub fn run(args: WatchdogArgs) -> Result<u8> {
                 0
             })
         }
-        WatchdogCommand::Act { dry_run, mention, observed } => {
+        WatchdogCommand::Act {
+            dry_run,
+            mention,
+            observed,
+        } => {
             let v = execute(
                 &app,
                 &["watchdog", "act"],
@@ -61,9 +69,20 @@ pub fn run(args: WatchdogArgs) -> Result<u8> {
             )?;
             let report = read_report(&v)?;
             emit(format, &v, || render(&report))?;
-            Ok(if report.acts.iter().any(|a| a.did == "failed") { EXIT_FINDINGS } else { 0 })
+            Ok(if report.acts.iter().any(|a| a.did == "failed") {
+                EXIT_FINDINGS
+            } else {
+                0
+            })
         }
-        WatchdogCommand::Carrier { name, state, deadline, pid, session, done } => {
+        WatchdogCommand::Carrier {
+            name,
+            state,
+            deadline,
+            pid,
+            session,
+            done,
+        } => {
             let v = execute(
                 &app,
                 &["watchdog", "carrier"],
@@ -74,7 +93,11 @@ pub fn run(args: WatchdogArgs) -> Result<u8> {
                 format!(
                     "carrier    {} {} `{}` (deadline {}) in {}\n",
                     v["record"]["name"].as_str().unwrap_or_default(),
-                    if v["progressed"] == json!(true) { "entered" } else { "still in" },
+                    if v["progressed"] == json!(true) {
+                        "entered"
+                    } else {
+                        "still in"
+                    },
                     v["record"]["state"].as_str().unwrap_or_default(),
                     human(v["record"]["deadline"].as_u64().unwrap_or_default()),
                     v["path"].as_str().unwrap_or_default(),
@@ -82,7 +105,17 @@ pub fn run(args: WatchdogArgs) -> Result<u8> {
             })?;
             Ok(0)
         }
-        WatchdogCommand::Carry { name, state, deadline, session, claim, kill_after, last, mention, command } => {
+        WatchdogCommand::Carry {
+            name,
+            state,
+            deadline,
+            session,
+            claim,
+            kill_after,
+            last,
+            mention,
+            command,
+        } => {
             let plan = Carry {
                 deadline: parse_duration(deadline.as_deref().unwrap_or("3h"))
                     .map_err(|reason| Error::Protocol { reason })?,
@@ -97,7 +130,10 @@ pub fn run(args: WatchdogArgs) -> Result<u8> {
                 claim,
                 last,
                 mention: mention.or_else(|| {
-                    owner("gh", std::path::Path::new(&app.context.index.repository.root))
+                    owner(
+                        "gh",
+                        std::path::Path::new(&app.context.index.repository.root),
+                    )
                 }),
                 command,
             };
@@ -114,18 +150,27 @@ fn execute(app: &App, words: &[&str], input: Value) -> Result<Value> {
         .by_cli(&words)
         .map(|c| c.id.as_str())
         .ok_or_else(|| Error::Protocol {
-            reason: format!("no capability is exposed as `majordomus {}`", words.join(" ")),
+            reason: format!(
+                "no capability is exposed as `majordomus {}`",
+                words.join(" ")
+            ),
         })?;
     // absent options are left out rather than sent as null
     let input = match input {
-        Value::Object(map) => Value::Object(map.into_iter().filter(|(_, v)| !v.is_null()).collect()),
+        Value::Object(map) => {
+            Value::Object(map.into_iter().filter(|(_, v)| !v.is_null()).collect())
+        }
         other => other,
     };
     // the server holds the mesh: asked when one serves this checkout, so that claims are
     // read and an escalation reaches the mesh; in this process otherwise
     match crate::lease::serving(&app.repository) {
-        Some(url) => super::executions::ask_server_within(ctx, &url, id, &input, Duration::from_secs(180)),
-        None => ctx.execute(id, input).map_err(|e| Error::Protocol { reason: e.to_string() }),
+        Some(url) => {
+            super::executions::ask_server_within(ctx, &url, id, &input, Duration::from_secs(180))
+        }
+        None => ctx.execute(id, input).map_err(|e| Error::Protocol {
+            reason: e.to_string(),
+        }),
     }
 }
 
@@ -139,7 +184,11 @@ fn emit(format: OutputFormat, v: &Value, text: impl FnOnce() -> String) -> Resul
     let stdout = std::io::stdout();
     let mut out = stdout.lock();
     match format {
-        OutputFormat::Json => writeln!(out, "{}", serde_json::to_string_pretty(v).unwrap_or_else(|_| v.to_string())),
+        OutputFormat::Json => writeln!(
+            out,
+            "{}",
+            serde_json::to_string_pretty(v).unwrap_or_else(|_| v.to_string())
+        ),
         OutputFormat::Text => write!(out, "{}", text()),
     }
     .map_err(Error::Transport)
@@ -271,7 +320,14 @@ fn carry(app: &App, plan: &Carry) -> Result<u8> {
             // bounded: a beat that cannot reach a server must never hold the carrier up
             let _ = crate::process::run_bounded(
                 Command::new(&exe)
-                    .args(["mesh", "beat", "--session", &plan.session, "--phase", &plan.state])
+                    .args([
+                        "mesh",
+                        "beat",
+                        "--session",
+                        &plan.session,
+                        "--phase",
+                        &plan.state,
+                    ])
                     .args(["--pid", &child.id().to_string()])
                     .current_dir(&root),
                 Duration::from_secs(15),
@@ -301,7 +357,9 @@ fn carry(app: &App, plan: &Carry) -> Result<u8> {
     let release = |err: &mut std::io::Stderr| {
         if let Some(key) = &claim_key {
             let _ = crate::process::run_bounded(
-                Command::new(&exe).args(["mesh", "release", "--claim", key]).current_dir(&root),
+                Command::new(&exe)
+                    .args(["mesh", "release", "--claim", key])
+                    .current_dir(&root),
                 Duration::from_secs(30),
                 Duration::from_millis(50),
             );
@@ -326,7 +384,11 @@ fn carry(app: &App, plan: &Carry) -> Result<u8> {
             Ok(u8::try_from(code).unwrap_or(1).max(1))
         }
         None => {
-            let killed = format!("killed in {} after {}", plan.state, human(started.elapsed().as_secs()));
+            let killed = format!(
+                "killed in {} after {}",
+                plan.state,
+                human(started.elapsed().as_secs())
+            );
             let _ = note(&killed, false);
             for a in escalate_failed(&root, plan, &killed) {
                 say(&mut err, format!("{} {} {}", a.did, a.key, a.detail));
@@ -337,23 +399,39 @@ fn carry(app: &App, plan: &Carry) -> Result<u8> {
 }
 
 fn channel(root: &std::path::Path) -> GithubChannel<'_> {
-    GithubChannel { program: "gh".into(), root, cooperation: None }
+    GithubChannel {
+        program: "gh".into(),
+        root,
+        cooperation: None,
+    }
 }
 
 /// The carrier's record judged now: overdue, by the same model `watchdog status` uses.
 fn escalate_overdue(root: &std::path::Path, plan: &Carry) -> Vec<Act> {
     let dir = crate::watchdog::sources::carrier_dir();
-    let records = dir.map(|d| crate::watchdog::sources::carriers(&d).0).unwrap_or_default();
+    let records = dir
+        .map(|d| crate::watchdog::sources::carriers(&d).0)
+        .unwrap_or_default();
     let observed = Observed {
         now: now(),
-        carriers: records.into_iter().filter(|r| r.name == plan.name).collect(),
+        carriers: records
+            .into_iter()
+            .filter(|r| r.name == plan.name)
+            .collect(),
         ..Observed::default()
     };
     let findings: Vec<Finding> = classify(&observed)
         .into_iter()
         .filter(|f| f.standing != Standing::Waiting)
         .collect();
-    act(&findings, &mut channel(root), &mut Ledger::load(), now(), false, plan.mention.as_deref())
+    act(
+        &findings,
+        &mut channel(root),
+        &mut Ledger::load(),
+        now(),
+        false,
+        plan.mention.as_deref(),
+    )
 }
 
 fn escalate_failed(root: &std::path::Path, plan: &Carry, what: &str) -> Vec<Act> {
@@ -361,7 +439,11 @@ fn escalate_failed(root: &std::path::Path, plan: &Carry, what: &str) -> Vec<Act>
     let finding = Finding {
         key: format!("carrier:{}:{}:{at}", plan.name, what.replace(' ', "-")),
         kind: StallKind::Carrier,
-        subject: format!("carrier {} on {}", plan.name, crate::watchdog::sources::this_host()),
+        subject: format!(
+            "carrier {} on {}",
+            plan.name,
+            crate::watchdog::sources::this_host()
+        ),
         state: what.to_string(),
         standing: Standing::Failed,
         age_seconds: 0,
@@ -371,5 +453,12 @@ fn escalate_failed(root: &std::path::Path, plan: &Carry, what: &str) -> Vec<Act>
         reproduce: "majordomus watchdog status".into(),
         link: None,
     };
-    act(&[finding], &mut channel(root), &mut Ledger::load(), at, false, plan.mention.as_deref())
+    act(
+        &[finding],
+        &mut channel(root),
+        &mut Ledger::load(),
+        at,
+        false,
+        plan.mention.as_deref(),
+    )
 }

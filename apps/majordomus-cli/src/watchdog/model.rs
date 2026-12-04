@@ -53,7 +53,9 @@ impl StallKind {
 }
 
 /// Where one piece of waiting work stands.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema,
+)]
 #[serde(rename_all = "snake_case")]
 #[schemars(rename = "WatchdogStanding")]
 pub enum Standing {
@@ -365,7 +367,13 @@ pub fn classify(observed: &Observed) -> Vec<Finding> {
     let now = observed.now;
     let mut findings = Vec::new();
     findings.extend(trunk_runs(&observed.runs, now));
-    findings.extend(observed.carriers.iter().filter(|c| !c.done).map(|c| carrier(c, now)));
+    findings.extend(
+        observed
+            .carriers
+            .iter()
+            .filter(|c| !c.done)
+            .map(|c| carrier(c, now)),
+    );
     findings.extend(observed.claims.iter().filter_map(claim));
     findings.extend(observed.release.as_ref().and_then(release));
     findings.sort_by_key(|f| std::cmp::Reverse(f.standing));
@@ -390,9 +398,15 @@ fn trunk_runs(runs: &[RunObservation], now: u64) -> Vec<Finding> {
             }
             let publishes = family(&run.workflow) != Family::Check;
             let (action, why) = if publishes {
-                (Action::Escalate, "it publishes, and a rerun could publish twice")
+                (
+                    Action::Escalate,
+                    "it publishes, and a rerun could publish twice",
+                )
             } else if run.attempt <= 1 {
-                (Action::RerunFailed { run: run.id }, "its first attempt failed; one rerun of the failed jobs is safe")
+                (
+                    Action::RerunFailed { run: run.id },
+                    "its first attempt failed; one rerun of the failed jobs is safe",
+                )
             } else {
                 (Action::Escalate, "it was already retried once")
             };
@@ -429,10 +443,18 @@ fn trunk_runs(runs: &[RunObservation], now: u64) -> Vec<Finding> {
             kind: StallKind::TrunkRun,
             subject: format!("{} on master ({})", run.workflow, short(&run.head_sha)),
             state: run.status.clone(),
-            standing: if overdue { Standing::Overdue } else { Standing::Waiting },
+            standing: if overdue {
+                Standing::Overdue
+            } else {
+                Standing::Waiting
+            },
             age_seconds: age,
             deadline_seconds: Some(deadline),
-            action: if overdue { Action::Escalate } else { Action::Nothing },
+            action: if overdue {
+                Action::Escalate
+            } else {
+                Action::Nothing
+            },
             evidence: format!(
                 "run {} {} for {} (deadline {})",
                 run.id,
@@ -453,7 +475,11 @@ fn short(sha: &str) -> &str {
 
 fn carrier(c: &CarrierRecord, now: u64) -> Finding {
     let age = now.saturating_sub(c.entered);
-    let deadline = if c.deadline == 0 { CARRIER_DEFAULT } else { c.deadline };
+    let deadline = if c.deadline == 0 {
+        CARRIER_DEFAULT
+    } else {
+        c.deadline
+    };
     let alive = c.pid.map(|pid| super::sources::alive(&c.host, pid));
     let (standing, evidence) = match alive {
         Some(Some(false)) => (
@@ -481,9 +507,21 @@ fn carrier(c: &CarrierRecord, now: u64) -> Finding {
     Finding {
         key: format!("carrier:{}:{}:{}", c.name, slug(&c.state), c.entered),
         kind: StallKind::Carrier,
-        subject: format!("carrier {} on {}", c.name, if c.host.is_empty() { "an unrecorded host" } else { &c.host }),
+        subject: format!(
+            "carrier {} on {}",
+            c.name,
+            if c.host.is_empty() {
+                "an unrecorded host"
+            } else {
+                &c.host
+            }
+        ),
         state: c.state.clone(),
-        action: if standing == Standing::Waiting { Action::Nothing } else { Action::Escalate },
+        action: if standing == Standing::Waiting {
+            Action::Nothing
+        } else {
+            Action::Escalate
+        },
         standing,
         age_seconds: age,
         deadline_seconds: Some(deadline),
@@ -495,7 +533,13 @@ fn carrier(c: &CarrierRecord, now: u64) -> Finding {
 
 fn slug(s: &str) -> String {
     s.chars()
-        .map(|c| if c.is_ascii_alphanumeric() { c.to_ascii_lowercase() } else { '-' })
+        .map(|c| {
+            if c.is_ascii_alphanumeric() {
+                c.to_ascii_lowercase()
+            } else {
+                '-'
+            }
+        })
         .collect()
 }
 
@@ -514,7 +558,9 @@ fn claim(c: &ClaimObservation) -> Option<Finding> {
         action: Action::Escalate,
         evidence: format!(
             "{} over {}",
-            c.reason.as_deref().unwrap_or("its holder stopped making progress"),
+            c.reason
+                .as_deref()
+                .unwrap_or("its holder stopped making progress"),
             c.scope.join(", ")
         ),
         reproduce: "majordomus mesh state".into(),
@@ -537,7 +583,11 @@ fn release(r: &ReleaseObservation) -> Option<Finding> {
         standing,
         age_seconds: waited,
         deadline_seconds: Some(release_deadline()),
-        action: if standing == Standing::Overdue { Action::Escalate } else { Action::Nothing },
+        action: if standing == Standing::Overdue {
+            Action::Escalate
+        } else {
+            Action::Nothing
+        },
         evidence: r.summary.clone(),
         reproduce: "majordomus release currency".into(),
         link: None,
@@ -571,9 +621,15 @@ mod tests {
             ..Observed::default()
         };
         let f = &classify(&observed(1000 + HOUR))[0];
-        assert_eq!((f.standing, &f.action), (Standing::Waiting, &Action::Nothing));
+        assert_eq!(
+            (f.standing, &f.action),
+            (Standing::Waiting, &Action::Nothing)
+        );
         let f = &classify(&observed(1000 + 2 * HOUR))[0];
-        assert_eq!((f.standing, &f.action), (Standing::Overdue, &Action::Escalate));
+        assert_eq!(
+            (f.standing, &f.action),
+            (Standing::Overdue, &Action::Escalate)
+        );
         assert_eq!(f.key, "trunk_run:1:queued");
     }
 
@@ -581,8 +637,16 @@ mod tests {
     fn a_slow_healthy_shard_is_not_overdue() {
         let mut r = run(2, "validate", "in_progress", 0);
         r.started = Some(600);
-        let f = &classify(&Observed { now: 600 + 2 * HOUR, runs: vec![r], ..Observed::default() })[0];
-        assert_eq!(f.standing, Standing::Waiting, "two hours running is slow, not stuck");
+        let f = &classify(&Observed {
+            now: 600 + 2 * HOUR,
+            runs: vec![r],
+            ..Observed::default()
+        })[0];
+        assert_eq!(
+            f.standing,
+            Standing::Waiting,
+            "two hours running is slow, not stuck"
+        );
     }
 
     #[test]
@@ -592,8 +656,19 @@ mod tests {
             attempt,
             ..run(id, workflow, "completed", 0)
         };
-        let actions = |r| classify(&Observed { now: 10, runs: vec![r], ..Observed::default() })[0].action.clone();
-        assert_eq!(actions(failed(3, "validate", 1)), Action::RerunFailed { run: 3 });
+        let actions = |r| {
+            classify(&Observed {
+                now: 10,
+                runs: vec![r],
+                ..Observed::default()
+            })[0]
+                .action
+                .clone()
+        };
+        assert_eq!(
+            actions(failed(3, "validate", 1)),
+            Action::RerunFailed { run: 3 }
+        );
         assert_eq!(actions(failed(3, "validate", 2)), Action::Escalate);
         assert_eq!(actions(failed(4, "release", 1)), Action::Escalate);
         assert_eq!(actions(failed(5, "pages", 1)), Action::Escalate);
@@ -605,7 +680,12 @@ mod tests {
         newer.conclusion = Some("success".into());
         let mut older = run(8, "validate", "completed", 10);
         older.conclusion = Some("failure".into());
-        assert!(classify(&Observed { now: 99, runs: vec![newer, older], ..Observed::default() }).is_empty());
+        assert!(classify(&Observed {
+            now: 99,
+            runs: vec![newer, older],
+            ..Observed::default()
+        })
+        .is_empty());
     }
 
     #[test]
@@ -620,11 +700,20 @@ mod tests {
             done: false,
             session: None,
         };
-        let f = &classify(&Observed { now: 18 * HOUR, carriers: vec![c.clone()], ..Observed::default() })[0];
+        let f = &classify(&Observed {
+            now: 18 * HOUR,
+            carriers: vec![c.clone()],
+            ..Observed::default()
+        })[0];
         assert_eq!(f.standing, Standing::Overdue);
         assert!(f.evidence.contains("18h00m"), "{}", f.evidence);
         let done = CarrierRecord { done: true, ..c };
-        assert!(classify(&Observed { now: 18 * HOUR, carriers: vec![done], ..Observed::default() }).is_empty());
+        assert!(classify(&Observed {
+            now: 18 * HOUR,
+            carriers: vec![done],
+            ..Observed::default()
+        })
+        .is_empty());
     }
 
     #[test]

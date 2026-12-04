@@ -77,7 +77,10 @@ impl BenchmarkCases for ActInput {
     fn benchmark_cases(_: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
         vec![NamedCase::new(
             "dry-run",
-            ActInput { dry_run: true, ..ActInput::default() },
+            ActInput {
+                dry_run: true,
+                ..ActInput::default()
+            },
         )]
     }
 }
@@ -119,7 +122,8 @@ fn status(ctx: &Context, input: StatusInput) -> Result<Report, CapabilityError> 
 fn act_now(ctx: &Context, input: ActInput) -> Result<Report, CapabilityError> {
     if input.observed.is_some() && !input.dry_run {
         return Err(CapabilityError::InvalidInput(
-            "a snapshot is replayed only with dry_run: the watchdog acts on what it read itself".into(),
+            "a snapshot is replayed only with dry_run: the watchdog acts on what it read itself"
+                .into(),
         ));
     }
     let mut report = judged(ctx, input.observed.as_deref())?;
@@ -128,7 +132,11 @@ fn act_now(ctx: &Context, input: ActInput) -> Result<Report, CapabilityError> {
         root: root(ctx),
         cooperation: ctx.mesh.cooperation(),
     };
-    let mut ledger = if input.dry_run { Ledger::default() } else { Ledger::load() };
+    let mut ledger = if input.dry_run {
+        Ledger::default()
+    } else {
+        Ledger::load()
+    };
     let now = sources::now();
     // an escalation nobody is notified of is the silence it exists to end: without a name,
     // the repository's owner is named
@@ -230,23 +238,76 @@ mod tests {
         let fixture = include_str!("../../../../../test/fixtures/watchdog/stalls-20261203.json");
         let at = Path::new(&ctx.index.repository.root).join("stalls.json");
         std::fs::write(&at, fixture).unwrap();
-        let r = status(&ctx, StatusInput { observed: Some("stalls.json".into()) }).unwrap();
-        let keys: Vec<&str> = r.findings.iter().filter(|f| f.standing != crate::watchdog::Standing::Waiting).map(|f| f.key.as_str()).collect();
+        let r = status(
+            &ctx,
+            StatusInput {
+                observed: Some("stalls.json".into()),
+            },
+        )
+        .unwrap();
+        let keys: Vec<&str> = r
+            .findings
+            .iter()
+            .filter(|f| f.standing != crate::watchdog::Standing::Waiting)
+            .map(|f| f.key.as_str())
+            .collect();
         assert_eq!(r.stalled, 4, "{keys:?}");
-        assert!(keys.iter().any(|k| k.starts_with("trunk_run:47100000001:queued")), "{keys:?}");
-        assert!(keys.iter().any(|k| k.starts_with("carrier:release-v1.5.0:waiting-for-master-ci")), "{keys:?}");
+        assert!(
+            keys.iter()
+                .any(|k| k.starts_with("trunk_run:47100000001:queued")),
+            "{keys:?}"
+        );
+        assert!(
+            keys.iter()
+                .any(|k| k.starts_with("carrier:release-v1.5.0:waiting-for-master-ci")),
+            "{keys:?}"
+        );
         assert!(keys.contains(&"release:overdue"), "{keys:?}");
-        assert!(keys.iter().any(|k| k.starts_with("trunk_run:47113579011:failed:1")), "{keys:?}");
+        assert!(
+            keys.iter()
+                .any(|k| k.starts_with("trunk_run:47113579011:failed:1")),
+            "{keys:?}"
+        );
 
-        let dry = act_now(&ctx, ActInput { dry_run: true, mention: None, observed: Some("stalls.json".into()) }).unwrap();
-        assert!(dry.acts.iter().all(|a| a.did == "planned"), "{:?}", dry.acts);
-        assert!(dry.acts.iter().any(|a| a.detail.contains("rerun the failed jobs of run 47113579011")), "{:?}", dry.acts);
+        let dry = act_now(
+            &ctx,
+            ActInput {
+                dry_run: true,
+                mention: None,
+                observed: Some("stalls.json".into()),
+            },
+        )
+        .unwrap();
+        assert!(
+            dry.acts.iter().all(|a| a.did == "planned"),
+            "{:?}",
+            dry.acts
+        );
+        assert!(
+            dry.acts.iter().any(|a| a
+                .detail
+                .contains("rerun the failed jobs of run 47113579011")),
+            "{:?}",
+            dry.acts
+        );
         assert!(matches!(
-            act_now(&ctx, ActInput { dry_run: false, mention: None, observed: Some("stalls.json".into()) }),
+            act_now(
+                &ctx,
+                ActInput {
+                    dry_run: false,
+                    mention: None,
+                    observed: Some("stalls.json".into())
+                }
+            ),
             Err(CapabilityError::InvalidInput(_))
         ));
         assert!(matches!(
-            status(&ctx, StatusInput { observed: Some("../etc/passwd".into()) }),
+            status(
+                &ctx,
+                StatusInput {
+                    observed: Some("../etc/passwd".into())
+                }
+            ),
             Err(CapabilityError::InvalidInput(_))
         ));
     }
@@ -264,6 +325,8 @@ mod tests {
         assert!(workflow.contains("issues: write") && workflow.contains("actions: write"));
         assert!(service.contains("ExecStart=/usr/bin/env majordomus watchdog act"));
         assert!(timer.contains("OnUnitInactiveSec=15min"));
-        assert!(plist.contains("<string>watchdog</string>") && plist.contains("<string>act</string>"));
+        assert!(
+            plist.contains("<string>watchdog</string>") && plist.contains("<string>act</string>")
+        );
     }
 }

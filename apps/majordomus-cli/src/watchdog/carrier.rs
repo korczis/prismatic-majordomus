@@ -67,7 +67,11 @@ pub(crate) fn parse_duration(text: &str) -> Result<u64, String> {
         "" | "s" => 1,
         "m" => 60,
         "h" => 3600,
-        _ => return Err(format!("{text:?} is not a duration: the units are s, m and h")),
+        _ => {
+            return Err(format!(
+                "{text:?} is not a duration: the units are s, m and h"
+            ))
+        }
     };
     Ok(n * scale)
 }
@@ -124,7 +128,9 @@ pub(crate) fn record_in(dir: &Path, input: &CarrierInput, at: u64) -> Result<Rec
         },
         state,
         deadline,
-        pid: input.pid.or_else(|| previous.as_ref().and_then(|p| p.pid).filter(|_| same)),
+        pid: input
+            .pid
+            .or_else(|| previous.as_ref().and_then(|p| p.pid).filter(|_| same)),
         host: this_host(),
         done: input.done,
         session: input
@@ -187,7 +193,11 @@ mod tests {
         assert_eq!(next.record.entered, 6000);
         let done = record_in(
             dir.path(),
-            &CarrierInput { name: "release-v1.5.0".into(), done: true, ..CarrierInput::default() },
+            &CarrierInput {
+                name: "release-v1.5.0".into(),
+                done: true,
+                ..CarrierInput::default()
+            },
             7000,
         )
         .unwrap();

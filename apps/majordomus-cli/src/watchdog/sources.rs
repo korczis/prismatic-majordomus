@@ -160,18 +160,32 @@ fn not_read(source: &str, detail: String) -> SourceState {
 /// One `gh api` call, bounded, its stdout parsed as JSON.
 pub(crate) fn gh(program: &str, root: &Path, args: &[&str]) -> Result<Value, String> {
     let run = crate::process::run_bounded(
-        Command::new(program).arg("api").args(args).current_dir(root),
+        Command::new(program)
+            .arg("api")
+            .args(args)
+            .current_dir(root),
         BUDGET,
         Duration::from_millis(25),
     )
     .map_err(|e| format!("{program} could not be started: {e}"))?;
     let Some(status) = run.status else {
-        return Err(format!("{program} api took longer than {}s", BUDGET.as_secs()));
+        return Err(format!(
+            "{program} api took longer than {}s",
+            BUDGET.as_secs()
+        ));
     };
     if !status.success() {
         let err = String::from_utf8_lossy(&run.stderr);
-        let reason = err.lines().next().unwrap_or("no reason given").trim().to_string();
-        return Err(format!("{program} api {} failed: {reason}", args.first().unwrap_or(&"")));
+        let reason = err
+            .lines()
+            .next()
+            .unwrap_or("no reason given")
+            .trim()
+            .to_string();
+        return Err(format!(
+            "{program} api {} failed: {reason}",
+            args.first().unwrap_or(&"")
+        ));
     }
     let out = String::from_utf8_lossy(&run.stdout);
     if out.trim().is_empty() {
@@ -221,7 +235,10 @@ pub(crate) fn carriers(dir: &Path) -> (Vec<CarrierRecord>, usize) {
     let mut unreadable = 0;
     let mut paths: Vec<PathBuf> = entries.flatten().map(|e| e.path()).collect();
     paths.sort();
-    for path in paths.into_iter().filter(|p| p.extension().is_some_and(|e| e == "json")) {
+    for path in paths
+        .into_iter()
+        .filter(|p| p.extension().is_some_and(|e| e == "json"))
+    {
         match std::fs::read_to_string(&path)
             .ok()
             .and_then(|t| serde_json::from_str::<CarrierRecord>(&t).ok())
@@ -271,7 +288,10 @@ mod tests {
         let runs = parse_runs(&v);
         assert_eq!(runs.len(), 1);
         assert_eq!(runs[0].id, 47113579011);
-        assert_eq!(runs[0].created, parse_rfc3339("2026-12-03T10:00:00Z").unwrap());
+        assert_eq!(
+            runs[0].created,
+            parse_rfc3339("2026-12-03T10:00:00Z").unwrap()
+        );
         assert_eq!(runs[0].started, None);
     }
 
