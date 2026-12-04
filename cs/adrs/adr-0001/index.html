@@ -194,11 +194,11 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">put_in_force</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/cs/adrs/adr-0199/">adr-0199</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="1-a-rust-executable-with-a-data-driven-read-only-mcp-surface-over-stdio"><a class="zola-anchor" href="#1-a-rust-executable-with-a-data-driven-read-only-mcp-surface-over-stdio" aria-label="Odkaz na kotvu pro: 1-a-rust-executable-with-a-data-driven-read-only-mcp-surface-over-stdio">1. Rust spustitelný soubor s datově řízeným MCP povrchem jen pro čtení přes stdio</a></h2>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Odkaz na kotvu: context">Kontext</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="1-a-rust-executable-with-a-data-driven-read-only-mcp-surface-over-stdio"><a class="zola-anchor" href="#1-a-rust-executable-with-a-data-driven-read-only-mcp-surface-over-stdio">1. Rust spustitelný soubor s datově řízeným MCP povrchem jen pro čtení přes stdio</a></h2>
+<h3 id="context"><a class="zola-anchor" href="#context">Kontext</a></h3>
 <p>Majordomus je nástroj v shellu, který validuje, promítá a vynucuje vrstvu <code>.ai/</code> repozitáře. Klienti AI, kteří mluví Model Context Protocolem, nástroj v shellu číst nemohou; spouštějí proces a mluví s ním JSON-RPC. Vlastní dokumenty repozitáře „povrch MCP“ odmítly (README „What this is not“, <code>CONTRIBUTING.md</code>, seznam odložených v <code>docs/DESIGN.md</code>, <code>docs/EXTRACTION_REPORT.md</code>) na základě důkazu, že žádný démon, server, databáze ani fronta nevyřešily problém, který souborové mechanismy nevyřešily. Tento důkaz platí; to, proti čemu argumentoval, byla infrastruktura, ne čtenář.</p>
 <p>Operátor požadoval plnohodnotný Rust spustitelný soubor, <code>majordomus</code>, jehož první příkaz servíruje vrstvu klientům MCP, přičemž struktura toho, co se servíruje, se odvozuje z dat repozitáře, ne zapisuje do kódu.</p>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Odkaz na kotvu: decision">Rozhodnutí</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Rozhodnutí</a></h3>
 <ul>
 <li>Jeden balíček Rustu, <code>apps/majordomus-cli/</code>, sestavující binárku pojmenovanou <code>majordomus</code>, s <code>clap</code> pro příkazovou řádku a jedním příkazem, <code>mcp</code>. <code>apps/</code> je nové: spustitelný soubor je produktový povrch, ne pomocník, takže nepatří pod <code>scripts/</code> ani <code>bin/</code>.</li>
 <li>Transport: pouze stdio, jeden proces na klienta, živý tak dlouho, dokud žije roura klienta. Žádný port, démon, stav, databáze ani síť.</li>
@@ -208,9 +208,9 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li>Žádná knihovna MCP: podmnožina jen pro čtení, kterou server potřebuje, je osm metod, držených v jednom souboru za indexem, aby se do domény nedostal žádný typ třetí strany a knihovna mohla ten soubor později nahradit, aniž by se dotkla discovery či metadat.</li>
 <li>Politika selhání, rozhodnutá jednou: manifest a <code>sources.yaml</code> jsou chyby; jakýkoli jiný soubor, který se nemůže stát objektem, je vyloučen s pojmenovanou diagnostikou a index je <code>degraded</code> a dál slouží; <code>--strict</code> degradovaný index odmítne.</li>
 </ul>
-<h3 id="invariant"><a class="zola-anchor" href="#invariant" aria-label="Odkaz-kotva pro: invariant">Invariant</a></h3>
+<h3 id="invariant"><a class="zola-anchor" href="#invariant">Invariant</a></h3>
 <p>Rust nese mechanismus: číst formát, validovat klíče proti seznamu, brát identitu z pojmenovaných polí, mluvit protokolem. Repozitář nese znalost: které soubory, které druhy, které klíče. Přidání objektu známého druhu nebo nové třídy známého druhu je změna dat; přidání druhu je záznam schématu plus, když druh potřebuje nový formát nebo pravidlo identity, kód.</p>
-<h3 id="against-the-intentionally-absent-list-point-by-point"><a class="zola-anchor" href="#against-the-intentionally-absent-list-point-by-point" aria-label="Odkaz na kotvu: against-the-intentionally-absent-list-point-by-point">Vůči seznamu „Intentionally Absent“, bod po bodu</a></h3>
+<h3 id="against-the-intentionally-absent-list-point-by-point"><a class="zola-anchor" href="#against-the-intentionally-absent-list-point-by-point">Vůči seznamu „Intentionally Absent“, bod po bodu</a></h3>
 <div class="overflow-x-auto" tabindex="0">
 <table tabindex="0"><thead><tr><th>seznam odmítá</th><th>toto rozhodnutí</th></tr></thead><tbody>
 <tr><td>démon, server, monitor na pozadí</td><td>žádný: proces je potomkem klienta a zaniká s ním</td></tr>
@@ -221,7 +221,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <tr><td>číslo napsané tam, kde by ho mohl spočítat příkaz</td><td>spustitelný soubor počítá každý počet, který hlásí</td></tr>
 </tbody></table>
 </div>
-<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected" aria-label="Odkaz na kotvu: alternatives-rejected">Zamítnuté alternativy</a></h3>
+<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected">Zamítnuté alternativy</a></h3>
 <ul>
 <li><strong>Rozšířit shellový nástroj o příkaz MCP.</strong> Rámování JSON-RPC, serializér JSON a dlouho žijící smyčka nad stdin v bash 3.2 by zopakovaly ručně psaný serializér, který zpráva o extrakci odmítla; hranice přenositelnosti shellového nástroje je silnou stránkou pro hooky a přítěží pro protokolový server.</li>
 <li><strong>Python.</strong> Žádný Python není v toolchainu ani CI repozitáře; přidat závislost na interpretu pro jeden příkaz odporuje „nic jiného“ v požadavcích.</li>
@@ -231,18 +231,18 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li><strong>Obecný YAML crate.</strong> Přijímá, co vrstva odmítá (kotvy, blokové skaláry), a odmítá, co vrstva přijímá (nekvótovaný skalár nesoucí <code>: </code>, hodnota začínající zpětným apostrofem); oba programy by se o témž souboru rozcházely.</li>
 <li><strong>Jakákoli závislost na Prismatic.</strong> Odmítnuto pravidlem clean-room; žádná neexistuje na úrovni kompilace, běhu, nasazení ani provozu.</li>
 </ul>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Odkaz na kotvu: consequences">Důsledky</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Důsledky</a></h3>
 <p>Pozitivní: jeden executable, který může klient MCP spustit; povrch roste s vrstvou bez změny kódu; každé tvrzení má black-box test; z konstrukce nezávislé na poskytovateli, protože jména poskytovatelů se nikde v kódu neobjevují.</p>
 <p>Negativa a přijatá: <code>schema/kinds.yaml</code>, schéma URI zdrojů, názvy nástrojů a diagnostické kódy se stávají kompatibilitním povrchem; spustitelný soubor vkládá <code>share/allow/</code> a sestaví se proto jen zevnitř tohoto repozitáře; vrstvu nyní čtou dva spustitelné soubory a <code>72_rust_mcp.sh</code> je kontrola, že se shodují; dokumenty, které MCP povrch odmítaly, nyní rozlišují infrastrukturu (stále odmítnutou) od čtečky přes stdio.</p>
-<h3 id="unresolved-recorded-rather-than-invented"><a class="zola-anchor" href="#unresolved-recorded-rather-than-invented" aria-label="Odkaz na kotvu pro: unresolved-recorded-rather-than-invented">Nevyřešeno, zaznamenáno místo vymyšleno</a></h3>
+<h3 id="unresolved-recorded-rather-than-invented"><a class="zola-anchor" href="#unresolved-recorded-rather-than-invented">Nevyřešeno, zaznamenáno místo vymyšleno</a></h3>
 <p>Hierarchický kontext (kořen <code>README.md</code>, <code>AGENTS.md</code>, soubory poskytovatelů a cokoli může nést podadresář) nemá na <code>master</code> sémantiku slučování. Spustitelný soubor zaznamenává adresář každého dokumentu a nic nekomponuje. Když kontrakt definuje repozitář, spustitelný soubor jej čte z dat jako cokoli jiného.</p>
-<h3 id="testing-strategy"><a class="zola-anchor" href="#testing-strategy" aria-label="Odkaz na kotvu pro: testing-strategy">Strategie testování</a></h3>
+<h3 id="testing-strategy"><a class="zola-anchor" href="#testing-strategy">Strategie testování</a></h3>
 <p>Nejprve black-box: přeložený binární soubor se spouští pro CLI, objevování, protokol a sekvenci rozšíření přidat–odebrat–rozbít; index se cvičí přes knihovnu jen kvůli determinismu napříč oběma výčty. <code>test/cases/72_rust_mcp.sh</code> je křížová kontrola proti vlastní kostře shellového nástroje a CI spouští <code>cargo fmt --check</code>, <code>clippy -D warnings</code> a <code>cargo test</code> vedle behaviorální sady.</p>
 </article>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Odkud to pochází</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0001-rust-cli-and-stdio-mcp.md">.ai/repo/adrs/0001-rust-cli-and-stdio-mcp.md</a></dd>
+      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0001-rust-cli-and-stdio-mcp.md">.ai/repo/adrs/0001-rust-cli-and-stdio-mcp.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0001</dd>
       <dt class="text-body-subtle">dostupné také jako</dt><dd class="min-w-0 break-all font-mono text-heading">Zdroj MCP <code>majordomus://adr/adr-0001</code> · <code>majordomus entity show adr/adr-0001</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0001</code></dd>
       <dt class="text-body-subtle">v Cockpitu</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0001</dd>
@@ -299,16 +299,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

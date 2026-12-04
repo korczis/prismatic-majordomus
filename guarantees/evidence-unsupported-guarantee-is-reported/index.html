@@ -196,7 +196,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <span class="text-sm text-body">Declared deterministic and blocking, implemented, and naming the behavioural test that is to prove it. Whether a recorded run supports it is the evidence verdict, shown beside it.</span></p><p class="mt-3 flex flex-wrap items-center gap-3"><span class="text-xs font-semibold uppercase tracking-wide text-body-subtle">recorded evidence</span><span class="mj-badge mj-badge--stale relative" data-status="stale" data-status-kind="proof" data-claim="evidence-unsupported-guarantee-is-reported"><span aria-hidden="true">!</span><span class="sr-only">recorded evidence: </span>stale</span>
 <span class="text-sm text-body" data-ledger-supported="unsupported">Declared guaranteed, and not supported by the runs the committed ledger records: the test is named, and the ledger holds no passing run of the current inputs. <a href="https://majordomus.dev/evidence/" class="text-fg-brand underline">how evidence is recorded</a></span></p>
     <p class="mt-6 max-w-3xl break-words text-base leading-relaxed text-heading">`majordomus evidence show --check` exits 10 on any guaranteed claim the evidence does not support, and `scripts/evidence-check` ratchets that against .ai/repo/evidence-baseline.txt, which records the state per claim rather than a list of names. Two things fail: a guarantee the baseline recorded as supported that no longer is, and a supported guarantee that left the matrix. A claim the baseline never knew, with no recorded run, is new debt — named and counted, never a regression — because a ratchet that fired on growth taxed writing claims down. The gate is advisory while the baseline carries unsupported lines and `--strict` is the end state; only `guaranteed` is judged, because advisory, planned and rejected already say that a current proof is not what they claim.</p>
-    <article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal mt-8 max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_table]:max-w-full [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="what-it-means"><a class="zola-anchor" href="#what-it-means" aria-label="Anchor link for: what-it-means">What it means</a></h2>
+    <article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal mt-8 max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_table]:max-w-full [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="what-it-means"><a class="zola-anchor" href="#what-it-means">What it means</a></h2>
 <p><code>majordomus evidence show --check</code> exits 10 when any claim declaring <code>status: guaranteed</code>
 is in a state the recorded evidence does not support, and names each one with the reason
 and the command that would settle it. <code>scripts/evidence-check</code> renders that same answer and
@@ -206,7 +206,7 @@ evidence is a failure while the debt that already existed is known rather than b
 from outside, <code>planned</code> that nothing implements the behaviour yet and <code>rejected</code> that
 nothing will; demanding a current proof of those would be demanding proof of a thing the
 claim already says is not there.</p>
-<h2 id="how-it-works"><a class="zola-anchor" href="#how-it-works" aria-label="Anchor link for: how-it-works">How it works</a></h2>
+<h2 id="how-it-works"><a class="zola-anchor" href="#how-it-works">How it works</a></h2>
 <p>Of the seven proof states, the three that carry a passing run behind them — <code>proven</code>,
 <code>inputs_unchanged</code> and <code>stale</code> — are accepted as support, and are never printed as the same
 thing. The other four are findings: <code>failing</code>, because the claim guarantees a behaviour
@@ -244,7 +244,7 @@ one direction only — by recording a run that proves a claim, never by adding a
 <p>The gate is declared in <code>.ai/repo/ci/gates.yaml</code> under the <code>structure</code> job with
 <code>always: true</code>, and the <code>evidence</code> change class routes the ledger, the baseline, the gate,
 the matrix, the claim pages and <code>docs/EVIDENCE.md</code> to it.</p>
-<h2 id="how-to-see-it"><a class="zola-anchor" href="#how-to-see-it" aria-label="Anchor link for: how-to-see-it">How to see it</a></h2>
+<h2 id="how-to-see-it"><a class="zola-anchor" href="#how-to-see-it">How to see it</a></h2>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="shellscript"><span class="giallo-l"><span class="z-l-1 z-d-3">majordomus</span><span class="z-l-8 z-d-8"> evidence</span><span class="z-l-8 z-d-8"> show</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">-check</span><span class="z-l-10 z-l-i z-d-4 z-d-i">                  #</span><span class="z-l-10 z-l-i z-d-4 z-d-i"> exit 10 with the unsupported guarantees</span></span>
 <span class="giallo-l"><span class="z-l-1 z-d-3">majordomus</span><span class="z-l-8 z-d-8"> evidence</span><span class="z-l-8 z-d-8"> show</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">-findings</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">-format</span><span class="z-l-8 z-d-8"> json</span><span class="z-l-10 z-l-i z-d-4 z-d-i"> #</span><span class="z-l-10 z-l-i z-d-4 z-d-i"> the findings alone, with reasons</span></span>
 <span class="giallo-l"><span class="z-l-1 z-d-3">scripts/evidence-check</span><span class="z-l-10 z-l-i z-d-4 z-d-i">                            #</span><span class="z-l-10 z-l-i z-d-4 z-d-i"> the ratcheted verdict, with the tallies</span></span>
@@ -253,7 +253,7 @@ the matrix, the claim pages and <code>docs/EVIDENCE.md</code> to it.</p>
 <span class="giallo-l"><span class="z-l-1 z-d-3">scripts/evidence-check</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">-repo</span><span class="z-l-8 z-d-8"> PATH</span><span class="z-l-10 z-l-i z-d-4 z-d-i">                #</span><span class="z-l-10 z-l-i z-d-4 z-d-i"> judge that repository instead of this one</span></span></code></pre>
 <p>Filtering never narrows the tallies: an answer showing one claim still reports how much of
 the matrix was examined, so a filtered read cannot misreport coverage.</p>
-<h2 id="what-it-does-not-cover"><a class="zola-anchor" href="#what-it-does-not-cover" aria-label="Anchor link for: what-it-does-not-cover">What it does not cover</a></h2>
+<h2 id="what-it-does-not-cover"><a class="zola-anchor" href="#what-it-does-not-cover">What it does not cover</a></h2>
 <p>It is advisory today, and saying otherwise would be the kind of claim this subsystem
 exists to refuse. The ledger starts empty, so on the day the gate arrived every guaranteed
 claim was <code>not_run</code> — true, and as a blocking gate it would have meant nothing could be
@@ -271,7 +271,7 @@ test named actually exercises the sentence claimed is a question for review, hel
 than its subject is still a proof that was made.</p>
 <p>And it is not a tamper check. The ledger is a tracked file, a hand-edited outcome is a line
 in a diff, and the gate believes what the ledger says.</p>
-<h2 id="why-it-exists"><a class="zola-anchor" href="#why-it-exists" aria-label="Anchor link for: why-it-exists">Why it exists</a></h2>
+<h2 id="why-it-exists"><a class="zola-anchor" href="#why-it-exists">Why it exists</a></h2>
 <p>A guarantee is the strongest thing this repository says about itself, and it was the one
 thing nothing checked: the matrix could declare a behaviour guaranteed, name a test, and be
 published as a guarantee with no run behind it anywhere. Making that visible had to come
@@ -279,7 +279,7 @@ before making it fatal, because a gate that blocks on the day it arrives is a ga
 gets disabled. So the debt was measured, written down once, and made to shrink in one
 direction — which is how a check that nobody can honour becomes a check nobody can regress.</p>
 </article>
-    <p class="mt-2 text-xs text-body-subtle">Detail rendered from <a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/claims/evidence-unsupported-guarantee-is-reported.md" class="font-mono underline">docs/claims/evidence-unsupported-guarantee-is-reported.md</a>.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading" id="chain">From the statement to the proof</h2>
+    <p class="mt-2 text-xs text-body-subtle">Detail rendered from <a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/claims/evidence-unsupported-guarantee-is-reported.md" class="font-mono underline">docs/claims/evidence-unsupported-guarantee-is-reported.md</a>.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading" id="chain">From the statement to the proof</h2>
     <ol class="mt-4 grid list-none gap-3 p-0 text-sm" data-claim-chain="evidence-unsupported-guarantee-is-reported">
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
         <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">1 &middot; the public statement</p>
@@ -289,15 +289,15 @@ direction — which is how a check that nobody can honour becomes a check nobody
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
         <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">2 &middot; the canonical claim</p>
         <p class="mt-1 mb-0 flex flex-wrap items-center gap-2"><code class="font-mono text-heading">evidence-unsupported-guarantee-is-reported</code><span class="mj-badge mj-badge--guaranteed relative" data-status="guaranteed" data-status-kind="claim"><span aria-hidden="true">○</span><span class="sr-only">declared status: </span>guaranteed</span>
-<span class="text-body">in <a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/CLAIMS.yaml" class="font-mono text-fg-brand hover:underline">docs/CLAIMS.yaml</a></span></p>
-        <p class="mt-1 mb-0 min-w-0 break-all text-body">Defined in <a href="https://majordomus.dev/docs/evidence/" class="font-medium text-fg-brand hover:underline">read it on this site</a> · <a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/EVIDENCE.md" class="font-mono text-fg-brand hover:underline">docs/EVIDENCE.md</a></p>
+<span class="text-body">in <a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/CLAIMS.yaml" class="font-mono text-fg-brand hover:underline">docs/CLAIMS.yaml</a></span></p>
+        <p class="mt-1 mb-0 min-w-0 break-all text-body">Defined in <a href="https://majordomus.dev/docs/evidence/" class="font-medium text-fg-brand hover:underline">read it on this site</a> · <a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/EVIDENCE.md" class="font-mono text-fg-brand hover:underline">docs/EVIDENCE.md</a></p>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
         <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">3 &middot; the implementation</p>
-        <p class="mt-1 mb-0 min-w-0 break-all"><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/scripts/evidence-check" class="font-mono text-fg-brand hover:underline">scripts/evidence-check</a></p>
+        <p class="mt-1 mb-0 min-w-0 break-all"><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/scripts/evidence-check" class="font-mono text-fg-brand hover:underline">scripts/evidence-check</a></p>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
-        <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">4 &middot; the test and the scenarios</p><p class="mt-1 mb-0 min-w-0 break-all">Test: <a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/test/cases/124_evidence.sh" class="font-mono text-fg-brand hover:underline">test/cases/124_evidence.sh</a></p>
+        <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">4 &middot; the test and the scenarios</p><p class="mt-1 mb-0 min-w-0 break-all">Test: <a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/test/cases/124_evidence.sh" class="font-mono text-fg-brand hover:underline">test/cases/124_evidence.sh</a></p>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
         <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">5 &middot; the runs the committed ledger records</p>
@@ -383,16 +383,16 @@ direction — which is how a check that nobody can honour becomes a check nobody
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

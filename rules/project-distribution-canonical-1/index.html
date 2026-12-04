@@ -212,7 +212,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">depends_on</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/rules/project-a-personal-layer-changes-nothing-shared-1/">project.a-personal-layer-changes-nothing-shared@1</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="rationale"><a class="zola-anchor" href="#rationale" aria-label="Anchor link for: rationale">Rationale</a></h2>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="rationale"><a class="zola-anchor" href="#rationale">Rationale</a></h2>
 <p>A distribution model is the textbook shape of the failure this repository exists to catch.
 The same fact — that a platform is supported — has to be true in the release build matrix,
 in the installer's target table, in the documentation's platform table, on the website, and
@@ -223,7 +223,7 @@ install the tool.</p>
 <p>The cost of the copies is not tidiness either. It is that adding a platform stops being one
 edit and becomes a checklist, and a checklist is a thing a hurried person completes
 partially.</p>
-<h2 id="required-behaviour"><a class="zola-anchor" href="#required-behaviour" aria-label="Anchor link for: required-behaviour">Required behaviour</a></h2>
+<h2 id="required-behaviour"><a class="zola-anchor" href="#required-behaviour">Required behaviour</a></h2>
 <p><code>share/distribution.yaml</code> is the one model: the binary, the repository releases come from,
 the installer's canonical URL and defaults, the archive naming function, and every target
 with its operating system, architecture, C library, Rust target triple, status and the
@@ -251,7 +251,7 @@ refused when it is recorded, not discovered when someone cannot install. And a p
 installation instruction may name only a path that is tested: the installer's own cases
 install a real archive from real metadata, and the release pipeline installs the release it
 just published from the URL the documentation prints.</p>
-<h2 id="failure-behaviour"><a class="zola-anchor" href="#failure-behaviour" aria-label="Anchor link for: failure-behaviour">Failure behaviour</a></h2>
+<h2 id="failure-behaviour"><a class="zola-anchor" href="#failure-behaviour">Failure behaviour</a></h2>
 <p><code>majordomus distribution validate</code> exits 10 naming every violation of the model's own
 invariants and every disagreement between a release record and the model.
 <code>majordomus generate --target distribution --check</code> exits 10 naming every projection that
@@ -260,7 +260,7 @@ runs and by the release pipeline before anything is built. <code>scripts/release
 to write a record that is missing a supported target. <code>scripts/release-version --check</code>
 refuses a tree in which the authority — the crate manifest's version — what the shell tool
 prints, and the tag do not state one version.</p>
-<h2 id="verification"><a class="zola-anchor" href="#verification" aria-label="Anchor link for: verification">Verification</a></h2>
+<h2 id="verification"><a class="zola-anchor" href="#verification">Verification</a></h2>
 <p><code>test/cases/84_distribution_model.sh</code> proves the invariants by mutation: a target added to
 a copy of the model must appear in the installer, the matrix and the guide, and must leave
 the committed projections failing <code>--check</code>; a duplicate id, a duplicate triple and a
@@ -274,7 +274,7 @@ The design is <code>docs/DISTRIBUTION.md</code>.</p>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Where this comes from</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/rules/project/distribution-canonical.v1.md">.ai/repo/rules/project/distribution-canonical.v1.md</a></dd>
+      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/rules/project/distribution-canonical.v1.md">.ai/repo/rules/project/distribution-canonical.v1.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">project.distribution-canonical@1</dd>
       <dt class="text-body-subtle">also served as</dt><dd class="min-w-0 break-all font-mono text-heading">MCP resource <code>majordomus://rule/project.distribution-canonical@1</code> · <code>majordomus entity show rule/project-distribution-canonical-1</code> · <code>GET /api/v1/entity?uri=majordomus://rule/project.distribution-canonical@1</code></dd>
       <dt class="text-body-subtle">in the Cockpit</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/rule/project-distribution-canonical-1</dd>
@@ -331,16 +331,16 @@ The design is <code>docs/DISTRIBUTION.md</code>.</p>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

@@ -216,8 +216,8 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">put_in_force</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/adrs/adr-0169/">adr-0169</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="21-the-branch-to-worktree-topology-is-derived-from-git-identity-and-enforced-everywhere"><a class="zola-anchor" href="#21-the-branch-to-worktree-topology-is-derived-from-git-identity-and-enforced-everywhere" aria-label="Anchor link for: 21-the-branch-to-worktree-topology-is-derived-from-git-identity-and-enforced-everywhere">21. The branch-to-worktree topology is derived from git identity and enforced everywhere</a></h2>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Anchor link for: context">Context</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="21-the-branch-to-worktree-topology-is-derived-from-git-identity-and-enforced-everywhere"><a class="zola-anchor" href="#21-the-branch-to-worktree-topology-is-derived-from-git-identity-and-enforced-everywhere">21. The branch-to-worktree topology is derived from git identity and enforced everywhere</a></h2>
+<h3 id="context"><a class="zola-anchor" href="#context">Context</a></h3>
 <p>This repository is worked on by several sessions at once — people and agents, often four
 or five concurrently — and each needs its own checkout of its own branch. Git's answer is
 the linked worktree, and git takes the destination as an argument: it has no opinion about
@@ -236,7 +236,7 @@ where the next session would not look.</p>
 <code>worktree:</code> section into the policy — a strategy, a suffix, a naming rule that flattened
 <code>feature/foo</code> into <code>feature-foo</code> — and a second attempt would have added a registry
 mapping branches to paths. Both add a thing that has to be kept in agreement with git.</p>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Anchor link for: decision">Decision</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Decision</a></h3>
 <p>The topology is a <strong>function of git identity and the branch name</strong>, computed the same
 way by every surface and stored nowhere:</p>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>container(repository)        = parent(primary checkout) / basename(primary checkout) + &quot;-wt&quot;</span></span>
@@ -279,7 +279,7 @@ real git; and a CI gate holds the pieces together. Git hooks can be bypassed wit
 decision does not claim otherwise. What it claims is that within Majordomus-controlled
 workflows, wandering off the canonical path is refused, and outside them it is
 painfully visible.</p>
-<h3 id="alternatives-considered"><a class="zola-anchor" href="#alternatives-considered" aria-label="Anchor link for: alternatives-considered">Alternatives considered</a></h3>
+<h3 id="alternatives-considered"><a class="zola-anchor" href="#alternatives-considered">Alternatives considered</a></h3>
 <p><strong>A <code>worktree:</code> policy section (strategy, suffix, naming).</strong> Configuration for a fact
 that has one right answer. Every knob is a way for two checkouts of one repository to
 derive two containers, and the naming rule that flattened <code>feature/foo</code> to <code>feature-foo</code>
@@ -297,7 +297,7 @@ now the <code>ephemeral</code> standing: reported, refused for commits, never mi
 gone when the session that made them is.</p>
 <p><strong>Flat sibling directories with a tag.</strong> The other thing that was happening; thirty-two
 of them, each requiring a person to remember what <code>i1011</code> was.</p>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Anchor link for: consequences">Consequences</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Consequences</a></h3>
 <p><code>-wt</code> is written once, as a constant in the Rust crate, and the derivation lives in one
 module; everything else — every path in every message, page and document — follows from
 it. The provider bootstraps, the documentation and the CI check name the suffix too, and
@@ -339,7 +339,7 @@ was left to the operator.</p>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Where this comes from</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0021-the-branch-to-worktree-topology-is-derived-from-git-identity-and-enfor.md">.ai/repo/adrs/0021-the-branch-to-worktree-topology-is-derived-from-git-identity-and-enfor.md</a></dd>
+      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0021-the-branch-to-worktree-topology-is-derived-from-git-identity-and-enfor.md">.ai/repo/adrs/0021-the-branch-to-worktree-topology-is-derived-from-git-identity-and-enfor.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0021</dd>
       <dt class="text-body-subtle">also served as</dt><dd class="min-w-0 break-all font-mono text-heading">MCP resource <code>majordomus://adr/adr-0021</code> · <code>majordomus entity show adr/adr-0021</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0021</code></dd>
       <dt class="text-body-subtle">in the Cockpit</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0021</dd>
@@ -396,16 +396,16 @@ was left to the operator.</p>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

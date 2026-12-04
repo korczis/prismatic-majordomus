@@ -213,8 +213,8 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">put_in_force</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/adrs/adr-0213/">adr-0213</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="82-token-economics-are-measured-from-matched-runs-and-published-only-past-a-declared-rule"><a class="zola-anchor" href="#82-token-economics-are-measured-from-matched-runs-and-published-only-past-a-declared-rule" aria-label="Anchor link for: 82-token-economics-are-measured-from-matched-runs-and-published-only-past-a-declared-rule">82. Token economics are measured from matched runs and published only past a declared rule</a></h2>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Anchor link for: context">Context</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="82-token-economics-are-measured-from-matched-runs-and-published-only-past-a-declared-rule"><a class="zola-anchor" href="#82-token-economics-are-measured-from-matched-runs-and-published-only-past-a-declared-rule">82. Token economics are measured from matched runs and published only past a declared rule</a></h2>
+<h3 id="context"><a class="zola-anchor" href="#context">Context</a></h3>
 <p>The economics document refused, from the first version, to state any token saving: nothing
 measured one. The planned milestones (<code>execution-telemetry</code>, <code>cost-per-accepted-outcome</code>)
 described what measuring would take and stopped there. Meanwhile the value Majordomus is most
@@ -225,7 +225,7 @@ in its <code>stream-json</code> output, headless and without an API key. The con
 (<code>devcontext</code>) exposes what it considered and what it selected. And the claims matrix already
 separates guaranteed from planned statements, so a number can be bound to evidence rather than
 typed.</p>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Anchor link for: decision">Decision</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Decision</a></h3>
 <ol>
 <li><strong>One calculator.</strong> <code>apps/majordomus-cli/src/economics</code> reads declarations and raw run
 records and derives every pair, metric, interval and verdict. The CLI, HTTP, OpenAPI, MCP,
@@ -248,7 +248,7 @@ a change makes the evidence stale and removes any guarantee bound to it.</li>
 <li><strong>A gate on prose.</strong> <code>economics check</code> refuses a quantity next to the economics vocabulary
 in hand-written prose, and a bound claim marked guaranteed whose metric does not stand.</li>
 </ol>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Anchor link for: consequences">Consequences</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Consequences</a></h3>
 <ul>
 <li>The repository can now say what it measured, including that Majordomus costs more on some
 tasks, which the rule requires to be shown rather than averaged away.</li>
@@ -264,7 +264,7 @@ which one they are, and are never compared with provider-reported tokens.</li>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Where this comes from</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0082-token-economics-are-measured-from-matched-runs-and-published-only-past-a-declared-rule.md">.ai/repo/adrs/0082-token-economics-are-measured-from-matched-runs-and-published-only-past-a-declared-rule.md</a></dd>
+      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0082-token-economics-are-measured-from-matched-runs-and-published-only-past-a-declared-rule.md">.ai/repo/adrs/0082-token-economics-are-measured-from-matched-runs-and-published-only-past-a-declared-rule.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0082</dd>
       <dt class="text-body-subtle">also served as</dt><dd class="min-w-0 break-all font-mono text-heading">MCP resource <code>majordomus://adr/adr-0082</code> · <code>majordomus entity show adr/adr-0082</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0082</code></dd>
       <dt class="text-body-subtle">in the Cockpit</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0082</dd>
@@ -321,16 +321,16 @@ which one they are, and are never compared with provider-reported tokens.</li>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

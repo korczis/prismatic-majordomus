@@ -196,18 +196,18 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
         <h2 class="mb-2 font-mono text-xs uppercase tracking-wide text-body-subtle">zanechá postup</h2>
         <ul class="list-disc space-y-1 pl-5 text-sm text-body"><li>commit v gh-pages pojmenovávající zdrojový commit, nebo odmítnutí pojmenovávající kontrolu, která jej zastavila</li><li>the real-browser probe&#39;s verdict over the live homepage, with its screenshot and result.json</li><li>kontrolní bod zaznamenávající nasazení a commit, který publikovalo</li></ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="purpose"><a class="zola-anchor" href="#purpose" aria-label="Odkaz na kotvu: purpose">Účel</a></h2>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="purpose"><a class="zola-anchor" href="#purpose">Účel</a></h2>
 <p>Dostat web živě hned, ne po frontě Actions, aniž by vznikl druhý způsob publikace. Jeden příkaz, ten samý, který spouští workflow Pages, a nasazení je poté vidět: commit <code>gh-pages</code> i patička webu uvádějí zdrojový commit.</p>
-<h2 id="when-to-use"><a class="zola-anchor" href="#when-to-use" aria-label="Odkaz na kotvu: when-to-use">Kdy použít</a></h2>
+<h2 id="when-to-use"><a class="zola-anchor" href="#when-to-use">Kdy použít</a></h2>
 <p>Operátor to řekne, slovy, v této relaci. Merge do masteru už nasazuje přes workflow; ruční nasazení je pro případy, kdy je to příliš pomalé, nebo je workflow červené z důvodu, který není web (benchmark runner, job pro macOS), a web sám je zelený. Nikdy nenasazujte proto, aby červená kontrola vypadala zeleně.</p>
-<h2 id="procedure"><a class="zola-anchor" href="#procedure" aria-label="Odkaz na kotvu: procedure">Postup</a></h2>
-<h3 id="1-preconditions"><a class="zola-anchor" href="#1-preconditions" aria-label="Odkaz na kotvu: 1-preconditions">1. Předpoklady</a></h3>
+<h2 id="procedure"><a class="zola-anchor" href="#procedure">Postup</a></h2>
+<h3 id="1-preconditions"><a class="zola-anchor" href="#1-preconditions">1. Předpoklady</a></h3>
 <ul>
 <li>Stojíte na commitu k publikaci, s čistým stromem, a <code>origin/master</code> jej obsahuje. Náhled nesloučené práce je možný pomocí <code>--any-ref</code>; patička pak jmenuje onen commit, takže si ho nikdo nespletl s masterem. Řekněte to, když to děláte.</li>
 <li><code>zola</code>, <code>node_modules</code> (<code>npm ci</code>) a pro plnou kontrolu <code>cargo</code> jsou přítomny; skript říká, co přeskakuje.</li>
 <li>GitHub Pages poskytuje větev <code>gh-pages</code>. Jednou na repozitář: <code>scripts/site-deploy --configure-pages</code> (vyžaduje <code>gh</code>); poté nastavení zůstává.</li>
 </ul>
-<h3 id="2-deploy"><a class="zola-anchor" href="#2-deploy" aria-label="Odkaz na kotvu pro: 2-deploy">2. Nasazení</a></h3>
+<h3 id="2-deploy"><a class="zola-anchor" href="#2-deploy">2. Nasazení</a></h3>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="shellscript"><span class="giallo-l"><span class="z-l-1 z-d-3">scripts/site-deploy</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">-dry-run</span><span class="z-l-10 z-l-i z-d-4 z-d-i">      #</span><span class="z-l-10 z-l-i z-d-4 z-d-i"> gate, build, check; shows the gh-pages commit it would push</span></span>
 <span class="giallo-l"><span class="z-l-1 z-d-3">scripts/site-deploy</span><span class="z-l-10 z-l-i z-d-4 z-d-i">                #</span><span class="z-l-10 z-l-i z-d-4 z-d-i"> the same, then pushes gh-pages</span></span>
 <span class="giallo-l"><span class="z-l-1 z-d-3">scripts/site-deploy</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">-probe</span><span class="z-l-10 z-l-i z-d-4 z-d-i">        #</span><span class="z-l-10 z-l-i z-d-4 z-d-i"> add the browser probe (every route at 320, 390, 1280 px)</span></span></code></pre>
@@ -215,7 +215,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <p>Build webu neskládá snapshot UI (ADR 0141): workflow pages jej zapisuje v samostatném jobu a jeho deploy job jej umístí. Deploy z terminálu takový job nemá, takže skript odmítne postavený web, kterému chybí snapshot, jejž model publikace deklaruje (<code>scripts/pages snapshots</code> je vypisuje), nebo který nese snapshot přečtený při jiném commitu, a vypíše příkazy, které jej umístí (<code>project.the-published-ui-is-the-trunks</code>). Po tomto odmítnutí je web už postaven a zkontrolován, proto zapište snapshot při tomto commitu, zkopírujte jej na jeho mount a publikujte, co tam je:</p>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="shellscript"><span class="giallo-l"><span class="z-l-1 z-d-3">majordomus</span><span class="z-l-8 z-d-8"> web</span><span class="z-l-8 z-d-8"> report</span><span class="z-l-8 z-d-8"> ui-snapshot</span></span>
 <span class="giallo-l"><span class="z-l-1 z-d-3">mkdir</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">p</span><span class="z-l-8 z-d-8"> site/public/ui</span><span class="z-l-6 z-d-9"> &amp;&amp;</span><span class="z-l-1 z-d-3"> cp</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">R</span><span class="z-l-8 z-d-8"> target/web/ui-snapshot/.</span><span class="z-l-8 z-d-8"> site/public/ui/</span></span>
-<span class="giallo-l"><span class="z-l-1 z-d-3">scripts/site-deploy</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">-skip-build</span></span></code></pre><h3 id="3-without-cargo-the-artifacts-of-the-commit-s-pages-run"><a class="zola-anchor" href="#3-without-cargo-the-artifacts-of-the-commit-s-pages-run" aria-label="Anchor link for: 3-without-cargo-the-artifacts-of-the-commit-s-pages-run">3. Without cargo: the artifacts of the commit's Pages run</a></h3>
+<span class="giallo-l"><span class="z-l-1 z-d-3">scripts/site-deploy</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">-skip-build</span></span></code></pre><h3 id="3-without-cargo-the-artifacts-of-the-commit-s-pages-run"><a class="zola-anchor" href="#3-without-cargo-the-artifacts-of-the-commit-s-pages-run">3. Without cargo: the artifacts of the commit's Pages run</a></h3>
 <p>The parts of a deploy that need cargo are the crate's reference and the two snapshots, and
 the Pages run of the commit already built them as the artifacts <code>rustdoc</code>, <code>ui-snapshot</code> and
 <code>cockpit-snapshot</code>. When that run produced them but did not publish (a step bound killed its
@@ -250,7 +250,7 @@ artifact does not extract whole. A sparse image formatted <code>Case-sensitive A
 placed after the check, which judges the site's own pages. <code>scripts/site-deploy</code> still
 refuses a snapshot read at another commit, so an artifact of an older run cannot go live
 under this one's name. Verify the UI and the Cockpit as well as the site (step 4).</p>
-<h3 id="4-verify"><a class="zola-anchor" href="#4-verify" aria-label="Anchor link for: 4-verify">4. Ověřte</a></h3>
+<h3 id="4-verify"><a class="zola-anchor" href="#4-verify">4. Ověřte</a></h3>
 <p>GitHub servíruje novou hlavu branche za zhruba minutu. Nasazení je skutečné, když živý web pojmenovává commit, který jste publikovali:</p>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="shellscript"><span class="giallo-l"><span class="z-l-1 z-d-3">curl</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">s</span><span class="z-l-8 z-d-8"> https://majordomus.dev/</span><span class="z-l-16 z-d-16"> |</span><span class="z-l-1 z-d-3"> grep</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">c</span><span class="z-l-8 z-d-8"> &quot;</span><span class="z-l-8 z-d-8">/commit/</span><span class="z-l-8 z-d-8">$(</span><span class="z-l-1 z-d-3">git</span><span class="z-l-8 z-d-8"> rev-parse</span><span class="z-l-8 z-d-8"> HEAD</span><span class="z-l-8 z-d-8">)</span><span class="z-l-8 z-d-8">&quot;</span><span class="z-l-10 z-l-i z-d-4 z-d-i">   #</span><span class="z-l-10 z-l-i z-d-4 z-d-i"> 1</span></span></code></pre>
 <p><code>scripts/pages verify-ui --commit "$(git rev-parse HEAD)"</code> asks the same of the UI at <code>/ui/</code>:
@@ -269,13 +269,13 @@ fixed (I4530). Until 2026-11-06 the only live reading was curl over the stable c
 hero named a superseded pre-release for hours with every check green.</p>
 <p>Pak otevřete stránku, kterou jste změnili.</p>
 <p>Pro čtení z druhé strany — díváš se na živý web a chceš vědět, co to je — <code>git log -1 --format='%an %s' origin/gh-pages</code> pojmenuje zdrojový commit a řekne, kdo jej publikoval: <code>github-actions[bot]</code> pro push do masteru, člověk pro ruční nasazení. Náhled publikovaný přes <code>--any-ref</code> zůstává živý, dokud jej další push do masteru nepřepíše, takže živý web, který není master, je očekávaný, ne chybný.</p>
-<h3 id="5-do-not"><a class="zola-anchor" href="#5-do-not" aria-label="Anchor link for: 5-do-not">5. Nedělejte</a></h3>
+<h3 id="5-do-not"><a class="zola-anchor" href="#5-do-not">5. Nedělejte</a></h3>
 <ul>
 <li>Cokoli pod <code>site/public/</code> nebo na <code>gh-pages</code> upravovat ručně: obojí jsou výstupy. Chybná stránka se opraví ve svém zdroji a znovu nasadí.</li>
 <li>Nasadit ze špinavého stromu s <code>--allow-dirty</code>, „jen se podívat“: patička by jmenovala commit, který neobsahuje to, co je živé.</li>
 <li>Obejít odmítnutou kontrolu. Řádky <code>REFUSE</code> jsou důvody, proč by nasazení uvádělo v omyl; skript skončí s kódem 10 a nic nepushne.</li>
 </ul>
-<h2 id="output"><a class="zola-anchor" href="#output" aria-label="Odkaz na kotvu: output">Výstup</a></h2>
+<h2 id="output"><a class="zola-anchor" href="#output">Výstup</a></h2>
 <p>Commit, který je nyní živý, pojmenovaný, a větev, do níž byl pushnut; nebo, když kontrola odmítla, řádek <code>REFUSE</code>, který ho zastavil, a zdroj, který je třeba opravit. Zaznamenejte deploy tam, kde úloha drží své poznámky (<code>majordomus checkpoint</code>), se zdrojovým commitem, aby se na to, co je živé, dalo později odpovědět bez dotazu na GitHub.</p>
 </article>
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Související dovednosti</h2>
@@ -285,9 +285,9 @@ hero named a superseded pre-release for hours with every check green.</p>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Odkud to pochází</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/skills/deploy-site/SKILL.md">.ai/repo/skills/deploy-site/SKILL.md</a></dd>
+      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/skills/deploy-site/SKILL.md">.ai/repo/skills/deploy-site/SKILL.md</a></dd>
       <dt class="text-body-subtle">hash obsahu</dt><dd class="min-w-0 break-all font-mono text-heading">b805ea184f54aa10f9181ac55336fe7aa7cc0e2d9af7b4b077aea61140126778</dd>
-      <dt class="text-body-subtle">kontrakt</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/share/schemas/majordomus/skill/skill.v1.schema.json">share/schemas/majordomus/skill/skill.v1.schema.json</a></dd>
+      <dt class="text-body-subtle">kontrakt</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/share/schemas/majordomus/skill/skill.v1.schema.json">share/schemas/majordomus/skill/skill.v1.schema.json</a></dd>
       <dt class="text-body-subtle">dostupné také jako</dt><dd class="min-w-0 font-mono text-heading">Zdroj MCP <code>majordomus://skill/deploy-site</code> · <code>majordomus skills show deploy-site</code></dd>
     </dl>
     <p class="mt-3 text-sm text-body">Tato stránka je vygenerována z výše uvedeného souboru pomocí <code class="font-mono text-heading">scripts/generate-site-data</code>; úprava stránky nic nezmění, úprava souboru změní všechny povrchy.</p>
@@ -342,16 +342,16 @@ hero named a superseded pre-release for hours with every check green.</p>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

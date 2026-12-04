@@ -207,8 +207,8 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">put_in_force</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/cs/adrs/adr-0218/">adr-0218</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="149-a-handbook-edition-is-a-declared-locale-tree-built-from-the-tree-it-describes"><a class="zola-anchor" href="#149-a-handbook-edition-is-a-declared-locale-tree-built-from-the-tree-it-describes" aria-label="Kotvový odkaz na: 149-a-handbook-edition-is-a-declared-locale-tree-built-from-the-tree-it-describes">149. Edice příručky je deklarovaný strom lokalizace, sestavený ze stromu, který popisuje</a></h2>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Odkaz na kotvu: context">Kontext</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="149-a-handbook-edition-is-a-declared-locale-tree-built-from-the-tree-it-describes"><a class="zola-anchor" href="#149-a-handbook-edition-is-a-declared-locale-tree-built-from-the-tree-it-describes">149. Edice příručky je deklarovaný strom lokalizace, sestavený ze stromu, který popisuje</a></h2>
+<h3 id="context"><a class="zola-anchor" href="#context">Kontext</a></h3>
 <p>Dne 2026-10-12 existovala příručka tohoto produktu v češtině: sedmasedmdesát kapitol, vestavěný čtenář každého dokumentu, rozhodnutí, pravidla, tvrzení a případu užití, mapa a toky vypočtené z <code>docs/generated/graph.json</code> a panel pod každou kapitolou jmenující, na čem kapitola stojí. Žila v adresáři mimo tento repozitář a skript ji na jednom stroji znovu sestavoval z <code>origin/master</code>. Toto uspořádání mělo tři vady, všechny tutéž vadu:</p>
 <ul>
 <li><strong>Nešlo ho udržet ve shodě se stromem.</strong> Jeho build odmítl kapitolu, jejíž kotva z grafu zmizela, a nic ten build nespustilo, když se strom změnil. Přejmenování tu handbook tiše rozbilo a zjistilo se to, až ho někdo příště znovu sestavil.</li>
@@ -217,7 +217,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </ul>
 <p>Při přesunu narazilo na <code>project.english-only</code>. Verze 2 tohoto pravidla (ADR 0077) připouští jazyk čtenáře přesně na jednom místě, na stránce pod <code>site/content-src/</code>, která deklaruje svůj vlastní jazyk. Příručka je stejná populace, adresovaná obsahem čtenáři, a není stránkou: edice jsou texty, widgety, build a testy v prohlížeči.</p>
 <p>Vlastník nařídil přesun a změnu pravidla dne 2026-10-12 těmito slovy: „move it somewhere in the repository to have it inferred, derived, generated, in sync with the repo, document it, enforce it via .ai, keep in sync; amend the ADRs, the rules, the enforcement; my clearance, the architectural change is from me.“</p>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Odkaz na kotvu: decision">Rozhodnutí</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Rozhodnutí</a></h3>
 <ol>
 <li><strong>Příručka žije v <code>handbook/</code>.</strong> <code>handbook/build.py</code> a tři odvozeniny vedle ní (<code>derive_data.py</code>, <code>corpus.py</code>, <code>graph.py</code>) jsou pracovní artefakty a jsou anglicky. Čtou strom, ve kterém jsou, a nic jiného: co git sleduje, <code>docs/generated/graph.json</code>, registr, model CI, historii. Nic se nestahuje.</li>
 <li><strong>Edice je jeden adresář, <code>handbook/&lt;language&gt;/</code>, s <code>edition.toml</code>, který deklaruje daný jazyk.</strong> Její texty se píší ručně v tomto jazyce. Každý obrázek, seznam, graf a panel v ní je odvozen.</li>
@@ -225,14 +225,14 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li><strong>Každá kapitola deklaruje, na čem stojí</strong> v <code>chapter_sources.py</code> vydání: dokumenty, funkce produktu, moduly schopností, příkazy, rozhodnutí, pravidla, tvrzení. Build vyřeší každý odkaz proti grafu repozitáře a odmítne, s kódem 10, odkaz, který graf už nenese, kapitolu, která nic necituje, popisek žádající obrázek, který data nemají, a odvozená data, jejichž tvar se pod stránkou změnil.</li>
 <li><strong>Build je kontrola.</strong> <code>handbook-check</code> spouští <code>python3 handbook/build.py --check</code> při každé změně, takže změna, která odstraní nebo přejmenuje to, na čem kapitola stojí, selže tam, kde vzniká. Sestavená stránka je ignorovaný výstup pod <code>target/handbook/</code>; necommituje se.</li>
 </ol>
-<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected" aria-label="Odkaz na kotvu: alternatives-rejected">Zamítnuté alternativy</a></h3>
+<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected">Zamítnuté alternativy</a></h3>
 <ul>
 <li><strong>Stránky webu.</strong> To se do verze 2 vejde bez změny a znamená to přepsat příručku jako stránky Zola a přesunout její generátor do šablon webu. Web je jeden konzument vydání, ne jeho zdroj; publikace vydání na webu je pozdější projekce <code>target/handbook/</code>, rozhodnutá s vlastníky samotného webu.</li>
 <li><strong>Jen anglická příručka.</strong> Čtenář, pro kterého byla tato napsána, čte česky, a anglická by opakovala <code>docs/</code>. Druhé vydání je jeden další adresář pod tímto rozhodnutím, nikoli jiný mechanismus.</li>
 <li><strong>Ponechat ho venku a vendorovat kotvy.</strong> Kopie seznamu kotev v tomto repozitáři by byl tvar dvě-místa-jeden-fakt, který ADR 0004 odmítá.</li>
 <li><strong>Commitovat sestavenou stránku.</strong> Jsou to čtyři megabajty odvozeného výstupu, které by kolidovaly při každém přistání.</li>
 </ul>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Odkaz na kotvu: consequences">Důsledky</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Důsledky</a></h3>
 <ul>
 <li>Změna zde, která odstraní dokument, funkci, modul, příkaz, rozhodnutí, pravidlo nebo tvrzení, které kapitola jmenuje, způsobí selhání <code>handbook-check</code> a oprava je ve stejné změně: upravit kapitolu, nebo věc ponechat.</li>
 <li>Vlastní soubory edice jsou vyňaty z testu abecedy a z ničeho jiného. Review je pořád čte.</li>
@@ -244,7 +244,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Odkud to pochází</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0149-a-handbook-edition-is-a-declared-locale-tree-built-from-the-tree-it-describes.md">.ai/repo/adrs/0149-a-handbook-edition-is-a-declared-locale-tree-built-from-the-tree-it-describes.md</a></dd>
+      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0149-a-handbook-edition-is-a-declared-locale-tree-built-from-the-tree-it-describes.md">.ai/repo/adrs/0149-a-handbook-edition-is-a-declared-locale-tree-built-from-the-tree-it-describes.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0149</dd>
       <dt class="text-body-subtle">dostupné také jako</dt><dd class="min-w-0 break-all font-mono text-heading">Zdroj MCP <code>majordomus://adr/adr-0149</code> · <code>majordomus entity show adr/adr-0149</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0149</code></dd>
       <dt class="text-body-subtle">v Cockpitu</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0149</dd>
@@ -301,16 +301,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

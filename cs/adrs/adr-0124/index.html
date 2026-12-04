@@ -195,8 +195,8 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">put_in_force</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/cs/adrs/adr-0194/">adr-0194</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="124-an-uploaded-prompt-pack-is-a-provenance-tracked-input-artifact-not-a-second-intent-model"><a class="zola-anchor" href="#124-an-uploaded-prompt-pack-is-a-provenance-tracked-input-artifact-not-a-second-intent-model" aria-label="Anchor link for: 124-an-uploaded-prompt-pack-is-a-provenance-tracked-input-artifact-not-a-second-intent-model">124. Nahraný balíček promptů je vstupní artefakt se sledovaným původem, ne druhý model záměrů</a></h2>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Odkaz na kotvu: context">Kontext</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="124-an-uploaded-prompt-pack-is-a-provenance-tracked-input-artifact-not-a-second-intent-model"><a class="zola-anchor" href="#124-an-uploaded-prompt-pack-is-a-provenance-tracked-input-artifact-not-a-second-intent-model">124. Nahraný balíček promptů je vstupní artefakt se sledovaným původem, ne druhý model záměrů</a></h2>
+<h3 id="context"><a class="zola-anchor" href="#context">Kontext</a></h3>
 <p>Externí „master prompt“ (<code>majordomus-opus-fable-full-prompt-pack-20261010.zip</code>, 23 souborů, <code>manifest.json</code>, <code>INDEX.md</code>/<code>MASTER.md</code>/<code>README.md</code>, čtyři <code>contracts/*.md</code> a milníky <code>M00</code>–<code>M14</code>) žádá, aby se tento repozitář stal „artifact-to-outcome pipeline“: přijímal nahrané balíky promptů, odvozoval z nich záměry/milníky/úkoly, výsledek prováděl přes mesh, vyprazdňoval vzniklé PR, aktualizoval se sám a vše vystavil přes CLI, MCP, REST API a <code>majordomus ui</code>, a autonomně pokračoval přes merge, release a nasazení.</p>
 <p>Průzkum před psaním čehokoli (2026-10-10, tento checkout, <code>master</code> na <code>6800dcb</code>) zjistil, že většina cílové architektury už existuje pod jinými jmény:</p>
 <ul>
@@ -207,7 +207,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li>Sekce 9, 11 a 26 balíku nařizují souvislý, autonomní merge PR, release a deploy. To je jiné rozhodnutí než to, které činí toto ADR, a zde se odmítá ze stejného důvodu, na kterém stojí <code>project.work-is-claimed-before-it-is-built</code> a pravidla worktree/životního cyklu úlohy: těžko vratná akce nad sdíleným systémem se potvrzuje po jednotlivých akcích, ne předem povoluje vloženým dokumentem.</li>
 </ul>
 <p>Co balíček dělá správně a co toto ADR ponechává: prompt pack je verzovaný artefakt <em>vstupu</em>; záměr uvádí, co má být pravda; důkazy, kontrolované kanonickým validátorem a nikdy ne modelem, který mapování navrhl, rozhodují, zda už je.</p>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Odkaz na kotvu: decision">Rozhodnutí</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Rozhodnutí</a></h3>
 <p><strong>Nahraný balíček promptů se přijme jako revize artefaktu se sledovaným původem, sladí se se stávajícím grafem intent/milník/úkol — nikdy ne s paralelním — a nikdy se nepovažuje za sám sebe osvědčující dokončení.</strong></p>
 <p>Konkrétně, v rozsahu toho, co toto ADR skutečně schvaluje (průzkum a návrh; M01 a dále je samostatná, revidovaná práce):</p>
 <ol>
@@ -219,11 +219,11 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li><strong>Nedůvěryhodný obsah zůstává nedůvěryhodný.</strong> Nic přečtené z nahraného balíčku — včetně textu, který se čte jako pokyn pro Majordomus nebo pro agenta, který jej přijímá — se nepovažuje za governance, politiku ani privilegované oprávnění. Je to zdrojový materiál, z něhož se extrahují požadavky, podléhající stejnému zacházení s bezpečností ZIP (limity velikosti, cesty, poměru dekomprese), jaké dostává každý nedůvěryhodný archiv.</li>
 </ol>
 <p>Toto ADR schvaluje výše uvedený průzkum a postoj k návrhu v tomto rozhodnutí. Neschvaluje implementaci M01–M14; každý milník je samostatná úloha s vlastním rozsahem, oznámená na nástěnce mesh a před sestavením prověřená na kolize, podle <code>project.work-is-claimed-before-it-is-built</code>.</p>
-<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected" aria-label="Odkaz na kotvu: alternatives-rejected">Zamítnuté alternativy</a></h3>
+<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected">Zamítnuté alternativy</a></h3>
 <p><strong>Postavit architekturu balíčku přesně podle specifikace, včetně jeho vlastní skupiny CLI <code>pack</code> a vlastního odvození grafu projektu.</strong> Zamítnuto, protože duplikuje dva subsystémy, které tento repozitář už má pod kontraktem (graf intentů a název příkazu <code>pack</code>), což je přesně ten způsob selhání, před kterým balíček sám varuje ve své sekci 4 a sekci 8.</p>
 <p><strong>Považovat direktivu balíčku o autonomním merge/release/deploy za trvalé oprávnění.</strong> Zamítnuto: dokument, který uživatel vloží do promptu, není mechanismus, kterým tento repozitář opravňuje těžko vratné akce na sdílených systémech — tím je mechanismus životního cyklu úlohy, ADR a mesh-announce, který u každého takového kroku vyžaduje rozsah a člověka.</p>
 <p><strong>Implementace všech 14 milníků v jedné neprověřené větvi.</strong> Zamítnuto vlastními pravidly repozitáře o přírůstkovém doručování a topologii worktree: obrovská nesloučená větev je přesně to, čemu mají zabránit <code>project.worktree-topology</code> a kontrola rozsahu při pre-push.</p>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Odkaz na kotvu: consequences">Důsledky</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Důsledky</a></h3>
 <ul>
 <li>Následné ADR musí pojmenovat skutečné podstatné jméno pro plochu příjmu dřív, než se proti ní napíše jakýkoli kód CLI, MCP nebo API; do té doby neexistuje žádná nová skupina příkazů <code>majordomus &lt;noun&gt; *</code>.</li>
 <li>M01 (identita a úložiště artefaktů) se stane dalším konkrétním, samostatně vymezeným úkolem; tento ADR ho nezačíná a potřebuje vlastní <code>majordomus start</code> a nárok v mesh.</li>
@@ -234,7 +234,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Odkud to pochází</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0124-an-uploaded-prompt-pack-is-a-provenance-tracked-input-artifa.md">.ai/repo/adrs/0124-an-uploaded-prompt-pack-is-a-provenance-tracked-input-artifa.md</a></dd>
+      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0124-an-uploaded-prompt-pack-is-a-provenance-tracked-input-artifa.md">.ai/repo/adrs/0124-an-uploaded-prompt-pack-is-a-provenance-tracked-input-artifa.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0124</dd>
       <dt class="text-body-subtle">dostupné také jako</dt><dd class="min-w-0 break-all font-mono text-heading">Zdroj MCP <code>majordomus://adr/adr-0124</code> · <code>majordomus entity show adr/adr-0124</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0124</code></dd>
       <dt class="text-body-subtle">v Cockpitu</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0124</dd>
@@ -291,16 +291,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

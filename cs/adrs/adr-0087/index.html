@@ -207,8 +207,8 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">put_in_force</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/cs/adrs/adr-0189/">adr-0189</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="87-evidence-is-indexed-by-subject-and-judged-at-the-presented-revision"><a class="zola-anchor" href="#87-evidence-is-indexed-by-subject-and-judged-at-the-presented-revision" aria-label="Odkaz na kotvu pro: 87-evidence-is-indexed-by-subject-and-judged-at-the-presented-revision">87. Důkazy se indexují podle subjektu a posuzují na předložené revizi</a></h2>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Odkaz na kotvu: context">Kontext</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="87-evidence-is-indexed-by-subject-and-judged-at-the-presented-revision"><a class="zola-anchor" href="#87-evidence-is-indexed-by-subject-and-judged-at-the-presented-revision">87. Důkazy se indexují podle subjektu a posuzují na předložené revizi</a></h2>
+<h3 id="context"><a class="zola-anchor" href="#context">Kontext</a></h3>
 <p>ADR 0041 udělalo z důkazu tvrzení zaznamenané provedení. Spojení, které vybudovalo, je podle cesty: tvrzení v <code>docs/CLAIMS.yaml</code> jmenuje soubor testu, <code>TestId</code> převede tu cestu na identitu (<code>suite:&lt;case&gt;</code>, <code>crate:&lt;binary&gt;</code>) a sledovaná kniha <code>.ai/repo/evidence/ledger.json</code> drží poslední provedení každé identity a nic staršího. <code>majordomus evidence show</code> posuzuje každé tvrzení proti té knize na pracovním stromu. Kolik tvrzení dosáhne kterého stavu, vypisuje <code>majordomus evidence show --format json | jq .totals</code>; tento záznam z toho nekopíruje nic.</p>
 <p>To spojení odpovídá na jednu otázku o jednom druhu subjektu a každý jiný povrch, který chce říct „ověřeno“, se na ni nemá jak zeptat:</p>
 <ul>
@@ -223,9 +223,9 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </ul>
 <p>Další návrh, ADR 0071, „Funkce existuje, jen když je její dodání vypočteno a projde každá dimenze“ (navrženo, PR #600), deklaruje dimenze dodání, které čtou testové důkazy, a drží vlastní implementaci toho, zda jeden commit obsahuje jiný.</p>
 <p>Tento záznam rozhoduje o modelu, který čte každý z těchto povrchů, dříve než se cokoli z toho postaví, aby se každý řez práce držel jedné definice, nikoli vlastní.</p>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Odkaz na kotvu: decision">Rozhodnutí</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Rozhodnutí</a></h3>
 <p>Důkazy se indexují podle <strong>předmětu</strong> (tvrzení, pravidlo, funkce, příkaz, schopnost, nástroj MCP, případ užití) a každý povrch posuzuje předmět v <strong>revizi, kterou prezentuje</strong>, přes jednu autoritu, jednu funkci čerstvosti a jednu agregaci. E je commit, na němž byl záznam provedení pořízen, T strom, který jeho běh změřil, P prezentovaná revize a Q prezentovaný strom.</p>
-<h4 id="1-one-authority"><a class="zola-anchor" href="#1-one-authority" aria-label="Odkaz na kotvu pro: 1-one-authority">1. Jedna autorita</a></h4>
+<h4 id="1-one-authority"><a class="zola-anchor" href="#1-one-authority">1. Jedna autorita</a></h4>
 <p>Verdikt (<code>ProofState</code>) se odvozuje pouze ze sledovaného ledgeru <code>.ai/repo/evidence/ledger.json</code>. Tím se přejímá ADR 0080. Ledger živí dvě věci:</p>
 <ul>
 <li><strong>zaznamenávající větev</strong>: běh trunku po merge a podle rozvrhu zaznamená svá provedení pomocí <code>evidence record --origin ci</code> proti commitu, na němž běžel, a otevře pull request, který mění jen ledger, z větve pojmenované podle toho commitu. Nejvýš jeden takový pull request je otevřen; novější záznam ho nahradí. Prochází týmiž povinnými kontrolami jako každý jiný pull request;</li>
@@ -259,7 +259,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </li>
 </ul>
 <p><strong>Čím jsou provedení běhu</strong>, řečeno jednou: provedení validujícího běhu nerozhodují žádný verdikt v artefaktu toho běhu ani na webu, kde jsou záznamem běhu (započtena, odkazována a uchována). Provedení běhu na trunku se stávají verdikty, až když je přistane jeho záznamový pull request do sledovaného ledgeru (ADR 0080).</p>
-<h4 id="2-supplementary-records-never-strengthen-a-verdict"><a class="zola-anchor" href="#2-supplementary-records-never-strengthen-a-verdict" aria-label="Odkaz na kotvu: 2-supplementary-records-never-strengthen-a-verdict">2. Doplňkové záznamy verdikt nikdy nezesilují</a></h4>
+<h4 id="2-supplementary-records-never-strengthen-a-verdict"><a class="zola-anchor" href="#2-supplementary-records-never-strengthen-a-verdict">2. Doplňkové záznamy verdikt nikdy nezesilují</a></h4>
 <ul>
 <li><strong>Záznamy běhů</strong> se zapisují jednou na volání <code>evidence record</code> a uchovávají se v artefaktu CI, na gh-pages pod <code>evidence/&lt;sha&gt;/</code> a lokálně pod <code>.ai/local/evidence/runs/</code>, omezeny na nejnovějších 50.</li>
 <li><strong>Záznamy pokrytí</strong> jsou druhý druh, neseny uvnitř záznamu běhu. Oba druhy nesou svůj vlastní commit a strom.</li>
@@ -274,7 +274,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li>záznamy spuštění.</li>
 </ul>
 <p>Žádný povrch tedy neukazuje silnější verdikt, než je autorita, kterou čte pro revizi, kterou prezentuje; čistý selhávající běh, který vidí, zadrží <code>proven</code> a každý rozdíl jmenuje svůj záznam. <code>evidence show</code> a <code>evidence show --presented HEAD</code> posuzují různé revize (pracovní strom a HEAD tak, jak je commitnut): první může číst <code>failing</code>, kde druhý čte <code>stale</code>, a ani jeden nečte verified.</p>
-<h4 id="3-the-read-rule-per-surface"><a class="zola-anchor" href="#3-the-read-rule-per-surface" aria-label="Kotvový odkaz na: 3-the-read-rule-per-surface">3. Pravidlo čtení pro každou plochu</a></h4>
+<h4 id="3-the-read-rule-per-surface"><a class="zola-anchor" href="#3-the-read-rule-per-surface">3. Pravidlo čtení pro každou plochu</a></h4>
 <div class="overflow-x-auto" tabindex="0">
 <table tabindex="0"><thead><tr><th>Povrch</th><th>Verdikt čten z</th><th>Prezentovaná revize</th><th>Doplňkové záznamy</th></tr></thead><tbody>
 <tr><td><code>evidence show</code>; <code>evidence.report</code> přes CLI, HTTP a MCP</td><td>sledovaná kniha v pracovním stromu; s <code>--presented</code> kniha tak, jak je commitnutá v předloženém commitu</td><td>pracovní strom (HEAD plus sledované, stageované a nesledované změny); s <code>--presented &lt;rev&gt;</code> vyčtený commit (rozhodnutí 5)</td><td>pracovní strom: žádný, protože pracovní účetní kniha je autorita. <code>--presented</code>: provedení pracovní účetní knihy, která commitnutá nemá, přes monotónní pravidlo, vypsaná vedle verdiktu</td></tr>
@@ -305,7 +305,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li>Záznam samotného předka může pouze omezit verdikt (řádek 2) a nic víc. Publikaci nikdy neučiní <code>current</code>: bez vlastního záznamu P je stav <code>dirty</code>, <code>stale</code>, když záznam omezil verdikt, a jinak <code>pending</code> nebo <code>unknown</code>, přičemž záznam předka je uveden s jeho commitem, commity mezi nimi a změněnými soubory. Prozatímní pravidlo rozhodnutí 1 publikuje běh předka jako <code>stale</code> jen proto, že tam je přepis sám přepisem předka; tato tabulka toto pravidlo nahradí, až prozatímní část skončí (rozhodnutí 1).</li>
 <li><code>pending</code> je jediný stav, který má pozdější publikace téhož P nahradit, když běh P skončí (obnova dispatch v ADR 0068, ¶4).</li>
 </ul>
-<h4 id="4-freshness-is-one-function"><a class="zola-anchor" href="#4-freshness-is-one-function" aria-label="Odkaz na kotvu: 4-freshness-is-one-function">4. Čerstvost je jedna funkce</a></h4>
+<h4 id="4-freshness-is-one-function"><a class="zola-anchor" href="#4-freshness-is-one-function">4. Čerstvost je jedna funkce</a></h4>
 <p><code>changed'</code> je množina cest změněných od E k předložené straně bez cesty ledgeru. Vyhrává první odpovídající řádek.</p>
 <div class="overflow-x-auto" tabindex="0">
 <table tabindex="0"><thead><tr><th>#</th><th>Podmínka</th><th>Stav</th></tr></thead><tbody>
@@ -328,7 +328,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <p>Pouze řádek 10 zobrazuje „verified“, na každém povrchu: zobrazené slovo, odznak i verdikt korpusu pravidel. <code>rules report</code> říká <code>proven</code> jen tehdy, když je každé blokující pravidlo <code>proven</code>, protože nezměněné vstupy nejsou prokázány (ADR 0041). Diff, který se dotýká pouze ledgeru, stále dokazuje; právě to umožňuje, aby pull request se záznamem, potomek E, dokázal E. Přeskočení nikdy není <code>proven</code> a nikdy není <code>failing</code>.</p>
 <p>Vstupy tvrzení jsou jeho zdroj, jeho implementace a zdroj jeho testu; vstupy pravidla jsou zdroj jeho testu a jeho definice; vstupy jakékoli jiné trasy jsou zdroj jejího testu a pro ni odvozené cesty implementace, nebo žádné. Pravidlo se posuzuje toutéž funkcí. Diff pracovního stromu zůstává <code>evidence::changed_since</code> a kopie v modulu pravidel se odstraní.</p>
 <p>Vstupní preflight z PR #578 je jedinou známou výjimkou, pojmenovanou v rozhodnutí 3, dokud nepřistane jeho navazující slice: jeho kontrola testů může označit běh za aktuální, když E není obsaženo v HEAD, a jeho kontrola vynucování přepočítává pravidla.</p>
-<h4 id="5-the-presented-revision"><a class="zola-anchor" href="#5-the-presented-revision" aria-label="Odkaz na kotvu pro: 5-the-presented-revision">5. Prezentovaná revize</a></h4>
+<h4 id="5-the-presented-revision"><a class="zola-anchor" href="#5-the-presented-revision">5. Prezentovaná revize</a></h4>
 <ul>
 <li>Předloženou revizí je ve výchozím stavu pracovní strom.</li>
 <li><code>--presented &lt;rev&gt;</code> musí jmenovat vyčekovaný commit. Posuzuje ho ledger commitnutý v něm. Předložený strom se měří, ledger se ignoruje, a strom zadaný na příkazové řádce může toto měření jen oslabit.</li>
@@ -336,16 +336,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li>Na webu je prezentovanou revizí <code>build.json.commit</code> a <code>build.json.dirty</code> omezuje verdikt.</li>
 <li>Posuzování jakéhokoli jiného commitu není postaveno.</li>
 </ul>
-<h4 id="6-e-and-t-are-measured-by-the-run"><a class="zola-anchor" href="#6-e-and-t-are-measured-by-the-run" aria-label="Odkaz na kotvu pro: 6-e-and-t-are-measured-by-the-run">6. E a T měří běh</a></h4>
+<h4 id="6-e-and-t-are-measured-by-the-run"><a class="zola-anchor" href="#6-e-and-t-are-measured-by-the-run">6. E a T měří běh</a></h4>
 <ul>
 <li>Runner na konci běhu změří svůj commit a svůj strom, ignoruje své vlastní pojmenované výstupy, a obojí nese vedle svého reportu.</li>
 <li>Razítkuje je záznamník. Odmítne zprávu, jejíž commit není HEAD, a zaznamená T jako <code>unknown</code>, když není žádné měření.</li>
 <li>Commit běhu pull requestu je merge commit GitHubu, s <code>head_sha</code> vedle. Commit kmene může dokázat jen běh kmene.</li>
 <li>Report uvádí jen to, co běželo: binárka cratu, která nespustila žádný test nebo jen vyfiltrovanou podmnožinu, je skip.</li>
 </ul>
-<h4 id="7-containment-is-one-implementation"><a class="zola-anchor" href="#7-containment-is-one-implementation" aria-label="Odkaz na kotvu: 7-containment-is-one-implementation">7. Izolace je jedna implementace</a></h4>
+<h4 id="7-containment-is-one-implementation"><a class="zola-anchor" href="#7-containment-is-one-implementation">7. Izolace je jedna implementace</a></h4>
 <p>Zda jeden commit obsahuje jiný, se rozhoduje jednou, v <code>git/mod.rs</code>, vedle <code>git::is_ancestor</code>, a sdílí se se subsystémem dodávky (ADR 0071). Subsystém dodávky jej importuje, jakmile je na masteru, a maže svou vlastní kopii. Zahrnutí, o kterém git nedokáže rozhodnout, je řádek 6, nikdy důkaz.</p>
-<h4 id="8-aggregation-is-one-function"><a class="zola-anchor" href="#8-aggregation-is-one-function" aria-label="Odkaz na kotvu: 8-aggregation-is-one-function">8. Agregace je jedna funkce</a></h4>
+<h4 id="8-aggregation-is-one-function"><a class="zola-anchor" href="#8-aggregation-is-one-function">8. Agregace je jedna funkce</a></h4>
 <p>Jedna funkce kombinuje části nad deklarovaným pořadím enumu každého stavu:</p>
 <ul>
 <li><code>failing</code> pokud selže kterákoli část;</li>
@@ -363,7 +363,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <tr><td><code>dangling</code></td><td><code>unrunnable</code></td><td>ano</td><td>pojmenovaný důkaz, který neexistuje; subjekt dostane také nález <code>dangling_member</code></td></tr>
 </tbody></table>
 </div>
-<h4 id="9-the-subject-index-is-derived-only-in-rust"><a class="zola-anchor" href="#9-the-subject-index-is-derived-only-in-rust" aria-label="Odkaz na kotvu: 9-the-subject-index-is-derived-only-in-rust">9. Index subjektů se pouze odvozuje, v Rustu</a></h4>
+<h4 id="9-the-subject-index-is-derived-only-in-rust"><a class="zola-anchor" href="#9-the-subject-index-is-derived-only-in-rust">9. Index subjektů se pouze odvozuje, v Rustu</a></h4>
 <p>Index se odvozuje ze stávajících deklarací a žádný seznam předmětů se nepíše: tvrzení, pravidla, funkce, příkazy s hlavičkami <code># majordomus-covers:</code> a <code># majordomus-negative:</code>, schopnosti, jména MCP a hrany případů užití.</p>
 <div class="overflow-x-auto" tabindex="0">
 <table tabindex="0"><thead><tr><th>Klíč</th><th>Řešení</th></tr></thead><tbody>
@@ -382,17 +382,17 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li>Web se k němu jen připojuje: <code>scripts/generate-site-data</code> spojuje route panelu s klíčem a subjekt, který index nemá, způsobí selhání generování s odmítnutím executable.</li>
 <li>Jmenuje shellová odvození, která nahrazuje nebo drží shodná: <code>tests</code> z <code>commands.json</code> v <code>scripts/generate-site-data</code>, čtení hlavičky <code>lib/commands.sh</code> a <code>scripts/ci/command-furnished</code>. Případ je drží shodná, dokud každé nečte artefakt. Kde se liší, ponechává se pravidlo prvního řádku indexu.</li>
 </ul>
-<h4 id="10-subject-findings-are-a-separate-list"><a class="zola-anchor" href="#10-subject-findings-are-a-separate-list" aria-label="Odkaz na kotvu pro: 10-subject-findings-are-a-separate-list">10. Nálezy o subjektu jsou samostatný seznam</a></h4>
+<h4 id="10-subject-findings-are-a-separate-list"><a class="zola-anchor" href="#10-subject-findings-are-a-separate-list">10. Nálezy o subjektu jsou samostatný seznam</a></h4>
 <p><code>feature_without_evidence</code>, <code>freshness_unknown</code> a <code>dangling_member</code> jsou zjištění odpovědi subjektu, nikdy zprávy o tvrzeních, jejíž zjištění jsou tím, na čem <code>evidence show --check</code> kontroluje. Zůstávají doporučující, dokud je řez kontroly (I1962) neučiní odmítajícími a nepřepíše <code>.ai/repo/evidence-baseline.txt</code> ve stejné změně.</p>
-<h4 id="11-the-test-category-is-derived-from-the-test-identity"><a class="zola-anchor" href="#11-the-test-category-is-derived-from-the-test-identity" aria-label="Odkaz na kotvu pro: 11-the-test-category-is-derived-from-the-test-identity">11. Kategorie testu se odvozuje z identity testu</a></h4>
+<h4 id="11-the-test-category-is-derived-from-the-test-identity"><a class="zola-anchor" href="#11-the-test-category-is-derived-from-the-test-identity">11. Kategorie testu se odvozuje z identity testu</a></h4>
 <p><code>suite:&lt;case&gt;</code> je end-to-end; <code>crate:&lt;binary&gt;</code> z <code>tests/&lt;binary&gt;.rs</code> je integrační; poté unit, doctest a scénář, přičemž poslední je běh případu užití. <code>verification.requires</code> se nepřidává do <code>feature/v1</code>: co funkce vyžaduje, je to, co jmenují její členové.</p>
-<h4 id="12-coverage-is-supporting-evidence"><a class="zola-anchor" href="#12-coverage-is-supporting-evidence" aria-label="Odkaz-kotva pro: 12-coverage-is-supporting-evidence">12. Pokrytí je podpůrný důkaz</a></h4>
+<h4 id="12-coverage-is-supporting-evidence"><a class="zola-anchor" href="#12-coverage-is-supporting-evidence">12. Pokrytí je podpůrný důkaz</a></h4>
 <p>Pokrytí nikdy nerozhoduje o verdiktu. Je aktuální jen pro svůj vlastní commit, s čistým stromem, a na webu jen když je čistý i prezentovaný strom. Jinak se ukazuje se svým commitem a jako <code>stale</code>.</p>
-<h4 id="13-status-word-token-keys-are-hyphenated"><a class="zola-anchor" href="#13-status-word-token-keys-are-hyphenated" aria-label="Odkaz na kotvu pro: 13-status-word-token-keys-are-hyphenated">13. Klíče tokenů stavových slov jsou s pomlčkami</a></h4>
+<h4 id="13-status-word-token-keys-are-hyphenated"><a class="zola-anchor" href="#13-status-word-token-keys-are-hyphenated">13. Klíče tokenů stavových slov jsou s pomlčkami</a></h4>
 <p>Slova verdiktů jsou v design tokenech vedena s pomlčkami (<code>inputs-unchanged</code>, <code>not-run</code>, <code>no-test</code>), protože vzor názvu tokenu odmítá podtržítka. <code>ProofState::token()</code> je jediné mapování drátového slova na token; žádná šablona slovo nepřepisuje.</p>
-<h4 id="14-the-public-projection-is-allow-listed"><a class="zola-anchor" href="#14-the-public-projection-is-allow-listed" aria-label="Odkaz na kotvu pro: 14-the-public-projection-is-allow-listed">14. Veřejná projekce je na seznamu povolených</a></h4>
+<h4 id="14-the-public-projection-is-allow-listed"><a class="zola-anchor" href="#14-the-public-projection-is-allow-listed">14. Veřejná projekce je na seznamu povolených</a></h4>
 <p>To, co web publikuje o důkazech, je typovaná projekce, jejíž pole jsou pojmenována jedno po druhém; pole, které není na seznamu, se nepublikuje. Text, který běh vypsal, se k ní dostane jen přes jediný redaktor (I1950) a publikovaný artefakt stále prochází odmítnutím cest strojů a značek přihlašovacích údajů ze strany generátoru.</p>
-<h4 id="15-surface-decisions"><a class="zola-anchor" href="#15-surface-decisions" aria-label="Kotvový odkaz na: 15-surface-decisions">15. Rozhodnutí o rozhraních</a></h4>
+<h4 id="15-surface-decisions"><a class="zola-anchor" href="#15-surface-decisions">15. Rozhodnutí o rozhraních</a></h4>
 <ul>
 <li>MCP zpřístupňuje důkazy pouze voláními nástrojů, bez šablon zdrojů.</li>
 <li>Povinná kontrola <code>ci</code> nepotřebuje job <code>evidence</code>: důkazy se odmítají při publikaci a při finish, ne při merge.</li>
@@ -400,9 +400,9 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li>Důkazy případů užití nejsou v zapsaném katalogu opatřeny razítkem commitu; k revizi se připojují až publikací při nasazení.</li>
 <li>Nepřidává se žádná nová shellová automatizace (ADR 0069).</li>
 </ul>
-<h4 id="16-the-recording-pull-request"><a class="zola-anchor" href="#16-the-recording-pull-request" aria-label="Odkaz-kotva pro: 16-the-recording-pull-request">16. Záznamový pull request</a></h4>
+<h4 id="16-the-recording-pull-request"><a class="zola-anchor" href="#16-the-recording-pull-request">16. Záznamový pull request</a></h4>
 <p>Pull request otevřený vlastním <code>GITHUB_TOKEN</code> workflow nespustí žádný workflow <code>pull_request</code>, takže by nikdy nedostal povinné kontroly, které od něj vyžaduje rozhodnutí 1. Záznamový pull request se proto otevírá tokenem, jehož události spouštějí povinný workflow: buď záznamový job dispatchuje <code>validate.yml</code> na záznamové branchi, nebo používá token GitHub App. Vlastník mezi nimi rozhodne dřív, než přistane řez zapojení CI (I1954).</p>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Odkaz na kotvu: consequences">Důsledky</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Důsledky</a></h3>
 <ul>
 <li>Dokud nepoběží záznamová větev, sledovaná kniha obsahuje jen lokální řádky a web zobrazuje většinou <code>not_run</code>. To je pravdivý stav a proto zapojení CI předchází odznakům.</li>
 <li><code>proven</code> na revizi trunku potřebuje klidný trunk. Řádek 10 platí na commitu trunku jen tehdy, když ho od E odděluje nic než commity jen do knihy. Záznam stojí jeden běh celé sady, jehož dobu trvání měří důsledky ADR 0080, a jeho pull request pak prochází povinnými kontrolami, zatímco kontext ADR 0068 popisuje trunk, který se hýbe každých pár minut. Když v tomto okně přistane merge kódu, <code>changed'</code> od E k přistávacímu commitu není prázdné a přistálý záznam přesouvá tvrzení z <code>not_run</code> na <code>inputs_unchanged</code> (řádek 13) nebo <code>stale</code> (řádky 9 a 14), ne na <code>proven</code>. Očekávání ADR 0080, že záznam přesouvá tvrzení na <code>proven</code>, vykreslené „verified“ na webu a dimenze doručení <code>required_tests_current</code> (rozhodnutí 3) platí jen po takovém klidném okně. Vlastník rozhodne mezi dvěma cestami ven dříve, než I1960 přistane: proces, který řádek 10 učiní dosažitelným (například merge fronta, která drží merge kódu od commitu běhu trunku, dokud nepřistane jeho záznam), nebo navázání <code>required_tests_current</code> a požadovaného stavu milníku na dosažitelný stav. Tento záznam nevolí.</li>
@@ -416,7 +416,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li>Index subjektů je jeden další generovaný artefakt. Deklaruje se jako každý jiný, takže jeho merge řeší odvozený merge driver.</li>
 <li>Práce je sledována jako milník <code>test-evidence</code>, jeden úkol na řez, I1945 až I1965; <code>majordomus plan</code> odvozuje, na čem se smí pracovat a v jakém pořadí.</li>
 </ul>
-<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected" aria-label="Odkaz na kotvu: alternatives-rejected">Zamítnuté alternativy</a></h3>
+<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected">Zamítnuté alternativy</a></h3>
 <ul>
 <li><strong>Pevně zapsané odznaky a odkazy.</strong> Odznak zapsaný do šablony je tvrzení bez provedení za sebou a zastará ve chvíli, kdy se změní ledger.</li>
 <li><strong>Načtení GitHub Actions z prohlížeče.</strong> Zveřejněná stránka by závisela na síti a na limitech API v okamžiku čtení, zobrazovala by řádky běhu samotného jako verdikt a <code>scripts/ci/link-check</code> rozhoduje o odkazech offline.</li>
@@ -427,7 +427,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li><strong>Zaznamenávat z validujícího běhu samotného.</strong> ADR 0080 to zamítá: běh pull requestu nemá co zapisovat do repozitáře, který posuzuje.</li>
 <li><strong>Publikace verdiktu vypočteného z vlastních řádků běhu CI.</strong> To je ADR 0068 tak, jak bylo napsáno poprvé: řádky se posuzovaly proti checkoutu, který nikdo neměřil, takže web mohl říct <code>current</code> o stromu, za který běh neručil.</li>
 </ul>
-<h3 id="anti-goals"><a class="zola-anchor" href="#anti-goals" aria-label="Odkaz na kotvu: anti-goals">Anticíle</a></h3>
+<h3 id="anti-goals"><a class="zola-anchor" href="#anti-goals">Anticíle</a></h3>
 <div class="overflow-x-auto" tabindex="0">
 <table tabindex="0"><thead><tr><th>Anticíl</th><th>Mechanismus</th></tr></thead><tbody>
 <tr><td>odznak ověřený pro revizi, kterou netestoval</td><td>řádky aktuálnosti 6, 7 a 10–12; odmítnutí site-build (I1959); kontrola nasazení (I1961)</td></tr>
@@ -451,7 +451,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </tbody></table>
 </div>
 <p>Zbytkové riziko: ručně upravený řádek knihy, zachycený jen review.</p>
-<h3 id="sequence"><a class="zola-anchor" href="#sequence" aria-label="Odkaz-kotva pro: sequence">Sekvence</a></h3>
+<h3 id="sequence"><a class="zola-anchor" href="#sequence">Sekvence</a></h3>
 <p>Práce je rozřezána na části, každá jeden úkol pod milníkem <code>test-evidence</code>:</p>
 <div class="overflow-x-auto" tabindex="0">
 <table tabindex="0"><thead><tr><th>Řez</th><th>Úkol</th><th>Branch</th><th>Co dodává</th></tr></thead><tbody>
@@ -488,7 +488,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li>Žádný řez tohoto návrhu nezvyšuje verzi: pull request, který posouvá veřejný povrch, zdědí verzi, která už je na masteru, jeho sloučením.</li>
 </ul>
 <p>PR #629 předchází PR #577, protože před ním se případ, který odmítne běžet, zapisuje <code>ok</code> a zaznamenává jako prošlý. Automatické zaznamenávání běhů CI na takovém základu by tuto vadu zprůmyslnilo, což je rozhodnutí 5 z ADR 0080.</p>
-<h3 id="amendment-2026-10-17-the-published-ui-reads-the-run-s-ledger-until-the-recording-branch-exists"><a class="zola-anchor" href="#amendment-2026-10-17-the-published-ui-reads-the-run-s-ledger-until-the-recording-branch-exists" aria-label="Odkaz-kotva pro: amendment-2026-10-17-the-published-ui-reads-the-run-s-ledger-until-the-recording-branch-exists">Dodatek, 2026-10-17: publikované UI čte ledger běhu, dokud neexistuje záznamová větev</a></h3>
+<h3 id="amendment-2026-10-17-the-published-ui-reads-the-run-s-ledger-until-the-recording-branch-exists"><a class="zola-anchor" href="#amendment-2026-10-17-the-published-ui-reads-the-run-s-ledger-until-the-recording-branch-exists">Dodatek, 2026-10-17: publikované UI čte ledger běhu, dokud neexistuje záznamová větev</a></h3>
 <p>Rozhodnutí 1 dělá ze sledovaného ledgeru jedinou autoritu, živenou nahrávací větví z ADR 0080. Ta větev není postavena (I1954). Proto UI snapshot na publikovaném webu 2026-10-16 posuzoval každý test proti sledovanému ledgeru čtrnácti lokálních běhů. Publikoval 154 tvrzení o testech jako „not run“, které validace téhož commitu spustila.</p>
 <p>Dokud nepřistane I1954, úloha snímku UI ve workflow Pages vloží <code>ledger.json</code> artefaktu <code>evidence</code> do cesty knihy checkoutu dřív, než se UI přečte:</p>
 <ul>
@@ -502,7 +502,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Odkud to pochází</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0087-evidence-is-indexed-by-subject-and-judged-at-the-presented-revision.md">.ai/repo/adrs/0087-evidence-is-indexed-by-subject-and-judged-at-the-presented-revision.md</a></dd>
+      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0087-evidence-is-indexed-by-subject-and-judged-at-the-presented-revision.md">.ai/repo/adrs/0087-evidence-is-indexed-by-subject-and-judged-at-the-presented-revision.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0087</dd>
       <dt class="text-body-subtle">dostupné také jako</dt><dd class="min-w-0 break-all font-mono text-heading">Zdroj MCP <code>majordomus://adr/adr-0087</code> · <code>majordomus entity show adr/adr-0087</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0087</code></dd>
       <dt class="text-body-subtle">v Cockpitu</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0087</dd>
@@ -559,16 +559,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

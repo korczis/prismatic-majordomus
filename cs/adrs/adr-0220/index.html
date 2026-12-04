@@ -206,8 +206,8 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
         <h2 class="mb-2 font-mono text-xs uppercase tracking-wide text-body-subtle">odkazuje na něj</h2><p class="text-sm text-body">Nic ve vrstvě to nejmenuje. Zpětné odkazy se odvozují, takže prázdný seznam je odpověď, ne opomenutí.</p>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="220-a-hosted-server-is-a-rendezvous-only-over-tls-with-its-key-held-as-a-secret-and-the-mesh-read-only-by-those-it-trusts"><a class="zola-anchor" href="#220-a-hosted-server-is-a-rendezvous-only-over-tls-with-its-key-held-as-a-secret-and-the-mesh-read-only-by-those-it-trusts" aria-label="Anchor link for: 220-a-hosted-server-is-a-rendezvous-only-over-tls-with-its-key-held-as-a-secret-and-the-mesh-read-only-by-those-it-trusts">220. A hosted server is a rendezvous only over TLS, with its key held as a secret and the mesh read only by those it trusts</a></h2>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Odkaz na kotvu: context">Kontext</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="220-a-hosted-server-is-a-rendezvous-only-over-tls-with-its-key-held-as-a-secret-and-the-mesh-read-only-by-those-it-trusts"><a class="zola-anchor" href="#220-a-hosted-server-is-a-rendezvous-only-over-tls-with-its-key-held-as-a-secret-and-the-mesh-read-only-by-those-it-trusts">220. A hosted server is a rendezvous only over TLS, with its key held as a secret and the mesh read only by those it trusts</a></h2>
+<h3 id="context"><a class="zola-anchor" href="#context">Kontext</a></h3>
 <p>On 2026-10-21 the owner asked that the Gigalixir deployment of ADR 0219 be "truly live: a
 rendezvous, optional but the default server, alive, showing the whole mesh", and to study the
 repository before building it. The study found that the code nearly allows it already and the
@@ -232,7 +232,7 @@ internal pod addresses nobody outside can dial.</li>
 platform, with its public key listed in <code>trust.allow</code>; TLS comes first and the hub after; an
 anonymous caller reads the repository and liveness, and the mesh only an authenticated user or
 a trusted node.</p>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Odkaz na kotvu: decision">Rozhodnutí</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Rozhodnutí</a></h3>
 <ol>
 <li><strong>TLS before anything is opened.</strong> The mesh client gains TLS: an <code>https://</code> rendezvous
 endpoint or seed is reached over TLS with the platform's certificate verified against the
@@ -259,7 +259,7 @@ repository's mesh declaration once 1–5 hold and the owner's <code>trust.allow<
 committed; a machine that wants no public rendezvous narrows it out in its working tree, as
 any declaration can be narrowed.</li>
 </ol>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Odkaz na kotvu: consequences">Důsledky</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Důsledky</a></h3>
 <ul>
 <li>Case 491's refusal of a public hub becomes a refusal of a public hub that is not <code>https://</code>.</li>
 <li>ADR 0204's tailnet hub stays the private path; the hosted hub is the path from anywhere.</li>
@@ -267,7 +267,7 @@ any declaration can be narrowed.</li>
 every node can reach, without NAT traversal of its own.</li>
 <li>A leaked hub seed is a key compromise: rotation is the succession path of I2705.</li>
 </ul>
-<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected" aria-label="Odkaz na kotvu: alternatives-rejected">Zamítnuté alternativy</a></h3>
+<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected">Zamítnuté alternativy</a></h3>
 <ul>
 <li><strong>Open the hub over <code>http://</code> now and add TLS later.</strong> The owner chose TLS first; signed
 frames cannot be forged, but cleartext can be read on the path.</li>
@@ -279,7 +279,7 @@ paths and handover bodies; ADR 0204 already rejected an anonymous public Cockpit
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Odkud to pochází</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0220-a-hosted-server-is-a-rendezvous-only-over-tls-with-its-key-held-as-a-secret.md">.ai/repo/adrs/0220-a-hosted-server-is-a-rendezvous-only-over-tls-with-its-key-held-as-a-secret.md</a></dd>
+      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0220-a-hosted-server-is-a-rendezvous-only-over-tls-with-its-key-held-as-a-secret.md">.ai/repo/adrs/0220-a-hosted-server-is-a-rendezvous-only-over-tls-with-its-key-held-as-a-secret.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0220</dd>
       <dt class="text-body-subtle">dostupné také jako</dt><dd class="min-w-0 break-all font-mono text-heading">Zdroj MCP <code>majordomus://adr/adr-0220</code> · <code>majordomus entity show adr/adr-0220</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0220</code></dd>
       <dt class="text-body-subtle">v Cockpitu</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0220</dd>
@@ -336,16 +336,16 @@ paths and handover bodies; ADR 0204 already rejected an anonymous public Cockpit
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

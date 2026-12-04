@@ -201,11 +201,11 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="flex flex-wrap items-baseline gap-2"><dt class="font-mono uppercase tracking-wide text-body-subtle">recognised by</dt><dd><a href="https://majordomus.dev/why/audiences/solo-builder/" class="text-fg-brand hover:underline">solo-builder</a></dd><dd><a href="https://majordomus.dev/why/audiences/agency/" class="text-fg-brand hover:underline">agency</a></dd><dd><a href="https://majordomus.dev/why/audiences/ai-native-team/" class="text-fg-brand hover:underline">ai-native-team</a></dd><dd><a href="https://majordomus.dev/why/audiences/engineering-lead/" class="text-fg-brand hover:underline">engineering-lead</a></dd></div>
     </dl>
 
-    <article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline"><h2 id="the-moment"><a class="zola-anchor" href="#the-moment" aria-label="Anchor link for: the-moment">The moment</a></h2>
+    <article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline"><h2 id="the-moment"><a class="zola-anchor" href="#the-moment">The moment</a></h2>
 <p>A task ran long, the session ended, and the next one begins with the same paragraph you
 typed yesterday: which files matter, what was decided, what is still open. Fifteen minutes
 later the worker is where the previous one was — if you remembered everything.</p>
-<h2 id="why-it-happens"><a class="zola-anchor" href="#why-it-happens" aria-label="Anchor link for: why-it-happens">Why it happens</a></h2>
+<h2 id="why-it-happens"><a class="zola-anchor" href="#why-it-happens">Why it happens</a></h2>
 <p>The conversation was the database. Everything the worker learned lived in a transcript that
 the next session cannot read, so the only way to transfer it is to re-transmit it, by hand,
 from memory. Long transcripts make it worse: the state is in there somewhere, diluted by
@@ -214,17 +214,17 @@ everything that did not matter.</p>
 ten gigabytes and a hand-written runbook for recovering working state after a session ended.
 Notes had dates in their filenames that disagreed with their content, and nothing checked
 either against git.</p>
-<h2 id="why-a-better-model-does-not-fix-it"><a class="zola-anchor" href="#why-a-better-model-does-not-fix-it" aria-label="Anchor link for: why-a-better-model-does-not-fix-it">Why a better model does not fix it</a></h2>
+<h2 id="why-a-better-model-does-not-fix-it"><a class="zola-anchor" href="#why-a-better-model-does-not-fix-it">Why a better model does not fix it</a></h2>
 <p>A model with a larger window still starts empty. The limit is not how much it can hold but
 whether anything durable exists to hand it: a session that begins with no state has nothing
 to load, however much it could load. Better models make the re-explanation faster to write
 and no less necessary.</p>
-<h2 id="what-it-costs"><a class="zola-anchor" href="#what-it-costs" aria-label="Anchor link for: what-it-costs">What it costs</a></h2>
+<h2 id="what-it-costs"><a class="zola-anchor" href="#what-it-costs">What it costs</a></h2>
 <p>Fifteen to forty minutes at the start of every session, paid by the most expensive person on
 the project, at the moment they have the least patience for it. The second cost is worse:
 the re-transmission is from memory, so it is lossy, and the parts that get dropped are the
 constraints nobody thought to mention — which is exactly how the next defect gets written.</p>
-<h2 id="what-majordomus-does"><a class="zola-anchor" href="#what-majordomus-does" aria-label="Anchor link for: what-majordomus-does">What Majordomus does</a></h2>
+<h2 id="what-majordomus-does"><a class="zola-anchor" href="#what-majordomus-does">What Majordomus does</a></h2>
 <p>A task's durable facts live outside every conversation, in a handful of typed files. When a
 session ends, <code>majordomus handover</code> writes an append-only record whose identity fields —
 branch, head, working tree, changed files — are computed from git, never authored by the
@@ -235,16 +235,16 @@ this worktree and branch, never a repository-wide "newest note", and labels how 
 moved since: <code>exact</code>, <code>advanced</code>, <code>diverged</code> or <code>different_context</code>. Stale state is named,
 not silently trusted. <code>majordomus check --explain</code> prints the effective policy and profile so
 the worker loads what the task needs and nothing more.</p>
-<h2 id="before-and-after"><a class="zola-anchor" href="#before-and-after" aria-label="Anchor link for: before-and-after">Before and after</a></h2>
+<h2 id="before-and-after"><a class="zola-anchor" href="#before-and-after">Before and after</a></h2>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>before   session 2: &quot;so, this repository is an umbrella of ...&quot; (15 min, from memory)</span></span>
 <span class="giallo-l"></span>
 <span class="giallo-l"><span>after    session 1: majordomus handover     # Objective / Current State / Next Action</span></span>
 <span class="giallo-l"><span>         session 2: majordomus handover --resolve</span></span>
-<span class="giallo-l"><span>                    resolved t-20260903193012-a4f1  advanced (+3 commits)</span></span></code></pre><h2 id="how-to-verify-it"><a class="zola-anchor" href="#how-to-verify-it" aria-label="Anchor link for: how-to-verify-it">How to verify it</a></h2>
+<span class="giallo-l"><span>                    resolved t-20260903193012-a4f1  advanced (+3 commits)</span></span></code></pre><h2 id="how-to-verify-it"><a class="zola-anchor" href="#how-to-verify-it">How to verify it</a></h2>
 <p>End a session with a handover and start another on the same branch. The record comes back
 with a divergence label computed from git, not asserted; move the branch on and the label
 changes without anyone editing the record.</p>
-<h2 id="what-it-does-not-do"><a class="zola-anchor" href="#what-it-does-not-do" aria-label="Anchor link for: what-it-does-not-do">What it does not do</a></h2>
+<h2 id="what-it-does-not-do"><a class="zola-anchor" href="#what-it-does-not-do">What it does not do</a></h2>
 <p>It does not summarise transcripts, and it refuses to store them. It does not decide what is
 worth remembering; the worker writes the three required sections. It does not hook the
 worker's runtime: the worker runs <code>handover</code> because its generated instructions tell it to.</p>
@@ -331,9 +331,9 @@ worker's runtime: the worker runs <code>handover</code> because its generated in
           <a href="https://majordomus.dev/guarantees/handover-record/" class="min-w-0 break-words text-sm font-medium text-heading hover:text-fg-brand hover:underline">handover writes an append-only record with computed front matter and required sections</a></p>
         <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
           <div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">defined in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/SCHEMAS.md">docs/SCHEMAS.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/lib/handover.sh">lib/handover.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/test/cases/05_handover.sh">test/cases/05_handover.sh</a></dd></div>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/SCHEMAS.md">docs/SCHEMAS.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/lib/handover.sh">lib/handover.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/test/cases/05_handover.sh">test/cases/05_handover.sh</a></dd></div>
         </dl>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
@@ -342,9 +342,9 @@ worker's runtime: the worker runs <code>handover</code> because its generated in
           <a href="https://majordomus.dev/guarantees/no-transcripts/" class="min-w-0 break-words text-sm font-medium text-heading hover:text-fg-brand hover:underline">A handover is a state record, not a transcript - its required sections must be present and non-empty, a placeholder body is refused, and its identity is computed and refused when written into the body; a transcript pasted into a section is not detected</a></p>
         <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
           <div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">defined in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/DESIGN.md">docs/DESIGN.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/lib/handover.sh">lib/handover.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/test/cases/05_handover.sh">test/cases/05_handover.sh</a></dd></div>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/DESIGN.md">docs/DESIGN.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/lib/handover.sh">lib/handover.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/test/cases/05_handover.sh">test/cases/05_handover.sh</a></dd></div>
         </dl>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
@@ -353,9 +353,9 @@ worker's runtime: the worker runs <code>handover</code> because its generated in
           <a href="https://majordomus.dev/guarantees/git-identity/" class="min-w-0 break-words text-sm font-medium text-heading hover:text-fg-brand hover:underline">Identity fields on every state record are computed from git and never authored</a></p>
         <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
           <div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">defined in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/SCHEMAS.md">docs/SCHEMAS.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/lib/start.sh">lib/start.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/test/cases/04_start_check.sh">test/cases/04_start_check.sh</a></dd></div>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/SCHEMAS.md">docs/SCHEMAS.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/lib/start.sh">lib/start.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/test/cases/04_start_check.sh">test/cases/04_start_check.sh</a></dd></div>
         </dl>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
@@ -364,9 +364,9 @@ worker's runtime: the worker runs <code>handover</code> because its generated in
           <a href="https://majordomus.dev/guarantees/divergence-label/" class="min-w-0 break-words text-sm font-medium text-heading hover:text-fg-brand hover:underline">State read back is labelled exact, advanced, diverged or different_context against git</a></p>
         <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
           <div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">defined in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/SCHEMAS.md">docs/SCHEMAS.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/lib/common.sh">lib/common.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/test/cases/04_start_check.sh">test/cases/04_start_check.sh</a></dd></div>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/SCHEMAS.md">docs/SCHEMAS.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/lib/common.sh">lib/common.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/test/cases/04_start_check.sh">test/cases/04_start_check.sh</a></dd></div>
         </dl>
       </li>
     </ul>
@@ -484,16 +484,16 @@ worker's runtime: the worker runs <code>handover</code> because its generated in
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

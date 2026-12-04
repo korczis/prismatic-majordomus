@@ -206,9 +206,9 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">put_in_force</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/adrs/adr-0211/">adr-0211</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="5-one-projection-plan-over-the-canonical-inputs-named-owners-for-every-truth-and-the-site-as-a-view-of-the-registry"><a class="zola-anchor" href="#5-one-projection-plan-over-the-canonical-inputs-named-owners-for-every-truth-and-the-site-as-a-view-of-the-registry" aria-label="Anchor link for: 5-one-projection-plan-over-the-canonical-inputs-named-owners-for-every-truth-and-the-site-as-a-view-of-the-registry">5. One projection plan over the canonical inputs, named owners for every truth, and the site as a view of the registry</a></h2>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="5-one-projection-plan-over-the-canonical-inputs-named-owners-for-every-truth-and-the-site-as-a-view-of-the-registry"><a class="zola-anchor" href="#5-one-projection-plan-over-the-canonical-inputs-named-owners-for-every-truth-and-the-site-as-a-view-of-the-registry">5. One projection plan over the canonical inputs, named owners for every truth, and the site as a view of the registry</a></h2>
 <p>Extends ADR 2 and ADR 4.</p>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Anchor link for: context">Context</a></h3>
+<h3 id="context"><a class="zola-anchor" href="#context">Context</a></h3>
 <p>ADR 2 and ADR 4 made every interface of the Rust executable a projection of one
 capability registry and reconciled the generated documents under <code>docs/generated/</code> with
 <code>generate --check</code>. Two projections every worker meets before anything else were still
@@ -220,7 +220,7 @@ page that showed one would have had to hand-maintain a second list of operations
 kinds. The operator asked for one compiled control plane: canonical inputs, a
 deterministic registry, and every provider file, document and page a one-way projection
 of it, with a manual edit of any projection failing the build rather than warning.</p>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Anchor link for: decision">Decision</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Decision</a></h3>
 <ul>
 <li><strong>Owners are named, and there are two canonical domains, not one directory.</strong> The
 tool distribution owns the grammar: <code>share/kinds.yaml</code> says what a kind is and how it is
@@ -270,7 +270,7 @@ document alone. <code>tests/projections.rs</code> follows both mutations through
 <code>check</code> name the one stale artifact each time, regenerates, and sees a second plan
 produce the same bytes.</li>
 </ul>
-<h3 id="ownership-matrix"><a class="zola-anchor" href="#ownership-matrix" aria-label="Anchor link for: ownership-matrix">Ownership matrix</a></h3>
+<h3 id="ownership-matrix"><a class="zola-anchor" href="#ownership-matrix">Ownership matrix</a></h3>
 <div class="overflow-x-auto" tabindex="0">
 <table tabindex="0"><thead><tr><th>truth</th><th>canonical owner</th><th>projections (never edited)</th></tr></thead><tbody>
 <tr><td>what a kind is, how it is read, its schema</td><td><code>share/kinds.yaml</code>, <code>share/schemas/</code> (repository additions under <code>.ai/repo/knowledge/</code>)</td><td><code>share/allow/*.txt</code>, the index, the site's kinds table</td></tr>
@@ -281,7 +281,7 @@ produce the same bytes.</li>
 <tr><td>claims, plan, roadmap, documents shown on the site</td><td><code>docs/CLAIMS.yaml</code>, <code>docs/claims/*.md</code>, <code>docs/*.md</code>, the plan records</td><td><code>site/data/generated/*.json</code> through <code>scripts/generate-site-data</code></td></tr>
 </tbody></table>
 </div>
-<h3 id="shims-with-their-removal-criteria"><a class="zola-anchor" href="#shims-with-their-removal-criteria" aria-label="Anchor link for: shims-with-their-removal-criteria">Shims, with their removal criteria</a></h3>
+<h3 id="shims-with-their-removal-criteria"><a class="zola-anchor" href="#shims-with-their-removal-criteria">Shims, with their removal criteria</a></h3>
 <ul>
 <li><strong><code>majordomus update</code> (shell)</strong> remains the interactive writer with <code>--dry-run</code>,
 <code>--diff</code> and <code>--force</code>, and the shell <code>doctor</code> still compares a target with its stamp.
@@ -296,7 +296,7 @@ shell version.</li>
 are still rendered by the shell <code>update</code> and refused by name by the executable. No
 shipped template uses them; they are removed from the shell tool when its <code>update</code> goes.</li>
 </ul>
-<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected" aria-label="Anchor link for: alternatives-rejected">Alternatives rejected</a></h3>
+<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected">Alternatives rejected</a></h3>
 <ul>
 <li><strong>A <code>.majordomus/</code> directory in every supervised repository carrying the grammar.</strong>
 Fifty repositories would carry fifty copies of forty schemas, which would diverge, and
@@ -318,12 +318,12 @@ executable refuses it with the token's name.</li>
 <code>generate</code> is the gate's remedy and rewrites the projection; the edit is visible in the
 diff and in <code>--check</code>'s refusal, which is where it should be judged.</li>
 </ul>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Anchor link for: consequences">Consequences</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Consequences</a></h3>
 <p>Editing a rule, a claim or an ADR now changes the site's registry dataset, and the change
 must be regenerated and committed with it, exactly as <code>docs/generated/</code> already required
 of a capability change; <code>just generate</code> does both, and CI names the stale file. A
 bootstrap is never edited: the policy or the template is, and <code>majordomus generate providers</code> is run. The site has one page that cannot disagree with the executable.</p>
-<h3 id="addendum-2026-09-05-the-stages-the-boundary-and-the-site-as-a-full-view"><a class="zola-anchor" href="#addendum-2026-09-05-the-stages-the-boundary-and-the-site-as-a-full-view" aria-label="Anchor link for: addendum-2026-09-05-the-stages-the-boundary-and-the-site-as-a-full-view">Addendum, 2026-09-05: the stages, the boundary, and the site as a full view</a></h3>
+<h3 id="addendum-2026-09-05-the-stages-the-boundary-and-the-site-as-a-full-view"><a class="zola-anchor" href="#addendum-2026-09-05-the-stages-the-boundary-and-the-site-as-a-full-view">Addendum, 2026-09-05: the stages, the boundary, and the site as a full view</a></h3>
 <p>The decision above gave the site one page of the registry. Finishing it raised two
 questions this ADR had left open, and the answers are recorded here rather than in a new
 ADR because they are the same decision carried through, not another one.</p>
@@ -359,7 +359,7 @@ lands in.</p>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Where this comes from</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0005-one-projection-plan-canonical-owners-and-the-site-as-registry-view.md">.ai/repo/adrs/0005-one-projection-plan-canonical-owners-and-the-site-as-registry-view.md</a></dd>
+      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0005-one-projection-plan-canonical-owners-and-the-site-as-registry-view.md">.ai/repo/adrs/0005-one-projection-plan-canonical-owners-and-the-site-as-registry-view.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0005</dd>
       <dt class="text-body-subtle">also served as</dt><dd class="min-w-0 break-all font-mono text-heading">MCP resource <code>majordomus://adr/adr-0005</code> · <code>majordomus entity show adr/adr-0005</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0005</code></dd>
       <dt class="text-body-subtle">in the Cockpit</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0005</dd>
@@ -416,16 +416,16 @@ lands in.</p>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

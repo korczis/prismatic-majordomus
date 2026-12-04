@@ -218,8 +218,8 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">put_in_force</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/adrs/adr-0198/">adr-0198</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="71-a-feature-exists-only-when-its-delivery-is-computed-and-every-dimension-passes"><a class="zola-anchor" href="#71-a-feature-exists-only-when-its-delivery-is-computed-and-every-dimension-passes" aria-label="Anchor link for: 71-a-feature-exists-only-when-its-delivery-is-computed-and-every-dimension-passes">71. A feature exists only when its delivery is computed and every dimension passes</a></h2>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Anchor link for: context">Context</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="71-a-feature-exists-only-when-its-delivery-is-computed-and-every-dimension-passes"><a class="zola-anchor" href="#71-a-feature-exists-only-when-its-delivery-is-computed-and-every-dimension-passes">71. A feature exists only when its delivery is computed and every dimension passes</a></h2>
+<h3 id="context"><a class="zola-anchor" href="#context">Context</a></h3>
 <p><a href="https://majordomus.dev/adrs/adr-0023/">ADR 23</a>
 made a product feature an object of the layer and every fact a surface says about it a
 derivation — except one. Whether the feature is <em>there</em> was never derived. A feature file
@@ -231,7 +231,7 @@ refused the same collapse for claims: a test file that exists and a test that ra
 one state. The product had no equivalent, and the obvious one — a <code>delivered: true</code> or a
 <code>tested: true</code> beside the feature — is a hand-written assertion that nothing produced and
 nothing invalidates.</p>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Anchor link for: decision">Decision</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Decision</a></h3>
 <p><strong>A feature exists only when every one of six dimensions passes</strong>, and each dimension is a
 verdict computed on every read:</p>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>EXISTS = ON_MASTER ∧ DEPLOYED ∧ PUBLICLY_VERIFIED ∧ REQUIRED_TESTS_CURRENT ∧ TEST_EVIDENCE_PUBLISHED ∧ UI_LINKED</span></span></code></pre>
@@ -271,7 +271,7 @@ and <code>delivery.feature</code> (one), projected to the command line (<code>de
 <code>delivery show</code>), HTTP, OpenAPI and MCP. Both are reads; both are waived from the
 benchmark as an external dependency and not cached.</li>
 </ul>
-<h4 id="phase-1"><a class="zola-anchor" href="#phase-1" aria-label="Anchor link for: phase-1">Phase 1</a></h4>
+<h4 id="phase-1"><a class="zola-anchor" href="#phase-1">Phase 1</a></h4>
 <p>This record lands the model and the three dimensions that need no recorded evidence.
 <code>REQUIRED_TESTS_CURRENT</code>, <code>TEST_EVIDENCE_PUBLISHED</code> and <code>UI_LINKED</code> are computed as
 <code>unknown</code> with the reason <em>evidence model lands with PR #577</em>. They are dimensions of the
@@ -281,7 +281,7 @@ lands, and that is the true answer.</p>
 <p>The public site does not show delivery yet. <code>PUBLIC_FEATURE_FIELDS</code> in <code>src/product.rs</code> is
 the allow-list of what a public page may carry; the site's status slice is a later change
 that adds to it deliberately.</p>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Anchor link for: consequences">Consequences</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Consequences</a></h3>
 <ul>
 <li>"Is it done?" has one answer with a derivation behind it: <code>majordomus delivery show &lt;id&gt;</code>.</li>
 <li>A merged feature the site has not caught up with reads <code>on_master</code> with <code>deployed: fail</code>
@@ -294,7 +294,7 @@ be; a cache here would answer about a publication that may have moved.</li>
 claim names does not move a feature's revision. A feature that names nothing implementable
 fails <code>on_master</code> with the remediation to name it.</li>
 </ul>
-<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected" aria-label="Anchor link for: alternatives-rejected">Alternatives rejected</a></h3>
+<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected">Alternatives rejected</a></h3>
 <ul>
 <li><strong><code>status: delivered</code> or <code>tested: true</code> in the feature file.</strong> The defect in one field: a
 person's assertion that nothing produced and nothing can invalidate.</li>
@@ -310,7 +310,7 @@ pass that this record exists to refuse.</li>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Where this comes from</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0071-a-feature-exists-only-when-delivery-is-computed-and-every-dimension-passes.md">.ai/repo/adrs/0071-a-feature-exists-only-when-delivery-is-computed-and-every-dimension-passes.md</a></dd>
+      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0071-a-feature-exists-only-when-delivery-is-computed-and-every-dimension-passes.md">.ai/repo/adrs/0071-a-feature-exists-only-when-delivery-is-computed-and-every-dimension-passes.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0071</dd>
       <dt class="text-body-subtle">also served as</dt><dd class="min-w-0 break-all font-mono text-heading">MCP resource <code>majordomus://adr/adr-0071</code> · <code>majordomus entity show adr/adr-0071</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0071</code></dd>
       <dt class="text-body-subtle">in the Cockpit</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0071</dd>
@@ -367,16 +367,16 @@ pass that this record exists to refuse.</li>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

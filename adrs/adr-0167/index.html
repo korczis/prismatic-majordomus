@@ -222,8 +222,8 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">put_in_force</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/adrs/adr-0197/">adr-0197</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="167-work-moves-through-seats-on-the-mesh-lands-in-combined-tops-and-every-checkout-is-kept-current"><a class="zola-anchor" href="#167-work-moves-through-seats-on-the-mesh-lands-in-combined-tops-and-every-checkout-is-kept-current" aria-label="Anchor link for: 167-work-moves-through-seats-on-the-mesh-lands-in-combined-tops-and-every-checkout-is-kept-current">167. Work moves through seats on the mesh, lands in combined tops, and every checkout is kept current</a></h2>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Anchor link for: context">Context</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="167-work-moves-through-seats-on-the-mesh-lands-in-combined-tops-and-every-checkout-is-kept-current"><a class="zola-anchor" href="#167-work-moves-through-seats-on-the-mesh-lands-in-combined-tops-and-every-checkout-is-kept-current">167. Work moves through seats on the mesh, lands in combined tops, and every checkout is kept current</a></h2>
+<h3 id="context"><a class="zola-anchor" href="#context">Context</a></h3>
 <p>ADR 0101 made integration one typed subsystem that lands one pull request per run of the
 required check, and listed batches among the alternatives it rejected: "They remain a
 person's decision, not the executor's." ADR 0155 recorded the owner spending the branch
@@ -256,7 +256,7 @@ describe it on the published site and in the UI, and continue with the original 
 <li>"vse derived, inferred, generic, generated, dynamic, enforced for future" (everything
 derived, inferred, generic, generated, dynamic, and enforced from now on).</li>
 </ul>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Anchor link for: decision">Decision</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Decision</a></h3>
 <p>The practice in force is rule <code>project.the-cooperation-model-is-the-owners-word</code>. It is the
 one record of it: the integration, mesh and release documents point at the rule rather than
 restating it, the site renders the rule and this decision from these files, and the Mesh
@@ -286,14 +286,14 @@ a fast-forward.</li>
 <li><strong>Release often.</strong> The release seat cuts a release whenever master holds landed work
 past the last tag, not once per milestone, and verifies what the site serves afterwards.</li>
 </ol>
-<h4 id="what-this-amends"><a class="zola-anchor" href="#what-this-amends" aria-label="Anchor link for: what-this-amends">What this amends</a></h4>
+<h4 id="what-this-amends"><a class="zola-anchor" href="#what-this-amends">What this amends</a></h4>
 <p>ADR 0101's executor is unchanged: <code>majordomus prs drain</code> still lands one ready pull request
 at a time, never passes <code>--admin</code>, and holds its lease while it acts. What changes is the
 lander's own act. ADR 0101 left batches to a person; the owner has made that decision, so a
 combined top is no longer a hand-built exception but the landing seat's ordinary unit of
 work. ADR 0155's clause "one landing at a time" now reads: one landing seat at a time, and a
 landing may carry a whole top.</p>
-<h4 id="what-still-holds"><a class="zola-anchor" href="#what-still-holds" aria-label="Anchor link for: what-still-holds">What still holds</a></h4>
+<h4 id="what-still-holds"><a class="zola-anchor" href="#what-still-holds">What still holds</a></h4>
 <ul>
 <li>Every decision is taken against the current <code>origin/master</code> and the head SHAs it names,
 and is acted on only while they still hold; <code>--match-head-commit</code> refuses a head that
@@ -310,7 +310,7 @@ session that rewrote it.</li>
 <li>Evidence is recorded for each decision: the master and head a top was built from, its
 members, the run that judged it, and the commit production serves after it.</li>
 </ul>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Anchor link for: consequences">Consequences</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Consequences</a></h3>
 <p>Throughput is no longer bounded by one pull request per run: a top of twenty members costs one
 run. A top's red is attributed by its jobs to a member, which is dropped and fixed on its own
 branch, so the attribution ADR 0101 protected survives at the cost of one more run per red
@@ -323,7 +323,7 @@ and their heads, and its merge commit's parents are master and the top.</p>
 a new worktree starts from the remote trunk rather than a stale local master; <code>start</code> makes
 sure the checkout's server runs before a task begins; and a checkout that has fallen behind is
 detected and brought current.</p>
-<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected" aria-label="Anchor link for: alternatives-rejected">Alternatives rejected</a></h3>
+<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected">Alternatives rejected</a></h3>
 <ul>
 <li><strong>Keep one pull request per run.</strong> Measured on 2026-10-15 and 16: the queue outgrew it.</li>
 <li><strong>Name the seats in a document.</strong> A list of sessions is stale the moment one reconnects;
@@ -331,7 +331,7 @@ the claim is already the fact, so the UI reads the claim.</li>
 <li><strong>Force-push stale branches.</strong> It is fast for the session that does it and destroys work
 another session pushed in the meantime; a merge of master costs one commit.</li>
 </ul>
-<h3 id="amendment-2026-10-20-a-worker-lands-its-own-green-head"><a class="zola-anchor" href="#amendment-2026-10-20-a-worker-lands-its-own-green-head" aria-label="Anchor link for: amendment-2026-10-20-a-worker-lands-its-own-green-head">Amendment, 2026-10-20: a worker lands its own green head</a></h3>
+<h3 id="amendment-2026-10-20-a-worker-lands-its-own-green-head"><a class="zola-anchor" href="#amendment-2026-10-20-a-worker-lands-its-own-green-head">Amendment, 2026-10-20: a worker lands its own green head</a></h3>
 <p>At about 23:13 UTC on 2026-10-20 the owner relaxed the model: "hlavne prosim tebe reflektuj
 zmekceni pravidel, vse updatuj, vsem dej vedet" ("above all, reflect the relaxation of the
 rules, update everything, let everyone know"), choosing every relaxation offered (build and disk
@@ -342,7 +342,7 @@ cleanup that loses nothing is done without asking and announced; ids, paths and 
 claimed first. Rule <code>project.the-cooperation-model-is-the-owners-word</code> version 2 records it
 (I3824); the landing seat keeps combined tops for heads that must ship together. What may reach
 master is unchanged: a head whose <code>ci</code> succeeded and which contains the current master.</p>
-<h3 id="amendment-2026-11-01-a-member-s-fix-may-travel-inside-a-top"><a class="zola-anchor" href="#amendment-2026-11-01-a-member-s-fix-may-travel-inside-a-top" aria-label="Anchor link for: amendment-2026-11-01-a-member-s-fix-may-travel-inside-a-top">Amendment, 2026-11-01: a member's fix may travel inside a top</a></h3>
+<h3 id="amendment-2026-11-01-a-member-s-fix-may-travel-inside-a-top"><a class="zola-anchor" href="#amendment-2026-11-01-a-member-s-fix-may-travel-inside-a-top">Amendment, 2026-11-01: a member's fix may travel inside a top</a></h3>
 <p>At 02:45 UTC on 2026-11-01 the landing seat asked the owner whether clause 2 should allow a
 member's fix inside a combined top, after train 13c (#2786, compose commit <code>af91101cfdd</code>) had
 folded eight review patches for its members into its compose commit. The owner chose to allow
@@ -355,7 +355,7 @@ not in its form; carrying them to their members' branches is owed. How a top's b
 the label its pull request carries and how it lists its fixes are practice in
 <code>docs/INTEGRATION.md</code>, not part of the decision. What may reach master is unchanged: a head
 whose <code>ci</code> succeeded and which contains the current master.</p>
-<h3 id="amendment-2026-11-30-under-landing-allocation-nobody-bumps-by-hand"><a class="zola-anchor" href="#amendment-2026-11-30-under-landing-allocation-nobody-bumps-by-hand" aria-label="Anchor link for: amendment-2026-11-30-under-landing-allocation-nobody-bumps-by-hand">Amendment, 2026-11-30: under landing allocation nobody bumps by hand</a></h3>
+<h3 id="amendment-2026-11-30-under-landing-allocation-nobody-bumps-by-hand"><a class="zola-anchor" href="#amendment-2026-11-30-under-landing-allocation-nobody-bumps-by-hand">Amendment, 2026-11-30: under landing allocation nobody bumps by hand</a></h3>
 <p>ADR 0134 allocates the version at landing: under <code>release.allocation: landing</code> the integration
 executor's refresh writes the version a landing raises the trunk to, and a combined top writes
 the same number with <code>majordomus release bump --allocate</code> and a <code>Version-Allocated</code> trailer. At
@@ -378,7 +378,7 @@ allocation stays queued.</li>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Where this comes from</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0167-work-moves-through-seats-on-the-mesh-and-lands-in-combined-tops.md">.ai/repo/adrs/0167-work-moves-through-seats-on-the-mesh-and-lands-in-combined-tops.md</a></dd>
+      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0167-work-moves-through-seats-on-the-mesh-and-lands-in-combined-tops.md">.ai/repo/adrs/0167-work-moves-through-seats-on-the-mesh-and-lands-in-combined-tops.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0167</dd>
       <dt class="text-body-subtle">also served as</dt><dd class="min-w-0 break-all font-mono text-heading">MCP resource <code>majordomus://adr/adr-0167</code> · <code>majordomus entity show adr/adr-0167</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0167</code></dd>
       <dt class="text-body-subtle">in the Cockpit</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0167</dd>
@@ -435,16 +435,16 @@ allocation stays queued.</li>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

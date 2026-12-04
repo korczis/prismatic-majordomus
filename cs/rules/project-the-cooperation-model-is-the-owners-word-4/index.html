@@ -202,10 +202,10 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">depends_on</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/cs/rules/project-a-push-runs-what-ci-would-find-first-3/">project.a-push-runs-what-ci-would-find-first@3</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="rationale"><a class="zola-anchor" href="#rationale" aria-label="Odkaz na kotvu: rationale">Zdůvodnění</a></h2>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="rationale"><a class="zola-anchor" href="#rationale">Zdůvodnění</a></h2>
 <p>Dne 2026-10-16 bylo otevřeno přes sto pull requestů, na jednom stroji pracovalo devět či více relací, každé přistání zase posunulo každou jinou hlavu za master, primární checkout servíroval odpovědi plánu ze stromu o 779 commitů za masterem a release čekaly na milníky, zatímco master je přešel. Odpověď vlastníka, citovaná s datem a anglickým čtením v ADR 0167, zněla: čistit milníky, úkoly a vlny velmi rychle; nasazovat, zvedat verze a ověřovat často, od nynějška vždy; používat mesh; dělit práci a spolupracovat; přistávat kombinované vrcholy; vždy aktualizovat, rebasovat či přenést vpřed cokoli, co pomůže, po jeho zachování; zdokumentovat to na webu a v UI; a vše učinit odvozeným, generovaným, dynamickým a vynuceným.</p>
 <p>To, co to činí bezpečným, není nové. Rozhodnutí se stále dělají proti aktuálnímu masteru a pojmenovaným headům (<code>project.integration-follows-the-current-master</code>), ochrana se stále vynakládá jen na posouzený strom (<code>project.an-expedited-landing-is-the-owners-word</code>) a cesty se stále zabírají dřív, než se sestaví (<code>project.work-is-claimed-before-it-is-built</code>). Toto pravidlo přidává, kdo co dělá, jak velké smí být přistání a že nikdo nečeká na vyzvání, než zastaralý strom aktualizuje.</p>
-<h3 id="the-relaxation-of-2026-10-20-version-2"><a class="zola-anchor" href="#the-relaxation-of-2026-10-20-version-2" aria-label="Anchor link for: the-relaxation-of-2026-10-20-version-2">The relaxation of 2026-10-20 (version 2)</a></h3>
+<h3 id="the-relaxation-of-2026-10-20-version-2"><a class="zola-anchor" href="#the-relaxation-of-2026-10-20-version-2">The relaxation of 2026-10-20 (version 2)</a></h3>
 <p>Version 1 made every landing the landing seat's: a worker handed its green head over and never
 merged, builds waited for the landing seat's slot order (at most three, a load stop, a 50 GiB
 floor, one queued derive), and a worker waited for a seat's word before acting. By the evening
@@ -220,7 +220,7 @@ ids and claims still bind, and a worker lands its own green pull request through
 lander's queue. That reading is what version 2 records. What did not relax: a landing is still
 pinned to a head whose <code>ci</code> succeeded and which contains the current master, nothing skips a
 check or a hook, and paths and identifiers are still claimed before they are built.</p>
-<h3 id="the-owner-s-decision-of-2026-11-01-version-3"><a class="zola-anchor" href="#the-owner-s-decision-of-2026-11-01-version-3" aria-label="Anchor link for: the-owner-s-decision-of-2026-11-01-version-3">The owner's decision of 2026-11-01 (version 3)</a></h3>
+<h3 id="the-owner-s-decision-of-2026-11-01-version-3"><a class="zola-anchor" href="#the-owner-s-decision-of-2026-11-01-version-3">The owner's decision of 2026-11-01 (version 3)</a></h3>
 <p>Version 2's clause 2 said a red member is fixed on its own branch, "never inside the top".
 Train 13c (#2786, compose commit <code>af91101cfdd</code>, 2026-10-31T23:24Z) did not keep it: its compose
 commit carries eight of f3's review patches for nine members (#925, #2615, #2610, #2582 with
@@ -236,7 +236,7 @@ not cover them after the fact. Carrying each of them to its member's branch is s
 record yet shows any of the eight carried.</p>
 <p>How a top's branch is named, the label its pull request carries and how its pull request lists
 the fixes are practice, described in <code>docs/INTEGRATION.md</code>, not obligations of this rule.</p>
-<h3 id="the-owner-s-decision-of-2026-11-30-version-4"><a class="zola-anchor" href="#the-owner-s-decision-of-2026-11-30-version-4" aria-label="Anchor link for: the-owner-s-decision-of-2026-11-30-version-4">The owner's decision of 2026-11-30 (version 4)</a></h3>
+<h3 id="the-owner-s-decision-of-2026-11-30-version-4"><a class="zola-anchor" href="#the-owner-s-decision-of-2026-11-30-version-4">The owner's decision of 2026-11-30 (version 4)</a></h3>
 <p>ADR 0134 allocates the version at landing: under <code>release.allocation: landing</code> the integration
 executor's refresh writes the version a landing raises the trunk to, and a combined top, which
 lands without the executor, writes the same number with <code>majordomus release bump --allocate</code>
@@ -266,7 +266,7 @@ that the rule already holds when the flip lands.</p>
 is the <code>id</code> and <code>version</code> above, and the file name is a convenience (<code>README.md</code> of this
 directory); the Mesh screen's unit test (<code>apps/majordomus-cli/src/ui/mesh.rs</code>) and cases 3150
 and 3824 read this file by that path, and renaming it would change the crate for a word.</p>
-<h2 id="required-behaviour"><a class="zola-anchor" href="#required-behaviour" aria-label="Odkaz na kotvu: required-behaviour">Požadované chování</a></h2>
+<h2 id="required-behaviour"><a class="zola-anchor" href="#required-behaviour">Požadované chování</a></h2>
 <ol>
 <li>
 <p><strong>A seat is an exclusive mesh claim.</strong> A session holds a seat by holding its claim through
@@ -337,7 +337,7 @@ uncommitted work is preserved first (clause 3) and is not cleanup.</p>
 the text to paste and never edits them, so no document claims more autonomy than the settings
 give. And the local pre-commit and pre-push gates are judged by their own issue in the CI
 critical path, not by this rule.</p>
-<h2 id="what-it-amends-and-what-still-holds"><a class="zola-anchor" href="#what-it-amends-and-what-still-holds" aria-label="Odkaz na kotvu pro: what-it-amends-and-what-still-holds">Co mění a co stále platí</a></h2>
+<h2 id="what-it-amends-and-what-still-holds"><a class="zola-anchor" href="#what-it-amends-and-what-still-holds">Co mění a co stále platí</a></h2>
 <p>Version 4 changes three sentences, each true once <code>release.allocation: landing</code> is set (ADR
 0134; the flip is I4844), as the owner decided on 2026-11-30: the release seat's row no longer bumps, clause 2's
 "a release's bump may ride inside a top" becomes a top that carries its landing's allocation,
@@ -353,7 +353,7 @@ is landed through the guarded lander's queue, under exactly the pin the landing 
 under, so nothing about what may reach master is looser. It replaces the landing seat's slot
 order with the two machine limits of clause 7. Everything below holds as in version 1.</p>
 <p>ADR 0101 nechalo dávky člověku a toto je vlastník, který toto rozhodnutí přebírá: kombinovaný top je běžná jednotka role přistání, ne výjimka. Integrační executor je beze změny: <code>majordomus prs drain</code> stále přistane jeden připravený pull request najednou a nikdy nepředá <code>--admin</code>, jak <code>project.integration-follows-the-current-master</code> od integračního kódu vyžaduje. „Jedno přistání najednou“ z ADR 0155 se nyní čte „jedna role přistání najednou“; přistání může nést celý top. Každá jiná klauzule obou pravidel platí: rozhodnutí pojmenovávají master a heads, proti nimž byla učiněna, žádná kontrola, hook ani brána se nepřeskakuje, <code>--no-verify</code> se nikdy nepoužije, release se nikdy nezrychluje a každé rozhodnutí zanechává své důkazy.</p>
-<h2 id="enforcement-points"><a class="zola-anchor" href="#enforcement-points" aria-label="Odkaz na kotvu: enforcement-points">Body vynucování</a></h2>
+<h2 id="enforcement-points"><a class="zola-anchor" href="#enforcement-points">Body vynucování</a></h2>
 <ul>
 <li>
 <p><code>test/cases/3150_the_cooperation_model_is_one_record.sh</code>: rozsahy rolí, které toto pravidlo jmenuje, jsou ty, které klasifikuje obrazovka Mesh, merge, který dokumentuje, je připnut k posouzenému headu obsahujícímu master a dokumenty o integraci, mesh a release odkazují na toto pravidlo a ADR 0167, aniž kopírují tabulku rolí.</p>
@@ -381,14 +381,14 @@ limits are, today, the seats' operating numbers read from this record. The build
 <code>lib/rust_bin.sh</code> holds the five builders (<code>mj_rust_builders_check</code>, I3825) but still refuses
 only below its own 5 GiB default: holding a build to 35 GiB in code waits on the owner's answer
 whether it becomes the default on hosts whose steady headroom is below it (I3825).</p>
-<h2 id="verification"><a class="zola-anchor" href="#verification" aria-label="Odkaz na kotvu: verification">Ověření</a></h2>
+<h2 id="verification"><a class="zola-anchor" href="#verification">Ověření</a></h2>
 <p><code>bash test/run.sh 3150_the_cooperation_model_is_one_record</code>, the same for cases 2999, 720 and
 3824, and <code>cargo test --lib ui::mesh</code>.</p>
 </article>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Odkud to pochází</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md">.ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md</a></dd>
+      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md">.ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">project.the-cooperation-model-is-the-owners-word@4</dd>
       <dt class="text-body-subtle">dostupné také jako</dt><dd class="min-w-0 break-all font-mono text-heading">Zdroj MCP <code>majordomus://rule/project.the-cooperation-model-is-the-owners-word@4</code> · <code>majordomus entity show rule/project-the-cooperation-model-is-the-owners-word-4</code> · <code>GET /api/v1/entity?uri=majordomus://rule/project.the-cooperation-model-is-the-owners-word@4</code></dd>
       <dt class="text-body-subtle">v Cockpitu</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/rule/project-the-cooperation-model-is-the-owners-word-4</dd>
@@ -445,16 +445,16 @@ whether it becomes the default on hosts whose steady headroom is below it (I3825
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

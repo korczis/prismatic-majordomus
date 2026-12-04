@@ -196,12 +196,12 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <span class="text-sm text-body">Declared deterministic and blocking, implemented, and naming the behavioural test that is to prove it. Whether a recorded run supports it is the evidence verdict, shown beside it.</span></p><p class="mt-3 flex flex-wrap items-center gap-3"><span class="text-xs font-semibold uppercase tracking-wide text-body-subtle">recorded evidence</span><span class="mj-badge mj-badge--not-run relative" data-status="not-run" data-status-kind="proof" data-claim="github-projection-gated"><span aria-hidden="true">○</span><span class="sr-only">recorded evidence: </span>not run</span>
 <span class="text-sm text-body" data-ledger-supported="unsupported">Declared guaranteed, and not supported by the runs the committed ledger records: the test is named, and the ledger holds no passing run of the current inputs. <a href="https://majordomus.dev/evidence/" class="text-fg-brand underline">how evidence is recorded</a></span></p>
     <p class="mt-6 max-w-3xl break-words text-base leading-relaxed text-heading">The adapter has exited 11 on drift since it was written and nothing called it, so the projection decayed to a tenth of the model over five days with every build green. The gate refuses behind, edited, conflict, unmanaged, state and milestone outright, and ratchets the backlog of unprojected records against .ai/repo/ci/github-drift-baseline.txt, which may fall and may never rise. The one drift it reports without refusing is the drift a head or a young landing made itself, which projected-record-edit-is-landable covers.</p>
-    <article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal mt-8 max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_table]:max-w-full [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="what-it-means"><a class="zola-anchor" href="#what-it-means" aria-label="Anchor link for: what-it-means">What it means</a></h2>
+    <article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal mt-8 max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_table]:max-w-full [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="what-it-means"><a class="zola-anchor" href="#what-it-means">What it means</a></h2>
 <p>The neighbouring claim — <a href="https://majordomus.dev/guarantees/github-projection/">GitHub milestones and issues are generated from the canonical
 model</a> — is about what <code>scripts/github-sync</code> <em>renders</em> and what it
 <em>refuses</em>. It says nothing about whether GitHub has actually received any of it. This claim
 is the other half: that the two agree now, and that a build fails when they stop agreeing.</p>
-<h2 id="how-it-works"><a class="zola-anchor" href="#how-it-works" aria-label="Anchor link for: how-it-works">How it works</a></h2>
+<h2 id="how-it-works"><a class="zola-anchor" href="#how-it-works">How it works</a></h2>
 <p><code>scripts/ci/github-check</code> reads the remote and classifies every record. It applies two
 tolerances rather than one.</p>
 <p>Refused outright, from the first run:</p>
@@ -230,14 +230,14 @@ record they are refused, and past the window the trunk is refused for all of the
 </tbody></table>
 </div>
 <p>The baseline may fall and may never rise. Writing it is a deliberate act, in the same idiom
-<a rel="external" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/claim-proof-baseline.txt"><code>.ai/repo/claim-proof-baseline.txt</code></a> already uses
+<a rel="external" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/claim-proof-baseline.txt"><code>.ai/repo/claim-proof-baseline.txt</code></a> already uses
 for the rules and claims that name nothing a machine can run.</p>
 <p>A gate that cannot reach the remote — no <code>gh</code>, no token, no permission — exits 12 and names
 which. It never exits clean.</p>
-<h2 id="how-to-see-it"><a class="zola-anchor" href="#how-to-see-it" aria-label="Anchor link for: how-to-see-it">How to see it</a></h2>
+<h2 id="how-to-see-it"><a class="zola-anchor" href="#how-to-see-it">How to see it</a></h2>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="shellscript"><span class="giallo-l"><span class="z-l-1 z-d-3">scripts/ci/github-check</span><span class="z-l-10 z-l-i z-d-4 z-d-i">                   #</span><span class="z-l-10 z-l-i z-d-4 z-d-i"> 0 in sync, 10 findings, 12 the gate cannot run</span></span>
 <span class="giallo-l"><span class="z-l-1 z-d-3">scripts/ci/github-check</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">-write-baseline</span><span class="z-l-10 z-l-i z-d-4 z-d-i">  #</span><span class="z-l-10 z-l-i z-d-4 z-d-i"> record today&#39;s backlog as the ceiling, deliberately</span></span>
-<span class="giallo-l"><span class="z-l-1 z-d-3">scripts/github-sync</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">-plan</span><span class="z-l-10 z-l-i z-d-4 z-d-i">                #</span><span class="z-l-10 z-l-i z-d-4 z-d-i"> offline: what an apply would create or change</span></span></code></pre><h2 id="why-it-is-a-separate-claim"><a class="zola-anchor" href="#why-it-is-a-separate-claim" aria-label="Anchor link for: why-it-is-a-separate-claim">Why it is a separate claim</a></h2>
+<span class="giallo-l"><span class="z-l-1 z-d-3">scripts/github-sync</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">-plan</span><span class="z-l-10 z-l-i z-d-4 z-d-i">                #</span><span class="z-l-10 z-l-i z-d-4 z-d-i"> offline: what an apply would create or change</span></span></code></pre><h2 id="why-it-is-a-separate-claim"><a class="zola-anchor" href="#why-it-is-a-separate-claim">Why it is a separate claim</a></h2>
 <p>Because the first claim was true and green for five days while the thing it describes had
 stopped happening.</p>
 <p><code>--check</code> has exited 11 on drift since the adapter was written. Nothing called it:
@@ -247,7 +247,7 @@ produced. The projection was applied once, on 2026-09-04, and then the model gre
 <p>All eight projected milestones were in sync throughout, because milestones are few and were
 touched by hand — so the surface a person looks at was the surface that still agreed. That
 is what a claim citing a script that exists, rather than a gate that runs, buys you.</p>
-<h2 id="what-it-does-not-cover"><a class="zola-anchor" href="#what-it-does-not-cover" aria-label="Anchor link for: what-it-does-not-cover">What it does not cover</a></h2>
+<h2 id="what-it-does-not-cover"><a class="zola-anchor" href="#what-it-does-not-cover">What it does not cover</a></h2>
 <p>This gate applies nothing; it proves agreement. Since 2026-10-12 the apply is a consequence
 of the landing (<code>.github/workflows/github.yml</code>,
 <code>project.the-projection-is-applied-at-landing</code>), and a person's <code>scripts/github-sync --apply</code>
@@ -258,7 +258,7 @@ is the fallback. The gate's baseline is still lowered by a person. The baseline 
 canonical records describe the right work — that is the plan's business. And it decides
 nothing it cannot measure: with no <code>gh</code>, no token or no permission it exits 12 naming
 which, rather than a green build that read nothing.</p>
-<h2 id="evidence"><a class="zola-anchor" href="#evidence" aria-label="Anchor link for: evidence">Evidence</a></h2>
+<h2 id="evidence"><a class="zola-anchor" href="#evidence">Evidence</a></h2>
 <p><code>test/cases/97_github_gate.sh</code> drives every half over a fixture repository with a fixture
 remote, offline: a record whose canonical text moved fails outright, a record added to the
 model and never projected breaks the ratchet, a backlog at its baseline passes, an edited
@@ -266,9 +266,9 @@ region and an unmanaged remote issue are refused, and a gate with no baseline re
 guess one. <code>test/cases/45_github_projection.sh</code> proves the six states it reads.
 <code>test/cases/1038_a_head_is_judged_against_what_it_changes.sh</code> proves which drift is pending
 and that everything else is still refused.</p>
-<p>The rule is <a rel="external" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/rules/project/github-projection-gated.v1.md"><code>project.github-projection-gated@1</code></a>.</p>
+<p>The rule is <a rel="external" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/rules/project/github-projection-gated.v1.md"><code>project.github-projection-gated@1</code></a>.</p>
 </article>
-    <p class="mt-2 text-xs text-body-subtle">Detail rendered from <a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/claims/github-projection-gated.md" class="font-mono underline">docs/claims/github-projection-gated.md</a>.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading" id="chain">From the statement to the proof</h2>
+    <p class="mt-2 text-xs text-body-subtle">Detail rendered from <a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/claims/github-projection-gated.md" class="font-mono underline">docs/claims/github-projection-gated.md</a>.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading" id="chain">From the statement to the proof</h2>
     <ol class="mt-4 grid list-none gap-3 p-0 text-sm" data-claim-chain="github-projection-gated">
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
         <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">1 &middot; the public statement</p>
@@ -278,15 +278,15 @@ and that everything else is still refused.</p>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
         <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">2 &middot; the canonical claim</p>
         <p class="mt-1 mb-0 flex flex-wrap items-center gap-2"><code class="font-mono text-heading">github-projection-gated</code><span class="mj-badge mj-badge--guaranteed relative" data-status="guaranteed" data-status-kind="claim"><span aria-hidden="true">○</span><span class="sr-only">declared status: </span>guaranteed</span>
-<span class="text-body">in <a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/CLAIMS.yaml" class="font-mono text-fg-brand hover:underline">docs/CLAIMS.yaml</a></span></p>
-        <p class="mt-1 mb-0 min-w-0 break-all text-body">Defined in <a href="https://majordomus.dev/docs/planning/" class="font-medium text-fg-brand hover:underline">read it on this site</a> · <a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/PLANNING.md" class="font-mono text-fg-brand hover:underline">docs/PLANNING.md</a></p>
+<span class="text-body">in <a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/CLAIMS.yaml" class="font-mono text-fg-brand hover:underline">docs/CLAIMS.yaml</a></span></p>
+        <p class="mt-1 mb-0 min-w-0 break-all text-body">Defined in <a href="https://majordomus.dev/docs/planning/" class="font-medium text-fg-brand hover:underline">read it on this site</a> · <a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/PLANNING.md" class="font-mono text-fg-brand hover:underline">docs/PLANNING.md</a></p>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
         <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">3 &middot; the implementation</p>
-        <p class="mt-1 mb-0 min-w-0 break-all"><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/scripts/ci/github-check" class="font-mono text-fg-brand hover:underline">scripts/ci/github-check</a></p>
+        <p class="mt-1 mb-0 min-w-0 break-all"><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/scripts/ci/github-check" class="font-mono text-fg-brand hover:underline">scripts/ci/github-check</a></p>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
-        <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">4 &middot; the test and the scenarios</p><p class="mt-1 mb-0 min-w-0 break-all">Test: <a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/test/cases/97_github_gate.sh" class="font-mono text-fg-brand hover:underline">test/cases/97_github_gate.sh</a></p>
+        <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">4 &middot; the test and the scenarios</p><p class="mt-1 mb-0 min-w-0 break-all">Test: <a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/test/cases/97_github_gate.sh" class="font-mono text-fg-brand hover:underline">test/cases/97_github_gate.sh</a></p>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
         <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">5 &middot; the runs the committed ledger records</p>
@@ -382,16 +382,16 @@ and that everything else is still refused.</p>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

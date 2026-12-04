@@ -202,8 +202,8 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">put_in_force</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/cs/adrs/adr-0161/">adr-0161</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="131-a-release-publishes-its-metadata-to-the-site-before-its-record-lands-and-the-site-never-goes-back-a-release"><a class="zola-anchor" href="#131-a-release-publishes-its-metadata-to-the-site-before-its-record-lands-and-the-site-never-goes-back-a-release" aria-label="Odkaz na kotvu: 131-a-release-publishes-its-metadata-to-the-site-before-its-record-lands-and-the-site-never-goes-back-a-release">131. Release publikuje svá metadata na web dříve, než přistane jeho záznam, a web se nikdy nevrací o release zpět</a></h2>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Odkaz na kotvu: context">Kontext</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="131-a-release-publishes-its-metadata-to-the-site-before-its-record-lands-and-the-site-never-goes-back-a-release"><a class="zola-anchor" href="#131-a-release-publishes-its-metadata-to-the-site-before-its-record-lands-and-the-site-never-goes-back-a-release">131. Release publikuje svá metadata na web dříve, než přistane jeho záznam, a web se nikdy nevrací o release zpět</a></h2>
+<h3 id="context"><a class="zola-anchor" href="#context">Kontext</a></h3>
 <p>Instalátor čte dva soubory z majordomus.dev: <code>releases/latest.json</code> a <code>releases/&lt;tag&gt;.json</code>. Oba jsou projekce záznamu release a dosud se na web dostaly jedině tak, že pull request záznamu přistál na masteru a master byl nasazen.</p>
 <p>Změřeno 2026-10-10:</p>
 <ul>
@@ -212,7 +212,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li><code>scripts/ci-plan</code> vybírá celou shellovou sadu pro změnu záznamu a grep případů, které čtou metadata release, jich najde 41, 8202 sekund, jeden z nich sám 35 až 58 minut. Užší verdikt pro záznam také nemůže být krátký.</li>
 </ul>
 <p>Vlastník stanovil limit 15 minut od tagu po obsluhovaný release a rozhodl, na dotaz 2026-10-10, že běh release publikuje svá metadata sám, než přistane záznam.</p>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Odkaz na kotvu: decision">Rozhodnutí</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Rozhodnutí</a></h3>
 <ol>
 <li>
 <p><strong>Release publikuje vlastní metadata.</strong> Publikační úloha po odvození záznamu a všech jeho projekcí a po jejich posouzení přes <code>scripts/derive-check</code> spustí <code>scripts/site-deploy --release-metadata &lt;tag&gt;</code>. Zkopíruje <code>site/static/releases/&lt;tag&gt;.json</code> a <code>site/static/releases/latest.json</code> z onoho stromu na to, co obsluhuje <code>gh-pages</code>, commitne je samostatně a pushne. Je to tentýž deploy skript s jedním dalším režimem, ne druhá cesta nasazení.</p>
@@ -230,7 +230,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <p><strong>Záznam stále přistává pod plným verdiktem.</strong> Jeho pull request se navrhuje jako dřív a merguje se, když projde jeho <code>ci</code>. Mění se jen to, že na něj nikdo nečeká s instalací releasu.</p>
 </li>
 </ol>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Odkaz na kotvu: consequences">Důsledky</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Důsledky</a></h3>
 <p>From tag to served metadata is the plan, the slowest build and the publish job: 28 to 31
 minutes in the two runs measured, of which the macOS x86_64 <code>package</code> step is 866 seconds and
 the publish job re-derives the tree it has just derived (271 seconds) and rebuilds the
@@ -239,7 +239,7 @@ reached by this decision alone; they need the build and the publish job shortene
 which is not decided here.</p>
 <p>Po dobu mezi publikací a přistáním záznamu web servíruje metadata, která nejsou na masteru. Jsou projekcí publikovaného záznamu, posuzovanou kontrolou odvození stromu, který ji navrhuje, a jeho archivy už jsou na GitHub Releases; pull request záznamu pak dostane stejné bajty na master. Záznam, který nikdy nepřistane, nechá web servírovat release, který master nezaznamenává, a <code>release-check</code> tento stav jmenuje stejně, jako jmenoval okna v0.19.1 a v0.20.0.</p>
 <p>Úloha smoke, která čeká, až <code>latest.json</code> jmenuje release, už nečeká, až člověk zmerguje záznam.</p>
-<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected" aria-label="Odkaz na kotvu: alternatives-rejected">Zamítnuté alternativy</a></h3>
+<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected">Zamítnuté alternativy</a></h3>
 <ul>
 <li><strong>Zmergovat záznam na užším verdiktu.</strong> Změřeno výše: mezi případy, které čtou metadata release, je jeden, který běží většinu hodiny.</li>
 <li><strong>Při každém release mergovat záznam s právy administrátora.</strong> Pokaždé to obchází ochranu větve a v0.20.0 k tomu potřeboval člověka.</li>
@@ -250,7 +250,7 @@ which is not decided here.</p>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Odkud to pochází</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0131-a-release-publishes-its-metadata-before-its-record-lands.md">.ai/repo/adrs/0131-a-release-publishes-its-metadata-before-its-record-lands.md</a></dd>
+      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0131-a-release-publishes-its-metadata-before-its-record-lands.md">.ai/repo/adrs/0131-a-release-publishes-its-metadata-before-its-record-lands.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0131</dd>
       <dt class="text-body-subtle">dostupné také jako</dt><dd class="min-w-0 break-all font-mono text-heading">Zdroj MCP <code>majordomus://adr/adr-0131</code> · <code>majordomus entity show adr/adr-0131</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0131</code></dd>
       <dt class="text-body-subtle">v Cockpitu</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0131</dd>
@@ -307,16 +307,16 @@ which is not decided here.</p>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

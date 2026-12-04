@@ -196,7 +196,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <span class="text-sm text-body">Declared deterministic and blocking, implemented, and naming the behavioural test that is to prove it. Whether a recorded run supports it is the evidence verdict, shown beside it.</span></p><p class="mt-3 flex flex-wrap items-center gap-3"><span class="text-xs font-semibold uppercase tracking-wide text-body-subtle">recorded evidence</span><span class="mj-badge mj-badge--not-run relative" data-status="not-run" data-status-kind="proof" data-claim="personal-layer-changes-nothing-shared"><span aria-hidden="true">○</span><span class="sr-only">recorded evidence: </span>not run</span>
 <span class="text-sm text-body" data-ledger-supported="unsupported">Declared guaranteed, and not supported by the runs the committed ledger records: the test is named, and the ledger holds no passing run of the current inputs. <a href="https://majordomus.dev/evidence/" class="text-fg-brand underline">how evidence is recorded</a></span></p>
     <p class="mt-6 max-w-3xl break-words text-base leading-relaxed text-heading">The cover is a marked block in the common git directory&#39;s info/exclude. init --personal exits 10 unless git status reads the same after it as before, the installer compares it again by itself, update and capture install cover each path before writing it and refuse a tracked one whole, and doctor re-verifies on every run. Whether a layer is personal is read from the block and stored nowhere. init --extend --shared removes the cover and commits nothing.</p>
-    <article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal mt-8 max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_table]:max-w-full [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="what-it-means"><a class="zola-anchor" href="#what-it-means" aria-label="Anchor link for: what-it-means">What it means</a></h2>
+    <article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal mt-8 max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_table]:max-w-full [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="what-it-means"><a class="zola-anchor" href="#what-it-means">What it means</a></h2>
 <p><code>majordomus init --personal</code>, and the installer's <code>--personal</code>, create the same layer a
 plain <code>init</code> creates. What differs is whose it is. After the command, in a repository that
 already held uncommitted work:</p>
@@ -210,7 +210,7 @@ writing it, and leave a file the project already tracks as it is.</li>
 <p>When the trial has made its case, <code>majordomus init --extend --shared</code> hands the layer to
 the team: it removes the cover and prints what is now the repository's to commit. A file
 that is one person's by its own name (<code>*.local</code>, <code>*.local.*</code>) stays covered.</p>
-<h2 id="how-it-works"><a class="zola-anchor" href="#how-it-works" aria-label="Anchor link for: how-it-works">How it works</a></h2>
+<h2 id="how-it-works"><a class="zola-anchor" href="#how-it-works">How it works</a></h2>
 <p>The cover is a marked block in <code>$GIT_COMMON_DIR/info/exclude</code>, the exclude file git reads
 for a repository and never commits, pushes, clones or stashes. The common directory is
 asked for, not <code>.git</code>, so a linked worktree is covered by the same file. The helpers are in
@@ -225,7 +225,7 @@ otherwise.</p>
 disk and the index holds no entry for it, discovery walks the work tree
 (<code>discovery::layer_is_untracked</code> in <code>apps/majordomus-cli/src/discovery/mod.rs</code>, selected in
 <code>apps/majordomus-cli/src/app.rs</code>).</p>
-<h2 id="how-to-see-it"><a class="zola-anchor" href="#how-to-see-it" aria-label="Anchor link for: how-to-see-it">How to see it</a></h2>
+<h2 id="how-to-see-it"><a class="zola-anchor" href="#how-to-see-it">How to see it</a></h2>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="shellscript"><span class="giallo-l"><span class="z-l-1 z-d-3">git</span><span class="z-l-8 z-d-8"> status</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">-porcelain</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">-untracked-files=all</span><span class="z-l-16 z-d-16"> &gt;</span><span class="z-l-8 z-d-8"> /tmp/before</span></span>
 <span class="giallo-l"><span class="z-l-1 z-d-3">majordomus</span><span class="z-l-8 z-d-8"> init</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">-personal</span></span>
 <span class="giallo-l"><span class="z-l-1 z-d-3">git</span><span class="z-l-8 z-d-8"> status</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">-porcelain</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">-untracked-files=all</span><span class="z-l-16 z-d-16"> |</span><span class="z-l-1 z-d-3"> diff</span><span class="z-l-8 z-d-8"> /tmp/before</span><span class="z-l-8 z-d-8"> -</span></span>
@@ -239,7 +239,7 @@ requires <code>update</code> to refuse it, to write nothing, and never to advise
 requires <code>doctor</code> to name it. It shares a layer and requires the cover gone and nothing
 committed. It installs through the real installer against a fixture release and requires
 <code>Verified (personal)</code>.</p>
-<h2 id="what-it-does-not-cover"><a class="zola-anchor" href="#what-it-does-not-cover" aria-label="Anchor link for: what-it-does-not-cover">What it does not cover</a></h2>
+<h2 id="what-it-does-not-cover"><a class="zola-anchor" href="#what-it-does-not-cover">What it does not cover</a></h2>
 <p>Personal mode keeps a layer apart from what the repository shares. It is not access
 control: the files are on the disk in plain sight. It is not a way around an
 organisation's rules about tools either; whether a tool may be used on a codebase is the
@@ -250,7 +250,7 @@ tracked directory keeps its own. A personal layer does not travel — not with a
 push or a stash — and it is not a source of committed projections, because a derive sees
 what the commit will. A tool that writes into the repository without calling the guard is
 not covered; the three writers this distribution ships are.</p>
-<h2 id="why-it-exists"><a class="zola-anchor" href="#why-it-exists" aria-label="Anchor link for: why-it-exists">Why it exists</a></h2>
+<h2 id="why-it-exists"><a class="zola-anchor" href="#why-it-exists">Why it exists</a></h2>
 <p>A team adopts a tool on evidence, and evidence comes from use. Before this, using the tool
 on real work meant changing files everyone shares, so a personal trial became a proposal
 before there was anything to propose. "I changed nothing you share" is a claim about other
@@ -258,7 +258,7 @@ people's work, and the hand-written exclude file that used to stand in for it wa
 by nothing. ADR 0145 decides it; rule <code>project.a-personal-layer-changes-nothing-shared</code>
 holds it.</p>
 </article>
-    <p class="mt-2 text-xs text-body-subtle">Detail rendered from <a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/claims/personal-layer-changes-nothing-shared.md" class="font-mono underline">docs/claims/personal-layer-changes-nothing-shared.md</a>.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading" id="chain">From the statement to the proof</h2>
+    <p class="mt-2 text-xs text-body-subtle">Detail rendered from <a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/claims/personal-layer-changes-nothing-shared.md" class="font-mono underline">docs/claims/personal-layer-changes-nothing-shared.md</a>.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading" id="chain">From the statement to the proof</h2>
     <ol class="mt-4 grid list-none gap-3 p-0 text-sm" data-claim-chain="personal-layer-changes-nothing-shared">
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
         <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">1 &middot; the public statement</p>
@@ -268,15 +268,15 @@ holds it.</p>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
         <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">2 &middot; the canonical claim</p>
         <p class="mt-1 mb-0 flex flex-wrap items-center gap-2"><code class="font-mono text-heading">personal-layer-changes-nothing-shared</code><span class="mj-badge mj-badge--guaranteed relative" data-status="guaranteed" data-status-kind="claim"><span aria-hidden="true">○</span><span class="sr-only">declared status: </span>guaranteed</span>
-<span class="text-body">in <a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/CLAIMS.yaml" class="font-mono text-fg-brand hover:underline">docs/CLAIMS.yaml</a></span></p>
-        <p class="mt-1 mb-0 min-w-0 break-all text-body">Defined in <a href="https://majordomus.dev/docs/install/" class="font-medium text-fg-brand hover:underline">read it on this site</a> · <a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/INSTALL.md" class="font-mono text-fg-brand hover:underline">docs/INSTALL.md</a></p>
+<span class="text-body">in <a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/CLAIMS.yaml" class="font-mono text-fg-brand hover:underline">docs/CLAIMS.yaml</a></span></p>
+        <p class="mt-1 mb-0 min-w-0 break-all text-body">Defined in <a href="https://majordomus.dev/docs/install/" class="font-medium text-fg-brand hover:underline">read it on this site</a> · <a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/INSTALL.md" class="font-mono text-fg-brand hover:underline">docs/INSTALL.md</a></p>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
         <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">3 &middot; the implementation</p>
-        <p class="mt-1 mb-0 min-w-0 break-all"><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/lib/common.sh" class="font-mono text-fg-brand hover:underline">lib/common.sh</a></p>
+        <p class="mt-1 mb-0 min-w-0 break-all"><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/lib/common.sh" class="font-mono text-fg-brand hover:underline">lib/common.sh</a></p>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
-        <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">4 &middot; the test and the scenarios</p><p class="mt-1 mb-0 min-w-0 break-all">Test: <a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/test/cases/2979_a_personal_layer_changes_nothing_shared.sh" class="font-mono text-fg-brand hover:underline">test/cases/2979_a_personal_layer_changes_nothing_shared.sh</a></p><p class="mt-1 mb-0 text-body">Executed in <a href="https://majordomus.dev/use-cases/use-the-tool-as-your-own-in-a-shared-repository/" class="font-medium text-fg-brand hover:underline">Use the tool as your own in a shared repository, and propose it to the team when it has made its case</a>.</p>
+        <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">4 &middot; the test and the scenarios</p><p class="mt-1 mb-0 min-w-0 break-all">Test: <a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/test/cases/2979_a_personal_layer_changes_nothing_shared.sh" class="font-mono text-fg-brand hover:underline">test/cases/2979_a_personal_layer_changes_nothing_shared.sh</a></p><p class="mt-1 mb-0 text-body">Executed in <a href="https://majordomus.dev/use-cases/use-the-tool-as-your-own-in-a-shared-repository/" class="font-medium text-fg-brand hover:underline">Use the tool as your own in a shared repository, and propose it to the team when it has made its case</a>.</p>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
         <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">5 &middot; the runs the committed ledger records</p>
@@ -380,16 +380,16 @@ holds it.</p>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

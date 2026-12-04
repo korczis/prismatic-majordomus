@@ -194,8 +194,8 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
   <div class="min-w-0"><div class="mb-6 flex min-w-0 flex-wrap items-center gap-2 text-sm">
       <code class="min-w-0 break-all font-mono text-heading">majordomus://adr/adr-0064</code><span class="mj-badge mj-badge--proposed relative" data-status="proposed"><span aria-hidden="true">!</span>proposed</span>
 <span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading">environment</span>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="64-a-declared-tool-has-a-version-and-a-mismatch-is-a-finding"><a class="zola-anchor" href="#64-a-declared-tool-has-a-version-and-a-mismatch-is-a-finding" aria-label="Anchor link for: 64-a-declared-tool-has-a-version-and-a-mismatch-is-a-finding">64. A declared tool has a version, and a mismatch is a finding</a></h2>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Anchor link for: context">Context</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="64-a-declared-tool-has-a-version-and-a-mismatch-is-a-finding"><a class="zola-anchor" href="#64-a-declared-tool-has-a-version-and-a-mismatch-is-a-finding">64. A declared tool has a version, and a mismatch is a finding</a></h2>
+<h3 id="context"><a class="zola-anchor" href="#context">Context</a></h3>
 <p><code>catharsis-as-a-service</code> pins the generator that builds it: <code>.zola-version</code> contains <code>0.23.6</code>, and
 <code>scripts/validate.sh</code> refuses to run any other version — deliberately, because a static site generator's
 output changes between patch releases and the repository's HTML validation is exact. On 2026-09-14 the
@@ -218,7 +218,7 @@ finding, and the one diagnostic that exists fires only when the binary is absent
 a house tool — has no way to declare it at all. <code>majordomus env</code> cannot see the pin that stops the
 build.</li>
 </ul>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Anchor link for: decision">Decision</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Decision</a></h3>
 <p><strong>A declared version that differs from the installed one is its own state.</strong> <code>ToolchainAvailability</code>
 gains <code>Mismatch { declared, installed }</code>, and <code>doctor</code> reports it as a finding, with the file that
 declared it and the version that answered.</p>
@@ -234,7 +234,7 @@ binaries, none of which it has or should have.</p>
 <p><strong>A mismatch is advisory, and only the repository's own gate may make it fatal.</strong> A pin sometimes
 deliberately lags a machine; the tool reports, the gate refuses. This is the same division as everywhere
 else: Majordomus says what is true, the repository decides what is fatal.</p>
-<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected" aria-label="Anchor link for: alternatives-rejected">Alternatives rejected</a></h3>
+<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected">Alternatives rejected</a></h3>
 <p><strong>Install the declared toolchain.</strong> It is the obvious next step and it is a different product. Downloading
 and executing binaries on a developer's machine requires a trust model this tool has deliberately avoided
 (<code>project.no-network-no-eval</code>), and every ecosystem already has a version manager that does it better.</p>
@@ -245,7 +245,7 @@ it too.</p>
 <p><strong>Treat a mismatch as <code>Missing</code>.</strong> It reads as a lie in the one place a person looks when the gate stops:
 the binary is there, on the PATH, answering. A diagnostic that misdescribes what it found is worse than
 no diagnostic.</p>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Anchor link for: consequences">Consequences</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Consequences</a></h3>
 <p><code>majordomus env</code> and <code>doctor</code> gain a finding class that will fire on machines that have been working fine,
 which is the intended effect and will be noisy once.</p>
 <p>The toolchain detector becomes partly data, which means a schema for it, and a repository that writes a
@@ -257,7 +257,7 @@ not — finds it by asking the tool that just told them the version is wrong.</p
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Where this comes from</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0064-a-declared-tool-has-a-version-and-a-mismatch-is-a-finding.md">.ai/repo/adrs/0064-a-declared-tool-has-a-version-and-a-mismatch-is-a-finding.md</a></dd>
+      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0064-a-declared-tool-has-a-version-and-a-mismatch-is-a-finding.md">.ai/repo/adrs/0064-a-declared-tool-has-a-version-and-a-mismatch-is-a-finding.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0064</dd>
       <dt class="text-body-subtle">also served as</dt><dd class="min-w-0 break-all font-mono text-heading">MCP resource <code>majordomus://adr/adr-0064</code> · <code>majordomus entity show adr/adr-0064</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0064</code></dd>
       <dt class="text-body-subtle">in the Cockpit</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0064</dd>
@@ -314,16 +314,16 @@ not — finds it by asking the tool that just told them the version is wrong.</p
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

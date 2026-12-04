@@ -209,12 +209,12 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">put_in_force</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/cs/adrs/adr-0216/">adr-0216</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="158-the-observatory-is-one-screen-of-the-ui-and-it-draws-only-what-was-observed"><a class="zola-anchor" href="#158-the-observatory-is-one-screen-of-the-ui-and-it-draws-only-what-was-observed" aria-label="Odkaz na kotvu: 158-the-observatory-is-one-screen-of-the-ui-and-it-draws-only-what-was-observed">158. Observatoř je jedna obrazovka UI a kreslí jen to, co bylo pozorováno</a></h2>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Odkaz na kotvu: context">Kontext</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="158-the-observatory-is-one-screen-of-the-ui-and-it-draws-only-what-was-observed"><a class="zola-anchor" href="#158-the-observatory-is-one-screen-of-the-ui-and-it-draws-only-what-was-observed">158. Observatoř je jedna obrazovka UI a kreslí jen to, co bylo pozorováno</a></h2>
+<h3 id="context"><a class="zola-anchor" href="#context">Kontext</a></h3>
 <p>Každá obrazovka <code>majordomus ui</code> je stránka řádků: čtení, jeho zdroj, odkaz. To je správný tvar pro člověka, který přišel něco rozhodnout, a špatný pro displej, u kterého nikdo nesedí. Vlastník si 2026-10-14 vyžádal ten druhý druh: okno do toho, jak repozitář a jeho mesh pracují, dost dobré, aby šlo nechat běžet na televizi, a svázané jednou větou nade všechny ostatní, „žádná vymyšlená provozní data, nikdy“. Žádost přišla jako specifikace osmi scén, directora, který je střídá, kiosk režimu, živého streamu, přehrávání zaznamenaných událostí a osmi přejímacích kontrol.</p>
 <p>Takový displej je místem, kde produkt nejčastěji začne lhát. Obraz, který nesmí nikdy vypadat prázdně, zve k částici pro peera, který tam není, a pulzu pro práci, kterou nikdo neudělal, a čtenář nepozná nakreslený fakt od nakreslené dekorace. Tento repozitář už totéž zakazuje v řádcích: <code>project.ui-derived-state</code> odmítá vymyšlenou hodnotu a chybějící hodnotu nakreslenou jako nulu nebo zdraví. Obraz potřebuje totéž odmítnutí vyslovené jeho vlastními slovy, před nakreslením první scény, ne po osmé.</p>
 <p>Je to také místo, kde začíná druhá aplikace. Kiosek, spořič obrazovky a interaktivní pohled jsou tři jména téže věci vidět s různým množstvím chrome a tři implementace by se rozešly do týdne.</p>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Odkaz na kotvu: decision">Rozhodnutí</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Rozhodnutí</a></h3>
 <ol>
 <li>
 <p><strong>Jedna obrazovka.</strong> Observatory je obrazovka <code>majordomus ui</code> jako každá jiná: modul pod <code>apps/majordomus-cli/src/ui/</code>, položka <code>SCREENS</code>, zdroje dotazované přes <code>source::ask_all</code>. Nepřidává schopnost, transport, úložiště ani službu. Fakt, který chce a který žádná schopnost nezodpoví, je schopnost k přidání kanonickou deklarací a do té doby scéna, která říká, že je nedostupný. Co se mu sděluje, místo aby se ptal, přichází po jednom živém kanálu, který server už má (bod 11, doplněno 2026-10-14); to je využití existujícího transportu, ne druhého.</p>
@@ -259,7 +259,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li><em>Dotazování je záloha, ne návrh.</em> Když je kanál odmítnut nebo chybí, stránka sleduje žurnál od svého kurzoru přes <code>observatory.events</code>, jako před tímto doplňkem, a její stav říká, že čte, a není jí to sdělováno.</li>
 </ul>
 <p>Tento bod rozhoduje o transportu a jeho kontraktu. Kód, který se přihlásí k žurnálu, a případ, který kontrakt drží, přijdou se změnou, jež je vybuduje.</p>
-<h3 id="what-is-delivered-with-this-decision-and-what-is-not"><a class="zola-anchor" href="#what-is-delivered-with-this-decision-and-what-is-not" aria-label="Odkaz na kotvu: what-is-delivered-with-this-decision-and-what-is-not">Co toto rozhodnutí přináší a co ne</a></h3>
+<h3 id="what-is-delivered-with-this-decision-and-what-is-not"><a class="zola-anchor" href="#what-is-delivered-with-this-decision-and-what-is-not">Co toto rozhodnutí přináší a co ne</a></h3>
 <p>Dodáno: obrazovka a její kioskový preset, dvě přesměrování, osm deklarací scén, projekce, řádky bez skriptu, skript, který kreslí a střídá dostupné scény a dotazuje vlastní stránku, a případ 3011, který drží body 2, 3, 5 a 7 na serveru i na publikovaném snapshotu.</p>
 <p>Nedodáno a zaznamenáno jako úkoly, ne nakresleno, jako by to bylo:</p>
 <ul>
@@ -267,13 +267,13 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li>vysílaný proud: rozhodnuto v bodě 11 a dosud nepostaveno. Od I2679 zobrazení sleduje žurnál od kurzoru přes <code>observatory.events</code> mezi načteními své stránky a dokud nepřistane změna, která staví bod 11, nic se na něj nevysílá;</li>
 <li>fyzická nástěnná obrazovka: každá snímková frekvence a snímek obrazovky pochází z headless Chromium na stroji, který uvádí jejich důkazy. Verdikty kontrol a jejich důkazy jsou v <code>.ai/repo/benchmarks/observatory/manifest.json</code> (I2680);</li>
 </ul>
-<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected" aria-label="Odkaz na kotvu: alternatives-rejected">Zamítnuté alternativy</a></h3>
+<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected">Zamítnuté alternativy</a></h3>
 <p><strong>Samostatná aplikace pro kiosek.</strong> Měla by vlastní datový model v rámci jednoho releasu a vlastní vady po dvou. Jedna obrazovka s předvolbou si nemůže odporovat.</p>
 <p><strong>Ukázková data tam, kde zdroj mlčí.</strong> Dělá lepší první dojem a odstraňuje jedinou vlastnost, pro kterou display existuje. Čtenář, který se dozví, že jedna částice byla vymyšlená, nemá důvod věřit ostatním.</p>
 <p><strong>Nové úložiště událostí nebo streamovací protokol pro displej.</strong> Mesh už vede uspořádaný deník s kurzory a UI už má jeden způsob, jak se zdroje zeptat. Displej není důvod vlastnit druhou kopii ani jednoho z nich.</p>
 <p><strong>Vlastní socket Observatory</strong> (zamítnuto 2026-10-14, s bodem 11). Opakoval by to, co už dělá <code>/events</code>, tedy kontrolu originu, omezení spojení, heartbeat, přehrání od kurzoru a <code>stream.lagged</code>, a obojí by se rozcházelo právě ve vlastnostech, na kterých čtenář živého displeje závisí.</p>
 <p><strong>Skrývání nedostupných scén.</strong> Scéna, která tiše zmizí, se čte jako produkt s menším počtem scén. Pojmenování s důvodem řekne čtenáři, co by repozitář musel spustit, aby se objevila.</p>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Odkaz na kotvu: consequences">Důsledky</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Důsledky</a></h3>
 <ul>
 <li>Veřejný web ukazuje v pohybu méně než osm scén a u každé další říká proč. To je cena bodu 5 a je přijata.</li>
 <li>Nová scéna je deklarace a model; zdrojem scény je schopnost, takže každý fakt na displeji lze také zjistit z příkazové řádky, API a MCP.</li>
@@ -284,7 +284,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Odkud to pochází</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0158-the-observatory-draws-only-what-was-observed.md">.ai/repo/adrs/0158-the-observatory-draws-only-what-was-observed.md</a></dd>
+      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0158-the-observatory-draws-only-what-was-observed.md">.ai/repo/adrs/0158-the-observatory-draws-only-what-was-observed.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0158</dd>
       <dt class="text-body-subtle">dostupné také jako</dt><dd class="min-w-0 break-all font-mono text-heading">Zdroj MCP <code>majordomus://adr/adr-0158</code> · <code>majordomus entity show adr/adr-0158</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0158</code></dd>
       <dt class="text-body-subtle">v Cockpitu</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0158</dd>
@@ -341,16 +341,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

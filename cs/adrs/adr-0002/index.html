@@ -195,11 +195,11 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">put_in_force</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/cs/adrs/adr-0038/">adr-0038</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="2-a-canonical-capability-registry-with-mcp-http-openapi-swagger-ui-the-cli-and-the-reference-as-projections"><a class="zola-anchor" href="#2-a-canonical-capability-registry-with-mcp-http-openapi-swagger-ui-the-cli-and-the-reference-as-projections" aria-label="Odkaz na kotvu pro: 2-a-canonical-capability-registry-with-mcp-http-openapi-swagger-ui-the-cli-and-the-reference-as-projections">2. Kanonický registr schopností, s MCP, HTTP, OpenAPI, Swagger UI, CLI a referencí jako projekcemi</a></h2>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="2-a-canonical-capability-registry-with-mcp-http-openapi-swagger-ui-the-cli-and-the-reference-as-projections"><a class="zola-anchor" href="#2-a-canonical-capability-registry-with-mcp-http-openapi-swagger-ui-the-cli-and-the-reference-as-projections">2. Kanonický registr schopností, s MCP, HTTP, OpenAPI, Swagger UI, CLI a referencí jako projekcemi</a></h2>
 <p>Rozšiřuje ADR 1.</p>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Odkaz na kotvu: context">Kontext</a></h3>
+<h3 id="context"><a class="zola-anchor" href="#context">Kontext</a></h3>
 <p>ADR 1 přidalo spustitelný soubor v Rustu s jedním příkazem, <code>mcp</code>, a ručně psanou tabulku čtyř nástrojů a výpis zdrojů v kódu MCP. Operátor požádal o tytéž schopnosti přes HTTP s dokumentem OpenAPI a Swagger UI, o introspekci z příkazové řádky a o generovanou referenční dokumentaci s jednou tvrdou invariantou: schopnost se definuje jednou a každé rozhraní se z této definice odvozuje, aby se žádná dvě rozhraní nemohla mlčky rozejít. Doktrína samotného repozitáře říká totéž o generovaných souborech (<code>project.derived-files-regenerated</code>) a o číslech v próze.</p>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Odkaz na kotvu: decision">Rozhodnutí</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Rozhodnutí</a></h3>
 <ul>
 <li><strong>Jeden model.</strong> <code>Capability</code> je typovaný deskriptor: kanonické id, druh (<code>query</code> nebo <code>resource</code>), název, popis, kanonická schémata vstupu a výstupu, původ, vystavení (nástroj a/nebo zdroj MCP, metoda a cesta HTTP, cesta CLI — každé výslovné, žádné odvozené), stabilita, štítky. Dotaz nese jednu typovanou obslužnou funkci; zdroj se čte.</li>
 <li><strong>Dva zdroje, jeden registr.</strong> Vestavěné spustitelné soubory se skládají výslovně v <code>capability/builtin.rs</code> přes <code>macro_rules!</code>, který jen vyplní deskriptor a obalí typovanou funkci; žádné procedurální makro, žádný linkerový registr, žádné generování kódu. Každý objekt indexu se stává schopností typu zdroj. Obojí se potkává v <code>CapabilityRegistry</code>, sestaveném na jednom místě (<code>app.rs</code>), které odmítá duplicitní id, duplicitní jména a URI MCP, duplicitní HTTP trasy, duplicitní cesty CLI, špatně utvořené expozice a spustitelnou expozici na plánované nebo nepodporované schopnosti, a jmenuje každou stranu.</li>
@@ -207,7 +207,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li><strong>Projekce.</strong> MCP (<code>mcp/surface.rs</code>), HTTP routy s vazbou GET dotazu a POST těla (<code>http/router.rs</code>), OpenAPI 3.1 s <code>operationId</code> = kanonické id a rozšířeními <code>x-majordomus-*</code> (<code>http/openapi.rs</code>), shell Swagger UI, který načítá <code>/openapi.json</code> a nic nevkládá (<code>http/swagger.rs</code>), příkazy <code>capabilities</code> dispatchované přes CLI expozici registru, <code>docs/generated/openapi.json</code> a <code>docs/generated/capabilities.md</code> z jednoho generátoru a <code>share/allow/*.txt</code> shell nástroje odvozené ze schémat. <code>majordomus generate --check</code> porovná každou commitnutou projekci s registrem a skončí s kódem 10, když je některá zastaralá.</li>
 <li><strong>HTTP je loopback a jen pro čtení.</strong> <code>serve</code> se váže na 127.0.0.1, pokud není řečeno jinak, nemá autentizaci, protože nevystavuje nic, co už není na disku pro téhož uživatele, a žije tak dlouho jako jeho stdin, je-li to roura.</li>
 </ul>
-<h3 id="invariants"><a class="zola-anchor" href="#invariants" aria-label="Odkaz na kotvu pro: invariants">Invarianty</a></h3>
+<h3 id="invariants"><a class="zola-anchor" href="#invariants">Invarianty</a></h3>
 <ol>
 <li>Kanonická id jsou jedinečná napříč oběma zdroji.</li>
 <li>Žádná projekce nenese položku, kterou registr nedrží, a žádné nechybí položka, kterou registr pro ni deklaruje (<code>tests/projections.rs</code>).</li>
@@ -217,7 +217,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li>Projekce nemůže předefinovat sémantiku schopnosti: MCP a HTTP volají tentýž handler (<code>tests/http_serve.rs</code>, parita napříč protokoly).</li>
 <li>Plánovaná schopnost může být uvedena, ale nikdy není spustitelná přes žádnou projekci.</li>
 </ol>
-<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected" aria-label="Odkaz na kotvu: alternatives-rejected">Zamítnuté alternativy</a></h3>
+<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected">Zamítnuté alternativy</a></h3>
 <ul>
 <li><strong>OpenAPI jako zdroj pravdy.</strong> Nedokáže vyjádřit zdroje MCP, cesty CLI ani deklarativní vrstvu a udělalo by z formátu dokumentace vlastníka chování.</li>
 <li><strong>MCP jako zdroj pravdy.</strong> Stejná námitka z druhé strany; a MCP nemá pojem routy.</li>
@@ -227,15 +227,15 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li><strong>Procedurální makra nebo registrace v čase linkování</strong> (<code>inventory</code>, <code>linkme</code>): skladba by přestala být čitelná v jednom souboru.</li>
 <li><strong>Povolené seznamy regulárních výrazů jako kontrakt</strong> pro deklarativní druhy: netypované, nestandardní a repozitář je nemůže rozšířit, aniž by kód naučil nový seznam.</li>
 </ul>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Odkaz na kotvu: consequences">Důsledky</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Důsledky</a></h3>
 <p>Registr, gramatika id, schéma URI, názvy nástrojů, cesty tras, diagnostické kódy a dva soubory schémat se stávají povrchy kompatibility. Vrstvu nyní čtou dva spustitelné soubory a seznamy povolených položek shell nástroje se generují ze schémat, takže schémata jsou kontrakt a seznamy projekce; shell nástroj se nemění. Seznam „Intentionally Absent“ repozitáře dál odmítá démony a registry pracovníků; tento registr indexuje vlastní povrch nástroje a nic jiného.</p>
-<h3 id="testing-strategy"><a class="zola-anchor" href="#testing-strategy" aria-label="Odkaz na kotvu pro: testing-strategy">Strategie testování</a></h3>
+<h3 id="testing-strategy"><a class="zola-anchor" href="#testing-strategy">Strategie testování</a></h3>
 <p>Nejdřív black-box: zkompilovaný binární soubor se spouští pro CLI, MCP přes roury, HTTP přes loopback socket a <code>generate --check</code>; invarianty registru a šíření změny v jednom deskriptoru do každé projekce jsou knihovní testy nad fixture registry; <code>test/cases/76_capabilities_projections.sh</code> přečte jednu schopnost zpět přes každé rozhraní z repozitáře, který zapsal <code>init</code> shell nástroje. CI spouští <code>cargo fmt --check</code>, <code>clippy -D warnings</code>, <code>cargo test</code> s doctesty, <code>cargo doc</code> s varováními jako chybami, <code>generate --check</code>, <code>capabilities validate</code> a práh pokrytí řádků.</p>
 </article>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Odkud to pochází</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0002-canonical-capability-registry.md">.ai/repo/adrs/0002-canonical-capability-registry.md</a></dd>
+      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0002-canonical-capability-registry.md">.ai/repo/adrs/0002-canonical-capability-registry.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0002</dd>
       <dt class="text-body-subtle">dostupné také jako</dt><dd class="min-w-0 break-all font-mono text-heading">Zdroj MCP <code>majordomus://adr/adr-0002</code> · <code>majordomus entity show adr/adr-0002</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0002</code></dd>
       <dt class="text-body-subtle">v Cockpitu</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0002</dd>
@@ -292,16 +292,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

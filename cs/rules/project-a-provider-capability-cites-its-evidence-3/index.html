@@ -198,7 +198,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">put_in_force</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/cs/adrs/adr-0103/">adr-0103</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="what-changed-in-version-3-and-why"><a class="zola-anchor" href="#what-changed-in-version-3-and-why" aria-label="Anchor link for: what-changed-in-version-3-and-why">Co se změnilo ve verzi 3 a proč</a></h2>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="what-changed-in-version-3-and-why"><a class="zola-anchor" href="#what-changed-in-version-3-and-why">Co se změnilo ve verzi 3 a proč</a></h2>
 <p>Version 2 declared three capabilities. ADR 0213 observes what every session consumed through
 each provider's own official seam, and the intent every-sessions-usage-is-observed needs to
 know, per provider, which seam there is before anything can receive from it (I3287). Which
@@ -210,7 +210,7 @@ citation rather than claimed: Codex's own OpenTelemetry export is the first such
 <code>scripts/provider-evidence-check</code> and <code>majordomus product validate</code> refuse an uncited or
 malformed list, <code>lifecycle providers</code> and <code>docs/generated/providers.md</code> show it, and
 <code>test/cases/3287_a_provider_declares_its_usage_seam.sh</code> holds the gate to its negatives.</p>
-<h2 id="what-changed-in-version-2-and-why"><a class="zola-anchor" href="#what-changed-in-version-2-and-why" aria-label="Odkaz na kotvu: what-changed-in-version-2-and-why">Co se změnilo ve verzi 2 a proč</a></h2>
+<h2 id="what-changed-in-version-2-and-why"><a class="zola-anchor" href="#what-changed-in-version-2-and-why">Co se změnilo ve verzi 2 a proč</a></h2>
 <p>Version 1 declared two capabilities. On 2026-10-21 the owner asked for the Claude, browser
 extension and browser integration to work by itself, be described and be enforced, and a
 session found that the one path that drives a page and the live mesh in one session — Claude
@@ -222,13 +222,13 @@ citation, not a paragraph in a document. A bridge also names its native messagin
 which is how preflight sees that a machine has it, and the step a person takes to install
 it, which is what preflight says when it does not: a project cannot turn the bridge on, so
 naming the step is the whole of what the repository can do (I3829).</p>
-<h2 id="rationale"><a class="zola-anchor" href="#rationale" aria-label="Odkaz na kotvu: rationale">Zdůvodnění</a></h2>
+<h2 id="rationale"><a class="zola-anchor" href="#rationale">Zdůvodnění</a></h2>
 <p>Nástroj, který říká, co umí produkt někoho jiného, činí tvrzení o třetí straně, a tento repozitář jich udělal dvě špatně najednou.</p>
 <p><code>majordomus capture status</code> procházelo poskytovatele po řádcích interní shellové tabulky. Ta tabulka měla jeden řádek. <code>share/providers.yaml</code> deklaruje šest poskytovatelů, takže pět z nich nebylo hlášeno jako nepodporovaných — nebylo hlášeno vůbec — a vlastní slovo slovníku pro ně, <code>unsupported</code>, bylo nedosažitelné pro každého poskytovatele, kterého šlo pojmenovat. Čtenář, který se ptal, zda Codex zde umí zachytávat prompty, dostal ticho a ticho se čte jako ne.</p>
 <p>Mlčení bylo navíc zastaralé. Komentář nad tou tabulkou uváděl, že provider, který v ní chybí, „nemá zdokumentovanou událost, která předá prompt osoby příkazu před spuštěním modelu“. Do 2026-09-11 vydaly Codex CLI i Gemini CLI kompletní systémy hooků — <code>SessionStart</code>, <code>SessionEnd</code>, událost před zhuštěním kontextu a hook promptu, který se spustí před modelem — a tento nástroj dál vynecháním naznačoval, že žádné nemají.</p>
 <p>Obě selhání mají jednu příčinu: deklarace neměla kam zapsat, <em>odkud odpověď pochází</em>. Schopnost tvrzená bez citace nelze proti světu zkontrolovat, takže ji nic nekontroluje a tiše hnije tím směrem, kterým se svět pohnul. Schopnost, která nese svou citaci, může kdokoli znovu ověřit za minutu a buňku, kterou nikdo nemůže citovat, by nikdo neměl psát.</p>
 <p>Druhá polovina pravidla je obyčejný argument projekce, který toto repozitář uplatňuje všude jinde. Jedna deklarace, každý povrch čtenářem: příkazová řádka, trasa HTTP, nástroj a zdroj MCP, vygenerované dokumenty a web. Provider přidaný úpravou šesti povrchů je provider, o kterém se šest povrchů nakonec rozejde.</p>
-<h2 id="required-behaviour"><a class="zola-anchor" href="#required-behaviour" aria-label="Odkaz na kotvu: required-behaviour">Požadované chování</a></h2>
+<h2 id="required-behaviour"><a class="zola-anchor" href="#required-behaviour">Požadované chování</a></h2>
 <p><code>share/providers.yaml</code> is the one declaration. Each provider entry carries an <code>offers:</code>
 block with six keys, and a bridge two more:</p>
 <ul>
@@ -252,13 +252,13 @@ finding, never a failure, because the step is the person's and not the repositor
 <p>Slovo mimo oba slovníky selže při čtení celého souboru a pojmenuje se. Nikdy se nepovažuje za <code>none</code>.</p>
 <p>Každý povrch, který hlásí, co provider umí, je projekcí této deklarace a nedrží o tom žádný druhý výklad. Každý povrch, který providery vyjmenovává, vyjmenovává <strong>všechny</strong>: provider, který deklarace jmenuje, je hlášen se svým stavem, nikdy vynechán proto, že je ve stavu, který hlásič shledá nezajímavým.</p>
 <p>Schopnost není zapojení a nikdy se tak nehlásí. Co provider umí, pochází z této deklarace; co s tím tento repozitář udělal, se počítá ze stromu; a provider, který dokumentuje událost, pro kterou tato distribuce nedodává adaptér, je <code>unadapted</code> — mezera v nástroji, jmenovaná jako taková — nikdy <code>unsupported</code>, což je tvrzení o providerovi.</p>
-<h2 id="failure-behaviour"><a class="zola-anchor" href="#failure-behaviour" aria-label="Odkaz na kotvu: failure-behaviour">Chování při selhání</a></h2>
+<h2 id="failure-behaviour"><a class="zola-anchor" href="#failure-behaviour">Chování při selhání</a></h2>
 <p><code>scripts/provider-evidence-check</code> exits non-zero naming each provider, each aspect and each
 reason: a missing <code>offers</code> block, an empty citation, a value outside the vocabulary, a bridge
 without its host or its setup step, or a
 provider the declaration names that <code>majordomus capture status</code> does not report. The
 repository's CI runs it as a gate; it is not advisory.</p>
-<h2 id="verification"><a class="zola-anchor" href="#verification" aria-label="Odkaz na kotvu: verification">Ověření</a></h2>
+<h2 id="verification"><a class="zola-anchor" href="#verification">Ověření</a></h2>
 <p><code>scripts/provider-evidence-check</code> over the committed tree, run by CI.
 <code>test/cases/200_generic_mcp_episode.sh</code> proves that <code>capture status</code> reports every declared
 provider with its capability and its evidence, that a provider with no adapter is
@@ -274,7 +274,7 @@ negative.</p>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Odkud to pochází</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/rules/project/a-provider-capability-cites-its-evidence.v3.md">.ai/repo/rules/project/a-provider-capability-cites-its-evidence.v3.md</a></dd>
+      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/rules/project/a-provider-capability-cites-its-evidence.v3.md">.ai/repo/rules/project/a-provider-capability-cites-its-evidence.v3.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">project.a-provider-capability-cites-its-evidence@3</dd>
       <dt class="text-body-subtle">dostupné také jako</dt><dd class="min-w-0 break-all font-mono text-heading">Zdroj MCP <code>majordomus://rule/project.a-provider-capability-cites-its-evidence@3</code> · <code>majordomus entity show rule/project-a-provider-capability-cites-its-evidence-3</code> · <code>GET /api/v1/entity?uri=majordomus://rule/project.a-provider-capability-cites-its-evidence@3</code></dd>
       <dt class="text-body-subtle">v Cockpitu</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/rule/project-a-provider-capability-cites-its-evidence-3</dd>
@@ -331,16 +331,16 @@ negative.</p>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

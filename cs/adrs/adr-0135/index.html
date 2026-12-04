@@ -209,15 +209,15 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">put_in_force</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/cs/adrs/adr-0215/">adr-0215</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="135-majordomus-ui-is-the-primary-surface-and-the-cockpit-is-the-technical-layer-beneath-it"><a class="zola-anchor" href="#135-majordomus-ui-is-the-primary-surface-and-the-cockpit-is-the-technical-layer-beneath-it" aria-label="Odkaz na kotvu: 135-majordomus-ui-is-the-primary-surface-and-the-cockpit-is-the-technical-layer-beneath-it">135. <code>majordomus ui</code> je primární povrch a Cockpit je technická vrstva pod ním</a></h2>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Odkaz na kotvu: context">Kontext</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="135-majordomus-ui-is-the-primary-surface-and-the-cockpit-is-the-technical-layer-beneath-it"><a class="zola-anchor" href="#135-majordomus-ui-is-the-primary-surface-and-the-cockpit-is-the-technical-layer-beneath-it">135. <code>majordomus ui</code> je primární povrch a Cockpit je technická vrstva pod ním</a></h2>
+<h3 id="context"><a class="zola-anchor" href="#context">Kontext</a></h3>
 <p>Prohlížečové povrchy tohoto repozitáře používají dva druhy čtenářů.</p>
 <ul>
 <li><strong>Jedna otázka se ptá, jak stojí dodávka.</strong> Co je ve frontě pull requestů a proč, které milníky jsou blokované, který release je živý, kteří workeři jsou v mesh, jaké důkazy platí a co říká dokumentace. To je otázka na vysoké úrovni, kladená ve slovníku samotného projektu lidmi, kteří nečtou registr.</li>
 <li><strong>Druhý se ptá, co je registr.</strong> Které schopnosti, objekty, grafy, trasy a schémata existují a jak je každé promítáno. Cockpit na to dnes odpovídá, jako vykreslený registr (ADR 0012): je to nízkoúrovňový, technický povrch.</li>
 </ul>
 <p>Zadání vlastníka se uchovávají doslovně pod <code>campaigns/</code> (sjednocený balíček se skutečnými daty <code>campaigns/majordomus-ui-unified-real-data-v2-20261011/</code> a jeho nástupce <code>campaigns/majordomus-ui-complete-opus-fable-v3-20261011/</code>). Dřívější balíčky vlastníka (ui-implementation v1.1, ui-ux-dx) pojmenovaly první povrch <code>majordomus ui</code>, primární řídicí rovinu pro lidi. Prompt I2231 říkal, že volba mezi „přizpůsobeným Cockpitem“ a „samostatným povrchem“ se má zaznamenat, ne udělat v launcheru. Sjednocený balíček vlastníka se skutečnými daty z 2026-10-11 přináší jedenáct konceptů obrazovek (dashboard, odvodnění PR, úkoly a pull requesty, přehled plánu rozvoje a detail, mesh, CI/CD, schopnosti, důkazy, dokumentace). Téhož dne vlastník volbu rozhodl prostými slovy: „it is <code>majordomus ui</code> primary, not cockpit (low level)“.</p>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Odkaz na kotvu: decision">Rozhodnutí</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Rozhodnutí</a></h3>
 <ul>
 <li>
 <p><strong><code>majordomus ui</code> je samostatný povrch, a to primární.</strong> Má vlastní mount na sdíleném serveru, vlastní shell a vlastní navigaci, psanou slovníkem dodávky (Dashboard, Issues &amp; PRs, PR Drain, Roadmap, Mesh, CI/CD, Capabilities, Evidence, Documentation). Sem člověka posílá <code>majordomus ui</code> a domovská stránka serveru jako první.</p>
@@ -250,21 +250,21 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <p><strong><code>majordomus ui</code> příkaz</strong> zajistí sdílený server a otevře dashboard UI (I2231). Nepřidává žádný server ani režim.</p>
 </li>
 </ul>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Odkaz na kotvu: consequences">Důsledky</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Důsledky</a></h3>
 <ul>
 <li>I2231 (plánováno v PR #863, <code>chore/the-owner-packs-are-planned</code>) říká, že <code>majordomus ui</code> „opens this checkout's Cockpit“. Jeho název, cíl, požadovaný stav i kritéria přijetí se mění na „opens the UI's dashboard“. <code>ui status</code> a <code>ui stop</code> zůstávají <code>serve status</code> a <code>serve stop</code> pod jiným jménem a stále neexistuje druhý server.</li>
 <li>Vysokoúrovňové obrazovky jsou nové routes a nová navigace pod mountem UI. Seznam oblastí Cockpitu, jeho stránky a jejich testy se pro jejich hostování nepřetvářejí.</li>
 <li>Shell UI musí fungovat od první obrazovky na každé deklarované šířce. Práce na mobilní navigaci z #858 se znovu použije tam, kde je její mechanika obecná, ne tím, že se z UI udělá sekce Cockpitu.</li>
 <li><code>docs/COCKPIT.md</code> popisuje technickou vrstvu. Nová sekce <code>docs/UI.md</code> nebo vlastní dokument popisuje primární rozhraní. Web a domovská stránka serveru prezentují nejprve UI.</li>
 </ul>
-<h3 id="status"><a class="zola-anchor" href="#status" aria-label="Odkaz na kotvu pro: status">Stav</a></h3>
+<h3 id="status"><a class="zola-anchor" href="#status">Stav</a></h3>
 <p>Navrženo relací d3 dne 2026-10-11 na slova vlastníka. Přijato vlastníkem 2026-10-12, dotázán v relaci p12 poté, co UI přistálo ve v0.21.0 (#940, #948, #952, #955, #957-#963): „Ano, přijmout obojí“ — toto rozhodnutí a funkci <code>ui</code> jako stabilní.</p>
 <p>I2231 žilo jen na uzavřeném PR #863 a na master se nikdy nedostalo. Příkaz <code>majordomus ui</code>, který popisuje první důsledek, je místo toho naplánován jako I2484.</p>
 </article>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Odkud to pochází</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0135-majordomus-ui-is-the-primary-surface.md">.ai/repo/adrs/0135-majordomus-ui-is-the-primary-surface.md</a></dd>
+      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0135-majordomus-ui-is-the-primary-surface.md">.ai/repo/adrs/0135-majordomus-ui-is-the-primary-surface.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0135</dd>
       <dt class="text-body-subtle">dostupné také jako</dt><dd class="min-w-0 break-all font-mono text-heading">Zdroj MCP <code>majordomus://adr/adr-0135</code> · <code>majordomus entity show adr/adr-0135</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0135</code></dd>
       <dt class="text-body-subtle">v Cockpitu</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0135</dd>
@@ -321,16 +321,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

@@ -212,8 +212,8 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">put_in_force</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/cs/adrs/adr-0209/">adr-0209</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="89-an-interface-shows-only-what-is-derived-and-unknown-is-never-drawn-as-healthy"><a class="zola-anchor" href="#89-an-interface-shows-only-what-is-derived-and-unknown-is-never-drawn-as-healthy" aria-label="Odkaz na kotvu: 89-an-interface-shows-only-what-is-derived-and-unknown-is-never-drawn-as-healthy">89. Rozhraní ukazuje jen to, co je odvozeno, a unknown se nikdy nekreslí jako zdravé</a></h2>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Odkaz na kotvu: context">Kontext</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="89-an-interface-shows-only-what-is-derived-and-unknown-is-never-drawn-as-healthy"><a class="zola-anchor" href="#89-an-interface-shows-only-what-is-derived-and-unknown-is-never-drawn-as-healthy">89. Rozhraní ukazuje jen to, co je odvozeno, a unknown se nikdy nekreslí jako zdravé</a></h2>
+<h3 id="context"><a class="zola-anchor" href="#context">Kontext</a></h3>
 <p>Dne 2026-09-29 dva auditní průchody jen pro čtení, jeden Cockpitu a jeden veřejného webu, klasifikovaly každý fakt a seznam, které obě rozhraní ukazují. Každý fakt byl zařazen jako odvozený, odvozený bez původu, napevno zapsaný, mock, duplicitní inventář nebo optimistická výchozí hodnota. Dobrá zpráva přišla první: ADR 0012 a kontrola <code>cockpit-projection</code> činí z Cockpitu skutečnou projekci. Žádná stránka nečte index a nic není mockované. Zbyla tenká vrstva, kterou každé stávající pravidlo minulo:</p>
 <ul>
 <li><strong>Stav rozhodnutý literálem.</strong> „Attached clients“ v <code>health.report</code> je <code>status: HealthStatus::Ok</code> a nemůže být nic jiného. Jeho počet zahrnuje peery, kteří jsou pryč, zatímco karta preflight na téže stránce říká, že tři z nich jsou pryč.</li>
@@ -246,9 +246,9 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <tr><td><code>project.entry-reports-only-evidence</code> (případ 358, tests/preflight.rs)</td><td>4 a 5, typované, pro kartu preflight</td><td>každý jiný verdikt</td></tr>
 </tbody></table>
 </div>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Odkaz na kotvu: decision">Rozhodnutí</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Rozhodnutí</a></h3>
 <p>UI-DERIVED-STATE se stává jedním blokujícím pravidlem projektu, <code>project.ui-derived-state</code>, jehož sedm podpravidel je sedm invariantů vlastníka. Stávající mechanismy zůstávají, kde jsou, a pravidlo je pojmenovává jako své části. Co toto ADR přidává, je výrok a kontrola, která drží části, které řádkový sken vidí.</p>
-<h4 id="the-gate-is-a-widening-not-a-new-unit"><a class="zola-anchor" href="#the-gate-is-a-widening-not-a-new-unit" aria-label="Odkaz na kotvu pro: the-gate-is-a-widening-not-a-new-unit">Kontrola je rozšíření, ne nová jednotka</a></h4>
+<h4 id="the-gate-is-a-widening-not-a-new-unit"><a class="zola-anchor" href="#the-gate-is-a-widening-not-a-new-unit">Kontrola je rozšíření, ne nová jednotka</a></h4>
 <p>Kontrola <code>ui-integrity</code> je <code>scripts/ci/cockpit-projection-check --ui-integrity</code>. Běží v jobu <code>structure</code> v každém plánu, jako <code>cockpit-projection</code>. Rozšiřuje stávající kontrolor místo přidání shellové jednotky, protože ADR 0069 nechává shell jen zmenšovat. Její první polovina je stejná otázka, kterou tento kontrolor klade, položená ke třem dalším polím kontextu, a ostatní kontroly jsou stejný druh levného, deterministického skenu řádek. Polovina indexu zůstává pod <code>cockpit-projection</code> beze změny. Přesun obou do typované schopnosti subsystému kvality crate je migrace, kterou už jmenuje inventární záznam kontrolora.</p>
 <p>Jeho první kontroly:</p>
 <ul>
@@ -258,7 +258,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li><strong>count-default</strong> (invariant 5). V <code>pages.rs</code>, <code>unwrap_or(0)</code> nebo <code>unwrap_or_default()</code> na řetězci, který čte číslo JSON, se odmítne. Chybějící počet je neznámý, ne nula.</li>
 </ul>
 <p>Místo, které je správně tak, jak je napsáno, říká proč v komentáři <code>// ui-integrity: &lt;reason&gt;</code> na svém řádku nebo přímo nad ním. Důvod se čte při revizi a prázdný není žádnou výjimkou. Kontrola registru v <code>health.rs</code> je očekávaným prvním uživatelem: registr, který se nesestaví, zastaví proces dřív, než se naváže jakýkoli přenos.</p>
-<h4 id="a-ratchet-over-what-master-holds"><a class="zola-anchor" href="#a-ratchet-over-what-master-holds" aria-label="Odkaz na kotvu pro: a-ratchet-over-what-master-holds">Ratchet nad tím, co drží master</a></h4>
+<h4 id="a-ratchet-over-what-master-holds"><a class="zola-anchor" href="#a-ratchet-over-what-master-holds">Ratchet nad tím, co drží master</a></h4>
 <p>Na masteru u <code>e2c5ab3d44</code> najde kontrola třináct nálezů. Drží je <code>.ai/repo/ui-integrity-baseline.txt</code>, které zapisuje <code>--write-baseline</code> a nikdo je neupravuje ručně. Řádek základny je kontrola, soubor a subjekt (funkce, id kontroly, varianta enumu, zdrojový text), nikdy číslo řádku, takže úprava nad nálezem jeho klíč nepřesune. Nález, který základna drží, je dluh a projde. Ten, který nedrží, selže. Řádek, kterému už nic neodpovídá, se hlásí jako zaplacený a nesele, takže změna, která nález opraví, přistane bez druhé úpravy tohoto souboru a příští <code>--write-baseline</code> ho zahodí. <code>--strict</code> základnu ignoruje a je koncovým stavem.</p>
 <p>Řádky základní hodnoty a kdo je platí:</p>
 <ul>
@@ -278,7 +278,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li><strong>#656</strong> (<code>fix/the-cockpit-says-only-what-it-knows</code>): doslovné stavy, doslovné počty a optimistické výchozí hodnoty Cockpitu se stanou odvozenými nebo neznámými (invarianty 2, 3 a 5).</li>
 <li><strong>#657</strong> (<code>feature/every-answer-says-when-it-was-observed</code>): odpovědi repozitáře nesou, kdy byly pozorovány, a statistika jmenuje schopnost, na kterou se ptala (invarianty 4 a 6).</li>
 </ul>
-<h4 id="what-this-adr-does-not-add"><a class="zola-anchor" href="#what-this-adr-does-not-add" aria-label="Odkaz na kotvu pro: what-this-adr-does-not-add">Co toto ADR nepřidává</a></h4>
+<h4 id="what-this-adr-does-not-add"><a class="zola-anchor" href="#what-this-adr-does-not-add">Co toto ADR nepřidává</a></h4>
 <p>Nepřeimplementovává <code>homepage-check</code>, které rozšiřuje #655. Nepíše sweep s injekcí chyb. Obojí jsou navazující kroky:</p>
 <ul>
 <li><strong>Injekce chyb</strong> (invariant 5): spustit každou trasu Cockpitu s každou schopností, kterou si vyžádá, vynuceně selhávající, a ověřit, že se nevykreslí žádný odznak ok ani healthy a žádné číslo.</li>
@@ -288,7 +288,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li><strong>Obálka <code>Observed&lt;T&gt;</code></strong> (invariant 6), stavící na #657, aby čerstvost byla typovaná tak, jako preflight otypoval důkazy.</li>
 <li><strong>Migrace</strong> <code>cockpit-projection-check</code> do typované schopnosti.</li>
 </ul>
-<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected" aria-label="Odkaz na kotvu: alternatives-rejected">Zamítnuté alternativy</a></h3>
+<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected">Zamítnuté alternativy</a></h3>
 <ul>
 <li><strong>Ručně udržovaný allow-list faktů.</strong> Jedna možnost byla vypsat každý fakt, který rozhraní smí ukázat, s jeho zdrojem, a stránky proti seznamu kontrolovat. Takový seznam by byl třetím inventářem toho, co už deklaruje registr, produktový model a generované dokumenty, a rozjel by se na první stránce, kterou do něj nikdo nepřidal. To je invariant 3 porušený mechanismem, který ho měl vynucovat. Allow-list kontroly má opačný tvar: jmenuje těch několik míst, která smějí číst zdroj přímo, a každé místo nese svůj důvod.</li>
 <li><strong>Jen review.</strong> <code>no-counts-in-prose</code> se vynucuje review a audity našly, co review propustilo: literál <code>Ok</code> a literál <code>0</code> seděly v přezkoumaném kódu. ADR 0048 činí „gated“ režimem pro pravidlo, které program dokáže zkontrolovat. Čtyři z těchto podpravidel lze zkontrolovat levně, takže pravidlo je gated.</li>
@@ -297,7 +297,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li><strong>Nová typovaná schopnost hned teď.</strong> Je to správný cílový stav (ADR 0069), ale přidává položku registru, projekce a build cratu ke kontrole struktury, která jako sken stojí dvacetinu sekundy. Rozšíření drží kontrolu dnes levnou a migrace je pojmenované navazující.</li>
 <li><strong>Lint syntaktického stromu nad crate.</strong> Přesnější než prohledávání řádků, ale vyžaduje parser crate v structure jobu. Každá zde psaná kontrola je napsána tak, aby stačilo rozložení rustfmt, a případ 547 připíná tvary, které musí vidět.</li>
 </ul>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Odkaz na kotvu: consequences">Důsledky</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Důsledky</a></h3>
 <ul>
 <li>Jedno pravidlo uvádí invariant a každý existující mechanismus je jmenován jako jedna z jeho částí. Čtenář se ptající „je tento fakt UI povolen“ má jedno místo, kam se podívat.</li>
 <li>Nový literál <code>HealthStatus::Ok</code>, nový zdravý <code>#[default]</code>, nový počet nula-za-nepřítomné nebo nové přímé čtení registru na stránce selže ve strukturálním jobu, v každém plánu, se souborem, řádkem a nápravou.</li>
@@ -309,7 +309,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Odkud to pochází</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0089-an-interface-shows-only-what-is-derived-and-unknown-is-never-healthy.md">.ai/repo/adrs/0089-an-interface-shows-only-what-is-derived-and-unknown-is-never-healthy.md</a></dd>
+      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0089-an-interface-shows-only-what-is-derived-and-unknown-is-never-healthy.md">.ai/repo/adrs/0089-an-interface-shows-only-what-is-derived-and-unknown-is-never-healthy.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0089</dd>
       <dt class="text-body-subtle">dostupné také jako</dt><dd class="min-w-0 break-all font-mono text-heading">Zdroj MCP <code>majordomus://adr/adr-0089</code> · <code>majordomus entity show adr/adr-0089</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0089</code></dd>
       <dt class="text-body-subtle">v Cockpitu</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0089</dd>
@@ -366,16 +366,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

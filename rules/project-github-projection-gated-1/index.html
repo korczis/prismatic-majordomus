@@ -210,7 +210,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">depends_on</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/rules/project-the-projection-is-applied-at-landing-2/">project.the-projection-is-applied-at-landing@2</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="rationale"><a class="zola-anchor" href="#rationale" aria-label="Anchor link for: rationale">Rationale</a></h2>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="rationale"><a class="zola-anchor" href="#rationale">Rationale</a></h2>
 <p><code>scripts/github-sync --check</code> has exited 11 on drift since the day it was written. Nothing
 ever called it.</p>
 <p><code>scripts/ci/core-check</code> ran the adapter's <code>--plan</code> and <code>--render</code>, which prove that a
@@ -226,7 +226,7 @@ was the surface that still agreed, which is precisely why nobody noticed for fiv
 <p>This is the repository's own stated failure mode — a claim whose evidence is a script that
 exists rather than a gate that runs — applied to the one subsystem whose entire purpose is
 to stop two records of the same work from disagreeing.</p>
-<h2 id="amended-in-place-2026-10-10"><a class="zola-anchor" href="#amended-in-place-2026-10-10" aria-label="Anchor link for: amended-in-place-2026-10-10">Amended in place, 2026-10-10</a></h2>
+<h2 id="amended-in-place-2026-10-10"><a class="zola-anchor" href="#amended-in-place-2026-10-10">Amended in place, 2026-10-10</a></h2>
 <p>Until this amendment the rule refused <code>behind</code>, <code>state</code>, <code>milestone</code> and <code>closed</code> on every
 run, whatever the run was of. The adapter projects only the trunk and nothing applies it
 automatically, so a pull request that edits a projected record was refused for the one
@@ -238,7 +238,7 @@ and bounds it on both sides; nothing else the rule refused is refused less.</p>
 (#831, <code>project.a-failed-read-is-not-an-empty-answer</code>) depends on this one <code>@1</code>, and a
 dependency that does not resolve stops the whole set from applying. A version 2 carrying
 this text follows once that pull request is on the trunk.</p>
-<h2 id="amended-in-place-2026-10-12"><a class="zola-anchor" href="#amended-in-place-2026-10-12" aria-label="Anchor link for: amended-in-place-2026-10-12">Amended in place, 2026-10-12</a></h2>
+<h2 id="amended-in-place-2026-10-12"><a class="zola-anchor" href="#amended-in-place-2026-10-12">Amended in place, 2026-10-12</a></h2>
 <p>Until this amendment the last line of the required behaviour read "Applying the projection
 stays a deliberate human act. CI proves agreement; it does not create issues." On 2026-10-12
 the window passed with I2460 to I2478 behind, because the person whose act it was had gone on
@@ -247,7 +247,7 @@ owner ordered the apply to follow the landing. The line now names the rule that 
 applies, <code>project.the-projection-is-applied-at-landing@2</code>; nothing this rule refuses is
 refused less, and the window still bounds how late the trunk may be. Amended in version 1
 for the reason the amendment above gives.</p>
-<h2 id="required-behaviour"><a class="zola-anchor" href="#required-behaviour" aria-label="Anchor link for: required-behaviour">Required behaviour</a></h2>
+<h2 id="required-behaviour"><a class="zola-anchor" href="#required-behaviour">Required behaviour</a></h2>
 <ul>
 <li>A gate reads the remote and fails on drift. It runs on every change that can move the
 canonical model or the adapter, which the CI model selects by path class, not by
@@ -259,7 +259,7 @@ first run and have no tolerance: <code>behind</code>, <code>edited</code>, <code
 states, the four an apply writes (<code>behind</code>, <code>state</code>, <code>milestone</code>, <code>closed</code>) are pending,
 reported and not refused, for the records a head changed since its merge base with the
 branch it merges into, and on the trunk for the records that changed in a landing
-younger than the window declared in <a rel="external" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/ci/github.yaml"><code>.ai/repo/ci/github.yaml</code></a>. A
+younger than the window declared in <a rel="external" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/ci/github.yaml"><code>.ai/repo/ci/github.yaml</code></a>. A
 record has changed when its file or its rendering differs, because a status is derived.
 Past the window the trunk is refused. The other states are never pending, and neither
 is any state on a record the head did not change.</li>
@@ -269,7 +269,7 @@ what it refused before the amendment.</li>
 <li>The backlog of a projection that stopped being applied is ratcheted against a committed
 baseline rather than tolerated silently. The number may fall and may never rise, and
 writing it is a deliberate act, as it already is for
-<a rel="external" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/claim-proof-baseline.txt"><code>.ai/repo/claim-proof-baseline.txt</code></a>.</li>
+<a rel="external" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/claim-proof-baseline.txt"><code>.ai/repo/claim-proof-baseline.txt</code></a>.</li>
 <li>A record the head added is not backlog. <code>missing</code> is pending, reported and not refused,
 for a record whose file is not in the head's merge base, and on the trunk for a record
 added in a landing younger than the declared window: nothing has projected it yet, and
@@ -285,7 +285,7 @@ the exact defect it was written to remove.</li>
 <code>project.the-projection-is-applied-at-landing@2</code>: the landing, through a workflow that runs
 this gate after its apply; a person's apply is the fallback.</li>
 </ul>
-<h2 id="failure-behaviour"><a class="zola-anchor" href="#failure-behaviour" aria-label="Anchor link for: failure-behaviour">Failure behaviour</a></h2>
+<h2 id="failure-behaviour"><a class="zola-anchor" href="#failure-behaviour">Failure behaviour</a></h2>
 <p><code>scripts/ci/github-check</code> exits 10 and prints one line per refused state, each naming the
 records and the command that reproduces it, and one line per ratcheted state naming the
 count and the baseline. It exits 12 when it cannot read the remote, with the reason. A
@@ -293,7 +293,7 @@ pending record is one <code>PENDING</code> line naming the records and the commi
 from, counted apart from the findings in the last line and never an exit status; on the
 trunk past the window the same records are a refused line that names
 <code>scripts/github-sync --apply</code>.</p>
-<h2 id="verification"><a class="zola-anchor" href="#verification" aria-label="Anchor link for: verification">Verification</a></h2>
+<h2 id="verification"><a class="zola-anchor" href="#verification">Verification</a></h2>
 <p><code>test/cases/97_github_gate.sh</code> proves each half against a fixture remote, with no network:
 a record whose canonical text has moved fails the gate, a record added to the model and
 never projected fails the ratchet, a backlog at its baseline passes, and the gate is
@@ -314,7 +314,7 @@ past it is refused with the remedy, and a base or a window that cannot be read r
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Where this comes from</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/rules/project/github-projection-gated.v1.md">.ai/repo/rules/project/github-projection-gated.v1.md</a></dd>
+      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/rules/project/github-projection-gated.v1.md">.ai/repo/rules/project/github-projection-gated.v1.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">project.github-projection-gated@1</dd>
       <dt class="text-body-subtle">also served as</dt><dd class="min-w-0 break-all font-mono text-heading">MCP resource <code>majordomus://rule/project.github-projection-gated@1</code> · <code>majordomus entity show rule/project-github-projection-gated-1</code> · <code>GET /api/v1/entity?uri=majordomus://rule/project.github-projection-gated@1</code></dd>
       <dt class="text-body-subtle">in the Cockpit</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/rule/project-github-projection-gated-1</dd>
@@ -371,16 +371,16 @@ past it is refused with the remedy, and a base or a window that cannot be read r
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

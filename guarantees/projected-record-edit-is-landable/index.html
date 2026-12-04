@@ -196,7 +196,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <span class="text-sm text-body">Declared deterministic and blocking, implemented, and naming the behavioural test that is to prove it. Whether a recorded run supports it is the evidence verdict, shown beside it.</span></p><p class="mt-3 flex flex-wrap items-center gap-3"><span class="text-xs font-semibold uppercase tracking-wide text-body-subtle">recorded evidence</span><span class="mj-badge mj-badge--not-run relative" data-status="not-run" data-status-kind="proof" data-claim="projected-record-edit-is-landable"><span aria-hidden="true">○</span><span class="sr-only">recorded evidence: </span>not run</span>
 <span class="text-sm text-body" data-ledger-supported="unsupported">Declared guaranteed, and not supported by the runs the committed ledger records: the test is named, and the ledger holds no passing run of the current inputs. <a href="https://majordomus.dev/evidence/" class="text-fg-brand underline">how evidence is recorded</a></span></p>
     <p class="mt-6 max-w-3xl break-words text-base leading-relaxed text-heading">GitHub shows the trunk&#39;s plan and nothing else, so a record a pull request edits is behind there until the pull request has merged and the landing has applied it (.github/workflows/github.yml). The gate reports behind, state, milestone and closed as PENDING for the records a head changed since its merge base, and on the trunk for the records that changed in a landing younger than apply.window in .ai/repo/ci/github.yaml. A record has changed when its file or its rendering differs. Drift on any other record is refused as before, and so is every record when the change cannot be measured.</p>
-    <article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal mt-8 max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_table]:max-w-full [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="what-it-means"><a class="zola-anchor" href="#what-it-means" aria-label="Anchor link for: what-it-means">What it means</a></h2>
+    <article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal mt-8 max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_table]:max-w-full [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="what-it-means"><a class="zola-anchor" href="#what-it-means">What it means</a></h2>
 <p>GitHub's issues and milestones are a projection of the plan on the trunk. A pull request
 that edits a plan record, closes one, or moves one to another milestone changes what GitHub
 should say, and GitHub cannot say it before the pull request has merged. The gate that
@@ -205,7 +205,7 @@ pull request changed as <code>PENDING</code> and refuses only drift the pull req
 <p>After the merge the same records are <code>PENDING</code> on the trunk for a declared window, which is
 the time the landing has to apply the projection. Past the window the trunk is refused and
 the refusal names the command to run.</p>
-<h2 id="how-it-works"><a class="zola-anchor" href="#how-it-works" aria-label="Anchor link for: how-it-works">How it works</a></h2>
+<h2 id="how-it-works"><a class="zola-anchor" href="#how-it-works">How it works</a></h2>
 <p><code>scripts/ci/github-check</code> runs <code>scripts/github-sync --check</code> and reads its drift lines. Four
 states are what an apply writes: <code>behind</code>, <code>state</code>, <code>milestone</code>, and the <code>closed</code> the
 adapter reports beside <code>state</code> when GitHub is the closed side. For those four the gate asks
@@ -229,11 +229,11 @@ first-parent commit on the trunk, so a commit written last week and merged a min
 landed a minute ago.</p>
 <p><code>PENDING</code> lines are counted apart from findings. The last line reads
 <code>github-check: 0 finding(s), 2 pending</code>, and the exit status follows the findings alone.</p>
-<h2 id="how-to-see-it"><a class="zola-anchor" href="#how-to-see-it" aria-label="Anchor link for: how-to-see-it">How to see it</a></h2>
+<h2 id="how-to-see-it"><a class="zola-anchor" href="#how-to-see-it">How to see it</a></h2>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="shellscript"><span class="giallo-l"><span class="z-l-1 z-d-3">scripts/ci/github-check</span><span class="z-l-10 z-l-i z-d-4 z-d-i">                            #</span><span class="z-l-10 z-l-i z-d-4 z-d-i"> this tree, judged as CI would judge it</span></span>
 <span class="giallo-l"><span>MJ_GH_BASE</span><span class="z-l-16 z-d-16">=</span><span class="z-l-8 z-d-8">o</span><span class="z-l-8 z-d-8">r</span><span class="z-l-8 z-d-8">i</span><span class="z-l-8 z-d-8">g</span><span class="z-l-8 z-d-8">i</span><span class="z-l-8 z-d-8">n</span><span class="z-l-8 z-d-8">/</span><span class="z-l-8 z-d-8">m</span><span class="z-l-8 z-d-8">a</span><span class="z-l-8 z-d-8">s</span><span class="z-l-8 z-d-8">t</span><span class="z-l-8 z-d-8">e</span><span class="z-l-8 z-d-8">r</span><span class="z-l-1 z-d-3"> scripts/ci/github-check</span><span class="z-l-10 z-l-i z-d-4 z-d-i">   #</span><span class="z-l-10 z-l-i z-d-4 z-d-i"> as a head that merges into origin/master</span></span>
 <span class="giallo-l"><span class="z-l-1 z-d-3">scripts/github-sync</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">-plan</span><span class="z-l-10 z-l-i z-d-4 z-d-i">                         #</span><span class="z-l-10 z-l-i z-d-4 z-d-i"> offline: the rendering the gate compares</span></span>
-<span class="giallo-l"><span class="z-l-1 z-d-3">bash</span><span class="z-l-8 z-d-8"> test/run.sh</span><span class="z-l-8 z-d-8"> 1038_a_head_is_judged_against_what_it_changes</span></span></code></pre><h2 id="what-it-does-not-cover"><a class="zola-anchor" href="#what-it-does-not-cover" aria-label="Anchor link for: what-it-does-not-cover">What it does not cover</a></h2>
+<span class="giallo-l"><span class="z-l-1 z-d-3">bash</span><span class="z-l-8 z-d-8"> test/run.sh</span><span class="z-l-8 z-d-8"> 1038_a_head_is_judged_against_what_it_changes</span></span></code></pre><h2 id="what-it-does-not-cover"><a class="zola-anchor" href="#what-it-does-not-cover">What it does not cover</a></h2>
 <p>The gate applies nothing. After a landing the projection is applied by
 <code>.github/workflows/github.yml</code>, which every push to master starts
 (<a href="https://majordomus.dev/docs/integration/">Pull-request integration</a>,
@@ -252,14 +252,14 @@ for them until somebody applies.</p>
 <p>What cannot be measured is not assumed. With no base that resolves, no merge base, a shallow
 clone or no declared window, the gate prints a <code>NOTE</code> line saying which and refuses
 everything it refused before this claim existed.</p>
-<h2 id="why-it-exists"><a class="zola-anchor" href="#why-it-exists" aria-label="Anchor link for: why-it-exists">Why it exists</a></h2>
+<h2 id="why-it-exists"><a class="zola-anchor" href="#why-it-exists">Why it exists</a></h2>
 <p>On 2026-10-10 pull request #855 changed one line of issue I1900 and failed with <code>DRIFT behind issue I1900 (#753) body is behind the canonical record</code>. Pull request #820 closed
 eight records and failed with <code>8 record(s) state</code>. Neither could go green on its own head:
 the only way to apply the change was to merge it, and the gate refused the merge for the
 change not being applied. The way out was to not edit the record, which meant the plan could
 not be corrected by a pull request. Had either change landed anyway, the trunk's own run
 would have been red until somebody applied by hand, and a release tag waits for that run.</p>
-<h2 id="evidence"><a class="zola-anchor" href="#evidence" aria-label="Anchor link for: evidence">Evidence</a></h2>
+<h2 id="evidence"><a class="zola-anchor" href="#evidence">Evidence</a></h2>
 <p><code>test/cases/1038_a_head_is_judged_against_what_it_changes.sh</code> drives the gate over a fixture
 repository with a base, a head and two landings, against a scripted <code>gh</code> that serves the
 remote and fails on any call that is not a read. It proves that a record the head changed
@@ -268,9 +268,9 @@ a record whose rendering moved with an untouched file is pending, that a landing
 window is pending on the trunk and the same landing two hours old is refused with the remedy
 named, that the window is the declared one, and that a base or a window that cannot be read
 refuses. The case names the mutation that breaks each assertion.</p>
-<p>The rule is <a rel="external" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/rules/project/github-projection-gated.v1.md"><code>project.github-projection-gated@1</code></a>.</p>
+<p>The rule is <a rel="external" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/rules/project/github-projection-gated.v1.md"><code>project.github-projection-gated@1</code></a>.</p>
 </article>
-    <p class="mt-2 text-xs text-body-subtle">Detail rendered from <a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/claims/projected-record-edit-is-landable.md" class="font-mono underline">docs/claims/projected-record-edit-is-landable.md</a>.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading" id="chain">From the statement to the proof</h2>
+    <p class="mt-2 text-xs text-body-subtle">Detail rendered from <a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/claims/projected-record-edit-is-landable.md" class="font-mono underline">docs/claims/projected-record-edit-is-landable.md</a>.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading" id="chain">From the statement to the proof</h2>
     <ol class="mt-4 grid list-none gap-3 p-0 text-sm" data-claim-chain="projected-record-edit-is-landable">
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
         <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">1 &middot; the public statement</p>
@@ -280,15 +280,15 @@ refuses. The case names the mutation that breaks each assertion.</p>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
         <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">2 &middot; the canonical claim</p>
         <p class="mt-1 mb-0 flex flex-wrap items-center gap-2"><code class="font-mono text-heading">projected-record-edit-is-landable</code><span class="mj-badge mj-badge--guaranteed relative" data-status="guaranteed" data-status-kind="claim"><span aria-hidden="true">○</span><span class="sr-only">declared status: </span>guaranteed</span>
-<span class="text-body">in <a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/CLAIMS.yaml" class="font-mono text-fg-brand hover:underline">docs/CLAIMS.yaml</a></span></p>
-        <p class="mt-1 mb-0 min-w-0 break-all text-body">Defined in <a href="https://majordomus.dev/docs/planning/" class="font-medium text-fg-brand hover:underline">read it on this site</a> · <a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/PLANNING.md" class="font-mono text-fg-brand hover:underline">docs/PLANNING.md</a></p>
+<span class="text-body">in <a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/CLAIMS.yaml" class="font-mono text-fg-brand hover:underline">docs/CLAIMS.yaml</a></span></p>
+        <p class="mt-1 mb-0 min-w-0 break-all text-body">Defined in <a href="https://majordomus.dev/docs/planning/" class="font-medium text-fg-brand hover:underline">read it on this site</a> · <a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/PLANNING.md" class="font-mono text-fg-brand hover:underline">docs/PLANNING.md</a></p>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
         <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">3 &middot; the implementation</p>
-        <p class="mt-1 mb-0 min-w-0 break-all"><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/scripts/ci/github-check" class="font-mono text-fg-brand hover:underline">scripts/ci/github-check</a></p>
+        <p class="mt-1 mb-0 min-w-0 break-all"><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/scripts/ci/github-check" class="font-mono text-fg-brand hover:underline">scripts/ci/github-check</a></p>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
-        <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">4 &middot; the test and the scenarios</p><p class="mt-1 mb-0 min-w-0 break-all">Test: <a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/test/cases/1038_a_head_is_judged_against_what_it_changes.sh" class="font-mono text-fg-brand hover:underline">test/cases/1038_a_head_is_judged_against_what_it_changes.sh</a></p>
+        <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">4 &middot; the test and the scenarios</p><p class="mt-1 mb-0 min-w-0 break-all">Test: <a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/test/cases/1038_a_head_is_judged_against_what_it_changes.sh" class="font-mono text-fg-brand hover:underline">test/cases/1038_a_head_is_judged_against_what_it_changes.sh</a></p>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
         <p class="m-0 font-mono text-xs uppercase tracking-wide text-body-subtle">5 &middot; the runs the committed ledger records</p>
@@ -384,16 +384,16 @@ refuses. The case names the mutation that breaks each assertion.</p>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

@@ -196,13 +196,13 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
         <h2 class="mb-2 font-mono text-xs uppercase tracking-wide text-body-subtle">zanechá postup</h2>
         <ul class="list-disc space-y-1 pl-5 text-sm text-body"><li>každý posouzený kandidát je povýšen se svými důkazy, nebo zamítnut s důvodem</li><li>pro každé povýšené poučení, které o to žádá, změnu pravidla, dovednosti, dokumentu nebo testu, kam patří</li><li>dodaná změna a oznámení a předávka, které jmenují, co se pohnulo</li></ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="purpose"><a class="zola-anchor" href="#purpose" aria-label="Odkaz na kotvu: purpose">Účel</a></h2>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="purpose"><a class="zola-anchor" href="#purpose">Účel</a></h2>
 <p>Repozitář se učí jedním směrem: něco se potká, zaznamená se to, někdo rozhodne, zda je to pravda, a to, co je pravda, změní, jak pracuje další worker. Každý orgán toho už tady existuje — pozorování, kandidáti odvození na konci epizody, povýšení a zamítnutí, pravidla, dovednosti, případy, odvozené plochy. Tato dovednost je pořadí, v jakém je použít, aby poučení nezůstalo jen poznámkou.</p>
 <p>Není to druhé úložiště, systém bodování ani autonomní přepis. Nic se nepovýší bez důkazů a rozhodnutí, nic se nezapíše jinam než tam, kde druh už žije, a nic se nedostane na povrch jinak než odvozením ze souboru, který se změnil.</p>
-<h2 id="when-to-use"><a class="zola-anchor" href="#when-to-use" aria-label="Odkaz na kotvu: when-to-use">Kdy použít</a></h2>
+<h2 id="when-to-use"><a class="zola-anchor" href="#when-to-use">Kdy použít</a></h2>
 <p>Když relace skončí s něčím, co se naučila, když briefing jmenuje kandidáty čekající na revizi, po incidentu a kdykoli o to operátor požádá jménem. Konec epizody už odvozuje své kandidáty (<code>session.knowledge_on_end</code>); toto je to, co se s nimi dělá.</p>
-<h2 id="procedure"><a class="zola-anchor" href="#procedure" aria-label="Odkaz na kotvu: procedure">Postup</a></h2>
-<h3 id="1-gather-what-there-is-to-decide"><a class="zola-anchor" href="#1-gather-what-there-is-to-decide" aria-label="Odkaz na kotvu: 1-gather-what-there-is-to-decide">1. Shromážděte, o čem je třeba rozhodnout</a></h3>
+<h2 id="procedure"><a class="zola-anchor" href="#procedure">Postup</a></h2>
+<h3 id="1-gather-what-there-is-to-decide"><a class="zola-anchor" href="#1-gather-what-there-is-to-decide">1. Shromážděte, o čem je třeba rozhodnout</a></h3>
 <p>Read this skill, and every record it names, in the worktree the run works in, made from
 <code>origin/master</code>. The primary checkout and the server it hosts can stand behind the trunk.
 On 2026-10-31 the primary stood 160 commits behind and still held version 1 of this skill,
@@ -260,7 +260,7 @@ names. Only a commit git knows and a file or test the tree tracks become the rec
 provenance; an issue, a claim or a path the tree does not hold stays in its body. So cite
 a tracked file beside an issue that lives on another branch.</li>
 </ul>
-<h3 id="2-decide-each-candidate"><a class="zola-anchor" href="#2-decide-each-candidate" aria-label="Odkaz na kotvu: 2-decide-each-candidate">2. Rozhodni o každém kandidátovi</a></h3>
+<h3 id="2-decide-each-candidate"><a class="zola-anchor" href="#2-decide-each-candidate">2. Rozhodni o každém kandidátovi</a></h3>
 <p>Kandidát je tvrzení, za kterým někdo musí stát. Přečti si jeho záznam a to, co pojmenovává, a pak jedno ze dvou, nikdy třetí:</p>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="shellscript"><span class="giallo-l"><span class="z-l-1 z-d-3">majordomus</span><span class="z-l-8 z-d-8"> knowledge</span><span class="z-l-8 z-d-8"> promote</span><span class="z-l-16 z-d-16"> &lt;</span><span class="z-l-8 z-d-8">i</span><span>d</span><span class="z-l-16 z-d-16">&gt;</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">-class</span><span class="z-l-8 z-d-8"> lesson</span><span class="z-l-16 z-d-16"> &lt;</span><span class="z-l-8 z-d-8"> evidence.md</span></span>
 <span class="giallo-l"><span class="z-l-1 z-d-3">majordomus</span><span class="z-l-8 z-d-8"> knowledge</span><span class="z-l-8 z-d-8"> reject</span><span class="z-l-16 z-d-16"> &lt;</span><span class="z-l-8 z-d-8">i</span><span>d</span><span class="z-l-16 z-d-16">&gt;</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">-reason</span><span class="z-l-8 z-d-8"> &quot;</span><span class="z-l-8 z-d-8">&lt;why, and what replaces it&gt;</span><span class="z-l-8 z-d-8">&quot;</span></span></code></pre>
@@ -288,7 +288,7 @@ requests (<code>gh pr list</code>), the issues that name its subject (<code>majo
 named in its evidence, and step 3 links to it and changes nothing else; it is never fixed a
 second time on this branch. A candidate whose remedy was since replaced by another is
 rejected naming what replaced it.</p>
-<h3 id="3-put-each-lesson-where-it-changes-behaviour"><a class="zola-anchor" href="#3-put-each-lesson-where-it-changes-behaviour" aria-label="Odkaz na kotvu: 3-put-each-lesson-where-it-changes-behaviour">3. Dejte každé poučení tam, kde mění chování</a></h3>
+<h3 id="3-put-each-lesson-where-it-changes-behaviour"><a class="zola-anchor" href="#3-put-each-lesson-where-it-changes-behaviour">3. Dejte každé poučení tam, kde mění chování</a></h3>
 <p>A promoted note that nothing reads changes nothing. For each one not already in flight, ask
 what would have prevented the thing it describes, and make that change in the place the
 kind lives:</p>
@@ -320,7 +320,7 @@ the decision that supersedes it is written in the same change and named in the p
 And a lesson about the mesh is checked on the fleet, not on one machine: <code>majordomus mesh peers</code> and <code>mesh doctor</code> on each, because a mesh that links only while a hand-made process
 runs looks healthy from every single machine.</p>
 <p>Pro změnu následujte <code>majordomus://skill/implement</code>. Zde odmítnuto: nový adresář, registr či databáze pro lekce; pravidlo bez možnosti rozhodnout; číslo, seznam nebo odkaz napsaný do stránky, kterou vlastní generátor.</p>
-<h3 id="4-prove-it"><a class="zola-anchor" href="#4-prove-it" aria-label="Odkaz na kotvu: 4-prove-it">4. Dokažte to</a></h3>
+<h3 id="4-prove-it"><a class="zola-anchor" href="#4-prove-it">4. Dokažte to</a></h3>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="shellscript"><span class="giallo-l"><span class="z-l-1 z-d-3">majordomus</span><span class="z-l-8 z-d-8"> knowledge</span><span class="z-l-8 z-d-8"> check</span></span>
 <span class="giallo-l"><span class="z-l-1 z-d-3">majordomus</span><span class="z-l-8 z-d-8"> skills</span><span class="z-l-8 z-d-8"> check</span></span>
 <span class="giallo-l"><span class="z-l-1 z-d-3">majordomus</span><span class="z-l-8 z-d-8"> check</span></span>
@@ -352,7 +352,7 @@ review found two defects every passing case missed (case 60 was green in CI only
 provider runs there, and a record lacked its provider session; both fixed by pull request
 2646), and the incident review of pull request 2645 found the clock and duplicate-run
 defects its own tests did not.</p>
-<h3 id="5-deliver-and-let-the-surfaces-follow"><a class="zola-anchor" href="#5-deliver-and-let-the-surfaces-follow" aria-label="Kotevní odkaz pro: 5-deliver-and-let-the-surfaces-follow">5. Doručit a nechat povrchy následovat</a></h3>
+<h3 id="5-deliver-and-let-the-surfaces-follow"><a class="zola-anchor" href="#5-deliver-and-let-the-surfaces-follow">5. Doručit a nechat povrchy následovat</a></h3>
 <p>Commitni, předej změnu frontě přistání jako jeden pull request a čti stránky, které běží po jeho mergi. Web, publikovaná kopie produktového UI, generované stránky dovedností, zdroje MCP a instrukční soubor každého poskytovatele jsou projekce změněných souborů; žádný z nich se neupravuje a ten, který se nepohnul, je nález o svém generátoru. Pokud některá kapitola příručky říká, co se změnilo, změň ji ve stejném pull requestu.</p>
 <p>A lesson that changes the tool is delivered when the nodes run it, not when it merges. Every
 enrolled node's server follows the stable release by itself (ADR 0161, ADR 0235): it checks
@@ -366,18 +366,18 @@ says why it held. Equally, before deciding a candidate that describes the tool's
 name the version that answered (<code>majordomus version</code>); a node that upgraded itself since the
 observation may answer differently now. On 2026-11-22 the follower landed after one session
 had been upgrading each node by hand since 2026-10-14.</p>
-<h3 id="6-tell-everyone-who-works-here"><a class="zola-anchor" href="#6-tell-everyone-who-works-here" aria-label="Odkaz na kotvu: 6-tell-everyone-who-works-here">6. Řekněte to všem, kdo tu pracují</a></h3>
+<h3 id="6-tell-everyone-who-works-here"><a class="zola-anchor" href="#6-tell-everyone-who-works-here">6. Řekněte to všem, kdo tu pracují</a></h3>
 <p>Poučení, které se naučila jedna relace, má cenu toho, kolik z něj vědí ostatní. Oznamte na nástěnce, co se změnilo a kde, a publikujte předávku, která jmenuje pravidlo, dovednost nebo dokument a commit, aby ji relace spuštěná zítra přečetla ve svém briefingu:</p>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="shellscript"><span class="giallo-l"><span class="z-l-1 z-d-3">majordomus</span><span class="z-l-8 z-d-8"> handover</span></span></code></pre>
 <p>a přes sdílený server schopnosti <code>peers.announce</code> a <code>mesh.handover.publish</code> (<code>majordomus_announce</code>, <code>majordomus_mesh_handover_publish</code>). Hlaste pod <code>majordomus://skill/report-verification-state</code>: co bylo povýšeno, co zamítnuto a proč, co se změnilo, co bylo dokázáno a co ne.</p>
-<h3 id="7-evolve-this-procedure"><a class="zola-anchor" href="#7-evolve-this-procedure" aria-label="Anchor link for: 7-evolve-this-procedure">7. Evolve this procedure</a></h3>
+<h3 id="7-evolve-this-procedure"><a class="zola-anchor" href="#7-evolve-this-procedure">7. Evolve this procedure</a></h3>
 <p>A run of this skill that met friction is evidence about the skill. A step that was refused,
 a command that answered other than this text says, or a lesson this procedure had no place
 for is recorded like any other, as an observation on subject
 <code>.ai/repo/skills/evolve/SKILL.md</code>, and decided in the same run: the change it asks for is a
 change to this file with its version raised, and the cases that name the skill
 (<code>grep -l 'majordomus-skill:.*evolve' test/cases/*.sh</code>) run again before the commit.</p>
-<h2 id="output"><a class="zola-anchor" href="#output" aria-label="Odkaz na kotvu: output">Výstup</a></h2>
+<h2 id="output"><a class="zola-anchor" href="#output">Výstup</a></h2>
 <ul>
 <li>Každý posouzený kandidát je povýšen s důkazy, nebo zamítnut s důvodem; ti, o nichž se nerozhodlo, jsou jmenováni i s důvodem.</li>
 <li>Každé povýšené poučení, které žádalo změnu, ji má, na místě, kam jeho druh patří, s testem nebo validátorem, který o ní rozhoduje.</li>
@@ -407,9 +407,9 @@ already in flight names its issue or pull request; every number taken was announ
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Odkud to pochází</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/skills/evolve/SKILL.md">.ai/repo/skills/evolve/SKILL.md</a></dd>
+      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/skills/evolve/SKILL.md">.ai/repo/skills/evolve/SKILL.md</a></dd>
       <dt class="text-body-subtle">hash obsahu</dt><dd class="min-w-0 break-all font-mono text-heading">c2802628d277bb6ea0b4d3c7a3c940a7794fa014243bc14890a5b8031a4f1ed0</dd>
-      <dt class="text-body-subtle">kontrakt</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/share/schemas/majordomus/skill/skill.v1.schema.json">share/schemas/majordomus/skill/skill.v1.schema.json</a></dd>
+      <dt class="text-body-subtle">kontrakt</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/share/schemas/majordomus/skill/skill.v1.schema.json">share/schemas/majordomus/skill/skill.v1.schema.json</a></dd>
       <dt class="text-body-subtle">dostupné také jako</dt><dd class="min-w-0 font-mono text-heading">Zdroj MCP <code>majordomus://skill/evolve</code> · <code>majordomus skills show evolve</code></dd>
     </dl>
     <p class="mt-3 text-sm text-body">Tato stránka je vygenerována z výše uvedeného souboru pomocí <code class="font-mono text-heading">scripts/generate-site-data</code>; úprava stránky nic nezmění, úprava souboru změní všechny povrchy.</p>
@@ -464,16 +464,16 @@ already in flight names its issue or pull request; every number taken was announ
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

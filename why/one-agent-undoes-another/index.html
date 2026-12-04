@@ -201,36 +201,36 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="flex flex-wrap items-baseline gap-2"><dt class="font-mono uppercase tracking-wide text-body-subtle">recognised by</dt><dd><a href="https://majordomus.dev/why/audiences/ai-native-team/" class="text-fg-brand hover:underline">ai-native-team</a></dd><dd><a href="https://majordomus.dev/why/audiences/engineering-lead/" class="text-fg-brand hover:underline">engineering-lead</a></dd><dd><a href="https://majordomus.dev/why/audiences/platform-team/" class="text-fg-brand hover:underline">platform-team</a></dd></div>
     </dl>
 
-    <article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline"><h2 id="the-moment"><a class="zola-anchor" href="#the-moment" aria-label="Anchor link for: the-moment">The moment</a></h2>
+    <article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline"><h2 id="the-moment"><a class="zola-anchor" href="#the-moment">The moment</a></h2>
 <p>A worker adds a guard for a case it found the hard way. An hour later a second worker,
 tidying the same function, deletes it: there is no test for it, no comment on it, and it
 looks like defensive noise. Both changes are reasonable. One of them is a regression.</p>
-<h2 id="why-it-happens"><a class="zola-anchor" href="#why-it-happens" aria-label="Anchor link for: why-it-happens">Why it happens</a></h2>
+<h2 id="why-it-happens"><a class="zola-anchor" href="#why-it-happens">Why it happens</a></h2>
 <p>The second worker had no way to learn that the first change was deliberate. An edit with no
 recorded reason is indistinguishable from an accident, and a capable worker cleaning up a
 file will remove what looks accidental. Isolation does not help here: the change had already
 landed, so both workers were looking at the same tree.</p>
-<h2 id="why-a-better-model-does-not-fix-it"><a class="zola-anchor" href="#why-a-better-model-does-not-fix-it" aria-label="Anchor link for: why-a-better-model-does-not-fix-it">Why a better model does not fix it</a></h2>
+<h2 id="why-a-better-model-does-not-fix-it"><a class="zola-anchor" href="#why-a-better-model-does-not-fix-it">Why a better model does not fix it</a></h2>
 <p>A stronger second worker is <em>more</em> likely to remove the guard, not less — it will be more
 confident that the code path is unreachable, and it is reasoning from the same absent
 evidence. What was missing is the sentence saying why the guard exists.</p>
-<h2 id="what-it-costs"><a class="zola-anchor" href="#what-it-costs" aria-label="Anchor link for: what-it-costs">What it costs</a></h2>
+<h2 id="what-it-costs"><a class="zola-anchor" href="#what-it-costs">What it costs</a></h2>
 <p>The defect returns, and it returns silently, because the change that reintroduced it looks
 like a cleanup. Recovering costs the original investigation a second time, plus the archaeology
 to work out which of two plausible changes was the wrong one.</p>
-<h2 id="what-majordomus-does"><a class="zola-anchor" href="#what-majordomus-does" aria-label="Anchor link for: what-majordomus-does">What Majordomus does</a></h2>
+<h2 id="what-majordomus-does"><a class="zola-anchor" href="#what-majordomus-does">What Majordomus does</a></h2>
 <p>Two mechanisms meet here. Scope makes concurrent ownership visible: <code>majordomus start</code>
 requires the paths a task may touch, and another worktree holding an overlapping scope is
 reported at the moment work begins. Decisions make past intent legible: <code>decision add</code>
 refuses a decision with no <code>--why</code>, records the rejected alternative, and computes the task
 and head from git. The next worker is assembled with the recent decisions before it starts.</p>
-<h2 id="before-and-after"><a class="zola-anchor" href="#before-and-after" aria-label="Anchor link for: before-and-after">Before and after</a></h2>
+<h2 id="before-and-after"><a class="zola-anchor" href="#before-and-after">Before and after</a></h2>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>before   A: + if (session == null) return;      (reason: in A&#39;s head)</span></span>
 <span class="giallo-l"><span>         B: - if (session == null) return;      (reason: looks unreachable)</span></span>
 <span class="giallo-l"></span>
 <span class="giallo-l"><span>after    B: majordomus start ... --scope lib/session</span></span>
 <span class="giallo-l"><span>            OVERLAP ../checkout-a holds lib/session (task t-0091, active)</span></span>
-<span class="giallo-l"><span>            decisions: &quot;the guard covers the legacy mobile callback&quot; — t-0091</span></span></code></pre><h2 id="what-it-does-not-do"><a class="zola-anchor" href="#what-it-does-not-do" aria-label="Anchor link for: what-it-does-not-do">What it does not do</a></h2>
+<span class="giallo-l"><span>            decisions: &quot;the guard covers the legacy mobile callback&quot; — t-0091</span></span></code></pre><h2 id="what-it-does-not-do"><a class="zola-anchor" href="#what-it-does-not-do">What it does not do</a></h2>
 <p>It does not lock files and it does not block a change. Whether a guard should stay is a
 judgement; the tool's job is to make sure the judgement is made with the reason in view.</p>
 </article><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">What this looks like</h2>
@@ -316,9 +316,9 @@ judgement; the tool's job is to make sure the judgement is made with the reason 
           <a href="https://majordomus.dev/guarantees/scoped-task/" class="min-w-0 break-words text-sm font-medium text-heading hover:text-fg-brand hover:underline">A task is started with a declared file scope and a profile, and only one task is active per checkout</a></p>
         <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
           <div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">defined in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/CLI.md">docs/CLI.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/lib/start.sh">lib/start.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/test/cases/04_start_check.sh">test/cases/04_start_check.sh</a></dd></div>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/CLI.md">docs/CLI.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/lib/start.sh">lib/start.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/test/cases/04_start_check.sh">test/cases/04_start_check.sh</a></dd></div>
         </dl>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
@@ -327,9 +327,9 @@ judgement; the tool's job is to make sure the judgement is made with the reason 
           <a href="https://majordomus.dev/guarantees/overlap-report/" class="min-w-0 break-words text-sm font-medium text-heading hover:text-fg-brand hover:underline">Overlap between parallel workers is computed on claimed paths in both containment directions</a></p>
         <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
           <div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">defined in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/DESIGN.md">docs/DESIGN.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/lib/check.sh">lib/check.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/test/cases/04_start_check.sh">test/cases/04_start_check.sh</a></dd></div>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/DESIGN.md">docs/DESIGN.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/lib/check.sh">lib/check.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/test/cases/04_start_check.sh">test/cases/04_start_check.sh</a></dd></div>
         </dl>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
@@ -338,9 +338,9 @@ judgement; the tool's job is to make sure the judgement is made with the reason 
           <a href="https://majordomus.dev/guarantees/scope-enforcement/" class="min-w-0 break-words text-sm font-medium text-heading hover:text-fg-brand hover:underline">A touched file outside the claimed scope is a failure, not a warning</a></p>
         <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
           <div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">defined in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/DESIGN.md">docs/DESIGN.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/lib/check.sh">lib/check.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/test/cases/04_start_check.sh">test/cases/04_start_check.sh</a></dd></div>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/DESIGN.md">docs/DESIGN.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/lib/check.sh">lib/check.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/test/cases/04_start_check.sh">test/cases/04_start_check.sh</a></dd></div>
         </dl>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
@@ -349,9 +349,9 @@ judgement; the tool's job is to make sure the judgement is made with the reason 
           <a href="https://majordomus.dev/guarantees/decision-record/" class="min-w-0 break-words text-sm font-medium text-heading hover:text-fg-brand hover:underline">A decision is recorded with its reason and its task, and is superseded by a later entry rather than edited</a></p>
         <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
           <div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">defined in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/SCHEMAS.md">docs/SCHEMAS.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/lib/decision.sh">lib/decision.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/test/cases/21_decision_question.sh">test/cases/21_decision_question.sh</a></dd></div>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/SCHEMAS.md">docs/SCHEMAS.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/lib/decision.sh">lib/decision.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/test/cases/21_decision_question.sh">test/cases/21_decision_question.sh</a></dd></div>
         </dl>
       </li>
     </ul>
@@ -464,16 +464,16 @@ judgement; the tool's job is to make sure the judgement is made with the reason 
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

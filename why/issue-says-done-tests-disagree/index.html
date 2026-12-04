@@ -201,23 +201,23 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="flex flex-wrap items-baseline gap-2"><dt class="font-mono uppercase tracking-wide text-body-subtle">recognised by</dt><dd><a href="https://majordomus.dev/why/audiences/engineering-lead/" class="text-fg-brand hover:underline">engineering-lead</a></dd><dd><a href="https://majordomus.dev/why/audiences/enterprise/" class="text-fg-brand hover:underline">enterprise</a></dd><dd><a href="https://majordomus.dev/why/audiences/ai-native-team/" class="text-fg-brand hover:underline">ai-native-team</a></dd><dd><a href="https://majordomus.dev/why/audiences/platform-team/" class="text-fg-brand hover:underline">platform-team</a></dd></div>
     </dl>
 
-    <article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline"><h2 id="the-moment"><a class="zola-anchor" href="#the-moment" aria-label="Anchor link for: the-moment">The moment</a></h2>
+    <article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline"><h2 id="the-moment"><a class="zola-anchor" href="#the-moment">The moment</a></h2>
 <p>The issue is closed. Two of its four acceptance criteria were never implemented, and the
 evidence field says "tested locally". Nobody lied; the issue was closed by someone who
 believed the work was finished, and nothing was in a position to disagree.</p>
-<h2 id="why-it-happens"><a class="zola-anchor" href="#why-it-happens" aria-label="Anchor link for: why-it-happens">Why it happens</a></h2>
+<h2 id="why-it-happens"><a class="zola-anchor" href="#why-it-happens">Why it happens</a></h2>
 <p>Closing is a state change in a tracker, and the tracker knows nothing about the repository.
 The acceptance criteria are prose in a field, so checking them is a reading, and the reading
 is done by the person most convinced the work is complete.</p>
-<h2 id="why-a-better-model-does-not-fix-it"><a class="zola-anchor" href="#why-a-better-model-does-not-fix-it" aria-label="Anchor link for: why-a-better-model-does-not-fix-it">Why a better model does not fix it</a></h2>
+<h2 id="why-a-better-model-does-not-fix-it"><a class="zola-anchor" href="#why-a-better-model-does-not-fix-it">Why a better model does not fix it</a></h2>
 <p>The worker was not asked to check the criteria; it was asked to do the work, and it did.
 Asking a worker to also assess its own completion returns a confident assessment, which is
 the input we already had.</p>
-<h2 id="what-it-costs"><a class="zola-anchor" href="#what-it-costs" aria-label="Anchor link for: what-it-costs">What it costs</a></h2>
+<h2 id="what-it-costs"><a class="zola-anchor" href="#what-it-costs">What it costs</a></h2>
 <p>The gap between recorded and actual completion is invisible until something downstream
 fails. Meanwhile the plan is used to decide what to start next, so work begins on top of
 foundations that were only reported as laid.</p>
-<h2 id="what-majordomus-does"><a class="zola-anchor" href="#what-majordomus-does" aria-label="Anchor link for: what-majordomus-does">What Majordomus does</a></h2>
+<h2 id="what-majordomus-does"><a class="zola-anchor" href="#what-majordomus-does">What Majordomus does</a></h2>
 <p>No status is stored anywhere. <code>READY</code>, <code>BLOCKED</code>, <code>ACTIVE</code>, <code>VERIFY</code> and <code>DONE</code> are derived
 from the events an issue recorded about itself and from the state of its dependencies, every
 time the plan is read; a hand-written status field is an unknown key. <code>plan evidence</code> refuses
@@ -225,12 +225,12 @@ narrative — it needs a command or an artifact, and it records the result with 
 <code>plan done</code> refuses while any declared evidence is uncovered or a dependency is not done.
 <code>finish</code> applies the same discipline to the task: nothing is written while a line of the
 contract fails.</p>
-<h2 id="before-and-after"><a class="zola-anchor" href="#before-and-after" aria-label="Anchor link for: before-and-after">Before and after</a></h2>
+<h2 id="before-and-after"><a class="zola-anchor" href="#before-and-after">Before and after</a></h2>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>before   tracker: closed          repository: two criteria unimplemented</span></span>
 <span class="giallo-l"></span>
 <span class="giallo-l"><span>after    $ majordomus plan done I0042</span></span>
 <span class="giallo-l"><span>         refused: evidence &#39;behaviour_tested&#39; is uncovered</span></span>
-<span class="giallo-l"><span>                  evidence must name a command or an artifact</span></span></code></pre><h2 id="what-it-does-not-do"><a class="zola-anchor" href="#what-it-does-not-do" aria-label="Anchor link for: what-it-does-not-do">What it does not do</a></h2>
+<span class="giallo-l"><span>                  evidence must name a command or an artifact</span></span></code></pre><h2 id="what-it-does-not-do"><a class="zola-anchor" href="#what-it-does-not-do">What it does not do</a></h2>
 <p>It does not decide whether the evidence is good evidence. It refuses evidence that is not a
 command or an artifact, records what the command actually returned, and will not derive
 <code>DONE</code> while a declared requirement is uncovered.</p>
@@ -316,9 +316,9 @@ command or an artifact, records what the command actually returned, and will not
           <a href="https://majordomus.dev/guarantees/evidence-gates-done/" class="min-w-0 break-words text-sm font-medium text-heading hover:text-fg-brand hover:underline">An issue cannot be completed while a required piece of evidence is missing</a></p>
         <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
           <div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">defined in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/PLANNING.md">docs/PLANNING.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/lib/plan.sh">lib/plan.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/test/cases/41_project_status.sh">test/cases/41_project_status.sh</a></dd></div>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/PLANNING.md">docs/PLANNING.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/lib/plan.sh">lib/plan.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/test/cases/41_project_status.sh">test/cases/41_project_status.sh</a></dd></div>
         </dl>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
@@ -327,9 +327,9 @@ command or an artifact, records what the command actually returned, and will not
           <a href="https://majordomus.dev/guarantees/project-status-derived/" class="min-w-0 break-words text-sm font-medium text-heading hover:text-fg-brand hover:underline">Issue and milestone status is derived from recorded facts and is stored nowhere</a></p>
         <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
           <div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">defined in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/PLANNING.md">docs/PLANNING.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/lib/project.awk">lib/project.awk</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/test/cases/41_project_status.sh">test/cases/41_project_status.sh</a></dd></div>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/PLANNING.md">docs/PLANNING.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/lib/project.awk">lib/project.awk</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/test/cases/41_project_status.sh">test/cases/41_project_status.sh</a></dd></div>
         </dl>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
@@ -338,9 +338,9 @@ command or an artifact, records what the command actually returned, and will not
           <a href="https://majordomus.dev/guarantees/dag-validation/" class="min-w-0 break-words text-sm font-medium text-heading hover:text-fg-brand hover:underline">A cycle, a self-dependency and a dependency on an issue that does not exist are each refused by name</a></p>
         <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
           <div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">defined in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/PLANNING.md">docs/PLANNING.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/lib/project.awk">lib/project.awk</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/test/cases/42_dag_waves.sh">test/cases/42_dag_waves.sh</a></dd></div>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/PLANNING.md">docs/PLANNING.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/lib/project.awk">lib/project.awk</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/test/cases/42_dag_waves.sh">test/cases/42_dag_waves.sh</a></dd></div>
         </dl>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
@@ -349,9 +349,9 @@ command or an artifact, records what the command actually returned, and will not
           <a href="https://majordomus.dev/guarantees/finish-contract/" class="min-w-0 break-words text-sm font-medium text-heading hover:text-fg-brand hover:underline">finish evaluates the finish contract line by line and refuses when any line is unmet</a></p>
         <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
           <div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">defined in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/CLI.md">docs/CLI.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/lib/finish.sh">lib/finish.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/test/cases/06_finish.sh">test/cases/06_finish.sh</a></dd></div>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/CLI.md">docs/CLI.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/lib/finish.sh">lib/finish.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/test/cases/06_finish.sh">test/cases/06_finish.sh</a></dd></div>
         </dl>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
@@ -360,9 +360,9 @@ command or an artifact, records what the command actually returned, and will not
           <a href="https://majordomus.dev/guarantees/typed-outcome/" class="min-w-0 break-words text-sm font-medium text-heading hover:text-fg-brand hover:underline">An outcome is a value from a closed vocabulary, not free text</a></p>
         <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
           <div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">defined in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/SCHEMAS.md">docs/SCHEMAS.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/lib/finish.sh">lib/finish.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/test/cases/06_finish.sh">test/cases/06_finish.sh</a></dd></div>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/SCHEMAS.md">docs/SCHEMAS.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implemented in</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/lib/finish.sh">lib/finish.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">proved by</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/test/cases/06_finish.sh">test/cases/06_finish.sh</a></dd></div>
         </dl>
       </li>
     </ul>
@@ -480,16 +480,16 @@ command or an artifact, records what the command actually returned, and will not
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

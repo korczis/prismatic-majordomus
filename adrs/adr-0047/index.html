@@ -215,7 +215,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">put_in_force</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/adrs/adr-0184/">adr-0184</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h3 id="context"><a class="zola-anchor" href="#context" aria-label="Anchor link for: context">Context</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h3 id="context"><a class="zola-anchor" href="#context">Context</a></h3>
 <p>ADR 0052 settled the direction: one canonical session/continuity domain service in
 <code>apps/majordomus-cli</code>, owning the typed lifecycle state machine, identity, events,
 freshness, persistence, recovery and projection, with <code>.envrc</code>, the provider hook shims,
@@ -227,7 +227,7 @@ catastrophe, not an architecture.</p>
 first: <strong>what is the domain, exactly, such that the cutover afterwards is mechanical?</strong>
 Three things about the stores as they exist today decide the answer, and all three are
 measurements rather than opinions.</p>
-<h4 id="the-stores-record-six-identities-as-three"><a class="zola-anchor" href="#the-stores-record-six-identities-as-three" aria-label="Anchor link for: the-stores-record-six-identities-as-three">The stores record six identities as three</a></h4>
+<h4 id="the-stores-record-six-identities-as-three"><a class="zola-anchor" href="#the-stores-record-six-identities-as-three">The stores record six identities as three</a></h4>
 <p>Read the writers rather than the prose. <code>lib/common.sh</code> has <code>mj_git_repo_id</code>, which is the
 <em>absolute path</em> of the shared git directory, and <code>mj_repository_id</code>, which is the <em>remote
 URL</em> — or, with no remote, the string <code>local:</code> followed by a hash of the worktree path.
@@ -242,13 +242,13 @@ hypothetical: a reader that compares a local record's <code>repository_id</code>
 record's finds two strings that cannot be equal and concludes the records are unrelated.
 The typed model's first job is to make the six things six types, so that the compiler
 refuses the comparison that prose could not.</p>
-<h4 id="an-episode-is-not-a-thing-that-happens-inside-a-task"><a class="zola-anchor" href="#an-episode-is-not-a-thing-that-happens-inside-a-task" aria-label="Anchor link for: an-episode-is-not-a-thing-that-happens-inside-a-task">An episode is not a thing that happens inside a task</a></h4>
+<h4 id="an-episode-is-not-a-thing-that-happens-inside-a-task"><a class="zola-anchor" href="#an-episode-is-not-a-thing-that-happens-inside-a-task">An episode is not a thing that happens inside a task</a></h4>
 <p>This is ADR 0052's finding and the model must make it unrepresentable rather than merely
 unwise. The representation that caused six days of silence is the one where an episode's
 lifecycle transition <em>reads</em> task state. A model in which <code>Episode</code> carries an
 <code>Option&lt;TaskId&gt;</code> and the transition function has no task parameter at all cannot express
 the defect: there is nowhere to put the <code>if outcome != active</code> that caused it.</p>
-<h4 id="closing-is-not-exactly-once"><a class="zola-anchor" href="#closing-is-not-exactly-once" aria-label="Anchor link for: closing-is-not-exactly-once">Closing is not exactly once</a></h4>
+<h4 id="closing-is-not-exactly-once"><a class="zola-anchor" href="#closing-is-not-exactly-once">Closing is not exactly once</a></h4>
 <p><code>mj_session_close</code> was hardened after the incident of 2026-09-10 — one episode,
 <code>s-20260909152316-024f</code>, with four immutable records, closed at 21:41:35 and then again at
 10:39:02, 10:39:18 and 10:39:31 the next morning, because a provider's end event can fire
@@ -259,7 +259,7 @@ to collide, so the second one succeeds. The scan is a check, and a check without
 claim is a time-of-check-to-time-of-use window with a <code>git status</code> and a ledger walk
 sitting inside it — hundreds of milliseconds wide, in a repository where a provider fires
 duplicate end events fifteen seconds apart and several sessions share one checkout.</p>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Anchor link for: decision">Decision</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Decision</a></h3>
 <p><strong>The typed session domain lives in <code>apps/majordomus-cli/src/session/</code>, is built
 additively, and nothing in this change alters the behaviour of the running lifecycle.</strong>
 The shell keeps every write it has. The domain reads the same stores, owns the semantics,
@@ -339,7 +339,7 @@ age. It takes ages in seconds and answers one predicate the state machine needs 
 piece of time arithmetic this change adds is <code>crate::peers::epoch_seconds</code>, the exact
 inverse of the <code>rfc3339</code> formatter that already lives there, placed beside it so the pair
 is one thing; when ADR 0052 lands, <code>continuity.rs</code>'s copy is deleted in favour of it.</p>
-<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected" aria-label="Anchor link for: alternatives-rejected">Alternatives rejected</a></h3>
+<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected">Alternatives rejected</a></h3>
 <p><strong>Cutting over now.</strong> The shell path is under simultaneous edit by four workers in four
 worktrees. Rewriting its writes today produces a merge whose conflicts are semantic rather
 than textual, in the one subsystem where a silently wrong merge is invisible until somebody
@@ -366,7 +366,7 @@ read-only, and <code>CapabilityKind::Command</code> is documented as an effect o
 memory and nowhere else. A capability that wrote a session record would be offered over
 HTTP to a caller that does not share the checkout. The write path is library API, and at
 cutover it becomes a command of the command line with <code>LocalReason::WritesRepository</code>.</p>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Anchor link for: consequences">Consequences</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Consequences</a></h3>
 <p>The crate gains a public module and therefore new obligations to <code>majordomus quality</code>:
 documentation, runnable examples and module coverage. Every public item added here carries
 a doctest.</p>
@@ -397,7 +397,7 @@ Nothing in <code>lib/</code> holds domain state after this step.</li>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Where this comes from</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0047-the-session-domain-is-typed-and-its-identities-are-not-interchangeable.md">.ai/repo/adrs/0047-the-session-domain-is-typed-and-its-identities-are-not-interchangeable.md</a></dd>
+      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0047-the-session-domain-is-typed-and-its-identities-are-not-interchangeable.md">.ai/repo/adrs/0047-the-session-domain-is-typed-and-its-identities-are-not-interchangeable.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0047</dd>
       <dt class="text-body-subtle">also served as</dt><dd class="min-w-0 break-all font-mono text-heading">MCP resource <code>majordomus://adr/adr-0047</code> · <code>majordomus entity show adr/adr-0047</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0047</code></dd>
       <dt class="text-body-subtle">in the Cockpit</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0047</dd>
@@ -454,16 +454,16 @@ Nothing in <code>lib/</code> holds domain state after this step.</li>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

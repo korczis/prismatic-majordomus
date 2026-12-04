@@ -223,8 +223,8 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">put_in_force</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/adrs/adr-0220/">adr-0220</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="67-mesh-cooperation-is-authenticated-links-between-runtimes-and-one-replicated-journal-folded-the-same-way-everywhere"><a class="zola-anchor" href="#67-mesh-cooperation-is-authenticated-links-between-runtimes-and-one-replicated-journal-folded-the-same-way-everywhere" aria-label="Anchor link for: 67-mesh-cooperation-is-authenticated-links-between-runtimes-and-one-replicated-journal-folded-the-same-way-everywhere">67. Mesh cooperation is authenticated links between runtimes and one replicated journal folded the same way everywhere</a></h2>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Anchor link for: context">Context</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="67-mesh-cooperation-is-authenticated-links-between-runtimes-and-one-replicated-journal-folded-the-same-way-everywhere"><a class="zola-anchor" href="#67-mesh-cooperation-is-authenticated-links-between-runtimes-and-one-replicated-journal-folded-the-same-way-everywhere">67. Mesh cooperation is authenticated links between runtimes and one replicated journal folded the same way everywhere</a></h2>
+<h3 id="context"><a class="zola-anchor" href="#context">Context</a></h3>
 <p>ADR 0050 gave the mesh discovery: signed advertisements, one registry, trust as a label.
 It deliberately stopped there — "whoever later builds remote operations must bring their
 own authorization decision" — and so did the code. Measured on 2026-09-15, the mesh could
@@ -243,7 +243,7 @@ multicast socket could not bind the port the first held.</li>
 <li><strong>Presence was a sighting, not a relationship.</strong> A node was "present" for sixty seconds
 after an advertisement, whether or not anything could be exchanged with it.</li>
 </ol>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Anchor link for: decision">Decision</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Decision</a></h3>
 <p>Cooperation is a layer above discovery inside <code>apps/majordomus-cli/src/mesh/</code>, with these
 load-bearing rules.</p>
 <ol>
@@ -303,7 +303,7 @@ HTTP, OpenAPI, MCP and the Cockpit are their projections. <code>scripts/ci/mesh-
 a link handler, a transport or a journal outside the subsystem and a Cockpit page that
 reads the runtime directly.</li>
 </ol>
-<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected" aria-label="Anchor link for: alternatives-rejected">Alternatives rejected</a></h3>
+<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected">Alternatives rejected</a></h3>
 <ul>
 <li><strong>Gossiping the peer board.</strong> The board is positional (<code>p1</code> is reused), in memory and
 unsigned; replicating it would replicate its ambiguities. The journal is signed and typed;
@@ -319,7 +319,7 @@ monotonic clock do not need them to agree.</li>
 <li><strong>mTLS links.</strong> A TLS stack is the dependency ADR 0032 keeps out; signed messages give
 authenticity, and confidentiality is the private network's or the overlay's.</li>
 </ul>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Anchor link for: consequences">Consequences</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Consequences</a></h3>
 <ul>
 <li>The mesh now carries metadata about work between trusted runtimes of one repository. The
 <code>SECURITY.md</code> posture holds by default — nothing opens without an enabled declaration, and
@@ -337,7 +337,7 @@ compaction of long-expired streams (handovers are kept) and never committed.</li
 multi-process integration tests over TCP (<code>tests/mesh_cooperation.rs</code>), and a container lab
 on a real bridge that partitions and kills nodes (<code>test/mesh-lab/run</code>, CI job <code>mesh-lab</code>).</li>
 </ul>
-<h3 id="addendum-2026-09-29-compaction-keeps-what-is-live"><a class="zola-anchor" href="#addendum-2026-09-29-compaction-keeps-what-is-live" aria-label="Anchor link for: addendum-2026-09-29-compaction-keeps-what-is-live">Addendum, 2026-09-29: compaction keeps what is live</a></h3>
+<h3 id="addendum-2026-09-29-compaction-keeps-what-is-live"><a class="zola-anchor" href="#addendum-2026-09-29-compaction-keeps-what-is-live">Addendum, 2026-09-29: compaction keeps what is live</a></h3>
 <p>The consequence above said the journal is bounded by compaction of long-expired streams and
 that handovers are kept. Three defects recorded on PR #588 showed what that left out, and the
 answers are recorded here rather than in a new ADR because they carry the same decision
@@ -360,7 +360,7 @@ a claim still held — is live again with it, and a suffix would admit a conflic
 different digests while each compacts on its own schedule; the journal's unit and property
 tests, <code>tests/mesh_compaction.rs</code> and <code>test/cases/493_mesh_compaction_keeps_what_is_live.sh</code>
 hold them.</p>
-<h3 id="addendum-2026-10-15-a-node-key-is-rotated-by-a-succession-its-predecessor-signs-i2705"><a class="zola-anchor" href="#addendum-2026-10-15-a-node-key-is-rotated-by-a-succession-its-predecessor-signs-i2705" aria-label="Anchor link for: addendum-2026-10-15-a-node-key-is-rotated-by-a-succession-its-predecessor-signs-i2705">Addendum, 2026-10-15: a node key is rotated by a succession its predecessor signs (I2705)</a></h3>
+<h3 id="addendum-2026-10-15-a-node-key-is-rotated-by-a-succession-its-predecessor-signs-i2705"><a class="zola-anchor" href="#addendum-2026-10-15-a-node-key-is-rotated-by-a-succession-its-predecessor-signs-i2705">Addendum, 2026-10-15: a node key is rotated by a succession its predecessor signs (I2705)</a></h3>
 <p>I2134 made a key withdrawn from <code>trust.allow</code> lose its links without a restart
 (<code>Cooperation::retrust</code>, called from the live reload). It left two things undone: a key cannot
 be replaced, only cut off (threat T11), and a withdrawn key's events stay in the running journal
@@ -452,7 +452,7 @@ warns about trust held only through a succession and about a fork; <code>docs/ME
 <code>a_hello_carrying_a_succession_is_admitted_by_a_peer_that_missed_the_event</code>, and a
 <code>mesh::doctor</code> unit test for the warning.</li>
 </ol>
-<h3 id="amendment-2026-10-23-an-exclusive-claim-also-lives-by-its-holder-s-progress-i3990"><a class="zola-anchor" href="#amendment-2026-10-23-an-exclusive-claim-also-lives-by-its-holder-s-progress-i3990" aria-label="Anchor link for: amendment-2026-10-23-an-exclusive-claim-also-lives-by-its-holder-s-progress-i3990">Amendment, 2026-10-23: an exclusive claim also lives by its holder's progress (I3990)</a></h3>
+<h3 id="amendment-2026-10-23-an-exclusive-claim-also-lives-by-its-holder-s-progress-i3990"><a class="zola-anchor" href="#amendment-2026-10-23-an-exclusive-claim-also-lives-by-its-holder-s-progress-i3990">Amendment, 2026-10-23: an exclusive claim also lives by its holder's progress (I3990)</a></h3>
 <p>Decision 7 made liveness a runtime's beat, and decision 8 let a claim hold while its session
 was open and its stream alive. Both were right about runtimes and silent about workers. On
 2026-10-22 the executor of seat 5d held the integration lease — an exclusive claim — for hours
@@ -525,7 +525,7 @@ served runtime.</p>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Where this comes from</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0067-mesh-cooperation-is-authenticated-links-and-one-replicated-journal.md">.ai/repo/adrs/0067-mesh-cooperation-is-authenticated-links-and-one-replicated-journal.md</a></dd>
+      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0067-mesh-cooperation-is-authenticated-links-and-one-replicated-journal.md">.ai/repo/adrs/0067-mesh-cooperation-is-authenticated-links-and-one-replicated-journal.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0067</dd>
       <dt class="text-body-subtle">also served as</dt><dd class="min-w-0 break-all font-mono text-heading">MCP resource <code>majordomus://adr/adr-0067</code> · <code>majordomus entity show adr/adr-0067</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0067</code></dd>
       <dt class="text-body-subtle">in the Cockpit</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0067</dd>
@@ -582,16 +582,16 @@ served runtime.</p>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

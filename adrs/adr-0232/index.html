@@ -220,8 +220,8 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
         <h2 class="mb-2 font-mono text-xs uppercase tracking-wide text-body-subtle">referenced by</h2><p class="text-sm text-body">Nothing in the layer names it. Backlinks are derived, so an empty list is an answer rather than an omission.</p>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="232-one-resolver-in-the-profile-module-owns-the-effective-profile-constraints-intersect-preferences-take-precedence-and-a-profile-s-word-ends-where-a-named-adapter-or-gate-begins"><a class="zola-anchor" href="#232-one-resolver-in-the-profile-module-owns-the-effective-profile-constraints-intersect-preferences-take-precedence-and-a-profile-s-word-ends-where-a-named-adapter-or-gate-begins" aria-label="Anchor link for: 232-one-resolver-in-the-profile-module-owns-the-effective-profile-constraints-intersect-preferences-take-precedence-and-a-profile-s-word-ends-where-a-named-adapter-or-gate-begins">232. One resolver in the profile module owns the effective profile; constraints intersect, preferences take precedence, and a profile's word ends where a named adapter or gate begins</a></h2>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Anchor link for: context">Context</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="232-one-resolver-in-the-profile-module-owns-the-effective-profile-constraints-intersect-preferences-take-precedence-and-a-profile-s-word-ends-where-a-named-adapter-or-gate-begins"><a class="zola-anchor" href="#232-one-resolver-in-the-profile-module-owns-the-effective-profile-constraints-intersect-preferences-take-precedence-and-a-profile-s-word-ends-where-a-named-adapter-or-gate-begins">232. One resolver in the profile module owns the effective profile; constraints intersect, preferences take precedence, and a profile's word ends where a named adapter or gate begins</a></h2>
+<h3 id="context"><a class="zola-anchor" href="#context">Context</a></h3>
 <p>The owner's brief of 2026-10-12,
 <code>campaigns/majordomus-profile-system-v2-prompt-pack/MAJORDOMUS_PROFILE_SYSTEM_V2_PROMPT_PACK.md</code>,
 asks in its PROMPT 00 for a reality audit and a decision record in this repository's
@@ -257,8 +257,8 @@ still carries no completion stamp.</li>
 I3199 and I3395 each assume an effective profile, and nothing produces one.</li>
 </ol>
 <p>None of the earlier ADRs that mention profiles decides the model.</p>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Anchor link for: decision">Decision</a></h3>
-<h4 id="owner"><a class="zola-anchor" href="#owner" aria-label="Anchor link for: owner">Owner</a></h4>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Decision</a></h3>
+<h4 id="owner"><a class="zola-anchor" href="#owner">Owner</a></h4>
 <p>The typed definition of a profile, and the one resolver that turns inputs into an
 effective profile, live in a module named <code>profile</code> under <code>apps/majordomus-cli/src/</code>. That
 module does not exist yet: the milestone <code>a-profile-is-resolved-once-and-enforced</code> creates
@@ -271,7 +271,7 @@ with <code>capability!</code> and generated onto every transport (ADR 0004). <co
 <code>mj_pro</code> stay only until the shell reads the resolver's answer. Until then a parity case
 holds the two equal for every shipped profile, and it lands in the same change as the
 resolver.</p>
-<h4 id="what-an-effective-profile-is"><a class="zola-anchor" href="#what-an-effective-profile-is" aria-label="Anchor link for: what-an-effective-profile-is">What an effective profile is</a></h4>
+<h4 id="what-an-effective-profile-is"><a class="zola-anchor" href="#what-an-effective-profile-is">What an effective profile is</a></h4>
 <p>An effective profile is the resolver's answer for one question: a repository state plus a
 task, or an issue, or neither. It holds:</p>
 <ul>
@@ -297,7 +297,7 @@ fingerprint on every transport and in any order of discovery.</li>
 </ul>
 <p>The task record (<code>current.yaml</code>) and <code>task.started</code> carry the fingerprint beside the name.
 <code>check</code> reports a fingerprint that has moved since start and applies nothing silently.</p>
-<h4 id="constraints-intersect-preferences-take-precedence"><a class="zola-anchor" href="#constraints-intersect-preferences-take-precedence" aria-label="Anchor link for: constraints-intersect-preferences-take-precedence">Constraints intersect; preferences take precedence</a></h4>
+<h4 id="constraints-intersect-preferences-take-precedence"><a class="zola-anchor" href="#constraints-intersect-preferences-take-precedence">Constraints intersect; preferences take precedence</a></h4>
 <p>Each axis is one of two classes, and the resolver handles them differently.</p>
 <ul>
 <li><strong>Constraints</strong> may only be narrowed, never loosened, by any layer: no task, issue or
@@ -324,7 +324,7 @@ the resolver's change, so it is not decided by this audit's.</li>
 (<code>reasoning/availability.rs:174</code>). They are runtime inputs to that axis's own resolution.
 The profile's word on the axis now comes from the resolver, not from a line match on the
 file.</p>
-<h4 id="how-the-schema-changes"><a class="zola-anchor" href="#how-the-schema-changes" aria-label="Anchor link for: how-the-schema-changes">How the schema changes</a></h4>
+<h4 id="how-the-schema-changes"><a class="zola-anchor" href="#how-the-schema-changes">How the schema changes</a></h4>
 <p><code>majordomus.profile/v1</code> stays v1 for any new key that is optional and additive: every
 existing file must still validate, and every existing reader must be unaffected by its
 absence. Under that rule <code>verification.verify_commands</code> (I3123) is a v1 key. It is added
@@ -334,7 +334,7 @@ value means requires <code>majordomus.profile/v2</code>. The resolver must then 
 and migrate v1 explicitly, and <code>doctor</code> must name every file still at v1. A key enters the
 schema only with the consumer that reads it, in the same change. A key nothing reads is
 refused, which is the allowlist's existing contract.</p>
-<h4 id="where-a-profile-s-word-ends"><a class="zola-anchor" href="#where-a-profile-s-word-ends" aria-label="Anchor link for: where-a-profile-s-word-ends">Where a profile's word ends</a></h4>
+<h4 id="where-a-profile-s-word-ends"><a class="zola-anchor" href="#where-a-profile-s-word-ends">Where a profile's word ends</a></h4>
 <p>A profile declares, and the resolver resolves. Enforcement begins only at a named adapter
 or gate: a <code>lib</code> function marked <code># majordomus-limit: &lt;id&gt;</code>, a <code>finish</code> or <code>check</code> doctrine,
 or the executor's refusal. Every axis has a declared standing (<code>enforced</code>, <code>observed</code>,
@@ -342,7 +342,7 @@ or the executor's refusal. Every axis has a declared standing (<code>enforced</c
 enforcement. <code>capability</code>, <code>effort</code> and <code>verbosity</code> are <code>requested</code>: a worker is told them,
 and nothing outside the worker can observe whether it honoured them. They never appear in
 <code>share/profile-limits.yaml</code>.</p>
-<h4 id="how-the-planned-work-consumes-the-resolver"><a class="zola-anchor" href="#how-the-planned-work-consumes-the-resolver" aria-label="Anchor link for: how-the-planned-work-consumes-the-resolver">How the planned work consumes the resolver</a></h4>
+<h4 id="how-the-planned-work-consumes-the-resolver"><a class="zola-anchor" href="#how-the-planned-work-consumes-the-resolver">How the planned work consumes the resolver</a></h4>
 <ul>
 <li><strong>runtime-adapters (I0201 to I0206).</strong> I0201 is delivered as
 <code>share/profile-limits.yaml</code> and its reconciliation, and that file stays the one
@@ -364,7 +364,7 @@ Comparing them with a peer's envelope is the mesh's job, but the limits are the
 resolver's and are never recomputed by the mesh.</li>
 </ul>
 <p>No limit and no verification key has a second owner.</p>
-<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected" aria-label="Anchor link for: alternatives-rejected">Alternatives rejected</a></h3>
+<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected">Alternatives rejected</a></h3>
 <ul>
 <li><strong>A resolver in shell.</strong> I0202 was written for one. The Rust executable serves the API,
 MCP and the UI, and the brief forbids a second resolution. A shell resolver would leave
@@ -378,7 +378,7 @@ name. Requirements and limits therefore intersect.</li>
 <li><strong>A v2 schema now.</strong> No change this record decides renames, removes or requires a key,
 so v2 would be a migration with nothing to migrate.</li>
 </ul>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Anchor link for: consequences">Consequences</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Consequences</a></h3>
 <ul>
 <li><code>docs/PROFILES.md</code> is the trace that the milestone's later issues update as each reader
 moves onto the resolver. A row moves from <code>duplicated</code> or <code>missing</code> to <code>proven</code> when the
@@ -393,7 +393,7 @@ is the value <code>check</code> enforces.</li>
 <li><code>gates/done.rs</code> stops keeping its own copy of finish's predicate and asks the resolver
 whether the effective profile requires a regression test at all.</li>
 </ul>
-<h3 id="verification"><a class="zola-anchor" href="#verification" aria-label="Anchor link for: verification">Verification</a></h3>
+<h3 id="verification"><a class="zola-anchor" href="#verification">Verification</a></h3>
 <ul>
 <li>The trace's every row names its proof or says there is none: <code>docs/PROFILES.md</code>.</li>
 <li><code>MJ_TEST_JOBS=2 bash test/run.sh 16_profiles</code> passes unchanged at the commit this record
@@ -405,7 +405,7 @@ lands in, so the four shipped profiles behave as they did.</li>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Where this comes from</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0232-one-resolver-in-the-profile-module-owns-the-effective-profile.md">.ai/repo/adrs/0232-one-resolver-in-the-profile-module-owns-the-effective-profile.md</a></dd>
+      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0232-one-resolver-in-the-profile-module-owns-the-effective-profile.md">.ai/repo/adrs/0232-one-resolver-in-the-profile-module-owns-the-effective-profile.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0232</dd>
       <dt class="text-body-subtle">also served as</dt><dd class="min-w-0 break-all font-mono text-heading">MCP resource <code>majordomus://adr/adr-0232</code> · <code>majordomus entity show adr/adr-0232</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0232</code></dd>
       <dt class="text-body-subtle">in the Cockpit</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0232</dd>
@@ -462,16 +462,16 @@ lands in, so the four shipped profiles behave as they did.</li>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

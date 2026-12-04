@@ -190,23 +190,23 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="flex flex-wrap items-baseline gap-2"><dt class="font-mono uppercase tracking-wide text-body-subtle">rozpoznáno podle</dt><dd><a href="https://majordomus.dev/cs/why/audiences/solo-builder/" class="text-fg-brand hover:underline">solo-builder</a></dd><dd><a href="https://majordomus.dev/cs/why/audiences/ai-native-team/" class="text-fg-brand hover:underline">ai-native-team</a></dd><dd><a href="https://majordomus.dev/cs/why/audiences/agency/" class="text-fg-brand hover:underline">agency</a></dd></div>
     </dl>
 
-    <article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline"><h2 id="the-moment"><a class="zola-anchor" href="#the-moment" aria-label="Odkaz na kotvu: the-moment">Okamžik</a></h2>
+    <article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline"><h2 id="the-moment"><a class="zola-anchor" href="#the-moment">Okamžik</a></h2>
 <p>Dvě okna asistentů jsou otevřena na stejném adresáři. Každé vidí, jak se pod ním objevují a mění soubory, které nezapsalo. Každé dělá přesně to, oč bylo požádáno. Výsledný commit obsahuje obě práce a nevysvětluje ani jednu.</p>
-<h2 id="why-it-happens"><a class="zola-anchor" href="#why-it-happens" aria-label="Odkaz na kotvu: why-it-happens">Proč k tomu dochází</a></h2>
+<h2 id="why-it-happens"><a class="zola-anchor" href="#why-it-happens">Proč k tomu dochází</a></h2>
 <p>Pracovní strom nezná pojem vlastníka. Nic v objektech gitu nenamítá proti dvěma zapisovatelům a signál, který by jednomu workerovi řekl o druhém — aktivní úloha, její rozsah, její worktree — ve výchozím stavu neexistuje. Otevřít druhé okno nic nestojí a často je to správné; chybí záznam, který to dělá bezpečným.</p>
-<h2 id="why-a-better-model-does-not-fix-it"><a class="zola-anchor" href="#why-a-better-model-does-not-fix-it" aria-label="Odkaz na kotvu: why-a-better-model-does-not-fix-it">Proč to lepší model nevyřeší</a></h2>
+<h2 id="why-a-better-model-does-not-fix-it"><a class="zola-anchor" href="#why-a-better-model-does-not-fix-it">Proč to lepší model nevyřeší</a></h2>
 <p>Model světa každého workeru je správný pro to, co dokáže pozorovat. Pozoruje, že se soubor mění, a nemá žádný kanál, kterým by se ten druhý worker mohl přihlásit.</p>
-<h2 id="what-it-costs"><a class="zola-anchor" href="#what-it-costs" aria-label="Odkaz na kotvu: what-it-costs">Co to stojí</a></h2>
+<h2 id="what-it-costs"><a class="zola-anchor" href="#what-it-costs">Co to stojí</a></h2>
 <p>Prokládané commity, které nelze vrátit nezávisle, ověřování nad stromem obsahujícím něčí rozpracovanou změnu a čas strávený zjišťováním, kdo z dvou lidí či workerů za selhání odpovídá.</p>
-<h2 id="what-majordomus-does"><a class="zola-anchor" href="#what-majordomus-does" aria-label="Odkaz na kotvu: what-majordomus-does">Co Majordomus dělá</a></h2>
+<h2 id="what-majordomus-does"><a class="zola-anchor" href="#what-majordomus-does">Co Majordomus dělá</a></h2>
 <p>Na checkout je aktivní jedna úloha: druhý <code>start</code> se odmítne a jmenuje úlohu, která jej drží, dokud první není předána nebo dokončena. Každá úloha deklaruje svůj rozsah a <code>check</code> a <code>finish</code> selžou na souborech dotčených mimo něj. Napříč checkouty se ostatní worktrees čtou z <code>git worktree list</code> a překrývající se aktivní rozsah se hlásí při <code>start</code>. Kde se k sdílenému serveru tohoto repozitáře připojí několik klientů AI, každý může oznámit, na čem pracuje, a číst, co oznámili ostatní.</p>
-<h2 id="before-and-after"><a class="zola-anchor" href="#before-and-after" aria-label="Odkaz na kotvu: before-and-after">Před a po</a></h2>
+<h2 id="before-and-after"><a class="zola-anchor" href="#before-and-after">Před a po</a></h2>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>before   window 1: editing lib/auth      window 2: editing lib/auth</span></span>
 <span class="giallo-l"><span>         (neither knows)</span></span>
 <span class="giallo-l"></span>
 <span class="giallo-l"><span>after    $ majordomus start &quot;tidy the token parser&quot; --scope lib/auth</span></span>
 <span class="giallo-l"><span>         refused: task t-20260906044337 is active in this checkout</span></span>
-<span class="giallo-l"><span>                  (hand it over or finish it first)</span></span></code></pre><h2 id="what-it-does-not-do"><a class="zola-anchor" href="#what-it-does-not-do" aria-label="Odkaz na kotvu: what-it-does-not-do">Co nedělá</a></h2>
+<span class="giallo-l"><span>                  (hand it over or finish it first)</span></span></code></pre><h2 id="what-it-does-not-do"><a class="zola-anchor" href="#what-it-does-not-do">Co nedělá</a></h2>
 <p>Nezamyká souborový systém a nikomu nebrání v úpravách. Odmítne zaznamenat druhou souběžnou úlohu v jednom checkoutu a hlásí překryv napříč worktree; rozhodnutí o koordinaci zůstává na lidech.</p>
 </article><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Jak to vypadá</h2>
     <p class="mt-2 text-body">Konkrétní situace, jedna pro každé publikum. Každá je deklarována v záhlaví okamžiku, takže stav před a po jsou data, ne próza, od které by se stránka mohla odchýlit.</p>
@@ -285,9 +285,9 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <a href="https://majordomus.dev/cs/guarantees/scoped-task/" class="min-w-0 break-words text-sm font-medium text-heading hover:text-fg-brand hover:underline">Úloha se zahajuje s deklarovaným rozsahem souborů a profilem a na jeden checkout může být aktivní jen jedna úloha</a></p>
         <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
           <div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">definováno v</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/CLI.md">docs/CLI.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implementováno v</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/lib/start.sh">lib/start.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">dokázáno v</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/test/cases/04_start_check.sh">test/cases/04_start_check.sh</a></dd></div>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/CLI.md">docs/CLI.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implementováno v</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/lib/start.sh">lib/start.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">dokázáno v</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/test/cases/04_start_check.sh">test/cases/04_start_check.sh</a></dd></div>
         </dl>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
@@ -296,9 +296,9 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <a href="https://majordomus.dev/cs/guarantees/worktree-ownership/" class="min-w-0 break-words text-sm font-medium text-heading hover:text-fg-brand hover:underline">Záznam úlohy jmenuje checkout, kterému patří, a jiný checkout se nikdy nepodřizuje jeho rozsahu</a></p>
         <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
           <div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">definováno v</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/SCHEMAS.md">docs/SCHEMAS.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implementováno v</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/lib/check.sh">lib/check.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">dokázáno v</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/test/cases/27_foreign_task.sh">test/cases/27_foreign_task.sh</a></dd></div>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/SCHEMAS.md">docs/SCHEMAS.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implementováno v</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/lib/check.sh">lib/check.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">dokázáno v</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/test/cases/27_foreign_task.sh">test/cases/27_foreign_task.sh</a></dd></div>
         </dl>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
@@ -307,9 +307,9 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <a href="https://majordomus.dev/cs/guarantees/overlap-report/" class="min-w-0 break-words text-sm font-medium text-heading hover:text-fg-brand hover:underline">Překryv mezi paralelními pracovníky se počítá na nárokovaných cestách v obou směrech obsažení</a></p>
         <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
           <div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">definováno v</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/DESIGN.md">docs/DESIGN.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implementováno v</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/lib/check.sh">lib/check.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">dokázáno v</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/test/cases/04_start_check.sh">test/cases/04_start_check.sh</a></dd></div>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/DESIGN.md">docs/DESIGN.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implementováno v</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/lib/check.sh">lib/check.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">dokázáno v</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/test/cases/04_start_check.sh">test/cases/04_start_check.sh</a></dd></div>
         </dl>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
@@ -318,9 +318,9 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <a href="https://majordomus.dev/cs/guarantees/consistency-check/" class="min-w-0 break-words text-sm font-medium text-heading hover:text-fg-brand hover:underline">check hlásí, zda jsou stav, rozsah, blokátory a stáří checkpointu právě teď konzistentní</a></p>
         <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
           <div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">definováno v</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/CLI.md">docs/CLI.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implementováno v</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/lib/check.sh">lib/check.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">dokázáno v</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/test/cases/04_start_check.sh">test/cases/04_start_check.sh</a></dd></div>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/CLI.md">docs/CLI.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implementováno v</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/lib/check.sh">lib/check.sh</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">dokázáno v</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/test/cases/04_start_check.sh">test/cases/04_start_check.sh</a></dd></div>
         </dl>
       </li>
       <li class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
@@ -329,9 +329,9 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <a href="https://majordomus.dev/cs/guarantees/mcp-peers/" class="min-w-0 break-words text-sm font-medium text-heading hover:text-fg-brand hover:underline">Každý klient připojený k serveru checkoutu je peer pojmenovaný vlastním initialize a majordomus_peers vypíše každého pracovníka repozitáře — jeho vlastní nástěnku i nástěnku každého dalšího checkoutu, každý peer označený worktree, ve kterém pracuje — zatímco majordomus_announce sděluje ostatním, na čem pracuje a kterých cest se chystá dotknout</a></p>
         <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
           <div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">definováno v</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/docs/MCP.md">docs/MCP.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implementováno v</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/apps/majordomus-cli/src/peers.rs">apps/majordomus-cli/src/peers.rs</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">dokázáno v</dt>
-            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/test/cases/250_the_board_is_repository_wide.sh">test/cases/250_the_board_is_repository_wide.sh</a></dd></div>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/docs/MCP.md">docs/MCP.md</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">implementováno v</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/apps/majordomus-cli/src/peers.rs">apps/majordomus-cli/src/peers.rs</a></dd></div><div class="flex min-w-0 gap-1.5"><dt class="text-body-subtle">dokázáno v</dt>
+            <dd class="min-w-0"><a class="inline-block break-all py-1 font-mono text-fg-brand hover:underline" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/test/cases/250_the_board_is_repository_wide.sh">test/cases/250_the_board_is_repository_wide.sh</a></dd></div>
         </dl>
       </li>
     </ul>
@@ -436,16 +436,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

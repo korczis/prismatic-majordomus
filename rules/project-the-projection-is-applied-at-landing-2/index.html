@@ -206,7 +206,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
         <h2 class="mb-2 font-mono text-xs uppercase tracking-wide text-body-subtle">referenced by</h2><p class="text-sm text-body">Nothing in the layer names it. Backlinks are derived, so an empty list is an answer rather than an omission.</p>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="rationale"><a class="zola-anchor" href="#rationale" aria-label="Anchor link for: rationale">Rationale</a></h2>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="rationale"><a class="zola-anchor" href="#rationale">Rationale</a></h2>
 <p>GitHub's issues and milestones are a projection of the plan on the trunk. A landing that
 changes a plan record, or anything a record's rendering is derived from, leaves GitHub
 behind by exactly that change until <code>scripts/github-sync --apply</code> runs from the trunk's tip.</p>
@@ -223,11 +223,11 @@ that judged it had no actor behind it. The owner's order the same day: issues, m
 and intents are aligned with the repository, and that is enforced for the future.</p>
 <p>This is the shape <code>.github/workflows/version.yml</code> removed for the version: a judge that
 works, and a writer that runs only when somebody remembers it.</p>
-<h2 id="required-behaviour"><a class="zola-anchor" href="#required-behaviour" aria-label="Anchor link for: required-behaviour">Required behaviour</a></h2>
+<h2 id="required-behaviour"><a class="zola-anchor" href="#required-behaviour">Required behaviour</a></h2>
 <ol>
 <li><strong>The landing is the actor.</strong> A workflow runs on every push to the default branch, with
 no path filter, and on a schedule so that a failed or cancelled run is asked again. Its
-model is <a rel="external" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/ci/github.yaml"><code>.ai/repo/ci/github.yaml</code></a>; the workflow file carries no
+model is <a rel="external" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/ci/github.yaml"><code>.ai/repo/ci/github.yaml</code></a>; the workflow file carries no
 trigger, permission or phase the model does not declare.</li>
 <li><strong>Ask, apply, prove, in that order.</strong> <code>scripts/github-sync --check</code> says what is owed.
 When something is, <code>scripts/github-sync --apply</code> writes it, and <code>scripts/ci/github-check</code>
@@ -255,14 +255,14 @@ trunk. No procedure, runbook or agent instruction names the manual apply as the 
 normally follows a landing.</li>
 <li><strong>A pull request's own metadata, and nothing else, from the base (version 2).</strong> The one
 run a pull request may start is the pull request projection,
-<a rel="external" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.github/workflows/pr-meta.yml"><code>.github/workflows/pr-meta.yml</code></a>, modelled by
-<a rel="external" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/ci/pr-meta.yaml"><code>.ai/repo/ci/pr-meta.yaml</code></a>. It runs on <code>pull_request_target</code>,
+<a rel="external" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.github/workflows/pr-meta.yml"><code>.github/workflows/pr-meta.yml</code></a>, modelled by
+<a rel="external" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/ci/pr-meta.yaml"><code>.ai/repo/ci/pr-meta.yaml</code></a>. It runs on <code>pull_request_target</code>,
 checks out the default branch and never the head (the head's commits and records are read
 with git as data), holds <code>pull-requests: write</code>, <code>issues: read</code> and <code>contents: read</code>, and
 writes only that pull request's labels, milestone, assignee and its managed region. It
 never creates, closes or edits an issue, so the issue projection stays the trunk's alone.</li>
 </ol>
-<h2 id="failure-behaviour"><a class="zola-anchor" href="#failure-behaviour" aria-label="Anchor link for: failure-behaviour">Failure behaviour</a></h2>
+<h2 id="failure-behaviour"><a class="zola-anchor" href="#failure-behaviour">Failure behaviour</a></h2>
 <p>A run that cannot read the remote, cannot build the executable, has a mutation refused by
 GitHub (exit 13), or leaves the gate with a finding is a failed run of the
 <code>github-projection</code> workflow, naming the step. The trunk is then behind until the next run
@@ -270,14 +270,14 @@ or a person's apply, and <code>scripts/ci/github-check</code> refuses it once <c
 passed, with the command named, as before.</p>
 <p><code>test/cases/1097_the_projection_is_applied_at_landing.sh</code> fails when the workflow and the
 model disagree on any of the points above.</p>
-<h2 id="version-2"><a class="zola-anchor" href="#version-2" aria-label="Anchor link for: version-2">Version 2</a></h2>
+<h2 id="version-2"><a class="zola-anchor" href="#version-2">Version 2</a></h2>
 <p>Version 1 said no trigger a pull request can reach, for any projection. On 2026-10-22 the
 owner asked for every pull request to carry its metadata, kept current by GitHub itself
 (I3970). A pull request's labels, milestone, assignee and <code>Refs</code> links are not the plan: they
 are the pull request's, derived from the trunk's records, and keeping them current needs a
 run the pull request starts. Version 2 admits exactly that run and keeps everything version
 1 refused for the issue projection.</p>
-<h2 id="verification"><a class="zola-anchor" href="#verification" aria-label="Anchor link for: verification">Verification</a></h2>
+<h2 id="verification"><a class="zola-anchor" href="#verification">Verification</a></h2>
 <p><code>test/cases/1097_the_projection_is_applied_at_landing.sh</code> reads the workflow and the model
 and holds one to the other: the triggers, the absence of a path filter and of any
 pull-request trigger, the permissions, the concurrency group, the bounds, and the order of
@@ -298,7 +298,7 @@ in the run's own log.</p>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Where this comes from</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/rules/project/the-projection-is-applied-at-landing.v2.md">.ai/repo/rules/project/the-projection-is-applied-at-landing.v2.md</a></dd>
+      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/rules/project/the-projection-is-applied-at-landing.v2.md">.ai/repo/rules/project/the-projection-is-applied-at-landing.v2.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">project.the-projection-is-applied-at-landing@2</dd>
       <dt class="text-body-subtle">also served as</dt><dd class="min-w-0 break-all font-mono text-heading">MCP resource <code>majordomus://rule/project.the-projection-is-applied-at-landing@2</code> · <code>majordomus entity show rule/project-the-projection-is-applied-at-landing-2</code> · <code>GET /api/v1/entity?uri=majordomus://rule/project.the-projection-is-applied-at-landing@2</code></dd>
       <dt class="text-body-subtle">in the Cockpit</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/rule/project-the-projection-is-applied-at-landing-2</dd>
@@ -355,16 +355,16 @@ in the run's own log.</p>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

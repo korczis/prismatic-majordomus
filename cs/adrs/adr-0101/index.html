@@ -220,8 +220,8 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">put_in_force</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/cs/adrs/adr-0167/">adr-0167</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="101-pull-requests-are-integrated-one-at-a-time-each-against-a-master-observed-a-moment-before"><a class="zola-anchor" href="#101-pull-requests-are-integrated-one-at-a-time-each-against-a-master-observed-a-moment-before" aria-label="Odkaz na kotvu pro: 101-pull-requests-are-integrated-one-at-a-time-each-against-a-master-observed-a-moment-before">101. Pull requesty se integrují jeden po druhém, každý proti masteru pozorovanému chvíli předtím</a></h2>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Odkaz na kotvu: context">Kontext</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="101-pull-requests-are-integrated-one-at-a-time-each-against-a-master-observed-a-moment-before"><a class="zola-anchor" href="#101-pull-requests-are-integrated-one-at-a-time-each-against-a-master-observed-a-moment-before">101. Pull requesty se integrují jeden po druhém, každý proti masteru pozorovanému chvíli předtím</a></h2>
+<h3 id="context"><a class="zola-anchor" href="#context">Kontext</a></h3>
 <p>Dne 2026-09-30 bylo otevřeno sedmdesát pull requestů. Žádný nebyl připraven podle žádné poctivé definice a nic to neříkalo. Repozitář měl tři odpovědi na „co může přistát“:</p>
 <ul>
 <li><strong>příznak <code>mergeable</code> forge</strong>, který tento repozitář nemůže použít. Odvozené soubory řeší merge driver pro každý klon (<code>merge=derived</code>), který GitHub spustit nemůže, takže forge označí téměř každý pull request za konfliktní kvůli souborům, které generátor stejně přepíše;</li>
@@ -229,7 +229,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li><strong>integrační dávky</strong> sestavené ručně (A až E), ze stejného důvodu a za stejnou cenu: červenou dávku musel bisektovat člověk.</li>
 </ul>
 <p>Mezitím je mechanika pevná. Každý merge posune odvozené artefakty, které nese každá jiná větev, takže každý jiný pull request přestane obsahovat master ve chvíli, kdy jeden přistane. Pull request, který neobsahuje master, nelze sloučit, aniž by odvozená data masteru zastarala. Povinná kontrola (<code>ci</code>) trvá hodiny.</p>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Odkaz na kotvu: decision">Rozhodnutí</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Rozhodnutí</a></h3>
 <p>Integrace pull requestů je typovaný subsystém spustitelného souboru (<code>crate::integration</code>) s jedním kanonickým stavem, jednou klasifikací a jedním executorem.</p>
 <ol>
 <li>
@@ -278,10 +278,10 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <p><strong>Rollout je po etapách a stopa je jeho záznam.</strong> Etapa 1 je zkouška nasucho proti skutečnému repozitáři (<code>prs refresh</code>, <code>prs status</code>, <code>prs drain --dry-run</code>), která nic nepřesune. Etapa 2 je jeden omezený merge (<code>prs drain --max 1</code>), etapa 3 malé omezené drainy (<code>--max 3</code>, pak <code>--max 5</code>). Etapa 4, kontinuální režim, je odmítnuta (exit 10, před lease, base či forge), dokud stopa nedrží <code>ROLLOUT_MERGES_BEFORE_CONTINUOUS</code> (pět) ověřených mergí od posledního merge, který nešlo ověřit; takový merge začíná počítání znovu, ať byl potvrzen, nebo ne, protože záznam, který ukončuje, byl důkazem. Výchozí hodnoty jsou bezpečné: <code>prs status</code>, <code>plan</code> a <code>explain</code> čtou; drain mergeuje, jen když je o to požádán; cleanup nic neuzavře bez <code>--apply</code>.</p>
 </li>
 </ol>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Odkaz na kotvu: consequences">Důsledky</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Důsledky</a></h3>
 <p>Propustnost omezuje povinná kontrola: jeden pull request přistane na jeden běh CI jeho obnovené hlavy. To je skutečná cena mechaniky tohoto repozitáře a plánovač ji dělá viditelnou, místo aby ji schovával do dávky. Paralelní spekulativní obnovy — merge queue — jsou pozdější rozhodnutí a potřebují nejprve důkazy z tohoto.</p>
 <p><code>scripts/land</code> je smazáno. <code>scripts/force-merge-all</code>, které inventář automatizace už určil ke smazání, se maže s ním. <code>scripts/ci/backlog-check --remote</code> měří backlog přes <code>majordomus prs</code>.</p>
-<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected" aria-label="Odkaz na kotvu: alternatives-rejected">Zamítnuté alternativy</a></h3>
+<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected">Zamítnuté alternativy</a></h3>
 <ul>
 <li><strong>Důvěřovat <code>mergeable</code> forge.</strong> Je tu špatně v obou směrech: změřeno CONFLICTING na čistých mergích a MERGEABLE na skutečném konfliktu.</li>
 <li><strong>Sloučit každý zelený pull request postupně z jednoho seznamu.</strong> Každý merge seznam zneplatní. O druhém merge by se rozhodovalo proti masteru, který už neexistuje.</li>
@@ -289,7 +289,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li><strong>Sloučit pomocí <code>--admin</code>.</strong> Odmítnutí ochrany větve je odpověď, ne překážka.</li>
 <li><strong>Zavírat pull requesty podle stáří nebo podobnosti.</strong> Ani jedno není důkaz, že práce přistála.</li>
 </ul>
-<h3 id="amendment-2026-10-15-a-merge-github-makes-is-guarded-by-checks-not-by-strict-i1409"><a class="zola-anchor" href="#amendment-2026-10-15-a-merge-github-makes-is-guarded-by-checks-not-by-strict-i1409" aria-label="Odkaz na kotvu pro: amendment-2026-10-15-a-merge-github-makes-is-guarded-by-checks-not-by-strict-i1409">Doplnění, 2026-10-15: merge, který provede GitHub, hlídají kontroly, ne <code>strict</code> (I1409)</a></h3>
+<h3 id="amendment-2026-10-15-a-merge-github-makes-is-guarded-by-checks-not-by-strict-i1409"><a class="zola-anchor" href="#amendment-2026-10-15-a-merge-github-makes-is-guarded-by-checks-not-by-strict-i1409">Doplnění, 2026-10-15: merge, který provede GitHub, hlídají kontroly, ne <code>strict</code> (I1409)</a></h3>
 <p>D8 nechalo <code>required_status_checks.strict</code> vlastníkovi a nazvalo to polovinou ochrany na straně forge. I1409 položilo užší otázku, kterou to nechává otevřenou: když forge provede merge na master, který se posunul poté, co běžel <code>ci</code> pull requestu, co odmítne zastaralý odvozený strom dřív, než se publikuje? Změřeno 2026-10-15, ochrana vyžaduje <code>ci</code> s <code>strict: false</code> a <code>enforce_admins: false</code>. Odpovědí jsou tři kontroly, každá na stromě, který posuzuje, a žádná z nich není <code>strict</code>.</p>
 <ol>
 <li><strong>Před mergem požadovaná <code>ci</code>.</strong> Běh pull requestu si stáhne <code>refs/pull/&lt;n&gt;/merge</code>, merge, který by forge v tu chvíli provedl, a jeho úloha <code>site</code> tam spouští <code>scripts/generate-site-data --check</code> a jeho úloha <code>rust</code> tam spouští <code>majordomus generate --check</code> (<code>.github/workflows/validate.yml</code>, úloha <code>site</code>, krok <code>derived site data in sync</code>).</li>
@@ -308,7 +308,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Odkud to pochází</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0101-pull-requests-are-integrated-one-at-a-time-against-the-current-master.md">.ai/repo/adrs/0101-pull-requests-are-integrated-one-at-a-time-against-the-current-master.md</a></dd>
+      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0101-pull-requests-are-integrated-one-at-a-time-against-the-current-master.md">.ai/repo/adrs/0101-pull-requests-are-integrated-one-at-a-time-against-the-current-master.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0101</dd>
       <dt class="text-body-subtle">dostupné také jako</dt><dd class="min-w-0 break-all font-mono text-heading">Zdroj MCP <code>majordomus://adr/adr-0101</code> · <code>majordomus entity show adr/adr-0101</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0101</code></dd>
       <dt class="text-body-subtle">v Cockpitu</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0101</dd>
@@ -365,16 +365,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

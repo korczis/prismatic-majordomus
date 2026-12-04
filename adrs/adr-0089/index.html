@@ -223,8 +223,8 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">put_in_force</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/adrs/adr-0209/">adr-0209</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="89-an-interface-shows-only-what-is-derived-and-unknown-is-never-drawn-as-healthy"><a class="zola-anchor" href="#89-an-interface-shows-only-what-is-derived-and-unknown-is-never-drawn-as-healthy" aria-label="Anchor link for: 89-an-interface-shows-only-what-is-derived-and-unknown-is-never-drawn-as-healthy">89. An interface shows only what is derived, and unknown is never drawn as healthy</a></h2>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Anchor link for: context">Context</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="89-an-interface-shows-only-what-is-derived-and-unknown-is-never-drawn-as-healthy"><a class="zola-anchor" href="#89-an-interface-shows-only-what-is-derived-and-unknown-is-never-drawn-as-healthy">89. An interface shows only what is derived, and unknown is never drawn as healthy</a></h2>
+<h3 id="context"><a class="zola-anchor" href="#context">Context</a></h3>
 <p>On 2026-09-29 two read-only audits, one of the Cockpit and one of the public site, classified
 every fact and list the two interfaces show. Each fact was classed as derived, derived without
 provenance, hardcoded, mock, duplicated inventory or optimistic default. The good news came
@@ -273,12 +273,12 @@ them reads Cockpit Rust literals:</p>
 <tr><td><code>project.entry-reports-only-evidence</code> (case 358, tests/preflight.rs)</td><td>4 and 5, typed, for the preflight card</td><td>every other verdict</td></tr>
 </tbody></table>
 </div>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Anchor link for: decision">Decision</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Decision</a></h3>
 <p>UI-DERIVED-STATE becomes one blocking project rule, <code>project.ui-derived-state</code>, whose seven
 sub-rules are the owner's seven invariants. The existing mechanisms stay where they are, and
 the rule names them as its parts. What this ADR adds is the statement and a gate that holds
 the parts a line scan can see.</p>
-<h4 id="the-gate-is-a-widening-not-a-new-unit"><a class="zola-anchor" href="#the-gate-is-a-widening-not-a-new-unit" aria-label="Anchor link for: the-gate-is-a-widening-not-a-new-unit">The gate is a widening, not a new unit</a></h4>
+<h4 id="the-gate-is-a-widening-not-a-new-unit"><a class="zola-anchor" href="#the-gate-is-a-widening-not-a-new-unit">The gate is a widening, not a new unit</a></h4>
 <p>The <code>ui-integrity</code> gate is <code>scripts/ci/cockpit-projection-check --ui-integrity</code>. It runs in
 the <code>structure</code> job in every plan, like <code>cockpit-projection</code>. It widens the existing checker
 rather than adding a shell unit, because ADR 0069 has shell only shrink. Its first half is
@@ -306,7 +306,7 @@ a chain that reads a JSON number, is refused. An absent count is unknown, not ze
 or directly above it. A reason is read in review, and an empty one is no exemption. The
 registry check in <code>health.rs</code> is the expected first user: a registry that does not build
 stops the process before any transport is bound.</p>
-<h4 id="a-ratchet-over-what-master-holds"><a class="zola-anchor" href="#a-ratchet-over-what-master-holds" aria-label="Anchor link for: a-ratchet-over-what-master-holds">A ratchet over what master holds</a></h4>
+<h4 id="a-ratchet-over-what-master-holds"><a class="zola-anchor" href="#a-ratchet-over-what-master-holds">A ratchet over what master holds</a></h4>
 <p>On master at <code>e2c5ab3d44</code> the gate finds thirteen findings. They are held in
 <code>.ai/repo/ui-integrity-baseline.txt</code>, which <code>--write-baseline</code> writes and nobody edits by hand.
 A baseline line is a check, a file and a subject (a function, a check id, an enum variant, the
@@ -341,7 +341,7 @@ literal counts and optimistic defaults become derived or unknown (invariants 2, 
 <li><strong>#657</strong> (<code>feature/every-answer-says-when-it-was-observed</code>): repository answers carry when
 they were observed, and a statistic names the capability it asked (invariants 4 and 6).</li>
 </ul>
-<h4 id="what-this-adr-does-not-add"><a class="zola-anchor" href="#what-this-adr-does-not-add" aria-label="Anchor link for: what-this-adr-does-not-add">What this ADR does not add</a></h4>
+<h4 id="what-this-adr-does-not-add"><a class="zola-anchor" href="#what-this-adr-does-not-add">What this ADR does not add</a></h4>
 <p>It does not re-implement <code>homepage-check</code>, which #655 extends. It does not write the
 fault-injection sweep. Both are follow-ups:</p>
 <ul>
@@ -357,7 +357,7 @@ and <code>docs/COCKPIT.md</code> read from one table (PR #543, reworked on maste
 the way preflight typed evidence.</li>
 <li><strong>The migration</strong> of <code>cockpit-projection-check</code> into a typed capability.</li>
 </ul>
-<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected" aria-label="Anchor link for: alternatives-rejected">Alternatives rejected</a></h3>
+<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected">Alternatives rejected</a></h3>
 <ul>
 <li><strong>A hand-maintained allow-list of facts.</strong> One option was to list every fact an interface
 may show, with its source, and check pages against the list. That list would be a third
@@ -383,7 +383,7 @@ migration is a named follow-up.</li>
 crate's parser in the structure job. Every check here is written so that rustfmt's layout
 is enough, and case 547 pins the shapes it must see.</li>
 </ul>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Anchor link for: consequences">Consequences</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Consequences</a></h3>
 <ul>
 <li>One rule states the invariant, and each existing mechanism is named as one of its parts. A
 reader asking "is this UI fact allowed" has one place to look.</li>
@@ -403,7 +403,7 @@ review, the existing gates in the table above, and the follow-ups.</li>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Where this comes from</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0089-an-interface-shows-only-what-is-derived-and-unknown-is-never-healthy.md">.ai/repo/adrs/0089-an-interface-shows-only-what-is-derived-and-unknown-is-never-healthy.md</a></dd>
+      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0089-an-interface-shows-only-what-is-derived-and-unknown-is-never-healthy.md">.ai/repo/adrs/0089-an-interface-shows-only-what-is-derived-and-unknown-is-never-healthy.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0089</dd>
       <dt class="text-body-subtle">also served as</dt><dd class="min-w-0 break-all font-mono text-heading">MCP resource <code>majordomus://adr/adr-0089</code> · <code>majordomus entity show adr/adr-0089</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0089</code></dd>
       <dt class="text-body-subtle">in the Cockpit</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0089</dd>
@@ -460,16 +460,16 @@ review, the existing gates in the table above, and the follow-ups.</li>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

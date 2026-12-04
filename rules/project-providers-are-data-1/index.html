@@ -211,7 +211,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">depends_on</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/rules/project-provider-support-is-declared-1/">project.provider-support-is-declared@1</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="rationale"><a class="zola-anchor" href="#rationale" aria-label="Anchor link for: rationale">Rationale</a></h2>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="rationale"><a class="zola-anchor" href="#rationale">Rationale</a></h2>
 <p>A provider was known in three places before this rule, and none of them was data. Its title
 and the client configuration it reads were a table compiled into the executable; the scratch
 roots it creates checkouts under were a list compiled into the worktree topology; and the
@@ -226,7 +226,7 @@ at, is the shape everything else in this repository already has: the capabilitie
 artifacts have their manifest. A provider list written by hand in a document is a second
 declaration of the same fact, and a second declaration is a design defect
 (<code>docs/CAPABILITIES.md</code>, ADR 0004).</p>
-<h2 id="required-behaviour"><a class="zola-anchor" href="#required-behaviour" aria-label="Anchor link for: required-behaviour">Required behaviour</a></h2>
+<h2 id="required-behaviour"><a class="zola-anchor" href="#required-behaviour">Required behaviour</a></h2>
 <ol>
 <li><strong>One declaration.</strong> <code>share/providers.yaml</code> declares, per provider, the title a person
 knows it by, the file it reads a project-scoped MCP client configuration from, and the
@@ -248,7 +248,7 @@ template beside it, and — when this repository projects a bootstrap through it
 projection in <code>.ai/repo/policy.yaml</code> with the target under <code>merge=derived</code>. Then
 <code>scripts/derive</code>. Nothing else is edited.</li>
 </ol>
-<h2 id="failure-behaviour"><a class="zola-anchor" href="#failure-behaviour" aria-label="Anchor link for: failure-behaviour">Failure behaviour</a></h2>
+<h2 id="failure-behaviour"><a class="zola-anchor" href="#failure-behaviour">Failure behaviour</a></h2>
 <p><code>scripts/ci/providers-check</code> is the gate: it fails on a declaration without a template or a
 template without a declaration, on a projected bootstrap the merge driver does not cover, on
 a policy projection through a provider that does not exist, and on a document that
@@ -256,7 +256,7 @@ enumerates providers by hand without pointing at the generated table; with the e
 at hand it also fails when <code>docs/generated/providers.*</code> are stale, and without it
 <code>scripts/derive-check</code> does. The gate runs in the <code>structure</code> job for changes under
 <code>share/</code>, <code>docs/</code>, <code>.ai/</code>, the crate and the generated artifacts.</p>
-<h2 id="verification"><a class="zola-anchor" href="#verification" aria-label="Anchor link for: verification">Verification</a></h2>
+<h2 id="verification"><a class="zola-anchor" href="#verification">Verification</a></h2>
 <p><code>scripts/ci/providers-check</code> on this tree, and <code>majordomus generate --check providers</code>.
 <code>apps/majordomus-cli/tests/product.rs</code> proves the provider table is the templates the
 distribution ships decorated by the policy; the worktree service's tests prove the scratch
@@ -265,7 +265,7 @@ roots are the declarations expanded.</p>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Where this comes from</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/rules/project/providers-are-data.v1.md">.ai/repo/rules/project/providers-are-data.v1.md</a></dd>
+      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/rules/project/providers-are-data.v1.md">.ai/repo/rules/project/providers-are-data.v1.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">project.providers-are-data@1</dd>
       <dt class="text-body-subtle">also served as</dt><dd class="min-w-0 break-all font-mono text-heading">MCP resource <code>majordomus://rule/project.providers-are-data@1</code> · <code>majordomus entity show rule/project-providers-are-data-1</code> · <code>GET /api/v1/entity?uri=majordomus://rule/project.providers-are-data@1</code></dd>
       <dt class="text-body-subtle">in the Cockpit</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/rule/project-providers-are-data-1</dd>
@@ -322,16 +322,16 @@ roots are the declarations expanded.</p>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

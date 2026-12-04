@@ -206,8 +206,8 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">put_in_force</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/cs/adrs/adr-0216/">adr-0216</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="142-no-screen-waits-for-a-source-a-page-shows-the-latest-reading-with-its-age-and-the-reading-catches-up-behind-it"><a class="zola-anchor" href="#142-no-screen-waits-for-a-source-a-page-shows-the-latest-reading-with-its-age-and-the-reading-catches-up-behind-it" aria-label="Odkaz na kotvu pro: 142-no-screen-waits-for-a-source-a-page-shows-the-latest-reading-with-its-age-and-the-reading-catches-up-behind-it">142. Žádná obrazovka nečeká na zdroj: stránka ukáže poslední čtení s jeho stářím a čtení ji doběhne zpoza</a></h2>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Odkaz na kotvu: context">Kontext</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="142-no-screen-waits-for-a-source-a-page-shows-the-latest-reading-with-its-age-and-the-reading-catches-up-behind-it"><a class="zola-anchor" href="#142-no-screen-waits-for-a-source-a-page-shows-the-latest-reading-with-its-age-and-the-reading-catches-up-behind-it">142. Žádná obrazovka nečeká na zdroj: stránka ukáže poslední čtení s jeho stářím a čtení ji doběhne zpoza</a></h2>
+<h3 id="context"><a class="zola-anchor" href="#context">Kontext</a></h3>
 <p><code>majordomus ui</code> je plocha, kam je člověk posílán jako první (ADR 0135). Vlastník o ní řekl 2026-10-12, poté co byla změřena práce na cachování v dávce výkonu UI: „je tragicky pomalé“, není postaveno na prvotřídní architektuře a má se řešit „architektonicky, streamovaně“, odvozeně, vynucovat přes <code>.ai</code> a být „šíleně rychlé“. Balíček výkonu UI vlastníka už stanovil rozpočty: cachovaná schopnost odpovídá do 50 ms při p95, teplá stránka renderovaná serverem do 100 ms, živá aktualizace do 250 ms.</p>
 <p>Změřeno téhož dne na vlastním buildu dávky (<code>perf/the-ui-answers-at-once</code> na <code>c66f49e406</code>, debug build na stroji se zátěží 20; release build je třikrát až pětkrát rychlejší a tvar je stejný):</p>
 <div class="overflow-x-auto" tabindex="0">
@@ -227,7 +227,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li><strong>Server neumí levně držet spojení otevřené.</strong> Každý požadavek běží na vlastním vlákně, nejvýše 64 najednou, a odpověď se zapisuje celá s délkou (<code>http/server.rs</code>). UI proto dotazuje každou minutu. Stream na každou otevřenou stránku by spotřeboval handlery, které požadavky potřebují.</li>
 </ul>
 <p>První dva jsou jedna vada: požadavek počítá. Cache byla požádána, aby skryla výpočet, který na cestě požadavku vůbec být neměl.</p>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Odkaz na kotvu: decision">Rozhodnutí</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Rozhodnutí</a></h3>
 <p><strong>Obrazovka nikdy nečeká na zdroj.</strong> Ukáže poslední čtení každého zdroje hned, s údajem, jak je staré, a čtení se za čtenářem dožene. Čtyři části, každá jako vlastní úkol.</p>
 <ol>
 <li><strong>Poslední čtení, vedle cache (I2486).</strong> Exekutor si pamatuje poslední, co každý zdroj odpověděl, a kdy (<code>capability::readings</code>). Stránka žádá o <em>čtení</em>, nikdy o odpověď.
@@ -246,7 +246,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li><strong>Jeden HTTP stack, zvolený měřením (I2488).</strong> Dlouho žijící streamy jsou to, co současný stack neudrží. Stejné trasy, jedna streamovaná trasa a několik stovek nečinných odběratelů se měří na <code>tiny_http</code> a na <code>axum</code> přes <code>tokio</code>, harnessem pro bench, na nečinném hostu. Výsledek je samostatný záznam rozhodnutí. Repozitář drží jeden HTTP stack, nikdy dva.</li>
 <li><strong>Rozpočty jsou kontrola (I2489).</strong> Rozpočty vlastníka se stávají klíči politiky, bench každou obrazovku proti nim měří a CI odmítne obrazovku nad rozpočtem. Sken odmítne obrazovku, která volá handler místo vyžádání čtení.</li>
 </ol>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Odkaz na kotvu: consequences">Důsledky</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Důsledky</a></h3>
 <ul>
 <li>Čtenář může na okamžik vidět hodnotu z doby před poslední změnou. Říká to: řádek jejího zdroje čte „read 12 s ago, before the repository changed; reading again“ a stránka ji nahradí, když přistane nové čtení. Zastaralá hodnota se nikdy nevykresluje jako aktuální.</li>
 <li>Řádek zdroje získá stav. Aktuální čtení starší než pět sekund říká svůj věk.</li>
@@ -254,19 +254,19 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li><code>MAJORDOMUS_CAPABILITY_CACHE=off</code> způsobí, že čtení spustí svůj handler a počká, jako každé jiné volání. <code>MAJORDOMUS_READING_PATIENCE_MS=wait</code> ponechá úložiště a způsobí, že každé čtení čeká na aktuální čtení, pro test, který změní repozitář a poté čte stránku.</li>
 <li>Stránky Cockpitu se stále počítají při požadavku. Přesunout je na čtení je tatáž změna a následuje po změně UI.</li>
 </ul>
-<h3 id="alternatives-refused"><a class="zola-anchor" href="#alternatives-refused" aria-label="Odkaz na kotvu: alternatives-refused">Odmítnuté alternativy</a></h3>
+<h3 id="alternatives-refused"><a class="zola-anchor" href="#alternatives-refused">Odmítnuté alternativy</a></h3>
 <ul>
 <li><strong>Dlouhověkější cache.</strong> Odpovídala by hodnotou z jiného stavu repozitáře a nazvala to odpovědí, což <code>project.cache-is-invisible</code> odmítá.</li>
 <li><strong>Nejdřív změnit HTTP stack.</strong> Naměřená cena je v handlerech, ne v transportu: cachovaná schopnost už odpovídá pod 6 ms na p95. Rychlejší transport by přinesl stejné osmisekundové čekání.</li>
 <li><strong>Klientská aplikace nad JSON API.</strong> Stránka by už bez skriptu nebyla úplná, existovalo by druhé vykreslení každého panelu a ADR 0012 odmítá povrch, který je aplikací místo projekce.</li>
 </ul>
-<h3 id="status"><a class="zola-anchor" href="#status" aria-label="Odkaz na kotvu pro: status">Stav</a></h3>
+<h3 id="status"><a class="zola-anchor" href="#status">Stav</a></h3>
 <p>Navrhla relace p12 dne 2026-10-12 na slova vlastníka, dohodnuto s p8, který drží balíček výkonu UI. Část 1 je implementována s tímto záznamem. Přijetí je čin vlastníka.</p>
 </article>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Odkud to pochází</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0142-no-screen-waits-for-a-source.md">.ai/repo/adrs/0142-no-screen-waits-for-a-source.md</a></dd>
+      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0142-no-screen-waits-for-a-source.md">.ai/repo/adrs/0142-no-screen-waits-for-a-source.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0142</dd>
       <dt class="text-body-subtle">dostupné také jako</dt><dd class="min-w-0 break-all font-mono text-heading">Zdroj MCP <code>majordomus://adr/adr-0142</code> · <code>majordomus entity show adr/adr-0142</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0142</code></dd>
       <dt class="text-body-subtle">v Cockpitu</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0142</dd>
@@ -323,16 +323,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

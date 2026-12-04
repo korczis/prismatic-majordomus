@@ -236,8 +236,8 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">put_in_force</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/adrs/adr-0141/">adr-0141</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="86-the-crate-s-rustdoc-is-a-published-web-surface-produced-by-the-invocation-its-gate-proves-and-verified-at-the-public-url"><a class="zola-anchor" href="#86-the-crate-s-rustdoc-is-a-published-web-surface-produced-by-the-invocation-its-gate-proves-and-verified-at-the-public-url" aria-label="Anchor link for: 86-the-crate-s-rustdoc-is-a-published-web-surface-produced-by-the-invocation-its-gate-proves-and-verified-at-the-public-url">86. The crate's rustdoc is a published web surface, produced by the invocation its gate proves and verified at the public URL</a></h2>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Anchor link for: context">Context</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="86-the-crate-s-rustdoc-is-a-published-web-surface-produced-by-the-invocation-its-gate-proves-and-verified-at-the-public-url"><a class="zola-anchor" href="#86-the-crate-s-rustdoc-is-a-published-web-surface-produced-by-the-invocation-its-gate-proves-and-verified-at-the-public-url">86. The crate's rustdoc is a published web surface, produced by the invocation its gate proves and verified at the public URL</a></h2>
+<h3 id="context"><a class="zola-anchor" href="#context">Context</a></h3>
 <p>The owner's mission of 2026-09-24 asked for ExDoc as a first-class surface: the generated API
 reference treated as part of documentation closure, produced, embedded, routed, linked,
 tested, deployed and verified where the public reads it. ExDoc is Elixir's. This repository
@@ -270,7 +270,7 @@ page", because nothing mapped an item to the route rustdoc gives it.</li>
 <p>This is the failure ADR 0013 describes for a surface known in six places, one step further:
 here no place knew it, and the one check that touched it proved a property of an artifact it
 then discarded. Generation succeeding had been read, implicitly, as the reference existing.</p>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Anchor link for: decision">Decision</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Decision</a></h3>
 <p>The crate's rustdoc is a web surface with the id <code>rustdoc</code>, mounted at <code>/rustdoc</code>, available
 in both worlds — served by <code>majordomus serve</code> and published at
 <code>https://majordomus.dev/rustdoc/</code> — and every stage between the source and the public URL is
@@ -287,13 +287,13 @@ decided by an executable check. <code>project.the-crate-reference-is-published</
 <tr><td>deployed verification</td><td>the public reference names the deployed commit and is whole</td><td><code>scripts/pages verify-rustdoc</code>, the <code>pages-live</code> gate, case 487</td></tr>
 </tbody></table>
 </div>
-<h4 id="its-own-top-level-mount"><a class="zola-anchor" href="#its-own-top-level-mount" aria-label="Anchor link for: its-own-top-level-mount">Its own top-level mount</a></h4>
+<h4 id="its-own-top-level-mount"><a class="zola-anchor" href="#its-own-top-level-mount">Its own top-level mount</a></h4>
 <p><code>/rustdoc</code>, not a path under an existing namespace. <code>/docs</code> belongs to the served <code>docs</code>
 surface, and <code>web::validate</code> refuses a nested mount the outer surface did not declare; <code>/api</code>
 would sit on top of <code>/api/v1</code>, the capability routes; "reference" already names several things
 here (<code>scripts/ci/reference-check</code>, <code>/docs/api/</code>, <code>/docs/cli/</code> and <code>/registry/</code>). The surface
 is named after its producer, as <code>swagger</code> is.</p>
-<h4 id="declared-by-discovery-from-the-crate"><a class="zola-anchor" href="#declared-by-discovery-from-the-crate" aria-label="Anchor link for: declared-by-discovery-from-the-crate">Declared by discovery from the crate</a></h4>
+<h4 id="declared-by-discovery-from-the-crate"><a class="zola-anchor" href="#declared-by-discovery-from-the-crate">Declared by discovery from the crate</a></h4>
 <p>The surface is declared by discovery from the crate itself, the way <code>docs</code> is declared from
 <code>site/config.toml</code>: it is in the topology whenever the crate is, whether or not the producer
 has run in this checkout. So the topology, the home page and the committed
@@ -302,7 +302,7 @@ has run in this checkout. So the topology, the home page and the committed
 producer's <code>surface.json</code>, and the committed projection omits it exactly as it omits the
 documentation build's, because a value that differs per checkout would make every clone report
 drift.</p>
-<h4 id="the-producer-is-the-gate-s-own-invocation"><a class="zola-anchor" href="#the-producer-is-the-gate-s-own-invocation" aria-label="Anchor link for: the-producer-is-the-gate-s-own-invocation">The producer is the gate's own invocation</a></h4>
+<h4 id="the-producer-is-the-gate-s-own-invocation"><a class="zola-anchor" href="#the-producer-is-the-gate-s-own-invocation">The producer is the gate's own invocation</a></h4>
 <p><code>scripts/rust-check --doc</code> runs the <code>cargo doc -D warnings</code> step — the same line the full and
 CI modes run, not a second variant — and hands its output off: the pages are copied from the
 directory cargo reports as its target into <code>target/web/rustdoc/</code>, beside a <code>surface.json</code>
@@ -318,7 +318,7 @@ is, and publishing the private one would state the opposite. The executable is d
 cargo documents any binary target — with its own items, since a binary exports nothing — which
 today is its <code>main</code> and nothing else. The source pages are the source at exactly the commit
 the tree was built from, which is the strongest source link a reference can carry.</p>
-<h4 id="not-committed-generated-in-ci-and-proven-fresh"><a class="zola-anchor" href="#not-committed-generated-in-ci-and-proven-fresh" aria-label="Anchor link for: not-committed-generated-in-ci-and-proven-fresh">Not committed; generated in CI and proven fresh</a></h4>
+<h4 id="not-committed-generated-in-ci-and-proven-fresh"><a class="zola-anchor" href="#not-committed-generated-in-ci-and-proven-fresh">Not committed; generated in CI and proven fresh</a></h4>
 <p>The producer's tree measured 81 MB in 3083 files on 2026-09-24 at <code>f7e05f4c5</code> — the pages
 rustdoc wrote, the landing page and <code>surface.json</code>, summed by byte size — and the pages embed
 the values of the crate's <code>COMMIT</code> and <code>GENERATION</code> constants: rustdoc renders
@@ -344,7 +344,7 @@ commit while a producer that reads <code>HEAD</code> records the new one. That w
 producer hands the build the commit it records — <code>MAJORDOMUS_BUILD_COMMIT</code>, which <code>build.rs</code>
 already honours — and both witnesses are written from one value by one build. Two witnesses
 that disagree then mean one thing: the tree was assembled from two builds.</p>
-<h4 id="composition-is-derived-from-the-topology"><a class="zola-anchor" href="#composition-is-derived-from-the-topology" aria-label="Anchor link for: composition-is-derived-from-the-topology">Composition is derived from the topology</a></h4>
+<h4 id="composition-is-derived-from-the-topology"><a class="zola-anchor" href="#composition-is-derived-from-the-topology">Composition is derived from the topology</a></h4>
 <p><code>scripts/site-build</code> copies every published static surface other than the site itself into its
 output at the surface's mount, reading the list from <code>docs/generated/web.json</code>. There is no
 line naming <code>rustdoc</code> in it: a surface added tomorrow is composed tomorrow. A published surface
@@ -359,14 +359,14 @@ built from another commit than the build.</p>
 <code>web.json</code>: every surface of kind static directory that the publication carries, other than the
 site. The build that composes and every check that must tell the site's pages from a composed
 surface's ask it, so no script names a mount.</p>
-<h4 id="each-surface-s-pages-are-judged-by-that-surface-s-check"><a class="zola-anchor" href="#each-surface-s-pages-are-judged-by-that-surface-s-check" aria-label="Anchor link for: each-surface-s-pages-are-judged-by-that-surface-s-check">Each surface's pages are judged by that surface's check</a></h4>
+<h4 id="each-surface-s-pages-are-judged-by-that-surface-s-check"><a class="zola-anchor" href="#each-surface-s-pages-are-judged-by-that-surface-s-check">Each surface's pages are judged by that surface's check</a></h4>
 <p>The site's page contract — landmarks, metadata, no inline style, the design tokens — judges the
 pages Zola renders. Pages under another surface's mount, derived from <code>web.json</code>, are pruned
 from that contract, because rustdoc's markup is the toolchain's and no template here can change
 it; they are judged by <code>majordomus quality rustdoc</code> instead. A link from a site page into
 <code>/rustdoc/</code> is decided by <code>scripts/ci/link-check</code> against the composed tree, as an internal
 file like any other.</p>
-<h4 id="the-integrity-check-joins-the-canonical-inventory"><a class="zola-anchor" href="#the-integrity-check-joins-the-canonical-inventory" aria-label="Anchor link for: the-integrity-check-joins-the-canonical-inventory">The integrity check joins the canonical inventory</a></h4>
+<h4 id="the-integrity-check-joins-the-canonical-inventory"><a class="zola-anchor" href="#the-integrity-check-joins-the-canonical-inventory">The integrity check joins the canonical inventory</a></h4>
 <p><code>majordomus quality rustdoc [--tree DIR]</code>, the capability <code>quality.rustdoc</code>, is Rust and reads
 the rendered tree against <code>quality::source::Inventory</code> — the measurement of the crate's
 exported items that <code>project.rust-public-api-quality</code> already uses. It requires that every
@@ -378,7 +378,7 @@ or a secret. It exits 0 clean, 10 with findings and 12 when there is no tree to 
 an empty pass. The inventory is not a list kept for this consumer: it is the crate measuring
 itself, and the routes are derived from it by the toolchain's own convention. The executable's
 pages are judged by the same walk over the binary target's own inventory.</p>
-<h4 id="public-verification-is-enforced"><a class="zola-anchor" href="#public-verification-is-enforced" aria-label="Anchor link for: public-verification-is-enforced">Public verification is enforced</a></h4>
+<h4 id="public-verification-is-enforced"><a class="zola-anchor" href="#public-verification-is-enforced">Public verification is enforced</a></h4>
 <p><code>scripts/pages verify-rustdoc --commit SHA [--url URL] [--timeout N]</code> is a function of its own
 beside <code>verify</code>, not a widening of it. It runs as a hard step of <code>pages.yml</code> once the site
 serves the deployed commit, and as a section of <code>scripts/ci/pages-check</code>, the <code>pages-live</code>
@@ -389,7 +389,7 @@ with the reason for that principle. The principle exists because a latency breac
 deployment that happened is not a failed deployment. A reference that is broken at its public
 URL is one — the same category as GitHub's own build of <code>gh-pages</code> erroring, which that
 workflow already makes red.</p>
-<h4 id="what-does-not-change"><a class="zola-anchor" href="#what-does-not-change" aria-label="Anchor link for: what-does-not-change">What does not change</a></h4>
+<h4 id="what-does-not-change"><a class="zola-anchor" href="#what-does-not-change">What does not change</a></h4>
 <p>The coverage policy. No threshold is invented: <code>missing_docs</code> with <code>-D warnings</code> already
 requires every exported item to be documented, and the <code>rust-quality</code> ratchet holds examples
 and thin documentation. <code>quality rustdoc</code> reports the counts it joins and asks for nothing the
@@ -397,7 +397,7 @@ existing policy does not.</p>
 <p>The contract. Publishing rustdoc does not make the crate's Rust API a compatibility promise.
 The crate is <code>publish = false</code>, and ADR 0051 measures the public contract from the capability
 registry. The landing page says so in words.</p>
-<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected" aria-label="Anchor link for: alternatives-rejected">Alternatives rejected</a></h3>
+<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected">Alternatives rejected</a></h3>
 <p><em>Commit the tree.</em> Its size, and the constants it embeds, make it a file that is stale the
 moment the crate moves and a weight on every clone that never reads it. A committed tree is
 also one more derived artifact to prove current, when the deployed commit and the constant page
@@ -429,7 +429,7 @@ and runs the same action the validation workflow runs.</p>
 reads the same model and shares its polling. <code>verify-rustdoc</code> is a subcommand of
 <code>scripts/pages</code>, and the gate reads it through <code>pages-check</code> rather than through a second
 entry point.</p>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Anchor link for: consequences">Consequences</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Consequences</a></h3>
 <ul>
 <li><strong>gh-pages grows by the tree once, then by its differences.</strong> The first deployment adds the
 whole tree to the branch — about 81 MB at the measurement above, before git compresses it;
@@ -467,7 +467,7 @@ because the <code>pages-live</code> gate decides what is owed from the same path
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Where this comes from</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0086-the-crates-rustdoc-is-a-published-surface-produced-by-its-gate-and-verified-live.md">.ai/repo/adrs/0086-the-crates-rustdoc-is-a-published-surface-produced-by-its-gate-and-verified-live.md</a></dd>
+      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0086-the-crates-rustdoc-is-a-published-surface-produced-by-its-gate-and-verified-live.md">.ai/repo/adrs/0086-the-crates-rustdoc-is-a-published-surface-produced-by-its-gate-and-verified-live.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0086</dd>
       <dt class="text-body-subtle">also served as</dt><dd class="min-w-0 break-all font-mono text-heading">MCP resource <code>majordomus://adr/adr-0086</code> · <code>majordomus entity show adr/adr-0086</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0086</code></dd>
       <dt class="text-body-subtle">in the Cockpit</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0086</dd>
@@ -524,16 +524,16 @@ because the <code>pages-live</code> gate decides what is owed from the same path
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

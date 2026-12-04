@@ -203,8 +203,8 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
         <h2 class="mb-2 font-mono text-xs uppercase tracking-wide text-body-subtle">odkazuje na něj</h2><p class="text-sm text-body">Nic ve vrstvě to nejmenuje. Zpětné odkazy se odvozují, takže prázdný seznam je odpověď, ne opomenutí.</p>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="147-the-cockpit-is-published-as-a-snapshot-by-the-exporter-that-reads-the-ui-and-two-snapshots-link-only-the-pages-each-holds"><a class="zola-anchor" href="#147-the-cockpit-is-published-as-a-snapshot-by-the-exporter-that-reads-the-ui-and-two-snapshots-link-only-the-pages-each-holds" aria-label="Odkaz na kotvu pro: 147-the-cockpit-is-published-as-a-snapshot-by-the-exporter-that-reads-the-ui-and-two-snapshots-link-only-the-pages-each-holds">147. Cockpit se publikuje jako snapshot exportérem, který čte UI, a dva snapshoty odkazují jen na stránky, které každý drží</a></h2>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Odkaz na kotvu: context">Kontext</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="147-the-cockpit-is-published-as-a-snapshot-by-the-exporter-that-reads-the-ui-and-two-snapshots-link-only-the-pages-each-holds"><a class="zola-anchor" href="#147-the-cockpit-is-published-as-a-snapshot-by-the-exporter-that-reads-the-ui-and-two-snapshots-link-only-the-pages-each-holds">147. Cockpit se publikuje jako snapshot exportérem, který čte UI, a dva snapshoty odkazují jen na stránky, které každý drží</a></h2>
+<h3 id="context"><a class="zola-anchor" href="#context">Kontext</a></h3>
 <p>Poslání vlastníka z 2026-10-12, „Unified Product Experience“, jmenuje tři plochy jednoho produktu: vstupní stránku, <code>/ui</code> a <code>/cockpit</code>. Jeho přijetí žádá, aby veřejné <code>/cockpit</code> bylo ověřeno a aby tři plochy byly navzájem dosažitelné.</p>
 <ul>
 <li>UI je od ADR 0141 publikováno na <code>/ui</code>: snímek čtený v jednom commitu.</li>
@@ -212,7 +212,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li>Každá stránka UI jmenuje své zdroje odkazem na stránku schopnosti v Cockpitu (ADR 0135). Ve snapshotu UI vedl každý z těch odkazů na stránku, která říkala, že na ni odpovídá jen běžící proces. Na skutečném repozitáři to bylo 187 odkazů na šestnácti obrazovkách. Povrch, kam je čtenář poslán jako první, nevedl nikam pro vlastní důkazy.</li>
 <li>Exportér z ADR 0141 byl napsán pro UI: jeho připojení, assety, obrazovky i skript byly v kódu pojmenovány.</li>
 </ul>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Odkaz na kotvu: decision">Rozhodnutí</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Rozhodnutí</a></h3>
 <p><strong>Jeden exportér čte oba povrchy a třetí by byla konstanta.</strong></p>
 <ol>
 <li><strong>Subjekt.</strong> To, v čem se snímek UI liší od snímku Cockpit, je hodnota (<code>web::report::snapshot::Subject</code>): identita, producent, obsluhovaný povrch, mount, assety, klíč dotazu, který žádá část stránky, zda stránka ponechává své skripty a trasy, které publikace nikdy nedrží. Exportér bere subjekt, vlastní handler povrchu a stránky ke čtení jako první. <code>UI</code> a <code>COCKPIT</code> jsou ty dva, které existují.</li>
@@ -222,7 +222,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li><strong>Dva snímky se propojují stránkami, které každý drží.</strong> Snímek je omezený, takže to, že je jeho mount publikován, neříká nic o jedné jeho stránce. Odkaz do povrchu jiného snímku vede na tuto stránku, když ji vlastní záznam druhého snímku uvádí, a na živou stránku, když ne. Snímek zapsaný jako druhý opraví soubory prvního: odkazy, které první vedly na živou stránku, protože druhý ještě neexistoval, se přesměrují na stránky, které druhý zapsal. Každý povrch se čte jednou.</li>
 <li><strong>Model publikace deklaruje obojí</strong> (<code>deploy.snapshots</code> v <code>.ai/repo/ci/pages.yaml</code>). Nasazení umístí každé na přípojný bod, který mu dává topologie, <code>scripts/pages verify-ui --surface cockpit</code> se po nasazení ptá veřejného webu a kontrola <code>pages-live</code> váže každý deklarovaný snímek na publikovaný commit.</li>
 </ol>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Odkaz na kotvu: consequences">Důsledky</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Důsledky</a></h3>
 <ul>
 <li><code>/cockpit/</code> na veřejném webu je Cockpit publikovaného commitu, na každé stránce označený jako snapshot, s commitem, časem a spustitelným souborem, který ho přečetl.</li>
 <li>Schopnost, kterou UI cituje, je stránka, kterou čtenář může otevřít na veřejném webu. Na tomto repozitáři vede 169 ze 187 odkazů na stránku Cockpitu; zbytek je formulář a stránky za hranicí.</li>
@@ -231,19 +231,19 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li>Cockpit zatím neodkazuje na UI, ani v jednom směru publikace. Jeden kontrakt odkazů pro web, UI a Cockpit je I2496.</li>
 <li>ADR 0141 platí tak, jak je napsáno. Jeho exportér je tento; jeho příkaz, adresář a deklarace se nemění.</li>
 </ul>
-<h3 id="alternatives-refused"><a class="zola-anchor" href="#alternatives-refused" aria-label="Odkaz na kotvu: alternatives-refused">Odmítnuté alternativy</a></h3>
+<h3 id="alternatives-refused"><a class="zola-anchor" href="#alternatives-refused">Odmítnuté alternativy</a></h3>
 <ul>
 <li><strong>Stránka na <code>/cockpit/</code>, která říká, že Cockpit běží s vaším serverem.</strong> Poctivé a zavřelo by to 404. Zanechalo by to také odkazy na důkazy v UI vedoucí nikam, což je vada, na kterou čtenář narazí.</li>
 <li><strong>Druhý exportér pro Cockpit.</strong> První už obsahoval každé pravidlo, které publikace potřebuje: relativní odkazy, živou stránku, razítko, mez. Kopie by se od něj rozcházela.</li>
 <li><strong>Číst UI dvakrát</strong>, jednou aby se zjistilo, na co odkazuje, a jednou aby se na něj odkázalo. Snímek UI stojí na CI minuty; oprava jeho souborů po zapsání Cockpitu stojí průchod přes ně.</li>
 </ul>
-<h3 id="status"><a class="zola-anchor" href="#status" aria-label="Odkaz na kotvu pro: status">Stav</a></h3>
+<h3 id="status"><a class="zola-anchor" href="#status">Stav</a></h3>
 <p>Navrženo relací p12 dne 2026-10-12 pro misi Unified Product Experience vlastníka, s rozdělením dohodnutým s p9. Přijetí je aktem vlastníka.</p>
 </article>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Odkud to pochází</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0147-the-cockpit-is-published-as-a-snapshot-by-the-exporter-that-reads-the-ui.md">.ai/repo/adrs/0147-the-cockpit-is-published-as-a-snapshot-by-the-exporter-that-reads-the-ui.md</a></dd>
+      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0147-the-cockpit-is-published-as-a-snapshot-by-the-exporter-that-reads-the-ui.md">.ai/repo/adrs/0147-the-cockpit-is-published-as-a-snapshot-by-the-exporter-that-reads-the-ui.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0147</dd>
       <dt class="text-body-subtle">dostupné také jako</dt><dd class="min-w-0 break-all font-mono text-heading">Zdroj MCP <code>majordomus://adr/adr-0147</code> · <code>majordomus entity show adr/adr-0147</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0147</code></dd>
       <dt class="text-body-subtle">v Cockpitu</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0147</dd>
@@ -300,16 +300,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

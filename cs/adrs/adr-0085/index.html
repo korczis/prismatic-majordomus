@@ -207,11 +207,11 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">put_in_force</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/cs/adrs/adr-0134/">adr-0134</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="85-the-version-is-authored-once-in-the-crate-manifest-and-shipped-to-the-shell-tool-as-a-generated-projection"><a class="zola-anchor" href="#85-the-version-is-authored-once-in-the-crate-manifest-and-shipped-to-the-shell-tool-as-a-generated-projection" aria-label="Odkaz na kotvu pro: 85-the-version-is-authored-once-in-the-crate-manifest-and-shipped-to-the-shell-tool-as-a-generated-projection">85. Verze se píše jednou, v manifestu crate, a dodává se shellovému nástroji jako generovaná projekce</a></h2>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="85-the-version-is-authored-once-in-the-crate-manifest-and-shipped-to-the-shell-tool-as-a-generated-projection"><a class="zola-anchor" href="#85-the-version-is-authored-once-in-the-crate-manifest-and-shipped-to-the-shell-tool-as-a-generated-projection">85. Verze se píše jednou, v manifestu crate, a dodává se shellovému nástroji jako generovaná projekce</a></h2>
 <blockquote>
 <p><strong>Stav: navrženo.</strong> Přijetí je úkon správce. Tento záznam mění ADR 0029, ADR 0019 a ADR 0051 v jediném ohledu, v němž každé z nich uvádí verzi dvakrát; vše ostatní v nich platí.</p>
 </blockquote>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Odkaz na kotvu: context">Kontext</a></h3>
+<h3 id="context"><a class="zola-anchor" href="#context">Kontext</a></h3>
 <p>Požadavek vlastníka byl prostý: <em>zajistit, aby existovalo jedno místo, kde se zachází s verzováním</em>. Repozitář je neměl. Verze produktu byla psána na dvou místech:</p>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>  apps/majordomus-cli/Cargo.toml   version = &quot;0.8.0&quot;       the crate&#39;s version</span></span>
 <span class="giallo-l"><span>  bin/majordomus                   MJ_VERSION=&quot;0.8.0&quot;      what the shell tool prints</span></span></code></pre>
@@ -223,7 +223,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li>(d) generovat jedno z druhého za běhu je závislost za běhu mezi dvěma programy, které se dodávají odděleně.</li>
 </ul>
 <p>Každý důvod platí o alternativě, kterou jmenuje. Žádný neplatí proti <em>generované projekci dodávané v distribuci</em> a projekce je způsob, jakým tento repozitář uvádí každý další odvozený fakt.</p>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Odkaz na kotvu: decision">Rozhodnutí</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Rozhodnutí</a></h3>
 <p><strong>Verze se píše na přesně jednom místě: <code>[package] version</code> v <code>apps/majordomus-cli/Cargo.toml</code>.</strong> Každé další její uvedení je z toho řádku odvozeno a kontrolováno, nebo je záznamem verze, která byla vydána:</p>
 <div class="overflow-x-auto" tabindex="0">
 <table tabindex="0"><thead><tr><th>Výrok</th><th>Třída</th><th>Zapsal</th><th>Drží</th></tr></thead><tbody>
@@ -246,21 +246,21 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <li><code>writers-disagree</code> (chyba) — projekce je před manifestem nebo s ním nesouvisí: verze, kterou nezapisuje žádné odvození.</li>
 </ul>
 <p><code>release analyze</code> je nese ve svém plánu na každém povrchu; <code>release version</code> je vypíše a skončí s kódem 10; kontrola <code>version-authored-once</code> (úloha struktury, <code>always: true</code>) spouští <code>bin/majordomus-cli release version</code>. Veřejná jména polí zprávy o verzi a plánu (<code>tool</code>, <code>agree</code>, <code>tool_version</code>, <code>writers_agree</code>) zůstávají a předefinovávají se jako projekce a zda je aktuální, takže se nehýbe smlouvou žádného volajícího.</p>
-<h3 id="why-the-four-reasons-no-longer-hold"><a class="zola-anchor" href="#why-the-four-reasons-no-longer-hold" aria-label="Kotvový odkaz na: why-the-four-reasons-no-longer-hold">Proč čtyři důvody už neplatí</a></h3>
+<h3 id="why-the-four-reasons-no-longer-hold"><a class="zola-anchor" href="#why-the-four-reasons-no-longer-hold">Proč čtyři důvody už neplatí</a></h3>
 <ul>
 <li><strong>(a) žádné <code>Cargo.toml</code> při instalaci.</strong> Projekce se dodává v <code>share/</code>, vedle nástroje.</li>
 <li><strong>(b) sledovaný soubor jako výstup sestavení.</strong> Je to cíl <code>generate</code>, jako zhruba 130 dalších projekcí, které <code>generate --check</code> drží, ne vedlejší efekt <code>cargo build</code>.</li>
 <li><strong>(c) crate zkompilovaný jako první.</strong> Pořadí nezáleží: <code>generate</code> odmítne běžet s executable jiné verze (<code>refuse_foreign_generation</code>) a hodnota projekce se čte z manifestu, ne z executable.</li>
 <li><strong>(d) závislost za běhu mezi programy.</strong> Žádná neexistuje. Shell nástroj čte textový soubor, který nese jeho vlastní distribuce.</li>
 </ul>
-<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected" aria-label="Odkaz na kotvu: alternatives-rejected">Zamítnuté alternativy</a></h3>
+<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected">Zamítnuté alternativy</a></h3>
 <p><strong>Ponechat literál a kontrolovat jej.</strong> To je stav, který toto nahrazuje — paralelní ručně vedené tvrzení, které požadavek zakazuje.</p>
 <p><strong>Generovaná oblast uvnitř <code>bin/majordomus</code>.</strong> Manifest artefaktů indexuje celé soubory podle hashe, takže půlka spustitelného souboru nemůže být typovaným artefaktem; <code>.gitattributes</code> nemůže označit půlku souboru jako <code>merge=derived</code>; a <code>generate</code> by zapisoval do <code>bin/</code>.</p>
 <p><strong>Číst <code>Cargo.toml</code> v checkoutu a <code>RELEASE.json</code> po instalaci.</strong> Dvě cesty kódu pro jeden fakt, fork na horké cestě hooku a žádná odpověď v instalaci jako submodul.</p>
 <p><strong>Zeptat se spustitelného souboru (<code>libexec/majordomus-cli --version</code>).</strong> Jeden proces na volání a v checkoutu může launcher nejdřív sestavit.</p>
 <p><strong>Napsat verzi v <code>share/version.txt</code> a zkompilovat ji pomocí <code>include_str!</code>.</strong> Zanechalo by to zástupný symbol v <code>Cargo.toml</code> a <code>Cargo.lock</code> a image nasazení do své build fáze kopíruje jen crate.</p>
 <p><strong>Plošné prohledání repozitáře na řetězec aktuální verze.</strong> Revize návrhu jej změřila proti nejpravděpodobnějším dalším verzím: selhává na doc testech, fixturách a rozsahu verzí závislosti, které náhodou sdílejí číslo, a <code>grep -w</code> nevidí tvar s předponou <code>v</code>. Typovaná diagnostika kontroluje deklarované <em>tvary</em> tam, kde žijí soubory samotného nástroje, a <code>generate --check</code> drží vše generované.</p>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Odkaz na kotvu: consequences">Důsledky</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Důsledky</a></h3>
 <p>Zvýšení verze je jedna úprava jednoho souboru, provedená jedním příkazem, a odvození:</p>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="shellscript"><span class="giallo-l"><span class="z-l-1 z-d-3">bin/majordomus-cli</span><span class="z-l-8 z-d-8"> release</span><span class="z-l-8 z-d-8"> bump</span><span class="z-l-10 z-l-i z-d-4 z-d-i">      #</span><span class="z-l-10 z-l-i z-d-4 z-d-i"> the manifest&#39;s line, and the lock&#39;s own entry</span></span>
 <span class="giallo-l"><span class="z-l-1 z-d-3">scripts/derive</span><span class="z-l-10 z-l-i z-d-4 z-d-i">                       #</span><span class="z-l-10 z-l-i z-d-4 z-d-i"> builds, then projects share/version.txt and every stamp</span></span></code></pre>
@@ -272,7 +272,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Odkud to pochází</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0085-the-version-is-authored-once-and-shipped-as-a-projection.md">.ai/repo/adrs/0085-the-version-is-authored-once-and-shipped-as-a-projection.md</a></dd>
+      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0085-the-version-is-authored-once-and-shipped-as-a-projection.md">.ai/repo/adrs/0085-the-version-is-authored-once-and-shipped-as-a-projection.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0085</dd>
       <dt class="text-body-subtle">dostupné také jako</dt><dd class="min-w-0 break-all font-mono text-heading">Zdroj MCP <code>majordomus://adr/adr-0085</code> · <code>majordomus entity show adr/adr-0085</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0085</code></dd>
       <dt class="text-body-subtle">v Cockpitu</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0085</dd>
@@ -329,16 +329,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

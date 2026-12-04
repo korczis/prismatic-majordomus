@@ -218,8 +218,8 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">put_in_force</span> <a class="break-all font-mono text-fg-brand hover:underline" href="https://majordomus.dev/adrs/adr-0189/">adr-0189</a></li>
         </ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="87-evidence-is-indexed-by-subject-and-judged-at-the-presented-revision"><a class="zola-anchor" href="#87-evidence-is-indexed-by-subject-and-judged-at-the-presented-revision" aria-label="Anchor link for: 87-evidence-is-indexed-by-subject-and-judged-at-the-presented-revision">87. Evidence is indexed by subject and judged at the presented revision</a></h2>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Anchor link for: context">Context</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="87-evidence-is-indexed-by-subject-and-judged-at-the-presented-revision"><a class="zola-anchor" href="#87-evidence-is-indexed-by-subject-and-judged-at-the-presented-revision">87. Evidence is indexed by subject and judged at the presented revision</a></h2>
+<h3 id="context"><a class="zola-anchor" href="#context">Context</a></h3>
 <p>ADR 0041 made a claim's proof a recorded execution. The join it built is by path: a claim in
 <code>docs/CLAIMS.yaml</code> names a test file, <code>TestId</code> turns that path into an identity
 (<code>suite:&lt;case&gt;</code>, <code>crate:&lt;binary&gt;</code>), and the tracked ledger <code>.ai/repo/evidence/ledger.json</code>
@@ -272,12 +272,12 @@ dimension passes" (proposed, PR #600), declares delivery dimensions that read te
 holds its own implementation of whether one commit contains another.</p>
 <p>This record decides the model every one of those surfaces reads, before any of it is built, so
 that each slice of the work is held to one definition rather than to its own.</p>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Anchor link for: decision">Decision</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Decision</a></h3>
 <p>Evidence is indexed by <strong>subject</strong> (a claim, a rule, a feature, a command, a capability, an MCP
 tool, a use case), and every surface judges a subject at the <strong>revision it presents</strong>, through
 one authority, one freshness function and one aggregation. E is the commit an execution was
 recorded on, T the tree its run measured, P the presented revision and Q the presented tree.</p>
-<h4 id="1-one-authority"><a class="zola-anchor" href="#1-one-authority" aria-label="Anchor link for: 1-one-authority">1. One authority</a></h4>
+<h4 id="1-one-authority"><a class="zola-anchor" href="#1-one-authority">1. One authority</a></h4>
 <p>A verdict (<code>ProofState</code>) is derived only from the tracked ledger
 <code>.ai/repo/evidence/ledger.json</code>. This adopts ADR 0080. Two things feed the ledger:</p>
 <ul>
@@ -376,7 +376,7 @@ sentence stands too;</li>
 that run's artifact or on the site, where they are a run record (counted, linked and kept). A
 trunk run's executions become verdicts only when its recording pull request lands them in the
 tracked ledger (ADR 0080).</p>
-<h4 id="2-supplementary-records-never-strengthen-a-verdict"><a class="zola-anchor" href="#2-supplementary-records-never-strengthen-a-verdict" aria-label="Anchor link for: 2-supplementary-records-never-strengthen-a-verdict">2. Supplementary records never strengthen a verdict</a></h4>
+<h4 id="2-supplementary-records-never-strengthen-a-verdict"><a class="zola-anchor" href="#2-supplementary-records-never-strengthen-a-verdict">2. Supplementary records never strengthen a verdict</a></h4>
 <ul>
 <li><strong>Run records</strong> are written once per <code>evidence record</code> call and kept in the CI artifact, on
 gh-pages under <code>evidence/&lt;sha&gt;/</code>, and locally under <code>.ai/local/evidence/runs/</code>, bounded at the
@@ -407,7 +407,7 @@ a clean failing run it can see withholds <code>proven</code>, and every differen
 <code>evidence show</code> and <code>evidence show --presented HEAD</code> judge different revisions (the working
 tree, and HEAD as committed): the first can read <code>failing</code> where the second reads <code>stale</code>, and
 neither reads verified.</p>
-<h4 id="3-the-read-rule-per-surface"><a class="zola-anchor" href="#3-the-read-rule-per-surface" aria-label="Anchor link for: 3-the-read-rule-per-surface">3. The read rule per surface</a></h4>
+<h4 id="3-the-read-rule-per-surface"><a class="zola-anchor" href="#3-the-read-rule-per-surface">3. The read rule per surface</a></h4>
 <div class="overflow-x-auto" tabindex="0">
 <table tabindex="0"><thead><tr><th>Surface</th><th>Verdict read from</th><th>Presented revision</th><th>Supplementary records</th></tr></thead><tbody>
 <tr><td><code>evidence show</code>; <code>evidence.report</code> over the CLI, HTTP and MCP</td><td>the tracked ledger in the working tree; with <code>--presented</code>, the ledger as committed in the presented commit</td><td>the working tree (HEAD plus tracked, staged and untracked changes); with <code>--presented &lt;rev&gt;</code>, the checked-out commit (decision 5)</td><td>working tree: none, since the working ledger is the authority. <code>--presented</code>: the working ledger's executions that the committed ledger lacks, through the monotone rule, listed beside the verdict</td></tr>
@@ -450,7 +450,7 @@ ancestor's; this table replaces that rule when the interim section retires (deci
 <li><code>pending</code> is the one state a later publication of the same P is expected to replace, when
 P's run concludes (ADR 0068's dispatch refresh, ¶4).</li>
 </ul>
-<h4 id="4-freshness-is-one-function"><a class="zola-anchor" href="#4-freshness-is-one-function" aria-label="Anchor link for: 4-freshness-is-one-function">4. Freshness is one function</a></h4>
+<h4 id="4-freshness-is-one-function"><a class="zola-anchor" href="#4-freshness-is-one-function">4. Freshness is one function</a></h4>
 <p><code>changed'</code> is the set of paths changed from E to the presented side, minus the ledger path. The
 first matching row wins.</p>
 <div class="overflow-x-auto" tabindex="0">
@@ -483,7 +483,7 @@ derived for it, or none. A rule is judged by this same function. The working-tre
 <p>The entry preflight of PR #578 is the one known exception, named in decision 3, until its
 follow-up slice lands: its tests check can call a run current when E is not contained in HEAD,
 and its enforcement check recounts the rules.</p>
-<h4 id="5-the-presented-revision"><a class="zola-anchor" href="#5-the-presented-revision" aria-label="Anchor link for: 5-the-presented-revision">5. The presented revision</a></h4>
+<h4 id="5-the-presented-revision"><a class="zola-anchor" href="#5-the-presented-revision">5. The presented revision</a></h4>
 <ul>
 <li>By default the presented revision is the working tree.</li>
 <li><code>--presented &lt;rev&gt;</code> must name the checked-out commit. It is judged by the ledger committed in
@@ -497,7 +497,7 @@ the checkout holds uncommitted therefore withholds <code>proven</code>.</li>
 verdict.</li>
 <li>Judging any other commit is not built.</li>
 </ul>
-<h4 id="6-e-and-t-are-measured-by-the-run"><a class="zola-anchor" href="#6-e-and-t-are-measured-by-the-run" aria-label="Anchor link for: 6-e-and-t-are-measured-by-the-run">6. E and T are measured by the run</a></h4>
+<h4 id="6-e-and-t-are-measured-by-the-run"><a class="zola-anchor" href="#6-e-and-t-are-measured-by-the-run">6. E and T are measured by the run</a></h4>
 <ul>
 <li>The runner measures its commit and its tree at the end of the run, ignoring its own named
 outputs, and carries both beside its report.</li>
@@ -508,11 +508,11 @@ run can prove a trunk commit.</li>
 <li>A report states only what ran: a crate binary that ran no test, or a filtered subset, is a
 skip.</li>
 </ul>
-<h4 id="7-containment-is-one-implementation"><a class="zola-anchor" href="#7-containment-is-one-implementation" aria-label="Anchor link for: 7-containment-is-one-implementation">7. Containment is one implementation</a></h4>
+<h4 id="7-containment-is-one-implementation"><a class="zola-anchor" href="#7-containment-is-one-implementation">7. Containment is one implementation</a></h4>
 <p>Whether one commit contains another is decided once, in <code>git/mod.rs</code>, beside <code>git::is_ancestor</code>,
 and shared with the delivery subsystem (ADR 0071). The delivery subsystem imports it once it is
 on master and deletes its own copy. Containment that git cannot decide is row 6, never proof.</p>
-<h4 id="8-aggregation-is-one-function"><a class="zola-anchor" href="#8-aggregation-is-one-function" aria-label="Anchor link for: 8-aggregation-is-one-function">8. Aggregation is one function</a></h4>
+<h4 id="8-aggregation-is-one-function"><a class="zola-anchor" href="#8-aggregation-is-one-function">8. Aggregation is one function</a></h4>
 <p>One function combines parts, over each state enum's declared order:</p>
 <ul>
 <li><code>failing</code> if any part fails;</li>
@@ -533,7 +533,7 @@ rule member contributes through one declared <code>RuleState</code> → <code>Pr
 <tr><td><code>dangling</code></td><td><code>unrunnable</code></td><td>yes</td><td>a named proof that does not exist; the subject also gets a <code>dangling_member</code> finding</td></tr>
 </tbody></table>
 </div>
-<h4 id="9-the-subject-index-is-derived-only-in-rust"><a class="zola-anchor" href="#9-the-subject-index-is-derived-only-in-rust" aria-label="Anchor link for: 9-the-subject-index-is-derived-only-in-rust">9. The subject index is derived only, in Rust</a></h4>
+<h4 id="9-the-subject-index-is-derived-only-in-rust"><a class="zola-anchor" href="#9-the-subject-index-is-derived-only-in-rust">9. The subject index is derived only, in Rust</a></h4>
 <p>The index is derived from existing declarations and no list of subjects is authored: claims,
 rules, features, commands with their <code># majordomus-covers:</code> and <code># majordomus-negative:</code>
 headers, capabilities, MCP names and use-case edges.</p>
@@ -561,29 +561,29 @@ subject the index does not have fails generation with the executable's refusal.<
 <code>scripts/ci/command-furnished</code>. A case holds them equal until each reads the artifact. Where
 they differ, the index's first-line rule is the one kept.</li>
 </ul>
-<h4 id="10-subject-findings-are-a-separate-list"><a class="zola-anchor" href="#10-subject-findings-are-a-separate-list" aria-label="Anchor link for: 10-subject-findings-are-a-separate-list">10. Subject findings are a separate list</a></h4>
+<h4 id="10-subject-findings-are-a-separate-list"><a class="zola-anchor" href="#10-subject-findings-are-a-separate-list">10. Subject findings are a separate list</a></h4>
 <p><code>feature_without_evidence</code>, <code>freshness_unknown</code> and <code>dangling_member</code> are findings of a subject's
 answer, never of the claim report, whose findings are what <code>evidence show --check</code> gates on. They
 stay advisory until the gate slice (I1962) makes them refusing and rewrites
 <code>.ai/repo/evidence-baseline.txt</code> in the same change.</p>
-<h4 id="11-the-test-category-is-derived-from-the-test-identity"><a class="zola-anchor" href="#11-the-test-category-is-derived-from-the-test-identity" aria-label="Anchor link for: 11-the-test-category-is-derived-from-the-test-identity">11. The test category is derived from the test identity</a></h4>
+<h4 id="11-the-test-category-is-derived-from-the-test-identity"><a class="zola-anchor" href="#11-the-test-category-is-derived-from-the-test-identity">11. The test category is derived from the test identity</a></h4>
 <p><code>suite:&lt;case&gt;</code> is end-to-end; <code>crate:&lt;binary&gt;</code> from <code>tests/&lt;binary&gt;.rs</code> is integration; then
 unit, doctest and scenario, the last being a use case's run. <code>verification.requires</code> is not
 added to <code>feature/v1</code>: what a feature requires is what its members name.</p>
-<h4 id="12-coverage-is-supporting-evidence"><a class="zola-anchor" href="#12-coverage-is-supporting-evidence" aria-label="Anchor link for: 12-coverage-is-supporting-evidence">12. Coverage is supporting evidence</a></h4>
+<h4 id="12-coverage-is-supporting-evidence"><a class="zola-anchor" href="#12-coverage-is-supporting-evidence">12. Coverage is supporting evidence</a></h4>
 <p>Coverage never decides a verdict. It is current only for its own commit, with a clean tree, and
 on the site only when the presented tree is clean as well. Otherwise it is shown with its commit
 and as <code>stale</code>.</p>
-<h4 id="13-status-word-token-keys-are-hyphenated"><a class="zola-anchor" href="#13-status-word-token-keys-are-hyphenated" aria-label="Anchor link for: 13-status-word-token-keys-are-hyphenated">13. Status-word token keys are hyphenated</a></h4>
+<h4 id="13-status-word-token-keys-are-hyphenated"><a class="zola-anchor" href="#13-status-word-token-keys-are-hyphenated">13. Status-word token keys are hyphenated</a></h4>
 <p>The verdict words are filed in the design tokens with hyphens (<code>inputs-unchanged</code>, <code>not-run</code>,
 <code>no-test</code>), because the token name pattern refuses underscores. <code>ProofState::token()</code> is the one
 mapping from the wire word to the token; no template rewrites a word.</p>
-<h4 id="14-the-public-projection-is-allow-listed"><a class="zola-anchor" href="#14-the-public-projection-is-allow-listed" aria-label="Anchor link for: 14-the-public-projection-is-allow-listed">14. The public projection is allow-listed</a></h4>
+<h4 id="14-the-public-projection-is-allow-listed"><a class="zola-anchor" href="#14-the-public-projection-is-allow-listed">14. The public projection is allow-listed</a></h4>
 <p>What the site publishes about evidence is a typed projection whose fields are named one by one;
 a field not on the list is not published. Text a run printed reaches it only through the one
 redactor (I1950), and the published artifact still passes the generator's refusal of machine
 paths and credential markers.</p>
-<h4 id="15-surface-decisions"><a class="zola-anchor" href="#15-surface-decisions" aria-label="Anchor link for: 15-surface-decisions">15. Surface decisions</a></h4>
+<h4 id="15-surface-decisions"><a class="zola-anchor" href="#15-surface-decisions">15. Surface decisions</a></h4>
 <ul>
 <li>MCP exposes evidence through tool calls only, with no resource templates.</li>
 <li>The required <code>ci</code> check does not need the <code>evidence</code> job: evidence is refused at publication
@@ -593,13 +593,13 @@ and at finish, not at merge.</li>
 revision only through the deploy-time publication.</li>
 <li>No new shell automation is added (ADR 0069).</li>
 </ul>
-<h4 id="16-the-recording-pull-request"><a class="zola-anchor" href="#16-the-recording-pull-request" aria-label="Anchor link for: 16-the-recording-pull-request">16. The recording pull request</a></h4>
+<h4 id="16-the-recording-pull-request"><a class="zola-anchor" href="#16-the-recording-pull-request">16. The recording pull request</a></h4>
 <p>A pull request opened with the workflow's own <code>GITHUB_TOKEN</code> starts no <code>pull_request</code> workflow,
 so it would never receive the required checks decision 1 requires of it. The recording pull
 request is therefore opened by a token whose events start the required workflow: either the
 recording job dispatches <code>validate.yml</code> on the recording branch, or it uses a GitHub App token.
 The owner decides between them before the CI wiring slice (I1954) lands.</p>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Anchor link for: consequences">Consequences</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Consequences</a></h3>
 <ul>
 <li>Until the recording branch runs, the tracked ledger holds only local rows and the site renders
 mostly <code>not_run</code>. That is the true state, and it is why the CI wiring precedes the badges.</li>
@@ -635,7 +635,7 @@ merge is resolved by the derived merge driver.</li>
 <li>The work is tracked as the milestone <code>test-evidence</code>, one issue per slice, I1945 to I1965;
 <code>majordomus plan</code> derives what may be worked on and in what order.</li>
 </ul>
-<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected" aria-label="Anchor link for: alternatives-rejected">Alternatives rejected</a></h3>
+<h3 id="alternatives-rejected"><a class="zola-anchor" href="#alternatives-rejected">Alternatives rejected</a></h3>
 <ul>
 <li><strong>Hard-coded badges and links.</strong> A badge written into a template is a claim with no execution
 behind it, and it goes stale the moment the ledger changes.</li>
@@ -658,7 +658,7 @@ business writing to the repository it is judging.</li>
 the rows were judged against a checkout nobody measured, so the site could say <code>current</code> for a
 tree the run did not vouch for.</li>
 </ul>
-<h3 id="anti-goals"><a class="zola-anchor" href="#anti-goals" aria-label="Anchor link for: anti-goals">Anti-goals</a></h3>
+<h3 id="anti-goals"><a class="zola-anchor" href="#anti-goals">Anti-goals</a></h3>
 <div class="overflow-x-auto" tabindex="0">
 <table tabindex="0"><thead><tr><th>Anti-goal</th><th>Mechanism</th></tr></thead><tbody>
 <tr><td>a badge verified for a revision it did not test</td><td>freshness rows 6, 7 and 10–12; the site-build refusal (I1959); the deploy check (I1961)</td></tr>
@@ -682,7 +682,7 @@ tree the run did not vouch for.</li>
 </tbody></table>
 </div>
 <p>Residual risk: a hand-edited ledger row, caught by review only.</p>
-<h3 id="sequence"><a class="zola-anchor" href="#sequence" aria-label="Anchor link for: sequence">Sequence</a></h3>
+<h3 id="sequence"><a class="zola-anchor" href="#sequence">Sequence</a></h3>
 <p>The work is cut into slices, one issue each under the milestone <code>test-evidence</code>:</p>
 <div class="overflow-x-auto" tabindex="0">
 <table tabindex="0"><thead><tr><th>Slice</th><th>Issue</th><th>Branch</th><th>What it delivers</th></tr></thead><tbody>
@@ -728,7 +728,7 @@ inherits the version already on master by merging it.</li>
 <p>PR #629 precedes PR #577 because, before it, a case that declines to run is written <code>ok</code> and
 recorded as a pass. Recording CI's runs automatically on such a base would have industrialised
 that defect, which is ADR 0080's decision 5.</p>
-<h3 id="amendment-2026-10-17-the-published-ui-reads-the-run-s-ledger-until-the-recording-branch-exists"><a class="zola-anchor" href="#amendment-2026-10-17-the-published-ui-reads-the-run-s-ledger-until-the-recording-branch-exists" aria-label="Anchor link for: amendment-2026-10-17-the-published-ui-reads-the-run-s-ledger-until-the-recording-branch-exists">Amendment, 2026-10-17: the published UI reads the run's ledger until the recording branch exists</a></h3>
+<h3 id="amendment-2026-10-17-the-published-ui-reads-the-run-s-ledger-until-the-recording-branch-exists"><a class="zola-anchor" href="#amendment-2026-10-17-the-published-ui-reads-the-run-s-ledger-until-the-recording-branch-exists">Amendment, 2026-10-17: the published UI reads the run's ledger until the recording branch exists</a></h3>
 <p>Decision 1 makes the tracked ledger the one authority, fed by ADR 0080's recording branch. That
 branch is not built (I1954). So on 2026-10-16 the UI snapshot on the published site judged
 every test against a tracked ledger of fourteen local runs. It published 154 test claims as
@@ -754,7 +754,7 @@ and it is removed with the issue that builds the branch. The check stays.</p>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Where this comes from</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0087-evidence-is-indexed-by-subject-and-judged-at-the-presented-revision.md">.ai/repo/adrs/0087-evidence-is-indexed-by-subject-and-judged-at-the-presented-revision.md</a></dd>
+      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0087-evidence-is-indexed-by-subject-and-judged-at-the-presented-revision.md">.ai/repo/adrs/0087-evidence-is-indexed-by-subject-and-judged-at-the-presented-revision.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0087</dd>
       <dt class="text-body-subtle">also served as</dt><dd class="min-w-0 break-all font-mono text-heading">MCP resource <code>majordomus://adr/adr-0087</code> · <code>majordomus entity show adr/adr-0087</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0087</code></dd>
       <dt class="text-body-subtle">in the Cockpit</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0087</dd>
@@ -811,16 +811,16 @@ and it is removed with the issue that builds the branch. The check stays.</p>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

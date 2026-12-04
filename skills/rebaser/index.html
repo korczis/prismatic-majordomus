@@ -207,7 +207,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
         <h2 class="mb-2 font-mono text-xs uppercase tracking-wide text-body-subtle">the procedure leaves</h2>
         <ul class="list-disc space-y-1 pl-5 text-sm text-body"><li>for each candidate, the strategy chosen, the disposition and relation it was chosen from, and the command that carried it out or the reason it was left</li><li>a rescue ref for any head that was rewritten, proven on the remote before the rewrite</li><li>the head pushed, the run of the required check it started, and the queue read again afterwards</li></ul>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="purpose"><a class="zola-anchor" href="#purpose" aria-label="Anchor link for: purpose">Purpose</a></h2>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="purpose"><a class="zola-anchor" href="#purpose">Purpose</a></h2>
 <p>A branch falls behind master many times a day here, and most of the time the only conflict
 is over <code>merge=derived</code> files that a regeneration settles. The expensive mistakes are the
 opposite ones: rewriting a branch that did not need it, which throws away the verdict CI
@@ -219,7 +219,7 @@ The strategy is a consequence of the evidence; the skill is named for the job, n
 git command.</p>
 <p>It is not a lander: it never moves master (that is <code>integrator</code>, under the landing seat),
 and it never decides a semantic conflict.</p>
-<h2 id="when-to-use"><a class="zola-anchor" href="#when-to-use" aria-label="Anchor link for: when-to-use">When to use</a></h2>
+<h2 id="when-to-use"><a class="zola-anchor" href="#when-to-use">When to use</a></h2>
 <ul>
 <li>A pull request reads <code>needs_refresh</code>, <code>conflicting</code> or <code>needs_repair</code> in <code>prs status</code>.</li>
 <li>Before handing a head to the landing seat, to know it contains master.</li>
@@ -228,15 +228,15 @@ and it never decides a semantic conflict.</p>
 </ul>
 <p>Not this skill: landing (<code>integrator</code>); closing what is already on master (<code>prs cleanup</code>,
 or <code>assess-before-deleting</code> for local refs and worktrees).</p>
-<h2 id="procedure"><a class="zola-anchor" href="#procedure" aria-label="Anchor link for: procedure">Procedure</a></h2>
-<h3 id="1-read-the-assessment-do-not-compute-it"><a class="zola-anchor" href="#1-read-the-assessment-do-not-compute-it" aria-label="Anchor link for: 1-read-the-assessment-do-not-compute-it">1. Read the assessment, do not compute it</a></h3>
+<h2 id="procedure"><a class="zola-anchor" href="#procedure">Procedure</a></h2>
+<h3 id="1-read-the-assessment-do-not-compute-it"><a class="zola-anchor" href="#1-read-the-assessment-do-not-compute-it">1. Read the assessment, do not compute it</a></h3>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>majordomus prs refresh            # the one read that reaches the network</span></span>
 <span class="giallo-l"><span>majordomus prs explain &lt;n&gt;        # disposition, relation to master, evidence, rank</span></span>
 <span class="giallo-l"><span>majordomus prs trains             # when &lt;n&gt; is a link of a stack</span></span></code></pre>
 <p>An observation older than the last landing is not evidence about the current master: refresh
 first. The disposition and the relation are the inputs of step 2; never re-derive them by
 hand with <code>git rebase</code> dry runs.</p>
-<h3 id="2-choose-the-strategy-from-the-assessment"><a class="zola-anchor" href="#2-choose-the-strategy-from-the-assessment" aria-label="Anchor link for: 2-choose-the-strategy-from-the-assessment">2. Choose the strategy from the assessment</a></h3>
+<h3 id="2-choose-the-strategy-from-the-assessment"><a class="zola-anchor" href="#2-choose-the-strategy-from-the-assessment">2. Choose the strategy from the assessment</a></h3>
 <div class="overflow-x-auto" tabindex="0">
 <table tabindex="0"><thead><tr><th>The assessment says</th><th>Strategy</th><th>Act</th></tr></thead><tbody>
 <tr><td>relation <code>up_to_date</code> or <code>carries_master</code>; <code>ready</code>; <code>waiting_for_checks</code></td><td><strong>nothing</strong></td><td>none — a head that contains master keeps its verdict</td></tr>
@@ -258,21 +258,21 @@ not a strategy here.</li>
 required check again (about four hours at the 2026-11-01 median), so a needless refresh
 costs more than any conflict it avoids.</li>
 </ul>
-<h3 id="3-respect-who-owns-the-branch"><a class="zola-anchor" href="#3-respect-who-owns-the-branch" aria-label="Anchor link for: 3-respect-who-owns-the-branch">3. Respect who owns the branch</a></h3>
+<h3 id="3-respect-who-owns-the-branch"><a class="zola-anchor" href="#3-respect-who-owns-the-branch">3. Respect who owns the branch</a></h3>
 <p>Read the peer board before acting on a branch you did not create
 (<code>majordomus mesh peers --full</code>, <code>scripts/collision-check --new &lt;paths&gt;</code>). A branch another
 session claims is theirs to merge into; tell them the strategy instead. The landing seat
 merges master only into train tops and repair lanes it holds (<code>project.the-cooperation-model-is-the-owners-word</code>).
 Work in the branch's canonical worktree (<code>majordomus worktree</code>, <code>docs/WORKTREES.md</code>), or in
 a scratch worktree as <code>prs repair --apply</code> does — never in somebody else's checkout.</p>
-<h3 id="4-before-any-rewrite-a-rescue-ref-you-have-proven"><a class="zola-anchor" href="#4-before-any-rewrite-a-rescue-ref-you-have-proven" aria-label="Anchor link for: 4-before-any-rewrite-a-rescue-ref-you-have-proven">4. Before any rewrite, a rescue ref you have proven</a></h3>
+<h3 id="4-before-any-rewrite-a-rescue-ref-you-have-proven"><a class="zola-anchor" href="#4-before-any-rewrite-a-rescue-ref-you-have-proven">4. Before any rewrite, a rescue ref you have proven</a></h3>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>git branch rescue/&lt;branch&gt;-&lt;yyyymmdd&gt; &lt;old head&gt;</span></span>
 <span class="giallo-l"><span>git push origin refs/heads/rescue/&lt;branch&gt;-&lt;yyyymmdd&gt;</span></span>
 <span class="giallo-l"><span>git ls-remote origin refs/heads/rescue/&lt;branch&gt;-&lt;yyyymmdd&gt;   # must print the old head</span></span></code></pre>
 <p>The convention for a stale checkout brought current is <code>refs/rescue/</code> (see
 <code>project.worktree-topology</code>); either way, the ref is proven on the remote in the same
 step that is about to rewrite, as <code>assess-before-deleting</code> requires.</p>
-<h3 id="5-act-then-read-the-queue-again"><a class="zola-anchor" href="#5-act-then-read-the-queue-again" aria-label="Anchor link for: 5-act-then-read-the-queue-again">5. Act, then read the queue again</a></h3>
+<h3 id="5-act-then-read-the-queue-again"><a class="zola-anchor" href="#5-act-then-read-the-queue-again">5. Act, then read the queue again</a></h3>
 <p>After a push, the head has a new required-check run and every assessment above it is stale.
 <code>majordomus prs refresh</code> and <code>majordomus prs explain &lt;n&gt;</code> again: the expected answer is
 <code>waiting_for_checks</code>. Anything else is the next round of step 2, not a retry of the same act.</p>
@@ -280,7 +280,7 @@ step that is about to rewrite, as <code>assess-before-deleting</code> requires.<
 is starvation, not bad luck: <code>prs status</code> lists a pull request passed over three times as
 <code>starving</code>. Bring it to the landing seat as a train member rather than refreshing it a third
 time.</p>
-<h2 id="output"><a class="zola-anchor" href="#output" aria-label="Anchor link for: output">Output</a></h2>
+<h2 id="output"><a class="zola-anchor" href="#output">Output</a></h2>
 <p>One row per candidate:</p>
 <div class="overflow-x-auto" tabindex="0">
 <table tabindex="0"><thead><tr><th>pull request / branch</th><th>disposition, relation</th><th>strategy</th><th>act and its exit</th><th>rescue ref (proven)</th><th>queue afterwards</th></tr></thead><tbody>
@@ -317,9 +317,9 @@ check run it started.</p>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Where this comes from</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/skills/rebaser/SKILL.md">.ai/repo/skills/rebaser/SKILL.md</a></dd>
+      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/skills/rebaser/SKILL.md">.ai/repo/skills/rebaser/SKILL.md</a></dd>
       <dt class="text-body-subtle">content hash</dt><dd class="min-w-0 break-all font-mono text-heading">f0aef975a88083e702abab84e51c69a96f262aa48540cd74787196af355b94b9</dd>
-      <dt class="text-body-subtle">contract</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/share/schemas/majordomus/skill/skill.v1.schema.json">share/schemas/majordomus/skill/skill.v1.schema.json</a></dd>
+      <dt class="text-body-subtle">contract</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/share/schemas/majordomus/skill/skill.v1.schema.json">share/schemas/majordomus/skill/skill.v1.schema.json</a></dd>
       <dt class="text-body-subtle">also served as</dt><dd class="min-w-0 font-mono text-heading">MCP resource <code>majordomus://skill/rebaser</code> · <code>majordomus skills show rebaser</code></dd>
     </dl>
     <p class="mt-3 text-sm text-body">This page is generated from the file above by <code class="font-mono text-heading">scripts/generate-site-data</code>; editing the page changes nothing, editing the file changes every surface.</p>
@@ -374,16 +374,16 @@ check run it started.</p>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

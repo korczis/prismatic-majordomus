@@ -205,11 +205,11 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0 rounded-base border border-default bg-neutral-primary-soft p-4">
         <h2 class="mb-2 font-mono text-xs uppercase tracking-wide text-body-subtle">odkazuje na něj</h2><p class="text-sm text-body">Nic ve vrstvě to nejmenuje. Zpětné odkazy se odvozují, takže prázdný seznam je odpověď, ne opomenutí.</p>
       </div>
-    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="145-a-personal-layer-changes-nothing-shared-it-is-covered-by-git-s-own-exclude-file-checked-where-it-is-claimed-and-handed-to-the-team-by-one-command"><a class="zola-anchor" href="#145-a-personal-layer-changes-nothing-shared-it-is-covered-by-git-s-own-exclude-file-checked-where-it-is-claimed-and-handed-to-the-team-by-one-command" aria-label="Odkaz na kotvu pro: 145-a-personal-layer-changes-nothing-shared-it-is-covered-by-git-s-own-exclude-file-checked-where-it-is-claimed-and-handed-to-the-team-by-one-command">145. Osobní vrstva nemění nic sdíleného: pokrývá ji vlastní exclude soubor gitu, kontroluje se tam, kde se nárokuje, a týmu se předává jedním příkazem</a></h2>
-<h3 id="context"><a class="zola-anchor" href="#context" aria-label="Odkaz na kotvu: context">Kontext</a></h3>
+    </div><article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0"><h2 id="145-a-personal-layer-changes-nothing-shared-it-is-covered-by-git-s-own-exclude-file-checked-where-it-is-claimed-and-handed-to-the-team-by-one-command"><a class="zola-anchor" href="#145-a-personal-layer-changes-nothing-shared-it-is-covered-by-git-s-own-exclude-file-checked-where-it-is-claimed-and-handed-to-the-team-by-one-command">145. Osobní vrstva nemění nic sdíleného: pokrývá ji vlastní exclude soubor gitu, kontroluje se tam, kde se nárokuje, a týmu se předává jedním příkazem</a></h2>
+<h3 id="context"><a class="zola-anchor" href="#context">Kontext</a></h3>
 <p><code>majordomus init</code> vytváří vrstvu, kterou repozitář vlastní. Její sledovaná polovina, <code>.ai/repo/</code>, je určena k commitu; řádek, který drží lokální polovinu mimo, je zapsán do sledovaného <code>.gitignore</code>; <code>update</code> zapisuje <code>AGENTS.md</code>, <code>CLAUDE.md</code> a <code>GEMINI.md</code> v kořeni; a <code>doctor</code> selhává, dokud <code>README.md</code> nejmenuje <code>AGENTS.md</code>. Každé z toho je změna toho, co sdílí celý tým.</p>
 <p>To je správný způsob, jak nástroj adoptovat jako tým, a špatný jako jediný způsob, jak se s ním seznámit. Týmové rozhodnutí si zaslouží důkazy a důkazy plynou z používání. Vývojář, který chce nástroj vyzkoušet na skutečné práci — v repozitáři týmu, klienta nebo open-source projektu — musel měnit sdílené soubory, čímž se osobní zkouška změnila v návrh dřív, než bylo co navrhovat. Obejitím byl ručně psaný exclude soubor, který nic neověřovalo, mimo který zapisovaly <code>update</code> i <code>capture install</code> a skrz který program v Rustu nemohl číst: zjišťování se ptá gitu na sledované soubory, takže nesledovaná vrstva je vrstva bez souborů (<code>--discovery filesystem</code> existovalo a nic ho nepředávalo).</p>
-<h3 id="decision"><a class="zola-anchor" href="#decision" aria-label="Odkaz na kotvu: decision">Rozhodnutí</a></h3>
+<h3 id="decision"><a class="zola-anchor" href="#decision">Rozhodnutí</a></h3>
 <ol>
 <li>
 <p><strong>Personal je způsob instalace, ne druhé rozložení.</strong> <code>majordomus init --personal</code> vytvoří stejné soubory, jaké vytvoří obyčejný init, na stejných místech. Liší se to, čí jsou. Nic se nepřesouvá, takže každý příkaz, cesta a dokument znamená to, co dřív, a co se člověk naučí v personal módu, je to, co by dostal tým.</p>
@@ -233,25 +233,25 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <p><strong>Předání týmu je jeden příkaz, a stále rozhodnutí člověka.</strong> <code>majordomus init --extend --shared</code> odstraní blok, přidá dva řádky <code>.gitignore</code>, které přidává běžný init, a vypíše cesty, které nyní patří repozitáři ke commitu. Nic necommituje. Od té chvíle je vrstva běžná.</p>
 </li>
 </ol>
-<h3 id="consequences"><a class="zola-anchor" href="#consequences" aria-label="Odkaz na kotvu: consequences">Důsledky</a></h3>
+<h3 id="consequences"><a class="zola-anchor" href="#consequences">Důsledky</a></h3>
 <p>Osobní vrstva patří jednomu člověku na jednom stroji. Nepřenáší se s klonem, pushem ani stashem, takže předávky na jiný stroj jdou přes mesh, nebo vůbec; kolega, který chce totéž, si nainstaluje vlastní. Průvodce to říká.</p>
 <p>Osobní režim drží vrstvu stranou od toho, co repozitář sdílí; není to řízení přístupu ani způsob, jak obejít pravidla organizace o nástrojích. Soubory jsou na disku na očích a zda smí být nástroj na kódové základně použit, je rozhodnutí organizace, činěné tak, jak taková rozhodnutí činí.</p>
 <p>Hooky pro commit a push osobní init neinstaluje o nic víc než běžný. <code>.git/hooks/</code> je už lokální, takže tam lze přidat dva řádky, které <code>doctor</code> jmenuje; repozitář, jehož <code>core.hooksPath</code> ukazuje na sledovaný adresář, si ponechává vlastní hooky a <code>doctor</code> říká které.</p>
 <p><code>scripts/derive</code> a <code>generate</code> si drží svůj kontrakt — derive vidí to, co uvidí commit — což znamená, že osobní vrstva není zdrojem commitovaných projekcí. Nemá žádnou, kterou by commitovala, dokud se nesdílí.</p>
-<h3 id="alternatives-refused"><a class="zola-anchor" href="#alternatives-refused" aria-label="Odkaz na kotvu: alternatives-refused">Odmítnuté alternativy</a></h3>
+<h3 id="alternatives-refused"><a class="zola-anchor" href="#alternatives-refused">Odmítnuté alternativy</a></h3>
 <ul>
 <li><strong>Režim zaznamenaný v manifestu nebo v politice.</strong> Dva zdroje pro jeden fakt: soubor by říkal personal, zatímco index říkal tracked, a něco by muselo rozhodnout, kdo vyhraje. Blok exclude si odporovat nemůže.</li>
 <li><strong>Přesun vrstvy mimo pracovní strom</strong> (proměnná prostředí jmenující jiný adresář). Každá cesta v každém dokumentu, hooku a konfiguraci klienta by znamenala dvě věci a pracovník, který čte <code>.ai/README.md</code>, by ji nenašel.</li>
 <li><strong>Zapsat <code>.gitignore</code> a označit ho <code>assume-unchanged</code>.</strong> Změna je stále v pracovním stromu, <code>git stash -u</code> i checkout jiné větve na ni narazí a příznak se ztratí při dalším přepisu indexu.</li>
 <li><strong>Globální položka <code>core.excludesFile</code>.</strong> Pokrývá <code>.ai/</code> v každém repozitáři na stroji, včetně těch, které svou vrstvu sledují.</li>
 </ul>
-<h3 id="status"><a class="zola-anchor" href="#status" aria-label="Odkaz na kotvu pro: status">Stav</a></h3>
+<h3 id="status"><a class="zola-anchor" href="#status">Stav</a></h3>
 <p>Navrženo. Implementováno s pravidlem <code>project.a-personal-layer-changes-nothing-shared</code>, tvrzením <code>personal-layer-changes-nothing-shared</code>, případem 2979 a úkolem I2491.</p>
 </article>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Odkud to pochází</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/adrs/0145-a-personal-layer-changes-nothing-shared.md">.ai/repo/adrs/0145-a-personal-layer-changes-nothing-shared.md</a></dd>
+      <dt class="text-body-subtle">kanonický soubor</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/.ai/repo/adrs/0145-a-personal-layer-changes-nothing-shared.md">.ai/repo/adrs/0145-a-personal-layer-changes-nothing-shared.md</a></dd>
       <dt class="text-body-subtle">identity</dt><dd class="min-w-0 break-all font-mono text-heading">adr-0145</dd>
       <dt class="text-body-subtle">dostupné také jako</dt><dd class="min-w-0 break-all font-mono text-heading">Zdroj MCP <code>majordomus://adr/adr-0145</code> · <code>majordomus entity show adr/adr-0145</code> · <code>GET /api/v1/entity?uri=majordomus://adr/adr-0145</code></dd>
       <dt class="text-body-subtle">v Cockpitu</dt><dd class="min-w-0 break-all font-mono text-heading">/cockpit/objects/adr/adr-0145</dd>
@@ -308,16 +308,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/1bec8ef9f8369f62c4da33b2735f087bd5d10ed6" class="font-mono underline">1bec8ef</a> · inputs <span class="font-mono">a6a0132e70f0</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>
