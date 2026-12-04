@@ -327,9 +327,9 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/changelog.json` | `changelog` | json | 2100666 | `ced99df54678a532` |
 | `docs/generated/changelog.md` | `changelog` | markdown | 384874 | `731bfbe54120d846` |
 | `docs/generated/changelog.yaml` | `changelog` | yaml | 1651644 | `10b0715ac2030748` |
-| `docs/generated/cli.json` | `cli` | json | 1446308 | `f65c5776c1521b9b` |
-| `docs/generated/cli.md` | `cli` | markdown | 635431 | `7bdcbab49beb1a4c` |
-| `docs/generated/cli.yaml` | `cli` | yaml | 1134582 | `894d5c9627afc9f7` |
+| `docs/generated/cli.json` | `cli` | json | 1446360 | `6ab3f5e5b7ebef32` |
+| `docs/generated/cli.md` | `cli` | markdown | 635483 | `ab42d384549da4eb` |
+| `docs/generated/cli.yaml` | `cli` | yaml | 1134634 | `3ba2c60e729af1b9` |
 | `docs/generated/design.json` | `design` | json | 155549 | `07df3fc247a27910` |
 | `docs/generated/design.md` | `design` | markdown | 11790 | `d87c81ad74ab6aad` |
 | `docs/generated/design.yaml` | `design` | yaml | 126199 | `6cda22a031983b3d` |
@@ -337,8 +337,8 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/economics.json` | `economics` | json | 56203 | `a990b4054675f546` |
 | `docs/generated/economics.md` | `economics` | markdown | 15763 | `798bf43d9296ba17` |
 | `docs/generated/economics.yaml` | `economics` | yaml | 46587 | `ab868aad2d24a8f5` |
-| `docs/generated/entities.json` | `entities` | json | 746070 | `789b00162bf4aedf` |
-| `docs/generated/graph.json` | `graph` | json | 7130891 | `5f44e967e24703d4` |
+| `docs/generated/entities.json` | `entities` | json | 746070 | `f195d7b84e414337` |
+| `docs/generated/graph.json` | `graph` | json | 7132857 | `7d7400b2bd750a2f` |
 | `docs/generated/graph.schema.json` | `graph-schema` | json | 7616 | `8367e5ccbc4651f9` |
 | `docs/generated/modules/artifacts.md` | `modules/artifacts` | markdown | 1741 | `5b5b82a026034be4` |
 | `docs/generated/modules/blackboard.md` | `modules/blackboard` | markdown | 2710 | `31442f42345b9d0e` |
@@ -418,7 +418,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `share/allow/critique.txt` | `allow/critique` | text | 478 | `b5836c6e38aa6e71` |
 | `share/allow/current.txt` | `allow/current` | text | 528 | `ee2b9e4bee88b7a6` |
 | `share/allow/deployment.txt` | `allow/deployment` | text | 966 | `2cd9a9d2618a7c5d` |
-| `share/allow/derive-offload.txt` | `allow/derive-offload` | text | 612 | `2aee5910f665e7b4` |
+| `share/allow/derive-offload.txt` | `allow/derive-offload` | text | 639 | `ea7638d4bd235870` |
 | `share/allow/distribution.txt` | `allow/distribution` | text | 996 | `4085a88676815d13` |
 | `share/allow/document.txt` | `allow/document` | text | 273 | `64baadcd49d72ff4` |
 | `share/allow/gap.txt` | `allow/gap` | text | 626 | `cf146a347397080c` |
@@ -469,9 +469,9 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `site/data/registry/design.json` | `site-design` | json | 11586 | `17629081a372c5e6` |
 | `site/data/registry/distribution.json` | `site-distribution` | json | 3001 | `8c39b26c985419e7` |
 | `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 899508 | `8d0fc8e30cbe2a15` |
-| `site/data/registry/product-graph.json` | `site-product-graph` | json | 113274 | `96831d2f52c0cc69` |
-| `site/data/registry/product.json` | `site-product` | json | 793647 | `76c6c3c3898e8c54` |
-| `site/data/registry/registry.json` | `site-registry` | json | 9586375 | `c2683928bbeaeede` |
+| `site/data/registry/product-graph.json` | `site-product-graph` | json | 113274 | `23a3fbb59a656d57` |
+| `site/data/registry/product.json` | `site-product` | json | 793647 | `ec943b08c7074c8a` |
+| `site/data/registry/registry.json` | `site-registry` | json | 9587437 | `9705f4d04d784783` |
 | `site/data/registry/why-graph.json` | `site-why-graph` | json | 180162 | `e189cd1565b92f4f` |
 | `site/data/registry/why.json` | `site-why` | json | 349923 | `091847e07e778259` |
 | `site/static/favicon.svg` | `design-mark` | text | 903 | `e6cff50a50a1af16` |

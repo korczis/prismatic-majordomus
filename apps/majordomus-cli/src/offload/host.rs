@@ -121,6 +121,7 @@ pub fn probe(d: &OffloadDeclaration) -> Vec<HostReport> {
                 lock: &d.queue.lock,
                 poll: std::time::Duration::from_secs(d.queue.poll_seconds),
                 wait_max: std::time::Duration::from_secs(d.queue.wait_max_seconds),
+                reconnect_max: std::time::Duration::from_secs(d.queue.reconnect_seconds),
             }
             .observe()
             .map_err(|e| e.to_string())

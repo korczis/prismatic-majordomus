@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "830f2a1236a80098e7ae05f193065f03dd50ce1fce00a93d67f69b59e0a53ca9",
+    "fingerprint": "7c715a88cec68e9cc166931fed8bc5e18f973c017b4f2e673ce7392f9afe4358",
     "summary": {
-      "total": 4272,
+      "total": 4273,
       "builtin": 240,
-      "declarative": 4032,
+      "declarative": 4033,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4032
+        "resource": 4033
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4042
+        "implemented": 4043
       },
       "mcp_tools": 220,
-      "mcp_resources": 4090,
+      "mcp_resources": 4091,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1413,
+        "capabilities": 1414,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "1733471c7647e989f8345d07f2a0c48124886b8b32aa7ee1dc408317d6ac32eb",
+    "fingerprint": "dca8e322ce9bd36935ad606bd39e971ecb50f9a912d0f9434b00e642b6ba2de9",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1413,
+      "issue": 1414,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -110465,7 +110465,7 @@
         "title": "The derive offload",
         "path": "docs/OFFLOAD.md",
         "source_class": "document",
-        "bytes": 20486
+        "bytes": 21911
       },
       {
         "uri": "majordomus://document/docs/OWNER_PACKS.md",
@@ -110519,7 +110519,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156445
+        "bytes": 156579
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130108,6 +130108,17 @@
         "bytes": 2172
       },
       {
+        "uri": "majordomus://issue/I5027",
+        "kind": "issue",
+        "identity": "I5027",
+        "title": "An offload waiting in a host's queue survives a short ssh drop and keeps its place",
+        "description": "While `majordomus offload derive` waits in a host's queue (apps/majordomus-cli/src/offload/queue.rs Queue::wait), a host that stops answering ssh (exit 255) is asked again with a backoff for a bounded time declared as queue.reconnect_seconds (default 300), and the waiter keeps its ticket's place: when the outage ended the connection that held its ticket alive, it rejoins under a new holder with the same arrival. Two gaps reported the same day are taken with it: under --keep a failed derive keeps its build output and the error names where it is, and a failing use-case scenario of generate-site-data is named in the error.",
+        "path": ".ai/repo/project/issues/I5027.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5130
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -147341,7 +147352,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1413
+      "objects": 1414
     },
     {
       "name": "knowledge",
@@ -162152,7 +162163,7 @@
                 "name": "keep",
                 "long": "keep",
                 "positional": false,
-                "help": "Keep the host's worktree after the derive (it is removed by default; a failed derive's is always kept)",
+                "help": "Keep the host's worktree after the derive (it is removed by default; a failed derive's is always kept), and a failed derive's build output, which is named",
                 "value_name": "KEEP",
                 "takes_value": false,
                 "required": false,
