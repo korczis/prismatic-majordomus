@@ -323,13 +323,22 @@ pub(crate) fn clock(at: u64) -> String {
     format!("{:02}:{:02}:{:02}", day / 3600, day % 3600 / 60, day % 60)
 }
 
+/// A field folded onto one line: every control character becomes a space, so a summary that
+/// carries a newline cannot start a second line, nor one that begins with a diff mark.
+fn one_line(text: &str) -> String {
+    text.chars()
+        .map(|c| if c.is_control() { ' ' } else { c })
+        .collect()
+}
+
 /// One signal as one line: time, source, machine, a mark for its severity and for you, and
 /// the summary.
 pub(crate) fn render_line(signal: &Value, color: bool) -> String {
     let at = clock(signal["at"].as_u64().unwrap_or(0));
-    let source = signal["source"].as_str().unwrap_or("?");
-    let machine = signal["machine"].as_str().unwrap_or("");
-    let summary = signal["summary"].as_str().unwrap_or("");
+    let source = one_line(signal["source"].as_str().unwrap_or("?"));
+    let machine = one_line(signal["machine"].as_str().unwrap_or(""));
+    let summary = one_line(signal["summary"].as_str().unwrap_or(""));
+    let summary = summary.as_str();
     let (mark, code) = match signal["severity"].as_str() {
         Some("action") => ("!!", "1;31"),
         Some("attention") => ("! ", "33"),
@@ -673,7 +682,11 @@ mod tests {
     #[test]
     fn a_line_says_one_thing_and_never_starts_with_a_diff_mark() {
         let p = page();
-        let signals: Vec<Value> = p["signals"].as_array().unwrap().clone();
+        let mut signals: Vec<Value> = p["signals"].as_array().unwrap().clone();
+        let mut hostile = signals[0].clone();
+        hostile["summary"] = json!("first\n- removed\r\n+ added");
+        hostile["machine"] = json!("mbp\n-x");
+        signals.push(hostile);
         for s in &signals {
             let line = render_line(s, false);
             assert_eq!(line.lines().count(), 1, "one signal, one line: {line:?}");

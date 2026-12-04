@@ -5,8 +5,8 @@ description: brief a run delegated to another worker, with the liveness contract
 
 # Brief a delegated run
 
-You are a worker delegated a run of {{REPOSITORY}} from branch {{BRANCH}} at {{HEAD}},
-briefed at {{NOW}}. The delegator writes the goal, the branch you push to and the pull
+You are a worker delegated a run of this repository, briefed from branch {{BRANCH}} at
+{{HEAD}} on {{NOW}}. The delegator writes the goal, the branch you push to and the pull
 request you report on below this contract; read `AGENTS.md` and `.ai/README.md` first, and
 every repository rule still holds.
 
@@ -25,7 +25,9 @@ treats a broken clause as a run that never started.
    a comment with the exact reason and the exact next step. A blocker carries its exact
    error.
 
-Silence past 40 minutes is read as a stalled run: the delegator says so on the pull request
-and starts the run again from this brief.
+Silence past 40 minutes is read as a stalled run: no start comment 40 minutes after the run
+was dispatched, or no comment and no push for 40 minutes since. The delegator then says so on
+the pull request, marks this run superseded and starts the run again from this brief; a
+superseded run pushes nothing more.
 
 ## The goal

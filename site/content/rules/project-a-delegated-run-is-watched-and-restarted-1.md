@@ -34,29 +34,35 @@ and each needs a duty: the delegate reports, and the delegator watches.
 ## Required behaviour
 
 1. **The brief carries the contract.** A run delegated to another worker is briefed from
-   `majordomus prompt delegate` (`.ai/repo/prompts/delegate.md`), followed by the goal. Its
-   contract: a start comment on the pull request within 10 minutes; a progress comment at
-   least every 30 minutes; work in progress pushed early as fast-forward commits; and, as the
-   last act of a run that stops for any reason, a comment with the exact reason and the exact
-   next step.
+   `majordomus prompt render delegate` (`.ai/repo/prompts/delegate.md`), followed by the goal.
+   Its contract: a start comment on the pull request within 10 minutes of starting; a
+   progress comment at least every 30 minutes; work in progress pushed early as fast-forward
+   commits; and, as the last act of a run that stops for any reason, a comment with the exact
+   reason and the exact next step.
 2. **The delegation is recorded where everyone reads.** Before the run is dispatched, the
-   delegator publishes a mesh handover (`majordomus mesh handover publish`, MCP
-   `majordomus_mesh_handover_publish`) naming the branch, the pull request, the delegate and
-   the deadline. It appears on `majordomus monitor` as a `handover` signal, so a run handed out
-   is visible to every session and not only to the one that sent it.
+   delegator writes a handover whose body names the branch, the pull request, the delegate and
+   the deadline (`majordomus handover --no-task` when no task is open) and publishes it
+   (`majordomus mesh handover publish`, MCP `majordomus_mesh_handover_publish`). It appears on
+   `majordomus monitor` as a `handover` signal, so a run handed out is visible to every session
+   and not only to the one that sent it. The handover has no structured field for the pull
+   request or the deadline yet; I5004 adds them.
 3. **The delegator watches with a deadline.** The delegator, or the seat it hands the watch
    to, reads the pull request's comments and its branch head at least every 30 minutes until
    the run's last comment, each read bounded by a timeout, as `project.every-wait-is-bounded`
    asks of any wait.
-4. **Silence is a finding and leads to a restart.** A run with no start comment 10 minutes
-   after dispatch, or no comment and no push for 40 minutes since, is stalled. The watcher
-   says so on the pull request, naming the last sign of life and its time, and dispatches the
-   run again from the same brief. A stalled run is never waited on further.
+4. **Silence is a finding and leads to a restart.** The watcher's clock starts at dispatch, so
+   a worker that waits in a queue is not restarted before it ran: a run with no start comment
+   40 minutes after dispatch, or no comment and no push for 40 minutes since its last sign of
+   life, is stalled. The watcher says so on the pull request, naming the last sign of life and
+   its time, marks that run superseded there, claims the branch (`majordomus mesh claim`) so
+   that two runs never push to it at once, and dispatches the run again from the same brief.
+   A stalled run is never waited on further.
 
 ## Failure behaviour
 
 `test/cases/4944_a_delegated_run_is_briefed_to_report.sh` refuses a `delegate` prompt that
-loses a clause of the contract or does not render, and a rule that stops naming the prompt.
+loses a clause of the contract or does not render, a bound (10, 30 or 40 minutes) that the
+rule and the prompt do not both state, and a rule that stops naming the prompt.
 What the case cannot see is a delegation briefed by hand without the prompt, and a delegator
 that does not watch: until the monitor raises a deadline-passed delegation itself (I5004),
 those stay with review, and the evidence is the pull request's own comment trail.
@@ -64,7 +70,7 @@ those stay with review, and the evidence is the pull request's own comment trail
 ## Verification
 
 `bash test/run.sh 4944_a_delegated_run_is_briefed_to_report`: the prompt exists, renders
-through `majordomus prompt delegate` with no unknown token, and carries the start, progress,
+through `majordomus prompt render delegate` with no unknown token, and carries the start, progress,
 push, stop and restart clauses with their bounds (10 minutes, 30 minutes, 40 minutes); and
 this rule names the prompt and the case.
 {% endraw %}
