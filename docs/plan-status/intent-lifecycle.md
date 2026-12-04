@@ -30,7 +30,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3258` | shares apps/majordomus-cli/src/capability/builtin/intents.rs with I3607; they may not run concurrently |
 | WARN | `scope_conflict` | `I3258` | shares apps/majordomus-cli/src/capability/builtin/intents.rs with I4002; they may not run concurrently |
 | WARN | `scope_conflict` | `I3258` | shares apps/majordomus-cli/src/capability/builtin/intents.rs with I4006; they may not run concurrently |
-| WARN | `scope_conflict` | `I3258` | shares apps/majordomus-cli/src/intent.rs with I4321; they may not run concurrently |
 | WARN | `scope_conflict` | `I3258` | shares apps/majordomus-cli/src/intent.rs with I4322; they may not run concurrently |
 | WARN | `scope_conflict` | `I3258` | shares apps/majordomus-cli/src/intent.rs with I4325; they may not run concurrently |
 | WARN | `scope_conflict` | `I3258` | shares apps/majordomus-cli/src/capability/builtin/intents.rs with I4327; they may not run concurrently |

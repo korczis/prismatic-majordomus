@@ -248,6 +248,20 @@ and while a blocking finding is open, `executing_with_open_blocker`. Both are fa
 policy's choice (`intent.binding`, under [Binding](#binding-what-a-task-serves-asked-before-it-starts)
 below): where it is `required`, the issue never becomes `ACTIVE`.
 
+A gap or critique file that fails its schema (`majordomus.gap/v1`, `majordomus.critique/v1`)
+never becomes a record — the index refuses it — but it is not thereby absent. `intent validate`
+and the `intents.validate` capability name it as `gap_invalid` or `critique_invalid`, against
+the intent the file declares (its `intent:`, or the file stem when the YAML does not parse),
+with the file and the schema's message:
+
+```text
+FAIL critique_invalid  ui-current: .ai/repo/project/critiques/ui-current.yaml: schema 'majordomus.critique/v1': findings.5.class: ...
+```
+
+An intent whose only critique is invalid is not reported `plan_not_critiqued` or
+`executing_without_critique`: those name an intent with no critique file at all. Where the
+binding is `required`, the start of work serving it is refused naming `critique_invalid`.
+
 **Majordomus judges these records; it does not write them.** A person or a worker — Claude,
 Codex, Gemini — does the observing and the criticising, and the repository refuses the result
 when it does not hold together. Nothing here derives a plan from an intent automatically.
