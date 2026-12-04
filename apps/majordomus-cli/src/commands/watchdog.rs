@@ -3,7 +3,8 @@
 //! watchdog, which no projection over HTTP or MCP may do.
 //!
 //! `status`, `act` and `carrier` render the capability's answer and choose the exit code
-//! from it. `carry` records the carrier's state, holds its mesh claim, beats while the
+//! from it; the server that serves this checkout answers when there is one, because it
+//! holds the mesh, and this process otherwise. `carry` records the carrier's state, holds its mesh claim, beats while the
 //! command runs, and escalates when the command outlasts its deadline or fails, so that a
 //! detached release carrier never again waits eighteen hours in one state and dies into a
 //! local log.
@@ -17,7 +18,7 @@ use serde_json::{json, Value};
 use crate::app::App;
 use crate::cli::{OutputFormat, WatchdogArgs, WatchdogCommand};
 use crate::error::{Error, Result};
-use crate::watchdog::act::{act, GithubChannel, Ledger};
+use crate::watchdog::act::{act, owner, GithubChannel, Ledger};
 use crate::watchdog::carrier::{parse_duration, record, CarrierInput};
 use crate::watchdog::model::{classify, human, Action, Finding, Observed, StallKind, Standing};
 use crate::watchdog::sources::now;
@@ -95,7 +96,9 @@ pub fn run(args: WatchdogArgs) -> Result<u8> {
                 state,
                 claim,
                 last,
-                mention,
+                mention: mention.or_else(|| {
+                    owner("gh", std::path::Path::new(&app.context.index.repository.root))
+                }),
                 command,
             };
             carry(&app, &plan)
@@ -118,7 +121,12 @@ fn execute(app: &App, words: &[&str], input: Value) -> Result<Value> {
         Value::Object(map) => Value::Object(map.into_iter().filter(|(_, v)| !v.is_null()).collect()),
         other => other,
     };
-    ctx.execute(id, input).map_err(|e| Error::Protocol { reason: e.to_string() })
+    // the server holds the mesh: asked when one serves this checkout, so that claims are
+    // read and an escalation reaches the mesh; in this process otherwise
+    match crate::lease::serving(&app.repository) {
+        Some(url) => super::executions::ask_server_within(ctx, &url, id, &input, Duration::from_secs(180)),
+        None => ctx.execute(id, input).map_err(|e| Error::Protocol { reason: e.to_string() }),
+    }
 }
 
 fn read_report(v: &Value) -> Result<Report> {
@@ -260,13 +268,15 @@ fn carry(app: &App, plan: &Carry) -> Result<u8> {
             last_beat = Instant::now();
             // the beat says the process lives; the record keeps when the state was entered
             let _ = note(&plan.state, false);
-            let _ = Command::new(&exe)
-                .args(["mesh", "beat", "--session", &plan.session, "--phase", &plan.state])
-                .args(["--pid", &child.id().to_string()])
-                .current_dir(&root)
-                .stdout(std::process::Stdio::null())
-                .stderr(std::process::Stdio::null())
-                .status();
+            // bounded: a beat that cannot reach a server must never hold the carrier up
+            let _ = crate::process::run_bounded(
+                Command::new(&exe)
+                    .args(["mesh", "beat", "--session", &plan.session, "--phase", &plan.state])
+                    .args(["--pid", &child.id().to_string()])
+                    .current_dir(&root),
+                Duration::from_secs(15),
+                Duration::from_millis(50),
+            );
         }
         if elapsed >= plan.deadline && !escalated {
             escalated = true;
@@ -290,11 +300,11 @@ fn carry(app: &App, plan: &Carry) -> Result<u8> {
 
     let release = |err: &mut std::io::Stderr| {
         if let Some(key) = &claim_key {
-            let _ = Command::new(&exe)
-                .args(["mesh", "release", "--claim", key])
-                .current_dir(&root)
-                .stdout(std::process::Stdio::null())
-                .status();
+            let _ = crate::process::run_bounded(
+                Command::new(&exe).args(["mesh", "release", "--claim", key]).current_dir(&root),
+                Duration::from_secs(30),
+                Duration::from_millis(50),
+            );
             say(err, format!("released {key}"));
         }
     };

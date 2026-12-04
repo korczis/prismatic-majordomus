@@ -1,0 +1,64 @@
+# The watchdog on a clock: which waiting work is stalled past its deadline, one rerun of a
+# failed trunk check, and an escalation to the owner on the `watchdog` issue (I4009, I3182).
+# The model is .ai/repo/ci/watchdog.yaml; the manual is docs/WATCHDOG.md.
+#
+# This job runs on GitHub's queue, so it cannot see that queue starve: a run queued for twenty
+# hours starves this job too. That half is watched from the other side — the hub's
+# `majordomus-watchdog` service (apps/majordomus-cli/assets/watchdog/) runs the same command
+# off GitHub. Each watcher watches the other's host.
+name: watchdog
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: say what would be done, and do nothing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+  actions: write
+
+concurrency:
+  group: watchdog
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # the whole history: the release currency walks the trunk back to the last tag
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: ./.github/actions/setup-rust
+
+      - name: the executable that watches
+        run: cargo build --quiet --locked --manifest-path apps/majordomus-cli/Cargo.toml
+
+      # `act` reruns only a failed trunk check that was never retried and publishes nothing,
+      # and escalates every other stall once per state; the escalation's marker on the issue
+      # is what keeps a runner with no ledger from saying the same thing every fifteen minutes
+      - name: act
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: |
+          mj="$PWD/apps/majordomus-cli/target/debug/majordomus"
+          rc=0
+          # shellcheck disable=SC2086
+          "$mj" watchdog act $DRY_RUN --mention "$GITHUB_REPOSITORY_OWNER" > "$RUNNER_TEMP/watchdog.txt" 2>&1 || rc=$?
+          sed 's/^/    /' "$RUNNER_TEMP/watchdog.txt"
+          {
+            printf '## The watchdog\n\n```\n'
+            cat "$RUNNER_TEMP/watchdog.txt"
+            printf '```\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+          # 10: an action could not be delivered — the escalation itself failed, which is the
+          # one outcome nobody would otherwise hear about, so the job fails and GitHub says so
+          exit "$rc"

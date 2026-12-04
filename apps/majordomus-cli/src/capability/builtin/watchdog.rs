@@ -28,7 +28,7 @@ use crate::capability::model::{
 };
 use crate::capability::module::ModuleDescriptor;
 use crate::capability::CachePolicy;
-use crate::watchdog::act::{act, GithubChannel, Ledger};
+use crate::watchdog::act::{act, owner, GithubChannel, Ledger};
 use crate::watchdog::carrier::{record, CarrierInput, Recorded};
 use crate::watchdog::{fixture_sources, report, snapshot, sources, Report};
 use crate::{capability, module};
@@ -58,7 +58,8 @@ pub struct ActInput {
     /// Say what would be done and do nothing.
     #[serde(default)]
     pub dry_run: bool,
-    /// The GitHub login an escalation names, so that its owner is notified.
+    /// The GitHub login an escalation names, so that its owner is notified (default: the
+    /// repository's owner).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mention: Option<String>,
     /// Act on this snapshot instead of the sources; only with `dry_run`.
@@ -129,13 +130,19 @@ fn act_now(ctx: &Context, input: ActInput) -> Result<Report, CapabilityError> {
     };
     let mut ledger = if input.dry_run { Ledger::default() } else { Ledger::load() };
     let now = sources::now();
+    // an escalation nobody is notified of is the silence it exists to end: without a name,
+    // the repository's owner is named
+    let mention = input
+        .mention
+        .clone()
+        .or_else(|| (!input.dry_run).then(|| owner("gh", root(ctx))).flatten());
     report.acts = act(
         &report.findings,
         &mut channel,
         &mut ledger,
         now,
         input.dry_run,
-        input.mention.as_deref(),
+        mention.as_deref(),
     );
     Ok(report)
 }
@@ -242,5 +249,21 @@ mod tests {
             status(&ctx, StatusInput { observed: Some("../etc/passwd".into()) }),
             Err(CapabilityError::InvalidInput(_))
         ));
+    }
+
+    /// The three places the watchdog runs durably all run `watchdog act`: GitHub's schedule,
+    /// and a hub's systemd or launchd service off GitHub, which watches the queue GitHub's
+    /// own schedule waits in.
+    #[test]
+    fn every_durable_runner_runs_the_act() {
+        let workflow = include_str!("../../../../../.github/workflows/watchdog.yml");
+        let service = include_str!("../../../assets/watchdog/majordomus-watchdog.service");
+        let timer = include_str!("../../../assets/watchdog/majordomus-watchdog.timer");
+        let plist = include_str!("../../../assets/watchdog/cz.majordomus.watchdog.plist");
+        assert!(workflow.contains("watchdog act") && workflow.contains("schedule:"));
+        assert!(workflow.contains("issues: write") && workflow.contains("actions: write"));
+        assert!(service.contains("ExecStart=/usr/bin/env majordomus watchdog act"));
+        assert!(timer.contains("OnUnitInactiveSec=15min"));
+        assert!(plist.contains("<string>watchdog</string>") && plist.contains("<string>act</string>"));
     }
 }

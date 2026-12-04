@@ -114,6 +114,14 @@ pub(crate) trait Channel {
     fn mesh(&mut self, finding: &Finding) -> Result<bool, String>;
 }
 
+/// The login an escalation names when it is given none: the repository's owner, so that an
+/// escalation is a notification and not one more record nobody reads.
+pub(crate) fn owner(program: &str, root: &Path) -> Option<String> {
+    gh(program, root, &["repos/{owner}/{repo}"])
+        .ok()
+        .and_then(|v| v["owner"]["login"].as_str().map(str::to_string))
+}
+
 /// The marker a comment carries for each finding it escalates.
 fn marker(key: &str) -> String {
     format!("<!-- watchdog:{key} -->")
