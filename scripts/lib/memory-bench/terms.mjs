@@ -160,6 +160,7 @@ h2,h3{text-wrap:balance}
 .scroll{overflow-x:auto}
 code{overflow-wrap:anywhere;font-size:.85em;background:var(--mj-sunken);border-radius:.25rem;padding:.05rem .25rem}
 .fig{position:relative;min-height:300px}.fig>.chart{position:absolute;inset:0}
+.fig.short{min-height:160px}
 html[data-depth=plain] [data-level=technical],html[data-depth=plain] [data-level=scientific],html[data-depth=technical] [data-level=scientific]{display:none}
 [data-level=scientific] p{font-family:ui-serif,Georgia,serif}
 a.term-auto{text-decoration:underline dotted;text-underline-offset:3px}
@@ -234,7 +235,7 @@ export function renderTermPage(report, key, { design, lang = 'en', versions, css
 <p class="text-sm text-[var(--mj-muted)]">${esc(w.f1)}</p><p class="text-3xl font-bold num" id="pr-f1"></p></div></div></div>`);
   if (special === 'paired') views.push(`<div class="space-y-3"><h3 class="font-semibold">${esc(w.paired)}</h3><p class="text-sm text-[var(--mj-muted)]">${esc(w.pairedNote)}</p>
 <select id="pair-pick" data-bench="term-pair" class="w-full rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base"></select>
-<p id="pair-read" class="text-lg font-semibold tabular-nums" aria-live="polite"></p><div class="fig" style="min-height:160px"><div class="chart" id="chart-pair" role="img" aria-label="${esc(w.paired)}"></div></div></div>`);
+<p id="pair-read" class="text-lg font-semibold tabular-nums" aria-live="polite"></p><div class="fig short"><div class="chart" id="chart-pair" role="img" aria-label="${esc(w.paired)}"></div></div></div>`);
   if (special === 'taxonomy') views.push(`<div class="space-y-3"><h3 class="font-semibold">${esc(w.taxonomy)}</h3><div class="fig"><div class="chart" id="chart-taxonomy" role="img" aria-label="${esc(w.taxonomy)}"></div></div></div>`);
   if (special === 'rungs') views.push(`<div class="space-y-3"><h3 class="font-semibold">${esc(w.rungs)}</h3><div class="fig"><div class="chart" id="chart-rungs" role="img" aria-label="${esc(w.rungs)}"></div></div></div>`);
   if (special === 'halves') views.push(`<div class="space-y-3"><h3 class="font-semibold">${esc(w.halves)}</h3><div class="fig"><div class="chart" id="chart-halves" role="img" aria-label="${esc(w.halves)}"></div></div></div>`);
