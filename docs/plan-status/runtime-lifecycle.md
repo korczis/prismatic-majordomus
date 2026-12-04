@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [runtime-lifecycle](https://majordomus.dev/plan/runtime-lifecycle/) | ACTIVE | 8/10 | 2 | 0 | 0 | 0 | 1 | Entering a checkout, opening the Cockpit, or starting any number of MCP clients converges on one server for that checkout, which is taken over only when it is dead, stops in order when asked, removes only its own lease, reports a typed state every surface reads, and stays up while any surface uses it. |
+| [runtime-lifecycle](https://majordomus.dev/plan/runtime-lifecycle/) | ACTIVE | 8/11 | 3 | 0 | 0 | 0 | 1 | Entering a checkout, opening the Cockpit, or starting any number of MCP clients converges on one server for that checkout, which is taken over only when it is dead, stops in order when asked, removes only its own lease, reports a typed state every surface reads, and stays up while any surface uses it. |
 
 ## Issues
 
@@ -26,6 +26,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3179](https://majordomus.dev/plan/i3179/) | DONE | 0 | — | The runtime reports one typed state, with how it got there, and every surface shows it |
 | [I3180](https://majordomus.dev/plan/i3180/) | CANCELLED | 1 | I3179 | Entering a checkout whose executable is missing or stale starts one background build and says building |
 | [I3606](https://majordomus.dev/plan/i3606/) | READY | 0 | — | Two live instances of one runtime slot keep their links, and the mesh names them instead of flapping |
+| [I5040](https://majordomus.dev/plan/i5040/) | READY | 0 | — | Two repositories of one machine never share a server port, and a checkout never takes another checkout's server for its own |
 
 ## Findings
 

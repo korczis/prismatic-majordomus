@@ -28113,6 +28113,61 @@ components:
         - sans
         - mono
       description: The two type stacks.
+    ForeignPort:
+      type: object
+      properties:
+        port:
+          type: integer
+          format: uint16
+          minimum: 0
+          maximum: 65535
+          description: The port.
+        occupant:
+          "$ref": "#/components/schemas/Occupant"
+          description: Who answers on it.
+        shadowed:
+          type: boolean
+          description: "Whether this checkout's lease names a server on that port: its clients then reach the\noccupant rather than their own server. Otherwise the port is only the one this\ncheckout derives, and its next server takes a free one."
+        finding:
+          type: string
+          description: "What is wrong, in a sentence."
+        remedy:
+          type: string
+          description: The command or change that repairs it.
+      required:
+        - port
+        - occupant
+        - shadowed
+        - finding
+        - remedy
+      description: "A port of this checkout that somebody else answers on, as a finding with its fix: what\n`serve status` prints and `majordomus doctor` reports (I5040).\n\n```\nuse majordomus_cli::capability::builtin::server::ForeignPort;\nuse majordomus_cli::lease::Occupant;\nlet f = ForeignPort::of(8741, true, Occupant::Stranger).unwrap();\nassert!(f.shadowed && f.finding.contains(\"shadowed\"), \"{}\", f.finding);\nassert!(f.remedy.contains(\"serve ensure\"));\nlet f = ForeignPort::of(9800, false, Occupant::Stranger).unwrap();\nassert!(!f.shadowed && f.finding.contains(\"free port\"), \"{}\", f.finding);\nassert!(ForeignPort::of(8741, true, Occupant::This).is_none());\n```"
+    ForeignServer:
+      type: object
+      properties:
+        repository:
+          type:
+            - string
+            - "null"
+          description: "The repository's name, as the server gives it."
+        branch:
+          type:
+            - string
+            - "null"
+          description: The branch the server serves.
+        linked_worktree:
+          type: boolean
+          description: Whether that checkout is a linked worktree.
+          default: false
+        same_repository:
+          type: boolean
+          description: "Whether it is another checkout of the asking checkout's own git repository."
+          default: false
+        version:
+          type:
+            - string
+            - "null"
+          description: The version it serves.
+      description: "The Majordomus server of another checkout, as its index document describes it: by name and\nbranch, never by path (`http::router`)."
     FoundBy:
       oneOf:
         - type: string
@@ -36737,6 +36792,42 @@ components:
         - prerelease
         - draft
       description: One release the forge published.
+    Occupant:
+      oneOf:
+        - type: object
+          properties:
+            kind:
+              type: string
+              const: nobody
+          required:
+            - kind
+          description: Nothing accepted the connection.
+        - type: object
+          properties:
+            kind:
+              type: string
+              const: this
+          required:
+            - kind
+          description: The Majordomus server of the checkout asking.
+        - "$ref": "#/components/schemas/ForeignServer"
+          type: object
+          properties:
+            kind:
+              type: string
+              const: majordomus
+          required:
+            - kind
+          description: "A Majordomus server of another checkout: of another repository, or another checkout\nof this one."
+        - type: object
+          properties:
+            kind:
+              type: string
+              const: stranger
+          required:
+            - kind
+          description: "Something accepted the connection that does not answer as a Majordomus server, or did\nnot answer within the timeout."
+      description: "Who answers a connection to one port of this machine's loopback address: what a client\non this machine reaches when it dials `127.0.0.1:<port>`, which is not always what is\nbound there (I5040).\n\nmacOS lets one process bind `*:8741` and another `127.0.0.1:8741`, and gives loopback to\nthe more specific bind. On 2026-12-04 two repositories of one Mac held 8741 that way, and\na third repository's `serve ensure` reported a ready server while its clients reached\nanother repository's. So a port is free only when nothing answers on it, and a server is\na checkout's only when the server that answers names that checkout."
     OpenEpisode:
       type: object
       properties:
@@ -45815,12 +45906,17 @@ components:
             - "$ref": "#/components/schemas/RuntimeState"
             - type: "null"
           description: "Where this checkout's runtime stands — the lease's word refined by the server's\nreadiness report and mesh verdict and by the last recorded transition — with that\ntransition: when, why and who recorded it (I3179). `standing` keeps the lease's five\nwords; this is where the other seven appear. Absent only from an answer that predates\nthe field."
+        foreign:
+          anyOf:
+            - "$ref": "#/components/schemas/ForeignPort"
+            - type: "null"
+          description: "Who answers on loopback at this checkout's port — the lease's, else the one it\nderives — when that is not this checkout's server: another repository's or\ncheckout's server, or a stranger (I5040). Absent when nobody, or this checkout's\nown server, answers there."
       required:
         - checkout_id
         - desired
         - standing
         - servers
-      description: "The shared server of this checkout and of every other checkout of the repository.\n\n```\nuse majordomus_cli::capability::builtin::server::{Desired, ServerStanding, ServerStatus};\nlet status = ServerStatus { checkout_id: \"c\".into(), git: None,\n    desired: Desired { host: \"127.0.0.1\".into(), port: 8741, version: \"1.0.0\".into(), executable: None },\n    this_process: None, standing: ServerStanding::Absent, servers: Vec::new(),\n    connections: None, trunk: None, runtime: None };\nlet text = serde_json::to_string(&status).unwrap();\nassert_eq!(serde_json::from_str::<ServerStatus>(&text).unwrap(), status);\n```"
+      description: "The shared server of this checkout and of every other checkout of the repository.\n\n```\nuse majordomus_cli::capability::builtin::server::{Desired, ServerStanding, ServerStatus};\nlet status = ServerStatus { checkout_id: \"c\".into(), git: None,\n    desired: Desired { host: \"127.0.0.1\".into(), port: 8741, version: \"1.0.0\".into(), executable: None },\n    this_process: None, standing: ServerStanding::Absent, servers: Vec::new(),\n    connections: None, trunk: None, runtime: None, foreign: None };\nlet text = serde_json::to_string(&status).unwrap();\nassert_eq!(serde_json::from_str::<ServerStatus>(&text).unwrap(), status);\n```"
     ServerView:
       type: object
       properties:
