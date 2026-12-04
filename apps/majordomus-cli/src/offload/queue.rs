@@ -188,8 +188,8 @@ pub fn decide(obs: &Observation, mine: &str) -> Decision {
 /// The same ticket under another holder: its arrival and tag kept, so it sorts where it
 /// stood. `None` when the name is not `<arrival>-<pid>-<tag>`.
 pub fn rejoined_name(ticket: &str, pid: u32) -> Option<String> {
-    let mut parts = ticket.splitn(3, '-');
-    let (arrival, _, tag) = (parts.next()?, parts.next()?, parts.next()?);
+    let (arrival, rest) = ticket.split_once('-')?;
+    let (_, tag) = rest.split_once('-')?;
     Some(format!("{arrival}-{pid}-{tag}"))
 }
 
@@ -332,9 +332,15 @@ impl Queue<'_> {
             .map(|d| d.as_nanos())
             .unwrap_or(0);
         let name = ticket_name(arrival, holder_pid, tag);
+        self.write_ticket(&name)?;
+        Ok(name)
+    }
+
+    /// Write a ticket of this name on the host.
+    fn write_ticket(&self, name: &str) -> Result<(), QueueError> {
         let out = self
             .remote
-            .run(ENQUEUE, &[self.directory, &name], None)
+            .run(ENQUEUE, &[self.directory, name], None)
             .map_err(|e| host_err("the ticket could not be written", e))?;
         if !out.ok() {
             return Err(QueueError::Host(format!(
@@ -342,7 +348,7 @@ impl Queue<'_> {
                 out.stderr.trim()
             )));
         }
-        Ok(name)
+        Ok(())
     }
 
     /// Withdraw a ticket; a ticket already gone is not an error.
@@ -398,16 +404,7 @@ impl Queue<'_> {
                 "the ticket {ticket:?} is not <arrival>-<pid>-<tag>"
             ))
         })?;
-        let out = self
-            .remote
-            .run(ENQUEUE, &[self.directory, &name], None)
-            .map_err(|e| host_err("the ticket could not be written again", e))?;
-        if !out.ok() {
-            return Err(QueueError::Host(format!(
-                "the ticket could not be written again: {}",
-                out.stderr.trim()
-            )));
-        }
+        self.write_ticket(&name)?;
         self.withdraw(ticket);
         *ticket = name;
         *holder = fresh;
@@ -1128,5 +1125,77 @@ esac"#,
             Some("1760140000000000005-7-ab-cd")
         );
         assert_eq!(rejoined_name("nonsense", 7), None);
+        assert_eq!(rejoined_name("1-2", 7), None);
+    }
+
+    /// Every way a rejoin can fail is a queue error that says what failed, and a rejoin
+    /// that fails ends the wait with it: no new holder, a ticket that is not
+    /// `<arrival>-<pid>-<tag>`, a ticket that cannot be written again.
+    #[test]
+    fn a_rejoin_that_fails_says_why_and_ends_the_wait() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (dir, lock) = (tmp.path().join("queue"), tmp.path().join("lock"));
+        let local = Remote::local();
+        let mut holder = Holder::start(&local).unwrap();
+
+        let gone = Remote::through(&tmp.path().join("no-such-ssh"));
+        let mut ticket = "1-1-aaaaaaaaaa".to_string();
+        match on_disk(&gone, &dir, &lock).rejoin(&mut ticket, &mut holder) {
+            Err(QueueError::Host(e)) => {
+                assert!(e.starts_with("no new holder could be started: "), "{e}")
+            }
+            other => panic!("{other:?}"),
+        }
+
+        let q = on_disk(&local, &dir, &lock);
+        let mut odd = "nonsense".to_string();
+        match q.rejoin(&mut odd, &mut holder) {
+            Err(QueueError::Host(e)) => {
+                assert_eq!(e, "the ticket \"nonsense\" is not <arrival>-<pid>-<tag>")
+            }
+            other => panic!("{other:?}"),
+        }
+        assert_eq!(odd, "nonsense", "a failed rejoin keeps the ticket it had");
+
+        // the queue directory cannot be made: a file stands where it would be. The waiter's
+        // ticket is not there, its holder has ended, and its rejoin cannot write the ticket
+        let file = tmp.path().join("a-file");
+        std::fs::write(&file, "").unwrap();
+        let blocked = file.join("queue");
+        let q = on_disk(&local, &blocked, &lock);
+        let mut ended = Holder::start(&local).unwrap();
+        // SAFETY: the pid is the holder this test started a moment ago
+        unsafe { libc::kill(ended.pid as i32, libc::SIGKILL) };
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while !ended.ended() {
+            assert!(Instant::now() < deadline, "the holder never ended");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        let mut ticket = format!("1-{}-bbbbbbbbbb", ended.pid);
+        match q.wait_holding(&mut ticket, &mut ended, &mut std::io::sink()) {
+            Err(QueueError::Host(e)) => {
+                assert!(e.starts_with("the ticket could not be written: "), "{e}")
+            }
+            other => panic!("{other:?}"),
+        }
+        assert!(!lock.exists(), "a waiter whose rejoin failed took the lock");
+    }
+
+    /// The declared wait in all still bounds a waiter whose host does not answer: an outage
+    /// that outlasts it ends the wait as a timeout, not as an unreachable host.
+    #[test]
+    fn the_declared_wait_bounds_a_waiter_asking_a_silent_host_again() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (dir, lock) = (tmp.path().join("queue"), tmp.path().join("lock"));
+        let r = Remote::through(&dropping(tmp.path(), u32::MAX / 2));
+        let mut q = on_disk(&r, &dir, &lock);
+        q.wait_max = Duration::from_millis(300);
+        let me = Holder::start(&Remote::local()).unwrap();
+        let ticket = q.enqueue(me.pid, "tttttttttt").unwrap();
+        match q.wait(&ticket, me.pid, &mut std::io::sink()) {
+            Err(QueueError::TimedOut(d)) => assert!(d >= Duration::from_millis(300), "{d:?}"),
+            other => panic!("{other:?}"),
+        }
+        assert!(!dir.join(&ticket).exists(), "the ticket is withdrawn");
     }
 }
