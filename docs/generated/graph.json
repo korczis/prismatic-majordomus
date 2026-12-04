@@ -89982,6 +89982,50 @@
         }
       },
       {
+        "id": "majordomus://issue/I5017",
+        "kind": "issue",
+        "label": "I5017",
+        "summary": "A node accepts the hosted hub's advertisement, whose endpoint is an https URL",
+        "route": "/cockpit/objects/issue/i5017",
+        "source": ".ai/repo/project/issues/I5017.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A unit test parses an advertisement carrying the Procfile's --advertise value and accepts it",
+            "A unit test refuses ws://, a URL with a path, an http URL without a port and a bare host without a port",
+            "A node on the fixed release lists the hosted hub's node after a rendezvous round, observed live"
+          ],
+          "created_at": "2026-12-04",
+          "current_state": "protocol.rs plausible_authority accepts host:port only. Every receiver up to and including 1.5.0 refuses the hosted hub's advertisement, so I3827's hub_relays_a_claim cannot be observed.",
+          "depends_on": [],
+          "evidence_required": [
+            "hosted_hub_advertisement_accepted",
+            "a_node_links_to_the_hosted_hub"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "non_scope": [
+            "Changing what the hosted hub advertises",
+            "Weakening the 64-byte bound or the signature check",
+            "Surfacing the rendezvous loop's dropped registration errors (a separate issue)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5017.yaml",
+            "apps/majordomus-cli/src/mesh/protocol.rs"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+          ],
+          "slug": "a-hub-advertises-its-https-address",
+          "updated_at": "2026-12-04",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::protocol",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -163379,6 +163423,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5017",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5017",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -176650,8 +176704,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4760,
-      "edges": 10740,
+      "nodes": 4761,
+      "edges": 10742,
       "acyclic": false,
       "truncated": false
     }
