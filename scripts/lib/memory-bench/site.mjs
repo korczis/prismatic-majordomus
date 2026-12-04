@@ -16,7 +16,9 @@ export const LIBRARIES = [
   { name: 'echarts', file: 'echarts/dist/echarts.min.js', served: '/js/bench/echarts.min.js' },
   { name: 'flowbite', file: 'flowbite/dist/flowbite.min.js', served: '/js/bench/flowbite.min.js' },
   { name: 'alpinejs', file: 'alpinejs/dist/cdn.min.js', served: '/js/bench/alpine.min.js' },
-  { name: 'mermaid', file: 'mermaid/dist/mermaid.min.js', served: '/js/bench/mermaid.min.js' },
+  // Mermaid is the site's own runtime, at the address every diagram page loads it from
+  // (scripts/site-build copies the same pinned file there; scripts/site-check, check 10).
+  { name: 'mermaid', file: 'mermaid/dist/mermaid.min.js', served: '/js/mermaid.min.js' },
 ];
 const CDN = 'https://cdn.jsdelivr.net/npm';
 // The web font the artifact loads is left out: the site serves none, and the page's stack falls
