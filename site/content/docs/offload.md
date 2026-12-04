@@ -90,7 +90,7 @@ address.
 | `remote.checkout`, `remote.worktrees` | the host's checkout and where each derive's worktree is made, under its home | `dev/prismatic-majordomus`, `dev/prismatic-majordomus-wt` |
 | `remote.target` | the shared build directory each derive clones its own from | `.cache/majordomus-offload-target` |
 | `remote.spool` | where the bundles and the derive's log are written | `/tmp` |
-| `remote.path`, `remote.derive`, `remote.touch` | the `PATH` prefix, the derive command, and the files touched before it | asdf, cargo and Homebrew bins; `scripts/derive`; the crate roots |
+| `remote.path`, `remote.derive`, `remote.touch` | the `PATH` prefix, the derive command, and the files touched before it | `~/.cargo/bin` first, then the asdf shims, `~/.local/bin` and Homebrew bins (an asdf rust shim refuses a tree that pins its toolchain in `rust-toolchain.toml`); `scripts/derive`; the crate roots |
 
 </div>
 
