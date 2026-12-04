@@ -29,7 +29,11 @@
 # A verdict is a completed validate run of the same head, other than this one, whose `plan`
 # job succeeded and whose `ci` job concluded success or failure. A run that yielded — to the
 # release path, to its train, or by this script — cancelled its plan job, so it is not one,
-# and a run that ended at its first red (I2664) is one: its plan succeeded and its ci failed.
+# and a run that ended at its first red (I2664) is one: its plan succeeded, a gate job failed
+# and its ci failed. A failed ci with no failed gate job is not one (I5025): a run cancelled
+# from outside after its plan (a hand, a janitor, a preemption) fails its ci for want of the
+# gates it cancelled, and carrying that would pin a red on a head nothing judged red. On
+# 2026-12-04 #3443's run was cancelled so at 16:04 and the labeled run carried its "failure".
 # The newest of at most MAX_RUNS such runs is the one carried.
 #
 # Never redundant, by construction: any action but `labeled`; a label the plan reads
@@ -86,7 +90,7 @@ api() { gh api "$@"; }
 # decide: sets DECISION to "carry <run> <conclusion>" or "run <why>".
 DECISION=""
 decide() {
-  local l runs ids id jobs plan ci
+  local l runs ids id jobs plan ci red
   if [ "$ACTION" != labeled ]; then DECISION="run a ${ACTION:-run with no action} event plans its change"; return; fi
   [ -n "$LABEL" ] || { DECISION="run a labeled event that names no label is not known to change nothing"; return; }
   for l in $PLAN_LABELS; do
@@ -108,8 +112,13 @@ decide() {
     fi
     plan="$(jq -r '[(.jobs // [])[] | select(.name == "plan") | .conclusion // ""] | first // ""' <<<"$jobs" 2>/dev/null || true)"
     ci="$(jq -r '[(.jobs // [])[] | select(.name == "ci") | .conclusion // ""] | first // ""' <<<"$jobs" 2>/dev/null || true)"
+    # a red verdict is a gate's: some job other than plan and ci failed
+    red="$(jq -r '[(.jobs // [])[] | select(.name != "plan" and .name != "ci" and .conclusion == "failure")] | length' <<<"$jobs" 2>/dev/null || echo 0)"
     if [ "$plan" = success ]; then
-      case "$ci" in success|failure) DECISION="carry $id $ci"; return ;; esac
+      case "$ci" in
+        success) DECISION="carry $id $ci"; return ;;
+        failure) [ "$red" = 0 ] || { DECISION="carry $id $ci"; return; } ;;
+      esac
     fi
   done
   DECISION="run head ${SHA:0:12} carries no verdict yet"
