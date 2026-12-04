@@ -99,6 +99,7 @@ pub mod ui;
 pub mod web;
 pub mod why;
 pub mod worktree;
+pub(crate) mod watchdog;
 
 pub use error::Error;
 pub use index::Index;

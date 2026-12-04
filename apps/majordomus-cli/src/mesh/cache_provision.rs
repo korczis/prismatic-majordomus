@@ -573,7 +573,7 @@ pub fn plan(policy: &Policy, observed: &BTreeMap<String, Observed>) -> Plan {
 }
 
 /// This host's name up to its first dot, when the system tells it.
-fn host_name() -> Option<String> {
+pub(crate) fn host_name() -> Option<String> {
     let mut buf = [0u8; 256];
     // SAFETY: the buffer is valid for writes of its whole length, which is the length passed;
     // gethostname writes at most that many bytes and the result is read up to its first NUL.

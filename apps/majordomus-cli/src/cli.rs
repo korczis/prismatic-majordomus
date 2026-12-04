@@ -122,6 +122,8 @@ pub enum Command {
     Entity(EntityArgs),
     /// The repository's shell automation against the tracked migration inventory: every shell unit declared with an exemption, and every exemption naming a unit the tree still has
     Shell(ShellArgs),
+    /// Which waiting work is stalled — a run on master, a release or landing carrier, a mesh claim, an unreleased landing — each against its own deadline, and the bounded response: one rerun of a failed trunk check, then escalation on GitHub and the mesh
+    Watchdog(WatchdogArgs),
     /// The boundary between the layer's tracked and local halves, checked against the layouts their contracts declare: every path a contract excludes, named with the contract
     Layout(LayoutArgs),
     /// The repository's user interface against its UI kit: `kit` judges it against a kit profile of the distribution signal by signal (dependency, Tailwind plugin and source, the kit's JavaScript, no other kit, the shell on every root layout) and `kit adopt` declares the profile; `licence` judges whether a public tree holds a licensed kit's files, from kit-evidence/v1 fingerprints
@@ -610,6 +612,118 @@ pub enum ShellCommand {
         /// Rewrite .ai/repo/automation/inventory.jsonl with its records in canonical order, then check
         #[arg(long)]
         canonical: bool,
+    },
+}
+
+#[derive(Debug, Args)]
+/// `majordomus watchdog`. The output shape is global, so it reads the way a person writes it.
+/// # Example
+///
+/// ```
+/// use majordomus_cli::cli::{Cli, Command, WatchdogCommand};
+/// use clap::Parser;
+/// let cli = Cli::try_parse_from(["majordomus", "watchdog", "act", "--dry-run"]).unwrap();
+/// let Command::Watchdog(args) = cli.command else { panic!("not the watchdog command") };
+/// assert!(matches!(args.command, WatchdogCommand::Act { dry_run: true, .. }));
+/// ```
+pub struct WatchdogArgs {
+    #[command(flatten)]
+    /// Where and how the repository is read.
+    pub repo: RepoArgs,
+
+    #[command(subcommand)]
+    /// `status`, `act`, `carrier` or `carry`. Required: the group runs nothing of its own.
+    pub command: WatchdogCommand,
+
+    #[arg(long, value_enum, default_value_t = OutputFormat::Text, global = true)]
+    /// Output shape
+    pub format: OutputFormat,
+}
+
+#[derive(Debug, Subcommand)]
+/// The subcommands of `majordomus watchdog`.
+/// # Example
+///
+/// ```
+/// use majordomus_cli::cli::{Cli, Command, WatchdogCommand};
+/// use clap::Parser;
+/// let cli = Cli::try_parse_from([
+///     "majordomus", "watchdog", "carry", "--name", "release-v1.5.0",
+///     "--state", "waiting for master ci", "--deadline", "4h", "--", "sleep", "1",
+/// ]).unwrap();
+/// let Command::Watchdog(args) = cli.command else { panic!("not the watchdog command") };
+/// let WatchdogCommand::Carry { command, .. } = args.command else { panic!("not carry") };
+/// assert_eq!(command, ["sleep", "1"]);
+/// ```
+pub enum WatchdogCommand {
+    /// Which waiting work is stalled, each against its own deadline; exit 10 when something is, 12 when a source could not be read
+    Status {
+        /// Judge this snapshot (a file inside the repository) instead of the live sources
+        #[arg(long)]
+        observed: Option<String>,
+    },
+    /// Rerun a failed trunk check once and escalate the rest, once per state; exit 10 when an action could not be delivered
+    Act {
+        /// Say what would be done and do nothing
+        #[arg(long)]
+        dry_run: bool,
+        /// The GitHub login an escalation names, so its owner is notified
+        #[arg(long)]
+        mention: Option<String>,
+        /// Act on this snapshot (with --dry-run only)
+        #[arg(long)]
+        observed: Option<String>,
+    },
+    /// Record the state a release or landing carrier is in; a repeated state keeps when it was entered
+    Carrier {
+        /// The carrier's name: release-v1.5.0, landing-3430
+        #[arg(long)]
+        name: String,
+        /// The state it enters or is in
+        #[arg(long)]
+        state: Option<String>,
+        /// How long it may stay in that state: 30, 90s, 45m, 4h (default 3h)
+        #[arg(long)]
+        deadline: Option<String>,
+        /// The process that carries it
+        #[arg(long)]
+        pid: Option<u32>,
+        /// The mesh session it beats and claims under
+        #[arg(long)]
+        session: Option<String>,
+        /// It has finished
+        #[arg(long)]
+        done: bool,
+    },
+    /// Run one state of a carrier under the watchdog: record it, hold the mesh claim, beat while it runs, escalate when it outlasts its deadline or fails; exits with the command's code
+    Carry {
+        /// The carrier's name: release-v1.5.0, landing-3430
+        #[arg(long)]
+        name: String,
+        /// The state this command is: `waiting for master ci`
+        #[arg(long)]
+        state: String,
+        /// How long it may take: 30, 90s, 45m, 4h (default 3h); past it the owner is told, and nothing is killed unless --kill-after says so
+        #[arg(long)]
+        deadline: Option<String>,
+        /// The mesh session it beats and claims under (default carrier-<name>)
+        #[arg(long)]
+        session: Option<String>,
+        /// Paths to claim exclusively on the mesh while it runs (the landing claim)
+        #[arg(long)]
+        claim: Vec<String>,
+        /// End the command when it has run this long: 30, 90s, 45m, 12h
+        #[arg(long)]
+        kill_after: Option<String>,
+        /// The last state: record the carrier done when the command succeeds, and release the claim
+        #[arg(long)]
+        last: bool,
+        /// The GitHub login an escalation names
+        #[arg(long)]
+        mention: Option<String>,
+        /// The command, after `--`
+        #[arg(last = true, required = true)]
+        command: Vec<String>,
     },
 }
 

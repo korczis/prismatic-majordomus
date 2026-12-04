@@ -72,6 +72,7 @@ pub mod mcp;
 pub(crate) mod mesh;
 pub(crate) mod models;
 pub(crate) mod monitor;
+pub(crate) mod watchdog;
 pub mod objects;
 pub mod obligations;
 pub mod observatory;
@@ -210,6 +211,7 @@ pub fn modules() -> Vec<ModuleDescriptor> {
         executions,
         mesh,
         monitor,
+        watchdog,
         models,
         reasoning,
         episodes,
