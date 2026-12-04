@@ -291,11 +291,17 @@ fn integration_ci_janitor(
     input: CiJanitorInput,
 ) -> Result<crate::integration::janitor::JanitorDecision, CapabilityError> {
     let text = std::fs::read_to_string(&input.snapshot).map_err(|e| {
-        CapabilityError::InvalidInput(format!("the snapshot {} cannot be read: {e}", input.snapshot))
+        CapabilityError::InvalidInput(format!(
+            "the snapshot {} cannot be read: {e}",
+            input.snapshot
+        ))
     })?;
     let snapshot: crate::integration::janitor::JanitorSnapshot = serde_json::from_str(&text)
         .map_err(|e| {
-            CapabilityError::InvalidInput(format!("the snapshot {} is not one: {e}", input.snapshot))
+            CapabilityError::InvalidInput(format!(
+                "the snapshot {} is not one: {e}",
+                input.snapshot
+            ))
         })?;
     Ok(crate::integration::janitor::decide(&snapshot))
 }

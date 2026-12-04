@@ -72,7 +72,10 @@ fn render_janitor(d: &integration::janitor::JanitorDecision, out: &mut impl Writ
                 if t.starved { ": starved" } else { "" }
             ),
         )?,
-        None => w(out, "trunk   no validate run of the trunk waits for a runner")?,
+        None => w(
+            out,
+            "trunk   no validate run of the trunk waits for a runner",
+        )?,
     }
     for a in &d.acts {
         let act = match a.act {
@@ -667,7 +670,10 @@ pub fn run(args: PrsArgs) -> Result<u8> {
         }
         PrsCommand::Janitor { snapshot } => {
             let text = std::fs::read_to_string(&snapshot).map_err(|e| {
-                unusable(format!("the snapshot {} cannot be read: {e}", snapshot.display()))
+                unusable(format!(
+                    "the snapshot {} cannot be read: {e}",
+                    snapshot.display()
+                ))
             })?;
             let snapshot: integration::janitor::JanitorSnapshot = serde_json::from_str(&text)
                 .map_err(|e| unusable(format!("the snapshot is not one: {e}")))?;

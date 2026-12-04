@@ -24,7 +24,13 @@ use std::collections::BTreeMap;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use crate::order::{canonical, OrderKey, Ordered};
 use crate::peers::parse_rfc3339;
+
+/// A run's place in an answer: by its id, the order the forge numbers runs in.
+fn by_run(run: u64) -> OrderKey<'static> {
+    OrderKey::plain("", "").ranked(i64::try_from(run).unwrap_or(i64::MAX))
+}
 
 /// The statuses of a run that has not finished: a run waiting in a concurrency group
 /// (`pending`), for approval (`waiting`), or for a runner (`queued`, `requested`), and one
@@ -152,6 +158,13 @@ pub struct JanitorAct {
     pub reason: String,
 }
 
+/// Acts are read by run id.
+impl Ordered for JanitorAct {
+    fn order_key(&self) -> OrderKey<'_> {
+        by_run(self.run)
+    }
+}
+
 /// One unfinished run of a governed workflow left alone, with why.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct JanitorKept {
@@ -159,6 +172,13 @@ pub struct JanitorKept {
     pub run: u64,
     /// Why it is not touched.
     pub reason: String,
+}
+
+/// Kept runs are read by run id.
+impl Ordered for JanitorKept {
+    fn order_key(&self) -> OrderKey<'_> {
+        by_run(self.run)
+    }
 }
 
 /// How long the trunk's validate has waited for a runner.
@@ -247,8 +267,7 @@ pub fn decide(s: &JanitorSnapshot) -> JanitorDecision {
     let mut kept: Vec<JanitorKept> = Vec::new();
     // the runs no rule protects and whose head is still their pull request's, by
     // (workflow, commit): the candidates for the duplicate rule and the yield
-    let mut current: BTreeMap<(String, String), Vec<(&JanitorRun, &JanitorPull)>> =
-        BTreeMap::new();
+    let mut current: BTreeMap<(String, String), Vec<(&JanitorRun, &JanitorPull)>> = BTreeMap::new();
     let keep = |kept: &mut Vec<JanitorKept>, run: u64, reason: String| {
         kept.push(JanitorKept { run, reason })
     };
@@ -263,7 +282,11 @@ pub fn decide(s: &JanitorSnapshot) -> JanitorDecision {
             continue;
         }
         if run.path == p.release || run.head_branch.starts_with(&p.record_branch_prefix) {
-            keep(&mut kept, run.id, format!("run {} is the release path", run.id));
+            keep(
+                &mut kept,
+                run.id,
+                format!("run {} is the release path", run.id),
+            );
             continue;
         }
         if !PULL_REQUEST_EVENTS.contains(&run.event.as_str()) {
@@ -339,16 +362,18 @@ pub fn decide(s: &JanitorSnapshot) -> JanitorDecision {
     // work is never thrown away for an identical run that has not started.
     let mut survivors: Vec<(&JanitorRun, &JanitorPull)> = Vec::new();
     for group in current.into_values() {
-        let mut group = group;
-        group.sort_by(|(a, _), (b, _)| {
-            let started = |r: &JanitorRun| u8::from(r.status != "in_progress");
-            started(a)
-                .cmp(&started(b))
+        let furthest = |a: &JanitorRun, b: &JanitorRun| {
+            let waits = |r: &JanitorRun| u8::from(r.status != "in_progress");
+            waits(a)
+                .cmp(&waits(b))
                 .then_with(|| b.created_at.cmp(&a.created_at))
                 .then_with(|| b.id.cmp(&a.id))
-        });
-        let (first, rest) = group.split_first().expect("a group is never empty");
-        for (run, pr) in rest {
+        };
+        let first = *group
+            .iter()
+            .min_by(|(a, _), (b, _)| furthest(a, b))
+            .expect("a group is never empty");
+        for (run, pr) in group.iter().filter(|(r, _)| r.id != first.0.id) {
             acts.push(JanitorAct {
                 run: run.id,
                 act: JanitorActKind::Cancel,
@@ -363,7 +388,7 @@ pub fn decide(s: &JanitorSnapshot) -> JanitorDecision {
                 ),
             });
         }
-        survivors.push(*first);
+        survivors.push(first);
     }
 
     // The trunk's verdict, waiting longest.
@@ -431,8 +456,8 @@ pub fn decide(s: &JanitorSnapshot) -> JanitorDecision {
         }
     }
 
-    acts.sort_by_key(|a| a.run);
-    kept.sort_by_key(|k| k.run);
+    canonical(&mut acts);
+    canonical(&mut kept);
     JanitorDecision {
         observed_at: s.observed_at.clone(),
         acts,
@@ -462,7 +487,16 @@ mod tests {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn run(id: u64, path: &str, event: &str, branch: &str, sha: &str, status: &str, created: &str, pr: Option<u64>) -> JanitorRun {
+    fn run(
+        id: u64,
+        path: &str,
+        event: &str,
+        branch: &str,
+        sha: &str,
+        status: &str,
+        created: &str,
+        pr: Option<u64>,
+    ) -> JanitorRun {
         JanitorRun {
             id,
             path: path.into(),
@@ -500,7 +534,10 @@ mod tests {
     }
 
     fn kept(d: &JanitorDecision, id: u64) -> Option<&str> {
-        d.kept.iter().find(|k| k.run == id).map(|k| k.reason.as_str())
+        d.kept
+            .iter()
+            .find(|k| k.run == id)
+            .map(|k| k.reason.as_str())
     }
 
     /// The queue of 2026-12-03 19:30Z, cut down: a superseded run of each governed workflow,
@@ -509,33 +546,159 @@ mod tests {
     fn superseded_and_duplicate_runs_are_cancelled_and_nothing_protected_is() {
         let d = decide(&snapshot(
             vec![
-                run(1, V, "pull_request", "feature/a", "old", "queued", "10:00:00", Some(7)),
-                run(2, M, "pull_request_target", "feature/a", "old", "queued", "10:00:01", Some(7)),
-                run(3, V, "pull_request", "feature/a", "new", "queued", "11:00:00", Some(7)),
-                run(4, V, "pull_request", "feature/a", "new", "pending", "12:00:00", Some(7)),
+                run(
+                    1,
+                    V,
+                    "pull_request",
+                    "feature/a",
+                    "old",
+                    "queued",
+                    "10:00:00",
+                    Some(7),
+                ),
+                run(
+                    2,
+                    M,
+                    "pull_request_target",
+                    "feature/a",
+                    "old",
+                    "queued",
+                    "10:00:01",
+                    Some(7),
+                ),
+                run(
+                    3,
+                    V,
+                    "pull_request",
+                    "feature/a",
+                    "new",
+                    "queued",
+                    "11:00:00",
+                    Some(7),
+                ),
+                run(
+                    4,
+                    V,
+                    "pull_request",
+                    "feature/a",
+                    "new",
+                    "pending",
+                    "12:00:00",
+                    Some(7),
+                ),
                 run(5, V, "push", "master", "m1", "queued", "19:10:00", None),
-                run(6, ".github/workflows/release.yml", "push", "v9.9.9", "r", "queued", "19:00:00", None),
-                run(7, V, "workflow_dispatch", "release/record-v9.9.9", "r", "queued", "19:00:00", None),
-                run(8, V, "pull_request", "integration/top", "top", "queued", "09:00:00", Some(9)),
-                run(9, V, "pull_request", "integration/top", "top", "queued", "09:30:00", Some(9)),
-                run(10, V, "schedule", "master", "m0", "queued", "04:17:00", None),
-                run(11, V, "pull_request", "feature/gone", "x", "queued", "10:00:00", Some(404)),
-                run(999, V, "pull_request", "feature/a", "old", "in_progress", "10:00:00", Some(7)),
-                run(12, ".github/workflows/pages.yml", "pull_request", "feature/a", "old", "queued", "10:00:00", Some(7)),
+                run(
+                    6,
+                    ".github/workflows/release.yml",
+                    "push",
+                    "v9.9.9",
+                    "r",
+                    "queued",
+                    "19:00:00",
+                    None,
+                ),
+                run(
+                    7,
+                    V,
+                    "workflow_dispatch",
+                    "release/record-v9.9.9",
+                    "r",
+                    "queued",
+                    "19:00:00",
+                    None,
+                ),
+                run(
+                    8,
+                    V,
+                    "pull_request",
+                    "integration/top",
+                    "top",
+                    "queued",
+                    "09:00:00",
+                    Some(9),
+                ),
+                run(
+                    9,
+                    V,
+                    "pull_request",
+                    "integration/top",
+                    "top",
+                    "queued",
+                    "09:30:00",
+                    Some(9),
+                ),
+                run(
+                    10, V, "schedule", "master", "m0", "queued", "04:17:00", None,
+                ),
+                run(
+                    11,
+                    V,
+                    "pull_request",
+                    "feature/gone",
+                    "x",
+                    "queued",
+                    "10:00:00",
+                    Some(404),
+                ),
+                run(
+                    999,
+                    V,
+                    "pull_request",
+                    "feature/a",
+                    "old",
+                    "in_progress",
+                    "10:00:00",
+                    Some(7),
+                ),
+                run(
+                    12,
+                    ".github/workflows/pages.yml",
+                    "pull_request",
+                    "feature/a",
+                    "old",
+                    "queued",
+                    "10:00:00",
+                    Some(7),
+                ),
             ],
-            vec![pull(7, "new", "feature/a", &[]), pull(9, "top", "integration/top", &["train"])],
+            vec![
+                pull(7, "new", "feature/a", &[]),
+                pull(9, "top", "integration/top", &["train"]),
+            ],
         ));
         assert_eq!(act(&d, 1), Some(JanitorActKind::Cancel));
-        assert!(d.acts[0].reason.starts_with("superseded: #7 moved from old to new"));
-        assert_eq!(act(&d, 2), Some(JanitorActKind::Cancel), "pr-meta is governed too");
+        assert!(d.acts[0]
+            .reason
+            .starts_with("superseded: #7 moved from old to new"));
+        assert_eq!(
+            act(&d, 2),
+            Some(JanitorActKind::Cancel),
+            "pr-meta is governed too"
+        );
         // of two waiting runs of one commit the newer is kept
         assert_eq!(act(&d, 3), Some(JanitorActKind::Cancel));
-        assert!(d.acts.iter().any(|a| a.run == 3 && a.reason.starts_with("duplicate: run 4 ")));
+        assert!(d
+            .acts
+            .iter()
+            .any(|a| a.run == 3 && a.reason.starts_with("duplicate: run 4 ")));
         assert_eq!(act(&d, 4), None);
-        assert!(kept(&d, 5).unwrap().contains("never cancelled"), "master's validate");
-        assert!(kept(&d, 7).unwrap().contains("release path"), "the record's verdict");
-        assert_eq!(kept(&d, 6), None, "the release workflow is not governed, so not listed");
-        assert!(kept(&d, 8).unwrap().contains("train top"), "a train top's current head, even twice");
+        assert!(
+            kept(&d, 5).unwrap().contains("never cancelled"),
+            "master's validate"
+        );
+        assert!(
+            kept(&d, 7).unwrap().contains("release path"),
+            "the record's verdict"
+        );
+        assert_eq!(
+            kept(&d, 6),
+            None,
+            "the release workflow is not governed, so not listed"
+        );
+        assert!(
+            kept(&d, 8).unwrap().contains("train top"),
+            "a train top's current head, even twice"
+        );
         assert!(kept(&d, 9).unwrap().contains("train top"));
         assert!(kept(&d, 10).unwrap().contains("schedule"));
         assert!(kept(&d, 11).unwrap().contains("no open pull request"));
@@ -544,7 +707,12 @@ mod tests {
         assert_eq!(act(&d, 12), None, "an ungoverned workflow");
         assert_eq!(d.acts.len(), 3);
         // master queued 20 minutes: not starved, nothing yields
-        assert_eq!(d.trunk.as_ref().map(|t| (t.run, t.waited_minutes, t.starved)), Some((5, 20, false)));
+        assert_eq!(
+            d.trunk
+                .as_ref()
+                .map(|t| (t.run, t.waited_minutes, t.starved)),
+            Some((5, 20, false))
+        );
         assert!(!d.trunk_starved);
     }
 
@@ -553,7 +721,16 @@ mod tests {
     #[test]
     fn a_train_tops_old_head_is_not_exempt() {
         let d = decide(&snapshot(
-            vec![run(1, V, "pull_request", "integration/top", "old", "queued", "09:00:00", Some(9))],
+            vec![run(
+                1,
+                V,
+                "pull_request",
+                "integration/top",
+                "old",
+                "queued",
+                "09:00:00",
+                Some(9),
+            )],
             vec![pull(9, "new", "integration/top", &["train"])],
         ));
         assert_eq!(act(&d, 1), Some(JanitorActKind::Cancel));
@@ -564,8 +741,26 @@ mod tests {
     fn started_work_is_kept_over_a_waiting_duplicate() {
         let d = decide(&snapshot(
             vec![
-                run(1, V, "pull_request", "f", "s", "in_progress", "10:00:00", Some(7)),
-                run(2, V, "pull_request", "f", "s", "pending", "11:00:00", Some(7)),
+                run(
+                    1,
+                    V,
+                    "pull_request",
+                    "f",
+                    "s",
+                    "in_progress",
+                    "10:00:00",
+                    Some(7),
+                ),
+                run(
+                    2,
+                    V,
+                    "pull_request",
+                    "f",
+                    "s",
+                    "pending",
+                    "11:00:00",
+                    Some(7),
+                ),
             ],
             vec![pull(7, "s", "f", &[])],
         ));
@@ -580,8 +775,26 @@ mod tests {
     fn a_run_without_a_named_pull_request_is_matched_by_its_branch() {
         let d = decide(&snapshot(
             vec![
-                run(1, M, "pull_request_target", "feature/a", "old", "queued", "10:00:00", None),
-                run(2, M, "pull_request_target", "feature/b", "old", "queued", "10:00:00", None),
+                run(
+                    1,
+                    M,
+                    "pull_request_target",
+                    "feature/a",
+                    "old",
+                    "queued",
+                    "10:00:00",
+                    None,
+                ),
+                run(
+                    2,
+                    M,
+                    "pull_request_target",
+                    "feature/b",
+                    "old",
+                    "queued",
+                    "10:00:00",
+                    None,
+                ),
             ],
             vec![
                 pull(7, "new", "feature/a", &[]),
@@ -590,34 +803,103 @@ mod tests {
             ],
         ));
         assert_eq!(act(&d, 1), Some(JanitorActKind::Cancel));
-        assert!(kept(&d, 2).unwrap().contains("not known"), "an ambiguous branch decides nothing");
+        assert!(
+            kept(&d, 2).unwrap().contains("not known"),
+            "an ambiguous branch decides nothing"
+        );
     }
 
     /// Master's validate waiting past the policy's minutes makes every pull-request validate
     /// that holds no runner yield, a train top's excepted, and the trunk reads starved.
     #[test]
     fn a_starved_trunk_makes_waiting_pull_request_validates_yield() {
-        let mut running = run(4, V, "pull_request", "d", "d", "in_progress", "17:00:00", Some(10));
+        let mut running = run(
+            4,
+            V,
+            "pull_request",
+            "d",
+            "d",
+            "in_progress",
+            "17:00:00",
+            Some(10),
+        );
         running.jobs = vec![
-            JanitorJob { status: "completed".into(), created_at: "2026-12-03T17:00:00Z".into() },
-            JanitorJob { status: "in_progress".into(), created_at: "2026-12-03T17:05:00Z".into() },
+            JanitorJob {
+                status: "completed".into(),
+                created_at: "2026-12-03T17:00:00Z".into(),
+            },
+            JanitorJob {
+                status: "in_progress".into(),
+                created_at: "2026-12-03T17:05:00Z".into(),
+            },
         ];
-        let mut planned = run(5, V, "pull_request", "e", "e", "in_progress", "17:00:00", Some(11));
+        let mut planned = run(
+            5,
+            V,
+            "pull_request",
+            "e",
+            "e",
+            "in_progress",
+            "17:00:00",
+            Some(11),
+        );
         planned.jobs = vec![
-            JanitorJob { status: "completed".into(), created_at: "2026-12-03T17:00:00Z".into() },
-            JanitorJob { status: "queued".into(), created_at: "2026-12-03T17:05:00Z".into() },
+            JanitorJob {
+                status: "completed".into(),
+                created_at: "2026-12-03T17:00:00Z".into(),
+            },
+            JanitorJob {
+                status: "queued".into(),
+                created_at: "2026-12-03T17:05:00Z".into(),
+            },
         ];
         let mut master = run(6, V, "push", "master", "m", "in_progress", "18:00:00", None);
         master.jobs = vec![
-            JanitorJob { status: "completed".into(), created_at: "2026-12-03T18:00:00Z".into() },
-            JanitorJob { status: "queued".into(), created_at: "2026-12-03T18:40:00Z".into() },
-            JanitorJob { status: "queued".into(), created_at: "2026-12-03T18:50:00Z".into() },
+            JanitorJob {
+                status: "completed".into(),
+                created_at: "2026-12-03T18:00:00Z".into(),
+            },
+            JanitorJob {
+                status: "queued".into(),
+                created_at: "2026-12-03T18:40:00Z".into(),
+            },
+            JanitorJob {
+                status: "queued".into(),
+                created_at: "2026-12-03T18:50:00Z".into(),
+            },
         ];
         let d = decide(&snapshot(
             vec![
-                run(1, V, "pull_request", "a", "a", "queued", "18:00:00", Some(7)),
-                run(2, M, "pull_request_target", "a", "a", "queued", "18:00:00", Some(7)),
-                run(3, V, "pull_request", "integration/top", "top", "queued", "18:00:00", Some(9)),
+                run(
+                    1,
+                    V,
+                    "pull_request",
+                    "a",
+                    "a",
+                    "queued",
+                    "18:00:00",
+                    Some(7),
+                ),
+                run(
+                    2,
+                    M,
+                    "pull_request_target",
+                    "a",
+                    "a",
+                    "queued",
+                    "18:00:00",
+                    Some(7),
+                ),
+                run(
+                    3,
+                    V,
+                    "pull_request",
+                    "integration/top",
+                    "top",
+                    "queued",
+                    "18:00:00",
+                    Some(9),
+                ),
                 running,
                 planned,
                 master,
@@ -631,11 +913,20 @@ mod tests {
         ));
         let t = d.trunk.as_ref().unwrap();
         assert_eq!((t.run, t.waited_minutes, t.starved), (6, 50, true));
-        assert_eq!(t.waiting_since, "2026-12-03T18:40:00Z", "its oldest queued job");
+        assert_eq!(
+            t.waiting_since, "2026-12-03T18:40:00Z",
+            "its oldest queued job"
+        );
         assert!(d.trunk_starved);
         assert_eq!(act(&d, 1), Some(JanitorActKind::Yield));
-        assert!(d.acts.iter().any(|a| a.run == 1 && a.reason.contains("master's validate run 6 has waited 50 min")));
-        assert_eq!(act(&d, 5), Some(JanitorActKind::Yield), "in progress with nothing running");
+        assert!(d.acts.iter().any(|a| a.run == 1
+            && a.reason
+                .contains("master's validate run 6 has waited 50 min")));
+        assert_eq!(
+            act(&d, 5),
+            Some(JanitorActKind::Yield),
+            "in progress with nothing running"
+        );
         assert_eq!(act(&d, 4), None);
         assert!(kept(&d, 4).unwrap().contains("running jobs"));
         assert_eq!(act(&d, 2), None, "only the verdict workflow yields");
@@ -648,13 +939,31 @@ mod tests {
     #[test]
     fn nothing_starves_without_a_waiting_trunk_or_a_clock() {
         let d = decide(&snapshot(
-            vec![run(1, V, "pull_request", "a", "a", "queued", "01:00:00", Some(7))],
+            vec![run(
+                1,
+                V,
+                "pull_request",
+                "a",
+                "a",
+                "queued",
+                "01:00:00",
+                Some(7),
+            )],
             vec![pull(7, "a", "a", &[])],
         ));
         assert!(d.trunk.is_none() && !d.trunk_starved && d.acts.is_empty());
         let mut s = snapshot(
             vec![
-                run(1, V, "pull_request", "a", "a", "queued", "01:00:00", Some(7)),
+                run(
+                    1,
+                    V,
+                    "pull_request",
+                    "a",
+                    "a",
+                    "queued",
+                    "01:00:00",
+                    Some(7),
+                ),
                 run(2, V, "push", "master", "m", "queued", "01:00:00", None),
             ],
             vec![pull(7, "a", "a", &[])],
@@ -664,7 +973,10 @@ mod tests {
         assert!(!d.trunk_starved && d.acts.is_empty());
         // a master run in progress with no job waiting is not waiting
         let mut m = run(2, V, "push", "master", "m", "in_progress", "01:00:00", None);
-        m.jobs = vec![JanitorJob { status: "in_progress".into(), created_at: "2026-12-03T01:00:00Z".into() }];
+        m.jobs = vec![JanitorJob {
+            status: "in_progress".into(),
+            created_at: "2026-12-03T01:00:00Z".into(),
+        }];
         let d = decide(&snapshot(vec![m], vec![]));
         assert!(d.trunk.is_none());
     }
@@ -676,7 +988,19 @@ mod tests {
         let mut bad = run(2, V, "push", "master", "m", "queued", "01:00:00", None);
         bad.created_at = String::new();
         let d = decide(&snapshot(
-            vec![run(1, V, "pull_request", "a", "old", "completed", "01:00:00", Some(7)), bad],
+            vec![
+                run(
+                    1,
+                    V,
+                    "pull_request",
+                    "a",
+                    "old",
+                    "completed",
+                    "01:00:00",
+                    Some(7),
+                ),
+                bad,
+            ],
             vec![pull(7, "a", "a", &[])],
         ));
         assert!(d.acts.is_empty());

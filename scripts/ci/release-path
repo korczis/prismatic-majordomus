@@ -448,16 +448,18 @@ janitor)
   for id in $(jq -r --arg v "$W_VERDICT" '.[] | select(.path == $v and .status == "in_progress") | .id' <<<"$RUNS"); do
     printf '{"id":%s,"jobs":%s}\n' "$id" "$(run_jobs "$id")" >> "$tmp/jobs.jsonl"
   done
+  # through files, never arguments: hundreds of runs are more than one argument may hold
+  printf '%s' "$RUNS" > "$tmp/runs.json"
   jq -n --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg trunk "$TRUNK" --arg ver "$W_VERDICT" \
         --arg rel "$W_RELEASE" --arg pfx "$RECORD_PREFIX" --arg ex "$EXEMPT" --arg wfs "$J_WORKFLOWS" \
-        --argjson wait "$J_WAIT" --arg self "$SELF" --argjson runs "$RUNS" \
+        --argjson wait "$J_WAIT" --arg self "$SELF" --slurpfile runs "$tmp/runs.json" \
         --slurpfile pulls "$tmp/pulls.jsonl" --slurpfile jobs "$tmp/jobs.jsonl" '
     ($jobs | map({key: (.id | tostring), value: .jobs}) | from_entries) as $j
     | {observed_at: $at,
        policy: {trunk: $trunk, verdict: $ver, release: $rel, record_branch_prefix: $pfx,
                 exempt_label: $ex, workflows: ($wfs | split(",")), master_wait_minutes: $wait},
        self_run: (if $self == "" then null else ($self | tonumber) end),
-       runs: [$runs[] | {id, path: (.path // ""), event: (.event // ""), head_branch: (.head_branch // ""),
+       runs: [$runs[0][] | {id, path: (.path // ""), event: (.event // ""), head_branch: (.head_branch // ""),
                          head_sha, status, created_at, pr, jobs: ($j[.id | tostring] // [])}],
        pulls: $pulls}' > "$tmp/snapshot.json"
   if ! find_janitor; then
