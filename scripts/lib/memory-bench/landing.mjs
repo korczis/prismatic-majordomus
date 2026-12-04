@@ -367,7 +367,7 @@ ${badges.length ? `<ul class="flex flex-wrap gap-2" aria-label="${esc(w.rests)}"
 </header>
 <nav x-data class="sticky top-0 z-40 -mx-4 border-b border-[var(--mj-line)] bg-[var(--mj-bg)] px-4 py-2 sm:-mx-6 sm:px-6" aria-label="${esc(w.nav)}">
 <div class="flex flex-wrap items-center gap-2">
-<ul class="-mx-1 flex w-full gap-1 overflow-x-auto whitespace-nowrap text-sm sm:mr-auto sm:w-auto sm:flex-wrap">${sections.map(navLink).join('')}</ul>
+<ul class="-mx-1 flex w-full gap-1 overflow-x-auto whitespace-nowrap text-sm sm:mr-auto sm:w-auto sm:flex-wrap" tabindex="0">${sections.map(navLink).join('')}</ul>
 <div class="inline-flex rounded-lg shadow-xs" role="group" aria-label="${esc(w.suite)}">
 ${suiteButton('end_to_end', 'rounded-s-lg')}
 ${suiteButton('splitwise', 'rounded-e-lg')}
