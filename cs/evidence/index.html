@@ -60,7 +60,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
     <circle cx="60" cy="32" r="3"/>
     <circle cx="60" cy="48" r="3"/>
   </g>
-</svg> </span> <span class="self-center whitespace-nowrap text-base font-semibold text-heading sm:text-xl">Majordomus</span> <span class="inline rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading" data-release="1.4.0" data-version-role="stable" title="The stable release the installer gives you">v1.4.0</span>
+</svg> </span> <span class="self-center whitespace-nowrap text-base font-semibold text-heading sm:text-xl">Majordomus</span> <span class="inline rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading" data-release="1.5.0" data-version-role="stable" title="The stable release the installer gives you">v1.5.0</span>
       
       
     </a>
@@ -183,24 +183,21 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <p>Tvrzení označené <strong>zaručeno</strong> musí dosáhnout testu. Není to konvence — generátor odmítne tuto stránku sestavit, pokud ne, a kontrola po sestavení odmítne, pokud se hrana cestou ztratila.</p>
 </article><section class="mt-10" aria-labelledby="ci-evidence-heading">
   <h2 id="ci-evidence-heading" class="text-2xl font-semibold text-heading">Zaznamenáno v CI</h2>
-  <p class="mt-3 text-body"><span class="mj-badge mj-badge--stale relative" data-status="stale"><span aria-hidden="true">!</span>stale</span>
+  <p class="mt-3 text-body"><span class="mj-badge mj-badge--current relative" data-status="current"><span aria-hidden="true">✓</span>current</span>
 
-    The newest executions CI recorded are of commit
-    <a class="font-mono underline" href="https://github.com/korczis/prismatic-majordomus/commit/c3906241b2f3eb2c663a8c1747a85d62f84381f3">c3906241b2f3</a>,
-    66 commit(s) and 717 changed file(s) before the one this site was built from.
-    They say what held there, not what holds here; the site is published again once CI has recorded this commit.
+    The report below is the tracked ledger's verdict at commit
+    <a class="font-mono underline" href="https://github.com/korczis/prismatic-majordomus/commit/f54835dbf4ccd4ad94241b3b52c974a1070bcd07">f54835dbf4cc</a>,
+    the commit this site was built from, and CI's run of that commit confirms it: every job that
+    ran tests measured a clean tree, nothing was absent or refused, and nothing failed.
   </p>
-  <ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body">
-    <li>A job that ran tests ran them in a dirty tree.</li>
-  </ul>
   <dl class="mt-4 grid gap-x-8 font-mono text-sm sm:grid-cols-2">
-    <div class="flex justify-between gap-3 border-b border-default py-1.5"><dt class="text-body-subtle">executions recorded</dt><dd class="text-heading">843</dd></div><div class="flex justify-between gap-3 border-b border-default py-1.5"><dt class="text-body-subtle">guaranteed claims this run supports</dt><dd class="text-heading" data-ci-supported="unconfirmed" data-ci-supported-state="stale">not confirmed <span class="text-body-subtle">(the run counted 233 of 233)</span></dd></div>
-    <div class="flex justify-between gap-3 border-b border-default py-1.5"><dt class="text-body-subtle">pass</dt><dd class="text-heading">838</dd></div>
+    <div class="flex justify-between gap-3 border-b border-default py-1.5"><dt class="text-body-subtle">executions recorded</dt><dd class="text-heading">851</dd></div><div class="flex justify-between gap-3 border-b border-default py-1.5"><dt class="text-body-subtle">guaranteed claims this run supports</dt><dd class="text-heading" data-ci-supported="233" data-ci-supported-state="current">233 <span class="text-body-subtle">of 233</span></dd></div>
+    <div class="flex justify-between gap-3 border-b border-default py-1.5"><dt class="text-body-subtle">pass</dt><dd class="text-heading">846</dd></div>
     <div class="flex justify-between gap-3 border-b border-default py-1.5"><dt class="text-body-subtle">přeskočit</dt><dd class="text-heading">5</dd></div>
-    <div class="flex justify-between gap-3 border-b border-default py-1.5"><dt class="text-body-subtle">crate lines covered</dt><dd class="text-heading">93.45% <span class="text-body-subtle">(132739/142036)</span></dd></div>
-    <div class="flex justify-between gap-3 border-b border-default py-1.5"><dt class="text-body-subtle">crate functions covered</dt><dd class="text-heading">92.89% <span class="text-body-subtle">(16014/17239)</span></dd></div>
-    <div class="flex justify-between gap-3 border-b border-default py-1.5"><dt class="text-body-subtle">crate regions covered</dt><dd class="text-heading">92.6% <span class="text-body-subtle">(221667/239370)</span></dd></div>
-    <div class="flex justify-between gap-3 border-b border-default py-1.5"><dt class="text-body-subtle">zaznamenáno</dt><dd class="text-heading">2026-12-03T07:11:18Z</dd></div>
+    <div class="flex justify-between gap-3 border-b border-default py-1.5"><dt class="text-body-subtle">crate lines covered</dt><dd class="text-heading">93.54% <span class="text-body-subtle">(135422/144773)</span></dd></div>
+    <div class="flex justify-between gap-3 border-b border-default py-1.5"><dt class="text-body-subtle">crate functions covered</dt><dd class="text-heading">92.96% <span class="text-body-subtle">(16311/17546)</span></dd></div>
+    <div class="flex justify-between gap-3 border-b border-default py-1.5"><dt class="text-body-subtle">crate regions covered</dt><dd class="text-heading">92.7% <span class="text-body-subtle">(225875/243662)</span></dd></div>
+    <div class="flex justify-between gap-3 border-b border-default py-1.5"><dt class="text-body-subtle">zaznamenáno</dt><dd class="text-heading">2026-12-04T05:57:11Z</dd></div>
   </dl>
   <div class="mt-6">
     <div class="min-w-0" x-data="{ t: 0 }">
@@ -215,8 +212,8 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
   <p class="m-0 min-w-0 flex-1 break-all font-mono text-xs leading-relaxed text-heading"><span class="select-none text-body-subtle" aria-hidden="true">$</span> <code x-ref="src">majordomus evidence show</code></p>
   <span class="flex shrink-0 items-center gap-2"><span class="mj-badge mj-badge--ok relative" data-status="ok"><span aria-hidden="true">✓</span>exit 0</span> <button type="button" x-cloak x-on:click="Promise.resolve(said = '').then(() => navigator.clipboard.writeText($refs.src.innerText)).then(() => { said = 'Copied'; setTimeout(() => { if (said === 'Copied') said = '' }, 1600) }, () => { said = 'Copy failed — select the text' })" class="inline-flex items-center gap-1 rounded-base px-1.5 py-0.5 text-xs font-medium text-body hover:bg-neutral-secondary-medium hover:text-heading focus:outline-none focus:ring-2 focus:ring-neutral-tertiary" :aria-label="said || 'Copy the command'"><span x-text="said || 'Copy'">Kopírovat</span></button> <span class="sr-only" role="status" aria-live="polite" x-text="said"></span>
   </span>
-</div><pre class="m-0 whitespace-pre-wrap break-words bg-neutral-primary p-4 font-mono text-xs leading-relaxed text-body" tabindex="0">head         c3906241 (clean)
-judged at the working tree (HEAD c3906241b2f3, clean)
+</div><pre class="m-0 whitespace-pre-wrap break-words bg-neutral-primary p-4 font-mono text-xs leading-relaxed text-body" tabindex="0">head         f54835db (clean)
+judged at the working tree (HEAD f54835dbf4cc, clean)
 ledger       .ai/repo/evidence/ledger.json — 14 execution(s), newest 2026-09-17T01:14:59Z
 
 subject      251 claim(s), whole
@@ -1035,8 +1032,8 @@ not_run            guaranteed   worktree-topology-derived
 </details>
 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-default px-4 py-2 text-xs">
       <span class="text-body-subtle">every claim against the tracked ledger as committed at this commit, derived before this run&#39;s executions were recorded; the run&#39;s executions are counted beside it and decide no verdict</span>
-      <a href="https://github.com/korczis/prismatic-majordomus/actions/runs/46982849242/attempts/1" class="text-fg-brand hover:underline">the run that recorded it &rarr;</a>
-      <a href="https://github.com/korczis/prismatic-majordomus/commit/c3906241b2f3eb2c663a8c1747a85d62f84381f3" class="text-fg-brand hover:underline">commit c3906241b2f3 &rarr;</a>
+      <a href="https://github.com/korczis/prismatic-majordomus/actions/runs/47120281314/attempts/2" class="text-fg-brand hover:underline">the run that recorded it &rarr;</a>
+      <a href="https://github.com/korczis/prismatic-majordomus/commit/f54835dbf4ccd4ad94241b3b52c974a1070bcd07" class="text-fg-brand hover:underline">commit f54835dbf4cc &rarr;</a>
     </div>
   </figure><figure x-show="t === 1" id="ci-evidence-panel-1" role="tabpanel" aria-labelledby="ci-evidence-tab-1"
     class="mt-3 overflow-hidden rounded-base border border-default bg-neutral-primary-soft shadow-xs"><div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 border-b border-default bg-neutral-primary-soft px-4 py-2.5" x-data="{ said: '' }">
@@ -1049,40 +1046,28 @@ rust-coverage: UNTRUSTED apps/majordomus-cli/src/command_graph/mod.rs:127:13-127
 rust-coverage: UNTRUSTED apps/majordomus-cli/src/command_graph/mod.rs:127:29-127:29 (a saturated line segment no region accounts for)
 rust-coverage: UNTRUSTED apps/majordomus-cli/src/command_graph/mod.rs:127:32-127:47 in majordomus_cli::command_graph::build: 1 of the 2 copies of this region&#39;s count saturated and the others counted 0; the profile was most likely written while a thread was still in it. A long-lived loop: stop or join the thread in the test before the process exits, then measure again
 rust-coverage: UNTRUSTED apps/majordomus-cli/src/command_graph/mod.rs:127:47-127:47 (a saturated line segment no region accounts for)
-rust-coverage: UNTRUSTED apps/majordomus-cli/src/command_graph/native.rs:64:9-64:14 in majordomus_cli::command_graph::native::contribute: 1 of the 2 copies of this region&#39;s count saturated and the others counted 0; the profile was most likely written while a thread was still in it. A long-lived loop: stop or join the thread in the test before the process exits, then measure again
-rust-coverage: UNTRUSTED apps/majordomus-cli/src/command_graph/native.rs:64:44-73:6 in majordomus_cli::command_graph::native::contribute: 1 of the 2 copies of this region&#39;s count saturated and the others counted 0; the profile was most likely written while a thread was still in it. A long-lived loop: stop or join the thread in the test before the process exits, then measure again
-rust-coverage: UNTRUSTED apps/majordomus-cli/src/command_graph/native.rs:65:9-65:20 in majordomus_cli::command_graph::native::contribute: 1 of the 2 copies of this region&#39;s count saturated and the others counted 0; the profile was most likely written while a thread was still in it. A long-lived loop: stop or join the thread in the test before the process exits, then measure again
-rust-coverage: UNTRUSTED apps/majordomus-cli/src/command_graph/native.rs:65:20-65:20 (a saturated line segment no region accounts for)
-rust-coverage: UNTRUSTED apps/majordomus-cli/src/command_graph/native.rs:65:21-65:25 in majordomus_cli::command_graph::native::contribute: 1 of the 2 copies of this region&#39;s count saturated and the others counted 0; the profile was most likely written while a thread was still in it. A long-lived loop: stop or join the thread in the test before the process exits, then measure again
-rust-coverage: UNTRUSTED apps/majordomus-cli/src/command_graph/native.rs:65:25-65:25 (a saturated line segment no region accounts for)
-</pre>
-<details class="border-t border-default bg-neutral-primary">
-  <summary class="cursor-pointer px-4 py-2 text-xs font-medium text-fg-brand hover:underline focus:outline-none focus:ring-2 focus:ring-neutral-tertiary">Zbývajících 19 řádků výstupu</summary>
-  <pre class="m-0 whitespace-pre-wrap break-words border-t border-default p-4 font-mono text-xs leading-relaxed text-body" tabindex="0">rust-coverage: UNTRUSTED apps/majordomus-cli/src/command_graph/native.rs:66:13-66:30 in majordomus_cli::command_graph::native::contribute: 1 of the 2 copies of this region&#39;s count saturated and the others counted 0; the profile was most likely written while a thread was still in it. A long-lived loop: stop or join the thread in the test before the process exits, then measure again
-rust-coverage: UNTRUSTED apps/majordomus-cli/src/command_graph/native.rs:66:30-66:30 (a saturated line segment no region accounts for)
-rust-coverage: UNTRUSTED apps/majordomus-cli/src/command_graph/native.rs:67:17-67:45 in majordomus_cli::command_graph::native::contribute: 1 of the 2 copies of this region&#39;s count saturated and the others counted 0; the profile was most likely written while a thread was still in it. A long-lived loop: stop or join the thread in the test before the process exits, then measure again
-rust-coverage: UNTRUSTED apps/majordomus-cli/src/command_graph/native.rs:67:45-67:45 (a saturated line segment no region accounts for)
-rust-coverage: UNTRUSTED apps/majordomus-cli/src/command_graph/native.rs:68:17-68:24 in majordomus_cli::command_graph::native::contribute: 1 of the 2 copies of this region&#39;s count saturated and the others counted 0; the profile was most likely written while a thread was still in it. A long-lived loop: stop or join the thread in the test before the process exits, then measure again
-rust-coverage: UNTRUSTED apps/majordomus-cli/src/command_graph/native.rs:68:24-68:24 (a saturated line segment no region accounts for)
 rust-coverage: UNTRUSTED apps/majordomus-cli/src/http/server.rs:275:17-275:18 in majordomus_cli::http::server::worker: 1 of the 2 copies of this region&#39;s count saturated and the others counted 0; the profile was most likely written while a thread was still in it. A long-lived loop: stop or join the thread in the test before the process exits, then measure again
 rust-coverage: UNTRUSTED apps/majordomus-cli/src/http/server.rs:275:23-275:37 in majordomus_cli::http::server::worker: 1 of the 2 copies of this region&#39;s count saturated and the others counted 0; the profile was most likely written while a thread was still in it. A long-lived loop: stop or join the thread in the test before the process exits, then measure again
-rust-coverage: UNTRUSTED apps/majordomus-cli/src/mesh/cooperation.rs:3408:25-3408:29 in &lt;majordomus_cli::mesh::cooperation::Cooperation&gt;::work: 1 of the 2 copies of this region&#39;s count saturated and the others counted 0; the profile was most likely written while a thread was still in it. A long-lived loop: stop or join the thread in the test before the process exits, then measure again
-rust-coverage: UNTRUSTED apps/majordomus-cli/src/mesh/cooperation.rs:3408:30-3408:35 in &lt;majordomus_cli::mesh::cooperation::Cooperation&gt;::work: 1 of the 2 copies of this region&#39;s count saturated and the others counted 0; the profile was most likely written while a thread was still in it. A long-lived loop: stop or join the thread in the test before the process exits, then measure again
-rust-coverage: UNTRUSTED apps/majordomus-cli/src/mesh/cooperation.rs:3408:36-3408:40 in &lt;majordomus_cli::mesh::cooperation::Cooperation&gt;::work: 1 of the 2 copies of this region&#39;s count saturated and the others counted 0; the profile was most likely written while a thread was still in it. A long-lived loop: stop or join the thread in the test before the process exits, then measure again
-rust-coverage: UNTRUSTED apps/majordomus-cli/src/mesh/cooperation.rs:3408:41-3408:50 in &lt;majordomus_cli::mesh::cooperation::Cooperation&gt;::work: 1 of the 2 copies of this region&#39;s count saturated and the others counted 0; the profile was most likely written while a thread was still in it. A long-lived loop: stop or join the thread in the test before the process exits, then measure again
-rust-coverage: UNTRUSTED apps/majordomus-cli/src/mesh/cooperation.rs:3409:25-3409:33 in &lt;majordomus_cli::mesh::cooperation::Cooperation&gt;::work: 1 of the 2 copies of this region&#39;s count saturated and the others counted 0; the profile was most likely written while a thread was still in it. A long-lived loop: stop or join the thread in the test before the process exits, then measure again
+rust-coverage: UNTRUSTED apps/majordomus-cli/src/mesh/cooperation.rs:3414:25-3414:29 in &lt;majordomus_cli::mesh::cooperation::Cooperation&gt;::work: 1 of the 2 copies of this region&#39;s count saturated and the others counted 0; the profile was most likely written while a thread was still in it. A long-lived loop: stop or join the thread in the test before the process exits, then measure again
+rust-coverage: UNTRUSTED apps/majordomus-cli/src/mesh/cooperation.rs:3414:30-3414:35 in &lt;majordomus_cli::mesh::cooperation::Cooperation&gt;::work: 1 of the 2 copies of this region&#39;s count saturated and the others counted 0; the profile was most likely written while a thread was still in it. A long-lived loop: stop or join the thread in the test before the process exits, then measure again
+rust-coverage: UNTRUSTED apps/majordomus-cli/src/mesh/cooperation.rs:3414:36-3414:40 in &lt;majordomus_cli::mesh::cooperation::Cooperation&gt;::work: 1 of the 2 copies of this region&#39;s count saturated and the others counted 0; the profile was most likely written while a thread was still in it. A long-lived loop: stop or join the thread in the test before the process exits, then measure again
+rust-coverage: UNTRUSTED apps/majordomus-cli/src/mesh/cooperation.rs:3414:41-3414:50 in &lt;majordomus_cli::mesh::cooperation::Cooperation&gt;::work: 1 of the 2 copies of this region&#39;s count saturated and the others counted 0; the profile was most likely written while a thread was still in it. A long-lived loop: stop or join the thread in the test before the process exits, then measure again
+</pre>
+<details class="border-t border-default bg-neutral-primary">
+  <summary class="cursor-pointer px-4 py-2 text-xs font-medium text-fg-brand hover:underline focus:outline-none focus:ring-2 focus:ring-neutral-tertiary">Zbývajících 7 řádků výstupu</summary>
+  <pre class="m-0 whitespace-pre-wrap break-words border-t border-default p-4 font-mono text-xs leading-relaxed text-body" tabindex="0">rust-coverage: UNTRUSTED apps/majordomus-cli/src/mesh/cooperation.rs:3415:25-3415:33 in &lt;majordomus_cli::mesh::cooperation::Cooperation&gt;::work: 1 of the 2 copies of this region&#39;s count saturated and the others counted 0; the profile was most likely written while a thread was still in it. A long-lived loop: stop or join the thread in the test before the process exits, then measure again
                                                             lines  functions   regions
-the crate, test code excluded                              93.45%     92.89%    92.60%   132739/142036 lines
-the crate, test code included (the old gate&#39;s subject)     95.80%     94.54%    95.86%   231724/241893 lines
-  the same, as cargo-llvm-cov itself reports it            95.28%     94.61%    95.22%   cargo-llvm-cov&#39;s own summary
+the crate, test code excluded                              93.54%     92.96%    92.70%   135422/144773 lines
+the crate, test code included (the old gate&#39;s subject)     95.84%     94.55%    95.90%   235829/246062 lines
+  the same, as cargo-llvm-cov itself reports it            95.32%     94.65%    95.26%   cargo-llvm-cov&#39;s own summary
 the canonical session/continuity domain                    96.99%    100.00%    97.36%      515/531    lines
   apps/majordomus-cli/src/capability/builtin/continuity.rs   96.99%    100.00%    97.36%      515/531    lines
 </pre>
 </details>
 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-default px-4 py-2 text-xs">
       <span class="text-body-subtle">line, function and region coverage of the crate, test code excluded</span>
-      <a href="https://github.com/korczis/prismatic-majordomus/actions/runs/46982849242/attempts/1" class="text-fg-brand hover:underline">the run that recorded it &rarr;</a>
-      <a href="https://github.com/korczis/prismatic-majordomus/commit/c3906241b2f3eb2c663a8c1747a85d62f84381f3" class="text-fg-brand hover:underline">commit c3906241b2f3 &rarr;</a>
+      <a href="https://github.com/korczis/prismatic-majordomus/actions/runs/47120281314/attempts/2" class="text-fg-brand hover:underline">the run that recorded it &rarr;</a>
+      <a href="https://github.com/korczis/prismatic-majordomus/commit/f54835dbf4ccd4ad94241b3b52c974a1070bcd07" class="text-fg-brand hover:underline">commit f54835dbf4cc &rarr;</a>
     </div>
   </figure></div>
 
