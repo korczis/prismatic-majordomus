@@ -2511,6 +2511,17 @@ pub struct ForgeIntegrator<'a> {
     pub lease: Option<&'a IntegrationLease>,
 }
 
+impl ForgeIntegrator<'_> {
+    /// What runs the repair lane's own forge and git commands (I4998): `gh` as every other
+    /// forge call of the executor, asked again through an outage; `git` in the repository.
+    fn lane_runner(&self) -> impl FnMut(&str, &[&str]) -> Result<String, String> + '_ {
+        move |program, args| match program {
+            "gh" => super::retry::forge(|| gh(self.root, args)),
+            _ => super::proof::run(self.root, program, args),
+        }
+    }
+}
+
 fn gh(root: &Path, args: &[&str]) -> Result<String, String> {
     let out = Command::new("gh")
         .current_dir(root)
@@ -2860,37 +2871,7 @@ impl Integrator for ForgeIntegrator<'_> {
     }
 
     fn rescue(&mut self, a: &PullRequestAssessment) -> Result<String, String> {
-        let head = &a.evaluated_against.head_sha;
-        let name = super::lane::rescue_ref(a.number, head);
-        let git = |args: &[&str]| -> Result<String, String> {
-            let out = Command::new("git")
-                .arg("-C")
-                .arg(self.root)
-                .args(args)
-                .env_remove("MAJORDOMUS_SHARE")
-                .output()
-                .map_err(|e| e.to_string())?;
-            if out.status.success() {
-                Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
-            } else {
-                Err(format!(
-                    "git {}: {}",
-                    args.first().copied().unwrap_or_default(),
-                    String::from_utf8_lossy(&out.stderr).trim()
-                ))
-            }
-        };
-        // a new ref, never a moved one: an existing rescue of the same head is that head
-        // already, and a push of the same commit to it changes nothing
-        git(&["push", "origin", &format!("{head}:{name}")])?;
-        let listed = git(&["ls-remote", "origin", &name])?;
-        match listed.split_whitespace().next() {
-            Some(sha) if sha == head => Ok(name),
-            other => Err(format!(
-                "origin serves {} at {name}, not {head}",
-                other.unwrap_or("nothing")
-            )),
-        }
+        super::lane::push_rescue(&mut self.lane_runner(), a)
     }
 
     fn tell_owner(
@@ -2899,46 +2880,7 @@ impl Integrator for ForgeIntegrator<'_> {
         label: &str,
         body: &str,
     ) -> Result<bool, String> {
-        let n = a.number;
-        let marker = super::lane::told_marker(&a.evaluated_against.head_sha);
-        let comments = super::retry::forge(|| {
-            gh(
-                self.root,
-                &[
-                    "api",
-                    &format!("repos/{{owner}}/{{repo}}/issues/{n}/comments?per_page=100"),
-                    "--paginate",
-                    "--jq",
-                    ".[].body",
-                ],
-            )
-        })?;
-        if comments.contains(&marker) {
-            return Ok(false);
-        }
-        gh(
-            self.root,
-            &[
-                "api",
-                "-X",
-                "POST",
-                &format!("repos/{{owner}}/{{repo}}/issues/{n}/labels"),
-                "-f",
-                &format!("labels[]={label}"),
-            ],
-        )?;
-        gh(
-            self.root,
-            &[
-                "api",
-                "-X",
-                "POST",
-                &format!("repos/{{owner}}/{{repo}}/issues/{n}/comments"),
-                "-f",
-                &format!("body={body}"),
-            ],
-        )
-        .map(|_| true)
+        super::lane::tell(&mut self.lane_runner(), a, label, body)
     }
 
     fn reopen(&mut self, pr: u64, head_sha: &str, comment: &str) -> Result<(), String> {

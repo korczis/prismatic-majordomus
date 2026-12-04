@@ -93,6 +93,74 @@ pub fn owner_comment(
     body
 }
 
+/// What runs the lane's own commands: `program args`, its standard output, or the refusal in
+/// its own words. The integrator wires `gh` and `git` to it; a test wires a script.
+pub type Runner<'r> = dyn FnMut(&str, &[&str]) -> Result<String, String> + 'r;
+
+/// Push the head `a` was decided on to origin as its [`rescue_ref`] and read it back with
+/// `run` (`git`): the ref, once origin serves exactly that head. Never a moved ref: a rescue
+/// of the same head that exists already is that head, and pushing it again changes nothing.
+pub fn push_rescue(run: &mut Runner, a: &PullRequestAssessment) -> Result<String, String> {
+    let head = &a.evaluated_against.head_sha;
+    let name = rescue_ref(a.number, head);
+    run("git", &["push", "origin", &format!("{head}:{name}")])?;
+    let listed = run("git", &["ls-remote", "origin", &name])?;
+    match listed.split_whitespace().next() {
+        Some(sha) if sha == head => Ok(name),
+        other => Err(format!(
+            "origin serves {} at {name}, not {head}",
+            other.unwrap_or("nothing")
+        )),
+    }
+}
+
+/// Label `a` with `label` and post `body` on it with `run` (`gh`), unless a comment already
+/// carries this head's [`told_marker`]: `true` when told now, `false` when told before.
+pub fn tell(
+    run: &mut Runner<'_>,
+    a: &PullRequestAssessment,
+    label: &str,
+    body: &str,
+) -> Result<bool, String> {
+    let n = a.number;
+    let comments = run(
+        "gh",
+        &[
+            "api",
+            &format!("repos/{{owner}}/{{repo}}/issues/{n}/comments?per_page=100"),
+            "--paginate",
+            "--jq",
+            ".[].body",
+        ],
+    )?;
+    if comments.contains(&told_marker(&a.evaluated_against.head_sha)) {
+        return Ok(false);
+    }
+    run(
+        "gh",
+        &[
+            "api",
+            "-X",
+            "POST",
+            &format!("repos/{{owner}}/{{repo}}/issues/{n}/labels"),
+            "-f",
+            &format!("labels[]={label}"),
+        ],
+    )?;
+    run(
+        "gh",
+        &[
+            "api",
+            "-X",
+            "POST",
+            &format!("repos/{{owner}}/{{repo}}/issues/{n}/comments"),
+            "-f",
+            &format!("body={body}"),
+        ],
+    )?;
+    Ok(true)
+}
+
 fn short(sha: &str) -> &str {
     &sha[..sha.len().min(11)]
 }
