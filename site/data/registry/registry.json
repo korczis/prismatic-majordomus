@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "5a8fcb7fd163a44b94f2b3d99c16f431b8a9845af7c2085e5da7d85c77d44822",
+    "fingerprint": "c32ae2bd7849a14ce186dac27ed178ef097729ee89f463a86110dd8d40fd6fbb",
     "summary": {
-      "total": 4276,
+      "total": 4279,
       "builtin": 240,
-      "declarative": 4036,
+      "declarative": 4039,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4036
+        "resource": 4039
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4046
+        "implemented": 4049
       },
       "mcp_tools": 220,
-      "mcp_resources": 4094,
+      "mcp_resources": 4097,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1416,
+        "capabilities": 1419,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "d696c0df5edd3903498fada2aa1fed29c426488d3811bed61c3b21ab775c27af",
+    "fingerprint": "cf0a10b8a2fb60c16922cecb6e36474a5a81350772b1a4826644a01823e6e782",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1416,
+      "issue": 1419,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -110519,7 +110519,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156628
+        "bytes": 156669
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -117458,6 +117458,28 @@
         "bytes": 3451
       },
       {
+        "uri": "majordomus://issue/I1993",
+        "kind": "issue",
+        "identity": "I1993",
+        "title": "A finding a newer tool adds is graded by the version that introduced its check",
+        "description": "Give each doctor check that a release adds or tightens the tool version that introduced it, so that a layer written for an older version (its `written_for`, I1980) sees exactly those findings as version skew, a warning naming the migration that clears them, while every finding an older tool would also have made stays a defect and blocks.",
+        "path": ".ai/repo/project/issues/I1993.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2740
+      },
+      {
+        "uri": "majordomus://issue/I1994",
+        "kind": "issue",
+        "identity": "I1994",
+        "title": "The Rust executable applies the manifest's JSON Schema it already ships",
+        "description": "Make App::load validate .ai/manifest.yaml against the distribution's manifest schema, as its code intends, so the Rust executable refuses what the shell refuses: a section, or any other key or value, the schema does not declare. A layer that names a newer tool (written_for, I1980) is then refused with that reason and both versions on the Rust side too.",
+        "path": ".ai/repo/project/issues/I1994.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3181
+      },
+      {
         "uri": "majordomus://issue/I1995",
         "kind": "issue",
         "identity": "I1995",
@@ -117643,6 +117665,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 3431
+      },
+      {
+        "uri": "majordomus://issue/I2109",
+        "kind": "issue",
+        "identity": "I2109",
+        "title": "A reclaim spares a worktree a derive is building",
+        "description": "Make the machine's derive lock the third reading of who is working before scripts/reap-orphans removes any build output: a worktree that the lock's owner line names, by `worktree=<path>` or by its branch, is kept. A held lock whose owner line names no worktree of the repository, or is empty, keeps every worktree. Each keep says which reading decided it.",
+        "path": ".ai/repo/project/issues/I2109.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3981
       },
       {
         "uri": "majordomus://issue/I2114",
@@ -129577,7 +129610,7 @@
         "path": ".ai/repo/project/issues/I4848.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4987
+        "bytes": 6887
       },
       {
         "uri": "majordomus://issue/I4849",
@@ -147384,7 +147417,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1416
+      "objects": 1419
     },
     {
       "name": "knowledge",

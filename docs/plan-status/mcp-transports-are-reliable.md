@@ -227,7 +227,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4816; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4841; they may not run concurrently |
-| WARN | `scope_conflict` | `I2148` | shares test/cases with I4848; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares lib/update.sh with I4852; they may not run concurrently |

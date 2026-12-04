@@ -36602,6 +36602,82 @@
         }
       },
       {
+        "id": "majordomus://issue/I1993",
+        "kind": "issue",
+        "label": "I1993",
+        "summary": "A finding a newer tool adds is graded by the version that introduced its check",
+        "route": "/cockpit/objects/issue/i1993",
+        "source": ".ai/repo/project/issues/I1993.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A fixture layer whose written_for is older than a check's introduced_in reports that check's failures as WARN naming the clearing command, and doctor exits 0 when they are the only findings",
+            "The same layer at or above that version, or a check without introduced_in, reports the same failures with their own class",
+            "Every check whose behaviour a release changed since I1980 declares introduced_in, which a gate verifies"
+          ],
+          "created_at": "2026-10-06",
+          "evidence_required": [
+            "skew_graded_per_check_case",
+            "defect_kept_case"
+          ],
+          "milestone": "adopter-upgrades",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "deep-work",
+          "scope": [
+            "lib/doctor.sh",
+            "lib/doctrine.sh",
+            "share/standard",
+            "share/schemas",
+            "docs/DOCTRINE.md",
+            "docs/CLI.md",
+            "test/cases"
+          ],
+          "slug": "a-finding-is-graded-by-the-version-that-introduced-its-check",
+          "updated_at": "2026-10-06",
+          "validation": [
+            "bin/majordomus plan validate",
+            "MJ_TEST_JOBS=4 bash test/run.sh <the case this issue adds>"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I1994",
+        "kind": "issue",
+        "label": "I1994",
+        "summary": "The Rust executable applies the manifest's JSON Schema it already ships",
+        "route": "/cockpit/objects/issue/i1994",
+        "source": ".ai/repo/project/issues/I1994.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A manifest with a section the schema does not declare is refused by a Rust command, naming the key, as the shell refuses it",
+            "The same manifest naming a newer written_for is refused by a Rust command with the both-versions sentence",
+            "Every manifest fixture in the crate validates against the schema, or the change says which it fixed"
+          ],
+          "created_at": "2026-10-06",
+          "evidence_required": [
+            "rust_refuses_unknown_section_test",
+            "rust_names_newer_tool_test"
+          ],
+          "milestone": "adopter-upgrades",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "deep-work",
+          "scope": [
+            "apps/majordomus-cli/src/app.rs",
+            "apps/majordomus-cli/src/repository.rs",
+            "apps/majordomus-cli/tests",
+            "share/schemas/majordomus/manifest",
+            "test/cases"
+          ],
+          "slug": "the-rust-executable-applies-the-manifest-schema",
+          "updated_at": "2026-10-06",
+          "validation": [
+            "bin/majordomus plan validate",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I1995",
         "kind": "issue",
         "label": "I1995",
@@ -37375,6 +37451,35 @@
           "validation": [
             "bash test/run.sh 1017_the_installer_installs_what_the_libc_can_load",
             "bash test/run.sh 85_installer 86_installer_platform"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I2109",
+        "kind": "issue",
+        "label": "I2109",
+        "summary": "A reclaim spares a worktree a derive is building",
+        "route": "/cockpit/objects/issue/i2109",
+        "source": ".ai/repo/project/issues/I2109.yaml",
+        "facts": {
+          "cancelled": true,
+          "created_at": "2026-10-09",
+          "evidence_required": [
+            "a_reclaim_spares_a_worktree_the_derive_lock_names"
+          ],
+          "milestone": "intent-bound-work",
+          "parallel_safe": true,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            "scripts/reap-orphans",
+            "test/cases/1019_a_reclaim_spares_a_worktree_in_use.sh"
+          ],
+          "slug": "a-reclaim-spares-a-worktree-in-use",
+          "updated_at": "2026-12-04",
+          "validation": [
+            "bash test/run.sh 1019_a_reclaim_spares_a_worktree_in_use",
+            "bash test/run.sh 276_disk_is_bounded 318_a_partial_sweep_says_so 828_a_server_holding_its_lease_is_not_reaped"
           ]
         }
       },
@@ -87626,6 +87731,8 @@
         "route": "/cockpit/objects/issue/i4848",
         "source": ".ai/repo/project/issues/I4848.yaml",
         "facts": {
+          "completed_at": "2026-12-04T15:18:56Z",
+          "completed_event": "sha256:f5aa35207638b40892ce5b646a39879803c63565a96293e36e01d76c0e011074",
           "created_at": "2026-11-29",
           "depends_on": [],
           "desired_state": "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept.",
@@ -87671,6 +87778,9 @@
             "intent-bound-work#resume-detects-drift"
           ],
           "slug": "four-finished-branches-of-10-10-land-or-retire",
+          "started_at": "2026-12-04T15:18:10Z",
+          "started_event": "sha256:a153a9877ec007c57b0228c6eeaf308dd1e3117c479430ccc66fcbf2c5ade9fb",
+          "updated_at": "2026-12-04T15:18:56Z",
           "validation": [
             "bin/majordomus plan validate",
             "gh pr list --state all --search \\\"I4848\\\""
@@ -147752,6 +147862,26 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I1993",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I1993",
+        "target": "majordomus://milestone/adopter-upgrades",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I1994",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I1994",
+        "target": "majordomus://milestone/adopter-upgrades",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I1995",
         "target": "kind:issue",
         "kind": "is_a"
@@ -147954,6 +148084,16 @@
       {
         "source": "majordomus://issue/I2106",
         "target": "majordomus://milestone/adopter-upgrades",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I2109",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I2109",
+        "target": "majordomus://milestone/intent-bound-work",
         "kind": "belongs_to"
       },
       {
@@ -176638,8 +176778,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4759,
-      "edges": 10739,
+      "nodes": 4762,
+      "edges": 10745,
       "acyclic": false,
       "truncated": false
     }

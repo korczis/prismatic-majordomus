@@ -30,6 +30,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I1980; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/skeleton with I1990; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I1993; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I1994; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/skeleton with I1999; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/skeleton with I2148; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I2670; they may not run concurrently |
@@ -81,6 +83,5 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1201` | shares share/skeleton with I4793; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I4806; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I4808; they may not run concurrently |
-| WARN | `scope_conflict` | `I1201` | shares share/schemas with I4848; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I4864; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/skeleton with I4892; they may not run concurrently |
