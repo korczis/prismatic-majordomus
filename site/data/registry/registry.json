@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "5a8fcb7fd163a44b94f2b3d99c16f431b8a9845af7c2085e5da7d85c77d44822",
+    "fingerprint": "df36ed364bf326872c19dd2e071d9993351c8b28da48970c2f605a0348f61df9",
     "summary": {
-      "total": 4276,
+      "total": 4281,
       "builtin": 240,
-      "declarative": 4036,
+      "declarative": 4041,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4036
+        "resource": 4041
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4046
+        "implemented": 4051
       },
       "mcp_tools": 220,
-      "mcp_resources": 4094,
+      "mcp_resources": 4099,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1416,
+        "capabilities": 1421,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "d696c0df5edd3903498fada2aa1fed29c426488d3811bed61c3b21ab775c27af",
+    "fingerprint": "1e9b06042ca0880f8364935b3fe0b7fe3933f74d057a900c27ae10f496bd03ab",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1416,
+      "issue": 1421,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -110519,7 +110519,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156628
+        "bytes": 156701
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -118699,6 +118699,61 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2612
+      },
+      {
+        "uri": "majordomus://issue/I2639",
+        "kind": "issue",
+        "identity": "I2639",
+        "title": "shell-lint names the shellcheck version it needs: a local pass and the runner's verdict come from the same linter",
+        "description": "Make scripts/ci/shell-lint say which shellcheck it was written against and what it found installed, so that a local run and the structure job judge a file with the same linter, or the local run says in its own output that they do not.",
+        "path": ".ai/repo/project/issues/I2639.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4185
+      },
+      {
+        "uri": "majordomus://issue/I2640",
+        "kind": "issue",
+        "identity": "I2640",
+        "title": "The pages gate holds its verdict while a deploy of the judged commit is in flight",
+        "description": "Stop the pages gate from refusing a commit for a publication debt that the commit's own deploy is paying at that moment, without weakening its refusal of a failed or absent deploy.",
+        "path": ".ai/repo/project/issues/I2640.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4513
+      },
+      {
+        "uri": "majordomus://issue/I2641",
+        "kind": "issue",
+        "identity": "I2641",
+        "title": "The UI audit retries one unreachable visit and names the cause in its log",
+        "description": "Keep one navigation timeout from failing a whole browser audit, and make the audit's own log say why a visit was unreachable, so that the verdict can be read without downloading an artifact.",
+        "path": ".ai/repo/project/issues/I2641.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4281
+      },
+      {
+        "uri": "majordomus://issue/I2642",
+        "kind": "issue",
+        "identity": "I2642",
+        "title": "The ui job's bound has room: the audit's budget is measured, its margin is reported, and a shrinking margin warns before it is a timeout",
+        "description": "Keep the browser audit of the UI from exceeding its bound by the growth of the corpus alone: the bound follows a measured budget with declared headroom, or the audit's duration stops growing linearly with the number of pages, and the margin is a number every run prints.",
+        "path": ".ai/repo/project/issues/I2642.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4650
+      },
+      {
+        "uri": "majordomus://issue/I2643",
+        "kind": "issue",
+        "identity": "I2643",
+        "title": "An issue number is allocated by one command that reads the refs, the worktrees and the board, and claims it in the same step",
+        "description": "Give issue and milestone identifiers what case numbers already have, and one thing more: a single command that surveys every place a number can be taken and records the allocation as a claim before it answers, so that two sessions asking in the same minute cannot be given the same id.",
+        "path": ".ai/repo/project/issues/I2643.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5266
       },
       {
         "uri": "majordomus://issue/I2652",
@@ -129610,7 +129665,7 @@
         "path": ".ai/repo/project/issues/I4851.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2879
+        "bytes": 3987
       },
       {
         "uri": "majordomus://issue/I4852",
@@ -147384,7 +147439,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1416
+      "objects": 1421
     },
     {
       "name": "knowledge",

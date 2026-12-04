@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [development-runtime](https://majordomus.dev/plan/development-runtime/) | ACTIVE | 78/116 | 22 | 16 | 0 | 0 | 1 | A development transition is decided in exactly one place — a `capability!` of kind `command` in the Rust registry — and every surface that offers it is a projection: the CLI, the MCP tool, the HTTP route, the OpenAPI operation and the Cockpit's generated runner form, none of them written by hand. The lifecycle stops being a second program with no surfaces, and the execution history a development surface would show exists somewhere durable. |
+| [development-runtime](https://majordomus.dev/plan/development-runtime/) | ACTIVE | 78/116 | 22 | 16 | 0 | 0 | 2 | A development transition is decided in exactly one place — a `capability!` of kind `command` in the Rust registry — and every surface that offers it is a projection: the CLI, the MCP tool, the HTTP route, the OpenAPI operation and the Cockpit's generated runner form, none of them written by hand. The lifecycle stops being a second program with no surfaces, and the execution history a development surface would show exists somewhere durable. |
 
 ## Issues
 
@@ -61,6 +61,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I2488](https://majordomus.dev/plan/i2488/) | READY | 2 | I2486 | The HTTP stack is chosen by measurement: the same routes and several hundred open streams on tiny_http and on axum |
 | [I2489](https://majordomus.dev/plan/i2489/) | DONE | 2 | I2486 | A screen over its budget fails the build: the UI's latency budgets are benchmark policy, and bench --check holds them |
 | [I2495](https://majordomus.dev/plan/i2495/) | DONE | 3 | I2483 | The Cockpit is published as a snapshot at /cockpit, and the UI's evidence links lead to it |
+| [I2643](https://majordomus.dev/plan/i2643/) | CANCELLED | 0 | — | An issue number is allocated by one command that reads the refs, the worktrees and the board, and claims it in the same step |
 | [I2652](https://majordomus.dev/plan/i2652/) | DONE | 2 | I2486 | The UI shows what the knowledge base holds: the candidates awaiting review and whether the deriver still writes, read and never acted on |
 | [I2670](https://majordomus.dev/plan/i2670/) | READY | 0 | — | A build-cache offer is a typed model and its selection is a pure, explained function |
 | [I2671](https://majordomus.dev/plan/i2671/) | BLOCKED | 1 | I2670 | A provider offers its cache as a signed, expiring mesh record, and a stopped provider goes stale |
@@ -177,6 +178,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I2350; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I2374; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares apps/majordomus-cli/src/cli.rs with I2411; they may not run concurrently |
+| WARN | `scope_conflict` | `I1997` | shares test/cases with I2639; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares apps/majordomus-cli/src/capability/builtin/peers.rs with I2690; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I2714; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares apps/majordomus-cli/src/capability/builtin/peers.rs with I2720; they may not run concurrently |
@@ -394,6 +396,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I2350; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I2374; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares bin/majordomus-cli with I2411; they may not run concurrently |
+| WARN | `scope_conflict` | `I2059` | shares test/cases with I2639; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares lib/rust_bin.sh with I2714; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I2720; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I2723; they may not run concurrently |
@@ -601,6 +604,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I2350; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I2374; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I2411; they may not run concurrently |
+| WARN | `scope_conflict` | `I2114` | shares test/cases with I2639; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares apps/majordomus-cli/src/capability/builtin/devtask.rs with I2690; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I2714; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares apps/majordomus-cli/src/capability/builtin/devtask.rs with I2720; they may not run concurrently |

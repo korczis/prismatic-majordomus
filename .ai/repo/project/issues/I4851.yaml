@@ -32,3 +32,15 @@ evidence_required:
   - "the_release_follow_up_records_land_or_retire"
 serves: []
 created_at: 2026-11-29
+started_at: 2026-12-04T14:30:53Z
+started_event: sha256:2adbacbdfe0604bbbe168d99b7d938cd488cc367b9662bc635a4467cdbee799f
+updated_at: 2026-12-04T14:31:37Z
+completed_at: 2026-12-04T14:31:37Z
+completed_event: sha256:0d48bdcc21d756b9bfd1e4bd2908c1d093ad9435f818a00b07863e21e0926f28
+evidence:
+  - covers: "the_release_follow_up_records_land_or_retire"
+    type: manual
+    command: "bin/majordomus plan validate; gh pr list --state all --search \"I4851\""
+    result: "chore/the-release-follow-ups-are-issues (head 5ac9ea7a3f1, kept on origin, not deleted, not force-pushed) carried five records and nothing else. Each now has a record on master: I2639 lands as filed (the shellcheck version is still unpinned against the runner's apt package), I2640 cancelled (delivered by I2711 in ba11bd6bfbd), I2641 cancelled (delivered by I3090 in 82ac259d0ae), I2642 cancelled (superseded by I3940, the four-shard ui audit bounded from a measurement), I2643 cancelled (duplicate of I3040, plan.allocate). plan validate: 0 failures."
+    commit: 77a8aaaa86ce60c8dc629c52a1b201f448c509e2
+    recorded_at: 2026-12-04T14:31:22Z
