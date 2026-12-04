@@ -958,7 +958,7 @@ ${explainer('method', lang)}
 <div class="scroll"><table class="w-full text-sm"><tbody>${provenance(report, lang)}</tbody></table></div>
 <div class="flex items-center justify-between"><h3 class="font-semibold">${esc(T('reproduce.h'))}</h3>
 <button type="button" id="copy" data-bench="copy" data-copied="${esc(T('copied'))}" data-fail="${esc(T('copy.fail'))}" class="rounded-lg bg-[var(--mj-accent-fill)] px-3 py-2 text-sm font-medium text-[var(--mj-on-accent)] hover:bg-[var(--mj-accent-strong)]">${esc(T('copy'))}</button></div>
-<pre class="code rounded-lg bg-[var(--mj-sunken)] p-3 text-sm" data-lang="shell" tabindex="0"><code id="repro">${highlight(reproduce(report), 'shell')}</code></pre>
+<div class="overflow-x-auto" tabindex="0"><pre class="code rounded-lg bg-[var(--mj-sunken)] p-3 text-sm" data-lang="shell" tabindex="0"><code id="repro">${highlight(reproduce(report), 'shell')}</code></pre></div>
 <p class="text-sm text-[var(--mj-muted)]">${esc(T('method.judge', report.results[0]?.llm.judge_model ?? T('not.recorded')))}</p>
 </div>
 </section>
