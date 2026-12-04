@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "c6a479f4d097cd8368ec1040a0e9dafeb2b7d6e1",
+  "commit": "77a8aaaa86ce60c8dc629c52a1b201f448c509e2",
   "source_version": "1.5.0",
-  "registry_fingerprint": "b9a11ef5d97a1e5a1e3ad3d78db4cf186d0592e790ac3229f7318250face3299"
+  "registry_fingerprint": "5a8fcb7fd163a44b94f2b3d99c16f431b8a9845af7c2085e5da7d85c77d44822"
  },
  "counts": {
-  "pages": 6914,
-  "capabilities": 4273,
+  "pages": 6920,
+  "capabilities": 4276,
   "cli_commands": 135,
   "http_routes": 224,
   "mcp_tools": 220,
-  "mcp_resources": 4091,
+  "mcp_resources": 4094,
   "modules": 97
  },
  "kinds": [
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1413
+   "count": 1416
   },
   {
    "kind": "knowledge",
@@ -17112,6 +17112,24 @@
    "route": "/cs/plan/i4936/",
    "title": "I4936 — The deployment object says where and how large the hub really is, and the free tier's no-deploy scale-down is watched",
    "description": "The deployment object's region and resources are the provider's observed facts (Gigalixir prismatic-majordomus: GCP us-central1, size 0.4, FREE tier), written by an observation and not by hand; deployments.observed reports drift between the declaration and the provider; and the free tier's rule that an app with no deploy for 30 days is scaled to zero is surfaced as a dated warning from the last deploy, met by the repository's ordinary deploy-on-landing, never by artificial deploys or keep-alive traffic.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4965/",
+   "title": "I4965 — generate and the pre-commit hook refuse a MAJORDOMUS_SHARE that names another worktree, as the pre-push already does",
+   "description": "majordomus generate, generate --check and the pre-commit generation gate refuse to run when MAJORDOMUS_SHARE names the share directory of another worktree of this repository, naming both paths, exactly as lib/common.sh already refuses for the shell callers (the pre-push), so a commit can never carry artifacts derived from another checkout's share.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4966/",
+   "title": "I4966 — A site heading's accessible name is its own text, not \\\"Anchor link for: <slug>\\\"",
+   "description": "Every heading Zola renders on majordomus.dev is announced by assistive technology with its visible text: the anchor that insert_anchor_links adds no longer replaces the heading's accessible name, and a probe of the published copy decides it.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4976/",
+   "title": "I4976 — 430_economics finishes within its 600 s bound on CI while running alone, because its own work is what costs",
+   "description": "Find what 430_economics spends 500-600 s on when it runs alone on a CI runner, and remove that cost at its source, so the case finishes well within its declared 600 s bound without the bound being raised.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -35685,6 +35703,24 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i4965/",
+   "title": "I4965 — generate and the pre-commit hook refuse a MAJORDOMUS_SHARE that names another worktree, as the pre-push already does",
+   "description": "majordomus generate, generate --check and the pre-commit generation gate refuse to run when MAJORDOMUS_SHARE names the share directory of another worktree of this repository, naming both paths, exactly as lib/common.sh already refuses for the shell callers (the pre-push), so a commit can never carry artifacts derived from another checkout's share.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4966/",
+   "title": "I4966 — A site heading's accessible name is its own text, not \\\"Anchor link for: <slug>\\\"",
+   "description": "Every heading Zola renders on majordomus.dev is announced by assistive technology with its visible text: the anchor that insert_anchor_links adds no longer replaces the heading's accessible name, and a probe of the published copy decides it.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4976/",
+   "title": "I4976 — 430_economics finishes within its 600 s bound on CI while running alone, because its own work is what costs",
+   "description": "Find what 430_economics spends 500-600 s on when it runs alone on a CI runner, and remove that cost at its source, so the case finishes well within its declared 600 s bound without the bound being raised.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/idd-reads-at-a-glance/",
    "title": "idd-reads-at-a-glance — The intent workspace reads at a glance and leads everywhere it names",
    "description": "The workspace reads in the order a person asks (what the intent is, what is missing, what to do next, the work, the evidence), every id on it is a link, its numbers are the intent's, its texts render through the UI's one prose renderer, it offers one primary action, and audit rules keep bare ids and raw markdown off every /ui page from now on.",
@@ -39731,7 +39767,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.5.0 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit c6a479f4d097cd8368ec1040a0e9dafeb2b7d6e1: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit 77a8aaaa86ce60c8dc629c52a1b201f448c509e2: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.5.0 — Rust API reference"
   },
   {

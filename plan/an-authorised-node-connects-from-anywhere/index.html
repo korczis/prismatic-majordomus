@@ -192,14 +192,14 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <div class="mx-auto max-w-screen-xl px-4 py-10 sm:px-6 lg:px-8">
   <div class="min-w-0">
   <p class="flex flex-wrap items-center gap-3"><span class="mj-badge mj-badge--active relative" data-status="active"><span aria-hidden="true">•</span>ACTIVE</span>
-<span class="text-sm text-body">2 of 11 issues done</span></p>
+<span class="text-sm text-body">4 of 11 issues done</span></p>
 
   <dl class="mt-8 grid grid-cols-2 gap-4 border-y border-default py-6 sm:grid-cols-5">
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">ready</dt><dd class="mt-1 text-2xl font-semibold text-heading">8</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">ready</dt><dd class="mt-1 text-2xl font-semibold text-heading">6</dd></div>
     <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">blocked</dt><dd class="mt-1 text-2xl font-semibold text-heading">1</dd></div>
     <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">active</dt><dd class="mt-1 text-2xl font-semibold text-heading">0</dd></div>
     <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">verify</dt><dd class="mt-1 text-2xl font-semibold text-heading">0</dd></div>
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">done</dt><dd class="mt-1 text-2xl font-semibold text-heading">2</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">done</dt><dd class="mt-1 text-2xl font-semibold text-heading">4</dd></div>
     <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">cancelled</dt><dd class="mt-1 text-2xl font-semibold text-heading">0</dd></div>
   </dl>
 
@@ -259,7 +259,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
         </tr>
         <tr class="border-t border-default align-top">
           <td class="px-4 py-2 font-mono text-xs"><a href="https://majordomus.dev/plan/i3842/" class="text-fg-brand hover:underline">I3842</a></td>
-          <td class="px-4 py-2"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>READY</span>
+          <td class="px-4 py-2"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>DONE</span>
 </td>
           <td class="px-4 py-2 font-mono text-xs text-body">2</td>
           <td class="px-4 py-2 font-mono text-xs text-body"><a href="https://majordomus.dev/plan/i3826/" class="text-fg-brand hover:underline">I3826</a></td>
@@ -267,7 +267,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
         </tr>
         <tr class="border-t border-default align-top">
           <td class="px-4 py-2 font-mono text-xs"><a href="https://majordomus.dev/plan/i4927/" class="text-fg-brand hover:underline">I4927</a></td>
-          <td class="px-4 py-2"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>READY</span>
+          <td class="px-4 py-2"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>DONE</span>
 </td>
           <td class="px-4 py-2 font-mono text-xs text-body">2</td>
           <td class="px-4 py-2 font-mono text-xs text-body"><a href="https://majordomus.dev/plan/i3826/" class="text-fg-brand hover:underline">I3826</a></td>
@@ -344,8 +344,8 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
     I3823[&quot;I3823&lt;br/&gt;The mesh client reaches an https endpoint over TLS and refuses cleartext to a public address&quot;]:::done
     I3826[&quot;I3826&lt;br/&gt;A hosted hub keeps one key from a secret, advertises its URL, and shows the mesh only to those it trusts&quot;]:::done
     I3827[&quot;I3827&lt;br/&gt;The hosted hub is this repository&#39;s default rendezvous, and every node shows it as the path from anywhere&quot;]:::ready
-    I3842[&quot;I3842&lt;br/&gt;A caller on another host never sees this process&#39;s executions, live or recorded&quot;]:::ready
-    I4927[&quot;I4927&lt;br/&gt;A public hub signs nothing a stranger wrote, and holds a bounded number of strangers&#39; sessions&quot;]:::ready
+    I3842[&quot;I3842&lt;br/&gt;A caller on another host never sees this process&#39;s executions, live or recorded&quot;]:::done
+    I4927[&quot;I4927&lt;br/&gt;A public hub signs nothing a stranger wrote, and holds a bounded number of strangers&#39; sessions&quot;]:::done
     I4929[&quot;I4929&lt;br/&gt;A public hub keeps a handler for the mesh: connections are bounded and the signed routes have slots of their own&quot;]:::blocked
     I4931[&quot;I4931&lt;br/&gt;A hosted hub runs the hub&#39;s work only: no multicast, broadcast, tailnet probe, private rendezvous or board projection&quot;]:::ready
     I4933[&quot;I4933&lt;br/&gt;A hosted hub dials no loopback, link-local, private or metadata address, whatever a trusted envelope advertises&quot;]:::ready
@@ -371,7 +371,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </figure>
 
 
-  <p class="mt-8 text-sm text-body">Canonical record: <a href="https://github.com/korczis/prismatic-majordomus/blob/c6a479f4d097cd8368ec1040a0e9dafeb2b7d6e1/.ai/repo/project/milestones/an-authorised-node-connects-from-anywhere.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/milestones/an-authorised-node-connects-from-anywhere.yaml</a>. Read it back with <code class="font-mono text-heading">majordomus plan show an-authorised-node-connects-from-anywhere</code>.</p>
+  <p class="mt-8 text-sm text-body">Canonical record: <a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/.ai/repo/project/milestones/an-authorised-node-connects-from-anywhere.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/milestones/an-authorised-node-connects-from-anywhere.yaml</a>. Read it back with <code class="font-mono text-heading">majordomus plan show an-authorised-node-connects-from-anywhere</code>.</p>
 </div>
 
 </div>
@@ -421,16 +421,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/c6a479f4d097cd8368ec1040a0e9dafeb2b7d6e1/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/c6a479f4d097cd8368ec1040a0e9dafeb2b7d6e1/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/c6a479f4d097cd8368ec1040a0e9dafeb2b7d6e1/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/77a8aaaa86ce60c8dc629c52a1b201f448c509e2/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/c6a479f4d097cd8368ec1040a0e9dafeb2b7d6e1" class="font-mono underline">c6a479f</a> · inputs <span class="font-mono">37862eaa002f</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/77a8aaaa86ce60c8dc629c52a1b201f448c509e2" class="font-mono underline">77a8aaa</a> · inputs <span class="font-mono">03c7d2fbfeb9</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>
