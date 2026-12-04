@@ -5105,14 +5105,16 @@ pub struct McpArgs {
     pub http_host: Option<String>,
 
     /// Port the shared server binds when this process starts it; without it, the port this
-    /// checkout derives (8741 for the primary checkout). When it is taken, a free port is
-    /// used instead and the URL is logged on stderr either way
+    /// checkout derives (`server.port` of the policy for a primary checkout that declares it,
+    /// else one derived from the checkout). When it is taken, a free port is used instead and the URL is logged on stderr either way
     #[arg(long, value_name = "PORT")]
     pub http_port: Option<u16>,
 }
 
-/// The port of the HTTP projection a repository's primary checkout asks for: `serve`, and the
-/// shared server `mcp` starts. A linked worktree asks for one of its own ([`checkout_port`]).
+/// The port of the HTTP projection a repository's primary checkout asks for when its policy
+/// declares it (`server.port: 8741`): the port every release before 1.6 gave every primary
+/// checkout, and the one this repository keeps, because its mesh peers ask a machine on it
+/// (`mesh::tailscale`). A linked worktree asks for one of its own ([`checkout_port`]).
 pub const DEFAULT_PORT: u16 = 8741;
 
 /// The first port a linked worktree may derive, and how many there are: the block right
@@ -5120,31 +5122,52 @@ pub const DEFAULT_PORT: u16 = 8741;
 const LINKED_PORT_BASE: u16 = DEFAULT_PORT + 1;
 const LINKED_PORT_SPAN: u16 = 999;
 
-/// The port this checkout's server asks for first, the same on every start (I2702).
+/// The first port a primary checkout whose policy declares none may derive, and how many
+/// there are: the block right above the linked worktrees', so that no primary checkout of
+/// any repository asks for a worktree's port and none asks for [`DEFAULT_PORT`] (I5040).
+pub const PRIMARY_PORT_BASE: u16 = LINKED_PORT_BASE + LINKED_PORT_SPAN;
+const PRIMARY_PORT_SPAN: u16 = 999;
+
+/// The port this checkout's server asks for first, the same on every start (I2702, I5040).
 ///
-/// The primary checkout asks for [`DEFAULT_PORT`]. A linked worktree asks for a port derived
-/// from its own identity ([`crate::repository::identity`]) within the block above it, so
-/// that two checkouts of one repository ask for different ports and neither depends on which
-/// started first. A port that is taken is still replaced by a free one and both are logged
-/// (`http::server::bind_or_fallback`); the derivation decides what is asked, not what is had.
-/// A checkout git cannot describe is treated as primary.
+/// A primary checkout asks for the port its policy declares (`server.port`), and without one
+/// for a port derived from its own identity ([`crate::repository::identity`], a digest of
+/// its root) within [`PRIMARY_PORT_BASE`]'s block ([`primary_port`]). Every repository's
+/// primary checkout used to ask for [`DEFAULT_PORT`]: on 2026-12-04 two repositories of one
+/// Mac both held 8741, one on every interface and one on loopback, macOS let them, and a
+/// third repository's clients reached a server that was not theirs. A linked worktree asks
+/// for a port derived from its identity within the block above [`DEFAULT_PORT`]
+/// ([`linked_port`]), whatever the policy says, so that two checkouts of one repository ask
+/// for different ports and neither depends on which started first. A port that is taken —
+/// bound, or answered on loopback by another server — is still replaced by a free one and
+/// both are logged (`http::server::bind_or_fallback`); the derivation decides what is asked,
+/// not what is had, and a client finds the server by its lease, never by this function.
 ///
 /// ```
-/// use majordomus_cli::cli::{checkout_port, linked_port, DEFAULT_PORT};
+/// use majordomus_cli::cli::{checkout_port, primary_port, DEFAULT_PORT};
 /// let dir = tempfile::tempdir().unwrap();
-/// // not a git checkout at all: the documented default
-/// assert_eq!(checkout_port(dir.path()), DEFAULT_PORT);
-/// // a linked worktree's port is a function of its identity alone
-/// let a = linked_port("0123456789abcdef0123456789abcdef");
-/// assert_eq!(a, linked_port("0123456789abcdef0123456789abcdef"));
-/// assert_ne!(a, linked_port("fedcba9876543210fedcba9876543210"));
-/// assert!(a > DEFAULT_PORT && a < DEFAULT_PORT + 1000);
+/// // not a git checkout and no policy: a port derived from the checkout, never the default
+/// let port = checkout_port(dir.path());
+/// assert_eq!(port, primary_port(&majordomus_cli::repository::identity(dir.path())));
+/// assert_ne!(port, DEFAULT_PORT);
 /// ```
 pub fn checkout_port(root: &std::path::Path) -> u16 {
+    let id = crate::repository::identity(root);
     match crate::repository::git_identity(root) {
-        Some(git) if git.linked => linked_port(&crate::repository::identity(root)),
-        _ => DEFAULT_PORT,
+        Some(git) if git.linked => linked_port(&id),
+        _ => declared_port(root).unwrap_or_else(|| primary_port(&id)),
     }
+}
+
+/// The port a repository's policy declares for its primary checkout (`server.port`), when it
+/// declares one and the policy can be read.
+fn declared_port(root: &std::path::Path) -> Option<u16> {
+    let repo = crate::Repository::discover(root).ok()?;
+    crate::policy::LoadedPolicy::load(&repo)
+        .ok()?
+        .policy
+        .server
+        .port
 }
 
 /// The port a linked worktree with this identity asks for: the identity's leading 32 bits,
@@ -5161,12 +5184,31 @@ pub fn checkout_port(root: &std::path::Path) -> u16 {
 /// assert_eq!(linked_port("not-hex"), DEFAULT_PORT + 1);
 /// ```
 pub fn linked_port(identity: &str) -> u16 {
+    block_port(identity, LINKED_PORT_BASE, LINKED_PORT_SPAN)
+}
+
+/// The port a primary checkout with this identity asks for when its policy declares none:
+/// the identity's leading 32 bits, reduced into [`PRIMARY_PORT_BASE`]'s block.
+///
+/// ```
+/// use majordomus_cli::cli::{linked_port, primary_port, PRIMARY_PORT_BASE};
+/// assert_eq!(primary_port("00000001"), PRIMARY_PORT_BASE + 1);
+/// assert_eq!(primary_port("not-hex"), PRIMARY_PORT_BASE);
+/// // the two blocks never meet: a primary checkout never asks for a worktree's port
+/// assert!(primary_port("00000000") > linked_port("ffffffff"));
+/// assert!(primary_port("ffffffff") < PRIMARY_PORT_BASE + 999);
+/// ```
+pub fn primary_port(identity: &str) -> u16 {
+    block_port(identity, PRIMARY_PORT_BASE, PRIMARY_PORT_SPAN)
+}
+
+fn block_port(identity: &str, base: u16, span: u16) -> u16 {
     let lead = identity
         .get(..8)
         .and_then(|h| u32::from_str_radix(h, 16).ok())
         .unwrap_or(0);
-    // the remainder is below LINKED_PORT_SPAN, which fits a u16
-    LINKED_PORT_BASE + u16::try_from(lead % u32::from(LINKED_PORT_SPAN)).unwrap_or(0)
+    // the remainder is below `span`, which fits a u16
+    base + u16::try_from(lead % u32::from(span)).unwrap_or(0)
 }
 
 /// The interface a local server binds when nothing says otherwise.
@@ -5460,8 +5502,8 @@ pub struct ServeArgs {
     #[arg(long, value_name = "HOST")]
     pub host: Option<String>,
 
-    /// Port to bind; without it, the port this checkout derives (8741 for the primary
-    /// checkout); 0 picks a free one and the address is logged on stderr
+    /// Port to bind; without it, the port this checkout derives (the policy's `server.port`
+    /// for a primary checkout that declares one, else one derived from the checkout); 0 picks a free one and the address is logged on stderr
     #[arg(long)]
     pub port: Option<u16>,
 
@@ -5549,7 +5591,8 @@ pub enum ServeCommand {
     /// Make sure a ready server serves this checkout: start one when there is none or the lease is stale, wait for one that is starting, and report where it stands
     Ensure {
         /// The port the started server asks for first, without it the one this checkout
-        /// derives (8741 for the primary checkout); a taken one is replaced by a free one
+        /// derives (the policy's `server.port`, else one derived from the checkout); a taken one,
+        /// or one another checkout's server answers on, is replaced by a free one
         #[arg(long)]
         port: Option<u16>,
         /// The started server stops when no peer has been attached for this many seconds;

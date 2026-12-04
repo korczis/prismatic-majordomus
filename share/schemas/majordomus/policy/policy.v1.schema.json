@@ -614,6 +614,12 @@
           "type": "integer",
           "minimum": 1,
           "description": "How long a server started for a checkout no client owns — by `serve ensure` or by a shell entering the checkout — outlives its last peer before it stops by itself. Absent means 900. `--idle` on the command line overrides it."
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535,
+          "description": "The port the primary checkout's shared server asks for first. Absent, a port derived from the checkout's identity in 9741-10739, so that two repositories of one machine never ask for one port; a linked worktree derives one of its own in 8742-9740 whatever this says. `--port` overrides it, and a port another checkout's server answers on is replaced by a free one."
         }
       }
     },

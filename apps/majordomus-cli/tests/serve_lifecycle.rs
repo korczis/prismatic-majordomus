@@ -888,10 +888,17 @@ fn stable_port_per_checkout_test() {
         let repo = majordomus_cli::Repository::discover(dir).expect("a checkout");
         majordomus_cli::cli::checkout_port(repo.root())
     };
-    assert_eq!(derived(&f.root()), majordomus_cli::cli::DEFAULT_PORT);
+    // a primary checkout whose policy declares no port derives one of its own (I5040)
+    let primary = derived(&f.root());
+    assert_eq!(
+        primary,
+        majordomus_cli::cli::primary_port(&majordomus_cli::repository::identity(&f.root()))
+    );
+    assert_ne!(primary, majordomus_cli::cli::DEFAULT_PORT);
     let (pa, pb) = (derived(&a), derived(&b));
     assert_ne!(pa, pb, "two checkouts of one repository ask for one port");
     assert_ne!(pa, majordomus_cli::cli::DEFAULT_PORT);
+    assert!(pa < majordomus_cli::cli::PRIMARY_PORT_BASE && primary >= majordomus_cli::cli::PRIMARY_PORT_BASE);
 
     let mut seen = Vec::new();
     for _ in 0..2 {
@@ -959,4 +966,127 @@ fn stop_leaves_a_server_of_another_checkout_alone() {
     let (code, out, _) = mj(&mine.root(), &["serve", "stop"]);
     assert_eq!(code, 0, "{out}");
     assert!(out.starts_with("stopped "), "{out}");
+}
+
+/// A listener on a free loopback port that answers every request with `body`, for as long as
+/// the test runs; its port.
+fn answering_always(body: String) -> u16 {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("a free port");
+    let port = listener.local_addr().unwrap().port();
+    std::thread::spawn(move || {
+        for mut stream in listener.incoming().flatten() {
+            let mut buf = [0u8; 2048];
+            let _ = stream.read(&mut buf);
+            let _ = write!(
+                stream,
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            );
+        }
+    });
+    port
+}
+
+/// The index document another repository's server answers with.
+fn elsewhere() -> String {
+    r#"{"name":"majordomus","version":"1.5.0","repository":"elsewhere","repository_id":"00000000000000000000000000000000","branch":"main","linked_worktree":false}"#.into()
+}
+
+/// I5040: the primary checkout's port is the policy's `server.port` when it declares one,
+/// and derived from the checkout when it does not.
+#[test]
+fn a_declared_port_is_the_primary_checkouts_port() {
+    let f = Fixture::new();
+    let root = f.root();
+    let derived = majordomus_cli::cli::checkout_port(&root);
+    assert_eq!(
+        derived,
+        majordomus_cli::cli::primary_port(&majordomus_cli::repository::identity(&root))
+    );
+    let policy = std::fs::read_to_string(f.path(".ai/repo/policy.yaml")).unwrap();
+    f.write(".ai/repo/policy.yaml", &format!("{policy}server:\n  port: 8741\n"));
+    assert_eq!(majordomus_cli::cli::checkout_port(&root), 8741);
+    let (code, out, err) = mj(&root, &["serve", "status", "--checkouts", "this", "--format", "json"]);
+    assert_eq!(code, 0, "{out}\n{err}");
+    let v: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(v["desired"]["port"], 8741, "{v}");
+}
+
+/// I5040 (2026-12-04): another repository's server on the port a checkout asks for is never
+/// taken for this checkout's. `serve ensure` binds elsewhere and says ready only for its own
+/// server; `serve status` names the other repository and the fix, for the derived port and
+/// for a lease that names that port.
+#[test]
+fn another_repositorys_server_on_this_checkouts_port_is_named_and_never_ready() {
+    let f = Fixture::new();
+    let root = f.root();
+    let port = answering_always(elsewhere());
+    let policy = std::fs::read_to_string(f.path(".ai/repo/policy.yaml")).unwrap();
+    f.write(".ai/repo/policy.yaml", &format!("{policy}server:\n  port: {port}\n"));
+
+    // nothing serves this checkout: the port it derives is held by another repository
+    let (code, out, err) = mj(&root, &["serve", "status", "--checkouts", "this", "--format", "json"]);
+    assert_eq!(code, 0, "{out}\n{err}");
+    let v: Value = serde_json::from_str(&out).unwrap();
+    let foreign = &v["foreign"];
+    assert_eq!(foreign["port"], port, "{v}");
+    assert_eq!(foreign["shadowed"], false, "{v}");
+    assert_eq!(foreign["occupant"]["kind"], "majordomus", "{v}");
+    assert_eq!(foreign["occupant"]["repository"], "elsewhere", "{v}");
+    assert!(foreign["finding"].as_str().unwrap().contains("repository `elsewhere`"), "{v}");
+    assert!(foreign["remedy"].as_str().unwrap().contains("server.port"), "{v}");
+    let (_, text, _) = mj(&root, &["serve", "status", "--checkouts", "this"]);
+    assert!(text.contains("foreign    ") && text.contains("fix: "), "{text}");
+
+    // a lease naming that port names a server that is not this checkout's
+    let lease = lease_path(&f);
+    std::fs::create_dir_all(lease.parent().unwrap()).unwrap();
+    std::fs::write(
+        &lease,
+        format!(
+            r#"{{"schema":"majordomus-mcp-lease/v1","pid":1,"token":"x","root":"{}","url":"http://127.0.0.1:{port}","started_at":"2026-12-04T00:00:00Z","version":"{}"}}"#,
+            root.display(),
+            majordomus_cli::VERSION
+        ),
+    )
+    .unwrap();
+    let (code, out, err) = mj(&root, &["serve", "status", "--checkouts", "this", "--format", "json"]);
+    assert_eq!(code, 0, "{out}\n{err}");
+    let v: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(v["standing"], "stale", "{v}");
+    let reason = v["servers"][0]["reason"].as_str().unwrap_or_default();
+    assert!(reason.contains("repository `elsewhere`") && reason.contains("answers there instead"), "{v}");
+    assert_eq!(v["foreign"]["shadowed"], true, "{v}");
+    assert!(v["foreign"]["finding"].as_str().unwrap().contains("shadowed"), "{v}");
+
+    // ensure replaces that lease with a server of this checkout, on another port
+    let (code, a, err) = ensure(&root, &["--idle", "120"]);
+    assert_eq!(code, 0, "{a}\n{err}");
+    assert_eq!(a["standing"], "ready", "{a}");
+    let url = a["url"].as_str().unwrap();
+    assert!(!url.ends_with(&format!(":{port}")), "bound a port another repository answers on: {url}");
+    let (_, index) = get(url, "/").expect("this checkout's server answers");
+    let index: Value = serde_json::from_str(&index).unwrap();
+    assert_eq!(index["repository_id"], majordomus_cli::repository::identity(&root).as_str());
+    // and once its own server holds the lease, nothing foreign is reported
+    let (_, out, _) = mj(&root, &["serve", "status", "--checkouts", "this", "--format", "json"]);
+    let v: Value = serde_json::from_str(&out).unwrap();
+    assert!(v.get("foreign").is_none(), "{v}");
+    let (code, _, _) = mj(&root, &["serve", "stop"]);
+    assert_eq!(code, 0);
+}
+
+/// I5040: `serve --port P` without `--fallback` refuses a port something already answers on
+/// through loopback, naming it, rather than binding beside it.
+#[test]
+fn serve_refuses_a_port_loopback_already_answers_on() {
+    let f = Fixture::new();
+    let port = answering_always(elsewhere());
+    let (code, out, err) = mj(&f.root(), &["serve", "--port", &port.to_string(), "--host", "0.0.0.0"]);
+    assert_ne!(code, 0, "{out}\n{err}");
+    assert!(
+        err.contains(&format!("cannot bind 0.0.0.0:{port}")) && err.contains("repository `elsewhere`"),
+        "{err}"
+    );
+    assert!(!lease_path(&f).exists(), "the lease of a server that never bound is released");
 }

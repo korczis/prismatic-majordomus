@@ -47,7 +47,7 @@ use serde::Serialize;
 use serde_json::{json, Value};
 
 use crate::app::App;
-use crate::capability::builtin::server::{standing_of, Checkouts, ServerStanding};
+use crate::capability::builtin::server::{standing_named, Checkouts, ServerStanding};
 use crate::cli::{DiscoveryMode, OutputFormat, RepoArgs, ServeArgs, ServeCommand};
 use crate::deploy::{Deployment, Listen, KIND};
 use crate::error::{Error, Result};
@@ -398,6 +398,16 @@ fn render_status(out: &mut impl Write, s: &Value, checkouts: Checkouts) -> Resul
             ),
         )?;
     }
+    if let Some(f) = s.get("foreign") {
+        w(
+            out,
+            format!(
+                "foreign    {}\n           fix: {}",
+                f["finding"].as_str().unwrap_or("-"),
+                f["remedy"].as_str().unwrap_or("-")
+            ),
+        )?;
+    }
     w(
         out,
         match checkouts {
@@ -684,9 +694,10 @@ pub fn converge_with(
                 .busy_grace
                 .min(deadline.saturating_duration_since(Instant::now()))
         };
-        let (standing, reason) = standing_of(
+        let (standing, reason) = standing_named(
             &file,
             lease::file_age(&path),
+            repo.root(),
             |url| lease::probe_patiently(url, repo.root(), owner, patience),
             crate::VERSION,
         );

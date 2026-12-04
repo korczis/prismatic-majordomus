@@ -3,9 +3,10 @@
 //! `http://<tailnet address>:<port>` — the same `mesh.register` exchange the rendezvous
 //! provider makes with a declared endpoint — so a machine that joins the tailnet is found
 //! with no address written by hand. Two ports are asked on every peer: the declared one
-//! (8791, where a hub listens) and the one a primary checkout's server asks for
-//! ([`crate::cli::DEFAULT_PORT`], 8741), so a machine whose only server is a session's is
-//! found too (ADR 0234). It proposes addresses and nothing else: what comes
+//! (8791, where a hub listens) and the one a mesh repository's primary checkout declares
+//! for its server ([`crate::cli::DEFAULT_PORT`], 8741, as `server.port` in its policy), so a
+//! machine whose only server is a session's is found too (ADR 0234). A repository that
+//! declares no port derives one per checkout (I5040) and is found by its hubs instead. It proposes addresses and nothing else: what comes
 //! back is a set of signed envelopes, each verified on its own signature, and what links is
 //! decided by the trust list as for every other source.
 //!

@@ -419,6 +419,11 @@ build_cache:
 #
 # `idle_seconds` is how long a server started for a checkout no client owns (`serve ensure`,
 # a shell entering the checkout) outlives its last peer; `serve --idle` overrides it (I2701).
+#
+# `port` is the port the primary checkout's server asks for first. Undeclared, it is derived
+# from the checkout (9741-10739), so that two repositories of one machine never both ask
+# for one; this repository keeps 8741 because its mesh peers ask a machine there
+# (I5040). Linked worktrees derive their own (8742-9740) whatever it says.
 server:
   probe_timeout_seconds: 2
   bind_grace_seconds: 15
@@ -426,6 +431,7 @@ server:
   busy_grace_seconds: 10
   read_deadline_seconds: 30
   idle_seconds: 900
+  port: 8741
 
 projections:
   - provider: agents

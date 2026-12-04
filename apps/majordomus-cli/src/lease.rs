@@ -1384,6 +1384,204 @@ pub fn probe_reply(url: &str, root: &Path, timeout: Duration) -> Option<Value> {
     }
 }
 
+/// Who answers a connection to one port of this machine's loopback address: what a client
+/// on this machine reaches when it dials `127.0.0.1:<port>`, which is not always what is
+/// bound there (I5040).
+///
+/// macOS lets one process bind `*:8741` and another `127.0.0.1:8741`, and gives loopback to
+/// the more specific bind. On 2026-12-04 two repositories of one Mac held 8741 that way, and
+/// a third repository's `serve ensure` reported a ready server while its clients reached
+/// another repository's. So a port is free only when nothing answers on it, and a server is
+/// a checkout's only when the server that answers names that checkout.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Occupant {
+    /// Nothing accepted the connection.
+    Nobody,
+    /// The Majordomus server of the checkout asking.
+    This,
+    /// A Majordomus server of another checkout: of another repository, or another checkout
+    /// of this one.
+    Majordomus(ForeignServer),
+    /// Something accepted the connection that does not answer as a Majordomus server, or did
+    /// not answer within the timeout.
+    Stranger,
+}
+
+/// The Majordomus server of another checkout, as its index document describes it: by name and
+/// branch, never by path (`http::router`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct ForeignServer {
+    /// The repository's name, as the server gives it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repository: Option<String>,
+    /// The branch the server serves.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub branch: Option<String>,
+    /// Whether that checkout is a linked worktree.
+    #[serde(default)]
+    pub linked_worktree: bool,
+    /// Whether it is another checkout of the asking checkout's own git repository.
+    #[serde(default)]
+    pub same_repository: bool,
+    /// The version it serves.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
+}
+
+impl Occupant {
+    /// Is the port answered by somebody other than the asking checkout's server?
+    ///
+    /// ```
+    /// use majordomus_cli::lease::Occupant;
+    /// assert!(Occupant::Stranger.foreign());
+    /// assert!(!Occupant::Nobody.foreign() && !Occupant::This.foreign());
+    /// ```
+    pub fn foreign(&self) -> bool {
+        matches!(self, Occupant::Majordomus(_) | Occupant::Stranger)
+    }
+
+    /// The occupant in words, for a reason or a finding; `None` when nobody or this checkout
+    /// answers.
+    ///
+    /// ```
+    /// use majordomus_cli::lease::{ForeignServer, Occupant};
+    /// let other = Occupant::Majordomus(ForeignServer { repository: Some("progresus".into()),
+    ///     branch: Some("main".into()), linked_worktree: false, same_repository: false, version: None });
+    /// assert_eq!(other.describe().unwrap(), "the Majordomus server of repository `progresus` (branch main)");
+    /// assert!(Occupant::Stranger.describe().unwrap().contains("not a Majordomus server"));
+    /// assert_eq!(Occupant::This.describe(), None);
+    /// ```
+    pub fn describe(&self) -> Option<String> {
+        match self {
+            Occupant::Nobody | Occupant::This => None,
+            Occupant::Stranger => Some("a process that is not a Majordomus server".into()),
+            Occupant::Majordomus(f) => {
+                let whose = if f.same_repository {
+                    format!(
+                        "another {} of this repository",
+                        if f.linked_worktree {
+                            "linked worktree"
+                        } else {
+                            "checkout"
+                        }
+                    )
+                } else {
+                    format!(
+                        "repository `{}`",
+                        f.repository.as_deref().unwrap_or("(unnamed)")
+                    )
+                };
+                let branch = f
+                    .branch
+                    .as_deref()
+                    .map(|b| format!(" (branch {b})"))
+                    .unwrap_or_default();
+                Some(format!("the Majordomus server of {whose}{branch}"))
+            }
+        }
+    }
+}
+
+/// Who answers `127.0.0.1:<port>` for the checkout at `root`, within `timeout`.
+///
+/// ```
+/// use majordomus_cli::lease::{occupant, Occupant};
+/// use std::time::Duration;
+/// // nothing listens on port 1 of the loopback address
+/// assert_eq!(occupant(1, std::path::Path::new("/r"), Duration::from_millis(200)), Occupant::Nobody);
+/// ```
+pub fn occupant(port: u16, root: &Path, timeout: Duration) -> Occupant {
+    occupant_at(&format!("http://127.0.0.1:{port}"), Some(root), timeout)
+}
+
+/// Who answers at `url`; `root` is the asking checkout, or `None` when no checkout asks (a
+/// process about to bind, to which every answering server is somebody else's).
+fn occupant_at(url: &str, root: Option<&Path>, timeout: Duration) -> Occupant {
+    let probe = [(crate::idle::PROBE_HEADER, "1")];
+    let reply = match bridge::request(url, "GET", "/", &probe, None, timeout) {
+        Ok(reply) => reply,
+        Err(e) if e.kind() == std::io::ErrorKind::ConnectionRefused => return Occupant::Nobody,
+        // a connection made and no answer: a stranger, or a server too busy to say
+        Err(e)
+            if matches!(
+                e.kind(),
+                std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock
+            ) =>
+        {
+            return Occupant::Stranger
+        }
+        Err(_) => return Occupant::Nobody,
+    };
+    let v: Value = serde_json::from_str(&reply.body).unwrap_or(Value::Null);
+    if reply.status != 200 || v["name"] != "majordomus" {
+        return Occupant::Stranger;
+    }
+    if let Some(root) = root {
+        if v["repository_id"].as_str() == Some(crate::repository::identity(root).as_str()) {
+            return Occupant::This;
+        }
+    }
+    let ours = root
+        .and_then(crate::repository::git_identity)
+        .map(|g| g.id);
+    let text = |key: &str| v[key].as_str().map(str::to_string);
+    Occupant::Majordomus(ForeignServer {
+        repository: text("repository"),
+        branch: text("branch"),
+        linked_worktree: v["linked_worktree"] == Value::Bool(true),
+        same_repository: ours.is_some() && v["git_repository_id"].as_str() == ours.as_deref(),
+        version: text("version"),
+    })
+}
+
+/// Who already answers `127.0.0.1:<port>`, asked by a process about to bind that port: every
+/// answer is somebody else's, since this process serves nothing yet. `None` when nobody does.
+///
+/// ```
+/// use majordomus_cli::lease::loopback_taken;
+/// assert_eq!(loopback_taken(1), None, "nothing listens on port 1");
+/// let held = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+/// let port = held.local_addr().unwrap().port();
+/// // a listener that accepts and never answers is a stranger, and the port is taken
+/// assert!(loopback_taken(port).unwrap().contains("not a Majordomus server"));
+/// ```
+pub fn loopback_taken(port: u16) -> Option<String> {
+    // a bounded question: a refused connection answers at once, and an answer comes from a
+    // live server within the probe timeout; a silent listener is waited on for no longer
+    let timeout = timings().probe_timeout.min(Duration::from_millis(500));
+    occupant_at(&format!("http://127.0.0.1:{port}"), None, timeout).describe()
+}
+
+/// The port of an `http://host:port` URL whose host is the unspecified address — a server
+/// bound to every interface — which is the one case where a client dialing loopback can
+/// reach another listener than the one the URL names.
+fn wildcard_port(url: &str) -> Option<u16> {
+    let authority = url.strip_prefix("http://")?.split('/').next()?;
+    let addr: std::net::SocketAddr = authority.parse().ok()?;
+    addr.ip().is_unspecified().then_some(addr.port())
+}
+
+/// What answers at a URL that did not answer for `root`, in words for a reason: the other
+/// checkout's server, or a stranger. `None` when nothing answers there at all.
+///
+/// ```
+/// use majordomus_cli::lease::answering_instead;
+/// assert_eq!(answering_instead("http://127.0.0.1:1", std::path::Path::new("/r")), None);
+/// ```
+pub fn answering_instead(url: &str, root: &Path) -> Option<String> {
+    let timeout = timings().probe_timeout;
+    let at = occupant_at(url, Some(root), timeout);
+    if at.foreign() {
+        return at.describe();
+    }
+    let port = wildcard_port(url)?;
+    let loopback = occupant(port, root, timeout);
+    loopback.describe().map(|who| {
+        format!("{who}, which answers on 127.0.0.1:{port} in place of this checkout's server")
+    })
+}
+
 /// What a probe of a published URL heard.
 enum Answer {
     /// A Majordomus server that serves this root and holds its lease, with the index
@@ -1410,7 +1608,13 @@ fn ask(url: &str, root: &Path, timeout: Duration) -> Answer {
             let ours = v["name"] == "majordomus"
                 && v["repository_id"].as_str() == Some(crate::repository::identity(root).as_str())
                 && v[LEASEHOLDER_KEY] != Value::Bool(false);
-            if ours {
+            // A server bound to every interface is this checkout's for a client on this
+            // machine only when loopback reaches it too: a more specific bind of another
+            // checkout on the same port takes loopback from it on macOS (I5040).
+            let shadowed = ours
+                && wildcard_port(url)
+                    .is_some_and(|port| occupant(port, root, timeout).foreign());
+            if ours && !shadowed {
                 Answer::Ours(v)
             } else {
                 Answer::NotOurs
